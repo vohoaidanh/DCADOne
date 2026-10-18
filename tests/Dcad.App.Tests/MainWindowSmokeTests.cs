@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
 using Dock.Avalonia.Controls;
+using Dock.Model.Core;
 
 namespace Dcad.App.Tests;
 
@@ -17,27 +18,54 @@ public sealed class MainWindowSmokeTests
     public void MainWindow_Opens_WithTitleAndMenu()
     {
         var window = new MainWindow { DataContext = new MainWindowViewModel() };
+        try
+        {
+            window.Show();
 
-        window.Show();
-
-        Assert.Equal("dcad", window.Title);
-        var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
-        Assert.Equal(4, menu.Items.Count);
-
-        window.Close();
+            Assert.Equal("dcad", window.Title);
+            var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
+            Assert.Equal(4, menu.Items.Count);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     [AvaloniaFact]
-    public void MainWindow_Opens_WithDockLayout()
+    public void MainWindow_Opens_WithDefaultDockLayout()
     {
         var window = new MainWindow { DataContext = new MainWindowViewModel() };
+        try
+        {
+            window.Show();
 
-        window.Show();
+            var dock = Assert.Single(window.GetVisualDescendants().OfType<DockControl>());
+            var layout = Assert.IsAssignableFrom<IDockable>(dock.Layout);
+            var ids = Flatten(layout).ToList();
 
-        var dock = Assert.Single(window.GetVisualDescendants().OfType<DockControl>());
-        Assert.NotNull(dock.Layout);
-        Assert.Equal("Root", dock.Layout.Id);
+            Assert.Equal("Root", layout.Id);
+            Assert.Contains("ProjectPane", ids);
+            Assert.Contains("Documents", ids);
+            Assert.Contains("PropertiesPane", ids);
+            Assert.Contains("MessagesPane", ids);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 
-        window.Close();
+    private static IEnumerable<string> Flatten(IDockable dockable)
+    {
+        yield return dockable.Id;
+
+        if (dockable is IDock { VisibleDockables: { } children })
+        {
+            foreach (var id in children.SelectMany(Flatten))
+            {
+                yield return id;
+            }
+        }
     }
 }

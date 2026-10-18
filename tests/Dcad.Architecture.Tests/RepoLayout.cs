@@ -33,9 +33,17 @@ internal static class RepoLayout
             .Select(f => Path.Combine(Root, f))
             .Where(Directory.Exists)
             .SelectMany(f => Directory.EnumerateFiles(f, "*.csproj", SearchOption.AllDirectories))
+            .Where(p => !IsBuildOutput(p))
             .Select(ProjectInfo.Read)
             .OrderBy(p => p.Name, StringComparer.Ordinal)
             .ToList();
+
+    private static bool IsBuildOutput(string path)
+    {
+        var sep = Path.DirectorySeparatorChar;
+        return path.Contains($"{sep}bin{sep}", StringComparison.Ordinal)
+               || path.Contains($"{sep}obj{sep}", StringComparison.Ordinal);
+    }
 
     private static List<string> LoadPackageVersions() =>
         XDocument.Load(Path.Combine(Root, "Directory.Packages.props"))
@@ -47,6 +55,7 @@ internal static class RepoLayout
 
 internal sealed record ProjectInfo(
     string Name,
+    string Path,
     IReadOnlyList<string> ProjectReferences,
     IReadOnlyList<string> PackageReferences)
 {
@@ -54,9 +63,10 @@ internal sealed record ProjectInfo(
     {
         var doc = XDocument.Load(path);
         return new ProjectInfo(
-            Path.GetFileNameWithoutExtension(path),
+            System.IO.Path.GetFileNameWithoutExtension(path),
+            path,
             doc.Descendants("ProjectReference")
-                .Select(e => Path.GetFileNameWithoutExtension(((string?)e.Attribute("Include") ?? string.Empty).Replace('\\', '/')))
+                .Select(e => System.IO.Path.GetFileNameWithoutExtension(((string?)e.Attribute("Include") ?? string.Empty).Replace('\\', '/')))
                 .ToList(),
             doc.Descendants("PackageReference")
                 .Select(e => (string?)e.Attribute("Include") ?? string.Empty)

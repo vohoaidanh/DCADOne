@@ -143,18 +143,28 @@ public sealed partial class DependencyRulesTests
     }
 
     [Fact]
-    public void Projects_DoNotPinPackageVersionsLocally()
+    public void EveryPackageReference_IsApproved()
     {
-        var sep = Path.DirectorySeparatorChar;
-        var pinned = Directory.EnumerateFiles(RepoLayout.Root, "*.csproj", SearchOption.AllDirectories)
-            .Where(p => !p.Contains($"{sep}.dotnet{sep}", StringComparison.Ordinal))
-            .Where(p => LocalVersionAttribute().IsMatch(File.ReadAllText(p)))
-            .Select(p => Path.GetRelativePath(RepoLayout.Root, p))
+        var unapproved = RepoLayout.AllProjects
+            .SelectMany(p => p.PackageReferences.Select(id => (Project: p.Name, Id: id)))
+            .Where(x => !ApprovedPackages.Contains(x.Id))
+            .Select(x => $"{x.Project}: {x.Id}")
+            .ToList();
+
+        Assert.Empty(unapproved);
+    }
+
+    [Fact]
+    public void Projects_DoNotPinOrOverridePackageVersionsLocally()
+    {
+        var pinned = RepoLayout.AllProjects
+            .Where(p => LocalVersionAttribute().IsMatch(File.ReadAllText(p.Path)))
+            .Select(p => Path.GetRelativePath(RepoLayout.Root, p.Path))
             .ToList();
 
         Assert.Empty(pinned);
     }
 
-    [GeneratedRegex(@"<PackageReference[^>]*\sVersion=")]
+    [GeneratedRegex(@"<PackageReference[^>]*\s(?:Version|VersionOverride)=")]
     private static partial Regex LocalVersionAttribute();
 }

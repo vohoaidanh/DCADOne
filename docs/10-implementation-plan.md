@@ -127,7 +127,7 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 | M6-T2 Report rows | Engine report builders (wire list, device list, BOM-lite) | Golden tests on sample project |
 | M6-T3 Excel plugin | `Dcad.Plugins.Excel`: export reports; import devices/wires with column-mapping dialog (saved mappings) | Round-trip export→import of devices on sample |
 | M6-T4 PDF plugin | Multi-page PDF of all sheets with title blocks; clickable cross-refs if feasible | PDF opens in standard viewers; page count/size asserted |
-| M6-T5 CLI | `dcad drc <project>`, `dcad export pdf|xlsx <project> -o <path>`, exit codes | CLI tests on sample |
+| M6-T5 CLI | `dcad-cli drc <project>`, `dcad-cli export pdf|xlsx <project> -o <path>` (executable is `dcad-cli`: `dcad`/`Dcad` would collide with the GUI on case-insensitive file systems), exit codes | CLI tests on sample |
 | M6-T6 Release & revisions | **Release** command: append revision, lock wire numbers, stamp title blocks; warning banner when editing released items | Released numbers never change on RENUMBER |
 | M6-T7 Print settings | Print language independent of UI language, paper/template selection | PDF in `vi` while UI is `en` |
 | M6-T8 ECU pinout & I/O list | ECU pinout grid, I/O list grid (live rating check), Networks grid; Excel import/export of pinouts and I/O lists (column mapping); reports from [06-harness-engine.md](06-harness-engine.md) §7 | Round-trip Excel → project → Excel on a 120-pin sample ECU |

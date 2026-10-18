@@ -19,7 +19,8 @@ Full vision: [docs/01-product-vision.md](docs/01-product-vision.md).
 
 ## Getting started (developers)
 
-Everything is installed **inside the repository**; nothing is installed machine-wide except Git.
+The .NET SDK is installed **inside the repository** (`./.dotnet`), so no machine-wide .NET install is needed.
+NuGet packages are cached in your user profile (`~/.nuget/packages`) as usual.
 
 Prerequisites: Git (2.41+ recommended), internet access for the first setup.
 

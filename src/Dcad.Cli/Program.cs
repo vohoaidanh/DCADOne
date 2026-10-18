@@ -4,6 +4,14 @@
 
 using System.Reflection;
 
-var version = Assembly.GetExecutingAssembly().GetName().Version;
-Console.WriteLine($"dcad {version} - command line interface (not implemented yet)");
+if (args.Length > 0)
+{
+    // Exit with an error so scripts and CI never mistake "nothing happened" for success.
+    Console.Error.WriteLine($"dcad-cli: unknown command '{args[0]}' (no commands are implemented yet).");
+    return 2;
+}
+
+var version = Assembly.GetExecutingAssembly()
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+Console.WriteLine($"dcad-cli {version} - command line interface (no commands implemented yet)");
 return 0;
