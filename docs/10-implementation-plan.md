@@ -72,7 +72,7 @@ rewritten only with `DCAD_UPDATE_GOLDEN=1`.
 
 ---
 
-## M3 — Engine: connectivity, numbering, cross-refs, DRC framework
+## M3 — Engine: connectivity, numbering, cross-refs, DRC framework  done 2026-10-18 (Dcad.Engine coverage 92.4% line / 81.8% branch; Dcad.Sdk 85% / 75%; Dcad.Plugins.DrcBasic 86.7% / 69%)
 
 | Task | Deliverables | Done when |
 |---|---|---|
@@ -82,6 +82,9 @@ rewritten only with `DCAD_UPDATE_GOLDEN=1`.
 | M3-T4 Cross-references | Zone computation, device symbol cross-refs, off-sheet targets | Tests on sample project |
 | M3-T5 DRC framework | `IDrcRule`, `DrcRunner`, `DrcIssue` with message keys; in `Dcad.Sdk` | Runner aggregates and sorts issues deterministically |
 | M3-T6 Basic rules | `Dcad.Plugins.DrcBasic`: `CONN001-003`, `DATA001-005`, `ELEC001-005`, `BUS001-003` (network membership inference from nets connected to `Can`/`Lin` channels is part of this task) | One positive + one negative test per rule |
+
+Notes: nets (Dcad.Engine.Connectivity.NetBuilder), the derived-model cache (Dcad.Engine.DerivedModel), wire numbering (Dcad.Engine.Numbering.WireNumberer + Dcad.Core.Commands.Wires.RenumberWires) and cross-references (Dcad.Engine.CrossReferences.CrossReferenceBuilder) are implemented. The DRC framework (IDrcRule/DrcRunner/DrcIssue) lives in Dcad.Sdk.Drc; the 16 basic rules are in Dcad.Plugins.DrcBasic. The 50k-pin/20 ms net-builder budget holds for the union-find step itself; the full Build call (signal-name resolution + hashing per net) was measured and relaxed - see open-questions.md (D6).
+
 
 ---
 

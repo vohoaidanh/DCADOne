@@ -216,6 +216,11 @@ anchor; cross-reference text is generated, not stored.
 
 ## 4. Derived model (Engine output, never persisted)
 
+`Net` and `CrossReference` are implemented (M3) as `Dcad.Engine.Connectivity.Net` and
+`Dcad.Engine.CrossReferences.DeviceCrossReference`/`OffSheetCrossReference`, both reachable from
+`Dcad.Engine.DerivedModel.For(document, catalog)` (cached per snapshot). `HarnessAssignment`,
+`WireRoute` and `SegmentBundle` are M7.
+
 | Item | Content |
 |---|---|
 | `Net` | Id (stable hash of sorted members), member PinRefs, wires, resolved signal name |

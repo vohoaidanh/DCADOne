@@ -1,0 +1,149 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Collections;
+using Dcad.Core.Model;
+using static Dcad.Plugins.DrcBasic.Tests.Fixture;
+
+namespace Dcad.Plugins.DrcBasic.Tests;
+
+/// <summary>M3-T6: DATA001-005 (docs/06-harness-engine.md section 8, ADR 0012).</summary>
+public sealed class DataRulesTests
+{
+    [Fact]
+    public void Data001_DuplicateDeviceTag_IsReported()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id), NewDevice(2, "E1", TestParts.Lamp.Id)], d => d.Id),
+        };
+
+        var issues = Check(doc, "DATA001");
+
+        Assert.Contains(issues, i => i.RuleId == "DATA001");
+    }
+
+    [Fact]
+    public void Data001_UniqueDeviceTags_AreNotReported()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id), NewDevice(2, "E2", TestParts.Lamp.Id)], d => d.Id),
+        };
+
+        var issues = Check(doc, "DATA001");
+
+        Assert.Empty(issues);
+    }
+
+    [Fact]
+    public void Data002_DeviceNotOnAnySheet_IsReported()
+    {
+        var doc = Empty() with { Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id)], d => d.Id) };
+
+        var issues = Check(doc, "DATA002");
+
+        Assert.Contains(issues, i => i.RuleId == "DATA002");
+    }
+
+    [Fact]
+    public void Data002_DevicePlacedOnSheet_IsNotReported()
+    {
+        var sheet = NewSheet(1, 1) with
+        {
+            Symbols = ValueDictionary.FromValues([new SymbolInstance { Id = Sym(1), DeviceId = D(1) }], s => s.Id),
+        };
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id)], d => d.Id),
+            Sheets = ValueDictionary.FromValues([sheet], s => s.Id),
+        };
+
+        var issues = Check(doc, "DATA002");
+
+        Assert.Empty(issues);
+    }
+
+    [Fact]
+    public void Data003_UnknownWireColor_IsReported()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id), NewDevice(2, "E2", TestParts.Lamp.Id)], d => d.Id),
+            Wires = ValueDictionary.FromValues([NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1")) with { Color = "ZZ" }], w => w.Id),
+        };
+
+        var issues = Check(doc, "DATA003");
+
+        Assert.Contains(issues, i => i.RuleId == "DATA003");
+    }
+
+    [Fact]
+    public void Data003_KnownWireColor_IsNotReported()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id), NewDevice(2, "E2", TestParts.Lamp.Id)], d => d.Id),
+            Wires = ValueDictionary.FromValues([NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1")) with { Color = "RD" }], w => w.Id),
+        };
+
+        var issues = Check(doc, "DATA003");
+
+        Assert.Empty(issues);
+    }
+
+    [Fact]
+    public void Data004_UnknownLocation_IsReported()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id) with { Location = "nowhere" }], d => d.Id),
+        };
+
+        var issues = Check(doc, "DATA004");
+
+        Assert.Contains(issues, i => i.RuleId == "DATA004");
+    }
+
+    [Fact]
+    public void Data004_KnownLocation_IsNotReported()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id) with { Location = "engine_bay" }], d => d.Id),
+        };
+
+        var issues = Check(doc, "DATA004");
+
+        Assert.Empty(issues);
+    }
+
+    [Fact]
+    public void Data005_NewerLibraryRevision_IsReported()
+    {
+        var localPart = TestParts.NewerLibraryPart(TestParts.Lamp.Id, 1) with { SourceLibrary = "acme" };
+        var catalog = new Dcad.Core.Library.InMemoryPartCatalog([TestParts.NewerLibraryPart(TestParts.Lamp.Id, 2)]);
+        var doc = Empty() with { LocalParts = ValueDictionary.FromValues([localPart], p => p.Id) };
+
+        var rule = BasicDrcRules.All.First(r => r.Id == "DATA005");
+        var derived = Dcad.Engine.DerivedModel.For(doc, catalog);
+        var issues = rule.Check(new Dcad.Sdk.Drc.DrcContext(doc, derived, catalog)).ToList();
+
+        Assert.Contains(issues, i => i.RuleId == "DATA005");
+    }
+
+    [Fact]
+    public void Data005_SameRevision_IsNotReported()
+    {
+        var localPart = TestParts.NewerLibraryPart(TestParts.Lamp.Id, 2) with { SourceLibrary = "acme" };
+        var catalog = new Dcad.Core.Library.InMemoryPartCatalog([TestParts.NewerLibraryPart(TestParts.Lamp.Id, 2)]);
+        var doc = Empty() with { LocalParts = ValueDictionary.FromValues([localPart], p => p.Id) };
+
+        var rule = BasicDrcRules.All.First(r => r.Id == "DATA005");
+        var derived = Dcad.Engine.DerivedModel.For(doc, catalog);
+        var issues = rule.Check(new Dcad.Sdk.Drc.DrcContext(doc, derived, catalog)).ToList();
+
+        Assert.Empty(issues);
+    }
+}

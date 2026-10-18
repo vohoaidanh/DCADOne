@@ -114,4 +114,32 @@ public sealed class WireCommandsTests
         AssertValid(doc);
         doc.Fails(new DeleteWire(W(1)), "WIRE_NOT_FOUND");
     }
+
+    [Fact]
+    public void RenumberWires_AppliesNewNumbersToUnlockedWires()
+    {
+        var doc = Build();
+
+        doc = doc.Run(new RenumberWires(ValueDictionary.Create([
+            new KeyValuePair<WireId, string>(W(1), "2001"),
+            new KeyValuePair<WireId, string>(W(2), "2002"),
+        ])));
+
+        Assert.Equal("2001", doc.Wires[W(1)].Number);
+        Assert.Equal("2002", doc.Wires[W(2)].Number);
+        AssertValid(doc);
+    }
+
+    [Fact]
+    public void RenumberWires_RejectsLockedWire()
+    {
+        var doc = Build();
+        doc = doc.Run(new UpdateWire(doc.Wires[W(1)] with { NumberLocked = true }));
+
+        doc.Fails(new RenumberWires(ValueDictionary.Create([new KeyValuePair<WireId, string>(W(1), "2001")])), "WIRE_NUMBER_LOCKED");
+    }
+
+    [Fact]
+    public void RenumberWires_RejectsUnknownWire() =>
+        Build().Fails(new RenumberWires(ValueDictionary.Create([new KeyValuePair<WireId, string>(W(99), "2001")])), "WIRE_NOT_FOUND");
 }

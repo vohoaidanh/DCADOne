@@ -1,0 +1,171 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Model;
+using Dcad.Engine.Connectivity;
+
+namespace Dcad.Engine.Numbering;
+
+/// <summary>
+/// Proposes new numbers for unlocked wires per docs/06-harness-engine.md section 2. A pure function:
+/// applying the result is a separate step (Dcad.Core.Commands.Wires.RenumberWires), since Dcad.Core
+/// cannot depend on Dcad.Engine.
+/// </summary>
+public static class WireNumberer
+{
+    /// <summary>
+    /// Numbers for every wire with <c>NumberLocked = false</c>, ordered by sheet number, then the
+    /// position of the first wire graphic left to right and top to bottom (approximated by the start
+    /// anchor position), then by id for wires without a graphic. Locked wires are left untouched.
+    /// </summary>
+    public static ValueDictionary<WireId, string> Propose(ProjectDocument document, NetSet nets, WireNumbering settings)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(nets);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var ordered = document.Wires.Values
+            .Where(w => !w.NumberLocked)
+            .Select(w => (Wire: w, Key: OrderKeyOf(document, w)))
+            .OrderBy(x => x.Key)
+            .Select(x => x.Wire)
+            .ToList();
+
+        var numbers = settings.Scheme switch
+        {
+            WireNumberingScheme.PerSheet => PerSheet(document, ordered, settings),
+            WireNumberingScheme.BySignal => BySignal(nets, ordered, settings),
+            _ => Sequential(ordered, settings),
+        };
+
+        var result = ValueDictionary<WireId, string>.Empty;
+        foreach (var (id, number) in numbers)
+        {
+            result = result.SetItem(id, number);
+        }
+
+        return result;
+    }
+
+    private static List<(WireId Id, string Number)> Sequential(List<Wire> ordered, WireNumbering settings)
+    {
+        var result = new List<(WireId, string)>();
+        var n = settings.Start;
+        foreach (var wire in ordered)
+        {
+            result.Add((wire.Id, settings.Prefix + n.ToString(CultureInfo.InvariantCulture)));
+            n++;
+        }
+
+        return result;
+    }
+
+    private static List<(WireId Id, string Number)> PerSheet(ProjectDocument document, List<Wire> ordered, WireNumbering settings)
+    {
+        var primarySheet = PrimarySheetOf(document);
+        var result = new List<(WireId, string)>();
+        foreach (var group in ordered.GroupBy(w => primarySheet.TryGetValue(w.Id, out var sheet) ? sheet : (int?)null))
+        {
+            var n = settings.Start;
+            foreach (var wire in group)
+            {
+                var label = group.Key is { } sheet
+                    ? $"{settings.Prefix}{sheet}{n.ToString("D2", CultureInfo.InvariantCulture)}"
+                    : $"{settings.Prefix}{n.ToString(CultureInfo.InvariantCulture)}";
+                result.Add((wire.Id, label));
+                n++;
+            }
+        }
+
+        return result;
+    }
+
+    private static List<(WireId Id, string Number)> BySignal(NetSet nets, List<Wire> ordered, WireNumbering settings)
+    {
+        var result = new List<(WireId, string)>();
+        foreach (var group in ordered.GroupBy(w => nets.TryGetByWire(w.Id)?.SignalName ?? w.Id.ToString()))
+        {
+            var n = settings.Start;
+            foreach (var wire in group)
+            {
+                result.Add((wire.Id, $"{settings.Prefix}{group.Key}-{n.ToString(CultureInfo.InvariantCulture)}"));
+                n++;
+            }
+        }
+
+        return result;
+    }
+
+    private static Dictionary<WireId, int> PrimarySheetOf(ProjectDocument document)
+    {
+        var result = new Dictionary<WireId, int>();
+        foreach (var sheet in document.Sheets.Values)
+        {
+            foreach (var graphic in sheet.WireGraphics.Values)
+            {
+                if (!result.TryGetValue(graphic.WireId, out var existing) || sheet.Number < existing)
+                {
+                    result[graphic.WireId] = sheet.Number;
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static OrderKey OrderKeyOf(ProjectDocument document, Wire wire)
+    {
+        (int Sheet, double X, double Y)? best = null;
+        foreach (var sheet in document.Sheets.Values)
+        {
+            foreach (var graphic in sheet.WireGraphics.Values.Where(g => g.WireId == wire.Id))
+            {
+                var point = AnchorPoint(sheet, graphic);
+                var candidate = (sheet.Number, point.X, point.Y);
+                if (best is null || IsEarlier(candidate, best.Value))
+                {
+                    best = candidate;
+                }
+            }
+        }
+
+        return best is { } b ? new OrderKey(b.Sheet, b.X, b.Y, wire.Id) : new OrderKey(int.MaxValue, 0, 0, wire.Id);
+    }
+
+    private static bool IsEarlier((int Sheet, double X, double Y) a, (int Sheet, double X, double Y) b) =>
+        a.Sheet != b.Sheet ? a.Sheet < b.Sheet : a.X != b.X ? a.X < b.X : a.Y > b.Y;
+
+    /// <summary>Approximates the drawn position of a wire graphic by its start anchor (no symbol geometry resolution at this stage).</summary>
+    private static Point2 AnchorPoint(Sheet sheet, WireGraphic graphic) =>
+        graphic.Start switch
+        {
+            OffSheetAnchor offSheet => offSheet.Position,
+            PinGraphicAnchor pin when sheet.Symbols.TryGetValue(pin.Symbol, out var symbol) => symbol.Position,
+            _ => Point2.Origin,
+        };
+
+    private readonly record struct OrderKey(int SheetNumber, double X, double Y, WireId Id) : IComparable<OrderKey>
+    {
+        public int CompareTo(OrderKey other)
+        {
+            var sheet = SheetNumber.CompareTo(other.SheetNumber);
+            if (sheet != 0)
+            {
+                return sheet;
+            }
+
+            var x = X.CompareTo(other.X);
+            if (x != 0)
+            {
+                return x;
+            }
+
+            var y = other.Y.CompareTo(Y);
+            return y != 0 ? y : Id.CompareTo(other.Id);
+        }
+    }
+}

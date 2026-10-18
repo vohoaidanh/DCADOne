@@ -3,6 +3,12 @@
 All algorithms live in `Dcad.Engine`, operate on an immutable `ProjectDocument` snapshot,
 and are deterministic (same input → same output, including ordering).
 
+Sections 1-4 are implemented (M3): `Dcad.Engine.Connectivity.NetBuilder`, `Dcad.Engine.DerivedModel`,
+`Dcad.Engine.Numbering.WireNumberer` (applied via `Dcad.Core.Commands.Wires.RenumberWires`) and
+`Dcad.Engine.CrossReferences.CrossReferenceBuilder`. The DRC framework (section 8) is
+`Dcad.Sdk.Drc.IDrcRule`/`DrcRunner`/`DrcIssue`; the basic rules are `Dcad.Plugins.DrcBasic`. Sections
+5-7 (routing, bundle diameter, reports) and `HARN`/`PHYS` rules are M7.
+
 ## 1. Net building
 
 Input: devices, parts, wires, active configuration (optional).

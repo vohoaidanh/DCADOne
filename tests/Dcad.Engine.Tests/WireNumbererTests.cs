@@ -1,0 +1,112 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Model;
+using Dcad.Engine.Connectivity;
+using Dcad.Engine.Numbering;
+using static Dcad.Engine.Tests.Fixture;
+
+namespace Dcad.Engine.Tests;
+
+/// <summary>M3-T3: wire numbering schemes (docs/06-harness-engine.md section 2).</summary>
+public sealed class WireNumbererTests
+{
+    [Fact]
+    public void Propose_Sequential_OrdersByGraphicPositionThenIdForWiresWithoutGraphics()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(3, "E3", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(4, "E4", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new(100, 0) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new(10, 0) }))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(1, "a", Pin(1, "X1", "1"), Pin(4, "X1", "1"))))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(2, "b", Pin(2, "X1", "1"), Pin(4, "X1", "2"))))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(3, "c", Pin(3, "X1", "1"), Pin(4, "X1", "1"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(1),
+                WireId = W(1),
+                Start = new PinGraphicAnchor(Sym(1), new("X1", "1")),
+                End = new OffSheetAnchor(new(500, 0), Direction.Right),
+            }))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(2),
+                WireId = W(2),
+                Start = new PinGraphicAnchor(Sym(2), new("X1", "1")),
+                End = new OffSheetAnchor(new(500, 0), Direction.Right),
+            }));
+
+        var nets = NetBuilder.Build(doc, Context.Parts);
+        var numbers = WireNumberer.Propose(doc, nets, new WireNumbering());
+
+        Assert.Equal("1", numbers[W(2)]);
+        Assert.Equal("2", numbers[W(1)]);
+        Assert.Equal("3", numbers[W(3)]);
+    }
+
+    [Fact]
+    public void Propose_SkipsLockedWires()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(3, "E3", TestParts.Lamp.Id)))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(1, "a", Pin(1, "X1", "1"), Pin(2, "X1", "1")) with { NumberLocked = true }))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(2, "b", Pin(2, "X1", "2"), Pin(3, "X1", "1"))));
+
+        var nets = NetBuilder.Build(doc, Context.Parts);
+        var numbers = WireNumberer.Propose(doc, nets, new WireNumbering());
+
+        Assert.False(numbers.ContainsKey(W(1)));
+        Assert.True(numbers.ContainsKey(W(2)));
+    }
+
+    [Fact]
+    public void Propose_PerSheet_GroupsBySheetWithOwnSequence()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(3, "E3", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new(0, 0) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new(0, 0) }))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(1, "a", Pin(1, "X1", "1"), Pin(3, "X1", "1"))))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(2, "b", Pin(2, "X1", "1"), Pin(3, "X1", "2"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic { Id = Gr(1), WireId = W(1), Start = new PinGraphicAnchor(Sym(1), new("X1", "1")), End = new OffSheetAnchor(new(500, 0), Direction.Right) }))
+            .Run(new AddWireGraphic(S(2), new WireGraphic { Id = Gr(2), WireId = W(2), Start = new PinGraphicAnchor(Sym(2), new("X1", "1")), End = new OffSheetAnchor(new(500, 0), Direction.Right) }));
+
+        var nets = NetBuilder.Build(doc, Context.Parts);
+        var numbers = WireNumberer.Propose(doc, nets, new WireNumbering { Scheme = WireNumberingScheme.PerSheet });
+
+        Assert.Equal("101", numbers[W(1)]);
+        Assert.Equal("201", numbers[W(2)]);
+    }
+
+    [Fact]
+    public void Propose_BySignal_GroupsBySignalName()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(3, "E3", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(4, "E4", TestParts.Lamp.Id)))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(1, "a", Pin(1, "X1", "1"), Pin(2, "X1", "1")) with { SignalName = "ALPHA" }))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(2, "b", Pin(3, "X1", "1"), Pin(4, "X1", "1")) with { SignalName = "BETA" }));
+
+        var nets = NetBuilder.Build(doc, Context.Parts);
+        var numbers = WireNumberer.Propose(doc, nets, new WireNumbering { Scheme = WireNumberingScheme.BySignal });
+
+        Assert.Equal("ALPHA-1", numbers[W(1)]);
+        Assert.Equal("BETA-1", numbers[W(2)]);
+    }
+}
