@@ -8,7 +8,7 @@ Legend: **Deliverables** = what must exist. **Done when** = acceptance criteria 
 
 ---
 
-## M0 — Repository bootstrap
+## M0 — Repository bootstrap  ✅ done 2026-10-18
 
 **Goal:** an empty but correctly structured, buildable, tested, licensed solution on 3 OS.
 
@@ -16,8 +16,8 @@ Legend: **Deliverables** = what must exist. **Done when** = acceptance criteria 
 |---|---|---|
 | M0-T1 Local dev environment | Project-local .NET 10 SDK in `.dotnet/` (git-ignored) installed by `scripts/install-sdk.ps1` / `.sh` (official `dotnet-install` script, version from `global.json`); `scripts/env.ps1` / `env.sh` set `DOTNET_ROOT`, `PATH`, `DOTNET_CLI_TELEMETRY_OPTOUT=1` for the current shell only; local tool manifest `.config/dotnet-tools.json`; NuGet uses the default user cache. README "Getting started" documents it. Record git/gh versions in open-questions (V1); git ≥ 2.41 recommended. | Fresh clone: install script + env script → `dotnet --version` matches `global.json` without any machine-wide .NET install |
 | M0-T2 Verify pending packages | Update `08-tech-stack.md` §2 with versions + licenses of CommunityToolkit.Mvvm, xUnit, Verify, Avalonia.Headless, architecture-test lib, JsonSchema.Net | Every package license is on the allowlist; otherwise propose an alternative |
-| M0-T3 Solution skeleton | `dcad.slnx`, all projects from [09-open-source.md](09-open-source.md) §2 (empty), `global.json`, `Directory.Build.props` (net10.0, `Nullable=enable`, `TreatWarningsAsErrors=true`, `LangVersion=latest`, analyzers), `Directory.Packages.props`, `.editorconfig` with MPL header template, `.gitattributes` (LF for json/md/cs), `.gitignore` | `dotnet build` and `dotnet test` succeed |
-| M0-T4 Architecture tests | `tests/Dcad.Architecture.Tests` enforcing the table in [03-architecture.md](03-architecture.md) §2 | A deliberately wrong reference makes the test fail (verify once, then revert) |
+| M0-T3 Solution skeleton (test projects other than architecture/UI-smoke are created together with the first code they test, from M1 on) | `dcad.slnx`, all projects from [09-open-source.md](09-open-source.md) §2 (empty), `global.json`, `Directory.Build.props` (net10.0, `Nullable=enable`, `TreatWarningsAsErrors=true`, `LangVersion=latest`, analyzers), `Directory.Packages.props`, `.editorconfig` with MPL header template, `.gitattributes` (LF for json/md/cs), `.gitignore` | `dotnet build` and `dotnet test` succeed |
+| M0-T4 Architecture tests | `tests/Dcad.Architecture.Tests` enforcing the table in [03-architecture.md](03-architecture.md) §2 by reading `.csproj` files (no library; also enforces approved/banned packages) | A deliberately wrong reference makes the test fail (verify once, then revert) — verified |
 | M0-T5 Repo docs | `LICENSE` (MPL-2.0 full text), `README.md` (vision, status, build steps), `CONTRIBUTING.md` (short, DCO, Conventional Commits), `CODE_OF_CONDUCT.md` (Contributor Covenant), `SECURITY.md` | Files present; README builds instructions work on a clean clone |
 | M0-T6 CI | `.github/workflows/ci.yml`: matrix windows/ubuntu/macos; restore, build, test, `dotnet format --verify-no-changes` | Workflow file valid; passes locally via `dotnet` commands |
 | M0-T7 App hello window | `Dcad.App` opens an Avalonia 12 window with menu bar and empty dock layout (Dock.Avalonia) | App starts on the dev machine; headless smoke test opens/closes main window |

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Dcad.Canvas/Dcad.Canvas.csproj" />
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+</Project>

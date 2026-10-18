@@ -1,0 +1,65 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Xml.Linq;
+
+namespace Dcad.Architecture.Tests;
+
+/// <summary>Locates the repository and reads project files (csproj) without any third-party library.</summary>
+internal static class RepoLayout
+{
+    public static string Root { get; } = FindRoot();
+
+    public static IReadOnlyList<ProjectInfo> SourceProjects { get; } = Load("src", "plugins");
+
+    public static IReadOnlyList<ProjectInfo> AllProjects { get; } = Load("src", "plugins", "tests");
+
+    public static IReadOnlyList<string> PackageVersionIds { get; } = LoadPackageVersions();
+
+    private static string FindRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "dcad.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName ?? throw new InvalidOperationException("dcad.slnx not found above " + AppContext.BaseDirectory);
+    }
+
+    private static List<ProjectInfo> Load(params string[] folders) =>
+        folders
+            .Select(f => Path.Combine(Root, f))
+            .Where(Directory.Exists)
+            .SelectMany(f => Directory.EnumerateFiles(f, "*.csproj", SearchOption.AllDirectories))
+            .Select(ProjectInfo.Read)
+            .OrderBy(p => p.Name, StringComparer.Ordinal)
+            .ToList();
+
+    private static List<string> LoadPackageVersions() =>
+        XDocument.Load(Path.Combine(Root, "Directory.Packages.props"))
+            .Descendants("PackageVersion")
+            .Select(e => (string?)e.Attribute("Include") ?? string.Empty)
+            .Where(id => id.Length > 0)
+            .ToList();
+}
+
+internal sealed record ProjectInfo(
+    string Name,
+    IReadOnlyList<string> ProjectReferences,
+    IReadOnlyList<string> PackageReferences)
+{
+    public static ProjectInfo Read(string path)
+    {
+        var doc = XDocument.Load(path);
+        return new ProjectInfo(
+            Path.GetFileNameWithoutExtension(path),
+            doc.Descendants("ProjectReference")
+                .Select(e => Path.GetFileNameWithoutExtension(((string?)e.Attribute("Include") ?? string.Empty).Replace('\\', '/')))
+                .ToList(),
+            doc.Descendants("PackageReference")
+                .Select(e => (string?)e.Attribute("Include") ?? string.Empty)
+                .ToList());
+    }
+}

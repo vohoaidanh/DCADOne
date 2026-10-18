@@ -42,7 +42,7 @@
 | `Dcad.Core` | BCL only (incl. `System.Collections.Immutable`) | anything else |
 | `Dcad.Engine` | Core | IO, Canvas, App, Avalonia, Skia |
 | `Dcad.IO.Project` | Core | Engine, Canvas, App |
-| `Dcad.Sdk` | Core, Engine | Canvas.Avalonia, App, Avalonia |
+| `Dcad.Sdk` | Core, Engine, Canvas | Canvas.Avalonia, App, Avalonia (see open-questions D1) |
 | `Dcad.Canvas` | Core, Engine, SkiaSharp | Avalonia, App |
 | `Dcad.Canvas.Avalonia` | Canvas, Avalonia | App |
 | `plugins/*` | Sdk, Core, Engine (+ own 3rd-party libs) | App |

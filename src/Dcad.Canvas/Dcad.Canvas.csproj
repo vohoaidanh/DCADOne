@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
+    <ProjectReference Include="../Dcad.Engine/Dcad.Engine.csproj" />
+  </ItemGroup>
+</Project>

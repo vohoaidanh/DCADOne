@@ -25,6 +25,17 @@ for automotive electrical schematics and wiring harness design.
 - Plugin/extension data must never be dropped, even if the plugin is not installed (ADR 0013).
 - Do not add features outside the plan; if the design looks wrong, stop and propose a doc/ADR change.
 
+## Commands (project-local SDK, nothing global)
+
+```
+./scripts/install-sdk.ps1 ; . ./scripts/env.ps1      # Windows (once, then per shell)
+source ./scripts/env.sh                              # Linux/macOS/Git Bash
+dotnet build dcad.slnx
+dotnet test --solution dcad.slnx                     # Microsoft.Testing.Platform (global.json)
+dotnet format dcad.slnx --verify-no-changes
+dotnet run --project src/Dcad.App
+```
+
 ## Status
 
-Design phase complete (2026-10-18). Next: milestone **M0 — Repository bootstrap**.
+Design phase complete; **M0 (repository bootstrap) implemented 2026-10-18**. Next: milestone **M1 — Core domain model & commands**.

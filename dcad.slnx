@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/plugins/">
+    <Project Path="plugins/Dcad.Plugins.DrcBasic/Dcad.Plugins.DrcBasic.csproj" />
+    <Project Path="plugins/Dcad.Plugins.Dxf/Dcad.Plugins.Dxf.csproj" />
+    <Project Path="plugins/Dcad.Plugins.Excel/Dcad.Plugins.Excel.csproj" />
+    <Project Path="plugins/Dcad.Plugins.Pdf/Dcad.Plugins.Pdf.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Dcad.App/Dcad.App.csproj" />
+    <Project Path="src/Dcad.Canvas.Avalonia/Dcad.Canvas.Avalonia.csproj" />
+    <Project Path="src/Dcad.Canvas/Dcad.Canvas.csproj" />
+    <Project Path="src/Dcad.Cli/Dcad.Cli.csproj" />
+    <Project Path="src/Dcad.Core/Dcad.Core.csproj" />
+    <Project Path="src/Dcad.Engine/Dcad.Engine.csproj" />
+    <Project Path="src/Dcad.IO.Project/Dcad.IO.Project.csproj" />
+    <Project Path="src/Dcad.Sdk/Dcad.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dcad.App.Tests/Dcad.App.Tests.csproj" />
+    <Project Path="tests/Dcad.Architecture.Tests/Dcad.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

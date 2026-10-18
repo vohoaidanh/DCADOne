@@ -23,7 +23,7 @@
 | 11 | Code, identifiers, comments, commit messages, docs: English. User-visible strings: `.resx` (`en` + `vi`). |
 | 12 | Deterministic output: sorting with explicit comparers, invariant culture, no `DateTime.Now` in Core/Engine (inject `TimeProvider`). |
 | 13 | No sample data copied from proprietary libraries or vendor files. |
-| 14 | Banned packages: FluentAssertions 8+, commercial MediatR/AutoMapper, Moq, Avalonia TreeDataGrid. |
+| 14 | Banned packages: FluentAssertions, MediatR, AutoMapper, Moq, JsonSchema.Net (OSMF fee license), Avalonia TreeDataGrid. Enforced by `Dcad.Architecture.Tests`, which also keeps a list of approved packages — add a package there only after checking its license. |
 | 15 | Treat every opened file as untrusted: validate JSON against schema, guard archive paths (zip slip), limit sizes, never execute content. |
 | 16 | Never delete or silently change user data: updates from libraries, migrations and renumbering report what changes and are undoable. |
 | 17 | No telemetry or network calls unless the user explicitly triggers them (e.g. Library Manager download). |

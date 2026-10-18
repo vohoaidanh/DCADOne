@@ -1,1 +1,21 @@
 *.stackdump
+
+# Project-local toolchain
+.dotnet/
+
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Dcad</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Dock.Avalonia" />
+    <PackageReference Include="Dock.Model.Avalonia" />
+    <PackageReference Include="Dock.Avalonia.Themes.Fluent" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
+    <ProjectReference Include="../Dcad.Engine/Dcad.Engine.csproj" />
+    <ProjectReference Include="../Dcad.IO.Project/Dcad.IO.Project.csproj" />
+    <ProjectReference Include="../Dcad.Sdk/Dcad.Sdk.csproj" />
+    <ProjectReference Include="../Dcad.Canvas/Dcad.Canvas.csproj" />
+    <ProjectReference Include="../Dcad.Canvas.Avalonia/Dcad.Canvas.Avalonia.csproj" />
+    <ProjectReference Include="../../plugins/Dcad.Plugins.DrcBasic/Dcad.Plugins.DrcBasic.csproj" />
+    <ProjectReference Include="../../plugins/Dcad.Plugins.Excel/Dcad.Plugins.Excel.csproj" />
+    <ProjectReference Include="../../plugins/Dcad.Plugins.Pdf/Dcad.Plugins.Pdf.csproj" />
+    <ProjectReference Include="../../plugins/Dcad.Plugins.Dxf/Dcad.Plugins.Dxf.csproj" />
+  </ItemGroup>
+</Project>

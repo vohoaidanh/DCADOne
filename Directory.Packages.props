@@ -1,0 +1,19 @@
+<Project>
+  <!-- Central package management. Every package must be MIT / Apache-2.0 / BSD / MPL-2.0 (see docs/08-tech-stack.md). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="UI">
+    <PackageVersion Include="Avalonia" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageVersion Include="Dock.Avalonia" Version="12.1.0.12" />
+    <PackageVersion Include="Dock.Model.Avalonia" Version="12.1.0.12" />
+    <PackageVersion Include="Dock.Avalonia.Themes.Fluent" Version="12.1.0.12" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.4" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,160 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Text.RegularExpressions;
+
+namespace Dcad.Architecture.Tests;
+
+/// <summary>
+/// Enforces the dependency table in docs/03-architecture.md section 2 and the package rules in
+/// docs/08-tech-stack.md. Reads csproj files directly: the C# compiler drops unused references,
+/// so inspecting assemblies would miss violations.
+/// </summary>
+public sealed partial class DependencyRulesTests
+{
+    private const string Core = "Dcad.Core";
+    private const string Engine = "Dcad.Engine";
+    private const string Sdk = "Dcad.Sdk";
+    private const string IoProject = "Dcad.IO.Project";
+    private const string Canvas = "Dcad.Canvas";
+    private const string CanvasAvalonia = "Dcad.Canvas.Avalonia";
+
+    private static readonly string[] Plugins =
+    [
+        "Dcad.Plugins.DrcBasic", "Dcad.Plugins.Excel", "Dcad.Plugins.Pdf", "Dcad.Plugins.Dxf",
+    ];
+
+    /// <summary>Project -> project references it may have.</summary>
+    private static readonly Dictionary<string, string[]> AllowedProjectReferences = new()
+    {
+        [Core] = [],
+        [Engine] = [Core],
+        [IoProject] = [Core],
+        [Canvas] = [Core, Engine],
+        [Sdk] = [Core, Engine, Canvas],
+        [CanvasAvalonia] = [Canvas],
+        ["Dcad.Cli"] = [Core, Engine, IoProject, Sdk, .. Plugins],
+        ["Dcad.App"] = [Core, Engine, IoProject, Sdk, Canvas, CanvasAvalonia, .. Plugins],
+        ["Dcad.Plugins.DrcBasic"] = [Core, Engine, Sdk],
+        ["Dcad.Plugins.Excel"] = [Core, Engine, Sdk],
+        ["Dcad.Plugins.Pdf"] = [Core, Engine, Sdk],
+        ["Dcad.Plugins.Dxf"] = [Core, Engine, Sdk],
+    };
+
+    /// <summary>Project -> package id prefixes it may reference (anything not listed is a violation).</summary>
+    private static readonly Dictionary<string, string[]> AllowedPackagePrefixes = new()
+    {
+        [Core] = [],
+        [Engine] = [],
+        [IoProject] = [],
+        [Canvas] = ["SkiaSharp"],
+        [Sdk] = [],
+        [CanvasAvalonia] = ["Avalonia"],
+        ["Dcad.Cli"] = [],
+        ["Dcad.App"] = ["Avalonia", "Dock.", "CommunityToolkit.Mvvm"],
+        ["Dcad.Plugins.DrcBasic"] = [],
+        ["Dcad.Plugins.Excel"] = ["ClosedXML"],
+        ["Dcad.Plugins.Pdf"] = ["PDFsharp", "SkiaSharp"],
+        ["Dcad.Plugins.Dxf"] = ["ACadSharp"],
+    };
+
+    /// <summary>Packages whose license or direction was rejected (docs/08-tech-stack.md, docs/11-agent-guide.md).</summary>
+    private static readonly string[] BannedPackagePrefixes =
+    [
+        "FluentAssertions", "MediatR", "AutoMapper", "Moq",
+        "Avalonia.Controls.TreeDataGrid", "JsonSchema.Net",
+    ];
+
+    /// <summary>Package ids approved for Directory.Packages.props. Add here only after checking the license.</summary>
+    private static readonly HashSet<string> ApprovedPackages = new(StringComparer.Ordinal)
+    {
+        "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Headless.XUnit",
+        "Dock.Avalonia", "Dock.Model.Avalonia", "Dock.Avalonia.Themes.Fluent",
+        "CommunityToolkit.Mvvm",
+        "xunit.v3",
+    };
+
+    [Fact]
+    public void EverySourceProject_HasAnArchitectureRule()
+    {
+        var unknown = RepoLayout.SourceProjects
+            .Select(p => p.Name)
+            .Where(n => !AllowedProjectReferences.ContainsKey(n) || !AllowedPackagePrefixes.ContainsKey(n))
+            .ToList();
+
+        Assert.Empty(unknown);
+    }
+
+    [Fact]
+    public void RuleTable_DoesNotMentionMissingProjects()
+    {
+        var existing = RepoLayout.SourceProjects.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var missing = AllowedProjectReferences.Keys.Where(k => !existing.Contains(k)).ToList();
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void ProjectReferences_FollowTheDependencyTable()
+    {
+        var violations = RepoLayout.SourceProjects
+            .Where(p => AllowedProjectReferences.ContainsKey(p.Name))
+            .SelectMany(p => p.ProjectReferences
+                .Where(r => !AllowedProjectReferences[p.Name].Contains(r))
+                .Select(r => $"{p.Name} -> {r}"))
+            .ToList();
+
+        Assert.Empty(violations);
+    }
+
+    [Fact]
+    public void PackageReferences_FollowThePackageRules()
+    {
+        var violations = RepoLayout.SourceProjects
+            .Where(p => AllowedPackagePrefixes.ContainsKey(p.Name))
+            .SelectMany(p => p.PackageReferences
+                .Where(id => !AllowedPackagePrefixes[p.Name].Any(prefix => id.StartsWith(prefix, StringComparison.Ordinal)))
+                .Select(id => $"{p.Name} -> package {id}"))
+            .ToList();
+
+        Assert.Empty(violations);
+    }
+
+    [Fact]
+    public void NoProject_UsesABannedPackage()
+    {
+        var banned = RepoLayout.AllProjects
+            .SelectMany(p => p.PackageReferences.Select(id => (Project: p.Name, Id: id)))
+            .Concat(RepoLayout.PackageVersionIds.Select(id => (Project: "Directory.Packages.props", Id: id)))
+            .Where(x => BannedPackagePrefixes.Any(b => x.Id.StartsWith(b, StringComparison.OrdinalIgnoreCase)))
+            .Select(x => $"{x.Project}: {x.Id}")
+            .ToList();
+
+        Assert.Empty(banned);
+    }
+
+    [Fact]
+    public void CentralPackageVersions_AreAllApproved()
+    {
+        var unapproved = RepoLayout.PackageVersionIds.Where(id => !ApprovedPackages.Contains(id)).ToList();
+
+        Assert.Empty(unapproved);
+    }
+
+    [Fact]
+    public void Projects_DoNotPinPackageVersionsLocally()
+    {
+        var sep = Path.DirectorySeparatorChar;
+        var pinned = Directory.EnumerateFiles(RepoLayout.Root, "*.csproj", SearchOption.AllDirectories)
+            .Where(p => !p.Contains($"{sep}.dotnet{sep}", StringComparison.Ordinal))
+            .Where(p => LocalVersionAttribute().IsMatch(File.ReadAllText(p)))
+            .Select(p => Path.GetRelativePath(RepoLayout.Root, p))
+            .ToList();
+
+        Assert.Empty(pinned);
+    }
+
+    [GeneratedRegex(@"<PackageReference[^>]*\sVersion=")]
+    private static partial Regex LocalVersionAttribute();
+}

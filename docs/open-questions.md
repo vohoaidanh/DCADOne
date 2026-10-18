@@ -10,11 +10,19 @@ None. All questions were decided by the maintainer on 2026-10-18 (see below).
 
 | # | What to verify | Owner | When |
 |---|---|---|---|
-| V1 | Dev machine: latest .NET 10 SDK patch, git, gh installed | Agent | M0-T1 |
-| V2 | Licenses of CommunityToolkit.Mvvm, xUnit, Verify, Avalonia.Headless, NetArchTest/ArchUnitNET, Microsoft.Data.Sqlite, NSubstitute, JsonSchema.Net — record in 08-tech-stack.md | Agent | M0-T2 |
 | V3 | Exact Avalonia 12 Skia lease usage in 12.x docs | Agent | M5-T1 |
 | V4 | ProDataGrid spike (10k rows, inline edit, paste, sort, filter) | Agent | M5-T5 |
 | V5 | KBL/VEC XSD redistribution terms — e-mail prostep ivip | Maintainer | before M11 |
+
+## Design items found while implementing (decide when the task starts)
+
+| # | Item | Owner | When |
+|---|---|---|---|
+| D1 | `Dcad.Sdk` must reference `Dcad.Canvas` (tool/render contributions, M4-T9) — the dependency table now allows it. UI contributions (views, panels, property editors, M5-T13) cannot use Avalonia types inside `Dcad.Sdk`: describe them with Avalonia-free descriptors (id, title, view-model factory) and let `Dcad.App` map them to views, or introduce a separate `Dcad.Sdk.Avalonia` package. | Agent proposes, maintainer decides | M5-T13 |
+| D2 | JSON Schema validation: `JsonSchema.Net` 9.x is banned (OSMF maintenance-fee EULA). Evaluate MIT/Apache alternatives (e.g. NJsonSchema, LateApexEarlySpeed.Json.Schema — licenses not yet verified) or hand-written validation in `Dcad.IO.Project`. Keep schema tests out of runtime code. | Agent | M2-T3 |
+| D3 | Code of Conduct and SECURITY.md name no personal contact address (public repo). Decide the reporting channel (GitHub private vulnerability reporting must be enabled on the repository) before the first public release. | Maintainer | before publishing |
+| D4 | The M0 shell uses hard-coded English strings; externalize to `.resx` (en, vi) in M5-T2. | Agent | M5-T2 |
+| D5 | Git on the dev machine is 2.39.2; the `ocr` code review tool requires >= 2.41. Upgrade Git for Windows. | Maintainer | before using `ocr` |
 
 ## Resolved
 
@@ -41,3 +49,5 @@ None. All questions were decided by the maintainer on 2026-10-18 (see below).
 | 2026-10-18 | Q12 | Face-view direction | Wire side by default, always labelled |
 | 2026-10-18 | Q13 | AWG | Store mm² only; AWG display option in M6, low priority |
 | 2026-10-18 | Q14 | Default locations | `engine_bay, dash, cabin, roof, rear, front_L, front_R, chassis, battery_box` (editable) |
+| 2026-10-18 | V1 | Dev environment | Project-local .NET SDK 10.0.402 in `.dotnet/`; git 2.39.2; no `gh`; Node 24.15 (see D5) |
+| 2026-10-18 | V2 | Helper package licenses | Verified from nuspec files — see docs/08-tech-stack.md section 2. `JsonSchema.Net` banned (see D2); NetArchTest not used (no license declared) |

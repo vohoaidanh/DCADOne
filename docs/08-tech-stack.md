@@ -20,21 +20,38 @@ public domain. **No GPL/LGPL/AGPL, no commercial/"source-available" packages.**
 | Installer/updates | Velopack | latest | MIT | Windows, macOS, Linux ([GitHub](https://github.com/velopack/velopack)) |
 | Interchange (later) | VEC 2.2 / KBL 2.4–2.5 XSD | — | **Unknown — check before redistributing XSDs** | ([eCAD wiki](https://ecad-wiki.prostep.org/specifications/)) |
 
-## 2. To verify in milestone M0 (not yet checked)
+## 2. Verified in M0 (2026-10-18, from NuGet nuspec files)
 
-| Component | Candidate | Check |
-|---|---|---|
-| MVVM | CommunityToolkit.Mvvm | License (expected MIT), Avalonia 12 compatibility |
-| Tests | xUnit (v3), Verify, Avalonia.Headless | Versions; Verify license (expected MIT) |
-| Architecture tests | NetArchTest.Rules or ArchUnitNET | License (MIT / Apache-2.0 expected), .NET 10 support |
-| R-tree | Own implementation (preferred, ~300 LOC) or an external port | License if external |
-| JSON Schema validation | JsonSchema.Net (tests only, not runtime) | License, .NET 10 support |
-| SQLite (library index) | Microsoft.Data.Sqlite | License (expected MIT), native bundle on 3 OS |
-| Mocking (only if needed) | NSubstitute | License (expected BSD) |
+| Package | Version | License | Used for | Status |
+|---|---|---|---|---|
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.1.4 | MIT | UI | in use |
+| Avalonia.Headless.XUnit | 12.1.4 | MIT | UI smoke tests | in use (depends on xunit.v3 3.2.2) |
+| Dock.Avalonia, Dock.Model.Avalonia, Dock.Avalonia.Themes.Fluent | 12.1.0.12 | MIT | Docking | in use |
+| CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM source generators | in use |
+| xunit.v3 | **3.2.2** (pinned, not 4.0.2) | Apache-2.0 | Tests | in use. `Avalonia.Headless.XUnit` 12.1.4 is compiled against 3.2.2; xunit.v3 4.0.2 caused `MissingMethodException` during discovery |
+| Verify.XunitV3 / Verify | 33.3.4 | MIT | Snapshot tests | approved, add in M4 |
+| Microsoft.Data.Sqlite | 10.0.13 | MIT | Library search index (ADR 0011) | approved, add in M9 |
+| ProDataGrid | 12.1.0.6 | MIT | Data grid (ADR 0008) | approved, add in M5 after spike |
+| NSubstitute | 6.2.0 | BSD-3-Clause | Mocking, only if needed | approved |
+| TngTech.ArchUnitNET | 0.13.4 | Apache-2.0 | — | not needed (see below) |
+| Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, coverlet.collector | — | MIT / Apache-2.0 / MIT | VSTest only | **removed**: .NET 10 `dotnet test` runs xunit.v3 on Microsoft.Testing.Platform (`global.json` -> `test.runner`) |
+| NetArchTest.Rules | 1.3.2 | **not declared in nuspec** | — | **not used** |
+| JsonSchema.Net | 9.4.1 | **OSMF EULA (maintenance-fee license)** | — | **banned** — see open-questions D2 for the replacement decision in M2 |
 
-**Banned** (license changed to commercial or controversial): FluentAssertions 8+, MediatR (commercial
-versions), AutoMapper (commercial versions), Moq. Use xUnit `Assert`, plain code, NSubstitute.
-| Local environment | .NET 10 SDK, git, gh on the dev machine | Not checked yet |
+**Architecture tests use no library:** `tests/Dcad.Architecture.Tests` parses the `.csproj` files directly
+(project references, package references, banned and approved packages). This is more reliable than
+inspecting assemblies, because the C# compiler drops unused references.
+
+**Still open (decide when the task starts):** R-tree (own implementation preferred, ~300 LOC); JSON Schema
+validation in tests (see D2).
+
+**Banned** (license changed to commercial / maintenance-fee, or controversial): FluentAssertions,
+MediatR, AutoMapper, Moq, JsonSchema.Net, Avalonia `TreeDataGrid`. Use xUnit `Assert`, plain code, NSubstitute.
+The ban list and the approved-package list are enforced by the architecture tests.
+
+**Local toolchain:** .NET SDK 10.0.402 is installed project-locally in `.dotnet/` by `scripts/install-sdk.*`
+(pinned in `global.json`, `rollForward: latestFeature`). Machine tools seen on the dev machine: git 2.39.2
+(< 2.41 needed by `ocr`), Node 24.15, no global .NET, no `gh`.
 
 ## 3. Risks and mitigations
 
