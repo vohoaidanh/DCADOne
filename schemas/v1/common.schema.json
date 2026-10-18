@@ -1,0 +1,266 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad shared definitions",
+  "definitions": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "partId": {
+      "type": "string",
+      "pattern": "^[a-z0-9._+-]+/[a-z0-9._+-]+$",
+      "description": "manufacturer/mpn, lower case"
+    },
+    "partIds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/partId"
+      }
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "localPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "port",
+        "pin"
+      ],
+      "properties": {
+        "port": {
+          "type": "string"
+        },
+        "pin": {
+          "type": "string"
+        }
+      }
+    },
+    "pinRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device",
+        "port",
+        "pin"
+      ],
+      "properties": {
+        "device": {
+          "$ref": "#/definitions/uuid"
+        },
+        "port": {
+          "type": "string"
+        },
+        "pin": {
+          "type": "string"
+        }
+      }
+    },
+    "ioKind": {
+      "type": "string",
+      "enum": [
+        "digitalIn",
+        "analogInVoltage",
+        "analogInCurrent",
+        "analogInResistive",
+        "frequencyIn",
+        "highSideOut",
+        "lowSideOut",
+        "halfBridgeOut",
+        "pwmOut",
+        "sensorSupply",
+        "sensorGround",
+        "powerIn",
+        "groundIn",
+        "can",
+        "canFd",
+        "lin",
+        "ethernet",
+        "other"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ]
+    },
+    "ext": {
+      "type": "object",
+      "description": "Plugin extension data (ADR 0013): key pluginId.type, any JSON value; unknown keys are preserved.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+      }
+    },
+    "primitive": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "line"
+              ]
+            },
+            "from": {
+              "$ref": "#/definitions/point"
+            },
+            "to": {
+              "$ref": "#/definitions/point"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "points"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "polyline"
+              ]
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/point"
+              }
+            },
+            "closed": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "center",
+            "radius",
+            "startAngleDeg",
+            "sweepAngleDeg"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "arc"
+              ]
+            },
+            "center": {
+              "$ref": "#/definitions/point"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "startAngleDeg": {
+              "type": "number"
+            },
+            "sweepAngleDeg": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "center",
+            "radius"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "circle"
+              ]
+            },
+            "center": {
+              "$ref": "#/definitions/point"
+            },
+            "radius": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "corner1",
+            "corner2"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "rect"
+              ]
+            },
+            "corner1": {
+              "$ref": "#/definitions/point"
+            },
+            "corner2": {
+              "$ref": "#/definitions/point"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "position",
+            "text",
+            "heightMm"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "text"
+              ]
+            },
+            "position": {
+              "$ref": "#/definitions/point"
+            },
+            "text": {
+              "type": "string"
+            },
+            "heightMm": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

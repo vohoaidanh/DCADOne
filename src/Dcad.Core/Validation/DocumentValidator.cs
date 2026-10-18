@@ -4,6 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using Dcad.Core.Collections;
+using Dcad.Core.Commands.Extensions;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Core.Variants;
@@ -69,6 +70,7 @@ public static class DocumentValidator
             CheckNetworks();
             CheckSheets();
             CheckHarnesses();
+            CheckExtensionFiles();
             return _errors
                 .Distinct()
                 .OrderBy(e => e.Subject, StringComparer.Ordinal)
@@ -210,6 +212,14 @@ public static class DocumentValidator
             }
 
             Duplicates(doc.Revisions, r => r.Rev, r => $"revision:{r.Rev}", "REVISION_DUPLICATE", "Revision");
+        }
+
+        private void CheckExtensionFiles()
+        {
+            foreach (var path in doc.ExtFiles.Keys.Where(p => !ExtensionKeys.IsValidFilePath(p)))
+            {
+                Add("EXT_FILE_PATH_INVALID", "Extension file paths are 'pluginId/name.json' (lower case, portable names).", $"ext:{path}");
+            }
         }
 
         private void CheckLocalParts()

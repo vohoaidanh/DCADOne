@@ -50,7 +50,13 @@ command/undo infrastructure. No UI, no IO.
 
 ---
 
-## M2 — Project file IO
+## M2 — Project file IO  ✅ done 2026-10-18 (IO line coverage 98.7 %, branch 94.2 %)
+
+Notes: built-in parts stay in code (`BuiltInParts`, Core needs them); `library/` holds 23 generic sample
+parts (`dcad.base`, CC-BY-SA 4.0). Parts are embedded by every command (`UsedParts.Embed`), not only by
+`AddDevice`. `Ext` was added to HarnessConnector, SymbolInstance, TopologyNode and Segment, and
+`ProjectDocument.ExtFiles` holds `ext/` collections (ADR 0013). Golden files (sample, library) are
+rewritten only with `DCAD_UPDATE_GOLDEN=1`.
 
 | Task | Deliverables | Done when |
 |---|---|---|

@@ -37,14 +37,15 @@ public domain. **No GPL/LGPL/AGPL, no commercial/"source-available" packages.**
 | TngTech.ArchUnitNET | 0.13.4 | Apache-2.0 | — | not needed (see below) |
 | Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, coverlet.collector | — | MIT / Apache-2.0 / MIT | VSTest only | **removed**: .NET 10 `dotnet test` runs xunit.v3 on Microsoft.Testing.Platform (`global.json` -> `test.runner`) |
 | NetArchTest.Rules | 1.3.2 | **not declared in nuspec** | — | **not used** |
-| JsonSchema.Net | 9.4.1 | **OSMF EULA (maintenance-fee license)** | — | **banned** — see open-questions D2 for the replacement decision in M2 |
+| JsonSchema.Net | 9.4.1 | **OSMF EULA (maintenance-fee license)** | — | **banned** — replaced by NJsonSchema in tests (D2) |
+| NJsonSchema | 11.6.1 | MIT (deps: Newtonsoft.Json MIT, Namotion.Reflection MIT) | JSON Schema validation **in tests only** (`schemas/v1`) | in use (M2). Never referenced by runtime code |
+| LateApexEarlySpeed.Json.Schema, Corvus.Json.Validator | 4.2.2, 5.7.9 | BSD-3-Clause, Apache-2.0 | — | not chosen in M2: latest releases younger than two weeks; Corvus pulls a large code-generation tree |
 
 **Architecture tests use no library:** `tests/Dcad.Architecture.Tests` parses the `.csproj` files directly
 (project references, package references, banned and approved packages). This is more reliable than
 inspecting assemblies, because the C# compiler drops unused references.
 
-**Still open (decide when the task starts):** R-tree (own implementation preferred, ~300 LOC); JSON Schema
-validation in tests (see D2).
+**Still open (decide when the task starts):** R-tree (own implementation preferred, ~300 LOC).
 
 **Banned** (license changed to commercial / maintenance-fee, or controversial): FluentAssertions,
 MediatR, AutoMapper, Moq, JsonSchema.Net, Avalonia `TreeDataGrid`. Use xUnit `Assert`, plain code, NSubstitute.

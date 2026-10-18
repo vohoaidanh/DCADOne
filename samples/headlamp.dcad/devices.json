@@ -1,0 +1,174 @@
+{
+  "formatVersion": 1,
+  "devices": [
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000002",
+      "tag": "A1",
+      "part": "generic/fuse-relay-box-small",
+      "description": "Front fuse and relay box",
+      "location": "engine_bay",
+      "harnessConnectors": [
+        {
+          "port": "BAT",
+          "tag": "A1.BAT",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000002"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000006",
+      "tag": "E1",
+      "part": "generic/lamp-h7-12v-55w",
+      "description": "Headlamp left",
+      "location": "front_L",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "E1.X1",
+          "housing": "generic/housing-2way-f",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000004"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000007",
+      "tag": "E2",
+      "part": "generic/lamp-h7-12v-55w",
+      "description": "Headlamp right",
+      "location": "front_R",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "E2.X1",
+          "housing": "generic/housing-2way-f",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000005"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000003",
+      "tag": "F1",
+      "part": "generic/fuse-ato-10a",
+      "description": "Headlamp fuse",
+      "location": "engine_bay",
+      "parent": "0192f7c4-0001-7000-8000-000000000002",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "F1.P",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000002"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000001",
+      "tag": "G1",
+      "part": "generic/battery-12v-60ah",
+      "description": "Battery",
+      "location": "battery_box",
+      "harnessConnectors": [
+        {
+          "port": "NEG",
+          "tag": "G1.NEG",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000001"
+        },
+        {
+          "port": "POS",
+          "tag": "G1.POS",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000009",
+      "tag": "GP1",
+      "part": "dcad/ground-point",
+      "description": "Body ground front",
+      "location": "engine_bay",
+      "dynamicPins": 4,
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "GP1.P",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000006"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000004",
+      "tag": "K1",
+      "part": "generic/micro-relay-5pin",
+      "description": "Headlamp relay",
+      "location": "engine_bay",
+      "parent": "0192f7c4-0001-7000-8000-000000000002",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "K1.P",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000002"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000005",
+      "tag": "S1",
+      "part": "generic/switch-headlamp",
+      "description": "Headlamp switch",
+      "location": "dash",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "S1.X1",
+          "housing": "generic/housing-4way-f",
+          "harness": "0192f7c4-0006-7000-8000-000000000002",
+          "node": "0192f7c4-0008-7000-8000-000000000010"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000008",
+      "tag": "SP1",
+      "part": "dcad/splice",
+      "description": "Headlamp splice",
+      "location": "engine_bay",
+      "dynamicPins": 3,
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "SP1.P",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000008"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c4-0001-7000-8000-000000000010",
+      "tag": "X10",
+      "part": "dcad/inline-connector",
+      "description": "Inline front/dash",
+      "dynamicPins": 2,
+      "harnessConnectors": [
+        {
+          "port": "F",
+          "tag": "X10.F",
+          "harness": "0192f7c4-0006-7000-8000-000000000002",
+          "node": "0192f7c4-0008-7000-8000-000000000009"
+        },
+        {
+          "port": "M",
+          "tag": "X10.M",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000007"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Dcad.Core;
+
+namespace Dcad.IO.Project.Dto;
+
+// File-format types (docs/05-file-format.md). Property names become camelCase JSON names; null means "omitted"
+// and maps to the model default. Declaration order is the written property order.
+
+internal sealed class PointDto
+{
+    public required double X { get; set; }
+
+    public required double Y { get; set; }
+}
+
+internal sealed class LocalPinDto
+{
+    public required string Port { get; set; }
+
+    public required string Pin { get; set; }
+}
+
+internal sealed class PinRefDto
+{
+    public required Guid Device { get; set; }
+
+    public required string Port { get; set; }
+
+    public required string Pin { get; set; }
+}
+
+/// <summary>Root of every file: the format version comes first.</summary>
+internal abstract class FileDto
+{
+    [JsonPropertyOrder(-1)]
+    public required int FormatVersion { get; set; }
+}
+
+/// <summary>Extension data of one entity: <c>pluginId.type</c> → any JSON value.</summary>
+internal sealed class ExtDto : SortedDictionary<string, JsonElement>
+{
+    public ExtDto()
+        : base(StringComparer.Ordinal)
+    {
+    }
+}
+
+/// <summary>Primitive graphics of symbols, face views and outlines (mm, local coordinates).</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
+[JsonDerivedType(typeof(LineDto), "line")]
+[JsonDerivedType(typeof(PolylineDto), "polyline")]
+[JsonDerivedType(typeof(ArcDto), "arc")]
+[JsonDerivedType(typeof(CircleDto), "circle")]
+[JsonDerivedType(typeof(RectangleDto), "rect")]
+[JsonDerivedType(typeof(TextPrimitiveDto), "text")]
+internal abstract class PrimitiveDto;
+
+internal sealed class LineDto : PrimitiveDto
+{
+    public required PointDto From { get; set; }
+
+    public required PointDto To { get; set; }
+}
+
+internal sealed class PolylineDto : PrimitiveDto
+{
+    public required List<PointDto> Points { get; set; }
+
+    public bool? Closed { get; set; }
+}
+
+internal sealed class ArcDto : PrimitiveDto
+{
+    public required PointDto Center { get; set; }
+
+    public required double Radius { get; set; }
+
+    public required double StartAngleDeg { get; set; }
+
+    public required double SweepAngleDeg { get; set; }
+}
+
+internal sealed class CircleDto : PrimitiveDto
+{
+    public required PointDto Center { get; set; }
+
+    public required double Radius { get; set; }
+}
+
+internal sealed class RectangleDto : PrimitiveDto
+{
+    public required PointDto Corner1 { get; set; }
+
+    public required PointDto Corner2 { get; set; }
+}
+
+internal sealed class TextPrimitiveDto : PrimitiveDto
+{
+    public required PointDto Position { get; set; }
+
+    public required string Text { get; set; }
+
+    public required double HeightMm { get; set; }
+}
+
+internal sealed class PartIdList : List<PartId>;

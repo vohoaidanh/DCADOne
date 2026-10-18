@@ -110,7 +110,13 @@ no SymbolDef or the user asks for a pin subset.
 ### ProjectDocument (root)
 `Meta {Name, Description, Author, CreatedAt, FormatVersion}`, `Settings`, `Locations`, `ColorTable`,
 `Devices`, `Wires`, `Cables`, `Networks`, `Sheets`, `SheetTemplates`, `Harnesses`, `Topologies`, `Options`, `Configurations`,
-`Revisions`, `LocalParts` (custom parts + embedded copies of library parts, ADR 0012).
+`Revisions`, `LocalParts` (custom parts + embedded copies of library parts, ADR 0012), `ExtFiles`
+(plugin-owned collections stored under `ext/`, ADR 0013: path `pluginId/name.json` → JSON).
+
+Part embedding (ADR 0012): after every successful command, each part the document references
+(device part, connector housing, cavity terminal/seal, wire type, cable part, node part, protection
+part) that is neither local nor built in is copied from the command's part catalog into `LocalParts`
+(`UsedParts.Embed`). Existing local copies are never replaced; updates from a library are explicit.
 
 ### ProjectSettings
 | Field | Default |
@@ -298,3 +304,6 @@ Members are normally inferred from nets connected to `Can`/`Lin` channels and co
 
 ### 9.6 Extension data (ADR 0013)
 Every entity has `Ext`: map `<pluginId>.<type>` → JSON value with `schemaVersion`. Unknown keys are preserved.
+In the model the value is stored as compact JSON text. Entities with `Ext`: Device, HarnessConnector, Wire,
+Cable, BusNetwork, Sheet, SymbolInstance, Harness, TopologyNode, Segment, Part. Plugin-owned collections:
+`ProjectDocument.ExtFiles` (validated by `ExtensionKeys.IsValidFilePath`).

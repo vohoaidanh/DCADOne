@@ -8,8 +8,9 @@ using Dcad.Core.Validation;
 namespace Dcad.Core.Commands;
 
 /// <summary>
-/// Base of all built-in commands: <see cref="Execute"/> performs the change (and its cascades), then the
-/// result is rejected if it introduces any new invariant violation (<see cref="DocumentValidator"/>).
+/// Base of all built-in commands: <see cref="Execute"/> performs the change (and its cascades), library parts
+/// the result uses are embedded (<see cref="UsedParts.Embed"/>), then the result is rejected if it introduces
+/// any new invariant violation (<see cref="DocumentValidator"/>).
 /// </summary>
 public abstract record DocumentCommand : IDocumentCommand
 {
@@ -25,8 +26,9 @@ public abstract record DocumentCommand : IDocumentCommand
             return result;
         }
 
-        var introduced = DocumentValidator.IntroducedErrors(document, result.Document, context.Parts);
-        return introduced.Count == 0 ? result : CommandResult.Failure(introduced);
+        var after = UsedParts.Embed(result.Document, context.Parts);
+        var introduced = DocumentValidator.IntroducedErrors(document, after, context.Parts);
+        return introduced.Count == 0 ? CommandResult.Success(after) : CommandResult.Failure(introduced);
     }
 
     /// <summary>Performs the change without validating the result.</summary>

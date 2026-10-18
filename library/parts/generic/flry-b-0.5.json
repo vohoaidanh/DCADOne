@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "id": "generic/flry-b-0.5",
+  "manufacturer": "Generic",
+  "mpn": "flry-b-0.5",
+  "description": "FLRY-B 0.5 mm², thin wall, PVC",
+  "category": "wireType",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "wireType": {
+    "csaMm2": 0.5,
+    "outerDiaMm": 1.6,
+    "standard": "ISO 6722-1",
+    "designation": "FLRY-B 0.5",
+    "tempClass": "T3"
+  }
+}

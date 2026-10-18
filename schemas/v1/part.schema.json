@@ -1,0 +1,561 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad part (project parts/<mfr>/<mpn>.json and library parts)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "id",
+    "manufacturer",
+    "mpn",
+    "category",
+    "completeness",
+    "revision"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "id": {
+      "$ref": "common.schema.json#/definitions/partId"
+    },
+    "manufacturer": {
+      "type": "string"
+    },
+    "mpn": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "ecu",
+        "controller",
+        "relay",
+        "fuse",
+        "switch",
+        "lamp",
+        "motor",
+        "sensor",
+        "battery",
+        "actuator",
+        "connectorHousing",
+        "terminal",
+        "seal",
+        "wireType",
+        "cable",
+        "splice",
+        "groundPoint",
+        "inlineConnector",
+        "fuseRelayBox",
+        "generic"
+      ]
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "connector",
+              "stud",
+              "blade",
+              "solder",
+              "flyingLead"
+            ]
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "function": {
+                  "type": "string",
+                  "enum": [
+                    "signal",
+                    "power",
+                    "ground",
+                    "canH",
+                    "canL",
+                    "linBus",
+                    "shield",
+                    "notConnected",
+                    "other"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "passive",
+                    "in",
+                    "out",
+                    "bidir"
+                  ]
+                },
+                "maxCurrentA": {
+                  "type": "number"
+                },
+                "recommendedCsaMm2": {
+                  "type": "number"
+                },
+                "io": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "$ref": "common.schema.json#/definitions/ioKind"
+                    },
+                    "altKinds": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/definitions/ioKind"
+                      }
+                    },
+                    "maxCurrentA": {
+                      "type": "number"
+                    },
+                    "peakCurrentA": {
+                      "type": "number"
+                    },
+                    "pwmMaxHz": {
+                      "type": "number"
+                    },
+                    "rangeMin": {
+                      "type": "number"
+                    },
+                    "rangeMax": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "dynamic": {
+            "type": "boolean"
+          },
+          "mating": {
+            "$ref": "common.schema.json#/definitions/partIds"
+          }
+        }
+      }
+    },
+    "internalLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "b",
+          "kind"
+        ],
+        "properties": {
+          "a": {
+            "$ref": "common.schema.json#/definitions/localPin"
+          },
+          "b": {
+            "$ref": "common.schema.json#/definitions/localPin"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "short",
+              "fuse",
+              "coil",
+              "contactNO",
+              "contactNC",
+              "load",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "dynamicLinks": {
+      "type": "string",
+      "enum": [
+        "none",
+        "shortWithinPort",
+        "shortAcrossPortsByIndex"
+      ]
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "graphics": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/primitive"
+            }
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "port",
+                "pin",
+                "position",
+                "outward"
+              ],
+              "properties": {
+                "port": {
+                  "type": "string"
+                },
+                "pin": {
+                  "type": "string"
+                },
+                "position": {
+                  "$ref": "common.schema.json#/definitions/point"
+                },
+                "outward": {
+                  "$ref": "common.schema.json#/definitions/direction"
+                }
+              }
+            }
+          },
+          "partial": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "importedAt": {
+          "$ref": "common.schema.json#/definitions/dateTime"
+        },
+        "license": {
+          "type": "string"
+        }
+      }
+    },
+    "completeness": {
+      "type": "string",
+      "enum": [
+        "stub",
+        "partial",
+        "complete",
+        "verified"
+      ]
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "sourceLibrary": {
+      "type": "string",
+      "description": "Library the project copy came from (project copies only, ADR 0012)."
+    },
+    "housing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "cavities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "terminals": {
+                "$ref": "common.schema.json#/definitions/partIds"
+              },
+              "position": {
+                "$ref": "common.schema.json#/definitions/point"
+              },
+              "sizeMm": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "gender": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "male",
+            "female"
+          ]
+        },
+        "sealed": {
+          "type": "boolean"
+        },
+        "mating": {
+          "$ref": "common.schema.json#/definitions/partIds"
+        },
+        "faceOutline": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/primitive"
+          }
+        },
+        "faceView": {
+          "type": "string",
+          "enum": [
+            "wireSide",
+            "matingSide"
+          ]
+        },
+        "cavityPlug": {
+          "$ref": "common.schema.json#/definitions/partId"
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "csaMinMm2",
+        "csaMaxMm2"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "pin",
+            "socket",
+            "blade",
+            "ring",
+            "fork",
+            "ferrule",
+            "other"
+          ]
+        },
+        "csaMinMm2": {
+          "type": "number"
+        },
+        "csaMaxMm2": {
+          "type": "number"
+        },
+        "insulationDiaMinMm": {
+          "type": "number"
+        },
+        "insulationDiaMaxMm": {
+          "type": "number"
+        },
+        "stripLengthMm": {
+          "type": "number"
+        },
+        "studSize": {
+          "type": "string"
+        },
+        "seals": {
+          "$ref": "common.schema.json#/definitions/partIds"
+        }
+      }
+    },
+    "seal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wireDiaMinMm",
+        "wireDiaMaxMm"
+      ],
+      "properties": {
+        "wireDiaMinMm": {
+          "type": "number"
+        },
+        "wireDiaMaxMm": {
+          "type": "number"
+        }
+      }
+    },
+    "wireType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "csaMm2",
+        "outerDiaMm"
+      ],
+      "properties": {
+        "csaMm2": {
+          "type": "number"
+        },
+        "awg": {
+          "type": "integer"
+        },
+        "outerDiaMm": {
+          "type": "number"
+        },
+        "standard": {
+          "type": "string"
+        },
+        "designation": {
+          "type": "string"
+        },
+        "tempClass": {
+          "type": "string"
+        }
+      }
+    },
+    "cable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "cores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "color",
+              "csaMm2"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "color": {
+                "type": "string"
+              },
+              "csaMm2": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "shielded": {
+          "type": "boolean"
+        },
+        "outerDiaMm": {
+          "type": "number"
+        },
+        "twistedPairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "a",
+              "b"
+            ],
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "mechanical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "widthMm": {
+          "type": "number"
+        },
+        "heightMm": {
+          "type": "number"
+        },
+        "depthMm": {
+          "type": "number"
+        },
+        "mounting": {
+          "type": "string",
+          "enum": [
+            "none",
+            "din35",
+            "screw",
+            "panel",
+            "clip"
+          ]
+        },
+        "frontView": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/primitive"
+          }
+        },
+        "mountingHoles": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/point"
+          }
+        },
+        "cutout": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/primitive"
+          }
+        }
+      }
+    },
+    "ext": {
+      "$ref": "common.schema.json#/definitions/ext"
+    }
+  }
+}

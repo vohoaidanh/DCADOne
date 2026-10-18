@@ -1,0 +1,169 @@
+{
+  "formatVersion": 1,
+  "id": "generic/micro-relay-5pin",
+  "manufacturer": "Generic",
+  "mpn": "micro-relay-5pin",
+  "description": "Micro relay ISO 280, 12 V, changeover",
+  "category": "relay",
+  "attributes": {
+    "coilVoltage": "12 V",
+    "contactRating": "20 A"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "30",
+          "name": "Common",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "85",
+          "name": "Coil -"
+        },
+        {
+          "id": "86",
+          "name": "Coil +"
+        },
+        {
+          "id": "87",
+          "name": "Normally open",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "87a",
+          "name": "Normally closed",
+          "maxCurrentA": 10
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "85"
+      },
+      "b": {
+        "port": "P",
+        "pin": "86"
+      },
+      "kind": "coil"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "87"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "87a"
+      },
+      "kind": "contactNC"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "coil",
+      "graphics": [
+        {
+          "kind": "rect",
+          "corner1": {
+            "x": -5,
+            "y": -2.5
+          },
+          "corner2": {
+            "x": 5,
+            "y": 2.5
+          }
+        }
+      ],
+      "pins": [
+        {
+          "port": "P",
+          "pin": "86",
+          "position": {
+            "x": 0,
+            "y": 5
+          },
+          "outward": "up"
+        },
+        {
+          "port": "P",
+          "pin": "85",
+          "position": {
+            "x": 0,
+            "y": -5
+          },
+          "outward": "down"
+        }
+      ],
+      "partial": true
+    },
+    {
+      "id": "contact",
+      "graphics": [
+        {
+          "kind": "line",
+          "from": {
+            "x": 0,
+            "y": -2.5
+          },
+          "to": {
+            "x": 4,
+            "y": 2.5
+          }
+        }
+      ],
+      "pins": [
+        {
+          "port": "P",
+          "pin": "30",
+          "position": {
+            "x": 0,
+            "y": -5
+          },
+          "outward": "down"
+        },
+        {
+          "port": "P",
+          "pin": "87",
+          "position": {
+            "x": 5,
+            "y": 5
+          },
+          "outward": "up"
+        },
+        {
+          "port": "P",
+          "pin": "87a",
+          "position": {
+            "x": -5,
+            "y": 5
+          },
+          "outward": "up"
+        }
+      ],
+      "partial": true
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

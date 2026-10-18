@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad wires.json (sorted by number, then id)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "wires"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "wires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "number",
+          "a",
+          "b",
+          "csaMm2",
+          "color"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "numberLocked": {
+            "type": "boolean"
+          },
+          "a": {
+            "$ref": "common.schema.json#/definitions/pinRef"
+          },
+          "b": {
+            "$ref": "common.schema.json#/definitions/pinRef"
+          },
+          "csaMm2": {
+            "type": "number"
+          },
+          "color": {
+            "type": "string"
+          },
+          "wireType": {
+            "$ref": "common.schema.json#/definitions/partId"
+          },
+          "signal": {
+            "type": "string"
+          },
+          "harness": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "twistGroup": {
+            "type": "string"
+          },
+          "shieldGroup": {
+            "type": "string"
+          },
+          "cable": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "core": {
+            "type": "string"
+          },
+          "route": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/uuid"
+            }
+          },
+          "lengthOverrideMm": {
+            "type": "number"
+          },
+          "marker": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
+          }
+        }
+      }
+    }
+  }
+}

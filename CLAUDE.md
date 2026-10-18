@@ -39,5 +39,8 @@ dotnet run --project src/Dcad.App
 
 ## Status
 
-M0 and **M1 (core model, commands, undo, validator) implemented 2026-10-18**. Next: milestone **M2 — Project file IO**.
+M0, M1 (core model, commands, undo, validator) and **M2 (project file IO, library store, sample project) implemented
+2026-10-18**. Next: milestone **M3 — Engine: connectivity, numbering, cross-refs, DRC framework**.
+File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
+change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.

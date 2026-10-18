@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad cables.json (sorted by tag, then id)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "cables"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "cables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tag",
+          "part"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "part": {
+            "$ref": "common.schema.json#/definitions/partId"
+          },
+          "cores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "core",
+                "wire"
+              ],
+              "properties": {
+                "core": {
+                  "type": "string"
+                },
+                "wire": {
+                  "$ref": "common.schema.json#/definitions/uuid"
+                }
+              }
+            }
+          },
+          "shieldA": {
+            "$ref": "common.schema.json#/definitions/pinRef"
+          },
+          "shieldB": {
+            "$ref": "common.schema.json#/definitions/pinRef"
+          },
+          "harness": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
+          }
+        }
+      }
+    }
+  }
+}

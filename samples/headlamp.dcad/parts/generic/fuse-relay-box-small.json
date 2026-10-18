@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "id": "generic/fuse-relay-box-small",
+  "manufacturer": "Generic",
+  "mpn": "fuse-relay-box-small",
+  "description": "Small fuse and relay box (fuses and relays are child devices)",
+  "category": "fuseRelayBox",
+  "ports": [
+    {
+      "id": "BAT",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Battery feed",
+          "function": "power",
+          "direction": "in",
+          "maxCurrentA": 60
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

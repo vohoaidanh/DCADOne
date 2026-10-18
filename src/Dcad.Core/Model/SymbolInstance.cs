@@ -24,4 +24,7 @@ public sealed record SymbolInstance
     public Rotation Rotation { get; init; }
 
     public bool Mirrored { get; init; }
+
+    /// <summary>Plugin extension data keyed by <c>pluginId.type</c>, values are compact JSON (ADR 0013).</summary>
+    public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }

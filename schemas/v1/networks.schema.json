@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad networks.json (sorted by name, then id)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "networks"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "networks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "can",
+              "canFd",
+              "lin",
+              "ethernet"
+            ]
+          },
+          "bitrateKbps": {
+            "type": "integer"
+          },
+          "dataBitrateKbps": {
+            "type": "integer"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "device",
+                "high"
+              ],
+              "properties": {
+                "device": {
+                  "$ref": "common.schema.json#/definitions/uuid"
+                },
+                "high": {
+                  "$ref": "common.schema.json#/definitions/localPin"
+                },
+                "low": {
+                  "$ref": "common.schema.json#/definitions/localPin"
+                }
+              }
+            }
+          },
+          "terminations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "resistanceOhm"
+              ],
+              "properties": {
+                "device": {
+                  "$ref": "common.schema.json#/definitions/uuid"
+                },
+                "resistanceOhm": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "maxStubLengthMm": {
+            "type": "number"
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
+          }
+        }
+      }
+    }
+  }
+}

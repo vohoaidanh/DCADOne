@@ -1,0 +1,155 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad harnesses/<harness-id>.json (harness with its topology)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "id",
+    "tag",
+    "topology"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "id": {
+      "$ref": "common.schema.json#/definitions/uuid"
+    },
+    "tag": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "partNumber": {
+      "type": "string"
+    },
+    "variant": {
+      "type": "string"
+    },
+    "topology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/uuid"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "position"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "branch",
+                  "connector",
+                  "splice",
+                  "grommet",
+                  "fixing",
+                  "ground",
+                  "label"
+                ]
+              },
+              "position": {
+                "$ref": "common.schema.json#/definitions/point"
+              },
+              "part": {
+                "$ref": "common.schema.json#/definitions/partId"
+              },
+              "ext": {
+                "$ref": "common.schema.json#/definitions/ext"
+              }
+            }
+          }
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "nodeA",
+              "nodeB",
+              "lengthMm"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/definitions/uuid"
+              },
+              "nodeA": {
+                "$ref": "common.schema.json#/definitions/uuid"
+              },
+              "nodeB": {
+                "$ref": "common.schema.json#/definitions/uuid"
+              },
+              "lengthMm": {
+                "type": "number"
+              },
+              "toleranceMm": {
+                "type": "number"
+              },
+              "protections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "tape",
+                        "conduit",
+                        "sleeve"
+                      ]
+                    },
+                    "part": {
+                      "$ref": "common.schema.json#/definitions/partId"
+                    },
+                    "coverage": {
+                      "type": "string"
+                    },
+                    "startOffsetMm": {
+                      "type": "number"
+                    },
+                    "endOffsetMm": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "ext": {
+                "$ref": "common.schema.json#/definitions/ext"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ext": {
+      "$ref": "common.schema.json#/definitions/ext"
+    }
+  }
+}

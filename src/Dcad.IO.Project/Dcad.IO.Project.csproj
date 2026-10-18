@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dcad.IO.Project.Tests" />
+  </ItemGroup>
 </Project>

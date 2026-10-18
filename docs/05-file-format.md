@@ -1,6 +1,8 @@
 # 05 — Project File Format v1
 
 License of this specification: CC-BY 4.0. See ADR 0004.
+Implemented in `Dcad.IO.Project` (M2). JSON Schemas: [`schemas/v1`](../schemas/v1). Reference project:
+[`samples/headlamp.dcad`](../samples/headlamp.dcad).
 
 ## 1. Layout
 
@@ -8,59 +10,91 @@ A project is a **folder** with the extension `.dcad`:
 
 ```
 MyBus.dcad/
-├─ project.json            # meta, settings, options, configurations
-├─ devices.json            # all devices (sorted by tag)
+├─ project.json            # meta, settings, locations, colors, sheet templates, options, configurations, revisions
+├─ devices.json            # all devices (sorted by tag, then id)
 ├─ wires.json              # all wires (sorted by number, then id)
-├─ cables.json             # multi-core cables (sorted by tag)
-├─ networks.json           # CAN/LIN/Ethernet networks (sorted by name)
+├─ cables.json             # multi-core cables (sorted by tag, then id)
+├─ networks.json           # CAN/LIN/Ethernet networks (sorted by name, then id)
 ├─ ext/<plugin-id>/        # plugin-owned collections (ADR 0013), preserved even if plugin is missing
 ├─ sheets/
 │  └─ <sheet-id>.json      # one file per sheet, named by stable id (number/title inside)
 ├─ harnesses/
-│  └─ <harness-id>.json    # harness + its topology, named by stable id
+│  └─ <harness-id>.json    # harness + its own topology, named by stable id
 ├─ parts/                  # custom parts + embedded copies of used library parts (ADR 0012)
 │  └─ <mfr-slug>/<mpn-slug>.json
+├─ .gitignore              # generated once if missing; never overwritten
 ├─ .autosave/              # autosave snapshots (ignored by git)
-└─ .backup/                # last K saved versions (ignored by git)
+├─ .backup/<id>/           # previous saved versions, newest K kept (ignored by git)
+└─ .saving                 # exists only while a save replaces files (ignored by git)
 ```
 
 Files are named by **stable ids**, not by tags/titles, so renaming a sheet or harness never
-renames files (clean git history). A generated `.gitignore` excludes `.autosave/` and `.backup/`.
+renames files (clean git history). `project.json` is required; the other top-level files may be
+missing (= empty). Files dcad does not own (a `README.md`, notes in a sub folder, non-JSON files
+under `ext/`) are never modified or deleted; the loader reports them as ignored.
+
+Part file names: `<mfr-slug>/<mpn-slug>` are the two halves of the part id. A half that Windows
+cannot store (`nul`, `com1.x`, a leading or trailing dot) is wrapped in `~` (`~nul~`); part ids never
+contain `~`, so the mapping stays one-to-one. The file name is not authoritative: the `id` inside is.
+
+Plugin files: `ext/<plugin-id>/<name>.json` (sub folders allowed), lower case `[a-z0-9._-]`,
+portable names only; each holds any JSON value.
 
 Why a folder: smaller diffs and fewer merge conflicts. A zipped single-file variant (`.dcadz`)
 may be added later for e-mailing.
 
 ## 2. Serialization rules (deterministic)
 
-- UTF-8, no BOM, LF line endings, 2-space indent, trailing newline.
-- Property names `camelCase`; enums as `camelCase` strings.
+- UTF-8, no BOM, LF line endings, 2-space indent, one trailing newline.
+- Property names `camelCase`; enums as `camelCase` strings (`contactNO`, `highSideOut`).
 - Collections sorted by a stable key (stated per file) so re-saving an unchanged project yields
-  byte-identical files.
-- Numbers: invariant culture; lengths rounded to 1e-4 mm on write.
-- Omit null/default values.
-- Every file starts with `"formatVersion": 1`.
-- Entities may contain `"ext": { "<pluginId>.<type>": { "schemaVersion": n, ... } }`. Unknown `ext`
-  keys and unknown `ext/` folders are kept and re-written deterministically (never dropped).
-- Writing is atomic: write to temp files, then replace (never leave a half-written project).
+  byte-identical files. Lists whose order means something keep it (pins of a port, members of a
+  network, revisions).
+- Numbers: invariant culture, shortest round-trip form; every non-integer number dcad writes is
+  rounded to 4 decimals (1e-4 mm). NaN and infinities are refused. Plugin data is not rounded.
+- Instants: ISO 8601 in UTC with `Z` (`2026-10-18T00:00:00Z`); any ISO 8601 offset is read.
+- Colors: `#RRGGBB` (upper-case hex). Rotation: degrees counter-clockwise (`90`, `180`, `270`).
+- **Values equal to the model default are omitted** (empty strings and lists, `false`, default enum
+  values, default numbers such as `bitrateKbps: 500`). Defaults are therefore part of the format:
+  changing one requires a new `formatVersion` and a migration.
+- Every dcad file starts with `"formatVersion": 1`. Plugin files under `ext/` have no format version
+  of their own.
+- Entities may contain `"ext": { "<pluginId>.<type>": <any JSON> }` (each value should carry its own
+  `schemaVersion`). Entities with `ext`: device, harness connector, wire, cable, network, sheet,
+  symbol, harness, topology node, segment, part. Unknown `ext` keys and `ext/` files are kept and
+  re-written deterministically (never dropped).
+- Polymorphic values carry `"kind"` (wire graphic anchors: `pin`, `offSheet`; primitives: `line`,
+  `polyline`, `arc`, `circle`, `rect`, `text`). The reader accepts `kind` in any position.
 
-## 3. Examples (synthetic)
+## 3. Reading (untrusted input)
 
-`project.json`
+The reader is strict and reports the file, the JSON path and the line of the first problem:
+syntax errors, comments, trailing commas, duplicate properties, unknown properties, missing
+required properties, `null` where a value is required, wrong types, unknown enum values, invalid
+ids, duplicate ids (in a file or across `sheets/`, `harnesses/`, `parts/` files), files over 64 MiB.
+Links (symlinks/junctions) inside the project folder are refused.
+
+Model invariants (`DocumentValidator`) are **not** load errors: the project opens and the
+violations are listed as issues, so the user can repair it with normal commands.
+
+## 4. Examples (from `samples/headlamp.dcad`)
+
+`project.json` (start; nested objects shortened)
 ```json
 {
   "formatVersion": 1,
-  "meta": { "name": "Demo headlamp circuit", "author": "dcad", "createdAt": "2026-10-18T00:00:00Z" },
-  "settings": {
-    "colorCodeSystem": "din",
-    "wireNumbering": { "scheme": "sequential", "start": 1000 },
-    "defaultWireEndAllowanceMm": 30,
-    "bundleFactor": 1.25,
-    "defaultSheetTemplateId": "A3-landscape"
+  "meta": {
+    "name": "Headlamp circuit (sample)",
+    "description": "Low beam with relay, switch on the dash and an inline connector.",
+    "author": "dcad contributors",
+    "createdAt": "2026-10-18T00:00:00Z"
   },
-  "options": [ { "code": "LED", "description": "LED headlamps" } ],
-  "configurations": [ { "name": "Base", "options": [] }, { "name": "Premium", "options": ["LED"] } ]
+  "locations": [
+    { "code": "battery_box", "name": "Battery box", "harness": "0192f7c4-0006-7000-8000-000000000001" }
+  ]
 }
 ```
+`settings` is omitted when all settings have their defaults.
 
 `devices.json`
 ```json
@@ -68,19 +102,26 @@ may be added later for e-mailing.
   "formatVersion": 1,
   "devices": [
     {
-      "id": "0192f7c4-0000-7000-8000-000000000001",
-      "tag": "K3",
-      "part": "bosch/0332019150",
-      "description": "Headlamp relay",
-      "location": "engine_bay",
-      "parent": "0192f7c4-0000-7000-8000-000000000002",
+      "id": "0192f7c4-0001-7000-8000-000000000006",
+      "tag": "E1",
+      "part": "generic/lamp-h7-12v-55w",
+      "description": "Headlamp left",
+      "location": "front_L",
       "harnessConnectors": [
-        { "id": "0192f7c4-0000-7000-8000-0000000000a1", "port": "P", "tag": "K3.P", "housing": "te/1-1418479-1" }
+        {
+          "port": "X1",
+          "tag": "E1.X1",
+          "housing": "generic/housing-2way-f",
+          "harness": "0192f7c4-0006-7000-8000-000000000001",
+          "node": "0192f7c4-0008-7000-8000-000000000004"
+        }
       ]
     }
   ]
 }
 ```
+A harness connector is identified by its device and `port`; `cavities` map a pin to a cavity,
+terminal and seal.
 
 `wires.json`
 ```json
@@ -88,31 +129,76 @@ may be added later for e-mailing.
   "formatVersion": 1,
   "wires": [
     {
-      "id": "0192f7c4-0000-7000-8000-000000000101",
-      "number": "1023",
-      "a": { "device": "0192f7c4-0000-7000-8000-000000000001", "port": "P", "pin": "87" },
-      "b": { "device": "0192f7c4-0000-7000-8000-000000000003", "port": "X1", "pin": "1" },
+      "id": "0192f7c4-0002-7000-8000-000000000009",
+      "number": "1009",
+      "a": { "device": "0192f7c4-0001-7000-8000-000000000004", "port": "P", "pin": "87" },
+      "b": { "device": "0192f7c4-0001-7000-8000-000000000008", "port": "P", "pin": "1" },
       "csaMm2": 1.5,
       "color": "YE",
-      "signal": "HEADLAMP_L"
+      "wireType": "generic/flry-b-1.5",
+      "signal": "HEADLAMP"
     }
   ]
 }
 ```
 
 Sheet files contain symbol instances, wire graphics (vertices only; endpoints come from anchors),
-labels, texts and free graphics, sorted by id.
+labels and texts, each sorted by id:
+```json
+{
+  "id": "0192f7c4-0004-7000-8000-000000000004",
+  "wire": "0192f7c4-0002-7000-8000-000000000009",
+  "start": { "kind": "offSheet", "position": { "x": 20, "y": 150 }, "direction": "left" },
+  "end": { "kind": "pin", "symbol": "0192f7c4-0005-7000-8000-000000000007", "port": "P", "pin": "1" }
+}
+```
 
-## 4. Versioning and migration
+Harness files contain the harness and its topology (`nodes`, `segments` with `lengthMm` and
+`protections`). In v1 every harness owns exactly one topology.
 
-- `formatVersion` is an integer, incremented on any breaking change.
-- `Dcad.IO.Project` contains `IMigration { int From; int To; JsonNode Migrate(JsonNode) }` steps.
-  Opening an older project runs migrations in memory; saving writes the current version.
-  Opening a newer version than supported → refuse with a clear message (no partial read).
-- JSON Schemas live in `schemas/v1/*.schema.json` and are validated in tests.
+## 5. Saving
 
-## 5. Library files
+1. Serialize the whole document; compare with the files on disk. Nothing changed → nothing is written.
+2. Write every changed file as `<name>.tmp` and flush it to disk. A failure here leaves the
+   project untouched (temporary files are removed or ignored).
+3. Copy the files being replaced to `.backup/<UTC timestamp>/` (written as `.partial`, then renamed,
+   so a backup is either complete or ignored). Keep the newest K (default 5).
+4. Create `.saving` (content: the backup id), replace the files, delete files of removed entities
+   (only files dcad owns), then delete `.saving`.
 
-One JSON file per part, path `<manufacturer-slug>/<mpn-slug>.json`, same `Part` schema as
-[04-domain-model.md](04-domain-model.md). Library roots resolve in priority order:
-**project `parts/` > user/company libraries > bundled base library**.
+On load, an existing `.saving` means a save was interrupted while replacing files: the project
+may mix two versions. The loader reports it (`SAVE_INTERRUPTED`) with the backup id;
+**Restore backup** makes the files equal to that backup (backing up the current state first).
+Saving into a folder that is neither empty nor a dcad project is refused.
+
+## 6. Versioning and migration
+
+- `formatVersion` is an integer, incremented on any breaking change (including a changed default).
+- All dcad files of a project must have the same `formatVersion`.
+- `Dcad.IO.Project.Migrations` contains `IMigration { int FromVersion; int ToVersion;
+  void Apply(IDictionary<string, JsonNode> files) }` steps that edit the parsed files (keyed by
+  relative path); the runner then stamps the new version on every file. Opening an older project
+  runs migrations in memory; saving writes the current version. Opening a newer version than
+  supported → refused with a clear message (no partial read).
+- JSON Schemas live in `schemas/v1/*.schema.json` (draft-07; `common.schema.json` holds shared
+  definitions). They describe every valid file, not only the canonical form, and are validated in
+  tests against the writer output, the sample project and the bundled library. dcad itself does not
+  use them at runtime (open-questions D2).
+
+## 7. Library files
+
+A library is a folder with a manifest and parts ([14-library-sharing.md](14-library-sharing.md)):
+
+```
+my-library/
+├─ library.json              # formatVersion, id, name, version, author, license
+└─ parts/<mfr-slug>/<mpn-slug>.json
+```
+
+Part files use the same `Part` format as project `parts/` ([04-domain-model.md](04-domain-model.md));
+`sourceLibrary` is only written in project copies. Library roots resolve in priority order:
+**project `parts/` > user/company libraries > bundled base library** (`library/`, id `dcad.base`,
+content CC-BY-SA 4.0). The first library that has an id wins; a different copy in a lower-priority
+library is reported. Invalid parts are skipped and reported, never fatal. The built-in parts
+(`dcad/splice`, `dcad/ground-point`, `dcad/inline-connector`, `dcad/generic-*`) live in code and are
+never embedded.

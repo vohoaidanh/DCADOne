@@ -48,6 +48,13 @@ public sealed record ProjectDocument
     /// <summary>Custom parts and embedded copies of used library parts (ADR 0012).</summary>
     public ValueDictionary<PartId, Part> LocalParts { get; init; } = ValueDictionary<PartId, Part>.Empty;
 
+    /// <summary>
+    /// Plugin-owned collections stored under <c>ext/</c> in the project folder (ADR 0013), keyed by the path
+    /// below <c>ext/</c> (<c>pluginId/name.json</c>, see <see cref="Commands.Extensions.ExtensionKeys.IsValidFilePath"/>);
+    /// values are compact JSON. Kept even when the owning plugin is not installed.
+    /// </summary>
+    public ValueDictionary<string, string> ExtFiles { get; init; } = ValueDictionary<string, string>.Empty;
+
     /// <summary>A new project with default locations, IEC 60757 colors and ISO sheet templates.</summary>
     public static ProjectDocument Create(string name, DateTimeOffset createdAt) =>
         new()

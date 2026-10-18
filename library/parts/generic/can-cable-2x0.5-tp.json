@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "id": "generic/can-cable-2x0.5-tp",
+  "manufacturer": "Generic",
+  "mpn": "can-cable-2x0.5-tp",
+  "description": "CAN cable 2 x 0.5 mm², twisted pair, unshielded",
+  "category": "cable",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "cable": {
+    "cores": [
+      {
+        "id": "1",
+        "color": "YE",
+        "csaMm2": 0.5
+      },
+      {
+        "id": "2",
+        "color": "GN",
+        "csaMm2": 0.5
+      }
+    ],
+    "outerDiaMm": 4.2,
+    "twistedPairs": [
+      {
+        "a": "1",
+        "b": "2"
+      }
+    ]
+  }
+}

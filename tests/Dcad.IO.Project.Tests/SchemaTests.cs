@@ -1,0 +1,101 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Text;
+using Dcad.IO.Project.Library;
+using NJsonSchema;
+
+namespace Dcad.IO.Project.Tests;
+
+/// <summary>
+/// M2-T3: the published JSON Schemas (schemas/v1) agree with what dcad writes and reject malformed files.
+/// Schema validation is test-only (open-questions D2); the runtime reader validates strictly by itself.
+/// </summary>
+public sealed class SchemaTests
+{
+    public static TheoryData<int> Seeds => new(Enumerable.Range(1, 15));
+
+    public static TheoryData<string, string> InvalidFiles => new()
+    {
+        { "devices.json", "{\"formatVersion\":1,\"devices\":[],\"colour\":1}" },
+        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"part\":\"a/b\"}]}" },
+        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"nope\",\"tag\":\"K1\",\"part\":\"a/b\"}]}" },
+        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"tag\":\"K1\",\"part\":\"Bosch\"}]}" },
+        { "devices.json", "{\"formatVersion\":2,\"devices\":[]}" },
+        { "wires.json", "{\"formatVersion\":1,\"wires\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"number\":\"1\",\"a\":{},\"b\":{},\"csaMm2\":0.5,\"color\":\"RD\"}]}" },
+        { "networks.json", "{\"formatVersion\":1,\"networks\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"name\":\"CAN\",\"kind\":\"flexray\"}]}" },
+        { "sheets/s.json", "{\"formatVersion\":1,\"id\":\"00000000-0000-7000-8000-000000000001\",\"number\":1,\"template\":\"t\",\"symbols\":[{\"id\":\"00000000-0000-7000-8000-000000000002\",\"device\":\"00000000-0000-7000-8000-000000000003\",\"position\":{\"x\":0,\"y\":0},\"rotation\":45}]}" },
+        { "project.json", "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"colorTable\":[{\"code\":\"RD\",\"rgb\":\"red\"}]}" },
+        { "parts/a/b.json", "{\"formatVersion\":1,\"id\":\"a/b\",\"manufacturer\":\"A\",\"mpn\":\"b\",\"category\":\"relay\",\"completeness\":\"complete\",\"revision\":1,\"ports\":[{\"id\":\"P\",\"kind\":\"blade\",\"pins\":[{\"id\":\"1\",\"function\":\"magic\"}]}]}" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Seeds))]
+    public async Task RandomDocumentFiles_MatchTheSchemas(int seed)
+    {
+        foreach (var (path, bytes) in ProjectFormat.Serialize(RandomDocuments.Create(seed)))
+        {
+            await AssertValid(path, bytes);
+        }
+    }
+
+    [Fact]
+    public async Task SampleProjectFiles_MatchTheSchemas()
+    {
+        foreach (var (path, bytes) in Repo.ReadTree(Repo.HeadlampSample))
+        {
+            await AssertValid(path, bytes);
+        }
+    }
+
+    [Fact]
+    public async Task BundledLibraryFiles_MatchTheSchemas()
+    {
+        var library = await JsonSchema.FromFileAsync(Path.Combine(Repo.Schemas, "library.schema.json"), TestContext.Current.CancellationToken);
+        Assert.Empty(library.Validate(await File.ReadAllTextAsync(Path.Combine(Repo.Library, ProjectLayout.LibraryManifestFile), TestContext.Current.CancellationToken)));
+        foreach (var part in LibraryStore.Load([Repo.Library]).Parts)
+        {
+            await AssertValid(ProjectLayout.PartPath(part.Id), PartFile.Write(part with { SourceLibrary = null }));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidFiles))]
+    public async Task MalformedFiles_AreRejectedByTheSchemaAndTheReader(string path, string json)
+    {
+        var schema = await SchemaFor(path);
+
+        Assert.NotEmpty(schema.Validate(json));
+        Assert.ThrowsAny<ProjectFormatException>(() => ProjectFormat.Deserialize(Files.Minimal().With(path, json)));
+    }
+
+    private static async Task AssertValid(string path, byte[] bytes)
+    {
+        if (ProjectLayout.Classify(path) == ProjectFileKind.Extension)
+        {
+            return;
+        }
+
+        var errors = (await SchemaFor(path)).Validate(Encoding.UTF8.GetString(bytes));
+
+        Assert.True(errors.Count == 0, $"{path}: {string.Join("; ", errors.Select(e => $"{e.Path} {e.Kind}"))}");
+    }
+
+    private static Task<JsonSchema> SchemaFor(string path)
+    {
+        var name = ProjectLayout.Classify(path) switch
+        {
+            ProjectFileKind.Project => "project",
+            ProjectFileKind.Devices => "devices",
+            ProjectFileKind.Wires => "wires",
+            ProjectFileKind.Cables => "cables",
+            ProjectFileKind.Networks => "networks",
+            ProjectFileKind.Sheet => "sheet",
+            ProjectFileKind.Harness => "harness",
+            ProjectFileKind.Part => "part",
+            var kind => throw new ArgumentOutOfRangeException(nameof(path), kind, path),
+        };
+        return JsonSchema.FromFileAsync(Path.Combine(Repo.Schemas, name + ".schema.json"), TestContext.Current.CancellationToken);
+    }
+}

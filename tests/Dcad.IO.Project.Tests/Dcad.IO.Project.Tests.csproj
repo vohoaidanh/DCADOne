@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Dcad.Core/Dcad.Core.csproj" />
+    <ProjectReference Include="../../src/Dcad.IO.Project/Dcad.IO.Project.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NJsonSchema" />
+  </ItemGroup>
+</Project>

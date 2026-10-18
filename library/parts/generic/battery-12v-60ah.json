@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "generic/battery-12v-60ah",
+  "manufacturer": "Generic",
+  "mpn": "battery-12v-60ah",
+  "description": "Starter battery 12 V 60 Ah",
+  "category": "battery",
+  "attributes": {
+    "capacityAh": "60",
+    "voltage": "12 V"
+  },
+  "ports": [
+    {
+      "id": "POS",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Positive",
+          "function": "power",
+          "direction": "out"
+        }
+      ]
+    },
+    {
+      "id": "NEG",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Negative",
+          "function": "ground"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

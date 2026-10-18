@@ -73,6 +73,7 @@ public sealed partial class DependencyRulesTests
         "Dock.Avalonia", "Dock.Model.Avalonia", "Dock.Avalonia.Themes.Fluent",
         "CommunityToolkit.Mvvm",
         "xunit.v3.mtp-v2", "coverlet.MTP",
+        "NJsonSchema",
     };
 
     [Fact]

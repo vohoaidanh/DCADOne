@@ -4,5 +4,5 @@
 
 namespace Dcad.IO.Project;
 
-/// <summary>Marks this assembly (placeholder until real types are added).</summary>
-internal static class AssemblyMarker;
+/// <summary>An interrupted save; <see cref="BackupId"/> holds the version saved before it (null for a first save).</summary>
+public sealed record SaveRecovery(string? BackupId);

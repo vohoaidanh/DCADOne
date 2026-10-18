@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad devices.json (sorted by tag, then id)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "devices"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tag",
+          "part"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "part": {
+            "$ref": "common.schema.json#/definitions/partId"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "parent": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "dynamicPins": {
+            "type": "integer"
+          },
+          "pinNotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "port",
+                "pin",
+                "note"
+              ],
+              "properties": {
+                "port": {
+                  "type": "string"
+                },
+                "pin": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "harnessConnectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "port",
+                "tag"
+              ],
+              "properties": {
+                "port": {
+                  "type": "string"
+                },
+                "tag": {
+                  "type": "string"
+                },
+                "housing": {
+                  "$ref": "common.schema.json#/definitions/partId"
+                },
+                "harness": {
+                  "$ref": "common.schema.json#/definitions/uuid"
+                },
+                "node": {
+                  "$ref": "common.schema.json#/definitions/uuid"
+                },
+                "cavities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "pin",
+                      "cavity"
+                    ],
+                    "properties": {
+                      "pin": {
+                        "type": "string"
+                      },
+                      "cavity": {
+                        "type": "string"
+                      },
+                      "terminal": {
+                        "$ref": "common.schema.json#/definitions/partId"
+                      },
+                      "seal": {
+                        "$ref": "common.schema.json#/definitions/partId"
+                      }
+                    }
+                  }
+                },
+                "ext": {
+                  "$ref": "common.schema.json#/definitions/ext"
+                }
+              }
+            }
+          },
+          "ioAssignments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "port",
+                "pin",
+                "kind"
+              ],
+              "properties": {
+                "port": {
+                  "type": "string"
+                },
+                "pin": {
+                  "type": "string"
+                },
+                "signal": {
+                  "type": "string"
+                },
+                "kind": {
+                  "$ref": "common.schema.json#/definitions/ioKind"
+                },
+                "load": {
+                  "$ref": "common.schema.json#/definitions/uuid"
+                },
+                "loadCurrentA": {
+                  "type": "number"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
+          }
+        }
+      }
+    }
+  }
+}

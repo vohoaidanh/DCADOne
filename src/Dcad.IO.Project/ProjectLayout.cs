@@ -1,0 +1,77 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Commands.Extensions;
+
+namespace Dcad.IO.Project;
+
+/// <summary>
+/// Names inside a <c>.dcad</c> project folder (docs/05-file-format.md section 1). Paths are relative and use
+/// <c>/</c>; files are named by stable ids so renaming a sheet or harness never renames a file.
+/// </summary>
+public static class ProjectLayout
+{
+    public const string ProjectFile = "project.json";
+    public const string DevicesFile = "devices.json";
+    public const string WiresFile = "wires.json";
+    public const string CablesFile = "cables.json";
+    public const string NetworksFile = "networks.json";
+    public const string SheetsFolder = "sheets";
+    public const string HarnessesFolder = "harnesses";
+    public const string PartsFolder = "parts";
+    public const string ExtFolder = "ext";
+    public const string BackupFolder = ".backup";
+    public const string AutosaveFolder = ".autosave";
+    public const string SaveMarkerFile = ".saving";
+    public const string GitIgnoreFile = ".gitignore";
+    public const string LibraryManifestFile = "library.json";
+
+    private const string JsonExtension = ".json";
+
+    public static string SheetPath(SheetId id) => $"{SheetsFolder}/{id}{JsonExtension}";
+
+    public static string HarnessPath(HarnessId id) => $"{HarnessesFolder}/{id}{JsonExtension}";
+
+    /// <summary><c>parts/&lt;manufacturer&gt;/&lt;mpn&gt;.json</c>; names Windows cannot store are wrapped in <c>~</c>.</summary>
+    public static string PartPath(PartId id) => $"{PartsFolder}/{Slug(id.Manufacturer)}/{Slug(id.Mpn)}{JsonExtension}";
+
+    /// <summary>Path of a plugin-owned file (<see cref="Core.Model.ProjectDocument.ExtFiles"/> key).</summary>
+    public static string ExtFilePath(string extFile) => $"{ExtFolder}/{extFile}";
+
+    /// <summary>
+    /// A portable file name for a part id segment. Part ids never contain <c>~</c>, so wrapping reserved names
+    /// (<c>nul</c> → <c>~nul~</c>) keeps the mapping one-to-one.
+    /// </summary>
+    public static string Slug(string name) => PortableFileNames.IsReserved(name) ? $"~{name}~" : name;
+
+    /// <summary>What a relative path inside a project folder holds; <see cref="ProjectFileKind.None"/> for anything dcad does not own.</summary>
+    public static ProjectFileKind Classify(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        switch (path)
+        {
+            case ProjectFile: return ProjectFileKind.Project;
+            case DevicesFile: return ProjectFileKind.Devices;
+            case WiresFile: return ProjectFileKind.Wires;
+            case CablesFile: return ProjectFileKind.Cables;
+            case NetworksFile: return ProjectFileKind.Networks;
+        }
+
+        var segments = path.Split('/');
+        if (segments.Any(s => s.Length == 0 || s[0] == '.') || !path.EndsWith(JsonExtension, StringComparison.Ordinal))
+        {
+            return ProjectFileKind.None;
+        }
+
+        return segments switch
+        {
+            [SheetsFolder, _] => ProjectFileKind.Sheet,
+            [HarnessesFolder, _] => ProjectFileKind.Harness,
+            [PartsFolder, _, _] => ProjectFileKind.Part,
+            [ExtFolder, ..] when ExtensionKeys.IsValidFilePath(path[(ExtFolder.Length + 1)..]) => ProjectFileKind.Extension,
+            _ => ProjectFileKind.None,
+        };
+    }
+}

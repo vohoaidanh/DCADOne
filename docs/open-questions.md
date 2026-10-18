@@ -19,7 +19,6 @@ None. All questions were decided by the maintainer on 2026-10-18 (see below).
 | # | Item | Owner | When |
 |---|---|---|---|
 | D1 | `Dcad.Sdk` must reference `Dcad.Canvas` (tool/render contributions, M4-T9) — the dependency table now allows it. UI contributions (views, panels, property editors, M5-T13) cannot use Avalonia types inside `Dcad.Sdk`: describe them with Avalonia-free descriptors (id, title, view-model factory) and let `Dcad.App` map them to views, or introduce a separate `Dcad.Sdk.Avalonia` package. | Agent proposes, maintainer decides | M5-T13 |
-| D2 | JSON Schema validation: `JsonSchema.Net` 9.x is banned (OSMF maintenance-fee EULA). Evaluate MIT/Apache alternatives (e.g. NJsonSchema, LateApexEarlySpeed.Json.Schema — licenses not yet verified) or hand-written validation in `Dcad.IO.Project`. Keep schema tests out of runtime code. | Agent | M2-T3 |
 | D3 | Code of Conduct and SECURITY.md name no personal contact address (public repo). Decide the reporting channel (GitHub private vulnerability reporting must be enabled on the repository) before the first public release. | Maintainer | before publishing |
 | D4 | The M0 shell uses hard-coded English strings; externalize to `.resx` (en, vi) in M5-T2. | Agent | M5-T2 |
 
@@ -49,5 +48,6 @@ None. All questions were decided by the maintainer on 2026-10-18 (see below).
 | 2026-10-18 | Q13 | AWG | Store mm² only; AWG display option in M6, low priority |
 | 2026-10-18 | Q14 | Default locations | `engine_bay, dash, cabin, roof, rear, front_L, front_R, chassis, battery_box` (editable) |
 | 2026-10-18 | V1 | Dev environment | Project-local .NET SDK 10.0.402 in `.dotnet/`; git 2.55.0 (upgraded); no `gh`; Node 24.15 |
+| 2026-10-18 | D2 | JSON Schema validation | Runtime reader validates strictly by itself (System.Text.Json: unknown/duplicate properties, required values, nullability, enums, ids). Schemas in `schemas/v1` are checked in tests only, with **NJsonSchema 11.6.1 (MIT)**; schemas are draft-07 so NJsonSchema supports them fully |
 | 2026-10-18 | V2 | Helper package licenses | Verified from nuspec files — see docs/08-tech-stack.md section 2. `JsonSchema.Net` banned (see D2); NetArchTest not used (no license declared) |
 | 2026-10-18 | D5 | Git version | Maintainer upgraded Git to 2.55.0; satisfies the >= 2.41 requirement of `ocr` |

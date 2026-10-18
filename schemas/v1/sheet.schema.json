@@ -1,0 +1,224 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad sheets/<sheet-id>.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "id",
+    "number",
+    "template"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "id": {
+      "$ref": "common.schema.json#/definitions/uuid"
+    },
+    "number": {
+      "type": "integer"
+    },
+    "title": {
+      "type": "string"
+    },
+    "template": {
+      "type": "string"
+    },
+    "titleBlock": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "device",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "device": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/localPin"
+            }
+          },
+          "position": {
+            "$ref": "common.schema.json#/definitions/point"
+          },
+          "rotation": {
+            "enum": [
+              90,
+              180,
+              270
+            ]
+          },
+          "mirrored": {
+            "type": "boolean"
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
+          }
+        }
+      }
+    },
+    "wireGraphics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "wire",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "wire": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "start": {
+            "$ref": "#/definitions/anchor"
+          },
+          "end": {
+            "$ref": "#/definitions/anchor"
+          },
+          "vertices": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/point"
+            }
+          }
+        }
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "signal",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "signal": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "common.schema.json#/definitions/point"
+          },
+          "wire": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          }
+        }
+      }
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "common.schema.json#/definitions/point"
+          },
+          "heightMm": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "ext": {
+      "$ref": "common.schema.json#/definitions/ext"
+    }
+  },
+  "definitions": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "symbol",
+            "port",
+            "pin"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "pin"
+              ]
+            },
+            "symbol": {
+              "$ref": "common.schema.json#/definitions/uuid"
+            },
+            "port": {
+              "type": "string"
+            },
+            "pin": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "position",
+            "direction"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "offSheet"
+              ]
+            },
+            "position": {
+              "$ref": "common.schema.json#/definitions/point"
+            },
+            "direction": {
+              "$ref": "common.schema.json#/definitions/direction"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

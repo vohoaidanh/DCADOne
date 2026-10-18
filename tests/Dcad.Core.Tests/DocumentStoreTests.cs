@@ -155,6 +155,16 @@ public sealed class DocumentStoreTests
     }
 
     [Fact]
+    public void ChangeSet_ReportsExtensionFileChangesAsProjectChanges()
+    {
+        var before = SampleProject.Build();
+        var after = before with { ExtFiles = before.ExtFiles.Add("acme.panel/rails.json", "[]") };
+
+        Assert.True(ChangeSet.Compute(before, after).ProjectChanged);
+        Assert.False(ChangeSet.Compute(before, before).ProjectChanged);
+    }
+
+    [Fact]
     public void ChangeSet_ReportsModifiedEntitiesAndProjectChanges()
     {
         var before = SampleProject.Build();

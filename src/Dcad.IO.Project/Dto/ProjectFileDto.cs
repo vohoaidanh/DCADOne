@@ -1,0 +1,140 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Model;
+
+namespace Dcad.IO.Project.Dto;
+
+/// <summary><c>project.json</c>: meta, settings and project-wide tables.</summary>
+internal sealed class ProjectFileDto : FileDto
+{
+    public required MetaDto Meta { get; set; }
+
+    public SettingsDto? Settings { get; set; }
+
+    public List<LocationDto>? Locations { get; set; }
+
+    public List<ColorDto>? ColorTable { get; set; }
+
+    public List<SheetTemplateDto>? SheetTemplates { get; set; }
+
+    public List<OptionDto>? Options { get; set; }
+
+    public List<ConfigurationDto>? Configurations { get; set; }
+
+    public List<RevisionDto>? Revisions { get; set; }
+}
+
+internal sealed class MetaDto
+{
+    public required string Name { get; set; }
+
+    public string? Description { get; set; }
+
+    public string? Author { get; set; }
+
+    public required DateTimeOffset CreatedAt { get; set; }
+}
+
+internal sealed class SettingsDto
+{
+    public string? ColorPreset { get; set; }
+
+    public WireNumberingDto? WireNumbering { get; set; }
+
+    public WireSizeDisplay? WireSizeDisplay { get; set; }
+
+    public double? DefaultWireEndAllowanceMm { get; set; }
+
+    public double? BundleFactor { get; set; }
+
+    public double? DefaultSegmentToleranceMm { get; set; }
+
+    public PrintDto? Print { get; set; }
+
+    public string? DefaultSheetTemplateId { get; set; }
+}
+
+internal sealed class WireNumberingDto
+{
+    public WireNumberingScheme? Scheme { get; set; }
+
+    public int? Start { get; set; }
+
+    public string? Prefix { get; set; }
+}
+
+internal sealed class PrintDto
+{
+    public string? Language { get; set; }
+
+    public string? Paper { get; set; }
+
+    public double? TileOverlapMm { get; set; }
+}
+
+internal sealed class LocationDto
+{
+    public required string Code { get; set; }
+
+    public required string Name { get; set; }
+
+    public Guid? Harness { get; set; }
+}
+
+internal sealed class ColorDto
+{
+    public required string Code { get; set; }
+
+    /// <summary><c>#RRGGBB</c>.</summary>
+    public required string Rgb { get; set; }
+
+    public SortedDictionary<string, string>? Names { get; set; }
+}
+
+internal sealed class SheetTemplateDto
+{
+    public required string Id { get; set; }
+
+    public required string Paper { get; set; }
+
+    public PaperOrientation? Orientation { get; set; }
+
+    public required double WidthMm { get; set; }
+
+    public required double HeightMm { get; set; }
+
+    public required int ZoneColumns { get; set; }
+
+    public required int ZoneRows { get; set; }
+
+    public List<string>? TitleBlockFields { get; set; }
+}
+
+internal sealed class OptionDto
+{
+    public required string Code { get; set; }
+
+    public string? Description { get; set; }
+}
+
+internal sealed class ConfigurationDto
+{
+    public required string Name { get; set; }
+
+    public List<string>? Options { get; set; }
+}
+
+internal sealed class RevisionDto
+{
+    public required string Rev { get; set; }
+
+    public required DateTimeOffset Date { get; set; }
+
+    public string? Author { get; set; }
+
+    public string? Description { get; set; }
+
+    public List<Guid>? ReleasedHarnesses { get; set; }
+}

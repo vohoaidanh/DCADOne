@@ -19,5 +19,6 @@
     <Project Path="tests/Dcad.App.Tests/Dcad.App.Tests.csproj" />
     <Project Path="tests/Dcad.Architecture.Tests/Dcad.Architecture.Tests.csproj" />
     <Project Path="tests/Dcad.Core.Tests/Dcad.Core.Tests.csproj" />
+    <Project Path="tests/Dcad.IO.Project.Tests/Dcad.IO.Project.Tests.csproj" />
   </Folder>
 </Solution>

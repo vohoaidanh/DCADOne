@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad project.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "meta"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "createdAt"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "createdAt": {
+          "$ref": "common.schema.json#/definitions/dateTime"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "colorPreset": {
+          "type": "string"
+        },
+        "wireNumbering": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "scheme": {
+              "type": "string",
+              "enum": [
+                "sequential",
+                "perSheet",
+                "bySignal"
+              ]
+            },
+            "start": {
+              "type": "integer"
+            },
+            "prefix": {
+              "type": "string"
+            }
+          }
+        },
+        "wireSizeDisplay": {
+          "type": "string",
+          "enum": [
+            "mm2",
+            "awg"
+          ]
+        },
+        "defaultWireEndAllowanceMm": {
+          "type": "number"
+        },
+        "bundleFactor": {
+          "type": "number"
+        },
+        "defaultSegmentToleranceMm": {
+          "type": "number"
+        },
+        "print": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "paper": {
+              "type": "string"
+            },
+            "tileOverlapMm": {
+              "type": "number"
+            }
+          }
+        },
+        "defaultSheetTemplateId": {
+          "type": "string"
+        }
+      }
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "harness": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          }
+        }
+      }
+    },
+    "colorTable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "rgb"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "rgb": {
+            "type": "string",
+            "pattern": "^#[0-9A-F]{6}$"
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "sheetTemplates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "paper",
+          "widthMm",
+          "heightMm",
+          "zoneColumns",
+          "zoneRows"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "paper": {
+            "type": "string"
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          },
+          "widthMm": {
+            "type": "number"
+          },
+          "heightMm": {
+            "type": "number"
+          },
+          "zoneColumns": {
+            "type": "integer"
+          },
+          "zoneRows": {
+            "type": "integer"
+          },
+          "titleBlockFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "configurations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rev",
+          "date"
+        ],
+        "properties": {
+          "rev": {
+            "type": "string"
+          },
+          "date": {
+            "$ref": "common.schema.json#/definitions/dateTime"
+          },
+          "author": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "releasedHarnesses": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/uuid"
+            }
+          }
+        }
+      }
+    }
+  }
+}

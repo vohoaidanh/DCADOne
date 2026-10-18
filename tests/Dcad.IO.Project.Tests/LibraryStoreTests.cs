@@ -1,0 +1,154 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Text;
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.IO.Project.Library;
+
+namespace Dcad.IO.Project.Tests;
+
+/// <summary>M2-T5: libraries load in priority order; problems are reported, never fatal.</summary>
+public sealed class LibraryStoreTests
+{
+    private static readonly PartId Fuse = PartId.Parse("generic/fuse-ato-10a");
+
+    [Fact]
+    public void BundledLibrary_LoadsCleanly_AndEveryPartIsComplete()
+    {
+        var store = LibraryStore.Load([Repo.Library]);
+
+        Assert.Empty(store.Issues);
+        Assert.Equal("dcad.base", Assert.Single(store.Libraries).Id);
+        Assert.True(store.Parts.Count() >= 20);
+        Assert.All(store.Parts, p =>
+        {
+            Assert.Equal("dcad.base", p.SourceLibrary);
+            Assert.Equal(Completeness.Complete, p.Completeness);
+            Assert.Equal(Completeness.Complete, PartValidator.Validate(p).Completeness);
+        });
+    }
+
+    [Fact]
+    public void BundledLibraryFiles_AreInCanonicalForm()
+    {
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(Repo.Library, "parts"), "*.json", SearchOption.AllDirectories))
+        {
+            var bytes = File.ReadAllBytes(file);
+            var canonical = PartFile.Write(PartFile.Read(bytes, file));
+            if (Repo.UpdateGolden)
+            {
+                File.WriteAllBytes(file, canonical);
+                bytes = canonical;
+            }
+
+            Assert.True(bytes.AsSpan().SequenceEqual(canonical), $"{file} is not canonical; rerun with DCAD_UPDATE_GOLDEN=1.");
+        }
+    }
+
+    [Fact]
+    public void HigherPriorityLibrary_Wins_AndDifferentCopiesAreReported()
+    {
+        using var temp = new TempFolder();
+        var user = Library(temp, "user", "com.example.user");
+        WritePart(user, BundledFuse() with { Description = "Our fuse" });
+
+        var store = LibraryStore.Load([user, Repo.Library]);
+
+        Assert.True(store.TryGetPart(Fuse, out var part));
+        Assert.Equal("Our fuse", part.Description);
+        Assert.Equal("com.example.user", part.SourceLibrary);
+        Assert.Contains(store.Issues, i => i.Code == "PART_SHADOWED");
+    }
+
+    [Fact]
+    public void IdenticalCopies_AreNotReported()
+    {
+        using var temp = new TempFolder();
+        var user = Library(temp, "user", "com.example.user");
+        WritePart(user, BundledFuse());
+
+        Assert.Empty(LibraryStore.Load([user, Repo.Library]).Issues);
+    }
+
+    [Fact]
+    public void ProjectCopy_WinsOverEveryLibrary()
+    {
+        var library = LibraryStore.Load([Repo.Library]);
+        var local = BundledFuse() with { Description = "project copy" };
+        var doc = Files.Minimal() with { LocalParts = Files.Minimal().LocalParts.Add(Fuse, local) };
+
+        Assert.True(PartResolver.TryResolve(doc, library, Fuse, out var resolved));
+        Assert.Equal("project copy", resolved.Description);
+    }
+
+    [Fact]
+    public void BadFilesAndLibraries_AreReportedAndSkipped()
+    {
+        using var temp = new TempFolder();
+        var lib = Library(temp, "lib", "com.example.lib");
+        var good = BundledFuse();
+        Write(lib, "parts/generic/fuse-ato-10a.json", PartFile.Write(good));
+        Write(lib, "parts/generic/fuse-ato-10b.json", PartFile.Write(good));
+        Write(lib, "parts/generic/broken.json", "{"u8.ToArray());
+        Write(lib, "parts/generic/newer.json", Encoding.UTF8.GetBytes("{\"formatVersion\":9}"));
+        Write(lib, "parts/generic/invalid.json", PartFile.Write(good with { Id = PartId.Parse("generic/invalid"), Mpn = " " }));
+        Write(lib, "parts/generic/misplaced.json", PartFile.Write(good with { Id = PartId.Parse("generic/elsewhere") }));
+        Write(lib, "parts/readme.txt", "x"u8.ToArray());
+        var noManifest = Path.Combine(temp.Path, "empty");
+        Directory.CreateDirectory(noManifest);
+        var badManifest = Path.Combine(temp.Path, "bad");
+        Write(badManifest, "library.json", "{\"formatVersion\":1}"u8.ToArray());
+        var duplicate = Library(temp, "dup", "com.example.lib");
+
+        var store = LibraryStore.Load([lib, noManifest, badManifest, duplicate]);
+
+        Assert.Equal(
+            ["FILE_IGNORED", "LIBRARY_DUPLICATE", "LIBRARY_MANIFEST_INVALID", "LIBRARY_MANIFEST_MISSING", "PART_DUPLICATE", "PART_INVALID", "PART_INVALID", "PART_INVALID", "PART_PATH_MISMATCH", "PART_PATH_MISMATCH"],
+            store.Issues.Select(i => i.Code).Order(StringComparer.Ordinal));
+        Assert.True(store.TryGetPart(Fuse, out _));
+        Assert.True(store.TryGetPart(PartId.Parse("generic/elsewhere"), out _));
+        Assert.All(store.Issues, i => Assert.StartsWith(i.Code, i.ToString(), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void MissingPartsFolder_IsFine()
+    {
+        using var temp = new TempFolder();
+
+        var store = LibraryStore.Load([Library(temp, "lib", "com.example.lib")]);
+
+        Assert.Empty(store.Parts);
+        Assert.Empty(store.Issues);
+    }
+
+    [Fact]
+    public void PartFile_ReportsFileAndPath()
+    {
+        var error = Assert.Throws<ProjectFormatException>(() => PartFile.Read("{\"formatVersion\":1,\"id\":\"a/b\"}"u8.ToArray(), "parts/a/b.json"));
+
+        Assert.Equal("parts/a/b.json", error.File);
+        Assert.Throws<ArgumentNullException>(() => PartFile.Write(null!));
+        Assert.Throws<ArgumentNullException>(() => LibraryStore.Load(null!));
+    }
+
+    private static Part BundledFuse() => LibraryStore.Load([Repo.Library]).Parts.Single(p => p.Id == Fuse) with { SourceLibrary = null };
+
+    private static string Library(TempFolder temp, string name, string id)
+    {
+        var root = Path.Combine(temp.Path, name);
+        Write(root, "library.json", Encoding.UTF8.GetBytes($"{{\"formatVersion\":1,\"id\":\"{id}\",\"name\":\"{name}\"}}"));
+        return root;
+    }
+
+    private static void WritePart(string root, Part part) => Write(root, ProjectLayout.PartPath(part.Id), PartFile.Write(part));
+
+    private static void Write(string root, string relative, byte[] bytes)
+    {
+        var path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, bytes);
+    }
+}

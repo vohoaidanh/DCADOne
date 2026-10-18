@@ -1,0 +1,416 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+
+namespace Dcad.IO.Project.Tests;
+
+/// <summary>
+/// Seeded random documents that fill every field the file format stores (they need not be valid projects).
+/// Numbers have at most 4 decimals, the precision the format keeps.
+/// </summary>
+internal sealed class RandomDocuments(int seed)
+{
+    private static readonly string[] Words = ["K3", "Đèn pha", "x\"y", "a/b", "<&>", "tab\tnew\nline", "ü", "🚗", "1000", "z"];
+
+    private readonly Random _r = new(seed);
+
+    public static ProjectDocument Create(int seed) => new RandomDocuments(seed).Document();
+
+    private ProjectDocument Document()
+    {
+        var harnesses = Many(3, Harness);
+        var topologies = harnesses.Select(h => Topology(h.TopologyId)).ToList();
+        return new ProjectDocument
+        {
+            Meta = new ProjectMeta { Name = Text(), Description = Maybe(Text) ?? string.Empty, Author = Maybe(Text) ?? string.Empty, CreatedAt = Date() },
+            Settings = Bool() ? new ProjectSettings() : Settings(),
+            Locations = ValueDictionary.FromValues(Many(4, () => new Location(Key(), Text()) { HarnessId = MaybeId(h => new HarnessId(h)) }).DistinctBy(l => l.Code), l => l.Code),
+            ColorTable = ValueDictionary.FromValues(Many(4, () => new ColorDefinition(Key(), (uint)_r.Next(0, 0x1000000)) { Names = Strings() }).DistinctBy(c => c.Code), c => c.Code),
+            SheetTemplates = ValueDictionary.FromValues(Many(2, Template).DistinctBy(t => t.Id), t => t.Id),
+            Options = ValueDictionary.FromValues(Many(3, () => new VariantOption(Key(), Maybe(Text) ?? string.Empty)).DistinctBy(o => o.Code), o => o.Code),
+            Configurations = ValueDictionary.FromValues(Many(2, () => new VariantConfiguration(Key()) { OptionCodes = List(3, Key) }).DistinctBy(c => c.Name), c => c.Name),
+            Revisions = List(3, () => new Revision(Text(), Date(), Maybe(Text) ?? string.Empty, Maybe(Text) ?? string.Empty) { ReleasedHarnessIds = List(2, () => new HarnessId(Id())) }),
+            Devices = ValueDictionary.FromValues(Many(5, Device), d => d.Id),
+            Wires = ValueDictionary.FromValues(Many(6, Wire), w => w.Id),
+            Cables = ValueDictionary.FromValues(Many(2, Cable), c => c.Id),
+            Networks = ValueDictionary.FromValues(Many(2, Network), n => n.Id),
+            Sheets = ValueDictionary.FromValues(Many(3, Sheet), s => s.Id),
+            Harnesses = ValueDictionary.FromValues(harnesses, h => h.Id),
+            Topologies = ValueDictionary.FromValues(topologies, t => t.Id),
+            LocalParts = ValueDictionary.FromValues(Many(3, Part).Append(Part() with { Id = PartId.Parse("nul/con.x") }).DistinctBy(p => p.Id), p => p.Id),
+            ExtFiles = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>($"plugin-{_r.Next(3)}.x/{Key().ToLowerInvariant()}.json", Json())).DistinctBy(p => p.Key)),
+        };
+    }
+
+    private ProjectSettings Settings() => new()
+    {
+        ColorPreset = Text(),
+        WireNumbering = new WireNumbering { Scheme = Pick<WireNumberingScheme>(), Start = _r.Next(0, 5000), Prefix = Maybe(Text) ?? string.Empty },
+        WireSizeDisplay = Pick<WireSizeDisplay>(),
+        DefaultWireEndAllowanceMm = Number(),
+        BundleFactor = Number(),
+        DefaultSegmentToleranceMm = Number(),
+        Print = new PrintSettings { Language = Text(), Paper = Text(), TileOverlapMm = Number() },
+        DefaultSheetTemplateId = Text(),
+    };
+
+    private SheetTemplate Template() => new()
+    {
+        Id = Key(),
+        Paper = Text(),
+        Orientation = Pick<PaperOrientation>(),
+        WidthMm = Number(),
+        HeightMm = Number(),
+        ZoneColumns = _r.Next(1, 20),
+        ZoneRows = _r.Next(1, 20),
+        TitleBlockFields = List(3, Text),
+    };
+
+    private Device Device() => new()
+    {
+        Id = new DeviceId(Id()),
+        Tag = Text(),
+        PartId = PartRef(),
+        Description = Maybe(Text) ?? string.Empty,
+        Location = Maybe(Key),
+        ParentId = MaybeId(g => new DeviceId(g)),
+        VariantExpr = Maybe(Text),
+        PinNotes = ValueDictionary.Create(Many(2, () => new KeyValuePair<LocalPinRef, string>(Local(), Text())).DistinctBy(p => p.Key)),
+        HarnessConnectors = ValueDictionary.FromValues(Many(2, Connector).DistinctBy(c => c.PortId), c => c.PortId),
+        DynamicPinCount = _r.Next(0, 3),
+        IoAssignments = ValueDictionary.FromValues(Many(2, Io).DistinctBy(a => a.Pin), a => a.Pin),
+        Ext = Ext(),
+    };
+
+    private HarnessConnector Connector() => new()
+    {
+        PortId = Key(),
+        Tag = Text(),
+        HousingPartId = Maybe(PartRef),
+        HarnessId = MaybeId(g => new HarnessId(g)),
+        NodeId = MaybeId(g => new NodeId(g)),
+        Cavities = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, CavityAssignment>(
+            Key(),
+            new CavityAssignment { CavityId = Key(), TerminalPartId = Maybe(PartRef), SealPartId = Maybe(PartRef) })).DistinctBy(p => p.Key)),
+        Ext = Ext(),
+    };
+
+    private IoAssignment Io() => new()
+    {
+        Pin = Local(),
+        SignalName = Maybe(Text) ?? string.Empty,
+        ConfiguredKind = Pick<IoKind>(),
+        LoadDeviceId = MaybeId(g => new DeviceId(g)),
+        LoadCurrentA = MaybeNumber(),
+        Notes = Maybe(Text) ?? string.Empty,
+    };
+
+    private Wire Wire() => new()
+    {
+        Id = new WireId(Id()),
+        Number = Text(),
+        NumberLocked = Bool(),
+        A = PinRef(),
+        B = PinRef(),
+        CsaMm2 = Number(),
+        Color = Text(),
+        WireTypePartId = Maybe(PartRef),
+        SignalName = Maybe(Text),
+        HarnessId = MaybeId(g => new HarnessId(g)),
+        TwistGroup = Maybe(Text),
+        ShieldGroup = Maybe(Text),
+        CableId = MaybeId(g => new CableId(g)),
+        CoreId = Maybe(Key),
+        RouteViaSegments = List(3, () => new SegmentId(Id())),
+        LengthOverrideMm = MaybeNumber(),
+        MarkerText = Maybe(Text),
+        VariantExpr = Maybe(Text),
+        Ext = Ext(),
+    };
+
+    private Cable Cable() => new()
+    {
+        Id = new CableId(Id()),
+        Tag = Text(),
+        CablePartId = PartRef(),
+        Cores = ValueDictionary.Create(Many(3, () => new KeyValuePair<string, WireId>(Key(), new WireId(Id()))).DistinctBy(p => p.Key)),
+        ShieldA = Bool() ? PinRef() : null,
+        ShieldB = Bool() ? PinRef() : null,
+        HarnessId = MaybeId(g => new HarnessId(g)),
+        VariantExpr = Maybe(Text),
+        Ext = Ext(),
+    };
+
+    private BusNetwork Network() => new()
+    {
+        Id = new NetworkId(Id()),
+        Name = Text(),
+        Kind = Pick<BusKind>(),
+        BitrateKbps = Bool() ? 500 : _r.Next(1, 10000),
+        DataBitrateKbps = Bool() ? _r.Next(1, 10000) : null,
+        Members = List(3, () => new BusMember(new DeviceId(Id()), Local(), Bool() ? Local() : null)),
+        Terminations = List(2, () => new BusTermination(MaybeId(g => new DeviceId(g)), Number())),
+        MaxStubLengthMm = MaybeNumber(),
+        Ext = Ext(),
+    };
+
+    private Sheet Sheet() => new()
+    {
+        Id = new SheetId(Id()),
+        Number = _r.Next(1, 100),
+        Title = Maybe(Text) ?? string.Empty,
+        TemplateId = Key(),
+        TitleBlock = Strings(),
+        Symbols = ValueDictionary.FromValues(Many(3, () => new SymbolInstance
+        {
+            Id = new SymbolInstanceId(Id()),
+            DeviceId = new DeviceId(Id()),
+            SymbolId = Maybe(Key),
+            PinSubset = List(2, Local),
+            Position = Point(),
+            Rotation = Pick<Rotation>(),
+            Mirrored = Bool(),
+            Ext = Ext(),
+        }), s => s.Id),
+        WireGraphics = ValueDictionary.FromValues(Many(3, () => new WireGraphic
+        {
+            Id = new WireGraphicId(Id()),
+            WireId = new WireId(Id()),
+            Start = Anchor(),
+            End = Anchor(),
+            Vertices = List(3, Point),
+        }), g => g.Id),
+        Labels = ValueDictionary.FromValues(Many(2, () => new SignalLabel
+        {
+            Id = new SignalLabelId(Id()),
+            SignalName = Text(),
+            Position = Point(),
+            AttachedWireId = MaybeId(g => new WireId(g)),
+        }), l => l.Id),
+        Texts = ValueDictionary.FromValues(Many(2, () => new TextNote { Id = new TextNoteId(Id()), Text = Text(), Position = Point(), HeightMm = Bool() ? 2.5 : Number() }), t => t.Id),
+        Ext = Ext(),
+    };
+
+    private GraphicAnchor Anchor() =>
+        Bool() ? new PinGraphicAnchor(new SymbolInstanceId(Id()), Local()) : new OffSheetAnchor(Point(), Pick<Direction>());
+
+    private Harness Harness() => new()
+    {
+        Id = new HarnessId(Id()),
+        Tag = Text(),
+        Name = Maybe(Text) ?? string.Empty,
+        PartNumber = Maybe(Text),
+        TopologyId = new TopologyId(Id()),
+        VariantExpr = Maybe(Text),
+        Ext = Ext(),
+    };
+
+    private Topology Topology(TopologyId id) => new()
+    {
+        Id = id,
+        Nodes = ValueDictionary.FromValues(Many(3, () => new TopologyNode
+        {
+            Id = new NodeId(Id()),
+            Name = Maybe(Text) ?? string.Empty,
+            Kind = Pick<NodeKind>(),
+            Position = Point(),
+            PartId = Maybe(PartRef),
+            Ext = Ext(),
+        }), n => n.Id),
+        Segments = ValueDictionary.FromValues(Many(3, () => new Segment
+        {
+            Id = new SegmentId(Id()),
+            NodeA = new NodeId(Id()),
+            NodeB = new NodeId(Id()),
+            LengthMm = Number(),
+            ToleranceMm = MaybeNumber(),
+            Protections = List(2, () => new Protection(Pick<ProtectionKind>())
+            {
+                PartId = Maybe(PartRef),
+                Coverage = Maybe(Text),
+                StartOffsetMm = MaybeNumber(),
+                EndOffsetMm = MaybeNumber(),
+            }),
+            Ext = Ext(),
+        }), s => s.Id),
+    };
+
+    private Part Part() => new()
+    {
+        Id = PartRef(),
+        Manufacturer = Text(),
+        Mpn = Text(),
+        Description = Maybe(Text) ?? string.Empty,
+        Category = Pick<PartCategory>(),
+        Attributes = Strings(),
+        Ports = List(3, () => new PortDef
+        {
+            Id = Key(),
+            Kind = Pick<PortKind>(),
+            Pins = List(3, () => new PinDef
+            {
+                Id = Key(),
+                Name = Maybe(Text) ?? string.Empty,
+                Function = Pick<PinFunction>(),
+                Direction = Pick<PinDirection>(),
+                MaxCurrentA = MaybeNumber(),
+                RecommendedCsaMm2 = MaybeNumber(),
+                Io = Bool()
+                    ? new IoChannel
+                    {
+                        Kind = Pick<IoKind>(),
+                        AltKinds = List(2, Pick<IoKind>),
+                        MaxCurrentA = MaybeNumber(),
+                        PeakCurrentA = MaybeNumber(),
+                        PwmMaxHz = MaybeNumber(),
+                        RangeMin = MaybeNumber(),
+                        RangeMax = MaybeNumber(),
+                        Unit = Maybe(Text),
+                        ChannelName = Maybe(Text) ?? string.Empty,
+                    }
+                    : null,
+            }),
+            IsDynamic = Bool(),
+            MatingPartIds = List(2, PartRef),
+        }),
+        InternalLinks = List(2, () => new InternalLink(Local(), Local(), Pick<InternalLinkKind>())),
+        DynamicLinks = Pick<DynamicLinkRule>(),
+        Symbols = List(2, () => new SymbolDef
+        {
+            Id = Key(),
+            Graphics = Primitives(),
+            PinAnchors = List(2, () => new SymbolPinAnchor(Local(), Point(), Pick<Direction>())),
+            IsPartial = Bool(),
+        }),
+        Provenance = Bool() ? new Provenance(Text()) { File = Maybe(Text), ImportedAt = Bool() ? Date() : null, License = Maybe(Text) } : null,
+        Completeness = Pick<Completeness>(),
+        Revision = _r.Next(1, 9),
+        SourceLibrary = Maybe(Text),
+        Housing = Bool()
+            ? new ConnectorHousingData
+            {
+                Cavities = List(3, () => new CavityDef { Id = Key(), CompatibleTerminalIds = List(2, PartRef), Position = Bool() ? Point() : null, SizeMm = MaybeNumber() }),
+                Gender = Pick<HousingGender>(),
+                Sealed = Bool(),
+                MatingHousingIds = List(2, PartRef),
+                FaceOutline = Primitives(),
+                FaceViewDirection = Pick<FaceViewDirection>(),
+                CavityPlugPartId = Maybe(PartRef),
+            }
+            : null,
+        Terminal = Bool()
+            ? new TerminalData
+            {
+                Kind = Pick<TerminalKind>(),
+                CsaMinMm2 = Number(),
+                CsaMaxMm2 = Number(),
+                InsulationDiaMinMm = MaybeNumber(),
+                InsulationDiaMaxMm = MaybeNumber(),
+                StripLengthMm = MaybeNumber(),
+                StudSize = Maybe(Text),
+                CompatibleSealIds = List(2, PartRef),
+            }
+            : null,
+        Seal = Bool() ? new SealData(Number(), Number()) : null,
+        WireType = Bool()
+            ? new WireTypeData { CsaMm2 = Number(), Awg = Bool() ? _r.Next(10, 30) : null, OuterDiaMm = Number(), Standard = Maybe(Text) ?? string.Empty, Designation = Maybe(Text) ?? string.Empty, TempClass = Maybe(Text) }
+            : null,
+        Cable = Bool()
+            ? new CableData { Cores = List(3, () => new CableCoreDef(Key(), Text(), Number())), Shielded = Bool(), OuterDiaMm = Bool() ? 0 : Number(), TwistedPairs = List(2, Local) }
+            : null,
+        Mechanical = Bool()
+            ? new MechanicalData
+            {
+                WidthMm = Number(),
+                HeightMm = Bool() ? 0 : Number(),
+                DepthMm = Number(),
+                Mounting = Pick<MountingKind>(),
+                FrontView = Primitives(),
+                MountingHoles = List(2, Point),
+                Cutout = Primitives(),
+            }
+            : null,
+        Ext = Ext(),
+    };
+
+    private ValueList<Primitive> Primitives() => List<Primitive>(4, () => _r.Next(6) switch
+    {
+        0 => new LinePrimitive(Point(), Point()),
+        1 => new PolylinePrimitive(List(3, Point), Bool()),
+        2 => new ArcPrimitive(Point(), Number(), Number(), Number()),
+        3 => new CirclePrimitive(Point(), Number()),
+        4 => new RectanglePrimitive(Point(), Point()),
+        _ => new TextPrimitive(Point(), Text(), Number()),
+    });
+
+    private ValueDictionary<string, string> Ext() =>
+        ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>($"plugin-{_r.Next(3)}.x.type{_r.Next(3)}", Json())).DistinctBy(p => p.Key));
+
+    private string Json() =>
+        JsonNode.Parse(_r.Next(4) switch
+        {
+            0 => "null",
+            1 => """{"schemaVersion":1,"name":"Đèn é","list":[1,2.50,"x",true,null],"nested":{"b":2,"a":1}}""",
+            2 => "[1,\"<tag>\",{\"k\":-0.5}]",
+            _ => "\"plain\"",
+        })?.ToJsonString() ?? "null";
+
+    private ValueDictionary<string, string> Strings() =>
+        ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>(Key(), Text())).DistinctBy(p => p.Key));
+
+    private PinRef PinRef() => new(new DeviceId(Id()), Key(), Key());
+
+    private LocalPinRef Local() => new(Key(), Key());
+
+    private PartId PartRef() => PartId.Parse($"m{_r.Next(5)}/p-{_r.Next(1000)}.{_r.Next(10)}");
+
+    private Point2 Point() => new(Number(), Number());
+
+    private double Number() => _r.Next(-10_000_000, 10_000_000) / 1e4;
+
+    private double? MaybeNumber() => Bool() ? Number() : null;
+
+    private DateTimeOffset Date() =>
+        new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero).AddTicks(_r.NextInt64(0, TimeSpan.TicksPerDay * 3650)).ToOffset(TimeSpan.FromHours(_r.Next(-12, 13)));
+
+    private Guid Id()
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        _r.NextBytes(bytes);
+        return new Guid(bytes);
+    }
+
+    private T? MaybeId<T>(Func<Guid, T> create)
+        where T : struct =>
+        Bool() ? create(Id()) : null;
+
+    private string Text() => Words[_r.Next(Words.Length)] + _r.Next(100).ToString(CultureInfo.InvariantCulture);
+
+    private string Key() => "K" + _r.Next(100_000).ToString(CultureInfo.InvariantCulture);
+
+    private string? Maybe(Func<string> value) => Bool() ? value() : null;
+
+    private T? Maybe<T>(Func<T> value)
+        where T : struct =>
+        Bool() ? value() : null;
+
+    private bool Bool() => _r.Next(2) == 0;
+
+    private T Pick<T>()
+        where T : struct, Enum
+    {
+        var values = Enum.GetValues<T>();
+        return values[_r.Next(values.Length)];
+    }
+
+    private List<T> Many<T>(int max, Func<T> create) => Enumerable.Range(0, _r.Next(max + 1)).Select(_ => create()).ToList();
+
+    private ValueList<T> List<T>(int max, Func<T> create) => ValueList.From(Many(max, create));
+}

@@ -39,6 +39,7 @@ public sealed class DocumentValidatorTests
     {
         { "ENTITY_KEY_MISMATCH", d => d with { Devices = d.Devices.Add(D(77), d.Devices[D(Lamp2)]) } },
         { "PROJECT_NAME_EMPTY", d => d with { Meta = d.Meta with { Name = "" } } },
+        { "EXT_FILE_PATH_INVALID", d => d with { ExtFiles = d.ExtFiles.Add("acme.panel/../evil.json", "{}") } },
         { "SETTINGS_TEMPLATE_MISSING", d => d with { Settings = d.Settings with { DefaultSheetTemplateId = "x" } } },
         { "LOCATION_CODE_EMPTY", d => d with { Locations = d.Locations.Add("", new Location("", "x")) } },
         { "LOCATION_HARNESS_MISSING", d => d with { Locations = d.Locations.Update("roof", l => l with { HarnessId = H(9) }) } },
@@ -48,7 +49,7 @@ public sealed class DocumentValidatorTests
         { "OPTION_CODE_INVALID", d => d with { Options = d.Options.Add("A-B", new VariantOption("A-B", "")) } },
         { "CONFIGURATION_OPTION_MISSING", d => d with { Configurations = d.Configurations.Update("Premium", c => c with { OptionCodes = ["X"] }) } },
         { "REVISION_DUPLICATE", d => d with { Revisions = [new Revision("A", Now, "", ""), new Revision("A", Now, "", "")] } },
-        { "PART_MPN_EMPTY", d => d with { LocalParts = d.LocalParts.Add(TestParts.Lamp.Id, TestParts.Lamp with { Mpn = "" }) } },
+        { "PART_MPN_EMPTY", d => d with { LocalParts = d.LocalParts.SetItem(TestParts.Lamp.Id, TestParts.Lamp with { Mpn = "" }) } },
         { "DEVICE_TAG_EMPTY", d => Dev(d, Lamp1, x => x with { Tag = " " }) },
         { "DEVICE_TAG_DUPLICATE", d => Dev(d, Lamp2, x => x with { Tag = "e1" }) },
         { "DEVICE_PART_MISSING", d => Dev(d, Lamp2, x => x with { PartId = PartId.Parse("x/y") }) },
@@ -99,7 +100,7 @@ public sealed class DocumentValidatorTests
     [Fact]
     public void Validate_IsCachedPerSnapshotAndCatalog()
     {
-        var doc = Build();
+        var doc = Build() with { LocalParts = ValueDictionary<PartId, Part>.Empty };
 
         var first = DocumentValidator.Validate(doc, Context.Parts);
 

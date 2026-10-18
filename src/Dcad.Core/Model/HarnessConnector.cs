@@ -27,5 +27,8 @@ public sealed record HarnessConnector
     /// <summary>Pin id to cavity / terminal / seal.</summary>
     public ValueDictionary<string, CavityAssignment> Cavities { get; init; } = ValueDictionary<string, CavityAssignment>.Empty;
 
+    /// <summary>Plugin extension data keyed by <c>pluginId.type</c>, values are compact JSON (ADR 0013).</summary>
+    public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
+
     public static string DefaultTag(string deviceTag, string portId) => $"{deviceTag}.{portId}";
 }
