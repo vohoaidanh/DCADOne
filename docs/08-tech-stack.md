@@ -50,8 +50,8 @@ MediatR, AutoMapper, Moq, JsonSchema.Net, Avalonia `TreeDataGrid`. Use xUnit `As
 The ban list and the approved-package list are enforced by the architecture tests.
 
 **Local toolchain:** .NET SDK 10.0.402 is installed project-locally in `.dotnet/` by `scripts/install-sdk.*`
-(pinned in `global.json`, `rollForward: latestFeature`). Machine tools seen on the dev machine: git 2.39.2
-(< 2.41 needed by `ocr`), Node 24.15, no global .NET, no `gh`.
+(pinned in `global.json`, `rollForward: latestFeature`). Machine tools seen on the dev machine: git 2.55.0,
+Node 24.15, `ocr` 1.13.1, no global .NET, no `gh`.
 
 ## 3. Risks and mitigations
 
