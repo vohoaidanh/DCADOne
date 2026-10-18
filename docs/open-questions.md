@@ -1,0 +1,43 @@
+# Open Questions & Unverified Facts
+
+Update this file when an item is resolved (move it to "Resolved" with date and decision).
+
+## Open
+
+None. All questions were decided by the maintainer on 2026-10-18 (see below).
+
+## Verification still to be performed (decision made, facts to confirm during the task)
+
+| # | What to verify | Owner | When |
+|---|---|---|---|
+| V1 | Dev machine: latest .NET 10 SDK patch, git, gh installed | Agent | M0-T1 |
+| V2 | Licenses of CommunityToolkit.Mvvm, xUnit, Verify, Avalonia.Headless, NetArchTest/ArchUnitNET, Microsoft.Data.Sqlite, NSubstitute, JsonSchema.Net — record in 08-tech-stack.md | Agent | M0-T2 |
+| V3 | Exact Avalonia 12 Skia lease usage in 12.x docs | Agent | M5-T1 |
+| V4 | ProDataGrid spike (10k rows, inline edit, paste, sort, filter) | Agent | M5-T5 |
+| V5 | KBL/VEC XSD redistribution terms — e-mail prostep ivip | Maintainer | before M11 |
+
+## Resolved
+
+| Date | # | Item | Decision |
+|---|---|---|---|
+| 2026-10-18 | — | License | MPL-2.0 (ADR 0003) |
+| 2026-10-18 | — | Platforms | Cross-platform: Windows, Linux, macOS (ADR 0002) |
+| 2026-10-18 | — | Library strategy | Own dcad library first, vendor importers later (ADR 0010) |
+| 2026-10-18 | — | TreeDataGrid | Not allowed (commercial since 11.2) |
+| 2026-10-18 | — | Project storage | JSON folder; XML/YAML/DB considered and rejected (ADR 0004) |
+| 2026-10-18 | — | Library search | SQLite rebuildable index (ADR 0011) |
+| 2026-10-18 | — | Project portability | Embed used parts (ADR 0012) |
+| 2026-10-18 | Q1 | Project name | **dcad** — name not taken on GitHub (checked by maintainer). Namespaces `Dcad.*`. No NuGet publishing before `Dcad.Sdk` 1.0. |
+| 2026-10-18 | Q2 | Dev environment | Latest .NET 10 SDK patch, git, gh; `global.json` with `rollForward: latestFeature` (verify: V1) |
+| 2026-10-18 | Q3 | Helper packages | Expected licenses: CommunityToolkit.Mvvm MIT, xUnit Apache-2.0, Verify MIT, Avalonia.Headless MIT, NetArchTest MIT / ArchUnitNET Apache-2.0, Microsoft.Data.Sqlite MIT, NSubstitute BSD; banned list in 08-tech-stack.md (verify: V2) |
+| 2026-10-18 | Q4 | Skia lease API | `ICanvasSurface` with Skia-lease (default) and `WriteableBitmap` (fallback) implementations; pin Avalonia minor version (verify: V3) |
+| 2026-10-18 | Q5 | Data grid | ProDataGrid after a spike; fallback Avalonia DataGrid; clipboard paste in our adapter (verify: V4) |
+| 2026-10-18 | Q6 | KBL/VEC XSD | Never commit XSDs; hand-written reader/writer or user-supplied XSD path (follow-up: V5) |
+| 2026-10-18 | Q7 | Wire colors | Per-project `ColorTable`; presets IEC 60757 (default), JIS-style, SAE words; two-color `BASE/STRIPE` |
+| 2026-10-18 | Q8 | Sheets | A3 landscape default; ISO 5457 frame and zones (columns 1–8, rows A–F); ISO 7200 title block; templates A4–A1, editable |
+| 2026-10-18 | Q9 | Wire numbering | Project-wide sequential, never automatic; explicit `RENUMBER`; locked on Release; per-sheet / by-signal optional |
+| 2026-10-18 | Q10 | Test CAD files | Self-made DXF (LibreCAD/QCAD, ACadSharp), DWG versions via ODA File Converter; CC0; ACadSharp samples only with attribution |
+| 2026-10-18 | Q11 | Print language | Vietnamese (`vi`) default for shop documents, independent of UI language |
+| 2026-10-18 | Q12 | Face-view direction | Wire side by default, always labelled |
+| 2026-10-18 | Q13 | AWG | Store mm² only; AWG display option in M6, low priority |
+| 2026-10-18 | Q14 | Default locations | `engine_bay, dash, cabin, roof, rear, front_L, front_R, chassis, battery_box` (editable) |

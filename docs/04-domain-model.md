@@ -1,0 +1,260 @@
+# 04 — Domain Model
+
+The model has two halves:
+
+- **Library** — *types* of things (a relay part number, a connector housing). Shared by projects.
+- **Project** — *instances* in one vehicle design (relay K3 in the engine-bay fuse box).
+
+Naming follows VEC (VDA 4968) where reasonable so a later VEC/KBL mapping is close to 1:1.
+
+```
+Library                                 Project
+───────                                 ───────
+Part ─┬─ PortDef ── PinDef              Device ──► Part
+      ├─ InternalLink                     ├─ HarnessConnector ──► Part (housing)
+      └─ SymbolDef                        │      └─ CavityAssignment ──► Terminal, Seal
+ConnectorHousing ── CavityDef           Wire ── PinRef(A), PinRef(B)
+Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──► Device
+                                               ├─ WireGraphic ──► Wire
+                                               └─ Label / Text / Graphic
+                                        Harness ──► Topology ─┬─ Node
+                                                              └─ Segment
+                                        Option, Configuration (variants)
+                         derived ►      Net, CrossReference, WireRoute, DrcIssue
+```
+
+## 1. Identity
+
+| Kind | Type | Example | Notes |
+|---|---|---|---|
+| Entity id | `readonly record struct DeviceId(Guid Value)` etc. | `0192f7c4-…` | Guid v7, immutable, never shown to users |
+| Part id | `PartId(string)` | `bosch/0332019150` | `manufacturer/mpn`, lowercase manufacturer slug |
+| Human tag | `string` | `K3`, `A10`, `W1`, `1023` | Unique within its kind; editable |
+
+## 2. Library
+
+### Part
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `Id` | PartId | ✓ | |
+| `Manufacturer` | string | ✓ | Display name |
+| `Mpn` | string | ✓ | Manufacturer part number |
+| `Description` | string | | |
+| `Category` | enum `PartCategory` | ✓ | `Ecu, Relay, Fuse, Switch, Lamp, Motor, Sensor, Battery, Actuator, ConnectorHousing, Terminal, Seal, WireType, Splice, GroundPoint, InlineConnector, FuseRelayBox, Generic` |
+| `Attributes` | map string→string | | Category-specific (rated current, voltage, power…) |
+| `Ports` | list PortDef | | Physical interfaces of the device |
+| `InternalLinks` | list InternalLink | | Electrical paths inside the part |
+| `Symbols` | list SymbolDef | | Optional; auto-generated if empty |
+| `Provenance` | {source, file?, importedAt?, license?} | | |
+| `Completeness` | enum `Stub, Partial, Complete, Verified` | | Computed by a validator, stored as hint |
+| `Revision` | int | ✓ | +1 on every saved change (used for update detection, ADR 0012) |
+| `SourceLibrary` | string? | | Library id the part was copied from (project copies only) |
+
+### PortDef
+| Field | Type | Notes |
+|---|---|---|
+| `Id` | string | `X1`, `P` (default single port) |
+| `Kind` | enum `Connector, Stud, Blade, Solder, FlyingLead` | |
+| `Pins` | list PinDef | Ordered |
+| `MatingPartIds` | list PartId | Harness-side housings that mate with this port |
+
+### PinDef
+| Field | Type | Notes |
+|---|---|---|
+| `Id` | string | `1`, `23`, `87a`, `A1` — unique in port |
+| `Name` | string | Function name, e.g. `INJ1`, `KL30` |
+| `Function` | enum `Power, Ground, Signal, CanH, CanL, LinBus, Shield, NotConnected, Other` | |
+| `Direction` | enum `In, Out, Bidir, Passive` | |
+| `MaxCurrentA` | double? | |
+| `RecommendedCsaMm2` | double? | Default cross-section for new wires |
+
+### InternalLink
+| Field | Type | Notes |
+|---|---|---|
+| `A`, `B` | LocalPinRef {PortId, PinId} | |
+| `Kind` | enum `Short, Fuse, Coil, ContactNO, ContactNC, Load, Other` | **Only `Short` merges nets.** Others document behavior for cross-refs/symbols/calcs |
+
+### ConnectorHousing (a Part with Category = ConnectorHousing)
+Extra fields: `Cavities: list CavityDef {Id, CompatibleTerminalIds, Position? (mm, face coords), Size?}`,
+`Gender: Male|Female`, `Sealed: bool`, `MatingHousingIds: list PartId`,
+`FaceOutline?` (list Primitive), `FaceViewDirection: WireSide|MatingSide` (which side the face
+geometry describes), `CavityPlugPartId?` (plug for unused cavities in sealed housings).
+Without face geometry, shop documents draw a simple grid from the cavity count.
+
+### Terminal / Seal / WireType
+| Part | Extra fields |
+|---|---|
+| Terminal | `Kind` (`Pin, Socket, Blade, Ring, Fork, Ferrule, Other`), `CsaMinMm2`, `CsaMaxMm2`, `InsulationDiaMinMm?`, `InsulationDiaMaxMm?`, `StripLengthMm?`, `StudSize?` (ring/fork), `CompatibleSealIds` |
+| Seal | `WireDiaMinMm`, `WireDiaMaxMm` |
+| WireType | `CsaMm2`, `Awg?`, `OuterDiaMm`, `Standard` (`ISO6722`, `SAE_J1128`…), `Designation` (`FLRY-B`, `TXL`…), `TempClass?` |
+
+Wire size is always stored as `CsaMm2`; AWG is a display option via a conversion table.
+
+### SymbolDef
+| Field | Type | Notes |
+|---|---|---|
+| `Id` | string | `main`, `coil`, `contact` |
+| `Graphics` | list Primitive | Line, Polyline, Arc, Circle, Rect, Text (mm, symbol-local coords) |
+| `PinAnchors` | list {LocalPinRef, Point, Direction} | Where wires attach, outward direction |
+| `IsPartial` | bool | Shows only some pins (multi-symbol devices) |
+
+**Auto-generated symbol** (`ISymbolGenerator`): rectangle titled with tag/description, pins
+listed on left/right in port order, 5 mm pin pitch (configurable). Used whenever a part has
+no SymbolDef or the user asks for a pin subset.
+
+## 3. Project
+
+### ProjectDocument (root)
+`Meta {Name, Description, Author, CreatedAt, FormatVersion}`, `Settings`, `Locations`, `ColorTable`,
+`Devices`, `Wires`, `Sheets`, `SheetTemplates`, `Harnesses`, `Topologies`, `Options`, `Configurations`,
+`Revisions`, `LocalParts` (custom parts + embedded copies of library parts, ADR 0012).
+
+### ProjectSettings
+| Field | Default |
+|---|---|
+| `ColorPreset` | `iec60757` (initial content of `ColorTable`; presets: `iec60757`, `jis`, `sae-words`) |
+| `WireNumbering` | `{Scheme: Sequential, Start: 1, Prefix: ""}` — never automatic; locked on Release |
+| `WireSizeDisplay` | `mm2` (`awg` optional) |
+| `DefaultSegmentToleranceMm` | 10 |
+| `Print` | `{Language: "vi", Paper: A3, TileOverlapMm: 10}` — independent of UI language |
+| `DefaultWireEndAllowanceMm` | 30 |
+| `BundleFactor` | 1.25 |
+| `SheetDefaults` | `{Size: A3, Orientation: Landscape, ZoneColumns: 8, ZoneRows: 6}` |
+| `LocationHarnessRules` | list {Location, HarnessId} |
+
+### Device
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `Id` | DeviceId | ✓ | |
+| `Tag` | string | ✓ | Unique. Prefix letters per IEC 81346 (A, K, F, S, E, M, B, G, X, W) — recommended, not enforced |
+| `PartId` | PartId | ✓ | Built-in parts for splice/ground/inline exist (`dcad/splice`, …) |
+| `Description` | string | | |
+| `Location` | string | | Code from project `Locations`, e.g. `engine_bay`; drives harness rules. Unknown codes → DRC `DATA004` |
+| `ParentId` | DeviceId? | | E.g. relay inside a fuse box |
+| `VariantExpr` | string? | | Empty = all configurations |
+| `PinNotes` | map PinKey→string | | |
+| `HarnessConnectors` | list HarnessConnector | | Auto-created from `MatingPartIds` |
+| `DynamicPinCount` | int? | | Only for built-in splice / ground / inline parts |
+
+### HarnessConnector (harness side of a device port, or one half of an inline connector)
+| Field | Type | Notes |
+|---|---|---|
+| `Id` | HarnessConnectorId | |
+| `PortId` | string | Device port it mates with |
+| `Tag` | string | Default `{DeviceTag}.{PortId}` e.g. `A10.X1` |
+| `HousingPartId` | PartId? | Null = not chosen yet (DRC warning in harness stage) |
+| `HarnessId` | HarnessId? | Explicit assignment; otherwise resolved by rules |
+| `NodeId` | NodeId? | Position on the topology |
+| `Cavities` | map PinId → {CavityId, TerminalPartId?, SealPartId?} | Default: cavity id = pin id |
+
+### PinRef
+`{DeviceId, PortId, PinId}` — the only way to reference a connection point.
+
+### Wire
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `Id` | WireId | ✓ | |
+| `Number` | string | ✓ | Display number, unique; auto-numbered unless `NumberLocked` |
+| `NumberLocked` | bool | | |
+| `A`, `B` | PinRef | ✓ | A ≠ B |
+| `CsaMm2` | double | ✓ | |
+| `Color` | string | ✓ | Color code(s), e.g. `RD`, `YE/GN` |
+| `WireTypePartId` | PartId? | | |
+| `SignalName` | string? | | Overrides net-derived name |
+| `HarnessId` | HarnessId? | | Manual override of harness assignment |
+| `TwistGroup` | string? | | Wires with the same value form a twisted pair/group |
+| `ShieldGroup` | string? | | |
+| `RouteViaSegments` | list SegmentId | | Forced routing (optional) |
+| `LengthOverrideMm` | double? | | |
+| `MarkerText` | string? | | Wire marker label text; default = wire number |
+| `VariantExpr` | string? | | |
+
+### Sheet
+| Field | Type | Notes |
+|---|---|---|
+| `Id`, `Number` (int, order), `Title` | | |
+| `Size`, `Orientation`, `TitleBlock` (map field→value) | | |
+| `Symbols` | list SymbolInstance | |
+| `WireGraphics` | list WireGraphic | |
+| `Labels` | list SignalLabel | Net/signal labels |
+| `Texts`, `Graphics` | list | Free annotation (not electrical) |
+
+### SymbolInstance
+`{Id, DeviceId, SymbolId? (null = auto), PinSubset? (list LocalPinRef), Position, Rotation (0/90/180/270), Mirrored}`
+
+### WireGraphic
+`{Id, WireId, StartAnchor, EndAnchor, Vertices (list Point)}` where an anchor is either
+`PinAnchor {SymbolInstanceId, LocalPinRef}` or `OffSheet {Position, Direction}`.
+A wire whose pins are on two sheets has one WireGraphic per sheet, each ending in an `OffSheet`
+anchor; cross-reference text is generated, not stored.
+
+### Harness / Topology
+| Entity | Fields |
+|---|---|
+| Harness | `Id, Tag (W1), Name, PartNumber?, TopologyId, VariantExpr?` |
+| Topology | `Id, Nodes, Segments` (v1: one topology per harness) |
+| Node | `Id, Name, Kind (Connector, Branch, Splice, Grommet, Fixing, Ground, Label), Position (formboard mm), PartId? (clip, grommet, label)` |
+| Segment | `Id, NodeA, NodeB, LengthMm, ToleranceMm?, Protections (list {PartId?, Kind: Tape/Conduit/Sleeve, Coverage (e.g. 50 % overlap), StartOffsetMm?, EndOffsetMm?})` |
+
+`LengthMm` is the real length; node `Position` is only the drawing. They are independent
+(formboards are often not to scale). **Scale to length** recomputes positions from lengths.
+
+### Variants
+- `Option {Code, Description}`; `Configuration {Name, OptionCodes}`.
+- `VariantExpr` grammar: `expr := term ('|' term)*; term := factor ('&' factor)*; factor := '!' factor | '(' expr ')' | CODE`.
+- Empty/null expression = always present. Engine filters entities per configuration.
+
+## 4. Derived model (Engine output, never persisted)
+
+| Item | Content |
+|---|---|
+| `Net` | Id (stable hash of sorted members), member PinRefs, wires, resolved signal name |
+| `CrossReference` | Per device: (sheet, zone) of its symbol instances; for off-sheet wires: target sheet/zone |
+| `HarnessAssignment` | Wire → harness (or `Unassigned` / `CrossHarness` with reason) |
+| `WireRoute` | Wire → segment path, computed length |
+| `SegmentBundle` | Segment → wires, estimated diameter |
+| `DrcIssue` | RuleId, Severity, message key + args, entity refs |
+
+## 5. Invariants (enforced by commands; violations → `CommandResult` errors)
+
+1. Device tags unique; wire numbers unique; harness tags unique.
+2. `Wire.A`/`B` reference an existing device + port + pin of its part (or dynamic pin of splice/ground/inline).
+3. `SymbolInstance.DeviceId` exists; deleting a device deletes its symbol instances and wires (one transaction).
+4. `WireGraphic.WireId` exists; deleting a wire deletes its graphics.
+5. A `PinAnchor` pin belongs to the symbol instance's device and is shown by that symbol.
+6. `Device.ParentId` has no cycles.
+7. `Segment` nodes exist in the same topology; `LengthMm > 0`.
+8. `VariantExpr` parses and references defined option codes.
+
+**Not invariants (DRC warnings instead):** unconnected pins, two wires on one pin, missing housing,
+wire not in any harness, CSA vs fuse rating, terminal/seal compatibility.
+
+## 6. Built-in parts (shipped in the base library)
+
+| PartId | Purpose |
+|---|---|
+| `dcad/splice` | N dynamic pins, all `Short` linked |
+| `dcad/ground-point` | Body ground (eyelet), 1 port `P`, dynamic pins all shorted |
+| `dcad/inline-connector` | Ports `M` and `F` with N dynamic pins; `M.i`↔`F.i` `Short` |
+| `dcad/generic-2pin`, `dcad/generic-device` | Quick placeholders ("temporary parts") |
+
+## 7. Project-level collections
+
+| Collection | Fields | Notes |
+|---|---|---|
+| `Locations` | `{Code, Name, DefaultHarnessId?}` | Pick-list for `Device.Location`; replaces free text; unknown codes on import are auto-created |
+| `ColorTable` | `{Code, Name (per language), Rgb}` | Wire colors are codes from this table; two-color wires `BASE/STRIPE`. Unknown code → DRC `DATA003` |
+| `SheetTemplates` | `{Id, Paper, Orientation, FrameGraphics, ZoneColumns, ZoneRows, TitleBlockFields}` | Defaults: ISO 5457 frame/zones, ISO 7200 title block; A4/A3/A2/A1 |
+| `Revisions` | `{Rev, Date, Author, Description, ReleasedHarnessIds}` | **Release** command appends one and locks wire numbers |
+
+## 8. Modeling patterns (how users draw common things)
+
+| Situation | Model |
+|---|---|
+| Ground symbol at many places | One `dcad/ground-point` device (e.g. GP101) with **many symbol instances**, each showing a new dynamic pin |
+| Splice | `dcad/splice` device; its harness connector has no housing and is placed on a `Splice` node |
+| Ring terminal on a stud (battery, ground) | Port kind `Stud`; harness connector without housing; terminal kind `Ring` per cavity/pin |
+| Relay in a fuse/relay box | Relay device with `ParentId` = box device; box ports carry the harness connectors |
+| Same signal to many loads | Separate physical wires (or via a splice) — never implicit connections by name |
+
+DRC `HARN003` (missing housing) ignores ports of kind `Stud`, `Solder`, `FlyingLead` and splice/ground parts.

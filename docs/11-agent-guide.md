@@ -1,0 +1,63 @@
+# 11 — Guide for the Coding Agent
+
+## 1. Before every task
+
+1. Read the task in [10-implementation-plan.md](10-implementation-plan.md) and the documents it links.
+2. Check [open-questions.md](open-questions.md); if your task depends on an open question, ask the maintainer.
+3. If the design is wrong or incomplete, **stop** and propose a change (new ADR or doc edit) instead of improvising.
+
+## 2. Hard rules
+
+| # | Rule |
+|---|---|
+| 1 | Respect the dependency table in [03-architecture.md](03-architecture.md) §2. Never reference Avalonia or Skia from Core/Engine/IO. |
+| 2 | Every document mutation is an `IDocumentCommand`. UI and tools never modify the model directly. |
+| 3 | The model is immutable. No mutable collections in Core public types. |
+| 4 | Connectivity is never derived from geometry. Wires reference pins. |
+| 5 | Derived data (nets, lengths, cross-refs, DRC) is never persisted. |
+| 6 | Renderer is stateless; interaction state contains no drawing code (ADR 0006). |
+| 7 | The Skia lease API is touched in exactly one class in `Dcad.Canvas.Avalonia`. |
+| 8 | New NuGet package → check license against the allowlist in [08-tech-stack.md](08-tech-stack.md) and record it there. No GPL/LGPL/AGPL/commercial. |
+| 9 | Never use Avalonia `TreeDataGrid` (commercial license). |
+| 10 | Every source file starts with the MPL-2.0 header. |
+| 11 | Code, identifiers, comments, commit messages, docs: English. User-visible strings: `.resx` (`en` + `vi`). |
+| 12 | Deterministic output: sorting with explicit comparers, invariant culture, no `DateTime.Now` in Core/Engine (inject `TimeProvider`). |
+| 13 | No sample data copied from proprietary libraries or vendor files. |
+| 14 | Banned packages: FluentAssertions 8+, commercial MediatR/AutoMapper, Moq, Avalonia TreeDataGrid. |
+| 15 | Treat every opened file as untrusted: validate JSON against schema, guard archive paths (zip slip), limit sizes, never execute content. |
+| 16 | Never delete or silently change user data: updates from libraries, migrations and renumbering report what changes and are undoable. |
+| 17 | No telemetry or network calls unless the user explicitly triggers them (e.g. Library Manager download). |
+
+## 3. Coding conventions
+
+- C# latest, file-scoped namespaces, `Nullable` enabled, warnings as errors.
+- Namespaces mirror folders: `Dcad.Core.Model`, `Dcad.Core.Library`, `Dcad.Core.Commands`, `Dcad.Engine.Connectivity`, …
+- Records for model types; `required` + `init` properties; immutable collections (`ImmutableArray`, `ImmutableDictionary`).
+- Small, focused files (one public type per file).
+- Public API of `Dcad.Sdk` and `Dcad.Core` gets XML doc comments.
+- No static mutable state. Use DI (`Microsoft.Extensions.DependencyInjection`) in App/Cli only.
+- MVVM in App with CommunityToolkit.Mvvm; view models are testable without UI.
+
+## 4. Testing
+
+- Test-first for Core and Engine (red → green → refactor).
+- Each command: success test + one test per violated invariant.
+- Each DRC rule: positive and negative test.
+- IO: round-trip and golden-file tests; golden files updated only deliberately (Verify).
+- Rendering: PNG snapshot tests via headless Skia.
+- Performance tests marked `[Trait("Category","Perf")]`, excluded from default CI run.
+- Test naming: `Method_Scenario_Expected`.
+
+## 5. Definition of done (per task)
+
+- [ ] All "Done when" criteria of the task met.
+- [ ] `dotnet build` with zero warnings; `dotnet test` green; `dotnet format --verify-no-changes` clean.
+- [ ] Architecture tests green.
+- [ ] Docs updated if behaviour/format/API changed (incl. `05-file-format.md`, schemas).
+- [ ] New dependencies recorded in `08-tech-stack.md` with license.
+- [ ] One Conventional Commit (or a small series) with DCO sign-off, referencing the task id (e.g. `feat(core): add wire commands [M1-T7]`).
+
+## 6. When unsure
+
+Prefer the simplest design that satisfies the docs. Record assumptions in the PR description
+and in [open-questions.md](open-questions.md). Do not add features not in the plan.

@@ -1,0 +1,107 @@
+# 07 — UI / UX
+
+## 1. Main window
+
+```
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│ File  Edit  View  Insert  Device  Wire  Harness  Report  Tools  Help            │
+│ [New][Open][Save] │ [Select][Wire][Place Device][Text][Splice] │ [DRC][Export]  │
+├──────────────┬──────────────────────────────────────────────┬───────────────────┤
+│ PROJECT      │ [Sheet 01 ×][Sheet 02 ×][Devices ×][W1 ×]    │ PROPERTIES        │
+│ ▾ Devices    │                                              │ Wire 1023         │
+│   ✓ K3 Relay │                                              │ From  K3.P:87     │
+│   ⚠ A10 ECU  │              DOCUMENT AREA                   │ To    E1.X1:1     │
+│ ▾ Sheets     │      (canvas or table, tabbed)               │ CSA   1.5   ▾     │
+│ ▾ Harnesses  │                                              │ Color YE    ▾     │
+│ ▾ Library    │                                              │ Harness W1  ▾     │
+├──────────────┴──────────────────────────────────────────────┼───────────────────┤
+│ Command: WIRE  Pick start pin:                               │ DRC (3)           │
+│ > _                                                          │ ⚠ A10.X1:23 open  │
+├──────────────────────────────────────────────────────────────┴───────────────────┤
+│ X 125.0  Y 80.5 mm │ GRID SNAP ORTHO │ A3 │ Config: ALL │ Zoom 100%              │
+└─────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Docking via Dock.Avalonia; layout persisted per user. Panels: Project tree, Properties,
+Command line, Messages/DRC, Library browser. Light and dark themes.
+
+## 2. Document types (tabs)
+
+| Document | Kind | Content |
+|---|---|---|
+| Sheet | Canvas | Schematic sheet |
+| Devices | Grid | Device manager — inline edit, filter, paste from Excel |
+| Wires | Grid | Wire list — bulk edit CSA/color/harness |
+| Harness `Wn` | Canvas + grids | Topology/formboard; connector tables below |
+| Part editor | Form + grid + canvas preview | Ports, pins, internal links, symbol preview |
+
+## 3. Selection model
+
+Selection is **by entity id** and shared across views: selecting K3 in the tree highlights all
+its symbols on all open sheets and its row in the Devices grid; Properties shows K3.
+Multi-selection edits common properties.
+
+## 4. Commands and aliases (v1)
+
+| Command | Alias | Behaviour |
+|---|---|---|
+| `SELECT` | Esc | Default tool, window/crossing selection like AutoCAD |
+| `WIRE` | `W` | Pick pin A → optional vertices → pick pin B (or empty space → off-sheet end) |
+| `PLACEDEVICE` | `PD` | Choose device (or create from part) → place symbol |
+| `NEWDEVICE` | `ND` | Dialog: tag, part, location → creates device (not placed) |
+| `MOVE` | `M` | Base point → destination; wires stay attached (rubber-band) |
+| `COPY` | `CO` | Copies symbols + creates new devices with next tags (asks) |
+| `ROTATE` | `RO` | 90° steps |
+| `MIRROR` | `MI` | |
+| `DELETE` | `E`, Del | Symbol only, or device (asks) |
+| `SPLICE` | `SP` | Click on a wire → inserts splice device, splits wire |
+| `LABEL` | `L` | Signal label |
+| `TEXT` | `T` | Free text |
+| `ZOOM` | `Z` (E=extents, W=window) | |
+| `UNDO`/`REDO` | Ctrl+Z / Ctrl+Y | |
+| `RENUMBER` | `RN` | Wire numbering command |
+| `DRC` | | Run all rules |
+
+Command line and toolbar invoke the same command objects. Commands print prompts in the
+command line and accept typed coordinates (`100,50`, `@20,0`) where relevant.
+
+## 5. Interaction details
+
+- **Snaps:** grid (default 2.5 mm), pin (highest priority), endpoint, midpoint. F3 object snap, F8 ortho, F7 grid.
+- **Wire routing:** orthogonal auto-route between clicks; vertices editable with grips.
+- **Pin feedback:** hovering a pin shows tag.port.pin, name, existing wires.
+- **New wire defaults:** CSA from `RecommendedCsaMm2`, else last used; color last used.
+- **Second wire on a pin:** prompt "Create splice / Allow / Cancel".
+- **Device panel status icons:** ✓ placed & fully connected, ⚠ unconnected pins, ○ not placed.
+
+## 6. Wiring across sheets
+
+1. `WIRE` → pick pin A on sheet 1 → press `O` (or click "Off-sheet") → an off-sheet arrow is placed
+   and the wire is **pending**.
+2. Switch to sheet 2 (tab or `Ctrl+PgDn`) → the WIRE tool continues → pick pin B → wire completes;
+   sheet 2 gets its own WireGraphic starting with an off-sheet arrow. Cross-reference texts appear on both.
+3. Alternative: pick pin B from a searchable pin list (device tag / pin name) without switching sheets.
+
+Ground symbols: placing `GP101` again on any sheet adds a new symbol instance with a new dynamic
+pin (see 04-domain-model.md §8), so each local ground symbol is a real wire end.
+
+## 7. Harness-related UI
+
+Harness Wizard, Harness Assignment grid, **Color by harness** view mode, Unplaced connectors panel,
+topology tools (`SG` segment, `SP` splice node, `CL` fixing node), Route via, Split/Merge harness,
+cross-probing between schematic and harness views. Full scenario: [12-harness-workflow.md](12-harness-workflow.md).
+
+## 8. Library Manager
+
+Panel listing library sources (bundled, personal, company folder/git, community), install/update
+packages, search (SQLite index), part completeness icons, **Update from library** diff dialog,
+**Promote to library**. See [14-library-sharing.md](14-library-sharing.md).
+
+## 9. Safety nets
+
+Autosave every 5 min (configurable) to `.autosave/`; keep last 10 saves in `.backup/`; crash recovery
+prompt on next start; undo history limited to 200 steps (configurable).
+
+## 10. Localization & accessibility
+
+All strings in `.resx` (`en`, `vi`). Keyboard access for every command. Font scale setting.

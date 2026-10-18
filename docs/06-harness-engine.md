@@ -1,0 +1,109 @@
+# 06 — Connectivity & Harness Engine
+
+All algorithms live in `Dcad.Engine`, operate on an immutable `ProjectDocument` snapshot,
+and are deterministic (same input → same output, including ordering).
+
+## 1. Net building
+
+Input: devices, parts, wires, active configuration (optional).
+
+1. Collect connection points: every `PinRef` of every device (including dynamic pins).
+2. Union-find:
+   - union(`wire.A`, `wire.B`) for each wire present in the configuration;
+   - union(a, b) for each part `InternalLink` with `Kind = Short` (splices, ground points, inline connectors, multi-pin grounds).
+3. Each set with ≥ 1 wire is a `Net`. Net id = hash of the sorted member keys (stable across runs).
+4. Signal name resolution (first match wins): explicit `wire.SignalName` (conflicts → DRC issue),
+   `SignalLabel` attached to a member, pin name of a `Power`/`Ground` pin, else `N{n}`.
+
+Complexity O(P α(P)); must handle 50k pins in < 20 ms.
+
+## 2. Wire numbering
+
+- Schemes: `Sequential` (start, prefix), `PerSheet` (`{sheet}{nn}`), `BySignal` (`{signal}-{n}`).
+- Renumber only wires with `NumberLocked = false`, ordered by (sheet number, position of first
+  graphic left→right, top→bottom), then by id for wires without graphics.
+- Numbering is an explicit, undoable command — never automatic on every edit.
+
+## 3. Cross-references
+
+- Device with symbols on several sheets → each symbol shows the others' `sheet.zone`
+  (zone = column number + row letter from the sheet zone grid).
+- Relay-style devices: coil symbol lists contact locations, contacts list coil location
+  (determined by which pins each `SymbolInstance` shows + `InternalLink.Kind`).
+- Off-sheet wire ends show target `sheet.zone`.
+
+## 4. Harness assignment
+
+For each wire, resolve each end to a **harness connector** (`HarnessConnector` of the end's
+device port). Harness of a connector: explicit `HarnessId` → else
+`LocationHarnessRules[device.Location]` → else unassigned.
+
+Wire harness:
+1. `wire.HarnessId` set → use it.
+2. Both ends' connectors in the same harness H → H.
+3. One end assigned, other unassigned → that harness (warning: other connector unassigned).
+4. Ends in different harnesses → `CrossHarness` + DRC issue + **suggested fix**
+   "Insert inline connector between H1 and H2".
+5. Neither assigned → `Unassigned`.
+
+### Insert inline connector (command)
+Given a cross-harness wire W (A in H1, B in H2) and an inline device X (existing or new,
+`dcad/inline-connector`):
+1. Allocate the next free pin index i on X (or user-chosen).
+2. Replace W by W' (A → X.M.i) and W'' (X.F.i → B); copy attributes; numbers `W.Number` + `a`/`b`
+   (configurable). W's graphics move to W'; the inline symbol is shown only if the user wants it.
+3. X.M connector → H1, X.F connector → H2.
+One transaction, fully undoable. "Merge harnesses" performs the inverse.
+
+## 5. Routing and lengths
+
+Per harness topology (graph: nodes, segments with `LengthMm`):
+1. Each harness connector needs a `NodeId`; otherwise its wires are `Unrouted` (DRC).
+2. Path = `RouteViaSegments` if given and connected, else Dijkstra shortest path by length
+   (ties broken by segment id for determinism).
+3. Wire length = Σ segment lengths + end allowance at each end (`DefaultWireEndAllowanceMm`),
+   or `LengthOverrideMm`.
+4. Cut lengths rounded **up** to a configurable step (default 5 mm).
+
+## 6. Bundle diameter
+
+Per segment: `D = BundleFactor × sqrt(Σ dᵢ²)`, `dᵢ` = outer diameter of wire i
+(from `WireTypePartId`, else a default table by CSA). Report D and wire count per segment.
+
+## 7. Reports (Engine produces rows; plugins render to Excel/PDF/CSV)
+
+| Report | Row |
+|---|---|
+| Wire list (from-to) | Number, signal, CSA, color, type, from (tag.port.pin / cavity), to, harness, length, terminals |
+| Connector table | Per harness connector: cavity → wire number, CSA, color, terminal, seal, far-end tag.pin |
+| BOM (per harness) | Housings, terminals, seals (counts), wire metres per type/CSA/color, protections (m), splices |
+| Cut list (CSV) | Wire number, CSA, color, cut length, terminal A, terminal B |
+| Device list | Tag, description, part, location, parent |
+| Splice sheet | Splice id, harness, wires, distance to nearest connector along the route |
+| Test table | Per harness: for each net, connector cavities that must be connected (continuity) |
+| Wire markers | Wire number/marker text, both ends, harness |
+
+Layout and print rules for these reports: [13-shop-documents.md](13-shop-documents.md).
+
+## 8. DRC rules v1
+
+| Id | Severity | Rule |
+|---|---|---|
+| `CONN001` | Warning | Pin with `Function ≠ NotConnected` has no wire |
+| `CONN002` | Warning | More than one wire on a non-splice/non-ground pin (suggest splice) |
+| `CONN003` | Error | Wire references a missing pin (integrity check) |
+| `DATA001` | Error | Duplicate device tag / wire number |
+| `DATA002` | Info | Device not placed on any sheet |
+| `DATA003` | Warning | Wire color code not in project `ColorTable` |
+| `DATA004` | Warning | Device location code not in project `Locations` |
+| `DATA005` | Info | Embedded part has a newer revision in its source library |
+| `ELEC001` | Warning | Wire CSA below `RecommendedCsaMm2` of either pin |
+| `ELEC002` | Warning | Signal name conflict within one net |
+| `HARN001` | Warning | Wire not assigned to a harness |
+| `HARN002` | Error | Cross-harness wire without inline connector |
+| `HARN003` | Warning | Harness connector without housing |
+| `HARN004` | Warning | Harness connector not placed on a topology node |
+| `PHYS001` | Warning | Terminal CSA range excludes wire CSA |
+| `PHYS002` | Warning | Seal diameter range excludes wire outer diameter |
+
+Each rule is an `IDrcRule` in `Dcad.Plugins.DrcBasic` with its own unit tests.
