@@ -40,7 +40,7 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | `Manufacturer` | string | ✓ | Display name |
 | `Mpn` | string | ✓ | Manufacturer part number |
 | `Description` | string | | |
-| `Category` | enum `PartCategory` | ✓ | `Ecu, Relay, Fuse, Switch, Lamp, Motor, Sensor, Battery, Actuator, ConnectorHousing, Terminal, Seal, WireType, Splice, GroundPoint, InlineConnector, FuseRelayBox, Generic` |
+| `Category` | enum `PartCategory` | ✓ | `Ecu, Controller, Relay, Fuse, Switch, Lamp, Motor, Sensor, Battery, Actuator, ConnectorHousing, Terminal, Seal, WireType, Cable, Splice, GroundPoint, InlineConnector, FuseRelayBox, Generic` |
 | `Attributes` | map string→string | | Category-specific (rated current, voltage, power…) |
 | `Ports` | list PortDef | | Physical interfaces of the device |
 | `InternalLinks` | list InternalLink | | Electrical paths inside the part |
@@ -49,6 +49,8 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | `Completeness` | enum `Stub, Partial, Complete, Verified` | | Computed by a validator, stored as hint |
 | `Revision` | int | ✓ | +1 on every saved change (used for update detection, ADR 0012) |
 | `SourceLibrary` | string? | | Library id the part was copied from (project copies only) |
+| `Mechanical` | MechanicalData? | | Optional dimensions/mounting (§9.5); used by future panel/PDU layout |
+| `Ext` | map string→JSON | | Plugin extension data (ADR 0013) |
 
 ### PortDef
 | Field | Type | Notes |
@@ -67,6 +69,7 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | `Direction` | enum `In, Out, Bidir, Passive` | |
 | `MaxCurrentA` | double? | |
 | `RecommendedCsaMm2` | double? | Default cross-section for new wires |
+| `Io` | IoChannel? | ECU/controller channel description (§9.1) |
 
 ### InternalLink
 | Field | Type | Notes |
@@ -106,7 +109,7 @@ no SymbolDef or the user asks for a pin subset.
 
 ### ProjectDocument (root)
 `Meta {Name, Description, Author, CreatedAt, FormatVersion}`, `Settings`, `Locations`, `ColorTable`,
-`Devices`, `Wires`, `Sheets`, `SheetTemplates`, `Harnesses`, `Topologies`, `Options`, `Configurations`,
+`Devices`, `Wires`, `Cables`, `Networks`, `Sheets`, `SheetTemplates`, `Harnesses`, `Topologies`, `Options`, `Configurations`,
 `Revisions`, `LocalParts` (custom parts + embedded copies of library parts, ADR 0012).
 
 ### ProjectSettings
@@ -135,6 +138,8 @@ no SymbolDef or the user asks for a pin subset.
 | `PinNotes` | map PinKey→string | | |
 | `HarnessConnectors` | list HarnessConnector | | Auto-created from `MatingPartIds` |
 | `DynamicPinCount` | int? | | Only for built-in splice / ground / inline parts |
+| `IoAssignments` | list IoAssignment | | ECU/controller only (§9.2) |
+| `Ext` | map string→JSON | | Plugin extension data (ADR 0013); same field exists on every entity below |
 
 ### HarnessConnector (harness side of a device port, or one half of an inline connector)
 | Field | Type | Notes |
@@ -163,7 +168,8 @@ no SymbolDef or the user asks for a pin subset.
 | `SignalName` | string? | | Overrides net-derived name |
 | `HarnessId` | HarnessId? | | Manual override of harness assignment |
 | `TwistGroup` | string? | | Wires with the same value form a twisted pair/group |
-| `ShieldGroup` | string? | | |
+| `ShieldGroup` | string? | | Simple shield grouping when no `Cable` part is used |
+| `CableId`, `CoreId` | CableId?, string? | | Wire is a core of a multi-core cable (§9.3) |
 | `RouteViaSegments` | list SegmentId | | Forced routing (optional) |
 | `LengthOverrideMm` | double? | | |
 | `MarkerText` | string? | | Wire marker label text; default = wire number |
@@ -258,3 +264,37 @@ wire not in any harness, CSA vs fuse rating, terminal/seal compatibility.
 | Same signal to many loads | Separate physical wires (or via a splice) — never implicit connections by name |
 
 DRC `HARN003` (missing housing) ignores ports of kind `Stud`, `Solder`, `FlyingLead` and splice/ground parts.
+
+## 9. ECU I/O, cables, networks, mechanics, extension data
+
+### 9.1 IoChannel (on `PinDef.Io`, ADR 0015)
+| Field | Type | Notes |
+|---|---|---|
+| `Kind` | enum | `DigitalIn, AnalogInVoltage, AnalogInCurrent, AnalogInResistive, FrequencyIn, HighSideOut, LowSideOut, HalfBridgeOut, PwmOut, SensorSupply, SensorGround, PowerIn, GroundIn, Can, CanFd, Lin, Ethernet, Other` |
+| `AltKinds` | list kind | Configurable channels (e.g. one pin usable as DI or AI) |
+| `MaxCurrentA`, `PeakCurrentA?` | double | Output rating |
+| `PwmMaxHz?`, `RangeMin?`, `RangeMax?`, `Unit?` | | Inputs/outputs ranges |
+| `ChannelName` | string | Vendor channel name, e.g. `OUT_HS_03`, `AIN5` |
+
+### 9.2 IoAssignment (on ECU/controller devices)
+`{PinId (port+pin), SignalName, ConfiguredKind (one of Kind/AltKinds), LoadDeviceId?, LoadCurrentA?, Notes}` —
+the I/O list. Load current defaults from the load part (`Attributes.RatedCurrentA`) when not given.
+
+### 9.3 Cable (project entity)
+| Field | Notes |
+|---|---|
+| `Id`, `Tag` (`W12` / `C1`), `CablePartId` | Part with category `Cable`: cores (id, color, CSA), shield, twisted pairs, outer diameter |
+| `Cores` | core id → WireId (a core is an ordinary `Wire` with `CableId`/`CoreId`) |
+| `ShieldTermination` | `{PinRef? A, PinRef? B}` |
+| `HarnessId?`, `VariantExpr?` | |
+Bundle diameter uses the cable outer diameter instead of individual cores.
+
+### 9.4 BusNetwork (project entity, ADR 0015)
+`{Id, Name (CAN1), Kind (Can, CanFd, Lin, Ethernet), BitrateKbps, DataBitrateKbps?, Members (list PinRef pairs, e.g. CAN_H/CAN_L per node), Terminations (list {DeviceId or built-in terminator, ResistanceOhm}), MaxStubLengthMm?}`.
+Members are normally inferred from nets connected to `Can`/`Lin` channels and confirmed by the user.
+
+### 9.5 MechanicalData (optional on Part)
+`{WidthMm, HeightMm, DepthMm, Mounting (Din35, Screw, Panel, Clip, None), FrontView (list Primitive)?, MountingHoles?, CutoutShape?}`.
+
+### 9.6 Extension data (ADR 0013)
+Every entity has `Ext`: map `<pluginId>.<type>` → JSON value with `schemaVersion`. Unknown keys are preserved.

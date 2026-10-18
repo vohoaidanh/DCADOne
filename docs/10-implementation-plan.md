@@ -44,6 +44,7 @@ command/undo infrastructure. No UI, no IO.
 | M1-T9 Harness/topology commands | `AddHarness`, `AssignConnectorToHarness`, `AddNode`, `MoveNode`, `AddSegment`, `SetSegmentLength`, `PlaceConnectorOnNode`, delete counterparts | Invariant 7 tested |
 | M1-T10 Variant expressions | Parser + evaluator per grammar; `SetVariantExpr` commands | Parser tests (precedence, errors with position), invariant 8 |
 | M1-T11 Project collections | `Locations`, `ColorTable` (presets `iec60757`, `jis`, `sae-words`), `SheetTemplates` (ISO 5457/7200 defaults, A4–A1), `Revisions`; CRUD commands | Preset content tests; renaming a location code updates devices in one transaction |
+| M1-T12 ECU I/O, cables, networks, mechanics, ext data | `IoChannel`, `IoAssignment`, `Cable` (+ `Cable` part category), `BusNetwork`, `MechanicalData`, `Ext` maps on all entities per [04-domain-model.md](04-domain-model.md) §9; commands (assign I/O, create cable from part, add network member/termination) | Invariants: cable cores are wires of that cable; I/O assignment pin exists and kind ∈ Kind/AltKinds |
 
 **Exit:** ≥ 90 % line coverage on Dcad.Core; all invariants have failing-case tests.
 
@@ -57,10 +58,11 @@ command/undo infrastructure. No UI, no IO.
 | M2-T2 Deterministic writer | `System.Text.Json` with custom ordering, LF, 2-space indent, rounding, null omission; atomic folder write | Saving twice yields byte-identical files; interrupted write leaves previous version intact (simulated) |
 | M2-T3 Reader + validation | Reader with clear error messages (file, JSON path); JSON Schemas in `schemas/v1`; schema tests | Invalid samples produce specific errors; valid samples pass |
 | M2-T4 Migrations framework | `IMigration`, runner, refusal of newer versions | Test with a fake v0→v1 migration |
-| M2-T5 Library store | Load parts from library roots in priority order (project > user > bundled); bundled `library/` with built-ins + ~10 sample automotive parts (relay 5-pin, ATO fuse, lamp, switch, 2/4/12-way housings, terminals, seals, FLRY-B wire types) — data from public datasheets, CC-BY-SA | Priority override test; sample parts validate `Complete` |
+| M2-T5 Library store | Load parts from library roots in priority order (project > user > bundled); bundled `library/` with built-ins + ~10 sample automotive parts (relay 5-pin, ATO fuse, lamp, switch, 2/4/12-way housings, terminals, seals, FLRY-B wire types, a generic 48-pin body controller with typed I/O channels incl. CAN, a 2-core twisted CAN cable, a 120 Ω terminator) — data from public datasheets or generic/fictional, CC-BY-SA | Priority override test; sample parts validate `Complete` |
 | M2-T6 Sample project | `samples/headlamp.dcad` (battery, fuse box, fuse, relay, switch, 2 lamps, ground, ~12 wires, 2 sheets, 2 harnesses with topology) built via commands in a test, then saved | Sample loads in tests; used as golden input later |
 | M2-T7 Embedded parts | Using a library part copies it into project `parts/` with `SourceLibrary` + `Revision` (ADR 0012); resolution order project-first | Project opens with library roots removed |
 | M2-T8 Save safety | Per-file atomic replace; copy previous version to `.backup/` (keep K); generated project `.gitignore`; load-time reference check offering restore from backup | Simulated crash mid-save → project loads or restores cleanly |
+| M2-T9 Extension data round-trip | `ext` maps and `ext/<plugin-id>/` folders preserved when no plugin claims them; warning list of missing plugins | Project with unknown ext data loads, saves, diff shows no loss |
 
 ---
 
@@ -73,7 +75,7 @@ command/undo infrastructure. No UI, no IO.
 | M3-T3 Wire numbering | Schemes + `RenumberWires` command respecting locks | Ordering tests incl. wires without graphics |
 | M3-T4 Cross-references | Zone computation, device symbol cross-refs, off-sheet targets | Tests on sample project |
 | M3-T5 DRC framework | `IDrcRule`, `DrcRunner`, `DrcIssue` with message keys; in `Dcad.Sdk` | Runner aggregates and sorts issues deterministically |
-| M3-T6 Basic rules | `Dcad.Plugins.DrcBasic`: `CONN001-003`, `DATA001-005`, `ELEC001-002` | One positive + one negative test per rule |
+| M3-T6 Basic rules | `Dcad.Plugins.DrcBasic`: `CONN001-003`, `DATA001-005`, `ELEC001-005`, `BUS001-003` (network membership inference from nets connected to `Can`/`Lin` channels is part of this task) | One positive + one negative test per rule |
 
 ---
 
@@ -91,6 +93,7 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 | M4-T6 Interaction state & snapping | `InteractionState`, `SnapEngine` (grid, pin, endpoint, midpoint) | Unit tests for snap priority and tolerance in screen pixels |
 | M4-T7 Tools | `ITool` + `SelectTool` (click, window, crossing), `PlaceSymbolTool`, `WireTool` (pin→vertices→pin / off-sheet), `MoveTool` (rubber-band wires) producing commands | Tool tests driven by synthetic input events asserting resulting commands |
 | M4-T8 Benchmark | Scene with 10k primitives: full render time, overlay-only render time | Report numbers in PR; overlay redraw < 4 ms on dev machine |
+| M4-T9 Canvas contribution interfaces | `IToolContribution`, `IRenderItemProvider` in Sdk; built-in tools/render items registered through them | Architecture test: built-in tools have no private hooks |
 
 ---
 
@@ -110,6 +113,7 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 | M5-T10 DRC panel | Run DRC, list issues, click to zoom to entity | Works on sample with injected errors |
 | M5-T11 Cross-sheet wiring | Pending off-sheet wire flow and pin picker per [07-ui-ux.md](07-ui-ux.md) §6; multi-instance ground symbols | Scenario test: wire between two sheets, cross-refs shown on both |
 | M5-T12 Autosave & recovery | Autosave timer to `.autosave/`, crash-recovery prompt, undo limit setting | Kill-process test restores autosaved state |
+| M5-T13 UI contribution interfaces | `IViewContribution`, `IPropertyEditorContribution`, `IPanelContribution`, `ISettingsPage`, `ICommandContribution`; Sheet, Devices, Wires views registered through them | A sample test plugin adds a view + panel + command without App changes |
 
 **Exit (alpha 0.1):** a user can draw the headlamp sample, save, reopen, run DRC.
 
@@ -126,6 +130,7 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 | M6-T5 CLI | `dcad drc <project>`, `dcad export pdf|xlsx <project> -o <path>`, exit codes | CLI tests on sample |
 | M6-T6 Release & revisions | **Release** command: append revision, lock wire numbers, stamp title blocks; warning banner when editing released items | Released numbers never change on RENUMBER |
 | M6-T7 Print settings | Print language independent of UI language, paper/template selection | PDF in `vi` while UI is `en` |
+| M6-T8 ECU pinout & I/O list | ECU pinout grid, I/O list grid (live rating check), Networks grid; Excel import/export of pinouts and I/O lists (column mapping); reports from [06-harness-engine.md](06-harness-engine.md) §7 | Round-trip Excel → project → Excel on a 120-pin sample ECU |
 
 **Exit (alpha 0.2).**
 
@@ -198,8 +203,17 @@ cut list, splice sheet, test table and formboard PDF (1:1 tiled and dimensioned)
 
 - **M10 Variants UI** — option/config manager, configuration filter in views and reports.
 - **M11 KBL/VEC** — export first (harness → KBL 2.4), then import.
-- **M12 Plugins stage 2** — load plugins from folder at startup (ADR 0007).
-- **M13 Panel / fuse-relay box layout.**
+- **M12 Plugins stage 2** — load plugins from folder at startup (ADR 0007), plugin manager UI,
+  `plugin.json` validation, SDK 1.0 stability promise ([15-extensibility.md](15-extensibility.md)).
+- **M13 Panel layout pack** (`Dcad.Plugins.Panel`, built only on the public SDK) — enclosures, DIN rails,
+  ducts, device placement from `Part.Mechanical`, door cut-outs/drilling DXF, duct routing via topology
+  engine; first target: automotive fuse/relay boxes and vehicle electrical cabinets.
+
+**v2 (after 1.0, not automotive-only):**
+- **M16 Logical connections in core** — second wiring mode: connections + potential rails, physical wire
+  generation by connection sequence (ADR 0014). Must not change v1 projects.
+- **M17 Industrial automation pack** (`Dcad.Plugins.Automation`) — IEC 81346 multi-level tags, industrial
+  PLC racks/cards, I/O overview pages, terminal strips and diagrams, cable plans, AutomationML/CSV I/O exchange.
 - **M14 Vendor library importers** (ADR 0010).
 - **M15 Release pipeline** — Velopack packages for 3 OS, auto-update.
 

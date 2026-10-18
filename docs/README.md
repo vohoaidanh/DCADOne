@@ -22,6 +22,7 @@ the first implementation. A coding agent should read them in the order below.
 | 12 | [12-harness-workflow.md](12-harness-workflow.md) | Step-by-step user scenario for creating harnesses |
 | 13 | [13-shop-documents.md](13-shop-documents.md) | Printouts for harness workers (formboard, connector charts, cut list…) |
 | 14 | [14-library-sharing.md](14-library-sharing.md) | Library format, packages, sharing, updates |
+| 15 | [15-extensibility.md](15-extensibility.md) | Plugin package, extension points, domain packs (automation, panel) |
 | — | [glossary.md](glossary.md) | English ↔ Vietnamese domain terms |
 | — | [open-questions.md](open-questions.md) | Unresolved items, unverified facts |
 | — | [adr/](adr/) | Architecture Decision Records |
@@ -42,3 +43,6 @@ the first implementation. A coding agent should read them in the order below.
 | Component library | Own dcad library format first; vendor importers deferred | [0010](adr/0010-own-library-first.md) |
 | Library search | SQLite as rebuildable index only | [0011](adr/0011-sqlite-library-index.md) |
 | Project portability | Used parts are embedded in the project | [0012](adr/0012-embed-used-parts-in-project.md) |
+| Plugin data | Extension data on entities + plugin collections, unknown data preserved | [0013](adr/0013-plugin-extension-data.md) |
+| Scope | Domain-neutral core; **v1 = automotive only**; automation & panel as later packs | [0014](adr/0014-domain-neutral-core-and-domain-packs.md) |
+| ECU & networks | ECU/controller I/O and CAN/LIN/Ethernet networks are core in v1 | [0015](adr/0015-ecu-io-and-vehicle-networks-in-core.md) |

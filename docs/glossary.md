@@ -44,3 +44,14 @@
 | Release / revision | Phát hành / phiên bản | Frozen state of a design; wire numbers locked |
 | Location | Vị trí lắp | Area of the vehicle (engine bay, dash…) |
 | Library package (`.dcadlib`) | Gói thư viện | Zipped library folder for sharing |
+| ECU | Hộp điều khiển điện tử | Electronic control unit |
+| Vehicle controller | Bộ điều khiển xe (kiểu PLC) | Programmable controller for vehicles/mobile machines |
+| I/O channel | Kênh vào/ra | Typed ECU pin function (input, output, supply, bus) |
+| High-side / low-side output | Ngõ ra cấp dương / ngõ ra kéo mass | Output switching the + side / the ground side of a load |
+| I/O list | Bảng I/O | Assignment of signals and loads to controller channels |
+| Pinout | Bảng chân ECU | Pin-by-pin description of an ECU connector |
+| CAN / LIN | Mạng CAN / LIN | Vehicle communication buses |
+| Termination | Điện trở đầu cuối | 120 Ω resistors at both ends of a CAN bus |
+| Cable / core | Cáp / lõi cáp | Multi-core cable and its conductors |
+| Extension data | Dữ liệu mở rộng | Plugin data attached to core entities |
+| Domain pack | Gói chuyên ngành | Plugin set for one field (automation, panel layout) |

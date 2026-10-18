@@ -21,6 +21,8 @@ for automotive electrical schematics and wiring harness design.
 - MPL-2.0 header in every source file. English for code/comments/commits/docs; UI strings in `.resx` (en, vi).
 - Test-first for Core and Engine. Build with zero warnings, `dotnet format` clean, architecture tests green.
 - Conventional Commits with DCO sign-off (`git commit -s`), referencing the task id.
+- **v1 scope = automotive only** (incl. ECU/controller I/O and CAN/LIN networks). Automation and panel layout are later plugins (ADR 0014/0015).
+- Plugin/extension data must never be dropped, even if the plugin is not installed (ADR 0013).
 - Do not add features outside the plan; if the design looks wrong, stop and propose a doc/ADR change.
 
 ## Status

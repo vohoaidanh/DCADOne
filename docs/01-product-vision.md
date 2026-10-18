@@ -42,6 +42,9 @@ Professional tools (Capital, E3.series, VeSys, EPLAN Harness proD) are expensive
 - Privacy: no telemetry; network only on explicit user action.
 - DXF/DWG import (underlay first, conversion later).
 - Basic DRC.
+- **v1 is automotive only** (ADR 0014), including **ECUs and vehicle controllers**: pinouts, I/O channels
+  and I/O lists, load-vs-output checks, CAN/LIN/Ethernet networks (ADR 0015). Industrial automation
+  and panel layout come later as plugins ([15-extensibility.md](15-extensibility.md)).
 - UI in English and Vietnamese. Windows, Linux, macOS.
 
 ## Later (v2+)

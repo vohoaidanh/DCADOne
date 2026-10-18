@@ -106,7 +106,8 @@ Performance rules:
 
 ## 5. Plugin strategy (ADR 0007)
 
-`Dcad.Sdk` defines extension points:
+`Dcad.Sdk` defines extension points (main ones below; full list, data rules and domain packs in
+[15-extensibility.md](15-extensibility.md)):
 
 | Interface | Purpose |
 |---|---|

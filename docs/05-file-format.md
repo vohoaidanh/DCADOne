@@ -11,6 +11,9 @@ MyBus.dcad/
 ├─ project.json            # meta, settings, options, configurations
 ├─ devices.json            # all devices (sorted by tag)
 ├─ wires.json              # all wires (sorted by number, then id)
+├─ cables.json             # multi-core cables (sorted by tag)
+├─ networks.json           # CAN/LIN/Ethernet networks (sorted by name)
+├─ ext/<plugin-id>/        # plugin-owned collections (ADR 0013), preserved even if plugin is missing
 ├─ sheets/
 │  └─ <sheet-id>.json      # one file per sheet, named by stable id (number/title inside)
 ├─ harnesses/
@@ -36,6 +39,8 @@ may be added later for e-mailing.
 - Numbers: invariant culture; lengths rounded to 1e-4 mm on write.
 - Omit null/default values.
 - Every file starts with `"formatVersion": 1`.
+- Entities may contain `"ext": { "<pluginId>.<type>": { "schemaVersion": n, ... } }`. Unknown `ext`
+  keys and unknown `ext/` folders are kept and re-written deterministically (never dropped).
 - Writing is atomic: write to temp files, then replace (never leave a half-written project).
 
 ## 3. Examples (synthetic)

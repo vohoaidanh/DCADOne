@@ -33,7 +33,10 @@ Command line, Messages/DRC, Library browser. Light and dark themes.
 | Devices | Grid | Device manager — inline edit, filter, paste from Excel |
 | Wires | Grid | Wire list — bulk edit CSA/color/harness |
 | Harness `Wn` | Canvas + grids | Topology/formboard; connector tables below |
-| Part editor | Form + grid + canvas preview | Ports, pins, internal links, symbol preview |
+| Part editor | Form + grid + canvas preview | Ports, pins, internal links, I/O channels, symbol preview |
+| ECU pinout | Grid | Per ECU: pins, channels, signals, wires; paste/import from Excel |
+| I/O list | Grid | Per ECU/controller: channel assignment, load, current vs rating (live DRC colors) |
+| Networks | Grid + mini diagram | CAN/LIN networks, members, terminations |
 
 ## 3. Selection model
 

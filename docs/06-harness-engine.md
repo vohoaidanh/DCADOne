@@ -82,6 +82,9 @@ Per segment: `D = BundleFactor × sqrt(Σ dᵢ²)`, `dᵢ` = outer diameter of w
 | Splice sheet | Splice id, harness, wires, distance to nearest connector along the route |
 | Test table | Per harness: for each net, connector cavities that must be connected (continuity) |
 | Wire markers | Wire number/marker text, both ends, harness |
+| ECU pinout | Per ECU connector: pin, channel name/kind, signal, wire, CSA, color, far end |
+| I/O list | Per ECU/controller: channel, configured kind, signal, load device, load current, rating, status |
+| Network report | Per bus: members, terminations, harnesses crossed, estimated stub lengths (from routes) |
 
 Layout and print rules for these reports: [13-shop-documents.md](13-shop-documents.md).
 
@@ -99,6 +102,12 @@ Layout and print rules for these reports: [13-shop-documents.md](13-shop-documen
 | `DATA005` | Info | Embedded part has a newer revision in its source library |
 | `ELEC001` | Warning | Wire CSA below `RecommendedCsaMm2` of either pin |
 | `ELEC002` | Warning | Signal name conflict within one net |
+| `ELEC003` | Warning | Load current exceeds ECU output channel rating (`IoAssignment` / load part) |
+| `ELEC004` | Warning | Channel kind mismatch (e.g. low-side output driving a load whose other end is ground) |
+| `ELEC005` | Warning | Wire CSA below the rating of the protecting fuse (fuse found upstream in the net path) |
+| `BUS001` | Warning | CAN network without exactly two 120 Ω terminations |
+| `BUS002` | Warning | CAN_H / CAN_L not routed as twisted pair or cable pair |
+| `BUS003` | Info | Network member pin not in any defined network |
 | `HARN001` | Warning | Wire not assigned to a harness |
 | `HARN002` | Error | Cross-harness wire without inline connector |
 | `HARN003` | Warning | Harness connector without housing |
