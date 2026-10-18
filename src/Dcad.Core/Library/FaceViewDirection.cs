@@ -2,7 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-namespace Dcad.Core;
+namespace Dcad.Core.Library;
 
-/// <summary>Marks this assembly (placeholder until real types are added).</summary>
-internal static class AssemblyMarker;
+/// <summary>Side from which a housing face drawing is seen.</summary>
+public enum FaceViewDirection
+{
+    WireSide,
+    MatingSide,
+}

@@ -26,7 +26,7 @@ Legend: **Deliverables** = what must exist. **Done when** = acceptance criteria 
 
 ---
 
-## M1 — Core domain model & commands
+## M1 — Core domain model & commands  ✅ done 2026-10-18 (289 tests, Dcad.Core line coverage 98 %, branch 97 %)
 
 **Goal:** the complete immutable model from [04-domain-model.md](04-domain-model.md) with
 command/undo infrastructure. No UI, no IO.

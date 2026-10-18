@@ -55,7 +55,7 @@ may be added later for e-mailing.
     "wireNumbering": { "scheme": "sequential", "start": 1000 },
     "defaultWireEndAllowanceMm": 30,
     "bundleFactor": 1.25,
-    "locationHarnessRules": [ { "location": "engine_bay", "harness": "W1" }, { "location": "dash", "harness": "W2" } ]
+    "defaultSheetTemplateId": "A3-landscape"
   },
   "options": [ { "code": "LED", "description": "LED headlamps" } ],
   "configurations": [ { "name": "Base", "options": [] }, { "name": "Premium", "options": ["LED"] } ]

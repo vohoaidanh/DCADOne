@@ -1,0 +1,27 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Collections;
+
+namespace Dcad.Core.Model;
+
+/// <summary>A symbol of a device placed on a sheet. A device can have many.</summary>
+public sealed record SymbolInstance
+{
+    public required SymbolInstanceId Id { get; init; }
+
+    public required DeviceId DeviceId { get; init; }
+
+    /// <summary>Symbol of the part; null means an automatically generated symbol.</summary>
+    public string? SymbolId { get; init; }
+
+    /// <summary>Pins shown by this instance; empty means all pins of the (auto or defined) symbol.</summary>
+    public ValueList<LocalPinRef> PinSubset { get; init; } = [];
+
+    public Point2 Position { get; init; }
+
+    public Rotation Rotation { get; init; }
+
+    public bool Mirrored { get; init; }
+}

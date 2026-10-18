@@ -60,9 +60,12 @@ Enforced by an architecture test project (`tests/Dcad.Architecture.Tests`).
   ```csharp
   public interface IDocumentCommand {
       string Description { get; }
-      CommandResult Apply(ProjectDocument doc);   // new doc, or validation errors
+      CommandResult Apply(ProjectDocument doc, CommandContext context);   // context = part catalog
   }
   ```
+- Built-in commands derive from `DocumentCommand`: they perform the change and its cascades, then
+  `DocumentValidator` checks the result. The command is rejected only if it **introduces** a violation that the
+  previous snapshot did not have, so a project loaded with errors stays editable. Invariants are defined once.
 - A **transaction** groups commands into one undo step (e.g. "Place device + 3 wires").
 - After each commit the store raises `DocumentChanged(oldSnapshot, newSnapshot, ChangeSet)`.
   `ChangeSet` lists added/removed/modified ids per entity type so views update incrementally.

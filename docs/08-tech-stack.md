@@ -28,11 +28,12 @@ public domain. **No GPL/LGPL/AGPL, no commercial/"source-available" packages.**
 | Avalonia.Headless.XUnit | 12.1.4 | MIT | UI smoke tests | in use (depends on xunit.v3 3.2.2) |
 | Dock.Avalonia, Dock.Model.Avalonia, Dock.Avalonia.Themes.Fluent | 12.1.0.12 | MIT | Docking | in use |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM source generators | in use |
-| xunit.v3 | **3.2.2** (pinned, not 4.0.2) | Apache-2.0 | Tests | in use. `Avalonia.Headless.XUnit` 12.1.4 is compiled against 3.2.2; xunit.v3 4.0.2 caused `MissingMethodException` during discovery |
+| xunit.v3.mtp-v2 | **3.2.2** (pinned) | Apache-2.0 | Tests | in use. `Avalonia.Headless.XUnit` 12.1.4 is compiled against xunit 3.2.2 (4.0.2 failed discovery). The `mtp-v2` flavour is required by coverlet.MTP (Microsoft.Testing.Platform v2) |
 | Verify.XunitV3 / Verify | 33.3.4 | MIT | Snapshot tests | approved, add in M4 |
 | Microsoft.Data.Sqlite | 10.0.13 | MIT | Library search index (ADR 0011) | approved, add in M9 |
 | ProDataGrid | 12.1.0.6 | MIT | Data grid (ADR 0008) | approved, add in M5 after spike |
 | NSubstitute | 6.2.0 | BSD-3-Clause | Mocking, only if needed | approved |
+| coverlet.MTP | 10.1.0 | MIT | Code coverage on Microsoft.Testing.Platform (`--coverlet`) | in use (M1). `Microsoft.Testing.Extensions.CodeCoverage` rejected: proprietary license file |
 | TngTech.ArchUnitNET | 0.13.4 | Apache-2.0 | — | not needed (see below) |
 | Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, coverlet.collector | — | MIT / Apache-2.0 / MIT | VSTest only | **removed**: .NET 10 `dotnet test` runs xunit.v3 on Microsoft.Testing.Platform (`global.json` -> `test.runner`) |
 | NetArchTest.Rules | 1.3.2 | **not declared in nuspec** | — | **not used** |

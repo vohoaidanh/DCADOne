@@ -36,7 +36,7 @@ Complexity O(P α(P)); must handle 50k pins in < 20 ms.
 
 For each wire, resolve each end to a **harness connector** (`HarnessConnector` of the end's
 device port). Harness of a connector: explicit `HarnessId` → else
-`LocationHarnessRules[device.Location]` → else unassigned.
+`Locations[device.Location].HarnessId` → else unassigned.
 
 Wire harness:
 1. `wire.HarnessId` set → use it.

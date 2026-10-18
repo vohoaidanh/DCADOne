@@ -123,7 +123,6 @@ no SymbolDef or the user asks for a pin subset.
 | `DefaultWireEndAllowanceMm` | 30 |
 | `BundleFactor` | 1.25 |
 | `SheetDefaults` | `{Size: A3, Orientation: Landscape, ZoneColumns: 8, ZoneRows: 6}` |
-| `LocationHarnessRules` | list {Location, HarnessId} |
 
 ### Device
 | Field | Type | Req | Notes |
@@ -144,8 +143,7 @@ no SymbolDef or the user asks for a pin subset.
 ### HarnessConnector (harness side of a device port, or one half of an inline connector)
 | Field | Type | Notes |
 |---|---|---|
-| `Id` | HarnessConnectorId | |
-| `PortId` | string | Device port it mates with |
+| `PortId` | string | Device port it mates with. **Identity = (device, port)**; there is no separate id (implemented in M1) |
 | `Tag` | string | Default `{DeviceTag}.{PortId}` e.g. `A10.X1` |
 | `HousingPartId` | PartId? | Null = not chosen yet (DRC warning in harness stage) |
 | `HarnessId` | HarnessId? | Explicit assignment; otherwise resolved by rules |
@@ -221,7 +219,9 @@ anchor; cross-reference text is generated, not stored.
 | `SegmentBundle` | Segment → wires, estimated diameter |
 | `DrcIssue` | RuleId, Severity, message key + args, entity refs |
 
-## 5. Invariants (enforced by commands; violations → `CommandResult` errors)
+## 5. Invariants (enforced by `DocumentValidator`; a command is rejected if it introduces a new violation)
+
+The complete, tested list of codes lives in `src/Dcad.Core/Validation/DocumentValidator.cs`; the items below are the core ones.
 
 1. Device tags unique; wire numbers unique; harness tags unique.
 2. `Wire.A`/`B` reference an existing device + port + pin of its part (or dynamic pin of splice/ground/inline).
@@ -248,7 +248,7 @@ wire not in any harness, CSA vs fuse rating, terminal/seal compatibility.
 
 | Collection | Fields | Notes |
 |---|---|---|
-| `Locations` | `{Code, Name, DefaultHarnessId?}` | Pick-list for `Device.Location`; replaces free text; unknown codes on import are auto-created |
+| `Locations` | `{Code, Name, HarnessId?}` | Pick-list for `Device.Location`. `HarnessId` is the assignment rule for connectors of devices in this location (replaces the former `LocationHarnessRules` setting) |
 | `ColorTable` | `{Code, Name (per language), Rgb}` | Wire colors are codes from this table; two-color wires `BASE/STRIPE`. Unknown code → DRC `DATA003` |
 | `SheetTemplates` | `{Id, Paper, Orientation, FrameGraphics, ZoneColumns, ZoneRows, TitleBlockFields}` | Defaults: ISO 5457 frame/zones, ISO 7200 title block; A4/A3/A2/A1 |
 | `Revisions` | `{Rev, Date, Author, Description, ReleasedHarnessIds}` | **Release** command appends one and locks wire numbers |

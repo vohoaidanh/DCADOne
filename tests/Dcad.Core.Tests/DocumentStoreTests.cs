@@ -1,0 +1,190 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Collections;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Project;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Core.Validation;
+using static Dcad.Core.Tests.Fixture;
+
+namespace Dcad.Core.Tests;
+
+public sealed class DocumentStoreTests
+{
+    private static AddDevice AddLamp(int n, string tag) => new(NewDevice(n, tag, TestParts.Lamp.Id));
+
+    [Fact]
+    public void Execute_UndoRedo_RestoreExactSnapshots()
+    {
+        var initial = Empty();
+        var store = new DocumentStore(initial, Context);
+        var events = new List<DocumentChangedEventArgs>();
+        store.DocumentChanged += (_, e) => events.Add(e);
+
+        Assert.True(store.Execute(AddLamp(1, "E1")).Succeeded);
+        var afterFirst = store.Current;
+        Assert.True(store.Execute(AddLamp(2, "E2")).Succeeded);
+
+        Assert.True(store.CanUndo);
+        Assert.Equal("Add device E2", store.UndoDescription);
+        Assert.True(store.Undo());
+        Assert.Same(afterFirst, store.Current);
+        Assert.Equal("Add device E2", store.RedoDescription);
+        Assert.True(store.Undo());
+        Assert.Same(initial, store.Current);
+        Assert.False(store.Undo());
+        Assert.True(store.Redo());
+        Assert.Same(afterFirst, store.Current);
+
+        Assert.Equal(
+            [DocumentChangeKind.Execute, DocumentChangeKind.Execute, DocumentChangeKind.Undo, DocumentChangeKind.Undo, DocumentChangeKind.Redo],
+            events.Select(e => e.Kind).ToArray());
+        Assert.Equal([D(1)], events[0].Changes.Devices.Added.ToArray());
+        Assert.Equal([D(2)], events[2].Changes.Devices.Removed.ToArray());
+        Assert.Equal("Add device E1", events[4].Description);
+        Assert.Same(initial, events[3].After);
+        Assert.Same(afterFirst, events[3].Before);
+    }
+
+    [Fact]
+    public void Execute_NewCommandClearsRedo()
+    {
+        var store = new DocumentStore(Empty(), Context);
+        store.Execute(AddLamp(1, "E1"));
+        store.Undo();
+
+        store.Execute(AddLamp(2, "E2"));
+
+        Assert.False(store.CanRedo);
+        Assert.Null(store.RedoDescription);
+        Assert.False(store.Redo());
+    }
+
+    [Fact]
+    public void Execute_RejectedCommand_LeavesStoreUntouched()
+    {
+        var store = new DocumentStore(Empty(), Context);
+        store.Execute(AddLamp(1, "E1"));
+        var before = store.Current;
+        var raised = false;
+        store.DocumentChanged += (_, _) => raised = true;
+
+        var result = store.Execute(AddLamp(2, "e1"));
+
+        Assert.False(result.Succeeded);
+        Assert.Same(before, store.Current);
+        Assert.False(raised);
+        Assert.Equal("Add device E1", store.UndoDescription);
+    }
+
+    [Fact]
+    public void Execute_CommandWithoutChanges_AddsNoHistory()
+    {
+        var store = new DocumentStore(SampleProject.Build(), Context);
+
+        var result = store.Execute(new MoveSymbols(S(1), [Sym(1)], Point2.Origin));
+
+        Assert.True(result.Succeeded);
+        Assert.False(store.CanUndo);
+    }
+
+    [Fact]
+    public void UndoLimit_DropsOldestEntries()
+    {
+        var store = new DocumentStore(Empty(), Context, undoLimit: 2);
+        for (var i = 1; i <= 3; i++)
+        {
+            store.Execute(AddLamp(i, $"E{i}"));
+        }
+
+        Assert.True(store.Undo());
+        Assert.True(store.Undo());
+        Assert.False(store.Undo());
+        Assert.Single(store.Current.Devices);
+        Assert.Equal(2, store.UndoLimit);
+        Assert.Same(Context, store.Context);
+    }
+
+    [Fact]
+    public void Constructor_ValidatesArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => new DocumentStore(null!, Context));
+        Assert.Throws<ArgumentNullException>(() => new DocumentStore(Empty(), null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DocumentStore(Empty(), Context, 0));
+        Assert.Throws<ArgumentNullException>(() => new DocumentStore(Empty(), Context).Execute(null!));
+    }
+
+    [Fact]
+    public void Transaction_IsOneUndoStep_AndAtomic()
+    {
+        var store = new DocumentStore(Empty(), Context);
+        var transaction = new Transaction("Add lamps", [AddLamp(1, "E1"), AddLamp(2, "E2")]);
+
+        Assert.True(store.Execute(transaction).Succeeded);
+        Assert.Equal(2, store.Current.Devices.Count);
+        Assert.Equal("Add lamps", store.UndoDescription);
+        store.Undo();
+        Assert.Empty(store.Current.Devices);
+
+        var failing = new Transaction("Add twice", [AddLamp(1, "E1"), AddLamp(1, "E1")]);
+        var result = store.Execute(failing);
+        Assert.False(result.Succeeded);
+        Assert.Equal("DEVICE_ALREADY_EXISTS", result.Errors[0].Code);
+        Assert.Empty(store.Current.Devices);
+
+        var invalidAtEnd = new Transaction("Duplicate tags", [AddLamp(1, "E1"), AddLamp(2, "E1")]);
+        Assert.Contains(store.Execute(invalidAtEnd).Errors, e => e.Code == "DEVICE_TAG_DUPLICATE");
+        Assert.Equal(2, invalidAtEnd.Commands.Count);
+    }
+
+    [Fact]
+    public void Transaction_RunsForeignCommandsThroughApply()
+    {
+        var foreign = new ForeignCommand();
+        var transaction = new Transaction("Mixed", [AddLamp(1, "E1"), foreign]);
+
+        var result = transaction.Apply(Empty(), Context);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("Renamed by plugin", result.Document!.Meta.Name);
+    }
+
+    [Fact]
+    public void ChangeSet_ReportsModifiedEntitiesAndProjectChanges()
+    {
+        var before = SampleProject.Build();
+        var after = before
+            .Run(new RenameDeviceTag(D(SampleProject.Lamp1), "E10"))
+            .Run(new AddLocation(new Location("trailer", "Trailer")));
+
+        var changes = ChangeSet.Compute(before, after);
+
+        Assert.Equal([D(SampleProject.Lamp1)], changes.Devices.Modified.ToArray());
+        Assert.True(changes.ProjectChanged);
+        Assert.False(changes.IsEmpty);
+        Assert.True(changes.Wires.IsEmpty);
+        Assert.True(ChangeSet.Compute(before, before).IsEmpty);
+    }
+
+    [Fact]
+    public void CommandResult_FailureRequiresErrors()
+    {
+        Assert.Throws<ArgumentException>(() => CommandResult.Failure([]));
+        Assert.Throws<ArgumentNullException>(() => CommandResult.Success(null!));
+        Assert.Equal("Success", CommandResult.Success(Empty()).ToString());
+        Assert.StartsWith("Failure: X [s] m", CommandResult.Failure("X", "m", "s").ToString(), StringComparison.Ordinal);
+    }
+
+    private sealed class ForeignCommand : IDocumentCommand
+    {
+        public string Description => "Plugin command";
+
+        public CommandResult Apply(ProjectDocument document, CommandContext context) =>
+            CommandResult.Success(document with { Meta = document.Meta with { Name = "Renamed by plugin" } });
+    }
+}

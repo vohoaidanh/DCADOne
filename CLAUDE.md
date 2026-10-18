@@ -33,9 +33,11 @@ source ./scripts/env.sh                              # Linux/macOS/Git Bash
 dotnet build dcad.slnx
 dotnet test --solution dcad.slnx                     # Microsoft.Testing.Platform (global.json)
 dotnet format dcad.slnx --verify-no-changes
+dotnet test --project tests/Dcad.Core.Tests --coverlet --coverlet-output-format cobertura --results-directory <dir>
 dotnet run --project src/Dcad.App
 ```
 
 ## Status
 
-Design phase complete; **M0 (repository bootstrap) implemented 2026-10-18**. Next: milestone **M1 — Core domain model & commands**.
+M0 and **M1 (core model, commands, undo, validator) implemented 2026-10-18**. Next: milestone **M2 — Project file IO**.
+All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.

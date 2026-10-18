@@ -72,7 +72,7 @@ public sealed partial class DependencyRulesTests
         "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Headless.XUnit",
         "Dock.Avalonia", "Dock.Model.Avalonia", "Dock.Avalonia.Themes.Fluent",
         "CommunityToolkit.Mvvm",
-        "xunit.v3",
+        "xunit.v3.mtp-v2", "coverlet.MTP",
     };
 
     [Fact]

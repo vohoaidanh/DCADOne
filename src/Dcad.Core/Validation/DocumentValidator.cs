@@ -1,0 +1,787 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Runtime.CompilerServices;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Core.Variants;
+
+namespace Dcad.Core.Validation;
+
+/// <summary>
+/// Single source of truth for the document invariants (docs/04-domain-model.md section 5 and extensions).
+/// Commands are accepted only if they introduce no new error.
+/// </summary>
+public static class DocumentValidator
+{
+    private static readonly ConditionalWeakTable<ProjectDocument, CacheEntry> Cache = new();
+
+    /// <summary>All invariant violations of <paramref name="document"/>, sorted by subject and code.</summary>
+    public static IReadOnlyList<ValidationError> Validate(ProjectDocument document, IPartCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (Cache.TryGetValue(document, out var entry) && ReferenceEquals(entry.Catalog, catalog))
+        {
+            return entry.Errors;
+        }
+
+        var errors = new Checker(document, catalog).Run();
+        Cache.AddOrUpdate(document, new CacheEntry(catalog, errors));
+        return errors;
+    }
+
+    /// <summary>Errors of <paramref name="after"/> that did not already exist in <paramref name="before"/> (by code and subject).</summary>
+    public static IReadOnlyList<ValidationError> IntroducedErrors(ProjectDocument before, ProjectDocument after, IPartCatalog catalog)
+    {
+        var afterErrors = Validate(after, catalog);
+        if (afterErrors.Count == 0)
+        {
+            return [];
+        }
+
+        var existing = Validate(before, catalog).Select(e => (e.Code, e.Subject)).ToHashSet();
+        return afterErrors.Where(e => !existing.Contains((e.Code, e.Subject))).ToList();
+    }
+
+    private sealed record CacheEntry(IPartCatalog Catalog, IReadOnlyList<ValidationError> Errors);
+
+    private sealed class Checker(ProjectDocument doc, IPartCatalog catalog)
+    {
+        private readonly List<ValidationError> _errors = [];
+        private readonly Dictionary<DeviceId, Part?> _parts = [];
+        private readonly HashSet<SegmentId> _allSegments = [];
+
+        public List<ValidationError> Run()
+        {
+            foreach (var topology in doc.Topologies.Values)
+            {
+                _allSegments.UnionWith(topology.Segments.Keys);
+            }
+
+            CheckProject();
+            CheckLocalParts();
+            CheckDevices();
+            CheckWires();
+            CheckCables();
+            CheckNetworks();
+            CheckSheets();
+            CheckHarnesses();
+            return _errors
+                .Distinct()
+                .OrderBy(e => e.Subject, StringComparer.Ordinal)
+                .ThenBy(e => e.Code, StringComparer.Ordinal)
+                .ThenBy(e => e.Message, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private void Add(string code, string message, string subject) => _errors.Add(new ValidationError(code, message, subject));
+
+        private void Keys<TKey, TValue>(ValueDictionary<TKey, TValue> map, Func<TValue, TKey> id, string kind)
+            where TKey : notnull
+        {
+            foreach (var (key, value) in map)
+            {
+                if (!EqualityComparer<TKey>.Default.Equals(key, id(value)))
+                {
+                    Add("ENTITY_KEY_MISMATCH", $"Key '{key}' does not match the {kind} id '{id(value)}'.", $"{kind}:{key}");
+                }
+            }
+        }
+
+        private void Duplicates<T>(IEnumerable<T> items, Func<T, string> key, Func<T, string> subject, string code, string what)
+        {
+            foreach (var group in items.GroupBy(i => key(i).Trim(), StringComparer.OrdinalIgnoreCase).Where(g => g.Key.Length > 0 && g.Count() > 1))
+            {
+                foreach (var item in group)
+                {
+                    Add(code, $"{what} '{group.Key}' is used more than once.", subject(item));
+                }
+            }
+        }
+
+        private void Variant(string? expression, string subject)
+        {
+            if (string.IsNullOrWhiteSpace(expression))
+            {
+                return;
+            }
+
+            if (!VariantExpression.TryParse(expression, out var parsed, out var error))
+            {
+                Add("VARIANT_INVALID", $"Invalid variant expression at {error!.Position}: {error.Message}", subject);
+                return;
+            }
+
+            foreach (var code in parsed.ReferencedCodes.Where(c => !doc.Options.ContainsKey(c)))
+            {
+                Add("VARIANT_UNKNOWN_OPTION", $"Option '{code}' is not defined.", subject);
+            }
+        }
+
+        private Part? PartOf(DeviceId id)
+        {
+            if (_parts.TryGetValue(id, out var cached))
+            {
+                return cached;
+            }
+
+            Part? part = null;
+            if (doc.Devices.TryGetValue(id, out var device))
+            {
+                PartResolver.TryResolve(doc, catalog, device.PartId, out part);
+            }
+
+            _parts[id] = part;
+            return part;
+        }
+
+        private bool PinExists(PinRef pin) =>
+            doc.Devices.TryGetValue(pin.Device, out var device)
+            && PartOf(pin.Device) is { } part
+            && PartPins.Contains(part, pin.Local, device.DynamicPinCount);
+
+        private bool HarnessExists(HarnessId? id) => id is null || doc.Harnesses.ContainsKey(id.Value);
+
+        private void CheckProject()
+        {
+            if (string.IsNullOrWhiteSpace(doc.Meta.Name))
+            {
+                Add("PROJECT_NAME_EMPTY", "Project name is empty.", "project");
+            }
+
+            if (!doc.SheetTemplates.ContainsKey(doc.Settings.DefaultSheetTemplateId))
+            {
+                Add("SETTINGS_TEMPLATE_MISSING", $"Default sheet template '{doc.Settings.DefaultSheetTemplateId}' does not exist.", "project");
+            }
+
+            Keys(doc.Locations, l => l.Code, "location");
+            foreach (var location in doc.Locations.Values)
+            {
+                if (string.IsNullOrWhiteSpace(location.Code))
+                {
+                    Add("LOCATION_CODE_EMPTY", "Location code is empty.", $"location:{location.Code}");
+                }
+
+                if (!HarnessExists(location.HarnessId))
+                {
+                    Add("LOCATION_HARNESS_MISSING", $"Harness '{location.HarnessId}' does not exist.", $"location:{location.Code}");
+                }
+            }
+
+            Keys(doc.ColorTable, c => c.Code, "color");
+            foreach (var color in doc.ColorTable.Values)
+            {
+                if (string.IsNullOrWhiteSpace(color.Code))
+                {
+                    Add("COLOR_CODE_EMPTY", "Color code is empty.", $"color:{color.Code}");
+                }
+
+                if (color.Rgb > 0xFFFFFF)
+                {
+                    Add("COLOR_RGB_INVALID", "RGB value must be 0xRRGGBB.", $"color:{color.Code}");
+                }
+            }
+
+            Keys(doc.SheetTemplates, t => t.Id, "template");
+            foreach (var template in doc.SheetTemplates.Values)
+            {
+                if (!(template.WidthMm > 0) || !(template.HeightMm > 0) || template.ZoneColumns < 1 || template.ZoneRows < 1)
+                {
+                    Add("TEMPLATE_INVALID", "Sheet size and zone grid must be positive.", $"template:{template.Id}");
+                }
+            }
+
+            Keys(doc.Options, o => o.Code, "option");
+            foreach (var option in doc.Options.Values.Where(o => !VariantExpression.IsValidCode(o.Code)))
+            {
+                Add("OPTION_CODE_INVALID", "Option codes use only letters, digits and '_'.", $"option:{option.Code}");
+            }
+
+            Keys(doc.Configurations, c => c.Name, "configuration");
+            foreach (var configuration in doc.Configurations.Values)
+            {
+                foreach (var code in configuration.OptionCodes.Where(c => !doc.Options.ContainsKey(c)))
+                {
+                    Add("CONFIGURATION_OPTION_MISSING", $"Option '{code}' is not defined.", $"configuration:{configuration.Name}");
+                }
+            }
+
+            Duplicates(doc.Revisions, r => r.Rev, r => $"revision:{r.Rev}", "REVISION_DUPLICATE", "Revision");
+        }
+
+        private void CheckLocalParts()
+        {
+            Keys(doc.LocalParts, p => p.Id, "part");
+            foreach (var part in doc.LocalParts.Values)
+            {
+                _errors.AddRange(PartValidator.Validate(part).Errors);
+            }
+        }
+
+        private void CheckDevices()
+        {
+            Keys(doc.Devices, d => d.Id, "device");
+            Duplicates(doc.Devices.Values, d => d.Tag, d => $"device:{d.Id}", "DEVICE_TAG_DUPLICATE", "Device tag");
+            foreach (var device in doc.Devices.Values)
+            {
+                var subject = $"device:{device.Id}";
+                if (string.IsNullOrWhiteSpace(device.Tag))
+                {
+                    Add("DEVICE_TAG_EMPTY", "Device tag is empty.", subject);
+                }
+
+                if (device.DynamicPinCount < 0)
+                {
+                    Add("DEVICE_DYNAMIC_PINS_NEGATIVE", "Dynamic pin count must not be negative.", subject);
+                }
+
+                CheckParent(device, subject);
+                Variant(device.VariantExpr, subject);
+
+                var part = PartOf(device.Id);
+                if (part is null)
+                {
+                    Add("DEVICE_PART_MISSING", $"Part '{device.PartId}' was not found.", subject);
+                    continue;
+                }
+
+                foreach (var pin in device.PinNotes.Keys.Where(p => !PartPins.Contains(part, p, device.DynamicPinCount)))
+                {
+                    Add("DEVICE_PIN_MISSING", $"Pin note refers to unknown pin '{pin}'.", $"{subject}:pin:{pin}");
+                }
+
+                CheckConnectors(device, part, subject);
+                CheckIo(device, part, subject);
+            }
+        }
+
+        private void CheckParent(Device device, string subject)
+        {
+            if (device.ParentId is not { } parent)
+            {
+                return;
+            }
+
+            if (!doc.Devices.ContainsKey(parent))
+            {
+                Add("DEVICE_PARENT_MISSING", $"Parent device '{parent}' does not exist.", subject);
+                return;
+            }
+
+            var visited = new HashSet<DeviceId> { device.Id };
+            DeviceId? current = parent;
+            while (current is { } id && doc.Devices.TryGetValue(id, out var ancestor))
+            {
+                if (!visited.Add(id))
+                {
+                    Add("DEVICE_PARENT_CYCLE", "Device parent chain forms a cycle.", subject);
+                    return;
+                }
+
+                current = ancestor.ParentId;
+            }
+        }
+
+        private void CheckConnectors(Device device, Part part, string subject)
+        {
+            Keys(device.HarnessConnectors, c => c.PortId, $"device:{device.Id}:connector");
+            foreach (var connector in device.HarnessConnectors.Values)
+            {
+                var connectorSubject = $"{subject}:connector:{connector.PortId}";
+                var port = part.FindPort(connector.PortId);
+                if (port is null)
+                {
+                    Add("DEVICE_CONNECTOR_PORT_MISSING", $"Port '{connector.PortId}' does not exist on the part.", connectorSubject);
+                }
+
+                if (string.IsNullOrWhiteSpace(connector.Tag))
+                {
+                    Add("DEVICE_CONNECTOR_TAG_EMPTY", "Connector tag is empty.", connectorSubject);
+                }
+
+                if (!HarnessExists(connector.HarnessId))
+                {
+                    Add("DEVICE_CONNECTOR_HARNESS_MISSING", $"Harness '{connector.HarnessId}' does not exist.", connectorSubject);
+                }
+
+                if (connector.NodeId is { } node)
+                {
+                    if (connector.HarnessId is not { } harnessId)
+                    {
+                        Add("DEVICE_CONNECTOR_NODE_WITHOUT_HARNESS", "A connector placed on a node must belong to a harness.", connectorSubject);
+                    }
+                    else if (doc.Harnesses.TryGetValue(harnessId, out var harness)
+                             && (!doc.Topologies.TryGetValue(harness.TopologyId, out var topology) || !topology.Nodes.ContainsKey(node)))
+                    {
+                        Add("DEVICE_CONNECTOR_NODE_MISSING", $"Node '{node}' is not in the topology of the connector's harness.", connectorSubject);
+                    }
+                }
+
+                if (port is not null)
+                {
+                    foreach (var pin in connector.Cavities.Keys.Where(p => !PartPins.Contains(part, new LocalPinRef(port.Id, p), device.DynamicPinCount)))
+                    {
+                        Add("DEVICE_CAVITY_PIN_MISSING", $"Cavity assignment refers to unknown pin '{port.Id}.{pin}'.", connectorSubject);
+                    }
+                }
+            }
+        }
+
+        private void CheckIo(Device device, Part part, string subject)
+        {
+            Keys(device.IoAssignments, a => a.Pin, $"device:{device.Id}:io");
+            foreach (var assignment in device.IoAssignments.Values)
+            {
+                var ioSubject = $"{subject}:io:{assignment.Pin}";
+                if (!PartPins.Contains(part, assignment.Pin, device.DynamicPinCount))
+                {
+                    Add("DEVICE_IO_PIN_MISSING", $"Pin '{assignment.Pin}' does not exist.", ioSubject);
+                    continue;
+                }
+
+                var channel = PartPins.FindPinDef(part, assignment.Pin)?.Io;
+                if (channel is null)
+                {
+                    Add("DEVICE_IO_NOT_IO_PIN", $"Pin '{assignment.Pin}' has no I/O channel.", ioSubject);
+                }
+                else if (!channel.Supports(assignment.ConfiguredKind))
+                {
+                    Add("DEVICE_IO_KIND_UNSUPPORTED", $"Channel cannot be configured as {assignment.ConfiguredKind}.", ioSubject);
+                }
+
+                if (assignment.LoadDeviceId is { } load && !doc.Devices.ContainsKey(load))
+                {
+                    Add("DEVICE_IO_LOAD_MISSING", $"Load device '{load}' does not exist.", ioSubject);
+                }
+
+                if (assignment.LoadCurrentA is { } current && !(current >= 0))
+                {
+                    Add("DEVICE_IO_LOAD_INVALID", "Load current must not be negative.", ioSubject);
+                }
+            }
+        }
+
+        private void CheckWires()
+        {
+            Keys(doc.Wires, w => w.Id, "wire");
+            Duplicates(doc.Wires.Values, w => w.Number, w => $"wire:{w.Id}", "WIRE_NUMBER_DUPLICATE", "Wire number");
+            foreach (var wire in doc.Wires.Values)
+            {
+                var subject = $"wire:{wire.Id}";
+                if (string.IsNullOrWhiteSpace(wire.Number))
+                {
+                    Add("WIRE_NUMBER_EMPTY", "Wire number is empty.", subject);
+                }
+
+                if (wire.A == wire.B)
+                {
+                    Add("WIRE_SAME_PIN", "Both wire ends are on the same pin.", subject);
+                }
+
+                foreach (var end in new[] { WireEnd.A, WireEnd.B })
+                {
+                    if (!PinExists(wire.End(end)))
+                    {
+                        Add("WIRE_PIN_MISSING", $"End {end} references unknown pin '{wire.End(end)}'.", $"{subject}:{end}");
+                    }
+                }
+
+                if (!(wire.CsaMm2 > 0) || double.IsInfinity(wire.CsaMm2))
+                {
+                    Add("WIRE_CSA_INVALID", "Cross-section must be a positive number.", subject);
+                }
+
+                if (string.IsNullOrWhiteSpace(wire.Color))
+                {
+                    Add("WIRE_COLOR_EMPTY", "Wire color is empty.", subject);
+                }
+
+                if (!HarnessExists(wire.HarnessId))
+                {
+                    Add("WIRE_HARNESS_MISSING", $"Harness '{wire.HarnessId}' does not exist.", subject);
+                }
+
+                if (wire.LengthOverrideMm is { } length && !(length > 0))
+                {
+                    Add("WIRE_LENGTH_INVALID", "Length override must be positive.", subject);
+                }
+
+                foreach (var segment in wire.RouteViaSegments.Where(s => !_allSegments.Contains(s)))
+                {
+                    Add("WIRE_ROUTE_SEGMENT_MISSING", $"Route segment '{segment}' does not exist.", subject);
+                }
+
+                CheckWireCable(wire, subject);
+                Variant(wire.VariantExpr, subject);
+            }
+        }
+
+        private void CheckWireCable(Wire wire, string subject)
+        {
+            if (wire.CableId is not { } cableId)
+            {
+                if (wire.CoreId is not null)
+                {
+                    Add("WIRE_CABLE_CORE_MISMATCH", "Wire has a core id but no cable.", subject);
+                }
+
+                return;
+            }
+
+            if (!doc.Cables.TryGetValue(cableId, out var cable))
+            {
+                Add("WIRE_CABLE_MISSING", $"Cable '{cableId}' does not exist.", subject);
+            }
+            else if (wire.CoreId is null || !cable.Cores.TryGetValue(wire.CoreId, out var coreWire) || coreWire != wire.Id)
+            {
+                Add("WIRE_CABLE_CORE_MISMATCH", "The cable does not list this wire under its core id.", subject);
+            }
+        }
+
+        private void CheckCables()
+        {
+            Keys(doc.Cables, c => c.Id, "cable");
+            Duplicates(doc.Cables.Values, c => c.Tag, c => $"cable:{c.Id}", "CABLE_TAG_DUPLICATE", "Cable tag");
+            foreach (var cable in doc.Cables.Values)
+            {
+                var subject = $"cable:{cable.Id}";
+                if (string.IsNullOrWhiteSpace(cable.Tag))
+                {
+                    Add("CABLE_TAG_EMPTY", "Cable tag is empty.", subject);
+                }
+
+                if (!HarnessExists(cable.HarnessId))
+                {
+                    Add("CABLE_HARNESS_MISSING", $"Harness '{cable.HarnessId}' does not exist.", subject);
+                }
+
+                foreach (var shield in new[] { cable.ShieldA, cable.ShieldB })
+                {
+                    if (shield is { } pin && !PinExists(pin))
+                    {
+                        Add("CABLE_SHIELD_PIN_MISSING", $"Shield termination references unknown pin '{pin}'.", subject);
+                    }
+                }
+
+                Variant(cable.VariantExpr, subject);
+
+                if (!PartResolver.TryResolve(doc, catalog, cable.CablePartId, out var part))
+                {
+                    Add("CABLE_PART_MISSING", $"Part '{cable.CablePartId}' was not found.", subject);
+                    continue;
+                }
+
+                if (part.Cable is null)
+                {
+                    Add("CABLE_PART_NOT_CABLE", $"Part '{cable.CablePartId}' is not a cable.", subject);
+                    continue;
+                }
+
+                foreach (var group in cable.Cores.GroupBy(c => c.Value).Where(g => g.Count() > 1))
+                {
+                    Add("CABLE_CORE_WIRE_DUPLICATE", $"Wire '{group.Key}' is used by more than one core.", subject);
+                }
+
+                foreach (var (core, wireId) in cable.Cores)
+                {
+                    var coreSubject = $"{subject}:core:{core}";
+                    if (!part.Cable.HasCore(core))
+                    {
+                        Add("CABLE_CORE_UNKNOWN", $"Core '{core}' does not exist on the cable part.", coreSubject);
+                    }
+
+                    if (!doc.Wires.TryGetValue(wireId, out var wire))
+                    {
+                        Add("CABLE_CORE_WIRE_MISSING", $"Wire '{wireId}' does not exist.", coreSubject);
+                    }
+                    else if (wire.CableId != cable.Id || wire.CoreId != core)
+                    {
+                        Add("CABLE_CORE_MISMATCH", $"Wire '{wireId}' does not point back to this cable core.", coreSubject);
+                    }
+                }
+            }
+        }
+
+        private void CheckNetworks()
+        {
+            Keys(doc.Networks, n => n.Id, "network");
+            Duplicates(doc.Networks.Values, n => n.Name, n => $"network:{n.Id}", "NETWORK_NAME_DUPLICATE", "Network name");
+            foreach (var network in doc.Networks.Values)
+            {
+                var subject = $"network:{network.Id}";
+                if (string.IsNullOrWhiteSpace(network.Name))
+                {
+                    Add("NETWORK_NAME_EMPTY", "Network name is empty.", subject);
+                }
+
+                if (network.BitrateKbps <= 0 || network.DataBitrateKbps is <= 0)
+                {
+                    Add("NETWORK_BITRATE_INVALID", "Bitrates must be positive.", subject);
+                }
+
+                foreach (var member in network.Members)
+                {
+                    foreach (var pin in new[] { (LocalPinRef?)member.High, member.Low })
+                    {
+                        if (pin is { } local && !PinExists(new PinRef(member.Device, local)))
+                        {
+                            Add("NETWORK_MEMBER_PIN_MISSING", $"Member pin '{local}' of device '{member.Device}' does not exist.", $"{subject}:member:{member.Device}:{local}");
+                        }
+                    }
+                }
+
+                foreach (var termination in network.Terminations)
+                {
+                    if (termination.Device is { } device && !doc.Devices.ContainsKey(device))
+                    {
+                        Add("NETWORK_TERMINATION_DEVICE_MISSING", $"Termination device '{device}' does not exist.", subject);
+                    }
+
+                    if (!(termination.ResistanceOhm > 0))
+                    {
+                        Add("NETWORK_TERMINATION_INVALID", "Termination resistance must be positive.", subject);
+                    }
+                }
+            }
+        }
+
+        private void CheckSheets()
+        {
+            Keys(doc.Sheets, s => s.Id, "sheet");
+            Duplicates(doc.Sheets.Values, s => s.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), s => $"sheet:{s.Id}", "SHEET_NUMBER_DUPLICATE", "Sheet number");
+            Duplicates(doc.Sheets.Values.SelectMany(s => s.Symbols.Keys), id => id.ToString(), id => $"symbol:{id}", "ITEM_ID_DUPLICATE", "Symbol id");
+            Duplicates(doc.Sheets.Values.SelectMany(s => s.WireGraphics.Keys), id => id.ToString(), id => $"graphic:{id}", "ITEM_ID_DUPLICATE", "Wire graphic id");
+            foreach (var sheet in doc.Sheets.Values)
+            {
+                var subject = $"sheet:{sheet.Id}";
+                if (sheet.Number < 1)
+                {
+                    Add("SHEET_NUMBER_INVALID", "Sheet numbers start at 1.", subject);
+                }
+
+                if (!doc.SheetTemplates.ContainsKey(sheet.TemplateId))
+                {
+                    Add("SHEET_TEMPLATE_MISSING", $"Sheet template '{sheet.TemplateId}' does not exist.", subject);
+                }
+
+                Keys(sheet.Symbols, s => s.Id, $"{subject}:symbol");
+                Keys(sheet.WireGraphics, g => g.Id, $"{subject}:graphic");
+                Keys(sheet.Labels, l => l.Id, $"{subject}:label");
+                Keys(sheet.Texts, t => t.Id, $"{subject}:text");
+
+                foreach (var symbol in sheet.Symbols.Values)
+                {
+                    CheckSymbol(symbol, $"{subject}:symbol:{symbol.Id}");
+                }
+
+                foreach (var graphic in sheet.WireGraphics.Values)
+                {
+                    CheckGraphic(sheet, graphic, $"{subject}:graphic:{graphic.Id}");
+                }
+
+                foreach (var label in sheet.Labels.Values)
+                {
+                    if (string.IsNullOrWhiteSpace(label.SignalName))
+                    {
+                        Add("LABEL_NAME_EMPTY", "Signal label is empty.", $"{subject}:label:{label.Id}");
+                    }
+
+                    if (label.AttachedWireId is { } wire && !doc.Wires.ContainsKey(wire))
+                    {
+                        Add("LABEL_WIRE_MISSING", $"Attached wire '{wire}' does not exist.", $"{subject}:label:{label.Id}");
+                    }
+                }
+
+                foreach (var text in sheet.Texts.Values)
+                {
+                    if (string.IsNullOrWhiteSpace(text.Text))
+                    {
+                        Add("TEXT_EMPTY", "Text is empty.", $"{subject}:text:{text.Id}");
+                    }
+
+                    if (!(text.HeightMm > 0))
+                    {
+                        Add("TEXT_HEIGHT_INVALID", "Text height must be positive.", $"{subject}:text:{text.Id}");
+                    }
+                }
+            }
+        }
+
+        private void CheckSymbol(SymbolInstance symbol, string subject)
+        {
+            if (!doc.Devices.TryGetValue(symbol.DeviceId, out var device))
+            {
+                Add("SYMBOL_DEVICE_MISSING", $"Device '{symbol.DeviceId}' does not exist.", subject);
+                return;
+            }
+
+            if (PartOf(device.Id) is not { } part)
+            {
+                return;
+            }
+
+            SymbolDef? definition = null;
+            if (symbol.SymbolId is { } symbolId)
+            {
+                definition = part.FindSymbol(symbolId);
+                if (definition is null)
+                {
+                    Add("SYMBOL_DEF_MISSING", $"Part has no symbol '{symbolId}'.", subject);
+                    return;
+                }
+            }
+
+            foreach (var pin in symbol.PinSubset)
+            {
+                var available = definition is null
+                    ? PartPins.Contains(part, pin, device.DynamicPinCount)
+                    : definition.PinAnchors.Any(a => a.Pin == pin);
+                if (!available)
+                {
+                    Add("SYMBOL_PIN_MISSING", $"Pin '{pin}' is not available on this symbol.", subject);
+                }
+            }
+        }
+
+        private void CheckGraphic(Sheet sheet, WireGraphic graphic, string subject)
+        {
+            if (!doc.Wires.TryGetValue(graphic.WireId, out var wire))
+            {
+                Add("GRAPHIC_WIRE_MISSING", $"Wire '{graphic.WireId}' does not exist.", subject);
+                return;
+            }
+
+            if (graphic.Start is OffSheetAnchor && graphic.End is OffSheetAnchor)
+            {
+                Add("GRAPHIC_BOTH_OFF_SHEET", "A wire drawing needs at least one pin anchor.", subject);
+            }
+
+            var ends = new List<WireEnd>();
+            foreach (var anchor in new[] { graphic.Start, graphic.End }.OfType<PinGraphicAnchor>())
+            {
+                if (!sheet.Symbols.TryGetValue(anchor.Symbol, out var symbol))
+                {
+                    Add("GRAPHIC_ANCHOR_SYMBOL_MISSING", $"Symbol '{anchor.Symbol}' is not on this sheet.", subject);
+                    continue;
+                }
+
+                var pin = new PinRef(symbol.DeviceId, anchor.Pin);
+                WireEnd? end = pin == wire.A ? WireEnd.A : pin == wire.B ? WireEnd.B : null;
+                if (end is null)
+                {
+                    Add("GRAPHIC_ANCHOR_NOT_WIRE_END", $"Pin '{anchor.Pin}' of the symbol is not an end of the wire.", subject);
+                    continue;
+                }
+
+                ends.Add(end.Value);
+                if (!Shows(symbol, anchor.Pin))
+                {
+                    Add("GRAPHIC_ANCHOR_PIN_HIDDEN", $"Pin '{anchor.Pin}' is not shown by the symbol.", subject);
+                }
+            }
+
+            if (ends.Count == 2 && ends[0] == ends[1])
+            {
+                Add("GRAPHIC_SAME_END", "Both anchors are on the same wire end.", subject);
+            }
+        }
+
+        private bool Shows(SymbolInstance symbol, LocalPinRef pin)
+        {
+            if (!doc.Devices.TryGetValue(symbol.DeviceId, out var device) || PartOf(device.Id) is not { } part)
+            {
+                return false;
+            }
+
+            if (symbol.SymbolId is { } symbolId)
+            {
+                if (part.FindSymbol(symbolId) is not { } definition || !definition.PinAnchors.Any(a => a.Pin == pin))
+                {
+                    return false;
+                }
+            }
+            else if (!PartPins.Contains(part, pin, device.DynamicPinCount))
+            {
+                return false;
+            }
+
+            return symbol.PinSubset.Count == 0 || symbol.PinSubset.Contains(pin);
+        }
+
+        private void CheckHarnesses()
+        {
+            Keys(doc.Harnesses, h => h.Id, "harness");
+            Keys(doc.Topologies, t => t.Id, "topology");
+            Duplicates(doc.Harnesses.Values, h => h.Tag, h => $"harness:{h.Id}", "HARNESS_TAG_DUPLICATE", "Harness tag");
+            foreach (var group in doc.Harnesses.Values.GroupBy(h => h.TopologyId).Where(g => g.Count() > 1))
+            {
+                foreach (var harness in group)
+                {
+                    Add("HARNESS_TOPOLOGY_SHARED", "In v1 every harness has its own topology.", $"harness:{harness.Id}");
+                }
+            }
+
+            foreach (var harness in doc.Harnesses.Values)
+            {
+                var subject = $"harness:{harness.Id}";
+                if (string.IsNullOrWhiteSpace(harness.Tag))
+                {
+                    Add("HARNESS_TAG_EMPTY", "Harness tag is empty.", subject);
+                }
+
+                if (!doc.Topologies.ContainsKey(harness.TopologyId))
+                {
+                    Add("HARNESS_TOPOLOGY_MISSING", $"Topology '{harness.TopologyId}' does not exist.", subject);
+                }
+
+                Variant(harness.VariantExpr, subject);
+            }
+
+            var used = doc.Harnesses.Values.Select(h => h.TopologyId).ToHashSet();
+            foreach (var topology in doc.Topologies.Values)
+            {
+                var subject = $"topology:{topology.Id}";
+                if (!used.Contains(topology.Id))
+                {
+                    Add("TOPOLOGY_ORPHAN", "Topology does not belong to a harness.", subject);
+                }
+
+                Keys(topology.Nodes, n => n.Id, $"{subject}:node");
+                Keys(topology.Segments, s => s.Id, $"{subject}:segment");
+                var pairs = new HashSet<(NodeId, NodeId)>();
+                foreach (var segment in topology.Segments.Values)
+                {
+                    var segmentSubject = $"{subject}:segment:{segment.Id}";
+                    if (!topology.Nodes.ContainsKey(segment.NodeA) || !topology.Nodes.ContainsKey(segment.NodeB))
+                    {
+                        Add("SEGMENT_NODE_MISSING", "Segment references a node outside its topology.", segmentSubject);
+                    }
+
+                    if (segment.NodeA == segment.NodeB)
+                    {
+                        Add("SEGMENT_SELF_LOOP", "Segment starts and ends at the same node.", segmentSubject);
+                    }
+
+                    if (!(segment.LengthMm > 0) || double.IsInfinity(segment.LengthMm))
+                    {
+                        Add("SEGMENT_LENGTH_INVALID", "Segment length must be a positive number.", segmentSubject);
+                    }
+
+                    if (segment.ToleranceMm is { } tolerance && !(tolerance >= 0))
+                    {
+                        Add("SEGMENT_TOLERANCE_INVALID", "Tolerance must not be negative.", segmentSubject);
+                    }
+
+                    var key = segment.NodeA < segment.NodeB ? (segment.NodeA, segment.NodeB) : (segment.NodeB, segment.NodeA);
+                    if (!pairs.Add(key))
+                    {
+                        Add("SEGMENT_DUPLICATE", "Another segment already connects these nodes.", segmentSubject);
+                    }
+                }
+            }
+        }
+    }
+}
