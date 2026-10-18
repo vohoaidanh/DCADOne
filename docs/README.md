@@ -25,6 +25,7 @@ the first implementation. A coding agent should read them in the order below.
 | 15 | [15-extensibility.md](15-extensibility.md) | Plugin package, extension points, domain packs (automation, panel) |
 | — | [glossary.md](glossary.md) | English ↔ Vietnamese domain terms |
 | — | [open-questions.md](open-questions.md) | Unresolved items, unverified facts |
+| — | [net-builder-optimization.md](net-builder-optimization.md) | NetBuilder performance profiling & optimization blueprint |
 | — | [adr/](adr/) | Architecture Decision Records |
 
 ## Decisions already made
