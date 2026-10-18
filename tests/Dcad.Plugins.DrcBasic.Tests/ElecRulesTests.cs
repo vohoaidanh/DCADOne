@@ -208,4 +208,28 @@ public sealed class ElecRulesTests
 
         Assert.Empty(issues);
     }
+
+    [Fact]
+    public void Elec005_UpstreamWireFromBattery_IsNotReportedAsProtectedDownstreamWire()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues(
+                [NewDevice(1, "BAT1", TestParts.Battery.Id), NewDevice(2, "F1", TestParts.Fuse.Id), NewDevice(3, "E1", TestParts.Lamp.Id)],
+                d => d.Id),
+            Wires = ValueDictionary.FromValues(
+                [
+                    // Upstream supply wire from Battery to Fuse terminal 1 (0.35 mm2, thin wire from small battery)
+                    NewWire(1, "1", Pin(1, "POS", "1"), Pin(2, "P", "1")) with { CsaMm2 = 0.35 },
+                    // Downstream wire from Fuse terminal 2 to Lamp (2.5 mm2, thick enough for 10A fuse)
+                    NewWire(2, "2", Pin(2, "P", "2"), Pin(3, "X1", "1")) with { CsaMm2 = 2.5 },
+                ],
+                w => w.Id),
+        };
+
+        var issues = Check(doc, "ELEC005");
+
+        // The fuse protects downstream wire 2 (which is thick enough); upstream wire 1 is the supply side and not protected by F1.
+        Assert.Empty(issues);
+    }
 }

@@ -84,7 +84,16 @@ internal static class TestParts
         Revision = revision,
     };
 
-    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu]);
+    public static Part Battery { get; } = new()
+    {
+        Id = PartId.Parse("test/battery"),
+        Manufacturer = "Test",
+        Mpn = "battery",
+        Category = PartCategory.Battery,
+        Ports = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Function = PinFunction.Power, Direction = PinDirection.Out }] }],
+    };
+
+    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu, Battery]);
 
     private static PinDef Pin(string id) => new() { Id = id };
 

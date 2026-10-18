@@ -36,9 +36,13 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
             }
 
             var ampacity = AmpacityA(wire.CsaMm2);
-            foreach (var link in fuseLinks.Where(f => f.NetA == net.Id || f.NetB == net.Id))
+            foreach (var link in fuseLinks)
             {
-                if (ampacity < link.RatingA)
+                var isProtectedNet = link.UpstreamNet is { } upstream
+                    ? (net.Id != upstream && (link.NetA == net.Id || link.NetB == net.Id))
+                    : (link.NetA == net.Id || link.NetB == net.Id);
+
+                if (isProtectedNet && ampacity < link.RatingA)
                 {
                     yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec005",
                         $"Wire '{wire.Number}' ({wire.CsaMm2} mm2, ~{ampacity} A) is below the rating of fuse '{link.DeviceTag}' ({link.RatingA} A) found upstream.")
@@ -72,12 +76,44 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                 var rating = FuseRating(part, link);
                 if (rating is { } ratingA)
                 {
-                    result.Add(new FuseLink(netA.Id, netB.Id, ratingA, device.Tag));
+                    var aIsSource = IsPowerSourceNet(doc, catalog, netA);
+                    var bIsSource = IsPowerSourceNet(doc, catalog, netB);
+                    NetId? upstream = aIsSource && !bIsSource ? netA.Id : bIsSource && !aIsSource ? netB.Id : null;
+                    result.Add(new FuseLink(netA.Id, netB.Id, ratingA, device.Tag, upstream));
                 }
             }
         }
 
         return result;
+    }
+
+    private static bool IsPowerSourceNet(ProjectDocument doc, IPartCatalog catalog, Net net)
+    {
+        foreach (var pinRef in net.Members)
+        {
+            if (!doc.Devices.TryGetValue(pinRef.Device, out var dev))
+            {
+                continue;
+            }
+
+            if (!PartResolver.TryResolve(doc, catalog, dev.PartId, out var part))
+            {
+                continue;
+            }
+
+            if (part.Category == PartCategory.Battery)
+            {
+                return true;
+            }
+
+            var pinDef = PartPins.FindPinDef(part, pinRef.Local);
+            if (pinDef is { Function: PinFunction.Power, Direction: PinDirection.Out })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static double? FuseRating(Part part, InternalLink link)
@@ -112,5 +148,5 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
         _ => 55 + ((csaMm2 - 6.0) * 7),
     };
 
-    private sealed record FuseLink(Dcad.Engine.Connectivity.NetId NetA, Dcad.Engine.Connectivity.NetId NetB, double RatingA, string DeviceTag);
+    private sealed record FuseLink(Dcad.Engine.Connectivity.NetId NetA, Dcad.Engine.Connectivity.NetId NetB, double RatingA, string DeviceTag, Dcad.Engine.Connectivity.NetId? UpstreamNet);
 }
