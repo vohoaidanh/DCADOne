@@ -1,0 +1,30 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Canvas.Interaction;
+using Dcad.Canvas.Rendering;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Model;
+
+namespace Dcad.Canvas.Tools;
+
+/// <summary>
+/// What a tool needs to turn pointer events into previews and commands: the sheet and document the
+/// scene was built from, the current scene and interaction state, plus an output list the tool
+/// appends completed commands to. See docs/03-architecture.md section 4.
+/// </summary>
+public sealed class ToolContext
+{
+    public required ProjectDocument Document { get; init; }
+
+    public required SheetId SheetId { get; init; }
+
+    public required Scene Scene { get; init; }
+
+    public required InteractionState State { get; init; }
+
+    /// <summary>Commands produced so far; the host applies and clears this after each pointer event.</summary>
+    public List<IDocumentCommand> Commands { get; } = [];
+}
