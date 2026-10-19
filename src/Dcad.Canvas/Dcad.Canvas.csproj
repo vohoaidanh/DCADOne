@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
     <ProjectReference Include="../Dcad.Engine/Dcad.Engine.csproj" />
+    <PackageReference Include="SkiaSharp" />
   </ItemGroup>
 </Project>

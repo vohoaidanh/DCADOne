@@ -74,6 +74,8 @@ public sealed partial class DependencyRulesTests
         "CommunityToolkit.Mvvm",
         "xunit.v3.mtp-v2", "coverlet.MTP",
         "NJsonSchema",
+        "SkiaSharp",
+        "Verify", "Verify.XunitV3",
     };
 
     [Fact]

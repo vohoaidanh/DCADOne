@@ -29,7 +29,8 @@ public domain. **No GPL/LGPL/AGPL, no commercial/"source-available" packages.**
 | Dock.Avalonia, Dock.Model.Avalonia, Dock.Avalonia.Themes.Fluent | 12.1.0.12 | MIT | Docking | in use |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM source generators | in use |
 | xunit.v3.mtp-v2 | **3.2.2** (pinned) | Apache-2.0 | Tests | in use. `Avalonia.Headless.XUnit` 12.1.4 is compiled against xunit 3.2.2 (4.0.2 failed discovery). The `mtp-v2` flavour is required by coverlet.MTP (Microsoft.Testing.Platform v2) |
-| Verify.XunitV3 / Verify | 33.3.4 | MIT | Snapshot tests | approved, add in M4 |
+| Verify.XunitV3 / Verify | **32.0.1** (pinned) | MIT | Snapshot tests | in use (M4, Dcad.Canvas.Tests renderer snapshots). Pinned below latest 33.3.4: that depends on xunit.v3.extensibility.core 4.x, conflicting with the xunit.v3.mtp-v2 3.2.2 pin; 32.0.1 is the newest release still on xunit v3 3.2.2 |
+| SkiaSharp (direct, no Avalonia) | 3.119.4 | MIT | `Dcad.Canvas` renderer (`SKCanvas`, `SKDocument`) | in use (M4), same version bundled transitively via Avalonia |
 | Microsoft.Data.Sqlite | 10.0.13 | MIT | Library search index (ADR 0011) | approved, add in M9 |
 | ProDataGrid | 12.1.0.6 | MIT | Data grid (ADR 0008) | approved, add in M5 after spike |
 | NSubstitute | 6.2.0 | BSD-3-Clause | Mocking, only if needed | approved |
