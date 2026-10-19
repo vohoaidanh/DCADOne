@@ -8,6 +8,7 @@ using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
 using static Dcad.Canvas.Tests.Fixture;
 
 namespace Dcad.Canvas.Tests;
@@ -92,6 +93,31 @@ public sealed class SelectToolTests
         Assert.Equal(2, context.State.Selected.Count);
         Assert.Contains(RenderOwner.Of(Sym(1)), context.State.Selected);
         Assert.Contains(RenderOwner.Of(Sym(2)), context.State.Selected);
+    }
+
+    [Fact]
+    public void Click_NearAHorizontalWire_NotExactlyOnIt_SelectsIt()
+    {
+        var (doc, sheet, scene) = TwoSymbols();
+        var wire = NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1"));
+        doc = doc.Run(new AddWire(wire))
+            .Run(new AddWireGraphic(sheet.Id, new Dcad.Core.Model.WireGraphic
+            {
+                Id = Gr(1),
+                WireId = wire.Id,
+                Start = new Dcad.Core.Model.PinGraphicAnchor(Sym(1), new LocalPinRef("X1", "1")),
+                End = new Dcad.Core.Model.PinGraphicAnchor(Sym(2), new LocalPinRef("X1", "1")),
+            }));
+        sheet = doc.Sheets[S(1)];
+        scene = SceneBuilder.Build(sheet, doc, TestParts.Catalog);
+        var context = NewContext(doc, sheet, scene);
+        var tool = new SelectTool();
+
+        // The wire runs along Y=5 from X=0 to X=100; click slightly off the line, within tolerance.
+        tool.PointerDown(context, new Point2(50, 5.1));
+        tool.PointerUp(context, new Point2(50, 5.1));
+
+        Assert.Equal(RenderOwner.Of(wire.Id), Assert.Single(context.State.Selected));
     }
 
     [Fact]

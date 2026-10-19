@@ -65,13 +65,19 @@ public sealed class SelectTool : ITool
             // entity (not just the ones the query happened to return) before checking containment,
             // otherwise a single small item (e.g. a pin marker) inside the rect could select an
             // entity whose other geometry (e.g. its symbol box) sticks out of it.
+            var touchedSet = touchedOwners.ToHashSet();
             var boundsByOwner = new Dictionary<RenderOwner, Rect2>();
             foreach (var item in context.Scene.Items)
             {
+                if (!touchedSet.Contains(item.Owner))
+                {
+                    continue;
+                }
+
                 boundsByOwner[item.Owner] = boundsByOwner.TryGetValue(item.Owner, out var existing) ? existing.Union(item.Bounds) : item.Bounds;
             }
 
-            owners = touchedOwners
+            owners = touchedSet
                 .Where(o => boundsByOwner.TryGetValue(o, out var bounds)
                     && rect.MinX <= bounds.MinX && bounds.MaxX <= rect.MaxX
                     && rect.MinY <= bounds.MinY && bounds.MaxY <= rect.MaxY)
@@ -99,7 +105,7 @@ public sealed class SelectTool : ITool
         var bestArea = double.PositiveInfinity;
         foreach (var item in scene.Index.Query(probe))
         {
-            if (!item.Bounds.Contains(point))
+            if (!item.Bounds.Intersects(probe))
             {
                 continue;
             }

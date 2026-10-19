@@ -6,8 +6,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Avalonia;
 
@@ -19,11 +21,23 @@ namespace Dcad.Canvas.Avalonia;
 /// </summary>
 public sealed class CadCanvasControl : Control
 {
+    private const double MinZoom = 0.02;
+    private const double MaxZoom = 100.0;
+
     public static readonly StyledProperty<Scene?> SceneProperty =
         AvaloniaProperty.Register<CadCanvasControl, Scene?>(nameof(Scene));
 
     public static readonly StyledProperty<Viewport> ViewportProperty =
         AvaloniaProperty.Register<CadCanvasControl, Viewport>(nameof(Viewport), new Viewport(Point2.Origin, 1, 1, 1));
+
+    public static readonly StyledProperty<SheetTemplate?> TemplateProperty =
+        AvaloniaProperty.Register<CadCanvasControl, SheetTemplate?>(nameof(Template));
+
+    public static readonly StyledProperty<Sheet?> SheetProperty =
+        AvaloniaProperty.Register<CadCanvasControl, Sheet?>(nameof(Sheet));
+
+    public static readonly StyledProperty<InteractionState?> InteractionStateProperty =
+        AvaloniaProperty.Register<CadCanvasControl, InteractionState?>(nameof(InteractionState));
 
     private bool _panning;
     private Point _panScreenStart;
@@ -31,8 +45,9 @@ public sealed class CadCanvasControl : Control
 
     static CadCanvasControl()
     {
-        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty);
+        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty);
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
+        InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
     }
 
     public Scene? Scene
@@ -45,6 +60,26 @@ public sealed class CadCanvasControl : Control
     {
         get => GetValue(ViewportProperty);
         set => SetValue(ViewportProperty, value);
+    }
+
+    /// <summary>The sheet border, zone grid and title block are drawn when both this and <see cref="Sheet"/> are set.</summary>
+    public SheetTemplate? Template
+    {
+        get => GetValue(TemplateProperty);
+        set => SetValue(TemplateProperty, value);
+    }
+
+    public Sheet? Sheet
+    {
+        get => GetValue(SheetProperty);
+        set => SetValue(SheetProperty, value);
+    }
+
+    /// <summary>Selection, hover, snap and tool-preview state, drawn as the overlay/interaction layers. Redraws on <see cref="Interaction.InteractionState.Changed"/>.</summary>
+    public InteractionState? InteractionState
+    {
+        get => GetValue(InteractionStateProperty);
+        set => SetValue(InteractionStateProperty, value);
     }
 
     /// <summary>Raised for a non-panning pointer press, in world coordinates.</summary>
@@ -60,7 +95,7 @@ public sealed class CadCanvasControl : Control
     {
         ArgumentNullException.ThrowIfNull(context);
         base.Render(context);
-        context.Custom(new CadDrawOperation(new Rect(Bounds.Size), Scene, Viewport));
+        context.Custom(new CadDrawOperation(new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState));
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -78,7 +113,9 @@ public sealed class CadCanvasControl : Control
             return;
         }
 
-        CadPointerPressed?.Invoke(this, new CadPointerEventArgs(ToWorld(point.Position)));
+        CadPointerPressed?.Invoke(
+            this,
+            new CadPointerEventArgs(ToWorld(point.Position), point.Properties.PointerUpdateKind.GetMouseButton(), e.KeyModifiers, e.ClickCount));
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -91,7 +128,7 @@ public sealed class CadCanvasControl : Control
             return;
         }
 
-        CadPointerMoved?.Invoke(this, new CadPointerEventArgs(ToWorld(position)));
+        CadPointerMoved?.Invoke(this, new CadPointerEventArgs(ToWorld(position), keyModifiers: e.KeyModifiers));
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -106,15 +143,48 @@ public sealed class CadCanvasControl : Control
             return;
         }
 
-        CadPointerReleased?.Invoke(this, new CadPointerEventArgs(ToWorld(e.GetPosition(this))));
+        CadPointerReleased?.Invoke(
+            this,
+            new CadPointerEventArgs(ToWorld(e.GetPosition(this)), e.InitialPressMouseButton, e.KeyModifiers));
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (_panning)
+        {
+            _panning = false;
+            Cursor = Cursor.Default;
+        }
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
         var factor = Math.Pow(1.1, e.Delta.Y);
-        SetCurrentValue(ViewportProperty, Viewport.ZoomAt(ToPoint2(e.GetPosition(this)), factor));
+        var targetZoom = Math.Clamp(Viewport.Zoom * factor, MinZoom, MaxZoom);
+        var actualFactor = targetZoom / Viewport.Zoom;
+        if (Math.Abs(actualFactor - 1.0) > 1e-9)
+        {
+            SetCurrentValue(ViewportProperty, Viewport.ZoomAt(ToPoint2(e.GetPosition(this)), actualFactor));
+        }
+
         e.Handled = true;
+    }
+
+    private void OnInteractionStateChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.OldValue is InteractionState oldState)
+        {
+            oldState.Changed -= InvalidateVisual;
+        }
+
+        if (e.NewValue is InteractionState newState)
+        {
+            newState.Changed += InvalidateVisual;
+        }
+
+        InvalidateVisual();
     }
 
     private void OnBoundsChanged()

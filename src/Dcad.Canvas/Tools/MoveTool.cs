@@ -51,7 +51,8 @@ public sealed class MoveTool : ITool
             return;
         }
 
-        var delta = new Point2(worldPoint.X - start.X, worldPoint.Y - start.Y);
+        var current = context.State.Snap?.WorldPoint ?? worldPoint;
+        var delta = new Point2(current.X - start.X, current.Y - start.Y);
         _start = null;
         _movingSymbols = null;
         if (delta.X == 0 && delta.Y == 0)

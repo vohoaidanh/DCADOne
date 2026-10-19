@@ -31,12 +31,48 @@ public sealed class InteractionState
 
     public HashSet<RenderOwner> Selected { get; } = [];
 
-    public RenderOwner? Hover { get; set; }
+    private RenderOwner? _hover;
 
-    public SnapResult? Snap { get; set; }
+    public RenderOwner? Hover
+    {
+        get => _hover;
+        set
+        {
+            if (_hover != value)
+            {
+                _hover = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
+    private SnapResult? _snap;
+
+    public SnapResult? Snap
+    {
+        get => _snap;
+        set
+        {
+            if (_snap != value)
+            {
+                _snap = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
+    private IReadOnlyList<Point2>? _toolPreview;
 
     /// <summary>World-space points of the active tool's preview geometry (rubber-band box, wire-in-progress, drag ghost), or null.</summary>
-    public IReadOnlyList<Point2>? ToolPreview { get; set; }
+    public IReadOnlyList<Point2>? ToolPreview
+    {
+        get => _toolPreview;
+        set
+        {
+            _toolPreview = value;
+            Changed?.Invoke();
+        }
+    }
 
     public void ReplaceSelection(IEnumerable<RenderOwner> owners)
     {

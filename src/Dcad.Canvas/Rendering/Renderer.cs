@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Canvas.Interaction;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -124,6 +125,67 @@ public static class Renderer
             var a = viewport.WorldToScreen(new Point2(item.Bounds.MinX, item.Bounds.MinY));
             var b = viewport.WorldToScreen(new Point2(item.Bounds.MaxX, item.Bounds.MaxY));
             canvas.DrawRect(SkRectFromCorners(a, b), highlightPaint);
+        }
+    }
+
+    /// <summary>The interaction layer: the active tool's preview geometry and the current snap marker.</summary>
+    public static void DrawInteraction(SKCanvas canvas, Viewport viewport, InteractionState state)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(state);
+
+        if (state.ToolPreview is { Count: > 0 } preview)
+        {
+            using var previewPaint = new SKPaint
+            {
+                Color = SKColors.DarkGreen,
+                StrokeWidth = 1.5f,
+                IsStroke = true,
+                IsAntialias = true,
+                PathEffect = SKPathEffect.CreateDash([4f, 4f], 0),
+            };
+
+            if (preview.Count == 2)
+            {
+                var p1 = viewport.WorldToScreen(preview[0]);
+                var p2 = viewport.WorldToScreen(preview[1]);
+                canvas.DrawRect(SkRectFromCorners(p1, p2), previewPaint);
+            }
+            else
+            {
+                DrawPolyline(canvas, preview.Select(viewport.WorldToScreen), closed: false, previewPaint);
+            }
+        }
+
+        if (state.Snap is { } snap)
+        {
+            using var snapPaint = new SKPaint { Color = SKColors.OrangeRed, StrokeWidth = 1.5f, IsStroke = true, IsAntialias = true };
+            var screen = viewport.WorldToScreen(snap.WorldPoint);
+            const float size = 5f;
+            switch (snap.Kind)
+            {
+                case SnapKind.Pin:
+                    canvas.DrawCircle(ToSk(screen), size, snapPaint);
+                    break;
+                case SnapKind.Endpoint:
+                    canvas.DrawRect((float)screen.X - size, (float)screen.Y - size, size * 2, size * 2, snapPaint);
+                    break;
+                case SnapKind.Midpoint:
+                    DrawPolyline(
+                        canvas,
+                        [
+                            new Point2(screen.X - size, screen.Y + size),
+                            new Point2(screen.X + size, screen.Y + size),
+                            new Point2(screen.X, screen.Y - size),
+                        ],
+                        closed: true,
+                        snapPaint);
+                    break;
+                case SnapKind.Grid:
+                    canvas.DrawLine((float)screen.X - size, (float)screen.Y, (float)screen.X + size, (float)screen.Y, snapPaint);
+                    canvas.DrawLine((float)screen.X, (float)screen.Y - size, (float)screen.X, (float)screen.Y + size, snapPaint);
+                    break;
+            }
         }
     }
 

@@ -46,13 +46,18 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
 
         if (hit is { } end)
         {
+            if (end.Symbol == _startAnchor!.Symbol && end.Pin == _startAnchor.Pin)
+            {
+                return;
+            }
+
             Finish(context, new PinGraphicAnchor(end.Symbol, end.Pin), end.DevicePin);
             return;
         }
 
         var vertex = context.State.Snap?.WorldPoint ?? worldPoint;
         _vertices.Add(vertex);
-        context.State.ToolPreview = BuildPreview(vertex);
+        context.State.ToolPreview = [.. _vertices];
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
@@ -130,7 +135,14 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
 
         foreach (var item in context.Scene.Index.Query(probe))
         {
-            if (item is not PinMarkerRenderItem pin || !item.Bounds.Contains(point))
+            if (item is not PinMarkerRenderItem pin)
+            {
+                continue;
+            }
+
+            var dx = pin.Position.X - point.X;
+            var dy = pin.Position.Y - point.Y;
+            if (dx * dx + dy * dy > radiusMm * radiusMm)
             {
                 continue;
             }

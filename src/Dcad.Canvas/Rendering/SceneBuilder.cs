@@ -15,7 +15,12 @@ public static class SceneBuilder
 {
     private static readonly ISymbolGenerator DefaultGenerator = new DefaultSymbolGenerator();
 
-    public static Scene Build(Sheet sheet, ProjectDocument document, IPartCatalog catalog, ISymbolGenerator? symbolGenerator = null)
+    public static Scene Build(
+        Sheet sheet,
+        ProjectDocument document,
+        IPartCatalog catalog,
+        ISymbolGenerator? symbolGenerator = null,
+        IEnumerable<RenderItem>? extraItems = null)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(document);
@@ -56,6 +61,11 @@ public static class SceneBuilder
                 Text = text.Text,
                 HeightMm = text.HeightMm,
             });
+        }
+
+        if (extraItems is not null)
+        {
+            items.AddRange(extraItems);
         }
 
         return new Scene(items);

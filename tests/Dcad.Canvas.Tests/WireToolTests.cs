@@ -79,6 +79,32 @@ public sealed class WireToolTests
     }
 
     [Fact]
+    public void ClickNearAPin_WithinHitTestRadius_StartsRouting()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, new Point2(0.3, 5.3)); // close to pin (0, 5), not exact
+
+        Assert.True(tool.IsRouting);
+    }
+
+    [Fact]
+    public void ClickSameStartPinAgain_DoesNotFinishAsASelfLoop()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerDown(context, new Point2(0, 5)); // same pin again
+
+        Assert.Empty(context.Commands);
+        Assert.True(tool.IsRouting);
+    }
+
+    [Fact]
     public void PointerDown_NotOnAPin_WhileIdle_DoesNothing()
     {
         var (doc, sheet, scene) = TwoLampsOnASheet();

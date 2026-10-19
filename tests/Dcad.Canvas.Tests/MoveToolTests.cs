@@ -46,6 +46,23 @@ public sealed class MoveToolTests
     }
 
     [Fact]
+    public void Drag_WithAnActiveSnap_UsesTheSnappedPointInsteadOfTheRawCursor()
+    {
+        var (doc, sheet, scene) = OneSymbol();
+        var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
+        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        var context = new ToolContext { Document = doc, SheetId = sheet.Id, Scene = scene, State = state };
+        var tool = new MoveTool();
+
+        tool.PointerDown(context, new Point2(5, 5));
+        state.Snap = new Dcad.Canvas.Interaction.SnapResult(new Point2(25, 15), Dcad.Canvas.Interaction.SnapKind.Grid, null);
+        tool.PointerUp(context, new Point2(24.7, 14.6)); // raw cursor near, but the snap point should win
+
+        var move = Assert.IsType<MoveSymbols>(Assert.Single(context.Commands));
+        Assert.Equal(new Point2(20, 10), move.Delta);
+    }
+
+    [Fact]
     public void Drag_WithNoSelection_EmitsNoCommand()
     {
         var (doc, sheet, scene) = OneSymbol();
