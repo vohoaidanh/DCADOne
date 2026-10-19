@@ -26,6 +26,7 @@ the first implementation. A coding agent should read them in the order below.
 | — | [glossary.md](glossary.md) | English ↔ Vietnamese domain terms |
 | — | [open-questions.md](open-questions.md) | Unresolved items, unverified facts |
 | — | [net-builder-optimization.md](net-builder-optimization.md) | NetBuilder performance profiling & optimization blueprint |
+| — | [guide/index.html](guide/index.html) | **Interactive HTML architecture handbook & project guide** |
 | — | [adr/](adr/) | Architecture Decision Records |
 
 ## Decisions already made
