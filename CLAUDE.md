@@ -39,9 +39,11 @@ dotnet run --project src/Dcad.App
 
 ## Status
 
-M0, M1 (core model, commands, undo, validator), M2 (project file IO, library store, sample project) and
-**M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC framework + basic rules)
-implemented 2026-10-18**. Next: milestone **M4 — Canvas core (Skia, no Avalonia)**.
+M0, M1 (core model, commands, undo, validator), M2 (project file IO, library store, sample project),
+M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC framework + basic rules) and
+**M4 (Canvas core: viewport, R-tree spatial index, scene builder, default symbol generator, Skia renderer,
+interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
+implemented 2026-10-19**. Next: milestone **M5 — App shell and schematic editing (first usable app)**.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -49,3 +51,9 @@ Engine: `Dcad.Engine.Connectivity.NetBuilder`, `Dcad.Engine.DerivedModel` (cache
 `Dcad.Engine.Numbering.WireNumberer`, `Dcad.Engine.CrossReferences.CrossReferenceBuilder`. DRC framework in
 `Dcad.Sdk.Drc`; basic rules in `Dcad.Plugins.DrcBasic`. See open-questions.md (D6) for a net-builder perf
 budget deviation that was measured and documented rather than silently accepted.
+Canvas (`Dcad.Canvas`, no Avalonia/App dependency): `Viewport`, `SpatialIndex<T>` (R-tree),
+`Rendering.SceneBuilder`/`Scene`/`RenderItem`/`DefaultSymbolGenerator`/`Renderer`/`PdfExporter`,
+`Interaction.InteractionState`/`SnapEngine`, `Tools.ITool` (`SelectTool`, `PlaceSymbolTool`, `WireTool`,
+`MoveTool`). Sdk canvas contributions (`Dcad.Sdk.Canvas`): `IToolContribution`, `IRenderItemProvider`,
+built-in tool contributions — `Dcad.Canvas` grants no `InternalsVisibleTo` access, so these use only its
+public API, same as a plugin would.

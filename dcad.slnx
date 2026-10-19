@@ -23,5 +23,6 @@
     <Project Path="tests/Dcad.Engine.Tests/Dcad.Engine.Tests.csproj" />
     <Project Path="tests/Dcad.IO.Project.Tests/Dcad.IO.Project.Tests.csproj" />
     <Project Path="tests/Dcad.Plugins.DrcBasic.Tests/Dcad.Plugins.DrcBasic.Tests.csproj" />
+    <Project Path="tests/Dcad.Sdk.Tests/Dcad.Sdk.Tests.csproj" />
   </Folder>
 </Solution>

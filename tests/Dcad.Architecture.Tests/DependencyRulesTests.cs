@@ -168,6 +168,18 @@ public sealed partial class DependencyRulesTests
         Assert.Empty(pinned);
     }
 
+    /// <summary>
+    /// M4-T9: Sdk's built-in canvas tool/render-item contributions must use Dcad.Canvas's public API only,
+    /// the same as a plugin would — never a back door via InternalsVisibleTo.
+    /// </summary>
+    [Fact]
+    public void Canvas_GrantsNoInternalsAccessToAnyOtherProject()
+    {
+        var canvasProject = RepoLayout.SourceProjects.Single(p => p.Name == Canvas);
+
+        Assert.DoesNotContain("InternalsVisibleTo", File.ReadAllText(canvasProject.Path));
+    }
+
     [GeneratedRegex(@"<PackageReference[^>]*\s(?:Version|VersionOverride)=")]
     private static partial Regex LocalVersionAttribute();
 }
