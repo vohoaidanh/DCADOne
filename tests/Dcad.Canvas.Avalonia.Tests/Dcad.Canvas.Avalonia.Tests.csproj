@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Dcad.Core/Dcad.Core.csproj" />
+    <ProjectReference Include="../../src/Dcad.Canvas/Dcad.Canvas.csproj" />
+    <ProjectReference Include="../../src/Dcad.Canvas.Avalonia/Dcad.Canvas.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+  </ItemGroup>
+</Project>

@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../Dcad.Canvas/Dcad.Canvas.csproj" />
     <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Skia" />
   </ItemGroup>
 </Project>

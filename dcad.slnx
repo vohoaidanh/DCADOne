@@ -18,6 +18,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Dcad.App.Tests/Dcad.App.Tests.csproj" />
     <Project Path="tests/Dcad.Architecture.Tests/Dcad.Architecture.Tests.csproj" />
+    <Project Path="tests/Dcad.Canvas.Avalonia.Tests/Dcad.Canvas.Avalonia.Tests.csproj" />
     <Project Path="tests/Dcad.Canvas.Tests/Dcad.Canvas.Tests.csproj" />
     <Project Path="tests/Dcad.Core.Tests/Dcad.Core.Tests.csproj" />
     <Project Path="tests/Dcad.Engine.Tests/Dcad.Engine.Tests.csproj" />

@@ -69,7 +69,7 @@ public sealed partial class DependencyRulesTests
     /// <summary>Package ids approved for Directory.Packages.props. Add here only after checking the license.</summary>
     private static readonly HashSet<string> ApprovedPackages = new(StringComparer.Ordinal)
     {
-        "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Headless.XUnit",
+        "Avalonia", "Avalonia.Desktop", "Avalonia.Skia", "Avalonia.Themes.Fluent", "Avalonia.Headless.XUnit",
         "Dock.Avalonia", "Dock.Model.Avalonia", "Dock.Avalonia.Themes.Fluent",
         "CommunityToolkit.Mvvm",
         "xunit.v3.mtp-v2", "coverlet.MTP",
