@@ -1,0 +1,185 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Canvas.Rendering;
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
+using Dcad.Core.Model;
+using static Dcad.Canvas.Tests.Fixture;
+
+namespace Dcad.Canvas.Tests;
+
+/// <summary>M4-T3: scene building from sheet entities (docs/03-architecture.md section 4).</summary>
+public sealed class SceneBuilderTests
+{
+    [Fact]
+    public void Build_PlacedSymbol_EmitsSymbolRefAndPinMarkers()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(50, 50) }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var symbolRef = Assert.Single(scene.Items.OfType<SymbolRefRenderItem>());
+        Assert.Equal(new Point2(50, 50), symbolRef.Position);
+        var pins = scene.Items.OfType<PinMarkerRenderItem>().ToList();
+        Assert.Equal(2, pins.Count);
+        Assert.All(pins, p => Assert.True(p.Bounds.MinX >= 50 && p.Bounds.MinX <= 70));
+    }
+
+    [Fact]
+    public void Build_WireBetweenTwoSymbolPins_EmitsWireRenderItemAtPinPositions()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 0) }))
+            .Run(new AddWire(NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(1),
+                WireId = W(1),
+                Start = new PinGraphicAnchor(Sym(1), new("X1", "1")),
+                End = new PinGraphicAnchor(Sym(2), new("X1", "1")),
+            }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var wire = Assert.Single(scene.Items.OfType<WireRenderItem>());
+        Assert.Equal(2, wire.Points.Count);
+        Assert.Equal(RenderOwner.Of(W(1)), wire.Owner);
+    }
+
+    [Fact]
+    public void Build_OffSheetWireEnd_EmitsOffSheetMarker()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new AddWire(NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(1),
+                WireId = W(1),
+                Start = new PinGraphicAnchor(Sym(1), new("X1", "1")),
+                End = new OffSheetAnchor(new Point2(200, 0), Direction.Right),
+            }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var marker = Assert.Single(scene.Items.OfType<OffSheetMarkerRenderItem>());
+        Assert.Equal(new Point2(200, 0), marker.Position);
+        Assert.Single(scene.Items.OfType<WireRenderItem>());
+    }
+
+    [Fact]
+    public void Build_ExplicitSymbolId_UsesPartDefinedSymbolInsteadOfGenerating()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = Point2.Origin }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var symbolRef = Assert.Single(scene.Items.OfType<SymbolRefRenderItem>());
+        Assert.Equal("coil", symbolRef.Symbol.Id);
+    }
+
+    [Fact]
+    public void Build_PopulatesSpatialIndex_SoItemsAreQueryable()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(50, 50) }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var found = scene.Index.Query(new Rect2(0, 0, 200, 200)).ToList();
+        Assert.Equal(scene.Items.Count, found.Count);
+    }
+
+    [Fact]
+    public void BuildIncremental_UnaffectedSheet_ReusesThePreviousScene()
+    {
+        var before = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }));
+
+        var previousScenes = new Dictionary<SheetId, Scene>
+        {
+            [S(1)] = SceneBuilder.Build(before.Sheets[S(1)], before, TestParts.Catalog),
+            [S(2)] = SceneBuilder.Build(before.Sheets[S(2)], before, TestParts.Catalog),
+        };
+
+        // Only sheet 2 changes (a new device added to it); sheet 1 should be untouched.
+        var after = before
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(0, 0) }));
+        var changes = ChangeSet.Compute(before, after);
+
+        var result = SceneBuilder.BuildIncremental(after, changes, previousScenes, TestParts.Catalog);
+
+        Assert.Same(previousScenes[S(1)], result[S(1)]);
+        Assert.NotSame(previousScenes[S(2)], result[S(2)]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void BuildIncremental_AlwaysEqualsFullRebuild(int scenario)
+    {
+        var before = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(0, 0) }));
+
+        var previousScenes = new Dictionary<SheetId, Scene>
+        {
+            [S(1)] = SceneBuilder.Build(before.Sheets[S(1)], before, TestParts.Catalog),
+            [S(2)] = SceneBuilder.Build(before.Sheets[S(2)], before, TestParts.Catalog),
+        };
+
+        var after = scenario switch
+        {
+            // No change at all.
+            0 => before,
+            // Move the symbol on sheet 1 (sheet 1 modified, sheet 2 untouched).
+            1 => before.Run(new MoveSymbols(S(1), ValueList.From([Sym(1)]), new Point2(10, 0))),
+            // Rename device 2's tag (not a sheet change, but sheet 2's rendering depends on the device).
+            2 => before.Run(new RenameDeviceTag(D(2), "E2-renamed")),
+            // Add a brand new sheet.
+            3 => before.Run(new AddSheet(NewSheet(3, 3))),
+            _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
+        };
+        var changes = ChangeSet.Compute(before, after);
+
+        var incremental = SceneBuilder.BuildIncremental(after, changes, previousScenes, TestParts.Catalog);
+
+        foreach (var (sheetId, sheet) in after.Sheets)
+        {
+            var full = SceneBuilder.Build(sheet, after, TestParts.Catalog);
+            var incrementalItems = incremental[sheetId].Items;
+            Assert.Equal(full.Items, incrementalItems);
+        }
+    }
+}

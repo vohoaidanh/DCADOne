@@ -1,0 +1,136 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Model;
+
+namespace Dcad.Canvas.Rendering;
+
+/// <summary>Kind of document entity a <see cref="RenderItem"/> was generated from.</summary>
+public enum RenderOwnerKind
+{
+    Device,
+    Wire,
+    SymbolInstance,
+    WireGraphic,
+    SignalLabel,
+    TextNote,
+}
+
+/// <summary>
+/// The sheet-local entity a <see cref="RenderItem"/> was generated from. Sheet children (symbols,
+/// wire graphics, labels, texts) have no document-wide id of their own kind in <see cref="EntityKind"/>,
+/// so this is scoped to Canvas rather than reusing <see cref="EntityRef"/>.
+/// </summary>
+public readonly record struct RenderOwner(RenderOwnerKind Kind, Guid Id)
+{
+    public static RenderOwner Of(DeviceId id) => new(RenderOwnerKind.Device, id.Value);
+
+    public static RenderOwner Of(WireId id) => new(RenderOwnerKind.Wire, id.Value);
+
+    public static RenderOwner Of(SymbolInstanceId id) => new(RenderOwnerKind.SymbolInstance, id.Value);
+
+    public static RenderOwner Of(WireGraphicId id) => new(RenderOwnerKind.WireGraphic, id.Value);
+
+    public static RenderOwner Of(SignalLabelId id) => new(RenderOwnerKind.SignalLabel, id.Value);
+
+    public static RenderOwner Of(TextNoteId id) => new(RenderOwnerKind.TextNote, id.Value);
+}
+
+/// <summary>Geometry + style + bounds + owning entity, as produced by <see cref="SceneBuilder"/>. See docs/03-architecture.md section 4.</summary>
+public abstract record RenderItem
+{
+    public required RenderOwner Owner { get; init; }
+
+    public required Rect2 Bounds { get; init; }
+}
+
+public sealed record LineRenderItem : RenderItem
+{
+    public required Point2 From { get; init; }
+
+    public required Point2 To { get; init; }
+}
+
+public sealed record PolylineRenderItem : RenderItem
+{
+    public required ValueList<Point2> Points { get; init; }
+
+    public bool Closed { get; init; }
+}
+
+public sealed record ArcRenderItem : RenderItem
+{
+    public required Point2 Center { get; init; }
+
+    public required double Radius { get; init; }
+
+    public required double StartAngleDeg { get; init; }
+
+    public required double SweepAngleDeg { get; init; }
+}
+
+public sealed record CircleRenderItem : RenderItem
+{
+    public required Point2 Center { get; init; }
+
+    public required double Radius { get; init; }
+}
+
+public sealed record RectRenderItem : RenderItem
+{
+    public required Point2 Corner1 { get; init; }
+
+    public required Point2 Corner2 { get; init; }
+}
+
+public sealed record TextRenderItem : RenderItem
+{
+    public required Point2 Position { get; init; }
+
+    public required string Text { get; init; }
+
+    public required double HeightMm { get; init; }
+}
+
+/// <summary>One placed symbol. The renderer draws it via a cached <c>SKPicture</c> keyed by the symbol definition.</summary>
+public sealed record SymbolRefRenderItem : RenderItem
+{
+    public required Dcad.Core.Library.SymbolDef Symbol { get; init; }
+
+    public required Point2 Position { get; init; }
+
+    public required Rotation Rotation { get; init; }
+
+    public required bool Mirrored { get; init; }
+}
+
+/// <summary>A connection point of a placed symbol, in world coordinates. Used for wire endpoints and snapping.</summary>
+public sealed record PinMarkerRenderItem : RenderItem
+{
+    public required LocalPinRef Pin { get; init; }
+
+    public required Point2 Position { get; init; }
+}
+
+/// <summary>The drawing of one wire: pin/off-sheet anchor, user vertices, pin/off-sheet anchor.</summary>
+public sealed record WireRenderItem : RenderItem
+{
+    public required ValueList<Point2> Points { get; init; }
+}
+
+public sealed record LabelRenderItem : RenderItem
+{
+    public required Point2 Position { get; init; }
+
+    public required string Text { get; init; }
+}
+
+public sealed record OffSheetMarkerRenderItem : RenderItem
+{
+    public required Point2 Position { get; init; }
+
+    public required Direction Direction { get; init; }
+}
