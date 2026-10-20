@@ -6,6 +6,8 @@
   <UserControl.KeyBindings>
     <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
     <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
+    <KeyBinding Gesture="Up" Command="{Binding HistoryPreviousCommand}" />
+    <KeyBinding Gesture="Down" Command="{Binding HistoryNextCommand}" />
   </UserControl.KeyBindings>
   <DockPanel Margin="4">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
@@ -13,6 +15,6 @@
       <TextBlock Text="{Binding ActivePrompt}" VerticalAlignment="Center" />
       <TextBox Text="{Binding InputText}" Width="240" PlaceholderText="Command (e.g. W, UNDO)" />
     </StackPanel>
-    <ListBox ItemsSource="{Binding History}" />
+    <ListBox x:Name="HistoryList" ItemsSource="{Binding History}" />
   </DockPanel>
 </UserControl>

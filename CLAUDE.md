@@ -83,3 +83,7 @@ available yet" until M5-T6/T7 give them a canvas and an open sheet to act on. A 
 as a new command — the mechanism future multi-step tools (e.g. WIRE's "pick start/end pin") will use.
 Same `Invoke(name)` entry point for the typed command line and any menu/toolbar item
 (`Views.CommandPaneView` is the Command pane's real content, replacing the M5-T2 placeholder).
+Typing `TOKEN args` (e.g. `M 10,20`) forwards `args` straight into the new session; an empty Enter
+forwards to an active session (accept a default/finish) or, when idle, repeats the last submitted
+command; Up/Down recall prior submissions; `CommandRegistry.Register` rejects (not silently
+overwrites) a name/alias already claimed by another descriptor.

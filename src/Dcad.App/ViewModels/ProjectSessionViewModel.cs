@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.Core.Commands;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.IO.Project;
 
@@ -53,6 +54,10 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
 
     /// <summary>The open project's display name, or a placeholder when none is open.</summary>
     public string ProjectName => Store?.Current.Meta.Name ?? "(no project)";
+
+    public bool HasRecentProjects => RecentProjects.Count > 0;
+
+    partial void OnRecentProjectsChanged(IReadOnlyList<string> value) => OnPropertyChanged(nameof(HasRecentProjects));
 
     public bool CanUndo => Store?.CanUndo ?? false;
 
@@ -189,7 +194,13 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             OpenDocument(result.Document, folder);
             AddRecentProject(folder);
         }
-        catch (Exception ex) when (ex is DirectoryNotFoundException or ProjectFormatException or ProjectVersionException)
+        // IOException/UnauthorizedAccessException cover OS-level failures reading the project's raw
+        // files (locked by another process, permission denied, deleted out from under us) that
+        // ProjectStorage.Load does not wrap - only the JSON/version/format problems it recognizes are
+        // ProjectFormatException/ProjectVersionException. Anything in this list must not escape to the
+        // caller: this runs off a fire-and-forget async RelayCommand, so an uncaught exception here
+        // would surface as an unobserved task exception instead of a catchable one.
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ProjectFormatException or ProjectVersionException)
         {
             LastError = ex.Message;
             RemoveRecentProject(folder);
@@ -227,7 +238,12 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             previous.DocumentChanged -= OnDocumentChanged;
         }
 
-        var store = new DocumentStore(document, CommandContext.Default);
+        // Not CommandContext.Default (empty catalog): a real project's commands validate PartId
+        // references against what the document actually embeds (ProjectDocument.LocalParts, ADR
+        // 0012), or e.g. AddDevice is rejected by DocumentValidator as "part not found" even for a
+        // part the project legitimately carries.
+        var catalog = new InMemoryPartCatalog(document.LocalParts.Values);
+        var store = new DocumentStore(document, new CommandContext(catalog));
         store.DocumentChanged += OnDocumentChanged;
         Store = store;
         ProjectFolder = folder;

@@ -27,7 +27,7 @@
         <MenuItem Header="{x:Static loc:Strings.MenuFileOpen}" Command="{Binding Session.OpenProjectCommand}" InputGesture="Ctrl+O" />
         <MenuItem Header="{x:Static loc:Strings.MenuFileSave}" Command="{Binding Session.SaveProjectCommand}" InputGesture="Ctrl+S" />
         <MenuItem Header="{x:Static loc:Strings.MenuFileSaveAs}" Command="{Binding Session.SaveProjectAsCommand}" InputGesture="Ctrl+Shift+S" />
-        <MenuItem Header="{x:Static loc:Strings.MenuFileRecent}" ItemsSource="{Binding Session.RecentProjects}">
+        <MenuItem Header="{x:Static loc:Strings.MenuFileRecent}" IsEnabled="{Binding Session.HasRecentProjects}" ItemsSource="{Binding Session.RecentProjects}">
           <MenuItem.ItemTemplate>
             <DataTemplate>
               <MenuItem Header="{Binding}"

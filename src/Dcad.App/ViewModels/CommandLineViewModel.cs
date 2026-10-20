@@ -20,7 +20,10 @@ namespace Dcad.App.ViewModels;
 public sealed partial class CommandLineViewModel : ObservableObject
 {
     private readonly CommandRegistry _registry = new();
+    private readonly List<string> _submittedHistory = [];
     private ICommandSession? _activeSession;
+    private string? _lastSubmittedCommand;
+    private int _historyIndex = -1;
 
     [ObservableProperty]
     private string _inputText = string.Empty;
@@ -51,11 +54,11 @@ public sealed partial class CommandLineViewModel : ObservableObject
     {
         var text = InputText.Trim();
         InputText = string.Empty;
-        if (text.Length == 0)
-        {
-            return;
-        }
+        _historyIndex = -1;
 
+        // An active session's own prompt decides what an empty line means (accept a default, finish
+        // a point list, ...); checked before the "no session" empty-input handling below, which is
+        // for Enter-with-nothing-typed at the idle command line instead (repeat the last command).
         if (_activeSession is { } session)
         {
             Echo(text);
@@ -63,7 +66,51 @@ public sealed partial class CommandLineViewModel : ObservableObject
             return;
         }
 
+        if (text.Length == 0)
+        {
+            if (_lastSubmittedCommand is { } last)
+            {
+                Invoke(last);
+            }
+
+            return;
+        }
+
+        _submittedHistory.Add(text);
+        _lastSubmittedCommand = text;
         Invoke(text);
+    }
+
+    [RelayCommand]
+    private void HistoryPrevious()
+    {
+        if (_submittedHistory.Count == 0)
+        {
+            return;
+        }
+
+        _historyIndex = _historyIndex < 0 ? _submittedHistory.Count - 1 : Math.Max(0, _historyIndex - 1);
+        InputText = _submittedHistory[_historyIndex];
+    }
+
+    [RelayCommand]
+    private void HistoryNext()
+    {
+        if (_historyIndex < 0)
+        {
+            return;
+        }
+
+        if (_historyIndex < _submittedHistory.Count - 1)
+        {
+            _historyIndex++;
+            InputText = _submittedHistory[_historyIndex];
+        }
+        else
+        {
+            _historyIndex = -1;
+            InputText = string.Empty;
+        }
     }
 
     [RelayCommand]
@@ -80,14 +127,20 @@ public sealed partial class CommandLineViewModel : ObservableObject
         Echo("Cancelled.");
     }
 
-    /// <summary>Resolves and starts <paramref name="nameOrAlias"/>, the same path a typed command line submission uses.</summary>
-    public void Invoke(string nameOrAlias)
+    /// <summary>
+    /// Resolves and starts <paramref name="input"/> (the same path a typed command line submission
+    /// uses), splitting off a leading command/alias token from any trailing argument text (e.g.
+    /// "Z E", "M 10,20") and forwarding that argument straight into the new session, so it does not
+    /// take a second round trip through the prompt to use it.
+    /// </summary>
+    public void Invoke(string input)
     {
-        ArgumentNullException.ThrowIfNull(nameOrAlias);
-        Echo(nameOrAlias);
-        if (!_registry.TryResolve(nameOrAlias, out var descriptor) || descriptor is null)
+        ArgumentNullException.ThrowIfNull(input);
+        Echo(input);
+        var (token, argument) = SplitFirstToken(input);
+        if (!_registry.TryResolve(token, out var descriptor) || descriptor is null)
         {
-            Echo($"Unknown command: {nameOrAlias}");
+            Echo($"Unknown command: {token}");
             return;
         }
 
@@ -95,6 +148,18 @@ public sealed partial class CommandLineViewModel : ObservableObject
         ActiveCommandName = descriptor.Name;
         var prompt = session.Start();
         SetPromptState(session, prompt);
+
+        if (_activeSession is not null && argument.Length > 0)
+        {
+            Continue(session, argument);
+        }
+    }
+
+    private static (string Token, string Argument) SplitFirstToken(string input)
+    {
+        var trimmed = input.Trim();
+        var spaceIndex = trimmed.IndexOf(' ');
+        return spaceIndex < 0 ? (trimmed, string.Empty) : (trimmed[..spaceIndex], trimmed[(spaceIndex + 1)..].TrimStart());
     }
 
     private void Continue(ICommandSession session, string input)

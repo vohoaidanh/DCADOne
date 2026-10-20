@@ -3,8 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Avalonia.Headless.XUnit;
+using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
+using Dcad.Core;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Model;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 
@@ -14,6 +18,19 @@ namespace Dcad.App.Tests;
 public sealed class MainWindowViewModelTests
 {
     private static string NewTempPath() => Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+
+    private sealed class FakeProjectDialogService : IProjectDialogService
+    {
+        public string? NewProjectFolder { get; set; }
+
+        public Task<string?> PickNewProjectFolderAsync() => Task.FromResult(NewProjectFolder);
+
+        public Task<string?> PickOpenFolderAsync() => Task.FromResult<string?>(null);
+
+        public Task<string?> PickSaveAsFolderAsync() => Task.FromResult<string?>(null);
+
+        public Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync() => Task.FromResult(UnsavedChangesChoice.Cancel);
+    }
 
     private static bool ContainsId(IRootDock root, string id) =>
         Flatten(root).Contains(id);
@@ -164,6 +181,28 @@ public sealed class MainWindowViewModelTests
         Assert.False(viewModel.IsGridEnabled);
         Assert.False(viewModel.IsSnapEnabled);
         Assert.True(viewModel.IsOrthoEnabled);
+    }
+
+    [Fact]
+    public async Task UndoRedoCommands_CanExecuteTracksTheOpenProjectsHistory()
+    {
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs);
+        Assert.False(viewModel.UndoCommand.CanExecute(null));
+        Assert.False(viewModel.RedoCommand.CanExecute(null));
+
+        await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
+        Assert.False(viewModel.UndoCommand.CanExecute(null));
+
+        viewModel.Session.Store!.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A4LandscapeId }));
+
+        Assert.True(viewModel.UndoCommand.CanExecute(null));
+        Assert.False(viewModel.RedoCommand.CanExecute(null));
+
+        viewModel.UndoCommand.Execute(null);
+
+        Assert.False(viewModel.UndoCommand.CanExecute(null));
+        Assert.True(viewModel.RedoCommand.CanExecute(null));
     }
 
     [Fact]

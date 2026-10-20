@@ -72,4 +72,37 @@ public sealed class CommandRegistryTests
 
         Assert.Equal(2, registry.Commands.Count);
     }
+
+    [Fact]
+    public void Register_WithAnAliasAlreadyClaimedByAnotherCommand_Throws()
+    {
+        var registry = new CommandRegistry();
+        registry.Register(NewDescriptor("MOVE", "M"));
+
+        var ex = Assert.Throws<InvalidOperationException>(() => registry.Register(NewDescriptor("MIRROR", "M")));
+        Assert.Contains("MOVE", ex.Message);
+    }
+
+    [Fact]
+    public void Register_WithANameAlreadyClaimedAsAnotherCommandsAlias_Throws()
+    {
+        var registry = new CommandRegistry();
+        registry.Register(NewDescriptor("WIRE", "W"));
+
+        Assert.Throws<InvalidOperationException>(() => registry.Register(NewDescriptor("W")));
+    }
+
+    [Fact]
+    public void Register_DoesNotPartiallyApplyARejectedDescriptor()
+    {
+        // MOVE collides via its second alias ("M"); neither "MOVE" nor its first alias ("MV") should
+        // end up resolvable; a partial registration would leave the registry in an inconsistent state.
+        var registry = new CommandRegistry();
+        registry.Register(NewDescriptor("MIRROR", "M"));
+
+        Assert.Throws<InvalidOperationException>(() => registry.Register(NewDescriptor("MOVE", "MV", "M")));
+
+        Assert.False(registry.TryResolve("MOVE", out _));
+        Assert.False(registry.TryResolve("MV", out _));
+    }
 }

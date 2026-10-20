@@ -128,6 +128,26 @@ public sealed class ProjectSessionViewModelTests
     }
 
     [Fact]
+    public async Task OpenProject_WithALockedFile_SetsLastErrorInsteadOfCrashing()
+    {
+        // ProjectFormatException/ProjectVersionException are the only exceptions ProjectStorage.Load
+        // wraps; an OS-level failure reading the raw file (locked, permission denied) surfaces as a
+        // raw IOException/UnauthorizedAccessException that OpenFolderAsync must also catch, since this
+        // runs off an async RelayCommand where an uncaught exception would otherwise crash the app.
+        var folder = NewTempFolder();
+        new ProjectStorage().Save(folder, ProjectDocument.Create("Locked", DateTimeOffset.UtcNow));
+        var projectFile = Path.Combine(folder, ProjectLayout.ProjectFile);
+        using var exclusiveLock = new FileStream(projectFile, FileMode.Open, FileAccess.Read, FileShare.None);
+        var dialogs = new FakeProjectDialogService { OpenFolder = folder };
+        var session = new ProjectSessionViewModel(dialogs, NewSettingsStore());
+
+        await session.OpenProjectCommand.ExecuteAsync(null);
+
+        Assert.Null(session.Store);
+        Assert.NotNull(session.LastError);
+    }
+
+    [Fact]
     public async Task SaveProjectAs_SavesToTheNewFolder_AndSwitchesTheOpenFolder()
     {
         var original = NewTempFolder();
@@ -229,5 +249,24 @@ public sealed class ProjectSessionViewModelTests
         await session.OpenProjectCommand.ExecuteAsync(null);
 
         Assert.Equal([folderA, folderB], session.RecentProjects);
+    }
+
+    [Fact]
+    public void HasRecentProjects_ReflectsWhetherTheListIsEmpty()
+    {
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), NewSettingsStore());
+        Assert.False(session.HasRecentProjects);
+    }
+
+    [Fact]
+    public async Task HasRecentProjects_BecomesTrueOnceAProjectIsOpened()
+    {
+        var folder = NewTempFolder();
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = folder };
+        var session = new ProjectSessionViewModel(dialogs, NewSettingsStore());
+
+        await session.NewProjectCommand.ExecuteAsync(null);
+
+        Assert.True(session.HasRecentProjects);
     }
 }

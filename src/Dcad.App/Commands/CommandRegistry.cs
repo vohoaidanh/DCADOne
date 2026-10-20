@@ -17,14 +17,32 @@ public sealed class CommandRegistry
 
     public IReadOnlyList<CommandDescriptor> Commands => _commands;
 
+    /// <summary>Registers <paramref name="descriptor"/>.</summary>
+    /// <exception cref="InvalidOperationException">Its name or an alias is already registered by another descriptor (e.g. two plugins both claiming "L").</exception>
     public void Register(CommandDescriptor descriptor)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
+        foreach (var key in Keys(descriptor))
+        {
+            if (_byKey.TryGetValue(key, out var existing) && existing != descriptor)
+            {
+                throw new InvalidOperationException($"'{key}' is already registered by command '{existing.Name}'.");
+            }
+        }
+
         _commands.Add(descriptor);
-        _byKey[descriptor.Name] = descriptor;
+        foreach (var key in Keys(descriptor))
+        {
+            _byKey[key] = descriptor;
+        }
+    }
+
+    private static IEnumerable<string> Keys(CommandDescriptor descriptor)
+    {
+        yield return descriptor.Name;
         foreach (var alias in descriptor.Aliases)
         {
-            _byKey[alias] = descriptor;
+            yield return alias;
         }
     }
 

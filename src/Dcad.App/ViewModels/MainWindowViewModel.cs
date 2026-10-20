@@ -75,6 +75,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 UpdateTitle();
             }
+
+            if (e.PropertyName == nameof(ProjectSessionViewModel.CanUndo))
+            {
+                UndoCommand.NotifyCanExecuteChanged();
+            }
+
+            if (e.PropertyName == nameof(ProjectSessionViewModel.CanRedo))
+            {
+                RedoCommand.NotifyCanExecuteChanged();
+            }
         };
 
         CommandLine = new CommandLineViewModel(Session);
@@ -138,11 +148,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ToggleOrtho() => IsOrthoEnabled = !IsOrthoEnabled;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanUndo))]
     private void Undo() => CommandLine.Invoke("UNDO");
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanRedo))]
     private void Redo() => CommandLine.Invoke("REDO");
+
+    public bool CanUndo => Session.CanUndo;
+
+    public bool CanRedo => Session.CanRedo;
 
     partial void OnThemeChanged(AppTheme value)
     {

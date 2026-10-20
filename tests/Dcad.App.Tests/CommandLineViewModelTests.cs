@@ -156,4 +156,112 @@ public sealed class CommandLineViewModelTests
 
         Assert.DoesNotContain("Cancelled.", commandLine.History);
     }
+
+    [Fact]
+    public void Submit_WithArgumentsAfterTheCommandToken_ForwardsThemToTheNewSessionImmediately()
+    {
+        var commandLine = NewCommandLine();
+        commandLine.Registry.Register(new CommandDescriptor(
+            "TESTWIRE",
+            ["TW"],
+            () => new ScriptedSession(new Queue<string>(["Pick start pin:", "Pick end pin:"]))));
+
+        commandLine.InputText = "TW 0,0";
+        commandLine.SubmitCommand.Execute(null);
+
+        // "0,0" was consumed as TESTWIRE's first argument, advancing straight to the second prompt,
+        // rather than being left for a separate round trip through the command line.
+        Assert.Equal("Pick end pin:", commandLine.ActivePrompt);
+    }
+
+    [Fact]
+    public void Submit_EmptyInput_WhileASessionIsActive_IsForwardedAsAnEmptyArgument()
+    {
+        var commandLine = NewCommandLine();
+        var handled = new List<string>();
+        commandLine.Registry.Register(new CommandDescriptor(
+            "TESTWIRE",
+            ["TW"],
+            () => new DelegateSession(start: () => "Pick next point or Enter to finish:", handleInput: input =>
+            {
+                handled.Add(input);
+                return input.Length == 0 ? null : "Pick next point or Enter to finish:";
+            })));
+        commandLine.Invoke("TW");
+
+        commandLine.InputText = "";
+        commandLine.SubmitCommand.Execute(null);
+
+        Assert.Equal([""], handled);
+        Assert.Null(commandLine.ActivePrompt);
+    }
+
+    [Fact]
+    public void Submit_EmptyInput_WithNoActiveSession_RepeatsTheLastSubmittedCommand()
+    {
+        var commandLine = NewCommandLine();
+
+        commandLine.InputText = "UNDO";
+        commandLine.SubmitCommand.Execute(null);
+        commandLine.InputText = "";
+        commandLine.SubmitCommand.Execute(null);
+
+        // UNDO is logged (echoed) twice: once for the typed submission, once for the repeat.
+        Assert.Equal(2, commandLine.History.Count(line => line == "UNDO"));
+    }
+
+    [Fact]
+    public void Submit_EmptyInput_WithNothingSubmittedYet_DoesNothing()
+    {
+        var commandLine = NewCommandLine();
+
+        commandLine.InputText = "";
+        commandLine.SubmitCommand.Execute(null);
+
+        Assert.Empty(commandLine.History);
+    }
+
+    [Fact]
+    public void HistoryPreviousAndNext_NavigateSubmittedCommandsLikeATerminal()
+    {
+        var commandLine = NewCommandLine();
+        foreach (var command in new[] { "WIRE", "ZOOM", "MOVE" })
+        {
+            commandLine.InputText = command;
+            commandLine.SubmitCommand.Execute(null);
+        }
+
+        commandLine.HistoryPreviousCommand.Execute(null);
+        Assert.Equal("MOVE", commandLine.InputText);
+        commandLine.HistoryPreviousCommand.Execute(null);
+        Assert.Equal("ZOOM", commandLine.InputText);
+        commandLine.HistoryPreviousCommand.Execute(null);
+        Assert.Equal("WIRE", commandLine.InputText);
+        commandLine.HistoryPreviousCommand.Execute(null);
+        Assert.Equal("WIRE", commandLine.InputText); // stops at the oldest entry
+
+        commandLine.HistoryNextCommand.Execute(null);
+        Assert.Equal("ZOOM", commandLine.InputText);
+        commandLine.HistoryNextCommand.Execute(null);
+        Assert.Equal("MOVE", commandLine.InputText);
+        commandLine.HistoryNextCommand.Execute(null);
+        Assert.Equal(string.Empty, commandLine.InputText); // past the newest entry: back to a blank line
+    }
+
+    [Fact]
+    public void HistoryPrevious_WithNothingSubmittedYet_DoesNothing()
+    {
+        var commandLine = NewCommandLine();
+
+        commandLine.HistoryPreviousCommand.Execute(null);
+
+        Assert.Equal(string.Empty, commandLine.InputText);
+    }
+
+    private sealed class DelegateSession(Func<string?> start, Func<string, string?> handleInput) : ICommandSession
+    {
+        public string? Start() => start();
+
+        public string? HandleInput(string input) => handleInput(input);
+    }
 }
