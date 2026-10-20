@@ -1,0 +1,31 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+namespace Dcad.App.Settings;
+
+/// <summary>
+/// Persisted shell preferences (M5-T2): theme, language (applies on next start), which dock panels
+/// are open, and the status-bar toggle states. Not the project file format — see docs/05-file-format.md
+/// for that; this is UI-shell state local to the user's machine.
+/// </summary>
+public sealed record AppSettings
+{
+    public AppTheme Theme { get; init; } = AppTheme.System;
+
+    public string Language { get; init; } = "en";
+
+    public bool ShowProjectPane { get; init; } = true;
+
+    public bool ShowPropertiesPane { get; init; } = true;
+
+    public bool ShowMessagesPane { get; init; } = true;
+
+    public bool ShowCommandPane { get; init; } = true;
+
+    public bool GridEnabled { get; init; } = true;
+
+    public bool SnapEnabled { get; init; } = true;
+
+    public bool OrthoEnabled { get; init; }
+}

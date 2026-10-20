@@ -4,6 +4,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Dcad.App.Localization;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
@@ -11,16 +12,28 @@ using Dock.Model.Core;
 
 namespace Dcad.App.Docking;
 
-/// <summary>Builds the default empty dock layout of the main window (M0 shell).</summary>
+/// <summary>Builds the default dock layout of the main window: project tree, document tabs,
+/// properties, command line and messages panels (M5-T2).</summary>
 internal sealed class DcadDockFactory : Factory
 {
+    private readonly Dictionary<string, IDockable> _panes = [];
+
+    /// <summary>
+    /// The named panes built by <see cref="CreateLayout"/> (keys: "ProjectPane", "PropertiesPane",
+    /// "MessagesPane", "CommandPane"), for <see cref="Factory.HideDockable(IDockable)"/>/
+    /// <see cref="Factory.RestoreDockable(IDockable)"/> calls by direct reference. The string-id
+    /// overloads of those methods go through <see cref="Factory.DockableLocator"/>, which this
+    /// factory does not populate, so callers use these references instead.
+    /// </summary>
+    public IDockable? GetPane(string id) => _panes.GetValueOrDefault(id);
+
     public override IRootDock CreateLayout()
     {
         var welcome = new Document
         {
             Id = "Welcome",
-            Title = "Welcome",
-            Content = Placeholder("dcad", "Open or create a project to get started (not implemented yet)."),
+            Title = Strings.DocumentWelcomeTitle,
+            Content = Placeholder(Strings.DocumentWelcomeTitle, Strings.DocumentWelcomeBody),
         };
 
         var documents = new DocumentDock
@@ -30,6 +43,16 @@ internal sealed class DcadDockFactory : Factory
             IsCollapsable = false,
             VisibleDockables = CreateList<IDockable>(welcome),
             ActiveDockable = welcome,
+        };
+
+        var bottomRow = new ProportionalDock
+        {
+            Id = "BottomLayout",
+            Orientation = Dock.Model.Core.Orientation.Horizontal,
+            VisibleDockables = CreateList<IDockable>(
+                ToolPane("CommandPane", Strings.PanelCommandTitle, Strings.PanelCommandBody, Alignment.Bottom, 0.5),
+                new ProportionalDockSplitter(),
+                ToolPane("MessagesPane", Strings.PanelMessagesTitle, Strings.PanelMessagesBody, Alignment.Bottom, 0.5)),
         };
 
         var mainLayout = new ProportionalDock
@@ -42,15 +65,15 @@ internal sealed class DcadDockFactory : Factory
                     Id = "UpperLayout",
                     Orientation = Dock.Model.Core.Orientation.Horizontal,
                     VisibleDockables = CreateList<IDockable>(
-                        ToolPane("ProjectPane", "Project", Alignment.Left, 0.2),
+                        ToolPane("ProjectPane", Strings.PanelProjectTitle, Strings.PanelProjectBody, Alignment.Left, 0.2),
                         new ProportionalDockSplitter(),
                         documents,
                         new ProportionalDockSplitter(),
-                        ToolPane("PropertiesPane", "Properties", Alignment.Right, 0.2)),
+                        ToolPane("PropertiesPane", Strings.PanelPropertiesTitle, Strings.PanelPropertiesBody, Alignment.Right, 0.2)),
                     ActiveDockable = documents,
                 },
                 new ProportionalDockSplitter(),
-                ToolPane("MessagesPane", "Messages", Alignment.Bottom, 0.2)),
+                bottomRow),
         };
 
         var root = (RootDock)CreateRootDock();
@@ -62,16 +85,16 @@ internal sealed class DcadDockFactory : Factory
         return root;
     }
 
-    private ToolDock ToolPane(string id, string title, Alignment alignment, double proportion)
+    private ToolDock ToolPane(string id, string title, string body, Alignment alignment, double proportion)
     {
         var tool = new Tool
         {
             Id = id + ".Tool",
             Title = title,
-            Content = Placeholder(title, "Empty for now."),
+            Content = Placeholder(title, body),
         };
 
-        return new ToolDock
+        var toolDock = new ToolDock
         {
             Id = id,
             Title = title,
@@ -80,6 +103,8 @@ internal sealed class DcadDockFactory : Factory
             VisibleDockables = CreateList<IDockable>(tool),
             ActiveDockable = tool,
         };
+        _panes[id] = toolDock;
+        return toolDock;
     }
 
     private static Func<IServiceProvider, object> Placeholder(string header, string text) =>

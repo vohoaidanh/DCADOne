@@ -2,24 +2,180 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Avalonia;
+using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Docking;
+using Dcad.App.Localization;
+using Dcad.App.Settings;
 using Dock.Model.Controls;
 
 namespace Dcad.App.ViewModels;
 
+/// <summary>
+/// The main window's shell state (M5-T2): dock layout, status-bar toggles, theme and language,
+/// all persisted via <see cref="AppSettingsStore"/>. Language changes apply on the next restart,
+/// per docs/10-implementation-plan.md's M5-T2 "done when" criterion.
+/// </summary>
 public sealed partial class MainWindowViewModel : ObservableObject
 {
+    private readonly DcadDockFactory _factory;
+    private readonly AppSettingsStore _settingsStore;
+    private bool _initializing = true;
+
     [ObservableProperty]
     private string _title = "dcad";
 
+    [ObservableProperty]
+    private bool _isProjectPaneVisible = true;
+
+    [ObservableProperty]
+    private bool _isPropertiesPaneVisible = true;
+
+    [ObservableProperty]
+    private bool _isMessagesPaneVisible = true;
+
+    [ObservableProperty]
+    private bool _isCommandPaneVisible = true;
+
+    [ObservableProperty]
+    private bool _isGridEnabled = true;
+
+    [ObservableProperty]
+    private bool _isSnapEnabled = true;
+
+    [ObservableProperty]
+    private bool _isOrthoEnabled;
+
+    [ObservableProperty]
+    private AppTheme _theme = AppTheme.System;
+
+    [ObservableProperty]
+    private string _language = "en";
+
+    [ObservableProperty]
+    private string? _languageChangeNotice;
+
     public MainWindowViewModel()
+        : this(new AppSettingsStore())
     {
-        var factory = new DcadDockFactory();
-        var layout = factory.CreateLayout();
-        factory.InitLayout(layout);
+    }
+
+    public MainWindowViewModel(AppSettingsStore settingsStore)
+    {
+        _settingsStore = settingsStore;
+        _factory = new DcadDockFactory();
+        var layout = _factory.CreateLayout();
+        _factory.InitLayout(layout);
         Layout = layout;
+
+        var settings = _settingsStore.Load();
+        Theme = settings.Theme;
+        Language = settings.Language;
+        IsProjectPaneVisible = settings.ShowProjectPane;
+        IsPropertiesPaneVisible = settings.ShowPropertiesPane;
+        IsMessagesPaneVisible = settings.ShowMessagesPane;
+        IsCommandPaneVisible = settings.ShowCommandPane;
+        IsGridEnabled = settings.GridEnabled;
+        IsSnapEnabled = settings.SnapEnabled;
+        IsOrthoEnabled = settings.OrthoEnabled;
+        _initializing = false;
     }
 
     public IRootDock Layout { get; }
+
+    [RelayCommand]
+    private void SetThemeLight() => Theme = AppTheme.Light;
+
+    [RelayCommand]
+    private void SetThemeDark() => Theme = AppTheme.Dark;
+
+    [RelayCommand]
+    private void SetThemeSystem() => Theme = AppTheme.System;
+
+    [RelayCommand]
+    private void SetLanguageEnglish() => SetLanguage("en");
+
+    [RelayCommand]
+    private void SetLanguageVietnamese() => SetLanguage("vi");
+
+    partial void OnThemeChanged(AppTheme value)
+    {
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = value switch
+            {
+                AppTheme.Light => ThemeVariant.Light,
+                AppTheme.Dark => ThemeVariant.Dark,
+                _ => ThemeVariant.Default,
+            };
+        }
+
+        SaveSettings();
+    }
+
+    partial void OnIsProjectPaneVisibleChanged(bool value) => SetPaneVisible("ProjectPane", value);
+
+    partial void OnIsPropertiesPaneVisibleChanged(bool value) => SetPaneVisible("PropertiesPane", value);
+
+    partial void OnIsMessagesPaneVisibleChanged(bool value) => SetPaneVisible("MessagesPane", value);
+
+    partial void OnIsCommandPaneVisibleChanged(bool value) => SetPaneVisible("CommandPane", value);
+
+    partial void OnIsGridEnabledChanged(bool value) => SaveSettings();
+
+    partial void OnIsSnapEnabledChanged(bool value) => SaveSettings();
+
+    partial void OnIsOrthoEnabledChanged(bool value) => SaveSettings();
+
+    private void SetLanguage(string cultureCode)
+    {
+        if (Language == cultureCode)
+        {
+            return;
+        }
+
+        Language = cultureCode;
+        LanguageChangeNotice = Strings.StatusLanguageRestartNotice;
+        SaveSettings();
+    }
+
+    private void SetPaneVisible(string toolDockId, bool visible)
+    {
+        if (_factory.GetPane(toolDockId) is { } pane)
+        {
+            if (visible)
+            {
+                _factory.RestoreDockable(pane);
+            }
+            else
+            {
+                _factory.HideDockable(pane);
+            }
+        }
+
+        SaveSettings();
+    }
+
+    private void SaveSettings()
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        _settingsStore.Save(new AppSettings
+        {
+            Theme = Theme,
+            Language = Language,
+            ShowProjectPane = IsProjectPaneVisible,
+            ShowPropertiesPane = IsPropertiesPaneVisible,
+            ShowMessagesPane = IsMessagesPaneVisible,
+            ShowCommandPane = IsCommandPaneVisible,
+            GridEnabled = IsGridEnabled,
+            SnapEnabled = IsSnapEnabled,
+            OrthoEnabled = IsOrthoEnabled,
+        });
+    }
 }

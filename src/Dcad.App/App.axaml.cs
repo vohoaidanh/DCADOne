@@ -2,9 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
 
@@ -16,11 +18,29 @@ public sealed class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // Applied before any resource lookup or window construction: a language change saved from
+        // the running app (MainWindowViewModel) takes effect on the next start, per M5-T2.
+        ApplyStartupCulture();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel() };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void ApplyStartupCulture()
+    {
+        var settings = new AppSettingsStore().Load();
+        try
+        {
+            var culture = CultureInfo.GetCultureInfo(settings.Language);
+            CultureInfo.CurrentUICulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+        }
+        catch (CultureNotFoundException)
+        {
+        }
     }
 }

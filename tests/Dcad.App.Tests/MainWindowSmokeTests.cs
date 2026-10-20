@@ -5,6 +5,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
+using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
 using Dock.Avalonia.Controls;
@@ -14,10 +15,15 @@ namespace Dcad.App.Tests;
 
 public sealed class MainWindowSmokeTests
 {
+    // A real AppSettingsStore() reads/writes the user's actual AppData settings file; tests use an
+    // isolated temp-file-backed store instead so a developer's saved preferences never leak in.
+    private static MainWindowViewModel NewViewModel() =>
+        new(new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json")));
+
     [AvaloniaFact]
     public void MainWindow_Opens_WithTitleAndMenu()
     {
-        var window = new MainWindow { DataContext = new MainWindowViewModel() };
+        var window = new MainWindow { DataContext = NewViewModel() };
         try
         {
             window.Show();
@@ -35,7 +41,7 @@ public sealed class MainWindowSmokeTests
     [AvaloniaFact]
     public void MainWindow_Opens_WithDefaultDockLayout()
     {
-        var window = new MainWindow { DataContext = new MainWindowViewModel() };
+        var window = new MainWindow { DataContext = NewViewModel() };
         try
         {
             window.Show();
@@ -49,6 +55,7 @@ public sealed class MainWindowSmokeTests
             Assert.Contains("Documents", ids);
             Assert.Contains("PropertiesPane", ids);
             Assert.Contains("MessagesPane", ids);
+            Assert.Contains("CommandPane", ids);
         }
         finally
         {

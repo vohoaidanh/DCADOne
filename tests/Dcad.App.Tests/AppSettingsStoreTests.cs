@@ -1,0 +1,59 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.App.Settings;
+
+namespace Dcad.App.Tests;
+
+/// <summary>M5-T2: shell preferences persist across restarts, and a missing/corrupt file falls back to defaults.</summary>
+public sealed class AppSettingsStoreTests
+{
+    private static string NewTempPath() => Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+
+    [Fact]
+    public void Load_WithNoFileYet_ReturnsDefaults()
+    {
+        var store = new AppSettingsStore(NewTempPath());
+
+        var settings = store.Load();
+
+        Assert.Equal(new AppSettings(), settings);
+    }
+
+    [Fact]
+    public void SaveThenLoad_RoundTripsEveryField()
+    {
+        var store = new AppSettingsStore(NewTempPath());
+        var saved = new AppSettings
+        {
+            Theme = AppTheme.Dark,
+            Language = "vi",
+            ShowProjectPane = false,
+            ShowPropertiesPane = false,
+            ShowMessagesPane = false,
+            ShowCommandPane = false,
+            GridEnabled = false,
+            SnapEnabled = false,
+            OrthoEnabled = true,
+        };
+
+        store.Save(saved);
+        var loaded = store.Load();
+
+        Assert.Equal(saved, loaded);
+    }
+
+    [Fact]
+    public void Load_WithCorruptFile_ReturnsDefaultsInsteadOfThrowing()
+    {
+        var path = NewTempPath();
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "{ not valid json");
+        var store = new AppSettingsStore(path);
+
+        var settings = store.Load();
+
+        Assert.Equal(new AppSettings(), settings);
+    }
+}

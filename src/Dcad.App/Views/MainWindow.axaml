@@ -2,21 +2,47 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Dcad.App.ViewModels"
         xmlns:dc="using:Dock.Avalonia.Controls"
+        xmlns:loc="using:Dcad.App.Localization"
+        xmlns:conv="using:Avalonia.Data.Converters"
         x:Class="Dcad.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Width="1280" Height="800">
   <DockPanel>
     <Menu DockPanel.Dock="Top">
-      <MenuItem Header="_File">
-        <MenuItem Header="E_xit" Click="OnExit" />
+      <MenuItem Header="{x:Static loc:Strings.MenuFile}">
+        <MenuItem Header="{x:Static loc:Strings.MenuExit}" Click="OnExit" />
       </MenuItem>
-      <MenuItem Header="_Edit" />
-      <MenuItem Header="_View" />
-      <MenuItem Header="_Help" />
+      <MenuItem Header="{x:Static loc:Strings.MenuEdit}" />
+      <MenuItem Header="{x:Static loc:Strings.MenuView}">
+        <MenuItem Header="{x:Static loc:Strings.MenuViewTheme}">
+          <MenuItem Header="{x:Static loc:Strings.MenuViewThemeLight}" Command="{Binding SetThemeLightCommand}" />
+          <MenuItem Header="{x:Static loc:Strings.MenuViewThemeDark}" Command="{Binding SetThemeDarkCommand}" />
+          <MenuItem Header="{x:Static loc:Strings.MenuViewThemeSystem}" Command="{Binding SetThemeSystemCommand}" />
+        </MenuItem>
+        <MenuItem Header="{x:Static loc:Strings.MenuViewLanguage}">
+          <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageEnglish}" Command="{Binding SetLanguageEnglishCommand}" />
+          <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageVietnamese}" Command="{Binding SetLanguageVietnameseCommand}" />
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static loc:Strings.MenuViewPanels}">
+          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProject}" ToggleType="CheckBox" IsChecked="{Binding IsProjectPaneVisible}" />
+          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProperties}" ToggleType="CheckBox" IsChecked="{Binding IsPropertiesPaneVisible}" />
+          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsMessages}" ToggleType="CheckBox" IsChecked="{Binding IsMessagesPaneVisible}" />
+          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsCommand}" ToggleType="CheckBox" IsChecked="{Binding IsCommandPaneVisible}" />
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static loc:Strings.MenuHelp}" />
     </Menu>
     <Border DockPanel.Dock="Bottom" Padding="8,2" BorderThickness="0,1,0,0" BorderBrush="Gray">
-      <TextBlock Text="Ready" />
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="{Binding LanguageChangeNotice}" Foreground="OrangeRed" IsVisible="{Binding LanguageChangeNotice, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Text="{x:Static loc:Strings.StatusReady}" />
+        <ToggleButton Content="{x:Static loc:Strings.StatusGrid}" IsChecked="{Binding IsGridEnabled}" />
+        <ToggleButton Content="{x:Static loc:Strings.StatusSnap}" IsChecked="{Binding IsSnapEnabled}" />
+        <ToggleButton Content="{x:Static loc:Strings.StatusOrtho}" IsChecked="{Binding IsOrthoEnabled}" />
+        <TextBlock Text="{x:Static loc:Strings.StatusZoom}" />
+      </StackPanel>
     </Border>
     <dc:DockControl Layout="{Binding Layout}" />
   </DockPanel>

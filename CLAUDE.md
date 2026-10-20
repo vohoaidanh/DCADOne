@@ -43,7 +43,8 @@ M0, M1 (core model, commands, undo, validator), M2 (project file IO, library sto
 M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC framework + basic rules) and
 **M4 (Canvas core: viewport, R-tree spatial index, scene builder, default symbol generator, Skia renderer,
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
-implemented 2026-10-19**. Next: milestone **M5 — App shell and schematic editing (first usable app)**.
+implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell done 2026-10-20**); next:
+M5-T3 Project lifecycle.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -57,3 +58,11 @@ Canvas (`Dcad.Canvas`, no Avalonia/App dependency): `Viewport`, `SpatialIndex<T>
 `MoveTool`). Sdk canvas contributions (`Dcad.Sdk.Canvas`): `IToolContribution`, `IRenderItemProvider`,
 built-in tool contributions — `Dcad.Canvas` grants no `InternalsVisibleTo` access, so these use only its
 public API, same as a plugin would.
+App shell (`Dcad.App`, M5-T2): `Docking.DcadDockFactory` builds the dock layout (project tree, document
+tabs, properties, command line, messages — panels addressable by id via `GetPane`, since `HideDockable`/
+`RestoreDockable`'s string-id overloads go through `Factory.DockableLocator`, which this factory does not
+populate). `ViewModels.MainWindowViewModel` owns panel visibility, theme (`Settings.AppTheme`, applied live
+via `Application.RequestedThemeVariant`) and language (`Settings.AppSettings.Language`, applied at the next
+start from `App.axaml.cs`) and status-bar toggles (grid/snap/ortho placeholders, not yet wired to the
+canvas), all persisted through `Settings.AppSettingsStore` (JSON under the OS app-data folder). UI strings
+are in `Localization.Strings` over `Resources/Strings.resx` (en) + `Strings.vi.resx` (vi satellite).
