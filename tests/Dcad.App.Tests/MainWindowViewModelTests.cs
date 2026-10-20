@@ -31,6 +31,27 @@ public sealed class MainWindowViewModelTests
         }
     }
 
+    private static IDockable? FindDockable(IDockable dockable, string id)
+    {
+        if (dockable.Id == id)
+        {
+            return dockable;
+        }
+
+        if (dockable is IDock { VisibleDockables: { } children })
+        {
+            foreach (var child in children)
+            {
+                if (FindDockable(child, id) is { } found)
+                {
+                    return found;
+                }
+            }
+        }
+
+        return null;
+    }
+
     [Fact]
     public void HidingAPane_RemovesItFromTheVisibleLayout_AndShowingItRestoresIt()
     {
@@ -100,6 +121,49 @@ public sealed class MainWindowViewModelTests
         viewModel.SetLanguageEnglishCommand.Execute(null);
 
         Assert.Null(viewModel.LanguageChangeNotice);
+    }
+
+    [Fact]
+    public void HidingAPaneDirectlyThroughTheDockFactory_SyncsTheMenuCheckbox()
+    {
+        // Simulates the dock chrome's own 'X' (close/hide) button on a tool's tab, which calls the
+        // factory directly and bypasses IsProjectPaneVisible entirely (M5-T2-01).
+        var path = NewTempPath();
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(path));
+        var pane = FindDockable(viewModel.Layout, "ProjectPane")!;
+
+        pane.Factory!.HideDockable(pane);
+
+        Assert.False(viewModel.IsProjectPaneVisible);
+        Assert.False(new AppSettingsStore(path).Load().ShowProjectPane);
+    }
+
+    [Fact]
+    public void RestoringAPaneDirectlyThroughTheDockFactory_SyncsTheMenuCheckbox()
+    {
+        var path = NewTempPath();
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(path));
+        var pane = FindDockable(viewModel.Layout, "ProjectPane")!;
+        pane.Factory!.HideDockable(pane);
+
+        pane.Factory!.RestoreDockable(pane);
+
+        Assert.True(viewModel.IsProjectPaneVisible);
+        Assert.True(new AppSettingsStore(path).Load().ShowProjectPane);
+    }
+
+    [Fact]
+    public void ToggleGridSnapOrthoCommands_FlipTheCorrespondingFlag()
+    {
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
+
+        viewModel.ToggleGridCommand.Execute(null);
+        viewModel.ToggleSnapCommand.Execute(null);
+        viewModel.ToggleOrthoCommand.Execute(null);
+
+        Assert.False(viewModel.IsGridEnabled);
+        Assert.False(viewModel.IsSnapEnabled);
+        Assert.True(viewModel.IsOrthoEnabled);
     }
 
     [Fact]

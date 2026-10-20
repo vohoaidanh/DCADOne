@@ -22,6 +22,11 @@ public sealed class App : Application
         // the running app (MainWindowViewModel) takes effect on the next start, per M5-T2.
         ApplyStartupCulture();
 
+        // Independent of the UI language above: CAD coordinates/lengths typed on the command line
+        // (e.g. "100,50") must parse the same way regardless of the OS region's decimal separator.
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel() };

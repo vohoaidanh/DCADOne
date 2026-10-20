@@ -45,6 +45,18 @@ public sealed class AppSettingsStoreTests
     }
 
     [Fact]
+    public void Save_DoesNotLeaveATempFileBehind()
+    {
+        var path = NewTempPath();
+        var store = new AppSettingsStore(path);
+
+        store.Save(new AppSettings());
+
+        Assert.True(File.Exists(path));
+        Assert.False(File.Exists(path + ".tmp"), "Save should rename the temp file into place, not leave it alongside the real one.");
+    }
+
+    [Fact]
     public void Load_WithCorruptFile_ReturnsDefaultsInsteadOfThrowing()
     {
         var path = NewTempPath();

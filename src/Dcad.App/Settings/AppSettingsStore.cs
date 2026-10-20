@@ -51,6 +51,10 @@ public sealed class AppSettingsStore
             Directory.CreateDirectory(directory);
         }
 
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(settings, JsonOptions));
+        // Write-then-rename (same pattern as Dcad.IO.Project.ProjectStorage, ADR 0004) so a crash or
+        // power loss mid-write never leaves settings.json truncated or holding invalid JSON.
+        var tempPath = FilePath + ".tmp";
+        File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, JsonOptions));
+        File.Move(tempPath, FilePath, overwrite: true);
     }
 }

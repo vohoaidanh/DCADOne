@@ -8,6 +8,12 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Width="1280" Height="800">
+  <Window.KeyBindings>
+    <!-- docs/07-ui-ux.md section 5: F7 grid, F8 ortho, F3 object snap (not AutoCAD's F9 for snap). -->
+    <KeyBinding Gesture="F7" Command="{Binding ToggleGridCommand}" />
+    <KeyBinding Gesture="F3" Command="{Binding ToggleSnapCommand}" />
+    <KeyBinding Gesture="F8" Command="{Binding ToggleOrthoCommand}" />
+  </Window.KeyBindings>
   <DockPanel>
     <Menu DockPanel.Dock="Top">
       <MenuItem Header="{x:Static loc:Strings.MenuFile}">
@@ -38,9 +44,9 @@
       <StackPanel Orientation="Horizontal" Spacing="12">
         <TextBlock Text="{Binding LanguageChangeNotice}" Foreground="OrangeRed" IsVisible="{Binding LanguageChangeNotice, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
         <TextBlock Text="{x:Static loc:Strings.StatusReady}" />
-        <ToggleButton Content="{x:Static loc:Strings.StatusGrid}" IsChecked="{Binding IsGridEnabled}" />
-        <ToggleButton Content="{x:Static loc:Strings.StatusSnap}" IsChecked="{Binding IsSnapEnabled}" />
-        <ToggleButton Content="{x:Static loc:Strings.StatusOrtho}" IsChecked="{Binding IsOrthoEnabled}" />
+        <ToggleButton Content="{x:Static loc:Strings.StatusGrid}" IsChecked="{Binding IsGridEnabled}" ToolTip.Tip="F7" />
+        <ToggleButton Content="{x:Static loc:Strings.StatusSnap}" IsChecked="{Binding IsSnapEnabled}" ToolTip.Tip="F3" />
+        <ToggleButton Content="{x:Static loc:Strings.StatusOrtho}" IsChecked="{Binding IsOrthoEnabled}" ToolTip.Tip="F8" />
         <TextBlock Text="{x:Static loc:Strings.StatusZoom}" />
       </StackPanel>
     </Border>

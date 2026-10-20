@@ -10,6 +10,7 @@ using Dcad.App.Docking;
 using Dcad.App.Localization;
 using Dcad.App.Settings;
 using Dock.Model.Controls;
+using Dock.Model.Core;
 
 namespace Dcad.App.ViewModels;
 
@@ -23,6 +24,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
     private bool _initializing = true;
+    private bool _syncingFromDock;
 
     [ObservableProperty]
     private string _title = "dcad";
@@ -70,6 +72,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _factory.InitLayout(layout);
         Layout = layout;
 
+        // The dock's own chrome (e.g. the 'X' on a tool's tab) can hide/close/restore a pane
+        // directly, bypassing the Is...PaneVisible setters below; these keep that in sync instead
+        // of going out of sync with the View > Panels checkmarks and the next-start default.
+        _factory.DockableHidden += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: false);
+        _factory.DockableClosed += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: false);
+        _factory.DockableRestored += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: true);
+
         var settings = _settingsStore.Load();
         Theme = settings.Theme;
         Language = settings.Language;
@@ -99,6 +108,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void SetLanguageVietnamese() => SetLanguage("vi");
+
+    [RelayCommand]
+    private void ToggleGrid() => IsGridEnabled = !IsGridEnabled;
+
+    [RelayCommand]
+    private void ToggleSnap() => IsSnapEnabled = !IsSnapEnabled;
+
+    [RelayCommand]
+    private void ToggleOrtho() => IsOrthoEnabled = !IsOrthoEnabled;
 
     partial void OnThemeChanged(AppTheme value)
     {
@@ -143,7 +161,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void SetPaneVisible(string toolDockId, bool visible)
     {
-        if (_factory.GetPane(toolDockId) is { } pane)
+        if (!_syncingFromDock && _factory.GetPane(toolDockId) is { } pane)
         {
             if (visible)
             {
@@ -156,6 +174,33 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         SaveSettings();
+    }
+
+    private void SyncPaneVisibleFromDock(string? dockableId, bool visible)
+    {
+        _syncingFromDock = true;
+        try
+        {
+            switch (dockableId)
+            {
+                case "ProjectPane":
+                    IsProjectPaneVisible = visible;
+                    break;
+                case "PropertiesPane":
+                    IsPropertiesPaneVisible = visible;
+                    break;
+                case "MessagesPane":
+                    IsMessagesPaneVisible = visible;
+                    break;
+                case "CommandPane":
+                    IsCommandPaneVisible = visible;
+                    break;
+            }
+        }
+        finally
+        {
+            _syncingFromDock = false;
+        }
     }
 
     private void SaveSettings()
