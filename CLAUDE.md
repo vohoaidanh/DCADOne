@@ -43,8 +43,8 @@ M0, M1 (core model, commands, undo, validator), M2 (project file IO, library sto
 M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC framework + basic rules) and
 **M4 (Canvas core: viewport, R-tree spatial index, scene builder, default symbol generator, Skia renderer,
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
-implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell done 2026-10-20**); next:
-M5-T3 Project lifecycle.
+implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
+M5-T4 Command system done 2026-10-20**); next: M5-T5 Device manager grid (spike first, per plan).
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -64,5 +64,22 @@ tabs, properties, command line, messages — panels addressable by id via `GetPa
 populate). `ViewModels.MainWindowViewModel` owns panel visibility, theme (`Settings.AppTheme`, applied live
 via `Application.RequestedThemeVariant`) and language (`Settings.AppSettings.Language`, applied at the next
 start from `App.axaml.cs`) and status-bar toggles (grid/snap/ortho placeholders, not yet wired to the
-canvas), all persisted through `Settings.AppSettingsStore` (JSON under the OS app-data folder). UI strings
-are in `Localization.Strings` over `Resources/Strings.resx` (en) + `Strings.vi.resx` (vi satellite).
+canvas), all persisted through `Settings.AppSettingsStore` (JSON under the OS app-data folder, atomic
+write via temp file + rename). UI strings are in `Localization.Strings` over `Resources/Strings.resx`
+(en) + `Strings.vi.resx` (vi satellite). `CultureInfo.CurrentCulture` is pinned to Invariant (numeric
+parsing), independent of `CurrentUICulture` (the UI language).
+`ViewModels.ProjectSessionViewModel` (M5-T3) wraps a `Dcad.Core.Commands.DocumentStore` per open
+project: New/Open/Save/Save As via `Services.IProjectDialogService` (real impl:
+`AvaloniaProjectDialogService`, folder pickers + `Views.ConfirmDialog` for the unsaved-changes
+Save/Discard/Cancel prompt); dirty tracking by comparing `ProjectDocument` structural equality against
+the last-saved snapshot; recent projects persisted the same way as shell settings (loaded via
+load-then-`with`, never a fresh record, or it wipes whatever the other view model just wrote to the
+same file). `ViewModels.CommandLineViewModel` (M5-T4) resolves typed text against a
+`Commands.CommandRegistry` seeded from docs/07-ui-ux.md section 4's command/alias table
+(`Commands.CadCommands`); UNDO/REDO are real (routed through `ProjectSessionViewModel`), the
+schematic-editing commands (WIRE, PLACEDEVICE, MOVE, ...) register their name/aliases but report "not
+available yet" until M5-T6/T7 give them a canvas and an open sheet to act on. A command that prompts
+(`Commands.ICommandSession`) keeps subsequent typed input routed to itself instead of re-resolving it
+as a new command — the mechanism future multi-step tools (e.g. WIRE's "pick start/end pin") will use.
+Same `Invoke(name)` entry point for the typed command line and any menu/toolbar item
+(`Views.CommandPaneView` is the Command pane's real content, replacing the M5-T2 placeholder).

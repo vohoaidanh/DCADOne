@@ -77,7 +77,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         };
 
-        _factory = new DcadDockFactory();
+        CommandLine = new CommandLineViewModel(Session);
+
+        _factory = new DcadDockFactory(CommandLine);
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
@@ -107,6 +109,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public ProjectSessionViewModel Session { get; }
 
+    public CommandLineViewModel CommandLine { get; }
+
     private void UpdateTitle() =>
         Title = Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)} - dcad";
 
@@ -135,10 +139,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void ToggleOrtho() => IsOrthoEnabled = !IsOrthoEnabled;
 
     [RelayCommand]
-    private void Undo() => Session.Undo();
+    private void Undo() => CommandLine.Invoke("UNDO");
 
     [RelayCommand]
-    private void Redo() => Session.Redo();
+    private void Redo() => CommandLine.Invoke("REDO");
 
     partial void OnThemeChanged(AppTheme value)
     {

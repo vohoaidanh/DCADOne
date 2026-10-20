@@ -5,6 +5,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Dcad.App.Localization;
+using Dcad.App.ViewModels;
+using Dcad.App.Views;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
@@ -13,8 +15,8 @@ using Dock.Model.Core;
 namespace Dcad.App.Docking;
 
 /// <summary>Builds the default dock layout of the main window: project tree, document tabs,
-/// properties, command line and messages panels (M5-T2).</summary>
-internal sealed class DcadDockFactory : Factory
+/// properties, command line and messages panels (M5-T2/T4).</summary>
+internal sealed class DcadDockFactory(CommandLineViewModel commandLine) : Factory
 {
     private readonly Dictionary<string, IDockable> _panes = [];
 
@@ -50,7 +52,7 @@ internal sealed class DcadDockFactory : Factory
             Id = "BottomLayout",
             Orientation = Dock.Model.Core.Orientation.Horizontal,
             VisibleDockables = CreateList<IDockable>(
-                ToolPane("CommandPane", Strings.PanelCommandTitle, Strings.PanelCommandBody, Alignment.Bottom, 0.5),
+                CommandPane(),
                 new ProportionalDockSplitter(),
                 ToolPane("MessagesPane", Strings.PanelMessagesTitle, Strings.PanelMessagesBody, Alignment.Bottom, 0.5)),
         };
@@ -104,6 +106,28 @@ internal sealed class DcadDockFactory : Factory
             ActiveDockable = tool,
         };
         _panes[id] = toolDock;
+        return toolDock;
+    }
+
+    private ToolDock CommandPane()
+    {
+        var tool = new Tool
+        {
+            Id = "CommandPane.Tool",
+            Title = Strings.PanelCommandTitle,
+            Content = (Func<IServiceProvider, object>)(_ => new CommandPaneView { DataContext = commandLine }),
+        };
+
+        var toolDock = new ToolDock
+        {
+            Id = "CommandPane",
+            Title = Strings.PanelCommandTitle,
+            Alignment = Alignment.Bottom,
+            Proportion = 0.5,
+            VisibleDockables = CreateList<IDockable>(tool),
+            ActiveDockable = tool,
+        };
+        _panes["CommandPane"] = toolDock;
         return toolDock;
     }
 

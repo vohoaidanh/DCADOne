@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             x:Class="Dcad.App.Views.CommandPaneView"
+             x:DataType="vm:CommandLineViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
+    <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
+  </UserControl.KeyBindings>
+  <DockPanel Margin="4">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+      <TextBlock Text="{Binding ActiveCommandName}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding ActivePrompt}" VerticalAlignment="Center" />
+      <TextBox Text="{Binding InputText}" Width="240" PlaceholderText="Command (e.g. W, UNDO)" />
+    </StackPanel>
+    <ListBox ItemsSource="{Binding History}" />
+  </DockPanel>
+</UserControl>

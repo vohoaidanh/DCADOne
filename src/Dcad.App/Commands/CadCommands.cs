@@ -1,0 +1,51 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.App.ViewModels;
+
+namespace Dcad.App.Commands;
+
+/// <summary>
+/// The command/alias table from docs/07-ui-ux.md section 4. UNDO/REDO are real (they only need
+/// <see cref="ProjectSessionViewModel"/>, already available at this milestone). The schematic-editing
+/// tools (WIRE, PLACEDEVICE, MOVE, ...) need a canvas and an open sheet that don't exist until
+/// M5-T6/T7, so for now they register their name and aliases (the point of this task: the full table
+/// resolves correctly) and report that they're not available yet, rather than silently doing nothing
+/// or faking a result.
+/// </summary>
+public static class CadCommands
+{
+    public static IReadOnlyList<CommandDescriptor> CreateAll(ProjectSessionViewModel session, Action<string> report)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(report);
+
+        CommandDescriptor Immediate(string name, string[] aliases, Action execute) =>
+            new(name, aliases, () => new ActionCommandSession(execute));
+
+        CommandDescriptor Pending(string name, string[] aliases) =>
+            Immediate(name, aliases, () => report($"{name}: not available yet (needs an open sheet)."));
+
+        return
+        [
+            Immediate("SELECT", [], () => report("SELECT: default tool.")),
+            Pending("WIRE", ["W"]),
+            Pending("PLACEDEVICE", ["PD"]),
+            Pending("NEWDEVICE", ["ND"]),
+            Pending("MOVE", ["M"]),
+            Pending("COPY", ["CO"]),
+            Pending("ROTATE", ["RO"]),
+            Pending("MIRROR", ["MI"]),
+            Pending("DELETE", ["E"]),
+            Pending("SPLICE", ["SP"]),
+            Pending("LABEL", ["L"]),
+            Pending("TEXT", ["T"]),
+            Pending("ZOOM", ["Z"]),
+            Immediate("UNDO", [], session.Undo),
+            Immediate("REDO", [], session.Redo),
+            Pending("RENUMBER", ["RN"]),
+            Pending("DRC", []),
+        ];
+    }
+}
