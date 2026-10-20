@@ -19,9 +19,25 @@ public static class Strings
 
     public static string MenuFile => Get(nameof(MenuFile));
 
+    public static string MenuFileNewProject => Get(nameof(MenuFileNewProject));
+
+    public static string MenuFileOpen => Get(nameof(MenuFileOpen));
+
+    public static string MenuFileSave => Get(nameof(MenuFileSave));
+
+    public static string MenuFileSaveAs => Get(nameof(MenuFileSaveAs));
+
+    public static string MenuFileRecent => Get(nameof(MenuFileRecent));
+
+    public static string MenuFileRecentEmpty => Get(nameof(MenuFileRecentEmpty));
+
     public static string MenuExit => Get(nameof(MenuExit));
 
     public static string MenuEdit => Get(nameof(MenuEdit));
+
+    public static string MenuEditUndo => Get(nameof(MenuEditUndo));
+
+    public static string MenuEditRedo => Get(nameof(MenuEditRedo));
 
     public static string MenuView => Get(nameof(MenuView));
 
@@ -82,6 +98,16 @@ public static class Strings
     public static string StatusZoom => Get(nameof(StatusZoom));
 
     public static string StatusLanguageRestartNotice => Get(nameof(StatusLanguageRestartNotice));
+
+    public static string UnsavedChangesTitle => Get(nameof(UnsavedChangesTitle));
+
+    public static string UnsavedChangesMessage => Get(nameof(UnsavedChangesMessage));
+
+    public static string UnsavedChangesSave => Get(nameof(UnsavedChangesSave));
+
+    public static string UnsavedChangesDiscard => Get(nameof(UnsavedChangesDiscard));
+
+    public static string UnsavedChangesCancel => Get(nameof(UnsavedChangesCancel));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

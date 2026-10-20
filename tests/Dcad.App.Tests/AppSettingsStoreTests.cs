@@ -36,12 +36,17 @@ public sealed class AppSettingsStoreTests
             GridEnabled = false,
             SnapEnabled = false,
             OrthoEnabled = true,
+            RecentProjects = ["C:\\projects\\a", "C:\\projects\\b"],
         };
 
         store.Save(saved);
         var loaded = store.Load();
 
-        Assert.Equal(saved, loaded);
+        // AppSettings is a record, so its generated Equals compares RecentProjects by reference
+        // (IReadOnlyList<string> has no value equality); a JSON round trip always produces a new
+        // list instance, so that field is asserted separately via content instead.
+        Assert.Equal(saved with { RecentProjects = [] }, loaded with { RecentProjects = [] });
+        Assert.Equal(saved.RecentProjects, loaded.RecentProjects);
     }
 
     [Fact]

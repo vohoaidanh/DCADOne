@@ -28,4 +28,7 @@ public sealed record AppSettings
     public bool SnapEnabled { get; init; } = true;
 
     public bool OrthoEnabled { get; init; }
+
+    /// <summary>Opened project folders, most recent first, capped at <see cref="ProjectSessionViewModel.MaxRecentProjects"/>.</summary>
+    public IReadOnlyList<string> RecentProjects { get; init; } = [];
 }

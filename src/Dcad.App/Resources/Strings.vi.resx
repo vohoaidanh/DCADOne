@@ -5,8 +5,16 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="MenuFile" xml:space="preserve"><value>_Tệp</value></data>
+  <data name="MenuFileNewProject" xml:space="preserve"><value>Dự án _mới...</value></data>
+  <data name="MenuFileOpen" xml:space="preserve"><value>_Mở dự án...</value></data>
+  <data name="MenuFileSave" xml:space="preserve"><value>_Lưu</value></data>
+  <data name="MenuFileSaveAs" xml:space="preserve"><value>Lưu _thành...</value></data>
+  <data name="MenuFileRecent" xml:space="preserve"><value>Dự án gần đây</value></data>
+  <data name="MenuFileRecentEmpty" xml:space="preserve"><value>(không có)</value></data>
   <data name="MenuExit" xml:space="preserve"><value>T_hoát</value></data>
   <data name="MenuEdit" xml:space="preserve"><value>_Sửa</value></data>
+  <data name="MenuEditUndo" xml:space="preserve"><value>_Hoàn tác</value></data>
+  <data name="MenuEditRedo" xml:space="preserve"><value>_Làm lại</value></data>
   <data name="MenuView" xml:space="preserve"><value>_Xem</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_Trợ giúp</value></data>
   <data name="MenuViewTheme" xml:space="preserve"><value>Giao diện</value></data>
@@ -37,4 +45,9 @@
   <data name="StatusOrtho" xml:space="preserve"><value>TRỰC GIAO</value></data>
   <data name="StatusZoom" xml:space="preserve"><value>Thu phóng 100%</value></data>
   <data name="StatusLanguageRestartNotice" xml:space="preserve"><value>Khởi động lại dcad để áp dụng thay đổi ngôn ngữ.</value></data>
+  <data name="UnsavedChangesTitle" xml:space="preserve"><value>Có thay đổi chưa lưu</value></data>
+  <data name="UnsavedChangesMessage" xml:space="preserve"><value>Dự án này có thay đổi chưa lưu. Lưu lại trước khi tiếp tục?</value></data>
+  <data name="UnsavedChangesSave" xml:space="preserve"><value>Lưu</value></data>
+  <data name="UnsavedChangesDiscard" xml:space="preserve"><value>Bỏ qua</value></data>
+  <data name="UnsavedChangesCancel" xml:space="preserve"><value>Hủy</value></data>
 </root>

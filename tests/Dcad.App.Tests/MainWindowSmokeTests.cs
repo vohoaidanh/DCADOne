@@ -39,6 +39,28 @@ public sealed class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
+    public void MainWindow_FileAndEditMenus_HaveTheProjectLifecycleAndUndoRedoItems()
+    {
+        var window = new MainWindow { DataContext = NewViewModel() };
+        try
+        {
+            window.Show();
+
+            var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
+            var fileMenu = Assert.IsType<MenuItem>(menu.Items[0]);
+            var fileHeaders = fileMenu.Items.OfType<MenuItem>().Select(i => i.Header).ToList();
+            Assert.Equal(6, fileHeaders.Count); // New, Open, Save, Save As, Recent, Exit (plus a separator, not a MenuItem)
+
+            var editMenu = Assert.IsType<MenuItem>(menu.Items[1]);
+            Assert.Equal(2, editMenu.Items.Count); // Undo, Redo
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void MainWindow_Opens_WithDefaultDockLayout()
     {
         var window = new MainWindow { DataContext = NewViewModel() };

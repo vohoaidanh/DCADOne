@@ -1,0 +1,33 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+namespace Dcad.App.Services;
+
+/// <summary>
+/// UI interactions <see cref="ViewModels.ProjectSessionViewModel"/> needs but cannot perform itself
+/// (folder pickers, the unsaved-changes prompt): kept behind an interface so the view model stays
+/// testable without a real window. <see cref="AvaloniaProjectDialogService"/> is the real
+/// implementation; tests supply a fake.
+/// </summary>
+public interface IProjectDialogService
+{
+    /// <summary>Picks an empty (or non-existent) folder to create a new project in, or null if cancelled.</summary>
+    Task<string?> PickNewProjectFolderAsync();
+
+    /// <summary>Picks an existing project's folder to open, or null if cancelled.</summary>
+    Task<string?> PickOpenFolderAsync();
+
+    /// <summary>Picks a destination folder for "Save As", or null if cancelled.</summary>
+    Task<string?> PickSaveAsFolderAsync();
+
+    /// <summary>Asks the user what to do about unsaved changes before discarding the current project.</summary>
+    Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync();
+}
+
+public enum UnsavedChangesChoice
+{
+    Save,
+    Discard,
+    Cancel,
+}

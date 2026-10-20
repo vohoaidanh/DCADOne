@@ -5,8 +5,16 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="MenuFile" xml:space="preserve"><value>_File</value></data>
+  <data name="MenuFileNewProject" xml:space="preserve"><value>_New Project...</value></data>
+  <data name="MenuFileOpen" xml:space="preserve"><value>_Open Project...</value></data>
+  <data name="MenuFileSave" xml:space="preserve"><value>_Save</value></data>
+  <data name="MenuFileSaveAs" xml:space="preserve"><value>Save _As...</value></data>
+  <data name="MenuFileRecent" xml:space="preserve"><value>Recent Projects</value></data>
+  <data name="MenuFileRecentEmpty" xml:space="preserve"><value>(none)</value></data>
   <data name="MenuExit" xml:space="preserve"><value>E_xit</value></data>
   <data name="MenuEdit" xml:space="preserve"><value>_Edit</value></data>
+  <data name="MenuEditUndo" xml:space="preserve"><value>_Undo</value></data>
+  <data name="MenuEditRedo" xml:space="preserve"><value>_Redo</value></data>
   <data name="MenuView" xml:space="preserve"><value>_View</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_Help</value></data>
   <data name="MenuViewTheme" xml:space="preserve"><value>Theme</value></data>
@@ -37,4 +45,9 @@
   <data name="StatusOrtho" xml:space="preserve"><value>ORTHO</value></data>
   <data name="StatusZoom" xml:space="preserve"><value>Zoom 100%</value></data>
   <data name="StatusLanguageRestartNotice" xml:space="preserve"><value>Restart dcad to apply the language change.</value></data>
+  <data name="UnsavedChangesTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="UnsavedChangesMessage" xml:space="preserve"><value>This project has unsaved changes. Save them before continuing?</value></data>
+  <data name="UnsavedChangesSave" xml:space="preserve"><value>Save</value></data>
+  <data name="UnsavedChangesDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="UnsavedChangesCancel" xml:space="preserve"><value>Cancel</value></data>
 </root>

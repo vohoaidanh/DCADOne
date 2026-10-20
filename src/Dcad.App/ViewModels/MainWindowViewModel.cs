@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Docking;
 using Dcad.App.Localization;
+using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dock.Model.Controls;
 using Dock.Model.Core;
@@ -60,13 +61,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string? _languageChangeNotice;
 
     public MainWindowViewModel()
-        : this(new AppSettingsStore())
+        : this(new AppSettingsStore(), new AvaloniaProjectDialogService())
     {
     }
 
-    public MainWindowViewModel(AppSettingsStore settingsStore)
+    public MainWindowViewModel(AppSettingsStore settingsStore, IProjectDialogService? projectDialogs = null)
     {
         _settingsStore = settingsStore;
+        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(), settingsStore);
+        Session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(ProjectSessionViewModel.ProjectName) or nameof(ProjectSessionViewModel.IsDirty))
+            {
+                UpdateTitle();
+            }
+        };
+
         _factory = new DcadDockFactory();
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
@@ -90,9 +100,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
         _initializing = false;
+        UpdateTitle();
     }
 
     public IRootDock Layout { get; }
+
+    public ProjectSessionViewModel Session { get; }
+
+    private void UpdateTitle() =>
+        Title = Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)} - dcad";
 
     [RelayCommand]
     private void SetThemeLight() => Theme = AppTheme.Light;
@@ -117,6 +133,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void ToggleOrtho() => IsOrthoEnabled = !IsOrthoEnabled;
+
+    [RelayCommand]
+    private void Undo() => Session.Undo();
+
+    [RelayCommand]
+    private void Redo() => Session.Redo();
 
     partial void OnThemeChanged(AppTheme value)
     {
@@ -210,7 +232,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        _settingsStore.Save(new AppSettings
+        // Load-then-with, not a fresh AppSettings { ... }: ProjectSessionViewModel also persists to
+        // this same file (RecentProjects) - overwriting the whole record here would wipe that out.
+        var current = _settingsStore.Load();
+        _settingsStore.Save(current with
         {
             Theme = Theme,
             Language = Language,

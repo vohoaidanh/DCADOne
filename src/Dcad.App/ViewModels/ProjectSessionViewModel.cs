@@ -1,0 +1,272 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Dcad.App.Services;
+using Dcad.App.Settings;
+using Dcad.Core.Commands;
+using Dcad.Core.Model;
+using Dcad.IO.Project;
+
+namespace Dcad.App.ViewModels;
+
+/// <summary>
+/// Project lifecycle (M5-T3): New/Open/Save/Save As, recent files, dirty tracking and the
+/// unsaved-changes prompt. Wraps a <see cref="DocumentStore"/> (undo/redo already lives there);
+/// this view model only tracks "does Current differ from what's on disk" and the open folder.
+/// </summary>
+public sealed partial class ProjectSessionViewModel : ObservableObject
+{
+    public const int MaxRecentProjects = 8;
+
+    private readonly IProjectDialogService _dialogs;
+    private readonly AppSettingsStore _settingsStore;
+    private readonly ProjectStorage _storage;
+    private readonly TimeProvider _time;
+    private ProjectDocument? _savedBaseline;
+
+    [ObservableProperty]
+    private DocumentStore? _store;
+
+    [ObservableProperty]
+    private string? _projectFolder;
+
+    [ObservableProperty]
+    private bool _isDirty;
+
+    [ObservableProperty]
+    private string? _lastError;
+
+    [ObservableProperty]
+    private IReadOnlyList<string> _recentProjects;
+
+    public ProjectSessionViewModel(IProjectDialogService dialogs, AppSettingsStore settingsStore, TimeProvider? timeProvider = null)
+    {
+        _dialogs = dialogs;
+        _settingsStore = settingsStore;
+        _time = timeProvider ?? TimeProvider.System;
+        _storage = new ProjectStorage(_time);
+        _recentProjects = settingsStore.Load().RecentProjects;
+    }
+
+    /// <summary>The open project's display name, or a placeholder when none is open.</summary>
+    public string ProjectName => Store?.Current.Meta.Name ?? "(no project)";
+
+    public bool CanUndo => Store?.CanUndo ?? false;
+
+    public bool CanRedo => Store?.CanRedo ?? false;
+
+    public void Undo()
+    {
+        Store?.Undo();
+    }
+
+    public void Redo()
+    {
+        Store?.Redo();
+    }
+
+    [RelayCommand]
+    private async Task NewProjectAsync()
+    {
+        if (!await ResolveUnsavedChangesAsync())
+        {
+            return;
+        }
+
+        var folder = await _dialogs.PickNewProjectFolderAsync();
+        if (folder is null)
+        {
+            return;
+        }
+
+        var name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var document = ProjectDocument.Create(string.IsNullOrEmpty(name) ? "Untitled" : name, _time.GetUtcNow());
+
+        try
+        {
+            _storage.Save(folder, document);
+        }
+        catch (IOException ex)
+        {
+            LastError = ex.Message;
+            return;
+        }
+
+        OpenDocument(document, folder);
+        AddRecentProject(folder);
+    }
+
+    [RelayCommand]
+    private async Task OpenProjectAsync()
+    {
+        if (!await ResolveUnsavedChangesAsync())
+        {
+            return;
+        }
+
+        var folder = await _dialogs.PickOpenFolderAsync();
+        if (folder is null)
+        {
+            return;
+        }
+
+        await OpenFolderAsync(folder);
+    }
+
+    [RelayCommand]
+    private async Task OpenRecentAsync(string folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        if (!await ResolveUnsavedChangesAsync())
+        {
+            return;
+        }
+
+        await OpenFolderAsync(folder);
+    }
+
+    [RelayCommand]
+    private Task<bool> SaveProjectAsync() => SaveAsync();
+
+    [RelayCommand]
+    private async Task SaveProjectAsAsync()
+    {
+        if (Store is null)
+        {
+            return;
+        }
+
+        var folder = await _dialogs.PickSaveAsFolderAsync();
+        if (folder is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _storage.Save(folder, Store.Current);
+        }
+        catch (IOException ex)
+        {
+            LastError = ex.Message;
+            return;
+        }
+
+        ProjectFolder = folder;
+        _savedBaseline = Store.Current;
+        IsDirty = false;
+        AddRecentProject(folder);
+    }
+
+    /// <summary>
+    /// Call before discarding the open project (New, Open, closing the app): true means "proceed"
+    /// (nothing was dirty, the user chose to discard, or the save succeeded); false means "cancel".
+    /// </summary>
+    public async Task<bool> ResolveUnsavedChangesAsync()
+    {
+        if (!IsDirty)
+        {
+            return true;
+        }
+
+        var choice = await _dialogs.ConfirmUnsavedChangesAsync();
+        return choice switch
+        {
+            UnsavedChangesChoice.Save => await SaveAsync(),
+            UnsavedChangesChoice.Discard => true,
+            _ => false,
+        };
+    }
+
+    private async Task OpenFolderAsync(string folder)
+    {
+        try
+        {
+            var result = ProjectStorage.Load(folder);
+            OpenDocument(result.Document, folder);
+            AddRecentProject(folder);
+        }
+        catch (Exception ex) when (ex is DirectoryNotFoundException or ProjectFormatException or ProjectVersionException)
+        {
+            LastError = ex.Message;
+            RemoveRecentProject(folder);
+        }
+
+        await Task.CompletedTask;
+    }
+
+    private Task<bool> SaveAsync()
+    {
+        if (Store is null || ProjectFolder is null)
+        {
+            return Task.FromResult(false);
+        }
+
+        try
+        {
+            _storage.Save(ProjectFolder, Store.Current);
+        }
+        catch (IOException ex)
+        {
+            LastError = ex.Message;
+            return Task.FromResult(false);
+        }
+
+        _savedBaseline = Store.Current;
+        IsDirty = false;
+        return Task.FromResult(true);
+    }
+
+    private void OpenDocument(ProjectDocument document, string folder)
+    {
+        if (Store is { } previous)
+        {
+            previous.DocumentChanged -= OnDocumentChanged;
+        }
+
+        var store = new DocumentStore(document, CommandContext.Default);
+        store.DocumentChanged += OnDocumentChanged;
+        Store = store;
+        ProjectFolder = folder;
+        _savedBaseline = document;
+        IsDirty = false;
+        OnPropertyChanged(nameof(ProjectName));
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+    }
+
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        IsDirty = !Equals(_savedBaseline, Store?.Current);
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+    }
+
+    private void AddRecentProject(string folder)
+    {
+        var updated = new List<string> { folder };
+        updated.AddRange(RecentProjects.Where(p => !string.Equals(p, folder, StringComparison.OrdinalIgnoreCase)));
+        RecentProjects = updated.Take(MaxRecentProjects).ToList();
+        PersistRecentProjects();
+    }
+
+    private void RemoveRecentProject(string folder)
+    {
+        if (!RecentProjects.Contains(folder))
+        {
+            return;
+        }
+
+        RecentProjects = RecentProjects.Where(p => !string.Equals(p, folder, StringComparison.OrdinalIgnoreCase)).ToList();
+        PersistRecentProjects();
+    }
+
+    private void PersistRecentProjects()
+    {
+        var settings = _settingsStore.Load();
+        _settingsStore.Save(settings with { RecentProjects = RecentProjects });
+    }
+}

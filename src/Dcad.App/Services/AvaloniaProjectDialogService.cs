@@ -1,0 +1,47 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
+using Dcad.App.Views;
+
+namespace Dcad.App.Services;
+
+/// <summary>The real <see cref="IProjectDialogService"/>: folder pickers via <see cref="IStorageProvider"/>, a custom window for the unsaved-changes prompt.</summary>
+public sealed class AvaloniaProjectDialogService : IProjectDialogService
+{
+    private static Window? MainWindow =>
+        Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window } ? window : null;
+
+    public Task<string?> PickNewProjectFolderAsync() => PickFolderAsync("New Project");
+
+    public Task<string?> PickOpenFolderAsync() => PickFolderAsync("Open Project");
+
+    public Task<string?> PickSaveAsFolderAsync() => PickFolderAsync("Save Project As");
+
+    public async Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync()
+    {
+        if (MainWindow is not { } owner)
+        {
+            return UnsavedChangesChoice.Cancel;
+        }
+
+        var dialog = new ConfirmDialog();
+        return await dialog.ShowDialog<UnsavedChangesChoice>(owner);
+    }
+
+    private static async Task<string?> PickFolderAsync(string title)
+    {
+        var provider = MainWindow?.StorageProvider;
+        if (provider is null)
+        {
+            return null;
+        }
+
+        var folders = await provider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+    }
+}

@@ -4,12 +4,38 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Dcad.App.ViewModels;
 
 namespace Dcad.App.Views;
 
 public sealed partial class MainWindow : Window
 {
-    public MainWindow() => InitializeComponent();
+    private bool _confirmedClose;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Closing += OnClosing;
+    }
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
+
+    /// <summary>
+    /// Cancels the close, resolves unsaved changes asynchronously, then closes for real if the user
+    /// didn't cancel (Window.Closing has no async form, so this is the usual two-step pattern).
+    /// </summary>
+    private async void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_confirmedClose || DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        if (await viewModel.Session.ResolveUnsavedChangesAsync())
+        {
+            _confirmedClose = true;
+            Close();
+        }
+    }
 }
