@@ -8,6 +8,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
+using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Collections;
@@ -128,6 +129,77 @@ public sealed class CadCanvasControlTests
 
         Assert.Equal(200, control.Viewport.ScreenWidth, 1e-6);
         Assert.Equal(150, control.Viewport.ScreenHeight, 1e-6);
+    }
+
+    [AvaloniaFact]
+    public void PanningTheCanvas_UpdatesInteractionStateViewport()
+    {
+        var control = new CadCanvasControl { Width = 200, Height = 200, Viewport = new Viewport(new Point2(50, 50), 1, 200, 200) };
+        var state = new InteractionState(control.Viewport);
+        control.InteractionState = state;
+        var window = new Window { Content = control, SizeToContent = SizeToContent.WidthAndHeight };
+        window.Show();
+
+        window.MouseDown(new Point(100, 100), MouseButton.Middle, RawInputModifiers.None);
+        window.MouseMove(new Point(120, 90), RawInputModifiers.MiddleMouseButton);
+        window.MouseUp(new Point(120, 90), MouseButton.Middle, RawInputModifiers.None);
+
+        Assert.Equal(control.Viewport.Center.X, state.Viewport.Center.X, 1e-6);
+        Assert.Equal(control.Viewport.Center.Y, state.Viewport.Center.Y, 1e-6);
+    }
+
+    [AvaloniaFact]
+    public void SettingInteractionStateViewport_MovesTheCanvas()
+    {
+        var control = new CadCanvasControl { Width = 200, Height = 200, Viewport = new Viewport(Point2.Origin, 1, 200, 200) };
+        var state = new InteractionState(control.Viewport);
+        control.InteractionState = state;
+        var window = new Window { Content = control, SizeToContent = SizeToContent.WidthAndHeight };
+        window.Show();
+        var newViewport = new Viewport(new Point2(500, 500), 2, 200, 200);
+
+        state.Viewport = newViewport;
+
+        Assert.Equal(newViewport.Center.X, control.Viewport.Center.X, 1e-6);
+        Assert.Equal(newViewport.Zoom, control.Viewport.Zoom, 1e-6);
+    }
+
+    [AvaloniaFact]
+    public void EscapeKey_RaisesCadCancelRequested()
+    {
+        var control = new CadCanvasControl { Width = 200, Height = 200, Viewport = new Viewport(Point2.Origin, 1, 200, 200) };
+        var window = new Window { Content = control, SizeToContent = SizeToContent.WidthAndHeight };
+        window.Show();
+        control.Focus();
+        var raised = false;
+        control.CadCancelRequested += (_, _) => raised = true;
+
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+
+        Assert.True(raised);
+    }
+
+    [AvaloniaFact]
+    public void PointerExitingTheControl_ClearsHoverAndSnap()
+    {
+        var control = new CadCanvasControl { Width = 200, Height = 200, Viewport = new Viewport(Point2.Origin, 1, 200, 200) };
+        var state = new InteractionState(control.Viewport)
+        {
+            Hover = new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid()),
+            Snap = new SnapResult(Point2.Origin, SnapKind.Grid, null),
+        };
+        control.InteractionState = state;
+        // A window larger than the control centers the fixed-size control within it (see the
+        // M5-T1 sizing note above): with a 400x400 window and a 200x200 control, the control
+        // occupies screen (100,100)-(300,300), leaving (10,10) clearly outside it.
+        var window = new Window { Content = control, Width = 400, Height = 400 };
+        window.Show();
+        window.MouseMove(new Point(200, 200), RawInputModifiers.None);
+
+        window.MouseMove(new Point(10, 10), RawInputModifiers.None);
+
+        Assert.Null(state.Hover);
+        Assert.Null(state.Snap);
     }
 
     private static bool HasNonWhitePixel(SKBitmap bitmap)

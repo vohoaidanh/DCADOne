@@ -48,7 +48,10 @@ public sealed class CadCanvasControl : Control
         AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty);
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
         InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
+        ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
     }
+
+    public CadCanvasControl() => Focusable = true;
 
     public Scene? Scene
     {
@@ -91,6 +94,12 @@ public sealed class CadCanvasControl : Control
     /// <summary>Raised for a non-panning pointer release, in world coordinates.</summary>
     public event EventHandler<CadPointerEventArgs>? CadPointerReleased;
 
+    /// <summary>
+    /// Raised when Escape is pressed, for a host to call the active tool's <c>ITool.Cancel</c> (the
+    /// control has no reference to the active tool itself). See docs/07-ui-ux.md section 4 (Esc = SELECT/cancel).
+    /// </summary>
+    public event EventHandler? CadCancelRequested;
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -101,6 +110,7 @@ public sealed class CadCanvasControl : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        Focus();
         var point = e.GetCurrentPoint(this);
         if (point.Properties.IsMiddleButtonPressed)
         {
@@ -158,6 +168,26 @@ public sealed class CadCanvasControl : Control
         }
     }
 
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        if (InteractionState is { } state && (state.Hover is not null || state.Snap is not null))
+        {
+            state.Hover = null;
+            state.Snap = null;
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key == Key.Escape)
+        {
+            CadCancelRequested?.Invoke(this, EventArgs.Empty);
+            e.Handled = true;
+        }
+    }
+
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
@@ -176,15 +206,44 @@ public sealed class CadCanvasControl : Control
     {
         if (e.OldValue is InteractionState oldState)
         {
-            oldState.Changed -= InvalidateVisual;
+            oldState.Changed -= OnInteractionStateUpdated;
         }
 
         if (e.NewValue is InteractionState newState)
         {
-            newState.Changed += InvalidateVisual;
+            newState.Changed += OnInteractionStateUpdated;
+            if (!Viewport.Equals(newState.Viewport))
+            {
+                SetCurrentValue(ViewportProperty, newState.Viewport);
+            }
         }
 
         InvalidateVisual();
+    }
+
+    /// <summary>
+    /// Keeps <see cref="InteractionState.Viewport"/> (what tools and <c>SnapEngine</c> read) in sync
+    /// with this control's own <see cref="Viewport"/> (what pan/zoom/resize write), in both
+    /// directions: a host setting <see cref="InteractionState.Viewport"/> (e.g. "zoom to fit") must
+    /// move the canvas, and the canvas panning/zooming must update the tolerance SnapEngine computes
+    /// in world units from the current zoom.
+    /// </summary>
+    private void OnInteractionStateUpdated()
+    {
+        if (InteractionState is { } state && !Viewport.Equals(state.Viewport))
+        {
+            SetCurrentValue(ViewportProperty, state.Viewport);
+        }
+
+        InvalidateVisual();
+    }
+
+    private void OnViewportChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        if (InteractionState is { } state && e.NewValue is Viewport newViewport && !state.Viewport.Equals(newViewport))
+        {
+            state.Viewport = newViewport;
+        }
     }
 
     private void OnBoundsChanged()
