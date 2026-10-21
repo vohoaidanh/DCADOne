@@ -43,14 +43,22 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     [ObservableProperty]
     private IReadOnlyList<string> _recentProjects;
 
-    public ProjectSessionViewModel(IProjectDialogService dialogs, AppSettingsStore settingsStore, TimeProvider? timeProvider = null)
+    public ProjectSessionViewModel(
+        IProjectDialogService dialogs,
+        AppSettingsStore settingsStore,
+        TimeProvider? timeProvider = null,
+        InMemoryPartCatalog? library = null)
     {
         _dialogs = dialogs;
         _settingsStore = settingsStore;
         _time = timeProvider ?? TimeProvider.System;
         _storage = new ProjectStorage(_time);
         _recentProjects = settingsStore.Load().RecentProjects;
+        Library = library ?? InMemoryPartCatalog.Empty;
     }
+
+    /// <summary>The part library commands resolve against (project copies and built-in parts are always resolved first/last by <see cref="PartResolver"/>).</summary>
+    public InMemoryPartCatalog Library { get; }
 
     /// <summary>The open project's display name, or a placeholder when none is open.</summary>
     public string ProjectName => Store?.Current.Meta.Name ?? "(no project)";
@@ -238,12 +246,10 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             previous.DocumentChanged -= OnDocumentChanged;
         }
 
-        // Not CommandContext.Default (empty catalog): a real project's commands validate PartId
-        // references against what the document actually embeds (ProjectDocument.LocalParts, ADR
-        // 0012), or e.g. AddDevice is rejected by DocumentValidator as "part not found" even for a
-        // part the project legitimately carries.
-        var catalog = new InMemoryPartCatalog(document.LocalParts.Values);
-        var store = new DocumentStore(document, new CommandContext(catalog));
+        // PartResolver checks the project's embedded copies (ProjectDocument.LocalParts, ADR 0012)
+        // before this catalog and built-in parts after it, so the library only has to supply parts the
+        // project does not carry yet; AddDevice/UpdateDevice then embed them (UsedParts.Embed).
+        var store = new DocumentStore(document, new CommandContext(Library));
         store.DocumentChanged += OnDocumentChanged;
         Store = store;
         ProjectFolder = folder;

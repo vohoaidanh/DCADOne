@@ -6,6 +6,8 @@ using Dcad.App.Commands;
 using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
+using Dcad.Core.Commands;
+using Dcad.Core.Model;
 
 namespace Dcad.App.Tests;
 
@@ -256,6 +258,36 @@ public sealed class CommandLineViewModelTests
         commandLine.HistoryPreviousCommand.Execute(null);
 
         Assert.Equal(string.Empty, commandLine.InputText);
+    }
+
+    [Fact]
+    public void NewDevice_WithNoProjectOpen_SaysSo_AndOpensNothing()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+        var opened = 0;
+        var commandLine = new CommandLineViewModel(new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)), () => opened++);
+
+        commandLine.Invoke("ND");
+
+        Assert.Equal(0, opened);
+        Assert.Contains("NEWDEVICE: open or create a project first.", commandLine.History);
+    }
+
+    [Fact]
+    public void NewDevice_WithAProjectOpen_OpensTheDialog_ByNameOrAlias()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path))
+        {
+            Store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), CommandContext.Default),
+        };
+        var opened = 0;
+        var commandLine = new CommandLineViewModel(session, () => opened++);
+
+        commandLine.Invoke("ND");
+        commandLine.Invoke("NEWDEVICE");
+
+        Assert.Equal(2, opened);
     }
 
     private sealed class DelegateSession(Func<string?> start, Func<string, string?> handleInput) : ICommandSession

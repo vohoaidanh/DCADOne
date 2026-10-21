@@ -8,8 +8,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Docking;
 using Dcad.App.Localization;
+using Dcad.App.Parts;
 using Dcad.App.Services;
 using Dcad.App.Settings;
+using Dcad.Core.Library;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 
@@ -24,6 +26,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
+    private readonly INewDeviceDialogService _newDeviceDialogs;
     private bool _initializing = true;
     private bool _syncingFromDock;
 
@@ -61,16 +64,26 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string? _languageChangeNotice;
 
     public MainWindowViewModel()
-        : this(new AppSettingsStore(), new AvaloniaProjectDialogService())
+        : this(new AppSettingsStore(), new AvaloniaProjectDialogService(), new AvaloniaNewDeviceDialogService(), BundledLibrary.Load())
     {
     }
 
-    public MainWindowViewModel(AppSettingsStore settingsStore, IProjectDialogService? projectDialogs = null)
+    public MainWindowViewModel(
+        AppSettingsStore settingsStore,
+        IProjectDialogService? projectDialogs = null,
+        INewDeviceDialogService? newDeviceDialogs = null,
+        InMemoryPartCatalog? library = null)
     {
         _settingsStore = settingsStore;
-        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(), settingsStore);
+        _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService();
+        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(), settingsStore, library: library);
         Session.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
+            {
+                NewDeviceCommand.NotifyCanExecuteChanged();
+            }
+
             if (e.PropertyName is nameof(ProjectSessionViewModel.ProjectName) or nameof(ProjectSessionViewModel.IsDirty))
             {
                 UpdateTitle();
@@ -87,7 +100,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         };
 
-        CommandLine = new CommandLineViewModel(Session);
+        CommandLine = new CommandLineViewModel(Session, () => NewDeviceCommand.Execute(null));
         DeviceGrid = new DeviceGridViewModel(Session);
 
         _factory = new DcadDockFactory(CommandLine, DeviceGrid);
@@ -160,6 +173,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool CanUndo => Session.CanUndo;
 
     public bool CanRedo => Session.CanRedo;
+
+    public bool HasOpenProject => Session.Store is not null;
+
+    /// <summary>NEWDEVICE (M5-T6): the menu item and the ND command line alias both land here.</summary>
+    [RelayCommand(CanExecute = nameof(HasOpenProject))]
+    private async Task NewDeviceAsync()
+    {
+        if (Session.Store is not { } store)
+        {
+            return;
+        }
+
+        await _newDeviceDialogs.ShowAsync(new NewDeviceViewModel(store, Session.Library.Parts));
+    }
 
     partial void OnThemeChanged(AppTheme value)
     {

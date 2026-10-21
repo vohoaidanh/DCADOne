@@ -61,6 +61,9 @@
           <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsCommand}" ToggleType="CheckBox" IsChecked="{Binding IsCommandPaneVisible}" />
         </MenuItem>
       </MenuItem>
+      <MenuItem Header="{x:Static loc:Strings.MenuDevice}">
+        <MenuItem Header="{x:Static loc:Strings.MenuDeviceNewDevice}" Command="{Binding NewDeviceCommand}" />
+      </MenuItem>
       <MenuItem Header="{x:Static loc:Strings.MenuHelp}" />
     </Menu>
     <Border DockPanel.Dock="Bottom" Padding="8,2" BorderThickness="0,1,0,0" BorderBrush="Gray">

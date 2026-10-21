@@ -34,9 +34,11 @@ public sealed partial class CommandLineViewModel : ObservableObject
     [ObservableProperty]
     private string? _activeCommandName;
 
-    public CommandLineViewModel(ProjectSessionViewModel session)
+    /// <param name="session">The open project (UNDO/REDO, and whether NEWDEVICE can run).</param>
+    /// <param name="newDevice">Opens the new-device dialog (NEWDEVICE/ND); null where there is no UI to show it.</param>
+    public CommandLineViewModel(ProjectSessionViewModel session, Action? newDevice = null)
     {
-        foreach (var descriptor in CadCommands.CreateAll(session, Echo))
+        foreach (var descriptor in CadCommands.CreateAll(session, Echo, newDevice))
         {
             _registry.Register(descriptor);
         }

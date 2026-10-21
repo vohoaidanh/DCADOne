@@ -44,8 +44,8 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 **M4 (Canvas core: viewport, R-tree spatial index, scene builder, default symbol generator, Skia renderer,
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
-M5-T4 Command system, M5-T5 Device manager grid done 2026-10-21**); next: M5-T6 New device dialog
-and part picker.
+M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21**); next:
+M5-T7 Schematic editing.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -109,3 +109,18 @@ for the Parent column. docs/open-questions.md's V4 (10k-row
 perf, sort, filter) is only partly verified: inline edit/paste/undo are covered by
 `DeviceGridViewModelTests`, but a large-row perf benchmark and column filtering were not built in this
 task and remain open.
+New device (M5-T6): `Parts.BundledLibrary` loads the repo's `library/` (copied next to the executable
+by Dcad.App.csproj) into an `InMemoryPartCatalog`, which `ProjectSessionViewModel.Library` passes to
+every `CommandContext` - so `AddDevice`/`UpdateDevice` embed library parts into the project
+(`PartResolver` still checks `LocalParts` first and `BuiltInParts` last). User/company library
+sources are M9-T5, not here. `ViewModels.PartPickerViewModel` lists project parts, then library, then
+built-in parts (one entry per id, same priority as `PartResolver`), excludes non-device categories
+(housing/terminal/seal/wire type/cable), and filters by free text (all terms must match id/MPN/
+manufacturer/description/category) and category. "Temporary part" means the built-in
+`dcad/generic-2pin` / `dcad/generic-device` (+ pin count = `Device.DynamicPinCount`), per
+docs/04-domain-model.md section 6 - no new part type. `ViewModels.NewDeviceViewModel` pre-fills the tag
+from `Devices.DeviceTagSuggester` (IEC 81346 prefix by category + next free number; a user-typed tag
+is never overwritten), offers the project's `Locations`, and runs one `AddDevice` (harness connectors
+per port). Opened by Device > New Device... and the `NEWDEVICE`/`ND` command (both via
+`MainWindowViewModel.NewDeviceCommand`, enabled only with a project open) through
+`Services.INewDeviceDialogService` (`Views.NewDeviceDialog`).

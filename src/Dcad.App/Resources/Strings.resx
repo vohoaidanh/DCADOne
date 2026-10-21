@@ -51,4 +51,49 @@
   <data name="UnsavedChangesSave" xml:space="preserve"><value>Save</value></data>
   <data name="UnsavedChangesDiscard" xml:space="preserve"><value>Discard</value></data>
   <data name="UnsavedChangesCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MenuDevice" xml:space="preserve"><value>_Device</value></data>
+  <data name="MenuDeviceNewDevice" xml:space="preserve"><value>_New Device...</value></data>
+  <data name="DeviceColumnTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="DeviceColumnDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="DeviceColumnPart" xml:space="preserve"><value>Part</value></data>
+  <data name="DeviceColumnLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="DeviceColumnParent" xml:space="preserve"><value>Parent</value></data>
+  <data name="DeviceColumnError" xml:space="preserve"><value>Error</value></data>
+  <data name="NewDeviceTitle" xml:space="preserve"><value>New Device</value></data>
+  <data name="NewDeviceSearchPlaceholder" xml:space="preserve"><value>Search MPN, description, manufacturer...</value></data>
+  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Temporary 2-pin part</value></data>
+  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Temporary part (choose pin count)</value></data>
+  <data name="NewDeviceTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="NewDeviceDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="NewDeviceLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="NewDeviceLocationNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="NewDevicePinCount" xml:space="preserve"><value>Pin count</value></data>
+  <data name="NewDeviceCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="NewDeviceCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="NewDeviceTagTaken" xml:space="preserve"><value>Tag '{0}' is already used by another device.</value></data>
+  <data name="NewDevicePinCountInvalid" xml:space="preserve"><value>Pin count must be a whole number from 0 to {0}.</value></data>
+  <data name="PartColumnMpn" xml:space="preserve"><value>MPN</value></data>
+  <data name="PartColumnManufacturer" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="PartColumnDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="PartColumnCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="PartColumnSource" xml:space="preserve"><value>Source</value></data>
+  <data name="PartCategoryAll" xml:space="preserve"><value>All categories</value></data>
+  <data name="PartSourceProject" xml:space="preserve"><value>Project</value></data>
+  <data name="PartSourceLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="PartSourceBuiltIn" xml:space="preserve"><value>Built-in</value></data>
+  <data name="PartCategoryEcu" xml:space="preserve"><value>ECU</value></data>
+  <data name="PartCategoryController" xml:space="preserve"><value>Controller</value></data>
+  <data name="PartCategoryRelay" xml:space="preserve"><value>Relay</value></data>
+  <data name="PartCategoryFuse" xml:space="preserve"><value>Fuse</value></data>
+  <data name="PartCategorySwitch" xml:space="preserve"><value>Switch</value></data>
+  <data name="PartCategoryLamp" xml:space="preserve"><value>Lamp</value></data>
+  <data name="PartCategoryMotor" xml:space="preserve"><value>Motor</value></data>
+  <data name="PartCategorySensor" xml:space="preserve"><value>Sensor</value></data>
+  <data name="PartCategoryBattery" xml:space="preserve"><value>Battery</value></data>
+  <data name="PartCategoryActuator" xml:space="preserve"><value>Actuator</value></data>
+  <data name="PartCategorySplice" xml:space="preserve"><value>Splice</value></data>
+  <data name="PartCategoryGroundPoint" xml:space="preserve"><value>Ground point</value></data>
+  <data name="PartCategoryInlineConnector" xml:space="preserve"><value>Inline connector</value></data>
+  <data name="PartCategoryFuseRelayBox" xml:space="preserve"><value>Fuse/relay box</value></data>
+  <data name="PartCategoryGeneric" xml:space="preserve"><value>Generic</value></data>
 </root>

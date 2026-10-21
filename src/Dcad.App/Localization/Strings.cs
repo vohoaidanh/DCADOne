@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Resources;
+using Dcad.Core.Library;
 
 namespace Dcad.App.Localization;
 
@@ -110,6 +111,70 @@ public static class Strings
     public static string UnsavedChangesDiscard => Get(nameof(UnsavedChangesDiscard));
 
     public static string UnsavedChangesCancel => Get(nameof(UnsavedChangesCancel));
+
+    public static string MenuDevice => Get(nameof(MenuDevice));
+
+    public static string MenuDeviceNewDevice => Get(nameof(MenuDeviceNewDevice));
+
+    public static string DeviceColumnTag => Get(nameof(DeviceColumnTag));
+
+    public static string DeviceColumnDescription => Get(nameof(DeviceColumnDescription));
+
+    public static string DeviceColumnPart => Get(nameof(DeviceColumnPart));
+
+    public static string DeviceColumnLocation => Get(nameof(DeviceColumnLocation));
+
+    public static string DeviceColumnParent => Get(nameof(DeviceColumnParent));
+
+    public static string DeviceColumnError => Get(nameof(DeviceColumnError));
+
+    public static string NewDeviceTitle => Get(nameof(NewDeviceTitle));
+
+    public static string NewDeviceSearchPlaceholder => Get(nameof(NewDeviceSearchPlaceholder));
+
+    public static string NewDeviceTemporaryTwoPin => Get(nameof(NewDeviceTemporaryTwoPin));
+
+    public static string NewDeviceTemporaryDevice => Get(nameof(NewDeviceTemporaryDevice));
+
+    public static string NewDeviceTag => Get(nameof(NewDeviceTag));
+
+    public static string NewDeviceDescription => Get(nameof(NewDeviceDescription));
+
+    public static string NewDeviceLocation => Get(nameof(NewDeviceLocation));
+
+    public static string NewDeviceLocationNone => Get(nameof(NewDeviceLocationNone));
+
+    public static string NewDevicePinCount => Get(nameof(NewDevicePinCount));
+
+    public static string NewDeviceCreate => Get(nameof(NewDeviceCreate));
+
+    public static string NewDeviceCancel => Get(nameof(NewDeviceCancel));
+
+    public static string NewDeviceTagTaken => Get(nameof(NewDeviceTagTaken));
+
+    public static string NewDevicePinCountInvalid => Get(nameof(NewDevicePinCountInvalid));
+
+    public static string PartColumnMpn => Get(nameof(PartColumnMpn));
+
+    public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));
+
+    public static string PartColumnDescription => Get(nameof(PartColumnDescription));
+
+    public static string PartColumnCategory => Get(nameof(PartColumnCategory));
+
+    public static string PartColumnSource => Get(nameof(PartColumnSource));
+
+    public static string PartCategoryAll => Get(nameof(PartCategoryAll));
+
+    public static string PartSourceProject => Get(nameof(PartSourceProject));
+
+    public static string PartSourceLibrary => Get(nameof(PartSourceLibrary));
+
+    public static string PartSourceBuiltIn => Get(nameof(PartSourceBuiltIn));
+
+    /// <summary>Display name of a part category (falls back to the enum name for categories without a translation).</summary>
+    public static string PartCategoryName(PartCategory category) =>
+        Resources.GetString("PartCategory" + category, CultureInfo.CurrentUICulture) ?? category.ToString();
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

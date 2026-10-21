@@ -205,6 +205,64 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.RedoCommand.CanExecute(null));
     }
 
+    private sealed class FakeNewDeviceDialogService : INewDeviceDialogService
+    {
+        public List<NewDeviceViewModel> Shown { get; } = [];
+
+        public Task ShowAsync(NewDeviceViewModel viewModel)
+        {
+            Shown.Add(viewModel);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task NewDevice_IsDisabledUntilAProjectIsOpen_ThenOpensTheDialogOnIt()
+    {
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
+        var newDeviceDialogs = new FakeNewDeviceDialogService();
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, newDeviceDialogs);
+        Assert.False(viewModel.NewDeviceCommand.CanExecute(null));
+
+        await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
+        Assert.True(viewModel.NewDeviceCommand.CanExecute(null));
+        await viewModel.NewDeviceCommand.ExecuteAsync(null);
+
+        Assert.Single(newDeviceDialogs.Shown);
+    }
+
+    [Fact]
+    public async Task NewDeviceAlias_OnTheCommandLine_OpensTheSameDialog()
+    {
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
+        var newDeviceDialogs = new FakeNewDeviceDialogService();
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, newDeviceDialogs);
+        await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
+
+        viewModel.CommandLine.Invoke("ND");
+
+        Assert.Single(newDeviceDialogs.Shown);
+    }
+
+    [Fact]
+    public async Task CreatingADeviceInTheDialog_ShowsUpInTheDevicesGrid_WithALibraryPart()
+    {
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
+        var newDeviceDialogs = new FakeNewDeviceDialogService();
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, newDeviceDialogs, TestParts.Catalog);
+        await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
+        await viewModel.NewDeviceCommand.ExecuteAsync(null);
+        var dialog = Assert.Single(newDeviceDialogs.Shown);
+
+        Assert.True(dialog.Picker.Select(TestParts.Relay.Id));
+        dialog.CreateCommand.Execute(null);
+
+        var row = Assert.Single(viewModel.DeviceGrid.Rows);
+        Assert.Equal("K1", row.Tag);
+        Assert.True(viewModel.Session.IsDirty);
+        Assert.True(viewModel.Session.Store!.Current.LocalParts.ContainsKey(TestParts.Relay.Id));
+    }
+
     [Fact]
     public void TogglingGridSnapOrtho_Persists()
     {

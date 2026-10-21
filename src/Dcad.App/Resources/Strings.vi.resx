@@ -51,4 +51,49 @@
   <data name="UnsavedChangesSave" xml:space="preserve"><value>Lưu</value></data>
   <data name="UnsavedChangesDiscard" xml:space="preserve"><value>Bỏ qua</value></data>
   <data name="UnsavedChangesCancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="MenuDevice" xml:space="preserve"><value>_Thiết bị</value></data>
+  <data name="MenuDeviceNewDevice" xml:space="preserve"><value>Thiết bị _mới...</value></data>
+  <data name="DeviceColumnTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="DeviceColumnDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="DeviceColumnPart" xml:space="preserve"><value>Part</value></data>
+  <data name="DeviceColumnLocation" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="DeviceColumnParent" xml:space="preserve"><value>Thiết bị cha</value></data>
+  <data name="DeviceColumnError" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="NewDeviceTitle" xml:space="preserve"><value>Thiết bị mới</value></data>
+  <data name="NewDeviceSearchPlaceholder" xml:space="preserve"><value>Tìm theo MPN, mô tả, nhà sản xuất...</value></data>
+  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Part tạm 2 chân</value></data>
+  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Part tạm (chọn số chân)</value></data>
+  <data name="NewDeviceTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="NewDeviceDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="NewDeviceLocation" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="NewDeviceLocationNone" xml:space="preserve"><value>(không)</value></data>
+  <data name="NewDevicePinCount" xml:space="preserve"><value>Số chân</value></data>
+  <data name="NewDeviceCreate" xml:space="preserve"><value>Tạo</value></data>
+  <data name="NewDeviceCancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="NewDeviceTagTaken" xml:space="preserve"><value>Tag '{0}' đã được thiết bị khác sử dụng.</value></data>
+  <data name="NewDevicePinCountInvalid" xml:space="preserve"><value>Số chân phải là số nguyên từ 0 đến {0}.</value></data>
+  <data name="PartColumnMpn" xml:space="preserve"><value>MPN</value></data>
+  <data name="PartColumnManufacturer" xml:space="preserve"><value>Nhà sản xuất</value></data>
+  <data name="PartColumnDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="PartColumnCategory" xml:space="preserve"><value>Loại</value></data>
+  <data name="PartColumnSource" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="PartCategoryAll" xml:space="preserve"><value>Tất cả các loại</value></data>
+  <data name="PartSourceProject" xml:space="preserve"><value>Dự án</value></data>
+  <data name="PartSourceLibrary" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="PartSourceBuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
+  <data name="PartCategoryEcu" xml:space="preserve"><value>ECU</value></data>
+  <data name="PartCategoryController" xml:space="preserve"><value>Bộ điều khiển</value></data>
+  <data name="PartCategoryRelay" xml:space="preserve"><value>Rơ-le</value></data>
+  <data name="PartCategoryFuse" xml:space="preserve"><value>Cầu chì</value></data>
+  <data name="PartCategorySwitch" xml:space="preserve"><value>Công tắc</value></data>
+  <data name="PartCategoryLamp" xml:space="preserve"><value>Đèn</value></data>
+  <data name="PartCategoryMotor" xml:space="preserve"><value>Động cơ</value></data>
+  <data name="PartCategorySensor" xml:space="preserve"><value>Cảm biến</value></data>
+  <data name="PartCategoryBattery" xml:space="preserve"><value>Ắc quy</value></data>
+  <data name="PartCategoryActuator" xml:space="preserve"><value>Cơ cấu chấp hành</value></data>
+  <data name="PartCategorySplice" xml:space="preserve"><value>Mối nối</value></data>
+  <data name="PartCategoryGroundPoint" xml:space="preserve"><value>Điểm nối mát</value></data>
+  <data name="PartCategoryInlineConnector" xml:space="preserve"><value>Giắc nối trung gian</value></data>
+  <data name="PartCategoryFuseRelayBox" xml:space="preserve"><value>Hộp cầu chì/rơ-le</value></data>
+  <data name="PartCategoryGeneric" xml:space="preserve"><value>Chung</value></data>
 </root>

@@ -30,7 +30,7 @@ public sealed class MainWindowSmokeTests
 
             Assert.Equal("dcad", window.Title);
             var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
-            Assert.Equal(4, menu.Items.Count);
+            Assert.Equal(5, menu.Items.Count); // File, Edit, View, Device, Help
         }
         finally
         {
