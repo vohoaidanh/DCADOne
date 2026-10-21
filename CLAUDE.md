@@ -44,7 +44,8 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 **M4 (Canvas core: viewport, R-tree spatial index, scene builder, default symbol generator, Skia renderer,
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
-M5-T4 Command system done 2026-10-20**); next: M5-T5 Device manager grid (spike first, per plan).
+M5-T4 Command system, M5-T5 Device manager grid done 2026-10-21**); next: M5-T6 New device dialog
+and part picker.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -87,3 +88,19 @@ Typing `TOKEN args` (e.g. `M 10,20`) forwards `args` straight into the new sessi
 forwards to an active session (accept a default/finish) or, when idle, repeats the last submitted
 command; Up/Down recall prior submissions; `CommandRegistry.Register` rejects (not silently
 overwrites) a name/alias already claimed by another descriptor.
+`ViewModels.DeviceGridViewModel`/`DeviceRowViewModel` (M5-T5) are the device manager grid, added as a
+"Devices" document tab beside Welcome: a thin adapter (ADR 0008) over `ProDataGrid` (added to
+`Directory.Packages.props`/`Dcad.App.csproj` this task; same `Avalonia.Controls.DataGrid`/
+`DataGridTextColumn` API as the deprecated Avalonia DataGrid it forks, confirmed by reflecting the
+package, so ordinary `DataGrid` XAML works unchanged). Every cell edit (Tag/Description/Part/
+Location/Parent) becomes an `UpdateDevice` command on the session's `DocumentStore`, so undo/redo is
+free; Parent is edited by the parent device's tag text, resolved to a `DeviceId` with a self-parent
+and unknown-tag check before the command runs (the cycle/missing-parent case itself is still caught by
+`DocumentValidator`). Clipboard paste (`DeviceGridView`'s own Ctrl+V handler, not ProDataGrid's
+built-in clipboard pipeline - kept thin/testable per ADR 0008) parses TSV and applies one command per
+changed cell, skipping a blank Tag/Part cell (no sensible "set to empty" for a required field) while
+treating a blank Description/Location/Parent cell as "clear it"; it snapshots the target rows before
+editing, since each committed cell can re-sort and rebuild `Rows`. docs/open-questions.md's V4 (10k-row
+perf, sort, filter) is only partly verified: inline edit/paste/undo are covered by
+`DeviceGridViewModelTests`, but a large-row perf benchmark and column filtering were not built in this
+task and remain open.

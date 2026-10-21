@@ -88,8 +88,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         };
 
         CommandLine = new CommandLineViewModel(Session);
+        DeviceGrid = new DeviceGridViewModel(Session);
 
-        _factory = new DcadDockFactory(CommandLine);
+        _factory = new DcadDockFactory(CommandLine, DeviceGrid);
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
@@ -120,6 +121,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public ProjectSessionViewModel Session { get; }
 
     public CommandLineViewModel CommandLine { get; }
+
+    public DeviceGridViewModel DeviceGrid { get; }
 
     private void UpdateTitle() =>
         Title = Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)} - dcad";

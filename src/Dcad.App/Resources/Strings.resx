@@ -39,6 +39,7 @@
   <data name="PanelCommandBody" xml:space="preserve"><value>Empty for now.</value></data>
   <data name="DocumentWelcomeTitle" xml:space="preserve"><value>dcad</value></data>
   <data name="DocumentWelcomeBody" xml:space="preserve"><value>Open or create a project to get started (not implemented yet).</value></data>
+  <data name="DocumentDevicesTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Ready</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>GRID</value></data>
   <data name="StatusSnap" xml:space="preserve"><value>SNAP</value></data>

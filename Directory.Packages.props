@@ -13,6 +13,8 @@
     <PackageVersion Include="Dock.Model.Avalonia" Version="12.1.0.12" />
     <PackageVersion Include="Dock.Avalonia.Themes.Fluent" Version="12.1.0.12" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- MIT; maintained fork of the deprecated Avalonia.Controls.DataGrid (ADR 0008). -->
+    <PackageVersion Include="ProDataGrid" Version="12.1.0.6" />
   </ItemGroup>
   <ItemGroup Label="Graphics">
     <!-- Direct reference for Dcad.Canvas (no Avalonia); same version already bundled transitively via Avalonia. -->

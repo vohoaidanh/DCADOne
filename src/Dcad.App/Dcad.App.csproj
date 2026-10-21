@@ -13,6 +13,7 @@
     <PackageReference Include="Dock.Avalonia" />
     <PackageReference Include="Dock.Model.Avalonia" />
     <PackageReference Include="Dock.Avalonia.Themes.Fluent" />
+    <PackageReference Include="ProDataGrid" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />

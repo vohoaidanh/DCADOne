@@ -16,7 +16,7 @@ namespace Dcad.App.Docking;
 
 /// <summary>Builds the default dock layout of the main window: project tree, document tabs,
 /// properties, command line and messages panels (M5-T2/T4).</summary>
-internal sealed class DcadDockFactory(CommandLineViewModel commandLine) : Factory
+internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGridViewModel deviceGrid) : Factory
 {
     private readonly Dictionary<string, IDockable> _panes = [];
 
@@ -38,12 +38,19 @@ internal sealed class DcadDockFactory(CommandLineViewModel commandLine) : Factor
             Content = Placeholder(Strings.DocumentWelcomeTitle, Strings.DocumentWelcomeBody),
         };
 
+        var devices = new Document
+        {
+            Id = "Devices",
+            Title = Strings.DocumentDevicesTitle,
+            Content = (Func<IServiceProvider, object>)(_ => new DeviceGridView { DataContext = deviceGrid }),
+        };
+
         var documents = new DocumentDock
         {
             Id = "Documents",
             Title = "Documents",
             IsCollapsable = false,
-            VisibleDockables = CreateList<IDockable>(welcome),
+            VisibleDockables = CreateList<IDockable>(welcome, devices),
             ActiveDockable = welcome,
         };
 

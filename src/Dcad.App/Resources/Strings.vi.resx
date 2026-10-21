@@ -39,6 +39,7 @@
   <data name="PanelCommandBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
   <data name="DocumentWelcomeTitle" xml:space="preserve"><value>dcad</value></data>
   <data name="DocumentWelcomeBody" xml:space="preserve"><value>Mở hoặc tạo dự án để bắt đầu (chưa triển khai).</value></data>
+  <data name="DocumentDevicesTitle" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Sẵn sàng</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>LƯỚI</value></data>
   <data name="StatusSnap" xml:space="preserve"><value>BẮT ĐIỂM</value></data>

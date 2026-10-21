@@ -32,7 +32,7 @@ public domain. **No GPL/LGPL/AGPL, no commercial/"source-available" packages.**
 | Verify.XunitV3 / Verify | **32.0.1** (pinned) | MIT | Snapshot tests | in use (M4, Dcad.Canvas.Tests renderer snapshots). Pinned below latest 33.3.4: that depends on xunit.v3.extensibility.core 4.x, conflicting with the xunit.v3.mtp-v2 3.2.2 pin; 32.0.1 is the newest release still on xunit v3 3.2.2 |
 | SkiaSharp (direct, no Avalonia) | 3.119.4 | MIT | `Dcad.Canvas` renderer (`SKCanvas`, `SKDocument`) | in use (M4), same version bundled transitively via Avalonia |
 | Microsoft.Data.Sqlite | 10.0.13 | MIT | Library search index (ADR 0011) | approved, add in M9 |
-| ProDataGrid | 12.1.0.6 | MIT | Data grid (ADR 0008) | approved, add in M5 after spike |
+| ProDataGrid | 12.1.0.6 | MIT | Data grid (ADR 0008) | added, M5-T5 (device manager grid) |
 | NSubstitute | 6.2.0 | BSD-3-Clause | Mocking, only if needed | approved |
 | coverlet.MTP | 10.1.0 | MIT | Code coverage on Microsoft.Testing.Platform (`--coverlet`) | in use (M1). `Microsoft.Testing.Extensions.CodeCoverage` rejected: proprietary license file |
 | TngTech.ArchUnitNET | 0.13.4 | Apache-2.0 | — | not needed (see below) |

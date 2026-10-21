@@ -87,6 +87,8 @@ public static class Strings
 
     public static string DocumentWelcomeBody => Get(nameof(DocumentWelcomeBody));
 
+    public static string DocumentDevicesTitle => Get(nameof(DocumentDevicesTitle));
+
     public static string StatusReady => Get(nameof(StatusReady));
 
     public static string StatusGrid => Get(nameof(StatusGrid));
