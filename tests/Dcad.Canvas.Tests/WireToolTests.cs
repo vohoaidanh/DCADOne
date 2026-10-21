@@ -6,6 +6,7 @@ using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
+using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
@@ -29,18 +30,26 @@ public sealed class WireToolTests
         return (doc, sheet, SceneBuilder.Build(sheet, doc, TestParts.Catalog));
     }
 
-    private static ToolContext NewContext(ProjectDocument doc, Sheet sheet, Scene scene) => new()
+    private static ToolContext NewContext(ProjectDocument doc, Sheet sheet, Scene scene, double zoom = 1) => new()
     {
         Document = doc,
         SheetId = sheet.Id,
         Scene = scene,
-        State = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600)),
+        State = new InteractionState(new Viewport(Point2.Origin, zoom, 800, 600)),
     };
 
     private static Wire MakeWire(PinRef a, PinRef b) => NewWire(1, "1", a, b);
 
+    /// <summary>The single command a finished wire emits: one Transaction of AddWire + AddWireGraphic.</summary>
+    private static (AddWire AddWire, AddWireGraphic AddGraphic) Unpack(ToolContext context)
+    {
+        var transaction = Assert.IsType<Transaction>(Assert.Single(context.Commands));
+        Assert.Equal(2, transaction.Commands.Count);
+        return (Assert.IsType<AddWire>(transaction.Commands[0]), Assert.IsType<AddWireGraphic>(transaction.Commands[1]));
+    }
+
     [Fact]
-    public void ClickPinThenPin_EmitsAddWireThenAddWireGraphic_WithNoVertices()
+    public void ClickPinThenPin_EmitsOneTransactionOfAddWireThenAddWireGraphic_WithNoVertices()
     {
         var (doc, sheet, scene) = TwoLampsOnASheet();
         var context = NewContext(doc, sheet, scene);
@@ -49,11 +58,9 @@ public sealed class WireToolTests
         tool.PointerDown(context, new Point2(0, 5)); // pin X1.1 of symbol 1 (left edge)
         tool.PointerDown(context, new Point2(100, 5)); // pin X1.1 of symbol 2 (left edge)
 
-        Assert.Equal(2, context.Commands.Count);
-        var addWire = Assert.IsType<AddWire>(context.Commands[0]);
+        var (addWire, addGraphic) = Unpack(context);
         Assert.Equal(D(1), addWire.Wire.A.Device);
         Assert.Equal(D(2), addWire.Wire.B.Device);
-        var addGraphic = Assert.IsType<AddWireGraphic>(context.Commands[1]);
         Assert.Equal(addWire.Wire.Id, addGraphic.Graphic.WireId);
         Assert.Equal(sheet.Id, addGraphic.SheetId);
         Assert.Empty(addGraphic.Graphic.Vertices);
@@ -73,7 +80,7 @@ public sealed class WireToolTests
         tool.PointerDown(context, new Point2(50, 30));
         tool.PointerDown(context, new Point2(100, 5));
 
-        var addGraphic = Assert.IsType<AddWireGraphic>(context.Commands[1]);
+        var (_, addGraphic) = Unpack(context);
         var vertex = Assert.Single(addGraphic.Graphic.Vertices);
         Assert.Equal(new Point2(50, 30), vertex);
     }
@@ -128,9 +135,8 @@ public sealed class WireToolTests
         tool.PointerDown(context, new Point2(0, 5));
         tool.FinishOffSheet(context, otherEnd, new Point2(200, 5), Direction.Right);
 
-        var addWire = Assert.IsType<AddWire>(context.Commands[0]);
+        var (addWire, addGraphic) = Unpack(context);
         Assert.Equal(otherEnd, addWire.Wire.B);
-        var addGraphic = Assert.IsType<AddWireGraphic>(context.Commands[1]);
         var end = Assert.IsType<OffSheetAnchor>(addGraphic.Graphic.End);
         Assert.Equal(new Point2(200, 5), end.Position);
         Assert.Equal(Direction.Right, end.Direction);
@@ -151,5 +157,68 @@ public sealed class WireToolTests
 
         Assert.Empty(context.Commands);
         Assert.Null(context.State.ToolPreview);
+    }
+
+    [Fact]
+    public void DrawingAWire_IsASingleUndoStep()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool(MakeWire, () => Gr(1));
+        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerDown(context, new Point2(100, 5));
+        var store = new DocumentStore(doc, Context);
+
+        var result = store.Execute(Assert.Single(context.Commands));
+        Assert.True(result.Succeeded, result.ToString());
+        Assert.Single(store.Current.Wires);
+        Assert.Single(store.Current.Sheets[S(1)].WireGraphics);
+
+        store.Undo();
+
+        Assert.Equal(doc, store.Current);
+        Assert.False(store.CanUndo);
+    }
+
+    [Fact]
+    public void AtLowZoom_AClickAFewMillimetresFromAPin_StillHitsIt()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene, zoom: 1); // 8 px tolerance = 8 mm
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, new Point2(3, 5)); // 3 mm right of pin X1.1 (0, 5)
+        tool.PointerDown(context, new Point2(100, 5));
+
+        Assert.Equal(Pin(1, "X1", "1"), Unpack(context).AddWire.Wire.A);
+    }
+
+    [Fact]
+    public void AtHighZoom_TheSameDistanceIsAMiss()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene, zoom: 10); // 8 px tolerance = 0.8 mm
+
+        var tool = new WireTool(MakeWire, () => Gr(1));
+        tool.PointerDown(context, new Point2(3, 5));
+
+        Assert.False(tool.IsRouting);
+    }
+
+    [Fact]
+    public void AClickWithinReachOfTwoPins_PicksTheNearest()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var pins = scene.Items.OfType<PinMarkerRenderItem>().Where(p => p.Owner.Id == Sym(1).Value).Take(2).ToList();
+        Assert.Equal(2, pins.Count);
+        var (a, b) = (pins[0], pins[1]);
+        var closerToB = new Point2(a.Position.X + 0.7 * (b.Position.X - a.Position.X), a.Position.Y + 0.7 * (b.Position.Y - a.Position.Y));
+        var context = NewContext(doc, sheet, scene, zoom: 0.1); // 80 mm tolerance: both pins in reach
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, closerToB);
+        tool.PointerDown(context, new Point2(100, 5));
+
+        Assert.Equal(b.Pin, Unpack(context).AddWire.Wire.A.Local);
     }
 }

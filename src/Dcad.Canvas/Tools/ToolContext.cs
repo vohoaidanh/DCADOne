@@ -25,6 +25,10 @@ public sealed class ToolContext
 
     public required InteractionState State { get; init; }
 
-    /// <summary>Commands produced so far; the host applies and clears this after each pointer event.</summary>
+    /// <summary>
+    /// Commands produced so far; the host applies and clears this after each pointer event. Each entry
+    /// is one undo step, so a tool whose single user action needs several commands wraps them in one
+    /// <see cref="Transaction"/>.
+    /// </summary>
     public List<IDocumentCommand> Commands { get; } = [];
 }

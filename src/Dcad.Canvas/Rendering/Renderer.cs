@@ -97,9 +97,10 @@ public static class Renderer
         ArgumentNullException.ThrowIfNull(scene);
         var opts = options ?? RenderOptions.Default;
 
+        using var paints = new BasePaints(opts);
         foreach (var item in scene.Index.Query(VisibleWorldRect(viewport)))
         {
-            DrawItem(canvas, viewport, item, opts);
+            DrawItem(canvas, viewport, item, opts, paints);
         }
     }
 
@@ -153,7 +154,8 @@ public static class Renderer
             }
             else
             {
-                DrawPolyline(canvas, preview.Select(viewport.WorldToScreen), closed: false, previewPaint);
+                using var path = new SKPath();
+                DrawPolyline(canvas, preview.Select(viewport.WorldToScreen), closed: false, previewPaint, path);
             }
         }
 
@@ -171,16 +173,20 @@ public static class Renderer
                     canvas.DrawRect((float)screen.X - size, (float)screen.Y - size, size * 2, size * 2, snapPaint);
                     break;
                 case SnapKind.Midpoint:
-                    DrawPolyline(
-                        canvas,
-                        [
-                            new Point2(screen.X - size, screen.Y + size),
-                            new Point2(screen.X + size, screen.Y + size),
-                            new Point2(screen.X, screen.Y - size),
-                        ],
-                        closed: true,
-                        snapPaint);
-                    break;
+                    {
+                        using var path = new SKPath();
+                        DrawPolyline(
+                            canvas,
+                            [
+                                new Point2(screen.X - size, screen.Y + size),
+                                new Point2(screen.X + size, screen.Y + size),
+                                new Point2(screen.X, screen.Y - size),
+                            ],
+                            closed: true,
+                            snapPaint,
+                            path);
+                        break;
+                    }
                 case SnapKind.Grid:
                     canvas.DrawLine((float)screen.X - size, (float)screen.Y, (float)screen.X + size, (float)screen.Y, snapPaint);
                     canvas.DrawLine((float)screen.X, (float)screen.Y - size, (float)screen.X, (float)screen.Y + size, snapPaint);
@@ -196,89 +202,56 @@ public static class Renderer
         return Rect2.FromCorners(a, b);
     }
 
-    private static void DrawItem(SKCanvas canvas, Viewport viewport, RenderItem item, RenderOptions options)
+    private static void DrawItem(SKCanvas canvas, Viewport viewport, RenderItem item, RenderOptions options, BasePaints paints)
     {
         switch (item)
         {
             case LineRenderItem line:
-                {
-                    using var paint = StrokePaint(options.SymbolStrokeWidth);
-                    canvas.DrawLine(ToSk(viewport.WorldToScreen(line.From)), ToSk(viewport.WorldToScreen(line.To)), paint);
-                    break;
-                }
-
+                canvas.DrawLine(ToSk(viewport.WorldToScreen(line.From)), ToSk(viewport.WorldToScreen(line.To)), paints.SymbolStroke);
+                break;
             case PolylineRenderItem polyline:
-                {
-                    using var paint = StrokePaint(options.SymbolStrokeWidth);
-                    DrawPolyline(canvas, polyline.Points.Select(viewport.WorldToScreen), polyline.Closed, paint);
-                    break;
-                }
-
+                DrawPolyline(canvas, polyline.Points.Select(viewport.WorldToScreen), polyline.Closed, paints.SymbolStroke, paints.Path);
+                break;
             case ArcRenderItem arc:
-                {
-                    using var paint = StrokePaint(options.SymbolStrokeWidth);
-                    DrawArc(canvas, viewport.WorldToScreen, arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paint);
-                    break;
-                }
-
+                DrawArc(canvas, viewport.WorldToScreen, arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paints.SymbolStroke, paints.Path);
+                break;
             case CircleRenderItem circle:
-                {
-                    using var paint = StrokePaint(options.SymbolStrokeWidth);
-                    canvas.DrawCircle(ToSk(viewport.WorldToScreen(circle.Center)), (float)(circle.Radius * viewport.Zoom), paint);
-                    break;
-                }
-
+                canvas.DrawCircle(ToSk(viewport.WorldToScreen(circle.Center)), (float)(circle.Radius * viewport.Zoom), paints.SymbolStroke);
+                break;
             case RectRenderItem rect:
-                {
-                    using var paint = StrokePaint(options.SymbolStrokeWidth);
-                    canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(rect.Corner1), viewport.WorldToScreen(rect.Corner2)), paint);
-                    break;
-                }
-
+                canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(rect.Corner1), viewport.WorldToScreen(rect.Corner2)), paints.SymbolStroke);
+                break;
             case TextRenderItem text:
-                DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options);
+                DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints);
                 break;
             case LabelRenderItem label:
-                DrawTextIfVisible(canvas, viewport, label.Position, label.Text, 2.5, options);
+                DrawTextIfVisible(canvas, viewport, label.Position, label.Text, 2.5, options, paints);
                 break;
             case SymbolRefRenderItem symbolRef:
-                DrawSymbol(canvas, viewport, symbolRef, options);
+                DrawSymbol(canvas, viewport, symbolRef, options, paints);
                 break;
             case PinMarkerRenderItem pin:
-                {
-                    using var paint = FillPaint();
-                    canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), options.PinMarkerRadius, paint);
-                    break;
-                }
-
+                canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), options.PinMarkerRadius, paints.Fill);
+                break;
             case WireRenderItem wire:
-                {
-                    using var paint = StrokePaint(options.WireStrokeWidth);
-                    DrawPolyline(canvas, wire.Points.Select(viewport.WorldToScreen), closed: false, paint);
-                    break;
-                }
-
+                DrawPolyline(canvas, wire.Points.Select(viewport.WorldToScreen), closed: false, paints.WireStroke, paints.Path);
+                break;
             case OffSheetMarkerRenderItem offSheet:
-                {
-                    using var paint = StrokePaint(options.WireStrokeWidth);
-                    DrawOffSheetMarker(canvas, viewport, offSheet, paint);
-                    break;
-                }
-
+                DrawOffSheetMarker(canvas, viewport, offSheet, paints.WireStroke);
+                break;
             default:
                 throw new NotSupportedException($"Unknown render item type: {item.GetType()}");
         }
     }
 
-    private static void DrawSymbol(SKCanvas canvas, Viewport viewport, SymbolRefRenderItem symbolRef, RenderOptions options)
+    private static void DrawSymbol(SKCanvas canvas, Viewport viewport, SymbolRefRenderItem symbolRef, RenderOptions options, BasePaints paints)
     {
         var screenHeight = Math.Abs(symbolRef.Bounds.Height) * viewport.Zoom;
         if (screenHeight < options.MinSymbolDetailPixelHeight)
         {
-            using var box = StrokePaint(options.SymbolStrokeWidth);
             var a = viewport.WorldToScreen(new Point2(symbolRef.Bounds.MinX, symbolRef.Bounds.MinY));
             var b = viewport.WorldToScreen(new Point2(symbolRef.Bounds.MaxX, symbolRef.Bounds.MaxY));
-            canvas.DrawRect(SkRectFromCorners(a, b), box);
+            canvas.DrawRect(SkRectFromCorners(a, b), paints.SymbolStroke);
             return;
         }
 
@@ -289,25 +262,25 @@ public static class Renderer
             return p + symbolRef.Position;
         }
 
-        using var paint = StrokePaint(options.SymbolStrokeWidth);
         foreach (var primitive in symbolRef.Symbol.Graphics)
         {
-            DrawPrimitive(canvas, viewport, ToWorld, primitive, paint, options);
+            DrawPrimitive(canvas, viewport, ToWorld, primitive, options, paints);
         }
     }
 
-    private static void DrawPrimitive(SKCanvas canvas, Viewport viewport, Func<Point2, Point2> toWorld, Primitive primitive, SKPaint paint, RenderOptions options)
+    private static void DrawPrimitive(SKCanvas canvas, Viewport viewport, Func<Point2, Point2> toWorld, Primitive primitive, RenderOptions options, BasePaints paints)
     {
+        var paint = paints.SymbolStroke;
         switch (primitive)
         {
             case LinePrimitive line:
                 canvas.DrawLine(ToSk(viewport.WorldToScreen(toWorld(line.From))), ToSk(viewport.WorldToScreen(toWorld(line.To))), paint);
                 break;
             case PolylinePrimitive polyline:
-                DrawPolyline(canvas, polyline.Points.Select(p => viewport.WorldToScreen(toWorld(p))), polyline.Closed, paint);
+                DrawPolyline(canvas, polyline.Points.Select(p => viewport.WorldToScreen(toWorld(p))), polyline.Closed, paint, paints.Path);
                 break;
             case ArcPrimitive arc:
-                DrawArc(canvas, p => viewport.WorldToScreen(toWorld(p)), arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paint);
+                DrawArc(canvas, p => viewport.WorldToScreen(toWorld(p)), arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paint, paints.Path);
                 break;
             case CirclePrimitive circle:
                 canvas.DrawCircle(ToSk(viewport.WorldToScreen(toWorld(circle.Center))), (float)(circle.Radius * viewport.Zoom), paint);
@@ -316,7 +289,7 @@ public static class Renderer
                 canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(toWorld(rect.Corner1)), viewport.WorldToScreen(toWorld(rect.Corner2))), paint);
                 break;
             case TextPrimitive text:
-                DrawTextIfVisible(canvas, viewport, toWorld(text.Position), text.Text, text.HeightMm, options);
+                DrawTextIfVisible(canvas, viewport, toWorld(text.Position), text.Text, text.HeightMm, options, paints);
                 break;
             default:
                 throw new NotSupportedException($"Unknown primitive type: {primitive.GetType()}");
@@ -324,7 +297,7 @@ public static class Renderer
     }
 
     /// <summary>Samples the arc in the space before <paramref name="toScreen"/>, so any mirror/rotation/viewport transform is handled uniformly (no angle-sign special-casing).</summary>
-    private static void DrawArc(SKCanvas canvas, Func<Point2, Point2> toScreen, Point2 center, double radius, double startAngleDeg, double sweepAngleDeg, SKPaint paint)
+    private static void DrawArc(SKCanvas canvas, Func<Point2, Point2> toScreen, Point2 center, double radius, double startAngleDeg, double sweepAngleDeg, SKPaint paint, SKPath path)
     {
         const int segments = 32;
         var points = new SKPoint[segments + 1];
@@ -336,14 +309,14 @@ public static class Renderer
             points[i] = ToSk(toScreen(local));
         }
 
-        using var path = new SKPath();
+        path.Reset();
         path.AddPoly(points, close: false);
         canvas.DrawPath(path, paint);
     }
 
-    private static void DrawPolyline(SKCanvas canvas, IEnumerable<Point2> points, bool closed, SKPaint paint)
+    private static void DrawPolyline(SKCanvas canvas, IEnumerable<Point2> points, bool closed, SKPaint paint, SKPath path)
     {
-        using var path = new SKPath();
+        path.Reset();
         path.AddPoly(points.Select(ToSk).ToArray(), close: closed);
         canvas.DrawPath(path, paint);
     }
@@ -362,7 +335,7 @@ public static class Renderer
         canvas.DrawLine(ToSk(viewport.WorldToScreen(marker.Position)), ToSk(viewport.WorldToScreen(marker.Position + offset)), paint);
     }
 
-    private static void DrawTextIfVisible(SKCanvas canvas, Viewport viewport, Point2 position, string text, double heightMm, RenderOptions options)
+    private static void DrawTextIfVisible(SKCanvas canvas, Viewport viewport, Point2 position, string text, double heightMm, RenderOptions options, BasePaints paints)
     {
         var screenHeight = (float)(heightMm * viewport.Zoom);
         if (screenHeight < options.MinTextPixelHeight || text.Length == 0)
@@ -370,10 +343,9 @@ public static class Renderer
             return;
         }
 
-        using var font = new SKFont { Size = screenHeight };
-        using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+        paints.Font.Size = screenHeight;
         var p = viewport.WorldToScreen(position);
-        canvas.DrawText(text, (float)p.X, (float)p.Y, font, paint);
+        canvas.DrawText(text, (float)p.X, (float)p.Y, paints.Font, paints.Text);
     }
 
     private static SKPaint StrokePaint(float width) => new() { Color = SKColors.Black, StrokeWidth = width, IsStroke = true, IsAntialias = true };
@@ -384,4 +356,34 @@ public static class Renderer
 
     private static SKRect SkRectFromCorners(Point2 a, Point2 b) =>
         SKRect.Create((float)Math.Min(a.X, b.X), (float)Math.Min(a.Y, b.Y), (float)Math.Abs(b.X - a.X), (float)Math.Abs(b.Y - a.Y));
+
+    /// <summary>
+    /// The paints, font and scratch path of one <see cref="DrawBase"/> call, shared by all its items
+    /// instead of allocated per item (measured ~11% of a 10k-item frame). Created per call, never
+    /// cached across calls, so the renderer stays stateless and safe to use from several threads.
+    /// </summary>
+    private sealed class BasePaints(RenderOptions options) : IDisposable
+    {
+        public SKPaint SymbolStroke { get; } = StrokePaint(options.SymbolStrokeWidth);
+
+        public SKPaint WireStroke { get; } = StrokePaint(options.WireStrokeWidth);
+
+        public SKPaint Fill { get; } = FillPaint();
+
+        public SKPaint Text { get; } = new() { Color = SKColors.Black, IsAntialias = true };
+
+        public SKFont Font { get; } = new();
+
+        public SKPath Path { get; } = new();
+
+        public void Dispose()
+        {
+            SymbolStroke.Dispose();
+            WireStroke.Dispose();
+            Fill.Dispose();
+            Text.Dispose();
+            Font.Dispose();
+            Path.Dispose();
+        }
+    }
 }

@@ -5,6 +5,7 @@
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Collections;
+using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
@@ -16,9 +17,13 @@ namespace Dcad.Canvas.Tools;
 /// (pin→vertices→pin). <see cref="FinishOffSheet"/> ends the drawing off-sheet instead: the other
 /// device pin cannot be hit-tested on this sheet, so the host supplies it (e.g. picked from a list of
 /// the net's other pins) along with the off-sheet marker's position and direction.
-/// Emits <see cref="AddWire"/> then <see cref="AddWireGraphic"/> on completion.
+/// Emits one <see cref="Transaction"/> of <see cref="AddWire"/> + <see cref="AddWireGraphic"/> on
+/// completion, so drawing a wire is a single undo step and the pair is validated together.
+/// A click hits the nearest pin within <paramref name="pinToleranceScreenPx"/> screen pixels - the
+/// same rule as <see cref="Interaction.SnapEngine"/>'s pin snap, so a pin showing the snap marker is
+/// also the pin a click picks, at any zoom.
 /// </summary>
-public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGraphicId> nextGraphicId) : ITool
+public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGraphicId> nextGraphicId, double pinToleranceScreenPx = 8) : ITool
 {
     private readonly List<Point2> _vertices = [];
     private PinGraphicAnchor? _startAnchor;
@@ -100,15 +105,18 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         var vertices = ValueList.From(_vertices);
 
         var wire = wireFactory(_startPin!.Value, endPin);
-        context.Commands.Add(new AddWire(wire));
-        context.Commands.Add(new AddWireGraphic(context.SheetId, new WireGraphic
-        {
-            Id = nextGraphicId(),
-            WireId = wire.Id,
-            Start = startAnchor,
-            End = endAnchor,
-            Vertices = vertices,
-        }));
+        context.Commands.Add(new Transaction($"Add wire {wire.Number}",
+        [
+            new AddWire(wire),
+            new AddWireGraphic(context.SheetId, new WireGraphic
+            {
+                Id = nextGraphicId(),
+                WireId = wire.Id,
+                Start = startAnchor,
+                End = endAnchor,
+                Vertices = vertices,
+            }),
+        ]));
 
         _startAnchor = null;
         _startPin = null;
@@ -124,15 +132,17 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         return preview;
     }
 
-    private static PinHit? HitTestPin(ToolContext context, Point2 point)
+    private PinHit? HitTestPin(ToolContext context, Point2 point)
     {
-        const double radiusMm = 0.75;
+        var radiusMm = pinToleranceScreenPx / context.State.Viewport.Zoom;
         var probe = new Rect2(point.X - radiusMm, point.Y - radiusMm, point.X + radiusMm, point.Y + radiusMm);
         if (!context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
         {
             return null;
         }
 
+        PinHit? nearest = null;
+        var nearestDistanceSq = radiusMm * radiusMm;
         foreach (var item in context.Scene.Index.Query(probe))
         {
             if (item is not PinMarkerRenderItem pin)
@@ -142,7 +152,8 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
 
             var dx = pin.Position.X - point.X;
             var dy = pin.Position.Y - point.Y;
-            if (dx * dx + dy * dy > radiusMm * radiusMm)
+            var distanceSq = dx * dx + dy * dy;
+            if (distanceSq > nearestDistanceSq)
             {
                 continue;
             }
@@ -153,10 +164,11 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
                 continue;
             }
 
-            return new PinHit(symbolId, pin.Pin, pin.Position, new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin));
+            nearest = new PinHit(symbolId, pin.Pin, pin.Position, new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin));
+            nearestDistanceSq = distanceSq;
         }
 
-        return null;
+        return nearest;
     }
 
     private readonly record struct PinHit(SymbolInstanceId Symbol, LocalPinRef Pin, Point2 Position, PinRef DevicePin);
