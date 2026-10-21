@@ -140,7 +140,7 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 | M6-T6 Release & revisions | **Release** command: append revision, lock wire numbers, stamp title blocks; warning banner when editing released items | Released numbers never change on RENUMBER |
 | M6-T7 Print settings | Print language independent of UI language, paper/template selection | PDF in `vi` while UI is `en` |
 | M6-T8 ECU pinout & I/O list | ECU pinout grid, I/O list grid (live rating check), Networks grid; Excel import/export of pinouts and I/O lists (column mapping); reports from [06-harness-engine.md](06-harness-engine.md) §7 | Round-trip Excel → project → Excel on a 120-pin sample ECU |
-| M6-T9 Engine optimization & flow analysis | (1) `WireNumberer`: pre-index graphic anchors ($O(G + W)$); (2) `NetBuilder`: zero-allocation hashing & flat CSR grouping per [net-builder-optimization.md](net-builder-optimization.md) (tighten to < 20 ms); (3) Power flow direction analysis for advanced fuse protection and load sizing. | 50k-pin NetBuilder < 20 ms; wire numbering on 3k wires < 5 ms |
+| M6-T9 Engine optimization & flow analysis | (1) `WireNumberer`: pre-index graphic anchors ($O(G + W)$) — complexity done early (M3 review, 2026-10-21: 5k wires 571 → 32 ms); the absolute 3k-wire budget below is still open; (2) `NetBuilder`: zero-allocation hashing & flat CSR grouping per [net-builder-optimization.md](net-builder-optimization.md) (tighten to < 20 ms); (3) Power flow direction analysis for advanced fuse protection and load sizing. | 50k-pin NetBuilder < 20 ms; wire numbering on 3k wires < 5 ms |
 
 **Exit (alpha 0.2).**
 

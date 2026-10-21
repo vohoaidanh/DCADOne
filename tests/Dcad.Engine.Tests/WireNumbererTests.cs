@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
@@ -108,5 +109,84 @@ public sealed class WireNumbererTests
 
         Assert.Equal("ALPHA-1", numbers[W(1)]);
         Assert.Equal("BETA-1", numbers[W(2)]);
+    }
+
+    [Fact]
+    public void Propose_AWireDrawnOnSeveralSheets_IsOrderedByItsEarliestGraphic()
+    {
+        static WireGraphic Graphic(int n, int wire, int symbol, string pin) => new()
+        {
+            Id = Gr(n),
+            WireId = W(wire),
+            Start = new PinGraphicAnchor(Sym(symbol), new("X1", pin)),
+            End = new OffSheetAnchor(new(500, 0), Direction.Right),
+        };
+
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new(80, 0) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(1), Position = new(0, 0) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(3), DeviceId = D(2), Position = new(50, 0) }))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(1, "a", Pin(1, "X1", "1"), Pin(2, "X1", "1"))))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(2, "b", Pin(1, "X1", "2"), Pin(2, "X1", "2"))))
+            .Run(new AddWireGraphic(S(1), Graphic(1, wire: 2, symbol: 3, pin: "2")))
+            .Run(new AddWireGraphic(S(2), Graphic(2, wire: 1, symbol: 2, pin: "1")))
+            .Run(new AddWireGraphic(S(1), Graphic(3, wire: 1, symbol: 1, pin: "1")));
+
+        var numbers = WireNumberer.Propose(doc, NetBuilder.Build(doc, Context.Parts), new WireNumbering());
+
+        // Wire 1's earliest graphic is on sheet 1 at x=80, after wire 2 at x=50 (its sheet-2 graphic
+        // at x=0 does not count, sheet 1 comes first).
+        Assert.Equal("1", numbers[W(2)]);
+        Assert.Equal("2", numbers[W(1)]);
+    }
+
+    [Fact]
+    public void Propose_ScalesLinearly_With5000WiresOn50Sheets()
+    {
+        const int Wires = 5000;
+        const int Sheets = 50;
+        var devices = ValueDictionary<DeviceId, Device>.Empty;
+        for (var i = 0; i < 2; i++)
+        {
+            devices = devices.Add(D(i + 1), NewDevice(i + 1, $"E{i + 1}", TestParts.Lamp.Id));
+        }
+
+        var wires = ValueDictionary<WireId, Wire>.Empty;
+        var sheets = ValueDictionary<SheetId, Sheet>.Empty;
+        for (var s = 0; s < Sheets; s++)
+        {
+            var graphics = ValueDictionary<WireGraphicId, WireGraphic>.Empty;
+            for (var i = 0; i < Wires / Sheets; i++)
+            {
+                var n = (s * (Wires / Sheets)) + i + 1;
+                wires = wires.Add(W(n), NewWire(n, $"{n}", Pin(1, "X1", "1"), Pin(2, "X1", "1")));
+                graphics = graphics.Add(Gr(n), new WireGraphic
+                {
+                    Id = Gr(n),
+                    WireId = W(n),
+                    Start = new OffSheetAnchor(new(i, 0), Direction.Left),
+                    End = new OffSheetAnchor(new(i + 10, 0), Direction.Right),
+                });
+            }
+
+            sheets = sheets.Add(S(s + 1), NewSheet(s + 1, s + 1) with { WireGraphics = graphics });
+        }
+
+        var doc = Empty() with { Devices = devices, Wires = wires, Sheets = sheets };
+        var nets = NetBuilder.Build(doc, Context.Parts);
+        WireNumberer.Propose(doc, nets, new WireNumbering());
+
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var numbers = WireNumberer.Propose(doc, nets, new WireNumbering());
+        stopwatch.Stop();
+
+        Assert.Equal(Wires, numbers.Count);
+        // Budget from docs/10-implementation-plan.md M6-T9 is 3k wires < 5 ms; this is generous for a
+        // loaded test runner but still far below the ~570 ms the per-wire scan of every sheet took.
+        Assert.True(stopwatch.ElapsedMilliseconds < 150, $"Took {stopwatch.ElapsedMilliseconds} ms");
     }
 }

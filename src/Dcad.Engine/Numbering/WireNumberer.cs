@@ -28,9 +28,10 @@ public static class WireNumberer
         ArgumentNullException.ThrowIfNull(nets);
         ArgumentNullException.ThrowIfNull(settings);
 
+        var earliest = EarliestGraphicPositions(document);
         var ordered = document.Wires.Values
             .Where(w => !w.NumberLocked)
-            .Select(w => (Wire: w, Key: OrderKeyOf(document, w)))
+            .Select(w => (Wire: w, Key: earliest.TryGetValue(w.Id, out var p) ? new OrderKey(p.Sheet, p.X, p.Y, w.Id) : new OrderKey(int.MaxValue, 0, 0, w.Id)))
             .OrderBy(x => x.Key)
             .Select(x => x.Wire)
             .ToList();
@@ -117,23 +118,28 @@ public static class WireNumberer
         return result;
     }
 
-    private static OrderKey OrderKeyOf(ProjectDocument document, Wire wire)
+    /// <summary>
+    /// The earliest drawn position of every wire with a graphic, in one pass over all graphics
+    /// (O(G); scanning every sheet once per wire was O(W x G), ~0.6 s for 5k wires). Same visiting
+    /// order and tie rule as before, so the resulting order is unchanged.
+    /// </summary>
+    private static Dictionary<WireId, (int Sheet, double X, double Y)> EarliestGraphicPositions(ProjectDocument document)
     {
-        (int Sheet, double X, double Y)? best = null;
+        var result = new Dictionary<WireId, (int Sheet, double X, double Y)>();
         foreach (var sheet in document.Sheets.Values)
         {
-            foreach (var graphic in sheet.WireGraphics.Values.Where(g => g.WireId == wire.Id))
+            foreach (var graphic in sheet.WireGraphics.Values)
             {
                 var point = AnchorPoint(sheet, graphic);
                 var candidate = (sheet.Number, point.X, point.Y);
-                if (best is null || IsEarlier(candidate, best.Value))
+                if (!result.TryGetValue(graphic.WireId, out var best) || IsEarlier(candidate, best))
                 {
-                    best = candidate;
+                    result[graphic.WireId] = candidate;
                 }
             }
         }
 
-        return best is { } b ? new OrderKey(b.Sheet, b.X, b.Y, wire.Id) : new OrderKey(int.MaxValue, 0, 0, wire.Id);
+        return result;
     }
 
     private static bool IsEarlier((int Sheet, double X, double Y) a, (int Sheet, double X, double Y) b) =>
