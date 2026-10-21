@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -35,15 +36,25 @@ public sealed partial class DeviceGridView : UserControl
             return;
         }
 
-        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-        var text = clipboard is null ? null : await clipboard.TryGetTextAsync();
-        if (string.IsNullOrEmpty(text))
+        e.Handled = true;
+        var startRow = Math.Max(0, Grid.SelectedIndex);
+        string? text;
+        try
         {
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            text = clipboard is null ? null : await clipboard.TryGetTextAsync();
+        }
+        // async void: anything escaping here would take the app down. The OS clipboard can be locked
+        // by another process (COMException on Windows) or time out (X11), so report it instead.
+        catch (Exception ex) when (ex is ExternalException or InvalidOperationException or TimeoutException)
+        {
+            viewModel.LastError = $"Cannot read the clipboard: {ex.Message}";
             return;
         }
 
-        var startRow = Math.Max(0, Grid.SelectedIndex);
-        viewModel.PasteRows(startRow, text);
-        e.Handled = true;
+        if (!string.IsNullOrEmpty(text))
+        {
+            viewModel.PasteRows(startRow, text);
+        }
     }
 }

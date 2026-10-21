@@ -65,19 +65,15 @@ public sealed partial class DeviceRowViewModel : ObservableObject
         }
     }
 
-    partial void OnTagChanged(string value) => Commit(d => (d with { Tag = value.Trim() }, null));
+    partial void OnTagChanged(string value) => Commit(d => DeviceGridViewModel.ApplyTag(d, value));
 
-    partial void OnDescriptionChanged(string value) => Commit(d => (d with { Description = value }, null));
+    partial void OnDescriptionChanged(string value) => Commit(d => DeviceGridViewModel.ApplyDescription(d, value));
 
-    partial void OnPartChanged(string value) => Commit(d => PartId.TryParse(value, out var partId)
-        ? (d with { PartId = partId }, null)
-        : (null, $"'{value}' is not a valid part id (expected 'manufacturer/mpn')."));
+    partial void OnPartChanged(string value) => Commit(d => DeviceGridViewModel.ApplyPart(d, value));
 
-    partial void OnLocationChanged(string value) => Commit(d => (d with { Location = string.IsNullOrWhiteSpace(value) ? null : value }, null));
+    partial void OnLocationChanged(string value) => Commit(d => DeviceGridViewModel.ApplyLocation(d, value));
 
-    partial void OnParentChanged(string value) => Commit(d => _owner.TryResolveParentTag(value, Id, out var parentId, out var error)
-        ? (d with { ParentId = parentId }, null)
-        : (null, error));
+    partial void OnParentChanged(string value) => Commit(d => _owner.ApplyParent(d, value));
 
     private void Commit(Func<Device, (Device? Updated, string? Error)> mutate)
     {

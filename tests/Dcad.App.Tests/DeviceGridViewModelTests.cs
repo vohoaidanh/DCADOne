@@ -231,16 +231,107 @@ public sealed class DeviceGridViewModelTests
     }
 
     [Fact]
-    public void PasteRows_WithAnInvalidCell_ReportsTheRowAndKeepsApplyingOtherRows()
+    public void PasteRows_WithAnInvalidCell_AppliesNothing_AndReportsItInLastError()
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("E2", TestParts.Lamp.Id));
         var grid = new DeviceGridViewModel(session);
+        var before = session.Store!.Current;
 
-        var errors = grid.PasteRows(0, "F1\t\tnot-a-part-id\t\t\nF2\tStill applied\t\t\t\n");
+        var errors = grid.PasteRows(0, "F1\t\tnot-a-part-id\t\t\nF2\tValid on its own\t\t\t\n");
 
         Assert.Single(errors);
-        var devices = session.Store!.Current.Devices.Values.OrderBy(d => d.Tag, StringComparer.Ordinal).ToList();
-        Assert.Equal("Still applied", devices.Single(d => d.Tag == "F2").Description);
+        Assert.Same(before, session.Store!.Current);
+        Assert.False(session.Store!.CanUndo);
+        Assert.NotNull(grid.LastError);
+        Assert.Contains("not-a-part-id", grid.LastError);
+    }
+
+    [Fact]
+    public void PasteRows_ManyCells_IsASingleUndoStep()
+    {
+        var session = NewSession();
+        session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("E2", TestParts.Lamp.Id));
+        var grid = new DeviceGridViewModel(session);
+        var before = session.Store!.Current;
+
+        grid.PasteRows(0, "F1\tLeft\t\tFR\t\nF2\tRight\t\tFR\t\n");
+        session.Store!.Undo();
+
+        Assert.Equal(before, session.Store!.Current);
+        Assert.False(session.Store!.CanUndo);
+        Assert.Null(grid.LastError);
+    }
+
+    [Fact]
+    public void PasteRows_WhitespaceOnlyTagOrPartCell_LeavesTheFieldUnchanged()
+    {
+        var session = NewSession();
+        session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
+        var grid = new DeviceGridViewModel(session);
+
+        var errors = grid.PasteRows(0, "   \tFrom Excel\t  \t\t\n");
+
+        Assert.Empty(errors);
+        var device = session.Store!.Current.Devices.Values.Single();
+        Assert.Equal("E1", device.Tag);
+        Assert.Equal(TestParts.Lamp.Id, device.PartId);
+        Assert.Equal("From Excel", device.Description);
+    }
+
+    [Fact]
+    public void PasteRows_ParentCell_ResolvesAgainstExistingTags()
+    {
+        var session = NewSession();
+        var relay = NewDevice("K2", TestParts.Relay.Id);
+        session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), relay);
+        var grid = new DeviceGridViewModel(session);
+
+        var errors = grid.PasteRows(0, "\t\t\t\tK2\n");
+
+        Assert.Empty(errors);
+        Assert.Equal(relay.Id, session.Store!.Current.Devices.Values.Single(d => d.Tag == "E1").ParentId);
+    }
+
+    [Fact]
+    public void EditingACell_KeepsTheSameRowObjects_SoTheGridKeepsItsSelection()
+    {
+        var session = NewSession();
+        session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("K2", TestParts.Relay.Id));
+        var grid = new DeviceGridViewModel(session);
+        var rowsBefore = grid.Rows.ToList();
+
+        rowsBefore[0].Description = "Left headlamp";
+
+        Assert.Equal(rowsBefore, grid.Rows);
+        Assert.Same(rowsBefore[0], grid.Rows[0]);
+    }
+
+    [Fact]
+    public void RetaggingARow_MovesTheSameRowObjectToItsNewSortedPosition()
+    {
+        var session = NewSession();
+        session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("K2", TestParts.Relay.Id));
+        var grid = new DeviceGridViewModel(session);
+        var lampRow = grid.Rows[0];
+
+        lampRow.Tag = "Z9";
+
+        Assert.Equal(["K2", "Z9"], grid.Rows.Select(r => r.Tag));
+        Assert.Same(lampRow, grid.Rows[1]);
+    }
+
+    [Fact]
+    public void DeletingADevice_RemovesOnlyItsRow()
+    {
+        var session = NewSession();
+        var lamp = NewDevice("E1", TestParts.Lamp.Id);
+        session.Store = NewStoreWithDevices(lamp, NewDevice("K2", TestParts.Relay.Id));
+        var grid = new DeviceGridViewModel(session);
+        var relayRow = grid.Rows[1];
+
+        session.Store!.Execute(new DeleteDevice(lamp.Id));
+
+        Assert.Same(relayRow, Assert.Single(grid.Rows));
     }
 }

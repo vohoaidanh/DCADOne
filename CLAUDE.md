@@ -97,10 +97,15 @@ Location/Parent) becomes an `UpdateDevice` command on the session's `DocumentSto
 free; Parent is edited by the parent device's tag text, resolved to a `DeviceId` with a self-parent
 and unknown-tag check before the command runs (the cycle/missing-parent case itself is still caught by
 `DocumentValidator`). Clipboard paste (`DeviceGridView`'s own Ctrl+V handler, not ProDataGrid's
-built-in clipboard pipeline - kept thin/testable per ADR 0008) parses TSV and applies one command per
-changed cell, skipping a blank Tag/Part cell (no sensible "set to empty" for a required field) while
-treating a blank Description/Location/Parent cell as "clear it"; it snapshots the target rows before
-editing, since each committed cell can re-sort and rebuild `Rows`. docs/open-questions.md's V4 (10k-row
+built-in clipboard pipeline - kept thin/testable per ADR 0008; clipboard read errors are caught and
+shown, never thrown out of the `async void` handler) parses TSV, validates every cell first, and then
+runs all changed devices as ONE `Dcad.Core.Commands.Transaction` (one undo step, all or nothing - any
+invalid cell or invariant violation applies nothing and is shown in `LastError`). A blank or
+whitespace-only Tag/Part cell is skipped (no "set to empty" for a required field); a blank
+Description/Location/Parent cell clears it. Column logic (`ApplyTag`/`ApplyPart`/...) is shared by
+single-cell edits and paste. `Refresh()` reconciles `Rows` in place by `DeviceId` (update/move/insert/
+remove, never rebuild), so the grid keeps its selection across edits, and caches a tag-to-id lookup
+for the Parent column. docs/open-questions.md's V4 (10k-row
 perf, sort, filter) is only partly verified: inline edit/paste/undo are covered by
 `DeviceGridViewModelTests`, but a large-row perf benchmark and column filtering were not built in this
 task and remain open.

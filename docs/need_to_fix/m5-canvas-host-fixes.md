@@ -255,9 +255,94 @@ Có thể tái sử dụng một instance `CadDrawOperation` nội bộ hoặc c
 
 ## Kế hoạch hành động khuyến nghị cho Agent
 
-1. **Bước 1**: Áp dụng ngay **M5-FIX-01** (đổi `canvas.Clear` thành `canvas.DrawRect` hoặc `DrawColor`) để tránh hỏng giao diện tổng thể.
-2. **Bước 2**: Mở rộng `CadPointerEventArgs` (**M5-FIX-03**) để sẵn sàng cho M5-T4 (Command Router) và M5-T7 (Schematic Editing).
-3. **Bước 3**: Thêm logic Clamp Zoom (**M5-FIX-04**) và xử lý `OnPointerCaptureLost` (**M5-FIX-05**).
-4. **Bước 4**: Tích hợp `InteractionState` và lớp vẽ Overlay (**M5-FIX-02**).
-5. **Bước 5**: Chạy lại bộ test headless Avalonia (`.dotnet/dotnet test tests/Dcad.Canvas.Avalonia.Tests`).
+1. **Bước 1**: Áp dụng ngay **M5-FIX-01** (đổi `canvas.Clear` thành `canvas.DrawRect` hoặc `DrawColor`) để tránh hỏng giao diện tổng thể. *(Đã hoàn thành trong commit `2f690ba`)*
+2. **Bước 2**: Mở rộng `CadPointerEventArgs` (**M5-FIX-03**) để sẵn sàng cho M5-T4 (Command Router) và M5-T7 (Schematic Editing). *(Đã hoàn thành trong commit `2f690ba`)*
+3. **Bước 3**: Thêm logic Clamp Zoom (**M5-FIX-04**) và xử lý `OnPointerCaptureLost` (**M5-FIX-05**). *(Đã hoàn thành trong commit `2f690ba`)*
+4. **Bước 4**: Tích hợp `InteractionState` và lớp vẽ Overlay (**M5-FIX-02**). *(Đã hoàn thành trong commit `2f690ba`)*
+5. **Bước 5**: Chạy lại bộ test headless Avalonia (`.dotnet/dotnet test tests/Dcad.Canvas.Avalonia.Tests`). *(Tất cả 658 tests đã pass)*
+
+---
+
+## Các điểm hoàn thiện mở rộng cho M5-T1 khi tích hợp Shell & ViewModel (M5-T2 -> M5-T7)
+
+| ID | Mức độ | Tệp tin ảnh hưởng | Tóm tắt vấn đề | Trạng thái |
+|:---|:---:|:---|:---|:---:|
+| **M5-INTEG-01** | **P2 (Vừa)** | `src/Dcad.Canvas.Avalonia/CadCanvasControl.cs` | Đồng bộ Viewport hai chiều giữa `CadCanvasControl.Viewport` và `InteractionState.Viewport` | [x] |
+| **M5-INTEG-02** | **P2 (Vừa)** | `src/Dcad.Canvas.Avalonia/CadCanvasControl.cs` | Khả năng nhận Focus và bắt phím Escape (`Focusable = true`, hủy thao tác Tool) | [x] |
+| **M5-INTEG-03** | **P3 (Thấp)** | `src/Dcad.Canvas.Avalonia/CadCanvasControl.cs` | Xóa trạng thái Snap và Hover khi con trỏ chuột rời khỏi Canvas (`OnPointerExited`) | [x] |
+
+> **Ghi chú triển khai thực tế (2026-10-21):** cả ba mục này **đã được triển khai từ trước** trong commit `544f105` ("fix(canvas-avalonia): viewport sync, Escape-to-cancel, hover/snap cleanup [M5-T1]", cùng đợt với `m5-t1-pending-fixes.md`); chỉ có bảng trạng thái ở đây chưa được cập nhật. Đã đối chiếu lại `CadCanvasControl.cs` hiện tại:
+> - **INTEG-01:** `OnViewportChanged` ghi Viewport của canvas sang `InteractionState.Viewport`; `OnInteractionStateUpdated` (đăng ký vào `InteractionState.Changed`) gọi `SetCurrentValue(ViewportProperty, ...)` khi hai giá trị khác nhau. Cả hai chiều đều so sánh trước khi ghi nên không bị lặp vô hạn.
+> - **INTEG-02:** constructor đặt `Focusable = true`; `OnKeyDown` bắn sự kiện `CadCancelRequested` khi nhấn Escape. Canvas không tự gọi `ITool.Cancel` vì nó không sở hữu tool đang chạy — lớp chứa tool sẽ nghe sự kiện này ở M5-T7.
+> - **INTEG-03:** `OnPointerExited` xóa `Hover`/`Snap` (chỉ khi chúng đang có giá trị, tránh phát `Changed` thừa).
+>
+> Đã có test headless tương ứng trong `tests/Dcad.Canvas.Avalonia.Tests/CadCanvasControlTests.cs` (`PanningTheCanvas_UpdatesInteractionStateViewport`, `SettingInteractionStateViewport_MovesTheCanvas`, `EscapeKey_RaisesCadCancelRequested`, `PointerExitingTheControl_ClearsHoverAndSnap`). Không cần sửa thêm code.
+
+---
+
+### [M5-INTEG-01] [P2] Đồng bộ Viewport hai chiều giữa `CadCanvasControl.Viewport` và `InteractionState.Viewport`
+
+- **Tệp tin**: `src/Dcad.Canvas.Avalonia/CadCanvasControl.cs`
+- **Vấn đề & Nguyên nhân**:
+  - Khi người dùng Pan hoặc Zoom trên Canvas, `CadCanvasControl` cập nhật `ViewportProperty` thông qua `SetCurrentValue(ViewportProperty, ...)`. Tuy nhiên, thuộc tính `InteractionState.Viewport` (được các Tool và `SnapEngine` trong `ToolContext` đọc) **không được tự động cập nhật**.
+  - Ngược lại, khi ViewModel thực hiện lệnh *"Zoom toàn trang (Zoom Extents / Fit to Sheet)"* bằng cách gán `InteractionState.Viewport = newViewport`, Canvas chỉ gọi `InvalidateVisual()` mà không cập nhật lại `CadCanvasControl.ViewportProperty`.
+- **Ảnh hưởng thực tế**:
+  - `SnapEngine` có thể dùng sai tỷ lệ Zoom cũ của `InteractionState` để tính toán dung sai bắt điểm màn hình (`ToleranceScreenPx / viewport.Zoom`).
+  - Lệnh Zoom Extents từ thanh công cụ hoặc menu không thay đổi được khung nhìn thực tế của Canvas.
+- **Hướng sửa**:
+  Thực hiện đồng bộ 2 chiều trong `CadCanvasControl.cs`:
+  1. Khi `ViewportProperty` thay đổi trên Canvas: nếu `InteractionState is { } state && !state.Viewport.Equals(newViewport)`, gán `state.Viewport = newViewport;`.
+  2. Trong hàm `OnInteractionStateChanged`: lắng nghe sự kiện `InteractionState.Changed`, nếu `InteractionState.Viewport` khác với `ViewportProperty`, gọi `SetCurrentValue(ViewportProperty, InteractionState.Viewport);`.
+
+---
+
+### [M5-INTEG-02] [P2] Khả năng nhận Focus và bắt phím Escape (`Focusable = true`)
+
+- **Tệp tin**: `src/Dcad.Canvas.Avalonia/CadCanvasControl.cs`
+- **Vấn đề & Nguyên nhân**:
+  - Các công cụ CAD (`ITool`) đều có phương thức `Cancel(ToolContext context)` để hủy thao tác đang thực hiện dở (ví dụ hủy kéo dây, hủy di chuyển linh kiện) khi người dùng nhấn phím `Escape`.
+  - Hiện tại `CadCanvasControl` chưa thiết lập `Focusable = true` trong constructor và chưa override `OnKeyDown`, khiến Canvas không nhận được sự kiện bàn phím trực tiếp từ người dùng.
+- **Ảnh hưởng thực tế**:
+  - Người dùng đang kéo dây dở mà nhấn `Esc` thì thao tác không bị hủy bỏ như mong đợi của chuẩn CAD thông thường.
+- **Hướng sửa**:
+  ```csharp
+  public CadCanvasControl()
+  {
+      Focusable = true;
+  }
+
+  protected override void OnKeyDown(KeyEventArgs e)
+  {
+      base.OnKeyDown(e);
+      if (e.Key == Key.Escape)
+      {
+          // Bắn sự kiện CadCancelRequested hoặc xử lý hủy thao tác
+          e.Handled = true;
+      }
+  }
+  ```
+
+---
+
+### [M5-INTEG-03] [P3] Xóa trạng thái Snap và Hover khi chuột rời Canvas (`OnPointerExited`)
+
+- **Tệp tin**: `src/Dcad.Canvas.Avalonia/CadCanvasControl.cs`
+- **Vấn đề & Nguyên nhân**:
+  - Khi người dùng di chuột ra khỏi vùng Canvas (ví dụ di chuyển sang thanh công cụ hoặc cửa sổ khác), sự kiện `OnPointerMoved` ngừng bắn. Điểm snap cuối cùng (`InteractionState.Snap`) hoặc đối tượng đang hover (`InteractionState.Hover`) vẫn được lưu lại.
+- **Ảnh hưởng thực tế**:
+  - Biểu tượng bắt điểm (Snap indicator) hoặc viền hover có thể bị "kẹt" lại trên màn hình khi chuột đã rời đi.
+- **Hướng sửa**:
+  Override `OnPointerExited`:
+  ```csharp
+  protected override void OnPointerExited(PointerEventArgs e)
+  {
+      base.OnPointerExited(e);
+      if (InteractionState is { } state)
+      {
+          state.Hover = null;
+          state.Snap = null;
+      }
+  }
+  ```
+
 

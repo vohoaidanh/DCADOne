@@ -15,13 +15,20 @@ namespace Dcad.App.ViewModels;
 /// <summary>
 /// Device manager grid (M5-T5): a thin adapter over whatever grid control renders <see cref="Rows"/>
 /// (ADR 0008 - ProDataGrid, with an Avalonia DataGrid fallback if ever needed), kept independent of
-/// that control so it is testable without a UI (docs/11-agent-guide.md section 3). Every cell edit and
-/// every pasted cell becomes an <see cref="UpdateDevice"/> command run on the open project's
-/// <see cref="DocumentStore"/>, so undo/redo already works for free (the M5-T5 "done when").
+/// that control so it is testable without a UI (docs/11-agent-guide.md section 3). A cell edit becomes
+/// an <see cref="UpdateDevice"/> command; a paste becomes one <see cref="Transaction"/> (one undo step,
+/// all or nothing), so undo/redo already works (the M5-T5 "done when").
 /// </summary>
 public sealed partial class DeviceGridViewModel : ObservableObject
 {
+    private const int TagColumn = 0;
+    private const int DescriptionColumn = 1;
+    private const int PartColumn = 2;
+    private const int LocationColumn = 3;
+    private const int ParentColumn = 4;
+
     private readonly ProjectSessionViewModel _session;
+    private readonly Dictionary<string, DeviceId> _idByTag = new(StringComparer.Ordinal);
     private DocumentStore? _attachedStore;
 
     public DeviceGridViewModel(ProjectSessionViewModel session)
@@ -38,24 +45,23 @@ public sealed partial class DeviceGridViewModel : ObservableObject
 
     /// <summary>
     /// Applies TSV text (one line per row, columns in grid order: Tag, Description, Part, Location,
-    /// Parent) starting at <paramref name="startRowIndex"/>, one <see cref="UpdateDevice"/> command per
-    /// changed cell. Pasted lines beyond the last existing row are ignored: this grid only edits
-    /// devices that already exist (creating one is M5-T6's job).
+    /// Parent) starting at <paramref name="startRowIndex"/>. Every cell is validated first; if any is
+    /// invalid nothing is applied and the errors are returned (and shown in <see cref="LastError"/>).
+    /// Otherwise all changes run as a single <see cref="Transaction"/>, so one undo reverts the paste.
+    /// Lines beyond the last existing row are ignored: this grid only edits existing devices (creating
+    /// one is M5-T6's job). A blank (or whitespace-only) Tag/Part cell leaves that field unchanged - a
+    /// required field has no "set to empty" meaning; a blank Description/Location/Parent cell clears it.
     /// </summary>
     public IReadOnlyList<string> PasteRows(int startRowIndex, string clipboardText)
     {
         ArgumentNullException.ThrowIfNull(clipboardText);
-        var errors = new List<string>();
-        if (_attachedStore is null)
+        if (_attachedStore is not { } store)
         {
-            errors.Add("No open project.");
-            return errors;
+            return Report(["No open project."]);
         }
 
-        // Snapshot the target rows before editing: committing a cell fires DocumentChanged, which
-        // rebuilds Rows (possibly reordering it, since rows are sorted by tag) - indexing the live
-        // Rows collection again for the next pasted line would then hit the wrong row.
-        var targetRows = Rows.ToList();
+        var errors = new List<string>();
+        var commands = new List<IDocumentCommand>();
         var lines = clipboardText.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         for (var i = 0; i < lines.Length; i++)
         {
@@ -65,94 +71,81 @@ public sealed partial class DeviceGridViewModel : ObservableObject
             }
 
             var rowIndex = startRowIndex + i;
-            if (rowIndex < 0 || rowIndex >= targetRows.Count)
+            if (rowIndex < 0 || rowIndex >= Rows.Count)
             {
                 break;
+            }
+
+            var id = Rows[rowIndex].Id;
+            if (!store.Current.Devices.TryGetValue(id, out var original))
+            {
+                continue;
             }
 
             var cells = lines[i].Split('\t');
-            var row = targetRows[rowIndex];
             var cellErrors = new List<string>();
-
-            // Each cell set below commits independently (its own UpdateDevice command, clearing
-            // row.Error on success); a later column's success would otherwise erase an earlier
-            // column's failure before it's observed, so each column's error is captured immediately.
-            // Tag and Part are required fields with no sensible "set to empty" meaning, so (unlike
-            // Description/Location/Parent) a blank pasted cell leaves them unchanged rather than
-            // being rejected as invalid - the common spreadsheet convention for a blank cell.
-            SetCell(row, cells, 0, "Tag", (r, v) => r.Tag = v, cellErrors, skipIfEmpty: true);
-            SetCell(row, cells, 1, "Description", (r, v) => r.Description = v, cellErrors, skipIfEmpty: false);
-            SetCell(row, cells, 2, "Part", (r, v) => r.Part = v, cellErrors, skipIfEmpty: true);
-            SetCell(row, cells, 3, "Location", (r, v) => r.Location = v, cellErrors, skipIfEmpty: false);
-            SetCell(row, cells, 4, "Parent", (r, v) => r.Parent = v, cellErrors, skipIfEmpty: false);
+            var draft = original;
+            draft = ApplyCell(draft, cells, TagColumn, "Tag", skipIfBlank: true, cellErrors, ApplyTag);
+            draft = ApplyCell(draft, cells, DescriptionColumn, "Description", skipIfBlank: false, cellErrors, ApplyDescription);
+            draft = ApplyCell(draft, cells, PartColumn, "Part", skipIfBlank: true, cellErrors, ApplyPart);
+            draft = ApplyCell(draft, cells, LocationColumn, "Location", skipIfBlank: false, cellErrors, ApplyLocation);
+            draft = ApplyCell(draft, cells, ParentColumn, "Parent", skipIfBlank: false, cellErrors, (d, v) => ApplyParent(d, v));
 
             if (cellErrors.Count > 0)
             {
-                errors.Add($"Row {rowIndex + 1} ({row.Tag}): {string.Join(", ", cellErrors)}");
+                errors.Add($"Row {rowIndex + 1} ({original.Tag}): {string.Join(", ", cellErrors)}");
+            }
+            else if (draft != original)
+            {
+                commands.Add(new UpdateDevice(draft));
             }
         }
 
-        return errors;
-    }
-
-    private static void SetCell(DeviceRowViewModel row, string[] cells, int columnIndex, string columnLabel, Action<DeviceRowViewModel, string> setter, List<string> errors, bool skipIfEmpty)
-    {
-        if (cells.Length <= columnIndex || (skipIfEmpty && cells[columnIndex].Length == 0))
+        if (errors.Count > 0)
         {
-            return;
+            return Report(errors);
         }
 
-        setter(row, cells[columnIndex]);
-        if (row.Error is { } error)
+        if (commands.Count == 0)
         {
-            errors.Add($"{columnLabel}: {error}");
+            return Report([]);
         }
+
+        var result = store.Execute(new Transaction($"Paste {commands.Count} device(s)", commands));
+        return Report(result.Succeeded ? [] : result.Errors.Select(e => e.Message).ToList());
     }
 
-    /// <summary>Resolves a parent column's typed tag text to a device id (empty text clears the parent).</summary>
-    internal bool TryResolveParentTag(string tagText, DeviceId selfId, out DeviceId? parentId, out string? error)
+    internal static (Device? Updated, string? Error) ApplyTag(Device device, string value) =>
+        (device with { Tag = value.Trim() }, null);
+
+    internal static (Device? Updated, string? Error) ApplyDescription(Device device, string value) =>
+        (device with { Description = value }, null);
+
+    internal static (Device? Updated, string? Error) ApplyPart(Device device, string value) =>
+        PartId.TryParse(value, out var partId)
+            ? (device with { PartId = partId }, null)
+            : (null, $"'{value}' is not a valid part id (expected 'manufacturer/mpn').");
+
+    internal static (Device? Updated, string? Error) ApplyLocation(Device device, string value) =>
+        (device with { Location = string.IsNullOrWhiteSpace(value) ? null : value.Trim() }, null);
+
+    /// <summary>Sets the parent from the typed tag text (blank clears it), resolved against the open project's devices.</summary>
+    internal (Device? Updated, string? Error) ApplyParent(Device device, string tagText)
     {
-        error = null;
         if (string.IsNullOrWhiteSpace(tagText))
         {
-            parentId = null;
-            return true;
-        }
-
-        if (_attachedStore is not { } store)
-        {
-            parentId = null;
-            error = "No open project.";
-            return false;
+            return (device with { ParentId = null }, null);
         }
 
         var trimmed = tagText.Trim();
-        Device? match = null;
-        foreach (var candidate in store.Current.Devices.Values)
+        if (!_idByTag.TryGetValue(trimmed, out var parentId))
         {
-            if (string.Equals(candidate.Tag, trimmed, StringComparison.Ordinal))
-            {
-                match = candidate;
-                break;
-            }
+            return (null, $"No device with tag '{trimmed}'.");
         }
 
-        if (match is null)
-        {
-            parentId = null;
-            error = $"No device with tag '{trimmed}'.";
-            return false;
-        }
-
-        if (match.Id == selfId)
-        {
-            parentId = null;
-            error = "A device cannot be its own parent.";
-            return false;
-        }
-
-        parentId = match.Id;
-        return true;
+        return parentId == device.Id
+            ? (null, "A device cannot be its own parent.")
+            : (device with { ParentId = parentId }, null);
     }
 
     /// <summary>Applies <paramref name="mutate"/> to the current <see cref="Device"/> and runs the result as an <see cref="UpdateDevice"/> command.</summary>
@@ -188,6 +181,41 @@ public sealed partial class DeviceGridViewModel : ObservableObject
         return true;
     }
 
+    private static Device ApplyCell(
+        Device draft,
+        string[] cells,
+        int column,
+        string label,
+        bool skipIfBlank,
+        List<string> errors,
+        Func<Device, string, (Device? Updated, string? Error)> apply)
+    {
+        if (cells.Length <= column || (skipIfBlank && string.IsNullOrWhiteSpace(cells[column])))
+        {
+            return draft;
+        }
+
+        var (updated, error) = apply(draft, cells[column]);
+        if (updated is null)
+        {
+            errors.Add($"{label}: {error}");
+            return draft;
+        }
+
+        return updated;
+    }
+
+    private List<string> Report(List<string> errors)
+    {
+        LastError = errors.Count switch
+        {
+            0 => null,
+            1 => $"Paste failed, nothing applied: {errors[0]}",
+            _ => $"Paste failed, nothing applied: {errors[0]} (+{errors.Count - 1} more)",
+        };
+        return errors;
+    }
+
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
@@ -209,28 +237,66 @@ public sealed partial class DeviceGridViewModel : ObservableObject
             store.DocumentChanged += OnDocumentChanged;
         }
 
+        LastError = null;
         Refresh();
     }
 
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => Refresh();
 
+    /// <summary>
+    /// Reconciles <see cref="Rows"/> with the document in place: an existing row object is updated
+    /// (not recreated) and moved only if its sort position changed, so the grid keeps its selection and
+    /// scroll position across an edit; rows are added/removed only for added/deleted devices.
+    /// </summary>
     private void Refresh()
     {
-        Rows.Clear();
-        LastError = null;
+        _idByTag.Clear();
         if (_attachedStore is not { } store)
         {
+            Rows.Clear();
             return;
         }
 
-        foreach (var device in store.Current.Devices.Values.OrderBy(d => d.Tag, StringComparer.Ordinal))
+        var devices = store.Current.Devices;
+        foreach (var device in devices.Values)
         {
-            var parentTag = device.ParentId is { } parentId && store.Current.Devices.TryGetValue(parentId, out var parent)
+            _idByTag.TryAdd(device.Tag, device.Id);
+        }
+
+        var existing = new Dictionary<DeviceId, DeviceRowViewModel>(Rows.Count);
+        foreach (var row in Rows)
+        {
+            existing[row.Id] = row;
+        }
+
+        var index = 0;
+        foreach (var device in devices.Values.OrderBy(d => d.Tag, StringComparer.Ordinal))
+        {
+            var parentTag = device.ParentId is { } parentId && devices.TryGetValue(parentId, out var parent)
                 ? parent.Tag
                 : string.Empty;
-            var row = new DeviceRowViewModel(this, device.Id);
+
+            if (existing.Remove(device.Id, out var row))
+            {
+                var current = Rows.IndexOf(row);
+                if (current != index)
+                {
+                    Rows.Move(current, index);
+                }
+            }
+            else
+            {
+                row = new DeviceRowViewModel(this, device.Id);
+                Rows.Insert(index, row);
+            }
+
             row.LoadFrom(device.Tag, device.Description, device.PartId.Value, device.Location ?? string.Empty, parentTag);
-            Rows.Add(row);
+            index++;
+        }
+
+        foreach (var removed in existing.Values)
+        {
+            Rows.Remove(removed);
         }
     }
 }
