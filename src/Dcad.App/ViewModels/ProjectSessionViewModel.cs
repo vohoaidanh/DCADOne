@@ -27,9 +27,13 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     private readonly ProjectStorage _storage;
     private readonly TimeProvider _time;
     private ProjectDocument? _savedBaseline;
+    private Task<bool> _lastWrite = Task.FromResult(true);
 
     [ObservableProperty]
     private DocumentStore? _store;
+
+    [ObservableProperty]
+    private bool _isSaving;
 
     [ObservableProperty]
     private string? _projectFolder;
@@ -98,18 +102,11 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         var name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         var document = ProjectDocument.Create(string.IsNullOrEmpty(name) ? "Untitled" : name, _time.GetUtcNow());
 
-        try
+        await WriteAsync(folder, document, onSaved: () =>
         {
-            _storage.Save(folder, document);
-        }
-        catch (IOException ex)
-        {
-            LastError = ex.Message;
-            return;
-        }
-
-        OpenDocument(document, folder);
-        AddRecentProject(folder);
+            OpenDocument(document, folder);
+            AddRecentProject(folder);
+        });
     }
 
     [RelayCommand]
@@ -147,7 +144,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveProjectAsAsync()
     {
-        if (Store is null)
+        if (Store is not { } store)
         {
             return;
         }
@@ -158,28 +155,27 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             return;
         }
 
-        try
+        var document = store.Current;
+        await WriteAsync(folder, document, onSaved: () =>
         {
-            _storage.Save(folder, Store.Current);
-        }
-        catch (IOException ex)
-        {
-            LastError = ex.Message;
-            return;
-        }
-
-        ProjectFolder = folder;
-        _savedBaseline = Store.Current;
-        IsDirty = false;
-        AddRecentProject(folder);
+            if (ReferenceEquals(Store, store))
+            {
+                ProjectFolder = folder;
+                MarkSaved(document);
+                AddRecentProject(folder);
+            }
+        });
     }
 
     /// <summary>
     /// Call before discarding the open project (New, Open, closing the app): true means "proceed"
     /// (nothing was dirty, the user chose to discard, or the save succeeded); false means "cancel".
+    /// Waits for a save still running in the background first, so the app never exits or swaps
+    /// projects halfway through writing files.
     /// </summary>
     public async Task<bool> ResolveUnsavedChangesAsync()
     {
+        await _lastWrite;
         if (!IsDirty)
         {
             return true;
@@ -217,26 +213,65 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         await Task.CompletedTask;
     }
 
-    private Task<bool> SaveAsync()
+    private async Task<bool> SaveAsync()
     {
-        if (Store is null || ProjectFolder is null)
+        if (Store is not { } store || ProjectFolder is not { } folder)
         {
-            return Task.FromResult(false);
+            return false;
         }
 
+        var document = store.Current;
+        return await WriteAsync(folder, document, onSaved: () =>
+        {
+            if (ReferenceEquals(Store, store))
+            {
+                MarkSaved(document);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Writes <paramref name="document"/> on a background thread (a large project takes ~0.6 s, mostly
+    /// the durable full backup of ProjectStorage, which must not freeze the UI). The document is an
+    /// immutable snapshot, so editing can continue meanwhile. Writes are queued, never concurrent.
+    /// <paramref name="onSaved"/> runs before the returned task completes, so anything awaiting the
+    /// write (e.g. <see cref="ResolveUnsavedChangesAsync"/>) already sees the saved state.
+    /// </summary>
+    private Task<bool> WriteAsync(string folder, ProjectDocument document, Action onSaved)
+    {
+        var write = WriteAfterAsync(_lastWrite, folder, document, onSaved);
+        _lastWrite = write;
+        return write;
+    }
+
+    private async Task<bool> WriteAfterAsync(Task previous, string folder, ProjectDocument document, Action onSaved)
+    {
+        await previous;
+        IsSaving = true;
         try
         {
-            _storage.Save(ProjectFolder, Store.Current);
+            await Task.Run(() => _storage.Save(folder, document));
+            onSaved();
+            return true;
         }
-        catch (IOException ex)
+        // Same reasoning as OpenFolderAsync: a locked/read-only/unreachable folder is an expected
+        // user-facing failure, and this runs from fire-and-forget async commands.
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             LastError = ex.Message;
-            return Task.FromResult(false);
+            return false;
         }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
 
-        _savedBaseline = Store.Current;
-        IsDirty = false;
-        return Task.FromResult(true);
+    /// <summary>The saved snapshot becomes the baseline; edits made while the save was running keep the project dirty.</summary>
+    private void MarkSaved(ProjectDocument saved)
+    {
+        _savedBaseline = saved;
+        IsDirty = !Equals(saved, Store?.Current);
     }
 
     private void OpenDocument(ProjectDocument document, string folder)

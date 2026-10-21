@@ -41,6 +41,7 @@
   <data name="DocumentWelcomeBody" xml:space="preserve"><value>Open or create a project to get started (not implemented yet).</value></data>
   <data name="DocumentDevicesTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>Saving...</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>GRID</value></data>
   <data name="StatusSnap" xml:space="preserve"><value>SNAP</value></data>
   <data name="StatusOrtho" xml:space="preserve"><value>ORTHO</value></data>

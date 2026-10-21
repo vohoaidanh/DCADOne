@@ -269,4 +269,60 @@ public sealed class ProjectSessionViewModelTests
 
         Assert.True(session.HasRecentProjects);
     }
+
+    [Fact]
+    public async Task Save_RunsInTheBackground_AndReportsIsSaving()
+    {
+        var folder = NewTempFolder();
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService { NewProjectFolder = folder }, NewSettingsStore());
+        await session.NewProjectCommand.ExecuteAsync(null);
+        session.Store!.Execute(AddASheet());
+        var savingStates = new List<bool>();
+        session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ProjectSessionViewModel.IsSaving))
+            {
+                savingStates.Add(session.IsSaving);
+            }
+        };
+
+        await session.SaveProjectCommand.ExecuteAsync(null);
+
+        Assert.Equal([true, false], savingStates);
+        Assert.False(session.IsDirty);
+        Assert.Single(ProjectStorage.Load(folder).Document.Sheets);
+    }
+
+    [Fact]
+    public async Task AnEditMadeWhileASaveIsRunning_KeepsTheProjectDirty_AndIsNotWritten()
+    {
+        var folder = NewTempFolder();
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService { NewProjectFolder = folder }, NewSettingsStore());
+        await session.NewProjectCommand.ExecuteAsync(null);
+        session.Store!.Execute(AddASheet());
+
+        var save = session.SaveProjectCommand.ExecuteAsync(null);
+        session.Store!.Execute(AddASheet() with { Sheet = new Sheet { Id = SheetId.New(), Number = 2, TemplateId = SheetTemplateDefaults.A4LandscapeId } });
+        await save;
+
+        Assert.True(session.IsDirty);
+        Assert.Single(ProjectStorage.Load(folder).Document.Sheets);
+    }
+
+    [Fact]
+    public async Task ResolveUnsavedChanges_WaitsForASaveStillRunning()
+    {
+        var folder = NewTempFolder();
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService { NewProjectFolder = folder }, NewSettingsStore());
+        await session.NewProjectCommand.ExecuteAsync(null);
+        session.Store!.Execute(AddASheet());
+
+        var save = session.SaveProjectCommand.ExecuteAsync(null);
+        var proceed = await session.ResolveUnsavedChangesAsync();
+
+        Assert.True(proceed);
+        Assert.False(session.IsSaving);
+        Assert.False(session.IsDirty);
+        await save;
+    }
 }

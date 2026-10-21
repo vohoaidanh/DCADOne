@@ -92,6 +92,8 @@ public static class Strings
 
     public static string StatusReady => Get(nameof(StatusReady));
 
+    public static string StatusSaving => Get(nameof(StatusSaving));
+
     public static string StatusGrid => Get(nameof(StatusGrid));
 
     public static string StatusSnap => Get(nameof(StatusSnap));

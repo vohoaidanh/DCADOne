@@ -41,6 +41,7 @@
   <data name="DocumentWelcomeBody" xml:space="preserve"><value>Mở hoặc tạo dự án để bắt đầu (chưa triển khai).</value></data>
   <data name="DocumentDevicesTitle" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>Đang lưu...</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>LƯỚI</value></data>
   <data name="StatusSnap" xml:space="preserve"><value>BẮT ĐIỂM</value></data>
   <data name="StatusOrtho" xml:space="preserve"><value>TRỰC GIAO</value></data>

@@ -69,7 +69,8 @@
     <Border DockPanel.Dock="Bottom" Padding="8,2" BorderThickness="0,1,0,0" BorderBrush="Gray">
       <StackPanel Orientation="Horizontal" Spacing="12">
         <TextBlock Text="{Binding LanguageChangeNotice}" Foreground="OrangeRed" IsVisible="{Binding LanguageChangeNotice, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-        <TextBlock Text="{x:Static loc:Strings.StatusReady}" />
+        <TextBlock Text="{x:Static loc:Strings.StatusReady}" IsVisible="{Binding !Session.IsSaving}" />
+        <TextBlock Text="{x:Static loc:Strings.StatusSaving}" IsVisible="{Binding Session.IsSaving}" />
         <ToggleButton Content="{x:Static loc:Strings.StatusGrid}" IsChecked="{Binding IsGridEnabled}" ToolTip.Tip="F7" />
         <ToggleButton Content="{x:Static loc:Strings.StatusSnap}" IsChecked="{Binding IsSnapEnabled}" ToolTip.Tip="F3" />
         <ToggleButton Content="{x:Static loc:Strings.StatusOrtho}" IsChecked="{Binding IsOrthoEnabled}" ToolTip.Tip="F8" />

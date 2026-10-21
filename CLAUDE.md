@@ -75,7 +75,11 @@ project: New/Open/Save/Save As via `Services.IProjectDialogService` (real impl:
 Save/Discard/Cancel prompt); dirty tracking by comparing `ProjectDocument` structural equality against
 the last-saved snapshot; recent projects persisted the same way as shell settings (loaded via
 load-then-`with`, never a fresh record, or it wipes whatever the other view model just wrote to the
-same file). `ViewModels.CommandLineViewModel` (M5-T4) resolves typed text against a
+same file). Saving runs `ProjectStorage.Save` on a background thread (immutable snapshot; ~0.6 s for
+a 2k-device project, mostly the durable full backup), queued so writes never overlap; the saved
+snapshot becomes the baseline (edits made meanwhile stay dirty) inside the write task itself, and
+`ResolveUnsavedChangesAsync` awaits a running save before close/New/Open. `IsSaving` drives the
+status bar. `ViewModels.CommandLineViewModel` (M5-T4) resolves typed text against a
 `Commands.CommandRegistry` seeded from docs/07-ui-ux.md section 4's command/alias table
 (`Commands.CadCommands`); UNDO/REDO are real (routed through `ProjectSessionViewModel`), the
 schematic-editing commands (WIRE, PLACEDEVICE, MOVE, ...) register their name/aliases but report "not
