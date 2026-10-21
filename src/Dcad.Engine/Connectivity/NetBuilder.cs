@@ -36,7 +36,24 @@ public static class NetBuilder
         var edgesA = new List<int>();
         var edgesB = new List<int>();
 
-        bool IsPresent(string? variantExpr) => enabledOptions is null || VariantExpression.IsPresent(variantExpr, enabledOptions);
+        // Many wires/devices share the same few expressions; parse and evaluate each distinct one once
+        // per build (measured ~9 ms for 7,000 conditioned entities without this).
+        var presence = new Dictionary<string, bool>(StringComparer.Ordinal);
+        bool IsPresent(string? variantExpr)
+        {
+            if (enabledOptions is null || string.IsNullOrWhiteSpace(variantExpr))
+            {
+                return true;
+            }
+
+            if (!presence.TryGetValue(variantExpr, out var present))
+            {
+                present = VariantExpression.IsPresent(variantExpr, enabledOptions);
+                presence.Add(variantExpr, present);
+            }
+
+            return present;
+        }
 
         foreach (var wire in document.Wires.Values)
         {

@@ -35,10 +35,12 @@ public static class DeviceTagSuggester
         ArgumentNullException.ThrowIfNull(existingTags);
         var prefix = PrefixFor(category);
         var highest = 0;
-        foreach (var tag in existingTags)
+        // Case-insensitive like DocumentValidator's DEVICE_TAG_DUPLICATE: "k1" already takes "K1".
+        foreach (var raw in existingTags)
         {
+            var tag = raw.Trim();
             if (tag.Length > prefix.Length
-                && tag.StartsWith(prefix, StringComparison.Ordinal)
+                && tag.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
                 && int.TryParse(tag.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number))
             {
                 highest = Math.Max(highest, number);

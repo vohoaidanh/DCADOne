@@ -28,7 +28,8 @@ public sealed partial class DeviceGridViewModel : ObservableObject
     private const int ParentColumn = 4;
 
     private readonly ProjectSessionViewModel _session;
-    private readonly Dictionary<string, DeviceId> _idByTag = new(StringComparer.Ordinal);
+    // Tags are unique case-insensitively (DocumentValidator), so a parent typed as "k1" finds "K1".
+    private readonly Dictionary<string, DeviceId> _idByTag = new(StringComparer.OrdinalIgnoreCase);
     private DocumentStore? _attachedStore;
 
     public DeviceGridViewModel(ProjectSessionViewModel session)
@@ -260,7 +261,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject
         var devices = store.Current.Devices;
         foreach (var device in devices.Values)
         {
-            _idByTag.TryAdd(device.Tag, device.Id);
+            _idByTag.TryAdd(device.Tag.Trim(), device.Id);
         }
 
         var existing = new Dictionary<DeviceId, DeviceRowViewModel>(Rows.Count);

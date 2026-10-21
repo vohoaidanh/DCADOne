@@ -90,7 +90,9 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         }
 
         var tag = Tag.Trim();
-        if (_store.Current.Devices.Values.Any(d => string.Equals(d.Tag, tag, StringComparison.Ordinal)))
+        // Same rule as DocumentValidator's DEVICE_TAG_DUPLICATE (trimmed, case-insensitive), checked
+        // here only to give a clearer message than the generic invariant error.
+        if (_store.Current.Devices.Values.Any(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase)))
         {
             Error = string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.NewDeviceTagTaken), tag);
             return;

@@ -5,6 +5,7 @@
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Variants;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -205,5 +206,71 @@ public sealed class NetBuilderTests
         // Under concurrent test runner load, parallel CPU contention can stretch wall-clock time;
         // strict 20ms benchmark is tracked in docs/net-builder-optimization.md and M6-T9.
         Assert.True(stopwatch.ElapsedMilliseconds < 1500, $"Took {stopwatch.ElapsedMilliseconds} ms");
+    }
+
+    private static ProjectDocument WithOptions(params string[] codes) =>
+        codes.Aggregate(Empty(), (doc, code) => doc.Run(new AddOption(new VariantOption(code, code))));
+
+    [Fact]
+    public void Build_WithAConfiguration_LeavesOutWiresWhoseVariantIsAbsent()
+    {
+        var doc = WithOptions("DIESEL")
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(3, "E3", TestParts.Lamp.Id)))
+            .Run(new AddWire(NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1")) with { VariantExpr = "DIESEL" }))
+            .Run(new AddWire(NewWire(2, "2", Pin(2, "X1", "2"), Pin(3, "X1", "2")) with { VariantExpr = "!DIESEL" }));
+
+        var diesel = NetBuilder.Build(doc, Context.Parts, new HashSet<string> { "DIESEL" });
+        var petrol = NetBuilder.Build(doc, Context.Parts, new HashSet<string>());
+        var unfiltered = NetBuilder.Build(doc, Context.Parts);
+
+        Assert.NotNull(diesel.TryGetByWire(W(1)));
+        Assert.Null(diesel.TryGetByWire(W(2)));
+        Assert.Null(petrol.TryGetByWire(W(1)));
+        Assert.NotNull(petrol.TryGetByWire(W(2)));
+        Assert.NotNull(unfiltered.TryGetByWire(W(1)));
+        Assert.NotNull(unfiltered.TryGetByWire(W(2)));
+    }
+
+    [Fact]
+    public void Build_WithAConfiguration_FiltersEveryWireThatSharesAnExpressionTheSameWay()
+    {
+        var doc = WithOptions("DIESEL", "AWD");
+        for (var i = 1; i <= 11; i++)
+        {
+            doc = doc.Run(new AddDevice(NewDevice(i, $"E{i}", TestParts.Lamp.Id)));
+        }
+
+        for (var i = 1; i <= 10; i++)
+        {
+            var expression = i % 2 == 0 ? "DIESEL & !AWD" : "AWD";
+            doc = doc.Run(new AddWire(NewWire(i, $"{i}", Pin(i, "X1", "1"), Pin(i + 1, "X1", "2")) with { VariantExpr = expression }));
+        }
+
+        var nets = NetBuilder.Build(doc, Context.Parts, new HashSet<string> { "DIESEL" });
+
+        for (var i = 1; i <= 10; i++)
+        {
+            Assert.Equal(i % 2 == 0, nets.TryGetByWire(W(i)) is not null);
+        }
+    }
+
+    [Fact]
+    public void Build_WithAConfiguration_IgnoresTheInternalLinksOfAnAbsentDevice()
+    {
+        const int Splice = 1;
+        var doc = WithOptions("AWD")
+            .Run(new AddDevice(NewDevice(Splice, "SP1", BuiltInParts.Splice, 2) with { VariantExpr = "AWD" }))
+            .Run(new AddDevice(NewDevice(2, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(3, "E2", TestParts.Lamp.Id)))
+            .Run(new AddWire(NewWire(1, "1", Pin(2, "X1", "1"), Pin(Splice, "P", "1"))))
+            .Run(new AddWire(NewWire(2, "2", Pin(3, "X1", "1"), Pin(Splice, "P", "2"))));
+
+        var withoutAwd = NetBuilder.Build(doc, Context.Parts, new HashSet<string>());
+        var withAwd = NetBuilder.Build(doc, Context.Parts, new HashSet<string> { "AWD" });
+
+        Assert.NotEqual(withoutAwd.TryGetByWire(W(1))!.Id, withoutAwd.TryGetByWire(W(2))!.Id);
+        Assert.Equal(withAwd.TryGetByWire(W(1))!.Id, withAwd.TryGetByWire(W(2))!.Id);
     }
 }

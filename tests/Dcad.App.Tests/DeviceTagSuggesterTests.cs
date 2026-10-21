@@ -34,6 +34,12 @@ public sealed class DeviceTagSuggesterTests
     }
 
     [Fact]
+    public void Suggest_TreatsTagsCaseInsensitively_LikeTheValidator()
+    {
+        Assert.Equal("K3", DeviceTagSuggester.Suggest(PartCategory.Relay, ["k1", " K2 "]));
+    }
+
+    [Fact]
     public void Suggest_DoesNotConfuseALongerPrefixThatStartsWithTheSameLetter()
     {
         string[] tags = ["G1", "GP5"];

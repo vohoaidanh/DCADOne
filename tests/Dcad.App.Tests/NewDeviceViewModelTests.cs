@@ -146,6 +146,21 @@ public sealed class NewDeviceViewModelTests
     }
 
     [Fact]
+    public void Create_WithATagThatDiffersOnlyInCase_IsTreatedAsTaken()
+    {
+        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id });
+        var dialog = NewDialog(store);
+        SelectPart(dialog, TestParts.Lamp.Id);
+        dialog.Tag = "e1";
+
+        dialog.CreateCommand.Execute(null);
+
+        Assert.Single(store.Current.Devices);
+        Assert.Contains("e1", dialog.Error, StringComparison.Ordinal);
+        Assert.Contains("already used", dialog.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TemporaryTwoPinPart_CreatesAGenericTwoPinDevice_WithoutAPinCount()
     {
         var store = NewStore();

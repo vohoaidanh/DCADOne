@@ -162,6 +162,19 @@ public sealed class DeviceGridViewModelTests
     }
 
     [Fact]
+    public void EditingParent_MatchesTheTagCaseInsensitively()
+    {
+        var session = NewSession();
+        var relay = NewDevice("K2", TestParts.Relay.Id);
+        session.Store = NewStoreWithDevices(relay, NewDevice("E1", TestParts.Lamp.Id));
+        var grid = new DeviceGridViewModel(session);
+
+        grid.Rows.Single(r => r.Tag == "E1").Parent = "k2";
+
+        Assert.Equal(relay.Id, session.Store!.Current.Devices.Values.Single(d => d.Tag == "E1").ParentId);
+    }
+
+    [Fact]
     public void EditingParent_WithAnUnknownTag_IsRejected()
     {
         var session = NewSession();
