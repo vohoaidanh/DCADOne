@@ -128,3 +128,17 @@ is never overwritten), offers the project's `Locations`, and runs one `AddDevice
 per port). Opened by Device > New Device... and the `NEWDEVICE`/`ND` command (both via
 `MainWindowViewModel.NewDeviceCommand`, enabled only with a project open) through
 `Services.INewDeviceDialogService` (`Views.NewDeviceDialog`).
+Schematic editing (M5-T7): `ViewModels.SheetEditorViewModel` (one per open sheet tab, `Views.SheetView`)
+wraps the Canvas tools over the session's `DocumentStore` - each tool command is one undo step, rejected
+commands are reported on the command line, never thrown. `MainWindowViewModel` implements
+`Commands.ISchematicHost` (`ActiveSheet`, `OpenSheet`, NEWSHEET, Delete key) and opens sheet tabs via
+`DcadDockFactory.AddSheetDocument`; `ProjectTreeViewModel`/`Views.ProjectPaneView` list sheets (double-click
+opens) and devices (double-click places). Commands: SELECT, WIRE, OFFSHEET/O (ends the drawn wire off-sheet at
+the pointer, other end typed as TAG.PORT.PIN), PD (`PD K1 coil` picks a symbol), MOVE, ROTATE, MIRROR
+(`Core.Commands.Sheets.MirrorSymbols`), DELETE (asks whether to delete the devices too), SPLICE/SP
+(`Schematic.InsertSpliceTool`: splits a wire drawn once on this sheet, one `Transaction`), LABEL, TEXT, ZOOM E;
+COPY/RENUMBER/DRC still report "not available yet". A wire landing on a pin that already has one asks
+[S]plice/[A]llow/[C]ancel through `CommandLineViewModel.Ask`. New wires take `Schematic.WireDefaults` (next
+free number, part-recommended CSA else the last used). Status bar: GRID(F7) = grid snap, SNAP(F3) = object
+snap, ORTHO(F8) = constrain moves/vertices; wires are always orthogonally auto-routed. `HeadlampScenarioTests`
+rebuilds samples/headlamp.dcad's devices, 14 wires and nets through the view models only.
