@@ -147,4 +147,15 @@
   <data name="RecoveryRecover" xml:space="preserve"><value>Khôi phục</value></data>
   <data name="RecoveryDiscard" xml:space="preserve"><value>Bỏ</value></data>
   <data name="RecoveryLater" xml:space="preserve"><value>Để sau</value></data>
+  <data name="ViewSheetTitle" xml:space="preserve"><value>Trang</value></data>
+  <data name="DocumentWiresTitle" xml:space="preserve"><value>Dây</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="SettingsGeneralTitle" xml:space="preserve"><value>Chung</value></data>
+  <data name="SettingsClose" xml:space="preserve"><value>Đóng</value></data>
+  <data name="SettingsAutosaveMinutes" xml:space="preserve"><value>Tự động lưu mỗi (phút, 0 = tắt)</value></data>
+  <data name="SettingsUndoLimit" xml:space="preserve"><value>Số bước hoàn tác</value></data>
+  <data name="SettingsAppliesLater" xml:space="preserve"><value>Khoảng tự động lưu áp dụng từ lần khởi động sau; số bước hoàn tác áp dụng cho dự án mở tiếp theo.</value></data>
+  <data name="MenuEditSettings" xml:space="preserve"><value>Cài đặt...</value></data>
+  <data name="MenuViewViews" xml:space="preserve"><value>Khung xem</value></data>
+  <data name="MenuTools" xml:space="preserve"><value>Công cụ</value></data>
 </root>

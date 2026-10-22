@@ -45,7 +45,7 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
 M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21, M5-T7
-Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync, M5-T10 DRC panel, M5-T11 Cross-sheet wiring, M5-T12 Autosave & recovery done 2026-10-22**); next: M5-T13 UI contribution interfaces.
+Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync, M5-T10 DRC panel, M5-T11 Cross-sheet wiring, M5-T12 Autosave & recovery, M5-T13 UI contribution interfaces done 2026-10-22 - M5 complete**); next: M6 Tables and outputs.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -190,3 +190,16 @@ Discard, or leaving a clean project deletes the autosave; `RecoverAfterCrashAsyn
 autosaved state as unsaved changes. `AppSettings.UndoLimit` (default 200) sizes each `DocumentStore`
 (no settings page yet - M5-T13 `ISettingsPage`). `AutosaveRecoveryTests` kills a real child process
 (the test exe re-run with xUnit's own `-method` filter) after it autosaved, then recovers.
+Plugins & UI contributions (M5-T13): `Dcad.Sdk.Plugins` (`IDcadPlugin`, `IPluginRegistry`,
+`PluginRegistry.Build` - stage-1 static registration, duplicate ids throw) and `Dcad.Sdk.Ui`
+(`IUiHost`/`IUiSelection`, `ICommandContribution`, `IViewContribution`, `IPanelContribution`,
+`ISettingsPage`, `IPropertyEditorContribution`; content is `object` - an Avalonia control in the app; the
+Sdk stays Avalonia-free). `MainWindowViewModel(..., plugins:)` builds the registry from
+`Plugins.BuiltInUiPlugin` (views `dcad.sheet` per sheet, `dcad.devices` open on start, `dcad.wires`
+read-only `WireListViewModel`, General settings page = autosave minutes + undo limit), `BasicDrcPlugin`
+(DrcBasic; the DRC panel runs `Plugins.DrcRules`) and the given plugins. Views open via `OpenView(id, key)`
+(dock ids `View:<id>`, sheets `Sheet:<guid>`), View > Views and Tools menus list contributions, panels dock
+beside the built-in pane of their `Placement` (dock id `Panel:<id>`), contributed commands go through
+`CommandLineViewModel.RegisterContributions` (`IArgumentCommandSession` gets the typed arguments),
+property editors appear under the Properties sections, Edit > Settings shows every page.
+`SamplePluginTests` is the done-when: a test-only plugin adds a view, panel, command, page, editor.

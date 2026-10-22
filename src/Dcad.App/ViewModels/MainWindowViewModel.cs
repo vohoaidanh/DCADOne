@@ -10,6 +10,7 @@ using Dcad.App.Commands;
 using Dcad.App.Docking;
 using Dcad.App.Localization;
 using Dcad.App.Parts;
+using Dcad.App.Plugins;
 using Dcad.App.Schematic;
 using Dcad.App.Selection;
 using Dcad.App.Services;
@@ -20,6 +21,8 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Plugins.DrcBasic;
+using Dcad.Sdk.Plugins;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 
@@ -33,12 +36,15 @@ namespace Dcad.App.ViewModels;
 public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHost
 {
     private const string SheetDocumentPrefix = "Sheet:";
+    private const string ViewDocumentPrefix = "View:";
 
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
     private readonly INewDeviceDialogService _newDeviceDialogs;
     private readonly IPinPickerDialogService _pinPickerDialogs;
     private PendingOffSheetWire? _pendingWire;
+    private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
+    private readonly UiHost _host;
     private readonly Dictionary<SheetId, (SheetEditorViewModel Editor, IDockable Document)> _openSheets = [];
     private DocumentStore? _sheetsStore;
     private bool _initializing = true;
@@ -91,7 +97,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         IProjectDialogService? projectDialogs = null,
         INewDeviceDialogService? newDeviceDialogs = null,
         InMemoryPartCatalog? library = null,
-        IPinPickerDialogService? pinPickerDialogs = null)
+        IPinPickerDialogService? pinPickerDialogs = null,
+        IEnumerable<IDcadPlugin>? plugins = null)
     {
         _pinPickerDialogs = pinPickerDialogs ?? new AvaloniaPinPickerDialogService();
         _settingsStore = settingsStore;
@@ -124,13 +131,30 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
         CommandLine = new CommandLineViewModel(Session, this);
         DeviceGrid = new DeviceGridViewModel(Session, Selection);
+        WireList = new WireListViewModel(Session);
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
-        Properties = new PropertiesViewModel(Session, Selection, WireDefaults);
-        Drc = new DrcPanelViewModel(Session, Selection, selection => RevealSelection(selection));
-        _factory = new DcadDockFactory(CommandLine, DeviceGrid, ProjectTree, Properties, Drc);
+
+        // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
+        _host = new UiHost(Session, Selection, message => CommandLine.Report(message), (id, key) => OpenView(id, key));
+        Plugins = PluginRegistry.Build(
+        [
+            new BuiltInUiPlugin(id => _editors.GetValueOrDefault(id), DeviceGrid, WireList, _settingsStore),
+            new BasicDrcPlugin(),
+            .. plugins ?? [],
+        ]);
+        CommandLine.RegisterContributions(Plugins.Commands, _host);
+        Properties = new PropertiesViewModel(Session, Selection, WireDefaults, Plugins.PropertyEditors, _host);
+        Drc = new DrcPanelViewModel(Session, Selection, selection => RevealSelection(selection), Plugins.DrcRules);
+        _factory = new DcadDockFactory(CommandLine, ProjectTree, Properties, Drc, [.. Plugins.Panels], _host);
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
+        ViewMenuItems = [.. Plugins.Views.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
+        ToolsMenuItems = [.. Plugins.Commands.Where(c => c.MenuHeader is not null).Select(c => new ContributionMenuItem(c.MenuHeader!, c.Name))];
+        foreach (var view in Plugins.Views.Where(v => v.OpenOnStart && !v.IsPerItem))
+        {
+            OpenView(view.Id, key: null, activate: false);
+        }
 
         // The dock's own chrome (e.g. the 'X' on a tool's tab) can hide/close/restore a pane
         // directly, bypassing the Is...PaneVisible setters below; these keep that in sync instead
@@ -172,6 +196,71 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     public PropertiesViewModel Properties { get; }
 
     public DrcPanelViewModel Drc { get; }
+
+    public WireListViewModel WireList { get; }
+
+    /// <summary>Every registered contribution: the built-in UI, the basic DRC and the plugins passed in (M5-T13).</summary>
+    public PluginRegistry Plugins { get; }
+
+    /// <summary>View menu: the single-instance registered views (Devices, Wires, plugin views).</summary>
+    public IReadOnlyList<ContributionMenuItem> ViewMenuItems { get; }
+
+    /// <summary>Tools menu: registered commands that asked for a menu item.</summary>
+    public IReadOnlyList<ContributionMenuItem> ToolsMenuItems { get; }
+
+    public bool HasToolsMenuItems => ToolsMenuItems.Count > 0;
+
+    /// <summary>Opens (or activates) a registered view; sheets (the per-item "dcad.sheet" view) by their id.</summary>
+    public void OpenView(string viewId, string? key = null) => OpenView(viewId, key, activate: true);
+
+    private void OpenView(string viewId, string? key, bool activate)
+    {
+        ArgumentNullException.ThrowIfNull(viewId);
+        if (Plugins.Views.FirstOrDefault(v => v.Id == viewId) is not { } view)
+        {
+            CommandLine.Report($"No view '{viewId}'.");
+            return;
+        }
+
+        if (view.Id == BuiltInUiPlugin.SheetViewId)
+        {
+            if (Guid.TryParse(key, out var sheet))
+            {
+                OpenSheet(new SheetId(sheet));
+            }
+
+            return;
+        }
+
+        if (view.IsPerItem && key is null)
+        {
+            CommandLine.Report($"View '{viewId}' needs an item to show.");
+            return;
+        }
+
+        var dockId = ViewDocumentPrefix + view.Id + (key is null ? string.Empty : ":" + key);
+        if (_factory.FindDocument(dockId) is { } open)
+        {
+            if (activate)
+            {
+                _factory.Activate(open);
+            }
+
+            return;
+        }
+
+        _factory.AddViewDocument(dockId, view.Title, () => view.CreateContent(_host, key), activate);
+    }
+
+    [RelayCommand]
+    private void OpenViewFromMenu(string viewId) => OpenView(viewId);
+
+    [RelayCommand]
+    private void RunContributedCommand(string name) => CommandLine.Invoke(name);
+
+    /// <summary>The Settings dialog's pages: every registered settings page, created now.</summary>
+    public IReadOnlyList<SettingsPageItem> CreateSettingsPages() =>
+        [.. Plugins.SettingsPages.Select(p => new SettingsPageItem(p.Title, p.CreateContent(_host)))];
 
     /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
     public SelectionModel Selection { get; } = new();
@@ -218,7 +307,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         });
         editor.SheetRemoved += (_, _) => CloseSheet(sheetId);
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
-        var document = _factory.AddSheetDocument(SheetDocumentPrefix + sheetId, editor);
+        _editors[sheetId] = editor;
+        var sheetView = Plugins.Views.Single(v => v.Id == BuiltInUiPlugin.SheetViewId);
+        var document = _factory.AddViewDocument(SheetDocumentPrefix + sheetId, editor.Title, () => sheetView.CreateContent(_host, sheetId.ToString()));
         editor.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SheetEditorViewModel.Title))
@@ -416,6 +507,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             return;
         }
 
+        _editors.Remove(sheetId);
         open.Editor.Dispose();
         if (ReferenceEquals(ActiveSheet, open.Editor))
         {

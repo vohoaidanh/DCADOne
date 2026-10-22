@@ -256,6 +256,28 @@ public static class Strings
 
     public static string RecoveryLater => Get(nameof(RecoveryLater));
 
+    public static string ViewSheetTitle => Get(nameof(ViewSheetTitle));
+
+    public static string DocumentWiresTitle => Get(nameof(DocumentWiresTitle));
+
+    public static string SettingsTitle => Get(nameof(SettingsTitle));
+
+    public static string SettingsGeneralTitle => Get(nameof(SettingsGeneralTitle));
+
+    public static string SettingsClose => Get(nameof(SettingsClose));
+
+    public static string SettingsAutosaveMinutes => Get(nameof(SettingsAutosaveMinutes));
+
+    public static string SettingsUndoLimit => Get(nameof(SettingsUndoLimit));
+
+    public static string SettingsAppliesLater => Get(nameof(SettingsAppliesLater));
+
+    public static string MenuEditSettings => Get(nameof(MenuEditSettings));
+
+    public static string MenuViewViews => Get(nameof(MenuViewViews));
+
+    public static string MenuTools => Get(nameof(MenuTools));
+
     public static string PartColumnMpn => Get(nameof(PartColumnMpn));
 
     public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));

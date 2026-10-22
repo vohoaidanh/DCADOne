@@ -1,0 +1,54 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using Dcad.App.Settings;
+
+namespace Dcad.App.ViewModels;
+
+/// <summary>
+/// The General settings page (docs/07-ui-ux.md section 9): autosave interval and undo limit. Each change is saved at
+/// once (load-then-<c>with</c>, so other settings are kept); the autosave interval applies from the next start, the
+/// undo limit from the next project opened.
+/// </summary>
+public sealed partial class GeneralSettingsViewModel : ObservableObject
+{
+    public const int MaxAutosaveMinutes = 120;
+    public const int MaxUndoLimit = 10_000;
+
+    private readonly AppSettingsStore _settingsStore;
+
+    [ObservableProperty]
+    private decimal? _autosaveMinutes;
+
+    [ObservableProperty]
+    private decimal? _undoLimit;
+
+    public GeneralSettingsViewModel(AppSettingsStore settingsStore)
+    {
+        ArgumentNullException.ThrowIfNull(settingsStore);
+        _settingsStore = settingsStore;
+        var settings = settingsStore.Load();
+        _autosaveMinutes = settings.AutosaveMinutes;
+        _undoLimit = settings.UndoLimit;
+    }
+
+    partial void OnAutosaveMinutesChanged(decimal? value)
+    {
+        if (value is { } minutes)
+        {
+            var clamped = (int)Math.Clamp(minutes, 0, MaxAutosaveMinutes);
+            _settingsStore.Save(_settingsStore.Load() with { AutosaveMinutes = clamped });
+        }
+    }
+
+    partial void OnUndoLimitChanged(decimal? value)
+    {
+        if (value is { } steps)
+        {
+            var clamped = (int)Math.Clamp(steps, 1, MaxUndoLimit);
+            _settingsStore.Save(_settingsStore.Load() with { UndoLimit = clamped });
+        }
+    }
+}

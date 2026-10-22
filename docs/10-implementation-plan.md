@@ -106,7 +106,7 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 
 ---
 
-## M5 — App shell and schematic editing (first usable app)
+## M5 — App shell and schematic editing (first usable app)  ✅ done 2026-10-22
 
 | Task | Deliverables | Done when |
 |---|---|---|
@@ -122,7 +122,7 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 | M5-T10 DRC panel | Run DRC, list issues, click to zoom to entity — done 2026-10-22 (`DrcPanelViewModel`, `DrcPanelTests`) | Works on sample with injected errors |
 | M5-T11 Cross-sheet wiring | Pending off-sheet wire flow and pin picker per [07-ui-ux.md](07-ui-ux.md) §6; multi-instance ground symbols — done 2026-10-22 (`CrossSheetWiringTests`) | Scenario test: wire between two sheets, cross-refs shown on both |
 | M5-T12 Autosave & recovery | Autosave timer to `.autosave/`, crash-recovery prompt, undo limit setting — done 2026-10-22 (`AutosaveRecoveryTests`) | Kill-process test restores autosaved state |
-| M5-T13 UI contribution interfaces | `IViewContribution`, `IPropertyEditorContribution`, `IPanelContribution`, `ISettingsPage`, `ICommandContribution`; Sheet, Devices, Wires views registered through them | A sample test plugin adds a view + panel + command without App changes |
+| M5-T13 UI contribution interfaces | `IViewContribution`, `IPropertyEditorContribution`, `IPanelContribution`, `ISettingsPage`, `ICommandContribution`; Sheet, Devices, Wires views registered through them — done 2026-10-22 (`SamplePluginTests`; Wires view read-only until M6-T1) | A sample test plugin adds a view + panel + command without App changes |
 
 **Exit (alpha 0.1):** a user can draw the headlamp sample, save, reopen, run DRC.
 

@@ -41,6 +41,15 @@ public sealed partial class MainWindow : Window
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
+    /// <summary>Edit > Settings: one tab per registered settings page (M5-T13).</summary>
+    private async void OnSettings(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel viewModel)
+        {
+            await new SettingsDialog(viewModel.CreateSettingsPages()).ShowDialog(this);
+        }
+    }
+
     /// <summary>
     /// Cancels the close, resolves unsaved changes asynchronously, then closes for real if the user
     /// didn't cancel (Window.Closing has no async form, so this is the usual two-step pattern).

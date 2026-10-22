@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.GeneralSettingsView"
+             x:DataType="vm:GeneralSettingsViewModel">
+  <Grid ColumnDefinitions="Auto,160" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8" Margin="12">
+    <TextBlock Grid.Row="0" Text="{x:Static loc:Strings.SettingsAutosaveMinutes}" VerticalAlignment="Center" />
+    <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding AutosaveMinutes}" Minimum="0" Maximum="120" Increment="1" FormatString="0" />
+    <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.SettingsUndoLimit}" VerticalAlignment="Center" />
+    <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding UndoLimit}" Minimum="1" Maximum="10000" Increment="10" FormatString="0" />
+    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{x:Static loc:Strings.SettingsAppliesLater}" Opacity="0.7" TextWrapping="Wrap" />
+  </Grid>
+</UserControl>

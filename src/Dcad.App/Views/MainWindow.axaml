@@ -45,8 +45,19 @@
       <MenuItem Header="{x:Static loc:Strings.MenuEdit}">
         <MenuItem Header="{x:Static loc:Strings.MenuEditUndo}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
         <MenuItem Header="{x:Static loc:Strings.MenuEditRedo}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+        <Separator />
+        <MenuItem Header="{x:Static loc:Strings.MenuEditSettings}" Click="OnSettings" />
       </MenuItem>
       <MenuItem Header="{x:Static loc:Strings.MenuView}">
+        <MenuItem Header="{x:Static loc:Strings.MenuViewViews}" ItemsSource="{Binding ViewMenuItems}">
+          <MenuItem.ItemTemplate>
+            <DataTemplate x:DataType="vm:ContributionMenuItem">
+              <MenuItem Header="{Binding Header}"
+                        Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).OpenViewFromMenuCommand}"
+                        CommandParameter="{Binding Key}" />
+            </DataTemplate>
+          </MenuItem.ItemTemplate>
+        </MenuItem>
         <MenuItem Header="{x:Static loc:Strings.MenuViewTheme}">
           <MenuItem Header="{x:Static loc:Strings.MenuViewThemeLight}" Command="{Binding SetThemeLightCommand}" />
           <MenuItem Header="{x:Static loc:Strings.MenuViewThemeDark}" Command="{Binding SetThemeDarkCommand}" />
@@ -69,6 +80,15 @@
       </MenuItem>
       <MenuItem Header="{x:Static loc:Strings.MenuDevice}">
         <MenuItem Header="{x:Static loc:Strings.MenuDeviceNewDevice}" Command="{Binding NewDeviceCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static loc:Strings.MenuTools}" IsEnabled="{Binding HasToolsMenuItems}" ItemsSource="{Binding ToolsMenuItems}">
+        <MenuItem.ItemTemplate>
+          <DataTemplate x:DataType="vm:ContributionMenuItem">
+            <MenuItem Header="{Binding Header}"
+                      Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).RunContributedCommandCommand}"
+                      CommandParameter="{Binding Key}" />
+          </DataTemplate>
+        </MenuItem.ItemTemplate>
       </MenuItem>
       <MenuItem Header="{x:Static loc:Strings.MenuHelp}" />
     </Menu>

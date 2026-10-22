@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Commands;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
@@ -148,12 +149,29 @@ public sealed partial class CommandLineViewModel : ObservableObject
 
         var session = descriptor.CreateSession();
         ActiveCommandName = descriptor.Name;
+        if (session is IArgumentCommandSession withArgument)
+        {
+            SetPromptState(session, withArgument.Start(argument));
+            return;
+        }
+
         var prompt = session.Start();
         SetPromptState(session, prompt);
 
         if (_activeSession is not null && argument.Length > 0)
         {
             Continue(session, argument);
+        }
+    }
+
+    /// <summary>Registers plugin commands (M5-T13); a name or alias clash with an existing command throws.</summary>
+    public void RegisterContributions(IEnumerable<ICommandContribution> commands, IUiHost host)
+    {
+        ArgumentNullException.ThrowIfNull(commands);
+        ArgumentNullException.ThrowIfNull(host);
+        foreach (var command in commands)
+        {
+            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => new ContributionCommandSession(command, host, Echo)));
         }
     }
 

@@ -147,4 +147,15 @@
   <data name="RecoveryRecover" xml:space="preserve"><value>Recover</value></data>
   <data name="RecoveryDiscard" xml:space="preserve"><value>Discard</value></data>
   <data name="RecoveryLater" xml:space="preserve"><value>Later</value></data>
+  <data name="ViewSheetTitle" xml:space="preserve"><value>Sheet</value></data>
+  <data name="DocumentWiresTitle" xml:space="preserve"><value>Wires</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsGeneralTitle" xml:space="preserve"><value>General</value></data>
+  <data name="SettingsClose" xml:space="preserve"><value>Close</value></data>
+  <data name="SettingsAutosaveMinutes" xml:space="preserve"><value>Autosave every (minutes, 0 = off)</value></data>
+  <data name="SettingsUndoLimit" xml:space="preserve"><value>Undo steps</value></data>
+  <data name="SettingsAppliesLater" xml:space="preserve"><value>The autosave interval applies from the next start; the undo limit to the next project opened.</value></data>
+  <data name="MenuEditSettings" xml:space="preserve"><value>Settings...</value></data>
+  <data name="MenuViewViews" xml:space="preserve"><value>Views</value></data>
+  <data name="MenuTools" xml:space="preserve"><value>Tools</value></data>
 </root>

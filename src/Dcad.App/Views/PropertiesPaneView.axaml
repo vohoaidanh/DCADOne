@@ -16,6 +16,7 @@
                IsVisible="{Binding IsEmpty}"
                Opacity="0.6" />
     <ScrollViewer>
+      <StackPanel>
       <ItemsControl ItemsSource="{Binding Sections}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PropertySection">
@@ -46,6 +47,18 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <!-- Contributed property editors (M5-T13), for the selections they apply to. -->
+      <ItemsControl ItemsSource="{Binding Editors}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ContributedEditor">
+            <StackPanel Margin="0,0,0,8" Spacing="2">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,2" />
+              <ContentControl Content="{Binding Content}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      </StackPanel>
     </ScrollViewer>
   </DockPanel>
 </UserControl>

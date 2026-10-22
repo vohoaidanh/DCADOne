@@ -15,6 +15,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
@@ -35,14 +36,25 @@ public sealed partial class PropertiesViewModel : ObservableObject
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
     private readonly WireDefaults? _wireDefaults;
+    private readonly IReadOnlyList<IPropertyEditorContribution> _editors;
+    private readonly IUiHost? _host;
     private DocumentStore? _attachedStore;
 
     [ObservableProperty]
     private string? _error;
 
     /// <param name="wireDefaults">Updated with the CSA/color last set on a wire, the "last used" values new wires take.</param>
-    public PropertiesViewModel(ProjectSessionViewModel session, SelectionModel selection, WireDefaults? wireDefaults = null)
+    /// <param name="editors">Contributed property editors (M5-T13), shown below the built-in fields when they apply.</param>
+    /// <param name="host">What the contributed editors are given; required with <paramref name="editors"/>.</param>
+    public PropertiesViewModel(
+        ProjectSessionViewModel session,
+        SelectionModel selection,
+        WireDefaults? wireDefaults = null,
+        IEnumerable<IPropertyEditorContribution>? editors = null,
+        IUiHost? host = null)
     {
+        _editors = editors?.ToList() ?? [];
+        _host = host;
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(selection);
         _session = session;
@@ -55,7 +67,9 @@ public sealed partial class PropertiesViewModel : ObservableObject
 
     public ObservableCollection<PropertySection> Sections { get; } = [];
 
-    public bool IsEmpty => Sections.Count == 0;
+    public ObservableCollection<ContributedEditor> Editors { get; } = [];
+
+    public bool IsEmpty => Sections.Count == 0 && Editors.Count == 0;
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -130,6 +144,15 @@ public sealed partial class PropertiesViewModel : ObservableObject
             }
 
             RefreshValues();
+        }
+
+        Editors.Clear();
+        if (_host is { } host && _attachedStore is not null)
+        {
+            foreach (var editor in _editors.Where(e => e.AppliesTo(host.Selection)))
+            {
+                Editors.Add(new ContributedEditor(editor.Title, editor.CreateContent(host)));
+            }
         }
 
         OnPropertyChanged(nameof(IsEmpty));

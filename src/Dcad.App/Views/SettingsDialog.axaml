@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dcad.App.ViewModels"
+        xmlns:loc="using:Dcad.App.Localization"
+        x:Class="Dcad.App.Views.SettingsDialog"
+        Title="{x:Static loc:Strings.SettingsTitle}"
+        Width="560" Height="400"
+        MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,12,0,0"
+            Content="{x:Static loc:Strings.SettingsClose}" Click="OnClose" IsDefault="True" IsCancel="True" />
+    <TabControl x:Name="Pages">
+      <TabControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:SettingsPageItem">
+          <TextBlock Text="{Binding Title}" />
+        </DataTemplate>
+      </TabControl.ItemTemplate>
+      <TabControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:SettingsPageItem">
+          <ContentControl Content="{Binding Content}" />
+        </DataTemplate>
+      </TabControl.ContentTemplate>
+    </TabControl>
+  </DockPanel>
+</Window>

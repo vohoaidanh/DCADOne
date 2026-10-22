@@ -30,7 +30,7 @@ public sealed class MainWindowSmokeTests
 
             Assert.Equal("dcad", window.Title);
             var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
-            Assert.Equal(6, menu.Items.Count); // File, Edit, View, Insert, Device, Help
+            Assert.Equal(7, menu.Items.Count); // File, Edit, View, Insert, Device, Tools, Help
         }
         finally
         {
@@ -52,7 +52,7 @@ public sealed class MainWindowSmokeTests
             Assert.Equal(6, fileHeaders.Count); // New, Open, Save, Save As, Recent, Exit (plus a separator, not a MenuItem)
 
             var editMenu = Assert.IsType<MenuItem>(menu.Items[1]);
-            Assert.Equal(2, editMenu.Items.Count); // Undo, Redo
+            Assert.Equal(3, editMenu.Items.OfType<MenuItem>().Count()); // Undo, Redo, Settings
         }
         finally
         {

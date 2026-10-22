@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Dcad.App.Localization;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
+using Dcad.Sdk.Ui;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
@@ -15,14 +16,20 @@ using Dock.Model.Core;
 namespace Dcad.App.Docking;
 
 /// <summary>Builds the default dock layout of the main window: project tree, document tabs,
-/// properties, command line and messages panels (M5-T2/T4).</summary>
+/// properties, command line and messages panels (M5-T2/T4), plus the panels plugins contribute
+/// (M5-T13), each beside the built-in panel at its <see cref="IPanelContribution.Placement"/>.
+/// Document tabs - sheets, the Devices grid, any registered view - are added with <see cref="AddViewDocument"/>.</summary>
 internal sealed class DcadDockFactory(
     CommandLineViewModel commandLine,
-    DeviceGridViewModel deviceGrid,
     ProjectTreeViewModel projectTree,
     PropertiesViewModel properties,
-    DrcPanelViewModel drc) : Factory
+    DrcPanelViewModel drc,
+    IReadOnlyList<IPanelContribution> panels,
+    IUiHost host) : Factory
 {
+    /// <summary>Dock id prefix of a contributed panel's tool.</summary>
+    public const string PanelPrefix = "Panel:";
+
     private readonly Dictionary<string, IDockable> _panes = [];
     private DocumentDock? _documents;
 
@@ -35,21 +42,29 @@ internal sealed class DcadDockFactory(
     /// </summary>
     public IDockable? GetPane(string id) => _panes.GetValueOrDefault(id);
 
-    /// <summary>Adds a sheet tab (M5-T7) hosting a <see cref="SheetView"/> for <paramref name="editor"/> and makes it the active document.</summary>
-    public IDockable AddSheetDocument(string id, SheetEditorViewModel editor)
+    /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told otherwise, activates it.</summary>
+    public IDockable AddViewDocument(string id, string title, Func<object> content, bool activate = true)
     {
+        ArgumentNullException.ThrowIfNull(content);
         var documents = _documents ?? throw new InvalidOperationException("CreateLayout must run first.");
         var document = new Document
         {
             Id = id,
-            Title = editor.Title,
+            Title = title,
             CanClose = true,
-            Content = (Func<IServiceProvider, object>)(_ => new SheetView { DataContext = editor }),
+            Content = (Func<IServiceProvider, object>)(_ => content()),
         };
         AddDockable(documents, document);
-        Activate(document);
+        if (activate)
+        {
+            Activate(document);
+        }
+
         return document;
     }
+
+    /// <summary>The open document tab with this dock id, or null.</summary>
+    public IDockable? FindDocument(string id) => _documents?.VisibleDockables?.FirstOrDefault(d => d.Id == id);
 
     public void Activate(IDockable document)
     {
@@ -70,19 +85,12 @@ internal sealed class DcadDockFactory(
             Content = Placeholder(Strings.DocumentWelcomeTitle, Strings.DocumentWelcomeBody),
         };
 
-        var devices = new Document
-        {
-            Id = "Devices",
-            Title = Strings.DocumentDevicesTitle,
-            Content = (Func<IServiceProvider, object>)(_ => new DeviceGridView { DataContext = deviceGrid }),
-        };
-
         var documents = new DocumentDock
         {
             Id = "Documents",
             Title = "Documents",
             IsCollapsable = false,
-            VisibleDockables = CreateList<IDockable>(welcome, devices),
+            VisibleDockables = CreateList<IDockable>(welcome),
             ActiveDockable = welcome,
         };
         _documents = documents;
@@ -94,7 +102,7 @@ internal sealed class DcadDockFactory(
             VisibleDockables = CreateList<IDockable>(
                 CommandPane(),
                 new ProportionalDockSplitter(),
-                ToolPane("MessagesPane", Strings.PanelMessagesTitle, Strings.PanelMessagesBody, Alignment.Bottom, 0.5,
+                ToolPane("MessagesPane", Strings.PanelMessagesTitle, Strings.PanelMessagesBody, Alignment.Bottom, 0.5, PanelPlacement.Bottom,
                     _ => new DrcPaneView { DataContext = drc })),
         };
 
@@ -108,12 +116,12 @@ internal sealed class DcadDockFactory(
                     Id = "UpperLayout",
                     Orientation = Dock.Model.Core.Orientation.Horizontal,
                     VisibleDockables = CreateList<IDockable>(
-                        ToolPane("ProjectPane", Strings.PanelProjectTitle, Strings.PanelProjectBody, Alignment.Left, 0.2,
+                        ToolPane("ProjectPane", Strings.PanelProjectTitle, Strings.PanelProjectBody, Alignment.Left, 0.2, PanelPlacement.Left,
                             _ => new ProjectPaneView { DataContext = projectTree }),
                         new ProportionalDockSplitter(),
                         documents,
                         new ProportionalDockSplitter(),
-                        ToolPane("PropertiesPane", Strings.PanelPropertiesTitle, Strings.PanelPropertiesBody, Alignment.Right, 0.2,
+                        ToolPane("PropertiesPane", Strings.PanelPropertiesTitle, Strings.PanelPropertiesBody, Alignment.Right, 0.2, PanelPlacement.Right,
                             _ => new PropertiesPaneView { DataContext = properties })),
                     ActiveDockable = documents,
                 },
@@ -130,7 +138,8 @@ internal sealed class DcadDockFactory(
         return root;
     }
 
-    private ToolDock ToolPane(string id, string title, string body, Alignment alignment, double proportion, Func<IServiceProvider, object>? content = null)
+    /// <summary>A tool pane: its built-in tool first, then the contributed panels placed there.</summary>
+    private ToolDock ToolPane(string id, string title, string body, Alignment alignment, double proportion, PanelPlacement placement, Func<IServiceProvider, object>? content = null)
     {
         var tool = new Tool
         {
@@ -139,13 +148,21 @@ internal sealed class DcadDockFactory(
             Content = content ?? Placeholder(title, body),
         };
 
+        var tools = new List<IDockable> { tool };
+        tools.AddRange(panels.Where(p => p.Placement == placement).Select(p => new Tool
+        {
+            Id = PanelPrefix + p.Id,
+            Title = p.Title,
+            Content = (Func<IServiceProvider, object>)(_ => p.CreateContent(host)),
+        }));
+
         var toolDock = new ToolDock
         {
             Id = id,
             Title = title,
             Alignment = alignment,
             Proportion = proportion,
-            VisibleDockables = CreateList<IDockable>(tool),
+            VisibleDockables = CreateList(tools.ToArray()),
             ActiveDockable = tool,
         };
         _panes[id] = toolDock;

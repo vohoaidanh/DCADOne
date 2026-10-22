@@ -36,8 +36,7 @@ public sealed record DrcIssueItem(DrcIssue Issue)
 }
 
 /// <summary>
-/// The DRC panel (M5-T10): runs the design rules (<see cref="BasicDrcRules"/> - the plugin host that would add
-/// more is M9) on the open project, lists the issues by severity, and shows an issue's subjects - devices and
+/// The DRC panel (M5-T10): runs the registered design rules (<see cref="BasicDrcPlugin"/> and any plugin's) on the open project, lists the issues by severity, and shows an issue's subjects - devices and
 /// wires, from the rules' "device:{id}..." / "wire:{id}" subject strings - by making them the shared selection
 /// and asking the shell to reveal them (open the sheet they are drawn on and zoom to them). DRC results are
 /// derived data: never stored, and marked <see cref="IsStale"/> as soon as the document changes.
@@ -49,6 +48,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
     private readonly Action<SelectionSet>? _reveal;
+    private readonly IReadOnlyList<IDrcRule> _rules;
     private DocumentStore? _attachedStore;
 
     [ObservableProperty]
@@ -61,8 +61,10 @@ public sealed partial class DrcPanelViewModel : ObservableObject
     private string? _notice;
 
     /// <param name="reveal">Opens the sheet showing the given selection and zooms to it (the shell); null where there is no UI.</param>
-    public DrcPanelViewModel(ProjectSessionViewModel session, SelectionModel selection, Action<SelectionSet>? reveal = null)
+    /// <param name="rules">The registered rules (plugins, M5-T13); the basic rules when null.</param>
+    public DrcPanelViewModel(ProjectSessionViewModel session, SelectionModel selection, Action<SelectionSet>? reveal = null, IEnumerable<IDrcRule>? rules = null)
     {
+        _rules = rules?.ToList() ?? [.. BasicDrcRules.All];
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(selection);
         _session = session;
@@ -92,7 +94,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
 
         var document = store.Current;
         var catalog = store.Context.Parts;
-        var issues = DrcRunner.Run(new DrcContext(document, DerivedModel.For(document, catalog), catalog), BasicDrcRules.All);
+        var issues = DrcRunner.Run(new DrcContext(document, DerivedModel.For(document, catalog), catalog), _rules);
         foreach (var issue in issues.OrderByDescending(i => i.Severity))
         {
             Issues.Add(new DrcIssueItem(issue));

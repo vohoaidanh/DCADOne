@@ -1,0 +1,85 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+namespace Dcad.Sdk.Ui;
+
+// UI contribution points (docs/15-extensibility.md section 2, M5-T13). The SDK stays UI-framework neutral: content is
+// returned as an object that the host places in its UI - in the desktop app an Avalonia control (a plugin with
+// desktop UI references Avalonia itself) - and is created lazily, when the view/panel/page is first shown.
+
+/// <summary>A command for the command line (and optionally the Tools menu), docs/07-ui-ux.md section 4.</summary>
+public interface ICommandContribution
+{
+    /// <summary>Upper-case command name, e.g. "HELLO"; names and aliases are unique across the app.</summary>
+    string Name { get; }
+
+    IReadOnlyList<string> Aliases { get; }
+
+    /// <summary>Asked when the command is started without arguments; null = run at once with no arguments.</summary>
+    string? Prompt { get; }
+
+    /// <summary>A Tools menu item running the command; null = command line only.</summary>
+    string? MenuHeader { get; }
+
+    /// <summary>Runs the command; <paramref name="arguments"/> is the text typed after the name or at the prompt. Returns feedback for the command line, or null.</summary>
+    string? Execute(IUiHost host, string arguments);
+}
+
+/// <summary>A document type shown as a tab (sheet, devices grid, wire list, a plugin's diagram...).</summary>
+public interface IViewContribution
+{
+    string Id { get; }
+
+    string Title { get; }
+
+    /// <summary>Single-instance views open from the View menu and take a null key; per-item views (one tab per sheet) are opened by the host with the item's key.</summary>
+    bool IsPerItem { get; }
+
+    /// <summary>Opened when the app starts (e.g. the Devices grid).</summary>
+    bool OpenOnStart { get; }
+
+    object CreateContent(IUiHost host, string? key);
+}
+
+public enum PanelPlacement
+{
+    Left,
+    Right,
+    Bottom,
+}
+
+/// <summary>A dock panel (tool window), added beside the built-in panels at <see cref="Placement"/>.</summary>
+public interface IPanelContribution
+{
+    string Id { get; }
+
+    string Title { get; }
+
+    PanelPlacement Placement { get; }
+
+    object CreateContent(IUiHost host);
+}
+
+/// <summary>A page of the Settings dialog.</summary>
+public interface ISettingsPage
+{
+    string Id { get; }
+
+    string Title { get; }
+
+    object CreateContent(IUiHost host);
+}
+
+/// <summary>An editor shown in the Properties panel below the built-in fields, for selections it applies to.</summary>
+public interface IPropertyEditorContribution
+{
+    string Id { get; }
+
+    string Title { get; }
+
+    bool AppliesTo(IUiSelection selection);
+
+    /// <summary>Created each time the selection changes to one this editor applies to.</summary>
+    object CreateContent(IUiHost host);
+}
