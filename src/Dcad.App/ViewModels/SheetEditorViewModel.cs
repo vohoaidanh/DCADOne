@@ -165,18 +165,27 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// DELETE: removes the selected symbols (and, with <paramref name="withDevices"/>, their devices
-    /// entirely - every symbol, wire and connector of them) and the selected wires, as one undo step.
+    /// entirely - every symbol, wire and connector of them), the selected wires, labels and texts, as one undo step.
     /// </summary>
     public bool DeleteSelection(bool withDevices)
     {
         var symbols = SelectedSymbols;
         var wires = SelectedWires;
-        if (Sheet is not { } sheet || (symbols.Count == 0 && wires.Count == 0))
+        if (Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var labels = State.Selected.Where(o => o.Kind == RenderOwnerKind.SignalLabel).Select(o => new SignalLabelId(o.Id)).Where(sheet.Labels.ContainsKey).ToList();
+        var texts = State.Selected.Where(o => o.Kind == RenderOwnerKind.TextNote).Select(o => new TextNoteId(o.Id)).Where(sheet.Texts.ContainsKey).ToList();
+        if (symbols.Count == 0 && wires.Count == 0 && labels.Count == 0 && texts.Count == 0)
         {
             return false;
         }
 
         var commands = new List<IDocumentCommand>();
+        commands.AddRange(labels.Select(l => new RemoveLabel(SheetId, l)));
+        commands.AddRange(texts.Select(t => new RemoveText(SheetId, t)));
         var devices = symbols.Select(s => sheet.Symbols[s].DeviceId).Distinct().ToList();
         if (withDevices)
         {
@@ -511,9 +520,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts);
         Title = string.IsNullOrWhiteSpace(sheet.Title) ? $"Sheet {sheet.Number}" : $"{sheet.Number} {sheet.Title}";
 
+        // Dropping what no longer exists is not a new pick: the shared selection prunes itself, so this must not
+        // republish (that would replace another view's selection with what is left on this sheet).
         var owners = Scene.Items.Select(i => i.Owner).ToHashSet();
         if (State.Selected.RemoveWhere(o => !owners.Contains(o)) > 0)
         {
+            _publishedSelection = [.. State.Selected];
             State.NotifyChanged();
         }
     }

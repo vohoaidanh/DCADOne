@@ -147,7 +147,11 @@ Selection (M5-T9): `Selection.SelectionModel` (owned by `MainWindowViewModel.Sel
 origin and mirrors every other origin's change (never its own, so no feedback): a canvas highlights every
 symbol of a selected device and every selected wire drawn on it; the Devices grid selects rows
 (`DeviceGridView` code-behind moves rows only); the Project panel shows a single device or sheet. The
-selection is pruned on every document change and cleared when the project changes.
+selection follows the open store (`SelectionModel.Attach`): pruned there on every document change and
+cleared when the project changes; a canvas dropping deleted owners from its own selection does NOT
+republish (that would overwrite another view's selection). Device grid tag edits/pastes run
+`RenameDeviceTag` (connector tags follow), like the Properties panel; Properties CSA/color edits update
+`WireDefaults`' last-used values; DELETE also removes selected labels and texts.
 Properties (M5-T8): `ViewModels.PropertiesViewModel` builds one `PropertySection` per selected kind
 (device, symbol, wire; sheet only when nothing else is selected) of `PropertyFieldViewModel`s (text or
 choice). Multi-select shows a common value or "(varies)" (a mixed field left empty changes nothing);

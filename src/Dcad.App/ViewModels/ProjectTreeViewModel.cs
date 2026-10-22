@@ -149,6 +149,12 @@ public sealed partial class ProjectTreeViewModel : ObservableObject
         Replace(Devices, document?.Devices.Values
             .OrderBy(d => d.Tag, StringComparer.Ordinal)
             .Select(d => new DeviceItem(d.Id, string.IsNullOrWhiteSpace(d.Description) ? d.Tag : $"{d.Tag}  {d.Description}")) ?? []);
+
+        // Replacing the items drops the list boxes' selection; show the shared one again.
+        if (_selection is not null)
+        {
+            Mirror(_selection.Current);
+        }
     }
 
     private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)

@@ -120,7 +120,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         CommandLine = new CommandLineViewModel(Session, this);
         DeviceGrid = new DeviceGridViewModel(Session, Selection);
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
-        Properties = new PropertiesViewModel(Session, Selection);
+        Properties = new PropertiesViewModel(Session, Selection, WireDefaults);
         _factory = new DcadDockFactory(CommandLine, DeviceGrid, ProjectTree, Properties);
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
@@ -263,7 +263,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             CloseSheet(sheetId);
         }
 
-        Selection.Clear();
+        Selection.Attach(Session.Store);
 
         _sheetsStore = Session.Store;
         if (Session.Store?.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault() is { } first)

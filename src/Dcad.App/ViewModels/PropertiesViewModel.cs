@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.App.Localization;
+using Dcad.App.Schematic;
 using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
@@ -33,17 +34,20 @@ public sealed partial class PropertiesViewModel : ObservableObject
 
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
+    private readonly WireDefaults? _wireDefaults;
     private DocumentStore? _attachedStore;
 
     [ObservableProperty]
     private string? _error;
 
-    public PropertiesViewModel(ProjectSessionViewModel session, SelectionModel selection)
+    /// <param name="wireDefaults">Updated with the CSA/color last set on a wire, the "last used" values new wires take.</param>
+    public PropertiesViewModel(ProjectSessionViewModel session, SelectionModel selection, WireDefaults? wireDefaults = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(selection);
         _session = session;
         _selection = selection;
+        _wireDefaults = wireDefaults;
         _session.PropertyChanged += OnSessionPropertyChanged;
         _selection.Changed += (_, _) => Rebuild();
         Attach(_session.Store);
@@ -77,16 +81,9 @@ public sealed partial class PropertiesViewModel : ObservableObject
         Rebuild();
     }
 
-    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
-    {
-        // Entities may be gone; a shrunken selection rebuilds the sections, otherwise the values are re-read.
-        var before = _selection.Current;
-        _selection.Prune(e.After);
-        if (ReferenceEquals(before, _selection.Current))
-        {
-            RefreshValues();
-        }
-    }
+    // Entities that are gone are pruned by the SelectionModel (which then rebuilds the sections); until then the
+    // fields skip them.
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => RefreshValues();
 
     private void RefreshValues()
     {
@@ -150,6 +147,10 @@ public sealed partial class PropertiesViewModel : ObservableObject
         {
             var result = store.Execute(new Transaction($"Set {field.Label}", edit.Commands));
             Error = result.Succeeded ? null : $"{field.Label}: {string.Join("; ", result.Errors.Select(e => e.Message))}";
+            if (result.Succeeded)
+            {
+                edit.Applied?.Invoke();
+            }
         }
         else
         {
@@ -184,7 +185,9 @@ public sealed partial class PropertiesViewModel : ObservableObject
         return new PropertySection(Title(Strings.PropertiesDevice, ids.Count),
         [
             Field(Strings.DeviceColumnTag, d => Read(d, x => x.Tag),
-                ids.Count == 1 ? (d, v) => v.Trim() == d.Devices[ids[0]].Tag ? PropertyEdit.Of([]) : PropertyEdit.Of([new RenameDeviceTag(ids[0], v)]) : null),
+                ids.Count == 1
+                    ? (d, v) => !d.Devices.TryGetValue(ids[0], out var device) || v.Trim() == device.Tag ? PropertyEdit.Of([]) : PropertyEdit.Of([new RenameDeviceTag(ids[0], v)])
+                    : null),
             Field(Strings.DeviceColumnPart, d => Read(d, x => x.PartId.Value),
                 (d, v) => PartId.TryParse(v.Trim(), out var part)
                     ? Update(d, x => x with { PartId = part })
@@ -244,10 +247,12 @@ public sealed partial class PropertiesViewModel : ObservableObject
             Field(Strings.PropertiesWireTo, d => Read(d, w => Pin(d, w.B))),
             Field(Strings.PropertiesWireCsa, d => Read(d, w => w.CsaMm2.ToString(CultureInfo.InvariantCulture)),
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0
-                    ? Update(d, w => w with { CsaMm2 = csa })
+                    ? Update(d, w => w with { CsaMm2 = csa }) with { Applied = () => SetLastCsa(csa) }
                     : PropertyEdit.Invalid($"'{v}' is not a cross-section in mm² (e.g. 0.5).")),
             Field(Strings.PropertiesWireColor, d => Read(d, w => w.Color),
-                (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid("a wire needs a color.") : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() })),
+                (d, v) => string.IsNullOrWhiteSpace(v)
+                    ? PropertyEdit.Invalid("a wire needs a color.")
+                    : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() }) with { Applied = () => SetLastColor(v.Trim().ToUpperInvariant()) }),
             Field(Strings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
                 (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
             Field(Strings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
@@ -312,6 +317,22 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 (d, v) => d.Sheets.TryGetValue(id, out var sheet) && sheet.Title != v.Trim() ? PropertyEdit.Of([new RenameSheet(id, v.Trim())]) : PropertyEdit.Of([])),
             Field(Strings.PropertiesSheetTemplate, d => Read(d, s => s.TemplateId)),
         ]);
+    }
+
+    private void SetLastCsa(double csa)
+    {
+        if (_wireDefaults is not null)
+        {
+            _wireDefaults.LastCsaMm2 = csa;
+        }
+    }
+
+    private void SetLastColor(string color)
+    {
+        if (_wireDefaults is not null)
+        {
+            _wireDefaults.LastColor = color;
+        }
     }
 
     private static string YesNo(bool value) => value ? Strings.PropertiesYes : Strings.PropertiesNo;

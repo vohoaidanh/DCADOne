@@ -107,6 +107,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject
 
         var errors = new List<string>();
         var commands = new List<IDocumentCommand>();
+        var changedDevices = 0;
         var lines = clipboardText.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         for (var i = 0; i < lines.Length; i++)
         {
@@ -142,7 +143,8 @@ public sealed partial class DeviceGridViewModel : ObservableObject
             }
             else if (draft != original)
             {
-                commands.Add(new UpdateDevice(draft));
+                commands.AddRange(UpdateCommands(original, draft));
+                changedDevices++;
             }
         }
 
@@ -156,7 +158,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject
             return Report([]);
         }
 
-        var result = store.Execute(new Transaction($"Paste {commands.Count} device(s)", commands));
+        var result = store.Execute(new Transaction($"Paste {changedDevices} device(s)", commands));
         return Report(result.Succeeded ? [] : result.Errors.Select(e => e.Message).ToList());
     }
 
@@ -215,7 +217,8 @@ public sealed partial class DeviceGridViewModel : ObservableObject
             return false;
         }
 
-        var result = store.Execute(new UpdateDevice(updated));
+        var commands = UpdateCommands(device, updated).ToList();
+        var result = store.Execute(commands.Count == 1 ? commands[0] : new Transaction($"Edit {device.Tag}", commands));
         if (!result.Succeeded)
         {
             error = string.Join("; ", result.Errors.Select(e => e.Message));
@@ -224,6 +227,26 @@ public sealed partial class DeviceGridViewModel : ObservableObject
 
         error = null;
         return true;
+    }
+
+    /// <summary>
+    /// An edited device as commands: a tag change runs as <see cref="RenameDeviceTag"/> (which also renames the
+    /// connector tags that follow the default "TAG.PORT" pattern), every other change as <see cref="UpdateDevice"/>.
+    /// </summary>
+    internal static IEnumerable<IDocumentCommand> UpdateCommands(Device original, Device updated)
+    {
+        if (updated.Tag == original.Tag)
+        {
+            yield return new UpdateDevice(updated);
+            yield break;
+        }
+
+        if (updated with { Tag = original.Tag } is var rest && rest != original)
+        {
+            yield return new UpdateDevice(rest);
+        }
+
+        yield return new RenameDeviceTag(original.Id, updated.Tag);
     }
 
     private static Device ApplyCell(

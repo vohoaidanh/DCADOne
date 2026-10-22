@@ -91,6 +91,27 @@ public sealed class DeviceGridViewModelTests
     }
 
     [Fact]
+    public void EditingAndPastingTags_AlsoRenameDefaultConnectorTags()
+    {
+        var session = NewSession();
+        var device = NewDevice("E1", TestParts.Lamp.Id) with
+        {
+            HarnessConnectors = Dcad.Core.Collections.ValueDictionary<string, HarnessConnector>.Empty.Add("X1", new HarnessConnector { PortId = "X1", Tag = "E1.X1" }),
+        };
+        session.Store = NewStoreWithDevices(device);
+        var grid = new DeviceGridViewModel(session);
+
+        grid.Rows[0].Tag = "E7";
+        Assert.Equal("E7.X1", session.Store!.Current.Devices[device.Id].HarnessConnectors["X1"].Tag);
+
+        Assert.Empty(grid.PasteRows(0, "E8	Front"));
+        var pasted = session.Store!.Current.Devices[device.Id];
+        Assert.Equal(("E8", "Front", "E8.X1"), (pasted.Tag, pasted.Description, pasted.HarnessConnectors["X1"].Tag));
+        session.Store!.Undo(); // the paste is still one step
+        Assert.Equal("E7", session.Store!.Current.Devices[device.Id].Tag);
+    }
+
+    [Fact]
     public void EditingTag_RetagsTheDevice()
     {
         var session = NewSession();

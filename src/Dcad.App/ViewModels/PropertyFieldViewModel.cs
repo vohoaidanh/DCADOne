@@ -15,6 +15,9 @@ namespace Dcad.App.ViewModels;
 /// </summary>
 public sealed record PropertyEdit(IReadOnlyList<IDocumentCommand> Commands, string? Error)
 {
+    /// <summary>Run after the commands succeeded (e.g. remember a "last used" value).</summary>
+    public Action? Applied { get; init; }
+
     public static PropertyEdit Of(IEnumerable<IDocumentCommand> commands) => new(commands.ToList(), null);
 
     public static PropertyEdit Invalid(string error) => new([], error);

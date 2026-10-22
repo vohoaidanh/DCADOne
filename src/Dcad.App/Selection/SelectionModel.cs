@@ -4,6 +4,7 @@
 
 using System.Collections.Immutable;
 using Dcad.Core;
+using Dcad.Core.Commands;
 using Dcad.Core.Model;
 
 namespace Dcad.App.Selection;
@@ -49,11 +50,33 @@ public sealed record SelectionSet
 /// The selection shared by every view (M5-T9): the Project panel, the Devices grid, every open sheet canvas and
 /// the Properties panel. A view publishes what the user picked with <see cref="Select"/>, naming itself as the
 /// origin, and mirrors every other view's selection from <see cref="Changed"/> - ignoring changes it originated,
-/// so mirroring never feeds back.
+/// so mirroring never feeds back. It follows the open project's <see cref="DocumentStore"/> (<see cref="Attach"/>):
+/// entities that disappear (deleted, undone away) are pruned here, once, rather than by each view.
 /// </summary>
 public sealed class SelectionModel
 {
+    private DocumentStore? _store;
+
     public SelectionSet Current { get; private set; } = SelectionSet.Empty;
+
+    /// <summary>Follows <paramref name="store"/> (the open project, or null): clears the selection and prunes it on every document change.</summary>
+    public void Attach(DocumentStore? store)
+    {
+        if (_store is { } previous)
+        {
+            previous.DocumentChanged -= OnDocumentChanged;
+        }
+
+        _store = store;
+        if (store is not null)
+        {
+            store.DocumentChanged += OnDocumentChanged;
+        }
+
+        Clear();
+    }
+
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => Prune(e.After);
 
     /// <summary>The origin passed to <see cref="Select"/> (null for a programmatic change such as a prune).</summary>
     public event EventHandler<SelectionChangedEventArgs>? Changed;

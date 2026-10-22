@@ -51,6 +51,8 @@ public sealed class SelectionAndPropertiesTests
 
         public required SheetEditorViewModel Editor2 { get; init; }
 
+        public required WireDefaults WireDefaults { get; init; }
+
         public DeviceId E1 { get; init; }
 
         public DeviceId E2 { get; init; }
@@ -74,6 +76,7 @@ public sealed class SelectionAndPropertiesTests
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)) { Store = store };
         var selection = new SelectionModel();
+        selection.Attach(store);
         var (e1, e2) = (DeviceId.New(), DeviceId.New());
         var (s1a, s1b, s2, e2s) = (SymbolInstanceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New());
         var wire = WireId.New();
@@ -102,13 +105,15 @@ public sealed class SelectionAndPropertiesTests
             Assert.True(store.Execute(command).Succeeded, command.Description);
         }
 
+        var wireDefaults = new WireDefaults();
         return new Setup
         {
+            WireDefaults = wireDefaults,
             Store = store,
             Selection = selection,
             Tree = new ProjectTreeViewModel(session, _ => { }, _ => { }, selection),
             Grid = new DeviceGridViewModel(session, selection),
-            Properties = new PropertiesViewModel(session, selection),
+            Properties = new PropertiesViewModel(session, selection, wireDefaults),
             Editor1 = new SheetEditorViewModel(store, sheet1, new WireDefaults(), selection),
             Editor2 = new SheetEditorViewModel(store, sheet2, new WireDefaults(), selection),
             E1 = e1,
@@ -192,6 +197,49 @@ public sealed class SelectionAndPropertiesTests
         Assert.Empty(s.Grid.SelectedRows);
     }
 
+    [Fact]
+    public void RemovingASymbolOfTheSelectedDevice_KeepsTheDeviceSelectedInTheOtherViews()
+    {
+        var s = NewSetup();
+        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+
+        Assert.True(s.Store.Execute(new RemoveSymbol(s.Editor1.SheetId, s.E1SecondOnSheet1)).Succeeded);
+
+        // Sheet 1's own prune is not a new pick: it must not replace the shared selection.
+        Assert.Equal([s.E1], s.Selection.Current.Devices);
+        Assert.Equal([RenderOwner.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
+        Assert.Equal([RenderOwner.Of(s.E1OnSheet1)], s.Editor1.State.Selected);
+    }
+
+    [Fact]
+    public void TheProjectPanel_KeepsShowingTheSelectedDevice_AfterItsLabelChanges()
+    {
+        var s = NewSetup();
+        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+
+        s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription).Value = "Front left";
+
+        Assert.Equal("E1  Front left", s.Tree.SelectedDevice?.Label);
+    }
+
+    [Fact]
+    public void Delete_RemovesSelectedLabelsAndTexts()
+    {
+        var s = NewSetup();
+        var label = new SignalLabel { Id = SignalLabelId.New(), SignalName = "HEADLAMP", Position = new Point2(100, 50), AttachedWireId = s.Wire };
+        var text = new TextNote { Id = TextNoteId.New(), Text = "Note", Position = new Point2(20, 20) };
+        Assert.True(s.Store.Execute(new AddLabel(s.Editor1.SheetId, label)).Succeeded);
+        Assert.True(s.Store.Execute(new AddText(s.Editor1.SheetId, text)).Succeeded);
+        s.Editor1.State.ReplaceSelection([RenderOwner.Of(label.Id), RenderOwner.Of(text.Id)]);
+
+        Assert.True(s.Editor1.DeleteSelection(withDevices: false));
+
+        var sheet = s.Store.Current.Sheets[s.Editor1.SheetId];
+        Assert.Empty(sheet.Labels);
+        Assert.Empty(sheet.Texts);
+        Assert.True(s.Store.Current.Wires.ContainsKey(s.Wire));
+    }
+
     // M5-T8: properties
 
     [Fact]
@@ -262,6 +310,9 @@ public sealed class SelectionAndPropertiesTests
         s.Field(Strings.PropertiesWire, Strings.PropertiesWireColor).Value = "rd";
         Assert.Equal(1.5, s.Store.Current.Wires[s.Wire].CsaMm2);
         Assert.Equal("RD", s.Store.Current.Wires[s.Wire].Color);
+
+        // ...and they become the "last used" values new wires take.
+        Assert.Equal((1.5, "RD"), (s.WireDefaults.LastCsaMm2, s.WireDefaults.LastColor));
     }
 
     [Fact]
