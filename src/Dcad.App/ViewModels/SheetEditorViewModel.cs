@@ -36,6 +36,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private bool _singleShot;
     private bool _ortho;
     private bool _disposed;
+    private Point2 _lastPointer;
 
     [ObservableProperty]
     private Sheet? _sheet;
@@ -181,6 +182,27 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return ok;
     }
 
+    /// <summary>
+    /// OFFSHEET (O): ends the wire being drawn off-sheet at the pointer, connected to <paramref name="otherEnd"/>
+    /// (a pin drawn on another sheet - docs/07-ui-ux.md section 6, option 3); the marker points to the nearer
+    /// sheet edge. The continuation drawing on the other sheet is M5-T11's pending-wire flow.
+    /// </summary>
+    public bool FinishWireOffSheet(PinRef otherEnd)
+    {
+        if (_activeTool is not WireTool { IsRouting: true } wire)
+        {
+            Message?.Invoke(this, "OFFSHEET: start a wire on a pin first.");
+            return false;
+        }
+
+        var at = State.Snap?.WorldPoint ?? _lastPointer;
+        var direction = Template is { } template && at.X < template.WidthMm / 2 ? Direction.Left : Direction.Right;
+        var context = NewContext();
+        wire.FinishOffSheet(context, otherEnd, at, direction);
+        ApplyCommands(context);
+        return context.Commands.Count > 0;
+    }
+
     /// <summary>ZOOM E: fit the whole sheet in the current canvas size.</summary>
     public void ZoomToSheet()
     {
@@ -254,9 +276,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return;
         }
 
+        _lastPointer = worldPoint;
         State.Snap = _snapEngine.Snap(worldPoint, State.Viewport, Scene);
         var context = NewContext();
         action(_activeTool, context);
+        ApplyCommands(context);
+    }
+
+    private void ApplyCommands(ToolContext context)
+    {
         if (context.Commands.Count == 0)
         {
             return;

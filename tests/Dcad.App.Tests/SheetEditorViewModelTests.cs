@@ -266,6 +266,37 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
+    public void OffSheet_EndsTheWireAtThePointer_ConnectedToThePinOnTheOtherSheet()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerMove(new Point2(380, 100));
+
+        Assert.True(s.Editor.FinishWireOffSheet(new PinRef(s.Lamp2, "X1", "1")));
+
+        var wire = Assert.Single(s.Store.Current.Wires.Values);
+        Assert.Equal(new PinRef(s.Lamp2, "X1", "1"), wire.B);
+        var end = Assert.IsType<OffSheetAnchor>(Assert.Single(s.Store.Current.Sheets[Sheet1].WireGraphics.Values).End);
+        Assert.Equal(new Point2(380, 100), end.Position);
+        Assert.Equal(Direction.Right, end.Direction);
+    }
+
+    [Fact]
+    public void OffSheet_WithNoWireInProgress_IsReported()
+    {
+        var s = NewSetup();
+        var messages = new List<string>();
+        s.Editor.Message += (_, m) => messages.Add(m);
+
+        Assert.False(s.Editor.FinishWireOffSheet(new PinRef(s.Lamp2, "X1", "1")));
+
+        Assert.Single(messages);
+        Assert.Empty(s.Store.Current.Wires);
+    }
+
+    [Fact]
     public void ObjectSnapOn_PointerMove_ShowsThePinSnapMarker()
     {
         var s = NewSetup();

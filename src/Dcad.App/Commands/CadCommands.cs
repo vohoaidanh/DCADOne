@@ -98,6 +98,29 @@ public static class CadCommands
             report($"PLACEDEVICE: click to place {device.Tag}.");
         }
 
+        void OffSheet(SheetEditorViewModel sheet, string input)
+        {
+            // "TAG.PORT.PIN", split from the right so a tag may itself contain dots.
+            var pinDot = input.LastIndexOf('.');
+            var portDot = pinDot > 0 ? input.LastIndexOf('.', pinDot - 1) : -1;
+            var document = session.Store?.Current;
+            if (portDot <= 0 || document is null)
+            {
+                report($"OFFSHEET: expected TAG.PORT.PIN, got '{input}'.");
+                return;
+            }
+
+            var tag = input[..portDot];
+            var device = document.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase));
+            if (device is null)
+            {
+                report($"OFFSHEET: no device with tag '{tag}'.");
+                return;
+            }
+
+            sheet.FinishWireOffSheet(new Dcad.Core.PinRef(device.Id, input[(portDot + 1)..pinDot], input[(pinDot + 1)..]));
+        }
+
         CommandDescriptor Delete() => new("DELETE", ["E"], () =>
         {
             SheetEditorViewModel? sheet = null;
@@ -134,6 +157,7 @@ public static class CadCommands
         [
             OnSheet("SELECT", [], s => s.UseSelect()),
             OnSheet("WIRE", ["W"], s => s.UseWire()),
+            Asking("OFFSHEET", ["O"], "Other end (TAG.PORT.PIN):", OffSheet),
             Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
             Immediate("NEWDEVICE", ["ND"], () => WithProject("NEWDEVICE", () => host!.NewDevice())),
             Immediate("NEWSHEET", [], () => WithProject("NEWSHEET", () => host!.NewSheet())),
