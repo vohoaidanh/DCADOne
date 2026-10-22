@@ -37,6 +37,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private bool _ortho;
     private bool _disposed;
     private Point2 _lastPointer;
+    private PendingSecondWire? _pendingSecondWire;
 
     [ObservableProperty]
     private Sheet? _sheet;
@@ -74,6 +75,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>A rejected command or other feedback for the command line / messages panel.</summary>
     public event EventHandler<string>? Message;
+
+    /// <summary>
+    /// A new wire would land on a pin that already has one: the prompt to show; answer with
+    /// <see cref="AnswerSecondWire"/>. Without a subscriber the wire is simply allowed.
+    /// </summary>
+    public event EventHandler<string>? SecondWireQuestion;
 
     public SheetId SheetId { get; }
 
@@ -290,12 +297,125 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var allSucceeded = context.Commands.Aggregate(true, (ok, command) => Execute(command) && ok);
+        var allSucceeded = true;
+        foreach (var command in context.Commands)
+        {
+            if (SecondWireQuestion is not null && command is Transaction transaction && FindSecondWire(transaction) is { } pending)
+            {
+                _pendingSecondWire = pending;
+                allSucceeded = false;
+                SecondWireQuestion.Invoke(this, $"Pin {PinLabel(pending.Pin)} already has wire {pending.Existing.Number}. [S]plice / [A]llow / [C]ancel <A>:");
+                continue;
+            }
+
+            allSucceeded &= Execute(command);
+        }
+
         if (allSucceeded && _singleShot)
         {
             UseSelect();
         }
     }
+
+    /// <summary>
+    /// The answer to <see cref="SecondWireQuestion"/> (docs/07-ui-ux.md section 5, "Second wire on a pin"):
+    /// S = insert a splice into the existing wire next to the pin and land the new wire on its third pin;
+    /// C = drop the new wire; anything else (default A) = allow both wires on the pin (DRC warns, CONN002).
+    /// </summary>
+    public void AnswerSecondWire(string answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        if (_pendingSecondWire is not { } pending)
+        {
+            return;
+        }
+
+        _pendingSecondWire = null;
+        var choice = answer.Trim().ToUpperInvariant();
+        if (choice.StartsWith('C'))
+        {
+            Message?.Invoke(this, "WIRE: cancelled.");
+        }
+        else if (choice.StartsWith('S'))
+        {
+            SpliceIntoExistingWire(pending);
+        }
+        else
+        {
+            Execute(pending.Command);
+        }
+    }
+
+    private PendingSecondWire? FindSecondWire(Transaction transaction)
+    {
+        var addWire = transaction.Commands.OfType<AddWire>().FirstOrDefault();
+        var addGraphic = transaction.Commands.OfType<AddWireGraphic>().FirstOrDefault();
+        if (addWire is null || addGraphic is null)
+        {
+            return null;
+        }
+
+        foreach (var pin in new[] { addWire.Wire.A, addWire.Wire.B })
+        {
+            if (_store.Current.Wires.Values.FirstOrDefault(w => w.A == pin || w.B == pin) is { } existing)
+            {
+                return new PendingSecondWire(transaction, addWire, addGraphic, pin, existing);
+            }
+        }
+
+        return null;
+    }
+
+    private void SpliceIntoExistingWire(PendingSecondWire pending)
+    {
+        var drawn = Scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == RenderOwner.Of(pending.Existing.Id))?.Points;
+        var pinPosition = PinPositionOnThisSheet(pending.Pin);
+        if (drawn is not { Count: >= 2 } || pinPosition is not { } p)
+        {
+            Message?.Invoke(this, $"WIRE: wire {pending.Existing.Number} is not drawn here, so no splice can be placed on it.");
+            return;
+        }
+
+        // Splice in the middle of the existing wire's drawn segment that touches the pin.
+        var atStart = Distance(drawn[0], p) <= Distance(drawn[^1], p);
+        var (a, b) = atStart ? (drawn[0], drawn[1]) : (drawn[^1], drawn[^2]);
+        var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Existing.Id, new Point2((a.X + b.X) / 2, (a.Y + b.Y) / 2), pinCount: 3);
+        if (built.Commands is null)
+        {
+            Message?.Invoke(this, $"WIRE: {built.Error}");
+            return;
+        }
+
+        // The splice's second half takes the next free number, so the new wire takes the one after it.
+        var number = (int.Parse(WireDefaults.NextNumber(_store.Current), System.Globalization.CultureInfo.InvariantCulture) + 1)
+            .ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var spliceEnd = new PinRef(built.SpliceId, "P", "3");
+        var spliceAnchor = new PinGraphicAnchor(built.SymbolId, new LocalPinRef("P", "3"));
+        var startsAtPin = pending.AddWire.Wire.A == pending.Pin;
+        var wire = (startsAtPin ? pending.AddWire.Wire with { A = spliceEnd } : pending.AddWire.Wire with { B = spliceEnd }) with { Number = number };
+        var graphic = startsAtPin ? pending.AddGraphic.Graphic with { Start = spliceAnchor } : pending.AddGraphic.Graphic with { End = spliceAnchor };
+        built.Commands.Add(new AddWire(wire));
+        built.Commands.Add(new AddWireGraphic(SheetId, graphic));
+        Execute(new Transaction($"Add wire {wire.Number} via splice {built.Tag}", built.Commands));
+    }
+
+    private Point2? PinPositionOnThisSheet(PinRef pin)
+    {
+        if (Sheet is not { } sheet)
+        {
+            return null;
+        }
+
+        var symbols = sheet.Symbols.Values.Where(s => s.DeviceId == pin.Device).Select(s => RenderOwner.Of(s.Id)).ToHashSet();
+        return Scene.Items.OfType<PinMarkerRenderItem>().FirstOrDefault(m => symbols.Contains(m.Owner) && m.Pin == pin.Local)?.Position;
+    }
+
+    private string PinLabel(PinRef pin) =>
+        _store.Current.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"{pin.Port}.{pin.Pin}";
+
+    private static double Distance(Point2 a, Point2 b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+
+    private sealed record PendingSecondWire(Transaction Command, AddWire AddWire, AddWireGraphic AddGraphic, PinRef Pin, Wire Existing);
 
     private ToolContext NewContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = Scene, State = State };
 

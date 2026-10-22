@@ -197,6 +197,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         var editor = new SheetEditorViewModel(store, sheetId, WireDefaults);
         editor.ApplyModes(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
         editor.Message += (_, message) => CommandLine.Report(message);
+        editor.SecondWireQuestion += (_, prompt) => CommandLine.Ask("WIRE", prompt, answer =>
+        {
+            editor.AnswerSecondWire(answer);
+            return null;
+        });
         editor.SheetRemoved += (_, _) => CloseSheet(sheetId);
         var document = _factory.AddSheetDocument(SheetDocumentPrefix + sheetId, editor);
         editor.PropertyChanged += (_, e) =>

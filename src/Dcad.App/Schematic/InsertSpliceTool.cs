@@ -33,15 +33,18 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
             return;
         }
 
-        var (command, error) = Create(context, hit);
-        if (command is null)
+        var built = Build(context.Document, context.SheetId, context.Scene, hit.Wire, hit.PointOnWire, pinCount: 2);
+        if (built.Commands is null)
         {
-            report($"SPLICE: {error}");
+            report($"SPLICE: {built.Error}");
             return;
         }
 
-        context.Commands.Add(command);
+        context.Commands.Add(new Transaction($"Insert splice {built.Tag}", built.Commands));
     }
+
+    /// <summary>The result of <see cref="Build"/>: the commands (null with an error when the wire cannot be spliced) and the new splice.</summary>
+    internal sealed record SpliceBuild(List<IDocumentCommand>? Commands, string? Error, DeviceId SpliceId, SymbolInstanceId SymbolId, string Tag);
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
@@ -55,33 +58,37 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
     {
     }
 
-    private static (IDocumentCommand? Command, string? Error) Create(ToolContext context, WireHit hit)
+    /// <summary>
+    /// The commands that splice <paramref name="wireId"/> at <paramref name="at"/> with a splice of
+    /// <paramref name="pinCount"/> pins (pins 1 and 2 take the two halves; a third is free for a branch).
+    /// </summary>
+    internal static SpliceBuild Build(ProjectDocument document, SheetId sheetId, Scene scene, WireId wireId, Point2 at, int pinCount)
     {
-        var document = context.Document;
-        if (!document.Wires.TryGetValue(hit.Wire, out var wire))
+        SpliceBuild Fail(string error) => new(null, error, default, default, string.Empty);
+        if (!document.Wires.TryGetValue(wireId, out var wire))
         {
-            return (null, "the wire no longer exists.");
+            return Fail("the wire no longer exists.");
         }
 
         if (wire.CableId is not null)
         {
-            return (null, "the wire is a cable core; splicing cable cores is not supported.");
+            return Fail("the wire is a cable core; splicing cable cores is not supported.");
         }
 
         var drawings = document.Sheets.Values.SelectMany(s => s.WireGraphics.Values.Where(g => g.WireId == wire.Id).Select(g => (Sheet: s, Graphic: g))).ToList();
-        if (drawings.Count != 1 || drawings[0].Sheet.Id != context.SheetId)
+        if (drawings.Count != 1 || drawings[0].Sheet.Id != sheetId)
         {
-            return (null, "only a wire drawn once, on this sheet, can be spliced for now.");
+            return Fail("only a wire drawn once, on this sheet, can be spliced for now.");
         }
 
         var (sheet, graphic) = drawings[0];
-        var drawn = context.Scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == RenderOwner.Of(wire.Id))?.Points;
+        var drawn = scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == RenderOwner.Of(wire.Id))?.Points;
         if (drawn is not { Count: >= 2 })
         {
-            return (null, "the wire's drawing could not be located.");
+            return Fail("the wire's drawing could not be located.");
         }
 
-        var segment = NearestSegment(drawn, hit.PointOnWire);
+        var segment = NearestSegment(drawn, at);
         var spliceId = DeviceId.New();
         var symbolId = SymbolInstanceId.New();
         var pin1 = new PinGraphicAnchor(symbolId, new LocalPinRef("P", "1"));
@@ -113,21 +120,21 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
         var tag = DeviceTagSuggester.Suggest(PartCategory.Splice, document.Devices.Values.Select(d => d.Tag));
         var commands = new List<IDocumentCommand>
         {
-            new AddDevice(new Device { Id = spliceId, Tag = tag, PartId = BuiltInParts.Splice, DynamicPinCount = 2 }),
-            new PlaceSymbol(context.SheetId, new SymbolInstance { Id = symbolId, DeviceId = spliceId, Position = hit.PointOnWire }),
+            new AddDevice(new Device { Id = spliceId, Tag = tag, PartId = BuiltInParts.Splice, DynamicPinCount = pinCount }),
+            new PlaceSymbol(sheetId, new SymbolInstance { Id = symbolId, DeviceId = spliceId, Position = at }),
             new DeleteWire(wire.Id),
             new AddWire(first),
             new AddWire(second),
-            new AddWireGraphic(context.SheetId, before),
-            new AddWireGraphic(context.SheetId, after),
+            new AddWireGraphic(sheetId, before),
+            new AddWireGraphic(sheetId, after),
         };
         foreach (var label in sheet.Labels.Values.Where(l => l.AttachedWireId == wire.Id))
         {
-            commands.Add(new RemoveLabel(context.SheetId, label.Id));
-            commands.Add(new AddLabel(context.SheetId, label with { AttachedWireId = first.Id }));
+            commands.Add(new RemoveLabel(sheetId, label.Id));
+            commands.Add(new AddLabel(sheetId, label with { AttachedWireId = first.Id }));
         }
 
-        return (new Transaction($"Insert splice {tag}", commands), null);
+        return new SpliceBuild(commands, null, spliceId, symbolId, tag);
     }
 
     /// <summary>The index of the drawn segment (between point i and i + 1) nearest <paramref name="point"/>.</summary>

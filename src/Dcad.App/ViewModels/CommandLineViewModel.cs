@@ -187,5 +187,17 @@ public sealed partial class CommandLineViewModel : ObservableObject
     /// <summary>Feedback from elsewhere in the shell (e.g. a sheet editor rejecting a command), shown in the history.</summary>
     public void Report(string message) => Echo(message);
 
+    /// <summary>
+    /// Asks a question on behalf of <paramref name="commandName"/> (e.g. WIRE's second-wire prompt): the next
+    /// typed line goes to <paramref name="answer"/>, which returns a follow-up prompt or null when done.
+    /// </summary>
+    public void Ask(string commandName, string prompt, Func<string, string?> answer)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        Echo(prompt);
+        ActiveCommandName = commandName;
+        SetPromptState(new PromptSession(() => prompt, answer), prompt);
+    }
+
     private void Echo(string text) => History.Add(text);
 }

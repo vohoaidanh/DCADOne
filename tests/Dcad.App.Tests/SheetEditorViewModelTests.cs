@@ -296,6 +296,80 @@ public sealed class SheetEditorViewModelTests
         Assert.Empty(s.Store.Current.Wires);
     }
 
+    /// <summary>Wire E1.X1.1-E2.X1.1 drawn, then a second wire started on E1.X1.1 towards E2.X1.2 (question pending).</summary>
+    private static (Setup Setup, List<string> Questions) WithASecondWireOnAPin()
+    {
+        var s = NewSetup();
+        var questions = new List<string>();
+        s.Editor.SecondWireQuestion += (_, q) => questions.Add(q);
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "2"));
+        return (s, questions);
+    }
+
+    [Fact]
+    public void SecondWireOnAPin_AsksFirst_AndAllowAddsIt()
+    {
+        var (s, questions) = WithASecondWireOnAPin();
+
+        Assert.Contains("E1.X1.1", Assert.Single(questions));
+        Assert.Single(s.Store.Current.Wires);
+
+        s.Editor.AnswerSecondWire(string.Empty); // default: allow
+        Assert.Equal(2, s.Store.Current.Wires.Count);
+    }
+
+    [Fact]
+    public void SecondWireOnAPin_CancelDropsIt()
+    {
+        var (s, _) = WithASecondWireOnAPin();
+
+        s.Editor.AnswerSecondWire("C");
+
+        Assert.Single(s.Store.Current.Wires);
+    }
+
+    [Fact]
+    public void SecondWireOnAPin_SpliceRoutesBothThroughANewSplice_AsOneUndoStep()
+    {
+        var (s, _) = WithASecondWireOnAPin();
+        var before = s.Store.Current;
+        var pin = new PinRef(s.Lamp1, "X1", "1");
+
+        s.Editor.AnswerSecondWire("S");
+
+        var document = s.Store.Current;
+        var splice = Assert.Single(document.Devices.Values, d => d.PartId == Dcad.Core.Library.BuiltInParts.Splice);
+        Assert.Equal(3, splice.DynamicPinCount);
+        Assert.Equal(3, document.Wires.Count);
+        Assert.Single(document.Wires.Values, w => w.A == pin || w.B == pin);
+        Assert.Contains(document.Wires.Values, w => w.A == new PinRef(splice.Id, "P", "3") && w.B == new PinRef(s.Lamp2, "X1", "2"));
+        Assert.Equal(3, document.Wires.Values.Select(w => w.Number).Distinct().Count());
+
+        s.Store.Undo();
+        Assert.Equal(before, s.Store.Current);
+    }
+
+    [Fact]
+    public void SecondWireOnAPin_WithoutAnyoneToAsk_IsAllowed()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "2"));
+
+        Assert.Equal(2, s.Store.Current.Wires.Count);
+    }
+
     [Fact]
     public void ObjectSnapOn_PointerMove_ShowsThePinSnapMarker()
     {
