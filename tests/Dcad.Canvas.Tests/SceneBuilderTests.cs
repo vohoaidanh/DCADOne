@@ -84,6 +84,52 @@ public sealed class SceneBuilderTests
     }
 
     [Fact]
+    public void Build_WithCrossReferences_LabelsOffSheetEndsAndMultiSheetSymbols()
+    {
+        // E1 on sheets 1 and 2; wire 1 leaves sheet 1 at the right edge and arrives on sheet 2 at the left.
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(50, 100) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 100) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(3), DeviceId = D(1), Position = new Point2(300, 100) }))
+            .Run(new AddWire(NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(1),
+                WireId = W(1),
+                Start = new PinGraphicAnchor(Sym(1), new("X1", "1")),
+                End = new OffSheetAnchor(new Point2(400, 100), Direction.Right),
+            }))
+            .Run(new AddWireGraphic(S(2), new WireGraphic
+            {
+                Id = Gr(2),
+                WireId = W(1),
+                Start = new OffSheetAnchor(new Point2(20, 100), Direction.Left),
+                End = new PinGraphicAnchor(Sym(2), new("X1", "1")),
+            }));
+        var crossReferences = Dcad.Engine.CrossReferences.CrossReferenceBuilder.Build(doc, TestParts.Catalog);
+
+        var sheet1 = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog, crossReferences: crossReferences);
+        var sheet2 = SceneBuilder.Build(doc.Sheets[S(2)], doc, TestParts.Catalog, crossReferences: crossReferences);
+        var plain = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var toSheet2 = Assert.Single(sheet1.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Gr(1)));
+        Assert.StartsWith("2.", toSheet2.Text, StringComparison.Ordinal);
+        Assert.True(toSheet2.Position.X > 400, "right-pointing break: text beyond the arrow");
+        var toSheet1 = Assert.Single(sheet2.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Gr(2)));
+        Assert.StartsWith("1.", toSheet1.Text, StringComparison.Ordinal);
+        Assert.True(toSheet1.Position.X < 20, "left-pointing break: text before the arrow");
+
+        // E1's symbol on sheet 1 lists its other location on sheet 2, and vice versa.
+        Assert.StartsWith("2.", Assert.Single(sheet1.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Sym(1))).Text, StringComparison.Ordinal);
+        Assert.StartsWith("1.", Assert.Single(sheet2.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Sym(3))).Text, StringComparison.Ordinal);
+        Assert.Empty(plain.Items.OfType<CrossReferenceRenderItem>());
+    }
+
+    [Fact]
     public void Build_ExplicitSymbolId_UsesPartDefinedSymbolInsteadOfGenerating()
     {
         var doc = Empty()

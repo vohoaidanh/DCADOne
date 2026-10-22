@@ -135,4 +135,11 @@
   <data name="DrcColumnSeverity" xml:space="preserve"><value>Mức độ</value></data>
   <data name="DrcColumnRule" xml:space="preserve"><value>Quy tắc</value></data>
   <data name="DrcColumnMessage" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="PinPickerTitle" xml:space="preserve"><value>Chọn pin đầu kia</value></data>
+  <data name="PinPickerSearch" xml:space="preserve"><value>Tìm theo tag, cổng, pin hoặc tên</value></data>
+  <data name="PinPickerOk" xml:space="preserve"><value>Đồng ý</value></data>
+  <data name="PinPickerNotDrawn" xml:space="preserve"><value>chưa vẽ</value></data>
+  <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: đang chờ - chuyển sang trang khác (tab hoặc Ctrl+PgDn) và chọn pin đầu kia; Esc để hủy.</value></data>
+  <data name="PendingWireCompleted" xml:space="preserve"><value>WIRE: đã thêm dây nối giữa hai trang.</value></data>
+  <data name="PendingWireCancelled" xml:space="preserve"><value>WIRE: đã hủy dây off-sheet đang chờ.</value></data>
 </root>

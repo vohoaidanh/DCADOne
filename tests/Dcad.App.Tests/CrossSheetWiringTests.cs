@@ -1,0 +1,226 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Avalonia.Headless.XUnit;
+using Dcad.App.Localization;
+using Dcad.App.Services;
+using Dcad.App.Settings;
+using Dcad.App.ViewModels;
+using Dcad.Canvas.Rendering;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+
+namespace Dcad.App.Tests;
+
+/// <summary>
+/// M5-T11 done-when: "wire between two sheets, cross-refs shown on both" - the pending off-sheet flow and the pin
+/// list (docs/07-ui-ux.md section 6), plus multi-instance ground symbols.
+/// </summary>
+public sealed class CrossSheetWiringTests
+{
+    private sealed class FakePinPicker(string label) : IPinPickerDialogService
+    {
+        public PinPickerViewModel? Shown { get; private set; }
+
+        public Task<PinRef?> PickAsync(PinPickerViewModel viewModel)
+        {
+            Shown = viewModel;
+            viewModel.Filter = label;
+            viewModel.AcceptCommand.Execute(null);
+            return Task.FromResult(viewModel.Result);
+        }
+    }
+
+    private sealed record Setup(MainWindowViewModel Shell, DocumentStore Store, SheetId Sheet1, SheetId Sheet2, DeviceId E1, DeviceId E2);
+
+    /// <summary>E1 on sheet 1, E2 on sheet 2, sheet 1 open.</summary>
+    private static Setup NewSetup(IPinPickerDialogService? pinPicker = null)
+    {
+        var (e1, e2, sheet1, sheet2) = (DeviceId.New(), DeviceId.New(), SheetId.New(), SheetId.New());
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        foreach (var command in new IDocumentCommand[]
+        {
+            new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
+            new AddSheet(new Sheet { Id = sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = sheet2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new PlaceSymbol(sheet1, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e1, Position = new Point2(100, 150) }),
+            new PlaceSymbol(sheet2, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e2, Position = new Point2(200, 150) }),
+        })
+        {
+            Assert.True(store.Execute(command).Succeeded, command.Description);
+        }
+
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            pinPickerDialogs: pinPicker);
+        shell.Session.Store = store;
+        Assert.Equal(sheet1, shell.ActiveSheet?.SheetId);
+        return new Setup(shell, store, sheet1, sheet2, e1, e2);
+    }
+
+    private static Point2 PinAt(SheetEditorViewModel editor, DeviceId device, string pin)
+    {
+        var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => RenderOwner.Of(s.Id)).ToHashSet();
+        return editor.Scene.Items.OfType<PinMarkerRenderItem>().First(m => symbols.Contains(m.Owner) && m.Pin.Pin == pin).Position;
+    }
+
+    private static void Submit(MainWindowViewModel shell, string text)
+    {
+        shell.CommandLine.InputText = text;
+        shell.CommandLine.SubmitCommand.Execute(null);
+    }
+
+    private static void StartWireAtE1(Setup s)
+    {
+        s.Shell.CommandLine.Invoke("W");
+        s.Shell.ActiveSheet!.PointerDown(PinAt(s.Shell.ActiveSheet, s.E1, "1"));
+        s.Shell.ActiveSheet.PointerMove(new Point2(380, 150));
+    }
+
+    [AvaloniaFact]
+    public void APendingOffSheetWire_CompletesOnTheNextSheet_AndBothSheetsShowTheCrossReference()
+    {
+        var s = NewSetup();
+        StartWireAtE1(s);
+
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, string.Empty); // Enter = continue on another sheet
+        Assert.NotNull(s.Shell.PendingWire);
+        Assert.Empty(s.Store.Current.Wires); // nothing committed while pending
+
+        var sheet2 = s.Shell.OpenSheet(s.Sheet2)!;
+        Assert.True(sheet2.IsContinuingPendingWire);
+        sheet2.PointerDown(PinAt(sheet2, s.E2, "1"));
+
+        var wire = Assert.Single(s.Store.Current.Wires.Values);
+        Assert.Equal((new PinRef(s.E1, "X1", "1"), new PinRef(s.E2, "X1", "1")), (wire.A, wire.B));
+        Assert.Null(s.Shell.PendingWire);
+        Assert.Equal(Strings.PendingWireCompleted, s.Shell.CommandLine.History[^1]);
+        Assert.Equal("WIRE", sheet2.ActiveToolName); // the WIRE tool continues
+
+        // Cross-references on both sheets: sheet 1's arrow points to sheet 2 and vice versa.
+        var sheet1 = s.Shell.OpenSheets.Single(e => e.SheetId == s.Sheet1);
+        Assert.Contains(sheet1.Scene.Items.OfType<CrossReferenceRenderItem>(), t => t.Text.StartsWith("2.", StringComparison.Ordinal));
+        Assert.Contains(sheet2.Scene.Items.OfType<CrossReferenceRenderItem>(), t => t.Text.StartsWith("1.", StringComparison.Ordinal));
+        Assert.Single(sheet1.Scene.Items.OfType<OffSheetMarkerRenderItem>());
+        Assert.Single(sheet2.Scene.Items.OfType<OffSheetMarkerRenderItem>());
+
+        // The wire and both drawings are one undo step.
+        s.Store.Undo();
+        Assert.Empty(s.Store.Current.Wires);
+        Assert.All(s.Store.Current.Sheets.Values, sheet => Assert.Empty(sheet.WireGraphics));
+    }
+
+    [AvaloniaFact]
+    public void Escape_OnTheContinuingSheet_CancelsThePendingWire()
+    {
+        var s = NewSetup();
+        StartWireAtE1(s);
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, string.Empty);
+        var sheet2 = s.Shell.OpenSheet(s.Sheet2)!;
+
+        sheet2.Cancel();
+
+        Assert.Null(s.Shell.PendingWire);
+        Assert.False(sheet2.IsContinuingPendingWire);
+        Assert.Equal(Strings.PendingWireCancelled, s.Shell.CommandLine.History[^1]);
+        sheet2.PointerDown(PinAt(sheet2, s.E2, "1"));
+        Assert.Empty(s.Store.Current.Wires);
+    }
+
+    [AvaloniaFact]
+    public void OffSheet_L_PicksTheOtherPinFromTheList_AndTheArrowTargetsWhereThatPinIsDrawn()
+    {
+        var picker = new FakePinPicker("E2.X1.1");
+        var s = NewSetup(picker);
+        StartWireAtE1(s);
+
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, "L");
+
+        var wire = Assert.Single(s.Store.Current.Wires.Values);
+        Assert.Equal(new PinRef(s.E2, "X1", "1"), wire.B);
+        Assert.DoesNotContain(picker.Shown!.Pins, p => p.Pin == new PinRef(s.E1, "X1", "1")); // not its own start
+        var graphic = Assert.Single(s.Store.Current.Sheets[s.Sheet1].WireGraphics.Values);
+        Assert.IsType<OffSheetAnchor>(graphic.End);
+        Assert.Contains(s.Shell.ActiveSheet!.Scene.Items.OfType<CrossReferenceRenderItem>(), t => t.Text.StartsWith("2.", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void PlacingAGroundPointAgain_AddsANewPin_ShownOnlyByTheNewSymbol()
+    {
+        var s = NewSetup();
+        var gp = DeviceId.New();
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = gp, Tag = "GP1", PartId = BuiltInParts.GroundPoint, DynamicPinCount = 1 })).Succeeded);
+
+        void PlaceAt(SheetEditorViewModel editor, Point2 at)
+        {
+            editor.UsePlaceDevice(gp);
+            editor.PointerDown(at);
+        }
+
+        var sheet1 = s.Shell.ActiveSheet!;
+        PlaceAt(sheet1, new Point2(50, 50)); // first: shows the pin it was created with
+        var sheet2 = s.Shell.OpenSheet(s.Sheet2)!;
+        PlaceAt(sheet2, new Point2(50, 50)); // again: a new pin
+        PlaceAt(sheet2, new Point2(90, 50)); // and again
+
+        Assert.Equal(3, s.Store.Current.Devices[gp].DynamicPinCount);
+        var subsets = s.Store.Current.Sheets.Values.OrderBy(x => x.Number)
+            .SelectMany(x => x.Symbols.Values.Where(y => y.DeviceId == gp).OrderBy(y => y.Position.X))
+            .Select(y => string.Join(",", y.PinSubset.Select(p => p.Pin)))
+            .ToList();
+        Assert.Equal(["1", "2", "3"], subsets);
+
+        s.Store.Undo(); // the third placement is one step: pin count and symbol together
+        Assert.Equal(2, s.Store.Current.Devices[gp].DynamicPinCount);
+    }
+
+    [AvaloniaFact]
+    public void CtrlPageDown_StepsThroughTheSheetsByNumber()
+    {
+        var s = NewSetup();
+
+        s.Shell.NextSheetCommand.Execute(null);
+        Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
+        s.Shell.NextSheetCommand.Execute(null);
+        Assert.Equal(s.Sheet1, s.Shell.ActiveSheet?.SheetId);
+        s.Shell.PreviousSheetCommand.Execute(null);
+        Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
+    }
+
+    [Fact]
+    public void PinPicker_ListsEveryPin_WithWhereItIsDrawn_AndFiltersByAllTerms()
+    {
+        var e1 = DeviceId.New();
+        var e2 = DeviceId.New();
+        var sheet = SheetId.New();
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }));
+        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id, Description = "Right" }));
+        store.Execute(new AddSheet(new Sheet { Id = sheet, Number = 3, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new PlaceSymbol(sheet, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e2 }));
+
+        var picker = new PinPickerViewModel(store.Current, TestParts.Catalog);
+
+        Assert.Equal(["E1.X1.1", "E1.X1.2", "E2.X1.1", "E2.X1.2"], picker.Pins.Select(p => p.Label));
+        Assert.Equal(Strings.PinPickerNotDrawn, picker.Pins[0].Sheets);
+        Assert.Equal("3", picker.Pins[2].Sheets);
+        Assert.False(picker.AcceptCommand.CanExecute(null));
+
+        picker.Filter = "right x1.2";
+
+        var only = Assert.Single(picker.Pins);
+        Assert.Equal("E2.X1.2", only.Label);
+        Assert.Same(only, picker.SelectedPin); // a single match is preselected
+        picker.AcceptCommand.Execute(null);
+        Assert.Equal(new PinRef(e2, "X1", "2"), picker.Result);
+    }
+}

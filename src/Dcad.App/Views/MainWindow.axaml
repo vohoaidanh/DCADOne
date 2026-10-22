@@ -19,6 +19,8 @@
     <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding Session.SaveProjectAsCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextSheetCommand}" />
+    <KeyBinding Gesture="Ctrl+PageUp" Command="{Binding PreviousSheetCommand}" />
     <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectionCommand}" />
   </Window.KeyBindings>
   <DockPanel>

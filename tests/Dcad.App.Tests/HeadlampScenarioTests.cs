@@ -95,7 +95,7 @@ public sealed class HeadlampScenarioTests
         await NewDevice("E1", "generic/lamp-h7-12v-55w", "Headlamp left");
         await NewDevice("E2", "generic/lamp-h7-12v-55w", "Headlamp right");
         await NewDevice("SP1", BuiltInParts.Splice.Value, "Headlamp splice", 3);
-        await NewDevice("GP1", BuiltInParts.GroundPoint.Value, "Body ground front", 4);
+        await NewDevice("GP1", BuiltInParts.GroundPoint.Value, "Body ground front", 1); // grows one pin per extra symbol
         await NewDevice("X10", BuiltInParts.InlineConnector.Value, "Inline front/dash", 2);
 
         // Parents, through the device grid's Parent column.
@@ -158,7 +158,6 @@ public sealed class HeadlampScenarioTests
         Wire("S1.X1.2", "X10.F.2");
         Wire("X10.M.2", "K1.P.86");
         Wire("K1.P.85", "GP1.P.1");
-        Wire("G1.NEG.1", "GP1.P.4");
 
         // K1.87 leaves sheet 1 for the splice drawn on sheet 2.
         shell.CommandLine.Invoke("W");
@@ -181,11 +180,17 @@ public sealed class HeadlampScenarioTests
         Place("SP1", 80, 150);
         Place("E1", 200, 200);
         Place("E2", 200, 100);
-        Place("GP1", 320, 150);
+        Place("GP1", 320, 200); // each further ground symbol is a new pin: GP1.P.2
+        Place("GP1", 320, 100); // GP1.P.3
         Wire("SP1.P.2", "E1.X1.1");
         Wire("SP1.P.3", "E2.X1.1");
         Wire("E1.X1.2", "GP1.P.2");
         Wire("E2.X1.2", "GP1.P.3");
+
+        // Back on sheet 1: the battery's own ground symbol, GP1.P.4.
+        shell.OpenSheet(sheet1);
+        Place("GP1", 40, 200);
+        Wire("G1.NEG.1", "GP1.P.4");
 
         await shell.Session.SaveProjectCommand.ExecuteAsync(null);
         var built = ProjectStorage.Load(folder).Document;

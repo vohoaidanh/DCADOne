@@ -121,6 +121,33 @@ public static class CadCommands
             sheet.FinishWireOffSheet(new Dcad.Core.PinRef(device.Id, input[(portDot + 1)..pinDot], input[(pinDot + 1)..]));
         }
 
+        // OFFSHEET (docs/07-ui-ux.md section 6): Enter = pending, finished on another sheet; L = pick the pin from a
+        // list; or the other end typed as TAG.PORT.PIN (e.g. "O SP1.P.1").
+        CommandDescriptor OffSheetCommand() => new("OFFSHEET", ["O"], () =>
+        {
+            SheetEditorViewModel? sheet = null;
+            return new PromptSession(
+                () => (sheet = Sheet("OFFSHEET")) is null ? null : "Other end: Enter = continue on another sheet, [L]ist, or TAG.PORT.PIN <Enter>:",
+                input =>
+                {
+                    var text = input.Trim();
+                    if (text.Length == 0)
+                    {
+                        host!.BeginPendingWire();
+                    }
+                    else if (text is "L" or "l")
+                    {
+                        host!.PickPin(pin => sheet!.FinishWireOffSheet(pin));
+                    }
+                    else
+                    {
+                        OffSheet(sheet!, text);
+                    }
+
+                    return null;
+                });
+        });
+
         CommandDescriptor Delete() => new("DELETE", ["E"], () =>
         {
             SheetEditorViewModel? sheet = null;
@@ -157,7 +184,7 @@ public static class CadCommands
         [
             OnSheet("SELECT", [], s => s.UseSelect()),
             OnSheet("WIRE", ["W"], s => s.UseWire()),
-            Asking("OFFSHEET", ["O"], "Other end (TAG.PORT.PIN):", OffSheet),
+            OffSheetCommand(),
             Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
             Immediate("NEWDEVICE", ["ND"], () => WithProject("NEWDEVICE", () => host!.NewDevice())),
             Immediate("NEWSHEET", [], () => WithProject("NEWSHEET", () => host!.NewSheet())),

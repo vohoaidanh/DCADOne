@@ -135,4 +135,11 @@
   <data name="DrcColumnSeverity" xml:space="preserve"><value>Severity</value></data>
   <data name="DrcColumnRule" xml:space="preserve"><value>Rule</value></data>
   <data name="DrcColumnMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="PinPickerTitle" xml:space="preserve"><value>Pick the other pin</value></data>
+  <data name="PinPickerSearch" xml:space="preserve"><value>Search tag, port, pin or name</value></data>
+  <data name="PinPickerOk" xml:space="preserve"><value>OK</value></data>
+  <data name="PinPickerNotDrawn" xml:space="preserve"><value>not drawn</value></data>
+  <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: pending - switch to another sheet (tab or Ctrl+PgDn) and pick the other pin; Esc cancels.</value></data>
+  <data name="PendingWireCompleted" xml:space="preserve"><value>WIRE: cross-sheet wire added.</value></data>
+  <data name="PendingWireCancelled" xml:space="preserve"><value>WIRE: pending off-sheet wire cancelled.</value></data>
 </root>

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.App.ViewModels;
+using Dcad.Core;
 
 namespace Dcad.App.Commands;
 
@@ -18,4 +19,10 @@ public interface ISchematicHost
 
     /// <summary>Runs DRC on the open project and shows the issue list; returns the summary line.</summary>
     string RunDrc();
+
+    /// <summary>OFFSHEET + Enter: breaks the wire being drawn on the active sheet; it completes on the next sheet activated. False when no wire is being drawn.</summary>
+    bool BeginPendingWire();
+
+    /// <summary>OFFSHEET + L: shows the pin list; <paramref name="picked"/> runs with the chosen pin (not when cancelled).</summary>
+    void PickPin(Action<PinRef> picked);
 }

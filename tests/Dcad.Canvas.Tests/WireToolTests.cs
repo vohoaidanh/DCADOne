@@ -262,4 +262,74 @@ public sealed class WireToolTests
 
         Assert.Equal(b.Pin, Unpack(context).AddWire.Wire.A.Local);
     }
+
+    [Fact]
+    public void BreakOffSheet_ThenContinueOnAnotherSheet_EmitsTheWireAndBothDrawings_AsOneTransaction()
+    {
+        // E1 on sheet 1, E2 on sheet 2.
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 0) }));
+        var sheet1 = NewContext(doc, doc.Sheets[S(1)], SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog));
+        var wireTool = new WireTool(MakeWire, () => Gr(1));
+        wireTool.PointerDown(sheet1, new Point2(0, 5));
+        wireTool.PointerDown(sheet1, new Point2(-30, 5));
+
+        var pending = wireTool.BreakOffSheet(sheet1, new Point2(-30, 40), Direction.Left);
+
+        Assert.NotNull(pending);
+        Assert.Empty(sheet1.Commands); // nothing committed while pending
+        Assert.False(wireTool.IsRouting);
+        Assert.Equal(new PinRef(D(1), "X1", "1"), pending.StartPin);
+        Assert.Equal(new Point2(-30, 5), pending.Vertices[^1]);
+        Assert.Null(wireTool.BreakOffSheet(sheet1, Point2.Origin, Direction.Left)); // nothing in progress any more
+
+        var ids = new Queue<WireGraphicId>([Gr(1), Gr(2)]);
+        var sheet2 = NewContext(doc, doc.Sheets[S(2)], SceneBuilder.Build(doc.Sheets[S(2)], doc, TestParts.Catalog));
+        var continueTool = new ContinueOffSheetWireTool(pending, MakeWire, ids.Dequeue);
+        continueTool.PointerDown(sheet2, new Point2(100, 5)); // E2.X1.1
+
+        Assert.True(continueTool.IsComplete);
+        var transaction = Assert.IsType<Transaction>(Assert.Single(sheet2.Commands));
+        var wire = Assert.IsType<AddWire>(transaction.Commands[0]).Wire;
+        Assert.Equal((new PinRef(D(1), "X1", "1"), new PinRef(D(2), "X1", "1")), (wire.A, wire.B));
+        var first = Assert.IsType<AddWireGraphic>(transaction.Commands[1]);
+        var second = Assert.IsType<AddWireGraphic>(transaction.Commands[2]);
+        Assert.Equal((S(1), S(2)), (first.SheetId, second.SheetId));
+        Assert.Equal(pending.Break, first.Graphic.End);
+        var arrow = Assert.IsType<OffSheetAnchor>(second.Graphic.Start);
+        Assert.Equal((new Point2(100 - ContinueOffSheetWireTool.DefaultArrowOffsetMm, 5), Direction.Left), (arrow.Position, arrow.Direction));
+
+        // The transaction applies cleanly: one wire, drawn on both sheets.
+        var after = doc.Run(transaction);
+        Assert.Single(after.Wires);
+        Assert.Single(after.Sheets[S(1)].WireGraphics);
+        Assert.Single(after.Sheets[S(2)].WireGraphics);
+    }
+
+    [Fact]
+    public void ContinueOffSheet_AClickOnEmptySpaceFirst_PlacesTheArrowThere_AndTheStartSheetIsRefused()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var pending = new PendingOffSheetWire(S(9), new PinRef(D(1), "X1", "1"), new PinGraphicAnchor(Sym(1), new("X1", "1")), [], new OffSheetAnchor(new Point2(300, 0), Direction.Right));
+        var context = NewContext(doc, sheet, scene);
+        var tool = new ContinueOffSheetWireTool(pending, MakeWire, () => Gr(5));
+
+        tool.PointerDown(context, new Point2(150, 40)); // empty: the arrow goes here
+        tool.PointerDown(context, new Point2(100, 5));  // E2.X1.1
+
+        var transaction = Assert.IsType<Transaction>(Assert.Single(context.Commands));
+        var here = Assert.IsType<AddWireGraphic>(transaction.Commands[2]).Graphic;
+        Assert.Equal(new OffSheetAnchor(new Point2(150, 40), Direction.Right), here.Start);
+        Assert.Equal([new Point2(100, 40)], here.Vertices);
+
+        var onStartSheet = new ContinueOffSheetWireTool(pending with { Sheet = S(1) }, MakeWire, () => Gr(6));
+        var startContext = NewContext(doc, sheet, scene);
+        onStartSheet.PointerDown(startContext, new Point2(100, 5));
+        Assert.Empty(startContext.Commands);
+    }
 }

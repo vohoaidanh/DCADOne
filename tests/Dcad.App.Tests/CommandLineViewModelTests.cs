@@ -39,6 +39,12 @@ public sealed class CommandLineViewModelTests
         public void NewSheet() => NewSheetCount++;
 
         public string RunDrc() => "0 error(s), 0 warning(s), 0 info";
+
+        public bool BeginPendingWire() => false;
+
+        public void PickPin(Action<Dcad.Core.PinRef> picked)
+        {
+        }
     }
 
     /// <summary>A command line over a project with one lamp "E1" and one open sheet.</summary>

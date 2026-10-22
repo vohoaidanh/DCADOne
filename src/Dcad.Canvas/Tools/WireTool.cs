@@ -19,9 +19,7 @@ namespace Dcad.Canvas.Tools;
 /// the net's other pins) along with the off-sheet marker's position and direction.
 /// Emits one <see cref="Transaction"/> of <see cref="AddWire"/> + <see cref="AddWireGraphic"/> on
 /// completion, so drawing a wire is a single undo step and the pair is validated together.
-/// A click hits the nearest pin within <paramref name="pinToleranceScreenPx"/> screen pixels - the
-/// same rule as <see cref="Interaction.SnapEngine"/>'s pin snap, so a pin showing the snap marker is
-/// also the pin a click picks, at any zoom.
+/// A click hits the nearest pin within <paramref name="pinToleranceScreenPx"/> screen pixels (<see cref="PinHitTest"/>).
 /// </summary>
 public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGraphicId> nextGraphicId, double pinToleranceScreenPx = 8) : ITool
 {
@@ -33,6 +31,9 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
     private Point2 _startPosition;
 
     public bool IsRouting => _startAnchor is not null;
+
+    /// <summary>The device pin the in-progress wire starts on, or null when idle.</summary>
+    public PinRef? StartPin => _startPin;
 
     /// <summary>
     /// ORTHO (F8): a clicked vertex is pulled onto the same row or column as the previous point.
@@ -91,6 +92,25 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
 
     public void PointerUp(ToolContext context, Point2 worldPoint)
     {
+    }
+
+    /// <summary>
+    /// Breaks the in-progress wire off-sheet at <paramref name="position"/> without an other end yet (docs/07-ui-ux.md
+    /// section 6, step 1): nothing is committed - the returned pending wire is finished on another sheet by
+    /// <see cref="ContinueOffSheetWireTool"/> - and this tool is ready for a new wire. Null when no wire is being drawn.
+    /// </summary>
+    public PendingOffSheetWire? BreakOffSheet(ToolContext context, Point2 position, Direction direction)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (_startAnchor is null)
+        {
+            return null;
+        }
+
+        RouteTo(_vertices, LastPoint, position);
+        var pending = new PendingOffSheetWire(context.SheetId, _startPin!.Value, _startAnchor, ValueList.From(_vertices), new OffSheetAnchor(position, direction));
+        Cancel(context);
+        return pending;
     }
 
     /// <summary>Ends the in-progress wire off-sheet, connecting to <paramref name="otherEnd"/> (a pin on another sheet).</summary>
@@ -174,44 +194,5 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         return Math.Abs(point.X - from.X) >= Math.Abs(point.Y - from.Y) ? new Point2(point.X, from.Y) : new Point2(from.X, point.Y);
     }
 
-    private PinHit? HitTestPin(ToolContext context, Point2 point)
-    {
-        var radiusMm = pinToleranceScreenPx / context.State.Viewport.Zoom;
-        var probe = new Rect2(point.X - radiusMm, point.Y - radiusMm, point.X + radiusMm, point.Y + radiusMm);
-        if (!context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
-        {
-            return null;
-        }
-
-        PinHit? nearest = null;
-        var nearestDistanceSq = radiusMm * radiusMm;
-        foreach (var item in context.Scene.Index.Query(probe))
-        {
-            if (item is not PinMarkerRenderItem pin)
-            {
-                continue;
-            }
-
-            var dx = pin.Position.X - point.X;
-            var dy = pin.Position.Y - point.Y;
-            var distanceSq = dx * dx + dy * dy;
-            if (distanceSq > nearestDistanceSq)
-            {
-                continue;
-            }
-
-            var symbolId = new SymbolInstanceId(pin.Owner.Id);
-            if (!sheet.Symbols.TryGetValue(symbolId, out var symbol))
-            {
-                continue;
-            }
-
-            nearest = new PinHit(symbolId, pin.Pin, pin.Position, new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin));
-            nearestDistanceSq = distanceSq;
-        }
-
-        return nearest;
-    }
-
-    private readonly record struct PinHit(SymbolInstanceId Symbol, LocalPinRef Pin, Point2 Position, PinRef DevicePin);
+    private PinHit? HitTestPin(ToolContext context, Point2 point) => PinHitTest.Nearest(context, point, pinToleranceScreenPx);
 }

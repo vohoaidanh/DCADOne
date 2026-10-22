@@ -134,3 +134,17 @@ public sealed record OffSheetMarkerRenderItem : RenderItem
 
     public required Direction Direction { get; init; }
 }
+
+/// <summary>
+/// A cross-reference annotation, e.g. "2.3B" (docs/06-harness-engine.md section 3): where an off-sheet wire end
+/// continues (owner: its wire graphic) or where a device's other symbols are (owner: the symbol). Derived from
+/// the Engine's cross-references on every build, never persisted.
+/// </summary>
+public sealed record CrossReferenceRenderItem : RenderItem
+{
+    public required Point2 Position { get; init; }
+
+    public required string Text { get; init; }
+
+    public required double HeightMm { get; init; }
+}

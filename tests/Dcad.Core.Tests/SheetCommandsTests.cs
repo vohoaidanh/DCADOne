@@ -88,6 +88,18 @@ public sealed class SheetCommandsTests
     }
 
     [Fact]
+    public void SetSymbolPins_ChangesWhichPinsASymbolShows_AndTheValidatorGuardsIt()
+    {
+        var doc = Build().Run(new SetSymbolPins(S(1), Sym(2), [new LocalPinRef("X1", "1")]));
+        Assert.Equal([new LocalPinRef("X1", "1")], doc.Sheets[S(1)].Symbols[Sym(2)].PinSubset);
+
+        Assert.Equal(Build(), doc.Run(new SetSymbolPins(S(1), Sym(2), [])));
+        doc.Fails(new SetSymbolPins(S(1), Sym(2), [new LocalPinRef("X1", "2")]), "GRAPHIC_ANCHOR_PIN_HIDDEN"); // wire 1 is drawn to X1.1
+        doc.Fails(new SetSymbolPins(S(1), Sym(2), [new LocalPinRef("X1", "9")]), "SYMBOL_PIN_MISSING");
+        doc.Fails(new SetSymbolPins(S(1), Sym(9), []), "SYMBOL_NOT_FOUND");
+    }
+
+    [Fact]
     public void RemoveSymbol_RemovesAnchoredDrawingsOnly()
     {
         var doc = Build().Run(new RemoveSymbol(S(1), Sym(2)));

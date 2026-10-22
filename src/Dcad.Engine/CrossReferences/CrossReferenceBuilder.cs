@@ -30,7 +30,7 @@ public static class CrossReferenceBuilder
         return new CrossReferenceSet
         {
             DeviceReferences = BuildDeviceReferences(document, catalog, locations),
-            OffSheetReferences = BuildOffSheetReferences(document, templates),
+            OffSheetReferences = BuildOffSheetReferences(document, catalog, templates, locations),
         };
     }
 
@@ -153,7 +153,8 @@ public static class CrossReferenceBuilder
             Others = ValueList.From(others),
         };
 
-    private static ValueList<OffSheetCrossReference> BuildOffSheetReferences(ProjectDocument document, Dictionary<SheetId, SheetTemplate> templates)
+    private static ValueList<OffSheetCrossReference> BuildOffSheetReferences(
+        ProjectDocument document, IPartCatalog catalog, Dictionary<SheetId, SheetTemplate> templates, Dictionary<SymbolInstanceId, Loc> locations)
     {
         var breaks = new List<(SheetId Sheet, WireGraphicId Graphic, bool AtStart, WireId Wire, SheetZone Zone)>();
         foreach (var sheet in document.Sheets.Values)
@@ -190,13 +191,46 @@ public static class CrossReferenceBuilder
                     Graphic = current.Graphic,
                     AtStart = current.AtStart,
                     Location = current.Zone,
-                    Target = others.Count == 1 ? others[0].Zone : null,
+                    Target = others.Count == 1 ? others[0].Zone : others.Count == 0 ? FarPinLocation(document, catalog, locations, current.Sheet, current.Graphic) : null,
                 });
             }
         }
 
         return ValueList.From(result.OrderBy(r => r.Location.SheetNumber).ThenBy(r => r.Graphic).ThenBy(r => !r.AtStart));
     }
+
+    /// <summary>
+    /// A break with no matching break elsewhere (the wire is drawn on one sheet only, e.g. finished from a pin
+    /// list): its target is where the wire's far pin is drawn - the first symbol, on another sheet, showing it.
+    /// </summary>
+    private static SheetZone? FarPinLocation(
+        ProjectDocument document, IPartCatalog catalog, Dictionary<SymbolInstanceId, Loc> locations, SheetId sheetId, WireGraphicId graphicId)
+    {
+        var sheet = document.Sheets[sheetId];
+        var graphic = sheet.WireGraphics[graphicId];
+        if (!document.Wires.TryGetValue(graphic.WireId, out var wire)
+            || DocumentPins(graphic).FirstOrDefault() is not { } near
+            || !sheet.Symbols.TryGetValue(near.Symbol, out var nearSymbol))
+        {
+            return null;
+        }
+
+        var nearPin = new PinRef(nearSymbol.DeviceId, near.Pin.Port, near.Pin.Pin);
+        var far = wire.A == nearPin ? wire.B : wire.A;
+        if (!document.Devices.TryGetValue(far.Device, out var device) || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        {
+            return null;
+        }
+
+        return locations.Values
+            .Where(l => l.Device == far.Device && l.Location.SheetNumber != sheet.Number && ShownPins(part, device, l).Contains(far.Local))
+            .Select(l => (SheetZone?)l.Location)
+            .OrderBy(z => z!.Value.SheetNumber)
+            .ThenBy(z => z!.Value.Zone, StringComparer.Ordinal)
+            .FirstOrDefault();
+    }
+
+    private static IEnumerable<PinGraphicAnchor> DocumentPins(WireGraphic graphic) => new[] { graphic.Start, graphic.End }.OfType<PinGraphicAnchor>();
 
     private sealed record Loc(SymbolInstanceId Symbol, DeviceId Device, string? SymbolId, ValueList<LocalPinRef> PinSubset, SheetZone Location);
 }

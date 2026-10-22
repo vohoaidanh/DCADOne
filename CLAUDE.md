@@ -45,7 +45,7 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
 M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21, M5-T7
-Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync, M5-T10 DRC panel done 2026-10-22**); next: M5-T11 Cross-sheet wiring.
+Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync, M5-T10 DRC panel, M5-T11 Cross-sheet wiring done 2026-10-22**); next: M5-T12 Autosave & recovery.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -166,3 +166,16 @@ results are derived, never stored). Clicking an issue (`Show`) turns its subject
 selection and calls `MainWindowViewModel.RevealSelection`: the active sheet if it draws any of it, else
 the lowest-numbered sheet that does, then `SheetEditorViewModel.ZoomToSelection`. The `DRC` command
 runs the same thing via `ISchematicHost.RunDrc` and reports the summary.
+Cross-sheet wiring (M5-T11): `OFFSHEET`/`O` while drawing a wire: Enter = pending (`WireTool.BreakOffSheet`
+-> `Canvas.Tools.PendingOffSheetWire`, held by `MainWindowViewModel.PendingWire`, nothing committed); the
+next OTHER sheet activated (tab, Ctrl+PgDn/PgUp = `NextSheet`/`PreviousSheet`) gets
+`ContinueOffSheetWireTool`: optional click = its arrow, pin click = one Transaction (wire + drawing on
+each sheet); Esc/another tool cancels (`SheetEditorViewModel.PendingWireEnded`). `L` = searchable pin
+list (`PinPickerViewModel`, `IPinPickerDialogService`/`Views.PinPickerDialog`), `TAG.PORT.PIN` = typed.
+Cross-sheet wires get no second-wire splice prompt (allowed; DRC CONN002 warns). Cross-references are
+drawn: `SceneBuilder.Build(..., crossReferences:)` adds `CrossReferenceRenderItem` ("sheet.zone") past each
+off-sheet arrow and under each symbol of a multi-symbol device; the App passes
+`Schematic.CrossReferenceCache` (per snapshot, no nets). A lone off-sheet break targets where the far pin
+is drawn on another sheet (Engine `CrossReferenceBuilder`). Ground points (`Schematic.GroundPlacement`):
+placing one that already has a symbol adds a dynamic pin shown only by the new symbol (existing
+show-all symbols are pinned via the new Core command `SetSymbolPins`), one Transaction.

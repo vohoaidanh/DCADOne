@@ -224,6 +224,9 @@ public static class Renderer
             case TextRenderItem text:
                 DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints);
                 break;
+            case CrossReferenceRenderItem crossReference:
+                DrawTextIfVisible(canvas, viewport, crossReference.Position, crossReference.Text, crossReference.HeightMm, options, paints);
+                break;
             case LabelRenderItem label:
                 DrawTextIfVisible(canvas, viewport, label.Position, label.Text, 2.5, options, paints);
                 break;

@@ -14,6 +14,7 @@ using Dcad.App.Schematic;
 using Dcad.App.Selection;
 using Dcad.App.Services;
 using Dcad.App.Settings;
+using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
@@ -36,6 +37,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
     private readonly INewDeviceDialogService _newDeviceDialogs;
+    private readonly IPinPickerDialogService _pinPickerDialogs;
+    private PendingOffSheetWire? _pendingWire;
     private readonly Dictionary<SheetId, (SheetEditorViewModel Editor, IDockable Document)> _openSheets = [];
     private DocumentStore? _sheetsStore;
     private bool _initializing = true;
@@ -87,8 +90,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         AppSettingsStore settingsStore,
         IProjectDialogService? projectDialogs = null,
         INewDeviceDialogService? newDeviceDialogs = null,
-        InMemoryPartCatalog? library = null)
+        InMemoryPartCatalog? library = null,
+        IPinPickerDialogService? pinPickerDialogs = null)
     {
+        _pinPickerDialogs = pinPickerDialogs ?? new AvaloniaPinPickerDialogService();
         _settingsStore = settingsStore;
         _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService();
         Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(), settingsStore, library: library);
@@ -212,6 +217,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             return null;
         });
         editor.SheetRemoved += (_, _) => CloseSheet(sheetId);
+        editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
         var document = _factory.AddSheetDocument(SheetDocumentPrefix + sheetId, editor);
         editor.PropertyChanged += (_, e) =>
         {
@@ -230,6 +236,87 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private void DeleteSelection() => CommandLine.Invoke("DELETE");
 
     void ISchematicHost.NewDevice() => NewDeviceCommand.Execute(null);
+
+    /// <summary>The wire broken off-sheet and waiting for its other pin on another sheet (docs/07-ui-ux.md section 6), or null.</summary>
+    public PendingOffSheetWire? PendingWire => _pendingWire;
+
+    bool ISchematicHost.BeginPendingWire() => BeginPendingWire();
+
+    /// <summary>OFFSHEET + Enter: the active sheet's wire becomes pending; whichever other sheet is activated next continues it.</summary>
+    public bool BeginPendingWire()
+    {
+        if (ActiveSheet is not { IsRemoved: false } sheet || sheet.BreakWireOffSheet() is not { } pending)
+        {
+            return false;
+        }
+
+        _pendingWire = pending;
+        CommandLine.Report(Strings.PendingWireStarted);
+        return true;
+    }
+
+    private void EndPendingWire(bool completed)
+    {
+        if (_pendingWire is null)
+        {
+            return;
+        }
+
+        _pendingWire = null;
+        foreach (var (editor, _) in _openSheets.Values)
+        {
+            editor.DropPendingWire();
+        }
+
+        CommandLine.Report(completed ? Strings.PendingWireCompleted : Strings.PendingWireCancelled);
+    }
+
+    partial void OnActiveSheetChanged(SheetEditorViewModel? value)
+    {
+        if (_pendingWire is { } pending && value is { IsRemoved: false } && value.SheetId != pending.Sheet)
+        {
+            value.ContinuePendingWire(pending);
+        }
+    }
+
+    void ISchematicHost.PickPin(Action<PinRef> picked) => _ = PickPinAsync(picked);
+
+    /// <summary>Shows the pin list for the wire being drawn on the active sheet and hands the chosen pin to <paramref name="picked"/>.</summary>
+    public async Task PickPinAsync(Action<PinRef> picked)
+    {
+        ArgumentNullException.ThrowIfNull(picked);
+        if (Session.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new PinPickerViewModel(store.Current, store.Context.Parts, ActiveSheet?.RoutingStartPin);
+        if (await _pinPickerDialogs.PickAsync(viewModel) is { } pin)
+        {
+            picked(pin);
+        }
+    }
+
+    /// <summary>Ctrl+PgDn: the next sheet by number (opening its tab).</summary>
+    [RelayCommand]
+    private void NextSheet() => StepSheet(+1);
+
+    /// <summary>Ctrl+PgUp: the previous sheet by number.</summary>
+    [RelayCommand]
+    private void PreviousSheet() => StepSheet(-1);
+
+    private void StepSheet(int step)
+    {
+        if (Session.Store is not { } store || store.Current.Sheets.Count == 0)
+        {
+            return;
+        }
+
+        var sheets = store.Current.Sheets.Values.OrderBy(s => s.Number).ToList();
+        var index = ActiveSheet is { } active ? sheets.FindIndex(s => s.Id == active.SheetId) : -1;
+        var next = index < 0 ? 0 : (index + step + sheets.Count) % sheets.Count;
+        OpenSheet(sheets[next].Id);
+    }
 
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
     string ISchematicHost.RunDrc()
@@ -304,6 +391,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
 
         Selection.Attach(Session.Store);
+        _pendingWire = null;
 
         _sheetsStore = Session.Store;
         if (Session.Store?.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault() is { } first)

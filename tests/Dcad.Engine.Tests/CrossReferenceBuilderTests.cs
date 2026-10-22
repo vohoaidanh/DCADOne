@@ -89,4 +89,42 @@ public sealed class CrossReferenceBuilderTests
 
         Assert.Null(Assert.Single(crossRefs.OffSheetReferences).Target);
     }
+
+    [Fact]
+    public void Build_LoneOffSheetBreak_TargetsTheFarPinsSymbolOnAnotherSheet()
+    {
+        // Wire drawn only on sheet 1, ending off-sheet; its other end E2.X1.1 is drawn (as a symbol pin) on sheet 2.
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1"))))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new(10, 10) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new(10, 10) }))
+            .Run(new AddWireGraphic(S(1), new WireGraphic { Id = Gr(1), WireId = W(1), Start = new PinGraphicAnchor(Sym(1), new("X1", "1")), End = new OffSheetAnchor(new(400, 10), Direction.Right) }));
+
+        var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);
+
+        Assert.Equal(new SheetZone(2, "1F"), Assert.Single(crossRefs.OffSheetReferences).Target);
+    }
+
+    [Fact]
+    public void Build_LoneOffSheetBreak_IgnoresAFarPinSymbolOnTheSameSheet_AndOneNotShowingThePin()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new Dcad.Core.Commands.Wires.AddWire(NewWire(1, "1", Pin(1, "X1", "1"), Pin(2, "X1", "1"))))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new(10, 10) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new(50, 10) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(3), DeviceId = D(2), Position = new(10, 10), PinSubset = [new("X1", "2")] }))
+            .Run(new AddWireGraphic(S(1), new WireGraphic { Id = Gr(1), WireId = W(1), Start = new PinGraphicAnchor(Sym(1), new("X1", "1")), End = new OffSheetAnchor(new(400, 10), Direction.Right) }));
+
+        var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);
+
+        Assert.Null(Assert.Single(crossRefs.OffSheetReferences).Target);
+    }
 }

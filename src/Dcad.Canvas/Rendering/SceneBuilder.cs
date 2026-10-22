@@ -7,6 +7,7 @@ using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Engine.CrossReferences;
 
 namespace Dcad.Canvas.Rendering;
 
@@ -20,7 +21,8 @@ public static class SceneBuilder
         ProjectDocument document,
         IPartCatalog catalog,
         ISymbolGenerator? symbolGenerator = null,
-        IEnumerable<RenderItem>? extraItems = null)
+        IEnumerable<RenderItem>? extraItems = null,
+        CrossReferenceSet? crossReferences = null)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(document);
@@ -63,6 +65,11 @@ public static class SceneBuilder
             });
         }
 
+        if (crossReferences is not null)
+        {
+            AddCrossReferences(sheet, crossReferences, items);
+        }
+
         if (extraItems is not null)
         {
             items.AddRange(extraItems);
@@ -70,6 +77,53 @@ public static class SceneBuilder
 
         return new Scene(items);
     }
+
+    private const double CrossReferenceHeightMm = 2.5;
+
+    /// <summary>"sheet.zone" texts: beyond each off-sheet arrow (its target), and under each symbol of a device drawn more than once.</summary>
+    private static void AddCrossReferences(Sheet sheet, CrossReferenceSet crossReferences, List<RenderItem> items)
+    {
+        foreach (var reference in crossReferences.OffSheetReferences.Where(r => r.Sheet == sheet.Id))
+        {
+            if (!sheet.WireGraphics.TryGetValue(reference.Graphic, out var graphic)
+                || (reference.AtStart ? graphic.Start : graphic.End) is not OffSheetAnchor anchor)
+            {
+                continue;
+            }
+
+            var text = reference.Target?.ToString() ?? "?";
+            var width = TextBounds(Point2.Origin, text, CrossReferenceHeightMm).Width;
+            const double gap = 4; // past the 3 mm arrow
+            var position = anchor.Direction switch
+            {
+                Direction.Left => new Point2(anchor.Position.X - gap - width, anchor.Position.Y - CrossReferenceHeightMm / 2),
+                Direction.Up => new Point2(anchor.Position.X - width / 2, anchor.Position.Y + gap),
+                Direction.Down => new Point2(anchor.Position.X - width / 2, anchor.Position.Y - gap - CrossReferenceHeightMm),
+                _ => new Point2(anchor.Position.X + gap, anchor.Position.Y - CrossReferenceHeightMm / 2),
+            };
+            items.Add(CrossReferenceText(RenderOwner.Of(graphic.Id), position, text));
+        }
+
+        var symbolBounds = items.OfType<SymbolRefRenderItem>().GroupBy(i => i.Owner).ToDictionary(g => g.Key, g => g.First().Bounds);
+        foreach (var reference in crossReferences.DeviceReferences.Where(r => r.Others.Count > 0 && sheet.Symbols.ContainsKey(r.SymbolInstance)))
+        {
+            var owner = RenderOwner.Of(reference.SymbolInstance);
+            var below = symbolBounds.TryGetValue(owner, out var bounds)
+                ? new Point2(bounds.MinX, bounds.MinY - CrossReferenceHeightMm - 1)
+                : sheet.Symbols[reference.SymbolInstance].Position;
+            items.Add(CrossReferenceText(owner, below, string.Join(", ", reference.Others)));
+        }
+    }
+
+    private static CrossReferenceRenderItem CrossReferenceText(RenderOwner owner, Point2 position, string text) =>
+        new()
+        {
+            Owner = owner,
+            Bounds = TextBounds(position, text, CrossReferenceHeightMm),
+            Position = position,
+            Text = text,
+            HeightMm = CrossReferenceHeightMm,
+        };
 
     /// <summary>
     /// Rebuilds only the sheets affected by <paramref name="changes"/> (the sheet itself, or a device/local-part

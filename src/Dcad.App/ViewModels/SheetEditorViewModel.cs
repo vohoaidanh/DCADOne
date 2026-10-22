@@ -95,6 +95,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// </summary>
     public event EventHandler<string>? SecondWireQuestion;
 
+    /// <summary>The pending off-sheet wire this sheet was continuing ended: true = completed here, false = cancelled (Esc, another tool).</summary>
+    public event EventHandler<bool>? PendingWireEnded;
+
     public SheetId SheetId { get; }
 
     public InteractionState State { get; }
@@ -224,12 +227,70 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return false;
         }
 
-        var at = State.Snap?.WorldPoint ?? _lastPointer;
-        var direction = Template is { } template && at.X < template.WidthMm / 2 ? Direction.Left : Direction.Right;
+        var (at, direction) = OffSheetPoint();
         var context = NewContext();
         wire.FinishOffSheet(context, otherEnd, at, direction);
         ApplyCommands(context);
         return context.Commands.Count > 0;
+    }
+
+    /// <summary>
+    /// OFFSHEET without an other end (docs/07-ui-ux.md section 6, step 1): breaks the wire being drawn off-sheet at the
+    /// pointer, toward the nearer sheet edge, and returns it as pending - nothing is committed until its other pin is
+    /// picked on another sheet (<see cref="ContinuePendingWire"/>). Null (and a message) when no wire is being drawn.
+    /// </summary>
+    public PendingOffSheetWire? BreakWireOffSheet()
+    {
+        if (_activeTool is not WireTool { IsRouting: true } wire)
+        {
+            Message?.Invoke(this, "OFFSHEET: start a wire on a pin first.");
+            return null;
+        }
+
+        var (at, direction) = OffSheetPoint();
+        return wire.BreakOffSheet(NewContext(), at, direction);
+    }
+
+    /// <summary>Step 2: this sheet's next pin click completes <paramref name="pending"/> (an earlier click on empty space places this sheet's arrow).</summary>
+    public void ContinuePendingWire(PendingOffSheetWire pending)
+    {
+        ArgumentNullException.ThrowIfNull(pending);
+        if (_activeTool is ContinueOffSheetWireTool { IsComplete: false } current)
+        {
+            if (current.Pending == pending)
+            {
+                return; // already waiting for it (the tab was re-activated)
+            }
+
+            _activeTool = new SelectTool(); // replaced, not cancelled: no PendingWireEnded
+        }
+
+        UseTool(
+            new ContinueOffSheetWireTool(pending, (a, b) => _wireDefaults.Create(_store.Current, _store.Context.Parts, a, b), WireGraphicId.New),
+            "WIRE",
+            singleShot: false);
+    }
+
+    /// <summary>The pending wire ended elsewhere (completed on another sheet): stop waiting for it here, silently.</summary>
+    public void DropPendingWire()
+    {
+        if (_activeTool is ContinueOffSheetWireTool)
+        {
+            _activeTool = new SelectTool();
+            ActiveToolName = "SELECT";
+            State.ToolPreview = null;
+        }
+    }
+
+    /// <summary>The pin the wire being drawn starts on (WIRE routing), or null.</summary>
+    public PinRef? RoutingStartPin => (_activeTool as WireTool)?.StartPin;
+
+    public bool IsContinuingPendingWire => _activeTool is ContinueOffSheetWireTool { IsComplete: false };
+
+    private (Point2 At, Direction Direction) OffSheetPoint()
+    {
+        var at = State.Snap?.WorldPoint ?? _lastPointer;
+        return (at, Template is { } template && at.X < template.WidthMm / 2 ? Direction.Left : Direction.Right);
     }
 
     /// <summary>ZOOM E: fit the whole sheet in the current canvas size.</summary>
@@ -359,6 +420,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private void UseTool(ITool tool, string name, bool singleShot)
     {
         _activeTool.Cancel(NewContext());
+        if (_activeTool is ContinueOffSheetWireTool { IsComplete: false })
+        {
+            _activeTool = tool; // before raising: a handler may ask this editor about its tool
+            PendingWireEnded?.Invoke(this, false);
+        }
+
         ApplyOrtho(tool);
         _activeTool = tool;
         _singleShot = singleShot;
@@ -401,8 +468,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var allSucceeded = true;
-        foreach (var command in context.Commands)
+        foreach (var emitted in context.Commands)
         {
+            var command = GroundPlacement.Expand(_store.Current, _store.Context.Parts, emitted);
             if (SecondWireQuestion is not null && command is Transaction transaction && FindSecondWire(transaction) is { } pending)
             {
                 _pendingSecondWire = pending;
@@ -412,6 +480,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             }
 
             allSucceeded &= Execute(command);
+        }
+
+        if (allSucceeded && _activeTool is ContinueOffSheetWireTool { IsComplete: true })
+        {
+            UseWire();
+            PendingWireEnded?.Invoke(this, true);
+            return;
         }
 
         if (allSucceeded && _singleShot)
@@ -451,12 +526,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private PendingSecondWire? FindSecondWire(Transaction transaction)
     {
+        // A wire drawn on this sheet only (a cross-sheet wire's drawings span two sheets: no splice option there yet).
         var addWire = transaction.Commands.OfType<AddWire>().FirstOrDefault();
-        var addGraphic = transaction.Commands.OfType<AddWireGraphic>().FirstOrDefault();
-        if (addWire is null || addGraphic is null)
+        var graphics = transaction.Commands.OfType<AddWireGraphic>().ToList();
+        if (addWire is null || graphics.Count != 1)
         {
             return null;
         }
+
+        var addGraphic = graphics[0];
 
         foreach (var pin in new[] { addWire.Wire.A, addWire.Wire.B })
         {
@@ -540,7 +618,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         Sheet = sheet;
         Template = document.SheetTemplates.GetValueOrDefault(sheet.TemplateId);
-        Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts);
+        Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts, crossReferences: CrossReferenceCache.For(document, _store.Context.Parts));
         Title = string.IsNullOrWhiteSpace(sheet.Title) ? $"Sheet {sheet.Number}" : $"{sheet.Number} {sheet.Title}";
 
         // Dropping what no longer exists is not a new pick: the shared selection prunes itself, so this must not

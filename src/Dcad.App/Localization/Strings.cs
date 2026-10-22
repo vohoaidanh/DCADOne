@@ -232,6 +232,20 @@ public static class Strings
 
     public static string DrcColumnMessage => Get(nameof(DrcColumnMessage));
 
+    public static string PinPickerTitle => Get(nameof(PinPickerTitle));
+
+    public static string PinPickerSearch => Get(nameof(PinPickerSearch));
+
+    public static string PinPickerOk => Get(nameof(PinPickerOk));
+
+    public static string PinPickerNotDrawn => Get(nameof(PinPickerNotDrawn));
+
+    public static string PendingWireStarted => Get(nameof(PendingWireStarted));
+
+    public static string PendingWireCompleted => Get(nameof(PendingWireCompleted));
+
+    public static string PendingWireCancelled => Get(nameof(PendingWireCancelled));
+
     public static string PartColumnMpn => Get(nameof(PartColumnMpn));
 
     public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));
