@@ -47,8 +47,10 @@ public sealed class WireDefaults
             ? PartPins.FindPinDef(part, pin.Local)?.RecommendedCsaMm2
             : null;
 
-    private static string NextNumber(ProjectDocument document)
+    /// <summary>The next free integer wire number (non-numeric numbers are ignored).</summary>
+    public static string NextNumber(ProjectDocument document)
     {
+        ArgumentNullException.ThrowIfNull(document);
         var highest = 0;
         foreach (var wire in document.Wires.Values)
         {

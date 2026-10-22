@@ -9,8 +9,8 @@ namespace Dcad.App.Commands;
 /// <summary>
 /// The command/alias table from docs/07-ui-ux.md section 4, acting on <see cref="ISchematicHost.ActiveSheet"/>
 /// (M5-T7). Tools (WIRE, MOVE, PLACEDEVICE, LABEL, TEXT) switch the active sheet's tool; selection commands
-/// (ROTATE, MIRROR, DELETE) act at once on what is selected there. COPY, SPLICE, RENUMBER and DRC belong to
-/// later steps/tasks and still report that they are not available, rather than silently doing nothing.
+/// (ROTATE, MIRROR, DELETE) act at once on what is selected there. COPY, RENUMBER and DRC belong to later
+/// tasks and still report that they are not available, rather than silently doing nothing.
 /// </summary>
 public static class CadCommands
 {
@@ -154,7 +154,7 @@ public static class CadCommands
                 }
             }),
             Delete(),
-            Pending("SPLICE", ["SP"]),
+            OnSheet("SPLICE", ["SP"], s => s.UseSplice()),
             Asking("LABEL", ["L"], "Signal name:", (s, name) => s.UseLabel(name)),
             Asking("TEXT", ["T"], "Text:", (s, text) => s.UseText(text)),
             Asking("ZOOM", ["Z"], "[E]xtents:", (s, option) =>

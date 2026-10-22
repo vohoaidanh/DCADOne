@@ -105,6 +105,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     public void UseText(string text) => UseTool(new PlaceTextTool(text, TextNoteId.New), "TEXT", singleShot: true);
 
+    /// <summary>SPLICE: the next click on a drawn wire inserts a splice there, then SELECT resumes.</summary>
+    public void UseSplice() => UseTool(new InsertSpliceTool(message => Message?.Invoke(this, message)), "SPLICE", singleShot: true);
+
     public void PointerDown(Point2 worldPoint) => Dispatch(worldPoint, (tool, context) => tool.PointerDown(context, worldPoint));
 
     public void PointerMove(Point2 worldPoint) => Dispatch(worldPoint, (tool, context) => tool.PointerMove(context, worldPoint));

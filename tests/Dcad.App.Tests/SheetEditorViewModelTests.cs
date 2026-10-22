@@ -235,6 +235,37 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
+    public void Splice_ClickOnAWire_SplitsItThroughANewSplice_AsOneUndoStep()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        var original = Assert.Single(s.Store.Current.Wires.Values);
+        var points = s.Editor.Scene.Items.OfType<WireRenderItem>().Single().Points;
+        var onWire = new Point2((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
+        var before = s.Store.Current;
+        s.Editor.UseSelect();
+
+        s.Editor.UseSplice();
+        s.Editor.PointerDown(onWire);
+
+        var document = s.Store.Current;
+        var splice = Assert.Single(document.Devices.Values, d => d.PartId == Dcad.Core.Library.BuiltInParts.Splice);
+        Assert.Equal("SP1", splice.Tag);
+        Assert.Equal(2, document.Wires.Count);
+        Assert.Contains(document.Wires.Values, w => w.A == original.A && w.B == new PinRef(splice.Id, "P", "1") && w.Number == original.Number);
+        Assert.Contains(document.Wires.Values, w => w.A == new PinRef(splice.Id, "P", "2") && w.B == original.B);
+        Assert.Equal(2, document.Sheets[Sheet1].WireGraphics.Count);
+        Assert.Equal("SELECT", s.Editor.ActiveToolName);
+
+        s.Store.Undo();
+        Assert.Equal(before, s.Store.Current);
+    }
+
+    [Fact]
     public void ObjectSnapOn_PointerMove_ShowsThePinSnapMarker()
     {
         var s = NewSetup();
