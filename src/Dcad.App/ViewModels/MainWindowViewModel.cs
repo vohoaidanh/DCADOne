@@ -119,7 +119,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         CommandLine = new CommandLineViewModel(Session, this);
         DeviceGrid = new DeviceGridViewModel(Session);
 
-        _factory = new DcadDockFactory(CommandLine, DeviceGrid);
+        ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet);
+        _factory = new DcadDockFactory(CommandLine, DeviceGrid, ProjectTree);
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
@@ -159,6 +160,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     public DeviceGridViewModel DeviceGrid { get; }
 
+    public ProjectTreeViewModel ProjectTree { get; }
+
+    /// <summary>Placing a device from the Project panel arms PLACEDEVICE on the active sheet (the next click places it).</summary>
+    public void PlaceDeviceOnActiveSheet(DeviceId deviceId)
+    {
+        if (ActiveSheet is not { IsRemoved: false } sheet)
+        {
+            CommandLine.Report("PLACEDEVICE: open a sheet first.");
+            return;
+        }
+
+        sheet.UsePlaceDevice(deviceId);
+    }
+
     /// <summary>New-wire defaults shared by every sheet editor ("last used" CSA/color, docs/07-ui-ux.md section 5).</summary>
     public WireDefaults WireDefaults { get; } = new();
 
@@ -195,6 +210,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         ActiveSheet = editor;
         return editor;
     }
+
+    /// <summary>The Delete key: the same DELETE command the command line runs (docs/07-ui-ux.md section 4).</summary>
+    [RelayCommand]
+    private void DeleteSelection() => CommandLine.Invoke("DELETE");
 
     void ISchematicHost.NewDevice() => NewDeviceCommand.Execute(null);
 

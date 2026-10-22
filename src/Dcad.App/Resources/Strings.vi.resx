@@ -42,6 +42,10 @@
   <data name="DocumentDevicesTitle" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Sẵn sàng</value></data>
   <data name="StatusSaving" xml:space="preserve"><value>Đang lưu...</value></data>
+  <data name="ProjectSheetsHeader" xml:space="preserve"><value>Bản vẽ</value></data>
+  <data name="ProjectDevicesHeader" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="MenuInsert" xml:space="preserve"><value>_Chèn</value></data>
+  <data name="MenuInsertSheet" xml:space="preserve"><value>_Bản vẽ</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>LƯỚI</value></data>
   <data name="StatusSnap" xml:space="preserve"><value>BẮT ĐIỂM</value></data>
   <data name="StatusOrtho" xml:space="preserve"><value>TRỰC GIAO</value></data>

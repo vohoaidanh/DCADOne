@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.ProjectPaneView"
+             x:DataType="vm:ProjectTreeViewModel">
+  <Grid RowDefinitions="Auto,*,Auto,*" Margin="4" RowSpacing="4">
+    <TextBlock Grid.Row="0" Text="{x:Static loc:Strings.ProjectSheetsHeader}" FontWeight="SemiBold" />
+    <ListBox Grid.Row="1" x:Name="SheetList" ItemsSource="{Binding Sheets}" />
+    <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.ProjectDevicesHeader}" FontWeight="SemiBold" />
+    <ListBox Grid.Row="3" x:Name="DeviceList" ItemsSource="{Binding Devices}" />
+  </Grid>
+</UserControl>

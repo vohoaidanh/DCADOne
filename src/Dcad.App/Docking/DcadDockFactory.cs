@@ -16,7 +16,7 @@ namespace Dcad.App.Docking;
 
 /// <summary>Builds the default dock layout of the main window: project tree, document tabs,
 /// properties, command line and messages panels (M5-T2/T4).</summary>
-internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGridViewModel deviceGrid) : Factory
+internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGridViewModel deviceGrid, ProjectTreeViewModel projectTree) : Factory
 {
     private readonly Dictionary<string, IDockable> _panes = [];
     private DocumentDock? _documents;
@@ -102,7 +102,8 @@ internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGr
                     Id = "UpperLayout",
                     Orientation = Dock.Model.Core.Orientation.Horizontal,
                     VisibleDockables = CreateList<IDockable>(
-                        ToolPane("ProjectPane", Strings.PanelProjectTitle, Strings.PanelProjectBody, Alignment.Left, 0.2),
+                        ToolPane("ProjectPane", Strings.PanelProjectTitle, Strings.PanelProjectBody, Alignment.Left, 0.2,
+                            _ => new ProjectPaneView { DataContext = projectTree }),
                         new ProportionalDockSplitter(),
                         documents,
                         new ProportionalDockSplitter(),
@@ -122,13 +123,13 @@ internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGr
         return root;
     }
 
-    private ToolDock ToolPane(string id, string title, string body, Alignment alignment, double proportion)
+    private ToolDock ToolPane(string id, string title, string body, Alignment alignment, double proportion, Func<IServiceProvider, object>? content = null)
     {
         var tool = new Tool
         {
             Id = id + ".Tool",
             Title = title,
-            Content = Placeholder(title, body),
+            Content = content ?? Placeholder(title, body),
         };
 
         var toolDock = new ToolDock

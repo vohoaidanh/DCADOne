@@ -19,6 +19,7 @@
     <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding Session.SaveProjectAsCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectionCommand}" />
   </Window.KeyBindings>
   <DockPanel>
     <Menu DockPanel.Dock="Top">
@@ -60,6 +61,9 @@
           <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsMessages}" ToggleType="CheckBox" IsChecked="{Binding IsMessagesPaneVisible}" />
           <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsCommand}" ToggleType="CheckBox" IsChecked="{Binding IsCommandPaneVisible}" />
         </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static loc:Strings.MenuInsert}">
+        <MenuItem Header="{x:Static loc:Strings.MenuInsertSheet}" Command="{Binding NewSheetCommand}" />
       </MenuItem>
       <MenuItem Header="{x:Static loc:Strings.MenuDevice}">
         <MenuItem Header="{x:Static loc:Strings.MenuDeviceNewDevice}" Command="{Binding NewDeviceCommand}" />

@@ -94,6 +94,14 @@ public static class Strings
 
     public static string StatusSaving => Get(nameof(StatusSaving));
 
+    public static string ProjectSheetsHeader => Get(nameof(ProjectSheetsHeader));
+
+    public static string ProjectDevicesHeader => Get(nameof(ProjectDevicesHeader));
+
+    public static string MenuInsert => Get(nameof(MenuInsert));
+
+    public static string MenuInsertSheet => Get(nameof(MenuInsertSheet));
+
     public static string StatusGrid => Get(nameof(StatusGrid));
 
     public static string StatusSnap => Get(nameof(StatusSnap));
