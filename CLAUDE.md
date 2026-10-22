@@ -45,7 +45,7 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
 M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21, M5-T7
-Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync, M5-T10 DRC panel, M5-T11 Cross-sheet wiring done 2026-10-22**); next: M5-T12 Autosave & recovery.
+Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync, M5-T10 DRC panel, M5-T11 Cross-sheet wiring, M5-T12 Autosave & recovery done 2026-10-22**); next: M5-T13 UI contribution interfaces.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -179,3 +179,14 @@ off-sheet arrow and under each symbol of a multi-symbol device; the App passes
 is drawn on another sheet (Engine `CrossReferenceBuilder`). Ground points (`Schematic.GroundPlacement`):
 placing one that already has a symbol adds a dynamic pin shown only by the new symbol (existing
 show-all symbols are pinned via the new Core command `SetSymbolPins`), one Transaction.
+Autosave & recovery (M5-T12): `Dcad.IO.Project.AutosaveStore` writes the full project file set to
+`.autosave/<UTC timestamp>/` + an `autosave.json` marker written LAST (a snapshot without it is never
+offered), keeps only the newest, never touches the project's own files. `ProjectSessionViewModel`:
+timer every `AppSettings.AutosaveMinutes` (default 5, 0 = off; `TimeProvider.CreateTimer`, posted to the
+UI context) -> `AutosaveAsync` (only dirty + changed states, queued with saves); a successful save, a
+Discard, or leaving a clean project deletes the autosave; `RecoverAfterCrashAsync` (from
+`MainWindow.Opened`) and opening a project with an autosave ask Recover/Discard/Later
+(`IProjectDialogService.ConfirmRecoveryAsync`, default Later; `Views.RecoveryDialog`); Recover opens the
+autosaved state as unsaved changes. `AppSettings.UndoLimit` (default 200) sizes each `DocumentStore`
+(no settings page yet - M5-T13 `ISettingsPage`). `AutosaveRecoveryTests` kills a real child process
+(the test exe re-run with xUnit's own `-method` filter) after it autosaved, then recovers.

@@ -246,6 +246,16 @@ public static class Strings
 
     public static string PendingWireCancelled => Get(nameof(PendingWireCancelled));
 
+    public static string RecoveryTitle => Get(nameof(RecoveryTitle));
+
+    public static string RecoveryMessage => Get(nameof(RecoveryMessage));
+
+    public static string RecoveryRecover => Get(nameof(RecoveryRecover));
+
+    public static string RecoveryDiscard => Get(nameof(RecoveryDiscard));
+
+    public static string RecoveryLater => Get(nameof(RecoveryLater));
+
     public static string PartColumnMpn => Get(nameof(PartColumnMpn));
 
     public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));

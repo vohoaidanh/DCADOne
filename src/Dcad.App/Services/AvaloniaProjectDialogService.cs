@@ -33,6 +33,16 @@ public sealed class AvaloniaProjectDialogService : IProjectDialogService
         return await dialog.ShowDialog<UnsavedChangesChoice>(owner);
     }
 
+    public async Task<RecoveryChoice> ConfirmRecoveryAsync(string projectName, DateTimeOffset savedAt)
+    {
+        if (MainWindow is not { } owner)
+        {
+            return RecoveryChoice.Later;
+        }
+
+        return await new RecoveryDialog(projectName, savedAt).ShowDialog<RecoveryChoice>(owner);
+    }
+
     private static async Task<string?> PickFolderAsync(string title)
     {
         var provider = MainWindow?.StorageProvider;

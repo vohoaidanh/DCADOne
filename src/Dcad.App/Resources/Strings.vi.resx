@@ -142,4 +142,9 @@
   <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: đang chờ - chuyển sang trang khác (tab hoặc Ctrl+PgDn) và chọn pin đầu kia; Esc để hủy.</value></data>
   <data name="PendingWireCompleted" xml:space="preserve"><value>WIRE: đã thêm dây nối giữa hai trang.</value></data>
   <data name="PendingWireCancelled" xml:space="preserve"><value>WIRE: đã hủy dây off-sheet đang chờ.</value></data>
+  <data name="RecoveryTitle" xml:space="preserve"><value>Khôi phục thay đổi chưa lưu</value></data>
+  <data name="RecoveryMessage" xml:space="preserve"><value>dcad đã đóng mà chưa lưu thay đổi của "{0}". Khôi phục các thay đổi đã tự động lưu lúc {1}?</value></data>
+  <data name="RecoveryRecover" xml:space="preserve"><value>Khôi phục</value></data>
+  <data name="RecoveryDiscard" xml:space="preserve"><value>Bỏ</value></data>
+  <data name="RecoveryLater" xml:space="preserve"><value>Để sau</value></data>
 </root>

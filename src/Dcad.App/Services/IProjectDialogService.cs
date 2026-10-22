@@ -23,6 +23,19 @@ public interface IProjectDialogService
 
     /// <summary>Asks the user what to do about unsaved changes before discarding the current project.</summary>
     Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync();
+
+    /// <summary>
+    /// Asks whether to recover <paramref name="projectName"/>'s autosaved unsaved changes from <paramref name="savedAt"/>
+    /// (M5-T12 crash recovery). The default keeps the autosave for later.
+    /// </summary>
+    Task<RecoveryChoice> ConfirmRecoveryAsync(string projectName, DateTimeOffset savedAt) => Task.FromResult(RecoveryChoice.Later);
+}
+
+public enum RecoveryChoice
+{
+    Recover,
+    Discard,
+    Later,
 }
 
 public enum UnsavedChangesChoice

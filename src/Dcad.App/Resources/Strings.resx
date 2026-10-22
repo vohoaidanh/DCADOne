@@ -142,4 +142,9 @@
   <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: pending - switch to another sheet (tab or Ctrl+PgDn) and pick the other pin; Esc cancels.</value></data>
   <data name="PendingWireCompleted" xml:space="preserve"><value>WIRE: cross-sheet wire added.</value></data>
   <data name="PendingWireCancelled" xml:space="preserve"><value>WIRE: pending off-sheet wire cancelled.</value></data>
+  <data name="RecoveryTitle" xml:space="preserve"><value>Recover unsaved changes</value></data>
+  <data name="RecoveryMessage" xml:space="preserve"><value>dcad closed without saving the changes to "{0}". Recover the changes autosaved at {1}?</value></data>
+  <data name="RecoveryRecover" xml:space="preserve"><value>Recover</value></data>
+  <data name="RecoveryDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="RecoveryLater" xml:space="preserve"><value>Later</value></data>
 </root>

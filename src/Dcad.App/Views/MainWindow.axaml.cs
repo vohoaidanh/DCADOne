@@ -16,6 +16,27 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Closing += OnClosing;
+        Opened += OnOpened;
+    }
+
+    /// <summary>Crash recovery (M5-T12): once the window is up, offer any autosave a previous session left behind.</summary>
+    private async void OnOpened(object? sender, EventArgs e)
+    {
+        Opened -= OnOpened;
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        // async void: nothing may escape. Recovery reads files that may be locked or gone; it reports, never throws.
+        try
+        {
+            await viewModel.Session.RecoverAfterCrashAsync();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            viewModel.Session.LastError = ex.Message;
+        }
     }
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();

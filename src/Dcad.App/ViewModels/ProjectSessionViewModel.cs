@@ -26,7 +26,11 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     private readonly AppSettingsStore _settingsStore;
     private readonly ProjectStorage _storage;
     private readonly TimeProvider _time;
+    private readonly AutosaveStore _autosave;
+    private readonly SynchronizationContext? _uiContext;
+    private readonly ITimer? _autosaveTimer;
     private ProjectDocument? _savedBaseline;
+    private ProjectDocument? _lastAutosaved;
     private Task<bool> _lastWrite = Task.FromResult(true);
 
     [ObservableProperty]
@@ -57,8 +61,116 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         _settingsStore = settingsStore;
         _time = timeProvider ?? TimeProvider.System;
         _storage = new ProjectStorage(_time);
-        _recentProjects = settingsStore.Load().RecentProjects;
+        _autosave = new AutosaveStore(_time);
+        var settings = settingsStore.Load();
+        _recentProjects = settings.RecentProjects;
         Library = library ?? InMemoryPartCatalog.Empty;
+
+        // Autosave (M5-T12, docs/07-ui-ux.md section 9): every AutosaveMinutes (0 = off), on the UI thread the
+        // session was created on, since it reads the open project's state.
+        _uiContext = SynchronizationContext.Current;
+        AutosaveInterval = settings.AutosaveMinutes > 0 ? TimeSpan.FromMinutes(settings.AutosaveMinutes) : Timeout.InfiniteTimeSpan;
+        if (settings.AutosaveMinutes > 0)
+        {
+            _autosaveTimer = _time.CreateTimer(_ => OnAutosaveTimer(), null, AutosaveInterval, AutosaveInterval);
+        }
+    }
+
+    /// <summary>How often unsaved changes are autosaved to <c>.autosave/</c>; infinite when autosave is off.</summary>
+    public TimeSpan AutosaveInterval { get; }
+
+    /// <summary>Completes when every queued save/autosave has been written.</summary>
+    public Task WaitForWritesAsync() => _lastWrite;
+
+    private void OnAutosaveTimer()
+    {
+        if (_uiContext is { } context)
+        {
+            context.Post(_ => _ = AutosaveAsync(), null);
+        }
+        else
+        {
+            _ = AutosaveAsync();
+        }
+    }
+
+    /// <summary>
+    /// Writes the open project's unsaved state to its <c>.autosave/</c> folder (never its own files), queued with the
+    /// saves so the two never write at once. Nothing to do (false) when nothing is open, nothing is unsaved, or this
+    /// state was autosaved already.
+    /// </summary>
+    public Task<bool> AutosaveAsync()
+    {
+        if (Store is not { } store || ProjectFolder is not { } folder || !IsDirty || ReferenceEquals(store.Current, _lastAutosaved))
+        {
+            return Task.FromResult(false);
+        }
+
+        var document = store.Current;
+        _lastAutosaved = document;
+        var write = AutosaveAfterAsync(_lastWrite, folder, document);
+        _lastWrite = write;
+        return write;
+    }
+
+    private async Task<bool> AutosaveAfterAsync(Task previous, string folder, ProjectDocument document)
+    {
+        await previous;
+        try
+        {
+            await Task.Run(() => _autosave.Write(folder, document));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LastError = $"Autosave failed: {ex.Message}";
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// At start-up (docs/07-ui-ux.md section 9): the first recent project that still has an autosave was left with
+    /// unsaved changes (the app crashed or was killed) - offer to recover them. True when they were recovered.
+    /// </summary>
+    public async Task<bool> RecoverAfterCrashAsync()
+    {
+        foreach (var folder in RecentProjects.ToList())
+        {
+            if (Directory.Exists(folder) && AutosaveStore.TryLoad(folder) is { } snapshot)
+            {
+                return await OfferRecoveryAsync(folder, snapshot);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Recover = open the project with the autosaved state as unsaved changes; Discard = delete the autosave; Later = keep it.</summary>
+    private async Task<bool> OfferRecoveryAsync(string folder, AutosaveSnapshot snapshot)
+    {
+        var name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        switch (await _dialogs.ConfirmRecoveryAsync(name, snapshot.SavedAt))
+        {
+            case RecoveryChoice.Recover:
+                if (!string.Equals(ProjectFolder, folder, StringComparison.OrdinalIgnoreCase) && !await ResolveUnsavedChangesAsync())
+                {
+                    return false;
+                }
+
+                if (!string.Equals(ProjectFolder, folder, StringComparison.OrdinalIgnoreCase) && !LoadFolder(folder))
+                {
+                    return false;
+                }
+
+                OpenDocument(snapshot.Document, folder, baseline: _savedBaseline);
+                _lastAutosaved = snapshot.Document;
+                return true;
+            case RecoveryChoice.Discard:
+                AutosaveStore.Delete(folder);
+                return false;
+            default:
+                return false;
+        }
     }
 
     /// <summary>The part library commands resolve against (project copies and built-in parts are always resolved first/last by <see cref="PartResolver"/>).</summary>
@@ -156,8 +268,14 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         }
 
         var document = store.Current;
+        var previousFolder = ProjectFolder;
         await WriteAsync(folder, document, onSaved: () =>
         {
+            if (previousFolder is not null && !string.Equals(previousFolder, folder, StringComparison.OrdinalIgnoreCase))
+            {
+                AutosaveStore.Delete(previousFolder); // its unsaved changes now live, saved, in the new folder
+            }
+
             if (ReferenceEquals(Store, store))
             {
                 ProjectFolder = folder;
@@ -178,25 +296,51 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         await _lastWrite;
         if (!IsDirty)
         {
+            DiscardAutosave(); // a stale one (e.g. changes undone back to the saved state)
             return true;
         }
 
         var choice = await _dialogs.ConfirmUnsavedChangesAsync();
-        return choice switch
+        switch (choice)
         {
-            UnsavedChangesChoice.Save => await SaveAsync(),
-            UnsavedChangesChoice.Discard => true,
-            _ => false,
-        };
+            case UnsavedChangesChoice.Save:
+                return await SaveAsync();
+            case UnsavedChangesChoice.Discard:
+                DiscardAutosave();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>The open project's unsaved changes are being dropped (or there are none): its autosave must not be offered later.</summary>
+    private void DiscardAutosave()
+    {
+        if (ProjectFolder is { } folder)
+        {
+            AutosaveStore.Delete(folder);
+        }
+
+        _lastAutosaved = null;
     }
 
     private async Task OpenFolderAsync(string folder)
+    {
+        if (LoadFolder(folder) && AutosaveStore.TryLoad(folder) is { } snapshot)
+        {
+            await OfferRecoveryAsync(folder, snapshot);
+        }
+    }
+
+    /// <summary>Opens the saved project in <paramref name="folder"/>; false (with <see cref="LastError"/>) when it cannot be read.</summary>
+    private bool LoadFolder(string folder)
     {
         try
         {
             var result = ProjectStorage.Load(folder);
             OpenDocument(result.Document, folder);
             AddRecentProject(folder);
+            return true;
         }
         // IOException/UnauthorizedAccessException cover OS-level failures reading the project's raw
         // files (locked by another process, permission denied, deleted out from under us) that
@@ -208,9 +352,8 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         {
             LastError = ex.Message;
             RemoveRecentProject(folder);
+            return false;
         }
-
-        await Task.CompletedTask;
     }
 
     private async Task<bool> SaveAsync()
@@ -250,7 +393,12 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         IsSaving = true;
         try
         {
-            await Task.Run(() => _storage.Save(folder, document));
+            await Task.Run(() =>
+            {
+                _storage.Save(folder, document);
+                AutosaveStore.Delete(folder); // saved: nothing left to recover
+            });
+            _lastAutosaved = null;
             onSaved();
             return true;
         }
@@ -274,7 +422,8 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         IsDirty = !Equals(saved, Store?.Current);
     }
 
-    private void OpenDocument(ProjectDocument document, string folder)
+    /// <param name="baseline">What is on disk; defaults to <paramref name="document"/> (just loaded/saved). A recovered autosave passes the saved version, so it opens dirty.</param>
+    private void OpenDocument(ProjectDocument document, string folder, ProjectDocument? baseline = null)
     {
         if (Store is { } previous)
         {
@@ -284,12 +433,14 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         // PartResolver checks the project's embedded copies (ProjectDocument.LocalParts, ADR 0012)
         // before this catalog and built-in parts after it, so the library only has to supply parts the
         // project does not carry yet; AddDevice/UpdateDevice then embed them (UsedParts.Embed).
-        var store = new DocumentStore(document, new CommandContext(Library));
+        var undoLimit = Math.Max(1, _settingsStore.Load().UndoLimit);
+        var store = new DocumentStore(document, new CommandContext(Library), undoLimit);
         store.DocumentChanged += OnDocumentChanged;
         Store = store;
         ProjectFolder = folder;
-        _savedBaseline = document;
-        IsDirty = false;
+        _savedBaseline = baseline ?? document;
+        _lastAutosaved = null;
+        IsDirty = !Equals(_savedBaseline, document);
         OnPropertyChanged(nameof(ProjectName));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
