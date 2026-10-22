@@ -128,6 +128,15 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 
 ---
 
+## M5b — Schematic UI & interaction (proposal, 2026-10-22)
+
+Detailed, item-by-item plan in [m5b-schematic-ui/](m5b-schematic-ui/README.md): QElectroTech-style free
+placement with automatically re-routed orthogonal wires, EPLAN-style page management and title blocks, real
+IEC 60617 symbols. Built in App/Canvas only; the few core changes it needs are listed there and go through
+ADRs first. Each item is accepted by the owner before the next phase.
+
+---
+
 ## M6 — Tables and outputs
 
 | Task | Deliverables | Done when |

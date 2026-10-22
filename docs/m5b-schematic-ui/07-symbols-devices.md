@@ -1,0 +1,158 @@
+# 07 — Symbols and devices: drawing standard, pins, texts, library symbols, placing
+
+Current state (M5): only the relay part has drawn symbols (coil, contact); every other part gets a generated
+20 mm-wide box with pins every 5 mm drawn as 1.5 px dots; no tag or pin numbers are shown; placing is by
+`PD TAG` or a double-click in the Project panel, followed by a click.
+
+---
+
+## A. Symbol drawing standard
+
+### SY-01 Symbol geometry rules
+**Behaviour.** All library symbols follow one rule set (documented in `docs/16-drawing-standard.md`,
+written as part of this item):
+- drawn on a **5 mm** pin pitch; every connection point lies on the 2.5 mm grid when the insertion point
+  does;
+- the insertion point is the first pin (or the symbol centre for symmetric symbols), on the grid;
+- the body is drawn with 0.35 mm lines (VS-03); pins are **stubs** 2.5 mm long, perpendicular to the body
+  edge, ending in the connection point;
+- typical body sizes: two-pin passive 10 × 5 mm, relay coil 10 × 5 mm, contact 5 × 10 mm, lamp ⌀ 7.5 mm,
+  ECU box n × 5 mm high;
+- texts: tag at the upper left outside the body, pin numbers next to each stub inside the stub length,
+  2.5 mm font.
+
+**Ref.** IEC 60617; both tools follow it. **Layer.** docs + library JSON. **Core.** none (`SymbolDef`
+primitives and `SymbolPinAnchor` exist).
+**Check.** The owner approves the written standard with a sample sheet.
+
+### SY-02 Connection points with direction
+**Behaviour.** Every pin anchor has a direction (outward normal: Left/Right/Up/Down). The router (WR-02)
+leaves a pin in that direction. The generated symbols (SY-07) assign directions by side.
+**Layer.** Canvas (generator) and library data. **Core.** none (`SymbolPinAnchor.Direction` exists).
+**Tests.** Every symbol in the bundled library has a direction for every pin and the stub ends on the grid.
+
+### SY-03 Pin rendering
+**Behaviour.** A pin = the stub line (part of the symbol) + a connection point:
+- unconnected pin: a small open circle ⌀ 1 mm at the stub end (always visible, so open pins stand out);
+- connected pin: no marker (the wire continues the stub);
+- hovered pin (any tool): a ring ⌀ 2 mm, highlight colour, plus the CV-11 tooltip;
+- during the wire tool: all free pins of the page show their open circle more strongly.
+
+Sizes in mm scale with zoom, with a minimum of 4 px on screen for the hover ring.
+**Ref.** both. **Layer.** Canvas (renderer, scene). **Core.** none.
+**Tests.** Snapshot; the connected/unconnected state is derived from the document.
+**Check.** Pins are easy to see and to hit at 100 % zoom.
+
+### SY-04 Hit areas
+**Behaviour.** A pin is hit within 8 px of its connection point (exists for snap); a symbol body is hit
+within its outline plus 2 px; thin bodies (contacts) get a minimum 3 mm hit width.
+**Layer.** Canvas. **Core.** none. **Tests.** Hit-test table.
+
+### SY-05 Rotation and mirroring of symbols
+**Behaviour.** Rotation in 90° steps and horizontal mirror (exist); **texts stay upright** (they are
+re-placed, not rotated upside down); pin numbers stay readable. Vertical mirror = mirror + 180°.
+**Ref.** E (rotation by variants; texts readable). **Layer.** Canvas (scene builder). **Core.** none.
+**Tests.** Snapshot of the 8 orientations.
+
+## B. Library symbols (content)
+
+### SY-06 Symbol set — power and protection
+Battery (single and multi-cell), fuse (blade), fusible link, circuit breaker, ground: chassis/body,
+signal/electronic, earth. **Layer.** library JSON. **Core.** none. **Check.** Owner approves a symbol sheet.
+
+### SY-07 Generated symbol upgrade
+**Behaviour.** Parts without a drawn symbol get a generated one that looks intentional: a rectangle with the
+part's short name inside, pins on left/right by port (inputs left, outputs right, power top/bottom when
+`PinFunction` says so), stubs, pin numbers and pin names.
+**Layer.** Canvas (`DefaultSymbolGenerator` v2, new class; the old one stays until accepted).
+**Core.** none.
+**Tests.** Generator tests (pins on grid, directions, no overlap with names). **Check.** An ECU with 48 pins
+looks like a pinout box.
+
+### SY-08 Symbol set — switching
+Relay coil, NO/NC/changeover contacts (relay parts with `coil`/`contact` symbols), toggle switch, push
+button, rotary/headlamp switch (multi-position), ignition switch. **Core.** none.
+
+### SY-09 Symbol set — loads
+Lamp, LED, horn, motor (wiper, window), heater, resistor, diode, capacitor, solenoid, speaker.
+
+### SY-10 Symbol set — connection
+Splice (filled dot ⌀ 1.5 mm), inline connector (pin/socket pair, split into the M/F halves as two symbols),
+connector pin view (one symbol per cavity, PinSubset), terminal, ground point (one pin per symbol,
+multi-instance, done in M5-T11 — gets its real drawing here), shield/twist marks.
+
+### SY-11 Symbol set — electronics and networks
+ECU/controller box (sectioned by port, title on top), sensor (2/3-wire), CAN node marker, termination
+resistor.
+
+## C. Texts on symbols
+
+### SY-12 Tag text
+**Behaviour.** The device tag is drawn next to every symbol of the device (the upper left by default; the
+template position comes from the symbol definition). The tag can be dragged to another place (stored per
+symbol in `SymbolInstance.Ext["dcad.ui.text.tag"]` as an offset); *Reset text positions* restores it.
+Tag display `K1` or `-K1` (D4).
+**Ref.** both. **Layer.** Canvas. **Core.** Ext.
+**Tests.** Scene builder places the tag; offset round-trips. **Check.** Drag the tag of K1, save, reopen.
+
+### SY-13 Pin numbers and pin names
+**Behaviour.** Pin numbers (30, 87, 85, 86, 1, 2) next to each stub; pin names (e.g. "IGN") optionally
+inside the body for boxes. View ▸ Show pin numbers toggles all of them (setting saved per project).
+**Layer.** Canvas. **Core.** none (data in PinDef). **Check.** Toggle pin numbers.
+
+### SY-14 Device description and part text (optional)
+**Behaviour.** An optional second text line under the tag: the description or part number (per-symbol
+choice in its properties).
+**Layer.** Canvas. **Core.** Ext.
+
+### SY-15 Text collision avoidance (light)
+**Behaviour.** When the default tag position overlaps a wire or another text, try the other three default
+positions (above/below/left/right) before giving up.
+**Layer.** Canvas. **Core.** none. **Priority.** P5.
+
+### SY-16 Relay contact image
+**Behaviour.** Under a relay coil symbol, a small table lists the contacts of that relay with their
+location: `30-87 → 2.4C` (the coil/contact cross-reference already computed in the Engine).
+**Ref.** E (contact image). **Layer.** Canvas (from the cross-reference set). **Core.** none.
+**Check.** Coil on page 1, contact on page 2: the coil shows the contact location.
+
+## D. Placing devices
+
+### SY-17 Placement preview
+**Behaviour.** In placement (PD, drag from a navigator, paste) the symbol follows the cursor as a ghost,
+snapped by its insertion point; free pins near existing free pins show a "will connect?" hint only if
+WR-21 (place-to-connect) is on. Space/R rotates, M mirrors, Tab cycles the device's symbol variants
+(coil ↔ contact, like EPLAN Tab), Esc cancels.
+**Ref.** E (Tab browses variants, Backspace chooses another symbol), Q (drag from collection).
+**Layer.** Canvas/App. **Core.** none. **Check.** PD K1, Tab to switch coil/contact, Space to rotate, click.
+
+### SY-18 Drag from the device navigator
+**Behaviour.** Drag a device from the Device navigator (PN-04) onto the page: the placement preview starts
+under the cursor; release places it. Devices already placed can be placed again (another symbol; for
+ground points, a new pin — M5-T11).
+**Ref.** Q (drag from collection), E (device navigator, "place"). **Layer.** App. **Core.** none.
+**Check.** Drag E1 from the navigator onto page 2.
+
+### SY-19 Place from the part library
+**Behaviour.** Drag a part from the Part library panel (PN-07): a quick "new device" popup (tag suggested,
+location) then placement — one undo step for the new device + symbol.
+**Ref.** Q (drag element from the collection). **Layer.** App. **Core.** none.
+**Check.** Drag a lamp part onto the page: E3 is created and placed.
+
+### SY-20 Repeat placement
+**Behaviour.** After placing, the tool stays active for the *same part* with the next tag (E3, E4…) until Esc
+(Q: "clicking again adds more elements"). A setting can return to Select after one placement (the current
+behaviour).
+**Ref.** Q. **Layer.** App. **Core.** none.
+
+### SY-21 Device status icons
+**Behaviour.** In navigators and the Devices grid: ✓ placed and fully connected, ⚠ unconnected pins,
+○ not placed (07-ui-ux.md section 5), with a tooltip listing the open pins.
+**Layer.** App (derived from document + nets). **Core.** none.
+
+### SY-22 Symbol properties
+**Behaviour.** Properties of a selected symbol: device (link), symbol variant (drop-down of the part's
+symbols), shown pins (for split symbols), position, rotation, mirror, tag position reset, show
+description/part text.
+**Layer.** App. **Core.** a new small command `SetSymbolVariant` (changes `SymbolInstance.SymbolId`; no
+format change — the field exists). No such command exists today (checked 2026-10-22).
