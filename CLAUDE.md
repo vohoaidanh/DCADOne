@@ -44,8 +44,8 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 **M4 (Canvas core: viewport, R-tree spatial index, scene builder, default symbol generator, Skia renderer,
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
-M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21**); next:
-M5-T7 Schematic editing.
+M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21, M5-T7
+Schematic editing done 2026-10-22**); next: M5-T8 Properties panel.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
