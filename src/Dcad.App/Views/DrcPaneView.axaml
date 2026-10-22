@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.DrcPaneView"
+             x:DataType="vm:DrcPanelViewModel">
+  <DockPanel Margin="4">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+      <Button Content="{x:Static loc:Strings.DrcRun}" Command="{Binding RunDrcCommand}" />
+      <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" />
+      <TextBlock Text="{x:Static loc:Strings.DrcStale}" IsVisible="{Binding IsStale}" VerticalAlignment="Center" Foreground="DarkOrange" />
+      <TextBlock Text="{Binding Notice}" VerticalAlignment="Center" Opacity="0.7" />
+    </StackPanel>
+    <DataGrid x:Name="Grid"
+              ItemsSource="{Binding Issues}"
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              SelectionMode="Single"
+              CanUserSortColumns="True"
+              CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static loc:Strings.DrcColumnSeverity}" Binding="{Binding Severity}" Width="90" />
+        <DataGridTextColumn Header="{x:Static loc:Strings.DrcColumnRule}" Binding="{Binding RuleId}" Width="90" />
+        <DataGridTextColumn Header="{x:Static loc:Strings.DrcColumnMessage}" Binding="{Binding Message}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

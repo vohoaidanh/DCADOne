@@ -33,7 +33,7 @@
   <data name="PanelProjectBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
   <data name="PanelPropertiesTitle" xml:space="preserve"><value>Thuộc tính</value></data>
   <data name="PanelPropertiesBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
-  <data name="PanelMessagesTitle" xml:space="preserve"><value>Thông báo</value></data>
+  <data name="PanelMessagesTitle" xml:space="preserve"><value>Thông báo / DRC</value></data>
   <data name="PanelMessagesBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
   <data name="PanelCommandTitle" xml:space="preserve"><value>Lệnh</value></data>
   <data name="PanelCommandBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
@@ -124,4 +124,15 @@
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Số trang</value></data>
   <data name="PropertiesSheetTitle" xml:space="preserve"><value>Tiêu đề</value></data>
   <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Khung bản vẽ</value></data>
+  <data name="DrcRun" xml:space="preserve"><value>Chạy DRC</value></data>
+  <data name="DrcSummary" xml:space="preserve"><value>{0} lỗi, {1} cảnh báo, {2} thông tin</value></data>
+  <data name="DrcStale" xml:space="preserve"><value>Dự án đã thay đổi sau lần chạy này.</value></data>
+  <data name="DrcNoProject" xml:space="preserve"><value>Chưa mở dự án nào.</value></data>
+  <data name="DrcNothingToShow" xml:space="preserve"><value>Lỗi này không có đối tượng nào trên trang để hiển thị.</value></data>
+  <data name="DrcSeverityError" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="DrcSeverityWarning" xml:space="preserve"><value>Cảnh báo</value></data>
+  <data name="DrcSeverityInfo" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="DrcColumnSeverity" xml:space="preserve"><value>Mức độ</value></data>
+  <data name="DrcColumnRule" xml:space="preserve"><value>Quy tắc</value></data>
+  <data name="DrcColumnMessage" xml:space="preserve"><value>Nội dung</value></data>
 </root>

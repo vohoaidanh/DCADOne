@@ -15,4 +15,7 @@ public interface ISchematicHost
     void NewDevice();
 
     void NewSheet();
+
+    /// <summary>Runs DRC on the open project and shows the issue list; returns the summary line.</summary>
+    string RunDrc();
 }

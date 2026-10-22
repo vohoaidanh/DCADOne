@@ -37,6 +37,8 @@ public sealed class CommandLineViewModelTests
         public void NewDevice() => NewDeviceCount++;
 
         public void NewSheet() => NewSheetCount++;
+
+        public string RunDrc() => "0 error(s), 0 warning(s), 0 info";
     }
 
     /// <summary>A command line over a project with one lamp "E1" and one open sheet.</summary>

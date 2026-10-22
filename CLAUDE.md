@@ -45,7 +45,7 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
 M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21, M5-T7
-Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync done 2026-10-22**); next: M5-T10 DRC panel.
+Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync, M5-T10 DRC panel done 2026-10-22**); next: M5-T11 Cross-sheet wiring.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -158,3 +158,11 @@ choice). Multi-select shows a common value or "(varies)" (a mixed field left emp
 every edit is ONE `Transaction` over all selected entities (one undo step); invalid values/rejected
 commands show `Error` and the fields re-read the document. Tag edits use `RenameDeviceTag` (single
 device only), wire number is single-wire only.
+DRC panel (M5-T10): `ViewModels.DrcPanelViewModel` in the Messages / DRC pane (`Views.DrcPaneView`) runs
+`DrcRunner` with `BasicDrcRules.All` (plugin-contributed rules arrive with the plugin host, M9) on the
+open document, lists issues errors first, and marks the results `IsStale` on any document change (DRC
+results are derived, never stored). Clicking an issue (`Show`) turns its subject strings
+(`device:{id}[:pin:..|:io:..]`, `wire:{id}`, `part:{id}`; networks have no drawing) into the shared
+selection and calls `MainWindowViewModel.RevealSelection`: the active sheet if it draws any of it, else
+the lowest-numbered sheet that does, then `SheetEditorViewModel.ZoomToSelection`. The `DRC` command
+runs the same thing via `ISchematicHost.RunDrc` and reports the summary.

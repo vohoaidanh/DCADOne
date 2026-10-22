@@ -245,6 +245,29 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State.Viewport = viewport with { Center = new Point2(template.WidthMm / 2, template.HeightMm / 2), Zoom = Math.Max(zoom, 0.02) };
     }
 
+    /// <summary>
+    /// Centres the view on what is selected here (e.g. a DRC issue's subject), zooming so it fills about half the
+    /// canvas but never beyond a readable range. Returns false when nothing selected is drawn on this sheet.
+    /// </summary>
+    public bool ZoomToSelection()
+    {
+        var bounds = Scene.Items.Where(i => State.Selected.Contains(i.Owner)).Select(i => i.Bounds).ToList();
+        if (bounds.Count == 0)
+        {
+            return false;
+        }
+
+        var box = bounds.Aggregate((a, b) => a.Union(b));
+        var viewport = State.Viewport;
+        var zoom = Math.Min(viewport.ScreenWidth / Math.Max(box.Width, 1), viewport.ScreenHeight / Math.Max(box.Height, 1)) * 0.5;
+        State.Viewport = viewport with
+        {
+            Center = new Point2((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2),
+            Zoom = Math.Clamp(zoom, 0.5, 8),
+        };
+        return true;
+    }
+
     /// <summary>Runs a command produced outside a pointer gesture (e.g. a typed command); reports a rejection.</summary>
     public bool Execute(IDocumentCommand command)
     {

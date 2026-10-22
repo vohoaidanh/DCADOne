@@ -33,7 +33,7 @@
   <data name="PanelProjectBody" xml:space="preserve"><value>Empty for now.</value></data>
   <data name="PanelPropertiesTitle" xml:space="preserve"><value>Properties</value></data>
   <data name="PanelPropertiesBody" xml:space="preserve"><value>Empty for now.</value></data>
-  <data name="PanelMessagesTitle" xml:space="preserve"><value>Messages</value></data>
+  <data name="PanelMessagesTitle" xml:space="preserve"><value>Messages / DRC</value></data>
   <data name="PanelMessagesBody" xml:space="preserve"><value>Empty for now.</value></data>
   <data name="PanelCommandTitle" xml:space="preserve"><value>Command</value></data>
   <data name="PanelCommandBody" xml:space="preserve"><value>Empty for now.</value></data>
@@ -124,4 +124,15 @@
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Number</value></data>
   <data name="PropertiesSheetTitle" xml:space="preserve"><value>Title</value></data>
   <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Template</value></data>
+  <data name="DrcRun" xml:space="preserve"><value>Run DRC</value></data>
+  <data name="DrcSummary" xml:space="preserve"><value>{0} error(s), {1} warning(s), {2} info</value></data>
+  <data name="DrcStale" xml:space="preserve"><value>The project changed since this run.</value></data>
+  <data name="DrcNoProject" xml:space="preserve"><value>No open project.</value></data>
+  <data name="DrcNothingToShow" xml:space="preserve"><value>This issue has nothing drawn on a sheet to show.</value></data>
+  <data name="DrcSeverityError" xml:space="preserve"><value>Error</value></data>
+  <data name="DrcSeverityWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="DrcSeverityInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="DrcColumnSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="DrcColumnRule" xml:space="preserve"><value>Rule</value></data>
+  <data name="DrcColumnMessage" xml:space="preserve"><value>Message</value></data>
 </root>

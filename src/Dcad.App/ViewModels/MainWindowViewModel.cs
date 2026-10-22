@@ -121,7 +121,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         DeviceGrid = new DeviceGridViewModel(Session, Selection);
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
         Properties = new PropertiesViewModel(Session, Selection, WireDefaults);
-        _factory = new DcadDockFactory(CommandLine, DeviceGrid, ProjectTree, Properties);
+        Drc = new DrcPanelViewModel(Session, Selection, selection => RevealSelection(selection));
+        _factory = new DcadDockFactory(CommandLine, DeviceGrid, ProjectTree, Properties, Drc);
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
@@ -164,6 +165,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     public ProjectTreeViewModel ProjectTree { get; }
 
     public PropertiesViewModel Properties { get; }
+
+    public DrcPanelViewModel Drc { get; }
 
     /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
     public SelectionModel Selection { get; } = new();
@@ -227,6 +230,43 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private void DeleteSelection() => CommandLine.Invoke("DELETE");
 
     void ISchematicHost.NewDevice() => NewDeviceCommand.Execute(null);
+
+    /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
+    string ISchematicHost.RunDrc()
+    {
+        IsMessagesPaneVisible = true;
+        return Drc.Run();
+    }
+
+    /// <summary>
+    /// Shows <paramref name="selection"/> on a sheet (M5-T10, "click to zoom to entity"): the active sheet if it draws
+    /// any of it, else the lowest-numbered sheet that does; opens that tab and zooms to the selected items there.
+    /// </summary>
+    public SheetEditorViewModel? RevealSelection(SelectionSet selection)
+    {
+        ArgumentNullException.ThrowIfNull(selection);
+        if (Session.Store is not { } store)
+        {
+            return null;
+        }
+
+        bool Shows(Sheet sheet) =>
+            sheet.Symbols.Values.Any(s => selection.Devices.Contains(s.DeviceId) || selection.Symbols.Contains(s.Id))
+            || sheet.WireGraphics.Values.Any(g => selection.Wires.Contains(g.WireId));
+
+        var target = ActiveSheet is { IsRemoved: false, Sheet: { } active } && Shows(active)
+            ? active.Id
+            : store.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault(Shows)?.Id;
+        if (target is not { } sheetId)
+        {
+            CommandLine.Report(Strings.DrcNothingToShow);
+            return null;
+        }
+
+        var editor = OpenSheet(sheetId);
+        editor?.ZoomToSelection();
+        return editor;
+    }
 
     void ISchematicHost.NewSheet() => NewSheetCommand.Execute(null);
 

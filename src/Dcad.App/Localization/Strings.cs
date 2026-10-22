@@ -210,6 +210,28 @@ public static class Strings
 
     public static string PropertiesSheetTemplate => Get(nameof(PropertiesSheetTemplate));
 
+    public static string DrcRun => Get(nameof(DrcRun));
+
+    public static string DrcSummary => Get(nameof(DrcSummary));
+
+    public static string DrcStale => Get(nameof(DrcStale));
+
+    public static string DrcNoProject => Get(nameof(DrcNoProject));
+
+    public static string DrcNothingToShow => Get(nameof(DrcNothingToShow));
+
+    public static string DrcSeverityError => Get(nameof(DrcSeverityError));
+
+    public static string DrcSeverityWarning => Get(nameof(DrcSeverityWarning));
+
+    public static string DrcSeverityInfo => Get(nameof(DrcSeverityInfo));
+
+    public static string DrcColumnSeverity => Get(nameof(DrcColumnSeverity));
+
+    public static string DrcColumnRule => Get(nameof(DrcColumnRule));
+
+    public static string DrcColumnMessage => Get(nameof(DrcColumnMessage));
+
     public static string PartColumnMpn => Get(nameof(PartColumnMpn));
 
     public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));

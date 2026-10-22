@@ -20,7 +20,8 @@ internal sealed class DcadDockFactory(
     CommandLineViewModel commandLine,
     DeviceGridViewModel deviceGrid,
     ProjectTreeViewModel projectTree,
-    PropertiesViewModel properties) : Factory
+    PropertiesViewModel properties,
+    DrcPanelViewModel drc) : Factory
 {
     private readonly Dictionary<string, IDockable> _panes = [];
     private DocumentDock? _documents;
@@ -93,7 +94,8 @@ internal sealed class DcadDockFactory(
             VisibleDockables = CreateList<IDockable>(
                 CommandPane(),
                 new ProportionalDockSplitter(),
-                ToolPane("MessagesPane", Strings.PanelMessagesTitle, Strings.PanelMessagesBody, Alignment.Bottom, 0.5)),
+                ToolPane("MessagesPane", Strings.PanelMessagesTitle, Strings.PanelMessagesBody, Alignment.Bottom, 0.5,
+                    _ => new DrcPaneView { DataContext = drc })),
         };
 
         var mainLayout = new ProportionalDock
