@@ -5,6 +5,27 @@ the result. Screenshots go to `docs/m5b-schematic-ui/shots/<ITEM>.png` (our own 
 
 Legend: ☐ not checked · ✅ OK · ❌ not OK (see notes) · ⏭ deferred.
 
+## Phase P0 — Layout
+
+| Item | Check | Result | Notes |
+|---|---|---|---|
+| LY-01 | Drawing area ≥ 75 % of the width at 1920×1080 | ☐ | |
+| LY-02 | Title and menu in one row; window drag and snap layouts work | ☐ | |
+| LY-03 | Menu order Project, Page, Edit, View, Insert, Device, Tools, Window, Help | ☐ | |
+| LY-04 | One command bar; overflow on a narrow window | ☐ | |
+| LY-05 | Right tool strip; active tool highlighted | ☐ | |
+| LY-06 | Left sidebar tabs Pages/Devices/Parts + Preview | ☐ | |
+| LY-07 | Properties sidebar collapsible | ☐ | |
+| LY-08 | Ctrl+B / Ctrl+Alt+B, auto-hide, focus mode | ☐ | |
+| LY-09 | Type `w` on the drawing, Enter, draw, Esc | ☐ | |
+| LY-10 | Drawer opens on DRC, closes on a click, pin keeps it | ☐ | |
+| LY-11 | Status bar fields react | ☐ | |
+| LY-12 | Ctrl+Shift+P finds and runs "new page" | ☐ | |
+| LY-13 | Tabs overflow list | ☐ | |
+| LY-14 | Light and dark screenshots approved | ☐ | |
+| LY-15 | Toasts appear and fade; errors stay | ☐ | |
+| LY-16 | Reset layout | ☐ | |
+
 ## Phase P1 — Foundations
 
 | Item | Check | Result | Notes |

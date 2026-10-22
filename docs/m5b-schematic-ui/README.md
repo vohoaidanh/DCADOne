@@ -85,6 +85,7 @@ Items are deliberately small; an area is done when all of its items are accepted
 
 | # | File | Area | Items | Done |
 |---|---|---|---|---|
+| 00 | [00-layout.md](00-layout.md) | **Layout (P0)**: EPLAN-style arrangement, maximal drawing area, on-canvas command input, hidden drawer for DRC/messages, modern look | LY-01..LY-16 | 0 |
 | 01 | [01-workspace.md](01-workspace.md) | Main window, menus, toolbars, status bar, tabs, layout | WS-01..WS-14 | 0 |
 | 02 | [02-project.md](02-project.md) | Project lifecycle, properties, project settings | PR-01..PR-08 | 0 |
 | 03 | [03-pages.md](03-pages.md) | Pages: create, types, numbering, navigator, page properties | PG-01..PG-18 | 0 |
@@ -106,6 +107,7 @@ Items are deliberately small; an area is done when all of its items are accepted
 
 | Phase | What the owner can feel afterwards | Items |
 |---|---|---|
+| **P0 Layout** | The app has its final arrangement: big drawing area, tools at the right, navigators at the left, commands typed on the drawing, DRC/messages only when needed | LY-01..LY-16, WS-03, VS-01..VS-04 |
 | P1 Foundations | Parts and pins are visible and easy to grab | VS-01..VS-04, SY-01..SY-05, CV-01..CV-06 |
 | P2 Smart wires | Drag a part and its wires follow at 90° | WR-01..WR-12, SE-01..SE-06 |
 | P3 Real drawings | It looks like a schematic | SY-06..SY-16, WR-13..WR-18, TX-01..TX-04 |
@@ -137,3 +139,4 @@ Everything else is App/Canvas only, or `Ext` (`dcad.ui.*`), and is marked per it
 | D5 | Cross-reference format | `2.3B` (sheet.column+row) default; `/2.3` as an option |
 | D6 | Routing obstacle avoidance | Phase P5, after basic automatic routing feels right |
 | D7 | Rotate key | **Space** (QElectroTech) and **R**; mirror **M** while placing, **MI** command otherwise |
+| D8 | Layout | **Decided:** EPLAN-style arrangement with a modern look, maximal drawing area, no command panel (typed on the drawing), DRC/messages in a hidden drawer — see [00-layout.md](00-layout.md) |
