@@ -19,6 +19,9 @@ public sealed class MoveTool : ITool
     private Point2? _start;
     private IReadOnlyList<SymbolInstanceId>? _movingSymbols;
 
+    /// <summary>ORTHO (F8): the move is constrained to its dominant axis.</summary>
+    public bool Ortho { get; set; }
+
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -53,6 +56,10 @@ public sealed class MoveTool : ITool
 
         var current = context.State.Snap?.WorldPoint ?? worldPoint;
         var delta = new Point2(current.X - start.X, current.Y - start.Y);
+        if (Ortho)
+        {
+            delta = Math.Abs(delta.X) >= Math.Abs(delta.Y) ? new Point2(delta.X, 0) : new Point2(0, delta.Y);
+        }
         _start = null;
         _movingSymbols = null;
         if (delta.X == 0 && delta.Y == 0)

@@ -25,11 +25,21 @@ namespace Dcad.Canvas.Tools;
 /// </summary>
 public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGraphicId> nextGraphicId, double pinToleranceScreenPx = 8) : ITool
 {
+    private const double AxisEpsilonMm = 1e-6;
+
     private readonly List<Point2> _vertices = [];
     private PinGraphicAnchor? _startAnchor;
     private PinRef? _startPin;
+    private Point2 _startPosition;
 
     public bool IsRouting => _startAnchor is not null;
+
+    /// <summary>
+    /// ORTHO (F8): a clicked vertex is pulled onto the same row or column as the previous point.
+    /// Independently of this, every segment is routed orthogonally (docs/07-ui-ux.md section 5): a
+    /// diagonal step gets a corner, horizontal leg first.
+    /// </summary>
+    public bool Ortho { get; set; }
 
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
@@ -45,6 +55,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
 
             _startAnchor = new PinGraphicAnchor(start.Symbol, start.Pin);
             _startPin = start.DevicePin;
+            _startPosition = start.Position;
             context.State.ToolPreview = [start.Position];
             return;
         }
@@ -56,13 +67,15 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
                 return;
             }
 
+            RouteTo(_vertices, LastPoint, end.Position);
             Finish(context, new PinGraphicAnchor(end.Symbol, end.Pin), end.DevicePin);
             return;
         }
 
-        var vertex = context.State.Snap?.WorldPoint ?? worldPoint;
+        var vertex = Constrain(context.State.Snap?.WorldPoint ?? worldPoint);
+        RouteTo(_vertices, LastPoint, vertex);
         _vertices.Add(vertex);
-        context.State.ToolPreview = [.. _vertices];
+        context.State.ToolPreview = BuildPreview(vertex);
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
@@ -70,9 +83,11 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         ArgumentNullException.ThrowIfNull(context);
         if (_startAnchor is not null)
         {
-            context.State.ToolPreview = BuildPreview(context.State.Snap?.WorldPoint ?? worldPoint);
+            context.State.ToolPreview = BuildPreview(Constrain(context.State.Snap?.WorldPoint ?? worldPoint));
         }
     }
+
+    private Point2 LastPoint => _vertices.Count > 0 ? _vertices[^1] : _startPosition;
 
     public void PointerUp(ToolContext context, Point2 worldPoint)
     {
@@ -87,6 +102,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             return;
         }
 
+        RouteTo(_vertices, LastPoint, position);
         Finish(context, new OffSheetAnchor(position, direction), otherEnd);
     }
 
@@ -124,12 +140,38 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         context.State.ToolPreview = null;
     }
 
+    /// <summary>The wire as it would be drawn if the next click landed on <paramref name="cursor"/>: start pin, vertices, any corner, cursor.</summary>
     private List<Point2> BuildPreview(Point2 cursor)
     {
-        var preview = new List<Point2>(_vertices.Count + 1);
+        var preview = new List<Point2>(_vertices.Count + 3) { _startPosition };
         preview.AddRange(_vertices);
-        preview.Add(cursor);
+        RouteTo(preview, LastPoint, cursor);
+        if (preview[^1] != cursor)
+        {
+            preview.Add(cursor);
+        }
+
         return preview;
+    }
+
+    /// <summary>Appends the corner needed to reach <paramref name="to"/> from <paramref name="from"/> with horizontal and vertical legs only.</summary>
+    private static void RouteTo(List<Point2> points, Point2 from, Point2 to)
+    {
+        if (Math.Abs(from.X - to.X) > AxisEpsilonMm && Math.Abs(from.Y - to.Y) > AxisEpsilonMm)
+        {
+            points.Add(new Point2(to.X, from.Y));
+        }
+    }
+
+    private Point2 Constrain(Point2 point)
+    {
+        if (!Ortho || _startAnchor is null)
+        {
+            return point;
+        }
+
+        var from = LastPoint;
+        return Math.Abs(point.X - from.X) >= Math.Abs(point.Y - from.Y) ? new Point2(point.X, from.Y) : new Point2(from.X, point.Y);
     }
 
     private PinHit? HitTestPin(ToolContext context, Point2 point)

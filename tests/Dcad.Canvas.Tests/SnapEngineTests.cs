@@ -28,8 +28,8 @@ public sealed class SnapEngineTests
 
         var result = engine.Snap(probe, ViewportAt(10), scene);
 
-        Assert.Equal(SnapKind.Pin, result.Kind);
-        Assert.Equal(probe, result.WorldPoint);
+        Assert.Equal(SnapKind.Pin, result?.Kind);
+        Assert.Equal(probe, result?.WorldPoint);
     }
 
     [Fact]
@@ -43,8 +43,8 @@ public sealed class SnapEngineTests
 
         var result = engine.Snap(new Point2(14, 10), ViewportAt(1), scene);
 
-        Assert.Equal(SnapKind.Endpoint, result.Kind);
-        Assert.Equal(new Point2(10, 10), result.WorldPoint);
+        Assert.Equal(SnapKind.Endpoint, result?.Kind);
+        Assert.Equal(new Point2(10, 10), result?.WorldPoint);
     }
 
     [Fact]
@@ -58,8 +58,8 @@ public sealed class SnapEngineTests
 
         var result = engine.Snap(new Point2(10, 0.1), ViewportAt(1), scene);
 
-        Assert.Equal(SnapKind.Midpoint, result.Kind);
-        Assert.Equal(new Point2(10, 0), result.WorldPoint);
+        Assert.Equal(SnapKind.Midpoint, result?.Kind);
+        Assert.Equal(new Point2(10, 0), result?.WorldPoint);
     }
 
     [Fact]
@@ -70,8 +70,8 @@ public sealed class SnapEngineTests
 
         var result = engine.Snap(new Point2(11, 4), ViewportAt(1), scene);
 
-        Assert.Equal(SnapKind.Grid, result.Kind);
-        Assert.Equal(new Point2(10, 5), result.WorldPoint);
+        Assert.Equal(SnapKind.Grid, result?.Kind);
+        Assert.Equal(new Point2(10, 5), result?.WorldPoint);
     }
 
     [Fact]
@@ -86,7 +86,38 @@ public sealed class SnapEngineTests
         // At zoom 10, 8 px tolerance = 0.8 mm in world space: the same 5 mm probe is now out of range.
         var atHighZoom = engine.Snap(new Point2(5, 0), ViewportAt(10), scene);
 
-        Assert.Equal(SnapKind.Pin, atLowZoom.Kind);
-        Assert.Equal(SnapKind.Grid, atHighZoom.Kind);
+        Assert.Equal(SnapKind.Pin, atLowZoom?.Kind);
+        Assert.Equal(SnapKind.Grid, atHighZoom?.Kind);
+    }
+
+    [Fact]
+    public void Snap_WithObjectSnapOff_IgnoresPins_AndUsesTheGrid()
+    {
+        var pin = new PinMarkerRenderItem { Owner = AnyOwner, Bounds = new Rect2(1, 1, 1, 1), Pin = new("X1", "1"), Position = new Point2(1, 1) };
+        var engine = new SnapEngine { SnapToObjects = false, GridSpacingMm = 2.5 };
+
+        var result = engine.Snap(new Point2(1.2, 1.2), ViewportAt(1), new Scene([pin]));
+
+        Assert.Equal(SnapKind.Grid, result?.Kind);
+        Assert.Equal(new Point2(0, 0), result?.WorldPoint);
+    }
+
+    [Fact]
+    public void Snap_WithGridSnapOff_StillSnapsToObjects_ButReturnsNullInEmptySpace()
+    {
+        var pin = new PinMarkerRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 0, 0), Pin = new("X1", "1"), Position = Point2.Origin };
+        var engine = new SnapEngine { SnapToGrid = false };
+        var scene = new Scene([pin]);
+
+        Assert.Equal(SnapKind.Pin, engine.Snap(new Point2(1, 0), ViewportAt(1), scene)?.Kind);
+        Assert.Null(engine.Snap(new Point2(50, 50), ViewportAt(1), scene));
+    }
+
+    [Fact]
+    public void Snap_WithBothOff_ReturnsNull()
+    {
+        var engine = new SnapEngine { SnapToGrid = false, SnapToObjects = false };
+
+        Assert.Null(engine.Snap(new Point2(1, 1), ViewportAt(1), new Scene([])));
     }
 }

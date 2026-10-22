@@ -80,9 +80,50 @@ public sealed class WireToolTests
         tool.PointerDown(context, new Point2(50, 30));
         tool.PointerDown(context, new Point2(100, 5));
 
+        // Every leg is horizontal or vertical (docs/07-ui-ux.md section 5): (0,5) -> (50,5) corner ->
+        // (50,30) clicked vertex -> (100,30) corner -> (100,5) end pin.
         var (_, addGraphic) = Unpack(context);
-        var vertex = Assert.Single(addGraphic.Graphic.Vertices);
-        Assert.Equal(new Point2(50, 30), vertex);
+        Assert.Equal([new Point2(50, 5), new Point2(50, 30), new Point2(100, 30)], addGraphic.Graphic.Vertices);
+    }
+
+    [Fact]
+    public void AStraightRunBetweenAlignedPins_NeedsNoCorner()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerDown(context, new Point2(100, 5));
+
+        Assert.Empty(Unpack(context).AddGraphic.Graphic.Vertices);
+    }
+
+    [Fact]
+    public void WithOrtho_AClickedVertexIsPulledOntoTheRowOfThePreviousPoint()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool(MakeWire, () => Gr(1)) { Ortho = true };
+
+        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerDown(context, new Point2(50, 8)); // mostly horizontal: lands on y = 5
+        tool.PointerDown(context, new Point2(100, 5));
+
+        Assert.Equal([new Point2(50, 5)], Unpack(context).AddGraphic.Graphic.Vertices);
+    }
+
+    [Fact]
+    public void Preview_StartsAtThePin_AndShowsTheCornerToTheCursor()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerMove(context, new Point2(40, 30));
+
+        Assert.Equal([new Point2(0, 5), new Point2(40, 5), new Point2(40, 30)], context.State.ToolPreview);
     }
 
     [Fact]

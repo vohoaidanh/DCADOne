@@ -63,6 +63,21 @@ public sealed class MoveToolTests
     }
 
     [Fact]
+    public void Drag_WithOrtho_IsConstrainedToItsDominantAxis()
+    {
+        var (doc, sheet, scene) = OneSymbol();
+        var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
+        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        var context = new ToolContext { Document = doc, SheetId = sheet.Id, Scene = scene, State = state };
+        var tool = new MoveTool { Ortho = true };
+
+        tool.PointerDown(context, new Point2(5, 5));
+        tool.PointerUp(context, new Point2(25, 8));
+
+        Assert.Equal(new Point2(20, 0), Assert.IsType<MoveSymbols>(Assert.Single(context.Commands)).Delta);
+    }
+
+    [Fact]
     public void Drag_WithNoSelection_EmitsNoCommand()
     {
         var (doc, sheet, scene) = OneSymbol();
