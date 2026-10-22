@@ -22,6 +22,7 @@ public sealed class CommandPreconditionTests
         { "RenameSheet", new RenameSheet(MissingSheet, "x") },
         { "PlaceSymbol", new PlaceSymbol(MissingSheet, new SymbolInstance { Id = Sym(50), DeviceId = D(1) }) },
         { "RotateSymbols", new RotateSymbols(MissingSheet, [Sym(1)], Rotation.R90) },
+        { "MirrorSymbols", new MirrorSymbols(MissingSheet, [Sym(1)]) },
         { "RemoveSymbol", new RemoveSymbol(MissingSheet, Sym(1)) },
         { "AddWireGraphic", new AddWireGraphic(MissingSheet, new WireGraphic { Id = Gr(50), WireId = W(1), Start = new OffSheetAnchor(Point2.Origin, Direction.Left), End = new OffSheetAnchor(Point2.Origin, Direction.Left) }) },
         { "UpdateWireGraphic", new UpdateWireGraphic(MissingSheet, new WireGraphic { Id = Gr(1), WireId = W(1), Start = new OffSheetAnchor(Point2.Origin, Direction.Left), End = new OffSheetAnchor(Point2.Origin, Direction.Left) }) },

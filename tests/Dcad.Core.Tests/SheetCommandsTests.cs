@@ -76,6 +76,18 @@ public sealed class SheetCommandsTests
     }
 
     [Fact]
+    public void MirrorSymbols_TogglesMirrored_AndTwiceIsANoOp()
+    {
+        var doc = Build().Run(new MirrorSymbols(S(1), [Sym(1)]));
+        Assert.True(doc.Sheets[S(1)].Symbols[Sym(1)].Mirrored);
+        Assert.False(doc.Sheets[S(1)].Symbols[Sym(2)].Mirrored);
+
+        doc = doc.Run(new MirrorSymbols(S(1), [Sym(1)]));
+        Assert.Equal(Build(), doc);
+        doc.Fails(new MirrorSymbols(S(1), [Sym(9)]), "SYMBOL_NOT_FOUND");
+    }
+
+    [Fact]
     public void RemoveSymbol_RemovesAnchoredDrawingsOnly()
     {
         var doc = Build().Run(new RemoveSymbol(S(1), Sym(2)));
