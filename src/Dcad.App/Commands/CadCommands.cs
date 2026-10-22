@@ -7,15 +7,14 @@ using Dcad.App.ViewModels;
 namespace Dcad.App.Commands;
 
 /// <summary>
-/// The command/alias table from docs/07-ui-ux.md section 4. UNDO/REDO (via
-/// <see cref="ProjectSessionViewModel"/>) and NEWDEVICE (M5-T6, opens the new-device dialog through
-/// <c>newDevice</c>) are real. The schematic-editing tools (WIRE, PLACEDEVICE, MOVE, ...) need a canvas
-/// and an open sheet that don't exist until M5-T7, so for now they register their name and aliases and
-/// report that they're not available yet, rather than silently doing nothing or faking a result.
+/// The command/alias table from docs/07-ui-ux.md section 4, acting on <see cref="ISchematicHost.ActiveSheet"/>
+/// (M5-T7). Tools (WIRE, MOVE, PLACEDEVICE, LABEL, TEXT) switch the active sheet's tool; selection commands
+/// (ROTATE, MIRROR, DELETE) act at once on what is selected there. COPY, SPLICE, RENUMBER and DRC belong to
+/// later steps/tasks and still report that they are not available, rather than silently doing nothing.
 /// </summary>
 public static class CadCommands
 {
-    public static IReadOnlyList<CommandDescriptor> CreateAll(ProjectSessionViewModel session, Action<string> report, Action? newDevice = null)
+    public static IReadOnlyList<CommandDescriptor> CreateAll(ProjectSessionViewModel session, Action<string> report, ISchematicHost? host = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(report);
@@ -24,39 +23,151 @@ public static class CadCommands
             new(name, aliases, () => new ActionCommandSession(execute));
 
         CommandDescriptor Pending(string name, string[] aliases) =>
-            Immediate(name, aliases, () => report($"{name}: not available yet (needs an open sheet)."));
+            Immediate(name, aliases, () => report($"{name}: not available yet."));
 
-        void NewDevice()
+        // The active sheet, or null after reporting why the command cannot run.
+        SheetEditorViewModel? Sheet(string name)
+        {
+            if (host?.ActiveSheet is { IsRemoved: false } sheet)
+            {
+                return sheet;
+            }
+
+            report($"{name}: open a sheet first.");
+            return null;
+        }
+
+        CommandDescriptor OnSheet(string name, string[] aliases, Action<SheetEditorViewModel> execute) =>
+            Immediate(name, aliases, () =>
+            {
+                if (Sheet(name) is { } sheet)
+                {
+                    execute(sheet);
+                }
+            });
+
+        CommandDescriptor Asking(string name, string[] aliases, string prompt, Action<SheetEditorViewModel, string> answer) =>
+            new(name, aliases, () =>
+            {
+                SheetEditorViewModel? sheet = null;
+                return new PromptSession(
+                    () => (sheet = Sheet(name)) is null ? null : prompt,
+                    input =>
+                    {
+                        if (input.Trim().Length == 0)
+                        {
+                            report($"{name}: cancelled.");
+                        }
+                        else
+                        {
+                            answer(sheet!, input.Trim());
+                        }
+
+                        return null;
+                    });
+            });
+
+        void WithProject(string name, Action action)
         {
             if (session.Store is null)
             {
-                report("NEWDEVICE: open or create a project first.");
+                report($"{name}: open or create a project first.");
             }
-            else if (newDevice is null)
+            else if (host is null)
             {
-                report("NEWDEVICE: not available in this context.");
+                report($"{name}: not available in this context.");
             }
             else
             {
-                newDevice();
+                action();
             }
         }
 
+        void PlaceDevice(SheetEditorViewModel sheet, string input)
+        {
+            // "K1" or "K1 coil": the device tag, then optionally one of its part's symbol ids.
+            var parts = input.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var device = session.Store?.Current.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag.Trim(), parts[0], StringComparison.OrdinalIgnoreCase));
+            if (device is null)
+            {
+                report($"PLACEDEVICE: no device with tag '{parts[0]}'.");
+                return;
+            }
+
+            sheet.UsePlaceDevice(device.Id, parts.Length > 1 ? parts[1] : null);
+            report($"PLACEDEVICE: click to place {device.Tag}.");
+        }
+
+        CommandDescriptor Delete() => new("DELETE", ["E"], () =>
+        {
+            SheetEditorViewModel? sheet = null;
+            return new PromptSession(
+                () =>
+                {
+                    sheet = Sheet("DELETE");
+                    if (sheet is null)
+                    {
+                        return null;
+                    }
+
+                    if (sheet.SelectedSymbols.Count == 0)
+                    {
+                        // Only wires (or nothing) selected: no device question to ask.
+                        if (!sheet.DeleteSelection(withDevices: false))
+                        {
+                            report("DELETE: nothing selected.");
+                        }
+
+                        return null;
+                    }
+
+                    return "Delete the devices too? [Y/N] <N>:";
+                },
+                input =>
+                {
+                    sheet!.DeleteSelection(withDevices: input.Trim().StartsWith('Y') || input.Trim().StartsWith('y'));
+                    return null;
+                });
+        });
+
         return
         [
-            Immediate("SELECT", [], () => report("SELECT: default tool.")),
-            Pending("WIRE", ["W"]),
-            Pending("PLACEDEVICE", ["PD"]),
-            Immediate("NEWDEVICE", ["ND"], NewDevice),
-            Pending("MOVE", ["M"]),
+            OnSheet("SELECT", [], s => s.UseSelect()),
+            OnSheet("WIRE", ["W"], s => s.UseWire()),
+            Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
+            Immediate("NEWDEVICE", ["ND"], () => WithProject("NEWDEVICE", () => host!.NewDevice())),
+            Immediate("NEWSHEET", [], () => WithProject("NEWSHEET", () => host!.NewSheet())),
+            OnSheet("MOVE", ["M"], s => s.UseMove()),
             Pending("COPY", ["CO"]),
-            Pending("ROTATE", ["RO"]),
-            Pending("MIRROR", ["MI"]),
-            Pending("DELETE", ["E"]),
+            OnSheet("ROTATE", ["RO"], s =>
+            {
+                if (!s.RotateSelection())
+                {
+                    report("ROTATE: select symbols first.");
+                }
+            }),
+            OnSheet("MIRROR", ["MI"], s =>
+            {
+                if (!s.MirrorSelection())
+                {
+                    report("MIRROR: select symbols first.");
+                }
+            }),
+            Delete(),
             Pending("SPLICE", ["SP"]),
-            Pending("LABEL", ["L"]),
-            Pending("TEXT", ["T"]),
-            Pending("ZOOM", ["Z"]),
+            Asking("LABEL", ["L"], "Signal name:", (s, name) => s.UseLabel(name)),
+            Asking("TEXT", ["T"], "Text:", (s, text) => s.UseText(text)),
+            Asking("ZOOM", ["Z"], "[E]xtents:", (s, option) =>
+            {
+                if (option.StartsWith('E') || option.StartsWith('e'))
+                {
+                    s.ZoomToSheet();
+                }
+                else
+                {
+                    report($"ZOOM: unknown option '{option}'.");
+                }
+            }),
             Immediate("UNDO", [], session.Undo),
             Immediate("REDO", [], session.Redo),
             Pending("RENUMBER", ["RN"]),

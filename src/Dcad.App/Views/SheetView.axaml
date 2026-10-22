@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:canvas="using:Dcad.Canvas.Avalonia"
+             x:Class="Dcad.App.Views.SheetView"
+             x:DataType="vm:SheetEditorViewModel">
+  <canvas:CadCanvasControl x:Name="Canvas"
+                           Scene="{Binding Scene}"
+                           Template="{Binding Template}"
+                           Sheet="{Binding Sheet}"
+                           InteractionState="{Binding State}" />
+</UserControl>

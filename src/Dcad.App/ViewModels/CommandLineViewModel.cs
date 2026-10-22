@@ -35,10 +35,10 @@ public sealed partial class CommandLineViewModel : ObservableObject
     private string? _activeCommandName;
 
     /// <param name="session">The open project (UNDO/REDO, and whether NEWDEVICE can run).</param>
-    /// <param name="newDevice">Opens the new-device dialog (NEWDEVICE/ND); null where there is no UI to show it.</param>
-    public CommandLineViewModel(ProjectSessionViewModel session, Action? newDevice = null)
+    /// <param name="host">The shell's active sheet and dialogs the schematic commands act on; null where there is no UI.</param>
+    public CommandLineViewModel(ProjectSessionViewModel session, ISchematicHost? host = null)
     {
-        foreach (var descriptor in CadCommands.CreateAll(session, Echo, newDevice))
+        foreach (var descriptor in CadCommands.CreateAll(session, Echo, host))
         {
             _registry.Register(descriptor);
         }
@@ -183,6 +183,9 @@ public sealed partial class CommandLineViewModel : ObservableObject
             _activeSession = session;
         }
     }
+
+    /// <summary>Feedback from elsewhere in the shell (e.g. a sheet editor rejecting a command), shown in the history.</summary>
+    public void Report(string message) => Echo(message);
 
     private void Echo(string text) => History.Add(text);
 }

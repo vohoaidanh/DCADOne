@@ -6,6 +6,7 @@ using Dcad.App.Commands;
 using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
+using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
 
@@ -23,6 +24,105 @@ public sealed class CommandLineViewModelTests
         public Task<string?> PickSaveAsFolderAsync() => Task.FromResult<string?>(null);
 
         public Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync() => Task.FromResult(UnsavedChangesChoice.Cancel);
+    }
+
+    private sealed class FakeHost : ISchematicHost
+    {
+        public SheetEditorViewModel? ActiveSheet { get; set; }
+
+        public int NewDeviceCount { get; private set; }
+
+        public int NewSheetCount { get; private set; }
+
+        public void NewDevice() => NewDeviceCount++;
+
+        public void NewSheet() => NewSheetCount++;
+    }
+
+    /// <summary>A command line over a project with one lamp "E1" and one open sheet.</summary>
+    private static (CommandLineViewModel CommandLine, SheetEditorViewModel Sheet, DocumentStore Store) WithAnOpenSheet()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+        var context = new CommandContext(TestParts.Catalog);
+        var sheetId = SheetId.New();
+        var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
+        document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }).Apply(document, context).Document!;
+        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = sheetId, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }).Apply(document, context).Document!;
+        var store = new DocumentStore(document, context);
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)) { Store = store };
+        var sheet = new SheetEditorViewModel(store, sheetId, new Dcad.App.Schematic.WireDefaults());
+        return (new CommandLineViewModel(session, new FakeHost { ActiveSheet = sheet }), sheet, store);
+    }
+
+    [Fact]
+    public void PlaceDevice_AsksForTheTag_ThenArmsThePlaceToolOnTheActiveSheet()
+    {
+        var (commandLine, sheet, _) = WithAnOpenSheet();
+
+        commandLine.Invoke("PD");
+        Assert.Equal("Device tag [symbol]:", commandLine.ActivePrompt);
+        commandLine.InputText = "e1";
+        commandLine.SubmitCommand.Execute(null);
+
+        Assert.Equal("PLACEDEVICE", sheet.ActiveToolName);
+        Assert.Null(commandLine.ActivePrompt);
+    }
+
+    [Fact]
+    public void PlaceDevice_WithAnUnknownTag_ReportsIt_AndKeepsSelect()
+    {
+        var (commandLine, sheet, _) = WithAnOpenSheet();
+
+        commandLine.Invoke("PD X99");
+
+        Assert.Contains("PLACEDEVICE: no device with tag 'X99'.", commandLine.History);
+        Assert.Equal("SELECT", sheet.ActiveToolName);
+    }
+
+    [Fact]
+    public void Wire_SwitchesTheActiveSheetToTheWireTool()
+    {
+        var (commandLine, sheet, _) = WithAnOpenSheet();
+
+        commandLine.Invoke("W");
+
+        Assert.Equal("WIRE", sheet.ActiveToolName);
+    }
+
+    [Fact]
+    public void Rotate_WithNothingSelected_SaysSo()
+    {
+        var (commandLine, _, store) = WithAnOpenSheet();
+
+        commandLine.Invoke("RO");
+
+        Assert.Contains("ROTATE: select symbols first.", commandLine.History);
+        Assert.False(store.CanUndo);
+    }
+
+    [Fact]
+    public void Label_AsksForTheSignalName_ThenArmsTheLabelTool()
+    {
+        var (commandLine, sheet, _) = WithAnOpenSheet();
+
+        commandLine.Invoke("L HEADLAMP");
+
+        Assert.Equal("LABEL", sheet.ActiveToolName);
+    }
+
+    [Fact]
+    public void NewSheet_GoesToTheHost_WhenAProjectIsOpen()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+        var host = new FakeHost();
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path))
+        {
+            Store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), CommandContext.Default),
+        };
+
+        new CommandLineViewModel(session, host).Invoke("NEWSHEET");
+
+        Assert.Equal(1, host.NewSheetCount);
     }
 
     private sealed class ScriptedSession(Queue<string> prompts) : ICommandSession
@@ -51,7 +151,7 @@ public sealed class CommandLineViewModelTests
         byName.SubmitCommand.Execute(null);
 
         // Both echo the typed text first ("W" vs "WIRE"), but the resolved command's own message is identical either way.
-        Assert.Contains("WIRE: not available yet (needs an open sheet).", byAlias.History);
+        Assert.Contains("WIRE: open a sheet first.", byAlias.History);
         Assert.Equal(byName.History[^1], byAlias.History[^1]);
     }
 
@@ -85,7 +185,7 @@ public sealed class CommandLineViewModelTests
 
         commandLine.Invoke("WIRE");
 
-        Assert.Contains("WIRE: not available yet (needs an open sheet).", commandLine.History);
+        Assert.Contains("WIRE: open a sheet first.", commandLine.History);
     }
 
     [Fact]
@@ -264,12 +364,12 @@ public sealed class CommandLineViewModelTests
     public void NewDevice_WithNoProjectOpen_SaysSo_AndOpensNothing()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
-        var opened = 0;
-        var commandLine = new CommandLineViewModel(new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)), () => opened++);
+        var host = new FakeHost();
+        var commandLine = new CommandLineViewModel(new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)), host);
 
         commandLine.Invoke("ND");
 
-        Assert.Equal(0, opened);
+        Assert.Equal(0, host.NewDeviceCount);
         Assert.Contains("NEWDEVICE: open or create a project first.", commandLine.History);
     }
 
@@ -281,13 +381,13 @@ public sealed class CommandLineViewModelTests
         {
             Store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), CommandContext.Default),
         };
-        var opened = 0;
-        var commandLine = new CommandLineViewModel(session, () => opened++);
+        var host = new FakeHost();
+        var commandLine = new CommandLineViewModel(session, host);
 
         commandLine.Invoke("ND");
         commandLine.Invoke("NEWDEVICE");
 
-        Assert.Equal(2, opened);
+        Assert.Equal(2, host.NewDeviceCount);
     }
 
     private sealed class DelegateSession(Func<string?> start, Func<string, string?> handleInput) : ICommandSession

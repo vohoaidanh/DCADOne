@@ -185,8 +185,9 @@ public sealed class WireNumbererTests
         stopwatch.Stop();
 
         Assert.Equal(Wires, numbers.Count);
-        // Budget from docs/10-implementation-plan.md M6-T9 is 3k wires < 5 ms; this is generous for a
-        // loaded test runner but still far below the ~570 ms the per-wire scan of every sheet took.
-        Assert.True(stopwatch.ElapsedMilliseconds < 150, $"Took {stopwatch.ElapsedMilliseconds} ms");
+        // Budget from docs/10-implementation-plan.md M6-T9 is 3k wires < 5 ms; this bound is generous
+        // because the whole solution's tests run in parallel (150 ms flaked once under that load), but it
+        // still catches the per-wire scan of every sheet, which took ~970 ms here in Debug.
+        Assert.True(stopwatch.ElapsedMilliseconds < 400, $"Took {stopwatch.ElapsedMilliseconds} ms");
     }
 }

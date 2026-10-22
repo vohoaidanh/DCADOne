@@ -19,6 +19,7 @@ namespace Dcad.App.Docking;
 internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGridViewModel deviceGrid) : Factory
 {
     private readonly Dictionary<string, IDockable> _panes = [];
+    private DocumentDock? _documents;
 
     /// <summary>
     /// The named panes built by <see cref="CreateLayout"/> (keys: "ProjectPane", "PropertiesPane",
@@ -28,6 +29,32 @@ internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGr
     /// factory does not populate, so callers use these references instead.
     /// </summary>
     public IDockable? GetPane(string id) => _panes.GetValueOrDefault(id);
+
+    /// <summary>Adds a sheet tab (M5-T7) hosting a <see cref="SheetView"/> for <paramref name="editor"/> and makes it the active document.</summary>
+    public IDockable AddSheetDocument(string id, SheetEditorViewModel editor)
+    {
+        var documents = _documents ?? throw new InvalidOperationException("CreateLayout must run first.");
+        var document = new Document
+        {
+            Id = id,
+            Title = editor.Title,
+            CanClose = true,
+            Content = (Func<IServiceProvider, object>)(_ => new SheetView { DataContext = editor }),
+        };
+        AddDockable(documents, document);
+        Activate(document);
+        return document;
+    }
+
+    public void Activate(IDockable document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        SetActiveDockable(document);
+        if (document.Owner is IDock owner)
+        {
+            SetFocusedDockable(owner, document);
+        }
+    }
 
     public override IRootDock CreateLayout()
     {
@@ -53,6 +80,7 @@ internal sealed class DcadDockFactory(CommandLineViewModel commandLine, DeviceGr
             VisibleDockables = CreateList<IDockable>(welcome, devices),
             ActiveDockable = welcome,
         };
+        _documents = documents;
 
         var bottomRow = new ProportionalDock
         {

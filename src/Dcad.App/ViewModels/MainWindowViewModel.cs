@@ -6,12 +6,18 @@ using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.App.Commands;
 using Dcad.App.Docking;
 using Dcad.App.Localization;
 using Dcad.App.Parts;
+using Dcad.App.Schematic;
 using Dcad.App.Services;
 using Dcad.App.Settings;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 
@@ -22,13 +28,21 @@ namespace Dcad.App.ViewModels;
 /// all persisted via <see cref="AppSettingsStore"/>. Language changes apply on the next restart,
 /// per docs/10-implementation-plan.md's M5-T2 "done when" criterion.
 /// </summary>
-public sealed partial class MainWindowViewModel : ObservableObject
+public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHost
 {
+    private const string SheetDocumentPrefix = "Sheet:";
+
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
     private readonly INewDeviceDialogService _newDeviceDialogs;
+    private readonly Dictionary<SheetId, (SheetEditorViewModel Editor, IDockable Document)> _openSheets = [];
+    private DocumentStore? _sheetsStore;
     private bool _initializing = true;
     private bool _syncingFromDock;
+
+    /// <summary>The sheet tab the user last activated (M5-T7); what the command line's schematic commands act on.</summary>
+    [ObservableProperty]
+    private SheetEditorViewModel? _activeSheet;
 
     [ObservableProperty]
     private string _title = "dcad";
@@ -82,6 +96,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
             {
                 NewDeviceCommand.NotifyCanExecuteChanged();
+                NewSheetCommand.NotifyCanExecuteChanged();
+                OnProjectChanged();
             }
 
             if (e.PropertyName is nameof(ProjectSessionViewModel.ProjectName) or nameof(ProjectSessionViewModel.IsDirty))
@@ -100,7 +116,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         };
 
-        CommandLine = new CommandLineViewModel(Session, () => NewDeviceCommand.Execute(null));
+        CommandLine = new CommandLineViewModel(Session, this);
         DeviceGrid = new DeviceGridViewModel(Session);
 
         _factory = new DcadDockFactory(CommandLine, DeviceGrid);
@@ -112,8 +128,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         // directly, bypassing the Is...PaneVisible setters below; these keep that in sync instead
         // of going out of sync with the View > Panels checkmarks and the next-start default.
         _factory.DockableHidden += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: false);
-        _factory.DockableClosed += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: false);
+        _factory.DockableClosed += (_, e) =>
+        {
+            SyncPaneVisibleFromDock(e.Dockable?.Id, visible: false);
+            OnSheetDocumentClosed(e.Dockable);
+        };
         _factory.DockableRestored += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: true);
+        _factory.ActiveDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
+        _factory.FocusedDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
 
         var settings = _settingsStore.Load();
         Theme = settings.Theme;
@@ -136,6 +158,143 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public CommandLineViewModel CommandLine { get; }
 
     public DeviceGridViewModel DeviceGrid { get; }
+
+    /// <summary>New-wire defaults shared by every sheet editor ("last used" CSA/color, docs/07-ui-ux.md section 5).</summary>
+    public WireDefaults WireDefaults { get; } = new();
+
+    public IReadOnlyCollection<SheetEditorViewModel> OpenSheets => _openSheets.Values.Select(s => s.Editor).ToList();
+
+    /// <summary>Shows <paramref name="sheetId"/> in a tab (activating it if already open) and makes it the active sheet.</summary>
+    public SheetEditorViewModel? OpenSheet(SheetId sheetId)
+    {
+        if (Session.Store is not { } store || !store.Current.Sheets.ContainsKey(sheetId))
+        {
+            return null;
+        }
+
+        if (_openSheets.TryGetValue(sheetId, out var open))
+        {
+            _factory.Activate(open.Document);
+            ActiveSheet = open.Editor;
+            return open.Editor;
+        }
+
+        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults);
+        editor.ApplyModes(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
+        editor.Message += (_, message) => CommandLine.Report(message);
+        editor.SheetRemoved += (_, _) => CloseSheet(sheetId);
+        var document = _factory.AddSheetDocument(SheetDocumentPrefix + sheetId, editor);
+        editor.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SheetEditorViewModel.Title))
+            {
+                document.Title = editor.Title;
+            }
+        };
+        _openSheets[sheetId] = (editor, document);
+        ActiveSheet = editor;
+        return editor;
+    }
+
+    void ISchematicHost.NewDevice() => NewDeviceCommand.Execute(null);
+
+    void ISchematicHost.NewSheet() => NewSheetCommand.Execute(null);
+
+    /// <summary>Adds a sheet numbered after the last one, on the A3 landscape template, and opens it.</summary>
+    [RelayCommand(CanExecute = nameof(HasOpenProject))]
+    private void NewSheet()
+    {
+        if (Session.Store is not { } store)
+        {
+            return;
+        }
+
+        var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
+        var sheet = new Sheet { Id = SheetId.New(), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+        var result = store.Execute(new AddSheet(sheet));
+        if (!result.Succeeded)
+        {
+            CommandLine.Report($"NEWSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            return;
+        }
+
+        OpenSheet(sheet.Id);
+    }
+
+    private void OnProjectChanged()
+    {
+        if (ReferenceEquals(_sheetsStore, Session.Store))
+        {
+            return;
+        }
+
+        foreach (var sheetId in _openSheets.Keys.ToList())
+        {
+            CloseSheet(sheetId);
+        }
+
+        _sheetsStore = Session.Store;
+        if (Session.Store?.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault() is { } first)
+        {
+            OpenSheet(first.Id);
+        }
+    }
+
+    private void CloseSheet(SheetId sheetId)
+    {
+        if (_openSheets.TryGetValue(sheetId, out var open))
+        {
+            _factory.CloseDockable(open.Document);
+            RemoveSheet(sheetId);
+        }
+    }
+
+    private void RemoveSheet(SheetId sheetId)
+    {
+        if (!_openSheets.Remove(sheetId, out var open))
+        {
+            return;
+        }
+
+        open.Editor.Dispose();
+        if (ReferenceEquals(ActiveSheet, open.Editor))
+        {
+            ActiveSheet = _openSheets.Values.Select(s => s.Editor).FirstOrDefault();
+        }
+    }
+
+    private void OnSheetDocumentClosed(IDockable? dockable)
+    {
+        if (TrySheetOf(dockable, out var sheetId))
+        {
+            RemoveSheet(sheetId);
+        }
+    }
+
+    private void OnDocumentActivated(IDockable? dockable)
+    {
+        if (TrySheetOf(dockable, out var sheetId) && _openSheets.TryGetValue(sheetId, out var open))
+        {
+            ActiveSheet = open.Editor;
+        }
+    }
+
+    private bool TrySheetOf(IDockable? dockable, out SheetId sheetId)
+    {
+        sheetId = default;
+        return dockable?.Id is { } id
+               && id.StartsWith(SheetDocumentPrefix, StringComparison.Ordinal)
+               && Guid.TryParse(id.AsSpan(SheetDocumentPrefix.Length), out var guid)
+               && _openSheets.ContainsKey(sheetId = new SheetId(guid));
+    }
+
+    private void ApplyModesToSheets()
+    {
+        foreach (var (editor, _) in _openSheets.Values)
+        {
+            editor.ApplyModes(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
+        }
+    }
 
     private void UpdateTitle() =>
         Title = Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)} - dcad";
@@ -211,11 +370,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     partial void OnIsCommandPaneVisibleChanged(bool value) => SetPaneVisible("CommandPane", value);
 
-    partial void OnIsGridEnabledChanged(bool value) => SaveSettings();
+    partial void OnIsGridEnabledChanged(bool value)
+    {
+        ApplyModesToSheets();
+        SaveSettings();
+    }
 
-    partial void OnIsSnapEnabledChanged(bool value) => SaveSettings();
+    partial void OnIsSnapEnabledChanged(bool value)
+    {
+        ApplyModesToSheets();
+        SaveSettings();
+    }
 
-    partial void OnIsOrthoEnabledChanged(bool value) => SaveSettings();
+    partial void OnIsOrthoEnabledChanged(bool value)
+    {
+        ApplyModesToSheets();
+        SaveSettings();
+    }
 
     private void SetLanguage(string cultureCode)
     {

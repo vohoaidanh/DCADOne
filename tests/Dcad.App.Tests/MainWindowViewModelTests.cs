@@ -263,6 +263,81 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.Session.Store!.Current.LocalParts.ContainsKey(TestParts.Relay.Id));
     }
 
+    private static async Task<MainWindowViewModel> WithNewProject()
+    {
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, new FakeNewDeviceDialogService(), TestParts.Catalog);
+        await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
+        return viewModel;
+    }
+
+    [AvaloniaFact]
+    public async Task NewSheet_AddsTheSheet_OpensItsTab_AndMakesItTheActiveSheet()
+    {
+        var viewModel = await WithNewProject();
+        Assert.Null(viewModel.ActiveSheet);
+
+        viewModel.NewSheetCommand.Execute(null);
+
+        var sheet = Assert.Single(viewModel.Session.Store!.Current.Sheets.Values);
+        Assert.Equal(1, sheet.Number);
+        Assert.Equal(sheet.Id, viewModel.ActiveSheet?.SheetId);
+        Assert.True(ContainsId(viewModel.Layout, "Sheet:" + sheet.Id));
+    }
+
+    [AvaloniaFact]
+    public async Task OpeningAnOpenSheetAgain_ReusesItsTab()
+    {
+        var viewModel = await WithNewProject();
+        viewModel.NewSheetCommand.Execute(null);
+        var first = viewModel.ActiveSheet!;
+
+        Assert.Same(first, viewModel.OpenSheet(first.SheetId));
+        Assert.Single(viewModel.OpenSheets);
+    }
+
+    [AvaloniaFact]
+    public async Task UndoingTheSheet_ClosesItsTab()
+    {
+        var viewModel = await WithNewProject();
+        viewModel.NewSheetCommand.Execute(null);
+        var sheetId = viewModel.ActiveSheet!.SheetId;
+
+        viewModel.Session.Undo();
+
+        Assert.Null(viewModel.ActiveSheet);
+        Assert.Empty(viewModel.OpenSheets);
+        Assert.False(ContainsId(viewModel.Layout, "Sheet:" + sheetId));
+    }
+
+    [AvaloniaFact]
+    public async Task OpeningAProjectWithSheets_OpensTheFirstSheet()
+    {
+        var builder = await WithNewProject();
+        builder.NewSheetCommand.Execute(null);
+        builder.NewSheetCommand.Execute(null);
+        await builder.Session.SaveProjectCommand.ExecuteAsync(null);
+
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), new FakeProjectDialogService(), new FakeNewDeviceDialogService(), TestParts.Catalog);
+        await viewModel.Session.OpenRecentCommand.ExecuteAsync(builder.Session.ProjectFolder!);
+
+        Assert.Equal(1, viewModel.Session.Store!.Current.Sheets[viewModel.ActiveSheet!.SheetId].Number);
+    }
+
+    [AvaloniaFact]
+    public async Task StatusBarToggles_ReachTheOpenSheets()
+    {
+        var viewModel = await WithNewProject();
+        viewModel.NewSheetCommand.Execute(null);
+        var sheet = viewModel.ActiveSheet!;
+        viewModel.IsGridEnabled = false;
+        viewModel.IsSnapEnabled = false;
+
+        sheet.PointerMove(new Point2(10.3, 10.3));
+
+        Assert.Null(sheet.State.Snap);
+    }
+
     [Fact]
     public void TogglingGridSnapOrtho_Persists()
     {
