@@ -11,6 +11,7 @@ using Dcad.App.Docking;
 using Dcad.App.Localization;
 using Dcad.App.Parts;
 using Dcad.App.Schematic;
+using Dcad.App.Selection;
 using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.Core;
@@ -117,10 +118,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         };
 
         CommandLine = new CommandLineViewModel(Session, this);
-        DeviceGrid = new DeviceGridViewModel(Session);
-
-        ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet);
-        _factory = new DcadDockFactory(CommandLine, DeviceGrid, ProjectTree);
+        DeviceGrid = new DeviceGridViewModel(Session, Selection);
+        ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
+        Properties = new PropertiesViewModel(Session, Selection);
+        _factory = new DcadDockFactory(CommandLine, DeviceGrid, ProjectTree, Properties);
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
@@ -162,6 +163,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     public ProjectTreeViewModel ProjectTree { get; }
 
+    public PropertiesViewModel Properties { get; }
+
+    /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
+    public SelectionModel Selection { get; } = new();
+
     /// <summary>Placing a device from the Project panel arms PLACEDEVICE on the active sheet (the next click places it).</summary>
     public void PlaceDeviceOnActiveSheet(DeviceId deviceId)
     {
@@ -194,7 +200,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             return open.Editor;
         }
 
-        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults);
+        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, Selection);
         editor.ApplyModes(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
         editor.Message += (_, message) => CommandLine.Report(message);
         editor.SecondWireQuestion += (_, prompt) => CommandLine.Ask("WIRE", prompt, answer =>
@@ -256,6 +262,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         {
             CloseSheet(sheetId);
         }
+
+        Selection.Clear();
 
         _sheetsStore = Session.Store;
         if (Session.Store?.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault() is { } first)

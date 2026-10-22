@@ -1,0 +1,320 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Dcad.App.Localization;
+using Dcad.App.Selection;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
+using Dcad.Core.Model;
+
+namespace Dcad.App.ViewModels;
+
+/// <summary>A titled group of fields in the Properties panel (one per kind of selected entity).</summary>
+public sealed record PropertySection(string Title, IReadOnlyList<PropertyFieldViewModel> Fields);
+
+/// <summary>
+/// The Properties panel (M5-T8): shows and edits what the shared <see cref="SelectionModel"/> holds - devices,
+/// wires and canvas symbols, each kind in its own section, or the sheet when nothing else is selected. With
+/// several entities of a kind selected, a field shows their common value (or is mixed) and an edit applies to
+/// all of them as one <see cref="Transaction"/>, so every edit is one undo step. Invalid values and rejected
+/// commands are shown in <see cref="Error"/> and the fields revert to the document.
+/// </summary>
+public sealed partial class PropertiesViewModel : ObservableObject
+{
+    private static readonly string[] Rotations = ["0", "90", "180", "270"];
+
+    private readonly ProjectSessionViewModel _session;
+    private readonly SelectionModel _selection;
+    private DocumentStore? _attachedStore;
+
+    [ObservableProperty]
+    private string? _error;
+
+    public PropertiesViewModel(ProjectSessionViewModel session, SelectionModel selection)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(selection);
+        _session = session;
+        _selection = selection;
+        _session.PropertyChanged += OnSessionPropertyChanged;
+        _selection.Changed += (_, _) => Rebuild();
+        Attach(_session.Store);
+    }
+
+    public ObservableCollection<PropertySection> Sections { get; } = [];
+
+    public bool IsEmpty => Sections.Count == 0;
+
+    private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
+        {
+            Attach(_session.Store);
+        }
+    }
+
+    private void Attach(DocumentStore? store)
+    {
+        if (_attachedStore is { } previous)
+        {
+            previous.DocumentChanged -= OnDocumentChanged;
+        }
+
+        _attachedStore = store;
+        if (store is not null)
+        {
+            store.DocumentChanged += OnDocumentChanged;
+        }
+
+        Rebuild();
+    }
+
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        // Entities may be gone; a shrunken selection rebuilds the sections, otherwise the values are re-read.
+        var before = _selection.Current;
+        _selection.Prune(e.After);
+        if (ReferenceEquals(before, _selection.Current))
+        {
+            RefreshValues();
+        }
+    }
+
+    private void RefreshValues()
+    {
+        if (_attachedStore is not { } store)
+        {
+            return;
+        }
+
+        foreach (var field in Sections.SelectMany(s => s.Fields))
+        {
+            field.Refresh(store.Current);
+        }
+    }
+
+    private void Rebuild()
+    {
+        Sections.Clear();
+        Error = null;
+        if (_attachedStore is { } store)
+        {
+            var document = store.Current;
+            var selection = _selection.Current.Prune(document);
+            var devices = selection.Devices.OrderBy(id => document.Devices[id].Tag, StringComparer.Ordinal).ToList();
+            var wires = selection.Wires.ToList();
+            var symbols = selection.Symbols.ToList();
+            if (devices.Count > 0)
+            {
+                Sections.Add(DeviceSection(devices));
+            }
+
+            if (symbols.Count > 0)
+            {
+                Sections.Add(SymbolSection(symbols));
+            }
+
+            if (wires.Count > 0)
+            {
+                Sections.Add(WireSection(wires));
+            }
+
+            if (devices.Count == 0 && wires.Count == 0 && symbols.Count == 0 && selection.Sheet is { } sheet)
+            {
+                Sections.Add(SheetSection(sheet));
+            }
+
+            RefreshValues();
+        }
+
+        OnPropertyChanged(nameof(IsEmpty));
+    }
+
+    private void Commit(PropertyFieldViewModel field, string value)
+    {
+        if (_attachedStore is not { } store)
+        {
+            return;
+        }
+
+        var edit = field.Write(store.Current, value);
+        if (edit.Error is null && edit.Commands.Count > 0)
+        {
+            var result = store.Execute(new Transaction($"Set {field.Label}", edit.Commands));
+            Error = result.Succeeded ? null : $"{field.Label}: {string.Join("; ", result.Errors.Select(e => e.Message))}";
+        }
+        else
+        {
+            Error = edit.Error is null ? null : $"{field.Label}: {edit.Error}";
+        }
+
+        // Re-read from the document: the edited value as applied, or the old one after a rejection.
+        RefreshValues();
+    }
+
+    private PropertyFieldViewModel Field(
+        string label,
+        Func<ProjectDocument, IReadOnlyList<string>> read,
+        Func<ProjectDocument, string, PropertyEdit>? write = null,
+        IReadOnlyList<string>? options = null) =>
+        new(label, read, write, write is null ? null : Commit, options);
+
+    private static string Title(string kind, int count) => count == 1 ? kind : $"{kind} ({count})";
+
+    // Devices
+
+    private PropertySection DeviceSection(List<DeviceId> ids)
+    {
+        IReadOnlyList<string> Read(ProjectDocument d, Func<Device, string> value) =>
+            ids.Where(d.Devices.ContainsKey).Select(id => value(d.Devices[id])).ToList();
+
+        PropertyEdit Update(ProjectDocument d, Func<Device, Device> change) =>
+            PropertyEdit.Of(ids.Where(d.Devices.ContainsKey).Select(id => d.Devices[id]).Select(old => (Old: old, New: change(old)))
+                .Where(p => p.New != p.Old).Select(p => (IDocumentCommand)new UpdateDevice(p.New)));
+
+        var locations = _attachedStore!.Current.Locations.Keys.Order(StringComparer.Ordinal).Prepend(string.Empty).ToList();
+        return new PropertySection(Title(Strings.PropertiesDevice, ids.Count),
+        [
+            Field(Strings.DeviceColumnTag, d => Read(d, x => x.Tag),
+                ids.Count == 1 ? (d, v) => v.Trim() == d.Devices[ids[0]].Tag ? PropertyEdit.Of([]) : PropertyEdit.Of([new RenameDeviceTag(ids[0], v)]) : null),
+            Field(Strings.DeviceColumnPart, d => Read(d, x => x.PartId.Value),
+                (d, v) => PartId.TryParse(v.Trim(), out var part)
+                    ? Update(d, x => x with { PartId = part })
+                    : PropertyEdit.Invalid($"'{v}' is not a valid part id (expected 'manufacturer/mpn').")),
+            Field(Strings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),
+            Field(Strings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
+                (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations),
+            Field(Strings.DeviceColumnParent, d => Read(d, x => x.ParentId is { } p && d.Devices.TryGetValue(p, out var parent) ? parent.Tag : string.Empty),
+                (d, v) => SetParent(d, ids, v)),
+        ]);
+    }
+
+    private static PropertyEdit SetParent(ProjectDocument document, List<DeviceId> ids, string tagText)
+    {
+        DeviceId? parent = null;
+        if (!string.IsNullOrWhiteSpace(tagText))
+        {
+            var trimmed = tagText.Trim();
+            if (document.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag, trimmed, StringComparison.OrdinalIgnoreCase)) is not { } found)
+            {
+                return PropertyEdit.Invalid($"No device with tag '{trimmed}'.");
+            }
+
+            if (ids.Contains(found.Id))
+            {
+                return PropertyEdit.Invalid("A device cannot be its own parent.");
+            }
+
+            parent = found.Id;
+        }
+
+        return PropertyEdit.Of(ids.Where(document.Devices.ContainsKey).Select(id => document.Devices[id])
+            .Where(d => d.ParentId != parent).Select(d => (IDocumentCommand)new UpdateDevice(d with { ParentId = parent })));
+    }
+
+    // Wires
+
+    private PropertySection WireSection(List<WireId> ids)
+    {
+        IReadOnlyList<string> Read(ProjectDocument d, Func<Wire, string> value) =>
+            ids.Where(d.Wires.ContainsKey).Select(id => value(d.Wires[id])).ToList();
+
+        PropertyEdit Update(ProjectDocument d, Func<Wire, Wire> change) =>
+            PropertyEdit.Of(ids.Where(d.Wires.ContainsKey).Select(id => d.Wires[id]).Select(old => (Old: old, New: change(old)))
+                .Where(p => p.New != p.Old).Select(p => (IDocumentCommand)new UpdateWire(p.New)));
+
+        static string Pin(ProjectDocument d, PinRef pin) =>
+            d.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";
+
+        return new PropertySection(Title(Strings.PropertiesWire, ids.Count),
+        [
+            Field(Strings.PropertiesWireNumber, d => Read(d, w => w.Number),
+                ids.Count == 1 ? (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid("a wire needs a number.") : Update(d, w => w with { Number = v.Trim() }) : null),
+            Field(Strings.PropertiesWireNumberLocked, d => Read(d, w => YesNo(w.NumberLocked)),
+                (d, v) => Update(d, w => w with { NumberLocked = v == Strings.PropertiesYes }), [Strings.PropertiesNo, Strings.PropertiesYes]),
+            Field(Strings.PropertiesWireFrom, d => Read(d, w => Pin(d, w.A))),
+            Field(Strings.PropertiesWireTo, d => Read(d, w => Pin(d, w.B))),
+            Field(Strings.PropertiesWireCsa, d => Read(d, w => w.CsaMm2.ToString(CultureInfo.InvariantCulture)),
+                (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0
+                    ? Update(d, w => w with { CsaMm2 = csa })
+                    : PropertyEdit.Invalid($"'{v}' is not a cross-section in mm² (e.g. 0.5).")),
+            Field(Strings.PropertiesWireColor, d => Read(d, w => w.Color),
+                (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid("a wire needs a color.") : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() })),
+            Field(Strings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
+                (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(Strings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
+                (d, v) => Update(d, w => w with { MarkerText = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+        ]);
+    }
+
+    // Symbols
+
+    private PropertySection SymbolSection(List<SymbolInstanceId> ids)
+    {
+        List<(SheetId Sheet, SymbolInstance Symbol)> Find(ProjectDocument d) =>
+            d.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(x => ids.Contains(x.Id)).Select(x => (s.Id, x))).ToList();
+
+        IReadOnlyList<string> Read(ProjectDocument d, Func<SymbolInstance, string> value) => Find(d).Select(x => value(x.Symbol)).ToList();
+
+        PropertyEdit PerSymbol(ProjectDocument d, Func<SheetId, SymbolInstance, IDocumentCommand?> command) =>
+            PropertyEdit.Of(Find(d).Select(x => command(x.Sheet, x.Symbol)).OfType<IDocumentCommand>());
+
+        PropertyEdit Coordinate(ProjectDocument d, string v, bool x)
+        {
+            if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var target))
+            {
+                return PropertyEdit.Invalid($"'{v}' is not a coordinate in mm.");
+            }
+
+            return PerSymbol(d, (sheet, s) =>
+            {
+                var delta = x ? new Point2(target - s.Position.X, 0) : new Point2(0, target - s.Position.Y);
+                return delta == Point2.Origin ? null : new MoveSymbols(sheet, [s.Id], delta);
+            });
+        }
+
+        return new PropertySection(Title(Strings.PropertiesSymbol, ids.Count),
+        [
+            Field(Strings.PropertiesSymbolDevice, d => Read(d, s => d.Devices.TryGetValue(s.DeviceId, out var device) ? device.Tag : "?")),
+            Field(Strings.PropertiesSymbolName, d => Read(d, s => s.SymbolId ?? string.Empty)),
+            Field("X", d => Read(d, s => Mm(s.Position.X)), (d, v) => Coordinate(d, v, x: true)),
+            Field("Y", d => Read(d, s => Mm(s.Position.Y)), (d, v) => Coordinate(d, v, x: false)),
+            Field(Strings.PropertiesSymbolRotation, d => Read(d, s => s.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
+                (d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
+                    ? PerSymbol(d, (sheet, s) => (target - (int)s.Rotation + 4) % 4 is var by and > 0 ? new RotateSymbols(sheet, [s.Id], (Rotation)by) : null)
+                    : PropertyEdit.Invalid($"'{v}' is not 0, 90, 180 or 270."),
+                Rotations),
+            Field(Strings.PropertiesSymbolMirrored, d => Read(d, s => YesNo(s.Mirrored)),
+                (d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == Strings.PropertiesYes) ? new MirrorSymbols(sheet, [s.Id]) : null),
+                [Strings.PropertiesNo, Strings.PropertiesYes]),
+        ]);
+    }
+
+    // Sheet
+
+    private PropertySection SheetSection(SheetId id)
+    {
+        IReadOnlyList<string> Read(ProjectDocument d, Func<Sheet, string> value) =>
+            d.Sheets.TryGetValue(id, out var sheet) ? [value(sheet)] : [];
+
+        return new PropertySection(Strings.PropertiesSheet,
+        [
+            Field(Strings.PropertiesSheetNumber, d => Read(d, s => s.Number.ToString(CultureInfo.InvariantCulture))),
+            Field(Strings.PropertiesSheetTitle, d => Read(d, s => s.Title),
+                (d, v) => d.Sheets.TryGetValue(id, out var sheet) && sheet.Title != v.Trim() ? PropertyEdit.Of([new RenameSheet(id, v.Trim())]) : PropertyEdit.Of([])),
+            Field(Strings.PropertiesSheetTemplate, d => Read(d, s => s.TemplateId)),
+        ]);
+    }
+
+    private static string YesNo(bool value) => value ? Strings.PropertiesYes : Strings.PropertiesNo;
+
+    private static string Mm(double value) => Math.Round(value, 3).ToString(CultureInfo.InvariantCulture);
+}

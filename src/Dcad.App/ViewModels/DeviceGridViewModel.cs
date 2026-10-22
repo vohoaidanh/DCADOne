@@ -2,9 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
@@ -30,13 +32,55 @@ public sealed partial class DeviceGridViewModel : ObservableObject
     private readonly ProjectSessionViewModel _session;
     // Tags are unique case-insensitively (DocumentValidator), so a parent typed as "k1" finds "K1".
     private readonly Dictionary<string, DeviceId> _idByTag = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SelectionModel? _selection;
     private DocumentStore? _attachedStore;
 
-    public DeviceGridViewModel(ProjectSessionViewModel session)
+    /// <param name="selection">The shared selection (M5-T9) the grid's row selection publishes to and mirrors.</param>
+    public DeviceGridViewModel(ProjectSessionViewModel session, SelectionModel? selection = null)
     {
         _session = session;
+        _selection = selection;
         _session.PropertyChanged += OnSessionPropertyChanged;
         AttachStore(_session.Store);
+        if (_selection is not null)
+        {
+            _selection.Changed += OnSharedSelectionChanged;
+            Mirror(_selection.Current);
+        }
+    }
+
+    /// <summary>The rows selected in the grid: picked by the user (<see cref="SelectRows"/>) or mirrored from another view.</summary>
+    public IReadOnlyList<DeviceRowViewModel> SelectedRows { get; private set; } = [];
+
+    /// <summary>Another view changed the selection; the view re-selects <see cref="SelectedRows"/> in the grid control.</summary>
+    public event EventHandler? SelectionMirrored;
+
+    /// <summary>The user selected <paramref name="rows"/> in the grid: they become the shared selection.</summary>
+    public void SelectRows(IEnumerable<DeviceRowViewModel> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        SelectedRows = rows.ToList();
+        _selection?.Select(new SelectionSet { Devices = SelectedRows.Select(r => r.Id).ToImmutableHashSet() }, origin: this);
+    }
+
+    private void OnSharedSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Origin, this))
+        {
+            Mirror(e.Selection);
+        }
+    }
+
+    private void Mirror(SelectionSet selection)
+    {
+        var rows = Rows.Where(r => selection.Devices.Contains(r.Id)).ToList();
+        if (rows.SequenceEqual(SelectedRows))
+        {
+            return;
+        }
+
+        SelectedRows = rows;
+        SelectionMirrored?.Invoke(this, EventArgs.Empty);
     }
 
     public ObservableCollection<DeviceRowViewModel> Rows { get; } = [];

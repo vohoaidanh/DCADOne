@@ -164,6 +164,52 @@ public static class Strings
 
     public static string NewDevicePinCountInvalid => Get(nameof(NewDevicePinCountInvalid));
 
+    public static string PropertiesNothingSelected => Get(nameof(PropertiesNothingSelected));
+
+    public static string PropertiesMixed => Get(nameof(PropertiesMixed));
+
+    public static string PropertiesYes => Get(nameof(PropertiesYes));
+
+    public static string PropertiesNo => Get(nameof(PropertiesNo));
+
+    public static string PropertiesDevice => Get(nameof(PropertiesDevice));
+
+    public static string PropertiesWire => Get(nameof(PropertiesWire));
+
+    public static string PropertiesSymbol => Get(nameof(PropertiesSymbol));
+
+    public static string PropertiesSheet => Get(nameof(PropertiesSheet));
+
+    public static string PropertiesWireNumber => Get(nameof(PropertiesWireNumber));
+
+    public static string PropertiesWireNumberLocked => Get(nameof(PropertiesWireNumberLocked));
+
+    public static string PropertiesWireFrom => Get(nameof(PropertiesWireFrom));
+
+    public static string PropertiesWireTo => Get(nameof(PropertiesWireTo));
+
+    public static string PropertiesWireCsa => Get(nameof(PropertiesWireCsa));
+
+    public static string PropertiesWireColor => Get(nameof(PropertiesWireColor));
+
+    public static string PropertiesWireSignal => Get(nameof(PropertiesWireSignal));
+
+    public static string PropertiesWireMarker => Get(nameof(PropertiesWireMarker));
+
+    public static string PropertiesSymbolDevice => Get(nameof(PropertiesSymbolDevice));
+
+    public static string PropertiesSymbolName => Get(nameof(PropertiesSymbolName));
+
+    public static string PropertiesSymbolRotation => Get(nameof(PropertiesSymbolRotation));
+
+    public static string PropertiesSymbolMirrored => Get(nameof(PropertiesSymbolMirrored));
+
+    public static string PropertiesSheetNumber => Get(nameof(PropertiesSheetNumber));
+
+    public static string PropertiesSheetTitle => Get(nameof(PropertiesSheetTitle));
+
+    public static string PropertiesSheetTemplate => Get(nameof(PropertiesSheetTemplate));
+
     public static string PartColumnMpn => Get(nameof(PartColumnMpn));
 
     public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));

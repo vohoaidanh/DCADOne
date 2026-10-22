@@ -2,10 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
 
@@ -14,23 +16,80 @@ namespace Dcad.App.ViewModels;
 /// <summary>
 /// The Project panel (M5-T7): the open project's sheets (by number) and devices (by tag), kept in step
 /// with the document. Opening a sheet and placing a device are delegated to the shell, which owns the
-/// sheet tabs and the active sheet.
+/// sheet tabs and the active sheet. Picking a sheet or a device here is published to the shared
+/// <see cref="SelectionModel"/> (M5-T9), and a single device or sheet selected elsewhere is shown here.
 /// </summary>
 public sealed partial class ProjectTreeViewModel : ObservableObject
 {
     private readonly ProjectSessionViewModel _session;
     private readonly Action<SheetId> _openSheet;
     private readonly Action<DeviceId> _placeDevice;
+    private readonly SelectionModel? _selection;
     private DocumentStore? _attachedStore;
+    private bool _mirroring;
 
-    public ProjectTreeViewModel(ProjectSessionViewModel session, Action<SheetId> openSheet, Action<DeviceId> placeDevice)
+    [ObservableProperty]
+    private SheetItem? _selectedSheet;
+
+    [ObservableProperty]
+    private DeviceItem? _selectedDevice;
+
+    public ProjectTreeViewModel(ProjectSessionViewModel session, Action<SheetId> openSheet, Action<DeviceId> placeDevice, SelectionModel? selection = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         _session = session;
         _openSheet = openSheet;
         _placeDevice = placeDevice;
+        _selection = selection;
         _session.PropertyChanged += OnSessionPropertyChanged;
         Attach(_session.Store);
+        if (_selection is not null)
+        {
+            _selection.Changed += (_, e) =>
+            {
+                if (!ReferenceEquals(e.Origin, this))
+                {
+                    Mirror(e.Selection);
+                }
+            };
+        }
+    }
+
+    partial void OnSelectedSheetChanged(SheetItem? value)
+    {
+        if (_mirroring || value is null)
+        {
+            return;
+        }
+
+        Mirror(SelectionSet.Empty with { Sheet = value.Id });
+        _selection?.Select(new SelectionSet { Sheet = value.Id }, origin: this);
+    }
+
+    partial void OnSelectedDeviceChanged(DeviceItem? value)
+    {
+        if (_mirroring || value is null)
+        {
+            return;
+        }
+
+        Mirror(new SelectionSet { Devices = [value.Id] });
+        _selection?.Select(new SelectionSet { Devices = ImmutableHashSet.Create(value.Id) }, origin: this);
+    }
+
+    /// <summary>Shows <paramref name="selection"/> in the two lists: its only device, and its sheet when no device is picked.</summary>
+    private void Mirror(SelectionSet selection)
+    {
+        _mirroring = true;
+        try
+        {
+            SelectedDevice = selection.Devices.Count == 1 ? Devices.FirstOrDefault(d => d.Id == selection.Devices.First()) : null;
+            SelectedSheet = selection.Devices.IsEmpty && selection.Sheet is { } sheet ? Sheets.FirstOrDefault(s => s.Id == sheet) : null;
+        }
+        finally
+        {
+            _mirroring = false;
+        }
     }
 
     public ObservableCollection<SheetItem> Sheets { get; } = [];

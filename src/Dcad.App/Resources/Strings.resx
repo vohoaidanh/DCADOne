@@ -101,4 +101,27 @@
   <data name="PartCategoryInlineConnector" xml:space="preserve"><value>Inline connector</value></data>
   <data name="PartCategoryFuseRelayBox" xml:space="preserve"><value>Fuse/relay box</value></data>
   <data name="PartCategoryGeneric" xml:space="preserve"><value>Generic</value></data>
+  <data name="PropertiesNothingSelected" xml:space="preserve"><value>Nothing selected.</value></data>
+  <data name="PropertiesMixed" xml:space="preserve"><value>(varies)</value></data>
+  <data name="PropertiesYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="PropertiesNo" xml:space="preserve"><value>No</value></data>
+  <data name="PropertiesDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="PropertiesWire" xml:space="preserve"><value>Wire</value></data>
+  <data name="PropertiesSymbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="PropertiesSheet" xml:space="preserve"><value>Sheet</value></data>
+  <data name="PropertiesWireNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="PropertiesWireNumberLocked" xml:space="preserve"><value>Number locked</value></data>
+  <data name="PropertiesWireFrom" xml:space="preserve"><value>From</value></data>
+  <data name="PropertiesWireTo" xml:space="preserve"><value>To</value></data>
+  <data name="PropertiesWireCsa" xml:space="preserve"><value>CSA (mm²)</value></data>
+  <data name="PropertiesWireColor" xml:space="preserve"><value>Color</value></data>
+  <data name="PropertiesWireSignal" xml:space="preserve"><value>Signal</value></data>
+  <data name="PropertiesWireMarker" xml:space="preserve"><value>Marker text</value></data>
+  <data name="PropertiesSymbolDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="PropertiesSymbolName" xml:space="preserve"><value>Symbol</value></data>
+  <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Rotation (°)</value></data>
+  <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Mirrored</value></data>
+  <data name="PropertiesSheetNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="PropertiesSheetTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Template</value></data>
 </root>

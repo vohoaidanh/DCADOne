@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.PropertiesPaneView"
+             x:DataType="vm:PropertiesViewModel">
+  <DockPanel Margin="4">
+    <TextBlock DockPanel.Dock="Top"
+               Text="{Binding Error}"
+               IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               Foreground="Red"
+               TextWrapping="Wrap"
+               Margin="0,0,0,4" />
+    <TextBlock DockPanel.Dock="Top"
+               Text="{x:Static loc:Strings.PropertiesNothingSelected}"
+               IsVisible="{Binding IsEmpty}"
+               Opacity="0.6" />
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Sections}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PropertySection">
+            <StackPanel Margin="0,0,0,8" Spacing="2">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,2" />
+              <ItemsControl ItemsSource="{Binding Fields}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+                    <Grid ColumnDefinitions="110,*" Margin="0,1">
+                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1"
+                               IsVisible="{Binding IsText}"
+                               IsReadOnly="{Binding IsReadOnly}"
+                               Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                               PlaceholderText="{Binding Placeholder}" />
+                      <ComboBox Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                IsVisible="{Binding IsChoice}"
+                                IsEnabled="{Binding IsEditable}"
+                                ItemsSource="{Binding Options}"
+                                SelectedItem="{Binding Value, Mode=TwoWay}"
+                                PlaceholderText="{Binding Placeholder}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

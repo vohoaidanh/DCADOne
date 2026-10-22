@@ -2,8 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.App.Schematic;
+using Dcad.App.Selection;
 using Dcad.Canvas;
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
@@ -31,6 +33,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private readonly DocumentStore _store;
     private readonly WireDefaults _wireDefaults;
+    private readonly SelectionModel? _selection;
+    private HashSet<RenderOwner> _publishedSelection = [];
     private SnapEngine _snapEngine = new();
     private ITool _activeTool = new SelectTool();
     private bool _singleShot;
@@ -54,12 +58,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _activeToolName = "SELECT";
 
-    public SheetEditorViewModel(DocumentStore store, SheetId sheetId, WireDefaults wireDefaults)
+    /// <param name="selection">The shared selection (M5-T9) this canvas publishes to and mirrors; null for an isolated editor.</param>
+    public SheetEditorViewModel(DocumentStore store, SheetId sheetId, WireDefaults wireDefaults, SelectionModel? selection = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(wireDefaults);
         _store = store;
         _wireDefaults = wireDefaults;
+        _selection = selection;
         SheetId = sheetId;
         State = new InteractionState(new Viewport(Point2.Origin, DefaultZoom, 800, 600));
         _store.DocumentChanged += OnDocumentChanged;
@@ -67,6 +73,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (Template is { } template)
         {
             State.Viewport = State.Viewport with { Center = new Point2(template.WidthMm / 2, template.HeightMm / 2) };
+        }
+
+        if (_selection is not null)
+        {
+            Mirror(_selection.Current);
+            State.Changed += OnStateChanged;
+            _selection.Changed += OnSharedSelectionChanged;
         }
     }
 
@@ -245,6 +258,64 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         _disposed = true;
         _store.DocumentChanged -= OnDocumentChanged;
+        State.Changed -= OnStateChanged;
+        if (_selection is not null)
+        {
+            _selection.Changed -= OnSharedSelectionChanged;
+        }
+    }
+
+    /// <summary>
+    /// The canvas's own selection changed (a click, a window, Esc, a prune): publish it by entity id - the picked
+    /// symbols and their devices, the picked wires, and this sheet. <see cref="InteractionState.Changed"/> also
+    /// fires for hover/snap/viewport, so only a different selected set is published.
+    /// </summary>
+    private void OnStateChanged()
+    {
+        if (_selection is null || Sheet is not { } sheet || State.Selected.SetEquals(_publishedSelection))
+        {
+            return;
+        }
+
+        _publishedSelection = [.. State.Selected];
+        var symbols = State.Selected.Where(o => o.Kind == RenderOwnerKind.SymbolInstance).Select(o => new SymbolInstanceId(o.Id)).ToImmutableHashSet();
+        _selection.Select(
+            new SelectionSet
+            {
+                Symbols = symbols,
+                Devices = symbols.Where(sheet.Symbols.ContainsKey).Select(s => sheet.Symbols[s].DeviceId).ToImmutableHashSet(),
+                Wires = State.Selected.Where(o => o.Kind == RenderOwnerKind.Wire).Select(o => new WireId(o.Id)).ToImmutableHashSet(),
+                Sheet = SheetId,
+            },
+            origin: this);
+    }
+
+    private void OnSharedSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Origin, this))
+        {
+            Mirror(e.Selection);
+        }
+    }
+
+    /// <summary>Highlights another view's selection here: every symbol of a selected device, and every selected wire drawn on this sheet.</summary>
+    private void Mirror(SelectionSet selection)
+    {
+        if (Sheet is not { } sheet)
+        {
+            return;
+        }
+
+        var owners = sheet.Symbols.Values
+            .Where(s => selection.Devices.Contains(s.DeviceId) || selection.Symbols.Contains(s.Id))
+            .Select(s => RenderOwner.Of(s.Id))
+            .Concat(sheet.WireGraphics.Values.Where(g => selection.Wires.Contains(g.WireId)).Select(g => RenderOwner.Of(g.WireId)))
+            .ToHashSet();
+        _publishedSelection = owners;
+        if (!State.Selected.SetEquals(owners))
+        {
+            State.ReplaceSelection(owners);
+        }
     }
 
     private bool RunOnSelectedSymbols(Func<ValueList<SymbolInstanceId>, IDocumentCommand> command)

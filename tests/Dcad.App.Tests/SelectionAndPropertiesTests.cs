@@ -1,0 +1,315 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.App.Localization;
+using Dcad.App.Schematic;
+using Dcad.App.Selection;
+using Dcad.App.Services;
+using Dcad.App.Settings;
+using Dcad.App.ViewModels;
+using Dcad.Canvas.Rendering;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
+using Dcad.Core.Model;
+
+namespace Dcad.App.Tests;
+
+/// <summary>
+/// M5-T9 (selection by entity id across the Project panel, Devices grid and every sheet canvas) and M5-T8
+/// (the Properties panel edits what is selected, every edit one undo step).
+/// </summary>
+public sealed class SelectionAndPropertiesTests
+{
+    private sealed class FakeProjectDialogService : IProjectDialogService
+    {
+        public Task<string?> PickNewProjectFolderAsync() => Task.FromResult<string?>(null);
+
+        public Task<string?> PickOpenFolderAsync() => Task.FromResult<string?>(null);
+
+        public Task<string?> PickSaveAsFolderAsync() => Task.FromResult<string?>(null);
+
+        public Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync() => Task.FromResult(UnsavedChangesChoice.Cancel);
+    }
+
+    private sealed class Setup
+    {
+        public required DocumentStore Store { get; init; }
+
+        public required SelectionModel Selection { get; init; }
+
+        public required ProjectTreeViewModel Tree { get; init; }
+
+        public required DeviceGridViewModel Grid { get; init; }
+
+        public required PropertiesViewModel Properties { get; init; }
+
+        public required SheetEditorViewModel Editor1 { get; init; }
+
+        public required SheetEditorViewModel Editor2 { get; init; }
+
+        public DeviceId E1 { get; init; }
+
+        public DeviceId E2 { get; init; }
+
+        public SymbolInstanceId E1OnSheet1 { get; init; }
+
+        public SymbolInstanceId E1SecondOnSheet1 { get; init; }
+
+        public SymbolInstanceId E1OnSheet2 { get; init; }
+
+        public WireId Wire { get; init; }
+
+        public PropertyFieldViewModel Field(string section, string label) =>
+            Properties.Sections.Single(s => s.Title.StartsWith(section, StringComparison.Ordinal)).Fields.Single(f => f.Label == label);
+    }
+
+    /// <summary>E1 has two symbols on sheet 1 and one on sheet 2; E2 one on sheet 1; wire 1 runs E1.X1.1 - E2.X1.1 on sheet 1.</summary>
+    private static Setup NewSetup()
+    {
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)) { Store = store };
+        var selection = new SelectionModel();
+        var (e1, e2) = (DeviceId.New(), DeviceId.New());
+        var (s1a, s1b, s2, e2s) = (SymbolInstanceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New());
+        var wire = WireId.New();
+        var sheet1 = SheetId.New();
+        var sheet2 = SheetId.New();
+        foreach (var command in new IDocumentCommand[]
+        {
+            new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }),
+            new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id, Description = "Right" }),
+            new AddSheet(new Sheet { Id = sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = sheet2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new PlaceSymbol(sheet1, new SymbolInstance { Id = s1a, DeviceId = e1, Position = new Point2(50, 50) }),
+            new PlaceSymbol(sheet1, new SymbolInstance { Id = s1b, DeviceId = e1, Position = new Point2(50, 150) }),
+            new PlaceSymbol(sheet1, new SymbolInstance { Id = e2s, DeviceId = e2, Position = new Point2(200, 50) }),
+            new PlaceSymbol(sheet2, new SymbolInstance { Id = s2, DeviceId = e1, Position = new Point2(80, 80) }),
+            new AddWire(new Wire { Id = wire, Number = "1", A = new PinRef(e1, "X1", "1"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 0.5, Color = "BK" }),
+            new AddWireGraphic(sheet1, new WireGraphic
+            {
+                Id = WireGraphicId.New(),
+                WireId = wire,
+                Start = new PinGraphicAnchor(s1a, new LocalPinRef("X1", "1")),
+                End = new PinGraphicAnchor(e2s, new LocalPinRef("X1", "1")),
+            }),
+        })
+        {
+            Assert.True(store.Execute(command).Succeeded, command.Description);
+        }
+
+        return new Setup
+        {
+            Store = store,
+            Selection = selection,
+            Tree = new ProjectTreeViewModel(session, _ => { }, _ => { }, selection),
+            Grid = new DeviceGridViewModel(session, selection),
+            Properties = new PropertiesViewModel(session, selection),
+            Editor1 = new SheetEditorViewModel(store, sheet1, new WireDefaults(), selection),
+            Editor2 = new SheetEditorViewModel(store, sheet2, new WireDefaults(), selection),
+            E1 = e1,
+            E2 = e2,
+            E1OnSheet1 = s1a,
+            E1SecondOnSheet1 = s1b,
+            E1OnSheet2 = s2,
+            Wire = wire,
+        };
+    }
+
+    // M5-T9: selection sync
+
+    [Fact]
+    public void PickingASymbolOnOneCanvas_HighlightsTheDeviceInEveryOtherView()
+    {
+        var s = NewSetup();
+
+        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.E1OnSheet1)]);
+
+        Assert.Equal([s.E1], s.Selection.Current.Devices);
+        Assert.Equal([s.E1OnSheet1], s.Selection.Current.Symbols);
+        Assert.Equal([RenderOwner.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
+        Assert.Equal("E1", Assert.Single(s.Grid.SelectedRows).Tag);
+        Assert.Equal(s.E1, s.Tree.SelectedDevice?.Id);
+
+        // The origin canvas keeps exactly what the user picked (no feedback adding E1's other symbol).
+        Assert.Equal([RenderOwner.Of(s.E1OnSheet1)], s.Editor1.State.Selected);
+    }
+
+    [Fact]
+    public void PickingADeviceInTheProjectPanel_HighlightsAllItsSymbolsOnAllSheets_AndItsGridRow()
+    {
+        var s = NewSetup();
+
+        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+
+        Assert.Equal(new HashSet<RenderOwner> { RenderOwner.Of(s.E1OnSheet1), RenderOwner.Of(s.E1SecondOnSheet1) }, s.Editor1.State.Selected);
+        Assert.Equal([RenderOwner.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
+        Assert.Equal("E1", Assert.Single(s.Grid.SelectedRows).Tag);
+        Assert.Empty(s.Selection.Current.Symbols);
+    }
+
+    [Fact]
+    public void SelectingGridRows_HighlightsTheirSymbols_AndClearsWhenDeselected()
+    {
+        var s = NewSetup();
+
+        s.Grid.SelectRows(s.Grid.Rows);
+
+        Assert.Equal(3, s.Editor1.State.Selected.Count);
+        Assert.Null(s.Tree.SelectedDevice); // two devices: the single-select tree shows none
+
+        s.Grid.SelectRows([]);
+        Assert.Empty(s.Editor1.State.Selected);
+        Assert.Empty(s.Editor2.State.Selected);
+    }
+
+    [Fact]
+    public void ASelectedWire_IsShownOnEverySheetItIsDrawnOn()
+    {
+        var s = NewSetup();
+
+        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.Wire)]);
+
+        Assert.Equal([s.Wire], s.Selection.Current.Wires);
+        Assert.Empty(s.Editor2.State.Selected); // not drawn on sheet 2
+        Assert.Contains(s.Properties.Sections, p => p.Title == Strings.PropertiesWire);
+    }
+
+    [Fact]
+    public void DeletingTheSelectedDevice_PrunesTheSelectionEverywhere()
+    {
+        var s = NewSetup();
+        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E2);
+
+        Assert.True(s.Store.Execute(new DeleteDevice(s.E2)).Succeeded);
+
+        Assert.Empty(s.Selection.Current.Devices);
+        Assert.True(s.Properties.IsEmpty);
+        Assert.Empty(s.Grid.SelectedRows);
+    }
+
+    // M5-T8: properties
+
+    [Fact]
+    public void EditingADeviceField_IsOneUndoStep()
+    {
+        var s = NewSetup();
+        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+        var description = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription);
+        Assert.Equal("Left", description.Value);
+
+        description.Value = "Front left";
+
+        Assert.Equal("Front left", s.Store.Current.Devices[s.E1].Description);
+        s.Store.Undo();
+        Assert.Equal("Left", s.Store.Current.Devices[s.E1].Description);
+        Assert.Equal("Left", description.Value);
+    }
+
+    [Fact]
+    public void MultiSelect_ShowsMixedValues_AndEditsAllInOneUndoStep()
+    {
+        var s = NewSetup();
+        s.Grid.SelectRows(s.Grid.Rows);
+        var description = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription);
+        Assert.True(description.IsMixed);
+        Assert.Equal(string.Empty, description.Value);
+        Assert.True(s.Field(Strings.PropertiesDevice, Strings.DeviceColumnTag).IsReadOnly);
+
+        description.Value = "Headlamp";
+
+        Assert.All(s.Store.Current.Devices.Values, d => Assert.Equal("Headlamp", d.Description));
+        Assert.False(description.IsMixed);
+        s.Store.Undo();
+        Assert.Equal(["Left", "Right"], s.Store.Current.Devices.Values.Select(d => d.Description).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void RenamingATag_RenamesTheDevice_AndARejectedTagRevertsWithAnError()
+    {
+        var s = NewSetup();
+        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+        var tag = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnTag);
+
+        tag.Value = "E2"; // taken
+        Assert.NotNull(s.Properties.Error);
+        Assert.Equal("E1", tag.Value);
+        Assert.Equal("E1", s.Store.Current.Devices[s.E1].Tag);
+
+        tag.Value = "E5";
+        Assert.Null(s.Properties.Error);
+        Assert.Equal("E5", s.Store.Current.Devices[s.E1].Tag);
+    }
+
+    [Fact]
+    public void WireFields_EditTheWire_AndAnInvalidCsaChangesNothing()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.Wire)]);
+        Assert.Equal("E1.X1.1", s.Field(Strings.PropertiesWire, Strings.PropertiesWireFrom).Value);
+        var csa = s.Field(Strings.PropertiesWire, Strings.PropertiesWireCsa);
+
+        csa.Value = "abc";
+        Assert.NotNull(s.Properties.Error);
+        Assert.Equal(0.5, s.Store.Current.Wires[s.Wire].CsaMm2);
+        Assert.Equal("0.5", csa.Value);
+
+        csa.Value = "1.5";
+        s.Field(Strings.PropertiesWire, Strings.PropertiesWireColor).Value = "rd";
+        Assert.Equal(1.5, s.Store.Current.Wires[s.Wire].CsaMm2);
+        Assert.Equal("RD", s.Store.Current.Wires[s.Wire].Color);
+    }
+
+    [Fact]
+    public void SymbolFields_RotateMirrorAndMoveTheSelectedSymbols()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.E1OnSheet1), RenderOwner.Of(s.E1SecondOnSheet1)]);
+
+        s.Field(Strings.PropertiesSymbol, Strings.PropertiesSymbolRotation).Value = "180";
+        s.Field(Strings.PropertiesSymbol, Strings.PropertiesSymbolMirrored).Value = Strings.PropertiesYes;
+        s.Field(Strings.PropertiesSymbol, "X").Value = "120";
+
+        var symbols = s.Store.Current.Sheets[s.Editor1.SheetId].Symbols;
+        foreach (var id in new[] { s.E1OnSheet1, s.E1SecondOnSheet1 })
+        {
+            Assert.Equal(Rotation.R180, symbols[id].Rotation);
+            Assert.True(symbols[id].Mirrored);
+            Assert.Equal(120, symbols[id].Position.X);
+        }
+
+        Assert.Equal([50.0, 150.0], new[] { symbols[s.E1OnSheet1].Position.Y, symbols[s.E1SecondOnSheet1].Position.Y });
+        s.Store.Undo(); // the X edit alone
+        Assert.Equal(50, s.Store.Current.Sheets[s.Editor1.SheetId].Symbols[s.E1OnSheet1].Position.X);
+    }
+
+    [Fact]
+    public void PickingASheet_ShowsTheSheet_AndItsTitleIsEditable()
+    {
+        var s = NewSetup();
+        s.Tree.SelectedSheet = s.Tree.Sheets.Single(x => x.Id == s.Editor2.SheetId);
+        var title = s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle);
+
+        title.Value = "Lamps";
+
+        Assert.Equal("Lamps", s.Store.Current.Sheets[s.Editor2.SheetId].Title);
+        Assert.Equal("2 Lamps", s.Editor2.Title);
+        Assert.Null(s.Tree.SelectedDevice);
+    }
+
+    [Fact]
+    public void NothingSelected_ShowsNoSections()
+    {
+        var s = NewSetup();
+
+        Assert.True(s.Properties.IsEmpty);
+        s.Tree.SelectedDevice = s.Tree.Devices[0];
+        Assert.False(s.Properties.IsEmpty);
+        s.Selection.Clear();
+        Assert.True(s.Properties.IsEmpty);
+    }
+}

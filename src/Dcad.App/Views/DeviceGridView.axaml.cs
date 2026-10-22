@@ -18,10 +18,63 @@ namespace Dcad.App.Views;
 /// </summary>
 public sealed partial class DeviceGridView : UserControl
 {
+    private DeviceGridViewModel? _viewModel;
+    private bool _mirroring;
+
     public DeviceGridView()
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnKeyDown, handledEventsToo: false);
+
+        // Row selection <-> the shared selection (M5-T9); the view model decides, this only moves rows.
+        Grid.SelectionChanged += (_, _) =>
+        {
+            if (!_mirroring)
+            {
+                _viewModel?.SelectRows(Grid.SelectedItems.OfType<DeviceRowViewModel>());
+            }
+        };
+        DataContextChanged += (_, _) =>
+        {
+            if (_viewModel is not null)
+            {
+                _viewModel.SelectionMirrored -= OnSelectionMirrored;
+            }
+
+            _viewModel = DataContext as DeviceGridViewModel;
+            if (_viewModel is not null)
+            {
+                _viewModel.SelectionMirrored += OnSelectionMirrored;
+                OnSelectionMirrored(_viewModel, EventArgs.Empty);
+            }
+        };
+    }
+
+    private void OnSelectionMirrored(object? sender, EventArgs e)
+    {
+        if (_viewModel is null)
+        {
+            return;
+        }
+
+        _mirroring = true;
+        try
+        {
+            Grid.SelectedItems.Clear();
+            foreach (var row in _viewModel.SelectedRows)
+            {
+                Grid.SelectedItems.Add(row);
+            }
+
+            if (_viewModel.SelectedRows.Count > 0)
+            {
+                Grid.ScrollIntoView(_viewModel.SelectedRows[0], null);
+            }
+        }
+        finally
+        {
+            _mirroring = false;
+        }
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e)

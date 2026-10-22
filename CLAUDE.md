@@ -45,7 +45,7 @@ M3 (Engine: nets, derived-model cache, wire numbering, cross-references, DRC fra
 interaction state, snap engine, tools, 10k-item benchmark, Sdk canvas contribution interfaces)
 implemented 2026-10-19**. M5 in progress (**M5-T1 Canvas host, M5-T2 Shell, M5-T3 Project lifecycle,
 M5-T4 Command system, M5-T5 Device manager grid, M5-T6 New device dialog done 2026-10-21, M5-T7
-Schematic editing done 2026-10-22**); next: M5-T8 Properties panel.
+Schematic editing, M5-T8 Properties panel, M5-T9 Selection sync done 2026-10-22**); next: M5-T10 DRC panel.
 File format: `Dcad.IO.Project` (`ProjectFormat`, `ProjectStorage`, `LibraryStore`); golden files (`samples/`, `library/`)
 change only with `DCAD_UPDATE_GOLDEN=1 dotnet test ...`.
 All model invariants live in `DocumentValidator`; new commands derive from `DocumentCommand` and only implement the change.
@@ -142,3 +142,15 @@ COPY/RENUMBER/DRC still report "not available yet". A wire landing on a pin that
 free number, part-recommended CSA else the last used). Status bar: GRID(F7) = grid snap, SNAP(F3) = object
 snap, ORTHO(F8) = constrain moves/vertices; wires are always orthogonally auto-routed. `HeadlampScenarioTests`
 rebuilds samples/headlamp.dcad's devices, 14 wires and nets through the view models only.
+Selection (M5-T9): `Selection.SelectionModel` (owned by `MainWindowViewModel.Selection`) holds a
+`SelectionSet` by entity id (devices, wires, canvas symbols, sheet). Each view publishes with itself as the
+origin and mirrors every other origin's change (never its own, so no feedback): a canvas highlights every
+symbol of a selected device and every selected wire drawn on it; the Devices grid selects rows
+(`DeviceGridView` code-behind moves rows only); the Project panel shows a single device or sheet. The
+selection is pruned on every document change and cleared when the project changes.
+Properties (M5-T8): `ViewModels.PropertiesViewModel` builds one `PropertySection` per selected kind
+(device, symbol, wire; sheet only when nothing else is selected) of `PropertyFieldViewModel`s (text or
+choice). Multi-select shows a common value or "(varies)" (a mixed field left empty changes nothing);
+every edit is ONE `Transaction` over all selected entities (one undo step); invalid values/rejected
+commands show `Error` and the fields re-read the document. Tag edits use `RenameDeviceTag` (single
+device only), wire number is single-wire only.

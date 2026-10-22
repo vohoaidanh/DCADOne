@@ -117,8 +117,8 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 | M5-T5 Device manager grid | Grid adapter over ProDataGrid (ADR 0008); edit tag/description/part/location/parent; paste rows from clipboard (TSV) | Edits go through commands (undo works) |
 | M5-T6 New device dialog & part picker | Choose part from library (search by MPN/description/category) or create temporary part | Creates device with harness connectors |
 | M5-T7 Schematic editing | Place device symbols (drag from tree or `PD`), wire tool, move/rotate/mirror/delete, labels, text, multi-sheet, off-sheet wires, splice insertion (`SP`), second-wire prompt; wire tool orthogonal auto-route between clicks (07-ui-ux §5); status-bar GRID/SNAP/ORTHO + F3/F7/F8 wired to the canvas (`SnapEngine.SnapToGrid`/`SnapToObjects`, `WireTool.Ortho`/`MoveTool.Ortho`) — done 2026-10-22 (`HeadlampScenarioTests`; locations, wire properties and harnesses are not built by the scenario: M5-T8/M7) | Scenario test: build the headlamp sample from scratch via UI view-models |
-| M5-T8 Properties panel | Shows/edits selected device/wire/symbol/sheet; multi-select common fields | Edits are undoable |
-| M5-T9 Selection sync | Selection by entity id across tree, grids, all sheet canvases | Selecting in one view highlights in others |
+| M5-T8 Properties panel | Shows/edits selected device/wire/symbol/sheet; multi-select common fields — done 2026-10-22 (`PropertiesViewModel`) | Edits are undoable |
+| M5-T9 Selection sync | Selection by entity id across tree, grids, all sheet canvases — done 2026-10-22 (`Selection.SelectionModel`) | Selecting in one view highlights in others |
 | M5-T10 DRC panel | Run DRC, list issues, click to zoom to entity | Works on sample with injected errors |
 | M5-T11 Cross-sheet wiring | Pending off-sheet wire flow and pin picker per [07-ui-ux.md](07-ui-ux.md) §6; multi-instance ground symbols | Scenario test: wire between two sheets, cross-refs shown on both |
 | M5-T12 Autosave & recovery | Autosave timer to `.autosave/`, crash-recovery prompt, undo limit setting | Kill-process test restores autosaved state |
