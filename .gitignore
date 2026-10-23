@@ -20,3 +20,6 @@ TestResults/
 # OS
 .DS_Store
 Thumbs.db
+
+# Sample exports (ExportSampleSchematicTests with DCAD_EXPORT_SAMPLES=1)
+samples/output/
