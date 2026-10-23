@@ -48,6 +48,12 @@ Known spec gaps that block `Ready` (from the documentation review in
 | G2 | Catalogue of the existing `Dcad.Core` commands with pre/postconditions ([doc-conventions §4.2](../doc-conventions.md)) in [04-domain-model.md](../04-domain-model.md), next to the new CMD-* | U1.7 |
 | G3 | Bundle diameter with protections (tape, conduit) in [06-harness-engine.md](../06-harness-engine.md) §6 | U4.4, U4.6 |
 | G4 | Number entry per UI language (`,` / `.`) in Properties and dialogs, Core parsing stays invariant — SH-09 | U2 |
+| G5 | Per-field spec of every CORE-* change: C# type, JSON name, serialized enum values, default, and the new `DocumentValidator` invariants (e.g. `SymbolMaps` pins exist on both sides, referenced assets exist, `Sheet.HarnessId` exists and is set only for Formboard) — in [04](../04-domain-model.md) §3/§5 and [05](../05-file-format.md) | U1.2–U1.6 (U0.3) |
+| G6 | Numbers and rules left open in core-changes.md: algorithm of the deterministic protection ids (CORE-C1 migration), asset size limit and allowed SVG content / sanitizing (CORE-B6, agent-guide rule 15), JSON shape of `dcad.harness.formboard` (CORE-C4), column keys of `TableTemplates` (CORE-C3) | U1.4, U1.6, U4.8 |
+| G7 | Full signatures of the CMD-* commands: `TagPolicy`, `DevicePolicy`, `ClipboardModel` are undefined; pre/postconditions and undo texts (with G2) | U1.7 |
+| G8 | One placeholder grammar: TB-06 uses `{Project.Name}`, REP-06 / CORE-D1 use `{device.tag}` — fix case, namespaces, escaping (`{{`), formatting and unknown-variable behaviour once, in representations.md REP-06 | U1.3 |
+| G9 | C# sketches of the Sdk contracts (CORE-E2, REP-11…REP-15) and the ribbon data schema (REP-12), so U2.1 implements rather than designs | U2.1 (U0.3) |
+| G10 | Router numbers in WR-02 / WR-04: wire stub length leaving a pin, where the middle segment of a Z / U path goes and how it snaps to the grid, tie-breaks between equal paths, the exact "profile can no longer be kept" test of WR-04 | U3.4 |
 
 ## 3. Steps
 
