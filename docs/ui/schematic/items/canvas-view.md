@@ -1,3 +1,5 @@
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **U3.1** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md); old IDs (LY-, WS-, PN-, CMD-) are mapped in [README.md §5](../../README.md#5-id-scheme-and-old-ids).
+
 # 05 — Canvas view: zoom, pan, grid, snap, cursor, level of detail
 
 Current state (M5): wheel zoom, middle-button pan, `ZOOM E`, a 2.5 mm grid snap, object (pin) snap, and

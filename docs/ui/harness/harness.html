@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dcad Harness Workspace — UI spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<link rel="stylesheet" href="../assets/spec.css">
+<style>
+.grid-doc{position:absolute;inset:0;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:1fr 230px}
+.grid-doc table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+.grid-doc th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);background:var(--chrome);color:var(--ink-3);font-weight:600;white-space:nowrap}
+.grid-doc td{padding:4px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.grid-doc tr.blk td{background:var(--chrome);font-weight:600;color:var(--ink-2)}
+.grid-doc td.miss{color:var(--err)} .grid-doc td.auto{color:var(--ok)}
+.face{border-left:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--paper)}
+.face .cap{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+</style>
+<script src="../assets/spec.js"></script>
+<script src="../shell/shell.data.js"></script>
+<script src="harness.data.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">dcad UI specification · Harness workspace · canonical for layout · behaviour in harness.md</span>
+  <h1>Harness workspace</h1>
+  <p class="lead">Topology, formboard, connector table, assignment and BOM documents of a harness, in the same shell as Schematic. The ribbon has a Workflow tab with the ten harness steps; contextual tabs appear for segments, nodes, connectors and formboard tables. Lengths and bundle diameters are recalculated automatically; the Changes tab replaces a "synchronise from schematic" step.</p>
+  <div class="meta"><span>Spec: <a href="harness.md">harness.md</a></span><span>Formboard detail: <a href="formboard.html">formboard.html</a></span><span>Plan: <a href="../PLAN.md">PLAN.md</a> U4.1–U4.11</span><span>Data: harness.data.js</span></div>
+  <nav class="toc"><a href="#mock">Mockup</a><a href="#ribbon">Ribbon catalogue</a><a href="#left">Left column and documents</a><a href="#props">Properties</a><a href="#ctx">Context menus</a><a href="#workflow">Workflow</a></nav>
+</header>
+
+<section id="mock">
+  <div class="sec-head"><span class="eyebrow">Mockup · 1920 × 1080 scaled</span><h2>The workspace</h2>
+    <p>Switch documents and selection; click ribbon tabs. Hover a ribbon button to see its ID.</p></div>
+  <div class="controls">
+    <span>Document <span class="seg" id="c-doc"><button data-v="topo" aria-pressed="true">W1 · Topology</button><button data-v="board" aria-pressed="false">W1 · Formboard</button><button data-v="table" aria-pressed="false">W1 · Connector table</button><button data-v="assign" aria-pressed="false">Assignment</button></span></span>
+    <span>Selection <span class="seg" id="c-sel"><button data-v="none" aria-pressed="false">none</button><button data-v="segment" aria-pressed="true">segment S3</button><button data-v="node" aria-pressed="false">node N2</button><button data-v="connector" aria-pressed="false">connector E1.X1</button></span></span>
+    <span>Labels <span class="seg" id="c-lang"><button data-v="en" aria-pressed="true">en</button><button data-v="vi" aria-pressed="false">vi</button></span></span>
+    <label><input type="checkbox" id="c-out" checked> Output open (Calculation)</label>
+    <label><input type="checkbox" id="c-badges" checked> IDs</label>
+  </div>
+  <div class="stage">
+    <div class="app" id="app">
+      <div class="titlebar">
+        <span class="ms">cable</span><span class="logo">dcad</span>
+        <span class="qat"><span class="ms">save</span><span class="ms">undo</span><span class="ms">redo</span><span class="ms">expand_more</span></span>
+        <span class="wsw" id="wsw"></span>
+        <span class="hsel" title="Active harness (HC-NAV-01)"><span class="sw"></span>W1 · Front harness ▾</span>
+        <span class="ttl"><b>Headlamp*</b> — <span id="ttl-doc"></span></span>
+        <span class="tsearch"><span class="ms">search</span>Search commands</span>
+        <span class="wctl"><span>—</span><span>▢</span><span>✕</span></span>
+      </div>
+      <div class="rtabs" id="rtabs"></div>
+      <div class="ribbon" id="ribbon"></div>
+      <div class="body" id="body">
+        <aside class="side" id="left"><div id="nav"></div><div id="right"></div></aside>
+        <div class="center"><div class="dtabs" id="dtabs"></div><div class="canvas" id="canvas"></div></div>
+        <div class="strip" id="strip"></div>
+      </div>
+      <div class="output" id="output"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+  <ol class="callouts" id="callouts"></ol>
+</section>
+
+<section id="ribbon">
+  <div class="sec-head"><span class="eyebrow">Ribbon catalogue</span><h2>Every ribbon item</h2>
+    <p>The <b>Step</b> column is authoritative (PLAN.md U4 rows name the main items only).</p></div>
+  <div class="tabpick" id="refpick"></div>
+  <div class="tbl-wrap"><table class="ref" id="t-ribbon"></table></div>
+</section>
+
+<section id="left">
+  <div class="sec-head"><span class="eyebrow">Left column and documents</span><h2>Navigation, documents, tool strips, status</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-nav"></table></div>
+  <div class="tbl-wrap"><table class="ref" id="t-docs"></table></div>
+  <div class="tbl-wrap"><table class="ref" id="t-strip"></table></div>
+  <div class="tbl-wrap"><table class="ref" id="t-status"></table></div>
+</section>
+
+<section id="props">
+  <div class="sec-head"><span class="eyebrow">Properties and tool options</span><h2>By object</h2></div>
+  <div class="cols2" id="props-cards"></div>
+</section>
+
+<section id="ctx">
+  <div class="sec-head"><span class="eyebrow">Context menus</span><h2>Right-click menus</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-ctx"></table></div>
+</section>
+
+<section id="workflow">
+  <div class="sec-head"><span class="eyebrow">Workflow tab</span><h2>Ten steps, one button each</h2>
+    <p>Each button shows ✓ when its step has no open warning. Details in <a href="harness.md#harness-workflow-the-workflow-tab-d-15">harness.md</a>.</p></div>
+  <div class="tbl-wrap"><table class="ref" id="t-wf"></table></div>
+</section>
+
+</div>
+<script>
+(function(){
+const S = window.Spec, D = window.HARNESS, SH = window.SHELL, $ = S.$;
+const viewTab = D.ribbon.find(t => t.id === 'view');
+const TABS = [...D.ribbon.filter(t => t.id !== 'view'), { ...viewTab, groups: [...viewTab.groups, ...SH.viewGroups] }, SH.helpTab];
+const byId = new Map(); [...TABS, ...D.ctxTabs].forEach(t => t.groups.forEach(g => g.items.forEach(i => byId.set(i.id, i))));
+let st = { doc: 'topo', sel: 'segment', lang: 'en', tab: 'segtools', nav: 'harness' };
+const ctxOf = () => st.doc === 'board' ? D.ctxTabs.find(t => t.id === 'tabletools') : st.doc !== 'topo' ? (st.sel === 'connector' && st.doc === 'table' ? D.ctxTabs.find(t => t.id === 'conntools') : null) : ({ segment: 'segtools', node: 'nodetools', connector: 'conntools' }[st.sel] ? D.ctxTabs.find(t => t.id === { segment: 'segtools', node: 'nodetools', connector: 'conntools' }[st.sel]) : null);
+function renderRibbon(){
+  const ct = ctxOf();
+  if (!TABS.find(t => t.id === st.tab) && (!ct || ct.id !== st.tab)) st.tab = ct ? ct.id : 'topology';
+  S.renderRibbon($('rtabs'), $('ribbon'), { tabs: TABS, ctx: ct ? [ct] : [], active: st.tab, lang: st.lang, pressed: ['HR-HOME-04','HR-HOME-09','HR-HOME-10','HR-VIEW-04','HR-VIEW-05','HR-VIEW-06','HR-FB-03'],
+    onTab: t => { if (t !== '__file' && t !== '__collapse') st.tab = t; render(); } });
+}
+const TREES = {
+  project: [['f','folder_open','<b>Headlamp</b>',''],['f','folder_open','&nbsp;Harnesses','2'],['f','folder_open','&nbsp;&nbsp;W1 · Front harness','⚠'],['','hub','&nbsp;&nbsp;&nbsp;&nbsp;Topology',''],['','dashboard','&nbsp;&nbsp;&nbsp;&nbsp;Formboard',''],['','table_chart','&nbsp;&nbsp;&nbsp;&nbsp;Connector table',''],['','inventory_2','&nbsp;&nbsp;&nbsp;&nbsp;BOM · shop documents',''],['f','folder','&nbsp;&nbsp;W2 · Cabin harness','🔒'],['','assignment','&nbsp;Assignment',''],['f muted','folder','&nbsp;Schematic pages','5']],
+  harness: [['warnr','warning','Unplaced connectors','1'],['muted','settings_input_component','&nbsp;&nbsp;X12 · A10 Body ECU',''],['warnr','warning','Unrouted wires','1'],['f','folder_open','Connectors','4'],['','check_circle','&nbsp;&nbsp;A1.X3 · fuse box','6/12'],['warnr','warning','&nbsp;&nbsp;E1.X1 · headlamp LH','2/3'],['','check_circle','&nbsp;&nbsp;K1.X1 · relay','5/5'],['f','folder','Splices','1'],['f','folder','Nodes','9'],['f','folder_open','Bundles','8'],['sel','timeline','&nbsp;&nbsp;S3 · SP1–N2 · 420 mm','9 w'],['f','folder','Fixings','1'],['f','folder','Protections','2'],['f','folder','Wires','16']],
+  parts: [['f','folder_open','Housing','14'],['sel','inventory_2','&nbsp;&nbsp;housing 3-pos (fits E1.X1)',''],['f','folder','Terminal','22'],['f','folder','Seal','9'],['f','folder','Clip / grommet','7'],['f','folder','Tape / conduit','6'],['muted','filter_alt','Compatible with selection only','']]
+};
+function renderLeft(){
+  const names = { project: ['Project','Dự án'], harness: ['Harness','Bộ dây'], parts: ['Parts','Linh kiện'] };
+  const tabs = Object.keys(names).map(k => `<span data-n="${k}" class="${k === st.nav ? 'on' : ''}">${names[k][st.lang === 'vi' ? 1 : 0]}</span>`).join('');
+  const sub = st.nav === 'harness' ? `<div class="ph" style="font-weight:400;background:var(--surface)"><span class="tabs"><span class="on">Objects</span><span>Changes</span></span></div>` : '';
+  $('nav').innerHTML = `<div class="ph"><span class="tabs">${tabs}</span><span style="margin-left:auto" class="ms">left_panel_close</span></div>${sub}<div class="filter"><span class="ms">filter_alt</span>Filter W1…</div><div class="tree" style="flex:1">${S.tree(TREES[st.nav])}</div>`;
+  $('nav').querySelectorAll('[data-n]').forEach(t => t.addEventListener('click', () => { st.nav = t.dataset.n; render(); }));
+  const pid = st.sel === 'none' || (st.doc !== 'topo' && st.sel !== 'connector') ? 'HC-PROP-01' : { segment: 'HC-PROP-02', node: 'HC-PROP-03', connector: 'HC-PROP-04' }[st.sel];
+  $('left').classList.toggle('pcollapsed', st.sel === 'none');
+  S.renderProps($('right'), D.props.find(p => p.id === pid), 'Props', st.lang);
+}
+function topoSvg(){
+  const n = { X1:[100,140], N1:[240,140], SP1:[370,140], N2:[370,290], CL1:[470,290], N3:[580,290], X2:[730,190], X3:[730,390], X4:[240,60] };
+  const seg = [['X1','N1','300','6','5.6'],['X4','N1','180','3','4.1'],['N1','SP1','260','9','7.8'],['SP1','N2','420','9','7.8'],['N2','CL1','180','7','6.9'],['CL1','N3','220','7','6.9'],['N3','X2','310','4','5.0'],['N3','X3','350','3','4.4']];
+  let s = `<svg class="sheet" viewBox="0 0 820 460" font-family="IBM Plex Mono, monospace"><rect width="820" height="460" fill="var(--paper)" stroke="var(--line)"/>`;
+  for (let x = 20; x < 820; x += 40) s += `<line x1="${x}" y1="0" x2="${x}" y2="460" stroke="var(--grid)" stroke-width=".4"/>`;
+  for (let y = 20; y < 460; y += 40) s += `<line x1="0" y1="${y}" x2="820" y2="${y}" stroke="var(--grid)" stroke-width=".4"/>`;
+  s += `<line x1="140" y1="140" x2="220" y2="140" stroke="var(--tape)" stroke-width="12" stroke-dasharray="3 2" opacity=".5"/><line x1="370" y1="170" x2="370" y2="260" stroke="var(--conduit)" stroke-width="15" opacity=".22"/>`;
+  seg.forEach(([a, b, l, w, d], i) => { const [x1, y1] = n[a], [x2, y2] = n[b]; const sel = st.sel === 'segment' && i === 3; const wpx = 2 + parseFloat(d) * .7;
+    if (sel) s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--accent)" stroke-width="${wpx + 8}" stroke-linecap="round" opacity=".25"/>`;
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${sel ? 'var(--accent)' : 'var(--bundle)'}" stroke-width="${wpx}" stroke-linecap="round"/>`;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, vert = x1 === x2, diag = !vert && y1 !== y2, tx = vert ? mx + 14 : diag ? mx + 10 : mx, ty = vert ? my : diag ? my - 6 : my - 10, an = vert || diag ? 'start' : 'middle';
+    s += `<text x="${tx}" y="${ty}" font-size="10" text-anchor="${an}" fill="var(--ink)">${l}</text><text x="${tx}" y="${vert || diag ? ty + 12 : my + 18}" font-size="9" text-anchor="${an}" fill="var(--ink-3)">Ø${d} · ${w}w</text>`; });
+  Object.entries(n).forEach(([k, [x, y]]) => {
+    if (k[0] === 'X') { const sel = st.sel === 'connector' && k === 'X2'; s += `<rect x="${x-18}" y="${y-13}" width="36" height="26" rx="3" fill="var(--paper)" stroke="${sel ? 'var(--accent)' : k === 'X2' ? 'var(--err)' : 'var(--sym)'}" stroke-width="${sel ? 2.4 : 1.4}"/><text x="${x}" y="${y+4}" font-size="10" text-anchor="middle" fill="var(--sym)">${k}</text>`; }
+    else if (k === 'SP1') s += `<circle cx="${x}" cy="${y}" r="7" fill="var(--sym)"/><text x="${x+12}" y="${y-10}" font-size="10" fill="var(--sym)">SP1</text>`;
+    else if (k === 'CL1') s += `<path d="M${x-7} ${y-13} h14 l-7 10z" fill="var(--warn)"/><text x="${x}" y="${y+22}" font-size="10" text-anchor="middle" fill="var(--sym)">CL1</text>`;
+    else { const sel = st.sel === 'node' && k === 'N2'; s += `<circle cx="${x}" cy="${y}" r="${sel ? 7 : 5}" fill="var(--paper)" stroke="${sel ? 'var(--accent)' : 'var(--sym)'}" stroke-width="1.6"/><text x="${x-8}" y="${y-9}" font-size="9" text-anchor="end" fill="var(--ink-3)">${k}</text>`; } });
+  [['X1','A1.X3 fuse box'],['X2','E1.X1 headlamp LH'],['X3','E2.X1 fog lamp'],['X4','K1.X1 relay']].forEach(([k, t]) => { const [x, y] = n[k]; s += `<text x="${x}" y="${k === 'X4' ? y - 20 : y + 28}" font-size="9" text-anchor="middle" fill="var(--ink-2)">${t}</text>`; });
+  s += `<g opacity=".7"><rect x="662" y="57" width="36" height="26" rx="3" fill="none" stroke="var(--warn)" stroke-dasharray="3 2"/><text x="680" y="74" font-size="9" text-anchor="middle" fill="var(--warn)">X12</text><text x="680" y="98" font-size="8.5" text-anchor="middle" fill="var(--warn)">unplaced</text></g>`;
+  return s + '</svg>';
+}
+function tableHtml(){
+  const rows = [{ b:'A1.X3 · fuse box · housing 12-pos ✓' },['3','2','1.5','RD','term-A 1.0–2.5','—','S1.X1.1'],['4','5','1.5','RD','term-A 1.0–2.5','—','K1.X1.30'],{ b:'E1.X1 · headlamp LH · housing 3-pos ✓ · viewed from wire side' },['1','14','1.5','RD/YE','term-B 1.0–2.5 (auto)','seal-B (auto)','K1.X1.87'],['2','15','1.5','BK','— missing','— missing','GP2'],['3','—','','','plug ▾','',''],{ b:'K1.X1 · relay · housing 5-pos ✓' },['30','5','1.5','RD','term-C 6.3','—','A1.X3.4'],['87','14','1.5','RD/YE','term-C 6.3','—','E1.X1.1']];
+  let s = `<div class="grid-doc"><div style="overflow:hidden"><table><tr>${['Cav','Wire','mm²','Colour','Terminal','Seal','Far end'].map(h => `<th>${h}</th>`).join('')}</tr>`;
+  rows.forEach(r => { if (r.b) { s += `<tr class="blk"><td colspan="7">${r.b}</td></tr>`; return; } s += `<tr>${r.map((c, i) => `<td class="${c.includes('missing') ? 'miss' : c.includes('auto') ? 'auto' : ''}" style="${i < 2 || i === 6 ? 'font-family:var(--f-mono)' : ''}">${c}</td>`).join('')}</tr>`; });
+  return s + `</table></div><div class="face"><span class="cap">Face view · E1.X1 (HC-TAB-01)</span><svg viewBox="0 0 200 120" width="100%"><rect x="20" y="20" width="160" height="80" rx="8" fill="none" stroke="var(--sym)" stroke-width="1.6"/><circle cx="60" cy="60" r="14" fill="var(--sym)"/><text x="60" y="64" font-size="11" text-anchor="middle" fill="var(--paper)">1</text><circle cx="100" cy="60" r="14" fill="none" stroke="var(--err)" stroke-width="2"/><text x="100" y="64" font-size="11" text-anchor="middle" fill="var(--err)">2</text><circle cx="140" cy="60" r="14" fill="none" stroke="var(--sym)" stroke-dasharray="3 2"/><text x="140" y="64" font-size="11" text-anchor="middle" fill="var(--ink-3)">3</text></svg><span style="font-size:10.5px;color:var(--ink-3)">● terminal · red ○ missing · dashed ○ empty (plug)</span></div></div>`;
+}
+function assignHtml(){
+  const rows = [['A1.X3','A1 Fuse box','engine_bay','W1','rule'],['E1.X1','E1 Headlamp LH','front_L','W1','rule'],['K1.X1','K1 Headlamp relay','engine_bay','W1','rule'],['S1.X1','S1 Light switch','dash','W2','rule'],['A10.X12','A10 Body ECU','cabin','— ⚠','none']];
+  return `<div class="grid-doc" style="grid-template-columns:1fr"><div><div style="padding:8px 10px;font-size:11px;border-bottom:1px solid var(--line);background:var(--chrome)"><b>Location rules</b> · engine_bay → W1 · front_L → W1 · front_R → W1 · dash → W2 · <u>+ add rule</u></div><table><tr>${['Connector','Device','Location','Harness','Source'].map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${c.includes('⚠') || c === 'none' ? 'miss' : ''}" style="${i === 0 ? 'font-family:var(--f-mono)' : ''}">${c}${i === 3 ? ' ▾' : ''}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+}
+function boardSvg(){
+  let s = `<svg class="sheet" viewBox="0 0 820 460" font-family="IBM Plex Mono, monospace"><rect width="820" height="460" fill="var(--paper)" stroke="var(--line)"/><rect x="12" y="12" width="796" height="436" fill="none" stroke="var(--sym)"/>`;
+  s += `<path d="M94 150 H330 V300 H600 L696 380 M600 300 L696 200 M220 150 V87" stroke="var(--fb-bundle)" stroke-width="2.6" fill="none"/>`;
+  s += `<text x="210" y="140" font-size="14" font-weight="700" fill="var(--f-len)" text-anchor="middle">560</text><text x="345" y="230" font-size="14" font-weight="700" fill="var(--f-len)">420</text><text x="210" y="172" font-size="11" fill="var(--f-sub)" text-anchor="middle">Ø5.6</text>`;
+  [['A1.X3',70,150],['E1.X1',720,200],['E2.X1',720,380],['K1.X1',220,75]].forEach(([k, x, y]) => s += `<rect x="${x-24}" y="${y-12}" width="48" height="24" rx="5" fill="var(--paper)" stroke="var(--conn)" stroke-width="1.6"/><text x="${x}" y="${y+4}" font-size="9" text-anchor="middle" fill="var(--sym)">${k}</text><text x="${x}" y="${y-18}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--f-name)">${k}</text>`);
+  s += `<rect x="420" y="36" width="240" height="64" fill="var(--paper)" stroke="var(--ctx)" stroke-dasharray="4 3"/><text x="428" y="56" font-size="9.5" fill="var(--f-sub)">Cav  No.  Part Number  CSA  Color  COL</text><text x="428" y="72" font-size="9" fill="var(--sym)">1    14   FLRY-B 1.5   1.5  RD/YE</text><text x="428" y="88" font-size="9" fill="var(--err)">2    15   FLRY-B 1.5   1.5  BK  (terminal missing)</text>`;
+  s += `<text x="20" y="440" font-size="10" fill="var(--ink-3)">Simplified — the full formboard specification is formboard.html (FB-01…FB-12)</text>`;
+  return s + '</svg>';
+}
+function render(){
+  $('wsw').innerHTML = SH.workspaces.map(([en, vi], i) => `<span class="${i === 1 ? 'on' : i === 2 ? 'off' : ''}">${st.lang === 'vi' ? vi : en}</span>`).join('');
+  const docs = [['topo','hub','W1 · Topology'],['board','dashboard','W1 · Formboard'],['table','table_chart','W1 · Connector table'],['assign','assignment','Assignment'],['','description','2 · Lights']];
+  $('dtabs').innerHTML = docs.map(([k, ic, l]) => `<button class="dtab${k === st.doc ? ' on' : ''}" ${k ? `data-d="${k}"` : ''}><span class="ms">${ic}</span>${l}</button>`).join('') + '<span class="more">▾</span>';
+  $('dtabs').querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDoc(b.dataset.d)));
+  $('ttl-doc').textContent = docs.find(d => d[0] === st.doc)[2];
+  renderRibbon(); renderLeft();
+  const strip = st.doc === 'topo' ? D.toolStrip.topology : st.doc === 'board' ? D.toolStrip.formboard : null;
+  $('body').className = 'body' + (strip ? '' : ' nostrip');
+  $('strip').innerHTML = strip ? strip.map((id, i) => id === '-' ? '<span class="tool sep"></span>' : `<span class="tool${i === 0 ? ' on' : ''}" title="${id} · ${byId.get(id).en}"><span class="ms">${byId.get(id).icon}</span></span>`).join('') : '';
+  $('canvas').innerHTML = st.doc === 'topo' ? topoSvg() + `<div class="legendbox"><span><i style="background:var(--bundle)"></i>bundle (width by Ø)</span><span><i style="background:var(--tape);opacity:.6"></i>tape</span><span><i style="background:var(--conduit);opacity:.35"></i>conduit</span><span><i style="border:1px dashed var(--warn)"></i>unplaced</span></div>` + (st.sel === 'segment' ? `<div class="dyn" style="left:47%;top:46%"><b>S3</b> 420 mm · Ø7.8 · 9 wires <span class="opt">· Enter = edit length</span></div>` : '')
+    : st.doc === 'board' ? boardSvg() : st.doc === 'table' ? tableHtml() : assignHtml();
+  const open = $('c-out').checked; $('output').className = 'output' + (open ? '' : ' min');
+  $('output').innerHTML = `<div class="oh"><span>Output</span><span>DRC (3)</span><span>Find results</span><span>Command history</span><span class="on">Calculation</span>${open ? '' : '<span class="last">Lengths: 16 wires · 11 ms · 1 wire end not on a node</span>'}<span class="x">📌 ${open ? '▾' : '▴'}</span></div>
+   <div class="ob"><div class="i">10:52:04  Lengths  16 wires · 8 segments · 11 ms</div><div class="w">10:52:04  <u>WIRE 16</u>  A10.X12.23 → S1.X1.3 · X12 not on a node · length not calculated</div><div class="i">10:52:04  Bundle Ø  largest <u>S2</u> / <u>S3</u> 7.8 mm (factor 1.25)</div><div class="e">10:52:04  PHYS001  <u>E1.X1</u> cav 2 · no terminal for wire 15 (1.5 mm²)</div><div class="ok">10:52:10  AUTOFILL  W1 · 4 cavities filled · 1 left (2 valid terminals)</div></div>`;
+  $('status').innerHTML = `<span><span class="dot"></span>Ready</span><span>X 640  Y 210 mm</span><span>Grid 10 mm</span><span class="lit">GRID SNAP</span><span title="HC-STAT-02">8 seg · 9 nodes</span><span class="warn" title="HC-STAT-03">Unrouted 1</span><span title="HC-STAT-04">Σ 14.6 m</span><span>${st.sel === 'none' ? 0 : 1} selected</span><span title="HC-STAT-01">W1 · rev B</span><span class="push warn">⚠ DRC 3</span><span>● Unsaved</span><span style="border:0">${st.lang.toUpperCase()}</span>`;
+  S.badges($('app'), CALLOUTS);
+}
+function setDoc(v){ st.doc = v; $('c-doc').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); st.tab = v === 'board' ? 'formboard' : v === 'table' ? 'components' : v === 'assign' ? 'workflow' : (ctxOf() || { id: 'topology' }).id; render(); }
+const CALLOUTS = [
+ { id:'SH-04', t:'Workspace selector', d:'Harness active; schematic tabs switch back to Schematic (SH-24).', x:.17, y:.02 },
+ { id:'HC-NAV-01', t:'Active harness', d:'Follows the active document; Ctrl+Shift+H.', x:.33, y:.02 },
+ { id:'HR-*', t:'Ribbon', d:'Home · Workflow · Topology · Components · Wires · Formboard · Outputs · Check · View · Help; contextual tabs Segment / Node / Connector / Table Tools.', x:.30, y:.10 },
+ { id:'HC-NAV', t:'Navigation tabs', d:'Project · Harness (Objects | Changes) · Parts; Unplaced connectors and Unrouted wires first.', x:.13, y:.27 },
+ { id:'HC-PROP', t:'Properties', d:'Bundle / Length / Ends for a segment, Parts / Lengths for a connector.', x:.13, y:.66 },
+ { id:'HC-DOC', t:'Document', d:'Topology canvas: bundle width by Ø, length and Ø per segment.', x:.55, y:.55 },
+ { id:'SH-11', t:'Tool strip', d:'Topology or formboard tools; hidden for grids.', x:.983, y:.40 },
+ { id:'HC-CALC-01', t:'Calculation tab', d:'Last automatic recalculation; lines link to objects.', x:.40, y:.83 },
+ { id:'HC-STAT', t:'Status fields', d:'Counts, unrouted wires, total length, harness · revision.', x:.55, y:.975 }
+];
+S.seg('c-doc', v => setDoc(v));
+S.seg('c-sel', v => { st.sel = v; const c = ctxOf(); if (c) st.tab = c.id; render(); });
+S.seg('c-lang', v => { st.lang = v; render(); });
+$('c-out').addEventListener('change', render);
+$('c-badges').addEventListener('change', e => $('app').classList.toggle('badges-off', !e.target.checked));
+S.callouts($('callouts'), CALLOUTS);
+render();
+
+S.renderCatalog($('refpick'), $('t-ribbon'), [...TABS, ...D.ctxTabs], 'workflow');
+S.renderTable($('t-nav'), ['ID','Navigation (en)','vi','Step','Content'], D.nav.map(o => [o.id, S.esc(o.en), S.esc(o.vi), S.stepTag(o.step), S.esc(o.does)]));
+S.renderTable($('t-docs'), ['ID','Document kind','vi','Step','Content'], D.docs.map(o => [o.id, `<span class="ms">${o.icon}</span>${S.esc(o.en)}`, S.esc(o.vi), S.stepTag(o.step), S.esc(o.does)]));
+S.renderTable($('t-strip'), ['Tool strip','Tools in order'], Object.entries(D.toolStrip).map(([k, list]) => [k, list.map(id => id === '-' ? '│' : `${S.esc(byId.get(id).en)} <span class="mono" style="color:var(--ink-3)">${id}</span>`).join(' · ')]));
+S.renderTable($('t-status'), ['ID','Status field','vi','Example','Step','Behaviour'], D.status.map(o => [o.id, S.esc(o.en), S.esc(o.vi), `<code>${S.esc(o.example)}</code>`, S.stepTag(o.step), S.esc(o.does)]));
+const all = [...D.props, ...D.tools];
+$('props-cards').innerHTML = all.map(p => `<div class="box"><h3>${p.id} · ${S.esc(p.en)} <small style="font-weight:400;color:var(--ink-3)">${S.esc(p.vi)}</small> ${S.stepTag(p.step)}</h3><div class="cardpanel" style="border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px"></div></div>`).join('');
+$('props-cards').querySelectorAll('.cardpanel').forEach((el, i) => S.renderProps(el, all[i], i >= D.props.length ? 'Tool' : 'Props'));
+S.renderTable($('t-ctx'), ['ID','Target','Step','Entries in order'], D.ctx.map(c => [c.id, `${S.esc(c.en)} · ${S.esc(c.vi)}`, S.stepTag(c.step), c.entries.map(e => byId.has(e) ? `${S.esc(byId.get(e).en)} <span class="mono" style="color:var(--ink-3)">${e}</span>` : S.esc(e)).join(' · ')]));
+const wf = D.ribbon.find(t => t.id === 'workflow').groups.flatMap(g => g.items);
+S.renderTable($('t-wf'), ['#','ID','Step (en)','vi','Plan','What it does'], wf.map((it, i) => [String(i + 1), it.id, `<span class="ms">${it.icon}</span>${S.esc(it.en)}`, S.esc(it.vi), S.stepTag(it.step), S.esc(it.does)]));
+})();
+</script>
+</body>
+</html>

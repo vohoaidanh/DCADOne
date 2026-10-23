@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dcad Formboard — UI spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/spec.css">
+<style>
+.fig{border:1px solid var(--line);border-radius:8px;background:var(--paper);overflow-x:auto;position:relative}
+.fig svg{display:block;min-width:1100px;width:100%;height:auto}
+.fig.bw{--f-name:var(--sym);--f-pn:var(--sym);--f-len:var(--sym);--f-sub:var(--sym);--fb-bundle:var(--sym);--conn:var(--sym)}
+.figcap{font-size:13px;color:var(--ink-3)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;border:1px solid var(--line)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.pipe .c{flex:1 1 170px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.pipe .c .n{font-family:var(--f-mono);color:var(--accent);font-size:12px}
+.pipe .c b{font-family:var(--f-display);font-size:15px;font-weight:600}
+.pipe .arrow{align-self:center;color:var(--ink-3);font-size:20px}
+</style>
+<script src="../assets/spec.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">dcad UI specification · Harness · formboard drawing (FB-01…FB-12) · plan step U4.8</span>
+  <h1>Formboard: connector artwork, wiring tables, field styles</h1>
+  <p class="lead">A formboard that carries everything the shop needs: each connector drawn as its real shape (project-drawn SVG artwork imported into dcad), a wiring table generated from the model next to it, segment lengths, splice markers and rounded bends, with a colour and size per field. The same mechanism draws devices on panel layouts (M13). The connector drawings on this page were made for dcad; nothing is copied from other products.</p>
+  <div class="meta"><span>Spec: <a href="harness.md#11-formboard-drawing-fb--u48">harness.md §11</a></span><span>Workspace: <a href="harness.html">harness.html</a></span><span>Model: CORE-A3, B2, B4, B6, C2, C3, C4, D2</span></div>
+  <nav class="toc"><a href="#sample">Sample</a><a href="#columns">Table columns</a><a href="#artwork">Artwork pipeline</a><a href="#profiles">Display profiles</a><a href="#items">FB items</a></nav>
+</header>
+
+<section id="sample">
+  <div class="sec-head"><span class="eyebrow">Sample drawn from data</span><h2>Annotated formboard (not to scale)</h2>
+    <p>Change the table template, the secondary segment label, the face view, leaders and the display profile. Click a table row: the segments of that wire are highlighted (in the app the far end lights up as well).</p></div>
+  <div class="controls">
+    <span>Template <span class="seg" id="c-tpl"><button data-v="compact" aria-pressed="false">Compact</button><button data-v="standard" aria-pressed="true">Standard</button><button data-v="full" aria-pressed="false">Full</button></span></span>
+    <span>Secondary label <span class="seg" id="c-sub"><button data-v="none" aria-pressed="false">none</button><button data-v="count" aria-pressed="false">wire count</button><button data-v="dia" aria-pressed="true">bundle Ø</button><button data-v="cum" aria-pressed="false">cumulative</button></span></span>
+    <span>Profile <span class="seg" id="c-prof"><button data-v="screen" aria-pressed="true">Screen</button><button data-v="bw" aria-pressed="false">Print B&amp;W</button></span></span>
+    <label><input type="checkbox" id="c-face"> Face view in table</label>
+    <label><input type="checkbox" id="c-lead" checked> Leader lines</label>
+    <label><input type="checkbox" id="c-ids" checked> IDs</label>
+  </div>
+  <div class="fig" id="fig"></div>
+  <p class="figcap" id="figcap"></p>
+</section>
+
+<section id="columns">
+  <div class="sec-head"><span class="eyebrow">FB-02</span><h2>Wiring table columns and templates</h2>
+    <p>Contents are always regenerated from the model; only the template choice, position and per-table options are stored (CORE-C3, CORE-C4).</p></div>
+  <div class="tbl-wrap"><table class="ref" id="t-cols"></table></div>
+</section>
+
+<section id="artwork">
+  <div class="sec-head"><span class="eyebrow">FB-04 · FB-05</span><h2>Artwork pipeline</h2></div>
+  <div class="pipe">
+    <div class="c"><span class="n">1 · Draw</span><b>SVG by the project</b><span>Any editor; licence recorded on the part; no third-party artwork in the bundled library.</span></div><span class="arrow">→</span>
+    <div class="c"><span class="n">2 · Import</span><b>Subset reader in Dcad.IO</b><span>path, rect, circle, ellipse, line, polyline, polygon, g + transform, fill, stroke, opacity; text ignored; no SVG library (D-11).</span></div><span class="arrow">→</span>
+    <div class="c"><span class="n">3 · Normalise</span><b>dcad primitives</b><span><code>PathPrimitive</code> + style in mm (CORE-B4); deterministic JSON in the part.</span></div><span class="arrow">→</span>
+    <div class="c"><span class="n">4 · Anchors</span><b>Named points</b><span>wireExit (+ direction), label.name, label.part, table, origin; panel: mount points.</span></div><span class="arrow">→</span>
+    <div class="c"><span class="n">5 · Draw everywhere</span><b>Canvas · PDF · DXF · SVG</b><span>Same data and display profile for screen and print (FB-11).</span></div>
+  </div>
+</section>
+
+<section id="profiles">
+  <div class="sec-head"><span class="eyebrow">FB-08</span><h2>Display profiles (per field)</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-prof"></table></div>
+</section>
+
+<section id="items">
+  <div class="sec-head"><span class="eyebrow">Items</span><h2>FB items</h2><p>All in plan step U4.8 (FB-12 tiling prints with the M7b documents).</p></div>
+  <div class="tbl-wrap"><table class="ref" id="t-items"></table></div>
+</section>
+
+</div>
+<script>
+(function(){
+const S = window.Spec, $ = S.$;
+const COLORS = { G:['#1e6b3a'], B:['#111111'], 'R/B':['#c62828','#111111'] };
+const CONN = [
+ { id:'X41', name:'X41 · PTO lift switch', pn:'HSG-2F-SQ', shape:'sq', x:470, y:120, tpos:[60,95], cav:[['1','W33','FLRY-B 0.5','0.5','G','TWC','TRM-050-F','—','PTO_LIFT','S8.3','1 120'],['2','W201','FLRY-B 0.5','0.5','B','TWC','TRM-050-F','—','GND','GP4','1 095']] },
+ { id:'X40', name:'X40 · Rear PTO', pn:'HSG-2F-SQ', shape:'sq', x:420, y:245, tpos:[20,215], cav:[['1','W263','FLRY-B 0.5','0.5','G','TWC','TRM-050-F','—','PTO_REAR','A10.X3.14','1 480'],['2','W203','FLRY-B 0.5','0.5','B','TWC','TRM-050-F','—','GND','GP4','1 430']] },
+ { id:'E7', name:'E7 · Brake light LH', pn:'HSG-2F-RD', shape:'rd', x:860, y:135, tpos:[600,30], err:[1,6], cav:[['A','W375','FLRY-B 0.5','0.5','R/B','TWC','TRM-050-F','SEAL-12','BRAKE_L','K6.X1.87','2 010'],['B','W373','FLRY-B 0.5','0.5','B','TWC','—','—','GND','GP5','1 990']] },
+ { id:'E8', name:'E8 · Brake light RH', pn:'HSG-2F-RD', shape:'rd', x:860, y:375, tpos:[420,355], cav:[['A','W378','FLRY-B 0.5','0.5','R/B','TWC','TRM-050-F','SEAL-12','BRAKE_R','K6.X1.87','2 060'],['B','W374','FLRY-B 0.5','0.5','B','TWC','TRM-050-F','SEAL-12','GND','GP5','2 040']] }
+];
+const NODES = { X41:[505,120], X40:[455,245], N1:[580,245], N2:[1000,245], E7:[900,135], E8:[900,375], OUT:[1240,245] };
+const SEGS = [['X41','N1',47,2,'3.4',47,null],['X40','N1',35,2,'3.4',35,null],['N1','N2',160,4,'4.6',195,null],['N2','E7',50,2,'3.4',245,[1000,135]],['N2','E8',50,2,'3.4',245,[1000,375]],['N2','OUT',145,8,'6.1',340,null]];
+const SPLICES = [['SP96',[800,245]],['SP97',[1120,245]]];
+const TPL = { compact:['Cav','No.','CSA','Color','COL'], standard:['Cav','No.','Part Number','CSA','Color','Type','Terminal','COL'], full:['Cav','No.','Part Number','CSA','Color','COL','Terminal','Seal','Signal','To','Cut mm'] };
+const COLIDX = { 'Cav':0,'No.':1,'Part Number':2,'CSA':3,'Color':4,'Type':5,'Terminal':6,'Seal':7,'Signal':8,'To':9,'Cut mm':10 };
+const COLW = { 'Cav':26,'No.':40,'Part Number':66,'CSA':28,'Color':34,'Type':32,'Terminal':62,'Seal':48,'Signal':58,'To':60,'Cut mm':42,'COL':24 };
+let st = { tpl:'standard', sub:'dia', hi:null };
+function art(c){
+  const { x, y } = c, s = 'stroke="var(--conn)" stroke-width="1.6" fill="var(--paper)"';
+  if (c.shape === 'sq') return `<rect x="${x-22}" y="${y-18}" width="40" height="36" rx="6" ${s}/><rect x="${x-14}" y="${y-11}" width="20" height="22" rx="3" fill="none" stroke="var(--conn)" stroke-width="1.2"/><rect x="${x-10}" y="${y-7}" width="5" height="6" fill="var(--conn)"/><rect x="${x-10}" y="${y+1}" width="5" height="6" fill="var(--conn)"/><path d="M${x-22} ${y-6} h-6 v12 h6" fill="none" stroke="var(--conn)" stroke-width="1.4"/><rect x="${x+18}" y="${y-6}" width="17" height="12" rx="2" ${s}/>`;
+  return `<circle cx="${x}" cy="${y}" r="24" ${s}/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="var(--conn)" stroke-width="1.2"/><rect x="${x-11}" y="${y-6}" width="9" height="12" rx="2" fill="var(--conn)" opacity=".85"/><rect x="${x+2}" y="${y-6}" width="9" height="12" rx="2" fill="var(--conn)" opacity=".85"/><rect x="${x-8}" y="${y-30}" width="16" height="7" rx="2" ${s}/><rect x="${x+24}" y="${y-6}" width="16" height="12" rx="2" ${s}/>`;
+}
+function swatch(x, y, w, h, code){ const c = COLORS[code] || ['#888']; return c.length === 1 ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c[0]}"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c[0]}"/><path d="M${x+w} ${y} L${x+w} ${y+h} L${x} ${y+h} Z" fill="${c[1]}"/>`; }
+function table(c){
+  const cols = TPL[st.tpl], rh = 15, hh = 15, face = $('c-face').checked, fw = face ? 54 : 0; let [tx, ty] = c.tpos;
+  const ws = cols.map(k => COLW[k]), gw = ws.reduce((a, b) => a + b, 0), tw = gw + fw, th = hh + c.cav.length * rh; if (tx + tw > 1250) tx = 1250 - tw;
+  let s = '<g>';
+  if (c.id === 'E7') s += `<rect x="${tx-3}" y="${ty-3}" width="${tw+6}" height="${th+6}" fill="none" stroke="var(--ctx)" stroke-dasharray="4 3"/>`;
+  s += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="var(--paper)" stroke="var(--sym)" stroke-width=".8"/>`;
+  let cx = tx; cols.forEach((k, i) => { s += `<text x="${cx+3}" y="${ty+11}" font-size="9" fill="var(--f-sub)" font-weight="600">${k}</text>`; if (i) s += `<line x1="${cx}" y1="${ty}" x2="${cx}" y2="${ty+th}" stroke="var(--sym)" stroke-width=".5"/>`; cx += ws[i]; });
+  s += `<line x1="${tx}" y1="${ty+hh}" x2="${tx+gw}" y2="${ty+hh}" stroke="var(--sym)" stroke-width=".6"/>`;
+  c.cav.forEach((r, ri) => { const yy = ty + hh + ri * rh; let x = tx;
+    if (st.hi === r[1]) s += `<rect x="${tx}" y="${yy}" width="${gw}" height="${rh}" fill="var(--accent)" opacity=".18"/>`;
+    cols.forEach((k, i) => { if (k === 'COL') { s += swatch(x+3, yy+2, ws[i]-6, rh-4, r[4]); if ($('c-prof').dataset.v === 'bw') s += `<text x="${x+ws[i]+2}" y="${yy+11}" font-size="7" fill="var(--sym)"></text>`; }
+      else { const bad = c.err && c.err[0] === ri && COLIDX[k] === c.err[1]; if (bad) s += `<rect x="${x+1}" y="${yy+1}" width="${ws[i]-2}" height="${rh-2}" fill="var(--err)" opacity=".15"/>`; s += `<text x="${x+3}" y="${yy+11}" font-size="9" fill="${bad ? 'var(--err)' : 'var(--sym)'}" pointer-events="none">${bad ? 'missing' : r[COLIDX[k]]}</text>`; }
+      x += ws[i]; });
+    if (ri < c.cav.length - 1) s += `<line x1="${tx}" y1="${yy+rh}" x2="${tx+gw}" y2="${yy+rh}" stroke="var(--sym)" stroke-width=".4"/>`;
+    s += `<rect x="${tx}" y="${yy}" width="${gw}" height="${rh}" fill="transparent" data-wire="${r[1]}" style="cursor:pointer"><title>Highlight ${r[1]}</title></rect>`; });
+  if (face) { const fx = tx + gw + 6, fy = ty + 4, fh = th - 8, n = c.cav.length; s += `<rect x="${fx}" y="${fy}" width="42" height="${fh}" rx="5" fill="none" stroke="var(--sym)" stroke-width=".9"/>`; c.cav.forEach((r, i) => { const cy = fy + fh * (i + 1) / (n + 1); s += `<rect x="${fx+8}" y="${cy-4}" width="16" height="8" rx="1.5" fill="${r[6] === '—' ? 'none' : 'var(--sym)'}" stroke="var(--sym)" stroke-width=".8"/><text x="${fx+28}" y="${cy+3}" font-size="7" fill="var(--ink-3)">${r[0]}</text>`; }); }
+  if ($('c-lead').checked) { const tcx = tx + tw / 2, below = ty > c.y, ly = below ? ty : ty + th, cy = below ? c.y + 28 : c.y - 28; if (Math.hypot(c.x - tcx, cy - ly) > 80) s += `<line x1="${tcx}" y1="${ly}" x2="${c.x}" y2="${cy}" stroke="var(--ink-3)" stroke-width=".8" stroke-dasharray="2 2"/>`; }
+  return s + '</g>';
+}
+function segPath(a, b, bend){ const [x1, y1] = NODES[a], [x2, y2] = NODES[b]; if (!bend) return { d:`M${x1} ${y1} L${x2} ${y2}`, mid:[(x1+x2)/2,(y1+y2)/2], vert:Math.abs(x1-x2) < Math.abs(y1-y2) }; const [bx, by] = bend, r = 14, sy = Math.sign(by - y1), sx = Math.sign(x2 - bx); return { d:`M${x1} ${y1} L${bx} ${by - sy*r} Q${bx} ${by} ${bx + sx*r} ${by} L${x2} ${y2}`, mid:[bx,(y1+by)/2], vert:true }; }
+function draw(){
+  let s = `<svg viewBox="0 0 1260 470" font-family="IBM Plex Mono, monospace" role="img" aria-label="Annotated formboard sample">`;
+  for (let x = 10; x < 1260; x += 30) for (let y = 10; y < 470; y += 30) s += `<circle cx="${x}" cy="${y}" r=".8" fill="var(--grid)"/>`;
+  const wireSegs = { W375:[3,2,5], W373:[3,5], W378:[4,2,5], W374:[4,5], W33:[0,2,5], W201:[0,2,5], W263:[1,2,5], W203:[1,2,5] }, hi = st.hi ? wireSegs[st.hi] || [] : [];
+  SEGS.forEach(([a, b, len, cnt, dia, cum, bend], i) => { const p = segPath(a, b, bend);
+    if (hi.includes(i)) s += `<path d="${p.d}" fill="none" stroke="var(--accent)" stroke-width="10" opacity=".3" stroke-linecap="round"/>`;
+    s += `<path d="${p.d}" fill="none" stroke="var(--fb-bundle)" stroke-width="2.6" stroke-linecap="round"/>`;
+    const [mx, my] = p.mid, sub = st.sub === 'count' ? `${cnt} w` : st.sub === 'dia' ? `Ø${dia}` : st.sub === 'cum' ? `${cum}` : '';
+    if (p.vert) { s += `<text x="${mx-10}" y="${my}" font-size="14" font-weight="700" fill="var(--f-len)" text-anchor="middle" transform="rotate(-90 ${mx-10} ${my})">${len}</text>`; if (sub) s += `<text x="${mx+10}" y="${my+4}" font-size="11" fill="var(--f-sub)">${sub}</text>`; }
+    else { const dx = b === 'OUT' ? -20 : a === 'N1' ? -60 : 0; s += `<text x="${mx+dx}" y="${my-9}" font-size="14" font-weight="700" fill="var(--f-len)" text-anchor="middle">${len}</text>`; if (sub) s += `<text x="${mx+dx}" y="${my+20}" font-size="11" fill="var(--f-sub)" text-anchor="middle">${sub}</text>`; } });
+  SPLICES.forEach(([t, [x, y]]) => s += `<path d="M${x-5} ${y-5} l10 10 M${x+5} ${y-5} l-10 10" stroke="var(--f-sub)" stroke-width="1.6"/><text x="${x}" y="${y-10}" font-size="11" fill="var(--f-sub)" text-anchor="middle" font-weight="600">${t}</text>`);
+  ['N1','N2'].forEach(k => { const [x, y] = NODES[k]; s += `<circle cx="${x}" cy="${y}" r="4" fill="var(--sym)"/>`; });
+  s += `<text x="1160" y="268" font-size="10" fill="var(--ink-3)">→ W3 trunk</text>`;
+  CONN.forEach(c => { s += art(c) + `<text x="${c.x}" y="${c.y - (c.shape === 'rd' ? 40 : 30)}" font-size="13" font-weight="700" fill="var(--f-name)" text-anchor="middle">${c.name}</text><text x="${c.x}" y="${c.y + (c.shape === 'rd' ? 40 : 34)}" font-size="10.5" font-weight="600" fill="var(--f-pn)" text-anchor="middle">${c.pn}</text>`; });
+  CONN.forEach(c => s += table(c));
+  if ($('c-ids').checked) [['FB-04',505,90],['FB-02',60,85],['FB-03',640,20],['FB-06',690,232],['FB-06',800,268],['FB-08',470,100]].forEach(([id, x, y]) => s += `<g><rect x="${x}" y="${y}" width="44" height="16" rx="8" fill="var(--warn)"/><text x="${x+22}" y="${y+11.5}" font-size="9.5" font-weight="600" fill="#fff" text-anchor="middle">${id}</text></g>`);
+  s += `<text x="12" y="462" font-size="10" fill="var(--ink-3)">W3 · rear harness · annotated formboard (not to scale) · lengths in mm · rev C · sample data</text>`;
+  $('fig').innerHTML = s + '</svg>';
+  $('fig').classList.toggle('bw', $('c-prof').dataset.v === 'bw');
+  $('fig').querySelectorAll('[data-wire]').forEach(el => el.addEventListener('click', () => { st.hi = st.hi === el.dataset.wire ? null : el.dataset.wire; draw(); }));
+  $('figcap').textContent = st.hi ? `Wire ${st.hi} highlighted: the segments it runs through light up. Click the row again to clear.` : 'Sample formboard of harness W3 (made-up data). Screen profile: connector name orange, part number green, segment length dark red, secondary label blue. Red cell: missing terminal. Purple dashed frame: selected table (Table Tools tab).';
+}
+$('c-prof').dataset.v = 'screen';
+S.seg('c-tpl', v => { st.tpl = v; draw(); });
+S.seg('c-sub', v => { st.sub = v; draw(); });
+S.seg('c-prof', v => { $('c-prof').dataset.v = v; draw(); });
+['c-face','c-lead','c-ids'].forEach(id => $(id).addEventListener('change', draw));
+draw();
+
+const y = '✓';
+S.renderTable($('t-cols'), ['Column (en)','vi','Content','Source','Compact','Standard','Full'], [
+ ['Cav','Hốc','cavity id','<code>CavityDef.Id</code>',y,y,y],['No.','Số','wire number','<code>Wire.Number</code>',y,y,y],['Part Number','Mã dây','wire type part number','<code>Wire.WireTypePartId</code> → MPN','',y,y],
+ ['CSA','Tiết diện','mm² (or AWG)','<code>Wire.CsaMm2</code>',y,y,y],['Color','Màu','colour code','<code>Wire.Color</code>',y,y,y],['COL','Ô màu','swatch, two colours split diagonally; code always printed in B&W','<code>ColorTable</code> RGB',y,y,y],
+ ['Type','Loại','terminal kind','terminal part','',y,''],['Terminal','Đầu cos','terminal part number','<code>CavityAssignment.TerminalPartId</code>','',y,y],['Seal','Gioăng','seal part number','<code>CavityAssignment.SealPartId</code>','','',y],
+ ['Signal','Tín hiệu','signal name','net / <code>Wire.SignalName</code>','','',y],['To','Đầu kia','far end tag.cavity','wire + far connector','','',y],['Cut mm','Dài cắt','cut length','engine (HC-CALC-01)','','',y],
+ ['Strip A/B, Twist, Variant, Marker','Tuốt, Xoắn, Biến thể, Nhãn','optional','terminal strip length, <code>TwistGroup</code>, <code>VariantExpr</code>, <code>MarkerText</code>','','','option']]);
+S.renderTable($('t-prof'), ['Field','Screen','Print B&W','Can hide'], [
+ ['Connector name','<span class="sw" style="background:#c26a00"></span> orange, 3.5 mm, bold','black, 3.5 mm, bold','yes'],['Housing part number','<span class="sw" style="background:#2e8b3e"></span> green, 2.5 mm, bold','black, 2.5 mm','yes'],
+ ['Segment length','<span class="sw" style="background:#9b1c1c"></span> dark red, 3.5 mm, bold','black, 3.5 mm, bold','yes'],['Secondary label','<span class="sw" style="background:#2a3f9a"></span> blue, 2.5 mm','black, 2.5 mm','yes'],
+ ['Splice tag','blue, 2.5 mm, bold','black, 2.5 mm','yes'],['Bundle','<span class="sw" style="background:#7b2d8e"></span> purple, 0.7 mm','black, 0.7 mm','—'],
+ ['Connector artwork','<span class="sw" style="background:#7a2a18"></span> brown-red, 0.5 mm','black, 0.5 mm','—'],['Table header / text','blue / black, 2 mm','black, 2 mm','by template'],['Colour swatch','real colour','real colour + code','yes']]);
+S.renderTable($('t-items'), ['ID','Item','Summary','Model'], [
+ ['FB-01','Formboard sheet','Create dialog (style, paper, tables, language); several formboards per harness; Update keeps user positions.','CORE-A3, C4'],
+ ['FB-02','Connector wiring table','Template-based columns; derived rows; red issue cells; click row = wire route; edit terminal / seal in place.','CORE-C3'],
+ ['FB-03','Table placement','Outside the connector, collision avoidance over 8 positions, follows the connector, leader line, reset.','CORE-C4'],
+ ['FB-04','Connector pictorial artwork','Imported SVG → primitives with anchors; rotates to the bundle; generated outline fallback.','CORE-B2, B4, B6'],
+ ['FB-05','Generic artwork set','dcad-drawn connectors 2–12 cavities, round / rectangular.','library'],
+ ['FB-06','Segment labels, splices, bends','Length (± tol), secondary label, × splices with tag, rounded bends.','CORE-C4'],
+ ['FB-07','Styles and dimensions','Annotated (default) or dimensioned 1:1 with tolerances.','—'],
+ ['FB-08','Display profiles','Per-field colour / height / weight / visibility; Screen, Print colour, Print B&W, Formboard 1:1.','CORE-D2'],
+ ['FB-09','Board fixtures','Nail / fork nodes.','CORE-C2'],
+ ['FB-10','BOM, notes, revisions, balloons','Tables on the sheet, BOM item balloons.','—'],
+ ['FB-11','Export','SVG (own writer), PDF (M6), DXF (M8).','—'],
+ ['FB-12','Tiled 1:1 printing','A3 / A4 tiles with overlap and registration marks.','PrintSettings']]);
+})();
+</script>
+</body>
+</html>

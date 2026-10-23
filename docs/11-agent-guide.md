@@ -5,6 +5,8 @@
 1. Read the task in [10-implementation-plan.md](10-implementation-plan.md) and the documents it links.
 2. Check [open-questions.md](open-questions.md); if your task depends on an open question, ask the maintainer.
 3. If the design is wrong or incomplete, **stop** and propose a change (new ADR or doc edit) instead of improvising.
+4. Follow [doc-conventions.md](doc-conventions.md): which document is authoritative for a topic, and never choose a
+   missing value (default, unit, limit, message, key behaviour) in code — ask through open-questions.md.
 
 ## 2. Hard rules
 
@@ -27,6 +29,14 @@
 | 15 | Treat every opened file as untrusted: validate JSON against schema, guard archive paths (zip slip), limit sizes, never execute content. |
 | 16 | Never delete or silently change user data: updates from libraries, migrations and renumbering report what changes and are undoable. |
 | 17 | No telemetry or network calls unless the user explicitly triggers them (e.g. Library Manager download). |
+
+## 2a. UI work
+
+- UI tasks follow `docs/ui/PLAN.md` step by step; read `docs/ui/README.md` §2 first.
+- Implement only `Ready` items of the current step; a step delivers its ribbon buttons, menus, Properties fields,
+  shortcuts, en + vi strings and tests together (vertical slice).
+- Never change a `Done` item or a Frozen decision without an approved change request in `docs/ui/decisions.md`.
+- Catalogue tables in `docs/ui/**.md` are generated: edit `*.data.js`, then run `node docs/ui/tools/gen-md.mjs`.
 
 ## 3. Coding conventions
 

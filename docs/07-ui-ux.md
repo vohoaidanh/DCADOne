@@ -1,5 +1,10 @@
 # 07 — UI / UX
 
+> **Superseded for layout, menus, panels and commands** by [ui/](ui/README.md) (2026-10-23). This file is
+> kept for the document types (§2), selection model (§3) and harness UI ideas (§7), which ui/ refines.
+> §4 (commands and aliases) stays the source of `Commands.CadCommands` in the M5 app until U2 replaces it
+> with SH-25 and the SR-* / HR-* catalogues.
+
 ## 1. Main window
 
 ```

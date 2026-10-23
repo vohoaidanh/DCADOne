@@ -1,3 +1,5 @@
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **U3.2** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md); old IDs (LY-, WS-, PN-, CMD-) are mapped in [README.md §5](../../README.md#5-id-scheme-and-old-ids).
+
 # 07 — Symbols and devices: drawing standard, pins, texts, library symbols, placing
 
 Current state (M5): only the relay part has drawn symbols (coil, contact); every other part gets a generated

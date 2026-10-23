@@ -3,31 +3,57 @@
 dcad is an open-source (MPL-2.0), cross-platform desktop application for drawing
 **automotive electrical schematics** and **deriving wiring harnesses** from them.
 
-Status: **design phase — no code yet.** These documents are the source of truth for
-the first implementation. A coding agent should read them in the order below.
+Status: **in implementation** — M0–M5 done (see [10-implementation-plan.md](10-implementation-plan.md)); the
+UI rebuild follows [ui/PLAN.md](ui/PLAN.md). These documents are the source of truth for the code.
 
-| # | Document | Purpose |
-|---|---|---|
-| 1 | [01-product-vision.md](01-product-vision.md) | What we build, for whom, and what we do not build |
-| 2 | [02-market-analysis.md](02-market-analysis.md) | Competitor tools, drawing paradigms, lessons learned |
-| 3 | [03-architecture.md](03-architecture.md) | Layers, dependency rules, canvas design, plugin strategy |
-| 4 | [04-domain-model.md](04-domain-model.md) | Entities, fields, invariants (the heart of the app) |
-| 5 | [05-file-format.md](05-file-format.md) | Project file format v1 (JSON, git-friendly) |
-| 6 | [06-harness-engine.md](06-harness-engine.md) | Net building, harness assignment, routing, lengths |
-| 7 | [07-ui-ux.md](07-ui-ux.md) | Main window, documents, tools, command line |
-| 8 | [08-tech-stack.md](08-tech-stack.md) | Verified libraries, versions, licenses, risks |
-| 9 | [09-open-source.md](09-open-source.md) | License, repo layout, workflow, governance |
-| 10 | [10-implementation-plan.md](10-implementation-plan.md) | **Milestones and tasks for the coding agent** |
-| 11 | [11-agent-guide.md](11-agent-guide.md) | **Rules the coding agent must follow** |
-| 12 | [12-harness-workflow.md](12-harness-workflow.md) | Step-by-step user scenario for creating harnesses |
-| 13 | [13-shop-documents.md](13-shop-documents.md) | Printouts for harness workers (formboard, connector charts, cut list…) |
-| 14 | [14-library-sharing.md](14-library-sharing.md) | Library format, packages, sharing, updates |
-| 15 | [15-extensibility.md](15-extensibility.md) | Plugin package, extension points, domain packs (automation, panel) |
-| — | [glossary.md](glossary.md) | English ↔ Vietnamese domain terms |
-| — | [open-questions.md](open-questions.md) | Unresolved items, unverified facts |
-| — | [net-builder-optimization.md](net-builder-optimization.md) | NetBuilder performance profiling & optimization blueprint |
-| — | [guide/index.html](guide/index.html) | **Interactive HTML architecture handbook & project guide** |
-| — | [adr/](adr/) | Architecture Decision Records |
+**Before changing any document read [doc-conventions.md](doc-conventions.md)**: document classes and
+precedence, the one place each topic lives, "no invented values", and what a specification must contain
+(state tables for tools, pre/postconditions for commands, worked examples for algorithms).
+
+## 1. Reading paths
+
+| You are about to… | Read, in this order |
+|---|---|
+| Start on the project | `CLAUDE.md` → this file → [11-agent-guide.md](11-agent-guide.md) → [doc-conventions.md](doc-conventions.md) → [03-architecture.md](03-architecture.md) → [04-domain-model.md](04-domain-model.md) |
+| Do a non-UI task (`Mx-Ty`) | The task row in [10-implementation-plan.md](10-implementation-plan.md) → the documents it links → [open-questions.md](open-questions.md) entries for that task |
+| Do a UI step (`Ux.y`) | [ui/README.md](ui/README.md) → [ui/PLAN.md](ui/PLAN.md) (current step) → [ui/decisions.md](ui/decisions.md) → the HTML mockup + MD of the items |
+| Change the model or file format | [04-domain-model.md](04-domain-model.md) → [05-file-format.md](05-file-format.md) → [ui/core-changes.md](ui/core-changes.md) → the ADRs it names |
+| Add a DRC rule, report or calculation | [06-harness-engine.md](06-harness-engine.md) (catalogue and formulas) → [doc-conventions.md](doc-conventions.md) §4.3–4.4 |
+| Add a dependency | [08-tech-stack.md](08-tech-stack.md) (allowlist) → [11-agent-guide.md](11-agent-guide.md) rule 8 / 14 |
+
+## 2. Index
+
+Class: **Dec** decision · **Spec** specification · **Plan** · **Rules** · **Track** tracking · **Bg**
+background (not binding) · **Prop** proposal (not binding). Precedence and meaning:
+[doc-conventions.md](doc-conventions.md) §1.
+
+| # | Document | Class | Purpose |
+|---|---|---|---|
+| 1 | [01-product-vision.md](01-product-vision.md) | Bg | What we build, for whom, and what we do not build (non-goals) |
+| 2 | [02-market-analysis.md](02-market-analysis.md) | Bg | Competitor tools, drawing paradigms, lessons learned |
+| 3 | [03-architecture.md](03-architecture.md) | Spec | Layers, dependency rules, document state, canvas design, plugin strategy |
+| 4 | [04-domain-model.md](04-domain-model.md) | Spec | Entities, fields, invariants (the heart of the app) |
+| 5 | [05-file-format.md](05-file-format.md) | Spec | Project file format (JSON folder `*.dcad`, git-friendly) |
+| 6 | [06-harness-engine.md](06-harness-engine.md) | Spec | Nets, wire numbering, cross-references, harness assignment, routing, lengths, bundle diameter, report rows, **DRC catalogue** |
+| 7 | [07-ui-ux.md](07-ui-ux.md) | Spec (residual) | M5 command / alias table (§4), document types, selection model; layout superseded by [ui/](ui/README.md) |
+| — | [ui/](ui/README.md) | Spec + Plan + Dec | **UI specification: HTML mockups + behaviour, build plan with gates, UI decisions** |
+| 8 | [08-tech-stack.md](08-tech-stack.md) | Rules | Verified libraries, versions, licence allowlist, risks |
+| 9 | [09-open-source.md](09-open-source.md) | Bg | Licence, repo layout, workflow, governance |
+| 10 | [10-implementation-plan.md](10-implementation-plan.md) | Plan | **Milestones and tasks, "Done when", performance budgets** |
+| 11 | [11-agent-guide.md](11-agent-guide.md) | Rules | **Rules the coding agent must follow, definition of done** |
+| 12 | [12-harness-workflow.md](12-harness-workflow.md) | Spec | End-to-end user scenario for creating harnesses |
+| 13 | [13-shop-documents.md](13-shop-documents.md) | Spec | Printouts for harness workers (formboard, connector charts, cut list…) |
+| 14 | [14-library-sharing.md](14-library-sharing.md) | Spec | Library format, packages, sharing, updates |
+| 15 | [15-extensibility.md](15-extensibility.md) | Spec | Plugin package, extension points, domain packs (automation, panel) |
+| — | [doc-conventions.md](doc-conventions.md) | Rules | How documents are classified, where each topic lives, spec templates |
+| — | [glossary.md](glossary.md) | Bg | English ↔ Vietnamese domain terms |
+| — | [open-questions.md](open-questions.md) | Track | Open decisions, unverified facts, measured deviations |
+| — | [need_to_fix/](need_to_fix/) | Track | Review findings per milestone (closed files in `done/`) |
+| — | [net-builder-optimization.md](net-builder-optimization.md) | Bg | NetBuilder profiling and optimization blueprint (budget lives in M6-T9) |
+| — | [guide/index.html](guide/index.html) | Bg | Interactive HTML architecture handbook |
+| — | [proposals/](proposals/README.md) | Prop | Ideas under review; never implemented directly |
+| — | [user_guide/](user_guide/README.md) | Prop | Draft plan of the end-user training guide (Vietnamese; open question D7) |
+| — | [adr/](adr/) | Dec | Architecture Decision Records |
 
 ## Decisions already made
 

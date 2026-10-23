@@ -1,0 +1,156 @@
+# UI build plan — ordered steps with gates
+
+This is the **only build order** for the dcad workbench, the Schematic workspace and the Harness workspace.
+It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and the M5b section of
+[10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
+**M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
+
+> **Current step: U0.1** — the owner confirms the Proposed decisions D-30…D-38 and answers Q-01…Q-03 in
+> [decisions.md](decisions.md).
+
+## 1. Why this order (no rework)
+
+1. **Data before screens.** Every model, format and command change the UI will ever need is done in **U1**,
+   in one format version (v2). No UI step changes the model; if one finds it must, that is a change request.
+2. **Contracts before features.** The shell and the module contracts (U2) are finished and frozen before
+   the first Schematic feature, so features plug into a stable host instead of reshaping it.
+3. **Lower layers before the things that use them.** Canvas view and drawing style (U3.1) → symbols (U3.2)
+   → selection (U3.3) → wires (U3.4, need symbols and drag) → editing (U3.5) → texts / graphics (U3.6) →
+   pages and title blocks (U3.7, need texts and graphics) → cross-references (U3.8, need pages and zones) →
+   navigation polish (U3.9) → dialogs, settings, checks (U3.10).
+4. **Vertical slices.** A step owns *all* entry points of its items: ribbon buttons, context-menu entries,
+   Properties fields, dialogs, settings, shortcuts, `.resx` strings (en + vi), tests and acceptance checks.
+   The ribbon and menus are therefore never "completed later": each button is listed in exactly one step
+   (column *Step* in the catalogues of `schematic.md` and `harness.md`).
+5. **Gates.** A step starts only when its items are `Ready`, and ends only when the owner has run its
+   acceptance checks. Then everything in it is `Done` and frozen ([README §2](README.md#2-rules-for-agents)).
+
+## 2. Step template
+
+Every step below has: **Goal** · **Depends on** · **Items** (with status) · **Deliverables** · **Tests** ·
+**Not in this step** · **Gate** (done when). An agent working on a step:
+
+1. reads the step, the listed item specs (MD) and the matching HTML mockup;
+2. sets the items to `In progress`;
+3. implements test-first for Core / Engine / Canvas logic, view-model tests for App;
+4. builds with zero warnings, `dotnet format` clean, full test run green;
+5. fills the step's section of [acceptance.md](acceptance.md) with screenshots of our own app;
+6. asks the owner for the gate; on acceptance sets the items to `Done` and commits
+   `feat(ui): … [Ux.y]` with DCO sign-off.
+
+An item becomes `Ready` only when it meets the Definition of Ready in [README §3](README.md#3-item-statuses).
+Known spec gaps that block `Ready` (from the documentation review in
+[proposals/README.md](../proposals/README.md)):
+
+| Gap | To write | Blocks |
+|---|---|---|
+| G1 | State transition tables for Select, Wire, Move, Place symbol and continue-off-sheet-wire ([doc-conventions §4.1](../doc-conventions.md)) in `items/selection-editing.md`, `items/wires.md`, `items/symbols-devices.md` | U3.2, U3.3, U3.4 |
+| G2 | Catalogue of the existing `Dcad.Core` commands with pre/postconditions ([doc-conventions §4.2](../doc-conventions.md)) in [04-domain-model.md](../04-domain-model.md), next to the new CMD-* | U1.7 |
+| G3 | Bundle diameter with protections (tape, conduit) in [06-harness-engine.md](../06-harness-engine.md) §6 | U4.4, U4.6 |
+| G4 | Number entry per UI language (`,` / `.`) in Properties and dialogs, Core parsing stays invariant — SH-09 | U2 |
+
+## 3. Steps
+
+### U0 — Decisions and ADRs (no code)
+
+| Step | Goal | Items | Status | Gate |
+|---|---|---|---|---|
+| U0.1 | Confirm the Proposed decisions and answer the open questions | D-30…D-38, Q-01…Q-03 | Draft | All rows in decisions.md §1.3 and §2 are Frozen / answered |
+| U0.2 | Write and accept the ADRs | ADR 0016 (CORE-E1, CORE-E2, REP-10…15), ADR 0017 (CORE-A*, C*, D*), ADR 0018 (CORE-B*) | Draft | Three ADRs `Accepted`; docs/README decision table updated |
+| U0.3 | Freeze the U1 and U2 specs | core-changes.md, shell.md, representations.md §4–§5 | Draft | Every item of U1 and U2 is `Ready` |
+
+### U1 — Core model, format v2, commands (no UI change)
+
+**Depends on:** U0. **Not in this step:** any App view, ribbon or canvas change.
+
+| Step | Goal | Items | Status |
+|---|---|---|---|
+| U1.1 | Entity identity | CORE-E1 (EntityRef v2, DRC subject format, Engine and DRC panel use it; App `SelectionSet` becomes a set of `EntityRef`, behaviour unchanged) | Draft |
+| U1.2 | Drawing fields | CORE-A1, A2, A3, A5, A7, C1, C2, C5, C6, D1 + `DocumentValidator` rules (Formboard sheet needs harness; protection ids unique) | Draft |
+| U1.3 | Templates and title-block model | CORE-A6; built-in templates (TB-01 data, TB-05 layouts); variable resolver in `Dcad.Canvas` (TB-06, pure) | Draft |
+| U1.4 | Graphics, styles, assets | CORE-A4, B4, B6; asset store in `Dcad.IO` with the 05 §3 read rules | Draft |
+| U1.5 | Symbol library and part representations | CORE-B1, B2, B3, B5, B7; symbol library loader; embedding of used symbols (ADR 0012) | Draft |
+| U1.6 | Format v2 | schemas v2, reader / writer, migrator v1 → v2, `CurrentFormatVersion = 2`, golden files regenerated **once**, docs 04 / 05 updated (core-changes §5) | Draft |
+| U1.7 | Commands | CMD-MOVEITEMS, UPDTEXT, UPDSHEET, ROUTING, CHGPART, SYMVAR, META, PASTE, DUPSHEET, GRAPHIC, ASSET, TEMPLATE, SPLITSEG, NODE, PROT, CAVITY, ROUTEVIA (CMD-INLINE stays in U4.2) | Draft |
+
+**Tests:** model and command tests first; migration tests (v1 sample → v2 equals expected); IO round-trip;
+architecture tests unchanged and green. **Gate:** all Core / IO / Engine tests green; the M5 app still works
+unchanged on v2 files (headlamp scenario test passes); owner confirms. **Freezes:** the v2 format.
+
+### U2 — Module contracts and the shell
+
+**Depends on:** U1. **Mockup:** [shell/shell.html](shell/shell.html). **Spec:** [shell/shell.md](shell/shell.md),
+[representations.md §5](representations.md#5-module-contracts).
+
+| Step | Goal | Items | Status |
+|---|---|---|---|
+| U2.0 | Gate in: shell items `Ready` | — | Draft |
+| U2.1 | Sdk contracts + architecture tests | CORE-E2, REP-10…REP-15 | Draft |
+| U2.2 | Ribbon control | SH-05, SH-06, SH-07, SH-03 (ribbon from data, contextual tabs, backstage, Quick Access, KeyTips, collapse, overflow) | Draft |
+| U2.3 | Shell regions | SH-01, SH-02, SH-04, SH-08, SH-09, SH-10, SH-11, SH-12, SH-13, SH-18, SH-22, SH-23, SH-27, SH-29 (replaces the M5 dock layout) | Draft |
+| U2.4 | Commands and feedback | SH-14, SH-15, SH-16, SH-17, SH-25, SH-28 | Draft |
+| U2.5 | Schematic module with M5 parity | REP-16; Schematic built-in module on the contracts; the M5 features re-hosted with **no behaviour change**; ribbon buttons whose *Step* is U2.5 in [schematic.md](schematic/schematic.md); SH-19, SH-20, SH-21, SH-24, SH-26 | Draft |
+
+**Not in this step:** new Schematic behaviour (routing, symbols, pages…). **Tests:** ribbon-from-data tests
+(every button resolves to a registered command, every label has en + vi), layout factory tests, command
+scope tests, existing view-model tests green, `SamplePluginTests` extended with a workspace + ribbon group.
+**Gate:** the app matches `shell.html` (owner compares screenshots side by side, light and dark, 1920 and
+1366 widths); the headlamp scenario runs through the new shell. **Freezes:** shell layout and contracts.
+
+### U3 — Schematic workspace
+
+**Mockup:** [schematic/schematic.html](schematic/schematic.html). **Spec:** [schematic/schematic.md](schematic/schematic.md)
+and the item files in [schematic/items/](schematic/items/). Each step also delivers the ribbon buttons,
+context-menu entries and Properties fields whose *Step* column names it.
+
+| Step | Goal | Items | Status |
+|---|---|---|---|
+| U3.1 | Drawing style and canvas view | VS-01…VS-10; CV-01…CV-11, CV-13, CV-14; TB-14 | Draft |
+| U3.2 | Symbols, symbol texts, placing | SY-01…SY-22 (SY-06…SY-11 = the IEC symbol set, ~25 symbols); REP-01…REP-07 for `schematic`; SC-NAV-03 (Parts tab); SC-PROP-02; SC-TOOL-02 | Draft |
+| U3.3 | Selection and move | SE-01…SE-06; SC-PROP-09 (multi-selection header only) | Draft |
+| U3.4 | Wires | WR-01…WR-04, WR-06…WR-20, WR-23; SC-PROP-03, SC-PROP-04, SC-PROP-05; SC-TOOL-01 | Draft |
+| U3.5 | Editing productivity | SE-07…SE-14, SE-16…SE-20 | Draft |
+| U3.6 | Texts, labels, graphics | TX-01…TX-07, TX-09, TX-10; SC-PROP-06, SC-PROP-07, SC-PROP-08; SC-TOOL-03 | Draft |
+| U3.7 | Pages, templates, title block, project | PG-01…PG-10, PG-13…PG-18; TB-01…TB-10, TB-12, TB-13; PR-01…PR-08; SC-NAV-01 (Project tab); SC-PROP-01 | Draft |
+| U3.8 | Cross-references and navigation | XR-01…XR-08 | Draft |
+| U3.9 | Design tab and Properties polish | SC-NAV-02 (Devices / Signals, grouping, filters, status), SC-NAV-04; SH-09 live preview (PN-11) | Draft |
+| U3.10 | Dialogs, settings, checks | DL-01…DL-08; ST-01…ST-08; Check tab items (SR-CHECK-02…06) | Draft |
+| U3.11 | Acceptance scenario and sign-off | acceptance.md §U3 final scenario | Draft |
+
+**Deferred (not v1 M5b):** WR-05, WR-21, WR-22, WR-24 (not supported), SE-15 (dropped), PG-11, PG-12, TB-11,
+CV-12, TX-08, SH-30, ST-08 rebinding. **Gate per step:** its acceptance rows are ✅; **U3.11 gate** = M5b done.
+
+### U4 — Harness workspace (M7 / M7b user interface)
+
+**Mockup:** [harness/harness.html](harness/harness.html), [harness/formboard.html](harness/formboard.html).
+**Spec:** [harness/harness.md](harness/harness.md). Engine tasks of M7 (routing, bundle diameter, DRC rules,
+reports) are done inside the step that first shows their result. The rows below name the main items;
+the *Step* column of every ribbon / context / Properties entry in [harness.md](harness/harness.md) (generated
+from `harness.data.js`) is authoritative.
+
+| Step | Goal | Items | M7 tasks | Status |
+|---|---|---|---|---|
+| U4.1 | Harness module skeleton | HC-DOC-01…05, HC-NAV-01, HC-NAV-02 (Objects), HC-NAV-04 (Parts), HC-PROP-01, Active-harness selector | — | Draft |
+| U4.2 | Set up harnesses | HR-WF-01…03, HR-HOME-06…08, HC-DOC-04 (Assignment), HC-CTX-08 | M7-T1, T2, T9 | Draft |
+| U4.3 | Topology editor | HR-WF-05, HR-TOPO-01…12, 16, 17, HR-SEG-01…03, HR-NODE-01, 03…05, HC-PROP-02, HC-PROP-03, HC-PROP-07, HC-TOOL-01, HC-CTX-01…03 | M7-T3, T11 | Draft |
+| U4.4 | Routing, lengths, bundle diameter | HR-WIRES-*, HR-WF-06, HC-CALC-01, HC-PROP-05 | M7-T4, T5 | Draft |
+| U4.5 | Connector parts and connector table | HR-COMP-01…04, HR-WF-04, HR-CONN-*, HC-DOC-03, HC-PROP-04, HC-CTX-04, HC-CTX-07 | M7-T14 | Draft |
+| U4.6 | Protections and fixings | HR-COMP-05…09, HR-WF-07, HC-PROP-06, HC-CTX-06 | — | Draft |
+| U4.7 | Harness check | HR-CHECK-*, HR-WF-08 | M7-T6 | Draft |
+| U4.8 | Formboard drawing | FB-01…FB-12, HR-FB-*, HR-WF-09, HR-TABLE-* | M7-T8, M7b-T1…T3 | Draft |
+| U4.9 | Outputs and shop documents | HR-OUT-*, HR-WF-10 | M7-T7, M7b-T4, T5 | Draft |
+| U4.10 | Cross-probing and comparison | HC-VIEW-01 (colour by harness), HC-VIEW-02 (split with schematic), HC-NAV-03 (Changes), HR-TOPO-13…15 (split / merge / inline) | M7-T10, T12, T13 | Draft |
+| U4.11 | Acceptance scenario | acceptance.md §U4 | exit M7 + M7b | Draft |
+
+### U5 — Layout (panel) workspace (M13)
+
+| Step | Goal | Status |
+|---|---|---|
+| U5.0 | Design `docs/ui/layout/layout.html` + `layout.md` with the same structure as Harness; add steps U5.1… here | Not started |
+
+## 4. Step status board
+
+| Step | Status | Accepted on | Notes |
+|---|---|---|---|
+| U0.1 | Current | | |
+| U0.2 … U5.0 | Not started | | |

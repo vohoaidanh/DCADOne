@@ -1,3 +1,5 @@
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **U3.3 (SE-01..SE-06), U3.5 (SE-07..SE-20)** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md); old IDs (LY-, WS-, PN-, CMD-) are mapped in [README.md §5](../../README.md#5-id-scheme-and-old-ids).
+
 # 06 — Selection and editing: select, drag-move, rotate, mirror, copy/paste, align, delete
 
 Current state (M5): click selects; window selection exists in `SelectTool`; MOVE (`M`) moves by base

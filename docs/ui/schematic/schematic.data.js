@@ -1,0 +1,245 @@
+/* dcad UI specification — Schematic workspace catalogue (single source for schematic.html and the
+   generated tables of schematic.md; run `node docs/ui/tools/gen-md.mjs` after editing).
+   item: { id, en, vi, icon, size L|S|C|T, key?, value?, step, does, spec? } — see assets/spec.js. */
+window.SCHEMATIC = {
+ribbon: [
+ { id:'home', en:'Home', vi:'Trang chủ', groups:[
+  { id:'clip', en:'Clipboard', vi:'Bộ nhớ tạm', items:[
+   { id:'SR-HOME-01', en:'Paste', vi:'Dán', icon:'content_paste', size:'L', key:'Ctrl+V', step:'U3.5', spec:'SE-10', does:'Paste preview follows the cursor; click places. Pasted devices get new tags, pasted wires new numbers.' },
+   { id:'SR-HOME-02', en:'Cut', vi:'Cắt', icon:'content_cut', size:'S', key:'Ctrl+X', step:'U3.5', spec:'SE-10', does:'Copy, then delete the selection (one undo step).' },
+   { id:'SR-HOME-03', en:'Copy', vi:'Sao chép', icon:'content_copy', size:'S', key:'Ctrl+C', step:'U3.5', spec:'SE-10', does:'Copy symbols, wires between them, texts, labels, graphics; also as TSV text.' },
+   { id:'SR-HOME-04', en:'Duplicate', vi:'Nhân bản', icon:'control_point_duplicate', size:'S', key:'Ctrl+D', step:'U3.5', spec:'SE-12', does:'Copy + paste at +10 / +10 mm at once, selecting the copy.' } ]},
+  { id:'select', en:'Select', vi:'Chọn', items:[
+   { id:'SR-HOME-05', en:'Select', vi:'Chọn', icon:'arrow_selector_tool', size:'L', key:'Esc', step:'U2.5', spec:'SE-01', does:'Default tool: click, window / crossing selection, drag to move (U3.3).' },
+   { id:'SR-HOME-06', en:'Select all', vi:'Chọn tất cả', icon:'select_all', size:'S', key:'Ctrl+A', step:'U3.3', does:'Every item of the page.' },
+   { id:'SR-HOME-07', en:'Select same', vi:'Chọn cùng loại', icon:'join_inner', size:'S', step:'U3.5', spec:'SE-14', does:'Menu: all symbols of this device · wires of this net · all of this part · same CSA / colour.' },
+   { id:'SR-HOME-08', en:'Selection filter', vi:'Bộ lọc chọn', icon:'filter_alt', size:'S', step:'U3.3', does:'Toggles which kinds can be selected: symbols, wires, labels, texts, graphics.' } ]},
+  { id:'modify', en:'Modify', vi:'Sửa', items:[
+   { id:'SR-HOME-09', en:'Move', vi:'Di chuyển', icon:'open_with', size:'L', key:'M', step:'U2.5', spec:'SE-03', does:'Base point → destination; accepts typed coordinates (@20,0).' },
+   { id:'SR-HOME-10', en:'Rotate', vi:'Xoay', icon:'rotate_90_degrees_cw', size:'S', key:'Space / RO', step:'U2.5', spec:'SE-07', does:'90° counter-clockwise around the selection centre; Shift = clockwise.' },
+   { id:'SR-HOME-11', en:'Mirror', vi:'Lật', icon:'flip', size:'S', key:'MI', step:'U2.5', spec:'SE-08', does:'Mirror horizontally around the selection centre.' },
+   { id:'SR-HOME-12', en:'Align', vi:'Căn chỉnh', icon:'align_horizontal_left', size:'S', key:'AL', step:'U3.5', spec:'SE-13', does:'Left / centre / right / top / middle / bottom; distribute; one undo step.' },
+   { id:'SR-HOME-13', en:'Delete', vi:'Xoá', icon:'delete', size:'S', key:'Del', step:'U2.5', spec:'SE-09', does:'Delete symbols (device stays); Shift+Del also deletes the devices.' } ]},
+  { id:'props', en:'Properties', vi:'Thuộc tính', items:[
+   { id:'SR-HOME-14', en:'Properties', vi:'Thuộc tính', icon:'tune', size:'L', key:'Ctrl+E', step:'U2.5', spec:'SH-09', does:'Focus the Properties panel; with one item, Ctrl+E twice opens its dialog (U3.10).' },
+   { id:'SR-HOME-15', en:'Match properties', vi:'Chép thuộc tính', icon:'format_paint', size:'S', step:'U3.5', does:'Copy CSA / colour / text style from this item to the next items clicked.' },
+   { id:'SR-HOME-16', en:'Find / Replace', vi:'Tìm / Thay', icon:'search', size:'S', key:'Ctrl+F', step:'U3.5', spec:'SE-18', does:'Search tags, wire numbers, signals, texts in the page or project; results in Output ▸ Find results.' } ]},
+  { id:'snap', en:'Snap', vi:'Bắt điểm', items:[
+   { id:'SR-HOME-17', en:'Grid snap', vi:'Bắt lưới', icon:'grid_on', size:'T', key:'F7', step:'U2.5', spec:'CV-05', does:'Toggle grid snap.' },
+   { id:'SR-HOME-18', en:'Object snap', vi:'Bắt đối tượng', icon:'my_location', size:'T', key:'F3', step:'U2.5', spec:'CV-05', does:'Toggle pin / endpoint / segment snap.' },
+   { id:'SR-HOME-19', en:'Ortho', vi:'Vuông góc', icon:'straighten', size:'T', key:'F8', step:'U2.5', spec:'SE-05', does:'Constrain moves to horizontal / vertical.' },
+   { id:'SR-HOME-20', en:'Grid', vi:'Lưới', icon:'tag', size:'C', value:'2.5 mm ▾', step:'U3.1', spec:'CV-04', does:'Grid step of the page: 1 / 2.5 / 5 / 10 mm.' } ]} ]},
+ { id:'insert', en:'Insert', vi:'Chèn', groups:[
+  { id:'dev', en:'Devices', vi:'Thiết bị', items:[
+   { id:'SR-INS-01', en:'Place device', vi:'Đặt thiết bị', icon:'memory', size:'L', key:'PD', step:'U2.5', spec:'SY-17', does:'Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2).' },
+   { id:'SR-INS-02', en:'New device', vi:'Thiết bị mới', icon:'add_box', size:'L', key:'ND', step:'U2.5', spec:'DL-02', does:'New device dialog: tag, part, location (exists since M5-T6).' },
+   { id:'SR-INS-03', en:'Place again', vi:'Đặt lại', icon:'replay', size:'S', step:'U3.2', spec:'SY-20', does:'Place another symbol of the last placed device / the next device of the same part.' },
+   { id:'SR-INS-04', en:'From library', vi:'Từ thư viện', icon:'local_library', size:'S', step:'U3.2', spec:'SY-19', does:'Open the Parts tab of the left column with search focused.' } ]},
+  { id:'conn', en:'Connectivity', vi:'Kết nối', items:[
+   { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'timeline', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
+   { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'fiber_manual_record', size:'S', key:'SP', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },
+   { id:'SR-INS-07', en:'Ground point', vi:'Điểm mass', icon:'vertical_align_bottom', size:'S', key:'GND', step:'U2.5', does:'Place a ground point (new alias; behaviour of M5-T11).' },
+   { id:'SR-INS-08', en:'Off-sheet end', vi:'Đầu sang trang', icon:'east', size:'S', key:'O', step:'U2.5', spec:'XR-02', does:'End the wire being drawn at the page edge; continue on another page.' },
+   { id:'SR-INS-09', en:'Signal label', vi:'Nhãn tín hiệu', icon:'label', size:'S', key:'L', step:'U2.5', spec:'TX-04', does:'Signal-name label attached to a wire (no connection).' } ]},
+  { id:'annot', en:'Annotation', vi:'Ghi chú', items:[
+   { id:'SR-INS-10', en:'Text', vi:'Chữ', icon:'title', size:'L', key:'T', step:'U2.5', spec:'TX-01', does:'Free text note.' },
+   { id:'SR-INS-11', en:'Line', vi:'Đường thẳng', icon:'horizontal_rule', size:'S', key:'LI', step:'U3.6', spec:'TX-05', does:'Line with snapping, width and dash style.' },
+   { id:'SR-INS-12', en:'Rectangle', vi:'Hình chữ nhật', icon:'rectangle', size:'S', key:'REC', step:'U3.6', spec:'TX-06', does:'Click-drag; fill none / solid / hatched.' },
+   { id:'SR-INS-13', en:'Ellipse', vi:'Hình elip', icon:'circle', size:'S', key:'EL', step:'U3.6', spec:'TX-06', does:'Click-drag ellipse.' },
+   { id:'SR-INS-14', en:'Polyline', vi:'Đường gấp khúc', icon:'polyline', size:'S', key:'PL', step:'U3.6', spec:'TX-05', does:'Click points, Enter / double-click ends.' },
+   { id:'SR-INS-15', en:'Image', vi:'Hình ảnh', icon:'image', size:'S', step:'U3.6', spec:'TX-07', does:'Insert PNG / JPG / SVG as a project asset; resize with handles.' } ]},
+  { id:'page', en:'Page', vi:'Trang', items:[
+   { id:'SR-INS-16', en:'New page', vi:'Trang mới', icon:'note_add', size:'L', key:'Ctrl+T', step:'U2.5', spec:'PG-01', does:'New page (dialog from U3.7).' } ]} ]},
+ { id:'wiring', en:'Wiring', vi:'Đi dây', groups:[
+  { id:'draw', en:'Draw', vi:'Vẽ', items:[
+   { id:'SR-WIRE-01', en:'Wire', vi:'Dây', icon:'timeline', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Same command as Insert ▸ Wire.' },
+   { id:'SR-WIRE-02', en:'Continue off-sheet', vi:'Nối tiếp sang trang', icon:'redo', size:'S', step:'U2.5', spec:'WR-23', does:'Continue the pending off-sheet wire on the active page.' },
+   { id:'SR-WIRE-03', en:'Pick target pin', vi:'Chọn chân đích', icon:'list', size:'S', key:'L (in WIRE)', step:'U2.5', does:'Searchable pin list (M5-T11).' } ]},
+  { id:'defaults', en:'Wire defaults', vi:'Mặc định dây', items:[
+   { id:'SR-WIRE-04', en:'CSA', vi:'Tiết diện', icon:'straighten', size:'C', value:'1.5 mm² ▾', step:'U2.5', does:'CSA for new wires; with wires selected, also applied to them.' },
+   { id:'SR-WIRE-05', en:'Colour', vi:'Màu', icon:'palette', size:'C', value:'RD ▾', step:'U2.5', does:'Colour code from the project colour table (two colours BASE/STRIPE).' },
+   { id:'SR-WIRE-06', en:'Number', vi:'Số dây', icon:'pin', size:'C', value:'auto ▾', step:'U2.5', does:'Next free number or typed.' } ]},
+  { id:'routing', en:'Routing', vi:'Định tuyến', items:[
+   { id:'SR-WIRE-07', en:'Reset routing', vi:'Đặt lại đường dây', icon:'auto_fix_high', size:'L', key:'Ctrl+K / RR', step:'U3.4', spec:'WR-12', does:'Selected wires (or all on the page, after asking) back to Auto.' },
+   { id:'SR-WIRE-08', en:'Edit segment', vi:'Sửa đoạn', icon:'drag_pan', size:'S', step:'U3.4', spec:'WR-10', does:'Show segment handles; drag moves a segment parallel to itself (wire becomes Manual).' },
+   { id:'SR-WIRE-09', en:'Add bend', vi:'Thêm điểm gấp', icon:'add_circle', size:'S', step:'U3.4', spec:'WR-13', does:'Split a segment into a step at the clicked point.' } ]},
+  { id:'net', en:'Net', vi:'Mạng', items:[
+   { id:'SR-WIRE-10', en:'Highlight net', vi:'Tô sáng mạng', icon:'highlight', size:'L', step:'U3.4', does:'Highlight every wire and pin of the net on all pages.' },
+   { id:'SR-WIRE-11', en:'Signal name', vi:'Tên tín hiệu', icon:'badge', size:'S', step:'U3.4', does:'Set Wire.SignalName.' },
+   { id:'SR-WIRE-12', en:'Show connections', vi:'Xem kết nối', icon:'account_tree', size:'S', step:'U3.4', does:'List the pins of the net in Output.' },
+   { id:'SR-WIRE-13', en:'Apply to net', vi:'Áp cho cả mạng', icon:'select_all', size:'S', step:'U3.4', spec:'WR-20', does:'Apply CSA / colour of this wire to all wires of the net.' } ]},
+  { id:'cable', en:'Cable', vi:'Cáp', items:[
+   { id:'SR-WIRE-14', en:'Twisted pair', vi:'Xoắn đôi', icon:'sync_alt', size:'S', step:'U3.4', does:'Set the same TwistGroup on the selected wires.' },
+   { id:'SR-WIRE-15', en:'Shield group', vi:'Nhóm chống nhiễu', icon:'shield', size:'S', step:'U3.4', does:'Set ShieldGroup on the selected wires.' },
+   { id:'SR-WIRE-16', en:'Cable marker', vi:'Ký hiệu cáp', icon:'radio_button_unchecked', size:'S', step:'M6', does:'Cable marker around the cores (Ext).' } ]},
+  { id:'numbering', en:'Numbering', vi:'Đánh số', items:[
+   { id:'SR-WIRE-17', en:'Renumber', vi:'Đánh lại số', icon:'format_list_numbered', size:'L', key:'RN', step:'M6', does:'Renumber unlocked wires by the project scheme.' },
+   { id:'SR-WIRE-18', en:'Lock numbers', vi:'Khoá số', icon:'lock', size:'S', step:'M6', does:'Lock / unlock numbers of the selected wires.' } ]} ]},
+ { id:'page', en:'Page', vi:'Trang', groups:[
+  { id:'pages', en:'Pages', vi:'Trang', items:[
+   { id:'SR-PAGE-01', en:'New page', vi:'Trang mới', icon:'note_add', size:'L', key:'Ctrl+T', step:'U2.5', spec:'PG-01', does:'Same command as Insert ▸ New page.' },
+   { id:'SR-PAGE-02', en:'Duplicate', vi:'Nhân bản', icon:'file_copy', size:'S', step:'U3.7', spec:'PG-07', does:'Copy the page; new devices or same devices.' },
+   { id:'SR-PAGE-03', en:'Delete', vi:'Xoá', icon:'delete_forever', size:'S', step:'U3.7', spec:'PG-08', does:'Delete drawings only, or drawings + devices shown only here.' },
+   { id:'SR-PAGE-04', en:'Renumber pages', vi:'Đánh lại số trang', icon:'swap_vert', size:'S', step:'U3.7', spec:'PG-09', does:'Start, step, preview old → new.' } ]},
+  { id:'nav', en:'Navigate', vi:'Điều hướng', items:[
+   { id:'SR-PAGE-05', en:'Previous', vi:'Trang trước', icon:'arrow_back', size:'S', key:'Ctrl+PgUp', step:'U2.5', does:'Previous page by number.' },
+   { id:'SR-PAGE-06', en:'Next', vi:'Trang sau', icon:'arrow_forward', size:'S', key:'Ctrl+PgDn', step:'U2.5', does:'Next page by number.' },
+   { id:'SR-PAGE-07', en:'Go to page', vi:'Tới trang', icon:'pageview', size:'S', key:'Ctrl+G', step:'U3.7', spec:'PG-10', does:'Type a number, part of a description, or page.zone (2.3B).' } ]},
+  { id:'setup', en:'Setup', vi:'Thiết lập', items:[
+   { id:'SR-PAGE-08', en:'Page properties', vi:'Thuộc tính trang', icon:'article', size:'L', key:'Ctrl+L', step:'U3.7', spec:'PG-04', does:'Dialog: general, title block, defaults, info.' },
+   { id:'SR-PAGE-09', en:'Template', vi:'Mẫu trang', icon:'dashboard', size:'C', value:'A3 landscape ▾', step:'U3.7', spec:'TB-12', does:'Change the page template (warns about content outside).' },
+   { id:'SR-PAGE-10', en:'Title block', vi:'Khung tên', icon:'table_rows', size:'S', step:'U3.7', spec:'TB-07', does:'Edit page title-block values.' } ]},
+  { id:'gen', en:'Generate', vi:'Tạo trang', items:[
+   { id:'SR-PAGE-11', en:'Cover page', vi:'Trang bìa', icon:'auto_stories', size:'S', step:'U3.7', spec:'PG-14', does:'Insert a Cover page (derived content).' },
+   { id:'SR-PAGE-12', en:'Contents page', vi:'Trang mục lục', icon:'toc', size:'S', step:'U3.7', spec:'PG-15', does:'Insert a Contents page (derived).' },
+   { id:'SR-PAGE-13', en:'Device list page', vi:'Trang danh sách thiết bị', icon:'list_alt', size:'S', step:'M6', does:'Report page.' } ]} ]},
+ { id:'devices', en:'Devices', vi:'Thiết bị', groups:[
+  { id:'device', en:'Device', vi:'Thiết bị', items:[
+   { id:'SR-DEV-01', en:'Device properties', vi:'Thuộc tính thiết bị', icon:'developer_board', size:'L', step:'U2.5', spec:'DL-01', does:'Properties of the device; full dialog DL-01 from U3.10.' },
+   { id:'SR-DEV-02', en:'Rename tag', vi:'Đổi tag', icon:'edit', size:'S', step:'U2.5', does:'RenameDeviceTag; connector tags follow.' },
+   { id:'SR-DEV-03', en:'Change part', vi:'Đổi linh kiện', icon:'swap_horiz', size:'S', step:'U3.2', spec:'CMD-CHGPART', does:'Pick a part, map old pins to new pins; wires on dropped pins are listed.' },
+   { id:'SR-DEV-04', en:'Duplicate device', vi:'Nhân bản thiết bị', icon:'content_copy', size:'S', step:'U3.10', does:'New device with the same part, not placed.' } ]},
+  { id:'navigate', en:'Navigate', vi:'Điều hướng', items:[
+   { id:'SR-DEV-05', en:'Show all locations', vi:'Mọi vị trí', icon:'travel_explore', size:'L', step:'U3.8', spec:'XR-07', does:'List every symbol of the device (page · zone); click jumps.' },
+   { id:'SR-DEV-06', en:'Show in Design tab', vi:'Hiện ở tab Thiết kế', icon:'account_tree', size:'S', step:'U3.9', does:'Reveal the device in the Design tab.' },
+   { id:'SR-DEV-07', en:'Go to related', vi:'Tới phần liên quan', icon:'link', size:'S', step:'U3.8', spec:'XR-05', does:'From a coil to its contacts and back.' } ]},
+  { id:'tables', en:'Tables', vi:'Bảng', items:[
+   { id:'SR-DEV-08', en:'Devices', vi:'Thiết bị', icon:'table', size:'L', step:'U2.5', does:'Open the Devices table (M5-T5).' },
+   { id:'SR-DEV-09', en:'Wires', vi:'Dây', icon:'table_view', size:'S', step:'U2.5', does:'Open the Wires table (bulk edit in M6-T1).' },
+   { id:'SR-DEV-10', en:'ECU pinout', vi:'Sơ đồ chân ECU', icon:'memory_alt', size:'S', step:'M6', does:'M6-T8.' },
+   { id:'SR-DEV-11', en:'I/O list', vi:'Danh sách I/O', icon:'input', size:'S', step:'M6', does:'M6-T8.' },
+   { id:'SR-DEV-12', en:'Networks', vi:'Mạng CAN/LIN', icon:'lan', size:'S', step:'M6', does:'M6-T8.' } ]},
+  { id:'project', en:'Project data', vi:'Dữ liệu dự án', items:[
+   { id:'SR-DEV-13', en:'Locations', vi:'Vị trí lắp', icon:'location_on', size:'S', step:'U3.7', spec:'PR-04', does:'Location manager.' },
+   { id:'SR-DEV-14', en:'Colour table', vi:'Bảng màu dây', icon:'palette', size:'S', step:'U3.7', spec:'PR-05', does:'Wire colour codes.' },
+   { id:'SR-DEV-15', en:'Project properties', vi:'Thuộc tính dự án', icon:'info', size:'S', step:'U3.7', spec:'PR-02', does:'Company, customer, number, vehicle, revisions.' } ]},
+  { id:'library', en:'Library', vi:'Thư viện', items:[
+   { id:'SR-DEV-16', en:'Update from library', vi:'Cập nhật từ thư viện', icon:'sync', size:'S', step:'M9', does:'M9-T7.' },
+   { id:'SR-DEV-17', en:'Promote to library', vi:'Đưa lên thư viện', icon:'upload', size:'S', step:'M9', does:'M9-T7.' } ]} ]},
+ { id:'check', en:'Check', vi:'Kiểm tra', groups:[
+  { id:'drc', en:'DRC', vi:'DRC', items:[
+   { id:'SR-CHECK-01', en:'Run DRC', vi:'Chạy DRC', icon:'fact_check', size:'L', key:'F9', step:'U2.5', does:'Run all rules; Output opens on the DRC tab.' },
+   { id:'SR-CHECK-02', en:'Rules', vi:'Luật', icon:'rule', size:'S', step:'U3.10', does:'Enable / disable rules and change their severity (project).' },
+   { id:'SR-CHECK-03', en:'Show markers', vi:'Hiện dấu lỗi', icon:'error', size:'T', step:'U3.10', does:'Red / orange markers on items with issues; tooltip = message.' } ]},
+  { id:'find', en:'Find problems', vi:'Tìm vấn đề', items:[
+   { id:'SR-CHECK-04', en:'Open pins', vi:'Chân hở', icon:'radio_button_unchecked', size:'S', step:'U3.10', does:'Filter the Design tab to devices with open pins.' },
+   { id:'SR-CHECK-05', en:'Unplaced devices', vi:'Thiết bị chưa đặt', icon:'help_center', size:'S', step:'U3.10', does:'Filter to devices with no symbol.' },
+   { id:'SR-CHECK-06', en:'Dangling off-sheet', vi:'Đầu sang trang thiếu', icon:'call_missed_outgoing', size:'S', step:'U3.10', does:'Off-sheet ends whose other end is not drawn.' } ]},
+  { id:'reports', en:'Reports', vi:'Báo cáo', items:[
+   { id:'SR-CHECK-07', en:'Device list', vi:'Danh sách thiết bị', icon:'list', size:'S', step:'M6', does:'M6-T2.' },
+   { id:'SR-CHECK-08', en:'Wire list', vi:'Danh sách dây', icon:'list', size:'S', step:'M6', does:'M6-T2.' },
+   { id:'SR-CHECK-09', en:'BOM', vi:'Bảng vật tư', icon:'inventory_2', size:'S', step:'M6', does:'M6-T2.' },
+   { id:'SR-CHECK-10', en:'Export Excel', vi:'Xuất Excel', icon:'grid_on', size:'S', step:'M6', does:'M6-T3.' } ]} ]},
+ { id:'view', en:'View', vi:'Xem', groups:[
+  { id:'zoom', en:'Zoom', vi:'Thu phóng', items:[
+   { id:'SR-VIEW-01', en:'Fit page', vi:'Vừa trang', icon:'fit_screen', size:'L', key:'Ctrl+9', step:'U3.1', spec:'CV-02', does:'Whole page in view.' },
+   { id:'SR-VIEW-02', en:'Fit content', vi:'Vừa nội dung', icon:'zoom_out_map', size:'S', key:'Ctrl+8', step:'U2.5', spec:'CV-02', does:'All content in view (ZOOM E).' },
+   { id:'SR-VIEW-03', en:'Zoom selection', vi:'Vừa vùng chọn', icon:'center_focus_strong', size:'S', key:'Ctrl+7', step:'U3.1', spec:'CV-02', does:'Selection in view.' },
+   { id:'SR-VIEW-04', en:'Zoom window', vi:'Phóng khung', icon:'crop_free', size:'S', key:'Z W', step:'U3.1', spec:'CV-02', does:'Drag a rectangle to zoom into.' },
+   { id:'SR-VIEW-05', en:'100 %', vi:'100 %', icon:'looks_one', size:'S', key:'Ctrl+0', step:'U3.1', spec:'CV-02', does:'Real size on screen.' } ]},
+  { id:'show', en:'Show', vi:'Hiển thị', items:[
+   { id:'SR-VIEW-06', en:'Pin numbers', vi:'Số chân', icon:'pin', size:'T', step:'U3.2', spec:'SY-13', does:'Show / hide pin numbers (project setting).' },
+   { id:'SR-VIEW-07', en:'Wire numbers', vi:'Số dây', icon:'tag', size:'T', step:'U3.4', spec:'WR-16', does:'Show / hide wire numbers.' },
+   { id:'SR-VIEW-08', en:'Wire colours', vi:'Màu dây', icon:'palette', size:'T', step:'U3.4', spec:'WR-17', does:'Draw wires in their colour (0.5 mm).' },
+   { id:'SR-VIEW-09', en:'Cross-references', vi:'Tham chiếu chéo', icon:'link', size:'T', step:'U3.8', spec:'XR-03', does:'Show / hide cross-reference texts.' },
+   { id:'SR-VIEW-10', en:'Grid', vi:'Lưới', icon:'grid_4x4', size:'T', step:'U3.1', spec:'CV-04', does:'Show / hide the grid (snap independent).' },
+   { id:'SR-VIEW-11', en:'DRC markers', vi:'Dấu lỗi DRC', icon:'error', size:'T', step:'U3.10', does:'Same setting as Check ▸ Show markers.' } ]} ]}
+],
+ctxTabs: [
+ { id:'wiretools', en:'Wire Tools', vi:'Công cụ dây', caption:'Wire', kinds:['wire','wire-graphic'], groups:[
+  { id:'wire', en:'Wire', vi:'Dây', items:[
+   { id:'SR-WT-01', en:'CSA', vi:'Tiết diện', icon:'straighten', size:'C', value:'1.5 mm² ▾', step:'U3.4', does:'CSA of the selected wires.' },
+   { id:'SR-WT-02', en:'Colour', vi:'Màu', icon:'palette', size:'C', value:'RD/YE ▾', step:'U3.4', does:'Colour of the selected wires.' },
+   { id:'SR-WT-03', en:'Number', vi:'Số dây', icon:'pin', size:'C', value:'14', step:'U3.4', does:'Number of a single selected wire.' } ]},
+  { id:'routing', en:'Routing', vi:'Định tuyến', items:[
+   { id:'SR-WT-04', en:'Reset routing', vi:'Đặt lại đường dây', icon:'auto_fix_high', size:'L', key:'Ctrl+K', step:'U3.4', spec:'WR-12', does:'Back to Auto.' },
+   { id:'SR-WT-05', en:'Add bend', vi:'Thêm điểm gấp', icon:'add_circle', size:'S', step:'U3.4', spec:'WR-13', does:'Split a segment.' },
+   { id:'SR-WT-06', en:'Edit segment', vi:'Sửa đoạn', icon:'drag_pan', size:'S', step:'U3.4', spec:'WR-10', does:'Segment handles.' } ]},
+  { id:'connect', en:'Connect', vi:'Kết nối', items:[
+   { id:'SR-WT-07', en:'Insert splice', vi:'Chèn mối nối', icon:'fiber_manual_record', size:'S', key:'SP', step:'U3.4', spec:'WR-14', does:'Splice at the clicked point.' },
+   { id:'SR-WT-08', en:'Highlight net', vi:'Tô sáng mạng', icon:'highlight', size:'S', step:'U3.4', does:'As Wiring ▸ Highlight net.' },
+   { id:'SR-WT-09', en:'Go to other end', vi:'Tới đầu kia', icon:'call_made', size:'S', step:'U3.8', spec:'XR-05', does:'Off-sheet wire → page of the other end.' } ]},
+  { id:'harness', en:'Harness', vi:'Bộ dây', items:[
+   { id:'SR-WT-10', en:'Assign to harness', vi:'Gán vào bộ dây', icon:'cable', size:'S', step:'U4.2', does:'Assign the selected wires to a harness.' } ]} ]},
+ { id:'symtools', en:'Symbol Tools', vi:'Công cụ ký hiệu', caption:'Symbol', kinds:['symbol'], groups:[
+  { id:'arrange', en:'Arrange', vi:'Sắp xếp', items:[
+   { id:'SR-SYM-01', en:'Rotate', vi:'Xoay', icon:'rotate_90_degrees_cw', size:'L', key:'Space', step:'U2.5', spec:'SE-07', does:'As Home ▸ Rotate.' },
+   { id:'SR-SYM-02', en:'Mirror', vi:'Lật', icon:'flip', size:'S', key:'MI', step:'U2.5', spec:'SE-08', does:'As Home ▸ Mirror.' },
+   { id:'SR-SYM-03', en:'Align', vi:'Căn chỉnh', icon:'align_horizontal_left', size:'S', key:'AL', step:'U3.5', spec:'SE-13', does:'As Home ▸ Align.' },
+   { id:'SR-SYM-04', en:'Lock position', vi:'Khoá vị trí', icon:'lock', size:'T', step:'U3.5', spec:'SE-16', does:'Locked items move only when unlocked.' } ]},
+  { id:'symbol', en:'Symbol', vi:'Ký hiệu', items:[
+   { id:'SR-SYM-05', en:'Variant', vi:'Biến thể', icon:'swap_horiz', size:'C', value:'coil ▾', step:'U3.2', spec:'SY-22', does:'SetSymbolVariant: coil / contact NO / NC / changeover.' },
+   { id:'SR-SYM-06', en:'Pins shown', vi:'Chân hiển thị', icon:'pin', size:'S', step:'U2.5', does:'SetSymbolPins: pins drawn by this symbol.' },
+   { id:'SR-SYM-07', en:'Reset texts', vi:'Đặt lại chữ', icon:'format_align_center', size:'S', step:'U3.2', spec:'SY-12', does:'Tag / description back to their default anchors.' } ]},
+  { id:'device', en:'Device', vi:'Thiết bị', items:[
+   { id:'SR-SYM-08', en:'Device properties', vi:'Thuộc tính thiết bị', icon:'developer_board', size:'L', step:'U2.5', does:'As Devices ▸ Device properties.' },
+   { id:'SR-SYM-09', en:'Show all locations', vi:'Mọi vị trí', icon:'travel_explore', size:'S', step:'U3.8', spec:'XR-07', does:'As Devices ▸ Show all locations.' },
+   { id:'SR-SYM-10', en:'Go to related', vi:'Tới phần liên quan', icon:'link', size:'S', step:'U3.8', does:'Coil ↔ contacts.' } ]} ]},
+ { id:'texttools', en:'Text Tools', vi:'Công cụ chữ', caption:'Text', kinds:['text','label'], groups:[
+  { id:'text', en:'Text', vi:'Chữ', items:[
+   { id:'SR-TXT-01', en:'Edit text', vi:'Sửa chữ', icon:'edit_note', size:'L', key:'F2', step:'U3.6', spec:'TX-01', does:'Edit in place.' },
+   { id:'SR-TXT-02', en:'Height', vi:'Cỡ chữ', icon:'format_size', size:'C', value:'2.5 mm ▾', step:'U3.6', spec:'TX-02', does:'1.8 / 2.5 / 3.5 / 5 / 7 mm or custom.' },
+   { id:'SR-TXT-03', en:'Align', vi:'Căn lề', icon:'format_align_left', size:'C', value:'Left ▾', step:'U3.6', spec:'TX-02', does:'Left / centre / right.' },
+   { id:'SR-TXT-04', en:'Rotate', vi:'Xoay', icon:'rotate_90_degrees_cw', size:'S', key:'Space', step:'U3.6', spec:'TX-03', does:'0 / 90 / 180 / 270°.' },
+   { id:'SR-TXT-05', en:'Bold', vi:'Đậm', icon:'format_bold', size:'T', step:'U3.6', spec:'TX-02', does:'Bold text.' },
+   { id:'SR-TXT-06', en:'Frame', vi:'Khung', icon:'crop_square', size:'T', step:'U3.6', spec:'TX-02', does:'Frame around the text.' } ]} ]}
+],
+toolStrip: ['SR-HOME-05','SR-INS-05','SR-INS-01','SR-INS-06','SR-INS-08','SR-INS-07','SR-INS-09','SR-INS-10','-','SR-INS-11','SR-INS-12','-','SR-VIEW-01'],
+nav: [
+ { id:'SC-NAV-01', en:'Project', vi:'Dự án', step:'U3.7', spec:'PG-05', does:'Pages grouped by kind (Cover, Contents, Schematic, Overview, Graphic) with number, description, ● DRC flag; Tables (Devices, Wires; M6 tables greyed); Reports (M6). Double-click opens; drag reorders pages (one command); F2 edits the description; tree / list switch; filter. U2.5 keeps the M5 page list (parity) until U3.7.' },
+ { id:'SC-NAV-02', en:'Design', vi:'Thiết kế', step:'U3.9', spec:'PN-02, PN-03, PN-05', does:'Sub-tabs Devices | Signals. Devices grouped by category or location ▸ parent; status ✓ placed and connected · ⚠ open pins · ○ not placed (status icons come with SY-21 in U3.2); expand = symbols (page · zone) and pins; drag a device onto a page to place it (SY-18, U3.2). Signals = derived nets with names; click highlights the net.' },
+ { id:'SC-NAV-03', en:'Parts', vi:'Linh kiện', step:'U3.2', spec:'PN-07, PN-08, SY-19', does:'Library by category, search (id, MPN, maker, description), "compatible only" filter; hover shows a large symbol preview; drag onto a page = new device + placement (one undo step); double-click = New device with this part.' },
+ { id:'SC-NAV-04', en:'Filters and grouping', vi:'Bộ lọc và nhóm', step:'U3.9', spec:'PN-06', does:'Filters: not placed, open pins, this page; grouping: category / location / none; remembered per project.' }
+],
+props: [
+ { id:'SC-PROP-01', en:'Page (nothing selected)', vi:'Trang (không chọn gì)', step:'U3.7', icon:'description', t:'Page 2 · Lights', s:'Schematic page · A3 landscape',
+   secs:[['Page',[['Number','2'],['Description','Lights'],['Kind','Schematic ▾'],['Template','A3 landscape ▾'],['Grid','2.5 mm ▾']]],['Title block',[['Drawn by','(designer)'],['Checked by',''],['Revision','B'],['Date','2026-10-23']]]] },
+ { id:'SC-PROP-02', en:'Symbol / device', vi:'Ký hiệu / thiết bị', step:'U3.2', icon:'memory', t:'K1 · coil', s:'Device K1 · relay-5p-iso280',
+   secs:[['Device',[['Tag','K1'],['Description','Headlamp relay'],['Part','relay-5p-iso280 …'],['Location','+engine_bay ▾'],['Parent','A1']]],['Symbol',[['Variant','coil ▾'],['Rotation','0° ▾'],['Mirrored','no'],['Pins shown','85, 86'],['Second text','none ▾']]],['Placement',[['Page · zone','2 · 3C'],['Position','220.0, 140.0 mm']]]] },
+ { id:'SC-PROP-03', en:'Wire', vi:'Dây', step:'U3.4', icon:'timeline', t:'Wire 14', s:'K1.X1.87 → E1.X1.1 · 1.5 RD/YE',
+   secs:[['Identity',[['Number','14'],['Signal name','HEADLAMP_LH'],['Number lock','off']]],['Physical',[['CSA','1.5 mm² ▾'],['Colour','RD/YE ▾'],['Wire type','FLRY-B 1.5 ▾'],['Twist group','—'],['Shield group','—']]],['Ends',[['From','K1.X1.87 ↗'],['To','E1.X1.1 ↗']]],['Drawing',[['Routing','Auto ▾'],['Segments','2']]],['Harness',[['Harness','W1 (M7)'],['Length','— (M7)']]]] },
+ { id:'SC-PROP-04', en:'Splice', vi:'Mối nối', step:'U3.4', icon:'fiber_manual_record', t:'SP1', s:'Splice · 3 wires',
+   secs:[['Device',[['Tag','SP1'],['Location','+engine_bay ▾']]],['Wires',[['In','5 · 1.5 RD'],['Out','14 · 1.5 RD/YE'],['Out','15 · 1.5 RD']]]] },
+ { id:'SC-PROP-05', en:'Off-sheet end', vi:'Đầu sang trang', step:'U3.4', icon:'east', t:'Off-sheet · wire 9', s:'→ page 3 · 2B',
+   secs:[['Off-sheet',[['Wire','9'],['Other end','page 3 · 2B · S1.X1.2 ↗'],['Direction','Right ▾']]]] },
+ { id:'SC-PROP-06', en:'Signal label', vi:'Nhãn tín hiệu', step:'U3.6', icon:'label', t:'Label HEADLAMP_LH', s:'on wire 14',
+   secs:[['Label',[['Signal','HEADLAMP_LH'],['Height','2.5 mm'],['Rotation','0°'],['Net','N12 (read-only)']]]] },
+ { id:'SC-PROP-07', en:'Text', vi:'Chữ', step:'U3.6', icon:'title', t:'Text', s:'Note',
+   secs:[['Text',[['Text','Headlamp circuit'],['Height','3.5 mm ▾'],['Align','Left ▾'],['Rotation','0° ▾'],['Bold','off'],['Frame','off']]]] },
+ { id:'SC-PROP-08', en:'Graphic', vi:'Hình vẽ', step:'U3.6', icon:'rectangle', t:'Rectangle', s:'Sheet graphic',
+   secs:[['Shape',[['Kind','Rectangle'],['Line width','0.25 mm ▾'],['Dash','Dash-dot ▾'],['Fill','None ▾'],['Locked','no']]]] },
+ { id:'SC-PROP-09', en:'Several items', vi:'Nhiều đối tượng', step:'U3.3', icon:'select_all', t:'3 symbols, 2 wires', s:'Mixed selection',
+   secs:[['Symbols (3)',[['Rotation','(varies)'],['Location','+engine_bay ▾']]],['Wires (2)',[['CSA','1.5 mm² ▾'],['Colour','(varies)']]]] }
+],
+tools: [
+ { id:'SC-TOOL-01', en:'Wire tool', vi:'Công cụ dây', step:'U3.4', icon:'timeline', t:'Wire tool', s:'Pick end pin',
+   secs:[['Tool options',[['CSA','1.5 mm² ▾'],['Colour','RD ▾'],['Number','auto (15)'],['Wire type','FLRY-B ▾'],['First bend','horizontal ▾'],['Second wire on a pin','ask ▾'],['Continuous','on']]],['Keys',[['Space','flip first bend'],['Backspace','remove via point'],['O','off-sheet end'],['L','pick pin from list'],['Esc','cancel wire, then leave tool']]]] },
+ { id:'SC-TOOL-02', en:'Place device', vi:'Đặt thiết bị', step:'U3.2', icon:'memory', t:'Place device', s:'K2 · relay-5p-iso280',
+   secs:[['Tool options',[['Device','K2 (new) ▾'],['Variant','coil ▾'],['Rotation','0° ▾'],['Repeat placement','on'],['Then place','remaining symbols']]],['Keys',[['Space / R','rotate'],['M','mirror'],['Tab','next variant'],['Esc','cancel']]]] },
+ { id:'SC-TOOL-03', en:'Text and graphic tools', vi:'Công cụ chữ và hình', step:'U3.6', icon:'title', t:'Text tool', s:'Click to place',
+   secs:[['Tool options',[['Height','2.5 mm ▾'],['Align','Left ▾'],['Line width','0.25 mm ▾'],['Dash','Solid ▾'],['Fill','None ▾']]]] }
+],
+ctx: [
+ { id:'SC-CTX-01', en:'Empty canvas', vi:'Vùng trống', step:'U2.5', entries:['Repeat <last command>','SR-HOME-01','SR-INS-01','SR-INS-02','SR-INS-10','SR-VIEW-01','SR-PAGE-08'] },
+ { id:'SC-CTX-02', en:'Symbol', vi:'Ký hiệu', step:'U2.5', entries:['SR-HOME-09','SR-HOME-10','SR-HOME-11','SR-SYM-05','SR-SYM-06','SR-SYM-07','SR-SYM-04','SR-DEV-05','SR-DEV-07','SR-DEV-06','SR-HOME-03','SR-DEV-01','Delete symbol (Del)','Delete device (Shift+Del)'] },
+ { id:'SC-CTX-03', en:'Wire', vi:'Dây', step:'U2.5', entries:['SR-WIRE-10','SR-WT-07','SR-WIRE-07','SR-WIRE-11','SR-WIRE-14','SR-WT-09','SR-WIRE-13','SR-HOME-15','Wire properties… (DL-03)','Delete wire (Del)'] },
+ { id:'SC-CTX-04', en:'Wire segment', vi:'Đoạn dây', step:'U3.4', entries:['SR-WIRE-08','SR-WIRE-09','Remove bend','SR-WIRE-07'] },
+ { id:'SC-CTX-05', en:'Off-sheet end', vi:'Đầu sang trang', step:'U3.8', entries:['SR-WT-09','Change target pin…','Delete'] },
+ { id:'SC-CTX-06', en:'Label / text', vi:'Nhãn / chữ', step:'U3.6', entries:['SR-TXT-01','SR-TXT-02','SR-TXT-04','Properties…','Delete'] },
+ { id:'SC-CTX-07', en:'Several items', vi:'Nhiều đối tượng', step:'U3.5', entries:['SR-HOME-09','SR-HOME-10','SR-HOME-11','SR-HOME-12','SR-HOME-03','SR-HOME-07','Properties…','Delete'] },
+ { id:'SC-CTX-08', en:'Page (Project tab)', vi:'Trang (tab Dự án)', step:'U3.7', entries:['Open','New page after…','SR-PAGE-02','SR-PAGE-04','SR-PAGE-08','SR-PAGE-03'] },
+ { id:'SC-CTX-09', en:'Device (Design tab)', vi:'Thiết bị (tab Thiết kế)', step:'U3.9', entries:['Place','SR-DEV-05','Select on page','SR-DEV-04','SR-DEV-01','Delete device'] },
+ { id:'SC-CTX-10', en:'Part (Parts tab)', vi:'Linh kiện (tab Linh kiện)', step:'U3.2', entries:['Place as new device','New device with this part…','Open in part editor (M9)'] }
+],
+status: [
+ { id:'SC-STAT-01', en:'Page and paper', vi:'Trang và khổ giấy', example:'Page 2/5 · A3', step:'U2.5', does:'Click = Go to page (U3.7).' },
+ { id:'SC-STAT-02', en:'Snap target', vi:'Điểm bắt', example:'⌖ pin K1.X1.30', step:'U3.1', does:'Kind and name of the snap under the cursor (CV-05).' },
+ { id:'SC-STAT-03', en:'Drag delta', vi:'Độ dời', example:'ΔX 20.0 ΔY 0.0', step:'U3.3', does:'During a drag (CV-07).' },
+ { id:'SC-STAT-04', en:'Segment length', vi:'Chiều dài đoạn', example:'L 35.0 mm', step:'U3.4', does:'While drawing a wire.' }
+],
+docs: [
+ { id:'SC-DOC-01', en:'Schematic page', vi:'Trang sơ đồ', icon:'description', step:'U2.5', does:'Canvas document (sheet view). Tab title "2 · Lights".' },
+ { id:'SC-DOC-02', en:'Devices table', vi:'Bảng thiết bị', icon:'table', step:'U2.5', does:'Grid (M5-T5); no tool strip.' },
+ { id:'SC-DOC-03', en:'Wires table', vi:'Bảng dây', icon:'table_view', step:'U2.5', does:'Grid (read-only until M6-T1).' }
+]
+};

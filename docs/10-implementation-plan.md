@@ -128,12 +128,14 @@ Follow ADR 0006 strictly: **Renderer is stateless; InteractionState holds no dra
 
 ---
 
-## M5b — Schematic UI & interaction (proposal, 2026-10-22)
+## M5b — Workbench shell and Schematic UI (UI plan U0–U3)
 
-Detailed, item-by-item plan in [m5b-schematic-ui/](m5b-schematic-ui/README.md): QElectroTech-style free
-placement with automatically re-routed orthogonal wires, EPLAN-style page management and title blocks, real
-IEC 60617 symbols. Built in App/Canvas only; the few core changes it needs are listed there and go through
-ADRs first. Each item is accepted by the owner before the next phase.
+The user interface is specified in [ui/](ui/README.md) (HTML mockups = layout, MD = behaviour) and built
+in the order of [ui/PLAN.md](ui/PLAN.md): U0 decisions and ADRs → U1 core model, format v2 and commands →
+U2 module contracts and the Capital-style shell (ribbon, left column, Output) → U3 Schematic workspace in
+vertical slices U3.1…U3.11. Each step has a gate; accepted steps are frozen (changes only through a change
+request in [ui/decisions.md](ui/decisions.md)). The user interface of M7 / M7b is step U4 of the same plan;
+the Layout (panel) workspace of M13 is U5.
 
 ---
 

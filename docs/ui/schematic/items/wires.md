@@ -1,3 +1,5 @@
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **U3.4** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md); old IDs (LY-, WS-, PN-, CMD-) are mapped in [README.md §5](../../README.md#5-id-scheme-and-old-ids).
+
 # 08 — Wires: tool, automatic orthogonal routing, reshaping, follow-on-move
 
 Current state (M5): click pin → (vertices) → pin; a corner is inserted for diagonal steps; vertices are stored
@@ -13,7 +15,7 @@ automatic.
 ## A. Routing model
 
 ### WR-01 Routing specification (document)
-**Behaviour.** Write `docs/m5b-schematic-ui/routing.md` (part of this item): terms (stub, leg, segment,
+**Behaviour.** Write `docs/ui/schematic/items/routing.md` (part of this item): terms (stub, leg, segment,
 bend, profile), the 16 direction cases, tie-breaking, the minimum stub length (2.5 mm = one grid), and
 examples with drawings.
 **Core.** none. **Check.** Owner reviews the examples.

@@ -1,3 +1,5 @@
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **U3.6** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md); old IDs (LY-, WS-, PN-, CMD-) are mapped in [README.md §5](../../README.md#5-id-scheme-and-old-ids).
+
 # 09 — Texts, labels, basic shapes, images
 
 Current state (M5): `TEXT`/`T` places a single-line note; `LABEL`/`L` places a signal label attached to a wire;

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dcad Shell — UI spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<link rel="stylesheet" href="../assets/spec.css">
+<style>
+.slot{border:1.5px dashed var(--accent);border-radius:6px;color:var(--accent);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--f-mono);font-size:11px;padding:6px;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.slot.ws{border-color:var(--ctx);color:var(--ctx);background:color-mix(in srgb,var(--ctx) 6%,transparent)}
+</style>
+<script src="../assets/spec.js"></script>
+<script src="shell.data.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">dcad UI specification · Shell · canonical for layout · behaviour in shell.md</span>
+  <h1>The workbench shell</h1>
+  <p class="lead">The frame shared by every workspace. Blue dashed boxes are owned by the shell; purple dashed boxes are filled by the active workspace through the module contracts (representations.md §5). Use the controls to see every shell state the specification defines.</p>
+  <div class="meta"><span>Spec: <a href="shell.md">shell.md</a> (SH-01…SH-30)</span><span>Plan: <a href="../PLAN.md">PLAN.md</a> U2</span><span>Workspaces: <a href="../schematic/schematic.html">Schematic</a> · <a href="../harness/harness.html">Harness</a></span></div>
+  <nav class="toc"><a href="#mock">Mockup</a><a href="#regions">Regions</a><a href="#items">Items</a><a href="#shared">Shared ribbon items</a><a href="#backstage">File backstage</a><a href="#keys">Keyboard</a><a href="#resp">Responsive</a></nav>
+</header>
+
+<section id="mock">
+  <div class="sec-head"><span class="eyebrow">Mockup</span><h2>Shell states</h2></div>
+  <div class="controls">
+    <span>Width <span class="seg" id="c-w"><button data-v="1920" aria-pressed="true">1920</button><button data-v="1366" aria-pressed="false">1366</button></span></span>
+    <span>Labels <span class="seg" id="c-lang"><button data-v="en" aria-pressed="true">en</button><button data-v="vi" aria-pressed="false">vi</button></span></span>
+    <label><input type="checkbox" id="c-rib"> Ribbon collapsed</label>
+    <label><input type="checkbox" id="c-kt"> KeyTips (Alt)</label>
+    <label><input type="checkbox" id="c-ctx" checked> Contextual tab</label>
+    <label><input type="checkbox" id="c-left"> Left column collapsed</label>
+    <label><input type="checkbox" id="c-none"> Nothing selected</label>
+    <label><input type="checkbox" id="c-out"> Output open</label>
+    <label><input type="checkbox" id="c-file"> File backstage</label>
+    <label><input type="checkbox" id="c-pal"> Palette</label>
+    <label><input type="checkbox" id="c-err"> Error toast</label>
+    <label><input type="checkbox" id="c-badges" checked> IDs</label>
+  </div>
+  <div class="stage">
+    <div class="app" id="app">
+      <div class="titlebar">
+        <span class="ms">cable</span><span class="logo">dcad</span>
+        <span class="qat" title="SH-03"><span class="ms">save</span><span class="ms">undo</span><span class="ms">redo</span><span class="ms">expand_more</span></span>
+        <span class="wsw" id="wsw" title="SH-04"></span>
+        <span class="ttl"><b>Headlamp*</b> — 2 · Lights</span>
+        <span class="tsearch" title="SH-15"><span class="ms">search</span><span id="t-search"></span></span>
+        <span class="wctl"><span>—</span><span>▢</span><span>✕</span></span>
+      </div>
+      <div class="rtabs" id="rtabs"></div>
+      <div class="ribbon" id="ribbon"></div>
+      <div class="body" id="body">
+        <aside class="side" id="left"></aside>
+        <div class="center">
+          <div class="dtabs"><span class="dtab"><span class="ms">description</span>1 · Power</span><span class="dtab on"><span class="ms">description</span>2 · Lights <span class="ms">close</span></span><span class="dtab"><span class="ms">table</span>Wires</span><span class="more">▾</span></div>
+          <div class="canvas" id="canvas"></div>
+        </div>
+        <div class="strip" id="strip"></div>
+      </div>
+      <div class="output" id="output"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+  <ol class="callouts" id="callouts"></ol>
+</section>
+
+<section id="regions">
+  <div class="sec-head"><span class="eyebrow">SH-01</span><h2>Regions and sizes</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-regions"></table></div>
+</section>
+
+<section id="items">
+  <div class="sec-head"><span class="eyebrow">Items</span><h2>Shell items and their plan step</h2><p>Full behaviour in <a href="shell.md">shell.md</a>.</p></div>
+  <div class="tbl-wrap"><table class="ref" id="t-items"></table></div>
+</section>
+
+<section id="shared">
+  <div class="sec-head"><span class="eyebrow">Shared ribbon items</span><h2>View groups and Help (all workspaces)</h2></div>
+  <div class="tabpick" id="refpick"></div>
+  <div class="tbl-wrap"><table class="ref" id="t-shared"></table></div>
+</section>
+
+<section id="backstage">
+  <div class="sec-head"><span class="eyebrow">SH-07</span><h2>File backstage</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-backstage"></table></div>
+</section>
+
+<section id="keys">
+  <div class="sec-head"><span class="eyebrow">SH-17</span><h2>Global keyboard map</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-keys"></table></div>
+</section>
+
+<section id="resp">
+  <div class="sec-head"><span class="eyebrow">SH-27</span><h2>Responsive behaviour</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-resp"></table></div>
+</section>
+
+</div>
+<script>
+(function(){
+const S = window.Spec, SH = window.SHELL, $ = S.$;
+let st = { lang: 'en', tab: 'view', w: 1920 };
+const wsHome = { id:'ws', en:'Home', vi:'Trang chủ', groups:[
+  { id:'g1', en:'Workspace group', vi:'Nhóm của workspace', items:[{ id:'(REP-12)', en:'Large item', vi:'Mục lớn', icon:'widgets', size:'L', step:'U2.2', does:'' },{ id:'(REP-12)', en:'Small item', vi:'Mục nhỏ', icon:'crop_square', size:'S', step:'U2.2', does:'' },{ id:'(REP-12)', en:'Toggle', vi:'Bật/tắt', icon:'toggle_on', size:'T', step:'U2.2', does:'' },{ id:'(REP-12)', en:'Combo', vi:'Hộp chọn', icon:'tune', size:'C', value:'1.5 mm² ▾', step:'U2.2', does:'' }] } ] };
+const viewTab = { id:'view', en:'View', vi:'Xem', groups:[{ id:'wsview', en:'Workspace groups', vi:'Nhóm workspace', items:[{ id:'(REP-12)', en:'Zoom…', vi:'Thu phóng…', icon:'zoom_in', size:'L', step:'U2.2', does:'' }] }, ...SH.viewGroups] };
+const ctxTab = { id:'ctxdemo', en:'Wire Tools', vi:'Công cụ dây', caption:'Wire', kinds:['wire'], groups:[{ id:'c', en:'Contextual group', vi:'Nhóm ngữ cảnh', items:[{ id:'(SH-06)', en:'Item', vi:'Mục', icon:'timeline', size:'L', step:'U2.2', does:'' }] }] };
+const TABS = [wsHome, { id:'insert', en:'Insert', vi:'Chèn', groups: wsHome.groups }, viewTab, SH.helpTab];
+function render(){
+  const app = $('app'); app.className = 'app' + (st.w === 1366 ? ' narrow' : '') + ($('c-badges').checked ? '' : ' badges-off');
+  $('wsw').innerHTML = SH.workspaces.map(([en, vi], i) => `<span class="${i === 0 ? 'on' : i === 2 ? 'off' : ''}">${st.lang === 'vi' ? vi : en}</span>`).join('');
+  $('t-search').textContent = st.lang === 'vi' ? 'Tìm lệnh (Ctrl+Shift+P)' : 'Search commands (Ctrl+Shift+P)';
+  const ctx = $('c-ctx').checked ? [ctxTab] : [];
+  if (!ctx.length && st.tab === 'ctxdemo') st.tab = 'ws';
+  S.renderRibbon($('rtabs'), $('ribbon'), { tabs: TABS, ctx, active: st.tab, lang: st.lang, collapsed: $('c-rib').checked, fileOn: $('c-file').checked, keytips: $('c-kt').checked, pressed: ['SH-VIEW-04'],
+    onTab: t => { if (t === '__file') $('c-file').checked = !$('c-file').checked; else if (t === '__collapse') $('c-rib').checked = !$('c-rib').checked; else { $('c-file').checked = false; st.tab = t; } render(); } });
+  const mini = $('c-left').checked || st.w === 1366 && false;
+  $('body').className = 'body' + (mini ? ' leftmin' : '');
+  const left = $('left');
+  if (mini) { left.className = 'side mini'; left.innerHTML = '<span class="ms">folder_open</span><span class="ms">account_tree</span><span class="ms">local_library</span><span class="ms">tune</span>'; }
+  else {
+    left.className = 'side' + ($('c-none').checked ? ' pcollapsed' : '');
+    left.innerHTML = `<div id="nav"><div class="ph"><span class="tabs"><span class="on">Tab 1</span><span>Tab 2</span><span>Tab 3</span></span><span class="ms" style="margin-left:auto">left_panel_close</span></div><div class="filter"><span class="ms">filter_alt</span>Filter…</div><div class="slot ws" style="flex:1;margin:6px">Navigation tab content<br>INavigationTabContribution (REP-14)<br>SH-08</div></div>
+      <div id="right"><div class="ph"><span class="ms">tune</span>${st.lang === 'vi' ? 'Thuộc tính' : 'Properties'}<span class="tabs" style="margin-left:auto"><span class="on">Props</span><span>Display</span><span>History</span></span></div>
+      ${$('c-none').checked ? '<div class="pselhd"><span class="ms">description</span><span><b>Page 2 · Lights</b><small>nothing selected → document properties, compact</small></span></div>' : '<div class="pselhd"><span class="ms">timeline</span><span><b>Wire 14</b><small>header: icon, title, subtitle</small></span></div><div class="slot ws" style="flex:1;margin:6px">Sections and fields of the selection<br>(workspace SC-PROP / HC-PROP)<br>SH-09</div>'}</div>`;
+  }
+  $('canvas').innerHTML = `<div class="slot ws" style="position:absolute;inset:14px">Document area — canvas or grid of the active document kind (IDocumentKind, REP-13)</div>
+    <div class="dyn" style="left:40%;top:34%">w<span class="opt">▏</span><div class="ac"><span class="on">WIRE · W — draw a wire</span><span>WIREDEFAULTS — CSA / colour</span></div></div>
+    <div class="toast${$('c-err').checked ? ' err' : ''}">${$('c-err').checked ? '✕ Cannot save: folder is read-only · Retry' : '✓ Saved 10:42'}</div>`;
+  $('strip').innerHTML = ['arrow_selector_tool','timeline','memory','title','-','fit_screen'].map((ic, i) => ic === '-' ? '<span class="tool sep"></span>' : `<span class="tool${i === 0 ? ' on' : ''}"><span class="ms">${ic}</span></span>`).join('');
+  const open = $('c-out').checked;
+  $('output').className = 'output' + (open ? '' : ' min');
+  $('output').innerHTML = `<div class="oh">${SH.outputTabs.map(([en, vi], i) => `<span class="${i === (open ? 1 : 0) ? 'on' : ''}">${st.lang === 'vi' ? vi : en}${en === 'DRC' ? ' (3)' : ''}</span>`).join('')}<span>Module tab…</span>${open ? '' : '<span class="last">✓ Saved 10:42 · ⚠ 3</span>'}<span class="x">📌 ${open ? '▾' : '▴'}</span></div>
+    <div class="ob"><div class="w">10:43:02  DRC  3 issues · 1 error, 2 warnings</div><div class="e">10:43:02  CONN001  <u>K1.X1.86</u> · pin has no wire (link selects + zooms)</div><div class="i">10:42:10  NEWDEVICE  <u>K2</u></div><div class="ok">10:44:31  WIRE  <u>wire 14</u> added</div></div>`;
+  $('status').innerHTML = `<span><span class="dot"></span>Ready</span>${st.w === 1366 ? '' : '<span>⌖ pin K1.X1.30</span>'}<span>X 125.0  Y 80.5 mm</span><span>Grid 2.5 mm</span><span class="lit">GRID SNAP ORTHO</span>${st.w === 1366 ? '' : '<span>1 selected</span>'}<span>Page 2/5 · A3</span><span>125 %</span><span class="push warn">⚠ DRC 3</span><span>✓ Saved 10:42</span><span style="border:0">${st.lang.toUpperCase()}</span>`;
+  document.querySelectorAll('.overlay,.palette').forEach(e => e.remove());
+  if ($('c-file').checked) {
+    const o = document.createElement('div'); o.className = 'overlay backstage';
+    o.innerHTML = `<nav>${SH.backstage.map((b, i) => b === '-' ? '<hr>' : `<span class="${i === 0 ? 'on' : ''}"><span class="ms">${b.icon}</span>${S.label(b, st.lang)}</span>`).join('')}</nav><div class="bs"><h3>Info</h3><div class="slot" style="height:200px">Content of the selected backstage item (SH-FILE-*)</div></div>`;
+    app.appendChild(o);
+  }
+  if ($('c-pal').checked) {
+    const p = document.createElement('div'); p.className = 'palette';
+    p.innerHTML = `<div class="in"><span class="ms">search</span>new pa</div>${[['New page','Ctrl+T','Schematic'],['Page properties','Ctrl+L','Schematic'],['New harness','HN','Harness → switches workspace'],['Settings ▸ General','Ctrl+,','Settings page']].map((r, i) => `<div class="r${i === 0 ? ' on' : ''}"><span>${r[0]}</span><small>${r[1]}</small><small>${r[2]}</small></div>`).join('')}`;
+    app.appendChild(p);
+  }
+  S.badges(app, CALLOUTS);
+}
+const CALLOUTS = [
+ { id:'SH-02', t:'Title bar', d:'32 px navy band, window chrome, centred project — document.', x:.03, y:.02 },
+ { id:'SH-03', t:'Quick Access', d:'Save, Undo, Redo + customise.', x:.09, y:.02 },
+ { id:'SH-04', t:'Workspace selector', d:'Built from IWorkspaceContribution.', x:.20, y:.02 },
+ { id:'SH-15', t:'Command search', d:'Opens the palette.', x:.86, y:.02 },
+ { id:'SH-05', t:'Ribbon host', d:'Tabs from data, groups, KeyTips, collapse, overflow.', x:.32, y:.07 },
+ { id:'SH-06', t:'Contextual tab', d:'Purple, only while a declared entity kind is selected.', x:.55, y:.06 },
+ { id:'SH-08', t:'Left column', d:'Navigation tabs on top, Properties below; Ctrl+B.', x:.13, y:.30 },
+ { id:'SH-09', t:'Properties', d:'Header, tabs Props / Tool · Display · History.', x:.13, y:.62 },
+ { id:'SH-10', t:'Document tabs', d:'Icon by document kind, overflow ▾.', x:.40, y:.215 },
+ { id:'SH-14', t:'Command input', d:'Typing on the canvas.', x:.54, y:.38 },
+ { id:'SH-16', t:'Toast', d:'Success 3 s; errors stay.', x:.30, y:.80 },
+ { id:'SH-11', t:'Tool strip', d:'Tools of the active document kind.', x:.983, y:.40 },
+ { id:'SH-12', t:'Output', d:'Collapsed line by default.', x:.42, y:.93 },
+ { id:'SH-13', t:'Status bar', d:'Fields from the shell and the document kind.', x:.62, y:.975 }
+];
+S.seg('c-w', v => { st.w = +v; render(); });
+S.seg('c-lang', v => { st.lang = v; render(); });
+['c-rib','c-kt','c-ctx','c-left','c-none','c-out','c-file','c-pal','c-err','c-badges'].forEach(id => $(id).addEventListener('change', render));
+S.callouts($('callouts'), CALLOUTS);
+render();
+
+S.renderTable($('t-regions'), ['Region','Default','Range / collapsed','Remembered','Item'], [
+ ['Title bar','32 px','—','—','SH-02'],['Ribbon tabs','28 px','—','—','SH-05'],['Ribbon body','86 px','0 px when collapsed (Ctrl+F1)','collapsed state','SH-05'],
+ ['Left column','300 px','240–480 px; 30 px icon strip (Ctrl+B)','width, split, tab','SH-08'],['Left split','45 / 55 %','20–80 %; Properties shrinks when nothing selected','split','SH-08'],
+ ['Document tabs','28 px','scroll + ▾','open documents','SH-10'],['Tool strip','38 px','hidden for grids / by setting','visibility','SH-11'],
+ ['Output','26 px / 140 px','80 px – 50 %','state, height, tab','SH-12'],['Status bar','24 px','fields drop from the right','—','SH-13'],
+ ['Drawing area at 1920 × 1080','≈ 1 580 × 850 px','82 % of the width','zoom / centre per page','SH-01']]);
+const ITEMS = [['SH-01','Regions and sizes','U2.3'],['SH-02','Title bar','U2.3'],['SH-03','Quick Access toolbar','U2.2'],['SH-04','Workspace selector','U2.3'],['SH-05','Ribbon host','U2.2'],['SH-06','Contextual tabs','U2.2'],['SH-07','File backstage','U2.2'],['SH-08','Left column','U2.3'],['SH-09','Properties panel','U2.3'],['SH-10','Document tabs','U2.3'],['SH-11','Quick tool strip','U2.3'],['SH-12','Output panel','U2.3'],['SH-13','Status bar','U2.3'],['SH-14','On-canvas command input','U2.4'],['SH-15','Command palette','U2.4'],['SH-16','Toasts and feedback','U2.4'],['SH-17','Keyboard map and focus','U2.4'],['SH-18','Layout persistence, reset, focus mode','U2.3'],['SH-19','Welcome page','U2.5'],['SH-20','Dialog conventions','U2.5'],['SH-21','Settings dialog mechanics','U2.5'],['SH-22','Visual language','U2.3'],['SH-23','High DPI','U2.3'],['SH-24','Workspace / document linkage, cross-probing','U2.5'],['SH-25','Command registry scopes','U2.4'],['SH-26','Plugin contributions placement','U2.5'],['SH-27','Responsive behaviour','U2.3'],['SH-28','Context menu conventions','U2.4'],['SH-29','History tab','U2.3'],['SH-30','Second window (Deferred)','Deferred']];
+S.renderTable($('t-items'), ['ID','Item','Step'], ITEMS.map(([id, t, s]) => [`<a href="shell.md#${id.toLowerCase()}-${t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}">${id}</a>`, S.esc(t), S.stepTag(s)]));
+S.renderCatalog($('refpick'), $('t-shared'), [{ id:'view', en:'View (shared groups)', vi:'Xem', groups: SH.viewGroups }, SH.helpTab], 'view');
+S.renderTable($('t-backstage'), ['ID','Item (en)','vi','Step'], SH.backstage.filter(b => b !== '-').map(b => [b.id, `<span class="ms">${b.icon}</span>${b.en}`, b.vi, S.stepTag(b.step)]));
+S.renderTable($('t-keys'), ['Group','Keys'], [
+ ['Project','<kbd>Ctrl+N</kbd> new · <kbd>Ctrl+O</kbd> open · <kbd>Ctrl+S</kbd> save · <kbd>Ctrl+Shift+S</kbd> save as · <kbd>Ctrl+W</kbd> close · <kbd>Ctrl+P</kbd> print (M6) · <kbd>Ctrl+,</kbd> settings'],
+ ['Edit','<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> · <kbd>Ctrl+X/C/V/D</kbd> · <kbd>Del</kbd> · <kbd>Shift+Del</kbd> · <kbd>Ctrl+A</kbd> · <kbd>Ctrl+Shift+A</kbd> · <kbd>Ctrl+I</kbd> · <kbd>Ctrl+E</kbd> · <kbd>Ctrl+F</kbd>'],
+ ['View','<kbd>Ctrl+9</kbd> fit page · <kbd>Ctrl+8</kbd> fit content · <kbd>Ctrl+7</kbd> selection · <kbd>Ctrl+0</kbd> 100 % · <kbd>F3</kbd> object snap · <kbd>F7</kbd> grid snap · <kbd>F8</kbd> ortho · <kbd>F11</kbd>'],
+ ['Layout','<kbd>Ctrl+F1</kbd> ribbon · <kbd>Ctrl+B</kbd> left column · <kbd>Ctrl+J</kbd> Output · <kbd>Ctrl+1/2/3</kbd> navigation tabs · <kbd>Ctrl+Shift+F</kbd> focus · <kbd>Ctrl+Shift+1/2/3</kbd> workspace · <kbd>Ctrl+Tab</kbd> next document · <kbd>Ctrl+F4</kbd> close document'],
+ ['Commands','letters = command input · <kbd>Enter</kbd> repeat · <kbd>Esc</kbd> cancel · <kbd>Ctrl+Shift+P</kbd> palette · <kbd>F9</kbd> DRC · <kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> back / forward · <kbd>F1</kbd> help · <kbd>Alt</kbd> KeyTips']]);
+S.renderTable($('t-resp'), ['Window','Behaviour'], [
+ ['≥ 1920 × 1080','as SH-01'],['1366 × 768','left column 260 px; ribbon groups overflow from the right; status bar drops selection and snap fields'],
+ ['< 1280 px','left column starts collapsed; ribbon shows group buttons only; document tabs show numbers only'],['150–200 % scaling','logical sizes (SH-23)'],['two monitors','documents and the left column can float; layout remembered']]);
+})();
+</script>
+</body>
+</html>

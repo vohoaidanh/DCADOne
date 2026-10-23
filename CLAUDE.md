@@ -9,6 +9,8 @@ for automotive electrical schematics and wiring harness design.
 2. `docs/11-agent-guide.md` — **mandatory rules, conventions, definition of done.**
 3. `docs/10-implementation-plan.md` — work milestone by milestone, task by task (task ids like `M1-T7`).
 4. `docs/open-questions.md` — verification items (V1–V5) that belong to specific tasks.
+5. `docs/ui/README.md` — **UI specification** (HTML = layout, MD = behaviour) and `docs/ui/PLAN.md`, the only
+   build order for UI work (steps U0…U5 with gates; frozen steps change only through a CR in `docs/ui/decisions.md`).
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
 

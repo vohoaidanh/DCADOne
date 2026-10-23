@@ -1,3 +1,5 @@
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **U3.7** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md); old IDs (LY-, WS-, PN-, CMD-) are mapped in [README.md §5](../../README.md#5-id-scheme-and-old-ids).
+
 # 03 — Pages (sheets): create, types, numbering, navigator, page properties
 
 Current state (M5): `NEWSHEET` adds sheet *n+1* on A3 landscape; sheets have a number, title and

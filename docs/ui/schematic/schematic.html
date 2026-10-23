@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dcad Schematic Workspace — UI spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<link rel="stylesheet" href="../assets/spec.css">
+<script src="../assets/spec.js"></script>
+<script src="../shell/shell.data.js"></script>
+<script src="schematic.data.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">dcad UI specification · Schematic workspace · canonical for layout · behaviour in schematic.md</span>
+  <h1>Schematic workspace</h1>
+  <p class="lead">The Schematic workspace inside the shell: ribbon (Home, Insert, Wiring, Page, Devices, Check, View, Help), contextual tabs for wires, symbols and texts, the left column (Project · Design · Parts over Properties), the quick tool strip, the canvas with the on-canvas command input, Output and status bar. Every control shows its ID; the tables below list every item with its English and Vietnamese label, shortcut, plan step and behaviour.</p>
+  <div class="meta"><span>Spec: <a href="schematic.md">schematic.md</a> · <a href="items/">items/</a></span><span>Shell: <a href="../shell/shell.html">shell.html</a></span><span>Plan: <a href="../PLAN.md">PLAN.md</a> U2.5, U3.1–U3.11</span><span>Data: schematic.data.js</span></div>
+  <nav class="toc"><a href="#mock">Mockup</a><a href="#ribbon">Ribbon catalogue</a><a href="#left">Left column</a><a href="#props">Properties</a><a href="#tools">Tool options</a><a href="#ctx">Context menus</a><a href="#status">Status and documents</a><a href="#flows">Main flows</a></nav>
+</header>
+
+<section id="mock">
+  <div class="sec-head">
+    <span class="eyebrow">Mockup · 1920 × 1080 scaled</span>
+    <h2>The workspace</h2>
+    <p>Use the controls to change the selection, the running tool and the shell state. Click ribbon tabs; the contextual tab appears when a wire, symbol or text is selected. Hover a ribbon button to see its ID. Switch the label language to see the Vietnamese UI.</p>
+  </div>
+  <div class="controls">
+    <span>Selection <span class="seg" id="c-sel"><button data-v="none" aria-pressed="false">none</button><button data-v="wire" aria-pressed="true">wire 14</button><button data-v="symbol" aria-pressed="false">symbol K1</button><button data-v="text" aria-pressed="false">text</button><button data-v="multi" aria-pressed="false">several</button></span></span>
+    <span>Tool <span class="seg" id="c-tool"><button data-v="select" aria-pressed="true">Select</button><button data-v="wire" aria-pressed="false">Wire</button><button data-v="place" aria-pressed="false">Place device</button><button data-v="text" aria-pressed="false">Text</button></span></span>
+    <span>Labels <span class="seg" id="c-lang"><button data-v="en" aria-pressed="true">en</button><button data-v="vi" aria-pressed="false">vi</button></span></span>
+    <label><input type="checkbox" id="c-out"> Output open</label>
+    <label><input type="checkbox" id="c-rib"> Ribbon collapsed</label>
+    <label><input type="checkbox" id="c-left"> Left column collapsed</label>
+    <label><input type="checkbox" id="c-ctx"> Context menu</label>
+    <label><input type="checkbox" id="c-pal"> Palette</label>
+    <label><input type="checkbox" id="c-badges" checked> IDs</label>
+  </div>
+  <div class="stage">
+    <div class="app" id="app">
+      <div class="titlebar">
+        <span class="ms">cable</span><span class="logo">dcad</span>
+        <span class="qat"><span class="ms" title="SH-03 Save">save</span><span class="ms" title="SH-03 Undo">undo</span><span class="ms" title="SH-03 Redo">redo</span><span class="ms">expand_more</span></span>
+        <span class="wsw" id="wsw"></span>
+        <span class="ttl"><b>Headlamp*</b> — <span id="ttl-doc">2 · Lights</span></span>
+        <span class="tsearch"><span class="ms">search</span><span id="t-search">Search commands (Ctrl+Shift+P)</span></span>
+        <span class="wctl"><span>—</span><span>▢</span><span>✕</span></span>
+      </div>
+      <div class="rtabs" id="rtabs"></div>
+      <div class="ribbon" id="ribbon"></div>
+      <div class="body" id="body">
+        <aside class="side" id="left"><div id="nav"></div><div id="right"></div></aside>
+        <div class="center">
+          <div class="dtabs" id="dtabs"></div>
+          <div class="canvas" id="canvas"></div>
+        </div>
+        <div class="strip" id="strip"></div>
+      </div>
+      <div class="output" id="output"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+  <ol class="callouts" id="callouts"></ol>
+</section>
+
+<section id="ribbon">
+  <div class="sec-head">
+    <span class="eyebrow">Ribbon catalogue</span>
+    <h2>Every ribbon item</h2>
+    <p><b>Step</b> = the plan step that delivers the button and its behaviour; grey steps (M6, M9, Deferred) are shown disabled in the app with a tooltip. The View tab continues with the shared groups of the shell (<a href="../shell/shell.html#shared">shell.html</a>).</p>
+    <div class="legend"><span><span class="tag u2">U2.x</span> shell / M5 parity</span><span><span class="tag u3">U3.x</span> schematic steps</span><span><span class="tag u4">U4.x</span> harness steps</span><span><span class="tag later">M6 / M9 / Deferred</span> later</span></div>
+  </div>
+  <div class="tabpick" id="refpick"></div>
+  <div class="tbl-wrap"><table class="ref" id="t-ribbon"></table></div>
+</section>
+
+<section id="left">
+  <div class="sec-head"><span class="eyebrow">Left column</span><h2>Navigation tabs</h2>
+    <p>Top half of the left column (SH-08). Properties is the bottom half (SH-09).</p></div>
+  <div class="tbl-wrap"><table class="ref" id="t-nav"></table></div>
+  <div class="tbl-wrap"><table class="ref" id="t-strip"></table></div>
+</section>
+
+<section id="props">
+  <div class="sec-head"><span class="eyebrow">Properties</span><h2>Properties by object</h2>
+    <p>Each card is the panel for one kind of selection, with its step. Every field edit is one command; several items = one transaction; <code>(varies)</code> fields change nothing until edited.</p></div>
+  <div class="cols2" id="props-cards"></div>
+</section>
+
+<section id="tools">
+  <div class="sec-head"><span class="eyebrow">Tool options</span><h2>While a tool runs</h2></div>
+  <div class="cols2" id="tool-cards"></div>
+</section>
+
+<section id="ctx">
+  <div class="sec-head"><span class="eyebrow">Context menus</span><h2>Right-click menus</h2>
+    <p>Entries in order. An entry that names a ribbon ID is the same command and appears in that item's step.</p></div>
+  <div class="tbl-wrap"><table class="ref" id="t-ctx"></table></div>
+</section>
+
+<section id="status">
+  <div class="sec-head"><span class="eyebrow">Status bar and documents</span><h2>Fields and document kinds</h2></div>
+  <div class="tbl-wrap"><table class="ref" id="t-status"></table></div>
+  <div class="tbl-wrap"><table class="ref" id="t-docs"></table></div>
+</section>
+
+<section id="flows">
+  <div class="sec-head"><span class="eyebrow">Main flows</span><h2>Draw a wire · place a device · drag a part</h2>
+    <p>Full text in <a href="schematic.md#10-main-flows">schematic.md §10</a>.</p></div>
+  <div class="cols2">
+    <div class="box"><h3>Draw a wire · U3.4</h3><ol>
+      <li><kbd>W</kbd>: tool options show CSA, colour, number; free pins show open circles.</li>
+      <li>Click pin A; the Auto path follows the cursor.</li>
+      <li>Click paper = via point (Manual); <kbd>Backspace</kbd> removes; <kbd>Space</kbd> flips the first bend.</li>
+      <li>Click pin B = one transaction; a used pin asks Splice / Allow / Cancel.</li>
+      <li><kbd>O</kbd> off-sheet · <kbd>L</kbd> pin list · type <code>A10.X12.23</code>.</li>
+      <li>Tool stays active; <kbd>Esc</kbd> cancels, second <kbd>Esc</kbd> → Select.</li></ol></div>
+    <div class="box"><h3>Place a device · U3.2</h3><ol>
+      <li>Drag from the Design or Parts tab, or <code>PD K1 coil</code>.</li>
+      <li>Ghost snapped by its insertion point; <kbd>Space</kbd>/<kbd>R</kbd> rotate, <kbd>M</kbd> mirror, <kbd>Tab</kbd> variant.</li>
+      <li>Click places; from a part, a tag popup (<code>K2</code>) creates the device in the same undo step.</li>
+      <li>Never connects to wires it lands on (ADR 0001).</li></ol></div>
+    <div class="box"><h3>Drag a part · U3.3 / U3.4</h3><ol>
+      <li>Drag a symbol; grid snap, <kbd>Alt</kbd> = free.</li>
+      <li>Auto wires re-route live (dashed); Manual wires stretch first / last segment.</li>
+      <li>Release = one <code>MoveSheetItems</code>; <kbd>Esc</kbd> restores.</li></ol></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+const S = window.Spec, D = window.SCHEMATIC, SH = window.SHELL, $ = S.$;
+const viewTab = D.ribbon.find(t => t.id === 'view');
+const TABS = [...D.ribbon.filter(t => t.id !== 'view'), { ...viewTab, groups: [...viewTab.groups, ...SH.viewGroups] }, SH.helpTab];
+const CTX = { wire: D.ctxTabs.find(t => t.id === 'wiretools'), symbol: D.ctxTabs.find(t => t.id === 'symtools'), text: D.ctxTabs.find(t => t.id === 'texttools') };
+const byId = new Map(); [...TABS, ...D.ctxTabs].forEach(t => t.groups.forEach(g => g.items.forEach(i => byId.set(i.id, i))));
+let st = { sel: 'wire', tool: 'select', lang: 'en', tab: 'wiretools', file: false, nav: 'design' };
+
+function ctxTab(){ return CTX[st.sel] || null; }
+function renderRibbon(){
+  const ct = ctxTab();
+  if (!TABS.find(t => t.id === st.tab) && (!ct || ct.id !== st.tab)) st.tab = ct ? ct.id : 'home';
+  const pressed = ['SR-HOME-17','SR-HOME-18','SR-HOME-19','SR-VIEW-06','SR-VIEW-07','SR-VIEW-09','SR-VIEW-10','SH-VIEW-04'];
+  if (st.tool === 'select') pressed.push('SR-HOME-05'); if (st.tool === 'wire') pressed.push('SR-INS-05','SR-WIRE-01');
+  S.renderRibbon($('rtabs'), $('ribbon'), { tabs: TABS, ctx: ct ? [ct] : [], active: st.tab, lang: st.lang, collapsed: $('c-rib').checked, pressed, fileOn: st.file,
+    onTab: t => { if (t === '__file') st.file = !st.file; else if (t === '__collapse') $('c-rib').checked = !$('c-rib').checked; else { st.file = false; st.tab = t; } render(); } });
+}
+const TREES = {
+  project: [['f','folder_open','<b>Headlamp</b>',''],['f','folder_open','&nbsp;Schematic','4'],['','description','&nbsp;&nbsp;&nbsp;1 · Power distribution',''],['sel','description','&nbsp;&nbsp;&nbsp;2 · Lights','●'],['','description','&nbsp;&nbsp;&nbsp;3 · Signals',''],['','description','&nbsp;&nbsp;&nbsp;4 · Body ECU',''],['f','folder','&nbsp;Cover · Contents','2'],['f','folder_open','&nbsp;Tables','2'],['','table','&nbsp;&nbsp;&nbsp;Devices',''],['','table_view','&nbsp;&nbsp;&nbsp;Wires',''],['f muted','folder','&nbsp;Reports','M6']],
+  design: [['f','folder_open','Relays','2'],['sel','check_circle','&nbsp;&nbsp;K1 · Headlamp relay',''],['muted','subdirectory_arrow_right','&nbsp;&nbsp;&nbsp;&nbsp;coil · 2.3C',''],['muted','subdirectory_arrow_right','&nbsp;&nbsp;&nbsp;&nbsp;contact · 2.6B',''],['','check_circle','&nbsp;&nbsp;K2 · Fog relay',''],['f','folder','Fuses','4'],['f','folder_open','Loads','3'],['warnr','warning','&nbsp;&nbsp;E1 · Headlamp LH','1 open'],['','radio_button_unchecked','&nbsp;&nbsp;E3 · Number plate','○'],['f','folder','ECUs','1'],['f','folder','Splices','2'],['f','folder','Grounds','3']],
+  parts: [['f','folder_open','Relay','2'],['sel','inventory_2','&nbsp;&nbsp;relay-5p-iso280',''],['','inventory_2','&nbsp;&nbsp;relay-4p-micro',''],['f','folder','Fuse','6'],['f','folder','Switch','4'],['f','folder','Lamp','5'],['f','folder','Connector','12'],['f','folder','ECU','2'],['muted','category','Built-in','5']]
+};
+function renderLeft(){
+  const mini = $('c-left').checked;
+  $('body').className = 'body' + (mini ? ' leftmin' : '');
+  const left = $('left');
+  if (mini) { left.className = 'side mini'; left.innerHTML = '<span class="ms" title="Project">folder_open</span><span class="ms" title="Design">account_tree</span><span class="ms" title="Parts">local_library</span><span class="ms" title="Properties">tune</span>'; return; }
+  left.className = 'side'; if (!$('nav')) left.innerHTML = '<div id="nav"></div><div id="right"></div>';
+  const names = { project: ['Project','Dự án'], design: ['Design','Thiết kế'], parts: ['Parts','Linh kiện'] };
+  const tabs = Object.keys(names).map(k => `<span data-n="${k}" class="${k === st.nav ? 'on' : ''}">${names[k][st.lang === 'vi' ? 1 : 0]}</span>`).join('');
+  const sub = st.nav === 'design' ? `<div class="ph" style="font-weight:400;background:var(--surface)"><span class="tabs"><span class="on">Devices</span><span>Signals</span></span><span style="margin-left:auto;color:var(--ink-3);font-size:10.5px">by category ▾</span></div>` : '';
+  $('nav').innerHTML = `<div class="ph"><span class="tabs">${tabs}</span><span style="margin-left:auto" class="ms" title="Collapse column (Ctrl+B)">left_panel_close</span></div>${sub}<div class="filter"><span class="ms">${st.nav === 'parts' ? 'search' : 'filter_alt'}</span>${st.nav === 'parts' ? 'Search parts…' : 'Filter…'}</div><div class="tree" style="flex:1">${S.tree(TREES[st.nav])}</div>`;
+  $('nav').querySelectorAll('[data-n]').forEach(t => t.addEventListener('click', () => { st.nav = t.dataset.n; render(); }));
+  const pmap = { none: 'SC-PROP-01', wire: 'SC-PROP-03', symbol: 'SC-PROP-02', text: 'SC-PROP-07', multi: 'SC-PROP-09' };
+  const tmap = { wire: 'SC-TOOL-01', place: 'SC-TOOL-02', text: 'SC-TOOL-03' };
+  left.classList.toggle('pcollapsed', st.tool === 'select' && st.sel === 'none');
+  const P = st.tool !== 'select' ? D.tools.find(t => t.id === tmap[st.tool]) : D.props.find(p => p.id === pmap[st.sel]);
+  S.renderProps($('right'), P, st.tool !== 'select' ? 'Tool' : 'Props', st.lang);
+}
+function renderStrip(){
+  $('strip').innerHTML = D.toolStrip.map(id => {
+    if (id === '-') return '<span class="tool sep"></span>';
+    const it = byId.get(id); const on = (id === 'SR-HOME-05' && st.tool === 'select') || (id === 'SR-INS-05' && st.tool === 'wire') || (id === 'SR-INS-01' && st.tool === 'place') || (id === 'SR-INS-10' && st.tool === 'text');
+    return `<span class="tool${on ? ' on' : ''}" title="${id} · ${it.en}${it.key ? ' — ' + it.key : ''}"><span class="ms">${it.icon}</span></span>`;
+  }).join('');
+}
+function sheetSvg(){
+  const W = 800, H = 460, cols = 8, rows = 6;
+  let s = `<svg class="sheet" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" font-family="IBM Plex Mono, monospace"><rect width="${W}" height="${H}" fill="var(--paper)" stroke="var(--line)"/><rect x="16" y="16" width="${W-32}" height="${H-32}" fill="none" stroke="var(--sym)" stroke-width="1.2"/>`;
+  for (let i = 0; i < cols; i++) { const x = 16 + i * (W-32) / cols; s += `<text x="${x + (W-32)/cols/2}" y="12" font-size="9" fill="var(--ink-3)" text-anchor="middle">${i+1}</text><line x1="${x}" y1="16" x2="${x}" y2="22" stroke="var(--sym)"/>`; }
+  for (let j = 0; j < rows; j++) { const y = 16 + j * (H-32) / rows; s += `<text x="8" y="${y + (H-32)/rows/2 + 3}" font-size="9" fill="var(--ink-3)" text-anchor="middle">${'ABCDEF'[j]}</text><line x1="16" y1="${y}" x2="22" y2="${y}" stroke="var(--sym)"/>`; }
+  for (let x = 40; x < W-30; x += 20) for (let y = 40; y < H-30; y += 20) s += `<circle cx="${x}" cy="${y}" r=".7" fill="var(--grid)"/>`;
+  const sym = 'stroke="var(--sym)" stroke-width="1.3" fill="none"', w = 'stroke="var(--wire)" stroke-width="1.4" fill="none"';
+  const t = (x, y, txt, a = 'start', c = 'var(--sym)', sz = 9) => `<text x="${x}" y="${y}" font-size="${sz}" fill="${c}" text-anchor="${a}">${txt}</text>`;
+  s += `<line x1="80" y1="120" x2="80" y2="150" ${sym}/><line x1="66" y1="150" x2="94" y2="150" ${sym}/><line x1="72" y1="158" x2="88" y2="158" ${sym} stroke-width="2.4"/><line x1="80" y1="158" x2="80" y2="300" ${sym}/>` + t(100,156,'G1') + t(100,167,'12 V','start','var(--ink-3)',8);
+  s += `<line x1="66" y1="300" x2="94" y2="300" ${sym}/><line x1="71" y1="305" x2="89" y2="305" ${sym}/><line x1="76" y1="310" x2="84" y2="310" ${sym}/>` + t(100,318,'GP1');
+  s += `<polyline points="80,120 80,90 200,90" ${w}/>` + t(110,84,'1 · 4.0 RD','start','var(--wire)',8);
+  s += `<rect x="200" y="82" width="40" height="16" ${sym}/><line x1="200" y1="90" x2="240" y2="90" ${sym}/>` + t(220,76,'F1 15 A','middle');
+  s += `<polyline points="240,90 320,90" ${w}/>` + t(252,104,'2 · 1.5 RD','start','var(--wire)',8);
+  s += `<line x1="320" y1="90" x2="350" y2="76" ${sym}/><line x1="352" y1="90" x2="370" y2="90" ${sym}/>` + t(335,110,'S1','middle');
+  s += `<polyline points="370,90 440,90 440,140" ${w}/>` + t(446,118,'3 · 0.5 GN','start','var(--wire)',8);
+  if (st.sel === 'symbol' || st.sel === 'multi') s += `<rect x="419" y="134" width="42" height="52" fill="none" stroke="var(--accent)" stroke-width="3" opacity=".35" rx="2"/>`;
+  s += `<rect x="425" y="140" width="30" height="40" ${sym}/><line x1="425" y1="180" x2="455" y2="140" ${sym}/><line x1="440" y1="180" x2="440" y2="300" ${w}/>` + t(462,160,'K1') + t(462,171,'85/86','start','var(--ink-3)',8) + t(462,182,'↘ 2.6B','start','var(--accent)',8);
+  s += `<polyline points="440,300 80,300" ${w}/>` + t(240,294,'4 · 0.5 BK','start','var(--wire)',8);
+  s += `<polyline points="240,90 240,60 600,60 600,150" ${w}/>` + t(420,54,'5 · 1.5 RD','start','var(--wire)',8);
+  s += `<line x1="600" y1="150" x2="600" y2="168" ${sym}/><line x1="600" y1="168" x2="616" y2="190" ${sym}/><line x1="600" y1="196" x2="600" y2="214" ${sym}/>` + t(624,180,'K1') + t(624,191,'30/87','start','var(--ink-3)',8) + t(624,202,'↖ 2.3C','start','var(--accent)',8);
+  if (st.sel === 'wire' || st.sel === 'multi') s += `<polyline points="600,214 600,250" stroke="var(--accent)" stroke-width="5" opacity=".35" fill="none"/><rect x="597" y="229" width="6" height="6" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.2"/>`;
+  s += `<polyline points="600,214 600,250" ${w}/>` + t(606,236,'14 · 1.5 RD/YE','start','var(--wire)',8);
+  s += `<circle cx="600" cy="266" r="16" ${sym}/><line x1="589" y1="255" x2="611" y2="277" ${sym}/><line x1="611" y1="255" x2="589" y2="277" ${sym}/>` + t(624,262,'E1') + t(624,273,'55 W','start','var(--ink-3)',8);
+  s += `<polyline points="600,282 600,330 716,330" ${w}/><path d="M716 325 l8 5 -8 5" ${sym}/>` + t(728,333,'3.1A','start','var(--accent)',8);
+  s += `<circle cx="455" cy="140" r="3" fill="none" stroke="var(--err)" stroke-width="1.2"/>`;
+  if (st.sel === 'text') s += `<rect x="96" y="372" width="170" height="20" fill="none" stroke="var(--accent)" stroke-dasharray="3 2"/>`;
+  s += t(100,386,'Headlamp circuit — note','start','var(--sym)',11);
+  if (st.tool === 'wire') s += `<polyline points="440,300 520,300 520,380 640,380" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 3" fill="none"/><circle cx="440" cy="300" r="4" fill="none" stroke="var(--accent)" stroke-width="1.5"/>`;
+  if (st.tool === 'place') s += `<g opacity=".55"><rect x="300" y="250" width="30" height="40" stroke="var(--accent)" stroke-width="1.3" fill="none"/><line x1="300" y1="290" x2="330" y2="250" stroke="var(--accent)" stroke-width="1.2"/></g>` + t(336,272,'K2','start','var(--accent)',9);
+  s += `<rect x="${W-276}" y="${H-86}" width="260" height="70" ${sym} stroke-width="1"/><line x1="${W-276}" y1="${H-62}" x2="${W-16}" y2="${H-62}" ${sym} stroke-width=".8"/><line x1="${W-146}" y1="${H-62}" x2="${W-146}" y2="${H-16}" ${sym} stroke-width=".8"/>`;
+  s += t(W-268,H-70,'Headlamp circuit · Lights','start','var(--sym)',10) + t(W-268,H-46,'Project HL-2026-07','start','var(--ink-2)',8) + t(W-268,H-34,'Drawn: (designer)','start','var(--ink-2)',8) + t(W-268,H-22,'Rev B · 2026-10-23','start','var(--ink-2)',8) + t(W-138,H-46,'Page 2 / 5','start','var(--ink-2)',8) + t(W-138,H-34,'A3 · 1:1','start','var(--ink-2)',8) + t(W-138,H-22,'dcad','start','var(--ink-2)',8);
+  return s + '</svg>';
+}
+function renderCanvas(){
+  let h = sheetSvg();
+  if (st.tool === 'wire') h += `<div class="dyn" style="left:46%;top:78%"><b>WIRE</b> · pick end pin · <b>1.5 mm² · RD</b> <span class="opt">· Space bend · Bksp via · O off-sheet · L list</span></div>`;
+  else if (st.tool === 'place') h += `<div class="dyn" style="left:44%;top:62%"><b>PD</b> K2 coil · click to place <span class="opt">· R rotate · M mirror · Tab variant</span></div>`;
+  else if (st.tool === 'text') h += `<div class="dyn" style="left:20%;top:70%"><b>TEXT</b> · click to place · <b>2.5 mm · Left</b></div>`;
+  else h += `<div class="dyn" style="left:58%;top:22%">w<span class="opt">▏</span><div class="ac"><span class="on">WIRE · W — draw a wire</span><span>WIREDEFAULTS — CSA / colour</span></div></div>`;
+  h += `<div class="toast">✓ Wire 14 added · K1.X1.87 → E1.X1.1</div>`;
+  if ($('c-ctx').checked) {
+    const m = st.sel === 'symbol' ? D.ctx.find(c => c.id === 'SC-CTX-02') : st.sel === 'wire' ? D.ctx.find(c => c.id === 'SC-CTX-03') : D.ctx.find(c => c.id === 'SC-CTX-01');
+    h += `<div class="ctxmenu" style="left:52%;top:30%" title="${m.id}">${m.entries.map(e => { const it = byId.get(e); return `<div><span>${S.esc(it ? S.label(it, st.lang) : e)}</span><kbd>${it && it.key ? S.esc(it.key) : ''}</kbd></div>`; }).join('')}</div>`;
+  }
+  $('canvas').innerHTML = h;
+}
+function renderOverlays(){
+  document.querySelectorAll('.overlay,.palette').forEach(e => e.remove());
+  if (st.file) {
+    const o = document.createElement('div'); o.className = 'overlay backstage';
+    o.innerHTML = `<nav>${SH.backstage.map((b, i) => b === '-' ? '<hr>' : `<span class="${i === 0 ? 'on' : ''}" title="${b.id} · ${b.step}"><span class="ms">${b.icon}</span>${S.label(b, st.lang)}</span>`).join('')}</nav><div class="bs"><h3>Info · Headlamp</h3><div class="props" style="max-width:560px">${[['Project','Headlamp'],['Number','HL-2026-07'],['Customer','(customer)'],['Vehicle','(vehicle)'],['Revision','B · 2026-10-23'],['Pages','5'],['Devices','23 (2 not placed)'],['Wires','16'],['Folder','D:\\projects\\headlamp.dcad'],['Autosave','every 5 min · 10:40']].map(([a,b]) => `<div class="prow"><span>${a}</span><span>${b}</span></div>`).join('')}</div><p style="font-size:12px;color:var(--ink-3)">SH-FILE-01 · example data · Esc returns</p></div>`;
+    $('app').appendChild(o);
+  }
+  if ($('c-pal').checked) {
+    const p = document.createElement('div'); p.className = 'palette';
+    p.innerHTML = `<div class="in"><span class="ms">search</span>new pa</div>${[['New page','Ctrl+T','Schematic'],['Page properties','Ctrl+L','Schematic'],['New harness','HN','Harness'],['Paste','Ctrl+V','Schematic']].map((r, i) => `<div class="r${i === 0 ? ' on' : ''}"><span>${r[0]}</span><small>${r[1]}</small><small>${r[2]}</small></div>`).join('')}`;
+    $('app').appendChild(p);
+  }
+}
+function renderOutput(){
+  const open = $('c-out').checked; const tabs = SH.outputTabs.map(([en, vi], i) => `<span class="${i === 0 ? 'on' : ''}">${st.lang === 'vi' ? vi : en}${en === 'DRC' ? ' (3)' : ''}</span>`).join('');
+  $('output').className = 'output' + (open ? '' : ' min');
+  $('output').innerHTML = `<div class="oh">${tabs}${open ? '' : '<span class="last">✓ Wire 14 added · K1.X1.87 → E1.X1.1 · ⚠ 3</span>'}<span class="x">📌 ${open ? '▾' : '▴'}</span></div>
+   <div class="ob"><div class="i">10:41:52  Project opened · 5 pages, 23 devices, 16 wires</div><div class="i">10:42:10  NEWDEVICE  <u>K2</u> relay-5p-iso280</div><div class="w">10:43:02  DRC  3 issues (stale)</div><div class="e">10:43:02  CONN001  <u>K1.X1.86</u> · pin has no wire · page 2 · 3C</div><div class="ok">10:44:31  WIRE  <u>wire 14</u> added · K1.X1.87 → E1.X1.1</div></div>`;
+}
+function renderStatus(){
+  const prompt = { select: 'Ready', wire: 'WIRE · pick end pin', place: 'PD · click to place', text: 'TEXT · click' }[st.tool];
+  $('status').innerHTML = `<span><span class="dot"></span>${prompt}</span>${st.tool === 'wire' ? '<span title="SC-STAT-02">⌖ pin E1.X1.1</span><span title="SC-STAT-04">L 35.0 mm</span>' : ''}<span>X 312.5  Y 148.0 mm</span><span>Grid 2.5 mm</span><span class="lit">GRID SNAP ORTHO</span><span>${{ none: 0, multi: 5 }[st.sel] ?? 1} selected</span><span title="SC-STAT-01">Page 2/5 · A3</span><span>125 %</span><span class="push warn">⚠ DRC 3</span><span>● Unsaved</span><span style="border:0">${st.lang.toUpperCase()}</span>`;
+}
+function renderChrome(){
+  $('wsw').innerHTML = SH.workspaces.map(([en, vi], i) => `<span class="${i === 0 ? 'on' : i === 2 ? 'off' : ''}">${st.lang === 'vi' ? vi : en}</span>`).join('');
+  $('t-search').textContent = st.lang === 'vi' ? 'Tìm lệnh (Ctrl+Shift+P)' : 'Search commands (Ctrl+Shift+P)';
+  $('dtabs').innerHTML = [['description','1 · Power'],['description','2 · Lights',1],['description','3 · Signals'],['table','Wires']].map(([ic, l, on]) => `<span class="dtab${on ? ' on' : ''}"><span class="ms">${ic}</span>${l}${on ? ' <span class="ms">close</span>' : ''}</span>`).join('') + '<span class="more">▾</span>';
+}
+const CALLOUTS = [
+ { id:'SH-02', t:'Title bar', d:'Quick Access (SH-03), workspace selector (SH-04), project — document, command search.', x:.02, y:.02 },
+ { id:'SH-05', t:'Ribbon', d:'Tabs Home · Insert · Wiring · Page · Devices · Check · View · Help; contextual tab in purple (SH-06).', x:.30, y:.06 },
+ { id:'SR-*', t:'Ribbon body', d:'Large / small / combo / toggle items; hover shows the ID.', x:.42, y:.13 },
+ { id:'SC-NAV', t:'Navigation tabs', d:'Project · Design (Devices | Signals) · Parts.', x:.13, y:.27 },
+ { id:'SH-09', t:'Properties', d:'SC-PROP-* by selection; SC-TOOL-* while a tool runs; collapses when nothing is selected.', x:.13, y:.66 },
+ { id:'SH-14', t:'Command input', d:'Typing on the canvas opens it with autocomplete; shows the prompt and main tool options.', x:.62, y:.30 },
+ { id:'SH-16', t:'Toast', d:'Success feedback, 3 s.', x:.30, y:.80 },
+ { id:'SH-11', t:'Tool strip', d:'Schematic page tools (toolstrip list).', x:.983, y:.40 },
+ { id:'SH-12', t:'Output', d:'Collapsed by default; opens on DRC / errors / Find.', x:.30, y:.93 },
+ { id:'SH-13', t:'Status bar', d:'Prompt, snap target (SC-STAT-02), X/Y, grid, toggles, selection, page (SC-STAT-01), zoom, DRC, save, language.', x:.62, y:.975 }
+];
+function render(){ renderChrome(); renderRibbon(); renderLeft(); renderStrip(); renderCanvas(); renderOutput(); renderStatus(); renderOverlays(); S.badges($('app'), CALLOUTS); }
+S.seg('c-sel', v => { st.sel = v; if (CTX[v]) st.tab = CTX[v].id; render(); });
+S.seg('c-tool', v => { st.tool = v; render(); });
+S.seg('c-lang', v => { st.lang = v; render(); });
+['c-out','c-rib','c-left','c-ctx','c-pal'].forEach(id => $(id).addEventListener('change', render));
+$('c-badges').addEventListener('change', e => $('app').classList.toggle('badges-off', !e.target.checked));
+S.callouts($('callouts'), CALLOUTS);
+render();
+
+/* catalogues */
+S.renderCatalog($('refpick'), $('t-ribbon'), [...TABS, ...D.ctxTabs], 'home');
+S.renderTable($('t-nav'), ['ID','Tab (en)','vi','Step','Content and behaviour'], S.listRows(D.nav, ['id','en','vi','step', o => S.esc(o.does) + ` <span class="mono" style="color:var(--ink-3)">[${S.esc(o.spec)}]</span>`]));
+S.renderTable($('t-strip'), ['Tool strip (schematic page)', 'Item', 'Key', 'Step'], D.toolStrip.filter(i => i !== '-').map(id => { const it = byId.get(id); return [id, `<span class="ms">${it.icon}</span>${S.esc(it.en)} · ${S.esc(it.vi)}`, it.key ? `<kbd>${S.esc(it.key)}</kbd>` : '', S.stepTag(it.step)]; }));
+const card = p => `<div class="box"><h3>${p.id} · ${S.esc(p.en)} <small style="font-weight:400;color:var(--ink-3)">${S.esc(p.vi)}</small> ${S.stepTag(p.step)}</h3><div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px" class="cardpanel"></div></div>`;
+$('props-cards').innerHTML = D.props.map(card).join('');
+$('props-cards').querySelectorAll('.cardpanel').forEach((el, i) => S.renderProps(el, D.props[i]));
+$('tool-cards').innerHTML = D.tools.map(card).join('');
+$('tool-cards').querySelectorAll('.cardpanel').forEach((el, i) => S.renderProps(el, D.tools[i], 'Tool'));
+S.renderTable($('t-ctx'), ['ID','Target','Step','Entries in order'], D.ctx.map(c => [c.id, `${S.esc(c.en)} · ${S.esc(c.vi)}`, S.stepTag(c.step), c.entries.map(e => byId.has(e) ? `${S.esc(byId.get(e).en)} <span class="mono" style="color:var(--ink-3)">${e}</span>` : S.esc(e)).join(' · ')]));
+S.renderTable($('t-status'), ['ID','Status field','vi','Example','Step','Behaviour'], D.status.map(o => [o.id, S.esc(o.en), S.esc(o.vi), `<code>${S.esc(o.example)}</code>`, S.stepTag(o.step), S.esc(o.does)]));
+S.renderTable($('t-docs'), ['ID','Document kind','vi','Step','Behaviour'], D.docs.map(o => [o.id, `<span class="ms">${o.icon}</span>${S.esc(o.en)}`, S.esc(o.vi), S.stepTag(o.step), S.esc(o.does)]));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+# Acceptance run sheet
+
+The owner runs the checks of a step at its gate ([PLAN.md](PLAN.md)). Screenshots of **our own app** go to
+`docs/ui/shots/<step>/<ID>.png` and are compared side by side with the HTML mockup of the same state.
+Legend: ☐ not checked · ✅ OK · ❌ not OK (see notes) · ⏭ deferred by decision.
+
+A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.md) and are frozen.
+
+## U1 — Core and format v2
+
+| Step | Check | Result | Notes |
+|---|---|---|---|
+| U1.1 | Selecting from the DRC panel still zooms to the item (EntityRef v2 in use) | ☐ | |
+| U1.2…U1.5 | Model tests green; validator rejects a Formboard sheet without harness | ☐ | |
+| U1.6 | `samples/headlamp.dcad` (v1) opens, saves as v2, reopens identical; wires look unchanged (Manual) | ☐ | |
+| U1.7 | Command tests green (one test file per new command) | ☐ | |
+| U1 gate | The M5 app works unchanged on a v2 project (headlamp scenario test passes) | ☐ | |
+
+## U2 — Contracts and shell (compare with [shell/shell.html](shell/shell.html))
+
+| Item | Check | Result | Notes |
+|---|---|---|---|
+| SH-01 | Drawing area ≥ 80 % of the width at 1920 × 1080; regions as in the mockup | ☐ | |
+| SH-02 | Drag the window by the title bar; snap layouts; `*` after an edit | ☐ | |
+| SH-03 | Quick Access save / undo / redo; add a command via ▾ | ☐ | |
+| SH-04 | Workspace selector; Ctrl+Shift+1/2 | ☐ | |
+| SH-05 | Ribbon tabs, groups, sizes; tooltips with shortcut; Ctrl+F1 collapse; KeyTips; overflow at 1366 px | ☐ | |
+| SH-06 | Contextual tab appears / disappears with the selection | ☐ | |
+| SH-07 | File backstage opens and closes with Esc | ☐ | |
+| SH-08 | Left column tabs, splitter, Ctrl+B collapse, slide-in, pin | ☐ | |
+| SH-09 | Properties header, sections, (varies), shrink when nothing selected, Tool tab while a tool runs | ☐ | |
+| SH-10 | Document tabs: icon, close, reorder, overflow, Ctrl+Tab | ☐ | |
+| SH-11 | Tool strip shows the active tool; hidden for grids | ☐ | |
+| SH-12 | Output collapsed line, opens on DRC, links select + zoom, pin | ☐ | |
+| SH-13 | Status fields react (coordinates, prompt, DRC badge, save state) | ☐ | |
+| SH-14 | Type `w` on the canvas, autocomplete, Enter, prompt follows the cursor, Esc twice | ☐ | |
+| SH-15 | Ctrl+Shift+P finds "new page" in en and "trang mới" in vi | ☐ | |
+| SH-16 | Success toast fades; error toast stays and opens Output | ☐ | |
+| SH-17 | Help ▸ Keyboard shortcuts lists the map; Esc returns focus to the canvas | ☐ | |
+| SH-18 | Restart: layout restored; Reset layout; focus mode; F11 | ☐ | |
+| SH-19…SH-21 | Welcome page; dialog conventions; settings dialog reset | ☐ | |
+| SH-22, SH-23 | Light / dark screenshots approved; sharp at 150 % | ☐ | |
+| SH-24 | Opening a schematic page from Harness switches workspace; selection survives | ☐ | |
+| SH-25 | `SP` resolves per workspace; duplicate alias in one scope is rejected | ☐ | |
+| SH-26 | Sample plugin: ribbon group, left tab, Output tab, document | ☐ | |
+| SH-27 | 1366 × 768 behaviour as specified | ☐ | |
+| SH-28 | Right-click selects first; Properties… last before Delete | ☐ | |
+| SH-29 | History tab: click a step = undo to it | ☐ | |
+| U2.5 | Headlamp scenario (draw, save, reopen, DRC) through the new shell, behaviour as in M5 | ☐ | |
+
+## U3 — Schematic workspace (compare with [schematic/schematic.html](schematic/schematic.html))
+
+| Step | Items | Check | Result | Notes |
+|---|---|---|---|---|
+| U3.1 | VS-01…VS-10 | Sample sheet in light and dark; Vietnamese text renders; lines crisp 25–800 %; text sizes | ☐ | |
+| U3.1 | CV-01…CV-11, CV-13, CV-14, TB-14 | Zoom at cursor; fit commands; four pan methods; grid never fog; snap priority, Alt = free; cursors; coordinates; LOD; hover; tooltips; paper shading; view per page | ☐ | |
+| U3.2 | SY-01…SY-05 | Drawing standard approved; pins visible and easy to hit; thin contacts clickable; upright texts in 8 orientations | ☐ | |
+| U3.2 | SY-06…SY-11 | Symbol sheets per family approved (power, switching, loads, connection, electronics) | ☐ | |
+| U3.2 | SY-12…SY-22, SC-NAV-03 | Tag drag survives save / reopen; pin numbers toggle; relay contact image; placement preview with Tab; drag from Design / Parts tabs; repeat placement; status icons; Change part with pin map | ☐ | |
+| U3.3 | SE-01…SE-06 | Click / Shift / Ctrl; window vs crossing; drag = one undo; Alt-drag; Shift-drag constrained; nudge merged | ☐ | |
+| U3.4 | WR-01…WR-04 | Routing spec reviewed; 16-case test sheet; old projects unchanged; reshaped wire keeps its shape | ☐ | |
+| U3.4 | WR-06…WR-20, WR-23 | 5 wires in a row; drag from pin; relay drag with live wires; segment and end handles; Ctrl+K; bends; splice dot; numbers on wires; colours; highlight; wire dialog; apply to net; off-sheet arrows | ☐ | |
+| U3.5 | SE-07…SE-14, SE-16…SE-20 | Group rotate; mirror; Del vs Shift+Del; copy / paste twice; paste multiple; duplicate; align; select same; lock; undo descriptions; find / replace; context menus; multi-edit | ☐ | |
+| U3.6 | TX-01…TX-07, TX-09, TX-10 | Edit in place; text styles; move / rotate; labels follow wires; lines, rectangles, ellipses, polylines; image asset survives save; variables; "Đèn pha trái" | ☐ | |
+| U3.7 | PG-*, TB-*, PR-* | New page incl. Create & next; page kinds; page properties; Project tab drag reorder; duplicate / delete / renumber / go to; cover and contents; templates, frame, zones, title block, variables, revisions, logo; new project wizard; project properties; locations; colours | ☐ | |
+| U3.8 | XR-01…XR-08 | Format switch; arrow flags; unresolved `?`; jump and back; show all locations; live update | ☐ | |
+| U3.9 | SC-NAV-02, SC-NAV-04 | Design tab grouping, filters, Signals sub-tab; live preview in Properties | ☐ | |
+| U3.10 | DL-*, ST-*, SR-CHECK-02…06 | Device / wire / page / project dialogs; settings pages; DRC rules; markers; open pins / unplaced / dangling filters | ☐ | |
+
+### U3.11 Final scenario (M5b sign-off)
+
+1. New project from the *Automotive basic* template.
+2. Create the headlamp devices from the Parts tab by drag-and-drop.
+3. Draw the circuit on 2 pages with the wire tool and drag-from-pin; move parts freely; wires follow.
+4. Reshape two wires, reset one.
+5. Cross-sheet wire from K1.87 to SP1; jump between the two ends.
+6. Fill the title block (project and page fields, logo); add a revision.
+7. Run DRC; fix the issues from the Output panel.
+8. Switch the UI to Vietnamese; every visible label is translated.
+9. Save, close, reopen: everything identical (positions, text offsets, routing modes, layout).
+
+Owner sign-off: ☐  Date: ______  Notes: ______
+
+## U4 — Harness workspace (compare with [harness/harness.html](harness/harness.html), [harness/formboard.html](harness/formboard.html))
+
+| Step | Check | Result | Notes |
+|---|---|---|---|
+| U4.1 | Harness workspace, documents in the Project tab, Active harness selector, Objects tree, Parts tab | ☐ | |
+| U4.2 | Wizard on the sample yields W1 / W2 + rules in one undo step; Assignment grid edits; cross-harness fix wizard | ☐ | |
+| U4.3 | Draw segments with typed lengths; branch; place connectors from Unplaced; splice / clip / ground nodes; scale to length; draft topology | ☐ | |
+| U4.4 | Route all / via; lengths and Ø update at once on a length change; Calculation tab; status fields | ☐ | |
+| U4.5 | Connector table: missing red, auto-filled green, plugs; Auto-fill; part picker shows only compatible parts | ☐ | |
+| U4.6 | Protections with offsets, clip / grommet parts | ☐ | |
+| U4.7 | Harness DRC; each finding zooms to its object | ☐ | |
+| U4.8 | Formboard matches formboard.html: artwork, tables (3 templates), labels, splices, bends, profiles, B&W print, tiling, SVG / PDF export | ☐ | |
+| U4.9 | Cut list, splice sheet, test table, wire markers, connector charts, BOM; print language Vietnamese with UI English | ☐ | |
+| U4.10 | Colour by harness; split with schematic + cross-probing; Changes tab after editing the schematic; split / merge / inline connector undo exactly | ☐ | |
+| U4.11 | Sample bus harness: wire list, connector charts, BOM, cut list, splice sheet, test table, formboard PDF (1:1 tiled and dimensioned) correct | ☐ | |

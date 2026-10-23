@@ -1,0 +1,105 @@
+# UI decisions, open questions, change requests
+
+Every decision that shapes the UI specification is listed here once. **Frozen** decisions are not
+re-discussed; changing one needs a change request (§4). **Proposed** decisions are the owner's to confirm at
+the gate named in the table; until then agents treat them as the default but do not start work that depends
+on them.
+
+## 1. Decisions
+
+### 1.1 Workbench and layout (Frozen 2026-10-23)
+
+| ID | Decision | Was | Affects |
+|---|---|---|---|
+| D-01 | One application shell and one project model. A **workspace selector** (Schematic · Harness · Layout; Layout = M13 plugin; Library later) changes the ribbon, the left-column tabs and the quick tool strip, never the data. | W-1 | SH-04, REP-10 |
+| D-02 | Document tabs and workspace are linked: activating a tab of another domain switches the workspace; shared tables (Devices, Wires, DRC) keep the current one. The selection is kept across workspaces (cross-probing). | W-1 | SH-24 |
+| D-03 | Command aliases are **scoped per workspace** (`SP` = splice on a wire in Schematic, splice node in Harness). `CommandRegistry` resolves (workspace, alias), then the global scope. | W-2 | SH-25 |
+| D-04 | Look inspired by Siemens Capital: navy title bar with Quick Access, ribbon with tabs, contextual tabs and a File backstage. Only public UI ideas are used; no code, icons, symbols, screenshots or trademarked feature names of any product. | — | SH-02…SH-07 |
+| D-05 | The **ribbon replaces the drop-down menus**. It is a dcad control built on Avalonia primitives (no new dependency) and is defined **as data** (tabs, groups, buttons referencing command ids). | S-1 | SH-05, REP-12 |
+| D-06 | Output panel docked at the bottom, **collapsed to one 26 px line by default**; it opens by itself on DRC runs, errors and Find results. | S-2 | SH-12 |
+| D-07 | A 38 px **quick tool strip** stays at the right edge next to the ribbon. | S-3 | SH-11 |
+| D-08 | The Schematic Design tab has a **Signals** sub-tab (derived nets), built in the Schematic steps. | S-4 | SC-NAV-02 |
+| D-09 | **All panels in one left column**: navigation tabs on top (Project · Design or Harness · Parts), Properties / Tool options below (default split 45 / 55, Properties collapses when nothing is selected). The right side keeps only the tool strip. | K-1 | SH-08, SH-09 |
+| D-10 | Commands are typed **on the drawing** (floating input near the cursor) — no command panel. The command palette (Ctrl+Shift+P) finds every command. | LY-09 | SH-14, SH-15 |
+| D-11 | Connector / device **artwork is drawn by the project** (own SVG files imported into dcad primitives). No SVG library outside MIT / Apache-2.0 / BSD / MPL-2.0 (svg-net and packages built on it are MS-PL). | F-1 | FB-04, CORE-B4 |
+| D-12 | Formboard default style: **annotated** (not to scale, lengths written); 1:1 dimensioned is an option. | F-2 | FB-07 |
+| D-13 | Connector table default template: "Standard" (Cav, No., Part Number, CSA, Color, Type, Terminal, swatch) on formboards; "Full" on connector charts (M7b). | F-3 | FB-02 |
+| D-14 | dcad ships its own generic connector artwork set (2, 3, 4, 6, 8, 12 cavities; round / rectangular). | F-4 | FB-05 |
+| D-15 | Harness ribbon keeps the **Workflow** tab (10 ordered steps with ✓). | H-1 | HR-WF-* |
+| D-16 | Harness lengths and bundle diameters are **recalculated automatically** (derived data, no Calculate button). If one recalculation takes > 50 ms, it runs in the background and the status bar shows "Calculating…". | H-2 | HC-CALC-01 |
+| D-17 | The Harness **Changes** tab and **Split with schematic** are built in the last harness step (U4.10). | H-3, H-4 | HC-NAV-03, HC-VIEW-02 |
+
+### 1.2 Drawing behaviour (Frozen 2026-10-22, from the M5b plan)
+
+| ID | Decision | Was |
+|---|---|---|
+| D-20 | Grid 2.5 mm display and snap; library symbol pins on a 5 mm pitch. | D1 |
+| D-21 | Hold **Alt** while dragging = no snap. | D2 |
+| D-22 | Right mouse button = context menu; Esc cancels the active command. | D3 |
+| D-23 | Device tag shown as `K1` by default; `-K1` and `+location-K1` are project options. | D4 |
+| D-24 | Cross-reference format `2.3B` (page.column+row) by default; `/2.3` and `2/3B` are project options. | D5 |
+| D-25 | Router obstacle avoidance (WR-05) is **Deferred** until after U3. | D6 |
+| D-26 | Rotate = **Space** and **R**; mirror = **M** while placing / dragging, `MI` command otherwise. | D7 |
+| D-27 | A wire always connects two pins (ADR 0001): no dangling wire ends (WR-24 not supported). | WR-24 |
+| D-28 | No persisted Z-order (SE-15 dropped): drawing order is fixed by layer — sheet graphics, wires, symbols, texts / labels, adorners. | X3 |
+
+### 1.3 Model and architecture (Proposed — owner confirms at gate U0.1, then ADRs at U0.2)
+
+| ID | Proposal | Was | Default if confirmed |
+|---|---|---|---|
+| D-30 | Part artwork stays compact: keep `Part.Symbols`, `Housing.FaceOutline`, `Mechanical`; add only `Part.Artwork` keyed by view kind for new drawing kinds. | K-2 | CORE-B2 |
+| D-31 | One identity type for everything selectable: `EntityRef(string Kind, Guid Id, string? Sub)`; also the DRC subject format and plugin entities. | K-3 | CORE-E1 |
+| D-32 | **One** file format bump to v2 containing every model change of [core-changes.md](core-changes.md) (P0, P1 and the small P2 ones), released once; no v3 for these. | K-4 | U1 |
+| D-33 | Three ADRs: 0016 Workspace modules and entity identity; 0017 Drawing presentation model and format v2; 0018 Symbol library and part artwork. | K-5 | U0.2 |
+| D-34 | Separate **symbol library** with pin mapping in parts (`Part.SymbolMaps`), done before the Schematic steps. | R-1 | CORE-B1 |
+| D-35 | `PartCategory` becomes a namespaced string value type with the current values as constants. | R-2 | CORE-B5 |
+| D-36 | Schematic and Harness are **built-in modules** written only against `Dcad.Sdk` contracts (like a plugin), starting in U2.5. | R-3 | REP-10…REP-15 |
+| D-37 | `Sheet.Kind` includes `Overview`; the overview block generator is Deferred (after U3). | R-4 | CORE-A3 |
+| D-38 | Images and the original SVG of artwork are stored as project **assets** (`assets/<sha256>.<ext>`), not in `ext/`. | B6 | CORE-B6, TB-09, TX-07 |
+
+## 2. Open questions (answer at gate U0.1)
+
+| ID | Question | Recommendation |
+|---|---|---|
+| Q-01 | Images (logo, photos) on schematic pages in v1? | Yes, through assets (D-38); TX-07 stays in U3.6. |
+| Q-02 | Title-block editor in v1? | No (TB-11 Deferred); templates are JSON files edited by hand. |
+| Q-03 | Overview pages with generated blocks in v1? | No (D-37); the page kind exists, blocks are drawn with texts and graphics. |
+
+## 3. Resolved conflicts between documents
+
+Older item files in `schematic/items/` were written before the decisions above. Where they differ, this
+table is the rule.
+
+| Item file says | Rule now | Reason |
+|---|---|---|
+| PG-03: rename `Sheet.Title` to `Description` (migration) | Keep the field `Title` in code and JSON; the UI calls it **Description**. No migration. | Avoids a rename for no gain (CORE-A3). |
+| TB-09: logo in `ext/dcad.ui/logo.png` (ExtFiles) | Logo is a project **asset** referenced by `ProjectMeta.Properties["logo"]`. | D-38 |
+| TX-07: images in `ext/dcad.ui/images/` | Images are **assets**; a sheet graphic of kind Image references the asset hash. | D-38, CORE-A4 |
+| TX-05/06: new `Sheet.Shapes` | The collection is `Sheet.Graphics` (as in 04-domain-model). | CORE-A4 |
+| TX-02: text styles need an ADR because `TextNote` has no Ext | `TextNote` gets real fields (rotation, alignment, bold) and `Ext`. | CORE-A2, CORE-A5 |
+| WR-16: wire label offset in `Wire.Ext` | Offset is stored per drawing in `WireGraphic.Ext["dcad.ui.label"]` (a wire can be drawn on several pages). | CORE-A2 |
+| SE-15: persisted Z-order | Dropped; fixed layers. | D-28 |
+| PR-03: per-project display settings in Ext | Tag format, cross-reference format and label templates are `ProjectSettings.Drawing` (core); text heights stay in Ext. | CORE-D1 |
+| PG-04: per-page wire defaults in `Sheet.Ext["dcad.ui.wireDefaults"]` | Unchanged (Ext). | — |
+| SY-12: tag offset in `SymbolInstance.Ext["dcad.ui.text.tag"]` | Unchanged; key family `dcad.ui.text.*` for every movable symbol text. | CORE-C6 note |
+| 01-workspace / 00-layout: menus, right Properties sidebar, hidden drawer | Superseded by the shell (D-05, D-06, D-09). | — |
+| 07-ui-ux §1 main window sketch | Superseded by `shell/shell.html`. | — |
+
+## 4. Change requests
+
+A change to a `Ready` or `Done` item, or to a Frozen decision, is written here **before** any code changes.
+
+Template:
+
+```
+### CR-nn  <title>                                   Status: Proposed | Approved | Rejected
+Requested by / date:
+Change:            what changes, in one paragraph
+Reason:
+Affected items:    SH-.., SR-.., CORE-.. (and their plan steps)
+Affected code/tests:
+Rework estimate:
+Decision (owner):
+```
+
+_No change requests yet._
