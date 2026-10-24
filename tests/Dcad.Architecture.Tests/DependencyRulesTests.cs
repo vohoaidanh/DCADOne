@@ -59,6 +59,25 @@ public sealed partial class DependencyRulesTests
         ["Dcad.Plugins.Dxf"] = ["ACadSharp"],
     };
 
+    /// <summary>
+    /// Built-in workspace modules (docs/ui/representations.md REP-10, D-36): any project named <c>Dcad.Modules.*</c> is
+    /// written against the Sdk contracts like a plugin - it may use Core, Engine, Canvas (and its Avalonia host for its
+    /// views) and the Sdk, never <c>Dcad.App</c>.
+    /// </summary>
+    private const string ModulePrefix = "Dcad.Modules.";
+
+    private static readonly string[] ModuleProjectReferences = [Core, Engine, Canvas, CanvasAvalonia, Sdk];
+
+    private static readonly string[] ModulePackagePrefixes = ["Avalonia", "CommunityToolkit.Mvvm", "ProDataGrid"];
+
+    private static bool IsModule(string project) => project.StartsWith(ModulePrefix, StringComparison.Ordinal);
+
+    private static string[]? ProjectRule(string project) =>
+        AllowedProjectReferences.TryGetValue(project, out var rule) ? rule : IsModule(project) ? ModuleProjectReferences : null;
+
+    private static string[]? PackageRule(string project) =>
+        AllowedPackagePrefixes.TryGetValue(project, out var rule) ? rule : IsModule(project) ? ModulePackagePrefixes : null;
+
     /// <summary>Packages whose license or direction was rejected (docs/08-tech-stack.md, docs/11-agent-guide.md).</summary>
     private static readonly string[] BannedPackagePrefixes =
     [
@@ -84,7 +103,7 @@ public sealed partial class DependencyRulesTests
     {
         var unknown = RepoLayout.SourceProjects
             .Select(p => p.Name)
-            .Where(n => !AllowedProjectReferences.ContainsKey(n) || !AllowedPackagePrefixes.ContainsKey(n))
+            .Where(n => ProjectRule(n) is null || PackageRule(n) is null)
             .ToList();
 
         Assert.Empty(unknown);
@@ -103,9 +122,9 @@ public sealed partial class DependencyRulesTests
     public void ProjectReferences_FollowTheDependencyTable()
     {
         var violations = RepoLayout.SourceProjects
-            .Where(p => AllowedProjectReferences.ContainsKey(p.Name))
+            .Where(p => ProjectRule(p.Name) is not null)
             .SelectMany(p => p.ProjectReferences
-                .Where(r => !AllowedProjectReferences[p.Name].Contains(r))
+                .Where(r => !ProjectRule(p.Name)!.Contains(r))
                 .Select(r => $"{p.Name} -> {r}"))
             .ToList();
 
@@ -116,9 +135,9 @@ public sealed partial class DependencyRulesTests
     public void PackageReferences_FollowThePackageRules()
     {
         var violations = RepoLayout.SourceProjects
-            .Where(p => AllowedPackagePrefixes.ContainsKey(p.Name))
+            .Where(p => PackageRule(p.Name) is not null)
             .SelectMany(p => p.PackageReferences
-                .Where(id => !AllowedPackagePrefixes[p.Name].Any(prefix => id.StartsWith(prefix, StringComparison.Ordinal)))
+                .Where(id => !PackageRule(p.Name)!.Any(prefix => id.StartsWith(prefix, StringComparison.Ordinal)))
                 .Select(id => $"{p.Name} -> package {id}"))
             .ToList();
 
@@ -179,6 +198,14 @@ public sealed partial class DependencyRulesTests
         var canvasProject = RepoLayout.SourceProjects.Single(p => p.Name == Canvas);
 
         Assert.DoesNotContain("InternalsVisibleTo", File.ReadAllText(canvasProject.Path));
+    }
+
+    [Fact]
+    public void Modules_NeverReferenceTheApp()
+    {
+        Assert.DoesNotContain("Dcad.App", ModuleProjectReferences);
+        Assert.Null(ProjectRule("Dcad.App.Extras"));
+        Assert.Equal(ModuleProjectReferences, ProjectRule("Dcad.Modules.Schematic"));
     }
 
     [GeneratedRegex(@"<PackageReference[^>]*\s(?:Version|VersionOverride)=")]

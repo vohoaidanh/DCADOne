@@ -174,7 +174,9 @@ public sealed partial class CommandLineViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(host);
         foreach (var command in commands)
         {
-            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => new ContributionCommandSession(command, host, Echo)));
+            // A blank scope means global, as everywhere else in the registry (VisibleCommands tests Scope for null).
+            var scope = string.IsNullOrWhiteSpace(command.Scope) ? null : command.Scope;
+            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => new ContributionCommandSession(command, host, Echo), scope));
         }
     }
 

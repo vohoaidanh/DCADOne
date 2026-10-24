@@ -1,0 +1,284 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Canvas.Rendering;
+using Dcad.Core.Model;
+using Dcad.Sdk.Canvas;
+using Dcad.Sdk.Plugins;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Sdk.Tests;
+
+/// <summary>U2.1: the module contracts (docs/ui/representations.md REP-11…REP-15) register and validate like the M5-T13
+/// contributions - duplicate ids and dangling references fail at start-up.</summary>
+public sealed class ModuleContractsTests
+{
+    [Fact]
+    public void Build_CollectsEveryModuleContribution()
+    {
+        var registry = PluginRegistry.Build([new Module(r => AddWorkspace(r, "schematic"))]);
+
+        Assert.Single(registry.Workspaces);
+        Assert.Single(registry.DocumentKinds);
+        Assert.Single(registry.NavigationTabs);
+        Assert.Single(registry.Ribbons);
+        Assert.Single(registry.Representations);
+        Assert.Single(registry.EntityKinds);
+    }
+
+    [Fact]
+    public void Build_RejectsTwoWorkspacesWithTheSameId()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+        [
+            new Module(r => AddWorkspace(r, "schematic")),
+            new Module(r => r.Workspaces.Add(new Workspace("schematic", [], [])), "second"),
+        ]));
+
+        Assert.Contains("workspace 'schematic'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsTwoProvidersOfOneViewKind()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+        [
+            new Module(r => AddWorkspace(r, "schematic")),
+            new Module(r => r.Representations.Add(new Representation("schematic")), "second"),
+        ]));
+
+        Assert.Contains("view kind 'schematic'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsAWorkspaceListingAnUnknownDocumentKind()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+            [new Module(r => r.Workspaces.Add(new Workspace("harness", ["harness.topology"], [])))]));
+
+        Assert.Contains("unknown document kind 'harness.topology'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsADocumentKindOfAnUnknownWorkspace()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+            [new Module(r => r.DocumentKinds.Add(new DocumentKind("harness.topology", "harness")))]));
+
+        Assert.Contains("unknown workspace 'harness'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsAWorkspaceListingAnotherWorkspacesDocumentKind()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build([new Module(r =>
+        {
+            AddWorkspace(r, "schematic");
+            r.Workspaces.Add(new Workspace("harness", ["schematic.page"], []));
+        })]));
+
+        Assert.Contains("document kind 'schematic.page' of workspace 'schematic'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsADocumentKindItsWorkspaceDoesNotList()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build([new Module(r =>
+        {
+            AddWorkspace(r, "schematic");
+            r.DocumentKinds.Add(new DocumentKind("schematic.devices", "schematic"));
+        })]));
+
+        Assert.Contains("'schematic.devices' is not listed", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsAWorkspaceListingAnotherWorkspacesNavigationTab()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build([new Module(r =>
+        {
+            AddWorkspace(r, "schematic");
+            r.Workspaces.Add(new Workspace("harness", [], ["schematic.project"]));
+        })]));
+
+        Assert.Contains("navigation tab 'schematic.project' of workspace 'schematic'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsANavigationShareOutsideZeroToOne()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+            [new Module(r => r.Workspaces.Add(new Workspace("harness", [], []) { NavigationShare = 1.5 }))]));
+
+        Assert.Contains("navigation share", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_RejectsAnEntityKindWithoutTheExtPrefix()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+            [new Module(r => r.EntityKinds.Add(new EntityKind("wire")))]));
+
+        Assert.Contains("Entity kind 'wire'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_AcceptsANavigationTabAndRibbonTabForEveryWorkspace()
+    {
+        var registry = PluginRegistry.Build([new Module(r =>
+        {
+            r.NavigationTabs.Add(new NavigationTab("parts", UiScopes.AllWorkspaces));
+            r.Ribbons.Add(new Ribbon([Tab("view", UiScopes.AllWorkspaces, Group("view.show", Item("view.drc", "DRC")))], []));
+        })]);
+
+        Assert.Single(registry.NavigationTabs);
+    }
+
+    [Fact]
+    public void Build_RejectsARibbonTabOfAnUnknownWorkspace()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+            [new Module(r => r.Ribbons.Add(new Ribbon([Tab("route", "harness")], [])))]));
+
+        Assert.Contains("Ribbon tab 'route'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RibbonValidation_AcceptsAValidRibbon()
+    {
+        var ribbon = new Ribbon(
+            [Tab("home", "schematic", Group("home.modify", Item("home.move", "MOVE")))],
+            [new RibbonGroupAddition("home", Group("plugin.tools", Item("plugin.hello", "HELLO")))]);
+
+        Assert.Empty(RibbonValidation.Validate([ribbon], _ => true, _ => true));
+    }
+
+    [Fact]
+    public void RibbonValidation_ReportsEveryProblem()
+    {
+        var core = new Ribbon([Tab("home", "schematic", Group("home.modify", Item("home.move", "MOVE"), Item("home.move", "NOPE")))], []);
+        var plugin = new Ribbon(
+            [Tab("home", "schematic")],
+            [new RibbonGroupAddition("route", Group("home.modify"))]);
+
+        var errors = RibbonValidation.Validate([core, plugin], name => name == "MOVE", key => key != "Label_home.move");
+
+        Assert.Contains(errors, e => e.Contains("ribbon tabs have the id 'home'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("ribbon groups have the id 'home.modify'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("ribbon items have the id 'home.move'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("unknown tab 'route'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("unregistered command 'NOPE'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("label 'Label_home.move'", StringComparison.Ordinal));
+        Assert.Equal(6, errors.Count);
+    }
+
+    [Fact]
+    public void CommandContribution_IsGlobalUnlessItNamesAScope()
+    {
+        ICommandContribution command = new GlobalCommand();
+
+        Assert.Null(command.Scope);
+    }
+
+    private static void AddWorkspace(IPluginRegistry registry, string id)
+    {
+        registry.DocumentKinds.Add(new DocumentKind($"{id}.page", id));
+        registry.NavigationTabs.Add(new NavigationTab($"{id}.project", id));
+        registry.Workspaces.Add(new Workspace(id, [$"{id}.page"], [$"{id}.project"]));
+        registry.Ribbons.Add(new Ribbon([Tab($"{id}.home", id)], []));
+        registry.Representations.Add(new Representation(id));
+        registry.EntityKinds.Add(new EntityKind($"ext:{id}/rail"));
+    }
+
+    private static RibbonTabSpec Tab(string id, string workspace, params RibbonGroupSpec[] groups) =>
+        new(id, $"Label_{id}", 0, workspace, groups);
+
+    private static RibbonGroupSpec Group(string id, params RibbonItemSpec[] items) => new(id, $"Label_{id}", 0, items);
+
+    private static RibbonItemSpec Item(string id, string command) => new(id, command, "open_with", RibbonItemKind.Large, $"Label_{id}");
+
+    private sealed class Module(Action<IPluginRegistry> register, string id = "test") : IDcadPlugin
+    {
+        public string Id => id;
+
+        public void Register(IPluginRegistry registry) => register(registry);
+    }
+
+    private sealed record Workspace(string Id, IReadOnlyList<string> DocumentKinds, IReadOnlyList<string> NavigationTabs) : IWorkspaceContribution
+    {
+        public string Title => Id;
+
+        public string Icon => "schema";
+
+        public int Order => 0;
+
+        public double NavigationShare { get; init; } = 0.6;
+    }
+
+    private sealed record DocumentKind(string Id, string Workspace) : IDocumentKind
+    {
+        public string Title => Id;
+
+        public string Icon => "description";
+
+        public bool IsPerItem => true;
+
+        public IReadOnlyList<string> ToolStrip => ["SELECT", "WIRE"];
+
+        public IReadOnlyList<string> StatusFields => ["coordinates", "grid"];
+
+        public IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document) =>
+            [.. document.Sheets.Values.Select(s => new DocumentEntry(s.Id.ToString(), s.Title))];
+
+        public object CreateContent(IUiHost host, string? key) => key ?? string.Empty;
+    }
+
+    private sealed record NavigationTab(string Id, string Workspace) : INavigationTabContribution
+    {
+        public string Title => Id;
+
+        public string Icon => "account_tree";
+
+        public int Order => 0;
+
+        public object CreateContent(IUiHost host) => Id;
+    }
+
+    private sealed record Ribbon(IReadOnlyList<RibbonTabSpec> Tabs, IReadOnlyList<RibbonGroupAddition> GroupAdditions) : IRibbonContribution;
+
+    private sealed record Representation(string ViewKind) : IRepresentationProvider
+    {
+        public ISymbolGenerator? SymbolGenerator => new DefaultSymbolGenerator();
+
+        public IRenderItemProvider? RenderItems => null;
+    }
+
+    private sealed record EntityKind(string Kind) : IEntityKindContribution
+    {
+        public string Title => Kind;
+
+        public IReadOnlyList<string> ContextCommands => ["DELETE"];
+
+        public IReadOnlyList<string> Find(ProjectDocument document) => [];
+
+        public string DisplayName(ProjectDocument document, string id) => id;
+
+        public bool Exists(ProjectDocument document, string id) => false;
+
+        public object? CreateProperties(IUiHost host, IReadOnlyList<string> ids) => null;
+    }
+
+    private sealed class GlobalCommand : ICommandContribution
+    {
+        public string Name => "HELLO";
+
+        public IReadOnlyList<string> Aliases => [];
+
+        public string? Prompt => null;
+
+        public string? MenuHeader => null;
+
+        public string? Execute(IUiHost host, string arguments) => null;
+    }
+}

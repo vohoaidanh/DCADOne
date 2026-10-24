@@ -1,0 +1,140 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Canvas.Rendering;
+using Dcad.Core.Model;
+using Dcad.Sdk.Canvas;
+
+namespace Dcad.Sdk.Ui;
+
+// Module contracts (docs/ui/representations.md section 5, CORE-E2, U2.1). The built-in Schematic and Harness
+// modules and a plugin such as the Layout module register through these same contracts (D-36), so a new
+// workspace needs no shell change. Ids are namespaced strings ("schematic", "schematic.page",
+// "dcad.panel/layout"); ids are unique within each kind of contribution (checked by PluginRegistry.Build), so a
+// workspace and a view kind may share "schematic". Content is an
+// object, as for the M5-T13 contributions: an Avalonia control in the desktop app.
+
+/// <summary>A workspace of the shell (REP-11): what the workspace selector (SH-04) lists.</summary>
+public interface IWorkspaceContribution
+{
+    /// <summary>"schematic", "harness", "dcad.panel/layout"; also the scope of its typed commands (SH-25).</summary>
+    string Id { get; }
+
+    /// <summary>Localized name shown in the selector.</summary>
+    string Title { get; }
+
+    /// <summary>Material Symbols icon name (CR-02).</summary>
+    string Icon { get; }
+
+    /// <summary>Position in the selector, lowest first.</summary>
+    int Order { get; }
+
+    /// <summary>Ids of the <see cref="IDocumentKind"/>s this workspace owns.</summary>
+    IReadOnlyList<string> DocumentKinds { get; }
+
+    /// <summary>Ids of the <see cref="INavigationTabContribution"/>s shown in the left column, in order.</summary>
+    IReadOnlyList<string> NavigationTabs { get; }
+
+    /// <summary>Default share of the left column's height given to the navigation tabs (the rest is
+    /// Properties), between 0 and 1.</summary>
+    double NavigationShare { get; }
+}
+
+/// <summary>One kind of document shown as a tab (REP-13): schematic page, Devices table, topology…</summary>
+public interface IDocumentKind
+{
+    /// <summary>"schematic.page", "schematic.devices"…</summary>
+    string Id { get; }
+
+    /// <summary>Id of the workspace that owns it.</summary>
+    string Workspace { get; }
+
+    string Title { get; }
+
+    string Icon { get; }
+
+    /// <summary>True when one tab is opened per item (a page per sheet); the item key is then passed to
+    /// <see cref="CreateContent"/>. False for a single-instance document (key null).</summary>
+    bool IsPerItem { get; }
+
+    /// <summary>Command names of the quick tool strip shown above this kind of document, in order (SH-10).</summary>
+    IReadOnlyList<string> ToolStrip { get; }
+
+    /// <summary>Status-bar fields shown while this kind of document is active ("coordinates", "grid", "snap",
+    /// "ortho"…), in order (SH-13).</summary>
+    IReadOnlyList<string> StatusFields { get; }
+
+    /// <summary>The documents of this kind in <paramref name="document"/>, as listed under its Project-tab
+    /// node: key (null for a single-instance kind) and title.</summary>
+    IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document);
+
+    object CreateContent(IUiHost host, string? key);
+}
+
+/// <summary>A document of some <see cref="IDocumentKind"/>, as listed in the Project tab.</summary>
+public sealed record DocumentEntry(string? Key, string Title);
+
+/// <summary>A tab of the left column (REP-14): Project, Devices, Parts…</summary>
+public interface INavigationTabContribution
+{
+    string Id { get; }
+
+    /// <summary>Id of the workspace that shows it, or <see cref="UiScopes.AllWorkspaces"/>.</summary>
+    string Workspace { get; }
+
+    string Title { get; }
+
+    string Icon { get; }
+
+    int Order { get; }
+
+    /// <summary>The tab's content: a tree or list with its own filter, drag source and context menu.</summary>
+    object CreateContent(IUiHost host);
+}
+
+/// <summary>How devices are drawn in one view kind (REP-01, REP-05, REP-14).</summary>
+public interface IRepresentationProvider
+{
+    /// <summary>"schematic", "harness.topology", "dcad.panel/front"…</summary>
+    string ViewKind { get; }
+
+    /// <summary>The generator that never fails (REP-03 step 4) for a symbolic view kind; null when the kind
+    /// draws devices another way.</summary>
+    ISymbolGenerator? SymbolGenerator { get; }
+
+    /// <summary>Render items the view kind adds to a sheet beyond the document's own; null for none.</summary>
+    IRenderItemProvider? RenderItems { get; }
+}
+
+/// <summary>A plugin entity kind (REP-15), e.g. "ext:dcad.panel/rail", made selectable and reportable.</summary>
+public interface IEntityKindContribution
+{
+    /// <summary>"ext:&lt;plugin id&gt;/&lt;name&gt;".</summary>
+    string Kind { get; }
+
+    /// <summary>Localized name of the kind ("Rail").</summary>
+    string Title { get; }
+
+    /// <summary>Ids of the entities of this kind in <paramref name="document"/> (read from its ExtFiles).</summary>
+    IReadOnlyList<string> Find(ProjectDocument document);
+
+    /// <summary>The name shown for one entity (in Properties, Output, reports).</summary>
+    string DisplayName(ProjectDocument document, string id);
+
+    /// <summary>Whether the entity still exists; the selection drops the ones that do not.</summary>
+    bool Exists(ProjectDocument document, string id);
+
+    /// <summary>Command names of its context menu (SH-28), in order.</summary>
+    IReadOnlyList<string> ContextCommands { get; }
+
+    /// <summary>The Properties section for the selected entities of this kind; null for none.</summary>
+    object? CreateProperties(IUiHost host, IReadOnlyList<string> ids);
+}
+
+/// <summary>Well-known scope values.</summary>
+public static class UiScopes
+{
+    /// <summary>A ribbon tab or navigation tab shown in every workspace.</summary>
+    public const string AllWorkspaces = "*";
+}

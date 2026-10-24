@@ -64,6 +64,7 @@ public sealed class ExamplePlugin : IDcadPlugin
 | `IRenderItemProvider` | Render items for plugin entities / extension data | M4 |
 | `IViewContribution` | New document types (canvas-based or grid-based) | M5 |
 | `IPropertyEditorContribution` | Editors in the Properties panel | M5 |
+| `IWorkspaceContribution`, `IRibbonContribution`, `IDocumentKind`, `INavigationTabContribution`, `IRepresentationProvider`, `IEntityKindContribution` | Workspaces, ribbon data, document kinds, left-column tabs, view kinds, plugin entity kinds (docs/ui/representations.md §5, ADR 0016) | U2.1 |
 | `IPanelContribution`, `ISettingsPage` | Dock panels, settings pages | M5 |
 
 **Dogfooding:** built-in features register through the same interfaces (sheet view, harness view,

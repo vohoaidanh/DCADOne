@@ -22,6 +22,10 @@ public interface ICommandContribution
     /// <summary>A Tools menu item running the command; null = command line only.</summary>
     string? MenuHeader { get; }
 
+    /// <summary>Id of the workspace the command can be typed in (docs/ui SH-25), or null for every workspace. A
+    /// workspace-scoped name or alias may be reused by another workspace, never by a global command.</summary>
+    string? Scope => null;
+
     /// <summary>Runs the command; <paramref name="arguments"/> is the text typed after the name or at the prompt. Returns feedback for the command line, or null.</summary>
     string? Execute(IUiHost host, string arguments);
 }

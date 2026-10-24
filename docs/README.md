@@ -74,3 +74,4 @@ background (not binding) · **Prop** proposal (not binding). Precedence and mean
 | Plugin data | Extension data on entities + plugin collections, unknown data preserved | [0013](adr/0013-plugin-extension-data.md) |
 | Scope | Domain-neutral core; **v1 = automotive only**; automation & panel as later packs | [0014](adr/0014-domain-neutral-core-and-domain-packs.md) |
 | ECU & networks | ECU/controller I/O and CAN/LIN/Ethernet networks are core in v1 | [0015](adr/0015-ecu-io-and-vehicle-networks-in-core.md) |
+| Workspace modules | Schematic / Harness are built-in modules on Sdk contracts (workspace, ribbon data, document kinds, navigation tabs, representations, entity kinds); one `EntityRef` (Proposed) | [0016](adr/0016-workspace-modules-and-entity-identity.md) |

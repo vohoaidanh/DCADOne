@@ -201,7 +201,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         _factory.InitLayout(layout);
         Layout = layout;
         ViewMenuItems = [.. Plugins.Views.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
-        ToolsMenuItems = [.. Plugins.Commands.Where(c => c.MenuHeader is not null).Select(c => new ContributionMenuItem(c.MenuHeader!, c.Name))];
+        // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
+        // only report "Unknown command".
+        var visibleCommands = CommandLine.Registry.VisibleCommands.Select(d => d.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        ToolsMenuItems = [.. Plugins.Commands.Where(c => c.MenuHeader is not null && visibleCommands.Contains(c.Name))
+            .Select(c => new ContributionMenuItem(c.MenuHeader!, c.Name))];
         foreach (var view in Plugins.Views.Where(v => v.OpenOnStart && !v.IsPerItem))
         {
             OpenView(view.Id, key: null, activate: false);
