@@ -33,6 +33,7 @@
     <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleLeftColumnCommand}" />
     <KeyBinding Gesture="Ctrl+J" Command="{Binding Output.ToggleOpenCommand}" />
     <KeyBinding Gesture="Ctrl+F1" Command="{Binding Ribbon.ToggleCollapsedCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding Palette.OpenCommand}" />
   </Window.KeyBindings>
 
   <Window.DataTemplates>
@@ -104,7 +105,7 @@
           <Run Text="{Binding DocumentTitle, StringFormat=' — {0}', TargetNullValue='', FallbackValue=''}" Foreground="{DynamicResource ShTitleInk2Brush}" />
         </TextBlock>
         <Border Grid.Column="4" Width="220" Height="22" CornerRadius="4" Background="{DynamicResource ShTitleOverlayBrush}" Padding="8,0"
-                Margin="0,0,10,0" VerticalAlignment="Center" ToolTip.Tip="SH-15 · U2.4" WindowDecorationProperties.ElementRole="User">
+                Margin="0,0,10,0" VerticalAlignment="Center" Cursor="Hand" PointerPressed="OnSearchBoxPressed" WindowDecorationProperties.ElementRole="User">
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
             <ctl:SymbolIcon Kind="search" Size="16" Foreground="{DynamicResource ShTitleInk2Brush}" />
             <TextBlock Text="{x:Static loc:Strings.SearchCommands}" FontSize="11" Foreground="{DynamicResource ShTitleInk2Brush}" VerticalAlignment="Center" />
@@ -264,8 +265,37 @@
       </Border>
 
       <!-- Documents + toast (SH-16). -->
-      <Panel Grid.Column="1">
+      <Panel Grid.Column="1" x:Name="DocumentArea">
         <dc:DockControl Layout="{Binding Layout}" />
+        <!-- SH-14 on-canvas command input: follows the cursor; the prompt of a running command shows here too. -->
+        <Canvas IsHitTestVisible="False">
+          <Border x:Name="CommandBox" MinWidth="200" MaxWidth="360"
+                  Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShAccentBrush}" BorderThickness="1"
+                  CornerRadius="4" Padding="6,3" Opacity="0.95">
+            <Border.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="CommandInput.IsOpen" />
+                <Binding Path="CommandInput.IsPromptVisible" />
+              </MultiBinding>
+            </Border.IsVisible>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding CommandInput.Prompt}" IsVisible="{Binding CommandInput.Prompt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                         FontSize="11" Foreground="{DynamicResource ShAccentBrush}" />
+              <TextBox x:Name="CommandBoxInput" IsVisible="{Binding CommandInput.IsOpen}" Text="{Binding CommandInput.Text}"
+                       FontFamily="{DynamicResource ShMonoFont}" FontSize="12" MinHeight="22" Padding="4,1" BorderThickness="0"
+                       Background="Transparent" KeyDown="OnCommandBoxKeyDown" LostFocus="OnCommandBoxLostFocus" />
+              <ItemsControl ItemsSource="{Binding CommandInput.Suggestions}" IsVisible="{Binding CommandInput.HasSuggestions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CommandSuggestion">
+                    <Border Classes="row" Classes.sel="{Binding IsSelected}">
+                      <TextBlock Text="{Binding Text}" FontSize="11" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </Canvas>
         <Border IsVisible="{Binding Toast.IsVisible}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12"
                 Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="0">
@@ -350,5 +380,41 @@
         </StackPanel>
       </DockPanel>
     </Border>
+
+    <!-- SH-15 command palette: centred list over everything; a click outside closes it. -->
+    <Panel Grid.Row="0" Grid.RowSpan="5" IsVisible="{Binding Palette.IsOpen}" Background="#01000000"
+           PointerPressed="OnPaletteBackdropPressed">
+      <Border x:Name="PaletteBox" Width="520" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,70,0,0"
+              Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1"
+              CornerRadius="8" BoxShadow="0 12 32 0 #40000000" ClipToBounds="True" PointerPressed="OnPaletteBoxPressed">
+        <StackPanel>
+          <Border BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1" Padding="12,8">
+            <DockPanel>
+              <ctl:SymbolIcon DockPanel.Dock="Left" Kind="search" Size="18" Foreground="{DynamicResource ShInk3Brush}" Margin="0,0,8,0" />
+              <TextBox x:Name="PaletteInput" Text="{Binding Palette.Query}" PlaceholderText="{x:Static loc:Strings.PalettePlaceholder}"
+                       BorderThickness="0" Background="Transparent" FontSize="13" KeyDown="OnPaletteKeyDown" />
+            </DockPanel>
+          </Border>
+          <TextBlock Text="{x:Static loc:Strings.PaletteEmpty}" Margin="12,8" Foreground="{DynamicResource ShInk3Brush}"
+                     IsVisible="{Binding !Palette.Results.Count}" />
+          <ItemsControl ItemsSource="{Binding Palette.Results}" Margin="0,4">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteEntry">
+                <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" CornerRadius="0"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Palette.RunEntryCommand}" CommandParameter="{Binding}">
+                  <Border Classes="row" Classes.sel="{Binding IsSelected}" Padding="12,5">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                      <TextBlock Text="{Binding Label}" FontSize="12" />
+                      <TextBlock Grid.Column="1" Text="{Binding Shortcut}" FontFamily="{DynamicResource ShMonoFont}" FontSize="10.5" />
+                      <TextBlock Grid.Column="2" Text="{Binding Group}" FontFamily="{DynamicResource ShMonoFont}" FontSize="10.5" MinWidth="70" />
+                    </Grid>
+                  </Border>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Panel>
   </Grid>
 </Window>

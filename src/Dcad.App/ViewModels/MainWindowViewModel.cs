@@ -223,6 +223,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         Ribbon = new RibbonViewModel(RibbonCatalog.Schematic, RibbonBindings.For(this), this, RibbonCatalog.SchematicContextual);
         Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
         UpdateActiveTool();
+        var ribbonLabels = RibbonLabelsByCommand();
+        CommandInput = new CommandInputViewModel(CommandLine, ribbonLabels.GetValueOrDefault);
+        Palette = new CommandPaletteViewModel(Ribbon, CommandLine);
         _initializing = false;
         UpdateTitle();
     }
@@ -231,6 +234,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     /// <summary>The Schematic ribbon (docs/ui plan step U2.A); replaces the M5 menu bar except File.</summary>
     public RibbonViewModel Ribbon { get; }
+
+    /// <summary>The on-canvas command input (SH-14).</summary>
+    public CommandInputViewModel CommandInput { get; }
+
+    /// <summary>The command palette (SH-15).</summary>
+    public CommandPaletteViewModel Palette { get; }
 
     /// <summary>Navigation tabs of the left column (SH-08): Project · Design · Parts, then plugin panels.</summary>
     public IReadOnlyList<PanelTabViewModel> NavTabs { get; }
@@ -323,6 +332,22 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
 
         Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName);
+    }
+
+    /// <summary>The ribbon label of each typed command (WIRE → "Wire", first placement), for the command input's
+    /// suggestions; built once, the ribbon does not change.</summary>
+    private Dictionary<string, string> RibbonLabelsByCommand()
+    {
+        var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in Ribbon.Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items))
+        {
+            if (item.CommandName is { } name)
+            {
+                labels.TryAdd(name, item.Label);
+            }
+        }
+
+        return labels;
     }
 
     /// <summary>Entity kinds of the shared selection, for the contextual ribbon tabs (SH-06).</summary>

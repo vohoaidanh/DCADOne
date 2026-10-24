@@ -376,5 +376,12 @@ public static class Strings
 
     public static string WindowClose => Get(nameof(WindowClose));
 
+    /// <summary>Command palette (SH-15): group of a typed command that has no ribbon item.</summary>
+    public static string PaletteGroupCommand => Get(nameof(PaletteGroupCommand));
+
+    public static string PalettePlaceholder => Get(nameof(PalettePlaceholder));
+
+    public static string PaletteEmpty => Get(nameof(PaletteEmpty));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -1,0 +1,158 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Dcad.App.Localization;
+
+namespace Dcad.App.ViewModels;
+
+/// <summary>
+/// The command palette (SH-15): Ctrl+Shift+P or the title-bar search box opens a centred list of every ribbon item
+/// that works in this build and every typed command, with shortcut and tab; typing filters by words of the English
+/// and Vietnamese labels (so "trang mới" finds New page in either language); Enter runs the selected entry.
+/// Items of later plan steps are left out - the palette lists what can be done now.
+/// </summary>
+public sealed partial class CommandPaletteViewModel : ObservableObject
+{
+    /// <summary>Most rows shown at once.</summary>
+    public const int MaxResults = 12;
+
+    private static readonly CultureInfo English = CultureInfo.InvariantCulture;
+    private static readonly CultureInfo Vietnamese = new("vi");
+
+    private readonly List<PaletteEntry> _all = [];
+
+    [ObservableProperty]
+    private bool _isOpen;
+
+    [ObservableProperty]
+    private string _query = string.Empty;
+
+    [ObservableProperty]
+    private PaletteEntry? _selectedEntry;
+
+    public CommandPaletteViewModel(RibbonViewModel ribbon, CommandLineViewModel commandLine)
+    {
+        ArgumentNullException.ThrowIfNull(ribbon);
+        ArgumentNullException.ThrowIfNull(commandLine);
+        var covered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenItems = new HashSet<(string Label, object Action)>();
+        foreach (var tab in ribbon.Tabs)
+        {
+            foreach (var item in tab.Groups.SelectMany(g => g.Items).Where(i => i.IsAvailable))
+            {
+                // The same command on two tabs (Wire on Insert and Wiring, New page on Insert and Page): list it once.
+                // A typed command is the same by name; anything else by the command object it runs.
+                if (!seenItems.Add((item.Label, (object?)item.CommandName ?? item.Command)))
+                {
+                    continue;
+                }
+
+                var key = RibbonStrings.ItemKey(item.Id);
+                var search = string.Join(' ', RibbonStrings.Find(key, English), RibbonStrings.Find(key, Vietnamese), item.CommandName, item.Definition.Shortcut);
+                _all.Add(new PaletteEntry(item.Label, item.Definition.Shortcut, tab.Label, Fold(search), item.Command));
+                if (item.CommandName is { } name)
+                {
+                    covered.Add(name);
+                }
+            }
+        }
+
+        foreach (var command in commandLine.Commands.Where(c => !covered.Contains(c.Name)))
+        {
+            var name = command.Name;
+            var aliases = string.Join(", ", command.Aliases);
+            _all.Add(new PaletteEntry(
+                name,
+                aliases.Length == 0 ? null : aliases,
+                Strings.PaletteGroupCommand,
+                Fold($"{name} {aliases}"),
+                new RelayCommand(() => commandLine.Invoke(name))));
+        }
+    }
+
+    public ObservableCollection<PaletteEntry> Results { get; } = [];
+
+    [RelayCommand]
+    private void Open()
+    {
+        Query = string.Empty;
+        Filter();
+        IsOpen = true;
+    }
+
+    [RelayCommand]
+    private void Close() => IsOpen = false;
+
+    /// <summary>Enter: runs the selected entry (closing the palette first, so a dialog it opens gets the focus).</summary>
+    [RelayCommand]
+    private void RunSelected()
+    {
+        if (SelectedEntry is not { } entry)
+        {
+            return;
+        }
+
+        IsOpen = false;
+        if (entry.Run.CanExecute(null))
+        {
+            entry.Run.Execute(null);
+        }
+    }
+
+    /// <summary>A click on a row.</summary>
+    [RelayCommand]
+    private void RunEntry(PaletteEntry entry)
+    {
+        SelectedEntry = entry;
+        RunSelected();
+    }
+
+    /// <summary>Up / Down.</summary>
+    public void Move(int delta)
+    {
+        if (Results.Count == 0)
+        {
+            return;
+        }
+
+        var index = SelectedEntry is null ? -1 : Results.IndexOf(SelectedEntry);
+        SelectedEntry = Results[Math.Clamp(index + delta, 0, Results.Count - 1)];
+    }
+
+    partial void OnQueryChanged(string value) => Filter();
+
+    partial void OnSelectedEntryChanged(PaletteEntry? oldValue, PaletteEntry? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsSelected = false;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+        }
+    }
+
+    /// <summary>Every word of the query must appear in the entry's search text (labels in both languages).</summary>
+    private void Filter()
+    {
+        var words = Fold(Query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Results.Clear();
+        foreach (var entry in _all.Where(e => words.All(w => e.SearchText.Contains(w, StringComparison.Ordinal))).Take(MaxResults))
+        {
+            Results.Add(entry);
+        }
+
+        SelectedEntry = Results.FirstOrDefault();
+    }
+
+    /// <summary>Lower case, composed (NFC) form: a Vietnamese IME may send "mới" as decomposed combining marks.</summary>
+    private static string Fold(string text) => text.Normalize(NormalizationForm.FormC).ToLowerInvariant();
+}

@@ -164,6 +164,22 @@
     <Setter Property="Foreground" Value="White" />
   </Style>
 
+  <!-- List rows of the command input (SH-14) and the palette (SH-15); the selected row is accent-soft. -->
+  <Style Selector="Border.row">
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.row TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+  </Style>
+  <Style Selector="Border.row.sel">
+    <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+  </Style>
+  <Style Selector="Border.row.sel TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+  </Style>
+
   <!-- Status bar (SH-13): mono 10.5 px fields separated by thin lines. -->
   <Style Selector="Border.sfield">
     <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />

@@ -175,7 +175,15 @@ public sealed partial class CommandLineViewModel : ObservableObject
         }
     }
 
-    private static (string Token, string Argument) SplitFirstToken(string input)
+    /// <summary>Clears the typed text and ends a history walk, so the next Up starts from the newest entry again.</summary>
+    internal void ResetInput()
+    {
+        InputText = string.Empty;
+        _historyIndex = -1;
+    }
+
+    /// <summary>Splits "Z E" into the command token ("Z") and its argument text ("E").</summary>
+    internal static (string Token, string Argument) SplitFirstToken(string input)
     {
         var trimmed = input.Trim();
         var spaceIndex = trimmed.IndexOf(' ');

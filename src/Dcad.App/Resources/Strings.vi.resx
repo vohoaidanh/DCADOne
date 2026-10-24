@@ -190,4 +190,7 @@
   <data name="WindowMinimize" xml:space="preserve"><value>Thu nhỏ</value></data>
   <data name="WindowMaximize" xml:space="preserve"><value>Phóng to</value></data>
   <data name="WindowClose" xml:space="preserve"><value>Đóng</value></data>
+  <data name="PaletteGroupCommand" xml:space="preserve"><value>Lệnh</value></data>
+  <data name="PalettePlaceholder" xml:space="preserve"><value>Gõ tên lệnh hoặc nút ribbon (en / vi)…</value></data>
+  <data name="PaletteEmpty" xml:space="preserve"><value>Không có lệnh phù hợp.</value></data>
 </root>
