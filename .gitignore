@@ -21,5 +21,12 @@ TestResults/
 .DS_Store
 Thumbs.db
 
+# Recovery data dcad writes next to any project it saves, including the golden samples opened in the dev app
+# (ProjectStorage / AutosaveStore). Golden files change only through DCAD_UPDATE_GOLDEN=1.
+.autosave/
+.backup/
+.saving
+samples/**/.gitignore
+
 # Sample exports (ExportSampleSchematicTests with DCAD_EXPORT_SAMPLES=1)
 samples/output/

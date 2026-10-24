@@ -33,6 +33,9 @@ public sealed class AvaloniaProjectDialogService : IProjectDialogService
         return await dialog.ShowDialog<UnsavedChangesChoice>(owner);
     }
 
+    public async Task<bool> ConfirmReplaceProjectAsync(string folder, string projectName) =>
+        MainWindow is { } owner && await new ReplaceProjectDialog(folder, projectName).ShowDialog<bool>(owner);
+
     public async Task<RecoveryChoice> ConfirmRecoveryAsync(string projectName, DateTimeOffset savedAt)
     {
         if (MainWindow is not { } owner)

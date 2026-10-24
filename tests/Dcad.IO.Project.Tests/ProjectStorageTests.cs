@@ -132,6 +132,34 @@ public sealed class ProjectStorageTests
     }
 
     [Fact]
+    public void Create_WritesANewProject()
+    {
+        using var temp = new TempFolder();
+        var doc = RandomDocuments.Create(5);
+
+        Assert.False(ProjectStorage.IsProject(temp.Project));
+        Storage().Create(temp.Project, doc);
+
+        Assert.True(ProjectStorage.IsProject(temp.Project));
+        Assert.Equal(doc, ProjectStorage.Load(temp.Project).Document);
+    }
+
+    [Fact]
+    public void Create_RefusesAFolderThatIsAlreadyAProject_AndLeavesItUnchanged()
+    {
+        using var temp = new TempFolder();
+        var existing = RandomDocuments.Create(6);
+        Storage().Save(temp.Project, existing);
+
+        var error = Assert.Throws<ProjectExistsException>(() => Storage().Create(temp.Project, Files.Minimal()));
+
+        Assert.Equal(temp.Project, error.Folder);
+        Assert.IsAssignableFrom<IOException>(error);
+        Assert.Equal(existing, ProjectStorage.Load(temp.Project).Document);
+        Assert.Empty(ProjectStorage.ListBackups(temp.Project));
+    }
+
+    [Fact]
     public void CrashWhileWritingTemporaryFiles_LeavesThePreviousVersionIntact()
     {
         using var temp = new TempFolder();

@@ -461,5 +461,17 @@ public static class Strings
     /// <summary>Canvas context menu (SH-28): first entry on empty paper; {0} = the last command.</summary>
     public static string ContextRepeat => Get(nameof(ContextRepeat));
 
+    public static string ReplaceProjectTitle => Get(nameof(ReplaceProjectTitle));
+
+    /// <summary>Ask before New / Save As writes into a folder that already holds a project; {0} folder, {1} its project name.</summary>
+    public static string ReplaceProjectMessage => Get(nameof(ReplaceProjectMessage));
+
+    public static string ReplaceProjectReplace => Get(nameof(ReplaceProjectReplace));
+
+    public static string ReplaceProjectCancel => Get(nameof(ReplaceProjectCancel));
+
+    /// <summary>Shown when a new project would land in a folder that became a project after the Replace check.</summary>
+    public static string ProjectExistsError => Get(nameof(ProjectExistsError));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

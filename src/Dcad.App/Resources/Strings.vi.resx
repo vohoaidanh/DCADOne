@@ -229,4 +229,9 @@
   <data name="AboutIcons" xml:space="preserve"><value>Biểu tượng: Material Symbols (Google), Apache-2.0</value></data>
   <data name="AboutComponents" xml:space="preserve"><value>Xây dựng với .NET, Avalonia, SkiaSharp, Dock, ProDataGrid (MIT)</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Lặp lại {0}</value></data>
+  <data name="ReplaceProjectTitle" xml:space="preserve"><value>Thay thế dự án?</value></data>
+  <data name="ReplaceProjectMessage" xml:space="preserve"><value>Thư mục {0} đã chứa dự án "{1}". Thay thế sẽ ghi đè trang, thiết bị, dây và linh kiện của dự án đó. Một bản sao lưu được giữ trong .backup của thư mục, nơi chỉ giữ 5 lần lưu gần nhất.</value></data>
+  <data name="ReplaceProjectReplace" xml:space="preserve"><value>Thay thế</value></data>
+  <data name="ReplaceProjectCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="ProjectExistsError" xml:space="preserve"><value>Thư mục này đã chứa một dự án dcad; không có gì được ghi. Hãy chọn thư mục khác.</value></data>
 </root>

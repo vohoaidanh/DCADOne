@@ -4,6 +4,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.App.Localization;
 using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.Core.Commands;
@@ -211,10 +212,14 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             return;
         }
 
-        var name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-        var document = ProjectDocument.Create(string.IsNullOrEmpty(name) ? "Untitled" : name, _time.GetUtcNow());
+        if (await ConfirmTargetFolderAsync(folder) is not { } replace)
+        {
+            return;
+        }
 
-        await WriteAsync(folder, document, onSaved: () =>
+        var document = ProjectDocument.Create(ProjectNameFor(folder), _time.GetUtcNow());
+
+        await WriteAsync(folder, document, replace, onSaved: () =>
         {
             OpenDocument(document, folder);
             AddRecentProject(folder);
@@ -267,11 +272,19 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             return;
         }
 
-        var document = store.Current;
         var previousFolder = ProjectFolder;
-        await WriteAsync(folder, document, onSaved: () =>
+        var replace = previousFolder is not null && SameFolder(previousFolder, folder)
+            ? true // Save As onto the project's own folder is a plain save
+            : await ConfirmTargetFolderAsync(folder);
+        if (replace is null)
         {
-            if (previousFolder is not null && !string.Equals(previousFolder, folder, StringComparison.OrdinalIgnoreCase))
+            return;
+        }
+
+        var document = store.Current;
+        await WriteAsync(folder, document, replace.Value, onSaved: () =>
+        {
+            if (previousFolder is not null && !SameFolder(previousFolder, folder))
             {
                 AutosaveStore.Delete(previousFolder); // its unsaved changes now live, saved, in the new folder
             }
@@ -364,7 +377,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         }
 
         var document = store.Current;
-        return await WriteAsync(folder, document, onSaved: () =>
+        return await WriteAsync(folder, document, replace: true, onSaved: () =>
         {
             if (ReferenceEquals(Store, store))
             {
@@ -380,14 +393,16 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     /// <paramref name="onSaved"/> runs before the returned task completes, so anything awaiting the
     /// write (e.g. <see cref="ResolveUnsavedChangesAsync"/>) already sees the saved state.
     /// </summary>
-    private Task<bool> WriteAsync(string folder, ProjectDocument document, Action onSaved)
+    /// <param name="replace">True to update (or knowingly replace) the project in <paramref name="folder"/>; false to
+    /// create a new one, which <see cref="ProjectStorage.Create"/> refuses if a project appeared there meanwhile.</param>
+    private Task<bool> WriteAsync(string folder, ProjectDocument document, bool replace, Action onSaved)
     {
-        var write = WriteAfterAsync(_lastWrite, folder, document, onSaved);
+        var write = WriteAfterAsync(_lastWrite, folder, document, replace, onSaved);
         _lastWrite = write;
         return write;
     }
 
-    private async Task<bool> WriteAfterAsync(Task previous, string folder, ProjectDocument document, Action onSaved)
+    private async Task<bool> WriteAfterAsync(Task previous, string folder, ProjectDocument document, bool replace, Action onSaved)
     {
         await previous;
         IsSaving = true;
@@ -395,12 +410,25 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         {
             await Task.Run(() =>
             {
-                _storage.Save(folder, document);
+                if (replace)
+                {
+                    _storage.Save(folder, document);
+                }
+                else
+                {
+                    _storage.Create(folder, document);
+                }
+
                 AutosaveStore.Delete(folder); // saved: nothing left to recover
             });
             _lastAutosaved = null;
             onSaved();
             return true;
+        }
+        catch (ProjectExistsException)
+        {
+            LastError = Strings.ProjectExistsError; // a project appeared after the Replace check: nothing was written
+            return false;
         }
         // Same reasoning as OpenFolderAsync: a locked/read-only/unreachable folder is an expected
         // user-facing failure, and this runs from fire-and-forget async commands.
@@ -414,6 +442,54 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             IsSaving = false;
         }
     }
+
+    /// <summary>
+    /// Where New Project / Save As may write: false (create) for a folder without a project, true (replace) when the
+    /// user confirms replacing the project already there, null when they keep it. Never overwrites silently.
+    /// </summary>
+    private async Task<bool?> ConfirmTargetFolderAsync(string folder)
+    {
+        if (!ProjectStorage.IsProject(folder))
+        {
+            return false;
+        }
+
+        var name = await Task.Run(() => ExistingProjectName(folder));
+        return await _dialogs.ConfirmReplaceProjectAsync(folder, name) ? true : null;
+    }
+
+    /// <summary>The name of the project in <paramref name="folder"/>, or the folder name when it cannot be read.</summary>
+    private static string ExistingProjectName(string folder)
+    {
+        try
+        {
+            return ProjectStorage.Load(folder).Document.Meta.Name;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ProjectFormatException)
+        {
+            return ProjectNameFor(folder);
+        }
+    }
+
+    /// <summary>A new project's name from its folder, without the conventional ".dcad" extension.</summary>
+    public static string ProjectNameFor(string folder)
+    {
+        var name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        if (string.Equals(Path.GetExtension(name), ".dcad", StringComparison.OrdinalIgnoreCase))
+        {
+            name = Path.GetFileNameWithoutExtension(name);
+        }
+
+        return string.IsNullOrWhiteSpace(name) ? "Untitled" : name;
+    }
+
+    /// <summary>Whether two paths name the same folder: case-insensitive only where the file system usually is
+    /// (Windows, macOS), so on Linux "Proj" and "proj" stay two projects and Save As never replaces one unasked.</summary>
+    private static bool SameFolder(string a, string b) =>
+        string.Equals(
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
+            OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>The saved snapshot becomes the baseline; edits made while the save was running keep the project dirty.</summary>
     private void MarkSaved(ProjectDocument saved)

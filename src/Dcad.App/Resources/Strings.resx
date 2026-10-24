@@ -229,4 +229,9 @@
   <data name="AboutIcons" xml:space="preserve"><value>Icons: Material Symbols (Google), Apache-2.0</value></data>
   <data name="AboutComponents" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp, Dock, ProDataGrid (MIT)</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Repeat {0}</value></data>
+  <data name="ReplaceProjectTitle" xml:space="preserve"><value>Replace project?</value></data>
+  <data name="ReplaceProjectMessage" xml:space="preserve"><value>The folder {0} already contains the project "{1}". Replacing it overwrites its pages, devices, wires and parts. A backup is kept in the folder's .backup, which holds only the last 5 saves.</value></data>
+  <data name="ReplaceProjectReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="ReplaceProjectCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ProjectExistsError" xml:space="preserve"><value>This folder already contains a dcad project; nothing was written. Choose another folder.</value></data>
 </root>

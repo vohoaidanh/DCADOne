@@ -49,7 +49,8 @@ public sealed class ProjectStorage
     /// <summary>Test hook: called with each relative path just before it is replaced or deleted.</summary>
     internal Action<string>? BeforeReplace { get; init; }
 
-    /// <summary>Writes <paramref name="document"/> to <paramref name="folder"/> (created if missing).</summary>
+    /// <summary>Writes <paramref name="document"/> to <paramref name="folder"/> (created if missing), replacing the project
+    /// already there. Use <see cref="Create"/> when the folder should not hold another project.</summary>
     /// <exception cref="IOException">The folder is not empty and not a dcad project, or contains links.</exception>
     public ProjectSaveResult Save(string folder, ProjectDocument document)
     {
@@ -57,13 +58,38 @@ public sealed class ProjectStorage
         ArgumentNullException.ThrowIfNull(document);
         var files = ProjectFormat.Serialize(document);
         if (Directory.Exists(folder)
-            && !File.Exists(Full(folder, ProjectLayout.ProjectFile))
+            && !IsProject(folder)
             && Directory.EnumerateFileSystemEntries(folder).Any())
         {
             throw new IOException($"'{folder}' is not empty and is not a dcad project; choose an empty folder.");
         }
 
         return WriteFiles(folder, files);
+    }
+
+    /// <summary>
+    /// Writes <paramref name="document"/> as a <b>new</b> project in <paramref name="folder"/>: New Project, Save As, a
+    /// template or an import. Unlike <see cref="Save"/>, which updates the project that lives in the folder, it never
+    /// replaces another project; the caller asks the user and calls <see cref="Save"/> to replace on purpose.
+    /// </summary>
+    /// <exception cref="ProjectExistsException">The folder already holds a dcad project; nothing is written.</exception>
+    /// <exception cref="IOException">The folder is not empty and not a dcad project, or contains links.</exception>
+    public ProjectSaveResult Create(string folder, ProjectDocument document)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(folder);
+        if (IsProject(folder))
+        {
+            throw new ProjectExistsException(folder);
+        }
+
+        return Save(folder, document);
+    }
+
+    /// <summary>Whether <paramref name="folder"/> holds a dcad project (its <c>project.json</c>).</summary>
+    public static bool IsProject(string folder)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(folder);
+        return File.Exists(Full(folder, ProjectLayout.ProjectFile));
     }
 
     /// <summary>Reads the project in <paramref name="folder"/>.</summary>

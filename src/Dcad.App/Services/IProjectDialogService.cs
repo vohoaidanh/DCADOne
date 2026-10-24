@@ -25,6 +25,12 @@ public interface IProjectDialogService
     Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync();
 
     /// <summary>
+    /// Asks whether New Project or Save As may replace the project <paramref name="projectName"/> that already lives in
+    /// <paramref name="folder"/>. True only for an explicit Replace; the default (and Esc / Enter) keeps it.
+    /// </summary>
+    Task<bool> ConfirmReplaceProjectAsync(string folder, string projectName) => Task.FromResult(false);
+
+    /// <summary>
     /// Asks whether to recover <paramref name="projectName"/>'s autosaved unsaved changes from <paramref name="savedAt"/>
     /// (M5-T12 crash recovery). The default keeps the autosave for later.
     /// </summary>

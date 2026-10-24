@@ -49,7 +49,91 @@ public sealed class ProjectSessionViewModelTests
             UnsavedPromptCount++;
             return Task.FromResult(UnsavedChoice);
         }
+
+        public bool ReplaceAnswer { get; set; }
+
+        public List<(string Folder, string Name)> ReplacePrompts { get; } = [];
+
+        public Task<bool> ConfirmReplaceProjectAsync(string folder, string projectName)
+        {
+            ReplacePrompts.Add((folder, projectName));
+            return Task.FromResult(ReplaceAnswer);
+        }
     }
+
+    private static string ExistingProject(string name, out ProjectDocument document)
+    {
+        var folder = NewTempFolder();
+        document = ProjectDocument.Create(name, DateTimeOffset.UtcNow);
+        new ProjectStorage().Save(folder, document);
+        return folder;
+    }
+
+    [Fact]
+    public async Task NewProject_IntoAnExistingProject_AsksAndCancelLeavesItUnchanged()
+    {
+        var folder = ExistingProject("Headlamp", out var existing);
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = folder };
+        var session = new ProjectSessionViewModel(dialogs, NewSettingsStore());
+
+        await session.NewProjectCommand.ExecuteAsync(null);
+
+        Assert.Equal([(folder, "Headlamp")], dialogs.ReplacePrompts);
+        Assert.Null(session.Store);
+        Assert.Equal(existing, ProjectStorage.Load(folder).Document);
+    }
+
+    [Fact]
+    public async Task NewProject_IntoAnExistingProject_ReplacesOnlyWhenConfirmed()
+    {
+        var folder = ExistingProject("Headlamp", out _);
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = folder, ReplaceAnswer = true };
+        var session = new ProjectSessionViewModel(dialogs, NewSettingsStore());
+
+        await session.NewProjectCommand.ExecuteAsync(null);
+
+        Assert.NotEqual("Headlamp", ProjectStorage.Load(folder).Document.Meta.Name);
+        Assert.Equal(folder, session.ProjectFolder);
+        Assert.NotEmpty(ProjectStorage.ListBackups(folder)); // the replaced project stays recoverable
+    }
+
+    [Fact]
+    public async Task SaveAs_OntoAnotherProject_AsksAndCancelLeavesItUnchanged()
+    {
+        var other = ExistingProject("Other", out var otherDocument);
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = NewTempFolder(), SaveAsFolder = other };
+        var session = new ProjectSessionViewModel(dialogs, NewSettingsStore());
+        await session.NewProjectCommand.ExecuteAsync(null);
+        var ownFolder = session.ProjectFolder;
+
+        await session.SaveProjectAsCommand.ExecuteAsync(null);
+
+        Assert.Single(dialogs.ReplacePrompts);
+        Assert.Equal(ownFolder, session.ProjectFolder);
+        Assert.Equal(otherDocument, ProjectStorage.Load(other).Document);
+    }
+
+    [Fact]
+    public async Task SaveAs_OntoTheProjectsOwnFolder_SavesWithoutAsking()
+    {
+        var folder = NewTempFolder();
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = folder, SaveAsFolder = folder + Path.DirectorySeparatorChar };
+        var session = new ProjectSessionViewModel(dialogs, NewSettingsStore());
+        await session.NewProjectCommand.ExecuteAsync(null);
+        session.Store!.Execute(AddASheet());
+
+        await session.SaveProjectAsCommand.ExecuteAsync(null);
+
+        Assert.Empty(dialogs.ReplacePrompts);
+        Assert.False(session.IsDirty);
+    }
+
+    [Theory]
+    [InlineData("MyCar.dcad", "MyCar")]
+    [InlineData("MyCar", "MyCar")]
+    [InlineData("My.Car", "My.Car")]
+    public void ProjectName_DropsTheDcadExtensionOfTheFolder(string folderName, string expected) =>
+        Assert.Equal(expected, ProjectSessionViewModel.ProjectNameFor(Path.Combine(Path.GetTempPath(), folderName)));
 
     [Fact]
     public async Task NewProject_CreatesAndSavesAtThePickedFolder()
