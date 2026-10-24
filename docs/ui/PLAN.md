@@ -5,13 +5,54 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 [10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
 **M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
 
-> **Current step: U0.1** — the owner confirms the Proposed decisions D-30…D-38 and answers Q-01…Q-03 in
-> [decisions.md](decisions.md).
+> **Current step: U2.A — shell skeleton** (ribbon + left column on the existing M5 core), reviewed with the
+> owner in the running app. Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24.
+
+## 0. Revised order (CR-01)
+
+**U2 (shell, M5 parity) → U3.1 … U3.11 → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
+item below is built test-first **inside** the step that needs it, as the first part of that step (model →
+command → validator → IO → UI). U0 decisions are confirmed at the gate of the step that needs them.
+Format v2 is opened by the first step with a persisted change, stays additive only, and is frozen at U3.11
+(schematic) / U4.11 (harness).
+
+| Step | Core items built in the step (from [core-changes.md](core-changes.md)) | Decisions confirmed at its gate |
+|---|---|---|
+| U2.A | none — ribbon from data, left column, document area, Output, status bar on today's App | — |
+| U2.1 | CORE-E2 (Sdk contracts) | D-36 |
+| U2.5 | — (M5 parity) | — |
+| U3.1 | — | — |
+| U3.2 | CORE-B1, B3, B5, D1 (tag format, default symbols); CMD-CHGPART, CMD-SYMVAR — **opens format v2** | D-34, D-35 |
+| U3.3 | CORE-E1 (EntityRef); CMD-MOVEITEMS | D-31 |
+| U3.4 | CORE-A1 (routing, migration → Manual), A2 (Ext on WireGraphic, SignalLabel); CMD-ROUTING | — |
+| U3.5 | CMD-PASTE | — |
+| U3.6 | CORE-A2 (TextNote), A4, A5, B4, B6; CMD-UPDTEXT, CMD-GRAPHIC, CMD-ASSET | D-38, Q-01 |
+| U3.7 | CORE-A3, A6, A7, A2 (SheetTemplate); CMD-UPDSHEET, CMD-META, CMD-DUPSHEET, CMD-TEMPLATE | D-37, Q-02, Q-03 |
+| U3.8 | CORE-D1 (cross-reference format) | — |
+| U4.2 | CMD-INLINE | — |
+| U4.3 | CMD-SPLITSEG, CMD-NODE | — |
+| U4.4 | CMD-ROUTEVIA | — |
+| U4.5 | CORE-C5, A2 (CavityAssignment); CMD-CAVITY | — |
+| U4.6 | CORE-C1 (protection ids, migration), C6; CMD-PROT | — |
+| U4.8 | CORE-B2, C2, C3, C4, D2 | D-30 |
+| M9 | CORE-B7 | — |
+
+ADRs 0016–0018 (D-33) are written before the first step that implements their items (0016 before U2.1,
+0018 before U3.2, 0017 before U3.4). The U1.x rows in §3 below stay as the description of the work; their
+**Step** is the one in this table.
+
+**U2.A — shell skeleton (first visible step).** Replace the menu bar with a ribbon built from data (all
+Schematic tabs of `schematic.md`; buttons whose *Step* is U2.5 run the existing M5 commands, the others are
+shown disabled with "Available in Ux.y"); File button with the M5 file commands; left column = Project
+pane over Properties; documents in the centre; Command + Messages at the bottom; status bar unchanged.
+Labels en + vi in `.resx`. No behaviour change of any M5 feature (all App tests stay green). Gate: the
+owner runs the app and compares it with `shell.html` / `schematic.html`; findings go into the next steps.
 
 ## 1. Why this order (no rework)
 
-1. **Data before screens.** Every model, format and command change the UI will ever need is done in **U1**,
-   in one format version (v2). No UI step changes the model; if one finds it must, that is a change request.
+1. **Data before screens — revised by CR-01.** Each step now builds its own model changes first, inside
+   the step, additive only within the open format v2 (§0). A step that needs to change a field another step
+   already shipped writes a change request.
 2. **Contracts before features.** The shell and the module contracts (U2) are finished and frozen before
    the first Schematic feature, so features plug into a stable host instead of reshaping it.
 3. **Lower layers before the things that use them.** Canvas view and drawing style (U3.1) → symbols (U3.2)
@@ -158,5 +199,6 @@ from `harness.data.js`) is authoritative.
 
 | Step | Status | Accepted on | Notes |
 |---|---|---|---|
-| U0.1 | Current | | |
-| U0.2 … U5.0 | Not started | | |
+| U0 | Replaced by just-in-time confirmations (CR-01, §0) | | |
+| U2.A | Current (started 2026-10-24) | | |
+| U2.1 … U5.0 | Not started | | |

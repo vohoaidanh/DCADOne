@@ -49,7 +49,7 @@ on them.
 |---|---|---|---|
 | D-30 | Part artwork stays compact: keep `Part.Symbols`, `Housing.FaceOutline`, `Mechanical`; add only `Part.Artwork` keyed by view kind for new drawing kinds. | K-2 | CORE-B2 |
 | D-31 | One identity type for everything selectable: `EntityRef(string Kind, Guid Id, string? Sub)`; also the DRC subject format and plugin entities. | K-3 | CORE-E1 |
-| D-32 | **One** file format bump to v2 containing every model change of [core-changes.md](core-changes.md) (P0, P1 and the small P2 ones), released once; no v3 for these. | K-4 | U1 |
+| D-32 | ~~One file format bump to v2 containing every model change, released once~~ — **changed by CR-01**: v2 is opened by the first step that needs it, additive only, frozen at U3.11 / U4.11; no v3 for these changes. | K-4 | CR-01 |
 | D-33 | Three ADRs: 0016 Workspace modules and entity identity; 0017 Drawing presentation model and format v2; 0018 Symbol library and part artwork. | K-5 | U0.2 |
 | D-34 | Separate **symbol library** with pin mapping in parts (`Part.SymbolMaps`), done before the Schematic steps. | R-1 | CORE-B1 |
 | D-35 | `PartCategory` becomes a namespaced string value type with the current values as constants. | R-2 | CORE-B5 |
@@ -102,4 +102,22 @@ Rework estimate:
 Decision (owner):
 ```
 
-_No change requests yet._
+### CR-01  Screens first, core changes per step                  Status: Approved
+Requested by / date: owner, 2026-10-24
+Change:            The shell (U2) is built first on the **existing** M5 core so the owner can review the UI
+                   early; U1 is dissolved and each CORE-* / CMD-* item is implemented inside the plan step
+                   that first needs it (map in [PLAN.md §0](PLAN.md#0-revised-order-cr-01)). Format v2 is
+                   opened by the first step that adds a persisted field and stays **open, additive only**
+                   (new fields with defaults, one migrator v1 → v2 extended per step, golden files updated
+                   in that step) until U3.11 (schematic fields) and U4.11 (harness fields); then it is
+                   frozen. A non-additive change to an open v2 field needs its own CR. Replaces D-32's
+                   "one bump containing every change" and PLAN §1.1 "data before screens". Decisions
+                   D-30…D-38 and Q-01…Q-03 are confirmed just in time, at the gate of the first step that
+                   needs each one (the default is the recommendation).
+Reason:            The owner wants to see and test the UI step by step together with the agent.
+Affected items:    PLAN U0, U1, U2; D-32; acceptance.md U1 section (checks move to the steps).
+Affected code/tests: none yet (no U1 code existed).
+Rework estimate:   low — almost every CORE change is additive; only CORE-A1 (wire routing) and CORE-C1
+                   (protection ids) change data, both in a single step each.
+Decision (owner):  Approved 2026-10-24 ("làm các phần cốt lõi đủ để hiển thị trên giao diện, sau đó hoàn
+                   thiện từ từ các chức năng, tôi kiểm tra cùng với bạn").
