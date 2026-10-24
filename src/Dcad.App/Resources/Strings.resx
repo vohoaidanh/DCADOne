@@ -158,4 +158,5 @@
   <data name="MenuEditSettings" xml:space="preserve"><value>Settings...</value></data>
   <data name="MenuViewViews" xml:space="preserve"><value>Views</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="RibbonNotAvailableYet" xml:space="preserve"><value>Not available yet (plan step {0})</value></data>
 </root>

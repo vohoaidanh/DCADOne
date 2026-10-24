@@ -1,0 +1,23 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Windows.Input;
+
+namespace Dcad.App.Ribbon;
+
+/// <summary>What a ribbon item does when it is available: run a command, or show and change an on/off
+/// state of the shell. Items without an action are shown disabled with the plan step that delivers them.</summary>
+public abstract record RibbonAction
+{
+    private RibbonAction()
+    {
+    }
+
+    /// <summary>Runs <paramref name="Run"/> (a view-model command, or the command line for typed commands).</summary>
+    public sealed record Command(ICommand Run) : RibbonAction;
+
+    /// <summary>An on/off item: <paramref name="Get"/> / <paramref name="Set"/> read and write the state; the
+    /// item refreshes when the state source raises PropertyChanged for one of <paramref name="PropertyNames"/>.</summary>
+    public sealed record Toggle(IReadOnlyList<string> PropertyNames, Func<bool> Get, Action<bool> Set) : RibbonAction;
+}

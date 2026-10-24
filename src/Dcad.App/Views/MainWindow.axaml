@@ -4,6 +4,7 @@
         xmlns:dc="using:Dock.Avalonia.Controls"
         xmlns:loc="using:Dcad.App.Localization"
         xmlns:conv="using:Avalonia.Data.Converters"
+        xmlns:v="using:Dcad.App.Views"
         x:Class="Dcad.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
@@ -24,74 +25,69 @@
     <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectionCommand}" />
   </Window.KeyBindings>
   <DockPanel>
-    <Menu DockPanel.Dock="Top">
-      <MenuItem Header="{x:Static loc:Strings.MenuFile}">
-        <MenuItem Header="{x:Static loc:Strings.MenuFileNewProject}" Command="{Binding Session.NewProjectCommand}" InputGesture="Ctrl+N" />
-        <MenuItem Header="{x:Static loc:Strings.MenuFileOpen}" Command="{Binding Session.OpenProjectCommand}" InputGesture="Ctrl+O" />
-        <MenuItem Header="{x:Static loc:Strings.MenuFileSave}" Command="{Binding Session.SaveProjectCommand}" InputGesture="Ctrl+S" />
-        <MenuItem Header="{x:Static loc:Strings.MenuFileSaveAs}" Command="{Binding Session.SaveProjectAsCommand}" InputGesture="Ctrl+Shift+S" />
-        <MenuItem Header="{x:Static loc:Strings.MenuFileRecent}" IsEnabled="{Binding Session.HasRecentProjects}" ItemsSource="{Binding Session.RecentProjects}">
-          <MenuItem.ItemTemplate>
-            <DataTemplate>
-              <MenuItem Header="{Binding}"
-                        Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).Session.OpenRecentCommand}"
-                        CommandParameter="{Binding}" />
-            </DataTemplate>
-          </MenuItem.ItemTemplate>
+    <!-- docs/ui plan step U2.A: the File menu (until the backstage, SH-07) and the ribbon (SH-05) replace the
+         M5 menu bar. Edit, View, Insert, Device and Tools moved into File or onto the ribbon. -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*">
+      <Menu VerticalAlignment="Top" Background="#005A9E">
+        <MenuItem Header="{x:Static loc:Strings.MenuFile}" Foreground="White" Padding="14,5">
+          <MenuItem Header="{x:Static loc:Strings.MenuFileNewProject}" Command="{Binding Session.NewProjectCommand}" InputGesture="Ctrl+N" />
+          <MenuItem Header="{x:Static loc:Strings.MenuFileOpen}" Command="{Binding Session.OpenProjectCommand}" InputGesture="Ctrl+O" />
+          <MenuItem Header="{x:Static loc:Strings.MenuFileSave}" Command="{Binding Session.SaveProjectCommand}" InputGesture="Ctrl+S" />
+          <MenuItem Header="{x:Static loc:Strings.MenuFileSaveAs}" Command="{Binding Session.SaveProjectAsCommand}" InputGesture="Ctrl+Shift+S" />
+          <MenuItem Header="{x:Static loc:Strings.MenuFileRecent}" IsEnabled="{Binding Session.HasRecentProjects}" ItemsSource="{Binding Session.RecentProjects}">
+            <MenuItem.ItemTemplate>
+              <DataTemplate>
+                <MenuItem Header="{Binding}"
+                          Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).Session.OpenRecentCommand}"
+                          CommandParameter="{Binding}" />
+              </DataTemplate>
+            </MenuItem.ItemTemplate>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static loc:Strings.MenuEditUndo}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+          <MenuItem Header="{x:Static loc:Strings.MenuEditRedo}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+          <Separator />
+          <MenuItem Header="{x:Static loc:Strings.MenuViewViews}" ItemsSource="{Binding ViewMenuItems}">
+            <MenuItem.ItemTemplate>
+              <DataTemplate x:DataType="vm:ContributionMenuItem">
+                <MenuItem Header="{Binding Header}"
+                          Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).OpenViewFromMenuCommand}"
+                          CommandParameter="{Binding Key}" />
+              </DataTemplate>
+            </MenuItem.ItemTemplate>
+          </MenuItem>
+          <MenuItem Header="{x:Static loc:Strings.MenuTools}" IsEnabled="{Binding HasToolsMenuItems}" ItemsSource="{Binding ToolsMenuItems}">
+            <MenuItem.ItemTemplate>
+              <DataTemplate x:DataType="vm:ContributionMenuItem">
+                <MenuItem Header="{Binding Header}"
+                          Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).RunContributedCommandCommand}"
+                          CommandParameter="{Binding Key}" />
+              </DataTemplate>
+            </MenuItem.ItemTemplate>
+          </MenuItem>
+          <MenuItem Header="{x:Static loc:Strings.MenuViewPanels}">
+            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProject}" ToggleType="CheckBox" IsChecked="{Binding IsProjectPaneVisible}" />
+            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProperties}" ToggleType="CheckBox" IsChecked="{Binding IsPropertiesPaneVisible}" />
+            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsMessages}" ToggleType="CheckBox" IsChecked="{Binding IsMessagesPaneVisible}" />
+            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsCommand}" ToggleType="CheckBox" IsChecked="{Binding IsCommandPaneVisible}" />
+          </MenuItem>
+          <MenuItem Header="{x:Static loc:Strings.MenuViewTheme}">
+            <MenuItem Header="{x:Static loc:Strings.MenuViewThemeLight}" Command="{Binding SetThemeLightCommand}" />
+            <MenuItem Header="{x:Static loc:Strings.MenuViewThemeDark}" Command="{Binding SetThemeDarkCommand}" />
+            <MenuItem Header="{x:Static loc:Strings.MenuViewThemeSystem}" Command="{Binding SetThemeSystemCommand}" />
+          </MenuItem>
+          <MenuItem Header="{x:Static loc:Strings.MenuViewLanguage}">
+            <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageEnglish}" Command="{Binding SetLanguageEnglishCommand}" />
+            <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageVietnamese}" Command="{Binding SetLanguageVietnameseCommand}" />
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{x:Static loc:Strings.MenuEditSettings}" Click="OnSettings" />
+          <Separator />
+          <MenuItem Header="{x:Static loc:Strings.MenuExit}" Click="OnExit" />
         </MenuItem>
-        <Separator />
-        <MenuItem Header="{x:Static loc:Strings.MenuExit}" Click="OnExit" />
-      </MenuItem>
-      <MenuItem Header="{x:Static loc:Strings.MenuEdit}">
-        <MenuItem Header="{x:Static loc:Strings.MenuEditUndo}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
-        <MenuItem Header="{x:Static loc:Strings.MenuEditRedo}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
-        <Separator />
-        <MenuItem Header="{x:Static loc:Strings.MenuEditSettings}" Click="OnSettings" />
-      </MenuItem>
-      <MenuItem Header="{x:Static loc:Strings.MenuView}">
-        <MenuItem Header="{x:Static loc:Strings.MenuViewViews}" ItemsSource="{Binding ViewMenuItems}">
-          <MenuItem.ItemTemplate>
-            <DataTemplate x:DataType="vm:ContributionMenuItem">
-              <MenuItem Header="{Binding Header}"
-                        Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).OpenViewFromMenuCommand}"
-                        CommandParameter="{Binding Key}" />
-            </DataTemplate>
-          </MenuItem.ItemTemplate>
-        </MenuItem>
-        <MenuItem Header="{x:Static loc:Strings.MenuViewTheme}">
-          <MenuItem Header="{x:Static loc:Strings.MenuViewThemeLight}" Command="{Binding SetThemeLightCommand}" />
-          <MenuItem Header="{x:Static loc:Strings.MenuViewThemeDark}" Command="{Binding SetThemeDarkCommand}" />
-          <MenuItem Header="{x:Static loc:Strings.MenuViewThemeSystem}" Command="{Binding SetThemeSystemCommand}" />
-        </MenuItem>
-        <MenuItem Header="{x:Static loc:Strings.MenuViewLanguage}">
-          <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageEnglish}" Command="{Binding SetLanguageEnglishCommand}" />
-          <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageVietnamese}" Command="{Binding SetLanguageVietnameseCommand}" />
-        </MenuItem>
-        <Separator />
-        <MenuItem Header="{x:Static loc:Strings.MenuViewPanels}">
-          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProject}" ToggleType="CheckBox" IsChecked="{Binding IsProjectPaneVisible}" />
-          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProperties}" ToggleType="CheckBox" IsChecked="{Binding IsPropertiesPaneVisible}" />
-          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsMessages}" ToggleType="CheckBox" IsChecked="{Binding IsMessagesPaneVisible}" />
-          <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsCommand}" ToggleType="CheckBox" IsChecked="{Binding IsCommandPaneVisible}" />
-        </MenuItem>
-      </MenuItem>
-      <MenuItem Header="{x:Static loc:Strings.MenuInsert}">
-        <MenuItem Header="{x:Static loc:Strings.MenuInsertSheet}" Command="{Binding NewSheetCommand}" />
-      </MenuItem>
-      <MenuItem Header="{x:Static loc:Strings.MenuDevice}">
-        <MenuItem Header="{x:Static loc:Strings.MenuDeviceNewDevice}" Command="{Binding NewDeviceCommand}" />
-      </MenuItem>
-      <MenuItem Header="{x:Static loc:Strings.MenuTools}" IsEnabled="{Binding HasToolsMenuItems}" ItemsSource="{Binding ToolsMenuItems}">
-        <MenuItem.ItemTemplate>
-          <DataTemplate x:DataType="vm:ContributionMenuItem">
-            <MenuItem Header="{Binding Header}"
-                      Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).RunContributedCommandCommand}"
-                      CommandParameter="{Binding Key}" />
-          </DataTemplate>
-        </MenuItem.ItemTemplate>
-      </MenuItem>
-      <MenuItem Header="{x:Static loc:Strings.MenuHelp}" />
-    </Menu>
+      </Menu>
+      <v:RibbonView Grid.Column="1" DataContext="{Binding Ribbon}" />
+    </Grid>
     <Border DockPanel.Dock="Bottom" Padding="8,2" BorderThickness="0,1,0,0" BorderBrush="Gray">
       <StackPanel Orientation="Horizontal" Spacing="12">
         <TextBlock Text="{Binding LanguageChangeNotice}" Foreground="OrangeRed" IsVisible="{Binding LanguageChangeNotice, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />

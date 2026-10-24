@@ -278,6 +278,9 @@ public static class Strings
 
     public static string MenuTools => Get(nameof(MenuTools));
 
+    /// <summary>Tooltip line of a ribbon item that a later plan step delivers; {0} = the step id (U3.5).</summary>
+    public static string RibbonNotAvailableYet => Get(nameof(RibbonNotAvailableYet));
+
     public static string PartColumnMpn => Get(nameof(PartColumnMpn));
 
     public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));

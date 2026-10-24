@@ -11,6 +11,7 @@ using Dcad.App.Docking;
 using Dcad.App.Localization;
 using Dcad.App.Parts;
 using Dcad.App.Plugins;
+using Dcad.App.Ribbon;
 using Dcad.App.Schematic;
 using Dcad.App.Selection;
 using Dcad.App.Services;
@@ -179,11 +180,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         IsGridEnabled = settings.GridEnabled;
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
+        Ribbon = new RibbonViewModel(RibbonCatalog.Schematic, RibbonBindings.For(this), this);
         _initializing = false;
         UpdateTitle();
     }
 
     public IRootDock Layout { get; }
+
+    /// <summary>The Schematic ribbon (docs/ui plan step U2.A); replaces the M5 menu bar except File.</summary>
+    public RibbonViewModel Ribbon { get; }
 
     public ProjectSessionViewModel Session { get; }
 

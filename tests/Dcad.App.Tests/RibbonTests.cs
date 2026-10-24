@@ -1,0 +1,111 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using System.Resources;
+using Avalonia.Headless.XUnit;
+using Dcad.App.Localization;
+using Dcad.App.Ribbon;
+using Dcad.App.Settings;
+using Dcad.App.ViewModels;
+
+namespace Dcad.App.Tests;
+
+/// <summary>docs/ui plan step U2.A: the ribbon is the spec catalogue, every label exists in en and vi, the items
+/// that already work run the M5 commands, and every other item is disabled and names its plan step.</summary>
+public sealed class RibbonTests
+{
+    private static MainWindowViewModel NewViewModel() =>
+        new(new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json")));
+
+    private static IEnumerable<string> AllLabelKeys() =>
+        RibbonCatalog.Schematic.SelectMany(t =>
+            new[] { t.LabelKey }
+                .Concat(t.Groups.Select(g => g.LabelKey))
+                .Concat(t.Groups.SelectMany(g => g.Items).Select(i => RibbonStrings.ItemKey(i.Id))));
+
+    [Fact]
+    public void Catalog_EveryLabel_ExistsInEnglishAndVietnamese()
+    {
+        var resources = new ResourceManager("Dcad.App.Resources.Ribbon", typeof(RibbonStrings).Assembly);
+        var english = resources.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!;
+        var vietnamese = resources.GetResourceSet(new CultureInfo("vi"), createIfNotExists: true, tryParents: false)!;
+
+        var missing = AllLabelKeys()
+            .Where(k => string.IsNullOrWhiteSpace(english.GetString(k)) || string.IsNullOrWhiteSpace(vietnamese.GetString(k)))
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void Catalog_ItemIds_AreUnique()
+    {
+        var ids = RibbonCatalog.Schematic.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Id).ToList();
+
+        Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_UnboundItems_AreDisabledAndNameTheirPlanStep()
+    {
+        var ribbon = NewViewModel().Ribbon;
+        var items = ribbon.Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).ToList();
+
+        Assert.Contains(items, i => i.IsAvailable);
+        foreach (var item in items.Where(i => !i.IsAvailable))
+        {
+            Assert.False(item.Command.CanExecute(null));
+            Assert.Contains(item.Definition.Step, item.ToolTip, StringComparison.Ordinal);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_BoundItems_AreOnlyItemsOfSteps_U2_5_OrU2_3()
+    {
+        // U2.A binds only what M5 already does; later steps add their own bindings.
+        var ribbon = NewViewModel().Ribbon;
+        var bound = ribbon.Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Where(i => i.IsAvailable);
+
+        Assert.All(bound, i => Assert.True(i.Definition.Step is "U2.5" or "U2.3", i.Id));
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_GridToggle_FollowsAndChangesTheShellState()
+    {
+        var vm = NewViewModel();
+        var grid = vm.Ribbon.FindItem("SR-HOME-17")!;
+
+        vm.IsGridEnabled = false;
+        Assert.False(grid.IsChecked);
+
+        grid.IsChecked = true;
+        Assert.True(vm.IsGridEnabled);
+
+        grid.Command.Execute(null);
+        Assert.False(vm.IsGridEnabled);
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_WireItem_RunsTheTypedWireCommand()
+    {
+        var vm = NewViewModel();
+
+        vm.Ribbon.FindItem("SR-INS-05")!.Command.Execute(null);
+
+        Assert.Contains("WIRE", vm.CommandLine.History);
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_SelectTab_SelectsExactlyOneTab()
+    {
+        var ribbon = NewViewModel().Ribbon;
+        var wiring = ribbon.Tabs.Single(t => t.Id == "wiring");
+
+        ribbon.SelectTabCommand.Execute(wiring);
+
+        Assert.Same(wiring, ribbon.SelectedTab);
+        Assert.Single(ribbon.Tabs, t => t.IsSelected);
+    }
+}

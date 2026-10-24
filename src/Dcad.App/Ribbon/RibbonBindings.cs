@@ -1,0 +1,81 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using CommunityToolkit.Mvvm.Input;
+using Dcad.App.ViewModels;
+
+namespace Dcad.App.Ribbon;
+
+/// <summary>
+/// Which ribbon items already do something (plan step U2.A): each binds a spec item id to an existing M5
+/// command, so the ribbon runs exactly what the menu and the command line ran before. Typed commands go
+/// through <see cref="CommandLineViewModel.Invoke"/> (same path as typing them). Items not listed here are
+/// shown disabled with their plan step; a step that delivers an item adds its binding here.
+/// </summary>
+internal static class RibbonBindings
+{
+    public static IReadOnlyDictionary<string, RibbonAction> For(MainWindowViewModel vm)
+    {
+        RibbonAction Typed(string command) => new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(command)));
+        RibbonAction Run(System.Windows.Input.ICommand command) => new RibbonAction.Command(command);
+        RibbonAction Do(Action action) => new RibbonAction.Command(new RelayCommand(action));
+        RibbonAction Toggle(string property, Func<bool> get, Action<bool> set) => new RibbonAction.Toggle([property], get, set);
+
+        var showProperties = Do(() => vm.IsPropertiesPaneVisible = true);
+
+        return new Dictionary<string, RibbonAction>(StringComparer.Ordinal)
+        {
+            // Home
+            ["SR-HOME-05"] = Typed("SELECT"),
+            ["SR-HOME-09"] = Typed("MOVE"),
+            ["SR-HOME-10"] = Typed("ROTATE"),
+            ["SR-HOME-11"] = Typed("MIRROR"),
+            ["SR-HOME-13"] = Run(vm.DeleteSelectionCommand),
+            ["SR-HOME-14"] = showProperties,
+            ["SR-HOME-17"] = Toggle(nameof(vm.IsGridEnabled), () => vm.IsGridEnabled, v => vm.IsGridEnabled = v),
+            ["SR-HOME-18"] = Toggle(nameof(vm.IsSnapEnabled), () => vm.IsSnapEnabled, v => vm.IsSnapEnabled = v),
+            ["SR-HOME-19"] = Toggle(nameof(vm.IsOrthoEnabled), () => vm.IsOrthoEnabled, v => vm.IsOrthoEnabled = v),
+
+            // Insert
+            ["SR-INS-01"] = Typed("PLACEDEVICE"),
+            ["SR-INS-02"] = Run(vm.NewDeviceCommand),
+            ["SR-INS-05"] = Typed("WIRE"),
+            ["SR-INS-06"] = Typed("SPLICE"),
+            ["SR-INS-08"] = Typed("OFFSHEET"),
+            ["SR-INS-09"] = Typed("LABEL"),
+            ["SR-INS-10"] = Typed("TEXT"),
+            ["SR-INS-16"] = Run(vm.NewSheetCommand),
+
+            // Wiring
+            ["SR-WIRE-01"] = Typed("WIRE"),
+            ["SR-WIRE-02"] = Typed("OFFSHEET"),
+
+            // Page
+            ["SR-PAGE-01"] = Run(vm.NewSheetCommand),
+            ["SR-PAGE-05"] = Run(vm.PreviousSheetCommand),
+            ["SR-PAGE-06"] = Run(vm.NextSheetCommand),
+
+            // Devices
+            ["SR-DEV-01"] = showProperties,
+            ["SR-DEV-08"] = Do(() => vm.OpenView("dcad.devices")),
+            ["SR-DEV-09"] = Do(() => vm.OpenView("dcad.wires")),
+
+            // Check
+            ["SR-CHECK-01"] = Typed("DRC"),
+
+            // View (workspace groups, then the shared shell groups)
+            ["SR-VIEW-02"] = Typed("ZOOM E"),
+            ["SH-VIEW-01"] = Toggle(nameof(vm.IsProjectPaneVisible), () => vm.IsProjectPaneVisible, v => vm.IsProjectPaneVisible = v),
+            ["SH-VIEW-02"] = Toggle(nameof(vm.IsPropertiesPaneVisible), () => vm.IsPropertiesPaneVisible, v => vm.IsPropertiesPaneVisible = v),
+            ["SH-VIEW-03"] = new RibbonAction.Toggle(
+                [nameof(vm.IsMessagesPaneVisible), nameof(vm.IsCommandPaneVisible)],
+                () => vm.IsMessagesPaneVisible || vm.IsCommandPaneVisible,
+                v =>
+                {
+                    vm.IsMessagesPaneVisible = v;
+                    vm.IsCommandPaneVisible = v;
+                }),
+        };
+    }
+}

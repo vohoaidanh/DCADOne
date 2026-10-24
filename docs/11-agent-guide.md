@@ -37,6 +37,10 @@
   shortcuts, en + vi strings and tests together (vertical slice).
 - Never change a `Done` item or a Frozen decision without an approved change request in `docs/ui/decisions.md`.
 - Catalogue tables in `docs/ui/**.md` are generated: edit `*.data.js`, then run `node docs/ui/tools/gen-md.mjs`.
+- The App's ribbon catalogue and its en / vi labels are generated from the same data:
+  `node docs/ui/tools/gen-app-ribbon.mjs` (writes `src/Dcad.App/Ribbon/RibbonCatalog.g.cs`,
+  `Resources/Ribbon*.resx`). What an item runs is bound by hand in `src/Dcad.App/Ribbon/RibbonBindings.cs` —
+  a step that delivers a ribbon item adds its binding there. Both generators have `--check`.
 
 ## 3. Coding conventions
 

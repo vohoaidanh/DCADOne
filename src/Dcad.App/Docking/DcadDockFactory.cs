@@ -99,6 +99,7 @@ internal sealed class DcadDockFactory(
         {
             Id = "BottomLayout",
             Orientation = Dock.Model.Core.Orientation.Horizontal,
+            Proportion = 0.2,
             VisibleDockables = CreateList<IDockable>(
                 CommandPane(),
                 new ProportionalDockSplitter(),
@@ -115,14 +116,23 @@ internal sealed class DcadDockFactory(
                 {
                     Id = "UpperLayout",
                     Orientation = Dock.Model.Core.Orientation.Horizontal,
+                    Proportion = 0.8, // the drawing gets the height; Output stays small (SH-12)
                     VisibleDockables = CreateList<IDockable>(
-                        ToolPane("ProjectPane", Strings.PanelProjectTitle, Strings.PanelProjectBody, Alignment.Left, 0.2, PanelPlacement.Left,
-                            _ => new ProjectPaneView { DataContext = projectTree }),
+                        // docs/ui D-09 (SH-08, SH-09): one left column - navigation on top, Properties below (45 / 55).
+                        new ProportionalDock
+                        {
+                            Id = "LeftColumn",
+                            Orientation = Dock.Model.Core.Orientation.Vertical,
+                            Proportion = 0.22,
+                            VisibleDockables = CreateList<IDockable>(
+                                ToolPane("ProjectPane", Strings.PanelProjectTitle, Strings.PanelProjectBody, Alignment.Left, 0.45, PanelPlacement.Left,
+                                    _ => new ProjectPaneView { DataContext = projectTree }),
+                                new ProportionalDockSplitter(),
+                                ToolPane("PropertiesPane", Strings.PanelPropertiesTitle, Strings.PanelPropertiesBody, Alignment.Left, 0.55, PanelPlacement.Right,
+                                    _ => new PropertiesPaneView { DataContext = properties })),
+                        },
                         new ProportionalDockSplitter(),
-                        documents,
-                        new ProportionalDockSplitter(),
-                        ToolPane("PropertiesPane", Strings.PanelPropertiesTitle, Strings.PanelPropertiesBody, Alignment.Right, 0.2, PanelPlacement.Right,
-                            _ => new PropertiesPaneView { DataContext = properties })),
+                        documents),
                     ActiveDockable = documents,
                 },
                 new ProportionalDockSplitter(),

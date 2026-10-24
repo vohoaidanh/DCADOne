@@ -21,7 +21,7 @@ public sealed class MainWindowSmokeTests
         new(new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json")));
 
     [AvaloniaFact]
-    public void MainWindow_Opens_WithTitleAndMenu()
+    public void MainWindow_Opens_WithTitleFileMenuAndRibbon()
     {
         var window = new MainWindow { DataContext = NewViewModel() };
         try
@@ -30,7 +30,10 @@ public sealed class MainWindowSmokeTests
 
             Assert.Equal("dcad", window.Title);
             var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
-            Assert.Equal(7, menu.Items.Count); // File, Edit, View, Insert, Device, Tools, Help
+            Assert.Single(menu.Items); // File only (docs/ui plan step U2.A); the rest is on the ribbon
+            var ribbon = Assert.Single(window.GetVisualDescendants().OfType<RibbonView>());
+            var tabs = Assert.IsType<RibbonViewModel>(ribbon.DataContext).Tabs.Select(t => t.Id);
+            Assert.Equal(["home", "insert", "wiring", "page", "devices", "check", "view", "help"], tabs);
         }
         finally
         {
@@ -49,10 +52,12 @@ public sealed class MainWindowSmokeTests
             var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
             var fileMenu = Assert.IsType<MenuItem>(menu.Items[0]);
             var fileHeaders = fileMenu.Items.OfType<MenuItem>().Select(i => i.Header).ToList();
-            Assert.Equal(6, fileHeaders.Count); // New, Open, Save, Save As, Recent, Exit (plus a separator, not a MenuItem)
 
-            var editMenu = Assert.IsType<MenuItem>(menu.Items[1]);
-            Assert.Equal(3, editMenu.Items.OfType<MenuItem>().Count()); // Undo, Redo, Settings
+            // New, Open, Save, Save As, Recent | Undo, Redo | Views, Tools, Panels, Theme, Language | Settings | Exit
+            Assert.Equal(14, fileHeaders.Count);
+            Assert.Contains(Localization.Strings.MenuEditUndo, fileHeaders);
+            Assert.Contains(Localization.Strings.MenuEditRedo, fileHeaders);
+            Assert.Contains(Localization.Strings.MenuEditSettings, fileHeaders);
         }
         finally
         {

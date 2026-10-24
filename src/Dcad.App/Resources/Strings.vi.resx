@@ -158,4 +158,5 @@
   <data name="MenuEditSettings" xml:space="preserve"><value>Cài đặt...</value></data>
   <data name="MenuViewViews" xml:space="preserve"><value>Khung xem</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Công cụ</value></data>
+  <data name="RibbonNotAvailableYet" xml:space="preserve"><value>Chưa có (bước {0} của kế hoạch)</value></data>
 </root>
