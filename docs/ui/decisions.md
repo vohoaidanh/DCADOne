@@ -53,7 +53,7 @@ on them.
 | D-33 | Three ADRs: 0016 Workspace modules and entity identity; 0017 Drawing presentation model and format v2; 0018 Symbol library and part artwork. | K-5 | U0.2 |
 | D-34 | Separate **symbol library** with pin mapping in parts (`Part.SymbolMaps`), done before the Schematic steps. | R-1 | CORE-B1 |
 | D-35 | `PartCategory` becomes a namespaced string value type with the current values as constants. | R-2 | CORE-B5 |
-| D-36 | Schematic and Harness are **built-in modules** written only against `Dcad.Sdk` contracts (like a plugin), starting in U2.5. | R-3 | REP-10…REP-15 |
+| D-36 | Schematic and Harness are **built-in modules** written only against `Dcad.Sdk` contracts (like a plugin), starting in U2.5. Confirmed by the owner 2026-10-24 (ADR 0016): contracts grow only with a consumer; U2.5 in slices. | R-3 | REP-10…REP-15 |
 | D-37 | `Sheet.Kind` includes `Overview`; the overview block generator is Deferred (after U3). | R-4 | CORE-A3 |
 | D-38 | Images and the original SVG of artwork are stored as project **assets** (`assets/<sha256>.<ext>`), not in `ext/`. | B6 | CORE-B6, TB-09, TX-07 |
 

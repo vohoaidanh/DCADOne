@@ -1,6 +1,6 @@
 # ADR 0016 — Workspace modules on Sdk contracts, and entity identity
 
-- Status: Proposed (2026-10-24; confirmed by the owner at the U2.1 gate, CR-01)
+- Status: Accepted (2026-10-24, owner at the U2.1 gate)
 
 ## Context
 dcad grows from one Schematic UI (M5) to three workspaces: Schematic, Harness and, later, the Layout plugin
@@ -21,6 +21,12 @@ plugin entities stored in `ExtFiles` (ADR 0013).
   resources) rejects ribbon items whose command is not registered and label keys missing in en or vi.
 - **Entity identity (CORE-E1).** One `EntityRef` (kind + id, `ext:<plugin>/<name>` for plugin kinds) for
   selection, DRC subjects and reports. Built in U3.3, where selection first needs it (CR-01).
+- **Contracts grow only with a consumer.** A contract member is added when a module needs it; the Harness module
+  (U4.1) is the second consumer that validates them. `IViewContribution` merges into `IDocumentKind` in U2.5, so
+  there is one document-type contract.
+- **Re-hosting in slices.** U2.5 moves the M5 Schematic features in slices (module project + workspace, document
+  kinds, ribbon data, navigation tabs, commands); each slice keeps the behaviour, keeps every test green, is
+  reviewed and committed on its own.
 
 ## Consequences
 + A workspace (or the Layout plugin) plugs in without shell changes; built-in modules prove the contracts.
