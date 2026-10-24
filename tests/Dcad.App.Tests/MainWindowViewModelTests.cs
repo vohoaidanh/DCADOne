@@ -3,12 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Avalonia.Headless.XUnit;
+using Dcad.App.Commands;
 using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Core;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 
@@ -67,6 +69,21 @@ public sealed class MainWindowViewModelTests
         }
 
         return null;
+    }
+
+    [Fact]
+    public void TheSchematicWorkspace_ComesFromItsModule_AndIsActive()
+    {
+        // ADR 0016 / U2.5 slice a: the workspace selector lists the registered workspaces; the schematic's id is the
+        // scope its typed commands resolve in.
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
+
+        var workspace = Assert.Single(viewModel.Workspaces);
+        Assert.Equal(SchematicModule.WorkspaceId, workspace.Id);
+        Assert.Equal(SchematicStrings.WorkspaceTitle, workspace.Title);
+        Assert.True(workspace.IsActive);
+        Assert.Equal(CadCommands.SchematicScope, viewModel.ActiveWorkspace);
+        Assert.Contains(viewModel.Plugins.Workspaces, w => w.Id == SchematicModule.WorkspaceId);
     }
 
     [Fact]

@@ -22,6 +22,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Plugins;
 using Dock.Model.Controls;
@@ -147,6 +148,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         _host = new UiHost(Session, Selection, message => CommandLine.Report(message), (id, key) => OpenView(id, key));
         Plugins = PluginRegistry.Build(
         [
+            new SchematicModule(),
             new BuiltInUiPlugin(id => _editors.GetValueOrDefault(id), DeviceGrid, WireList, _settingsStore),
             new BasicDrcPlugin(),
             .. plugins ?? [],
@@ -234,7 +236,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             CommandLine,
             ViewMenuItems.Select(v => (v.Header, (System.Windows.Input.ICommand)new RelayCommand(() => OpenView(v.Key)))));
         Backstage = new BackstageViewModel(Session);
-        Help = new HelpSheetViewModel(Ribbon, CommandLine);
+        Help = new HelpSheetViewModel(
+            Ribbon,
+            CommandLine,
+            id => Plugins.Workspaces.FirstOrDefault(w => string.Equals(w.Id, id, StringComparison.OrdinalIgnoreCase))?.Title);
+        Workspaces = [.. Plugins.Workspaces.OrderBy(w => w.Order).Select(w => new WorkspaceItem(w.Id, w.Title, string.Equals(w.Id, ActiveWorkspace, StringComparison.OrdinalIgnoreCase)))];
         _initializing = false;
         UpdateTitle();
     }
@@ -475,6 +481,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     /// <summary>Every registered contribution: the built-in UI, the basic DRC and the plugins passed in (M5-T13).</summary>
     public PluginRegistry Plugins { get; }
+
+    /// <summary>The active workspace's id: the scope typed commands resolve in first (SH-25).</summary>
+    public string? ActiveWorkspace => CommandLine.Registry.ActiveScope;
+
+    /// <summary>The workspace selector (SH-04): the registered workspaces (ADR 0016), in order.</summary>
+    public IReadOnlyList<WorkspaceItem> Workspaces { get; }
 
     /// <summary>View menu: the single-instance registered views (Devices, Wires, plugin views).</summary>
     public IReadOnlyList<ContributionMenuItem> ViewMenuItems { get; }

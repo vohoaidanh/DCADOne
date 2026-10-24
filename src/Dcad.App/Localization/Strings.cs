@@ -346,9 +346,7 @@ public static class Strings
 
     public static string ToastSaveFailed => Get(nameof(ToastSaveFailed));
 
-    /// <summary>Workspace selector (SH-04).</summary>
-    public static string WorkspaceSchematic => Get(nameof(WorkspaceSchematic));
-
+    /// <summary>Workspace selector (SH-04): the workspaces whose modules do not exist yet.</summary>
     public static string WorkspaceHarness => Get(nameof(WorkspaceHarness));
 
     public static string WorkspaceLayout => Get(nameof(WorkspaceLayout));

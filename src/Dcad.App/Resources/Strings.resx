@@ -177,7 +177,6 @@
   <data name="StatusGridSize" xml:space="preserve"><value>Grid 2.5 mm</value></data>
   <data name="ToastSaved" xml:space="preserve"><value>Saved {0}</value></data>
   <data name="ToastSaveFailed" xml:space="preserve"><value>Cannot save: {0}</value></data>
-  <data name="WorkspaceSchematic" xml:space="preserve"><value>Schematic</value></data>
   <data name="WorkspaceHarness" xml:space="preserve"><value>Harness</value></data>
   <data name="WorkspaceLayout" xml:space="preserve"><value>Layout</value></data>
   <data name="WorkspaceHarnessLater" xml:space="preserve"><value>Harness workspace: plan step U4.1</value></data>

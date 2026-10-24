@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.App.ViewModels;
+using Dcad.Modules.Schematic;
 
 namespace Dcad.App.Commands;
 
@@ -15,7 +16,7 @@ namespace Dcad.App.Commands;
 public static class CadCommands
 {
     /// <summary>Scope of the Schematic workspace's typed commands (docs/ui SH-25).</summary>
-    public const string SchematicScope = "schematic";
+    public const string SchematicScope = SchematicModule.WorkspaceId;
 
     /// <summary>The scope a built-in command is registered in: global for the commands every workspace has
     /// (undo / redo, zoom, DRC), the Schematic workspace for the drawing commands.</summary>

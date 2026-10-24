@@ -177,7 +177,6 @@
   <data name="StatusGridSize" xml:space="preserve"><value>Lưới 2.5 mm</value></data>
   <data name="ToastSaved" xml:space="preserve"><value>Đã lưu {0}</value></data>
   <data name="ToastSaveFailed" xml:space="preserve"><value>Không lưu được: {0}</value></data>
-  <data name="WorkspaceSchematic" xml:space="preserve"><value>Sơ đồ</value></data>
   <data name="WorkspaceHarness" xml:space="preserve"><value>Bộ dây</value></data>
   <data name="WorkspaceLayout" xml:space="preserve"><value>Bố trí</value></data>
   <data name="WorkspaceHarnessLater" xml:space="preserve"><value>Workspace Bộ dây: bước U4.1</value></data>

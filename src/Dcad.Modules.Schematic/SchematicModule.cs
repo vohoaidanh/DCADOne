@@ -1,0 +1,45 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Sdk.Plugins;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic;
+
+/// <summary>
+/// The built-in Schematic workspace (ADR 0016, D-36), registered through the Sdk module contracts like any plugin.
+/// U2.5 moves the M5 Schematic features here slice by slice; this first slice registers the workspace itself, whose
+/// id is also the scope of the schematic's typed commands (docs/ui SH-25).
+/// </summary>
+public sealed class SchematicModule : IDcadPlugin
+{
+    /// <summary>The workspace id, also the command scope of the schematic commands.</summary>
+    public const string WorkspaceId = "schematic";
+
+    public string Id => "dcad.modules.schematic";
+
+    public void Register(IPluginRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.Workspaces.Add(new SchematicWorkspace());
+    }
+
+    private sealed class SchematicWorkspace : IWorkspaceContribution
+    {
+        public string Id => WorkspaceId;
+
+        public string Title => SchematicStrings.WorkspaceTitle;
+
+        public string Icon => "schema";
+
+        public int Order => 0;
+
+        // Filled as the document kinds and navigation tabs move into the module (U2.5 slices b and d).
+        public IReadOnlyList<string> DocumentKinds => [];
+
+        public IReadOnlyList<string> NavigationTabs => [];
+
+        public double NavigationShare => 0.6;
+    }
+}

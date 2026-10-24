@@ -91,9 +91,35 @@
         <Border Grid.Column="2" Background="{DynamicResource ShTitleOverlayBrush}" CornerRadius="5" Padding="2" VerticalAlignment="Center"
                 WindowDecorationProperties.ElementRole="User">
           <StackPanel Orientation="Horizontal">
-            <Border Background="{DynamicResource ShTitleInkBrush}" CornerRadius="4" Padding="10,2">
-              <TextBlock Text="{x:Static loc:Strings.WorkspaceSchematic}" FontSize="11.5" Foreground="{DynamicResource ShTitleBrush}" />
-            </Border>
+            <!-- Registered workspaces (ADR 0016); Harness and Layout stay greyed placeholders until their modules exist. -->
+            <ItemsControl ItemsSource="{Binding Workspaces}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.Styles>
+                <Style Selector="Border.workspace">
+                  <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="Border.workspace TextBlock">
+                  <Setter Property="Foreground" Value="{DynamicResource ShTitleInk2Brush}" />
+                </Style>
+                <Style Selector="Border.workspace.active">
+                  <Setter Property="Background" Value="{DynamicResource ShTitleInkBrush}" />
+                </Style>
+                <Style Selector="Border.workspace.active TextBlock">
+                  <Setter Property="Foreground" Value="{DynamicResource ShTitleBrush}" />
+                </Style>
+              </ItemsControl.Styles>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WorkspaceItem">
+                  <Border Classes="workspace" Classes.active="{Binding IsActive}" CornerRadius="4" Padding="10,2">
+                    <TextBlock Text="{Binding Title}" FontSize="11.5" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Border Padding="10,2" ToolTip.Tip="{x:Static loc:Strings.WorkspaceHarnessLater}" Background="Transparent">
               <TextBlock Text="{x:Static loc:Strings.WorkspaceHarness}" FontSize="11.5" Foreground="{DynamicResource ShTitleInk2Brush}" />
             </Border>

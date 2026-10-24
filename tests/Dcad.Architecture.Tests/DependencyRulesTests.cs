@@ -35,7 +35,7 @@ public sealed partial class DependencyRulesTests
         [Sdk] = [Core, Engine, Canvas],
         [CanvasAvalonia] = [Canvas],
         ["Dcad.Cli"] = [Core, Engine, IoProject, Sdk, .. Plugins],
-        ["Dcad.App"] = [Core, Engine, IoProject, Sdk, Canvas, CanvasAvalonia, .. Plugins],
+        ["Dcad.App"] = [Core, Engine, IoProject, Sdk, Canvas, CanvasAvalonia, .. Plugins], // and every Dcad.Modules.* project
         ["Dcad.Plugins.DrcBasic"] = [Core, Engine, Sdk],
         ["Dcad.Plugins.Excel"] = [Core, Engine, Sdk],
         ["Dcad.Plugins.Pdf"] = [Core, Engine, Sdk],
@@ -124,7 +124,7 @@ public sealed partial class DependencyRulesTests
         var violations = RepoLayout.SourceProjects
             .Where(p => ProjectRule(p.Name) is not null)
             .SelectMany(p => p.ProjectReferences
-                .Where(r => !ProjectRule(p.Name)!.Contains(r))
+                .Where(r => !ProjectRule(p.Name)!.Contains(r) && !(p.Name == "Dcad.App" && IsModule(r)))
                 .Select(r => $"{p.Name} -> {r}"))
             .ToList();
 

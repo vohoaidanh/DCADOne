@@ -20,6 +20,7 @@ public sealed partial class HelpSheetViewModel : ObservableObject
 {
     private readonly RibbonViewModel _ribbon;
     private readonly CommandLineViewModel _commandLine;
+    private readonly Func<string, string?> _workspaceTitle;
     private List<HelpRow> _all = [];
 
     [ObservableProperty]
@@ -34,10 +35,12 @@ public sealed partial class HelpSheetViewModel : ObservableObject
     [ObservableProperty]
     private bool _isAbout;
 
-    public HelpSheetViewModel(RibbonViewModel ribbon, CommandLineViewModel commandLine)
+    /// <param name="workspaceTitle">The name of a registered workspace by id (a command scope), or null.</param>
+    public HelpSheetViewModel(RibbonViewModel ribbon, CommandLineViewModel commandLine, Func<string, string?> workspaceTitle)
     {
         _ribbon = ribbon;
         _commandLine = commandLine;
+        _workspaceTitle = workspaceTitle ?? throw new ArgumentNullException(nameof(workspaceTitle));
     }
 
     public ObservableCollection<HelpRow> Rows { get; } = [];
@@ -147,12 +150,7 @@ public sealed partial class HelpSheetViewModel : ObservableObject
     }
 
     /// <summary>The display name of a command scope: its workspace, or "global".</summary>
-    private static string ScopeLabel(string? scope) => scope switch
-    {
-        null => Strings.HelpScopeGlobal,
-        CadCommands.SchematicScope => Strings.WorkspaceSchematic,
-        _ => scope,
-    };
+    private string ScopeLabel(string? scope) => scope is null ? Strings.HelpScopeGlobal : _workspaceTitle(scope) ?? scope;
 
     /// <summary>Typed commands of the active workspace and the global ones: name · aliases · ribbon label.</summary>
     private List<HelpRow> CommandRows()
