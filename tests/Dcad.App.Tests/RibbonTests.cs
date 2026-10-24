@@ -39,6 +39,21 @@ public sealed class RibbonTests
         Assert.Empty(missing);
     }
 
+    [AvaloniaFact]
+    public void EveryRibbonAndShellIcon_Exists_AndItsPathParses()
+    {
+        var shellIcons = new[] { "cable", "save", "undo", "redo", "expand_more", "expand_less", "search", "close", "tune",
+            "left_panel_close", "filter_alt", "check_circle", "error", "unfold_less", "folder_open", "account_tree",
+            "local_library", "arrow_selector_tool", "timeline", "memory", "title", "zoom_out_map" };
+        var names = RibbonCatalog.Schematic.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Icon).Concat(shellIcons).Distinct();
+
+        foreach (var name in names)
+        {
+            Assert.True(Dcad.App.Controls.IconData.Paths.TryGetValue(name, out var icon), $"missing icon {name}");
+            Assert.NotNull(Avalonia.Media.StreamGeometry.Parse(icon.PathData));
+        }
+    }
+
     [Fact]
     public void Catalog_ItemIds_AreUnique()
     {

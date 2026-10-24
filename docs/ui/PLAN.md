@@ -5,8 +5,8 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 [10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
 **M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
 
-> **Current step: U2.A — shell skeleton** (ribbon + left column on the existing M5 core), reviewed with the
-> owner in the running app. Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24.
+> **Current step: U2.B — shell look as in shell.html** (CR-02), reviewed with the owner in the running app.
+> Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24.
 
 ## 0. Revised order (CR-01)
 
@@ -19,6 +19,7 @@ Format v2 is opened by the first step with a persisted change, stays additive on
 | Step | Core items built in the step (from [core-changes.md](core-changes.md)) | Decisions confirmed at its gate |
 |---|---|---|
 | U2.A | none — ribbon from data, left column, document area, Output, status bar on today's App | — |
+| U2.B | none — the shell's look as in shell.html (CR-02): navy title bar with Quick Access and workspace selector, icon ribbon, left column tabs + Properties, tool strip, Output line (SH-12), status fields (SH-13), toasts (SH-16) | — |
 | U2.1 | CORE-E2 (Sdk contracts) | D-36 |
 | U2.5 | — (M5 parity) | — |
 | U3.1 | — | — |
@@ -200,5 +201,6 @@ from `harness.data.js`) is authoritative.
 | Step | Status | Accepted on | Notes |
 |---|---|---|---|
 | U0 | Replaced by just-in-time confirmations (CR-01, §0) | | |
-| U2.A | Current (started 2026-10-24) | | |
+| U2.A | Built 2026-10-24, owner review: style too plain → U2.B | | |
+| U2.B | Current: built 2026-10-24, waiting for the owner's side-by-side check with shell.html | | |
 | U2.1 … U5.0 | Not started | | |

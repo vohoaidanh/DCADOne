@@ -41,6 +41,11 @@ public sealed partial class MainWindow : Window
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
+    private void OnMinimize(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnMaximize(object? sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
     /// <summary>Edit > Settings: one tab per registered settings page (M5-T13).</summary>
     private async void OnSettings(object? sender, RoutedEventArgs e)
     {

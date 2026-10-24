@@ -1,0 +1,83 @@
+<!-- Shell colours of docs/ui/assets/spec.css (SH-22), light and dark. Every shell view uses these keys, never
+     literal colours, so the app follows the theme switch (Settings > Theme). -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="using:System">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="ShInkBrush" Color="#16202c" />
+      <SolidColorBrush x:Key="ShInk2Brush" Color="#4a5868" />
+      <SolidColorBrush x:Key="ShInk3Brush" Color="#7a8796" />
+      <SolidColorBrush x:Key="ShSurfaceBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShLineBrush" Color="#d6dce4" />
+      <SolidColorBrush x:Key="ShLine2Brush" Color="#e8ecf1" />
+      <SolidColorBrush x:Key="ShAccentBrush" Color="#005a9e" />
+      <SolidColorBrush x:Key="ShAccentSoftBrush" Color="#e4eef8" />
+      <SolidColorBrush x:Key="ShCtxBrush" Color="#7a4fb5" />
+      <SolidColorBrush x:Key="ShTitleBrush" Color="#0b2a45" />
+      <SolidColorBrush x:Key="ShTitleInkBrush" Color="#e8eff6" />
+      <SolidColorBrush x:Key="ShTitleInk2Brush" Color="#9fb4c8" />
+      <SolidColorBrush x:Key="ShTitleOverlayBrush" Color="#14ffffff" />
+      <SolidColorBrush x:Key="ShTitleHoverBrush" Color="#26ffffff" />
+      <SolidColorBrush x:Key="ShChromeBrush" Color="#f4f6f8" />
+      <SolidColorBrush x:Key="ShChrome2Brush" Color="#e9edf1" />
+      <SolidColorBrush x:Key="ShPaperOutBrush" Color="#e9edf2" />
+      <SolidColorBrush x:Key="ShWarnBrush" Color="#b45309" />
+      <SolidColorBrush x:Key="ShErrBrush" Color="#c42b1c" />
+      <SolidColorBrush x:Key="ShOkBrush" Color="#0e7a3c" />
+      <SolidColorBrush x:Key="ShLaterBrush" Color="#8a94a3" />
+      <!-- Dock document tabs (SH-10, spec.css .dtab) -->
+      <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="#e9edf2" />
+      <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="#e9edf2" />
+      <SolidColorBrush x:Key="DockTabActiveForegroundBrush" Color="#16202c" />
+      <SolidColorBrush x:Key="DockTabForegroundBrush" Color="#4a5868" />
+      <SolidColorBrush x:Key="DockTabHoverBackgroundBrush" Color="#e9edf1" />
+      <SolidColorBrush x:Key="DockTabActiveIndicatorBrush" Color="#d6dce4" />
+      <SolidColorBrush x:Key="DockDocumentTabStripBackgroundBrush" Color="#f4f6f8" />
+      <SolidColorBrush x:Key="DockDocumentContentBorderBrush" Color="#d6dce4" />
+      <SolidColorBrush x:Key="DockSeparatorBrush" Color="#d6dce4" />
+      <SolidColorBrush x:Key="DockSurfaceEditorBrush" Color="#e9edf2" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="ShInkBrush" Color="#e6ebf1" />
+      <SolidColorBrush x:Key="ShInk2Brush" Color="#a9b4c1" />
+      <SolidColorBrush x:Key="ShInk3Brush" Color="#7c8896" />
+      <SolidColorBrush x:Key="ShSurfaceBrush" Color="#171e26" />
+      <SolidColorBrush x:Key="ShLineBrush" Color="#2c3642" />
+      <SolidColorBrush x:Key="ShLine2Brush" Color="#212a34" />
+      <SolidColorBrush x:Key="ShAccentBrush" Color="#5aa9ef" />
+      <SolidColorBrush x:Key="ShAccentSoftBrush" Color="#15304a" />
+      <SolidColorBrush x:Key="ShCtxBrush" Color="#b18ae8" />
+      <SolidColorBrush x:Key="ShTitleBrush" Color="#081521" />
+      <SolidColorBrush x:Key="ShTitleInkBrush" Color="#dfe8f1" />
+      <SolidColorBrush x:Key="ShTitleInk2Brush" Color="#7f95aa" />
+      <SolidColorBrush x:Key="ShTitleOverlayBrush" Color="#14ffffff" />
+      <SolidColorBrush x:Key="ShTitleHoverBrush" Color="#26ffffff" />
+      <SolidColorBrush x:Key="ShChromeBrush" Color="#1a2129" />
+      <SolidColorBrush x:Key="ShChrome2Brush" Color="#222b35" />
+      <SolidColorBrush x:Key="ShPaperOutBrush" Color="#121212" />
+      <SolidColorBrush x:Key="ShWarnBrush" Color="#f0a050" />
+      <SolidColorBrush x:Key="ShErrBrush" Color="#ff6b6b" />
+      <SolidColorBrush x:Key="ShOkBrush" Color="#4cc38a" />
+      <SolidColorBrush x:Key="ShLaterBrush" Color="#66717f" />
+      <!-- Dock document tabs (SH-10, spec.css .dtab) -->
+      <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="#121212" />
+      <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="#121212" />
+      <SolidColorBrush x:Key="DockTabActiveForegroundBrush" Color="#e6ebf1" />
+      <SolidColorBrush x:Key="DockTabForegroundBrush" Color="#a9b4c1" />
+      <SolidColorBrush x:Key="DockTabHoverBackgroundBrush" Color="#222b35" />
+      <SolidColorBrush x:Key="DockTabActiveIndicatorBrush" Color="#2c3642" />
+      <SolidColorBrush x:Key="DockDocumentTabStripBackgroundBrush" Color="#1a2129" />
+      <SolidColorBrush x:Key="DockDocumentContentBorderBrush" Color="#2c3642" />
+      <SolidColorBrush x:Key="DockSeparatorBrush" Color="#2c3642" />
+      <SolidColorBrush x:Key="DockSurfaceEditorBrush" Color="#121212" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <sys:Double x:Key="DockFontSizeNormal">11.5</sys:Double>
+  <sys:Double x:Key="DockDocumentTabItemMinHeight">24</sys:Double>
+  <Thickness x:Key="DockDocumentTabItemPadding">10,0,6,0</Thickness>
+  <Thickness x:Key="DockDocumentTabItemMargin">0,0,2,0</Thickness>
+  <CornerRadius x:Key="DockDocumentTabItemCornerRadius">4,4,0,0</CornerRadius>
+  <Thickness x:Key="DockDocumentContentBorderThickness">0,1,0,0</Thickness>
+  <FontFamily x:Key="ShMonoFont">Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace</FontFamily>
+</ResourceDictionary>

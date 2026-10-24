@@ -68,14 +68,7 @@ internal static class RibbonBindings
             ["SR-VIEW-02"] = Typed("ZOOM E"),
             ["SH-VIEW-01"] = Toggle(nameof(vm.IsProjectPaneVisible), () => vm.IsProjectPaneVisible, v => vm.IsProjectPaneVisible = v),
             ["SH-VIEW-02"] = Toggle(nameof(vm.IsPropertiesPaneVisible), () => vm.IsPropertiesPaneVisible, v => vm.IsPropertiesPaneVisible = v),
-            ["SH-VIEW-03"] = new RibbonAction.Toggle(
-                [nameof(vm.IsMessagesPaneVisible), nameof(vm.IsCommandPaneVisible)],
-                () => vm.IsMessagesPaneVisible || vm.IsCommandPaneVisible,
-                v =>
-                {
-                    vm.IsMessagesPaneVisible = v;
-                    vm.IsCommandPaneVisible = v;
-                }),
+            ["SH-VIEW-03"] = new RibbonAction.Toggle([nameof(vm.Output)], () => vm.Output.IsOpen, v => vm.Output.IsOpen = v),
         };
     }
 }

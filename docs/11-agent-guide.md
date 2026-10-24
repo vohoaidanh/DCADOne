@@ -41,6 +41,9 @@
   `node docs/ui/tools/gen-app-ribbon.mjs` (writes `src/Dcad.App/Ribbon/RibbonCatalog.g.cs`,
   `Resources/Ribbon*.resx`). What an item runs is bound by hand in `src/Dcad.App/Ribbon/RibbonBindings.cs` —
   a step that delivers a ribbon item adds its binding there. Both generators have `--check`.
+- Icons are Material Symbols SVGs in `src/Dcad.App/Assets/Icons/` (CR-02): a new icon name in a `*.data.js`
+  file or in the shell needs `node docs/ui/tools/fetch-icons.mjs` once (downloads it), then gen-app-ribbon.
+  Shell colours and sizes live in `src/Dcad.App/Styles/` (from `docs/ui/assets/spec.css`); never hard-code colours.
 
 ## 3. Coding conventions
 

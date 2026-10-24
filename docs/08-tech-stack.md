@@ -48,6 +48,12 @@ inspecting assemblies, because the C# compiler drops unused references.
 
 **Still open (decide when the task starts):** R-tree (own implementation preferred, ~300 LOC).
 
+**Bundled assets (not packages):** Material Symbols Outlined icons (weight 300, 20 px), Apache-2.0, Google —
+SVG files copied unchanged into `src/Dcad.App/Assets/Icons/` with the licence text, fetched by
+`docs/ui/tools/fetch-icons.mjs` and compiled into `IconData.g.cs` (docs/ui CR-02, 2026-10-24). UI fonts: the
+system fonts; the mockups' web fonts (Be Vietnam Pro, IBM Plex, SIL OFL 1.1) are not bundled — OFL is not on
+the allowlist above.
+
 **Banned** (license changed to commercial / maintenance-fee, or controversial): FluentAssertions,
 MediatR, AutoMapper, Moq, JsonSchema.Net, Avalonia `TreeDataGrid`. Use xUnit `Assert`, plain code, NSubstitute.
 The ban list and the approved-package list are enforced by the architecture tests.

@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:ctl="using:Dcad.App.Controls"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.OutputView"
+             x:DataType="vm:OutputViewModel">
+  <!-- docs/ui SH-12 / spec.css .output: a 26 px chrome line with the tabs, the last message and ▴ / ▾; the body
+       (140 px) shows the selected tab when the panel is open. -->
+  <DockPanel Background="{DynamicResource ShSurfaceBrush}">
+    <Border DockPanel.Dock="Top" Height="26" Background="{DynamicResource ShChromeBrush}"
+            BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,1,0,0" Padding="6,0">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="flat" Padding="6,2" Command="{Binding ToggleOpenCommand}"
+                ToolTip.Tip="{x:Static loc:Strings.OutputToggle}">
+          <Panel>
+            <ctl:SymbolIcon Kind="expand_less" Size="16" Foreground="{DynamicResource ShInk3Brush}" IsVisible="{Binding !IsOpen}" />
+            <ctl:SymbolIcon Kind="expand_more" Size="16" Foreground="{DynamicResource ShInk3Brush}" IsVisible="{Binding IsOpen}" />
+          </Panel>
+        </Button>
+        <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Tabs}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PanelTabViewModel">
+              <Button Classes="flat otab" Classes.on="{Binding IsSelected}"
+                      Command="{Binding $parent[UserControl].((vm:OutputViewModel)DataContext).SelectTabCommand}"
+                      CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <TextBlock Text="{Binding Label}" />
+                  <TextBlock Text="{Binding Badge, StringFormat='({0})'}" IsVisible="{Binding Badge, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding LastMessage}" IsVisible="{Binding !IsOpen}" Margin="12,0,8,0" VerticalAlignment="Center"
+                   FontFamily="{DynamicResource ShMonoFont}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}"
+                   TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+    <Border Height="140" IsVisible="{Binding IsOpen}" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
+      <ContentControl Content="{Binding SelectedTab.Content}" />
+    </Border>
+  </DockPanel>
+</UserControl>

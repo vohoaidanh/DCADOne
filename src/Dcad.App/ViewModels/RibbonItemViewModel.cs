@@ -42,6 +42,12 @@ public sealed partial class RibbonItemViewModel : ObservableObject
 
     public string Label { get; }
 
+    /// <summary>Material Symbols icon name (SH-22).</summary>
+    public string Icon => Definition.Icon;
+
+    /// <summary>The value shown in a combo's box (e.g. <c>1.5 mm²</c>); null for other items.</summary>
+    public string? Value => Definition.Value;
+
     public string ToolTip { get; }
 
     /// <summary>Whether the item does something in this build (has a bound action).</summary>

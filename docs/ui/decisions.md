@@ -121,3 +121,16 @@ Rework estimate:   low — almost every CORE change is additive; only CORE-A1 (w
                    (protection ids) change data, both in a single step each.
 Decision (owner):  Approved 2026-10-24 ("làm các phần cốt lõi đủ để hiển thị trên giao diện, sau đó hoàn
                    thiện từ từ các chức năng, tôi kiểm tra cùng với bạn").
+
+### CR-02  Shell look as in shell.html: Material Symbols icons, system fonts   Status: Approved
+Requested by / date: owner, 2026-10-24 ("hoàn thiện luôn style, icon giao diện cho giống 100% với file shell")
+Change:            SH-22 named Fluent UI System Icons; the mockups use Material Symbols Outlined (weight 300).
+                   The app uses Material Symbols (Apache-2.0, SVGs in src/Dcad.App/Assets/Icons) so it matches
+                   the mockups. Colours, sizes and regions follow spec.css exactly (Styles/ShellTheme.axaml,
+                   ShellStyles.axaml). Fonts stay the system fonts (the mockups' Be Vietnam Pro / IBM Plex are
+                   SIL OFL, not on the licence allowlist of 08-tech-stack); a font change needs its own CR.
+Reason:            The owner judges the app against shell.html side by side.
+Affected items:    SH-01…SH-05, SH-08…SH-13, SH-16, SH-22 (done visually in step U2.B).
+Affected code/tests: Dcad.App shell views, RibbonTests (icons exist and parse).
+Rework estimate:   none (U2.3 had not started).
+Decision (owner):  Approved 2026-10-24.

@@ -22,6 +22,10 @@ public sealed partial class RibbonViewModel : ObservableObject
     [ObservableProperty]
     private RibbonTabViewModel? _selectedTab;
 
+    /// <summary>Body hidden, only the tab row shows (SH-05 collapse: the ⌃ button, Ctrl+F1, double-click a tab).</summary>
+    [ObservableProperty]
+    private bool _isCollapsed;
+
     /// <summary>Builds the ribbon; every key of <paramref name="actions"/> must be an item id of
     /// <paramref name="tabs"/> (a binding to an unknown id is a programming error, not a silent no-op).</summary>
     internal RibbonViewModel(
@@ -74,6 +78,9 @@ public sealed partial class RibbonViewModel : ObservableObject
 
     [RelayCommand]
     private void SelectTab(RibbonTabViewModel tab) => SelectedTab = tab;
+
+    [RelayCommand]
+    private void ToggleCollapsed() => IsCollapsed = !IsCollapsed;
 
     partial void OnSelectedTabChanged(RibbonTabViewModel? oldValue, RibbonTabViewModel? newValue)
     {

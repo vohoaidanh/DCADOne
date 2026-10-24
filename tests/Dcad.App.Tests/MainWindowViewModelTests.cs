@@ -70,38 +70,93 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
-    public void HidingAPane_RemovesItFromTheVisibleLayout_AndShowingItRestoresIt()
+    public void TheDock_HoldsOnlyTheDocuments_ThePanelsAreShellRegions()
     {
+        // docs/ui D-09 / SH-12: left column and Output are fixed shell regions, not dock panes.
         var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
-        Assert.True(ContainsId(viewModel.Layout, "ProjectPane"));
 
-        viewModel.IsProjectPaneVisible = false;
+        Assert.True(ContainsId(viewModel.Layout, "Documents"));
         Assert.False(ContainsId(viewModel.Layout, "ProjectPane"));
-
-        viewModel.IsProjectPaneVisible = true;
-        Assert.True(ContainsId(viewModel.Layout, "ProjectPane"));
-    }
-
-    [Fact]
-    public void LoadingSettings_WithAPaneHidden_StartsWithItHidden()
-    {
-        var path = NewTempPath();
-        new AppSettingsStore(path).Save(new AppSettings { ShowMessagesPane = false });
-
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(path));
-
         Assert.False(ContainsId(viewModel.Layout, "MessagesPane"));
     }
 
     [Fact]
-    public void TogglingAPane_PersistsTheNewState()
+    public void ToggleLeftColumn_HidesAndShowsIt_AndPersistsTheState()
     {
         var path = NewTempPath();
         var viewModel = new MainWindowViewModel(new AppSettingsStore(path));
+        Assert.True(viewModel.IsProjectPaneVisible);
 
-        viewModel.IsCommandPaneVisible = false;
+        viewModel.ToggleLeftColumnCommand.Execute(null);
 
-        Assert.False(new AppSettingsStore(path).Load().ShowCommandPane);
+        Assert.False(viewModel.IsProjectPaneVisible);
+        Assert.False(new AppSettingsStore(path).Load().ShowProjectPane);
+
+        viewModel.ToggleLeftColumnCommand.Execute(null);
+        Assert.True(viewModel.IsProjectPaneVisible);
+    }
+
+    [Fact]
+    public void LoadingSettings_WithOutputOpen_StartsWithItOpen_AndClosingItPersists()
+    {
+        var path = NewTempPath();
+        new AppSettingsStore(path).Save(new AppSettings { OutputOpen = true });
+
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(path));
+        Assert.True(viewModel.Output.IsOpen);
+
+        viewModel.Output.ToggleOpenCommand.Execute(null);
+
+        Assert.False(new AppSettingsStore(path).Load().OutputOpen);
+    }
+
+    [Fact]
+    public void Output_StartsCollapsed_OnTheOutputTab()
+    {
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
+
+        Assert.False(viewModel.Output.IsOpen);
+        Assert.Equal(OutputViewModel.OutputTabId, viewModel.Output.SelectedTab.Id);
+        Assert.Equal(["output", "drc", "find", "history"], viewModel.Output.Tabs.Select(t => t.Id));
+    }
+
+    [Fact]
+    public void ClickingAnOutputTab_OpensIt_ClickingItAgain_Collapses()
+    {
+        var output = new MainWindowViewModel(new AppSettingsStore(NewTempPath())).Output;
+        var drc = output.Tabs.Single(t => t.Id == OutputViewModel.DrcTabId);
+
+        output.SelectTabCommand.Execute(drc);
+        Assert.True(output.IsOpen);
+        Assert.Same(drc, output.SelectedTab);
+        Assert.Single(output.Tabs, t => t.IsSelected);
+
+        output.SelectTabCommand.Execute(drc);
+        Assert.False(output.IsOpen);
+    }
+
+    [Fact]
+    public void SelectingANavigationTab_SelectsOnlyIt_AndShowsTheLeftColumn()
+    {
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
+        viewModel.IsProjectPaneVisible = false;
+        var parts = viewModel.NavTabs.Single(t => t.Id == "parts");
+
+        viewModel.SelectNavTabCommand.Execute(parts);
+
+        Assert.Same(parts, viewModel.SelectedNavTab);
+        Assert.Single(viewModel.NavTabs, t => t.IsSelected);
+        Assert.True(viewModel.IsProjectPaneVisible);
+        Assert.Equal(["project", "design", "parts"], viewModel.NavTabs.Select(t => t.Id));
+    }
+
+    [Fact]
+    public void ToolStrip_MarksSelectActive_WhenNoCommandRuns()
+    {
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
+
+        var active = Assert.Single(viewModel.ToolStrip, t => t.IsActive);
+        Assert.Equal("SELECT", active.CommandName);
     }
 
     [AvaloniaFact]
@@ -138,35 +193,6 @@ public sealed class MainWindowViewModelTests
         viewModel.SetLanguageEnglishCommand.Execute(null);
 
         Assert.Null(viewModel.LanguageChangeNotice);
-    }
-
-    [Fact]
-    public void HidingAPaneDirectlyThroughTheDockFactory_SyncsTheMenuCheckbox()
-    {
-        // Simulates the dock chrome's own 'X' (close/hide) button on a tool's tab, which calls the
-        // factory directly and bypasses IsProjectPaneVisible entirely (M5-T2-01).
-        var path = NewTempPath();
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(path));
-        var pane = FindDockable(viewModel.Layout, "ProjectPane")!;
-
-        pane.Factory!.HideDockable(pane);
-
-        Assert.False(viewModel.IsProjectPaneVisible);
-        Assert.False(new AppSettingsStore(path).Load().ShowProjectPane);
-    }
-
-    [Fact]
-    public void RestoringAPaneDirectlyThroughTheDockFactory_SyncsTheMenuCheckbox()
-    {
-        var path = NewTempPath();
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(path));
-        var pane = FindDockable(viewModel.Layout, "ProjectPane")!;
-        pane.Factory!.HideDockable(pane);
-
-        pane.Factory!.RestoreDockable(pane);
-
-        Assert.True(viewModel.IsProjectPaneVisible);
-        Assert.True(new AppSettingsStore(path).Load().ShowProjectPane);
     }
 
     [Fact]

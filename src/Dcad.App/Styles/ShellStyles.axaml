@@ -1,0 +1,170 @@
+<!-- Shell control styles after docs/ui/assets/spec.css (SH-22): flat buttons with a soft accent hover, the ribbon,
+     panel headers, tool strip, Output tabs and status bar. Colours come from ShellTheme.axaml. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:Dcad.App.Controls">
+
+  <!-- Flat button: transparent, soft accent on hover, grey when disabled (items of later plan steps). -->
+  <Style Selector="Button.flat, ToggleButton.flat">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+  </Style>
+  <Style Selector="Button.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+  </Style>
+  <Style Selector="Button.flat:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.flat:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+  </Style>
+  <Style Selector="Button.flat:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.flat:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ShLaterBrush}" />
+  </Style>
+
+  <!-- Buttons on the navy title bar (SH-02, SH-03). -->
+  <Style Selector="Button.ontitle">
+    <Setter Property="Foreground" Value="{DynamicResource ShTitleInk2Brush}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.ontitle:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.ontitle:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShTitleHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShTitleInkBrush}" />
+  </Style>
+  <Style Selector="Button.ontitle:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource ShTitleInk2Brush}" />
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+  <Style Selector="Button.wclose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#c42b1c" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <!-- Ribbon tabs (SH-05): 28 px row, selected tab is a raised white card with accent text. -->
+  <Style Selector="Button.rtab">
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="CornerRadius" Value="4,4,0,0" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="0,0,0,-1" />
+  </Style>
+  <Style Selector="Button.rtab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+  </Style>
+  <Style Selector="Button.rtab.on">
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="1,1,1,0" />
+    <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.rtab.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+  </Style>
+
+  <!-- Ribbon items: Large 56 x 64 (26 px icon over a two-line label), Small 21 px (16 px icon + label). -->
+  <Style Selector="Button.rb, ToggleButton.rb">
+    <Setter Property="Padding" Value="3,0,6,0" />
+  </Style>
+  <Style Selector="Button.rb.large">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Height" Value="64" />
+    <Setter Property="Padding" Value="2,4,2,2" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.rb.small, ToggleButton.rb.small">
+    <Setter Property="Height" Value="21" />
+  </Style>
+  <Style Selector=":is(Button).rb ctl|SymbolIcon">
+    <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+  </Style>
+  <Style Selector=":is(Button).rb:disabled ctl|SymbolIcon">
+    <Setter Property="Foreground" Value="{DynamicResource ShLaterBrush}" />
+  </Style>
+
+  <!-- Panel header (.ph): chrome band, 11.5 px semibold, small tabs. -->
+  <Style Selector="Border.ph">
+    <Setter Property="Background" Value="{DynamicResource ShChromeBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="Button.phtab, Button.otab">
+    <Setter Property="Padding" Value="7,1" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+  </Style>
+  <Style Selector="Button.otab">
+    <Setter Property="Padding" Value="9,3" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+  </Style>
+  <Style Selector="Button.phtab.on, Button.otab.on">
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Quick tool strip (SH-11): 30 x 28 tools, active tool filled with the accent. -->
+  <Style Selector="Button.tool">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.tool.on">
+    <Setter Property="Background" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.tool.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <!-- Status bar (SH-13): mono 10.5 px fields separated by thin lines. -->
+  <Style Selector="Border.sfield">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="Padding" Value="9,0" />
+  </Style>
+  <Style Selector="Border.sfield TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource ShMonoFont}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.slit">
+    <Setter Property="Padding" Value="3,0" />
+    <Setter Property="FontFamily" Value="{DynamicResource ShMonoFont}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+  </Style>
+  <Style Selector="Button.slit.on">
+    <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+</Styles>

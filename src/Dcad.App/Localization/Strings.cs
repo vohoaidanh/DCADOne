@@ -303,5 +303,78 @@ public static class Strings
     public static string PartCategoryName(PartCategory category) =>
         Resources.GetString("PartCategory" + category, CultureInfo.CurrentUICulture) ?? category.ToString();
 
+    /// <summary>Left column navigation tab (SH-08).</summary>
+    public static string NavTabProject => Get(nameof(NavTabProject));
+
+    public static string NavTabDesign => Get(nameof(NavTabDesign));
+
+    public static string NavTabParts => Get(nameof(NavTabParts));
+
+    /// <summary>Filter box of a navigation tab.</summary>
+    public static string NavFilter => Get(nameof(NavFilter));
+
+    public static string NavCollapse => Get(nameof(NavCollapse));
+
+    /// <summary>Properties panel tabs (SH-09).</summary>
+    public static string PropertiesTabProps => Get(nameof(PropertiesTabProps));
+
+    public static string PropertiesTabDisplay => Get(nameof(PropertiesTabDisplay));
+
+    public static string PropertiesTabHistory => Get(nameof(PropertiesTabHistory));
+
+    /// <summary>Content of a shell tab a later plan step delivers; {0} = the step id.</summary>
+    public static string PlaceholderLater => Get(nameof(PlaceholderLater));
+
+    /// <summary>Output panel tabs (SH-12).</summary>
+    public static string OutputTabOutput => Get(nameof(OutputTabOutput));
+
+    public static string OutputTabFind => Get(nameof(OutputTabFind));
+
+    public static string OutputTabHistory => Get(nameof(OutputTabHistory));
+
+    public static string OutputToggle => Get(nameof(OutputToggle));
+
+    /// <summary>Status bar fields (SH-13).</summary>
+    public static string StatusSelected => Get(nameof(StatusSelected));
+
+    public static string StatusPage => Get(nameof(StatusPage));
+
+    public static string StatusGridSize => Get(nameof(StatusGridSize));
+
+    /// <summary>Toasts (SH-16); {0} = time or reason.</summary>
+    public static string ToastSaved => Get(nameof(ToastSaved));
+
+    public static string ToastSaveFailed => Get(nameof(ToastSaveFailed));
+
+    /// <summary>Workspace selector (SH-04).</summary>
+    public static string WorkspaceSchematic => Get(nameof(WorkspaceSchematic));
+
+    public static string WorkspaceHarness => Get(nameof(WorkspaceHarness));
+
+    public static string WorkspaceLayout => Get(nameof(WorkspaceLayout));
+
+    public static string WorkspaceHarnessLater => Get(nameof(WorkspaceHarnessLater));
+
+    public static string WorkspaceLayoutLater => Get(nameof(WorkspaceLayoutLater));
+
+    /// <summary>Title bar command search (SH-15, U2.4).</summary>
+    public static string SearchCommands => Get(nameof(SearchCommands));
+
+    /// <summary>Quick Access toolbar (SH-03).</summary>
+    public static string QatSave => Get(nameof(QatSave));
+
+    public static string QatUndo => Get(nameof(QatUndo));
+
+    public static string QatRedo => Get(nameof(QatRedo));
+
+    public static string QatCustomize => Get(nameof(QatCustomize));
+
+    /// <summary>Window buttons (SH-02).</summary>
+    public static string WindowMinimize => Get(nameof(WindowMinimize));
+
+    public static string WindowMaximize => Get(nameof(WindowMaximize));
+
+    public static string WindowClose => Get(nameof(WindowClose));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -159,4 +159,35 @@
   <data name="MenuViewViews" xml:space="preserve"><value>Views</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Tools</value></data>
   <data name="RibbonNotAvailableYet" xml:space="preserve"><value>Not available yet (plan step {0})</value></data>
+  <data name="NavTabProject" xml:space="preserve"><value>Project</value></data>
+  <data name="NavTabDesign" xml:space="preserve"><value>Design</value></data>
+  <data name="NavTabParts" xml:space="preserve"><value>Parts</value></data>
+  <data name="NavFilter" xml:space="preserve"><value>Filter…</value></data>
+  <data name="NavCollapse" xml:space="preserve"><value>Collapse the left column (Ctrl+B)</value></data>
+  <data name="PropertiesTabProps" xml:space="preserve"><value>Props</value></data>
+  <data name="PropertiesTabDisplay" xml:space="preserve"><value>Display</value></data>
+  <data name="PropertiesTabHistory" xml:space="preserve"><value>History</value></data>
+  <data name="PlaceholderLater" xml:space="preserve"><value>Comes with plan step {0}.</value></data>
+  <data name="OutputTabOutput" xml:space="preserve"><value>Output</value></data>
+  <data name="OutputTabFind" xml:space="preserve"><value>Find results</value></data>
+  <data name="OutputTabHistory" xml:space="preserve"><value>Command history</value></data>
+  <data name="OutputToggle" xml:space="preserve"><value>Open / close Output (Ctrl+J)</value></data>
+  <data name="StatusSelected" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="StatusPage" xml:space="preserve"><value>Page {0}/{1}</value></data>
+  <data name="StatusGridSize" xml:space="preserve"><value>Grid 2.5 mm</value></data>
+  <data name="ToastSaved" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="ToastSaveFailed" xml:space="preserve"><value>Cannot save: {0}</value></data>
+  <data name="WorkspaceSchematic" xml:space="preserve"><value>Schematic</value></data>
+  <data name="WorkspaceHarness" xml:space="preserve"><value>Harness</value></data>
+  <data name="WorkspaceLayout" xml:space="preserve"><value>Layout</value></data>
+  <data name="WorkspaceHarnessLater" xml:space="preserve"><value>Harness workspace: plan step U4.1</value></data>
+  <data name="WorkspaceLayoutLater" xml:space="preserve"><value>Layout workspace: plan step U5 (M13)</value></data>
+  <data name="SearchCommands" xml:space="preserve"><value>Search commands (Ctrl+Shift+P)</value></data>
+  <data name="QatSave" xml:space="preserve"><value>Save (Ctrl+S)</value></data>
+  <data name="QatUndo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
+  <data name="QatRedo" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="QatCustomize" xml:space="preserve"><value>Customize Quick Access (plan step U2.2)</value></data>
+  <data name="WindowMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="WindowMaximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="WindowClose" xml:space="preserve"><value>Close</value></data>
 </root>

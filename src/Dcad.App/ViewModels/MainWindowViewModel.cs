@@ -49,7 +49,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private readonly Dictionary<SheetId, (SheetEditorViewModel Editor, IDockable Document)> _openSheets = [];
     private DocumentStore? _sheetsStore;
     private bool _initializing = true;
-    private bool _syncingFromDock;
+    private string? _errorBeforeSave;
 
     /// <summary>The sheet tab the user last activated (M5-T7); what the command line's schematic commands act on.</summary>
     [ObservableProperty]
@@ -58,17 +58,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     [ObservableProperty]
     private string _title = "dcad";
 
+    /// <summary>The left column (SH-08; Ctrl+B): navigation tabs over Properties.</summary>
     [ObservableProperty]
     private bool _isProjectPaneVisible = true;
 
+    /// <summary>The Properties part of the left column (SH-09).</summary>
     [ObservableProperty]
     private bool _isPropertiesPaneVisible = true;
 
     [ObservableProperty]
-    private bool _isMessagesPaneVisible = true;
+    private PanelTabViewModel? _selectedNavTab;
 
+    /// <summary>"✓ Saved 10:42" in the status bar after the last successful save (SH-13); null before.</summary>
     [ObservableProperty]
-    private bool _isCommandPaneVisible = true;
+    private string? _savedText;
 
     [ObservableProperty]
     private bool _isGridEnabled = true;
@@ -119,6 +122,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
                 UpdateTitle();
             }
 
+            if (e.PropertyName == nameof(ProjectSessionViewModel.IsSaving))
+            {
+                OnSavingChanged();
+            }
+
             if (e.PropertyName == nameof(ProjectSessionViewModel.CanUndo))
             {
                 UndoCommand.NotifyCanExecuteChanged();
@@ -146,7 +154,49 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         CommandLine.RegisterContributions(Plugins.Commands, _host);
         Properties = new PropertiesViewModel(Session, Selection, WireDefaults, Plugins.PropertyEditors, _host);
         Drc = new DrcPanelViewModel(Session, Selection, selection => RevealSelection(selection), Plugins.DrcRules);
-        _factory = new DcadDockFactory(CommandLine, ProjectTree, Properties, Drc, [.. Plugins.Panels], _host);
+        // Shell regions (docs/ui SH-08, SH-11, SH-12, SH-16): the left column tabs, the Output panel, the toast and
+        // the quick tool strip; the dock only holds the document tabs. Plugin panels become left-column tabs
+        // (Left / Right placement) or Output tabs (Bottom).
+        PanelTabViewModel PluginTab(Dcad.Sdk.Ui.IPanelContribution p) =>
+            new(DcadDockFactory.PanelPrefix + p.Id, p.Title, "widgets", p.CreateContent(_host));
+        NavTabs =
+        [
+            new PanelTabViewModel("project", Strings.NavTabProject, "folder_open", ProjectTree),
+            new PanelTabViewModel("design", Strings.NavTabDesign, "account_tree",
+                new PlaceholderViewModel(Strings.NavTabDesign, Strings.PlaceholderLater.Replace("{0}", "U3.9", StringComparison.Ordinal))),
+            new PanelTabViewModel("parts", Strings.NavTabParts, "local_library",
+                new PlaceholderViewModel(Strings.NavTabParts, Strings.PlaceholderLater.Replace("{0}", "U3.2", StringComparison.Ordinal))),
+            .. Plugins.Panels.Where(p => p.Placement != Dcad.Sdk.Ui.PanelPlacement.Bottom).Select(PluginTab),
+        ];
+        SelectedNavTab = NavTabs[0];
+        Output = new OutputViewModel(CommandLine, Drc, [.. Plugins.Panels.Where(p => p.Placement == Dcad.Sdk.Ui.PanelPlacement.Bottom).Select(PluginTab)]);
+        Output.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(OutputViewModel.IsOpen))
+            {
+                SaveSettings();
+            }
+        };
+        ToolStrip =
+        [
+            ToolItem("arrow_selector_tool", "SR-HOME-05", "SELECT"),
+            ToolItem("timeline", "SR-INS-05", "WIRE"),
+            ToolItem("memory", "SR-INS-01", "PLACEDEVICE"),
+            ToolItem("title", "SR-INS-10", "TEXT"),
+            new ToolStripItemViewModel(string.Empty, string.Empty, null, null),
+            ToolItem("zoom_out_map", "SR-VIEW-02", "ZOOM E"),
+        ];
+        CommandLine.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CommandLineViewModel.ActiveCommandName))
+            {
+                UpdateActiveTool();
+            }
+        };
+        UpdateActiveTool();
+        Selection.Changed += (_, _) => OnPropertyChanged(nameof(SelectionStatus));
+
+        _factory = new DcadDockFactory();
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
@@ -157,16 +207,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             OpenView(view.Id, key: null, activate: false);
         }
 
-        // The dock's own chrome (e.g. the 'X' on a tool's tab) can hide/close/restore a pane
-        // directly, bypassing the Is...PaneVisible setters below; these keep that in sync instead
-        // of going out of sync with the View > Panels checkmarks and the next-start default.
-        _factory.DockableHidden += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: false);
-        _factory.DockableClosed += (_, e) =>
-        {
-            SyncPaneVisibleFromDock(e.Dockable?.Id, visible: false);
-            OnSheetDocumentClosed(e.Dockable);
-        };
-        _factory.DockableRestored += (_, e) => SyncPaneVisibleFromDock(e.Dockable?.Id, visible: true);
+        _factory.DockableClosed += (_, e) => OnSheetDocumentClosed(e.Dockable);
         _factory.ActiveDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
         _factory.FocusedDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
 
@@ -175,8 +216,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         Language = settings.Language;
         IsProjectPaneVisible = settings.ShowProjectPane;
         IsPropertiesPaneVisible = settings.ShowPropertiesPane;
-        IsMessagesPaneVisible = settings.ShowMessagesPane;
-        IsCommandPaneVisible = settings.ShowCommandPane;
+        Output.IsOpen = settings.OutputOpen;
         IsGridEnabled = settings.GridEnabled;
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
@@ -189,6 +229,118 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     /// <summary>The Schematic ribbon (docs/ui plan step U2.A); replaces the M5 menu bar except File.</summary>
     public RibbonViewModel Ribbon { get; }
+
+    /// <summary>Navigation tabs of the left column (SH-08): Project · Design · Parts, then plugin panels.</summary>
+    public IReadOnlyList<PanelTabViewModel> NavTabs { get; }
+
+    /// <summary>The Output panel (SH-12) with the command line, DRC, find results and command history tabs.</summary>
+    public OutputViewModel Output { get; }
+
+    /// <summary>The toast over the drawing (SH-16).</summary>
+    public ToastViewModel Toast { get; } = new();
+
+    /// <summary>The quick tool strip at the right of the drawing (SH-11).</summary>
+    public IReadOnlyList<ToolStripItemViewModel> ToolStrip { get; }
+
+    /// <summary>Title bar (SH-02): project name with the unsaved marker, or the app name.</summary>
+    public string ProjectTitle => Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)}";
+
+    /// <summary>Title bar (SH-02): the active page ("2 · Lights"), or empty.</summary>
+    public string DocumentTitle => ActiveSheet is { IsRemoved: false } sheet ? sheet.Title : string.Empty;
+
+    /// <summary>Status bar (SH-13): "3 selected", or empty when nothing is selected.</summary>
+    public string SelectionStatus
+    {
+        get
+        {
+            var s = Selection.Current;
+            var count = s.Devices.Count + s.Wires.Count;
+            return count == 0 ? string.Empty : Strings.StatusSelected.Replace("{0}", count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>Status bar (SH-13): "Page 2/5", or empty without an open page.</summary>
+    public string PageStatus
+    {
+        get
+        {
+            if (Session.Store is not { } store || ActiveSheet is not { IsRemoved: false } sheet
+                || !store.Current.Sheets.TryGetValue(sheet.SheetId, out var page))
+            {
+                return string.Empty;
+            }
+
+            return Strings.StatusPage
+                .Replace("{0}", page.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+                .Replace("{1}", store.Current.Sheets.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>UI language code shown at the end of the status bar.</summary>
+    public string LanguageCode => Language.ToUpperInvariant();
+
+    [RelayCommand]
+    private void SelectNavTab(PanelTabViewModel tab)
+    {
+        SelectedNavTab = tab;
+        IsProjectPaneVisible = true;
+    }
+
+    /// <summary>Ctrl+B (SH-08).</summary>
+    [RelayCommand]
+    private void ToggleLeftColumn() => IsProjectPaneVisible = !IsProjectPaneVisible;
+
+    partial void OnSelectedNavTabChanged(PanelTabViewModel? oldValue, PanelTabViewModel? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsSelected = false;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+        }
+    }
+
+    partial void OnLanguageChanged(string value) => OnPropertyChanged(nameof(LanguageCode));
+
+    private ToolStripItemViewModel ToolItem(string icon, string ribbonId, string command)
+    {
+        var label = RibbonStrings.Get(RibbonStrings.ItemKey(ribbonId));
+        return new ToolStripItemViewModel(icon, label, new RelayCommand(() => CommandLine.Invoke(command)), command);
+    }
+
+    private void UpdateActiveTool()
+    {
+        var running = CommandLine.ActiveCommandName ?? "SELECT";
+        foreach (var item in ToolStrip)
+        {
+            item.IsActive = item.CommandName is { } name && name.Split(' ')[0] == running;
+        }
+    }
+
+    /// <summary>Save feedback (SH-16): a success toast and the status-bar time, or an error toast that stays and
+    /// opens the Output panel.</summary>
+    private void OnSavingChanged()
+    {
+        if (Session.IsSaving)
+        {
+            _errorBeforeSave = Session.LastError;
+            return;
+        }
+
+        if (Session.LastError is { } error && !ReferenceEquals(error, _errorBeforeSave))
+        {
+            Toast.ShowError(Strings.ToastSaveFailed.Replace("{0}", error, StringComparison.Ordinal));
+            CommandLine.Report(error);
+            Output.Show(OutputViewModel.OutputTabId);
+            return;
+        }
+
+        SavedText = DateTime.Now.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        Toast.ShowSuccess(Strings.ToastSaved.Replace("{0}", SavedText, StringComparison.Ordinal));
+    }
 
     public ProjectSessionViewModel Session { get; }
 
@@ -369,6 +521,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     partial void OnActiveSheetChanged(SheetEditorViewModel? value)
     {
+        OnPropertyChanged(nameof(DocumentTitle));
+        OnPropertyChanged(nameof(PageStatus));
         if (_pendingWire is { } pending && value is { IsRemoved: false } && value.SheetId != pending.Sheet)
         {
             value.ContinuePendingWire(pending);
@@ -417,8 +571,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
     string ISchematicHost.RunDrc()
     {
-        IsMessagesPaneVisible = true;
-        return Drc.Run();
+        var summary = Drc.Run();
+        Output.Show(OutputViewModel.DrcTabId);
+        Toast.ShowSuccess(summary);
+        return summary;
     }
 
     /// <summary>
@@ -553,8 +709,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
     }
 
-    private void UpdateTitle() =>
+    private void UpdateTitle()
+    {
         Title = Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)} - dcad";
+        OnPropertyChanged(nameof(ProjectTitle));
+        OnPropertyChanged(nameof(PageStatus));
+    }
 
     [RelayCommand]
     private void SetThemeLight() => Theme = AppTheme.Light;
@@ -619,13 +779,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         SaveSettings();
     }
 
-    partial void OnIsProjectPaneVisibleChanged(bool value) => SetPaneVisible("ProjectPane", value);
+    partial void OnIsProjectPaneVisibleChanged(bool value) => SaveSettings();
 
-    partial void OnIsPropertiesPaneVisibleChanged(bool value) => SetPaneVisible("PropertiesPane", value);
-
-    partial void OnIsMessagesPaneVisibleChanged(bool value) => SetPaneVisible("MessagesPane", value);
-
-    partial void OnIsCommandPaneVisibleChanged(bool value) => SetPaneVisible("CommandPane", value);
+    partial void OnIsPropertiesPaneVisibleChanged(bool value) => SaveSettings();
 
     partial void OnIsGridEnabledChanged(bool value)
     {
@@ -657,50 +813,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         SaveSettings();
     }
 
-    private void SetPaneVisible(string toolDockId, bool visible)
-    {
-        if (!_syncingFromDock && _factory.GetPane(toolDockId) is { } pane)
-        {
-            if (visible)
-            {
-                _factory.RestoreDockable(pane);
-            }
-            else
-            {
-                _factory.HideDockable(pane);
-            }
-        }
-
-        SaveSettings();
-    }
-
-    private void SyncPaneVisibleFromDock(string? dockableId, bool visible)
-    {
-        _syncingFromDock = true;
-        try
-        {
-            switch (dockableId)
-            {
-                case "ProjectPane":
-                    IsProjectPaneVisible = visible;
-                    break;
-                case "PropertiesPane":
-                    IsPropertiesPaneVisible = visible;
-                    break;
-                case "MessagesPane":
-                    IsMessagesPaneVisible = visible;
-                    break;
-                case "CommandPane":
-                    IsCommandPaneVisible = visible;
-                    break;
-            }
-        }
-        finally
-        {
-            _syncingFromDock = false;
-        }
-    }
-
     private void SaveSettings()
     {
         if (_initializing)
@@ -717,8 +829,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             Language = Language,
             ShowProjectPane = IsProjectPaneVisible,
             ShowPropertiesPane = IsPropertiesPaneVisible,
-            ShowMessagesPane = IsMessagesPaneVisible,
-            ShowCommandPane = IsCommandPaneVisible,
+            OutputOpen = Output.IsOpen,
             GridEnabled = IsGridEnabled,
             SnapEnabled = IsSnapEnabled,
             OrthoEnabled = IsOrthoEnabled,

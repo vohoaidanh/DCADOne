@@ -1,69 +1,45 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:ctl="using:Dcad.App.Controls"
+             xmlns:v="using:Dcad.App.Views"
              x:Class="Dcad.App.Views.RibbonView"
              x:DataType="vm:RibbonViewModel">
-  <!-- docs/ui/shell/shell.md SH-05: tab strip + body; Large 54 x 64 (two-line label), Small / Toggle / Combo
-       21 px rows stacked three per column; group caption 10 px under the items, groups separated by a line.
-       Icons come with SH-22 (icon set); until then items show their label only. -->
-  <UserControl.Styles>
-    <Style Selector="Button.tab">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0,0,0,2" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="CornerRadius" Value="0" />
-      <Setter Property="Padding" Value="12,4" />
-      <Setter Property="MinHeight" Value="26" />
-    </Style>
-    <Style Selector="Button.tab.selected">
-      <Setter Property="BorderBrush" Value="#005A9E" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="Button.item, ToggleButton.item">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="4" />
-      <Setter Property="Padding" Value="6,1" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="HorizontalContentAlignment" Value="Left" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <!-- Items of later plan steps: plain grey text, no filled background (SH-05 "A disabled item is grey"). -->
-    <Style Selector="Button.item:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.item:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Opacity" Value="0.45" />
-    </Style>
-    <Style Selector="Button.large">
-      <Setter Property="Height" Value="66" />
-      <Setter Property="MinWidth" Value="54" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.small, ToggleButton.small">
-      <Setter Property="Height" Value="22" />
-      <Setter Property="MinWidth" Value="80" />
-    </Style>
-  </UserControl.Styles>
-
+  <!-- docs/ui/shell/shell.html + spec.css: tab row 28 px (File first, ⌃ collapse at the right), body 86 px of
+       groups; large items 56 x 64 with a 26 px accent icon, small items 21 px with a 16 px icon, three per column;
+       caption 10 px under each group; groups separated by a thin line. -->
   <DockPanel>
-    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Tabs}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal" />
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:RibbonTabViewModel">
-          <Button Classes="tab"
-                  Classes.selected="{Binding IsSelected}"
-                  Content="{Binding Label}"
-                  Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
-                  CommandParameter="{Binding}" />
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <Border DockPanel.Dock="Top" Height="28" Background="{DynamicResource ShChromeBrush}"
+            BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,0,1" Padding="6,0">
+      <DockPanel>
+        <ContentPresenter DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,4,0"
+                          Content="{Binding $parent[v:RibbonView].Leading}" />
+        <Button DockPanel.Dock="Right" Classes="flat" Padding="6,2" VerticalAlignment="Center"
+                Command="{Binding ToggleCollapsedCommand}" ToolTip.Tip="Ctrl+F1">
+          <ctl:SymbolIcon Size="16" Foreground="{DynamicResource ShInk3Brush}" Kind="unfold_less" />
+        </Button>
+        <ItemsControl ItemsSource="{Binding Tabs}" VerticalAlignment="Bottom">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RibbonTabViewModel">
+              <Button Classes="flat rtab" Classes.on="{Binding IsSelected}"
+                      Content="{Binding Label}"
+                      Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
+                      CommandParameter="{Binding}"
+                      DoubleTapped="OnTabDoubleTapped" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </Border>
 
-    <Border BorderBrush="#33808080" BorderThickness="0,1" Padding="4,3,4,1">
-      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+    <Border Height="86" IsVisible="{Binding !IsCollapsed}" Background="{DynamicResource ShSurfaceBrush}"
+            BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,0,1" Padding="4,4,4,0">
+      <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
         <ItemsControl ItemsSource="{Binding SelectedTab.Groups}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -72,45 +48,65 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:RibbonGroupViewModel">
-              <Border BorderBrush="#33808080" BorderThickness="0,0,1,0" Padding="4,0">
-                <Grid RowDefinitions="66,Auto">
-                  <ItemsControl ItemsSource="{Binding Items}">
+              <Border BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,1,0" Padding="6,0">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Bottom" Text="{Binding Label}" FontSize="10"
+                             Foreground="{DynamicResource ShInk3Brush}" HorizontalAlignment="Center" Margin="0,2,0,3" />
+                  <ItemsControl ItemsSource="{Binding Columns}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Vertical" Height="66" />
+                        <StackPanel Orientation="Horizontal" Spacing="2" />
                       </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:RibbonItemViewModel">
-                        <Panel>
-                          <Button Classes="item large" IsVisible="{Binding IsLarge}"
-                                  Command="{Binding Command}"
-                                  ToolTip.Tip="{Binding ToolTip}" ToolTip.ShowOnDisabled="True">
-                            <TextBlock Text="{Binding Label}" TextWrapping="Wrap" TextAlignment="Center"
-                                       MaxWidth="76" VerticalAlignment="Center" />
-                          </Button>
-                          <Button Classes="item small" IsVisible="{Binding IsSmall}"
-                                  Content="{Binding Label}" Command="{Binding Command}"
-                                  ToolTip.Tip="{Binding ToolTip}" ToolTip.ShowOnDisabled="True" />
-                          <ToggleButton Classes="item small" IsVisible="{Binding IsToggle}"
-                                        Content="{Binding Label}" IsChecked="{Binding IsChecked}"
-                                        IsEnabled="{Binding IsAvailable}"
-                                        ToolTip.Tip="{Binding ToolTip}" ToolTip.ShowOnDisabled="True" />
-                          <Button Classes="item small" IsVisible="{Binding IsCombo}"
-                                  Command="{Binding Command}"
-                                  ToolTip.Tip="{Binding ToolTip}" ToolTip.ShowOnDisabled="True">
-                            <TextBlock>
-                              <Run Text="{Binding Label}" />
-                              <Run Text=" ▾" />
-                            </TextBlock>
-                          </Button>
-                        </Panel>
+                      <DataTemplate x:DataType="x:Object">
+                        <ItemsControl ItemsSource="{Binding}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RibbonItemViewModel">
+                              <Panel>
+                                <Button Classes="flat rb large" IsVisible="{Binding IsLarge}"
+                                        Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                                  <StackPanel Spacing="3">
+                                    <ctl:SymbolIcon Kind="{Binding Icon}" Size="26" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" TextAlignment="Center"
+                                               FontSize="11" LineHeight="12" MaxWidth="54" />
+                                  </StackPanel>
+                                </Button>
+                                <Button Classes="flat rb small" IsVisible="{Binding IsSmall}"
+                                        Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                                  <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                  </StackPanel>
+                                </Button>
+                                <ToggleButton Classes="flat rb small" IsVisible="{Binding IsToggle}"
+                                              IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}"
+                                              ToolTip.Tip="{Binding ToolTip}">
+                                  <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                  </StackPanel>
+                                </ToggleButton>
+                                <Button Classes="flat rb small" IsVisible="{Binding IsCombo}"
+                                        Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="3"
+                                            Padding="6,0" MinWidth="62" Background="{DynamicResource ShSurfaceBrush}">
+                                      <TextBlock Text="{Binding Value, FallbackValue='', TargetNullValue='▾'}"
+                                                 FontFamily="{DynamicResource ShMonoFont}" FontSize="10.5" />
+                                    </Border>
+                                  </StackPanel>
+                                </Button>
+                              </Panel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="10" Opacity="0.65"
-                             HorizontalAlignment="Center" Margin="0,1,0,0" />
-                </Grid>
+                </DockPanel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

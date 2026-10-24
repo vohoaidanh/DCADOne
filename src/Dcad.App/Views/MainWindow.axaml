@@ -4,11 +4,17 @@
         xmlns:dc="using:Dock.Avalonia.Controls"
         xmlns:loc="using:Dcad.App.Localization"
         xmlns:conv="using:Avalonia.Data.Converters"
+        xmlns:ctl="using:Dcad.App.Controls"
         xmlns:v="using:Dcad.App.Views"
         x:Class="Dcad.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1280" Height="800">
+        Width="1440" Height="900"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="32"
+        WindowDecorations="BorderOnly"
+        FontSize="12"
+        Background="{DynamicResource ShChromeBrush}">
   <Window.KeyBindings>
     <!-- docs/07-ui-ux.md section 5: F7 grid, F8 ortho, F3 object snap (not AutoCAD's F9 for snap). -->
     <KeyBinding Gesture="F7" Command="{Binding ToggleGridCommand}" />
@@ -23,82 +29,326 @@
     <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextSheetCommand}" />
     <KeyBinding Gesture="Ctrl+PageUp" Command="{Binding PreviousSheetCommand}" />
     <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectionCommand}" />
+    <!-- docs/ui SH-17 layout keys -->
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleLeftColumnCommand}" />
+    <KeyBinding Gesture="Ctrl+J" Command="{Binding Output.ToggleOpenCommand}" />
+    <KeyBinding Gesture="Ctrl+F1" Command="{Binding Ribbon.ToggleCollapsedCommand}" />
   </Window.KeyBindings>
-  <DockPanel>
-    <!-- docs/ui plan step U2.A: the File menu (until the backstage, SH-07) and the ribbon (SH-05) replace the
-         M5 menu bar. Edit, View, Insert, Device and Tools moved into File or onto the ribbon. -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*">
-      <Menu VerticalAlignment="Top" Background="#005A9E">
-        <MenuItem Header="{x:Static loc:Strings.MenuFile}" Foreground="White" Padding="14,5">
-          <MenuItem Header="{x:Static loc:Strings.MenuFileNewProject}" Command="{Binding Session.NewProjectCommand}" InputGesture="Ctrl+N" />
-          <MenuItem Header="{x:Static loc:Strings.MenuFileOpen}" Command="{Binding Session.OpenProjectCommand}" InputGesture="Ctrl+O" />
-          <MenuItem Header="{x:Static loc:Strings.MenuFileSave}" Command="{Binding Session.SaveProjectCommand}" InputGesture="Ctrl+S" />
-          <MenuItem Header="{x:Static loc:Strings.MenuFileSaveAs}" Command="{Binding Session.SaveProjectAsCommand}" InputGesture="Ctrl+Shift+S" />
-          <MenuItem Header="{x:Static loc:Strings.MenuFileRecent}" IsEnabled="{Binding Session.HasRecentProjects}" ItemsSource="{Binding Session.RecentProjects}">
-            <MenuItem.ItemTemplate>
-              <DataTemplate>
-                <MenuItem Header="{Binding}"
-                          Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).Session.OpenRecentCommand}"
-                          CommandParameter="{Binding}" />
-              </DataTemplate>
-            </MenuItem.ItemTemplate>
-          </MenuItem>
-          <Separator />
-          <MenuItem Header="{x:Static loc:Strings.MenuEditUndo}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
-          <MenuItem Header="{x:Static loc:Strings.MenuEditRedo}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
-          <Separator />
-          <MenuItem Header="{x:Static loc:Strings.MenuViewViews}" ItemsSource="{Binding ViewMenuItems}">
-            <MenuItem.ItemTemplate>
-              <DataTemplate x:DataType="vm:ContributionMenuItem">
-                <MenuItem Header="{Binding Header}"
-                          Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).OpenViewFromMenuCommand}"
-                          CommandParameter="{Binding Key}" />
-              </DataTemplate>
-            </MenuItem.ItemTemplate>
-          </MenuItem>
-          <MenuItem Header="{x:Static loc:Strings.MenuTools}" IsEnabled="{Binding HasToolsMenuItems}" ItemsSource="{Binding ToolsMenuItems}">
-            <MenuItem.ItemTemplate>
-              <DataTemplate x:DataType="vm:ContributionMenuItem">
-                <MenuItem Header="{Binding Header}"
-                          Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).RunContributedCommandCommand}"
-                          CommandParameter="{Binding Key}" />
-              </DataTemplate>
-            </MenuItem.ItemTemplate>
-          </MenuItem>
-          <MenuItem Header="{x:Static loc:Strings.MenuViewPanels}">
-            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProject}" ToggleType="CheckBox" IsChecked="{Binding IsProjectPaneVisible}" />
-            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsProperties}" ToggleType="CheckBox" IsChecked="{Binding IsPropertiesPaneVisible}" />
-            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsMessages}" ToggleType="CheckBox" IsChecked="{Binding IsMessagesPaneVisible}" />
-            <MenuItem Header="{x:Static loc:Strings.MenuViewPanelsCommand}" ToggleType="CheckBox" IsChecked="{Binding IsCommandPaneVisible}" />
-          </MenuItem>
-          <MenuItem Header="{x:Static loc:Strings.MenuViewTheme}">
-            <MenuItem Header="{x:Static loc:Strings.MenuViewThemeLight}" Command="{Binding SetThemeLightCommand}" />
-            <MenuItem Header="{x:Static loc:Strings.MenuViewThemeDark}" Command="{Binding SetThemeDarkCommand}" />
-            <MenuItem Header="{x:Static loc:Strings.MenuViewThemeSystem}" Command="{Binding SetThemeSystemCommand}" />
-          </MenuItem>
-          <MenuItem Header="{x:Static loc:Strings.MenuViewLanguage}">
-            <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageEnglish}" Command="{Binding SetLanguageEnglishCommand}" />
-            <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageVietnamese}" Command="{Binding SetLanguageVietnameseCommand}" />
-          </MenuItem>
-          <Separator />
-          <MenuItem Header="{x:Static loc:Strings.MenuEditSettings}" Click="OnSettings" />
-          <Separator />
-          <MenuItem Header="{x:Static loc:Strings.MenuExit}" Click="OnExit" />
-        </MenuItem>
-      </Menu>
-      <v:RibbonView Grid.Column="1" DataContext="{Binding Ribbon}" />
-    </Grid>
-    <Border DockPanel.Dock="Bottom" Padding="8,2" BorderThickness="0,1,0,0" BorderBrush="Gray">
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <TextBlock Text="{Binding LanguageChangeNotice}" Foreground="OrangeRed" IsVisible="{Binding LanguageChangeNotice, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-        <TextBlock Text="{x:Static loc:Strings.StatusReady}" IsVisible="{Binding !Session.IsSaving}" />
-        <TextBlock Text="{x:Static loc:Strings.StatusSaving}" IsVisible="{Binding Session.IsSaving}" />
-        <ToggleButton Content="{x:Static loc:Strings.StatusGrid}" IsChecked="{Binding IsGridEnabled}" ToolTip.Tip="F7" />
-        <ToggleButton Content="{x:Static loc:Strings.StatusSnap}" IsChecked="{Binding IsSnapEnabled}" ToolTip.Tip="F3" />
-        <ToggleButton Content="{x:Static loc:Strings.StatusOrtho}" IsChecked="{Binding IsOrthoEnabled}" ToolTip.Tip="F8" />
-        <TextBlock Text="{x:Static loc:Strings.StatusZoom}" />
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:ProjectTreeViewModel">
+      <v:ProjectPaneView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CommandLineViewModel">
+      <v:CommandPaneView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DrcPanelViewModel">
+      <v:DrcPaneView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PlaceholderViewModel">
+      <StackPanel Margin="12" Spacing="4">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource ShInk2Brush}" />
+        <TextBlock Text="{Binding Text}" Foreground="{DynamicResource ShInk3Brush}" TextWrapping="Wrap" />
       </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <!-- docs/ui/shell/shell.html: rows title 32 | ribbon tabs 28 + body 86 | body | Output 26 / 140 | status 24. -->
+  <Grid RowDefinitions="32,Auto,*,Auto,24">
+
+    <!-- SH-02 title bar, SH-03 Quick Access, SH-04 workspace selector, SH-15 command search. -->
+    <Border Grid.Row="0" Background="{DynamicResource ShTitleBrush}" Padding="10,0,0,0"
+            WindowDecorationProperties.ElementRole="TitleBar">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ctl:SymbolIcon Kind="cable" Size="18" Foreground="{DynamicResource ShTitleInk2Brush}" />
+          <TextBlock Text="dcad" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource ShTitleInkBrush}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Grid.Column="1" Margin="10,0" Padding="6,0" BorderBrush="#1fffffff" BorderThickness="1,0" VerticalAlignment="Stretch">
+          <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Classes="flat ontitle" Width="24" Height="24" Command="{Binding Session.SaveProjectCommand}"
+                    ToolTip.Tip="{x:Static loc:Strings.QatSave}" WindowDecorationProperties.ElementRole="User">
+              <ctl:SymbolIcon Kind="save" Size="18" />
+            </Button>
+            <Button Classes="flat ontitle" Width="24" Height="24" Command="{Binding UndoCommand}"
+                    ToolTip.Tip="{x:Static loc:Strings.QatUndo}" WindowDecorationProperties.ElementRole="User">
+              <ctl:SymbolIcon Kind="undo" Size="18" />
+            </Button>
+            <Button Classes="flat ontitle" Width="24" Height="24" Command="{Binding RedoCommand}"
+                    ToolTip.Tip="{x:Static loc:Strings.QatRedo}" WindowDecorationProperties.ElementRole="User">
+              <ctl:SymbolIcon Kind="redo" Size="18" />
+            </Button>
+            <Button Classes="flat ontitle" Width="24" Height="24" IsEnabled="False"
+                    ToolTip.Tip="{x:Static loc:Strings.QatCustomize}" WindowDecorationProperties.ElementRole="User">
+              <ctl:SymbolIcon Kind="expand_more" Size="18" />
+            </Button>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Background="{DynamicResource ShTitleOverlayBrush}" CornerRadius="5" Padding="2" VerticalAlignment="Center"
+                WindowDecorationProperties.ElementRole="User">
+          <StackPanel Orientation="Horizontal">
+            <Border Background="{DynamicResource ShTitleInkBrush}" CornerRadius="4" Padding="10,2">
+              <TextBlock Text="{x:Static loc:Strings.WorkspaceSchematic}" FontSize="11.5" Foreground="{DynamicResource ShTitleBrush}" />
+            </Border>
+            <Border Padding="10,2" ToolTip.Tip="{x:Static loc:Strings.WorkspaceHarnessLater}" Background="Transparent">
+              <TextBlock Text="{x:Static loc:Strings.WorkspaceHarness}" FontSize="11.5" Foreground="{DynamicResource ShTitleInk2Brush}" />
+            </Border>
+            <Border Padding="10,2" ToolTip.Tip="{x:Static loc:Strings.WorkspaceLayoutLater}" Background="Transparent">
+              <TextBlock Text="{x:Static loc:Strings.WorkspaceLayout}" FontSize="11.5" Foreground="{DynamicResource ShTitleInk2Brush}" Opacity="0.45" />
+            </Border>
+          </StackPanel>
+        </Border>
+        <TextBlock Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                   IsHitTestVisible="False">
+          <Run Text="{Binding ProjectTitle}" FontWeight="SemiBold" Foreground="{DynamicResource ShTitleInkBrush}" />
+          <Run Text="{Binding DocumentTitle, StringFormat=' — {0}', TargetNullValue='', FallbackValue=''}" Foreground="{DynamicResource ShTitleInk2Brush}" />
+        </TextBlock>
+        <Border Grid.Column="4" Width="220" Height="22" CornerRadius="4" Background="{DynamicResource ShTitleOverlayBrush}" Padding="8,0"
+                Margin="0,0,10,0" VerticalAlignment="Center" ToolTip.Tip="SH-15 · U2.4" WindowDecorationProperties.ElementRole="User">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <ctl:SymbolIcon Kind="search" Size="16" Foreground="{DynamicResource ShTitleInk2Brush}" />
+            <TextBlock Text="{x:Static loc:Strings.SearchCommands}" FontSize="11" Foreground="{DynamicResource ShTitleInk2Brush}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="5" Orientation="Horizontal">
+          <Button Classes="flat ontitle" Width="46" Height="32" CornerRadius="0" Click="OnMinimize"
+                  ToolTip.Tip="{x:Static loc:Strings.WindowMinimize}" WindowDecorationProperties.ElementRole="User">
+            <TextBlock Text="—" FontSize="12" />
+          </Button>
+          <Button Classes="flat ontitle" Width="46" Height="32" CornerRadius="0" Click="OnMaximize"
+                  ToolTip.Tip="{x:Static loc:Strings.WindowMaximize}" WindowDecorationProperties.ElementRole="User">
+            <TextBlock Text="▢" FontSize="13" />
+          </Button>
+          <Button Classes="flat ontitle wclose" Width="46" Height="32" CornerRadius="0" Click="OnExit"
+                  ToolTip.Tip="{x:Static loc:Strings.WindowClose}" WindowDecorationProperties.ElementRole="User">
+            <TextBlock Text="✕" FontSize="12" />
+          </Button>
+        </StackPanel>
+      </Grid>
     </Border>
-    <dc:DockControl Layout="{Binding Layout}" />
-  </DockPanel>
+
+    <!-- SH-05 ribbon; File stays a menu until the backstage (SH-07). -->
+    <v:RibbonView Grid.Row="1" DataContext="{Binding Ribbon}">
+      <v:RibbonView.Leading>
+        <Menu Background="{DynamicResource ShAccentBrush}" CornerRadius="4" DataContext="{Binding $parent[Window].DataContext}">
+          <MenuItem x:DataType="vm:MainWindowViewModel" Header="{x:Static loc:Strings.MenuFile}" Foreground="White" Padding="13,3">
+            <MenuItem Header="{x:Static loc:Strings.MenuFileNewProject}" Command="{Binding Session.NewProjectCommand}" InputGesture="Ctrl+N" />
+            <MenuItem Header="{x:Static loc:Strings.MenuFileOpen}" Command="{Binding Session.OpenProjectCommand}" InputGesture="Ctrl+O" />
+            <MenuItem Header="{x:Static loc:Strings.MenuFileSave}" Command="{Binding Session.SaveProjectCommand}" InputGesture="Ctrl+S" />
+            <MenuItem Header="{x:Static loc:Strings.MenuFileSaveAs}" Command="{Binding Session.SaveProjectAsCommand}" InputGesture="Ctrl+Shift+S" />
+            <MenuItem Header="{x:Static loc:Strings.MenuFileRecent}" IsEnabled="{Binding Session.HasRecentProjects}" ItemsSource="{Binding Session.RecentProjects}">
+              <MenuItem.ItemTemplate>
+                <DataTemplate>
+                  <MenuItem Header="{Binding}"
+                            Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).Session.OpenRecentCommand}"
+                            CommandParameter="{Binding}" />
+                </DataTemplate>
+              </MenuItem.ItemTemplate>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="{x:Static loc:Strings.MenuEditUndo}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+            <MenuItem Header="{x:Static loc:Strings.MenuEditRedo}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+            <Separator />
+            <MenuItem Header="{x:Static loc:Strings.MenuViewViews}" ItemsSource="{Binding ViewMenuItems}">
+              <MenuItem.ItemTemplate>
+                <DataTemplate x:DataType="vm:ContributionMenuItem">
+                  <MenuItem Header="{Binding Header}"
+                            Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).OpenViewFromMenuCommand}"
+                            CommandParameter="{Binding Key}" />
+                </DataTemplate>
+              </MenuItem.ItemTemplate>
+            </MenuItem>
+            <MenuItem Header="{x:Static loc:Strings.MenuTools}" IsEnabled="{Binding HasToolsMenuItems}" ItemsSource="{Binding ToolsMenuItems}">
+              <MenuItem.ItemTemplate>
+                <DataTemplate x:DataType="vm:ContributionMenuItem">
+                  <MenuItem Header="{Binding Header}"
+                            Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).RunContributedCommandCommand}"
+                            CommandParameter="{Binding Key}" />
+                </DataTemplate>
+              </MenuItem.ItemTemplate>
+            </MenuItem>
+            <MenuItem Header="{x:Static loc:Strings.MenuViewTheme}">
+              <MenuItem Header="{x:Static loc:Strings.MenuViewThemeLight}" Command="{Binding SetThemeLightCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.MenuViewThemeDark}" Command="{Binding SetThemeDarkCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.MenuViewThemeSystem}" Command="{Binding SetThemeSystemCommand}" />
+            </MenuItem>
+            <MenuItem Header="{x:Static loc:Strings.MenuViewLanguage}">
+              <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageEnglish}" Command="{Binding SetLanguageEnglishCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageVietnamese}" Command="{Binding SetLanguageVietnameseCommand}" />
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="{x:Static loc:Strings.MenuEditSettings}" Click="OnSettings" />
+            <Separator />
+            <MenuItem Header="{x:Static loc:Strings.MenuExit}" Click="OnExit" />
+          </MenuItem>
+        </Menu>
+      </v:RibbonView.Leading>
+    </v:RibbonView>
+
+    <!-- Body: left column 300 (SH-08, SH-09) | documents (SH-10) | tool strip 38 (SH-11). -->
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,38">
+
+      <!-- Collapsed left column: a 30 px icon strip. -->
+      <Border Grid.Column="0" Width="30" IsVisible="{Binding !IsProjectPaneVisible}" Background="{DynamicResource ShSurfaceBrush}"
+              BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,1,0" Padding="0,8,0,0">
+        <ItemsControl ItemsSource="{Binding NavTabs}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PanelTabViewModel">
+              <Button Classes="flat" Width="26" Height="26" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,0,6"
+                      ToolTip.Tip="{Binding Label}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectNavTabCommand}" CommandParameter="{Binding}">
+                <ctl:SymbolIcon Kind="{Binding Icon}" Size="18" Foreground="{DynamicResource ShInk3Brush}" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <Border Grid.Column="0" Width="300" IsVisible="{Binding IsProjectPaneVisible}" Background="{DynamicResource ShSurfaceBrush}"
+              BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="45*,Auto,55*">
+          <!-- Navigation: tabs, filter, content. -->
+          <DockPanel Grid.Row="0">
+            <Border DockPanel.Dock="Top" Classes="ph">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="flat" Padding="2" Command="{Binding ToggleLeftColumnCommand}"
+                        ToolTip.Tip="{x:Static loc:Strings.NavCollapse}">
+                  <ctl:SymbolIcon Kind="left_panel_close" Size="16" Foreground="{DynamicResource ShInk3Brush}" />
+                </Button>
+                <ItemsControl ItemsSource="{Binding NavTabs}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="2" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PanelTabViewModel">
+                      <Button Classes="flat phtab" Classes.on="{Binding IsSelected}" Content="{Binding Label}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectNavTabCommand}" CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </DockPanel>
+            </Border>
+            <Border DockPanel.Dock="Top" Margin="6,5,6,2" Height="22" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{DynamicResource ShLineBrush}" Padding="6,0" ToolTip.Tip="U3.9">
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <ctl:SymbolIcon Kind="filter_alt" Size="15" Foreground="{DynamicResource ShInk3Brush}" />
+                <TextBlock Text="{x:Static loc:Strings.NavFilter}" FontSize="11" Foreground="{DynamicResource ShInk3Brush}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+            <ContentControl Content="{Binding SelectedNavTab.Content}" />
+          </DockPanel>
+
+          <GridSplitter Grid.Row="1" Height="2" Background="{DynamicResource ShLineBrush}" ResizeDirection="Rows"
+                        IsVisible="{Binding IsPropertiesPaneVisible}" />
+
+          <!-- Properties (SH-09): header with tabs, then the selection's sections. -->
+          <DockPanel Grid.Row="2" IsVisible="{Binding IsPropertiesPaneVisible}">
+            <Border DockPanel.Dock="Top" Classes="ph">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                  <Button Classes="flat phtab on" Content="{x:Static loc:Strings.PropertiesTabProps}" />
+                  <Button Classes="flat phtab" Content="{x:Static loc:Strings.PropertiesTabDisplay}" IsEnabled="False" ToolTip.Tip="U3.9" />
+                  <Button Classes="flat phtab" Content="{x:Static loc:Strings.PropertiesTabHistory}" IsEnabled="False" ToolTip.Tip="SH-29 · U2.3" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ctl:SymbolIcon Kind="tune" Size="16" Foreground="{DynamicResource ShInk3Brush}" />
+                  <TextBlock Text="{x:Static loc:Strings.PanelPropertiesTitle}" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <v:PropertiesPaneView DataContext="{Binding Properties}" />
+          </DockPanel>
+        </Grid>
+      </Border>
+
+      <!-- Documents + toast (SH-16). -->
+      <Panel Grid.Column="1">
+        <dc:DockControl Layout="{Binding Layout}" />
+        <Border IsVisible="{Binding Toast.IsVisible}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12"
+                Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="0">
+          <DockPanel>
+            <Border DockPanel.Dock="Left" Width="3" CornerRadius="4,0,0,4" Background="{DynamicResource ShOkBrush}" IsVisible="{Binding !Toast.IsError}" />
+            <Border DockPanel.Dock="Left" Width="3" CornerRadius="4,0,0,4" Background="{DynamicResource ShErrBrush}" IsVisible="{Binding Toast.IsError}" />
+            <Button DockPanel.Dock="Right" Classes="flat" Padding="4,0" Command="{Binding Toast.DismissCommand}" IsVisible="{Binding Toast.IsError}">
+              <ctl:SymbolIcon Kind="close" Size="14" Foreground="{DynamicResource ShInk3Brush}" />
+            </Button>
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,5,10,5">
+              <ctl:SymbolIcon Kind="check_circle" Size="15" Foreground="{DynamicResource ShOkBrush}" IsVisible="{Binding !Toast.IsError}" />
+              <ctl:SymbolIcon Kind="error" Size="15" Foreground="{DynamicResource ShErrBrush}" IsVisible="{Binding Toast.IsError}" />
+              <TextBlock Text="{Binding Toast.Text}" FontSize="11" VerticalAlignment="Center" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+      </Panel>
+
+      <!-- Quick tool strip (SH-11). -->
+      <Border Grid.Column="2" Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}"
+              BorderThickness="1,0,0,0" Padding="0,6">
+        <ItemsControl ItemsSource="{Binding ToolStrip}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ToolStripItemViewModel">
+              <Panel HorizontalAlignment="Center" Margin="0,0,0,2">
+                <Border Width="22" Height="1" Margin="0,3" Background="{DynamicResource ShLineBrush}" IsVisible="{Binding IsSeparator}" />
+                <Button Classes="flat tool" Classes.on="{Binding IsActive}" IsVisible="{Binding !IsSeparator}"
+                        Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                  <ctl:SymbolIcon Kind="{Binding Icon}" Size="19" />
+                </Button>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </Grid>
+
+    <!-- SH-12 Output. -->
+    <v:OutputView Grid.Row="3" DataContext="{Binding Output}" />
+
+    <!-- SH-13 status bar. -->
+    <Border Grid.Row="4" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,1,0,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Border Classes="sfield" IsVisible="{Binding Output.Tabs[1].Badge, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Foreground="{DynamicResource ShWarnBrush}" Text="{Binding Output.Tabs[1].Badge, StringFormat='⚠ DRC {0}'}" />
+          </Border>
+          <Border Classes="sfield" IsVisible="{Binding SavedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding SavedText, StringFormat='✓ {0}'}" />
+          </Border>
+          <Border Classes="sfield" BorderThickness="0">
+            <TextBlock Text="{Binding LanguageCode}" />
+          </Border>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <Border Classes="sfield">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource ShOkBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.StatusReady}" IsVisible="{Binding !Session.IsSaving}" />
+              <TextBlock Text="{x:Static loc:Strings.StatusSaving}" IsVisible="{Binding Session.IsSaving}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="sfield">
+            <TextBlock Text="{x:Static loc:Strings.StatusGridSize}" />
+          </Border>
+          <Border Classes="sfield">
+            <StackPanel Orientation="Horizontal">
+              <Button Classes="flat slit" Classes.on="{Binding IsGridEnabled}" Content="{x:Static loc:Strings.StatusGrid}" Command="{Binding ToggleGridCommand}" ToolTip.Tip="F7" />
+              <Button Classes="flat slit" Classes.on="{Binding IsSnapEnabled}" Content="{x:Static loc:Strings.StatusSnap}" Command="{Binding ToggleSnapCommand}" ToolTip.Tip="F3" />
+              <Button Classes="flat slit" Classes.on="{Binding IsOrthoEnabled}" Content="{x:Static loc:Strings.StatusOrtho}" Command="{Binding ToggleOrthoCommand}" ToolTip.Tip="F8" />
+            </StackPanel>
+          </Border>
+          <Border Classes="sfield" IsVisible="{Binding SelectionStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding SelectionStatus}" />
+          </Border>
+          <Border Classes="sfield" IsVisible="{Binding PageStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding PageStatus}" />
+          </Border>
+          <Border Classes="sfield" IsVisible="{Binding LanguageChangeNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding LanguageChangeNotice}" Foreground="{DynamicResource ShWarnBrush}" />
+          </Border>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
 </Window>

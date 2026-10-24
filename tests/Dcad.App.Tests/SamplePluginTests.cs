@@ -189,14 +189,14 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
-    public void ThePluginsPanel_IsDockedBesideTheBuiltInPanelsAtItsPlacement()
+    public void ThePluginsPanel_BecomesALeftColumnTab()
     {
+        // docs/ui SH-26: a Left / Right panel is a navigation tab of the left column; Bottom is an Output tab.
         var (shell, _) = NewShell();
 
-        var properties = Assert.IsAssignableFrom<IDock>(Assert.Single(AllDockables(shell.Layout), d => d.Id == "PropertiesPane"));
-        var panel = Assert.Single(properties.VisibleDockables!, d => d.Id == "Panel:test.hello-panel");
-        Assert.Equal("Hello panel", panel.Title);
-        Assert.Equal("Hello panel content", Assert.IsType<TextBlock>(Content(panel)).Text);
+        var panel = Assert.Single(shell.NavTabs, t => t.Id == "Panel:test.hello-panel");
+        Assert.Equal("Hello panel", panel.Label);
+        Assert.Equal("Hello panel content", Assert.IsType<TextBlock>(panel.Content).Text);
     }
 
     [AvaloniaFact]

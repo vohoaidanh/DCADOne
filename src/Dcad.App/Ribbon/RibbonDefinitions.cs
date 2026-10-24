@@ -15,8 +15,9 @@ public enum RibbonItemSize
 }
 
 /// <summary>One ribbon item of the spec catalogue: its spec id (also its label key, with '-' as '_'),
-/// size, shortcut or alias text, and the plan step that delivers it.</summary>
-public sealed record RibbonItemDefinition(string Id, RibbonItemSize Size, string? Shortcut, string Step);
+/// size, shortcut or alias text, the plan step that delivers it, its icon name and, for a combo, the
+/// value shown in its box.</summary>
+public sealed record RibbonItemDefinition(string Id, RibbonItemSize Size, string? Shortcut, string Step, string Icon, string? Value);
 
 /// <summary>A ribbon group: label key and items in display order.</summary>
 public sealed record RibbonGroupDefinition(string LabelKey, IReadOnlyList<RibbonItemDefinition> Items);

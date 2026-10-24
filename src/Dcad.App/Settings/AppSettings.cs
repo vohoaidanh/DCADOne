@@ -19,9 +19,8 @@ public sealed record AppSettings
 
     public bool ShowPropertiesPane { get; init; } = true;
 
-    public bool ShowMessagesPane { get; init; } = true;
-
-    public bool ShowCommandPane { get; init; } = true;
+    /// <summary>Output panel open (about 140 px) instead of its one-line collapsed state (docs/ui SH-12, default collapsed).</summary>
+    public bool OutputOpen { get; init; }
 
     public bool GridEnabled { get; init; } = true;
 

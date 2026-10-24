@@ -53,8 +53,9 @@ public sealed class MainWindowSmokeTests
             var fileMenu = Assert.IsType<MenuItem>(menu.Items[0]);
             var fileHeaders = fileMenu.Items.OfType<MenuItem>().Select(i => i.Header).ToList();
 
-            // New, Open, Save, Save As, Recent | Undo, Redo | Views, Tools, Panels, Theme, Language | Settings | Exit
-            Assert.Equal(14, fileHeaders.Count);
+            // New, Open, Save, Save As, Recent | Undo, Redo | Views, Tools, Theme, Language | Settings | Exit
+            // (panel toggles moved to the ribbon's View tab, SH-VIEW-01…03)
+            Assert.Equal(13, fileHeaders.Count);
             Assert.Contains(Localization.Strings.MenuEditUndo, fileHeaders);
             Assert.Contains(Localization.Strings.MenuEditRedo, fileHeaders);
             Assert.Contains(Localization.Strings.MenuEditSettings, fileHeaders);
@@ -78,11 +79,13 @@ public sealed class MainWindowSmokeTests
             var ids = Flatten(layout).ToList();
 
             Assert.Equal("Root", layout.Id);
-            Assert.Contains("ProjectPane", ids);
             Assert.Contains("Documents", ids);
-            Assert.Contains("PropertiesPane", ids);
-            Assert.Contains("MessagesPane", ids);
-            Assert.Contains("CommandPane", ids);
+
+            // docs/ui shell regions around the documents: left column (navigation + Properties) and Output.
+            var visuals = window.GetVisualDescendants().ToList();
+            Assert.Single(visuals.OfType<ProjectPaneView>());
+            Assert.Single(visuals.OfType<PropertiesPaneView>());
+            Assert.Single(visuals.OfType<OutputView>());
         }
         finally
         {
