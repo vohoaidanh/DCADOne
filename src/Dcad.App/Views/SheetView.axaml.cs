@@ -35,10 +35,74 @@ public sealed partial class SheetView : UserControl
                 Editor?.PointerDown(e.WorldPoint);
                 break;
             case MouseButton.Right:
-                Editor?.Cancel();
+                OnRightPressed(e);
                 break;
         }
     }
+
+    /// <summary>
+    /// Right button (docs/ui SH-28): while a command or tool runs it cancels it, as before (and as in other CAD
+    /// tools); in the default select mode it selects the item under the cursor if it is not selected yet, then opens
+    /// the context menu of the selection (or of the empty paper).
+    /// </summary>
+    private void OnRightPressed(CadPointerEventArgs e)
+    {
+        if (Editor is not { } editor)
+        {
+            return;
+        }
+
+        var shell = TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel;
+        var running = shell?.CommandLine.ActiveCommandName;
+        if (shell is null || editor.ActiveTool is not Dcad.Canvas.Tools.SelectTool || (running is not null && running != "SELECT"))
+        {
+            editor.Cancel();
+            return;
+        }
+
+        // Right-clicking a page that is not the active one makes it active first, as any click on a page does in a
+        // CAD tool: the menu's commands (ROTATE, DELETE…) act on the active page.
+        if (!ReferenceEquals(shell.ActiveSheet, editor))
+        {
+            shell.OpenSheet(editor.SheetId);
+        }
+
+        if (!editor.IsSelectedAt(e.WorldPoint))
+        {
+            editor.PointerDown(e.WorldPoint);
+            editor.PointerUp(e.WorldPoint);
+        }
+
+        var menu = new ContextMenu();
+        foreach (var entry in shell.CanvasMenuEntries())
+        {
+            if (entry.IsSeparatorBefore)
+            {
+                menu.Items.Add(new Separator());
+            }
+
+            var gesture = Gesture(entry.Keys);
+            menu.Items.Add(new MenuItem
+            {
+                // An alias (RO, MI) is not a key: shown after the label instead of in the gesture column.
+                Header = gesture is null && entry.Keys is { } alias ? $"{entry.Label}    {alias}" : entry.Label,
+                InputGesture = gesture,
+                Command = entry.Command,
+            });
+        }
+
+        menu.Open(Canvas);
+    }
+
+    /// <summary>The key gesture to show for a menu entry, or null when the text is a typed alias, not a key.</summary>
+    private static KeyGesture? Gesture(string? keys) => keys switch
+    {
+        "Del" => new KeyGesture(Key.Delete),
+        "Enter" => new KeyGesture(Key.Enter),
+        "Ctrl+E" => new KeyGesture(Key.E, KeyModifiers.Control),
+        "Ctrl+8" => new KeyGesture(Key.D8, KeyModifiers.Control),
+        _ => null,
+    };
 
     private void OnReleased(object? sender, CadPointerEventArgs e)
     {

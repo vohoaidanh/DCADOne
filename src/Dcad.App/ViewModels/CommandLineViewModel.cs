@@ -47,6 +47,9 @@ public sealed partial class CommandLineViewModel : ObservableObject
 
     public ObservableCollection<string> History { get; } = [];
 
+    /// <summary>The last command line submitted (what an empty Enter repeats), or null.</summary>
+    public string? LastCommand => _lastSubmittedCommand;
+
     public IReadOnlyList<CommandDescriptor> Commands => _registry.Commands;
 
     /// <summary>The registry backing this command line, for registering further commands (e.g. a future plugin contribution) or for prompt-flow tests.</summary>

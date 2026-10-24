@@ -14,6 +14,14 @@ namespace Dcad.App.Commands;
 /// </summary>
 public static class CadCommands
 {
+    /// <summary>Scope of the Schematic workspace's typed commands (docs/ui SH-25).</summary>
+    public const string SchematicScope = "schematic";
+
+    /// <summary>The scope a built-in command is registered in: global for the commands every workspace has
+    /// (undo / redo, zoom, DRC), the Schematic workspace for the drawing commands.</summary>
+    public static string? ScopeOf(string commandName) =>
+        commandName is "UNDO" or "REDO" or "ZOOM" or "DRC" ? null : SchematicScope;
+
     public static IReadOnlyList<CommandDescriptor> CreateAll(ProjectSessionViewModel session, Action<string> report, ISchematicHost? host = null)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -180,7 +188,7 @@ public static class CadCommands
                 });
         });
 
-        return
+        CommandDescriptor[] all =
         [
             OnSheet("SELECT", [], s => s.UseSelect()),
             OnSheet("WIRE", ["W"], s => s.UseWire()),
@@ -224,5 +232,6 @@ public static class CadCommands
             Pending("RENUMBER", ["RN"]),
             Immediate("DRC", [], () => WithProject("DRC", () => report($"DRC: {host!.RunDrc()}"))),
         ];
+        return [.. all.Select(d => d with { Scope = ScopeOf(d.Name) })];
     }
 }

@@ -11,4 +11,6 @@ namespace Dcad.App.Commands;
 /// previous run is still open to further input (not for the commands registered so far, but the shape
 /// needs to support it once M5-T6/T7 add real multi-step tools).
 /// </summary>
-public sealed record CommandDescriptor(string Name, IReadOnlyList<string> Aliases, Func<ICommandSession> CreateSession);
+/// <param name="Scope">The workspace the command belongs to (<see cref="CadCommands.SchematicScope"/>), or null for a
+/// global command that every workspace can type (docs/ui SH-25).</param>
+public sealed record CommandDescriptor(string Name, IReadOnlyList<string> Aliases, Func<ICommandSession> CreateSession, string? Scope = null);

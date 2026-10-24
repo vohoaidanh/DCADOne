@@ -34,6 +34,9 @@
     <KeyBinding Gesture="Ctrl+J" Command="{Binding Output.ToggleOpenCommand}" />
     <KeyBinding Gesture="Ctrl+F1" Command="{Binding Ribbon.ToggleCollapsedCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding Palette.OpenCommand}" />
+    <KeyBinding Gesture="F9" Command="{Binding RunDrcCommand}" />
+    <KeyBinding Gesture="Ctrl+D8" Command="{Binding FitContentCommand}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding ShowPropertiesCommand}" />
   </Window.KeyBindings>
 
   <Window.DataTemplates>
@@ -425,6 +428,54 @@
         </StackPanel>
       </ScrollViewer>
     </Grid>
+
+    <!-- SH-17 Help sheets (shortcuts, command reference, about): searchable list over everything; Esc closes. -->
+    <Panel Grid.Row="0" Grid.RowSpan="5" IsVisible="{Binding Help.IsOpen}" Background="#26000000">
+      <Border Width="680" MaxHeight="560" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,70,0,0"
+              Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1"
+              CornerRadius="8" BoxShadow="0 12 32 0 #40000000" ClipToBounds="True">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1" Padding="16,10,8,10">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="flat" Padding="4" Command="{Binding Help.CloseCommand}" ToolTip.Tip="Esc">
+                <ctl:SymbolIcon Kind="close" Size="18" Foreground="{DynamicResource ShInk3Brush}" />
+              </Button>
+              <TextBlock Text="{Binding Help.Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <StackPanel DockPanel.Dock="Top" IsVisible="{Binding Help.IsAbout}" Margin="16,12" Spacing="6">
+            <TextBlock Text="{Binding Help.Version}" FontSize="14" FontWeight="SemiBold" />
+            <TextBlock Text="{x:Static loc:Strings.AboutLicence}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static loc:Strings.AboutIcons}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static loc:Strings.AboutComponents}" TextWrapping="Wrap" Foreground="{DynamicResource ShInk3Brush}" />
+          </StackPanel>
+          <Border DockPanel.Dock="Top" IsVisible="{Binding !Help.IsAbout}" Margin="12,8,12,4" Height="26" CornerRadius="4"
+                  BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}" Padding="6,0">
+            <DockPanel>
+              <ctl:SymbolIcon DockPanel.Dock="Left" Kind="search" Size="16" Foreground="{DynamicResource ShInk3Brush}" Margin="0,0,6,0" />
+              <TextBox x:Name="HelpFilter" Text="{Binding Help.Query}" PlaceholderText="{x:Static loc:Strings.HelpFilter}"
+                       BorderThickness="0" Background="Transparent" MinHeight="22" Padding="0" VerticalContentAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <ScrollViewer IsVisible="{Binding !Help.IsAbout}" Margin="0,0,0,8">
+            <ItemsControl ItemsSource="{Binding Help.Rows}" Margin="12,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HelpRow">
+                  <Border BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1" Padding="4,4">
+                    <Grid ColumnDefinitions="110,200,*" ColumnSpacing="10">
+                      <TextBlock Text="{Binding Group}" Foreground="{DynamicResource ShInk3Brush}" FontSize="11" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Keys}" FontFamily="{DynamicResource ShMonoFont}" FontSize="11"
+                                 Foreground="{DynamicResource ShAccentBrush}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Panel>
 
     <!-- SH-15 command palette: centred list over everything; a click outside closes it. -->
     <Panel Grid.Row="0" Grid.RowSpan="5" IsVisible="{Binding Palette.IsOpen}" Background="#01000000"

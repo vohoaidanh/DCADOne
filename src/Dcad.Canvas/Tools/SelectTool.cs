@@ -98,8 +98,11 @@ public sealed class SelectTool : ITool
         context.State.ToolPreview = null;
     }
 
-    private static RenderItem? HitTest(Scene scene, Point2 point)
+    /// <summary>The item a click at <paramref name="point"/> picks: the smallest-bounds item within the 0.5 mm pick
+    /// radius, or null.</summary>
+    public static RenderItem? HitTest(Scene scene, Point2 point)
     {
+        ArgumentNullException.ThrowIfNull(scene);
         var probe = new Rect2(point.X - HitTestRadiusMm, point.Y - HitTestRadiusMm, point.X + HitTestRadiusMm, point.Y + HitTestRadiusMm);
         RenderItem? best = null;
         var bestArea = double.PositiveInfinity;

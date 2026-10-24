@@ -105,4 +105,48 @@ public sealed class CommandRegistryTests
         Assert.False(registry.TryResolve("MOVE", out _));
         Assert.False(registry.TryResolve("MV", out _));
     }
+
+    // docs/ui SH-25: (active workspace, alias) first, then the global scope.
+    [Theory]
+    [InlineData("schematic", "SP", "SPLICE")]
+    [InlineData("harness", "SP", "SPLICENODE")]
+    [InlineData("schematic", "U", "UNDO")]
+    [InlineData("harness", "U", "UNDO")]
+    public void TryResolve_UsesTheActiveScopeFirst_ThenTheGlobalScope(string activeScope, string typed, string expected)
+    {
+        var registry = new CommandRegistry { ActiveScope = activeScope };
+        registry.Register(NewDescriptor("SPLICE", "SP") with { Scope = "schematic" });
+        registry.Register(NewDescriptor("SPLICENODE", "SP") with { Scope = "harness" });
+        registry.Register(NewDescriptor("UNDO", "U"));
+
+        Assert.True(registry.TryResolve(typed, out var descriptor));
+        Assert.Equal(expected, descriptor!.Name);
+    }
+
+    [Fact]
+    public void ACommandOfAnotherWorkspace_DoesNotResolve_AndIsNotVisible()
+    {
+        var registry = new CommandRegistry { ActiveScope = "schematic" };
+        registry.Register(NewDescriptor("SEGMENT", "SG") with { Scope = "harness" });
+
+        Assert.False(registry.TryResolve("SG", out _));
+        Assert.DoesNotContain(registry.VisibleCommands, c => c.Name == "SEGMENT");
+    }
+
+    [Fact]
+    public void Register_TheSameAliasTwiceInOneScope_Throws()
+    {
+        var registry = new CommandRegistry();
+        registry.Register(NewDescriptor("SPLICE", "SP") with { Scope = "schematic" });
+
+        Assert.Throws<InvalidOperationException>(() => registry.Register(NewDescriptor("SPLIT", "sp") with { Scope = "schematic" }));
+    }
+
+    [Fact]
+    public void TheBuiltInCommands_AreScoped_GlobalOnesStayGlobal()
+    {
+        Assert.Null(CadCommands.ScopeOf("UNDO"));
+        Assert.Null(CadCommands.ScopeOf("DRC"));
+        Assert.Equal(CadCommands.SchematicScope, CadCommands.ScopeOf("WIRE"));
+    }
 }

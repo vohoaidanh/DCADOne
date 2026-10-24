@@ -218,7 +218,7 @@ public sealed partial class CommandInputViewModel : ObservableObject
         var (token, _) = CommandLineViewModel.SplitFirstToken(Text);
         if (_commandLine.ActiveCommandName is null && token.Length > 0)
         {
-            var ranked = _commandLine.Commands
+            var ranked = _commandLine.Registry.VisibleCommands
                 .Select(c => (Command: c, Rank: Rank(c, token)))
                 .Where(x => x.Rank < int.MaxValue)
                 .OrderBy(x => x.Rank)

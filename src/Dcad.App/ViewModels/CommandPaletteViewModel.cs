@@ -77,7 +77,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
             }
         }
 
-        foreach (var command in commandLine.Commands.Where(c => !covered.Contains(c.Name)))
+        foreach (var command in commandLine.Registry.VisibleCommands.Where(c => !covered.Contains(c.Name)))
         {
             var name = command.Name;
             var aliases = string.Join(", ", command.Aliases);

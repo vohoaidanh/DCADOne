@@ -293,6 +293,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return (at, Template is { } template && at.X < template.WidthMm / 2 ? Direction.Left : Direction.Right);
     }
 
+    /// <summary>Whether the item a click at <paramref name="worldPoint"/> would pick (the select tool's own hit test) is
+    /// already selected - a right-click there keeps the selection (docs/ui SH-28).</summary>
+    public bool IsSelectedAt(Point2 worldPoint) =>
+        SelectTool.HitTest(Scene, worldPoint) is { } hit && State.Selected.Contains(hit.Owner);
+
     /// <summary>ZOOM E: fit the whole sheet in the current canvas size.</summary>
     public void ZoomToSheet()
     {

@@ -417,5 +417,49 @@ public static class Strings
     /// <summary>Command palette (SH-15): group of a registered view (Devices, Wires, plugin views).</summary>
     public static string PaletteGroupView => Get(nameof(PaletteGroupView));
 
+    /// <summary>Help sheets (SH-17, SH-HELP-02…04).</summary>
+    public static string HelpShortcutsTitle => Get(nameof(HelpShortcutsTitle));
+
+    public static string HelpCommandsTitle => Get(nameof(HelpCommandsTitle));
+
+    public static string HelpAboutTitle => Get(nameof(HelpAboutTitle));
+
+    public static string HelpGroupProject => Get(nameof(HelpGroupProject));
+
+    public static string HelpGroupEdit => Get(nameof(HelpGroupEdit));
+
+    public static string HelpGroupView => Get(nameof(HelpGroupView));
+
+    public static string HelpGroupLayout => Get(nameof(HelpGroupLayout));
+
+    public static string HelpGroupCommands => Get(nameof(HelpGroupCommands));
+
+    public static string HelpScopeGlobal => Get(nameof(HelpScopeGlobal));
+
+    public static string HelpUndo => Get(nameof(HelpUndo));
+
+    public static string HelpRedo => Get(nameof(HelpRedo));
+
+    public static string HelpCollapseRibbon => Get(nameof(HelpCollapseRibbon));
+
+    public static string HelpTypeOnCanvas => Get(nameof(HelpTypeOnCanvas));
+
+    public static string HelpRepeat => Get(nameof(HelpRepeat));
+
+    public static string HelpCancel => Get(nameof(HelpCancel));
+
+    public static string HelpKeyTips => Get(nameof(HelpKeyTips));
+
+    public static string HelpFilter => Get(nameof(HelpFilter));
+
+    public static string AboutLicence => Get(nameof(AboutLicence));
+
+    public static string AboutIcons => Get(nameof(AboutIcons));
+
+    public static string AboutComponents => Get(nameof(AboutComponents));
+
+    /// <summary>Canvas context menu (SH-28): first entry on empty paper; {0} = the last command.</summary>
+    public static string ContextRepeat => Get(nameof(ContextRepeat));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

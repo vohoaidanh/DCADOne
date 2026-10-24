@@ -23,7 +23,7 @@ internal static class RibbonBindings
         RibbonAction Do(Action action) => new RibbonAction.Command(new RelayCommand(action));
         RibbonAction Toggle(string property, Func<bool> get, Action<bool> set) => new RibbonAction.Toggle([property], get, set);
 
-        var showProperties = Do(() => vm.IsPropertiesPaneVisible = true);
+        var showProperties = Run(vm.ShowPropertiesCommand);
 
         return new Dictionary<string, RibbonAction>(StringComparer.Ordinal)
         {
@@ -64,6 +64,11 @@ internal static class RibbonBindings
 
             // Check
             ["SR-CHECK-01"] = Typed("DRC"),
+
+            // Help (SH-17): the sheets are created after the ribbon, so they are looked up when clicked.
+            ["SH-HELP-02"] = Do(() => vm.Help.ShowShortcutsCommand.Execute(null)),
+            ["SH-HELP-03"] = Do(() => vm.Help.ShowCommandsCommand.Execute(null)),
+            ["SH-HELP-04"] = Do(() => vm.Help.ShowAboutCommand.Execute(null)),
 
             // Contextual tabs (SH-06): Symbol Tools acts on the selected symbols.
             ["SR-SYM-01"] = Typed("ROTATE"),

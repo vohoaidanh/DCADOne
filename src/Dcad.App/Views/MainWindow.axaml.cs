@@ -23,6 +23,7 @@ public sealed partial class MainWindow : Window
     private CommandPaletteViewModel? _palette;
     private BackstageViewModel? _backstage;
     private RibbonViewModel? _ribbon;
+    private HelpSheetViewModel? _help;
     private bool _altAlone;
     private bool _swallowTextInput;
     private Point _pointer;
@@ -111,9 +112,39 @@ public sealed partial class MainWindow : Window
         {
             _ribbon.FileRequested += OnRibbonFileRequested;
         }
+
+        if (_help is not null)
+        {
+            _help.PropertyChanged -= OnHelpChanged;
+        }
+
+        _help = ViewModel?.Help;
+        if (_help is not null)
+        {
+            _help.PropertyChanged += OnHelpChanged;
+        }
     }
 
     private void OnRibbonFileRequested(object? sender, EventArgs e) => ViewModel?.Backstage.OpenCommand.Execute(null);
+
+    /// <summary>A Help sheet that opens takes the keyboard focus in its filter box, and gives it back to the canvas
+    /// however it closed (Esc, the close button).</summary>
+    private void OnHelpChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(HelpSheetViewModel.IsOpen) || sender is not HelpSheetViewModel help)
+        {
+            return;
+        }
+
+        if (help.IsOpen)
+        {
+            Dispatcher.UIThread.Post(() => HelpFilter.Focus());
+        }
+        else
+        {
+            FocusCanvas();
+        }
+    }
 
     private void OnBackstageSettings(object? sender, EventArgs e) => OnSettings(sender, new RoutedEventArgs());
 
@@ -232,6 +263,31 @@ public sealed partial class MainWindow : Window
         if (ViewModel is { } kvm && HandleKeyTipKey(kvm, e))
         {
             return;
+        }
+
+        // SH-17: Ctrl+, opens the settings.
+        if (e.Key == Key.OemComma && e.KeyModifiers == KeyModifiers.Control)
+        {
+            OnSettings(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+
+        // A Help sheet: Esc closes it (the palette over it closes first); Delete must not act on the drawing behind it.
+        if (ViewModel is { Help.IsOpen: true } hvm && !hvm.Palette.IsOpen)
+        {
+            if (e.Key == Key.Escape)
+            {
+                hvm.Help.CloseCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.Delete && FocusedCanvas() is not null)
+            {
+                e.Handled = true;
+                return;
+            }
         }
 
         // SH-07: Esc returns from the File backstage, wherever the focus is (the palette over it closes first);

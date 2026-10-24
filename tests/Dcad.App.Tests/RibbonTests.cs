@@ -80,13 +80,13 @@ public sealed class RibbonTests
     }
 
     [AvaloniaFact]
-    public void Ribbon_BoundItems_AreOnlyItemsOfSteps_U2_5_OrU2_3()
+    public void Ribbon_BoundItems_AreOnlyItemsOfTheShellSteps()
     {
-        // U2.A binds only what M5 already does; later steps add their own bindings.
+        // Only shell steps (U2.x) are built so far: no item of a later step may be bound before that step delivers it.
         var ribbon = NewViewModel().Ribbon;
         var bound = ribbon.Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Where(i => i.IsAvailable);
 
-        Assert.All(bound, i => Assert.True(i.Definition.Step is "U2.5" or "U2.3", i.Id));
+        Assert.All(bound, i => Assert.StartsWith("U2.", i.Definition.Step, StringComparison.Ordinal));
     }
 
     [AvaloniaFact]

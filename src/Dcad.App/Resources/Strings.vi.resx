@@ -208,4 +208,25 @@
   <data name="LanguageNameVietnamese" xml:space="preserve"><value>Tiếng Việt</value></data>
   <data name="FileTab" xml:space="preserve"><value>Tệp</value></data>
   <data name="PaletteGroupView" xml:space="preserve"><value>Khung xem</value></data>
+  <data name="HelpShortcutsTitle" xml:space="preserve"><value>Phím tắt</value></data>
+  <data name="HelpCommandsTitle" xml:space="preserve"><value>Danh sách lệnh</value></data>
+  <data name="HelpAboutTitle" xml:space="preserve"><value>Giới thiệu dcad</value></data>
+  <data name="HelpGroupProject" xml:space="preserve"><value>Dự án</value></data>
+  <data name="HelpGroupEdit" xml:space="preserve"><value>Sửa</value></data>
+  <data name="HelpGroupView" xml:space="preserve"><value>Xem</value></data>
+  <data name="HelpGroupLayout" xml:space="preserve"><value>Bố cục</value></data>
+  <data name="HelpGroupCommands" xml:space="preserve"><value>Lệnh</value></data>
+  <data name="HelpScopeGlobal" xml:space="preserve"><value>chung</value></data>
+  <data name="HelpUndo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="HelpRedo" xml:space="preserve"><value>Làm lại</value></data>
+  <data name="HelpCollapseRibbon" xml:space="preserve"><value>Thu gọn / mở rộng ribbon</value></data>
+  <data name="HelpTypeOnCanvas" xml:space="preserve"><value>Gõ lệnh ngay trên bản vẽ</value></data>
+  <data name="HelpRepeat" xml:space="preserve"><value>Lặp lại lệnh vừa dùng</value></data>
+  <data name="HelpCancel" xml:space="preserve"><value>Huỷ bước, rồi huỷ lệnh</value></data>
+  <data name="HelpKeyTips" xml:space="preserve"><value>Hiện chữ tắt của ribbon</value></data>
+  <data name="HelpFilter" xml:space="preserve"><value>Lọc…</value></data>
+  <data name="AboutLicence" xml:space="preserve"><value>Giấy phép: MPL-2.0 (mã nguồn) · CC-BY-SA 4.0 (dữ liệu thư viện) · CC-BY 4.0 (định dạng file)</value></data>
+  <data name="AboutIcons" xml:space="preserve"><value>Biểu tượng: Material Symbols (Google), Apache-2.0</value></data>
+  <data name="AboutComponents" xml:space="preserve"><value>Xây dựng với .NET, Avalonia, SkiaSharp, Dock, ProDataGrid (MIT)</value></data>
+  <data name="ContextRepeat" xml:space="preserve"><value>Lặp lại {0}</value></data>
 </root>

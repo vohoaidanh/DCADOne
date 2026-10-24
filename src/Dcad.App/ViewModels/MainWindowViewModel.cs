@@ -230,6 +230,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             CommandLine,
             ViewMenuItems.Select(v => (v.Header, (System.Windows.Input.ICommand)new RelayCommand(() => OpenView(v.Key)))));
         Backstage = new BackstageViewModel(Session);
+        Help = new HelpSheetViewModel(Ribbon, CommandLine);
         _initializing = false;
         UpdateTitle();
     }
@@ -244,6 +245,63 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     /// <summary>The File backstage (SH-07).</summary>
     public BackstageViewModel Backstage { get; }
+
+    /// <summary>The Help sheets: keyboard shortcuts, command reference, about (SH-17, SH-HELP-*).</summary>
+    public HelpSheetViewModel Help { get; }
+
+    /// <summary>
+    /// Entries of the canvas context menu (SH-28) for the active sheet's selection: with symbols selected - Rotate, Mirror,
+    /// Properties…, Delete; with only wires, labels or texts - Properties…, Delete; with nothing - Repeat the last command and Fit
+    /// content. Properties… is always last before Delete; entries that cannot run are left out (not greyed).
+    /// Workspace steps add their own entries (SC-CTX-*).
+    /// </summary>
+    public IReadOnlyList<ContextMenuEntry> CanvasMenuEntries()
+    {
+        string Item(string id) => RibbonStrings.Get(RibbonStrings.ItemKey(id));
+        RelayCommand Typed(string command) => new(() => CommandLine.Invoke(command));
+        string? Alias(string command) =>
+            CommandLine.Registry.TryResolve(command, out var descriptor) && descriptor!.Aliases.Count > 0 ? descriptor.Aliases[0] : null;
+        // The active canvas's own selection (what ROTATE / DELETE act on), not the shared one: that may still hold
+        // another sheet's symbols or grid-selected devices, and it has no labels or texts.
+        var sheet = ActiveSheet is { IsRemoved: false } active ? active : null;
+        var entries = new List<ContextMenuEntry>();
+        if (sheet is null || sheet.State.Selected.Count == 0)
+        {
+            if (CommandLine.LastCommand is { } last)
+            {
+                entries.Add(new ContextMenuEntry(Strings.ContextRepeat.Replace("{0}", last, StringComparison.Ordinal), "Enter", Typed(last)));
+            }
+
+            entries.Add(new ContextMenuEntry(Item("SR-VIEW-02"), "Ctrl+8", FitContentCommand));
+            return entries;
+        }
+
+        if (sheet.SelectedSymbols.Count > 0)
+        {
+            entries.Add(new ContextMenuEntry(Item("SR-HOME-10"), Alias("ROTATE"), Typed("ROTATE")));
+            entries.Add(new ContextMenuEntry(Item("SR-HOME-11"), Alias("MIRROR"), Typed("MIRROR")));
+        }
+
+        entries.Add(new ContextMenuEntry(Item("SR-HOME-14") + "…", "Ctrl+E", ShowPropertiesCommand, IsSeparatorBefore: entries.Count > 0));
+        entries.Add(new ContextMenuEntry(Item("SR-HOME-13"), "Del", DeleteSelectionCommand));
+        return entries;
+    }
+
+    /// <summary>Ctrl+8 (SH-17): fit the content of the active page.</summary>
+    [RelayCommand]
+    private void FitContent() => CommandLine.Invoke("ZOOM E");
+
+    /// <summary>F9 (SH-17): run DRC.</summary>
+    [RelayCommand]
+    private void RunDrc() => CommandLine.Invoke("DRC");
+
+    /// <summary>Ctrl+E (SH-17): show the Properties of the selection (left column and its Properties part).</summary>
+    [RelayCommand]
+    private void ShowProperties()
+    {
+        IsProjectPaneVisible = true;
+        IsPropertiesPaneVisible = true;
+    }
 
     /// <summary>The command palette (SH-15).</summary>
     public CommandPaletteViewModel Palette { get; }
