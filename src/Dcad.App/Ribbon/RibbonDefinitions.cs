@@ -22,5 +22,11 @@ public sealed record RibbonItemDefinition(string Id, RibbonItemSize Size, string
 /// <summary>A ribbon group: label key and items in display order.</summary>
 public sealed record RibbonGroupDefinition(string LabelKey, IReadOnlyList<RibbonItemDefinition> Items);
 
-/// <summary>A ribbon tab: id, label key and groups in display order.</summary>
-public sealed record RibbonTabDefinition(string Id, string LabelKey, IReadOnlyList<RibbonGroupDefinition> Groups);
+/// <summary>A ribbon tab: id, label key and groups in display order. A contextual tab (SH-06) also has the label key
+/// of its caption and the entity kinds (<c>wire</c>, <c>symbol</c>, …) whose selection shows it.</summary>
+public sealed record RibbonTabDefinition(
+    string Id,
+    string LabelKey,
+    IReadOnlyList<RibbonGroupDefinition> Groups,
+    string? CaptionKey = null,
+    IReadOnlyList<string>? ContextKinds = null);

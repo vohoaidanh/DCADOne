@@ -36,7 +36,14 @@ public sealed partial class RibbonItemViewModel : ObservableObject
             : tip + Environment.NewLine + Strings.RibbonNotAvailableYet.Replace("{0}", definition.Step, StringComparison.Ordinal);
     }
 
+    /// <summary>Pressed look (SH-05, spec.css .rb.on): this item's tool is the one running now.</summary>
+    [ObservableProperty]
+    private bool _isActive;
+
     public RibbonItemDefinition Definition { get; }
+
+    /// <summary>The typed command a tool item runs (WIRE, SELECT, …), or null.</summary>
+    public string? CommandName => (_action as RibbonAction.Command)?.CommandName;
 
     public string Id => Definition.Id;
 

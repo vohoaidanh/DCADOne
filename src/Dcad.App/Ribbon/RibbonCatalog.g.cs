@@ -259,4 +259,68 @@ public static class RibbonCatalog
                 ]),
             ]),
     ];
+
+    /// <summary>Contextual tabs (SH-06, SR-WT / SR-SYM / SR-TXT): shown while an entity of one of their kinds is selected.</summary>
+    public static IReadOnlyList<RibbonTabDefinition> SchematicContextual { get; } =
+    [
+        new("wiretools", "RibbonTab_wiretools",
+            [
+                new("RibbonGroup_wiretools_wire",
+                [
+                    new("SR-WT-01", RibbonItemSize.Combo, null, "U3.4", "straighten", "1.5 mm²"),
+                    new("SR-WT-02", RibbonItemSize.Combo, null, "U3.4", "palette", "RD/YE"),
+                    new("SR-WT-03", RibbonItemSize.Combo, null, "U3.4", "pin", "14"),
+                ]),
+                new("RibbonGroup_wiretools_routing",
+                [
+                    new("SR-WT-04", RibbonItemSize.Large, "Ctrl+K", "U3.4", "auto_fix_high", null),
+                    new("SR-WT-05", RibbonItemSize.Small, null, "U3.4", "add_circle", null),
+                    new("SR-WT-06", RibbonItemSize.Small, null, "U3.4", "drag_pan", null),
+                ]),
+                new("RibbonGroup_wiretools_connect",
+                [
+                    new("SR-WT-07", RibbonItemSize.Small, "SP", "U3.4", "fiber_manual_record", null),
+                    new("SR-WT-08", RibbonItemSize.Small, null, "U3.4", "highlight", null),
+                    new("SR-WT-09", RibbonItemSize.Small, null, "U3.8", "call_made", null),
+                ]),
+                new("RibbonGroup_wiretools_harness",
+                [
+                    new("SR-WT-10", RibbonItemSize.Small, null, "U4.2", "cable", null),
+                ]),
+            ], "RibbonCaption_wiretools", ["wire", "wire-graphic"]),
+        new("symtools", "RibbonTab_symtools",
+            [
+                new("RibbonGroup_symtools_arrange",
+                [
+                    new("SR-SYM-01", RibbonItemSize.Large, "Space", "U2.5", "rotate_90_degrees_cw", null),
+                    new("SR-SYM-02", RibbonItemSize.Small, "MI", "U2.5", "flip", null),
+                    new("SR-SYM-03", RibbonItemSize.Small, "AL", "U3.5", "align_horizontal_left", null),
+                    new("SR-SYM-04", RibbonItemSize.Toggle, null, "U3.5", "lock", null),
+                ]),
+                new("RibbonGroup_symtools_symbol",
+                [
+                    new("SR-SYM-05", RibbonItemSize.Combo, null, "U3.2", "swap_horiz", "coil"),
+                    new("SR-SYM-06", RibbonItemSize.Small, null, "U2.5", "pin", null),
+                    new("SR-SYM-07", RibbonItemSize.Small, null, "U3.2", "format_align_center", null),
+                ]),
+                new("RibbonGroup_symtools_device",
+                [
+                    new("SR-SYM-08", RibbonItemSize.Large, null, "U2.5", "developer_board", null),
+                    new("SR-SYM-09", RibbonItemSize.Small, null, "U3.8", "travel_explore", null),
+                    new("SR-SYM-10", RibbonItemSize.Small, null, "U3.8", "link", null),
+                ]),
+            ], "RibbonCaption_symtools", ["symbol"]),
+        new("texttools", "RibbonTab_texttools",
+            [
+                new("RibbonGroup_texttools_text",
+                [
+                    new("SR-TXT-01", RibbonItemSize.Large, "F2", "U3.6", "edit_note", null),
+                    new("SR-TXT-02", RibbonItemSize.Combo, null, "U3.6", "format_size", "2.5 mm"),
+                    new("SR-TXT-03", RibbonItemSize.Combo, null, "U3.6", "format_align_left", "Left"),
+                    new("SR-TXT-04", RibbonItemSize.Small, "Space", "U3.6", "rotate_90_degrees_cw", null),
+                    new("SR-TXT-05", RibbonItemSize.Toggle, null, "U3.6", "format_bold", null),
+                    new("SR-TXT-06", RibbonItemSize.Toggle, null, "U3.6", "crop_square", null),
+                ]),
+            ], "RibbonCaption_texttools", ["text", "label"]),
+    ];
 }

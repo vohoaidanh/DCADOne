@@ -17,7 +17,8 @@ internal static class RibbonBindings
 {
     public static IReadOnlyDictionary<string, RibbonAction> For(MainWindowViewModel vm)
     {
-        RibbonAction Typed(string command) => new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(command)));
+        RibbonAction Typed(string command) =>
+            new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(command)), command.Split(' ')[0]);
         RibbonAction Run(System.Windows.Input.ICommand command) => new RibbonAction.Command(command);
         RibbonAction Do(Action action) => new RibbonAction.Command(new RelayCommand(action));
         RibbonAction Toggle(string property, Func<bool> get, Action<bool> set) => new RibbonAction.Toggle([property], get, set);
@@ -63,6 +64,11 @@ internal static class RibbonBindings
 
             // Check
             ["SR-CHECK-01"] = Typed("DRC"),
+
+            // Contextual tabs (SH-06): Symbol Tools acts on the selected symbols.
+            ["SR-SYM-01"] = Typed("ROTATE"),
+            ["SR-SYM-02"] = Typed("MIRROR"),
+            ["SR-SYM-08"] = showProperties,
 
             // View (workspace groups, then the shared shell groups)
             ["SR-VIEW-02"] = Typed("ZOOM E"),

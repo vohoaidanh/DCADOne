@@ -84,6 +84,25 @@
     <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
   </Style>
 
+  <!-- Contextual tabs (SH-06): purple text, a purple top line when selected. -->
+  <Style Selector="Button.rtab.ctx">
+    <Setter Property="Foreground" Value="{DynamicResource ShCtxBrush}" />
+  </Style>
+  <Style Selector="Button.rtab.ctx.on">
+    <Setter Property="Foreground" Value="{DynamicResource ShCtxBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShCtxBrush}" />
+    <Setter Property="BorderThickness" Value="1,2,1,0" />
+  </Style>
+  <Style Selector="Button.rtab.ctx.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource ShCtxBrush}" />
+  </Style>
+
+  <!-- The running tool's item is pressed (spec.css .rb.on). -->
+  <Style Selector="Button.rb.on">
+    <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
+  </Style>
+
   <!-- Ribbon items: Large 56 x 64 (26 px icon over a two-line label), Small 21 px (16 px icon + label). -->
   <Style Selector="Button.rb, ToggleButton.rb">
     <Setter Property="Padding" Value="3,0,6,0" />

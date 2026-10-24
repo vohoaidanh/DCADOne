@@ -50,11 +50,17 @@ const add = (name, en, vi) => {
   strings.push({ name, en, vi });
 };
 
-const cs = [];
 const q = s => (s == null || s === '' ? 'null' : JSON.stringify(String(s)));
-for (const t of tabs) {
+const tabCode = t => {
   const tabKey = `RibbonTab_${key(t.id)}`;
   add(tabKey, t.en, t.vi);
+  let context = '';
+  if (t.kinds) {
+    // Contextual tab (SH-06): caption above the tab (the mockup's uppercase "WIRE"), and the entity kinds that show it.
+    const captionKey = `RibbonCaption_${key(t.id)}`;
+    add(captionKey, t.caption ?? t.en, t.captionVi ?? t.vi);
+    context = `, ${q(captionKey)}, [${t.kinds.map(q).join(', ')}]`;
+  }
   const groups = [];
   t.groups.forEach((g, gi) => {
     const groupKey = `RibbonGroup_${key(t.id)}_${key(g.id ?? String(gi + 1))}`;
@@ -68,8 +74,10 @@ for (const t of tabs) {
     });
     groups.push(`                new(${q(groupKey)},\n                [\n${items.join('\n')}\n                ]),`);
   });
-  cs.push(`        new(${q(t.id)}, ${q(tabKey)},\n            [\n${groups.join('\n')}\n            ]),`);
-}
+  return `        new(${q(t.id)}, ${q(tabKey)},\n            [\n${groups.join('\n')}\n            ]${context}),`;
+};
+const cs = tabs.map(tabCode);
+const ctx = w.SCHEMATIC.ctxTabs.map(tabCode);
 
 const header = `// This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -91,6 +99,12 @@ public static class RibbonCatalog
     public static IReadOnlyList<RibbonTabDefinition> Schematic { get; } =
     [
 ${cs.join('\n')}
+    ];
+
+    /// <summary>Contextual tabs (SH-06, SR-WT / SR-SYM / SR-TXT): shown while an entity of one of their kinds is selected.</summary>
+    public static IReadOnlyList<RibbonTabDefinition> SchematicContextual { get; } =
+    [
+${ctx.join('\n')}
     ];
 }
 `;

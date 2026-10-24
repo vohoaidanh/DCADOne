@@ -18,22 +18,48 @@
                 Command="{Binding ToggleCollapsedCommand}" ToolTip.Tip="Ctrl+F1">
           <ctl:SymbolIcon Size="16" Foreground="{DynamicResource ShInk3Brush}" Kind="unfold_less" />
         </Button>
-        <ItemsControl ItemsSource="{Binding Tabs}" VerticalAlignment="Bottom">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:RibbonTabViewModel">
-              <Button Classes="flat rtab" Classes.on="{Binding IsSelected}"
-                      Content="{Binding Label}"
-                      Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
-                      CommandParameter="{Binding}"
-                      DoubleTapped="OnTabDoubleTapped" />
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+          <ItemsControl ItemsSource="{Binding Tabs}" VerticalAlignment="Bottom">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RibbonTabViewModel">
+                <Button Classes="flat rtab" Classes.on="{Binding IsSelected}"
+                        Content="{Binding Label}"
+                        Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
+                        CommandParameter="{Binding}"
+                        DoubleTapped="OnTabDoubleTapped" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <!-- SH-06 contextual tabs: purple caption, then the tabs of the selected entity kinds. -->
+          <Border IsVisible="{Binding ContextCaption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                  BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1,0,0,0" Margin="6,4,0,0" Padding="12,0,4,0"
+                  VerticalAlignment="Bottom">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding ContextCaption}" FontSize="9.5" Foreground="{DynamicResource ShCtxBrush}"
+                         VerticalAlignment="Center" Margin="0,0,6,0" />
+              <ItemsControl ItemsSource="{Binding VisibleContextTabs}" VerticalAlignment="Bottom">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RibbonTabViewModel">
+                    <Button Classes="flat rtab ctx" Classes.on="{Binding IsSelected}"
+                            Content="{Binding Label}"
+                            Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
+                            CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
       </DockPanel>
     </Border>
 
@@ -64,7 +90,7 @@
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RibbonItemViewModel">
                               <Panel>
-                                <Button Classes="flat rb large" IsVisible="{Binding IsLarge}"
+                                <Button Classes="flat rb large" Classes.on="{Binding IsActive}" IsVisible="{Binding IsLarge}"
                                         Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
                                   <StackPanel Spacing="3">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="26" HorizontalAlignment="Center" />
@@ -72,7 +98,7 @@
                                                FontSize="11" LineHeight="12" MaxWidth="54" />
                                   </StackPanel>
                                 </Button>
-                                <Button Classes="flat rb small" IsVisible="{Binding IsSmall}"
+                                <Button Classes="flat rb small" Classes.on="{Binding IsActive}" IsVisible="{Binding IsSmall}"
                                         Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
                                   <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />

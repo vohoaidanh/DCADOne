@@ -19,9 +19,11 @@ public sealed class RibbonTests
     private static MainWindowViewModel NewViewModel() =>
         new(new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json")));
 
+    private static IEnumerable<RibbonTabDefinition> AllTabs => RibbonCatalog.Schematic.Concat(RibbonCatalog.SchematicContextual);
+
     private static IEnumerable<string> AllLabelKeys() =>
-        RibbonCatalog.Schematic.SelectMany(t =>
-            new[] { t.LabelKey }
+        AllTabs.SelectMany(t =>
+            new[] { t.LabelKey, t.CaptionKey ?? t.LabelKey }
                 .Concat(t.Groups.Select(g => g.LabelKey))
                 .Concat(t.Groups.SelectMany(g => g.Items).Select(i => RibbonStrings.ItemKey(i.Id))));
 
@@ -45,7 +47,7 @@ public sealed class RibbonTests
         var shellIcons = new[] { "cable", "save", "undo", "redo", "expand_more", "expand_less", "search", "close", "tune",
             "left_panel_close", "filter_alt", "check_circle", "error", "unfold_less", "folder_open", "account_tree",
             "local_library", "arrow_selector_tool", "timeline", "memory", "title", "zoom_out_map" };
-        var names = RibbonCatalog.Schematic.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Icon).Concat(shellIcons).Distinct();
+        var names = AllTabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Icon).Concat(shellIcons).Distinct();
 
         foreach (var name in names)
         {
@@ -57,7 +59,7 @@ public sealed class RibbonTests
     [Fact]
     public void Catalog_ItemIds_AreUnique()
     {
-        var ids = RibbonCatalog.Schematic.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Id).ToList();
+        var ids = AllTabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Id).ToList();
 
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
     }
@@ -110,6 +112,53 @@ public sealed class RibbonTests
         vm.Ribbon.FindItem("SR-INS-05")!.Command.Execute(null);
 
         Assert.Contains("WIRE", vm.CommandLine.History);
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_PressesTheRunningTool_AndSelectWhenNothingRuns()
+    {
+        var vm = NewViewModel();
+        Assert.True(vm.Ribbon.FindItem("SR-HOME-05")!.IsActive); // Select is the default mode
+
+        vm.Ribbon.SetActiveCommand("WIRE");
+
+        Assert.True(vm.Ribbon.FindItem("SR-INS-05")!.IsActive);
+        Assert.True(vm.Ribbon.FindItem("SR-WIRE-01")!.IsActive);
+        Assert.False(vm.Ribbon.FindItem("SR-HOME-05")!.IsActive);
+    }
+
+    [AvaloniaFact]
+    public void ContextualTab_AppearsWithItsSelection_AndTheRibbonReturnsToTheLastNormalTab()
+    {
+        var ribbon = NewViewModel().Ribbon;
+        var insert = ribbon.Tabs.Single(t => t.Id == "insert");
+        ribbon.SelectTabCommand.Execute(insert);
+
+        ribbon.SetContext(new HashSet<string> { "wire" });
+
+        var wireTools = Assert.Single(ribbon.VisibleContextTabs);
+        Assert.Equal("wiretools", wireTools.Id);
+        Assert.Same(wireTools, ribbon.SelectedTab);
+        Assert.NotNull(ribbon.ContextCaption);
+
+        ribbon.SetContext(new HashSet<string>());
+
+        Assert.Empty(ribbon.VisibleContextTabs);
+        Assert.Same(insert, ribbon.SelectedTab);
+        Assert.Null(ribbon.ContextCaption);
+    }
+
+    [AvaloniaFact]
+    public void ContextualTab_DoesNotTakeOverWhenTheUserIsOnAnotherContextualTab()
+    {
+        var ribbon = NewViewModel().Ribbon;
+        ribbon.SetContext(new HashSet<string> { "wire" });
+        var wireTools = ribbon.SelectedTab;
+
+        ribbon.SetContext(new HashSet<string> { "wire", "symbol" });
+
+        Assert.Equal(2, ribbon.VisibleContextTabs.Count);
+        Assert.Same(wireTools, ribbon.SelectedTab);
     }
 
     [AvaloniaFact]

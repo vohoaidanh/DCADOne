@@ -165,4 +165,44 @@
   <data name="SH_HELP_02" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="SH_HELP_03" xml:space="preserve"><value>Command reference</value></data>
   <data name="SH_HELP_04" xml:space="preserve"><value>About dcad</value></data>
+  <data name="RibbonTab_wiretools" xml:space="preserve"><value>Wire Tools</value></data>
+  <data name="RibbonCaption_wiretools" xml:space="preserve"><value>Wire</value></data>
+  <data name="RibbonGroup_wiretools_wire" xml:space="preserve"><value>Wire</value></data>
+  <data name="SR_WT_01" xml:space="preserve"><value>CSA</value></data>
+  <data name="SR_WT_02" xml:space="preserve"><value>Colour</value></data>
+  <data name="SR_WT_03" xml:space="preserve"><value>Number</value></data>
+  <data name="RibbonGroup_wiretools_routing" xml:space="preserve"><value>Routing</value></data>
+  <data name="SR_WT_04" xml:space="preserve"><value>Reset routing</value></data>
+  <data name="SR_WT_05" xml:space="preserve"><value>Add bend</value></data>
+  <data name="SR_WT_06" xml:space="preserve"><value>Edit segment</value></data>
+  <data name="RibbonGroup_wiretools_connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="SR_WT_07" xml:space="preserve"><value>Insert splice</value></data>
+  <data name="SR_WT_08" xml:space="preserve"><value>Highlight net</value></data>
+  <data name="SR_WT_09" xml:space="preserve"><value>Go to other end</value></data>
+  <data name="RibbonGroup_wiretools_harness" xml:space="preserve"><value>Harness</value></data>
+  <data name="SR_WT_10" xml:space="preserve"><value>Assign to harness</value></data>
+  <data name="RibbonTab_symtools" xml:space="preserve"><value>Symbol Tools</value></data>
+  <data name="RibbonCaption_symtools" xml:space="preserve"><value>Symbol</value></data>
+  <data name="RibbonGroup_symtools_arrange" xml:space="preserve"><value>Arrange</value></data>
+  <data name="SR_SYM_01" xml:space="preserve"><value>Rotate</value></data>
+  <data name="SR_SYM_02" xml:space="preserve"><value>Mirror</value></data>
+  <data name="SR_SYM_03" xml:space="preserve"><value>Align</value></data>
+  <data name="SR_SYM_04" xml:space="preserve"><value>Lock position</value></data>
+  <data name="RibbonGroup_symtools_symbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="SR_SYM_05" xml:space="preserve"><value>Variant</value></data>
+  <data name="SR_SYM_06" xml:space="preserve"><value>Pins shown</value></data>
+  <data name="SR_SYM_07" xml:space="preserve"><value>Reset texts</value></data>
+  <data name="RibbonGroup_symtools_device" xml:space="preserve"><value>Device</value></data>
+  <data name="SR_SYM_08" xml:space="preserve"><value>Device properties</value></data>
+  <data name="SR_SYM_09" xml:space="preserve"><value>Show all locations</value></data>
+  <data name="SR_SYM_10" xml:space="preserve"><value>Go to related</value></data>
+  <data name="RibbonTab_texttools" xml:space="preserve"><value>Text Tools</value></data>
+  <data name="RibbonCaption_texttools" xml:space="preserve"><value>Text</value></data>
+  <data name="RibbonGroup_texttools_text" xml:space="preserve"><value>Text</value></data>
+  <data name="SR_TXT_01" xml:space="preserve"><value>Edit text</value></data>
+  <data name="SR_TXT_02" xml:space="preserve"><value>Height</value></data>
+  <data name="SR_TXT_03" xml:space="preserve"><value>Align</value></data>
+  <data name="SR_TXT_04" xml:space="preserve"><value>Rotate</value></data>
+  <data name="SR_TXT_05" xml:space="preserve"><value>Bold</value></data>
+  <data name="SR_TXT_06" xml:space="preserve"><value>Frame</value></data>
 </root>

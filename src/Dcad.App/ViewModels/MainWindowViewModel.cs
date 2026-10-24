@@ -220,7 +220,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         IsGridEnabled = settings.GridEnabled;
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
-        Ribbon = new RibbonViewModel(RibbonCatalog.Schematic, RibbonBindings.For(this), this);
+        Ribbon = new RibbonViewModel(RibbonCatalog.Schematic, RibbonBindings.For(this), this, RibbonCatalog.SchematicContextual);
+        Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
+        UpdateActiveTool();
         _initializing = false;
         UpdateTitle();
     }
@@ -311,6 +313,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         return new ToolStripItemViewModel(icon, label, new RelayCommand(() => CommandLine.Invoke(command)), command);
     }
 
+    /// <summary>The running tool is shown on the tool strip (SH-11) and pressed on the ribbon (SH-05).</summary>
     private void UpdateActiveTool()
     {
         var running = CommandLine.ActiveCommandName ?? "SELECT";
@@ -318,6 +321,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         {
             item.IsActive = item.CommandName is { } name && name.Split(' ')[0] == running;
         }
+
+        Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName);
+    }
+
+    /// <summary>Entity kinds of the shared selection, for the contextual ribbon tabs (SH-06).</summary>
+    private HashSet<string> SelectedKinds()
+    {
+        var s = Selection.Current;
+        var kinds = new HashSet<string>(StringComparer.Ordinal);
+        if (!s.Wires.IsEmpty)
+        {
+            kinds.Add("wire");
+        }
+
+        if (!s.Symbols.IsEmpty)
+        {
+            kinds.Add("symbol");
+        }
+
+        return kinds;
     }
 
     /// <summary>Save feedback (SH-16): a success toast and the status-bar time, or an error toast that stays and

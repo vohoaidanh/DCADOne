@@ -165,4 +165,44 @@
   <data name="SH_HELP_02" xml:space="preserve"><value>Phím tắt</value></data>
   <data name="SH_HELP_03" xml:space="preserve"><value>Danh sách lệnh</value></data>
   <data name="SH_HELP_04" xml:space="preserve"><value>Giới thiệu dcad</value></data>
+  <data name="RibbonTab_wiretools" xml:space="preserve"><value>Công cụ dây</value></data>
+  <data name="RibbonCaption_wiretools" xml:space="preserve"><value>Công cụ dây</value></data>
+  <data name="RibbonGroup_wiretools_wire" xml:space="preserve"><value>Dây</value></data>
+  <data name="SR_WT_01" xml:space="preserve"><value>Tiết diện</value></data>
+  <data name="SR_WT_02" xml:space="preserve"><value>Màu</value></data>
+  <data name="SR_WT_03" xml:space="preserve"><value>Số dây</value></data>
+  <data name="RibbonGroup_wiretools_routing" xml:space="preserve"><value>Định tuyến</value></data>
+  <data name="SR_WT_04" xml:space="preserve"><value>Đặt lại đường dây</value></data>
+  <data name="SR_WT_05" xml:space="preserve"><value>Thêm điểm gấp</value></data>
+  <data name="SR_WT_06" xml:space="preserve"><value>Sửa đoạn</value></data>
+  <data name="RibbonGroup_wiretools_connect" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="SR_WT_07" xml:space="preserve"><value>Chèn mối nối</value></data>
+  <data name="SR_WT_08" xml:space="preserve"><value>Tô sáng mạng</value></data>
+  <data name="SR_WT_09" xml:space="preserve"><value>Tới đầu kia</value></data>
+  <data name="RibbonGroup_wiretools_harness" xml:space="preserve"><value>Bộ dây</value></data>
+  <data name="SR_WT_10" xml:space="preserve"><value>Gán vào bộ dây</value></data>
+  <data name="RibbonTab_symtools" xml:space="preserve"><value>Công cụ ký hiệu</value></data>
+  <data name="RibbonCaption_symtools" xml:space="preserve"><value>Công cụ ký hiệu</value></data>
+  <data name="RibbonGroup_symtools_arrange" xml:space="preserve"><value>Sắp xếp</value></data>
+  <data name="SR_SYM_01" xml:space="preserve"><value>Xoay</value></data>
+  <data name="SR_SYM_02" xml:space="preserve"><value>Lật</value></data>
+  <data name="SR_SYM_03" xml:space="preserve"><value>Căn chỉnh</value></data>
+  <data name="SR_SYM_04" xml:space="preserve"><value>Khoá vị trí</value></data>
+  <data name="RibbonGroup_symtools_symbol" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="SR_SYM_05" xml:space="preserve"><value>Biến thể</value></data>
+  <data name="SR_SYM_06" xml:space="preserve"><value>Chân hiển thị</value></data>
+  <data name="SR_SYM_07" xml:space="preserve"><value>Đặt lại chữ</value></data>
+  <data name="RibbonGroup_symtools_device" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="SR_SYM_08" xml:space="preserve"><value>Thuộc tính thiết bị</value></data>
+  <data name="SR_SYM_09" xml:space="preserve"><value>Mọi vị trí</value></data>
+  <data name="SR_SYM_10" xml:space="preserve"><value>Tới phần liên quan</value></data>
+  <data name="RibbonTab_texttools" xml:space="preserve"><value>Công cụ chữ</value></data>
+  <data name="RibbonCaption_texttools" xml:space="preserve"><value>Công cụ chữ</value></data>
+  <data name="RibbonGroup_texttools_text" xml:space="preserve"><value>Chữ</value></data>
+  <data name="SR_TXT_01" xml:space="preserve"><value>Sửa chữ</value></data>
+  <data name="SR_TXT_02" xml:space="preserve"><value>Cỡ chữ</value></data>
+  <data name="SR_TXT_03" xml:space="preserve"><value>Căn lề</value></data>
+  <data name="SR_TXT_04" xml:space="preserve"><value>Xoay</value></data>
+  <data name="SR_TXT_05" xml:space="preserve"><value>Đậm</value></data>
+  <data name="SR_TXT_06" xml:space="preserve"><value>Khung</value></data>
 </root>

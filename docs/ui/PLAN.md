@@ -202,5 +202,5 @@ from `harness.data.js`) is authoritative.
 |---|---|---|---|
 | U0 | Replaced by just-in-time confirmations (CR-01, §0) | | |
 | U2.A | Built 2026-10-24, owner review: style too plain → U2.B | | |
-| U2.B | Current: built 2026-10-24, waiting for the owner's side-by-side check with shell.html | | |
+| U2.B | Current: built 2026-10-24 (+ contextual tabs SH-06 and the running tool pressed on the ribbon), waiting for the owner's side-by-side check with shell.html. Owner note: click-select, drag-move and shortcuts are expected in U3.3 (SE-01…SE-06), drag-from-pin wiring in U3.4 (WR-07) | | |
 | U2.1 … U5.0 | Not started | | |

@@ -6,8 +6,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Dcad.App.ViewModels;
 
-/// <summary>A ribbon tab and its groups (SH-05).</summary>
-public sealed partial class RibbonTabViewModel(string id, string label, IReadOnlyList<RibbonGroupViewModel> groups) : ObservableObject
+/// <summary>A ribbon tab and its groups (SH-05); a contextual tab (SH-06) also has a caption and the entity kinds
+/// whose selection shows it.</summary>
+public sealed partial class RibbonTabViewModel(
+    string id,
+    string label,
+    IReadOnlyList<RibbonGroupViewModel> groups,
+    string? caption = null,
+    IReadOnlyList<string>? contextKinds = null) : ObservableObject
 {
     [ObservableProperty]
     private bool _isSelected;
@@ -17,4 +23,11 @@ public sealed partial class RibbonTabViewModel(string id, string label, IReadOnl
     public string Label { get; } = label;
 
     public IReadOnlyList<RibbonGroupViewModel> Groups { get; } = groups;
+
+    /// <summary>Caption shown above a contextual tab (e.g. WIRE); null for a normal tab.</summary>
+    public string? Caption { get; } = caption;
+
+    public IReadOnlyList<string> ContextKinds { get; } = contextKinds ?? [];
+
+    public bool IsContextual => ContextKinds.Count > 0;
 }
