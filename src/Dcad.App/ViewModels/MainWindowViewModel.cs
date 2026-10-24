@@ -92,6 +92,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     [ObservableProperty]
     private string? _languageChangeNotice;
 
+    private static readonly System.Text.CompositeFormat PluginPanelFailedFormat = System.Text.CompositeFormat.Parse(Strings.PluginPanelFailed);
+
     public MainWindowViewModel()
         : this(new AppSettingsStore(), new AvaloniaProjectDialogService(), new AvaloniaNewDeviceDialogService(), BundledLibrary.Load())
     {
@@ -160,7 +162,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         // the quick tool strip; the dock only holds the document tabs. Plugin panels become left-column tabs
         // (Left / Right placement) or Output tabs (Bottom).
         PanelTabViewModel PluginTab(Dcad.Sdk.Ui.IPanelContribution p) =>
-            new(DcadDockFactory.PanelPrefix + p.Id, p.Title, "widgets", p.CreateContent(_host));
+            new(DcadDockFactory.PanelPrefix + p.Id, p.Title, "widgets", () => PluginPanelContent(p));
         NavTabs =
         [
             new PanelTabViewModel("project", Strings.NavTabProject, "folder_open", ProjectTree),
@@ -213,7 +215,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             OpenView(view.Id, key: null, activate: false);
         }
 
-        _factory.DockableClosed += (_, e) => OnSheetDocumentClosed(e.Dockable);
+        _factory.DockableClosed += (_, e) => OnDocumentClosed(e.Dockable);
         _factory.ActiveDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
         _factory.FocusedDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
 
@@ -805,11 +807,33 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
     }
 
-    private void OnSheetDocumentClosed(IDockable? dockable)
+    /// <summary>A plugin panel's content, created when its tab is first shown. A panel that fails to build (a plugin bug)
+    /// shows the error in its tab and in Output instead of breaking the shell: one broken plugin never takes the app down.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around third-party plugin UI.")]
+    private object PluginPanelContent(Dcad.Sdk.Ui.IPanelContribution panel)
+    {
+        try
+        {
+            return panel.CreateContent(_host);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            var message = string.Format(System.Globalization.CultureInfo.CurrentCulture, PluginPanelFailedFormat, panel.Title, ex.Message);
+            CommandLine.Report(message);
+            return new PlaceholderViewModel(panel.Title, message);
+        }
+    }
+
+    private void OnDocumentClosed(IDockable? dockable)
     {
         if (TrySheetOf(dockable, out var sheetId))
         {
             RemoveSheet(sheetId);
+        }
+
+        if (dockable is not null)
+        {
+            _factory.ReleaseContent(dockable);
         }
     }
 

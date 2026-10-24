@@ -123,6 +123,35 @@ public sealed class SpatialIndex<T>
         return union.Width * union.Height - existing.Bounds.Width * existing.Bounds.Height;
     }
 
+    /// <summary>
+    /// Orders <paramref name="items"/> by their centres along the axis on which the centres spread the most, so a split
+    /// in the middle separates them in space. Splitting always along X made a vertical column of items (an ECU's pin
+    /// column, a terminal strip) produce two nodes covering the same area, and queries then visited both.
+    /// </summary>
+    private static void SortAlongWidestAxis<TItem>(List<TItem> items, Func<TItem, Rect2> bounds)
+    {
+        double minX = double.MaxValue, maxX = double.MinValue, minY = double.MaxValue, maxY = double.MinValue;
+        foreach (var item in items)
+        {
+            var b = bounds(item);
+            var x = (b.MinX + b.MaxX) / 2;
+            var y = (b.MinY + b.MaxY) / 2;
+            minX = Math.Min(minX, x);
+            maxX = Math.Max(maxX, x);
+            minY = Math.Min(minY, y);
+            maxY = Math.Max(maxY, y);
+        }
+
+        if (maxX - minX >= maxY - minY)
+        {
+            items.Sort((a, b) => (bounds(a).MinX + bounds(a).MaxX).CompareTo(bounds(b).MinX + bounds(b).MaxX));
+        }
+        else
+        {
+            items.Sort((a, b) => (bounds(a).MinY + bounds(a).MaxY).CompareTo(bounds(b).MinY + bounds(b).MaxY));
+        }
+    }
+
     /// <summary>Splits the overflowing leaf at the end of <paramref name="path"/>, propagating internal-node splits upward as needed.</summary>
     private void Split(List<Node> path)
     {
@@ -135,7 +164,7 @@ public sealed class SpatialIndex<T>
             if (overflowing.IsLeaf)
             {
                 var entries = overflowing.Leaves!;
-                entries.Sort((a, b) => a.Bounds.MinX.CompareTo(b.Bounds.MinX));
+                SortAlongWidestAxis(entries, e => e.Bounds);
                 var mid = entries.Count / 2;
                 left = new Node { Leaves = entries.GetRange(0, mid) };
                 right = new Node { Leaves = entries.GetRange(mid, entries.Count - mid) };
@@ -145,7 +174,7 @@ public sealed class SpatialIndex<T>
             else
             {
                 var children = overflowing.Children!;
-                children.Sort((a, b) => a.Bounds.MinX.CompareTo(b.Bounds.MinX));
+                SortAlongWidestAxis(children, c => c.Bounds);
                 var mid = children.Count / 2;
                 left = new Node { Children = children.GetRange(0, mid) };
                 right = new Node { Children = children.GetRange(mid, children.Count - mid) };

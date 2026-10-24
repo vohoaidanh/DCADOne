@@ -182,12 +182,45 @@ public sealed class DocumentStoreTests
     }
 
     [Fact]
+    public void Execute_ValidatesAForeignCommand_LikeABuiltInOne()
+    {
+        // A plugin's own IDocumentCommand (not a DocumentCommand) must not slip an invariant violation into the store:
+        // an orphan topology would otherwise only surface when saving fails.
+        var store = new DocumentStore(Empty(), Context);
+        var orphan = TopologyId.New();
+
+        var result = store.Execute(new DelegateCommand(d => d with { Topologies = d.Topologies.Add(orphan, new Topology { Id = orphan }) }));
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Errors, e => e.Code == "TOPOLOGY_ORPHAN");
+        Assert.Empty(store.Current.Topologies);
+        Assert.False(store.CanUndo);
+    }
+
+    [Fact]
+    public void Execute_AcceptsAValidForeignCommand()
+    {
+        var store = new DocumentStore(Empty(), Context);
+
+        Assert.True(store.Execute(new ForeignCommand()).Succeeded);
+        Assert.Equal("Renamed by plugin", store.Current.Meta.Name);
+        Assert.Equal("Plugin command", store.UndoDescription);
+    }
+
+    [Fact]
     public void CommandResult_FailureRequiresErrors()
     {
         Assert.Throws<ArgumentException>(() => CommandResult.Failure([]));
         Assert.Throws<ArgumentNullException>(() => CommandResult.Success(null!));
         Assert.Equal("Success", CommandResult.Success(Empty()).ToString());
         Assert.StartsWith("Failure: X [s] m", CommandResult.Failure("X", "m", "s").ToString(), StringComparison.Ordinal);
+    }
+
+    private sealed class DelegateCommand(Func<ProjectDocument, ProjectDocument> change) : IDocumentCommand
+    {
+        public string Description => "Plugin change";
+
+        public CommandResult Apply(ProjectDocument document, CommandContext context) => CommandResult.Success(change(document));
     }
 
     private sealed class ForeignCommand : IDocumentCommand

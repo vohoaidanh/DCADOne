@@ -41,11 +41,12 @@ public sealed class DocumentStore
 
     public string? RedoDescription => _redo.Count > 0 ? _redo.Peek().Description : null;
 
-    /// <summary>Applies the command. Rejected commands and commands that change nothing leave history untouched.</summary>
+    /// <summary>Applies the command; a result that breaks a document invariant is rejected, whatever the command's type. Rejected commands and commands that change nothing leave history untouched.</summary>
     public CommandResult Execute(IDocumentCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var result = command.Apply(Current, Context);
+        // Built-in commands validate themselves; anything else is validated here, the single entry point of every change.
+        var result = (command as DocumentCommand ?? new ValidatedCommand(command)).Apply(Current, Context);
         if (!result.Succeeded)
         {
             return result;

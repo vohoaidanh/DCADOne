@@ -1,0 +1,113 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Model;
+using SkiaSharp;
+
+namespace Dcad.Canvas.Rendering;
+
+/// <summary>
+/// Keeps the layers that change only with the document, the view or the selection - sheet frame, scene and selection
+/// highlight - as one recorded <see cref="SKPicture"/>, so a frame caused only by the pointer (hover, snap marker, tool
+/// preview) replays the picture instead of walking the scene again. Owned by one canvas; <see cref="Renderer"/> stays
+/// stateless. Thread-safe: a draw operation may run on the render thread.
+/// <para>
+/// A picture is recorded only when the same layers are drawn in two frames in a row. While panning or zooming every frame
+/// has a new view, so recording each one would cost more than drawing it; those frames draw directly, and the first
+/// repeated frame (the pointer moving over a still view) records the picture that the following frames replay.
+/// </para>
+/// </summary>
+public sealed class BaseLayerCache : IDisposable
+{
+    private readonly Lock _lock = new();
+    private Key? _key;
+    private Key? _lastUncached;
+    private SKPicture? _picture;
+    private bool _disposed;
+
+    /// <summary>How many times the layers were recorded (a cache miss); for tests and diagnostics.</summary>
+    public int Recordings { get; private set; }
+
+    /// <summary>Draws the frame (when <paramref name="template"/> and <paramref name="sheet"/> are set), the scene and the
+    /// highlight of <paramref name="selected"/>, from the cached picture when nothing they depend on changed.</summary>
+    public void Draw(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(selected);
+        var key = new Key(viewport, scene, template, sheet, selected);
+        lock (_lock)
+        {
+            if (_disposed)
+            {
+                DrawLayers(canvas, viewport, scene, template, sheet, selected);
+                return;
+            }
+
+            if (_picture is null || !key.Matches(_key))
+            {
+                if (!key.Matches(_lastUncached))
+                {
+                    // A new view (pan, zoom, edit): draw it directly; record only if the next frame repeats it.
+                    _lastUncached = key;
+                    DrawLayers(canvas, viewport, scene, template, sheet, selected);
+                    return;
+                }
+
+                _lastUncached = null;
+                _picture?.Dispose();
+                using var recorder = new SKPictureRecorder();
+                var recording = recorder.BeginRecording(new SKRect(0, 0, (float)viewport.ScreenWidth, (float)viewport.ScreenHeight));
+                DrawLayers(recording, viewport, scene, template, sheet, selected);
+                _picture = recorder.EndRecording();
+                _key = key;
+                Recordings++;
+            }
+
+            canvas.DrawPicture(_picture);
+        }
+    }
+
+    /// <summary>The same layers drawn directly, without caching (also what a disposed cache does).</summary>
+    public static void DrawLayers(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(selected);
+        if (template is not null && sheet is not null)
+        {
+            Renderer.DrawFrame(canvas, viewport, template, sheet);
+        }
+
+        if (scene is not null)
+        {
+            Renderer.DrawBase(canvas, viewport, scene);
+            if (selected.Count > 0)
+            {
+                Renderer.DrawOverlay(canvas, viewport, scene, selected);
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            _disposed = true;
+            _picture?.Dispose();
+            _picture = null;
+        }
+    }
+
+    /// <summary>What the cached picture depends on. The model objects are immutable, so identity is enough and avoids a
+    /// deep comparison of the scene or sheet on every frame.</summary>
+    private sealed record Key(Viewport Viewport, Scene? Scene, SheetTemplate? Template, Sheet? Sheet, IReadOnlySet<RenderOwner> Selected)
+    {
+        public bool Matches(Key? other) =>
+            other is not null
+            && Viewport.Equals(other.Viewport)
+            && ReferenceEquals(Scene, other.Scene)
+            && ReferenceEquals(Template, other.Template)
+            && ReferenceEquals(Sheet, other.Sheet)
+            && ReferenceEquals(Selected, other.Selected);
+    }
+}

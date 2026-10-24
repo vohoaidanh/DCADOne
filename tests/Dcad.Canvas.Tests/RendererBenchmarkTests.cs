@@ -50,6 +50,42 @@ public sealed class RendererBenchmarkTests
         Assert.True(fullRender.Elapsed.TotalMilliseconds < 2000, $"Full render took {fullRender.Elapsed.TotalMilliseconds} ms, expected < 2000 ms.");
     }
 
+    [Fact]
+    public void PointerOnlyFrame_ReplaysTheCachedBaseLayer()
+    {
+        // A hover / snap-marker frame: before the BaseLayerCache it walked and drew the whole scene again.
+        var items = BuildItems(ItemCount);
+        var scene = new Scene(items);
+        var viewport = new Viewport(new Point2(500, 500), 1, 1000, 1000);
+        IReadOnlySet<RenderOwner> selected = items.Take(50).Select(i => i.Owner).ToHashSet();
+        using var bitmap = new SKBitmap(1000, 1000);
+        using var canvas = new SKCanvas(bitmap);
+        using var cache = new BaseLayerCache();
+
+        BaseLayerCache.DrawLayers(canvas, viewport, scene, null, null, selected);
+        cache.Draw(canvas, viewport, scene, null, null, selected);
+
+        const int frames = 20;
+        var direct = Stopwatch.StartNew();
+        for (var i = 0; i < frames; i++)
+        {
+            BaseLayerCache.DrawLayers(canvas, viewport, scene, null, null, selected);
+        }
+
+        direct.Stop();
+        var replay = Stopwatch.StartNew();
+        for (var i = 0; i < frames; i++)
+        {
+            cache.Draw(canvas, viewport, scene, null, null, selected);
+        }
+
+        replay.Stop();
+
+        // Measured 2026-10-24 (Release, CPU raster): direct ~12.5 ms, cached ~4.7 ms per frame.
+        Console.WriteLine($"Pointer-only frame, {ItemCount} items: direct {direct.Elapsed.TotalMilliseconds / frames:F2} ms, cached {replay.Elapsed.TotalMilliseconds / frames:F2} ms");
+        Assert.Equal(1, cache.Recordings);
+    }
+
     private static List<RenderItem> BuildItems(int count)
     {
         var items = new List<RenderItem>(count);

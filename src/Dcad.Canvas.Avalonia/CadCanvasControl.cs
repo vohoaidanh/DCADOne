@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -19,6 +20,7 @@ namespace Dcad.Canvas.Avalonia;
 /// (wheel) itself; forwards other pointer input as <see cref="CadPointerEventArgs"/> for a host
 /// view-model to route to a tool. See docs/03-architecture.md section 4 (M5-T1).
 /// </summary>
+[SuppressMessage("Design", "CA1001", Justification = "An Avalonia control is never disposed; the cache is released when the control leaves the visual tree (OnDetachedFromVisualTree).")]
 public sealed class CadCanvasControl : Control
 {
     private const double MinZoom = 0.02;
@@ -39,6 +41,7 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<InteractionState?> InteractionStateProperty =
         AvaloniaProperty.Register<CadCanvasControl, InteractionState?>(nameof(InteractionState));
 
+    private BaseLayerCache _baseLayer = new();
     private bool _panning;
     private Point _panScreenStart;
     private Viewport _panViewportStart;
@@ -104,7 +107,17 @@ public sealed class CadCanvasControl : Control
     {
         ArgumentNullException.ThrowIfNull(context);
         base.Render(context);
-        context.Custom(new CadDrawOperation(new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState));
+        context.Custom(new CadDrawOperation(
+            new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer));
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        // Frees the cached picture of a hidden tab; an operation still queued with the old cache draws uncached.
+        _baseLayer.Dispose();
+        _baseLayer = new BaseLayerCache();
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)

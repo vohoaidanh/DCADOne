@@ -34,7 +34,7 @@ public sealed class SampleProjectTests
             Repo.WriteTree(Repo.HeadlampSample, files);
         }
 
-        var committed = Repo.ReadTree(Repo.HeadlampSample);
+        var committed = Repo.ReadCommittedTree(Repo.HeadlampSample);
 
         Assert.Equal(files.Keys.Order(StringComparer.Ordinal), committed.Keys.Order(StringComparer.Ordinal));
         Assert.All(files, f => Assert.True(f.Value.AsSpan().SequenceEqual(committed[f.Key]), $"{f.Key} differs; rerun with DCAD_UPDATE_GOLDEN=1 if the change is intended."));

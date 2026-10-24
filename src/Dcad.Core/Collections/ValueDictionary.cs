@@ -43,6 +43,20 @@ public sealed class ValueDictionary<TKey, TValue> : IReadOnlyDictionary<TKey, TV
 
     public ValueDictionary<TKey, TValue> SetItem(TKey key, TValue value) => new(_items.SetItem(key, value));
 
+    /// <summary>Sets many entries at once (adding or replacing). Uses one builder, so each tree node is copied at most
+    /// once for the whole batch instead of once per entry, as repeated <see cref="SetItem"/> calls would.</summary>
+    public ValueDictionary<TKey, TValue> SetItems(IEnumerable<KeyValuePair<TKey, TValue>> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var builder = _items.ToBuilder();
+        foreach (var (key, value) in items)
+        {
+            builder[key] = value;
+        }
+
+        return new(builder.ToImmutable());
+    }
+
     public ValueDictionary<TKey, TValue> Remove(TKey key) => _items.ContainsKey(key) ? new(_items.Remove(key)) : this;
 
     public ValueDictionary<TKey, TValue> RemoveRange(IEnumerable<TKey> keys)

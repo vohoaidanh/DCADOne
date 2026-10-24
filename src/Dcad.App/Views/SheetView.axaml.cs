@@ -16,6 +16,9 @@ namespace Dcad.App.Views;
 /// </summary>
 public sealed partial class SheetView : UserControl
 {
+    private bool _attached;
+    private SheetEditorViewModel? _shownEditor;
+
     public SheetView()
     {
         InitializeComponent();
@@ -23,6 +26,38 @@ public sealed partial class SheetView : UserControl
         Canvas.CadPointerMoved += (_, e) => Editor?.PointerMove(e.WorldPoint);
         Canvas.CadPointerReleased += OnReleased;
         Canvas.CadCancelRequested += (_, _) => Editor?.Cancel();
+
+        // A hidden tab (another document active) lets its editor skip scene rebuilds until it is shown again.
+        AttachedToVisualTree += (_, _) =>
+        {
+            _attached = true;
+            UpdateShown();
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _attached = false;
+            UpdateShown();
+        };
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        UpdateShown();
+    }
+
+    /// <summary>Reports this view to the editor it shows while attached (and only that one), so the editor counts its views.</summary>
+    private void UpdateShown()
+    {
+        var editor = _attached ? Editor : null;
+        if (ReferenceEquals(editor, _shownEditor))
+        {
+            return;
+        }
+
+        _shownEditor?.ViewHidden();
+        _shownEditor = editor;
+        editor?.ViewShown();
     }
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;

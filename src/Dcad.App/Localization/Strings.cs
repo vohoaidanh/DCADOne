@@ -471,5 +471,8 @@ public static class Strings
     /// <summary>Shown when a new project would land in a folder that became a project after the Replace check.</summary>
     public static string ProjectExistsError => Get(nameof(ProjectExistsError));
 
+    /// <summary>A plugin panel whose content failed to load; {0} panel title, {1} the error.</summary>
+    public static string PluginPanelFailed => Get(nameof(PluginPanelFailed));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

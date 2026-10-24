@@ -37,4 +37,46 @@ public sealed class DerivedModelTests
         Assert.Empty(before.Nets.All);
         Assert.Single(afterModel.Nets.All);
     }
+
+    [Fact]
+    public void For_KeepsSeveralConfigurations_AndSharesTheCrossReferences()
+    {
+        var doc = Empty();
+        var basePack = new HashSet<string> { "base" };
+
+        var baseModel = DerivedModel.For(doc, Context.Parts, basePack);
+        var premium = DerivedModel.For(doc, Context.Parts, new HashSet<string> { "base", "premium" });
+        var baseAgain = DerivedModel.For(doc, Context.Parts, new HashSet<string> { "base" });
+
+        Assert.Same(baseModel, baseAgain); // switching back does not recompute
+        Assert.NotSame(baseModel, premium);
+        Assert.Same(baseModel.CrossReferences, premium.CrossReferences);
+        Assert.NotSame(baseModel, DerivedModel.For(doc, Context.Parts)); // no filtering is its own configuration
+    }
+
+    [Fact]
+    public void For_CopiesTheOptions_SoTheCallerMayChangeItsSetLater()
+    {
+        var doc = Empty();
+        var options = new HashSet<string> { "base" };
+        var model = DerivedModel.For(doc, Context.Parts, options);
+
+        options.Add("premium");
+
+        Assert.Same(model, DerivedModel.For(doc, Context.Parts, new HashSet<string> { "base" }));
+        Assert.NotSame(model, DerivedModel.For(doc, Context.Parts, options));
+    }
+
+    [Fact]
+    public void For_EvictsTheLeastRecentlyUsedConfiguration()
+    {
+        var doc = Empty();
+        var first = DerivedModel.For(doc, Context.Parts, new HashSet<string> { "o0" });
+        for (var i = 1; i <= DerivedModel.ConfigurationsPerDocument; i++)
+        {
+            DerivedModel.For(doc, Context.Parts, new HashSet<string> { $"o{i}" });
+        }
+
+        Assert.NotSame(first, DerivedModel.For(doc, Context.Parts, new HashSet<string> { "o0" }));
+    }
 }

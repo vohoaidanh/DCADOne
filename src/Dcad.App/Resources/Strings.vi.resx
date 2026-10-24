@@ -233,4 +233,5 @@
   <data name="ReplaceProjectReplace" xml:space="preserve"><value>Thay thế</value></data>
   <data name="ReplaceProjectCancel" xml:space="preserve"><value>Huỷ</value></data>
   <data name="ProjectExistsError" xml:space="preserve"><value>Thư mục này đã chứa một dự án dcad; không có gì được ghi. Hãy chọn thư mục khác.</value></data>
+  <data name="PluginPanelFailed" xml:space="preserve"><value>Không mở được bảng "{0}": {1}</value></data>
 </root>

@@ -43,13 +43,7 @@ public static class WireNumberer
             _ => Sequential(ordered, settings),
         };
 
-        var result = ValueDictionary<WireId, string>.Empty;
-        foreach (var (id, number) in numbers)
-        {
-            result = result.SetItem(id, number);
-        }
-
-        return result;
+        return ValueDictionary.Create(numbers.Select(n => KeyValuePair.Create(n.Id, n.Number))); // throws if a scheme numbered a wire twice
     }
 
     private static List<(WireId Id, string Number)> Sequential(List<Wire> ordered, WireNumbering settings)

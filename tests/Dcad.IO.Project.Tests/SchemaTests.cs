@@ -43,7 +43,7 @@ public sealed class SchemaTests
     [Fact]
     public async Task SampleProjectFiles_MatchTheSchemas()
     {
-        foreach (var (path, bytes) in Repo.ReadTree(Repo.HeadlampSample))
+        foreach (var (path, bytes) in Repo.ReadCommittedTree(Repo.HeadlampSample))
         {
             await AssertValid(path, bytes);
         }

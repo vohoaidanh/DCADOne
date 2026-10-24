@@ -11,6 +11,21 @@ namespace Dcad.Canvas.Tests;
 public sealed class SpatialIndexTests
 {
     [Fact]
+    public void Query_IsExact_OnAVerticalColumn()
+    {
+        // A tall pin column (ECU connector, terminal strip): items share X and differ only in Y.
+        var index = new SpatialIndex<int>();
+        for (var i = 0; i < 2000; i++)
+        {
+            index.Insert(new Rect2(10, i * 2.5, 12, i * 2.5 + 1), i);
+        }
+
+        Assert.Equal([400], index.Query(new Rect2(9, 1000, 13, 1000.5)).ToList());
+        Assert.Equal(Enumerable.Range(100, 4), index.Query(new Rect2(0, 250, 20, 258.5)).Order());
+        Assert.Equal(1999, index.Nearest(new Point2(11, 5000)));
+    }
+
+    [Fact]
     public void Query_MatchesBruteForce_OnRandomData()
     {
         var random = new Random(42);

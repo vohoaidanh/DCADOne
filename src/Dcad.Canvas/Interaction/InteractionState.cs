@@ -29,6 +29,8 @@ public sealed class InteractionState
         }
     }
 
+    private HashSet<RenderOwner>? _selectionCopy;
+
     public HashSet<RenderOwner> Selected { get; } = [];
 
     private RenderOwner? _hover;
@@ -93,4 +95,19 @@ public sealed class InteractionState
     }
 
     public void NotifyChanged() => Changed?.Invoke();
+
+    /// <summary>
+    /// An immutable copy for the render thread (<see cref="InteractionFrame"/>). The selection copy is reused while it
+    /// equals <see cref="Selected"/>, so an unchanged selection keeps its identity across frames (callers may mutate
+    /// <see cref="Selected"/> directly, so this compares contents rather than relying on change notifications).
+    /// </summary>
+    public InteractionFrame Snapshot()
+    {
+        if (_selectionCopy is null || !_selectionCopy.SetEquals(Selected))
+        {
+            _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
+        }
+
+        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null);
+    }
 }

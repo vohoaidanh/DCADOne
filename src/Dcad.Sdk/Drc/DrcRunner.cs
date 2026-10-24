@@ -2,11 +2,21 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Diagnostics.CodeAnalysis;
+using Dcad.Core.Collections;
+
 namespace Dcad.Sdk.Drc;
 
-/// <summary>Runs every registered IDrcRule over one DrcContext and aggregates the result deterministically.</summary>
+/// <summary>
+/// Runs every registered IDrcRule over one DrcContext and aggregates the result deterministically. Each rule runs behind
+/// a fault barrier: a rule that throws (typically a plugin bug) yields one <see cref="RuleFailedKey"/> error naming it,
+/// its partial results are dropped, and every other rule still runs - one broken plugin never stops the check or the app.
+/// </summary>
 public static class DrcRunner
 {
+    /// <summary>Message key of the issue reported for a rule that failed.</summary>
+    public const string RuleFailedKey = "drc.ruleFailed";
+
     public static IReadOnlyList<DrcIssue> Run(DrcContext context, IEnumerable<IDrcRule> rules)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -20,16 +30,33 @@ public static class DrcRunner
             .ToList();
     }
 
-    private static IEnumerable<DrcIssue> Checked(IDrcRule rule, DrcContext context)
+    [SuppressMessage("Design", "CA1031", Justification = "Fault barrier around third-party rules: any failure becomes a reported issue.")]
+    private static List<DrcIssue> Checked(IDrcRule rule, DrcContext context)
     {
-        foreach (var issue in rule.Check(context))
+        try
         {
-            if (issue.RuleId != rule.Id)
+            var issues = new List<DrcIssue>();
+            foreach (var issue in rule.Check(context))
             {
-                throw new InvalidOperationException($"Rule \"{rule.Id}\" returned an issue for rule \"{issue.RuleId}\".");
+                if (issue.RuleId != rule.Id)
+                {
+                    throw new InvalidOperationException($"Rule \"{rule.Id}\" returned an issue for rule \"{issue.RuleId}\".");
+                }
+
+                issues.Add(issue);
             }
 
-            yield return issue;
+            return issues;
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            return
+            [
+                new DrcIssue(rule.Id, DrcSeverity.Error, RuleFailedKey, $"Rule \"{rule.Id}\" failed and was skipped: {ex.Message}")
+                {
+                    Args = ValueDictionary<string, string>.Empty.Add("rule", rule.Id).Add("error", ex.GetType().Name),
+                },
+            ];
         }
     }
 }

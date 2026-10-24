@@ -43,6 +43,8 @@ public interface IViewContribution
     /// <summary>Opened when the app starts (e.g. the Devices grid).</summary>
     bool OpenOnStart { get; }
 
+    /// <summary>Creates the tab's content once per open tab. Content that is <see cref="IDisposable"/> is disposed when
+    /// its tab closes - release subscriptions to the host or the document store there.</summary>
     object CreateContent(IUiHost host, string? key);
 }
 

@@ -132,18 +132,25 @@ public static class Renderer
     /// <summary>The interaction layer: the active tool's preview geometry and the current snap marker.</summary>
     public static void DrawInteraction(SKCanvas canvas, Viewport viewport, InteractionState state)
     {
-        ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(state);
+        DrawInteraction(canvas, viewport, state.Snap, state.ToolPreview);
+    }
 
-        if (state.ToolPreview is { Count: > 0 } preview)
+    /// <summary>The interaction layer from plain values, e.g. a snapshot taken on the UI thread for the render thread.</summary>
+    public static void DrawInteraction(SKCanvas canvas, Viewport viewport, SnapResult? snapResult, IReadOnlyList<Point2>? toolPreview)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+
+        if (toolPreview is { Count: > 0 } preview)
         {
+            using var dash = SKPathEffect.CreateDash([4f, 4f], 0);
             using var previewPaint = new SKPaint
             {
                 Color = SKColors.DarkGreen,
                 StrokeWidth = 1.5f,
                 IsStroke = true,
                 IsAntialias = true,
-                PathEffect = SKPathEffect.CreateDash([4f, 4f], 0),
+                PathEffect = dash,
             };
 
             if (preview.Count == 2)
@@ -155,11 +162,11 @@ public static class Renderer
             else
             {
                 using var path = new SKPath();
-                DrawPolyline(canvas, preview.Select(viewport.WorldToScreen), closed: false, previewPaint, path);
+                DrawPolyline(canvas, viewport, Placement.Identity, preview, closed: false, previewPaint, path);
             }
         }
 
-        if (state.Snap is { } snap)
+        if (snapResult is { } snap)
         {
             using var snapPaint = new SKPaint { Color = SKColors.OrangeRed, StrokeWidth = 1.5f, IsStroke = true, IsAntialias = true };
             var screen = viewport.WorldToScreen(snap.WorldPoint);
@@ -175,16 +182,11 @@ public static class Renderer
                 case SnapKind.Midpoint:
                     {
                         using var path = new SKPath();
-                        DrawPolyline(
-                            canvas,
-                            [
-                                new Point2(screen.X - size, screen.Y + size),
-                                new Point2(screen.X + size, screen.Y + size),
-                                new Point2(screen.X, screen.Y - size),
-                            ],
-                            closed: true,
-                            snapPaint,
-                            path);
+                        path.MoveTo((float)screen.X - size, (float)screen.Y + size);
+                        path.LineTo((float)screen.X + size, (float)screen.Y + size);
+                        path.LineTo((float)screen.X, (float)screen.Y - size);
+                        path.Close();
+                        canvas.DrawPath(path, snapPaint);
                         break;
                     }
                 case SnapKind.Grid:
@@ -210,10 +212,10 @@ public static class Renderer
                 canvas.DrawLine(ToSk(viewport.WorldToScreen(line.From)), ToSk(viewport.WorldToScreen(line.To)), paints.SymbolStroke);
                 break;
             case PolylineRenderItem polyline:
-                DrawPolyline(canvas, polyline.Points.Select(viewport.WorldToScreen), polyline.Closed, paints.SymbolStroke, paints.Path);
+                DrawPolyline(canvas, viewport, Placement.Identity, polyline.Points, polyline.Closed, paints.SymbolStroke, paints.Path);
                 break;
             case ArcRenderItem arc:
-                DrawArc(canvas, viewport.WorldToScreen, arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paints.SymbolStroke, paints.Path);
+                DrawArc(canvas, viewport, Placement.Identity, arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paints.SymbolStroke, paints.Path);
                 break;
             case CircleRenderItem circle:
                 canvas.DrawCircle(ToSk(viewport.WorldToScreen(circle.Center)), (float)(circle.Radius * viewport.Zoom), paints.SymbolStroke);
@@ -237,7 +239,7 @@ public static class Renderer
                 canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), options.PinMarkerRadius, paints.Fill);
                 break;
             case WireRenderItem wire:
-                DrawPolyline(canvas, wire.Points.Select(viewport.WorldToScreen), closed: false, paints.WireStroke, paints.Path);
+                DrawPolyline(canvas, viewport, Placement.Identity, wire.Points, closed: false, paints.WireStroke, paints.Path);
                 break;
             case OffSheetMarkerRenderItem offSheet:
                 DrawOffSheetMarker(canvas, viewport, offSheet, paints.WireStroke);
@@ -258,69 +260,85 @@ public static class Renderer
             return;
         }
 
-        Point2 ToWorld(Point2 local)
-        {
-            var p = symbolRef.Mirrored ? new Point2(-local.X, local.Y) : local;
-            p = p.Rotate(symbolRef.Rotation);
-            return p + symbolRef.Position;
-        }
-
+        var place = new Placement(symbolRef.Position, symbolRef.Rotation, symbolRef.Mirrored);
         foreach (var primitive in symbolRef.Symbol.Graphics)
         {
-            DrawPrimitive(canvas, viewport, ToWorld, primitive, options, paints);
+            DrawPrimitive(canvas, viewport, place, primitive, options, paints);
         }
     }
 
-    private static void DrawPrimitive(SKCanvas canvas, Viewport viewport, Func<Point2, Point2> toWorld, Primitive primitive, RenderOptions options, BasePaints paints)
+    private static void DrawPrimitive(SKCanvas canvas, Viewport viewport, in Placement place, Primitive primitive, RenderOptions options, BasePaints paints)
     {
         var paint = paints.SymbolStroke;
         switch (primitive)
         {
             case LinePrimitive line:
-                canvas.DrawLine(ToSk(viewport.WorldToScreen(toWorld(line.From))), ToSk(viewport.WorldToScreen(toWorld(line.To))), paint);
+                canvas.DrawLine(ToSk(viewport.WorldToScreen(place.ToWorld(line.From))), ToSk(viewport.WorldToScreen(place.ToWorld(line.To))), paint);
                 break;
             case PolylinePrimitive polyline:
-                DrawPolyline(canvas, polyline.Points.Select(p => viewport.WorldToScreen(toWorld(p))), polyline.Closed, paint, paints.Path);
+                DrawPolyline(canvas, viewport, place, polyline.Points, polyline.Closed, paint, paints.Path);
                 break;
             case ArcPrimitive arc:
-                DrawArc(canvas, p => viewport.WorldToScreen(toWorld(p)), arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paint, paints.Path);
+                DrawArc(canvas, viewport, place, arc.Center, arc.Radius, arc.StartAngleDeg, arc.SweepAngleDeg, paint, paints.Path);
                 break;
             case CirclePrimitive circle:
-                canvas.DrawCircle(ToSk(viewport.WorldToScreen(toWorld(circle.Center))), (float)(circle.Radius * viewport.Zoom), paint);
+                canvas.DrawCircle(ToSk(viewport.WorldToScreen(place.ToWorld(circle.Center))), (float)(circle.Radius * viewport.Zoom), paint);
                 break;
             case RectanglePrimitive rect:
-                canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(toWorld(rect.Corner1)), viewport.WorldToScreen(toWorld(rect.Corner2))), paint);
+                canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(place.ToWorld(rect.Corner1)), viewport.WorldToScreen(place.ToWorld(rect.Corner2))), paint);
                 break;
             case TextPrimitive text:
-                DrawTextIfVisible(canvas, viewport, toWorld(text.Position), text.Text, text.HeightMm, options, paints);
+                DrawTextIfVisible(canvas, viewport, place.ToWorld(text.Position), text.Text, text.HeightMm, options, paints);
                 break;
             default:
                 throw new NotSupportedException($"Unknown primitive type: {primitive.GetType()}");
         }
     }
 
-    /// <summary>Samples the arc in the space before <paramref name="toScreen"/>, so any mirror/rotation/viewport transform is handled uniformly (no angle-sign special-casing).</summary>
-    private static void DrawArc(SKCanvas canvas, Func<Point2, Point2> toScreen, Point2 center, double radius, double startAngleDeg, double sweepAngleDeg, SKPaint paint, SKPath path)
+    /// <summary>Samples the arc in local space before the placement and viewport transforms, so mirroring and rotation
+    /// are handled uniformly (no angle-sign special-casing). Writes straight into the shared path: no allocation.</summary>
+    private static void DrawArc(SKCanvas canvas, Viewport viewport, in Placement place, Point2 center, double radius, double startAngleDeg, double sweepAngleDeg, SKPaint paint, SKPath path)
     {
         const int segments = 32;
-        var points = new SKPoint[segments + 1];
+        path.Reset();
         for (var i = 0; i <= segments; i++)
         {
-            var t = startAngleDeg + sweepAngleDeg * i / segments;
-            var rad = t * Math.PI / 180;
-            var local = new Point2(center.X + radius * Math.Cos(rad), center.Y + radius * Math.Sin(rad));
-            points[i] = ToSk(toScreen(local));
+            var rad = (startAngleDeg + sweepAngleDeg * i / segments) * Math.PI / 180;
+            var point = ToSk(viewport.WorldToScreen(place.ToWorld(new Point2(center.X + radius * Math.Cos(rad), center.Y + radius * Math.Sin(rad)))));
+            if (i == 0)
+            {
+                path.MoveTo(point);
+            }
+            else
+            {
+                path.LineTo(point);
+            }
         }
 
-        path.Reset();
-        path.AddPoly(points, close: false);
         canvas.DrawPath(path, paint);
     }
 
-    private static void DrawPolyline(SKCanvas canvas, IEnumerable<Point2> points, bool closed, SKPaint paint, SKPath path)
+    /// <summary>Draws <paramref name="points"/> (local to <paramref name="place"/>) through the shared path, by index: no
+    /// iterator, no array (this runs for every wire and symbol line of every frame).</summary>
+    private static void DrawPolyline(SKCanvas canvas, Viewport viewport, in Placement place, IReadOnlyList<Point2> points, bool closed, SKPaint paint, SKPath path)
     {
         path.Reset();
-        path.AddPoly(points.Select(ToSk).ToArray(), close: closed);
+        if (points.Count == 0)
+        {
+            return;
+        }
+
+        path.MoveTo(ToSk(viewport.WorldToScreen(place.ToWorld(points[0]))));
+        for (var i = 1; i < points.Count; i++)
+        {
+            path.LineTo(ToSk(viewport.WorldToScreen(place.ToWorld(points[i]))));
+        }
+
+        if (closed)
+        {
+            path.Close();
+        }
+
         canvas.DrawPath(path, paint);
     }
 
@@ -359,6 +377,15 @@ public static class Renderer
 
     private static SKRect SkRectFromCorners(Point2 a, Point2 b) =>
         SKRect.Create((float)Math.Min(a.X, b.X), (float)Math.Min(a.Y, b.Y), (float)Math.Abs(b.X - a.X), (float)Math.Abs(b.Y - a.Y));
+
+    /// <summary>Maps a symbol's local coordinates to world ones: mirror, then rotate, then move. A struct passed by
+    /// reference, so drawing a symbol allocates no closure.</summary>
+    private readonly struct Placement(Point2 position, Rotation rotation, bool mirrored)
+    {
+        public static Placement Identity => new(Point2.Origin, Rotation.R0, mirrored: false);
+
+        public Point2 ToWorld(Point2 local) => (mirrored ? new Point2(-local.X, local.Y) : local).Rotate(rotation) + position;
+    }
 
     /// <summary>
     /// The paints, font and scratch path of one <see cref="DrawBase"/> call, shared by all its items

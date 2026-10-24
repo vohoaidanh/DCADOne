@@ -233,4 +233,5 @@
   <data name="ReplaceProjectReplace" xml:space="preserve"><value>Replace</value></data>
   <data name="ReplaceProjectCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ProjectExistsError" xml:space="preserve"><value>This folder already contains a dcad project; nothing was written. Choose another folder.</value></data>
+  <data name="PluginPanelFailed" xml:space="preserve"><value>The panel "{0}" could not be opened: {1}</value></data>
 </root>

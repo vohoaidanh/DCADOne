@@ -60,6 +60,83 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
+    public void AHiddenSheet_DefersItsRebuild_UntilShownOrRead()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.IsShown = false;
+        var rebuilds = 0;
+        s.Editor.PropertyChanged += (_, e) => rebuilds += e.PropertyName == nameof(SheetEditorViewModel.Scene) ? 1 : 0;
+
+        s.Store.Undo();
+        s.Store.Redo();
+        s.Store.Undo();
+
+        Assert.Equal(0, rebuilds); // three edits, no scene built while hidden
+        Assert.Empty(s.Editor.Sheet!.Symbols); // the sheet itself is current
+
+        s.Editor.IsShown = true;
+
+        Assert.Equal(1, rebuilds);
+        Assert.Empty(s.Editor.Scene.Items.OfType<PinMarkerRenderItem>());
+    }
+
+    [Fact]
+    public void AHiddenSheetsScene_IsCurrent_WhenRead()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.IsShown = false;
+
+        s.Store.Undo();
+
+        Assert.Empty(s.Editor.Scene.Items.OfType<PinMarkerRenderItem>());
+    }
+
+    [Fact]
+    public void AHiddenSheet_RebuildsItsScene_WhenACommandNeedsIt()
+    {
+        var s = NewSetup();
+        s.Editor.IsShown = false;
+        Place(s.Editor, s.Lamp1, new Point2(50, 100)); // the tool reads the (stale) scene: it is rebuilt first
+
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+
+        Assert.True(s.Editor.IsSelectedAt(new Point2(50, 100)));
+    }
+
+    [Fact]
+    public void ASheetShownByTwoViews_StaysShown_UntilBothAreGone()
+    {
+        var s = NewSetup();
+        s.Editor.ViewShown();
+        s.Editor.ViewShown(); // e.g. a re-created view attached before the old one detached
+
+        s.Editor.ViewHidden();
+        Assert.True(s.Editor.IsShown);
+
+        s.Editor.ViewHidden();
+        Assert.False(s.Editor.IsShown);
+    }
+
+    [Fact]
+    public void AHiddenSheet_NeverReportsASymbolDeletedMeanwhile_AsSelected()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+        Assert.Single(s.Editor.SelectedSymbols);
+        s.Editor.IsShown = false;
+
+        s.Store.Undo(); // the symbol is gone while the sheet is hidden
+
+        Assert.Empty(s.Editor.SelectedSymbols);
+        Assert.False(s.Editor.DeleteSelection(withDevices: false));
+    }
+
+    [Fact]
     public void PlaceDevice_PlacesOneSymbol_ThenReturnsToSelect()
     {
         var s = NewSetup();

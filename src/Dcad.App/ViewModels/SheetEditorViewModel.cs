@@ -21,7 +21,7 @@ using Dcad.Core.Model;
 namespace Dcad.App.ViewModels;
 
 /// <summary>
-/// One open sheet (M5-T7): owns its <see cref="Scene"/> (rebuilt from the document on every change),
+/// One open sheet (M5-T7): owns its <see cref="Scene"/> (rebuilt from the document on every change while shown, see <see cref="IsShown"/>),
 /// <see cref="InteractionState"/>, snapping and the active <see cref="ITool"/>, and is the host the
 /// canvas's pointer events are routed to. Every command a tool emits runs on the session's
 /// <see cref="DocumentStore"/> (one undo step each; tools wrap multi-command actions themselves).
@@ -42,6 +42,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private bool _disposed;
     private Point2 _lastPointer;
     private PendingSecondWire? _pendingSecondWire;
+    private bool _isShown = true;
+    private int _views;
+    private bool _sceneStale;
 
     [ObservableProperty]
     private Sheet? _sheet;
@@ -49,7 +52,6 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private SheetTemplate? _template;
 
-    [ObservableProperty]
     private Scene _scene = new([]);
 
     [ObservableProperty]
@@ -160,11 +162,26 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>MIRROR: the selected symbols are mirrored across their own vertical axis.</summary>
     public bool MirrorSelection() => RunOnSelectedSymbols(symbols => new MirrorSymbols(SheetId, symbols));
 
-    public IReadOnlyList<SymbolInstanceId> SelectedSymbols =>
-        State.Selected.Where(o => o.Kind == RenderOwnerKind.SymbolInstance).Select(o => new SymbolInstanceId(o.Id)).ToList();
+    /// <summary>The selected symbols. A hidden sheet's selection is pruned with its scene, so the scene is brought up to
+    /// date first: a symbol deleted while the sheet was hidden is never returned.</summary>
+    public IReadOnlyList<SymbolInstanceId> SelectedSymbols
+    {
+        get
+        {
+            EnsureScene();
+            return State.Selected.Where(o => o.Kind == RenderOwnerKind.SymbolInstance).Select(o => new SymbolInstanceId(o.Id)).ToList();
+        }
+    }
 
-    public IReadOnlyList<WireId> SelectedWires =>
-        State.Selected.Where(o => o.Kind == RenderOwnerKind.Wire).Select(o => new WireId(o.Id)).ToList();
+    /// <summary>The selected wires, pruned like <see cref="SelectedSymbols"/>.</summary>
+    public IReadOnlyList<WireId> SelectedWires
+    {
+        get
+        {
+            EnsureScene();
+            return State.Selected.Where(o => o.Kind == RenderOwnerKind.Wire).Select(o => new WireId(o.Id)).ToList();
+        }
+    }
 
     /// <summary>
     /// DELETE: removes the selected symbols (and, with <paramref name="withDevices"/>, their devices
@@ -605,7 +622,70 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private ToolContext NewContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = Scene, State = State };
 
+    /// <summary>
+    /// Whether a view shows this sheet now (true for an editor without a view; a <c>SheetView</c> reports itself through
+    /// <see cref="ViewShown"/>/<see cref="ViewHidden"/>). A hidden
+    /// sheet does not rebuild its scene on every document change - cross-references make any change a possible change
+    /// of every sheet, so filtering by the change set is not safe - it marks the scene stale and rebuilds when shown
+    /// again or when a command needs its scene. With ten open sheets an edit then builds one scene, not ten.
+    /// </summary>
+    public bool IsShown
+    {
+        get => _isShown;
+        set
+        {
+            if (_isShown == value)
+            {
+                return;
+            }
+
+            _isShown = value;
+            if (value)
+            {
+                EnsureScene();
+            }
+        }
+    }
+
+    /// <summary>A view started showing this editor. Views are counted, so one view going away while another still shows
+    /// the sheet (a re-created or preview view) never leaves a visible sheet with a stale scene.</summary>
+    public void ViewShown()
+    {
+        _views++;
+        IsShown = true;
+    }
+
+    /// <summary>A view that <see cref="ViewShown"/> reported stopped showing this editor.</summary>
+    public void ViewHidden()
+    {
+        if (_views > 0 && --_views == 0)
+        {
+            IsShown = false;
+        }
+    }
+
+    /// <summary>The sheet's scene, always current: if a document change happened while the sheet was hidden it is
+    /// rebuilt on first read, so no reader - a command, a test, a plugin - ever sees a scene older than the document.</summary>
+    public Scene Scene
+    {
+        get
+        {
+            EnsureScene();
+            return _scene;
+        }
+
+        private set => SetProperty(ref _scene, value);
+    }
+
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => Rebuild();
+
+    private void EnsureScene()
+    {
+        if (_sceneStale)
+        {
+            BuildScene();
+        }
+    }
 
     private void Rebuild()
     {
@@ -623,8 +703,27 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         Sheet = sheet;
         Template = document.SheetTemplates.GetValueOrDefault(sheet.TemplateId);
-        Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts, crossReferences: CrossReferenceCache.For(document, _store.Context.Parts));
         Title = string.IsNullOrWhiteSpace(sheet.Title) ? $"Sheet {sheet.Number}" : $"{sheet.Number} {sheet.Title}";
+        if (_isShown)
+        {
+            BuildScene();
+        }
+        else
+        {
+            _sceneStale = true;
+        }
+    }
+
+    private void BuildScene()
+    {
+        _sceneStale = false;
+        var document = _store.Current;
+        if (!document.Sheets.TryGetValue(SheetId, out var sheet))
+        {
+            return; // removed meanwhile: Rebuild reports it on the change that removed it
+        }
+
+        Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts, crossReferences: CrossReferenceCache.For(document, _store.Context.Parts));
 
         // Dropping what no longer exists is not a new pick: the shared selection prunes itself, so this must not
         // republish (that would replace another view's selection with what is left on this sheet).

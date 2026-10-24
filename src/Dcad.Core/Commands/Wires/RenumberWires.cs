@@ -19,6 +19,7 @@ public sealed record RenumberWires(ValueDictionary<WireId, string> Numbers) : Do
     {
         ArgumentNullException.ThrowIfNull(document);
         var wires = document.Wires;
+        var renumbered = new List<KeyValuePair<WireId, Wire>>(Numbers.Count);
         foreach (var (id, number) in Numbers)
         {
             if (!wires.TryGetValue(id, out var wire))
@@ -31,9 +32,9 @@ public sealed record RenumberWires(ValueDictionary<WireId, string> Numbers) : Do
                 return CommandResult.Failure("WIRE_NUMBER_LOCKED", $"Wire '{id}' is locked and cannot be renumbered.", $"wire:{id}");
             }
 
-            wires = wires.SetItem(id, wire with { Number = number });
+            renumbered.Add(KeyValuePair.Create(id, wire with { Number = number }));
         }
 
-        return CommandResult.Success(document with { Wires = wires });
+        return CommandResult.Success(document with { Wires = wires.SetItems(renumbered) });
     }
 }

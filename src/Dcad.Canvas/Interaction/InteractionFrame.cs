@@ -1,0 +1,20 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Collections.Frozen;
+using Dcad.Canvas.Rendering;
+using Dcad.Core;
+
+namespace Dcad.Canvas.Interaction;
+
+/// <summary>
+/// An immutable copy of what <see cref="InteractionState"/> shows in one frame (<see cref="InteractionState.Snapshot"/>).
+/// A draw operation may be replayed on the render thread while the UI thread keeps changing the state, so it must
+/// never read the live state: it reads this. <see cref="Selected"/> keeps its identity while the selection does not
+/// change, which lets a cached layer compare it by reference.
+/// </summary>
+public sealed record InteractionFrame(IReadOnlySet<RenderOwner> Selected, SnapResult? Snap, IReadOnlyList<Point2>? ToolPreview)
+{
+    public static InteractionFrame Empty { get; } = new(FrozenSet<RenderOwner>.Empty, null, null);
+}

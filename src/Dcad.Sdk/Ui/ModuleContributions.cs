@@ -69,6 +69,8 @@ public interface IDocumentKind
     /// node: key (null for a single-instance kind) and title.</summary>
     IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document);
 
+    /// <summary>Creates the tab's content once per open tab; content that is <see cref="IDisposable"/> is disposed when
+    /// its tab closes.</summary>
     object CreateContent(IUiHost host, string? key);
 }
 

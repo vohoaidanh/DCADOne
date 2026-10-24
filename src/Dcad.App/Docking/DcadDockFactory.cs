@@ -22,6 +22,7 @@ internal sealed class DcadDockFactory : Factory
     /// <summary>Id prefix of a contributed panel (now a left-column or Output tab).</summary>
     public const string PanelPrefix = "Panel:";
 
+    private readonly Dictionary<IDockable, List<object>> _createdContent = [];
     private DocumentDock? _documents;
 
     /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told otherwise, activates it.</summary>
@@ -34,8 +35,18 @@ internal sealed class DcadDockFactory : Factory
             Id = id,
             Title = title,
             CanClose = true,
-            Content = (Func<IServiceProvider, object>)(_ => content()),
         };
+        document.Content = (Func<IServiceProvider, object>)(_ =>
+        {
+            var created = content();
+            if (!_createdContent.TryGetValue(document, out var list))
+            {
+                _createdContent[document] = list = [];
+            }
+
+            list.Add(created);
+            return created;
+        });
         AddDockable(documents, document);
         if (activate)
         {
@@ -43,6 +54,23 @@ internal sealed class DcadDockFactory : Factory
         }
 
         return document;
+    }
+
+    /// <summary>
+    /// Releases what <paramref name="document"/>'s content factory created, once its tab is closed: content that is
+    /// <see cref="IDisposable"/> (a plugin view holding subscriptions or caches) is disposed, so closing a tab never
+    /// leaks it. Only the created content itself - never its DataContext, which may be a long-lived shared view model.
+    /// </summary>
+    public void ReleaseContent(IDockable document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (_createdContent.Remove(document, out var created))
+        {
+            foreach (var disposable in created.OfType<IDisposable>())
+            {
+                disposable.Dispose();
+            }
+        }
     }
 
     /// <summary>The open document tab with this dock id, or null.</summary>

@@ -100,6 +100,54 @@ public sealed class SamplePluginTests
             new TextBlock { Text = host.Store!.Current.Devices[host.Selection.Devices.Single()].Tag };
     }
 
+    [AvaloniaFact]
+    public void APluginPanelThatFailsToBuild_ShowsTheErrorInItsTab_AndTheShellKeepsWorking()
+    {
+        var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json"));
+        var shell = new MainWindowViewModel(settings, plugins: [new PanelPlugin(new BrokenPanel())]);
+        var tab = Assert.Single(shell.NavTabs, t => t.Id.EndsWith("test.broken-panel", StringComparison.Ordinal));
+
+        var placeholder = Assert.IsType<PlaceholderViewModel>(tab.Content);
+
+        Assert.Contains("panel exploded", placeholder.Text, StringComparison.Ordinal);
+        Assert.Contains(shell.CommandLine.History, h => h.Contains("panel exploded", StringComparison.Ordinal));
+    }
+
+    private sealed class BrokenPanel : IPanelContribution
+    {
+        public string Id => "test.broken-panel";
+
+        public string Title => "Broken";
+
+        public PanelPlacement Placement => PanelPlacement.Left;
+
+        public object CreateContent(IUiHost host) => throw new InvalidOperationException("panel exploded");
+    }
+
+    private sealed class PanelPlugin(IPanelContribution panel) : IDcadPlugin
+    {
+        public string Id => "test.panel";
+
+        public void Register(IPluginRegistry registry) => registry.Panels.Add(panel);
+    }
+
+    private sealed class CountingPanel : IPanelContribution
+    {
+        public int Created { get; private set; }
+
+        public string Id => "test.counting-panel";
+
+        public string Title => "Counting";
+
+        public PanelPlacement Placement => PanelPlacement.Left;
+
+        public object CreateContent(IUiHost host)
+        {
+            Created++;
+            return new TextBlock { Text = "Counted" };
+        }
+    }
+
     private sealed class ClashingPlugin : IDcadPlugin
     {
         public string Id => "test.clash";
@@ -242,6 +290,20 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
+    public void APluginPanel_IsCreatedTheFirstTimeItsTabIsShown_NotAtStartUp()
+    {
+        var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json"));
+        var panel = new CountingPanel();
+
+        var shell = new MainWindowViewModel(settings, plugins: [new PanelPlugin(panel)]);
+        var tab = Assert.Single(shell.NavTabs, t => t.Id.EndsWith(panel.Id, StringComparison.Ordinal));
+
+        Assert.Equal(0, panel.Created);
+        Assert.Same(tab.Content, tab.Content);
+        Assert.Equal(1, panel.Created);
+    }
+
+    [AvaloniaFact]
     public void APluginCommandClashingWithABuiltInOne_FailsLoudly()
     {
         var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json"));
@@ -267,5 +329,73 @@ public sealed class SamplePluginTests
         {
             window.Close();
         }
+    }
+
+    [AvaloniaFact]
+    public void APluginView_IsCreatedOncePerTab_AndDisposedWhenTheTabCloses()
+    {
+        var view = new CountingView();
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new ViewPlugin(view)]);
+        var window = new MainWindow { DataContext = shell };
+        try
+        {
+            window.Show();
+            shell.OpenView(view.Id);
+            Dispatcher.UIThread.RunJobs();
+            shell.OpenView("dcad.devices"); // another tab, then back
+            Dispatcher.UIThread.RunJobs();
+            shell.OpenView(view.Id);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, view.Created);
+
+            var tab = Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + view.Id);
+            ((IDock)tab.Owner!).Factory!.CloseDockable(tab);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(view.LastContent!.IsDisposed);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private sealed class ViewPlugin(IViewContribution view) : IDcadPlugin
+    {
+        public string Id => "test.view";
+
+        public void Register(IPluginRegistry registry) => registry.Views.Add(view);
+    }
+
+    private sealed class CountingView : IViewContribution
+    {
+        public int Created { get; private set; }
+
+        public DisposableContent? LastContent { get; private set; }
+
+        public string Id => "test.counting-view";
+
+        public string Title => "Counting view";
+
+        public bool IsPerItem => false;
+
+        public bool OpenOnStart => false;
+
+        public object CreateContent(IUiHost host, string? key)
+        {
+            Created++;
+            return LastContent = new DisposableContent();
+        }
+    }
+
+    /// <summary>A plugin view holding resources (event subscriptions, caches) it releases on Dispose.</summary>
+    private sealed class DisposableContent : TextBlock, IDisposable
+    {
+        public bool IsDisposed { get; private set; }
+
+        public void Dispose() => IsDisposed = true;
     }
 }

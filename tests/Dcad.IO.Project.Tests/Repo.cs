@@ -22,6 +22,15 @@ internal static class Repo
         Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .ToDictionary(f => Path.GetRelativePath(folder, f).Replace(Path.DirectorySeparatorChar, '/'), File.ReadAllBytes, StringComparer.Ordinal);
 
+    /// <summary>
+    /// The files of a committed project such as the golden sample: <see cref="ReadTree"/> without the local recovery
+    /// data the app writes next to a project it saves (<c>.gitignore</c>, <c>.backup/</c>, <c>.autosave/</c>…) - every
+    /// path segment starting with '.', the same rule <see cref="ProjectLayout.Classify"/> uses. Any other stray file
+    /// still shows up, so a misplaced project file is not silently skipped.
+    /// </summary>
+    public static Dictionary<string, byte[]> ReadCommittedTree(string folder) =>
+        ReadTree(folder).Where(f => !f.Key.Split('/').Any(s => s.StartsWith('.'))).ToDictionary(StringComparer.Ordinal);
+
     /// <summary>Makes <paramref name="folder"/> contain exactly <paramref name="files"/>.</summary>
     public static void WriteTree(string folder, IReadOnlyDictionary<string, byte[]> files)
     {

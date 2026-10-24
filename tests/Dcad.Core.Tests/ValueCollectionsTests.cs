@@ -60,6 +60,22 @@ public sealed class ValueCollectionsTests
     }
 
     [Fact]
+    public void ValueDictionary_SetItems_AddsAndReplaces_LikeRepeatedSetItem()
+    {
+        var map = ValueDictionary.FromValues(["one", "three"], s => s.Length);
+        KeyValuePair<int, string>[] changes = [new(3, "uno"), new(4, "four"), new(3, "tres")];
+
+        var batched = map.SetItems(changes);
+        var oneByOne = changes.Aggregate(map, (m, c) => m.SetItem(c.Key, c.Value));
+
+        Assert.Equal(oneByOne, batched);
+        Assert.Equal("tres", batched[3]);
+        Assert.Equal(3, batched.Count);
+        Assert.Equal("one", map[3]); // the original is unchanged
+        Assert.Equal(map, map.SetItems([]));
+    }
+
+    [Fact]
     public void ValueDictionary_Operations()
     {
         var map = ValueDictionary.FromValues(["one", "three"], s => s.Length);
