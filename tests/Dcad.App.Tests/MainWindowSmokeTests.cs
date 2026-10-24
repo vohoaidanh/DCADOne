@@ -21,7 +21,7 @@ public sealed class MainWindowSmokeTests
         new(new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json")));
 
     [AvaloniaFact]
-    public void MainWindow_Opens_WithTitleFileMenuAndRibbon()
+    public void MainWindow_Opens_WithTitleAndRibbon_AndNoMenuBar()
     {
         var window = new MainWindow { DataContext = NewViewModel() };
         try
@@ -29,8 +29,7 @@ public sealed class MainWindowSmokeTests
             window.Show();
 
             Assert.Equal("dcad", window.Title);
-            var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
-            Assert.Single(menu.Items); // File only (docs/ui plan step U2.A); the rest is on the ribbon
+            Assert.Empty(window.GetVisualDescendants().OfType<Menu>()); // File opens the backstage (SH-07)
             var ribbon = Assert.Single(window.GetVisualDescendants().OfType<RibbonView>());
             var tabs = Assert.IsType<RibbonViewModel>(ribbon.DataContext).Tabs.Select(t => t.Id);
             Assert.Equal(["home", "insert", "wiring", "page", "devices", "check", "view", "help"], tabs);
@@ -42,23 +41,27 @@ public sealed class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
-    public void MainWindow_FileAndEditMenus_HaveTheProjectLifecycleAndUndoRedoItems()
+    public void TheBackstage_ListsTheSpecItems_AndOpensOnNewWithoutAProject()
     {
-        var window = new MainWindow { DataContext = NewViewModel() };
+        var vm = NewViewModel();
+        var window = new MainWindow { DataContext = vm };
         try
         {
             window.Show();
 
-            var menu = Assert.Single(window.GetVisualDescendants().OfType<Menu>());
-            var fileMenu = Assert.IsType<MenuItem>(menu.Items[0]);
-            var fileHeaders = fileMenu.Items.OfType<MenuItem>().Select(i => i.Header).ToList();
+            // SH-07: Info, New, Open, Recent | Save, Save as, Close | Import, Export, Print | Settings, Exit
+            var items = vm.Backstage.Items;
+            Assert.Equal(12, items.Count(i => !i.IsSeparator));
+            Assert.Equal(3, items.Count(i => i.IsSeparator));
+            Assert.Equal(["SH-FILE-01", "SH-FILE-02", "SH-FILE-04"], items.Where(i => i.IsPage).Select(i => i.Id));
+            Assert.All(items.Where(i => i.Id is "SH-FILE-07" or "SH-FILE-08" or "SH-FILE-09" or "SH-FILE-10"), i => Assert.False(i.IsAvailable));
 
-            // New, Open, Save, Save As, Recent | Undo, Redo | Views, Tools, Theme, Language | Settings | Exit
-            // (panel toggles moved to the ribbon's View tab, SH-VIEW-01…03)
-            Assert.Equal(13, fileHeaders.Count);
-            Assert.Contains(Localization.Strings.MenuEditUndo, fileHeaders);
-            Assert.Contains(Localization.Strings.MenuEditRedo, fileHeaders);
-            Assert.Contains(Localization.Strings.MenuEditSettings, fileHeaders);
+            vm.Backstage.OpenCommand.Execute(null);
+
+            Assert.True(vm.Backstage.IsOpen);
+            Assert.True(vm.Backstage.IsNewPage);
+            vm.Backstage.CloseCommand.Execute(null);
+            Assert.False(vm.Backstage.IsOpen);
         }
         finally
         {

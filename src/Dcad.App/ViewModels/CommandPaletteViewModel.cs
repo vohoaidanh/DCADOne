@@ -36,7 +36,10 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
     [ObservableProperty]
     private PaletteEntry? _selectedEntry;
 
-    public CommandPaletteViewModel(RibbonViewModel ribbon, CommandLineViewModel commandLine)
+    /// <param name="ribbon">The working ribbon items.</param>
+    /// <param name="commandLine">Typed commands without a ribbon item.</param>
+    /// <param name="views">Registered single-instance views (Devices, Wires, plugin views): label and how to open it.</param>
+    public CommandPaletteViewModel(RibbonViewModel ribbon, CommandLineViewModel commandLine, IEnumerable<(string Title, System.Windows.Input.ICommand Open)>? views = null)
     {
         ArgumentNullException.ThrowIfNull(ribbon);
         ArgumentNullException.ThrowIfNull(commandLine);
@@ -55,6 +58,17 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
 
                 var key = RibbonStrings.ItemKey(item.Id);
                 var search = string.Join(' ', RibbonStrings.Find(key, English), RibbonStrings.Find(key, Vietnamese), item.CommandName, item.Definition.Shortcut);
+                if (item.Choices.Count > 0)
+                {
+                    // A choice combo's own command only opens its options: list each option instead (Theme: Dark).
+                    foreach (var choice in item.Choices)
+                    {
+                        _all.Add(new PaletteEntry($"{item.Label}: {choice.Label}", null, tab.Label, Fold($"{search} {choice.Label}"), choice.Run));
+                    }
+
+                    continue;
+                }
+
                 _all.Add(new PaletteEntry(item.Label, item.Definition.Shortcut, tab.Label, Fold(search), item.Command));
                 if (item.CommandName is { } name)
                 {
@@ -73,6 +87,12 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
                 Strings.PaletteGroupCommand,
                 Fold($"{name} {aliases}"),
                 new RelayCommand(() => commandLine.Invoke(name))));
+        }
+
+        // Views (M5-T13 contributions) have no ribbon item of their own: the palette is how a plugin's view opens.
+        foreach (var (title, open) in views ?? [])
+        {
+            _all.Add(new PaletteEntry(title, null, Strings.PaletteGroupView, Fold(title), open));
         }
     }
 

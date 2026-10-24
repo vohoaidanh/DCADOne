@@ -7,6 +7,8 @@
 // docs/ui/schematic/schematic.data.js. Do not edit: change the spec data and run the generator.
 // </auto-generated>
 
+#nullable enable
+
 namespace Dcad.App.Ribbon;
 
 /// <summary>The Schematic workspace ribbon as specified in docs/ui/schematic/schematic.md (SR-*) and
@@ -322,5 +324,25 @@ public static class RibbonCatalog
                     new("SR-TXT-06", RibbonItemSize.Toggle, null, "U3.6", "crop_square", null),
                 ]),
             ], "RibbonCaption_texttools", ["text", "label"]),
+    ];
+
+    /// <summary>File backstage navigation (SH-07, SH-FILE-*) in order; null is a separator line.</summary>
+    public static IReadOnlyList<RibbonItemDefinition?> Backstage { get; } =
+    [
+        new("SH-FILE-01", RibbonItemSize.Large, null, "U2.5", "info", null),
+        new("SH-FILE-02", RibbonItemSize.Large, null, "U2.5", "note_add", null),
+        new("SH-FILE-03", RibbonItemSize.Large, null, "U2.5", "folder_open", null),
+        new("SH-FILE-04", RibbonItemSize.Large, null, "U2.5", "history", null),
+        null,
+        new("SH-FILE-05", RibbonItemSize.Large, null, "U2.5", "save", null),
+        new("SH-FILE-06", RibbonItemSize.Large, null, "U2.5", "save_as", null),
+        new("SH-FILE-07", RibbonItemSize.Large, null, "U2.5", "close", null),
+        null,
+        new("SH-FILE-08", RibbonItemSize.Large, null, "M6", "download", null),
+        new("SH-FILE-09", RibbonItemSize.Large, null, "M6", "upload", null),
+        new("SH-FILE-10", RibbonItemSize.Large, null, "M6", "print", null),
+        null,
+        new("SH-FILE-11", RibbonItemSize.Large, null, "U2.5", "settings", null),
+        new("SH-FILE-12", RibbonItemSize.Large, null, "U2.5", "logout", null),
     ];
 }

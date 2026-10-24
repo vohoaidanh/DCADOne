@@ -205,4 +205,16 @@
   <data name="SR_TXT_04" xml:space="preserve"><value>Rotate</value></data>
   <data name="SR_TXT_05" xml:space="preserve"><value>Bold</value></data>
   <data name="SR_TXT_06" xml:space="preserve"><value>Frame</value></data>
+  <data name="SH_FILE_01" xml:space="preserve"><value>Info</value></data>
+  <data name="SH_FILE_02" xml:space="preserve"><value>New</value></data>
+  <data name="SH_FILE_03" xml:space="preserve"><value>Open</value></data>
+  <data name="SH_FILE_04" xml:space="preserve"><value>Recent</value></data>
+  <data name="SH_FILE_05" xml:space="preserve"><value>Save</value></data>
+  <data name="SH_FILE_06" xml:space="preserve"><value>Save as</value></data>
+  <data name="SH_FILE_07" xml:space="preserve"><value>Close</value></data>
+  <data name="SH_FILE_08" xml:space="preserve"><value>Import</value></data>
+  <data name="SH_FILE_09" xml:space="preserve"><value>Export</value></data>
+  <data name="SH_FILE_10" xml:space="preserve"><value>Print</value></data>
+  <data name="SH_FILE_11" xml:space="preserve"><value>Settings</value></data>
+  <data name="SH_FILE_12" xml:space="preserve"><value>Exit</value></data>
 </root>

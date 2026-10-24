@@ -75,6 +75,26 @@ internal static class RibbonBindings
             ["SH-VIEW-01"] = Toggle(nameof(vm.IsProjectPaneVisible), () => vm.IsProjectPaneVisible, v => vm.IsProjectPaneVisible = v),
             ["SH-VIEW-02"] = Toggle(nameof(vm.IsPropertiesPaneVisible), () => vm.IsPropertiesPaneVisible, v => vm.IsPropertiesPaneVisible = v),
             ["SH-VIEW-03"] = new RibbonAction.Toggle([nameof(vm.Output)], () => vm.Output.IsOpen, v => vm.Output.IsOpen = v),
+            ["SH-VIEW-08"] = new RibbonAction.Choice(
+                [nameof(vm.Theme)],
+                () => vm.Theme switch
+                {
+                    Settings.AppTheme.Light => Localization.Strings.MenuViewThemeLight,
+                    Settings.AppTheme.Dark => Localization.Strings.MenuViewThemeDark,
+                    _ => Localization.Strings.MenuViewThemeSystem,
+                },
+                [
+                    new RibbonChoice(Localization.Strings.MenuViewThemeSystem, vm.SetThemeSystemCommand),
+                    new RibbonChoice(Localization.Strings.MenuViewThemeLight, vm.SetThemeLightCommand),
+                    new RibbonChoice(Localization.Strings.MenuViewThemeDark, vm.SetThemeDarkCommand),
+                ]),
+            ["SH-VIEW-09"] = new RibbonAction.Choice(
+                [nameof(vm.Language)],
+                () => vm.Language == "vi" ? Localization.Strings.LanguageNameVietnamese : Localization.Strings.LanguageNameEnglish,
+                [
+                    new RibbonChoice(Localization.Strings.LanguageNameEnglish, vm.SetLanguageEnglishCommand),
+                    new RibbonChoice(Localization.Strings.LanguageNameVietnamese, vm.SetLanguageVietnameseCommand),
+                ]),
         };
     }
 }

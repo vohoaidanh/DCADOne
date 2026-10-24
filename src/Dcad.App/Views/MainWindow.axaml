@@ -128,61 +128,16 @@
       </Grid>
     </Border>
 
-    <!-- SH-05 ribbon; File stays a menu until the backstage (SH-07). -->
+    <!-- SH-05 ribbon; File opens the backstage (SH-07). -->
     <v:RibbonView Grid.Row="1" DataContext="{Binding Ribbon}">
       <v:RibbonView.Leading>
-        <Menu Background="{DynamicResource ShAccentBrush}" CornerRadius="4" DataContext="{Binding $parent[Window].DataContext}">
-          <MenuItem x:DataType="vm:MainWindowViewModel" Header="{x:Static loc:Strings.MenuFile}" Foreground="White" Padding="13,3">
-            <MenuItem Header="{x:Static loc:Strings.MenuFileNewProject}" Command="{Binding Session.NewProjectCommand}" InputGesture="Ctrl+N" />
-            <MenuItem Header="{x:Static loc:Strings.MenuFileOpen}" Command="{Binding Session.OpenProjectCommand}" InputGesture="Ctrl+O" />
-            <MenuItem Header="{x:Static loc:Strings.MenuFileSave}" Command="{Binding Session.SaveProjectCommand}" InputGesture="Ctrl+S" />
-            <MenuItem Header="{x:Static loc:Strings.MenuFileSaveAs}" Command="{Binding Session.SaveProjectAsCommand}" InputGesture="Ctrl+Shift+S" />
-            <MenuItem Header="{x:Static loc:Strings.MenuFileRecent}" IsEnabled="{Binding Session.HasRecentProjects}" ItemsSource="{Binding Session.RecentProjects}">
-              <MenuItem.ItemTemplate>
-                <DataTemplate>
-                  <MenuItem Header="{Binding}"
-                            Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).Session.OpenRecentCommand}"
-                            CommandParameter="{Binding}" />
-                </DataTemplate>
-              </MenuItem.ItemTemplate>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="{x:Static loc:Strings.MenuEditUndo}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
-            <MenuItem Header="{x:Static loc:Strings.MenuEditRedo}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
-            <Separator />
-            <MenuItem Header="{x:Static loc:Strings.MenuViewViews}" ItemsSource="{Binding ViewMenuItems}">
-              <MenuItem.ItemTemplate>
-                <DataTemplate x:DataType="vm:ContributionMenuItem">
-                  <MenuItem Header="{Binding Header}"
-                            Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).OpenViewFromMenuCommand}"
-                            CommandParameter="{Binding Key}" />
-                </DataTemplate>
-              </MenuItem.ItemTemplate>
-            </MenuItem>
-            <MenuItem Header="{x:Static loc:Strings.MenuTools}" IsEnabled="{Binding HasToolsMenuItems}" ItemsSource="{Binding ToolsMenuItems}">
-              <MenuItem.ItemTemplate>
-                <DataTemplate x:DataType="vm:ContributionMenuItem">
-                  <MenuItem Header="{Binding Header}"
-                            Command="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).RunContributedCommandCommand}"
-                            CommandParameter="{Binding Key}" />
-                </DataTemplate>
-              </MenuItem.ItemTemplate>
-            </MenuItem>
-            <MenuItem Header="{x:Static loc:Strings.MenuViewTheme}">
-              <MenuItem Header="{x:Static loc:Strings.MenuViewThemeLight}" Command="{Binding SetThemeLightCommand}" />
-              <MenuItem Header="{x:Static loc:Strings.MenuViewThemeDark}" Command="{Binding SetThemeDarkCommand}" />
-              <MenuItem Header="{x:Static loc:Strings.MenuViewThemeSystem}" Command="{Binding SetThemeSystemCommand}" />
-            </MenuItem>
-            <MenuItem Header="{x:Static loc:Strings.MenuViewLanguage}">
-              <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageEnglish}" Command="{Binding SetLanguageEnglishCommand}" />
-              <MenuItem Header="{x:Static loc:Strings.MenuViewLanguageVietnamese}" Command="{Binding SetLanguageVietnameseCommand}" />
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="{x:Static loc:Strings.MenuEditSettings}" Click="OnSettings" />
-            <Separator />
-            <MenuItem Header="{x:Static loc:Strings.MenuExit}" Click="OnExit" />
-          </MenuItem>
-        </Menu>
+        <Panel>
+          <Button Classes="flat filetab" Content="{x:Static loc:Strings.FileTab}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Backstage.OpenCommand}" />
+          <Border Classes="keytip" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Ribbon.ShowTabKeyTips}">
+            <TextBlock Text="{x:Static vm:RibbonViewModel.FileKeyTip}" />
+          </Border>
+        </Panel>
       </v:RibbonView.Leading>
     </v:RibbonView>
 
@@ -380,6 +335,96 @@
         </StackPanel>
       </DockPanel>
     </Border>
+
+    <!-- SH-07 File backstage: covers everything below the title bar; Esc returns. -->
+    <Grid Grid.Row="1" Grid.RowSpan="4" ColumnDefinitions="200,*" IsVisible="{Binding Backstage.IsOpen}"
+          Background="{DynamicResource ShSurfaceBrush}">
+      <DockPanel Background="{DynamicResource ShAccentBrush}">
+        <Button x:Name="BackstageBack" DockPanel.Dock="Top" Classes="flat bsnav" Command="{Binding Backstage.CloseCommand}"
+                ToolTip.Tip="{x:Static loc:Strings.BackstageBack}" Margin="0,8,0,4">
+          <ctl:SymbolIcon Kind="arrow_back" Size="20" Foreground="White" />
+        </Button>
+        <ItemsControl ItemsSource="{Binding Backstage.Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:BackstageItemViewModel">
+              <Panel>
+                <Border IsVisible="{Binding IsSeparator}" Height="1" Margin="14,6" Background="#33ffffff" />
+                <Button IsVisible="{Binding !IsSeparator}" Classes="flat bsnav" Classes.on="{Binding IsSelected}"
+                        Command="{Binding Command}" IsEnabled="{Binding IsAvailable}" ToolTip.Tip="{Binding ToolTip}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ctl:SymbolIcon Kind="{Binding Icon}" Size="18" />
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+      <ScrollViewer Grid.Column="1">
+        <StackPanel Margin="28,22" Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+          <TextBlock Text="{Binding Backstage.SelectedPage.Label}" FontSize="22" FontWeight="SemiBold" />
+
+          <!-- Info (SH-FILE-01) -->
+          <StackPanel Spacing="6" IsVisible="{Binding Backstage.IsInfoPage}">
+            <TextBlock Text="{x:Static loc:Strings.BackstageNoProject}" Foreground="{DynamicResource ShInk3Brush}"
+                       IsVisible="{Binding !Backstage.HasProject}" />
+            <StackPanel Spacing="6" IsVisible="{Binding Backstage.HasProject}">
+              <TextBlock Text="{Binding Backstage.ProjectName}" FontSize="16" FontWeight="SemiBold" />
+              <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4">
+                <TextBlock Text="{x:Static loc:Strings.BackstageFolder}" Foreground="{DynamicResource ShInk3Brush}" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Backstage.ProjectFolder}" FontFamily="{DynamicResource ShMonoFont}" FontSize="11" />
+                <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.BackstagePages}" Foreground="{DynamicResource ShInk3Brush}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Backstage.SheetCount}" />
+                <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.BackstageDevices}" Foreground="{DynamicResource ShInk3Brush}" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Backstage.DeviceCount}" />
+                <TextBlock Grid.Row="3" Text="{x:Static loc:Strings.BackstageWires}" Foreground="{DynamicResource ShInk3Brush}" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Backstage.WireCount}" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- New (SH-FILE-02) -->
+          <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding Backstage.IsNewPage}">
+            <Button Classes="flat" Width="220" Padding="14,12" BorderBrush="{DynamicResource ShLineBrush}"
+                    Command="{Binding Backstage.NewEmptyProjectCommand}">
+              <StackPanel Spacing="6">
+                <ctl:SymbolIcon Kind="note_add" Size="26" Foreground="{DynamicResource ShAccentBrush}" />
+                <TextBlock Text="{x:Static loc:Strings.BackstageEmptyProject}" FontSize="13" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static loc:Strings.BackstageEmptyProjectHint}" TextWrapping="Wrap" Foreground="{DynamicResource ShInk3Brush}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="flat" Width="220" Padding="14,12" BorderBrush="{DynamicResource ShLineBrush}" IsEnabled="False">
+              <StackPanel Spacing="6">
+                <ctl:SymbolIcon Kind="dashboard" Size="26" Foreground="{DynamicResource ShLaterBrush}" />
+                <TextBlock Text="{x:Static loc:Strings.BackstageFromTemplate}" FontSize="13" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static loc:Strings.BackstageFromTemplateHint}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <!-- Recent (SH-FILE-04) -->
+          <StackPanel Spacing="2" IsVisible="{Binding Backstage.IsRecentPage}">
+            <TextBlock Text="{x:Static loc:Strings.BackstageNoRecent}" Foreground="{DynamicResource ShInk3Brush}"
+                       IsVisible="{Binding !Backstage.Session.HasRecentProjects}" />
+            <ItemsControl ItemsSource="{Binding Backstage.Session.RecentProjects}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Button Classes="flat" HorizontalAlignment="Stretch" Padding="10,6"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Backstage.OpenRecentCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <ctl:SymbolIcon Kind="folder_open" Size="18" Foreground="{DynamicResource ShAccentBrush}" />
+                      <TextBlock Text="{Binding}" FontFamily="{DynamicResource ShMonoFont}" FontSize="11.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
 
     <!-- SH-15 command palette: centred list over everything; a click outside closes it. -->
     <Panel Grid.Row="0" Grid.RowSpan="5" IsVisible="{Binding Palette.IsOpen}" Background="#01000000"

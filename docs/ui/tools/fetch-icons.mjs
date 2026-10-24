@@ -22,7 +22,7 @@ export const SHELL_ICONS = [
   'folder_open', 'account_tree', 'local_library', 'tune', 'left_panel_close', 'left_panel_open', 'filter_alt',
   'description', 'table', 'table_view', 'check_circle', 'error', 'warning', 'info', 'history', 'terminal',
   'keyboard_arrow_up', 'keyboard_arrow_down', 'arrow_selector_tool', 'timeline', 'memory', 'title', 'fit_screen',
-  'chevron_right', 'unfold_less',
+  'chevron_right', 'unfold_less', 'arrow_back', 'dashboard',
 ];
 
 function load(files) {

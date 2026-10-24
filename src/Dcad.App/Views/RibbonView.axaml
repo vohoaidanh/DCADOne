@@ -3,6 +3,7 @@
              xmlns:vm="using:Dcad.App.ViewModels"
              xmlns:ctl="using:Dcad.App.Controls"
              xmlns:v="using:Dcad.App.Views"
+             xmlns:rb="using:Dcad.App.Ribbon"
              x:Class="Dcad.App.Views.RibbonView"
              x:DataType="vm:RibbonViewModel">
   <!-- docs/ui/shell/shell.html + spec.css: tab row 28 px (File first, ⌃ collapse at the right), body 86 px of
@@ -27,11 +28,16 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:RibbonTabViewModel">
-                <Button Classes="flat rtab" Classes.on="{Binding IsSelected}"
-                        Content="{Binding Label}"
-                        Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
-                        CommandParameter="{Binding}"
-                        DoubleTapped="OnTabDoubleTapped" />
+                <Panel>
+                  <Button Classes="flat rtab" Classes.on="{Binding IsSelected}"
+                          Content="{Binding Label}"
+                          Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
+                          CommandParameter="{Binding}"
+                          DoubleTapped="OnTabDoubleTapped" />
+                  <Border Classes="keytip" IsVisible="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).ShowTabKeyTips}">
+                    <TextBlock Text="{Binding KeyTip}" />
+                  </Border>
+                </Panel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -50,10 +56,15 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:RibbonTabViewModel">
-                    <Button Classes="flat rtab ctx" Classes.on="{Binding IsSelected}"
-                            Content="{Binding Label}"
-                            Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
-                            CommandParameter="{Binding}" />
+                    <Panel>
+                      <Button Classes="flat rtab ctx" Classes.on="{Binding IsSelected}"
+                              Content="{Binding Label}"
+                              Command="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).SelectTabCommand}"
+                              CommandParameter="{Binding}" />
+                      <Border Classes="keytip" IsVisible="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).ShowTabKeyTips}">
+                        <TextBlock Text="{Binding KeyTip}" />
+                      </Border>
+                    </Panel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -115,6 +126,16 @@
                                 </ToggleButton>
                                 <Button Classes="flat rb small" IsVisible="{Binding IsCombo}"
                                         Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                                  <Button.Flyout>
+                                    <MenuFlyout ItemsSource="{Binding Choices}" Placement="BottomEdgeAlignedLeft">
+                                      <MenuFlyout.ItemContainerTheme>
+                                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="rb:RibbonChoice">
+                                          <Setter Property="Header" Value="{Binding Label}" />
+                                          <Setter Property="Command" Value="{Binding Run}" />
+                                        </ControlTheme>
+                                      </MenuFlyout.ItemContainerTheme>
+                                    </MenuFlyout>
+                                  </Button.Flyout>
                                   <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
                                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
@@ -125,6 +146,9 @@
                                     </Border>
                                   </StackPanel>
                                 </Button>
+                                <Border Classes="keytip" IsVisible="{Binding $parent[UserControl].((vm:RibbonViewModel)DataContext).ShowItemKeyTips}">
+                                  <TextBlock Text="{Binding KeyTip}" />
+                                </Border>
                               </Panel>
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>

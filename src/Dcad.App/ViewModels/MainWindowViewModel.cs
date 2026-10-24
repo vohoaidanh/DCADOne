@@ -225,7 +225,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         UpdateActiveTool();
         var ribbonLabels = RibbonLabelsByCommand();
         CommandInput = new CommandInputViewModel(CommandLine, ribbonLabels.GetValueOrDefault);
-        Palette = new CommandPaletteViewModel(Ribbon, CommandLine);
+        Palette = new CommandPaletteViewModel(
+            Ribbon,
+            CommandLine,
+            ViewMenuItems.Select(v => (v.Header, (System.Windows.Input.ICommand)new RelayCommand(() => OpenView(v.Key)))));
+        Backstage = new BackstageViewModel(Session);
         _initializing = false;
         UpdateTitle();
     }
@@ -237,6 +241,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     /// <summary>The on-canvas command input (SH-14).</summary>
     public CommandInputViewModel CommandInput { get; }
+
+    /// <summary>The File backstage (SH-07).</summary>
+    public BackstageViewModel Backstage { get; }
 
     /// <summary>The command palette (SH-15).</summary>
     public CommandPaletteViewModel Palette { get; }

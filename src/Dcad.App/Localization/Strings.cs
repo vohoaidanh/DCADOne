@@ -383,5 +383,39 @@ public static class Strings
 
     public static string PaletteEmpty => Get(nameof(PaletteEmpty));
 
+    /// <summary>File backstage (SH-07) Info / New / Recent pages.</summary>
+    public static string BackstageNoProject => Get(nameof(BackstageNoProject));
+
+    public static string BackstageFolder => Get(nameof(BackstageFolder));
+
+    public static string BackstagePages => Get(nameof(BackstagePages));
+
+    public static string BackstageDevices => Get(nameof(BackstageDevices));
+
+    public static string BackstageWires => Get(nameof(BackstageWires));
+
+    public static string BackstageEmptyProject => Get(nameof(BackstageEmptyProject));
+
+    public static string BackstageEmptyProjectHint => Get(nameof(BackstageEmptyProjectHint));
+
+    public static string BackstageFromTemplate => Get(nameof(BackstageFromTemplate));
+
+    public static string BackstageFromTemplateHint => Get(nameof(BackstageFromTemplateHint));
+
+    public static string BackstageNoRecent => Get(nameof(BackstageNoRecent));
+
+    public static string BackstageBack => Get(nameof(BackstageBack));
+
+    /// <summary>Language names as each language writes itself (SH-VIEW-09: English / Tiếng Việt), in every UI language.</summary>
+    public static string LanguageNameEnglish => Get(nameof(LanguageNameEnglish));
+
+    public static string LanguageNameVietnamese => Get(nameof(LanguageNameVietnamese));
+
+    /// <summary>The File tab that opens the backstage (SH-07).</summary>
+    public static string FileTab => Get(nameof(FileTab));
+
+    /// <summary>Command palette (SH-15): group of a registered view (Devices, Wires, plugin views).</summary>
+    public static string PaletteGroupView => Get(nameof(PaletteGroupView));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

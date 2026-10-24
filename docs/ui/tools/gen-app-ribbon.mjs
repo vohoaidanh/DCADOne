@@ -78,6 +78,12 @@ const tabCode = t => {
 };
 const cs = tabs.map(tabCode);
 const ctx = w.SCHEMATIC.ctxTabs.map(tabCode);
+// File backstage (SH-07): items in order, "-" = separator (null in C#).
+const backstage = w.SHELL.backstage.map(b => {
+  if (b === '-') return '        null,';
+  add(key(b.id), b.en, b.vi);
+  return `        new(${q(b.id)}, RibbonItemSize.Large, null, ${q(b.step)}, ${q(b.icon)}, null),`;
+});
 
 const header = `// This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -89,6 +95,8 @@ const header = `// This Source Code Form is subject to the terms of the Mozilla 
 // </auto-generated>
 `;
 const catalog = `${header}
+#nullable enable
+
 namespace Dcad.App.Ribbon;
 
 /// <summary>The Schematic workspace ribbon as specified in docs/ui/schematic/schematic.md (SR-*) and
@@ -105,6 +113,12 @@ ${cs.join('\n')}
     public static IReadOnlyList<RibbonTabDefinition> SchematicContextual { get; } =
     [
 ${ctx.join('\n')}
+    ];
+
+    /// <summary>File backstage navigation (SH-07, SH-FILE-*) in order; null is a separator line.</summary>
+    public static IReadOnlyList<RibbonItemDefinition?> Backstage { get; } =
+    [
+${backstage.join('\n')}
     ];
 }
 `;

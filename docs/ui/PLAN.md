@@ -204,4 +204,5 @@ from `harness.data.js`) is authoritative.
 | U2.A | Built 2026-10-24, owner review: style too plain → U2.B | | |
 | U2.B | Built 2026-10-24 (+ contextual tabs SH-06 and the running tool pressed on the ribbon), waiting for the owner's side-by-side check with shell.html. Owner note: click-select, drag-move and shortcuts are expected in U3.3 (SE-01…SE-06), drag-from-pin wiring in U3.4 (WR-07) | | |
 | U2.4 (part) | Built 2026-10-24: SH-14 on-canvas command input, SH-15 command palette; reviewed with /code-review (9 findings fixed). Rest of U2.4 (SH-17 shortcut table, SH-25 scopes, SH-28 context-menu host) follows | | |
+| U2.2 (part) | Built 2026-10-24: SH-07 File backstage (Info, New, Recent pages; Open, Save, Save as, Settings, Exit; later items disabled), SH-05 KeyTips (Alt, tab letter, item letter; F = File), Theme / Language combos (SH-VIEW-08/09); plugin views open from the palette; reviewed with /code-review (7 findings fixed) | | |
 | U2.1 … U5.0 | Not started | | |

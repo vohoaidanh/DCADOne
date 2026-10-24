@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Resources;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Dcad.App.Localization;
 using Dcad.App.Ribbon;
@@ -159,6 +160,102 @@ public sealed class RibbonTests
 
         Assert.Equal(2, ribbon.VisibleContextTabs.Count);
         Assert.Same(wireTools, ribbon.SelectedTab);
+    }
+
+    [AvaloniaFact]
+    public void KeyTips_AreUniquePerTab_AndNoTabUsesF()
+    {
+        var ribbon = NewViewModel().Ribbon;
+        var tabs = ribbon.Tabs.Concat(ribbon.ContextTabs).ToList();
+
+        Assert.Equal(tabs.Count, tabs.Select(t => t.KeyTip).Distinct().Count());
+        Assert.DoesNotContain(tabs, t => t.KeyTip is "F" or "");
+        foreach (var tab in tabs)
+        {
+            var tips = tab.Groups.SelectMany(g => g.Items).Select(i => i.KeyTip).ToList();
+            Assert.Equal(tips.Count, tips.Distinct().Count());
+        }
+    }
+
+    [AvaloniaFact]
+    public void AltIW_RunsInsertWire_AndEscStepsBack()
+    {
+        var vm = NewViewModel();
+        var ribbon = vm.Ribbon;
+        Assert.Equal("I", ribbon.Tabs.Single(t => t.Id == "insert").KeyTip);
+
+        ribbon.ToggleKeyTips();
+        Assert.True(ribbon.ShowTabKeyTips);
+        Assert.True(ribbon.TypeKeyTip("i"));
+        Assert.Equal("insert", ribbon.SelectedTab!.Id);
+        Assert.True(ribbon.ShowItemKeyTips);
+
+        ribbon.BackKeyTips();
+        Assert.True(ribbon.ShowTabKeyTips);
+        ribbon.TypeKeyTip("I");
+
+        Assert.Equal("W", ribbon.FindItem("SR-INS-05")!.KeyTip);
+        Assert.True(ribbon.TypeKeyTip("W"));
+
+        Assert.Equal(RibbonKeyTipLevel.None, ribbon.KeyTipLevel);
+        Assert.Contains("WIRE", vm.CommandLine.History);
+    }
+
+    [AvaloniaFact]
+    public void AltF_OpensTheBackstage()
+    {
+        var vm = NewViewModel();
+        var window = new Views.MainWindow { DataContext = vm };
+        try
+        {
+            window.Show();
+            vm.Ribbon.ToggleKeyTips();
+
+            vm.Ribbon.TypeKeyTip("F");
+
+            Assert.True(vm.Backstage.IsOpen);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void PressingAltAlone_ThenF_OnTheWindow_OpensTheBackstage()
+    {
+        var vm = NewViewModel();
+        var window = new Views.MainWindow { DataContext = vm };
+        try
+        {
+            window.Show();
+
+            window.KeyPressQwerty(Avalonia.Input.PhysicalKey.AltLeft, Avalonia.Input.RawInputModifiers.Alt);
+            window.KeyReleaseQwerty(Avalonia.Input.PhysicalKey.AltLeft, Avalonia.Input.RawInputModifiers.None);
+            Assert.True(vm.Ribbon.ShowTabKeyTips);
+
+            window.KeyPressQwerty(Avalonia.Input.PhysicalKey.F, Avalonia.Input.RawInputModifiers.None);
+
+            Assert.True(vm.Backstage.IsOpen);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ThemeCombo_ShowsTheCurrentTheme_AndItsOptionsChangeIt()
+    {
+        var vm = NewViewModel();
+        var theme = vm.Ribbon.FindItem("SH-VIEW-08")!;
+        Assert.True(theme.IsAvailable);
+        Assert.Equal(3, theme.Choices.Count);
+
+        theme.Choices.Single(c => c.Label == Localization.Strings.MenuViewThemeDark).Run.Execute(null);
+
+        Assert.Equal(Settings.AppTheme.Dark, vm.Theme);
+        Assert.Equal(Localization.Strings.MenuViewThemeDark, theme.Value);
     }
 
     [AvaloniaFact]

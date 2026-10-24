@@ -27,6 +27,7 @@ public sealed partial class RibbonItemViewModel : ObservableObject
         {
             RibbonAction.Command c => c.Run,
             RibbonAction.Toggle t => new RelayCommand(() => IsChecked = !t.Get()),
+            RibbonAction.Choice => new RelayCommand(() => { }), // enabled: the button opens its options
             _ => Unavailable,
         };
 
@@ -42,6 +43,9 @@ public sealed partial class RibbonItemViewModel : ObservableObject
 
     public RibbonItemDefinition Definition { get; }
 
+    /// <summary>The KeyTip of the item within its tab (Alt, tab letter, then this runs it - SH-05).</summary>
+    public string KeyTip { get; internal set; } = string.Empty;
+
     /// <summary>The typed command a tool item runs (WIRE, SELECT, …), or null.</summary>
     public string? CommandName => (_action as RibbonAction.Command)?.CommandName;
 
@@ -52,8 +56,12 @@ public sealed partial class RibbonItemViewModel : ObservableObject
     /// <summary>Material Symbols icon name (SH-22).</summary>
     public string Icon => Definition.Icon;
 
-    /// <summary>The value shown in a combo's box (e.g. <c>1.5 mm²</c>); null for other items.</summary>
-    public string? Value => Definition.Value;
+    /// <summary>The value shown in a combo's box: the current option of a choice combo, else the spec's sample
+    /// value (e.g. <c>1.5 mm²</c>); null for other items.</summary>
+    public string? Value => _action is RibbonAction.Choice c ? c.Current() : Definition.Value;
+
+    /// <summary>The options a choice combo opens (Theme, Language); empty for other items.</summary>
+    public IReadOnlyList<RibbonChoice> Choices => (_action as RibbonAction.Choice)?.Options ?? [];
 
     public string ToolTip { get; }
 
@@ -90,6 +98,11 @@ public sealed partial class RibbonItemViewModel : ObservableObject
         if (_action is RibbonAction.Toggle t && (propertyName is null || t.PropertyNames.Contains(propertyName)))
         {
             OnPropertyChanged(nameof(IsChecked));
+        }
+
+        if (_action is RibbonAction.Choice c && (propertyName is null || c.PropertyNames.Contains(propertyName)))
+        {
+            OnPropertyChanged(nameof(Value));
         }
     }
 }

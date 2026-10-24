@@ -21,4 +21,8 @@ public abstract record RibbonAction
     /// <summary>An on/off item: <paramref name="Get"/> / <paramref name="Set"/> read and write the state; the
     /// item refreshes when the state source raises PropertyChanged for one of <paramref name="PropertyNames"/>.</summary>
     public sealed record Toggle(IReadOnlyList<string> PropertyNames, Func<bool> Get, Action<bool> Set) : RibbonAction;
+
+    /// <summary>A combo with fixed options (Theme, Language): the box shows <paramref name="Current"/>, clicking opens
+    /// <paramref name="Options"/>; refreshed when the state source changes one of <paramref name="PropertyNames"/>.</summary>
+    public sealed record Choice(IReadOnlyList<string> PropertyNames, Func<string> Current, IReadOnlyList<RibbonChoice> Options) : RibbonAction;
 }

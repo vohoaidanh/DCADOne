@@ -65,6 +65,7 @@ public sealed partial class RibbonViewModel : ObservableObject
 
         SelectedTab = Tabs.Count > 0 ? Tabs[0] : null;
         SetActiveCommand(null);
+        AssignKeyTips();
 
         RibbonTabViewModel CreateTab(RibbonTabDefinition t) => new(
             t.Id,
@@ -131,6 +132,112 @@ public sealed partial class RibbonViewModel : ObservableObject
         foreach (var item in _allItems)
         {
             item.IsActive = item.CommandName is { } name && string.Equals(name, running, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>KeyTip of the File tab (opens the backstage).</summary>
+    public const string FileKeyTip = "F";
+
+    /// <summary>Which KeyTips show (SH-05): none, the tab letters (after Alt), or the selected tab's item letters.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowTabKeyTips), nameof(ShowItemKeyTips))]
+    private RibbonKeyTipLevel _keyTipLevel;
+
+    public bool ShowTabKeyTips => KeyTipLevel == RibbonKeyTipLevel.Tabs;
+
+    public bool ShowItemKeyTips => KeyTipLevel == RibbonKeyTipLevel.Items;
+
+    /// <summary>Alt, then F: the shell opens the File backstage.</summary>
+    public event EventHandler? FileRequested;
+
+    /// <summary>Alt pressed and released alone: show the tab letters, or hide KeyTips when they show.</summary>
+    public void ToggleKeyTips() =>
+        KeyTipLevel = KeyTipLevel == RibbonKeyTipLevel.None ? RibbonKeyTipLevel.Tabs : RibbonKeyTipLevel.None;
+
+    /// <summary>Esc while KeyTips show: from the item letters back to the tab letters, then off.</summary>
+    public void BackKeyTips() =>
+        KeyTipLevel = KeyTipLevel == RibbonKeyTipLevel.Items ? RibbonKeyTipLevel.Tabs : RibbonKeyTipLevel.None;
+
+    /// <summary>
+    /// A letter typed while KeyTips show: at the tab level it selects the tab (F opens File) and shows its item
+    /// letters; at the item level it runs the item and hides KeyTips. Returns false for a letter that matches
+    /// nothing (KeyTips stay).
+    /// </summary>
+    public bool TypeKeyTip(string letter)
+    {
+        ArgumentNullException.ThrowIfNull(letter);
+        if (KeyTipLevel == RibbonKeyTipLevel.Tabs)
+        {
+            if (string.Equals(letter, FileKeyTip, StringComparison.OrdinalIgnoreCase))
+            {
+                KeyTipLevel = RibbonKeyTipLevel.None;
+                FileRequested?.Invoke(this, EventArgs.Empty);
+                return true;
+            }
+
+            var tab = Tabs.Concat(VisibleContextTabs).FirstOrDefault(t => string.Equals(t.KeyTip, letter, StringComparison.OrdinalIgnoreCase));
+            if (tab is null)
+            {
+                return false;
+            }
+
+            SelectedTab = tab;
+            IsCollapsed = false;
+            KeyTipLevel = RibbonKeyTipLevel.Items;
+            return true;
+        }
+
+        if (KeyTipLevel == RibbonKeyTipLevel.Items && SelectedTab is { } selected)
+        {
+            var item = selected.Groups.SelectMany(g => g.Items).FirstOrDefault(i => string.Equals(i.KeyTip, letter, StringComparison.OrdinalIgnoreCase));
+            if (item is null)
+            {
+                return false;
+            }
+
+            KeyTipLevel = RibbonKeyTipLevel.None;
+            if (item.Command.CanExecute(null))
+            {
+                item.Command.Execute(null);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// One letter per tab, unique across tabs and never F (File); one letter per item, unique within its tab.
+    /// Each takes the first free letter of its label (Insert ▸ Wire = I, W), then the label's other letters, then
+    /// a free letter or digit - deterministic, so the same build always shows the same KeyTips.
+    /// </summary>
+    private void AssignKeyTips()
+    {
+        var tabLetters = new HashSet<char> { FileKeyTip[0] };
+        foreach (var tab in Tabs.Concat(ContextTabs))
+        {
+            tab.KeyTip = Pick(tab.Label, tabLetters);
+            var itemLetters = new HashSet<char>();
+            foreach (var item in tab.Groups.SelectMany(g => g.Items))
+            {
+                item.KeyTip = Pick(item.Label, itemLetters);
+            }
+        }
+
+        static string Pick(string label, HashSet<char> used)
+        {
+            var candidates = label.ToUpperInvariant().Where(char.IsAsciiLetterOrDigit)
+                .Concat("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
+            foreach (var c in candidates)
+            {
+                if (used.Add(c))
+                {
+                    return c.ToString();
+                }
+            }
+
+            return string.Empty; // more than 36 items in one tab: the rest have no KeyTip
         }
     }
 

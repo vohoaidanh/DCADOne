@@ -84,6 +84,53 @@
     <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
   </Style>
 
+  <!-- KeyTip badge (spec.css .keytip): dark letter box at the top-left of a tab or item; never takes clicks. -->
+  <Style Selector="Border.keytip">
+    <Setter Property="Background" Value="{DynamicResource ShInkBrush}" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Padding" Value="3,0" />
+    <Setter Property="Margin" Value="4,2,0,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="Border.keytip TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource ShMonoFont}" />
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- File tab (spec.css .rtab.file): accent button at the start of the tab row. -->
+  <Style Selector="Button.filetab">
+    <Setter Property="Background" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="13,3" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="Button.filetab:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.filetab:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShAccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Opacity" Value="0.9" />
+  </Style>
+
+  <!-- Backstage navigation (spec.css .backstage nav): white text on the accent, selected item lighter. -->
+  <Style Selector="Button.bsnav">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Padding" Value="18,7" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.bsnav:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.bsnav.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#29ffffff" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.bsnav:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="#8cffffff" />
+  </Style>
+
   <!-- Contextual tabs (SH-06): purple text, a purple top line when selected. -->
   <Style Selector="Button.rtab.ctx">
     <Setter Property="Foreground" Value="{DynamicResource ShCtxBrush}" />

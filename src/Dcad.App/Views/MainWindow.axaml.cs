@@ -21,6 +21,10 @@ public sealed partial class MainWindow : Window
     private bool _confirmedClose;
     private CadCanvasControl? _lastCanvas;
     private CommandPaletteViewModel? _palette;
+    private BackstageViewModel? _backstage;
+    private RibbonViewModel? _ribbon;
+    private bool _altAlone;
+    private bool _swallowTextInput;
     private Point _pointer;
 
     public MainWindow()
@@ -33,6 +37,24 @@ public sealed partial class MainWindow : Window
         // command; Esc also cancels a running command. Tunnel handlers see the keys before the canvas does.
         AddHandler(TextInputEvent, OnWindowTextInput, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, OnWindowKeyUp, RoutingStrategies.Tunnel);
+
+        // Windows: releasing Alt alone starts the system menu loop (SC_KEYMENU), which swallows the next key, so
+        // Alt, F would never reach the KeyTips. The window has no menu bar (D-04 ribbon), so that loop is dropped.
+        if (OperatingSystem.IsWindows())
+        {
+            Win32Properties.AddWndProcHookCallback(this, SuppressKeyboardMenuLoop);
+        }
+
+        // Any click hides the KeyTips (SH-05), and an Alt+click is not "Alt alone".
+        AddHandler(PointerPressedEvent, (_, _) =>
+        {
+            _altAlone = false;
+            if (ViewModel?.Ribbon is { KeyTipLevel: not RibbonKeyTipLevel.None } ribbon)
+            {
+                ribbon.KeyTipLevel = RibbonKeyTipLevel.None;
+            }
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
         DocumentArea.AddHandler(PointerMovedEvent, OnDocumentPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         // The canvas Esc / a closed palette return the focus to: the last one that had it, however it got it.
@@ -63,6 +85,57 @@ public sealed partial class MainWindow : Window
         {
             _palette.PropertyChanged += OnPaletteChanged;
         }
+
+        if (_backstage is not null)
+        {
+            _backstage.SettingsRequested -= OnBackstageSettings;
+            _backstage.ExitRequested -= OnBackstageExit;
+            _backstage.PropertyChanged -= OnBackstageChanged;
+        }
+
+        _backstage = ViewModel?.Backstage;
+        if (_backstage is not null)
+        {
+            _backstage.SettingsRequested += OnBackstageSettings;
+            _backstage.ExitRequested += OnBackstageExit;
+            _backstage.PropertyChanged += OnBackstageChanged;
+        }
+
+        if (_ribbon is not null)
+        {
+            _ribbon.FileRequested -= OnRibbonFileRequested;
+        }
+
+        _ribbon = ViewModel?.Ribbon;
+        if (_ribbon is not null)
+        {
+            _ribbon.FileRequested += OnRibbonFileRequested;
+        }
+    }
+
+    private void OnRibbonFileRequested(object? sender, EventArgs e) => ViewModel?.Backstage.OpenCommand.Execute(null);
+
+    private void OnBackstageSettings(object? sender, EventArgs e) => OnSettings(sender, new RoutedEventArgs());
+
+    private void OnBackstageExit(object? sender, EventArgs e) => Close();
+
+    /// <summary>The backstage takes the keyboard focus while it shows (so typed letters, Enter and Delete do not
+    /// reach the hidden canvas), and gives it back however it closed (Esc, the back arrow, an action).</summary>
+    private void OnBackstageChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(BackstageViewModel.IsOpen) || _backstage is null)
+        {
+            return;
+        }
+
+        if (_backstage.IsOpen)
+        {
+            Dispatcher.UIThread.Post(() => BackstageBack.Focus());
+        }
+        else
+        {
+            FocusCanvas();
+        }
     }
 
     /// <summary>The canvas that has the keyboard focus, or null (a text box, grid or dialog has it).</summary>
@@ -70,6 +143,13 @@ public sealed partial class MainWindow : Window
 
     private void OnWindowTextInput(object? sender, TextInputEventArgs e)
     {
+        if (_swallowTextInput)
+        {
+            _swallowTextInput = false;
+            e.Handled = true;
+            return;
+        }
+
         if (ViewModel is not { } vm || vm.CommandInput.IsOpen || FocusedCanvas() is null
             || string.IsNullOrEmpty(e.Text) || !StartsCommandText(e.Text[0]))
         {
@@ -85,8 +165,93 @@ public sealed partial class MainWindow : Window
     /// <summary>Letters, digits and the coordinate characters (@ for relative, &lt; for polar, signs) open the input.</summary>
     private static bool StartsCommandText(char c) => char.IsLetterOrDigit(c) || c is '@' or '-' or '.' or ',' or '<';
 
+    private static IntPtr SuppressKeyboardMenuLoop(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const uint WmSysCommand = 0x0112;
+        const int ScKeyMenu = 0xF100;
+
+        // lParam 0 = started from the keyboard (Alt alone); Alt+Space (the window's system menu) has lParam ' '.
+        if (msg == WmSysCommand && (wParam.ToInt64() & 0xFFF0) == ScKeyMenu && lParam == IntPtr.Zero)
+        {
+            handled = true;
+        }
+
+        return IntPtr.Zero;
+    }
+
+    /// <summary>SH-05 KeyTips: Alt pressed and released with no other key in between toggles them.</summary>
+    private void OnWindowKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.LeftAlt or Key.RightAlt && _altAlone && ViewModel is { } vm && !vm.Backstage.IsOpen && !vm.Palette.IsOpen)
+        {
+            vm.Ribbon.ToggleKeyTips();
+            e.Handled = true;
+        }
+
+        _altAlone = false;
+    }
+
+    /// <summary>While KeyTips show, letters pick a tab / an item and Esc steps back; any other key hides them.</summary>
+    private bool HandleKeyTipKey(MainWindowViewModel vm, KeyEventArgs e)
+    {
+        if (vm.Ribbon.KeyTipLevel == RibbonKeyTipLevel.None)
+        {
+            return false;
+        }
+
+        if (e.Key == Key.Escape)
+        {
+            vm.Ribbon.BackKeyTips();
+        }
+        else if (KeyLetter(e.Key) is { } letter)
+        {
+            vm.Ribbon.TypeKeyTip(letter);
+            _swallowTextInput = true; // the same key also arrives as text input: not a command
+        }
+        else
+        {
+            vm.Ribbon.KeyTipLevel = RibbonKeyTipLevel.None;
+            return false;
+        }
+
+        e.Handled = true;
+        return true;
+    }
+
+    private static string? KeyLetter(Key key) => key switch
+    {
+        >= Key.A and <= Key.Z => ((char)('A' + (key - Key.A))).ToString(),
+        >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),
+        _ => null,
+    };
+
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
+        _altAlone = e.Key is Key.LeftAlt or Key.RightAlt;
+        _swallowTextInput = false; // a KeyTip letter whose text input never arrived must not eat the next character
+        if (ViewModel is { } kvm && HandleKeyTipKey(kvm, e))
+        {
+            return;
+        }
+
+        // SH-07: Esc returns from the File backstage, wherever the focus is (the palette over it closes first);
+        // Delete must not delete the selection hidden behind it.
+        if (ViewModel is { Backstage.IsOpen: true } bvm && !bvm.Palette.IsOpen)
+        {
+            if (e.Key == Key.Escape)
+            {
+                bvm.Backstage.CloseCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.Delete)
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (ViewModel is not { } vm || e.KeyModifiers != KeyModifiers.None || FocusedCanvas() is null)
         {
             return;

@@ -205,4 +205,16 @@
   <data name="SR_TXT_04" xml:space="preserve"><value>Xoay</value></data>
   <data name="SR_TXT_05" xml:space="preserve"><value>Đậm</value></data>
   <data name="SR_TXT_06" xml:space="preserve"><value>Khung</value></data>
+  <data name="SH_FILE_01" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="SH_FILE_02" xml:space="preserve"><value>Mới</value></data>
+  <data name="SH_FILE_03" xml:space="preserve"><value>Mở</value></data>
+  <data name="SH_FILE_04" xml:space="preserve"><value>Gần đây</value></data>
+  <data name="SH_FILE_05" xml:space="preserve"><value>Lưu</value></data>
+  <data name="SH_FILE_06" xml:space="preserve"><value>Lưu thành</value></data>
+  <data name="SH_FILE_07" xml:space="preserve"><value>Đóng</value></data>
+  <data name="SH_FILE_08" xml:space="preserve"><value>Nhập</value></data>
+  <data name="SH_FILE_09" xml:space="preserve"><value>Xuất</value></data>
+  <data name="SH_FILE_10" xml:space="preserve"><value>In</value></data>
+  <data name="SH_FILE_11" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="SH_FILE_12" xml:space="preserve"><value>Thoát</value></data>
 </root>

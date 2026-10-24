@@ -30,4 +30,7 @@ public sealed partial class RibbonTabViewModel(
     public IReadOnlyList<string> ContextKinds { get; } = contextKinds ?? [];
 
     public bool IsContextual => ContextKinds.Count > 0;
+
+    /// <summary>The KeyTip letter of the tab (Alt, then this letter selects it - SH-05).</summary>
+    public string KeyTip { get; internal set; } = string.Empty;
 }

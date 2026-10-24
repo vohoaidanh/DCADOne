@@ -193,4 +193,19 @@
   <data name="PaletteGroupCommand" xml:space="preserve"><value>Lệnh</value></data>
   <data name="PalettePlaceholder" xml:space="preserve"><value>Gõ tên lệnh hoặc nút ribbon (en / vi)…</value></data>
   <data name="PaletteEmpty" xml:space="preserve"><value>Không có lệnh phù hợp.</value></data>
+  <data name="BackstageNoProject" xml:space="preserve"><value>Chưa mở dự án nào.</value></data>
+  <data name="BackstageFolder" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="BackstagePages" xml:space="preserve"><value>Trang</value></data>
+  <data name="BackstageDevices" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="BackstageWires" xml:space="preserve"><value>Dây</value></data>
+  <data name="BackstageEmptyProject" xml:space="preserve"><value>Dự án trống</value></data>
+  <data name="BackstageEmptyProjectHint" xml:space="preserve"><value>Chọn thư mục cho dự án mới.</value></data>
+  <data name="BackstageFromTemplate" xml:space="preserve"><value>Từ mẫu</value></data>
+  <data name="BackstageFromTemplateHint" xml:space="preserve"><value>Trình tạo dự án theo mẫu: bước U3.7.</value></data>
+  <data name="BackstageNoRecent" xml:space="preserve"><value>Chưa có dự án gần đây.</value></data>
+  <data name="BackstageBack" xml:space="preserve"><value>Quay lại (Esc)</value></data>
+  <data name="LanguageNameEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="LanguageNameVietnamese" xml:space="preserve"><value>Tiếng Việt</value></data>
+  <data name="FileTab" xml:space="preserve"><value>Tệp</value></data>
+  <data name="PaletteGroupView" xml:space="preserve"><value>Khung xem</value></data>
 </root>

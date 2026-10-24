@@ -193,4 +193,19 @@
   <data name="PaletteGroupCommand" xml:space="preserve"><value>Command</value></data>
   <data name="PalettePlaceholder" xml:space="preserve"><value>Type a command or a ribbon item (en / vi)…</value></data>
   <data name="PaletteEmpty" xml:space="preserve"><value>No matching command.</value></data>
+  <data name="BackstageNoProject" xml:space="preserve"><value>No project is open.</value></data>
+  <data name="BackstageFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="BackstagePages" xml:space="preserve"><value>Pages</value></data>
+  <data name="BackstageDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="BackstageWires" xml:space="preserve"><value>Wires</value></data>
+  <data name="BackstageEmptyProject" xml:space="preserve"><value>Empty project</value></data>
+  <data name="BackstageEmptyProjectHint" xml:space="preserve"><value>Choose a folder for the new project.</value></data>
+  <data name="BackstageFromTemplate" xml:space="preserve"><value>From template</value></data>
+  <data name="BackstageFromTemplateHint" xml:space="preserve"><value>Project wizard with templates: plan step U3.7.</value></data>
+  <data name="BackstageNoRecent" xml:space="preserve"><value>No recent projects.</value></data>
+  <data name="BackstageBack" xml:space="preserve"><value>Back (Esc)</value></data>
+  <data name="LanguageNameEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="LanguageNameVietnamese" xml:space="preserve"><value>Tiếng Việt</value></data>
+  <data name="FileTab" xml:space="preserve"><value>File</value></data>
+  <data name="PaletteGroupView" xml:space="preserve"><value>View</value></data>
 </root>

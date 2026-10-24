@@ -1,0 +1,154 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Dcad.App.Localization;
+using Dcad.App.Ribbon;
+
+namespace Dcad.App.ViewModels;
+
+/// <summary>
+/// The File backstage (SH-07): clicking File covers the window below the title bar with a blue navigation column
+/// and a content pane; Esc returns. Pages: Info (project summary), New, Recent. Actions close the backstage and run
+/// the existing project commands (Open, Save, Save as) or ask the window for Settings / Exit. Items of later plan
+/// steps (Close, Import, Export, Print) are shown disabled with their step.
+/// </summary>
+public sealed partial class BackstageViewModel : ObservableObject
+{
+    public const string InfoPageId = "SH-FILE-01";
+    public const string NewPageId = "SH-FILE-02";
+    public const string RecentPageId = "SH-FILE-04";
+
+    private readonly ProjectSessionViewModel _session;
+
+    [ObservableProperty]
+    private bool _isOpen;
+
+    [ObservableProperty]
+    private BackstageItemViewModel? _selectedPage;
+
+    public BackstageViewModel(ProjectSessionViewModel session)
+    {
+        _session = session;
+        Items = [.. RibbonCatalog.Backstage.Select(CreateItem)];
+        _session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(ProjectSessionViewModel.Store) or nameof(ProjectSessionViewModel.ProjectFolder))
+            {
+                OnPropertyChanged(string.Empty); // the Info page reads the session
+            }
+        };
+    }
+
+    /// <summary>The window shows the Settings dialog (SH-FILE-11).</summary>
+    public event EventHandler? SettingsRequested;
+
+    /// <summary>The window closes, with the unsaved-changes prompt (SH-FILE-12).</summary>
+    public event EventHandler? ExitRequested;
+
+    public IReadOnlyList<BackstageItemViewModel> Items { get; }
+
+    public ProjectSessionViewModel Session => _session;
+
+    public bool IsInfoPage => SelectedPage?.Id == InfoPageId;
+
+    public bool IsNewPage => SelectedPage?.Id == NewPageId;
+
+    public bool IsRecentPage => SelectedPage?.Id == RecentPageId;
+
+    public bool HasProject => _session.Store is not null;
+
+    public string ProjectName => _session.ProjectName;
+
+    public string? ProjectFolder => _session.ProjectFolder;
+
+    public int SheetCount => _session.Store?.Current.Sheets.Count ?? 0;
+
+    public int DeviceCount => _session.Store?.Current.Devices.Count ?? 0;
+
+    public int WireCount => _session.Store?.Current.Wires.Count ?? 0;
+
+    /// <summary>File: opens on Info when a project is open, else on New.</summary>
+    [RelayCommand]
+    private void Open()
+    {
+        SelectedPage = Items.First(i => i.Id == (HasProject ? InfoPageId : NewPageId));
+        OnPropertyChanged(string.Empty);
+        IsOpen = true;
+    }
+
+    /// <summary>Esc or the back arrow.</summary>
+    [RelayCommand]
+    private void Close() => IsOpen = false;
+
+    /// <summary>New ▸ Empty project.</summary>
+    [RelayCommand]
+    private void NewEmptyProject() => Run(_session.NewProjectCommand);
+
+    /// <summary>Recent ▸ a project folder.</summary>
+    [RelayCommand]
+    private void OpenRecent(string folder)
+    {
+        IsOpen = false;
+        _session.OpenRecentCommand.Execute(folder);
+    }
+
+    partial void OnSelectedPageChanged(BackstageItemViewModel? oldValue, BackstageItemViewModel? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsSelected = false;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+        }
+
+        OnPropertyChanged(nameof(IsInfoPage));
+        OnPropertyChanged(nameof(IsNewPage));
+        OnPropertyChanged(nameof(IsRecentPage));
+    }
+
+    private BackstageItemViewModel CreateItem(Ribbon.RibbonItemDefinition? definition)
+    {
+        if (definition is null)
+        {
+            return BackstageItemViewModel.Separator();
+        }
+
+        var id = definition.Id;
+        var label = RibbonStrings.Get(RibbonStrings.ItemKey(id));
+        BackstageItemViewModel? page = null;
+        return id switch
+        {
+            InfoPageId or NewPageId or RecentPageId => page = BackstageItemViewModel.Page(id, label, definition.Icon, new RelayCommand(() => SelectedPage = page)),
+            "SH-FILE-03" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.OpenProjectCommand))),
+            "SH-FILE-05" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.SaveProjectCommand))),
+            "SH-FILE-06" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.SaveProjectAsCommand))),
+            "SH-FILE-11" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(SettingsRequested))),
+            "SH-FILE-12" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(ExitRequested))),
+            _ => BackstageItemViewModel.Later(id, label, definition.Icon,
+                Strings.RibbonNotAvailableYet.Replace("{0}", definition.Step, StringComparison.Ordinal)),
+        };
+    }
+
+    /// <summary>Closes the backstage first, so a dialog the command opens is not hidden behind it.</summary>
+    private void Run(ICommand command)
+    {
+        IsOpen = false;
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+    }
+
+    private void Raise(EventHandler? handler)
+    {
+        IsOpen = false;
+        handler?.Invoke(this, EventArgs.Empty);
+    }
+}

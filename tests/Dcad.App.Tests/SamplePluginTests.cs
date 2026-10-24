@@ -189,6 +189,20 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
+    public void ThePluginsView_OpensFromTheCommandPalette()
+    {
+        // docs/ui SH-15: with the File menu gone, a contributed view is opened from the palette.
+        var (shell, _) = NewShell();
+        shell.Palette.OpenCommand.Execute(null);
+        shell.Palette.Query = "hello view";
+
+        var entry = Assert.Single(shell.Palette.Results);
+        shell.Palette.RunEntryCommand.Execute(entry);
+
+        Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:test.hello-view");
+    }
+
+    [AvaloniaFact]
     public void ThePluginsPanel_BecomesALeftColumnTab()
     {
         // docs/ui SH-26: a Left / Right panel is a navigation tab of the left column; Bottom is an Output tab.
