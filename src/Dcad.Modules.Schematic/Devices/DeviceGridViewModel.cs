@@ -6,22 +6,24 @@ using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Model;
+using Dcad.Sdk.Ui;
 
-namespace Dcad.App.ViewModels;
+namespace Dcad.Modules.Schematic.Devices;
 
 /// <summary>
 /// Device manager grid (M5-T5): a thin adapter over whatever grid control renders <see cref="Rows"/>
 /// (ADR 0008 - ProDataGrid, with an Avalonia DataGrid fallback if ever needed), kept independent of
 /// that control so it is testable without a UI (docs/11-agent-guide.md section 3). A cell edit becomes
 /// an <see cref="UpdateDevice"/> command; a paste becomes one <see cref="Transaction"/> (one undo step,
-/// all or nothing), so undo/redo already works (the M5-T5 "done when").
+/// all or nothing), so undo/redo already works (the M5-T5 "done when"). The Schematic module's Devices table
+/// (SC-DOC-02): one per open tab, following the host's open project and shared selection, released when the tab
+/// closes (<see cref="Dispose"/>); a hidden tab catches up once when shown again (<see cref="IsShown"/>).
 /// </summary>
-public sealed partial class DeviceGridViewModel : ObservableObject
+public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable, IVisibilityAware
 {
     private const int TagColumn = 0;
     private const int DescriptionColumn = 1;
@@ -29,24 +31,52 @@ public sealed partial class DeviceGridViewModel : ObservableObject
     private const int LocationColumn = 3;
     private const int ParentColumn = 4;
 
-    private readonly ProjectSessionViewModel _session;
+    private readonly IUiHost _host;
     // Tags are unique case-insensitively (DocumentValidator), so a parent typed as "k1" finds "K1".
     private readonly Dictionary<string, DeviceId> _idByTag = new(StringComparer.OrdinalIgnoreCase);
-    private readonly SelectionModel? _selection;
     private DocumentStore? _attachedStore;
+    private bool _isShown = true;
+    private bool _stale;
 
-    /// <param name="selection">The shared selection (M5-T9) the grid's row selection publishes to and mirrors.</param>
-    public DeviceGridViewModel(ProjectSessionViewModel session, SelectionModel? selection = null)
+    /// <param name="host">The open project and the shared selection (M5-T9) the grid's row selection publishes to and mirrors.</param>
+    public DeviceGridViewModel(IUiHost host)
     {
-        _session = session;
-        _selection = selection;
-        _session.PropertyChanged += OnSessionPropertyChanged;
-        AttachStore(_session.Store);
-        if (_selection is not null)
+        ArgumentNullException.ThrowIfNull(host);
+        _host = host;
+        _host.StoreChanged += OnStoreChanged;
+        _host.Selection.Changed += OnSharedSelectionChanged;
+        AttachStore(_host.Store);
+        Mirror(_host.Selection.Devices);
+    }
+
+    /// <summary>Whether the table's tab is on screen (<see cref="IVisibilityAware"/>, said by the shell; true without a
+    /// tab). A hidden table does not follow edits; shown again, it catches up and re-mirrors the shared selection.</summary>
+    public bool IsShown
+    {
+        get => _isShown;
+        set
         {
-            _selection.Changed += OnSharedSelectionChanged;
-            Mirror(_selection.Current);
+            _isShown = value;
+            if (!value)
+            {
+                return;
+            }
+
+            if (_stale)
+            {
+                Refresh();
+            }
+
+            // A hidden grid does not mirror (no row scan, no grid control update per click elsewhere): catch up once.
+            Mirror(_host.Selection.Devices);
         }
+    }
+
+    public void Dispose()
+    {
+        _host.StoreChanged -= OnStoreChanged;
+        _host.Selection.Changed -= OnSharedSelectionChanged;
+        AttachStore(null);
     }
 
     /// <summary>The rows selected in the grid: picked by the user (<see cref="SelectRows"/>) or mirrored from another view.</summary>
@@ -60,20 +90,20 @@ public sealed partial class DeviceGridViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(rows);
         SelectedRows = rows.ToList();
-        _selection?.Select(new SelectionSet { Devices = SelectedRows.Select(r => r.Id).ToImmutableHashSet() }, origin: this);
+        _host.Selection.SelectEntities(SelectedRows.Select(r => r.Id), [], origin: this);
     }
 
-    private void OnSharedSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void OnSharedSelectionChanged(object? sender, EventArgs e)
     {
-        if (!ReferenceEquals(e.Origin, this))
+        if (_isShown && !ReferenceEquals(_host.Selection.ChangeOrigin, this))
         {
-            Mirror(e.Selection);
+            Mirror(_host.Selection.Devices);
         }
     }
 
-    private void Mirror(SelectionSet selection)
+    private void Mirror(IReadOnlySet<DeviceId> devices)
     {
-        var rows = Rows.Where(r => selection.Devices.Contains(r.Id)).ToList();
+        var rows = Rows.Where(r => devices.Contains(r.Id)).ToList();
         if (rows.SequenceEqual(SelectedRows))
         {
             return;
@@ -284,13 +314,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject
         return errors;
     }
 
-    private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
-        {
-            AttachStore(_session.Store);
-        }
-    }
+    private void OnStoreChanged(object? sender, EventArgs e) => AttachStore(_host.Store);
 
     private void AttachStore(DocumentStore? store)
     {
@@ -313,9 +337,18 @@ public sealed partial class DeviceGridViewModel : ObservableObject
     /// device - moving a symbol, drawing a wire - leaves them alone.</summary>
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
-        if (!e.Changes.Devices.IsEmpty)
+        if (e.Changes.Devices.IsEmpty)
+        {
+            return;
+        }
+
+        if (_isShown)
         {
             Refresh();
+        }
+        else
+        {
+            _stale = true;
         }
     }
 
@@ -326,6 +359,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject
     /// </summary>
     private void Refresh()
     {
+        _stale = false;
         _idByTag.Clear();
         if (_attachedStore is not { } store)
         {

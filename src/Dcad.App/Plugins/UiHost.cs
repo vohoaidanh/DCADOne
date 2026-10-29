@@ -16,7 +16,7 @@ namespace Dcad.App.Plugins;
 /// The desktop app as seen by UI contributions (M5-T13): the open project of <see cref="ProjectSessionViewModel"/>,
 /// the shared <see cref="SelectionModel"/>, the command line for feedback, and the shell for opening views.
 /// </summary>
-internal sealed class UiHost : IUiHost, IUiSelection
+public sealed class UiHost : IUiHost, IUiSelection
 {
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
@@ -30,12 +30,29 @@ internal sealed class UiHost : IUiHost, IUiSelection
         _report = report;
         _openView = openView;
         session.PropertyChanged += OnSessionPropertyChanged;
-        selection.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        selection.Changed += (_, e) =>
+        {
+            ChangeOrigin = e.Origin;
+            if (Changed is not { } changed)
+            {
+                return;
+            }
+
+            // One subscriber at a time: a nested change made by an earlier subscriber must not relabel the origin the
+            // later subscribers of this change read.
+            foreach (var handler in changed.GetInvocationList().Cast<EventHandler>())
+            {
+                ChangeOrigin = e.Origin;
+                handler(this, EventArgs.Empty);
+            }
+        };
     }
 
     public event EventHandler? StoreChanged;
 
     public event EventHandler? Changed;
+
+    public object? ChangeOrigin { get; private set; }
 
     public DocumentStore? Store => _session.Store;
 
@@ -53,11 +70,13 @@ internal sealed class UiHost : IUiHost, IUiSelection
 
     public void OpenView(string viewId, string? key = null) => _openView(viewId, key);
 
-    public void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires)
+    /// <summary>A pick without a named origin counts as the host's (still never null, so the App's own views, which
+    /// ignore only their own changes, mirror it).</summary>
+    public void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires, object? origin)
     {
         ArgumentNullException.ThrowIfNull(devices);
         ArgumentNullException.ThrowIfNull(wires);
-        _selection.Select(new SelectionSet { Devices = devices.ToImmutableHashSet(), Wires = wires.ToImmutableHashSet() }, origin: this);
+        _selection.Select(new SelectionSet { Devices = devices.ToImmutableHashSet(), Wires = wires.ToImmutableHashSet() }, origin ?? this);
     }
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)

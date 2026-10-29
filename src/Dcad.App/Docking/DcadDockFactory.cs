@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Recycling;
 using Dcad.App.Localization;
+using Dcad.Sdk.Ui;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
@@ -24,6 +25,7 @@ internal sealed class DcadDockFactory : Factory
     public const string PanelPrefix = "Panel:";
 
     private readonly Dictionary<IDockable, object> _createdContent = [];
+    private readonly Dictionary<IVisibilityAware, int> _shownViews = new(ReferenceEqualityComparer.Instance);
     private DocumentDock? _documents;
 
     /// <summary>
@@ -50,6 +52,7 @@ internal sealed class DcadDockFactory : Factory
             if (!_createdContent.TryGetValue(document, out var created))
             {
                 _createdContent[document] = created = content();
+                TrackVisibility(created);
             }
 
             return created;
@@ -61,6 +64,89 @@ internal sealed class DcadDockFactory : Factory
         }
 
         return document;
+    }
+
+    /// <summary>
+    /// The one shown / hidden signal for document tabs (<see cref="IVisibilityAware"/>): Dock keeps only the selected tab
+    /// of a dock in the visual tree, so a tab's content is attached while on screen and detached while another tab is
+    /// selected. The content or its data context hears about it; views need not track it themselves.
+    /// </summary>
+    private void TrackVisibility(object content)
+    {
+        if (content is not Visual visual)
+        {
+            return;
+        }
+
+        IVisibilityAware? Target() => content as IVisibilityAware ?? (content as StyledElement)?.DataContext as IVisibilityAware;
+        var attached = TopLevel.GetTopLevel(visual) is not null;
+        IVisibilityAware? counted = null; // the target this content currently counts as showing
+
+        // Re-evaluated on attach, detach and a DataContext swap: the old target is told it lost this view, the new one
+        // that it gained it.
+        void Update()
+        {
+            var target = attached ? Target() : null;
+            if (ReferenceEquals(target, counted))
+            {
+                return;
+            }
+
+            if (counted is not null)
+            {
+                RemoveView(counted);
+            }
+
+            counted = target;
+            if (target is not null)
+            {
+                AddView(target);
+            }
+        }
+
+        visual.AttachedToVisualTree += (_, _) =>
+        {
+            attached = true;
+            Update();
+        };
+        visual.DetachedFromVisualTree += (_, _) =>
+        {
+            attached = false;
+            Update();
+        };
+        if (content is StyledElement element)
+        {
+            element.DataContextChanged += (_, _) => Update();
+        }
+
+        // Created but not on screen yet (Dock attaches it next, or the tab is in the background): hidden until attached,
+        // unless another tab already shows the same target.
+        if (Target() is { } initial && !_shownViews.ContainsKey(initial))
+        {
+            initial.IsShown = false;
+        }
+
+        Update();
+    }
+
+    /// <summary>Views are counted per target, so one tab hiding a view model another tab still shows never leaves a
+    /// visible view stale.</summary>
+    private void AddView(IVisibilityAware target)
+    {
+        _shownViews[target] = _shownViews.GetValueOrDefault(target) + 1;
+        target.IsShown = true;
+    }
+
+    private void RemoveView(IVisibilityAware target)
+    {
+        if (_shownViews.TryGetValue(target, out var count) && count > 1)
+        {
+            _shownViews[target] = count - 1;
+            return;
+        }
+
+        _shownViews.Remove(target);
+        target.IsShown = false;
     }
 
     /// <summary>

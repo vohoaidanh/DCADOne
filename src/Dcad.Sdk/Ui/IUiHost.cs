@@ -41,6 +41,14 @@ public interface IUiSelection
 
     event EventHandler? Changed;
 
+    /// <summary>Who made the latest change: the <c>origin</c> given to <see cref="SelectEntities(IEnumerable{DeviceId}, IEnumerable{WireId}, object?)"/>
+    /// (null for the host's own changes, e.g. dropping deleted entities). Read it in a <see cref="Changed"/> handler: a
+    /// view that publishes its picks with itself as the origin ignores its own changes and mirrors everyone else's.</summary>
+    object? ChangeOrigin { get; }
+
     /// <summary>Makes these devices and wires the selection in every view.</summary>
-    void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires);
+    void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires) => SelectEntities(devices, wires, origin: null);
+
+    /// <summary>Makes these devices and wires the selection in every view, naming who picked them (see <see cref="ChangeOrigin"/>).</summary>
+    void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires, object? origin);
 }

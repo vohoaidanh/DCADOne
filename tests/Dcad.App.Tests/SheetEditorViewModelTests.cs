@@ -107,20 +107,6 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
-    public void ASheetShownByTwoViews_StaysShown_UntilBothAreGone()
-    {
-        var s = NewSetup();
-        s.Editor.ViewShown();
-        s.Editor.ViewShown(); // e.g. a re-created view attached before the old one detached
-
-        s.Editor.ViewHidden();
-        Assert.True(s.Editor.IsShown);
-
-        s.Editor.ViewHidden();
-        Assert.False(s.Editor.IsShown);
-    }
-
-    [Fact]
     public void AHiddenSheet_NeverReportsASymbolDeletedMeanwhile_AsSelected()
     {
         var s = NewSetup();

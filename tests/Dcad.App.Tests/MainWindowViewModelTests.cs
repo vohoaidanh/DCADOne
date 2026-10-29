@@ -287,7 +287,7 @@ public sealed class MainWindowViewModelTests
         Assert.Single(newDeviceDialogs.Shown);
     }
 
-    [Fact]
+    [AvaloniaFact] // the Devices tab's content is an Avalonia control (a module document since U2.5)
     public async Task CreatingADeviceInTheDialog_ShowsUpInTheDevicesGrid_WithALibraryPart()
     {
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
@@ -300,7 +300,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(dialog.Picker.Select(TestParts.Relay.Id));
         dialog.CreateCommand.Execute(null);
 
-        var row = Assert.Single(viewModel.DeviceGrid.Rows);
+        var row = Assert.Single(viewModel.DeviceGrid().Rows);
         Assert.Equal("K1", row.Tag);
         Assert.True(viewModel.Session.IsDirty);
         Assert.True(viewModel.Session.Store!.Current.LocalParts.ContainsKey(TestParts.Relay.Id));

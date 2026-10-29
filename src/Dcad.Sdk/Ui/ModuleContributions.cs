@@ -58,6 +58,9 @@ public interface IDocumentKind
     /// <see cref="CreateContent"/>. False for a single-instance document (key null).</summary>
     bool IsPerItem { get; }
 
+    /// <summary>Opened when the app starts (the Devices table). Single-instance kinds only.</summary>
+    bool OpenOnStart => false;
+
     /// <summary>Command names of the quick tool strip shown above this kind of document, in order (SH-10).</summary>
     IReadOnlyList<string> ToolStrip { get; }
 
@@ -72,6 +75,21 @@ public interface IDocumentKind
     /// <summary>Creates the tab's content once per open tab; content that is <see cref="IDisposable"/> is disposed when
     /// its tab closes.</summary>
     object CreateContent(IUiHost host, string? key);
+}
+
+/// <summary>
+/// Optional, for the content a document tab shows (the object <see cref="IDocumentKind.CreateContent"/> returns, or that
+/// object's data context): the host says whether the tab is on screen. A hidden tab need not follow every document
+/// change; it can note that it is stale and catch up once when shown again (a schematic page skips its scene rebuilds,
+/// a table its row updates). One signal from the host, so no view has to track this itself.
+/// </summary>
+public interface IVisibilityAware
+{
+    /// <summary>True while the tab is on screen. The host sets it as soon as the content exists (false for a tab in the
+    /// background) and on every change; content used without a host keeps whatever it starts with. Only content that
+    /// is a control (or that control's data context) is told: a plain view model returned as content, shown through a
+    /// data template, is never set.</summary>
+    bool IsShown { get; set; }
 }
 
 /// <summary>A document of some <see cref="IDocumentKind"/>, as listed in the Project tab.</summary>

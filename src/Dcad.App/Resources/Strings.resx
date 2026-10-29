@@ -39,7 +39,6 @@
   <data name="PanelCommandBody" xml:space="preserve"><value>Empty for now.</value></data>
   <data name="DocumentWelcomeTitle" xml:space="preserve"><value>dcad</value></data>
   <data name="DocumentWelcomeBody" xml:space="preserve"><value>Open or create a project to get started (not implemented yet).</value></data>
-  <data name="DocumentDevicesTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Ready</value></data>
   <data name="StatusSaving" xml:space="preserve"><value>Saving...</value></data>
   <data name="ProjectSheetsHeader" xml:space="preserve"><value>Sheets</value></data>
@@ -63,7 +62,6 @@
   <data name="DeviceColumnPart" xml:space="preserve"><value>Part</value></data>
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Location</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Parent</value></data>
-  <data name="DeviceColumnError" xml:space="preserve"><value>Error</value></data>
   <data name="NewDeviceTitle" xml:space="preserve"><value>New Device</value></data>
   <data name="NewDeviceSearchPlaceholder" xml:space="preserve"><value>Search MPN, description, manufacturer...</value></data>
   <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Temporary 2-pin part</value></data>

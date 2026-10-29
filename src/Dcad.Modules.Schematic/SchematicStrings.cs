@@ -31,5 +31,20 @@ public static class SchematicStrings
 
     public static string WireSignal => Get(nameof(WireSignal));
 
+    /// <summary>The Devices table (SC-DOC-02): tab title and column headers.</summary>
+    public static string DevicesTitle => Get(nameof(DevicesTitle));
+
+    public static string DeviceColumnTag => Get(nameof(DeviceColumnTag));
+
+    public static string DeviceColumnDescription => Get(nameof(DeviceColumnDescription));
+
+    public static string DeviceColumnPart => Get(nameof(DeviceColumnPart));
+
+    public static string DeviceColumnLocation => Get(nameof(DeviceColumnLocation));
+
+    public static string DeviceColumnParent => Get(nameof(DeviceColumnParent));
+
+    public static string DeviceColumnError => Get(nameof(DeviceColumnError));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.Core;
 using Dcad.Core.Model;
 
-namespace Dcad.App.ViewModels;
+namespace Dcad.Modules.Schematic.Devices;
 
 /// <summary>
 /// One row of the device manager grid (M5-T5). A cell edit calls back into the owning

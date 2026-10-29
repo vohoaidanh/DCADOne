@@ -6,9 +6,8 @@ using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
-using Dcad.App.ViewModels;
 
-namespace Dcad.App.Views;
+namespace Dcad.Modules.Schematic.Devices;
 
 /// <summary>
 /// Device manager grid (M5-T5). Clipboard paste is handled here rather than through ProDataGrid's
@@ -16,7 +15,7 @@ namespace Dcad.App.Views;
 /// as plain TSV text and hands it to <see cref="DeviceGridViewModel.PasteRows"/>, which is what turns
 /// it into undoable commands.
 /// </summary>
-public sealed partial class DeviceGridView : UserControl
+public sealed partial class DeviceGridView : UserControl, IDisposable
 {
     private DeviceGridViewModel? _viewModel;
     private bool _mirroring;
@@ -49,6 +48,9 @@ public sealed partial class DeviceGridView : UserControl
             }
         };
     }
+
+    /// <summary>Called by the host when the tab closes: releases the view model's subscriptions.</summary>
+    public void Dispose() => (DataContext as IDisposable)?.Dispose();
 
     private void OnSelectionMirrored(object? sender, EventArgs e)
     {

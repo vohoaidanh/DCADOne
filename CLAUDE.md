@@ -94,8 +94,9 @@ Typing `TOKEN args` (e.g. `M 10,20`) forwards `args` straight into the new sessi
 forwards to an active session (accept a default/finish) or, when idle, repeats the last submitted
 command; Up/Down recall prior submissions; `CommandRegistry.Register` rejects (not silently
 overwrites) a name/alias already claimed by another descriptor.
-`ViewModels.DeviceGridViewModel`/`DeviceRowViewModel` (M5-T5) are the device manager grid, added as a
-"Devices" document tab beside Welcome: a thin adapter (ADR 0008) over `ProDataGrid` (added to
+`DeviceGridViewModel`/`DeviceRowViewModel` (M5-T5; since U2.5 in `Dcad.Modules.Schematic.Devices`, document kind
+`schematic.devices`, one view model per open tab over `IUiHost`) are the device manager grid, a "Devices" document
+tab beside Welcome: a thin adapter (ADR 0008) over `ProDataGrid` (added to
 `Directory.Packages.props`/`Dcad.App.csproj` this task; same `Avalonia.Controls.DataGrid`/
 `DataGridTextColumn` API as the deprecated Avalonia DataGrid it forks, confirmed by reflecting the
 package, so ordinary `DataGrid` XAML works unchanged). Every cell edit (Tag/Description/Part/
@@ -197,9 +198,10 @@ Plugins & UI contributions (M5-T13): `Dcad.Sdk.Plugins` (`IDcadPlugin`, `IPlugin
 (`IUiHost`/`IUiSelection`, `ICommandContribution`, `IViewContribution`, `IPanelContribution`,
 `ISettingsPage`, `IPropertyEditorContribution`; content is `object` - an Avalonia control in the app; the
 Sdk stays Avalonia-free). `MainWindowViewModel(..., plugins:)` builds the registry from
-`Plugins.BuiltInUiPlugin` (views `dcad.sheet` per sheet, `dcad.devices` open on start, General settings page =
-autosave minutes + undo limit), `Dcad.Modules.Schematic.SchematicModule` (U2.5, ADR 0016: the `schematic` workspace
-and the document kind `schematic.wires`, read-only `Wires.WireListViewModel`, one per open tab), `BasicDrcPlugin`
+`Plugins.BuiltInUiPlugin` (view `dcad.sheet` per sheet, General settings page = autosave minutes + undo limit),
+`Dcad.Modules.Schematic.SchematicModule` (U2.5, ADR 0016: the `schematic` workspace and the document kinds
+`schematic.devices` (open on start) and `schematic.wires`, one view model per open tab; the shell tells tab content
+or its data context when it is shown or hidden through `IVisibilityAware`), `BasicDrcPlugin`
 (DrcBasic; the DRC panel runs `Plugins.DrcRules`) and the given plugins. Views open via `OpenView(id, key)`
 (dock ids `View:<id>`, sheets `Sheet:<guid>`), View > Views and Tools menus list contributions, panels dock
 beside the built-in pane of their `Placement` (dock id `Panel:<id>`), contributed commands go through

@@ -17,6 +17,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
@@ -27,7 +28,7 @@ namespace Dcad.App.ViewModels;
 /// <see cref="DocumentStore"/> (one undo step each; tools wrap multi-command actions themselves).
 /// UI-independent, so editing scenarios are tested without a window.
 /// </summary>
-public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
+public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable, IVisibilityAware
 {
     private const double DefaultZoom = 2;
 
@@ -43,7 +44,6 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Point2 _lastPointer;
     private PendingSecondWire? _pendingSecondWire;
     private bool _isShown = true;
-    private int _views;
     private bool _sceneStale;
 
     [ObservableProperty]
@@ -623,8 +623,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private ToolContext NewContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = Scene, State = State };
 
     /// <summary>
-    /// Whether a view shows this sheet now (true for an editor without a view; a <c>SheetView</c> reports itself through
-    /// <see cref="ViewShown"/>/<see cref="ViewHidden"/>). A hidden
+    /// Whether the sheet's tab is on screen (<see cref="IVisibilityAware"/>: the shell says so; true for an editor
+    /// without a tab). A hidden
     /// sheet does not rebuild its scene on every document change - cross-references make any change a possible change
     /// of every sheet, so filtering by the change set is not safe - it marks the scene stale and rebuilds when shown
     /// again or when a command needs its scene. With ten open sheets an edit then builds one scene, not ten.
@@ -644,23 +644,6 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             {
                 EnsureScene();
             }
-        }
-    }
-
-    /// <summary>A view started showing this editor. Views are counted, so one view going away while another still shows
-    /// the sheet (a re-created or preview view) never leaves a visible sheet with a stale scene.</summary>
-    public void ViewShown()
-    {
-        _views++;
-        IsShown = true;
-    }
-
-    /// <summary>A view that <see cref="ViewShown"/> reported stopped showing this editor.</summary>
-    public void ViewHidden()
-    {
-        if (_views > 0 && --_views == 0)
-        {
-            IsShown = false;
         }
     }
 

@@ -18,7 +18,7 @@ public sealed record WireRow(WireId Id, string Number, string From, string To, s
 /// number lock is M6-T1; single wires are edited in the Properties panel. Follows the host's open project; one per open
 /// tab, released (<see cref="Dispose"/>) when the tab closes.
 /// </summary>
-public sealed class WireListViewModel : IDisposable
+public sealed class WireListViewModel : IDisposable, IVisibilityAware
 {
     private readonly IUiHost _host;
     private DocumentStore? _attachedStore;
@@ -35,7 +35,7 @@ public sealed class WireListViewModel : IDisposable
 
     public ObservableCollection<WireRow> Rows { get; } = [];
 
-    /// <summary>Whether a view shows the table now (set by <see cref="WireListView"/>; true without a view). A hidden table
+    /// <summary>Whether the table's tab is on screen (<see cref="IVisibilityAware"/>, said by the shell; true without a tab). A hidden table
     /// does not follow edits; it catches up once when shown again.</summary>
     public bool IsShown
     {

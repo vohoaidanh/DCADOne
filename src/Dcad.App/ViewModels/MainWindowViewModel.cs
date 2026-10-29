@@ -144,7 +144,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         };
 
         CommandLine = new CommandLineViewModel(Session, this);
-        DeviceGrid = new DeviceGridViewModel(Session, Selection);
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
@@ -152,7 +151,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
-            new BuiltInUiPlugin(id => _editors.GetValueOrDefault(id), DeviceGrid, _settingsStore),
+            new BuiltInUiPlugin(id => _editors.GetValueOrDefault(id), _settingsStore),
             new BasicDrcPlugin(),
             .. plugins ?? [],
         ]);
@@ -210,7 +209,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         _documentTypes =
         [
             .. Plugins.Views.Select(v => new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent)),
-            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, OpenOnStart: false, k.CreateContent)),
+            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent)),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -481,8 +480,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     public ProjectSessionViewModel Session { get; }
 
     public CommandLineViewModel CommandLine { get; }
-
-    public DeviceGridViewModel DeviceGrid { get; }
 
     public ProjectTreeViewModel ProjectTree { get; }
 

@@ -12,4 +12,11 @@
   <data name="WireCsa" xml:space="preserve"><value>CSA (mm²)</value></data>
   <data name="WireColor" xml:space="preserve"><value>Color</value></data>
   <data name="WireSignal" xml:space="preserve"><value>Signal</value></data>
+  <data name="DevicesTitle" xml:space="preserve"><value>Devices</value></data>
+  <data name="DeviceColumnTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="DeviceColumnDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="DeviceColumnPart" xml:space="preserve"><value>Part</value></data>
+  <data name="DeviceColumnLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="DeviceColumnParent" xml:space="preserve"><value>Parent</value></data>
+  <data name="DeviceColumnError" xml:space="preserve"><value>Error</value></data>
 </root>

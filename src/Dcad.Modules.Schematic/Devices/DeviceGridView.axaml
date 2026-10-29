@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.Modules.Schematic.Devices"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Devices.DeviceGridView"
+             x:DataType="vm:DeviceGridViewModel">
+  <DockPanel Margin="4">
+    <TextBlock DockPanel.Dock="Top"
+               Text="{Binding LastError}"
+               IsVisible="{Binding LastError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               Foreground="Red"
+               Margin="0,0,0,4" />
+    <DataGrid x:Name="Grid"
+              ItemsSource="{Binding Rows}"
+              AutoGenerateColumns="False"
+              CanUserSortColumns="True"
+              CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.DeviceColumnTag}" Binding="{Binding Tag, Mode=TwoWay}" Width="100" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.DeviceColumnDescription}" Binding="{Binding Description, Mode=TwoWay}" Width="200" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.DeviceColumnPart}" Binding="{Binding Part, Mode=TwoWay}" Width="160" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.DeviceColumnLocation}" Binding="{Binding Location, Mode=TwoWay}" Width="100" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.DeviceColumnParent}" Binding="{Binding Parent, Mode=TwoWay}" Width="100" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.DeviceColumnError}" Binding="{Binding Error, Mode=OneWay}" IsReadOnly="True" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

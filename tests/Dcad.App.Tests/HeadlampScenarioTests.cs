@@ -99,8 +99,8 @@ public sealed class HeadlampScenarioTests
         await NewDevice("X10", BuiltInParts.InlineConnector.Value, "Inline front/dash", 2);
 
         // Parents, through the device grid's Parent column.
-        shell.DeviceGrid.Rows.Single(r => r.Tag == "F1").Parent = "A1";
-        shell.DeviceGrid.Rows.Single(r => r.Tag == "K1").Parent = "A1";
+        shell.DeviceGrid().Rows.Single(r => r.Tag == "F1").Parent = "A1";
+        shell.DeviceGrid().Rows.Single(r => r.Tag == "K1").Parent = "A1";
 
         // Two sheets.
         shell.CommandLine.Invoke("NEWSHEET");

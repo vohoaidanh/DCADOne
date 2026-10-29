@@ -4,6 +4,7 @@
 
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.ViewModels;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Wires;
 
 namespace Dcad.App.Ribbon;
@@ -60,7 +61,7 @@ internal static class RibbonBindings
 
             // Devices
             ["SR-DEV-01"] = showProperties,
-            ["SR-DEV-08"] = Do(() => vm.OpenView("dcad.devices")),
+            ["SR-DEV-08"] = Do(() => vm.OpenView(DevicesDocumentKind.KindId)),
             ["SR-DEV-09"] = Do(() => vm.OpenView(WiresDocumentKind.KindId)),
 
             // Check

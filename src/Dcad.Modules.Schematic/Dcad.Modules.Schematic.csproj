@@ -8,6 +8,7 @@
   <ItemGroup>
     <!-- The module's views (ADR 0016: a module may bring its own Avalonia UI, like a plugin). -->
     <PackageReference Include="Avalonia" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="ProDataGrid" />
   </ItemGroup>
   <ItemGroup>

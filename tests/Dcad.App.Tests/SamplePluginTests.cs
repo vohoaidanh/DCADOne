@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -13,6 +14,7 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Wires;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Plugins;
@@ -282,11 +284,11 @@ public sealed class SamplePluginTests
         var (shell, _) = NewShell();
 
         Assert.Equal(
-            ["dcad.sheet", "dcad.devices", "test.hello-view"],
+            ["dcad.sheet", "test.hello-view"],
             shell.Plugins.Views.Select(v => v.Id));
         Assert.Equal(BasicDrcRules.All.Count, shell.Plugins.DrcRules.Count);
-        Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:dcad.devices"); // open on start
-        Assert.Contains(shell.Plugins.DocumentKinds, k => k.Id == WiresDocumentKind.KindId); // moved to the Schematic module (U2.5)
+        Assert.IsType<DeviceGridView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + DevicesDocumentKind.KindId))); // open on start
+        Assert.Equal([DevicesDocumentKind.KindId, WiresDocumentKind.KindId], shell.Plugins.DocumentKinds.Select(k => k.Id)); // moved to the Schematic module (U2.5)
         shell.OpenView(WiresDocumentKind.KindId);
         Assert.IsType<WireListView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + WiresDocumentKind.KindId)));
     }
@@ -346,7 +348,7 @@ public sealed class SamplePluginTests
             window.Show();
             shell.OpenView(view.Id);
             Dispatcher.UIThread.RunJobs();
-            shell.OpenView("dcad.devices"); // another tab, then back
+            shell.OpenView(DevicesDocumentKind.KindId); // another tab, then back
             Dispatcher.UIThread.RunJobs();
             shell.OpenView(view.Id);
             Dispatcher.UIThread.RunJobs();
@@ -363,6 +365,38 @@ public sealed class SamplePluginTests
 
             Assert.True(view.LastContent!.IsDisposed);
             Assert.False(shell.ControlRecycling.TryGetValue(tab, out _)); // and drops it on close
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void TheShell_TellsADocumentTab_WhenItIsShownOrHidden()
+    {
+        var (shell, _) = NewShell();
+        var window = new MainWindow { DataContext = shell };
+        try
+        {
+            window.Show();
+            shell.OpenView(DevicesDocumentKind.KindId);
+            Dispatcher.UIThread.RunJobs();
+            var devices = shell.DeviceGrid();
+            Assert.True(devices.IsShown);
+
+            shell.OpenView(WiresDocumentKind.KindId);
+            Dispatcher.UIThread.RunJobs();
+            var wires = (WireListViewModel)((StyledElement)Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + WiresDocumentKind.KindId))).DataContext!;
+
+            Assert.True(wires.IsShown);
+            Assert.False(devices.IsShown); // behind the Wires tab
+
+            shell.OpenView(DevicesDocumentKind.KindId);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(devices.IsShown);
+            Assert.False(wires.IsShown);
         }
         finally
         {

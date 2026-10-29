@@ -88,8 +88,6 @@ public static class Strings
 
     public static string DocumentWelcomeBody => Get(nameof(DocumentWelcomeBody));
 
-    public static string DocumentDevicesTitle => Get(nameof(DocumentDevicesTitle));
-
     public static string StatusReady => Get(nameof(StatusReady));
 
     public static string StatusSaving => Get(nameof(StatusSaving));
@@ -135,8 +133,6 @@ public static class Strings
     public static string DeviceColumnLocation => Get(nameof(DeviceColumnLocation));
 
     public static string DeviceColumnParent => Get(nameof(DeviceColumnParent));
-
-    public static string DeviceColumnError => Get(nameof(DeviceColumnError));
 
     public static string NewDeviceTitle => Get(nameof(NewDeviceTitle));
 

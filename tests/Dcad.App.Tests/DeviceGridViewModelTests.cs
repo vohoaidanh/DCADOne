@@ -9,6 +9,7 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 
 namespace Dcad.App.Tests;
 
@@ -55,7 +56,7 @@ public sealed class DeviceGridViewModelTests
     [Fact]
     public void NoOpenProject_RowsAreEmpty()
     {
-        var grid = new DeviceGridViewModel(NewSession());
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(NewSession()));
 
         Assert.Empty(grid.Rows);
     }
@@ -66,10 +67,48 @@ public sealed class DeviceGridViewModelTests
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("K2", TestParts.Relay.Id), NewDevice("E1", TestParts.Lamp.Id));
 
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
 
         Assert.Equal(["E1", "K2"], grid.Rows.Select(r => r.Tag));
         Assert.Equal(TestParts.Lamp.Id.Value, grid.Rows[0].Part);
+    }
+
+    [Fact]
+    public void AHiddenGrid_CatchesUpWhenShown_AndMirrorsTheSelectionMadeMeanwhile()
+    {
+        var session = NewSession();
+        session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
+        var selection = new Dcad.App.Selection.SelectionModel();
+        using var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session, selection));
+        grid.IsShown = false;
+
+        var k1 = NewDevice("K1", TestParts.Relay.Id);
+        session.Store!.Execute(new AddDevice(k1));
+        selection.Select(new Dcad.App.Selection.SelectionSet { Devices = [k1.Id] }, origin: "canvas");
+
+        Assert.Single(grid.Rows); // hidden: not followed yet, so the new device cannot be selected yet
+        Assert.Empty(grid.SelectedRows);
+
+        grid.IsShown = true;
+
+        Assert.Equal(["E1", "K1"], grid.Rows.Select(r => r.Tag));
+        Assert.Equal("K1", Assert.Single(grid.SelectedRows).Tag);
+    }
+
+    [Fact]
+    public void AClosedGrid_StopsFollowingTheProjectAndTheSelection()
+    {
+        var session = NewSession();
+        session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
+        var selection = new Dcad.App.Selection.SelectionModel();
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session, selection));
+
+        grid.Dispose();
+        session.Store!.Execute(new AddDevice(NewDevice("K1", TestParts.Relay.Id)));
+        selection.Select(new Dcad.App.Selection.SelectionSet { Devices = [.. session.Store.Current.Devices.Keys] }, origin: "canvas");
+
+        Assert.Empty(grid.Rows);
+        Assert.Empty(grid.SelectedRows);
     }
 
     [Fact]
@@ -77,7 +116,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var row = Assert.Single(grid.Rows);
 
         row.Description = "Left headlamp";
@@ -99,7 +138,7 @@ public sealed class DeviceGridViewModelTests
             HarnessConnectors = Dcad.Core.Collections.ValueDictionary<string, HarnessConnector>.Empty.Add("X1", new HarnessConnector { PortId = "X1", Tag = "E1.X1" }),
         };
         session.Store = NewStoreWithDevices(device);
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
 
         grid.Rows[0].Tag = "E7";
         Assert.Equal("E7.X1", session.Store!.Current.Devices[device.Id].HarnessConnectors["X1"].Tag);
@@ -116,7 +155,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var row = Assert.Single(grid.Rows);
 
         row.Tag = "E2";
@@ -130,7 +169,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var row = Assert.Single(grid.Rows);
 
         row.Part = TestParts.Relay.Id.Value;
@@ -144,7 +183,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var row = Assert.Single(grid.Rows);
 
         row.Part = "not-a-part-id";
@@ -159,7 +198,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id, location: "FR"));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var row = Assert.Single(grid.Rows);
 
         row.Location = "";
@@ -173,7 +212,7 @@ public sealed class DeviceGridViewModelTests
         var session = NewSession();
         var relay = NewDevice("K2", TestParts.Relay.Id);
         session.Store = NewStoreWithDevices(relay, NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var lampRow = grid.Rows.Single(r => r.Tag == "E1");
 
         lampRow.Parent = "K2";
@@ -188,7 +227,7 @@ public sealed class DeviceGridViewModelTests
         var session = NewSession();
         var relay = NewDevice("K2", TestParts.Relay.Id);
         session.Store = NewStoreWithDevices(relay, NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
 
         grid.Rows.Single(r => r.Tag == "E1").Parent = "k2";
 
@@ -200,7 +239,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var row = Assert.Single(grid.Rows);
 
         row.Parent = "NOSUCHTAG";
@@ -214,7 +253,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var row = Assert.Single(grid.Rows);
 
         row.Parent = "E1";
@@ -228,7 +267,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         grid.Rows.Single().Description = "Left headlamp";
 
         session.Store!.Undo();
@@ -241,7 +280,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("E2", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
 
         var errors = grid.PasteRows(0, "F1\tLeft headlamp\t\t\t\nF2\tRight headlamp\t\t\t\n");
 
@@ -256,7 +295,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
 
         var errors = grid.PasteRows(0, "F1\tOnly row\nF2\tIgnored, no such row\n");
 
@@ -269,7 +308,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("E2", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var before = session.Store!.Current;
 
         var errors = grid.PasteRows(0, "F1\t\tnot-a-part-id\t\t\nF2\tValid on its own\t\t\t\n");
@@ -286,7 +325,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("E2", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var before = session.Store!.Current;
 
         grid.PasteRows(0, "F1\tLeft\t\tFR\t\nF2\tRight\t\tFR\t\n");
@@ -302,7 +341,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
 
         var errors = grid.PasteRows(0, "   \tFrom Excel\t  \t\t\n");
 
@@ -319,7 +358,7 @@ public sealed class DeviceGridViewModelTests
         var session = NewSession();
         var relay = NewDevice("K2", TestParts.Relay.Id);
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), relay);
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
 
         var errors = grid.PasteRows(0, "\t\t\t\tK2\n");
 
@@ -332,7 +371,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("K2", TestParts.Relay.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var rowsBefore = grid.Rows.ToList();
 
         rowsBefore[0].Description = "Left headlamp";
@@ -346,7 +385,7 @@ public sealed class DeviceGridViewModelTests
     {
         var session = NewSession();
         session.Store = NewStoreWithDevices(NewDevice("E1", TestParts.Lamp.Id), NewDevice("K2", TestParts.Relay.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var lampRow = grid.Rows[0];
 
         lampRow.Tag = "Z9";
@@ -361,7 +400,7 @@ public sealed class DeviceGridViewModelTests
         var session = NewSession();
         var lamp = NewDevice("E1", TestParts.Lamp.Id);
         session.Store = NewStoreWithDevices(lamp, NewDevice("K2", TestParts.Relay.Id));
-        var grid = new DeviceGridViewModel(session);
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
         var relayRow = grid.Rows[1];
 
         session.Store!.Execute(new DeleteDevice(lamp.Id));
