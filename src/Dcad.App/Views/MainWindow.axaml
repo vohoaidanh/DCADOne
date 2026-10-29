@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Dcad.App.ViewModels"
+        xmlns:rc="using:Avalonia.Controls.Recycling"
         xmlns:dc="using:Dock.Avalonia.Controls"
         xmlns:loc="using:Dcad.App.Localization"
         xmlns:conv="using:Avalonia.Data.Converters"
@@ -250,7 +251,7 @@
 
       <!-- Documents + toast (SH-16). -->
       <Panel Grid.Column="1" x:Name="DocumentArea">
-        <dc:DockControl Layout="{Binding Layout}" />
+        <dc:DockControl Layout="{Binding Layout}" rc:ControlRecyclingDataTemplate.ControlRecycling="{Binding ControlRecycling}" />
         <!-- SH-14 on-canvas command input: follows the cursor; the prompt of a running command shows here too. -->
         <Canvas IsHitTestVisible="False">
           <Border x:Name="CommandBox" MinWidth="200" MaxWidth="360"

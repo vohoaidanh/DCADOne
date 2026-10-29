@@ -4,6 +4,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Recycling;
 using Dcad.App.Localization;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
@@ -22,10 +23,18 @@ internal sealed class DcadDockFactory : Factory
     /// <summary>Id prefix of a contributed panel (now a left-column or Output tab).</summary>
     public const string PanelPrefix = "Panel:";
 
-    private readonly Dictionary<IDockable, List<object>> _createdContent = [];
+    private readonly Dictionary<IDockable, object> _createdContent = [];
     private DocumentDock? _documents;
 
-    /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told otherwise, activates it.</summary>
+    /// <summary>
+    /// Keeps each document tab's control while the tab is open (Dock's control recycling, bound on the window's
+    /// <c>DockControl</c>): when Dock rebuilds a tab - floating it, re-docking it - it reuses the same control, detached
+    /// from its old place, instead of asking for new content. Entries are removed when their tab closes.
+    /// </summary>
+    public ControlRecycling ControlRecycling { get; } = new();
+
+    /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told
+    /// otherwise, activates it. The content is created once per open tab (the Sdk contract), however often Dock asks.</summary>
     public IDockable AddViewDocument(string id, string title, Func<object> content, bool activate = true)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -38,13 +47,11 @@ internal sealed class DcadDockFactory : Factory
         };
         document.Content = (Func<IServiceProvider, object>)(_ =>
         {
-            var created = content();
-            if (!_createdContent.TryGetValue(document, out var list))
+            if (!_createdContent.TryGetValue(document, out var created))
             {
-                _createdContent[document] = list = [];
+                _createdContent[document] = created = content();
             }
 
-            list.Add(created);
             return created;
         });
         AddDockable(documents, document);
@@ -64,12 +71,10 @@ internal sealed class DcadDockFactory : Factory
     public void ReleaseContent(IDockable document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (_createdContent.Remove(document, out var created))
+        ControlRecycling.Remove(document);
+        if (_createdContent.Remove(document, out var created) && created is IDisposable disposable)
         {
-            foreach (var disposable in created.OfType<IDisposable>())
-            {
-                disposable.Dispose();
-            }
+            disposable.Dispose();
         }
     }
 

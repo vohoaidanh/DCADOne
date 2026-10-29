@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Localization;
@@ -81,7 +82,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     public TimeSpan AutosaveInterval { get; }
 
     /// <summary>Completes when every queued save/autosave has been written.</summary>
-    public Task WaitForWritesAsync() => _lastWrite;
+    public Task WaitForWritesAsync() => AfterAsync(_lastWrite);
 
     private void OnAutosaveTimer()
     {
@@ -114,18 +115,41 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         return write;
     }
 
+    [SuppressMessage("Design", "CA1031", Justification = "Fault barrier: a failed write is reported, never left to poison the write queue.")]
     private async Task<bool> AutosaveAfterAsync(Task previous, string folder, ProjectDocument document)
     {
-        await previous;
+        await AfterAsync(previous);
         try
         {
             await Task.Run(() => _autosave.Write(folder, document));
             return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
             LastError = $"Autosave failed: {ex.Message}";
+            if (ReferenceEquals(_lastAutosaved, document))
+            {
+                _lastAutosaved = null; // not written: the next timer tick tries this state again
+            }
+
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Waits for the previous queued write. Writes report their own failures and complete normally, so this normally
+    /// just waits; it also swallows a failure, so no write, now or added later, can stop every following save, autosave
+    /// and the wait on close (a faulted queue would otherwise rethrow its old exception forever).
+    /// </summary>
+    [SuppressMessage("Design", "CA1031", Justification = "The previous write already reported its failure.")]
+    private static async Task AfterAsync(Task previous)
+    {
+        try
+        {
+            await previous;
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
         }
     }
 
@@ -306,7 +330,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     /// </summary>
     public async Task<bool> ResolveUnsavedChangesAsync()
     {
-        await _lastWrite;
+        await AfterAsync(_lastWrite);
         if (!IsDirty)
         {
             DiscardAutosave(); // a stale one (e.g. changes undone back to the saved state)
@@ -402,9 +426,10 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         return write;
     }
 
+    [SuppressMessage("Design", "CA1031", Justification = "Fault barrier: a failed write is reported, never left to poison the write queue.")]
     private async Task<bool> WriteAfterAsync(Task previous, string folder, ProjectDocument document, bool replace, Action onSaved)
     {
-        await previous;
+        await AfterAsync(previous);
         IsSaving = true;
         try
         {
@@ -431,8 +456,10 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             return false;
         }
         // Same reasoning as OpenFolderAsync: a locked/read-only/unreachable folder is an expected
-        // user-facing failure, and this runs from fire-and-forget async commands.
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        // user-facing failure, and this runs from fire-and-forget async commands. Anything unexpected (e.g. the
+        // serializer's invariant guard) is reported the same way, and the project stays unsaved. The message is shown
+        // as is: the shell's save-failed toast adds its own localized prefix.
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
             LastError = ex.Message;
             return false;

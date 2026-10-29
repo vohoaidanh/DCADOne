@@ -22,6 +22,8 @@ public sealed class WireListViewModel : IDisposable
 {
     private readonly IUiHost _host;
     private DocumentStore? _attachedStore;
+    private bool _isShown = true;
+    private bool _stale;
 
     public WireListViewModel(IUiHost host)
     {
@@ -32,6 +34,21 @@ public sealed class WireListViewModel : IDisposable
     }
 
     public ObservableCollection<WireRow> Rows { get; } = [];
+
+    /// <summary>Whether a view shows the table now (set by <see cref="WireListView"/>; true without a view). A hidden table
+    /// does not follow edits; it catches up once when shown again.</summary>
+    public bool IsShown
+    {
+        get => _isShown;
+        set
+        {
+            _isShown = value;
+            if (value && _stale)
+            {
+                Refresh();
+            }
+        }
+    }
 
     public void Dispose()
     {
@@ -57,12 +74,30 @@ public sealed class WireListViewModel : IDisposable
         Refresh();
     }
 
-    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => Refresh();
+    /// <summary>Rows show wires and their ends' device tags, so only wire and device changes matter; while hidden they
+    /// are only noted.</summary>
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        if (e.Changes.Wires.IsEmpty && e.Changes.Devices.IsEmpty)
+        {
+            return;
+        }
+
+        if (_isShown)
+        {
+            Refresh();
+        }
+        else
+        {
+            _stale = true;
+        }
+    }
 
     /// <summary>Reconciles <see cref="Rows"/> in place (unchanged rows keep their instance, so the grid keeps its
     /// selection and scroll position across edits), like the Devices grid does.</summary>
     private void Refresh()
     {
+        _stale = false;
         if (_attachedStore?.Current is not { } document)
         {
             Rows.Clear();

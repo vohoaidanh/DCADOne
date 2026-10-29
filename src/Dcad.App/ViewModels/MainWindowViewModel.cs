@@ -257,6 +257,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     public IRootDock Layout { get; }
 
+    /// <summary>The document tabs' control cache (see <see cref="DcadDockFactory.ControlRecycling"/>), bound on the window's DockControl.</summary>
+    public Avalonia.Controls.Recycling.ControlRecycling ControlRecycling => _factory.ControlRecycling;
+
     /// <summary>The Schematic ribbon (docs/ui plan step U2.A); replaces the M5 menu bar except File.</summary>
     public RibbonViewModel Ribbon { get; }
 

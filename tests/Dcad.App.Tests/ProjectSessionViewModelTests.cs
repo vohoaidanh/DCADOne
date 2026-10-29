@@ -6,6 +6,8 @@ using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 using Dcad.IO.Project;
@@ -67,6 +69,35 @@ public sealed class ProjectSessionViewModelTests
         document = ProjectDocument.Create(name, DateTimeOffset.UtcNow);
         new ProjectStorage().Save(folder, document);
         return folder;
+    }
+
+    [Fact]
+    public async Task AnUnexpectedSaveFailure_IsReported_AndLaterSavesStillRun()
+    {
+        // A failure that is not an IO error (here the serializer's invariant guard: an orphan topology) must not poison
+        // the queue of writes: later saves and autosaves still run, and closing the app can still await the queue.
+        var folder = NewTempFolder();
+        var orphan = TopologyId.New();
+        var broken = ProjectDocument.Create("Broken", DateTimeOffset.UtcNow) with
+        {
+            Topologies = ValueDictionary<TopologyId, Topology>.Empty.Add(orphan, new Topology { Id = orphan }),
+        };
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), NewSettingsStore())
+        {
+            Store = new DocumentStore(broken, new CommandContext(TestParts.Catalog)),
+            ProjectFolder = folder,
+        };
+
+        await session.SaveProjectCommand.ExecuteAsync(null);
+        Assert.NotNull(session.LastError);
+        Assert.False(session.IsSaving);
+
+        session.Store = new DocumentStore(ProjectDocument.Create("Fixed", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        await session.SaveProjectCommand.ExecuteAsync(null);
+        await session.WaitForWritesAsync();
+
+        Assert.Equal("Fixed", ProjectStorage.Load(folder).Document.Meta.Name);
+        await session.ResolveUnsavedChangesAsync(); // awaits the queue: must not rethrow the old failure
     }
 
     [Fact]

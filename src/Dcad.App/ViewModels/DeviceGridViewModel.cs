@@ -309,7 +309,15 @@ public sealed partial class DeviceGridViewModel : ObservableObject
         Refresh();
     }
 
-    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => Refresh();
+    /// <summary>Rows show device fields only (tag, description, part, location, parent tag), so an edit that changes no
+    /// device - moving a symbol, drawing a wire - leaves them alone.</summary>
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        if (!e.Changes.Devices.IsEmpty)
+        {
+            Refresh();
+        }
+    }
 
     /// <summary>
     /// Reconciles <see cref="Rows"/> with the document in place: an existing row object is updated

@@ -354,10 +354,15 @@ public sealed class SamplePluginTests
             Assert.Equal(1, view.Created);
 
             var tab = Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + view.Id);
+            Assert.Same(Content(tab), Content(tab)); // asked again (Dock rebuilding the tab): the same content
+            Assert.Equal(1, view.Created);
+            Assert.True(shell.ControlRecycling.TryGetValue(tab, out _)); // Dock keeps the tab's control while it is open
+
             ((IDock)tab.Owner!).Factory!.CloseDockable(tab);
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(view.LastContent!.IsDisposed);
+            Assert.False(shell.ControlRecycling.TryGetValue(tab, out _)); // and drops it on close
         }
         finally
         {

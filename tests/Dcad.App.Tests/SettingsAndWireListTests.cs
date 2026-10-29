@@ -90,6 +90,28 @@ public sealed class SettingsAndWireListTests
         Assert.Equal(0, host.StoreChangedListeners);
     }
 
+    [Fact]
+    public void WireList_WhileHidden_CatchesUpOnlyWhenShown_AndIgnoresUnrelatedEdits()
+    {
+        var (e1, e2) = (DeviceId.New(), DeviceId.New());
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddWire(new Wire { Id = WireId.New(), Number = "1", A = new PinRef(e1, "X1", "1"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 0.5, Color = "RD" }));
+        using var list = new WireListViewModel(new TestHost { Store = store });
+        var row = Assert.Single(list.Rows);
+
+        store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A4LandscapeId }));
+        Assert.Same(row, Assert.Single(list.Rows)); // a sheet is not shown in the table
+
+        list.IsShown = false;
+        store.Execute(new RenameDeviceTag(e1, "K1"));
+        Assert.Equal("E1.X1.1", list.Rows[0].From); // hidden: not followed yet
+
+        list.IsShown = true;
+        Assert.Equal("K1.X1.1", list.Rows[0].From); // a device rename changes the wire's end
+    }
+
     /// <summary>The host as a module sees it: the open project and its change notification.</summary>
     private sealed class TestHost : IUiHost
     {
