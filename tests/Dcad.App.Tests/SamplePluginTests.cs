@@ -13,6 +13,7 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Wires;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Plugins;
 using Dcad.Sdk.Ui;
@@ -281,12 +282,13 @@ public sealed class SamplePluginTests
         var (shell, _) = NewShell();
 
         Assert.Equal(
-            ["dcad.sheet", "dcad.devices", "dcad.wires", "test.hello-view"],
+            ["dcad.sheet", "dcad.devices", "test.hello-view"],
             shell.Plugins.Views.Select(v => v.Id));
         Assert.Equal(BasicDrcRules.All.Count, shell.Plugins.DrcRules.Count);
         Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:dcad.devices"); // open on start
-        shell.OpenView("dcad.wires");
-        Assert.IsType<WireListView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:dcad.wires")));
+        Assert.Contains(shell.Plugins.DocumentKinds, k => k.Id == WiresDocumentKind.KindId); // moved to the Schematic module (U2.5)
+        shell.OpenView(WiresDocumentKind.KindId);
+        Assert.IsType<WireListView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + WiresDocumentKind.KindId)));
     }
 
     [AvaloniaFact]

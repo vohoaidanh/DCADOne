@@ -14,18 +14,16 @@ namespace Dcad.App.Plugins;
 
 /// <summary>
 /// The app's own views and settings, registered through the same UI contribution interfaces a plugin uses
-/// (docs/15-extensibility.md section 2, dogfooding): the sheet view (one tab per sheet), the Devices grid, the
-/// wire list, and the General settings page.
+/// (docs/15-extensibility.md section 2, dogfooding): the sheet view (one tab per sheet), the Devices grid and the
+/// General settings page. (The Wires table is the Schematic module's document kind <c>schematic.wires</c>.)
 /// </summary>
 internal sealed class BuiltInUiPlugin(
     Func<SheetId, SheetEditorViewModel?> sheetEditor,
     DeviceGridViewModel deviceGrid,
-    WireListViewModel wireList,
     AppSettingsStore settingsStore) : IDcadPlugin
 {
     public const string SheetViewId = "dcad.sheet";
     public const string DevicesViewId = "dcad.devices";
-    public const string WiresViewId = "dcad.wires";
 
     public string Id => "dcad.ui";
 
@@ -37,7 +35,6 @@ internal sealed class BuiltInUiPlugin(
                 ? new SheetView { DataContext = editor }
                 : throw new ArgumentException($"No open sheet '{key}'.", nameof(key))));
         registry.Views.Add(new View(DevicesViewId, Strings.DocumentDevicesTitle, isPerItem: false, openOnStart: true, (_, _) => new DeviceGridView { DataContext = deviceGrid }));
-        registry.Views.Add(new View(WiresViewId, Strings.DocumentWiresTitle, isPerItem: false, openOnStart: false, (_, _) => new WireListView { DataContext = wireList }));
         registry.SettingsPages.Add(new SettingsPage("dcad.general", Strings.SettingsGeneralTitle, () => new GeneralSettingsView { DataContext = new GeneralSettingsViewModel(settingsStore) }));
     }
 

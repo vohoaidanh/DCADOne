@@ -197,8 +197,9 @@ Plugins & UI contributions (M5-T13): `Dcad.Sdk.Plugins` (`IDcadPlugin`, `IPlugin
 (`IUiHost`/`IUiSelection`, `ICommandContribution`, `IViewContribution`, `IPanelContribution`,
 `ISettingsPage`, `IPropertyEditorContribution`; content is `object` - an Avalonia control in the app; the
 Sdk stays Avalonia-free). `MainWindowViewModel(..., plugins:)` builds the registry from
-`Plugins.BuiltInUiPlugin` (views `dcad.sheet` per sheet, `dcad.devices` open on start, `dcad.wires`
-read-only `WireListViewModel`, General settings page = autosave minutes + undo limit), `BasicDrcPlugin`
+`Plugins.BuiltInUiPlugin` (views `dcad.sheet` per sheet, `dcad.devices` open on start, General settings page =
+autosave minutes + undo limit), `Dcad.Modules.Schematic.SchematicModule` (U2.5, ADR 0016: the `schematic` workspace
+and the document kind `schematic.wires`, read-only `Wires.WireListViewModel`, one per open tab), `BasicDrcPlugin`
 (DrcBasic; the DRC panel runs `Plugins.DrcRules`) and the given plugins. Views open via `OpenView(id, key)`
 (dock ids `View:<id>`, sheets `Sheet:<guid>`), View > Views and Tools menus list contributions, panels dock
 beside the built-in pane of their `Placement` (dock id `Panel:<id>`), contributed commands go through

@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:w="using:Dcad.Modules.Schematic.Wires"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Wires.WireListView"
+             x:DataType="w:WireListViewModel">
+  <DataGrid Margin="4"
+            ItemsSource="{Binding Rows}"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            CanUserSortColumns="True"
+            CanUserResizeColumns="True">
+    <DataGrid.Columns>
+      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireNumber}" Binding="{Binding Number}" Width="80" />
+      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireFrom}" Binding="{Binding From}" Width="140" />
+      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireTo}" Binding="{Binding To}" Width="140" />
+      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireCsa}" Binding="{Binding Csa}" Width="90" />
+      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireColor}" Binding="{Binding Color}" Width="80" />
+      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireSignal}" Binding="{Binding Signal}" Width="*" />
+    </DataGrid.Columns>
+  </DataGrid>
+</UserControl>

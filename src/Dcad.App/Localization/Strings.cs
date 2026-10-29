@@ -258,8 +258,6 @@ public static class Strings
 
     public static string ViewSheetTitle => Get(nameof(ViewSheetTitle));
 
-    public static string DocumentWiresTitle => Get(nameof(DocumentWiresTitle));
-
     public static string SettingsTitle => Get(nameof(SettingsTitle));
 
     public static string SettingsGeneralTitle => Get(nameof(SettingsGeneralTitle));
@@ -471,8 +469,8 @@ public static class Strings
     /// <summary>Shown when a new project would land in a folder that became a project after the Replace check.</summary>
     public static string ProjectExistsError => Get(nameof(ProjectExistsError));
 
-    /// <summary>A plugin panel whose content failed to load; {0} panel title, {1} the error.</summary>
-    public static string PluginPanelFailed => Get(nameof(PluginPanelFailed));
+    /// <summary>A module or plugin panel / document tab whose content failed to load; {0} its title, {1} the error.</summary>
+    public static string ContributionFailed => Get(nameof(ContributionFailed));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -5,4 +5,11 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="WorkspaceTitle" xml:space="preserve"><value>Sơ đồ</value></data>
+  <data name="WiresTitle" xml:space="preserve"><value>Dây</value></data>
+  <data name="WireNumber" xml:space="preserve"><value>Số dây</value></data>
+  <data name="WireFrom" xml:space="preserve"><value>Từ</value></data>
+  <data name="WireTo" xml:space="preserve"><value>Đến</value></data>
+  <data name="WireCsa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
+  <data name="WireColor" xml:space="preserve"><value>Màu</value></data>
+  <data name="WireSignal" xml:space="preserve"><value>Tín hiệu</value></data>
 </root>

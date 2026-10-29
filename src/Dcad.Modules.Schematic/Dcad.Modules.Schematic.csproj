@@ -3,7 +3,13 @@
        contracts, like a plugin; never references Dcad.App (architecture test). -->
   <PropertyGroup>
     <SatelliteResourceLanguages>vi</SatelliteResourceLanguages>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The module's views (ADR 0016: a module may bring its own Avalonia UI, like a plugin). -->
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="ProDataGrid" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
     <ProjectReference Include="../Dcad.Engine/Dcad.Engine.csproj" />

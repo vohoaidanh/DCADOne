@@ -92,7 +92,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     [ObservableProperty]
     private string? _languageChangeNotice;
 
-    private static readonly System.Text.CompositeFormat PluginPanelFailedFormat = System.Text.CompositeFormat.Parse(Strings.PluginPanelFailed);
+    private static readonly System.Text.CompositeFormat ContributionFailedFormat = System.Text.CompositeFormat.Parse(Strings.ContributionFailed);
+
+    private readonly IReadOnlyList<DocumentType> _documentTypes;
 
     public MainWindowViewModel()
         : this(new AppSettingsStore(), new AvaloniaProjectDialogService(), new AvaloniaNewDeviceDialogService(), BundledLibrary.Load())
@@ -143,7 +145,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
         CommandLine = new CommandLineViewModel(Session, this);
         DeviceGrid = new DeviceGridViewModel(Session, Selection);
-        WireList = new WireListViewModel(Session);
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
@@ -151,7 +152,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
-            new BuiltInUiPlugin(id => _editors.GetValueOrDefault(id), DeviceGrid, WireList, _settingsStore),
+            new BuiltInUiPlugin(id => _editors.GetValueOrDefault(id), DeviceGrid, _settingsStore),
             new BasicDrcPlugin(),
             .. plugins ?? [],
         ]);
@@ -162,7 +163,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         // the quick tool strip; the dock only holds the document tabs. Plugin panels become left-column tabs
         // (Left / Right placement) or Output tabs (Bottom).
         PanelTabViewModel PluginTab(Dcad.Sdk.Ui.IPanelContribution p) =>
-            new(DcadDockFactory.PanelPrefix + p.Id, p.Title, "widgets", () => PluginPanelContent(p));
+            new(DcadDockFactory.PanelPrefix + p.Id, p.Title, "widgets", () => ContentOrError(p.Title, () => p.CreateContent(_host)));
         NavTabs =
         [
             new PanelTabViewModel("project", Strings.NavTabProject, "folder_open", ProjectTree),
@@ -204,13 +205,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
-        ViewMenuItems = [.. Plugins.Views.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
+        // Views (M5-T13) and module document kinds (ADR 0016) open the same way; built-ins move from the first to the
+        // second through U2.5, after which IViewContribution goes.
+        _documentTypes =
+        [
+            .. Plugins.Views.Select(v => new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent)),
+            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, OpenOnStart: false, k.CreateContent)),
+        ];
+        ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
         // only report "Unknown command".
         var visibleCommands = CommandLine.Registry.VisibleCommands.Select(d => d.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         ToolsMenuItems = [.. Plugins.Commands.Where(c => c.MenuHeader is not null && visibleCommands.Contains(c.Name))
             .Select(c => new ContributionMenuItem(c.MenuHeader!, c.Name))];
-        foreach (var view in Plugins.Views.Where(v => v.OpenOnStart && !v.IsPerItem))
+        foreach (var view in _documentTypes.Where(v => v.OpenOnStart && !v.IsPerItem))
         {
             OpenView(view.Id, key: null, activate: false);
         }
@@ -479,8 +487,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     public DrcPanelViewModel Drc { get; }
 
-    public WireListViewModel WireList { get; }
-
     /// <summary>Every registered contribution: the built-in UI, the basic DRC and the plugins passed in (M5-T13).</summary>
     public PluginRegistry Plugins { get; }
 
@@ -490,7 +496,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     /// <summary>The workspace selector (SH-04): the registered workspaces (ADR 0016), in order.</summary>
     public IReadOnlyList<WorkspaceItem> Workspaces { get; }
 
-    /// <summary>View menu: the single-instance registered views (Devices, Wires, plugin views).</summary>
+    /// <summary>View menu: the single-instance registered views (Devices, plugin views), then the single-instance module
+    /// document kinds (Wires).</summary>
     public IReadOnlyList<ContributionMenuItem> ViewMenuItems { get; }
 
     /// <summary>Tools menu: registered commands that asked for a menu item.</summary>
@@ -504,7 +511,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private void OpenView(string viewId, string? key, bool activate)
     {
         ArgumentNullException.ThrowIfNull(viewId);
-        if (Plugins.Views.FirstOrDefault(v => v.Id == viewId) is not { } view)
+        if (_documentTypes.FirstOrDefault(v => v.Id == viewId) is not { } view)
         {
             CommandLine.Report($"No view '{viewId}'.");
             return;
@@ -537,8 +544,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             return;
         }
 
-        _factory.AddViewDocument(dockId, view.Title, () => view.CreateContent(_host, key), activate);
+        _factory.AddViewDocument(dockId, view.Title, () => ContentOrError(view.Title, () => view.Create(_host, key)), activate);
     }
+
+    /// <summary>A kind of document tab the shell can open: a registered view or a module's document kind.</summary>
+    private sealed record DocumentType(string Id, string Title, bool IsPerItem, bool OpenOnStart, Func<Dcad.Sdk.Ui.IUiHost, string?, object> Create);
 
     [RelayCommand]
     private void OpenViewFromMenu(string viewId) => OpenView(viewId);
@@ -807,20 +817,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
     }
 
-    /// <summary>A plugin panel's content, created when its tab is first shown. A panel that fails to build (a plugin bug)
-    /// shows the error in its tab and in Output instead of breaking the shell: one broken plugin never takes the app down.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around third-party plugin UI.")]
-    private object PluginPanelContent(Dcad.Sdk.Ui.IPanelContribution panel)
+    /// <summary>The content of a panel or document tab supplied by a module or plugin, created when the tab is first
+    /// shown. Content that fails to build (a module or plugin bug) shows the error in its tab and in Output instead of
+    /// breaking the shell: one broken contribution never takes the app down.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin UI.")]
+    private object ContentOrError(string title, Func<object> create)
     {
         try
         {
-            return panel.CreateContent(_host);
+            return create();
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            var message = string.Format(System.Globalization.CultureInfo.CurrentCulture, PluginPanelFailedFormat, panel.Title, ex.Message);
+            var message = string.Format(System.Globalization.CultureInfo.CurrentCulture, ContributionFailedFormat, title, ex.Message);
             CommandLine.Report(message);
-            return new PlaceholderViewModel(panel.Title, message);
+            return new PlaceholderViewModel(title, message);
         }
     }
 

@@ -52,6 +52,18 @@ public sealed class ModuleContractsTests
     }
 
     [Fact]
+    public void Build_RejectsAViewWithTheIdOfADocumentKind()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
+        [
+            new Module(r => AddWorkspace(r, "schematic")),
+            new Module(r => r.Views.Add(new ViewContribution("schematic.page")), "second"),
+        ]));
+
+        Assert.Contains("view or document kind 'schematic.page'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Build_RejectsAWorkspaceListingAnUnknownDocumentKind()
     {
         var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
@@ -232,6 +244,17 @@ public sealed class ModuleContractsTests
             [.. document.Sheets.Values.Select(s => new DocumentEntry(s.Id.ToString(), s.Title))];
 
         public object CreateContent(IUiHost host, string? key) => key ?? string.Empty;
+    }
+
+    private sealed record ViewContribution(string Id) : IViewContribution
+    {
+        public string Title => Id;
+
+        public bool IsPerItem => false;
+
+        public bool OpenOnStart => false;
+
+        public object CreateContent(IUiHost host, string? key) => string.Empty;
     }
 
     private sealed record NavigationTab(string Id, string Workspace) : INavigationTabContribution

@@ -148,7 +148,6 @@
   <data name="RecoveryDiscard" xml:space="preserve"><value>Discard</value></data>
   <data name="RecoveryLater" xml:space="preserve"><value>Later</value></data>
   <data name="ViewSheetTitle" xml:space="preserve"><value>Sheet</value></data>
-  <data name="DocumentWiresTitle" xml:space="preserve"><value>Wires</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
   <data name="SettingsGeneralTitle" xml:space="preserve"><value>General</value></data>
   <data name="SettingsClose" xml:space="preserve"><value>Close</value></data>
@@ -233,5 +232,5 @@
   <data name="ReplaceProjectReplace" xml:space="preserve"><value>Replace</value></data>
   <data name="ReplaceProjectCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ProjectExistsError" xml:space="preserve"><value>This folder already contains a dcad project; nothing was written. Choose another folder.</value></data>
-  <data name="PluginPanelFailed" xml:space="preserve"><value>The panel "{0}" could not be opened: {1}</value></data>
+  <data name="ContributionFailed" xml:space="preserve"><value>"{0}" could not be opened: {1}</value></data>
 </root>

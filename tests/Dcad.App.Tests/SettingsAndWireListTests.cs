@@ -10,10 +10,12 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Wires;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
 
-/// <summary>M5-T13's built-in registrations: the General settings page and the Wires view.</summary>
+/// <summary>M5-T13's General settings page, and the Wires table (now the Schematic module's document kind, U2.5).</summary>
 public sealed class SettingsAndWireListTests
 {
     private sealed class NoDialogs : IProjectDialogService
@@ -52,14 +54,65 @@ public sealed class SettingsAndWireListTests
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
         store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }));
-        var session = new ProjectSessionViewModel(new NoDialogs(), NewSettings()) { Store = store };
-        var list = new WireListViewModel(session);
+        var host = new TestHost { Store = store };
+        using var list = new WireListViewModel(host);
         Assert.Empty(list.Rows);
 
         store.Execute(new AddWire(new Wire { Id = WireId.New(), Number = "10", A = new PinRef(e1, "X1", "1"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 0.75, Color = "RD" }));
+        var ten = Assert.Single(list.Rows);
         store.Execute(new AddWire(new Wire { Id = WireId.New(), Number = "2", A = new PinRef(e1, "X1", "2"), B = new PinRef(e2, "X1", "2"), CsaMm2 = 0.5, Color = "BK", SignalName = "GND" }));
 
         Assert.Equal(["2", "10"], list.Rows.Select(r => r.Number));
+        Assert.Same(ten, list.Rows[1]); // reconciled in place: an unchanged row keeps its instance (grid selection)
         Assert.Equal(("E1.X1.2", "E2.X1.2", "0.5", "BK", "GND"), (list.Rows[0].From, list.Rows[0].To, list.Rows[0].Csa, list.Rows[0].Color, list.Rows[0].Signal));
+    }
+
+    [Fact]
+    public void WireList_FollowsTheOpenProject_AndStopsListeningWhenDisposed()
+    {
+        var first = new DocumentStore(ProjectDocument.Create("A", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var second = new DocumentStore(ProjectDocument.Create("B", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var (e1, e2) = (DeviceId.New(), DeviceId.New());
+        second.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
+        second.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }));
+        second.Execute(new AddWire(new Wire { Id = WireId.New(), Number = "1", A = new PinRef(e1, "X1", "1"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 0.5, Color = "RD" }));
+        var host = new TestHost { Store = first };
+        var list = new WireListViewModel(host);
+
+        host.Open(second);
+        Assert.Single(list.Rows);
+
+        list.Dispose();
+        host.Open(second); // a closed tab's list no longer follows the project or its edits
+        second.Undo();
+
+        Assert.Empty(list.Rows);
+        Assert.Equal(0, host.StoreChangedListeners);
+    }
+
+    /// <summary>The host as a module sees it: the open project and its change notification.</summary>
+    private sealed class TestHost : IUiHost
+    {
+        public event EventHandler? StoreChanged;
+
+        public DocumentStore? Store { get; set; }
+
+        public int StoreChangedListeners => StoreChanged?.GetInvocationList().Length ?? 0;
+
+        public IUiSelection Selection => throw new NotSupportedException();
+
+        public void Open(DocumentStore store)
+        {
+            Store = store;
+            StoreChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void Report(string message)
+        {
+        }
+
+        public void OpenView(string viewId, string? key = null)
+        {
+        }
     }
 }

@@ -16,5 +16,20 @@ public static class SchematicStrings
     /// <summary>Workspace selector (SH-04).</summary>
     public static string WorkspaceTitle => Get(nameof(WorkspaceTitle));
 
+    /// <summary>The Wires table (SC-DOC-03): tab title and column headers.</summary>
+    public static string WiresTitle => Get(nameof(WiresTitle));
+
+    public static string WireNumber => Get(nameof(WireNumber));
+
+    public static string WireFrom => Get(nameof(WireFrom));
+
+    public static string WireTo => Get(nameof(WireTo));
+
+    public static string WireCsa => Get(nameof(WireCsa));
+
+    public static string WireColor => Get(nameof(WireColor));
+
+    public static string WireSignal => Get(nameof(WireSignal));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

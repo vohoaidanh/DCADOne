@@ -103,6 +103,9 @@ public sealed class PluginRegistry : IPluginRegistry
         RequireUnique("property editor", registry.PropertyEditors.Select(p => p.Id));
         RequireUnique("workspace", registry.Workspaces.Select(w => w.Id));
         RequireUnique("document kind", registry.DocumentKinds.Select(d => d.Id));
+        // Views and document kinds open through one id space (the host's View menu and OpenView), so neither may shadow
+        // the other.
+        RequireUnique("view or document kind", registry.Views.Select(v => v.Id).Concat(registry.DocumentKinds.Select(d => d.Id)));
         RequireUnique("navigation tab", registry.NavigationTabs.Select(n => n.Id));
         RequireUnique("view kind", registry.Representations.Select(r => r.ViewKind));
         RequireUnique("entity kind", registry.EntityKinds.Select(e => e.Kind));
