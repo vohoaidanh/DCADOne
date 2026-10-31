@@ -209,6 +209,9 @@ beside the built-in pane of their `Placement` (dock id `Panel:<id>`), contribute
 `CommandLineViewModel.RegisterContributions` (`ICommandContribution.CreateSession`: by default the
 `PromptedCommandSession` = optional `Prompt` then `Execute`; a multi-step command returns its own session;
 `IUiHost.ActiveCommand`/`ActiveCommandChanged` say which command waits for input, `IUiHost.Ask` asks on a
-command's behalf - WIRE's second-wire question),
+command's behalf - WIRE's second-wire question; `IUiHost.ActiveDocument` (`DocumentRef(Kind, Key)`, the last document
+tab activated, null for Welcome; the shell's `ActiveSheet` follows it, so a table tab leaves no active sheet),
+`CloseView`, `DrawingModes` (grid/snap/ortho from the status bar); a tab's title follows its content's or data
+context's `IDocumentTitle`; every host event is raised per handler behind a fault barrier),
 property editors appear under the Properties sections, Edit > Settings shows every page.
 `SamplePluginTests` is the done-when: a test-only plugin adds a view, panel, command, page, editor.

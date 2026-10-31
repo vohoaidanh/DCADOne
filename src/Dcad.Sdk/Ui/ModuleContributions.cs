@@ -92,6 +92,17 @@ public interface IVisibilityAware
     bool IsShown { get; set; }
 }
 
+/// <summary>
+/// Optional, for the content a document tab shows (or its data context), like <see cref="IVisibilityAware"/>: the tab's
+/// title follows <see cref="Title"/> (a page renamed or renumbered). Without it the tab keeps the title it opened with.
+/// </summary>
+public interface IDocumentTitle
+{
+    string Title { get; }
+
+    event EventHandler? TitleChanged;
+}
+
 /// <summary>A document of some <see cref="IDocumentKind"/>, as listed in the Project tab.</summary>
 public sealed record DocumentEntry(string? Key, string Title);
 

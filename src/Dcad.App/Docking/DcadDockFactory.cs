@@ -24,7 +24,8 @@ internal sealed class DcadDockFactory : Factory
     /// <summary>Id prefix of a contributed panel (now a left-column or Output tab).</summary>
     public const string PanelPrefix = "Panel:";
 
-    private readonly Dictionary<IDockable, (object Content, Action? StopTracking)> _createdContent = [];
+    // Per open tab: its content once created, and what stops the shell tracking it (title, shown / hidden).
+    private readonly Dictionary<IDockable, (object? Content, Action? StopTracking)> _createdContent = [];
     private readonly Dictionary<IVisibilityAware, int> _shownViews = new(ReferenceEqualityComparer.Instance);
     private DocumentDock? _documents;
 
@@ -36,8 +37,10 @@ internal sealed class DcadDockFactory : Factory
     public ControlRecycling ControlRecycling { get; } = new();
 
     /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told
-    /// otherwise, activates it. The content is created once per open tab (the Sdk contract), however often Dock asks.</summary>
-    public IDockable AddViewDocument(string id, string title, Func<object> content, bool activate = true)
+    /// otherwise, activates it. The content is created once per open tab (the Sdk contract), however often Dock asks.
+    /// The title follows <paramref name="titleSource"/> from now on when given (a tab still in the background is renamed
+    /// too), else the content's own <see cref="IDocumentTitle"/> once it exists.</summary>
+    public IDockable AddViewDocument(string id, string title, Func<object> content, bool activate = true, IDocumentTitle? titleSource = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         var documents = _documents ?? throw new InvalidOperationException("CreateLayout must run first.");
@@ -47,15 +50,21 @@ internal sealed class DcadDockFactory : Factory
             Title = title,
             CanClose = true,
         };
+        if (titleSource is not null)
+        {
+            _createdContent[document] = (null, TrackTitle(document, titleSource));
+        }
+
         document.Content = (Func<IServiceProvider, object>)(_ =>
         {
-            if (!_createdContent.TryGetValue(document, out var created))
+            _createdContent.TryGetValue(document, out var created);
+            if (created.Content is not { } made)
             {
-                var made = content();
-                _createdContent[document] = created = (made, TrackVisibility(made));
+                made = content();
+                _createdContent[document] = (made, TrackVisibility(made) + (created.StopTracking ?? TrackTitle(document, made)));
             }
 
-            return created.Content;
+            return made;
         });
         AddDockable(documents, document);
         if (activate)
@@ -64,6 +73,46 @@ internal sealed class DcadDockFactory : Factory
         }
 
         return document;
+    }
+
+    /// <summary>The tab's title follows its content's <see cref="IDocumentTitle"/> (the content, or its data context when
+    /// created), until the tab closes.</summary>
+    private static Action? TrackTitle(Document document, object content)
+    {
+        if (content is IDocumentTitle own)
+        {
+            return Follow(own);
+        }
+
+        if (content is not StyledElement element)
+        {
+            return null;
+        }
+
+        // The data context may arrive (or change) after the content is created: follow whichever it is.
+        var stop = element.DataContext is IDocumentTitle first ? Follow(first) : null;
+
+        void OnDataContextChanged(object? sender, EventArgs e)
+        {
+            stop?.Invoke();
+            stop = element.DataContext is IDocumentTitle next ? Follow(next) : null;
+        }
+
+        element.DataContextChanged += OnDataContextChanged;
+        return () =>
+        {
+            element.DataContextChanged -= OnDataContextChanged;
+            stop?.Invoke();
+        };
+
+        Action Follow(IDocumentTitle source)
+        {
+            void OnTitleChanged(object? sender, EventArgs e) => document.Title = source.Title;
+
+            document.Title = source.Title;
+            source.TitleChanged += OnTitleChanged;
+            return () => source.TitleChanged -= OnTitleChanged;
+        }
     }
 
     /// <summary>
@@ -192,9 +241,6 @@ internal sealed class DcadDockFactory : Factory
             disposable.Dispose();
         }
     }
-
-    /// <summary>The open document tab with this dock id, or null.</summary>
-    public IDockable? FindDocument(string id) => _documents?.VisibleDockables?.FirstOrDefault(d => d.Id == id);
 
     public void Activate(IDockable document)
     {

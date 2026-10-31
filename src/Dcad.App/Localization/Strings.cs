@@ -471,5 +471,7 @@ public static class Strings
     /// <summary>A command that threw and was ended by the command line's fault barrier; {0} its name, {1} the error.</summary>
     public static string CommandFailed => Get(nameof(CommandFailed));
 
+    public static string HostEventHandlerFailed => Get(nameof(HostEventHandlerFailed));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

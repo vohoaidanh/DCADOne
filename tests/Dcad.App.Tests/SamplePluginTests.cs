@@ -583,6 +583,26 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
+    public void ATabsTitle_FollowsItsContentsDataContext_EvenOneSetLater()
+    {
+        var view = new LateTitleView();
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new ViewPlugin(view)]);
+        shell.OpenView(view.Id);
+        var tab = Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + view.Id);
+        var content = (TextBlock)Content(tab);
+        Assert.Equal("Late view", tab.Title);
+
+        var title = new TitleSource { Title = "Page 7" };
+        content.DataContext = title;
+        Assert.Equal("Page 7", tab.Title);
+
+        title.Rename("Page 8");
+        Assert.Equal("Page 8", tab.Title);
+    }
+
+    [AvaloniaFact]
     public void TheShell_TellsADocumentTab_WhenItIsShownOrHidden()
     {
         var (shell, _) = NewShell();
@@ -640,6 +660,32 @@ public sealed class SamplePluginTests
             Created++;
             return LastContent = new DisposableContent();
         }
+    }
+
+    private sealed class TitleSource : IDocumentTitle
+    {
+        public event EventHandler? TitleChanged;
+
+        public required string Title { get; set; }
+
+        public void Rename(string title)
+        {
+            Title = title;
+            TitleChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private sealed class LateTitleView : IViewContribution
+    {
+        public string Id => "test.late-title";
+
+        public string Title => "Late view";
+
+        public bool IsPerItem => false;
+
+        public bool OpenOnStart => false;
+
+        public object CreateContent(IUiHost host, string? key) => new TextBlock { Text = "Late" };
     }
 
     private sealed class VisibilityProbe : IVisibilityAware

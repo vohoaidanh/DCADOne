@@ -123,7 +123,27 @@ public sealed class SettingsAndWireListTests
             remove { }
         }
 
+        public event EventHandler? ActiveDocumentChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? DrawingModesChanged
+        {
+            add { }
+            remove { }
+        }
+
         public string? ActiveCommand => null;
+
+        public DocumentRef? ActiveDocument => null;
+
+        public DrawingModes DrawingModes => default;
+
+        public void CloseView(string viewId, string? key = null)
+        {
+        }
 
         public DocumentStore? Store { get; set; }
 

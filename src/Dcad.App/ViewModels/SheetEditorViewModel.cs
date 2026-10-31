@@ -28,7 +28,7 @@ namespace Dcad.App.ViewModels;
 /// <see cref="DocumentStore"/> (one undo step each; tools wrap multi-command actions themselves).
 /// UI-independent, so editing scenarios are tested without a window.
 /// </summary>
-public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable, IVisibilityAware
+public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable, IVisibilityAware, IDocumentTitle
 {
     private const double DefaultZoom = 2;
 
@@ -56,6 +56,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string _title = string.Empty;
+
+    /// <summary>The tab title follows the sheet's number and title (<see cref="IDocumentTitle"/>).</summary>
+    public event EventHandler? TitleChanged;
 
     [ObservableProperty]
     private string _activeToolName = "SELECT";
@@ -717,4 +720,6 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             State.NotifyChanged();
         }
     }
+
+    partial void OnTitleChanged(string value) => TitleChanged?.Invoke(this, EventArgs.Empty);
 }

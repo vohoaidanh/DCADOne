@@ -41,7 +41,30 @@ public interface IUiHost
 
     /// <summary>Opens (or activates) a registered view; <paramref name="key"/> picks the item of a per-item view (e.g. a sheet id).</summary>
     void OpenView(string viewId, string? key = null);
+
+    /// <summary>Closes the tab of that view or document kind and item, if open (e.g. a page whose sheet was deleted).</summary>
+    void CloseView(string viewId, string? key = null);
+
+    /// <summary>The document tab the user works in (the last one activated), or null when no document tab is active
+    /// (e.g. the Welcome tab). Commands that act on "the current page" read it; a panel never becomes it.</summary>
+    DocumentRef? ActiveDocument { get; }
+
+    /// <summary>Raised when <see cref="ActiveDocument"/> changes.</summary>
+    event EventHandler? ActiveDocumentChanged;
+
+    /// <summary>The status bar's drawing aids (docs/ui SH-13), the shell's setting for every drawing document.</summary>
+    DrawingModes DrawingModes { get; }
+
+    /// <summary>Raised when <see cref="DrawingModes"/> changes.</summary>
+    event EventHandler? DrawingModesChanged;
 }
+
+/// <summary>An open document tab: its view or document kind id and the item it shows (null for a single-instance kind).</summary>
+public sealed record DocumentRef(string Kind, string? Key);
+
+/// <summary>Drawing aids: <paramref name="Grid"/> snaps points to the grid (F7), <paramref name="Snap"/> to objects
+/// (F3), <paramref name="Ortho"/> constrains moves and vertices to horizontal / vertical (F8).</summary>
+public readonly record struct DrawingModes(bool Grid, bool Snap, bool Ortho);
 
 /// <summary>The selection shared by every view, by entity id (docs/07-ui-ux.md section 3).</summary>
 public interface IUiSelection

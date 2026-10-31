@@ -25,6 +25,7 @@ using Dcad.Core.Model;
 using Dcad.Modules.Schematic;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Plugins;
+using Dcad.Sdk.Ui;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 
@@ -48,6 +49,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
     private readonly UiHost _host;
     private readonly Dictionary<SheetId, (SheetEditorViewModel Editor, IDockable Document)> _openSheets = [];
+    private readonly Dictionary<IDockable, DocumentRef> _openDocuments = [];
     private DocumentStore? _sheetsStore;
     private bool _initializing = true;
     private string? _errorBeforeSave;
@@ -147,7 +149,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
-        _host = new UiHost(Session, Selection, CommandLine, (id, key) => OpenView(id, key));
+        _host = new UiHost(Session, Selection, CommandLine, (id, key) => OpenView(id, key), CloseView);
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
@@ -229,6 +231,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         IsGridEnabled = settings.GridEnabled;
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
+        _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
         Ribbon = new RibbonViewModel(RibbonCatalog.Schematic, RibbonBindings.For(this), this, RibbonCatalog.SchematicContextual);
         Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
         UpdateActiveTool();
@@ -475,6 +478,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     public CommandLineViewModel CommandLine { get; }
 
+    /// <summary>The host the shell hands its modules and plugins (<see cref="IUiHost"/>).</summary>
+    public IUiHost Host => _host;
+
     public ProjectTreeViewModel ProjectTree { get; }
 
     public PropertiesViewModel Properties { get; }
@@ -527,19 +533,65 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             return;
         }
 
-        var dockId = ViewDocumentPrefix + view.Id + (key is null ? string.Empty : ":" + key);
-        if (_factory.FindDocument(dockId) is { } open)
+        // The open tabs are looked up by what they show, wherever they are (a tab floated out of the main window too).
+        var reference = new DocumentRef(view.Id, key);
+        if (OpenDocument(reference) is { } open)
         {
             if (activate)
             {
                 _factory.Activate(open);
+                SetActiveDocument(reference);
             }
 
             return;
         }
 
-        _factory.AddViewDocument(dockId, view.Title, () => ContentOrError(view.Title, () => view.Create(_host, key)), activate);
+        var dockId = ViewDocumentPrefix + view.Id + (key is null ? string.Empty : ":" + key);
+        var document = _factory.AddViewDocument(dockId, view.Title, () => ContentOrError(view.Title, () => view.Create(_host, key)), activate: false);
+        AddOpenDocument(document, reference, activate);
     }
+
+    /// <summary>The open tab showing <paramref name="reference"/>, or null.</summary>
+    private IDockable? OpenDocument(DocumentRef reference) => _openDocuments.FirstOrDefault(d => d.Value == reference).Key;
+
+    /// <summary>Records an added tab before activating it: Dock announces the activation at once, and the tab must
+    /// already be known as a document then.</summary>
+    private void AddOpenDocument(IDockable document, DocumentRef reference, bool activate)
+    {
+        _openDocuments[document] = reference;
+        if (activate)
+        {
+            _factory.Activate(document);
+            SetActiveDocument(reference);
+        }
+    }
+
+    /// <summary>Closes the tab showing that view or document kind and item, if one is open (<see cref="IUiHost.CloseView"/>).</summary>
+    public void CloseView(string viewId, string? key = null)
+    {
+        ArgumentNullException.ThrowIfNull(viewId);
+        if (viewId == BuiltInUiPlugin.SheetViewId)
+        {
+            if (Guid.TryParse(key, out var sheet))
+            {
+                CloseSheet(new SheetId(sheet));
+            }
+
+            return;
+        }
+
+        if (OpenDocument(new DocumentRef(viewId, key)) is { } document)
+        {
+            _factory.CloseDockable(document);
+        }
+    }
+
+    /// <summary>The open sheet editor a document is, or null for any other document (a table, a plugin view).</summary>
+    private SheetEditorViewModel? SheetOf(DocumentRef? document) =>
+        document is { Kind: BuiltInUiPlugin.SheetViewId, Key: { } key } && Guid.TryParse(key, out var id)
+        && _openSheets.TryGetValue(new SheetId(id), out var open)
+            ? open.Editor
+            : null;
 
     /// <summary>A kind of document tab the shell can open: a registered view or a module's document kind.</summary>
     private sealed record DocumentType(string Id, string Title, bool IsPerItem, bool OpenOnStart, Func<Dcad.Sdk.Ui.IUiHost, string?, object> Create);
@@ -585,12 +637,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         if (_openSheets.TryGetValue(sheetId, out var open))
         {
             _factory.Activate(open.Document);
-            ActiveSheet = open.Editor;
+            SetActiveDocument(_openDocuments[open.Document]);
             return open.Editor;
         }
 
         var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, Selection);
-        editor.ApplyModes(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
+        var modes = _host.DrawingModes;
+        editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
         editor.Message += (_, message) => _host.Report(message);
         editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
         {
@@ -601,16 +654,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
         _editors[sheetId] = editor;
         var sheetView = Plugins.Views.Single(v => v.Id == BuiltInUiPlugin.SheetViewId);
-        var document = _factory.AddViewDocument(SheetDocumentPrefix + sheetId, editor.Title, () => sheetView.CreateContent(_host, sheetId.ToString()));
-        editor.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(SheetEditorViewModel.Title))
-            {
-                document.Title = editor.Title;
-            }
-        };
+        var document = _factory.AddViewDocument(SheetDocumentPrefix + sheetId, editor.Title, () => sheetView.CreateContent(_host, sheetId.ToString()), activate: false, titleSource: editor);
         _openSheets[sheetId] = (editor, document);
-        ActiveSheet = editor;
+        AddOpenDocument(document, new DocumentRef(BuiltInUiPlugin.SheetViewId, sheetId.ToString()), activate: true);
         return editor;
     }
 
@@ -805,10 +851,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
         _editors.Remove(sheetId);
         open.Editor.Dispose();
-        if (ReferenceEquals(ActiveSheet, open.Editor))
-        {
-            ActiveSheet = _openSheets.Values.Select(s => s.Editor).FirstOrDefault();
-        }
+        ActiveSheet = SheetOf(_host.ActiveDocument); // the removed page is no longer one
     }
 
     /// <summary>The content of a panel or document tab supplied by a module or plugin, created when the tab is first
@@ -836,18 +879,37 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             RemoveSheet(sheetId);
         }
 
-        if (dockable is not null)
+        if (dockable is null)
         {
-            _factory.ReleaseContent(dockable);
+            return;
+        }
+
+        _factory.ReleaseContent(dockable);
+        if (_openDocuments.Remove(dockable, out var closed) && closed == _host.ActiveDocument)
+        {
+            // Dock picks the tab shown next (it may have said so already, or not at all): ask the closed tab's dock.
+            SetActiveDocument(dockable.Owner is IDock { ActiveDockable: { } next } && !ReferenceEquals(next, dockable)
+                                   && _openDocuments.TryGetValue(next, out var shown)
+                ? shown
+                : null);
         }
     }
 
+    /// <summary>A document tab activated becomes the active document (a table or the Welcome tab too: commands acting on
+    /// "the current page" then find none, ARCH-02); a panel getting focus changes nothing.</summary>
     private void OnDocumentActivated(IDockable? dockable)
     {
-        if (TrySheetOf(dockable, out var sheetId) && _openSheets.TryGetValue(sheetId, out var open))
+        if (dockable is null || !_openDocuments.TryGetValue(dockable, out var document))
         {
-            ActiveSheet = open.Editor;
+            if (dockable is Dock.Model.Controls.IDocument)
+            {
+                SetActiveDocument(null);
+            }
+
+            return;
         }
+
+        SetActiveDocument(document);
     }
 
     private bool TrySheetOf(IDockable? dockable, out SheetId sheetId)
@@ -861,9 +923,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     private void ApplyModesToSheets()
     {
+        var modes = _host.DrawingModes;
         foreach (var (editor, _) in _openSheets.Values)
         {
-            editor.ApplyModes(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
+            editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
         }
     }
 
@@ -941,23 +1004,29 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     partial void OnIsPropertiesPaneVisibleChanged(bool value) => SaveSettings();
 
-    partial void OnIsGridEnabledChanged(bool value)
+    private DrawingModes CurrentDrawingModes => new(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
+
+    /// <summary>A status-bar toggle changed: the host tells every drawing document, and the setting is saved.</summary>
+    private void OnDrawingModesChanged()
     {
+        _host.DrawingModes = CurrentDrawingModes;
         ApplyModesToSheets();
         SaveSettings();
     }
 
-    partial void OnIsSnapEnabledChanged(bool value)
+    /// <summary>The one place the active document changes: the host tells modules, and the shell's own
+    /// <see cref="ActiveSheet"/> follows directly (not through a host event, whose fault barrier would hide a shell bug).</summary>
+    private void SetActiveDocument(DocumentRef? document)
     {
-        ApplyModesToSheets();
-        SaveSettings();
+        _host.ActiveDocument = document;
+        ActiveSheet = SheetOf(document);
     }
 
-    partial void OnIsOrthoEnabledChanged(bool value)
-    {
-        ApplyModesToSheets();
-        SaveSettings();
-    }
+    partial void OnIsGridEnabledChanged(bool value) => OnDrawingModesChanged();
+
+    partial void OnIsSnapEnabledChanged(bool value) => OnDrawingModesChanged();
+
+    partial void OnIsOrthoEnabledChanged(bool value) => OnDrawingModesChanged();
 
     private void SetLanguage(string cultureCode)
     {

@@ -4,6 +4,9 @@
 
 using System.Collections.Immutable;
 using System.ComponentModel;
+using System.Globalization;
+using System.Text;
+using Dcad.App.Localization;
 using Dcad.App.Selection;
 using Dcad.App.ViewModels;
 using Dcad.Core;
@@ -15,44 +18,48 @@ namespace Dcad.App.Plugins;
 /// <summary>
 /// The desktop app as seen by UI contributions (M5-T13): the open project of <see cref="ProjectSessionViewModel"/>,
 /// the shared <see cref="SelectionModel"/>, the command line (feedback, questions, the command waiting for input), and
-/// the shell for opening views.
+/// the shell (opening and closing tabs, the active document, the drawing modes - the shell sets the last two).
+/// Every event is raised one handler at a time behind a fault barrier: a handler that throws (a module or plugin bug)
+/// is reported, and the other handlers and the app carry on.
 /// </summary>
 public sealed class UiHost : IUiHost, IUiSelection
 {
+    private static readonly CompositeFormat HandlerFailedFormat = CompositeFormat.Parse(Strings.HostEventHandlerFailed);
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
     private readonly CommandLineViewModel _commandLine;
     private readonly Action<string, string?> _openView;
+    private readonly Action<string, string?> _closeView;
+    private DocumentRef? _activeDocument;
+    private DrawingModes _drawingModes;
 
-    public UiHost(ProjectSessionViewModel session, SelectionModel selection, CommandLineViewModel commandLine, Action<string, string?> openView)
+    public UiHost(
+        ProjectSessionViewModel session,
+        SelectionModel selection,
+        CommandLineViewModel commandLine,
+        Action<string, string?> openView,
+        Action<string, string?> closeView)
     {
         _session = session;
         _selection = selection;
         _commandLine = commandLine;
         _openView = openView;
+        _closeView = closeView;
         session.PropertyChanged += OnSessionPropertyChanged;
         commandLine.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(CommandLineViewModel.ActiveCommandName))
             {
-                ActiveCommandChanged?.Invoke(this, EventArgs.Empty);
+                Raise(ActiveCommandChanged, nameof(ActiveCommandChanged));
             }
         };
+
+        // One subscriber at a time: a nested change made by an earlier subscriber must not relabel the origin the later
+        // subscribers of this change read.
         selection.Changed += (_, e) =>
         {
             ChangeOrigin = e.Origin;
-            if (Changed is not { } changed)
-            {
-                return;
-            }
-
-            // One subscriber at a time: a nested change made by an earlier subscriber must not relabel the origin the
-            // later subscribers of this change read.
-            foreach (var handler in changed.GetInvocationList().Cast<EventHandler>())
-            {
-                ChangeOrigin = e.Origin;
-                handler(this, EventArgs.Empty);
-            }
+            Raise(Changed, nameof(IUiSelection.Changed), () => ChangeOrigin = e.Origin);
         };
     }
 
@@ -61,6 +68,10 @@ public sealed class UiHost : IUiHost, IUiSelection
     public event EventHandler? Changed;
 
     public event EventHandler? ActiveCommandChanged;
+
+    public event EventHandler? ActiveDocumentChanged;
+
+    public event EventHandler? DrawingModesChanged;
 
     public object? ChangeOrigin { get; private set; }
 
@@ -78,11 +89,41 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public string? ActiveCommand => _commandLine.ActiveCommandName;
 
+    /// <summary>Set by the shell when a document tab is activated (or the active one closes).</summary>
+    public DocumentRef? ActiveDocument
+    {
+        get => _activeDocument;
+        set
+        {
+            if (_activeDocument != value)
+            {
+                _activeDocument = value;
+                Raise(ActiveDocumentChanged, nameof(ActiveDocumentChanged));
+            }
+        }
+    }
+
+    /// <summary>Set by the shell from its status-bar toggles.</summary>
+    public DrawingModes DrawingModes
+    {
+        get => _drawingModes;
+        set
+        {
+            if (_drawingModes != value)
+            {
+                _drawingModes = value;
+                Raise(DrawingModesChanged, nameof(DrawingModesChanged));
+            }
+        }
+    }
+
     public void Report(string message) => _commandLine.Report(message);
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
 
     public void OpenView(string viewId, string? key = null) => _openView(viewId, key);
+
+    public void CloseView(string viewId, string? key = null) => _closeView(viewId, key);
 
     /// <summary>A pick without a named origin counts as the host's (still never null, so the App's own views, which
     /// ignore only their own changes, mirror it).</summary>
@@ -97,7 +138,31 @@ public sealed class UiHost : IUiHost, IUiSelection
     {
         if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
         {
-            StoreChanged?.Invoke(this, EventArgs.Empty);
+            Raise(StoreChanged, nameof(StoreChanged));
+        }
+    }
+
+    /// <summary>The fault barrier for host events: each handler runs on its own (after <paramref name="before"/>), and
+    /// one that throws is reported instead of stopping the rest or reaching the app.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin handlers.")]
+    private void Raise(EventHandler? handlers, string eventName, Action? before = null)
+    {
+        if (handlers is null)
+        {
+            return;
+        }
+
+        foreach (var handler in handlers.GetInvocationList().Cast<EventHandler>())
+        {
+            before?.Invoke();
+            try
+            {
+                handler(this, EventArgs.Empty);
+            }
+            catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+            {
+                _commandLine.Report(string.Format(CultureInfo.CurrentCulture, HandlerFailedFormat, eventName, ex.Message));
+            }
         }
     }
 }
