@@ -24,7 +24,7 @@ internal sealed class DcadDockFactory : Factory
     /// <summary>Id prefix of a contributed panel (now a left-column or Output tab).</summary>
     public const string PanelPrefix = "Panel:";
 
-    private readonly Dictionary<IDockable, object> _createdContent = [];
+    private readonly Dictionary<IDockable, (object Content, Action? StopTracking)> _createdContent = [];
     private readonly Dictionary<IVisibilityAware, int> _shownViews = new(ReferenceEqualityComparer.Instance);
     private DocumentDock? _documents;
 
@@ -51,11 +51,11 @@ internal sealed class DcadDockFactory : Factory
         {
             if (!_createdContent.TryGetValue(document, out var created))
             {
-                _createdContent[document] = created = content();
-                TrackVisibility(created);
+                var made = content();
+                _createdContent[document] = created = (made, TrackVisibility(made));
             }
 
-            return created;
+            return created.Content;
         });
         AddDockable(documents, document);
         if (activate)
@@ -69,13 +69,14 @@ internal sealed class DcadDockFactory : Factory
     /// <summary>
     /// The one shown / hidden signal for document tabs (<see cref="IVisibilityAware"/>): Dock keeps only the selected tab
     /// of a dock in the visual tree, so a tab's content is attached while on screen and detached while another tab is
-    /// selected. The content or its data context hears about it; views need not track it themselves.
+    /// selected. The content or its data context hears about it; views need not track it themselves. Returns what
+    /// stops the tracking when the tab closes.
     /// </summary>
-    private void TrackVisibility(object content)
+    private Action? TrackVisibility(object content)
     {
         if (content is not Visual visual)
         {
-            return;
+            return null;
         }
 
         IVisibilityAware? Target() => content as IVisibilityAware ?? (content as StyledElement)?.DataContext as IVisibilityAware;
@@ -104,19 +105,26 @@ internal sealed class DcadDockFactory : Factory
             }
         }
 
-        visual.AttachedToVisualTree += (_, _) =>
+        void OnAttached(object? sender, VisualTreeAttachmentEventArgs e)
         {
             attached = true;
             Update();
-        };
-        visual.DetachedFromVisualTree += (_, _) =>
+        }
+
+        void OnDetached(object? sender, VisualTreeAttachmentEventArgs e)
         {
             attached = false;
             Update();
-        };
-        if (content is StyledElement element)
+        }
+
+        void OnDataContextChanged(object? sender, EventArgs e) => Update();
+
+        visual.AttachedToVisualTree += OnAttached;
+        visual.DetachedFromVisualTree += OnDetached;
+        var element = content as StyledElement;
+        if (element is not null)
         {
-            element.DataContextChanged += (_, _) => Update();
+            element.DataContextChanged += OnDataContextChanged;
         }
 
         // Created but not on screen yet (Dock attaches it next, or the tab is in the background): hidden until attached,
@@ -127,6 +135,21 @@ internal sealed class DcadDockFactory : Factory
         }
 
         Update();
+
+        // The tab closed: whatever this content still counts as showing stops counting, whether or not Dock detached
+        // it first, and the shell keeps no reference to the content or its view model.
+        return () =>
+        {
+            visual.AttachedToVisualTree -= OnAttached;
+            visual.DetachedFromVisualTree -= OnDetached;
+            if (element is not null)
+            {
+                element.DataContextChanged -= OnDataContextChanged;
+            }
+
+            attached = false;
+            Update();
+        };
     }
 
     /// <summary>Views are counted per target, so one tab hiding a view model another tab still shows never leaves a
@@ -158,7 +181,13 @@ internal sealed class DcadDockFactory : Factory
     {
         ArgumentNullException.ThrowIfNull(document);
         ControlRecycling.Remove(document);
-        if (_createdContent.Remove(document, out var created) && created is IDisposable disposable)
+        if (!_createdContent.Remove(document, out var created))
+        {
+            return;
+        }
+
+        created.StopTracking?.Invoke();
+        if (created.Content is IDisposable disposable)
         {
             disposable.Dispose();
         }

@@ -14,22 +14,30 @@ namespace Dcad.App.Plugins;
 
 /// <summary>
 /// The desktop app as seen by UI contributions (M5-T13): the open project of <see cref="ProjectSessionViewModel"/>,
-/// the shared <see cref="SelectionModel"/>, the command line for feedback, and the shell for opening views.
+/// the shared <see cref="SelectionModel"/>, the command line (feedback, questions, the command waiting for input), and
+/// the shell for opening views.
 /// </summary>
 public sealed class UiHost : IUiHost, IUiSelection
 {
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
-    private readonly Action<string> _report;
+    private readonly CommandLineViewModel _commandLine;
     private readonly Action<string, string?> _openView;
 
-    public UiHost(ProjectSessionViewModel session, SelectionModel selection, Action<string> report, Action<string, string?> openView)
+    public UiHost(ProjectSessionViewModel session, SelectionModel selection, CommandLineViewModel commandLine, Action<string, string?> openView)
     {
         _session = session;
         _selection = selection;
-        _report = report;
+        _commandLine = commandLine;
         _openView = openView;
         session.PropertyChanged += OnSessionPropertyChanged;
+        commandLine.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CommandLineViewModel.ActiveCommandName))
+            {
+                ActiveCommandChanged?.Invoke(this, EventArgs.Empty);
+            }
+        };
         selection.Changed += (_, e) =>
         {
             ChangeOrigin = e.Origin;
@@ -52,6 +60,8 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public event EventHandler? Changed;
 
+    public event EventHandler? ActiveCommandChanged;
+
     public object? ChangeOrigin { get; private set; }
 
     public DocumentStore? Store => _session.Store;
@@ -66,7 +76,11 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public SheetId? Sheet => _selection.Current.Sheet;
 
-    public void Report(string message) => _report(message);
+    public string? ActiveCommand => _commandLine.ActiveCommandName;
+
+    public void Report(string message) => _commandLine.Report(message);
+
+    public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
 
     public void OpenView(string viewId, string? key = null) => _openView(viewId, key);
 

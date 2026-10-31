@@ -33,7 +33,7 @@ internal static class ShellTestExtensions
 
     /// <summary>The host a module sees, over a session and a shared selection, without a shell.</summary>
     public static IUiHost Host(ProjectSessionViewModel session, SelectionModel? selection = null) =>
-        new UiHost(session, selection ?? new SelectionModel(), _ => { }, (_, _) => { });
+        new UiHost(session, selection ?? new SelectionModel(), new CommandLineViewModel(session), (_, _) => { });
 
     private static IEnumerable<IDockable> Dockables(IDockable dockable)
     {

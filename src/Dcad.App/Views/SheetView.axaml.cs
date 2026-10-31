@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Avalonia;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Views;
 
@@ -24,6 +25,9 @@ public sealed partial class SheetView : UserControl
         Canvas.CadPointerReleased += OnReleased;
         Canvas.CadCancelRequested += (_, _) => Editor?.Cancel();
     }
+
+    /// <summary>The host this tab was opened by: which command is waiting for input decides what right-click does.</summary>
+    public IUiHost? Host { get; init; }
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
 
@@ -53,7 +57,7 @@ public sealed partial class SheetView : UserControl
         }
 
         var shell = TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel;
-        var running = shell?.CommandLine.ActiveCommandName;
+        var running = Host?.ActiveCommand;
         if (shell is null || editor.ActiveTool is not Dcad.Canvas.Tools.SelectTool || (running is not null && running != "SELECT"))
         {
             editor.Cancel();

@@ -9,6 +9,7 @@ using Dcad.App.ViewModels;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
 
@@ -135,7 +136,11 @@ public sealed class CommandLineViewModelTests
 
     private sealed class ScriptedSession(Queue<string> prompts) : ICommandSession
     {
-        public string? Start() => prompts.Count > 0 ? prompts.Dequeue() : null;
+        public string? Start(string arguments)
+        {
+            var prompt = prompts.Count > 0 ? prompts.Dequeue() : null;
+            return prompt is not null && arguments.Length > 0 ? HandleInput(arguments) : prompt;
+        }
 
         public string? HandleInput(string input) => prompts.Count > 0 ? prompts.Dequeue() : null;
     }
@@ -292,7 +297,7 @@ public sealed class CommandLineViewModelTests
         commandLine.Registry.Register(new CommandDescriptor(
             "TESTWIRE",
             ["TW"],
-            () => new DelegateSession(start: () => "Pick next point or Enter to finish:", handleInput: input =>
+            () => new PromptSession(start: () => "Pick next point or Enter to finish:", answer: input =>
             {
                 handled.Add(input);
                 return input.Length == 0 ? null : "Pick next point or Enter to finish:";
@@ -396,12 +401,5 @@ public sealed class CommandLineViewModelTests
         commandLine.Invoke("NEWDEVICE");
 
         Assert.Equal(2, host.NewDeviceCount);
-    }
-
-    private sealed class DelegateSession(Func<string?> start, Func<string, string?> handleInput) : ICommandSession
-    {
-        public string? Start() => start();
-
-        public string? HandleInput(string input) => handleInput(input);
     }
 }

@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Commands;
+using Dcad.App.Localization;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
@@ -16,15 +17,18 @@ namespace Dcad.App.ViewModels;
 /// toolbar item calls - "Command line and toolbar invoke the same command objects" (same doc, section
 /// 4). While a command's session is open, typed input is forwarded to it instead of being re-resolved
 /// as a new command name, so a multi-step command (e.g. a future "Pick start pin:" / "Pick end pin:")
-/// can read its own arguments.
+/// can read its own arguments. A command that throws - built in or contributed - is reported as failed and ended;
+/// the exception never reaches the app.
 /// </summary>
 public sealed partial class CommandLineViewModel : ObservableObject
 {
+    private static readonly System.Text.CompositeFormat CommandFailedFormat = System.Text.CompositeFormat.Parse(Strings.CommandFailed);
     private readonly CommandRegistry _registry = new();
     private readonly List<string> _submittedHistory = [];
     private ICommandSession? _activeSession;
     private string? _lastSubmittedCommand;
     private int _historyIndex = -1;
+    private int _questionsAsked; // bumped by Ask, so a step that asked does not end the question it just opened
 
     [ObservableProperty]
     private string _inputText = string.Empty;
@@ -150,21 +154,11 @@ public sealed partial class CommandLineViewModel : ObservableObject
             return;
         }
 
-        var session = descriptor.CreateSession();
         ActiveCommandName = descriptor.Name;
-        if (session is IArgumentCommandSession withArgument)
-        {
-            SetPromptState(session, withArgument.Start(argument));
-            return;
-        }
-
-        var prompt = session.Start();
-        SetPromptState(session, prompt);
-
-        if (_activeSession is not null && argument.Length > 0)
-        {
-            Continue(session, argument);
-        }
+        ICommandSession? session = null;
+        var asked = _questionsAsked;
+        var prompt = Guarded(descriptor.Name, () => (session = descriptor.CreateSession()).Start(argument));
+        SetPromptStateUnlessAsked(asked, session, prompt);
     }
 
     /// <summary>Registers plugin commands (M5-T13); a name or alias clash with an existing command throws.</summary>
@@ -176,7 +170,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         {
             // A blank scope means global, as everywhere else in the registry (VisibleCommands tests Scope for null).
             var scope = string.IsNullOrWhiteSpace(command.Scope) ? null : command.Scope;
-            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => new ContributionCommandSession(command, host, Echo), scope));
+            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => command.CreateSession(host), scope));
         }
     }
 
@@ -197,14 +191,40 @@ public sealed partial class CommandLineViewModel : ObservableObject
 
     private void Continue(ICommandSession session, string input)
     {
-        var prompt = session.HandleInput(input);
-        SetPromptState(session, prompt);
+        var asked = _questionsAsked;
+        var prompt = Guarded(ActiveCommandName ?? string.Empty, () => session.HandleInput(input));
+        SetPromptStateUnlessAsked(asked, session, prompt);
     }
 
-    private void SetPromptState(ICommandSession session, string? prompt)
+    /// <summary>A step that called <see cref="Ask"/> (a plugin's Execute asking "Sure?") ended its own run: the asked
+    /// question is what waits for input now, so the step's own result must not close it again.</summary>
+    private void SetPromptStateUnlessAsked(int askedBefore, ICommandSession? session, string? prompt)
+    {
+        if (_questionsAsked == askedBefore)
+        {
+            SetPromptState(session, prompt);
+        }
+    }
+
+    /// <summary>The fault barrier around every step of every command: a command that throws (a plugin's bug, a
+    /// built-in tool on a document it did not expect) is reported and ends, and the app keeps running.</summary>
+    private string? Guarded(string commandName, Func<string?> step)
+    {
+        try
+        {
+            return step();
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            Echo(string.Format(System.Globalization.CultureInfo.CurrentCulture, CommandFailedFormat, commandName, ex.Message));
+            return null;
+        }
+    }
+
+    private void SetPromptState(ICommandSession? session, string? prompt)
     {
         ActivePrompt = prompt;
-        if (prompt is null)
+        if (prompt is null || session is null)
         {
             _activeSession = null;
             ActiveCommandName = null;
@@ -225,7 +245,9 @@ public sealed partial class CommandLineViewModel : ObservableObject
     public void Ask(string commandName, string prompt, Func<string, string?> answer)
     {
         ArgumentNullException.ThrowIfNull(prompt);
+        ArgumentNullException.ThrowIfNull(answer);
         Echo(prompt);
+        _questionsAsked++;
         ActiveCommandName = commandName;
         SetPromptState(new PromptSession(() => prompt, answer), prompt);
     }

@@ -147,7 +147,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
-        _host = new UiHost(Session, Selection, message => CommandLine.Report(message), (id, key) => OpenView(id, key));
+        _host = new UiHost(Session, Selection, CommandLine, (id, key) => OpenView(id, key));
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
@@ -190,13 +190,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             new ToolStripItemViewModel(string.Empty, string.Empty, null, null),
             ToolItem("zoom_out_map", "SR-VIEW-02", "ZOOM E"),
         ];
-        CommandLine.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(CommandLineViewModel.ActiveCommandName))
-            {
-                UpdateActiveTool();
-            }
-        };
+        _host.ActiveCommandChanged += (_, _) => UpdateActiveTool();
         UpdateActiveTool();
         Selection.Changed += (_, _) => OnPropertyChanged(nameof(SelectionStatus));
 
@@ -597,8 +591,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
         var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, Selection);
         editor.ApplyModes(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
-        editor.Message += (_, message) => CommandLine.Report(message);
-        editor.SecondWireQuestion += (_, prompt) => CommandLine.Ask("WIRE", prompt, answer =>
+        editor.Message += (_, message) => _host.Report(message);
+        editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
         {
             editor.AnswerSecondWire(answer);
             return null;

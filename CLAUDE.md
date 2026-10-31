@@ -86,8 +86,9 @@ status bar. `ViewModels.CommandLineViewModel` (M5-T4) resolves typed text agains
 (`Commands.CadCommands`); UNDO/REDO are real (routed through `ProjectSessionViewModel`), the
 schematic-editing commands (WIRE, PLACEDEVICE, MOVE, ...) register their name/aliases but report "not
 available yet" until M5-T6/T7 give them a canvas and an open sheet to act on. A command that prompts
-(`Commands.ICommandSession`) keeps subsequent typed input routed to itself instead of re-resolving it
-as a new command — the mechanism future multi-step tools (e.g. WIRE's "pick start/end pin") will use.
+(`Dcad.Sdk.Ui.ICommandSession`, `Start(arguments)` / `HandleInput`) keeps subsequent typed input routed to
+itself instead of re-resolving it as a new command; every step runs behind one fault barrier (a throwing command
+is reported as failed and ended, never crashes the app).
 Same `Invoke(name)` entry point for the typed command line and any menu/toolbar item
 (`Views.CommandPaneView` is the Command pane's real content, replacing the M5-T2 placeholder).
 Typing `TOKEN args` (e.g. `M 10,20`) forwards `args` straight into the new session; an empty Enter
@@ -205,6 +206,9 @@ or its data context when it is shown or hidden through `IVisibilityAware`), `Bas
 (DrcBasic; the DRC panel runs `Plugins.DrcRules`) and the given plugins. Views open via `OpenView(id, key)`
 (dock ids `View:<id>`, sheets `Sheet:<guid>`), View > Views and Tools menus list contributions, panels dock
 beside the built-in pane of their `Placement` (dock id `Panel:<id>`), contributed commands go through
-`CommandLineViewModel.RegisterContributions` (`IArgumentCommandSession` gets the typed arguments),
+`CommandLineViewModel.RegisterContributions` (`ICommandContribution.CreateSession`: by default the
+`PromptedCommandSession` = optional `Prompt` then `Execute`; a multi-step command returns its own session;
+`IUiHost.ActiveCommand`/`ActiveCommandChanged` say which command waits for input, `IUiHost.Ask` asks on a
+command's behalf - WIRE's second-wire question),
 property editors appear under the Properties sections, Edit > Settings shows every page.
 `SamplePluginTests` is the done-when: a test-only plugin adds a view, panel, command, page, editor.

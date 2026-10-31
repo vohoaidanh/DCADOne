@@ -2,14 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Sdk.Ui;
+
 namespace Dcad.App.Commands;
 
 /// <summary>
 /// One entry of docs/07-ui-ux.md section 4's command table: a canonical <see cref="Name"/> (e.g.
 /// "WIRE") plus its typed <see cref="Aliases"/> (e.g. "W"). <see cref="CreateSession"/> builds a fresh
 /// <see cref="ICommandSession"/> per invocation, since a command may be invoked again while its
-/// previous run is still open to further input (not for the commands registered so far, but the shape
-/// needs to support it once M5-T6/T7 add real multi-step tools).
+/// previous run is still open to further input. Contributed commands come from
+/// <see cref="ICommandContribution.CreateSession"/>.
 /// </summary>
 /// <param name="Scope">The workspace the command belongs to (<see cref="CadCommands.SchematicScope"/>), or null for a
 /// global command that every workspace can type (docs/ui SH-25).</param>

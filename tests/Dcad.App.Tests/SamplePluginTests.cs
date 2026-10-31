@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Dcad.App.Localization;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
@@ -36,6 +37,8 @@ public sealed class SamplePluginTests
         public void Register(IPluginRegistry registry)
         {
             registry.Commands.Add(new HelloCommand());
+            registry.Commands.Add(new GreetCommand());
+            registry.Commands.Add(new CrashCommand());
             registry.Views.Add(new HelloView());
             registry.Panels.Add(new HelloPanel());
             registry.SettingsPages.Add(new HelloSettings());
@@ -55,6 +58,66 @@ public sealed class SamplePluginTests
 
         public string? Execute(IUiHost host, string arguments) =>
             $"Hello, {arguments} - {host.Store?.Current.Devices.Count ?? 0} device(s)";
+    }
+
+    /// <summary>A command asking two questions, through its own session.</summary>
+    private sealed class GreetCommand : ICommandContribution
+    {
+        public string Name => "GREET";
+
+        public IReadOnlyList<string> Aliases => [];
+
+        public List<string?> ActiveCommandSeen { get; } = [];
+
+        public IUiHost? LastHost { get; private set; }
+
+        public ICommandSession CreateSession(IUiHost host) => new Session(this, LastHost = host);
+
+        private sealed class Session(GreetCommand command, IUiHost host) : ICommandSession
+        {
+            private string? _first;
+
+            public string? Start(string arguments)
+            {
+                command.ActiveCommandSeen.Add(host.ActiveCommand);
+                return "First name:";
+            }
+
+            public string? HandleInput(string input)
+            {
+                if (_first is null)
+                {
+                    _first = input;
+                    return "Last name:";
+                }
+
+                host.Report($"Hello, {_first} {input}");
+                return null;
+            }
+        }
+    }
+
+    /// <summary>A buggy plugin command: throws when started with "start", else at its prompt's answer.</summary>
+    private sealed class CrashCommand : ICommandContribution
+    {
+        public string Name => "CRASH";
+
+        public IReadOnlyList<string> Aliases => [];
+
+        public string? Prompt => "Anything:";
+
+        public string? Execute(IUiHost host, string arguments) => throw new InvalidOperationException("plugin bug");
+
+        public ICommandSession CreateSession(IUiHost host) =>
+            new ThrowingAtStart(new PromptedCommandSession(this, host));
+
+        private sealed class ThrowingAtStart(ICommandSession inner) : ICommandSession
+        {
+            public string? Start(string arguments) =>
+                arguments == "start" ? throw new InvalidOperationException("broken start") : inner.Start(arguments);
+
+            public string? HandleInput(string input) => inner.HandleInput(input);
+        }
     }
 
     private sealed class HelloView : IViewContribution
@@ -163,10 +226,6 @@ public sealed class SamplePluginTests
 
             public IReadOnlyList<string> Aliases => [];
 
-            public string? Prompt => null;
-
-            public string? MenuHeader => null;
-
             public string? Execute(IUiHost host, string arguments) => null;
         }
     }
@@ -223,6 +282,122 @@ public sealed class SamplePluginTests
         Assert.Contains(new ContributionMenuItem("Say hello", "HELLO"), shell.ToolsMenuItems);
         shell.RunContributedCommandCommand.Execute("HELLO");
         Assert.Equal("Name:", shell.CommandLine.ActivePrompt);
+    }
+
+    [AvaloniaFact]
+    public void APluginCommand_CanAskSeveralQuestions_ThroughItsOwnSession()
+    {
+        var (shell, _) = NewShell();
+
+        shell.CommandLine.Invoke("GREET");
+        Assert.Equal("First name:", shell.CommandLine.ActivePrompt);
+        shell.CommandLine.InputText = "Ann";
+        shell.CommandLine.SubmitCommand.Execute(null);
+        Assert.Equal("Last name:", shell.CommandLine.ActivePrompt);
+        shell.CommandLine.InputText = "Lee";
+        shell.CommandLine.SubmitCommand.Execute(null);
+
+        Assert.Equal("Hello, Ann Lee", shell.CommandLine.History[^1]);
+        Assert.Null(shell.CommandLine.ActiveCommandName);
+    }
+
+    [AvaloniaFact]
+    public void APluginCommandThatThrows_IsReportedAsFailed_AndTheCommandLineKeepsWorking()
+    {
+        var (shell, _) = NewShell();
+
+        shell.CommandLine.Invoke("CRASH start");
+        Assert.Equal(Failed("CRASH", "broken start"), shell.CommandLine.History[^1]);
+        Assert.Null(shell.CommandLine.ActiveCommandName);
+
+        shell.CommandLine.Invoke("CRASH");
+        shell.CommandLine.InputText = "x";
+        shell.CommandLine.SubmitCommand.Execute(null);
+        Assert.Equal(Failed("CRASH", "plugin bug"), shell.CommandLine.History[^1]);
+        Assert.Null(shell.CommandLine.ActivePrompt);
+
+        shell.CommandLine.Invoke("HELLO again");
+        Assert.Equal("Hello, again - 1 device(s)", shell.CommandLine.History[^1]);
+    }
+
+    [AvaloniaFact]
+    public void TheHost_SaysWhichCommandWaitsForInput_AndAsksOnACommandsBehalf()
+    {
+        var greet = new GreetCommand();
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new CommandPlugin(greet)]);
+
+        shell.CommandLine.Invoke("GREET");
+        var host = greet.LastHost!;
+        Assert.Equal(["GREET"], greet.ActiveCommandSeen); // already the active command while it starts
+        Assert.Equal("GREET", host.ActiveCommand);
+        var changes = 0;
+        host.ActiveCommandChanged += (_, _) => changes++;
+        shell.CommandLine.CancelCommand.Execute(null);
+        Assert.Null(host.ActiveCommand);
+        Assert.Equal(1, changes);
+
+        string? answered = null;
+        host.Ask("WIRE", "[S]plice / [A]llow:", answer =>
+        {
+            answered = answer;
+            return null;
+        });
+        Assert.Equal("WIRE", host.ActiveCommand);
+        Assert.Equal("[S]plice / [A]llow:", shell.CommandLine.ActivePrompt);
+        shell.CommandLine.InputText = "A";
+        shell.CommandLine.SubmitCommand.Execute(null);
+
+        Assert.Equal("A", answered);
+        Assert.Null(host.ActiveCommand);
+    }
+
+    [AvaloniaFact]
+    public void AQuestionAskedFromInsideACommandsStep_WaitsForItsAnswer()
+    {
+        string? answered = null;
+        var confirm = new ConfirmCommand(answer => answered = answer);
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new CommandPlugin(confirm)]);
+
+        shell.CommandLine.Invoke("CONFIRM now");
+        Assert.Equal("Sure? [Y/N]:", shell.CommandLine.ActivePrompt);
+        Assert.Equal("CONFIRM", shell.CommandLine.ActiveCommandName);
+        shell.CommandLine.InputText = "Y";
+        shell.CommandLine.SubmitCommand.Execute(null);
+
+        Assert.Equal("Y", answered);
+        Assert.Null(shell.CommandLine.ActiveCommandName);
+    }
+
+    private static string Failed(string command, string error) =>
+        Strings.CommandFailed.Replace("{0}", command, StringComparison.Ordinal).Replace("{1}", error, StringComparison.Ordinal);
+
+    /// <summary>A one-step command whose Execute asks for confirmation through the host.</summary>
+    private sealed class ConfirmCommand(Action<string> confirmed) : ICommandContribution
+    {
+        public string Name => "CONFIRM";
+
+        public IReadOnlyList<string> Aliases => [];
+
+        public string? Execute(IUiHost host, string arguments)
+        {
+            host.Ask(Name, "Sure? [Y/N]:", answer =>
+            {
+                confirmed(answer);
+                return null;
+            });
+            return null;
+        }
+    }
+
+    private sealed class CommandPlugin(ICommandContribution command) : IDcadPlugin
+    {
+        public string Id => "test.command";
+
+        public void Register(IPluginRegistry registry) => registry.Commands.Add(command);
     }
 
     [AvaloniaFact]
@@ -373,6 +548,41 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
+    public void AClosedTab_IsNoLongerTracked_EvenIfItsControlIsShownElsewhere()
+    {
+        var view = new ProbeView();
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new ViewPlugin(view)]);
+        var window = new MainWindow { DataContext = shell };
+        var elsewhere = new Window();
+        try
+        {
+            window.Show();
+            shell.OpenView(view.Id);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(view.Probe.IsShown);
+
+            var tab = Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + view.Id);
+            ((IDock)tab.Owner!).Factory!.CloseDockable(tab);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(view.Probe.IsShown);
+
+            // The shell let go of the closed tab: showing its old control again tells its view model nothing.
+            var control = view.Content!;
+            elsewhere.Content = control;
+            elsewhere.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(view.Probe.IsShown);
+        }
+        finally
+        {
+            elsewhere.Close();
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void TheShell_TellsADocumentTab_WhenItIsShownOrHidden()
     {
         var (shell, _) = NewShell();
@@ -430,6 +640,28 @@ public sealed class SamplePluginTests
             Created++;
             return LastContent = new DisposableContent();
         }
+    }
+
+    private sealed class VisibilityProbe : IVisibilityAware
+    {
+        public bool IsShown { get; set; } = true;
+    }
+
+    private sealed class ProbeView : IViewContribution
+    {
+        public VisibilityProbe Probe { get; } = new();
+
+        public TextBlock? Content { get; private set; }
+
+        public string Id => "test.probe-view";
+
+        public string Title => "Probe view";
+
+        public bool IsPerItem => false;
+
+        public bool OpenOnStart => false;
+
+        public object CreateContent(IUiHost host, string? key) => Content = new TextBlock { Text = "Probe", DataContext = Probe };
     }
 
     /// <summary>A plugin view holding resources (event subscriptions, caches) it releases on Dispose.</summary>

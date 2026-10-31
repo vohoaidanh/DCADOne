@@ -231,4 +231,5 @@
   <data name="ReplaceProjectCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ProjectExistsError" xml:space="preserve"><value>This folder already contains a dcad project; nothing was written. Choose another folder.</value></data>
   <data name="ContributionFailed" xml:space="preserve"><value>"{0}" could not be opened: {1}</value></data>
+  <data name="CommandFailed" xml:space="preserve"><value>{0}: failed - {1}</value></data>
 </root>

@@ -24,6 +24,21 @@ public interface IUiHost
     /// <summary>Feedback shown in the command line history.</summary>
     void Report(string message);
 
+    /// <summary>The name of the command waiting for typed input (e.g. "DELETE" asking Y/N), or null when the command
+    /// line is idle.</summary>
+    string? ActiveCommand { get; }
+
+    /// <summary>Raised when <see cref="ActiveCommand"/> changes.</summary>
+    event EventHandler? ActiveCommandChanged;
+
+    /// <summary>
+    /// Asks a question on the command line on behalf of <paramref name="commandName"/> (e.g. a drawing tool finding a
+    /// second wire on a pin, or a command's own step asking for confirmation): it ends whatever command was waiting,
+    /// including the one asking, and the next typed line goes to <paramref name="answer"/>, which returns a follow-up
+    /// prompt or null when done.
+    /// </summary>
+    void Ask(string commandName, string prompt, Func<string, string?> answer);
+
     /// <summary>Opens (or activates) a registered view; <paramref name="key"/> picks the item of a per-item view (e.g. a sheet id).</summary>
     void OpenView(string viewId, string? key = null);
 }

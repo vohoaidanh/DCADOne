@@ -117,6 +117,14 @@ public sealed class SettingsAndWireListTests
     {
         public event EventHandler? StoreChanged;
 
+        public event EventHandler? ActiveCommandChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public string? ActiveCommand => null;
+
         public DocumentStore? Store { get; set; }
 
         public int StoreChangedListeners => StoreChanged?.GetInvocationList().Length ?? 0;
@@ -134,6 +142,10 @@ public sealed class SettingsAndWireListTests
         }
 
         public void OpenView(string viewId, string? key = null)
+        {
+        }
+
+        public void Ask(string commandName, string prompt, Func<string, string?> answer)
         {
         }
     }

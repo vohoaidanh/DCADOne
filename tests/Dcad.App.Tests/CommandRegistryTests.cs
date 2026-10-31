@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.App.Commands;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
 
@@ -11,7 +12,7 @@ public sealed class CommandRegistryTests
 {
     private sealed class NoopSession : ICommandSession
     {
-        public string? Start() => null;
+        public string? Start(string arguments) => null;
 
         public string? HandleInput(string input) => null;
     }

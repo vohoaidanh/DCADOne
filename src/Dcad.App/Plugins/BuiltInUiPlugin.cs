@@ -28,9 +28,9 @@ internal sealed class BuiltInUiPlugin(
     public void Register(IPluginRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
-        registry.Views.Add(new View(SheetViewId, Strings.ViewSheetTitle, isPerItem: true, openOnStart: false, (_, key) =>
+        registry.Views.Add(new View(SheetViewId, Strings.ViewSheetTitle, isPerItem: true, openOnStart: false, (host, key) =>
             key is not null && Guid.TryParse(key, out var id) && sheetEditor(new SheetId(id)) is { } editor
-                ? new SheetView { DataContext = editor }
+                ? new SheetView { Host = host, DataContext = editor }
                 : throw new ArgumentException($"No open sheet '{key}'.", nameof(key))));
         registry.SettingsPages.Add(new SettingsPage("dcad.general", Strings.SettingsGeneralTitle, () => new GeneralSettingsView { DataContext = new GeneralSettingsViewModel(settingsStore) }));
     }

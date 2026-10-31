@@ -468,5 +468,8 @@ public static class Strings
     /// <summary>A module or plugin panel / document tab whose content failed to load; {0} its title, {1} the error.</summary>
     public static string ContributionFailed => Get(nameof(ContributionFailed));
 
+    /// <summary>A command that threw and was ended by the command line's fault barrier; {0} its name, {1} the error.</summary>
+    public static string CommandFailed => Get(nameof(CommandFailed));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -8,7 +8,11 @@ namespace Dcad.Sdk.Ui;
 // returned as an object that the host places in its UI - in the desktop app an Avalonia control (a plugin with
 // desktop UI references Avalonia itself) - and is created lazily, when the view/panel/page is first shown.
 
-/// <summary>A command for the command line (and optionally the Tools menu), docs/07-ui-ux.md section 4.</summary>
+/// <summary>
+/// A command for the command line (and optionally the Tools menu), docs/07-ui-ux.md section 4. A one-step command
+/// implements <see cref="Execute"/> (after an optional <see cref="Prompt"/>); a command that asks several questions
+/// (pick a pin, then confirm...) implements <see cref="CreateSession"/> instead.
+/// </summary>
 public interface ICommandContribution
 {
     /// <summary>Upper-case command name, e.g. "HELLO"; names and aliases are unique across the app.</summary>
@@ -17,17 +21,21 @@ public interface ICommandContribution
     IReadOnlyList<string> Aliases { get; }
 
     /// <summary>Asked when the command is started without arguments; null = run at once with no arguments.</summary>
-    string? Prompt { get; }
+    string? Prompt => null;
 
     /// <summary>A Tools menu item running the command; null = command line only.</summary>
-    string? MenuHeader { get; }
+    string? MenuHeader => null;
 
     /// <summary>Id of the workspace the command can be typed in (docs/ui SH-25), or null for every workspace. A
     /// workspace-scoped name or alias may be reused by another workspace, never by a global command.</summary>
     string? Scope => null;
 
     /// <summary>Runs the command; <paramref name="arguments"/> is the text typed after the name or at the prompt. Returns feedback for the command line, or null.</summary>
-    string? Execute(IUiHost host, string arguments);
+    string? Execute(IUiHost host, string arguments) => null;
+
+    /// <summary>Starts one run of the command, each time it is typed or picked. The default asks <see cref="Prompt"/>
+    /// and runs <see cref="Execute"/> once.</summary>
+    ICommandSession CreateSession(IUiHost host) => new PromptedCommandSession(this, host);
 }
 
 /// <summary>A document type shown as a tab (sheet, devices grid, wire list, a plugin's diagram...).</summary>
