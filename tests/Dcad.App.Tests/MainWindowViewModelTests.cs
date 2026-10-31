@@ -171,6 +171,11 @@ public sealed class MainWindowViewModelTests
     public void ToolStrip_MarksSelectActive_WhenNoCommandRuns()
     {
         var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
+        Assert.Empty(viewModel.ToolStrip); // no document: no tools (SH-11)
+        var sheet = new Dcad.Core.Model.Sheet { Id = Dcad.Core.SheetId.New(), Number = 1, TemplateId = Dcad.Core.Model.SheetTemplateDefaults.A3LandscapeId };
+        var store = new Dcad.Core.Commands.DocumentStore(Dcad.Core.Model.ProjectDocument.Create("Test", DateTimeOffset.UtcNow), Dcad.Core.Commands.CommandContext.Default);
+        Assert.True(store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(sheet)).Succeeded);
+        viewModel.Session.Store = store; // opens the first page
 
         var active = Assert.Single(viewModel.ToolStrip, t => t.IsActive);
         Assert.Equal("SELECT", active.CommandName);

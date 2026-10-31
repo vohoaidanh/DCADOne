@@ -26,6 +26,14 @@ public sealed class ValidatorBenchmarkTests
 
         var timer = new Stopwatch();
         var current = document;
+        for (var i = 0; i < 100; i++)
+        {
+            // Warm up: the app runs commands with JIT-optimized code, a cold loop measures tier-0 code (~4x slower).
+            var warmUp = new UpdateDevice(current.Devices.Values.First() with { Description = $"w{i}" }).Apply(current, Context);
+            Assert.True(warmUp.Succeeded, warmUp.ToString());
+            current = warmUp.Document;
+        }
+
         const int commands = 20;
         for (var i = 0; i < commands; i++)
         {
@@ -38,7 +46,7 @@ public sealed class ValidatorBenchmarkTests
         }
 
         var perCommand = timer.Elapsed.TotalMilliseconds / commands;
-        // Measured 2026-10-29 (Release): ~30 ms, ~11 ms of it the full invariant check (open-questions.md D9).
+        // Measured 2026-10-31 (Release, warmed up): ~7 ms, nearly all of it the full invariant check (open-questions.md D9).
         Console.WriteLine($"One small command on {Devices} devices / {Devices - 1} wires / {Sheets} sheets: {perCommand:F2} ms");
         Assert.True(perCommand < 200, $"A small command took {perCommand} ms.");
     }

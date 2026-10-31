@@ -61,11 +61,12 @@ public interface IDocumentKind
     /// <summary>Opened when the app starts (the Devices table). Single-instance kinds only.</summary>
     bool OpenOnStart => false;
 
-    /// <summary>Command names of the quick tool strip shown above this kind of document, in order (SH-10).</summary>
+    /// <summary>The quick tool strip while this kind of document is active (SH-11): typed command lines in order
+    /// ("WIRE", "ZOOM E"), "-" for a separator. Empty = no tool strip (a table).</summary>
     IReadOnlyList<string> ToolStrip { get; }
 
-    /// <summary>Status-bar fields shown while this kind of document is active ("coordinates", "grid", "snap",
-    /// "ortho"…), in order (SH-13).</summary>
+    /// <summary>Status-bar fields shown while this kind of document is active (SH-13): "grid", "snap", "ortho" (the
+    /// drawing aids); fields the shell does not know yet are ignored.</summary>
     IReadOnlyList<string> StatusFields { get; }
 
     /// <summary>The documents of this kind in <paramref name="document"/>, as listed under its Project-tab

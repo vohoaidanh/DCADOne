@@ -172,7 +172,7 @@
     </v:RibbonView>
 
     <!-- Body: left column 300 (SH-08, SH-09) | documents (SH-10) | tool strip 38 (SH-11). -->
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,38">
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
 
       <!-- Collapsed left column: a 30 px icon strip. -->
       <Border Grid.Column="0" Width="30" IsVisible="{Binding !IsProjectPaneVisible}" Background="{DynamicResource ShSurfaceBrush}"
@@ -300,8 +300,8 @@
       </Panel>
 
       <!-- Quick tool strip (SH-11). -->
-      <Border Grid.Column="2" Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}"
-              BorderThickness="1,0,0,0" Padding="0,6">
+      <Border Grid.Column="2" Width="38" IsVisible="{Binding HasToolStrip}" Background="{DynamicResource ShSurfaceBrush}"
+              BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1,0,0,0" Padding="0,6">
         <ItemsControl ItemsSource="{Binding ToolStrip}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ToolStripItemViewModel">
@@ -343,14 +343,21 @@
               <TextBlock Text="{x:Static loc:Strings.StatusSaving}" IsVisible="{Binding Session.IsSaving}" />
             </StackPanel>
           </Border>
-          <Border Classes="sfield">
+          <Border Classes="sfield" IsVisible="{Binding ShowsGridField}">
             <TextBlock Text="{x:Static loc:Strings.StatusGridSize}" />
           </Border>
           <Border Classes="sfield">
+            <Border.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="ShowsGridField" />
+                <Binding Path="ShowsSnapField" />
+                <Binding Path="ShowsOrthoField" />
+              </MultiBinding>
+            </Border.IsVisible>
             <StackPanel Orientation="Horizontal">
-              <Button Classes="flat slit" Classes.on="{Binding IsGridEnabled}" Content="{x:Static loc:Strings.StatusGrid}" Command="{Binding ToggleGridCommand}" ToolTip.Tip="F7" />
-              <Button Classes="flat slit" Classes.on="{Binding IsSnapEnabled}" Content="{x:Static loc:Strings.StatusSnap}" Command="{Binding ToggleSnapCommand}" ToolTip.Tip="F3" />
-              <Button Classes="flat slit" Classes.on="{Binding IsOrthoEnabled}" Content="{x:Static loc:Strings.StatusOrtho}" Command="{Binding ToggleOrthoCommand}" ToolTip.Tip="F8" />
+              <Button Classes="flat slit" Classes.on="{Binding IsGridEnabled}" IsVisible="{Binding ShowsGridField}" Content="{x:Static loc:Strings.StatusGrid}" Command="{Binding ToggleGridCommand}" ToolTip.Tip="F7" />
+              <Button Classes="flat slit" Classes.on="{Binding IsSnapEnabled}" IsVisible="{Binding ShowsSnapField}" Content="{x:Static loc:Strings.StatusSnap}" Command="{Binding ToggleSnapCommand}" ToolTip.Tip="F3" />
+              <Button Classes="flat slit" Classes.on="{Binding IsOrthoEnabled}" IsVisible="{Binding ShowsOrthoField}" Content="{x:Static loc:Strings.StatusOrtho}" Command="{Binding ToggleOrthoCommand}" ToolTip.Tip="F8" />
             </StackPanel>
           </Border>
           <Border Classes="sfield" IsVisible="{Binding SelectionStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

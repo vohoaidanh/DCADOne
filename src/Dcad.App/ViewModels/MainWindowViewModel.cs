@@ -39,6 +39,14 @@ namespace Dcad.App.ViewModels;
 public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHost
 {
     private const string SheetDocumentPrefix = "Sheet:";
+    private const string ToolStripSeparator = "-";
+    private const string GridField = "grid";
+    private const string SnapField = "snap";
+    private const string OrthoField = "ortho";
+
+    // The App's schematic page, until it moves into the Schematic module as a document kind (U2.5 b3d).
+    private static readonly IReadOnlyList<string> SheetToolStrip = ["SELECT", "WIRE", "PLACEDEVICE", "TEXT", ToolStripSeparator, "ZOOM E"];
+    private static readonly IReadOnlyList<string> SheetStatusFields = [GridField, SnapField, OrthoField];
     private const string ViewDocumentPrefix = "View:";
 
     private readonly DcadDockFactory _factory;
@@ -50,6 +58,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private readonly UiHost _host;
     private readonly Dictionary<SheetId, (SheetEditorViewModel Editor, IDockable Document)> _openSheets = [];
     private readonly Dictionary<IDockable, DocumentRef> _openDocuments = [];
+    private readonly Dictionary<string, IReadOnlyList<ToolStripItemViewModel>> _toolStrips = [];
+    private IReadOnlyList<ToolStripItemViewModel> _toolStrip = [];
+    private IReadOnlyList<string> _statusFields = [];
+    private Dictionary<string, RibbonItemViewModel> _ribbonItemsByCommand = [];
     private DocumentStore? _sheetsStore;
     private bool _initializing = true;
     private string? _errorBeforeSave;
@@ -183,17 +195,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
                 SaveSettings();
             }
         };
-        ToolStrip =
-        [
-            ToolItem("arrow_selector_tool", "SR-HOME-05", "SELECT"),
-            ToolItem("timeline", "SR-INS-05", "WIRE"),
-            ToolItem("memory", "SR-INS-01", "PLACEDEVICE"),
-            ToolItem("title", "SR-INS-10", "TEXT"),
-            new ToolStripItemViewModel(string.Empty, string.Empty, null, null),
-            ToolItem("zoom_out_map", "SR-VIEW-02", "ZOOM E"),
-        ];
         _host.ActiveCommandChanged += (_, _) => UpdateActiveTool();
-        UpdateActiveTool();
         Selection.Changed += (_, _) => OnPropertyChanged(nameof(SelectionStatus));
 
         _factory = new DcadDockFactory();
@@ -204,8 +206,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         // second through U2.5, after which IViewContribution goes.
         _documentTypes =
         [
-            .. Plugins.Views.Select(v => new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent)),
-            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent)),
+            .. Plugins.Views.Select(v => v.Id == BuiltInUiPlugin.SheetViewId
+                ? new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, SheetToolStrip, SheetStatusFields)
+                : new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, [], [])),
+            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.ToolStrip, k.StatusFields)),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -234,9 +238,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
         Ribbon = new RibbonViewModel(RibbonCatalog.Schematic, RibbonBindings.For(this), this, RibbonCatalog.SchematicContextual);
         Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
-        UpdateActiveTool();
-        var ribbonLabels = RibbonLabelsByCommand();
-        CommandInput = new CommandInputViewModel(CommandLine, ribbonLabels.GetValueOrDefault);
+        _ribbonItemsByCommand = RibbonItemsByCommand();
+        UpdateDocumentChrome(); // the tool strip is built from the ribbon's items
+        CommandInput = new CommandInputViewModel(CommandLine, name => _ribbonItemsByCommand.GetValueOrDefault(name)?.Label);
         Palette = new CommandPaletteViewModel(
             Ribbon,
             CommandLine,
@@ -334,8 +338,28 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     /// <summary>The toast over the drawing (SH-16).</summary>
     public ToastViewModel Toast { get; } = new();
 
-    /// <summary>The quick tool strip at the right of the drawing (SH-11).</summary>
-    public IReadOnlyList<ToolStripItemViewModel> ToolStrip { get; }
+    /// <summary>The quick tool strip at the right of the drawing (SH-11): the tools of the active document's kind;
+    /// empty (and hidden) for a table, a plugin view without tools, or no document.</summary>
+    public IReadOnlyList<ToolStripItemViewModel> ToolStrip
+    {
+        get => _toolStrip;
+        private set
+        {
+            if (SetProperty(ref _toolStrip, value))
+            {
+                OnPropertyChanged(nameof(HasToolStrip));
+            }
+        }
+    }
+
+    public bool HasToolStrip => ToolStrip.Count > 0;
+
+    /// <summary>Status bar (SH-13): the drawing aids are shown while the active document's kind lists them.</summary>
+    public bool ShowsGridField => _statusFields.Contains(GridField, StringComparer.OrdinalIgnoreCase);
+
+    public bool ShowsSnapField => _statusFields.Contains(SnapField, StringComparer.OrdinalIgnoreCase);
+
+    public bool ShowsOrthoField => _statusFields.Contains(OrthoField, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Title bar (SH-02): project name with the unsaved marker, or the app name.</summary>
     public string ProjectTitle => Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)}";
@@ -400,38 +424,78 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     partial void OnLanguageChanged(string value) => OnPropertyChanged(nameof(LanguageCode));
 
-    private ToolStripItemViewModel ToolItem(string icon, string ribbonId, string command)
+    /// <summary>The tool strip and status fields of the active document's kind (SH-11, SH-13); a kind's strip is built
+    /// once, so its items keep their pressed state across tab switches.</summary>
+    private void UpdateDocumentChrome()
     {
-        var label = RibbonStrings.Get(RibbonStrings.ItemKey(ribbonId));
-        return new ToolStripItemViewModel(icon, label, new RelayCommand(() => CommandLine.Invoke(command)), command);
+        var type = _host.ActiveDocument is { } document ? _documentTypes.FirstOrDefault(t => t.Id == document.Kind) : null;
+        _statusFields = type?.StatusFields ?? [];
+        OnPropertyChanged(nameof(ShowsGridField));
+        OnPropertyChanged(nameof(ShowsSnapField));
+        OnPropertyChanged(nameof(ShowsOrthoField));
+        if (Ribbon is null)
+        {
+            return; // still constructing: the constructor builds the strip once the ribbon exists
+        }
+
+        if (type is null)
+        {
+            ToolStrip = [];
+        }
+        else if (_toolStrips.TryGetValue(type.Id, out var items))
+        {
+            ToolStrip = items;
+        }
+        else
+        {
+            ToolStrip = _toolStrips[type.Id] = BuildToolStrip(type.ToolStrip);
+        }
+
+        UpdateActiveTool();
     }
 
-    /// <summary>The running tool is shown on the tool strip (SH-11) and pressed on the ribbon (SH-05).</summary>
+    /// <summary>Tool strip items for typed command lines ("WIRE", "ZOOM E"; "-" = separator), with the icon and label
+    /// of the ribbon item running the same command, else a generic icon and the command name.</summary>
+    private List<ToolStripItemViewModel> BuildToolStrip(IReadOnlyList<string> commands) =>
+        [.. commands.Select(command =>
+        {
+            if (command == ToolStripSeparator)
+            {
+                return new ToolStripItemViewModel(string.Empty, string.Empty, null, null);
+            }
+
+            var name = command.Split(' ')[0];
+            var ribbon = _ribbonItemsByCommand.GetValueOrDefault(name);
+            return new ToolStripItemViewModel(ribbon?.Icon ?? "terminal", ribbon?.Label ?? name, new RelayCommand(() => CommandLine.Invoke(command)), command);
+        })];
+
+    /// <summary>The running tool is shown on the tool strip (SH-11) and pressed on the ribbon (SH-05); command names
+    /// match case-insensitively, as on the ribbon (a module may list "wire").</summary>
     private void UpdateActiveTool()
     {
         var running = CommandLine.ActiveCommandName ?? "SELECT";
         foreach (var item in ToolStrip)
         {
-            item.IsActive = item.CommandName is { } name && name.Split(' ')[0] == running;
+            item.IsActive = item.CommandName is { } name && string.Equals(name.Split(' ')[0], running, StringComparison.OrdinalIgnoreCase);
         }
 
         Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName);
     }
 
-    /// <summary>The ribbon label of each typed command (WIRE → "Wire", first placement), for the command input's
-    /// suggestions; built once, the ribbon does not change.</summary>
-    private Dictionary<string, string> RibbonLabelsByCommand()
+    /// <summary>The first ribbon item running each typed command (WIRE → the Insert tab's Wire), for the command
+    /// input's suggestions and the tool strip's icons and labels; built once, the ribbon does not change.</summary>
+    private Dictionary<string, RibbonItemViewModel> RibbonItemsByCommand()
     {
-        var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var items = new Dictionary<string, RibbonItemViewModel>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in Ribbon.Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items))
         {
             if (item.CommandName is { } name)
             {
-                labels.TryAdd(name, item.Label);
+                items.TryAdd(name, item);
             }
         }
 
-        return labels;
+        return items;
     }
 
     /// <summary>Entity kinds of the shared selection, for the contextual ribbon tabs (SH-06).</summary>
@@ -594,7 +658,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             : null;
 
     /// <summary>A kind of document tab the shell can open: a registered view or a module's document kind.</summary>
-    private sealed record DocumentType(string Id, string Title, bool IsPerItem, bool OpenOnStart, Func<Dcad.Sdk.Ui.IUiHost, string?, object> Create);
+    private sealed record DocumentType(
+        string Id,
+        string Title,
+        bool IsPerItem,
+        bool OpenOnStart,
+        Func<IUiHost, string?, object> Create,
+        IReadOnlyList<string> ToolStrip,
+        IReadOnlyList<string> StatusFields);
 
     [RelayCommand]
     private void OpenViewFromMenu(string viewId) => OpenView(viewId);
@@ -1018,8 +1089,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     /// <see cref="ActiveSheet"/> follows directly (not through a host event, whose fault barrier would hide a shell bug).</summary>
     private void SetActiveDocument(DocumentRef? document)
     {
+        var kindChanged = _host.ActiveDocument?.Kind != document?.Kind;
         _host.ActiveDocument = document;
         ActiveSheet = SheetOf(document);
+        if (kindChanged)
+        {
+            UpdateDocumentChrome();
+        }
     }
 
     partial void OnIsGridEnabledChanged(bool value) => OnDrawingModesChanged();

@@ -122,6 +122,25 @@ public sealed class ActiveDocumentTests
     }
 
     [AvaloniaFact]
+    public void TheToolStripAndDrawingAids_FollowTheActiveDocumentsKind()
+    {
+        var s = NewSetup();
+        Assert.Equal(["SELECT", "WIRE", "PLACEDEVICE", "TEXT", null, "ZOOM E"], s.Shell.ToolStrip.Select(t => t.CommandName));
+        Assert.All(s.Shell.ToolStrip.Where(t => !t.IsSeparator), t => Assert.NotEqual("terminal", t.Icon)); // icons from the ribbon
+        Assert.True(s.Shell.HasToolStrip);
+        Assert.True(s.Shell.ShowsGridField && s.Shell.ShowsSnapField && s.Shell.ShowsOrthoField);
+        var pageStrip = s.Shell.ToolStrip;
+
+        s.Shell.OpenView(WiresDocumentKind.KindId); // a table: no drawing tools, no drawing aids (SH-11, SH-13)
+        Assert.Empty(s.Shell.ToolStrip);
+        Assert.False(s.Shell.HasToolStrip);
+        Assert.False(s.Shell.ShowsGridField || s.Shell.ShowsSnapField || s.Shell.ShowsOrthoField);
+
+        s.Shell.OpenSheet(s.Sheet2);
+        Assert.Same(pageStrip, s.Shell.ToolStrip); // built once per kind
+    }
+
+    [AvaloniaFact]
     public void AHostEventHandlerThatThrows_IsReported_AndTheOtherHandlersStillRun()
     {
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")));
