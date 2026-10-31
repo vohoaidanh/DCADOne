@@ -7,7 +7,6 @@ using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.App.Localization;
-using Dcad.App.Schematic;
 using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
@@ -15,6 +14,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;

@@ -4,6 +4,7 @@
 
 using Dcad.App.ViewModels;
 using Dcad.Modules.Schematic;
+using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Commands;
 

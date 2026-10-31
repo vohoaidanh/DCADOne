@@ -7,13 +7,13 @@ using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Dcad.App.Devices;
 using Dcad.App.Localization;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 
 namespace Dcad.App.ViewModels;
 

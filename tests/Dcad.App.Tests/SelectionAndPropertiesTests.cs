@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.App.Localization;
-using Dcad.App.Schematic;
 using Dcad.App.Selection;
 using Dcad.App.Services;
 using Dcad.App.Settings;
@@ -16,6 +15,7 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
 
@@ -107,16 +107,17 @@ public sealed class SelectionAndPropertiesTests
         }
 
         var wireDefaults = new WireDefaults();
+        var host = ShellTestExtensions.Host(session, selection);
         return new Setup
         {
             WireDefaults = wireDefaults,
             Store = store,
             Selection = selection,
             Tree = new ProjectTreeViewModel(session, _ => { }, _ => { }, selection),
-            Grid = new DeviceGridViewModel(ShellTestExtensions.Host(session, selection)),
+            Grid = new DeviceGridViewModel(host),
             Properties = new PropertiesViewModel(session, selection, wireDefaults),
-            Editor1 = new SheetEditorViewModel(store, sheet1, new WireDefaults(), selection),
-            Editor2 = new SheetEditorViewModel(store, sheet2, new WireDefaults(), selection),
+            Editor1 = new SheetEditorViewModel(store, sheet1, new WireDefaults(), host.Selection),
+            Editor2 = new SheetEditorViewModel(store, sheet2, new WireDefaults(), host.Selection),
             E1 = e1,
             E2 = e2,
             E1OnSheet1 = s1a,

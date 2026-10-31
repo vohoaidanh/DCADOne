@@ -10,7 +10,7 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 
-namespace Dcad.App.Schematic;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
 /// Multi-instance ground symbols (docs/07-ui-ux.md section 6, docs/04-domain-model.md section 8): placing a

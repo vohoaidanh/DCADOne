@@ -9,6 +9,7 @@ using Dcad.App.ViewModels;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
@@ -59,7 +60,7 @@ public sealed class CommandLineViewModelTests
         document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = sheetId, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }).Apply(document, context).Document!;
         var store = new DocumentStore(document, context);
         var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)) { Store = store };
-        var sheet = new SheetEditorViewModel(store, sheetId, new Dcad.App.Schematic.WireDefaults());
+        var sheet = new SheetEditorViewModel(store, sheetId, new WireDefaults());
         return (new CommandLineViewModel(session, new FakeHost { ActiveSheet = sheet }), sheet, store);
     }
 

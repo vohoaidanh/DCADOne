@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Dcad.App.Schematic;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
@@ -12,6 +11,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
 

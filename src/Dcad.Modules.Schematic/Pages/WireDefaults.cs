@@ -7,7 +7,7 @@ using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 
-namespace Dcad.App.Schematic;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
 /// "New wire defaults" (docs/07-ui-ux.md section 5): CSA from the pins' <see cref="PinDef.RecommendedCsaMm2"/>,

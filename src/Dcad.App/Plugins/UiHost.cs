@@ -11,6 +11,7 @@ using Dcad.App.Selection;
 using Dcad.App.ViewModels;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Core.Model;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Plugins;
@@ -148,22 +149,36 @@ public sealed class UiHost : IUiHost, IUiSelection
             return;
         }
 
-        var selection = new SelectionSet
+        // Selected symbols are looked up by id, page by page (never a scan of every symbol): only on the page the target
+        // names when it holds them all - a canvas publishing its own picks - else on every page.
+        var symbols = ImmutableHashSet.CreateBuilder<SymbolInstanceId>();
+        var owners = new List<DeviceId>();
+        if (target.Symbols.Count > 0)
         {
-            Devices = target.Devices.ToImmutableHashSet(),
-            Wires = target.Wires.ToImmutableHashSet(),
-            Symbols = target.Symbols.ToImmutableHashSet(),
-            Sheet = target.Sheet,
-        }.Prune(document);
-        if (!selection.Symbols.IsEmpty)
-        {
-            var owners = document.Sheets.Values
-                .SelectMany(s => s.Symbols.Values)
-                .Where(s => selection.Symbols.Contains(s.Id))
-                .Select(s => s.DeviceId);
-            selection = selection with { Devices = selection.Devices.Union(owners) };
+            IEnumerable<Sheet> pages = target.Sheet is { } named && document.Sheets.TryGetValue(named, out var page)
+                                       && target.Symbols.All(page.Symbols.ContainsKey)
+                ? [page]
+                : document.Sheets.Values;
+            foreach (var candidate in pages)
+            {
+                foreach (var id in target.Symbols)
+                {
+                    if (candidate.Symbols.TryGetValue(id, out var symbol))
+                    {
+                        symbols.Add(id);
+                        owners.Add(symbol.DeviceId); // a selected symbol brings its device, as a canvas click does
+                    }
+                }
+            }
         }
 
+        var selection = new SelectionSet
+        {
+            Devices = target.Devices.Where(document.Devices.ContainsKey).Concat(owners).ToImmutableHashSet(),
+            Wires = target.Wires.Where(document.Wires.ContainsKey).ToImmutableHashSet(),
+            Symbols = symbols.ToImmutable(),
+            Sheet = target.Sheet is { } sheet && document.Sheets.ContainsKey(sheet) ? sheet : null,
+        };
         _selection.Select(selection, origin ?? this);
     }
 

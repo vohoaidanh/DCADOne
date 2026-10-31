@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Avalonia;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Views;

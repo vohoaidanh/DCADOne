@@ -7,7 +7,7 @@ using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.CrossReferences;
 
-namespace Dcad.App.Schematic;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
 /// Cross-references (sheet.zone texts) per document snapshot, shared by every open sheet editor: a change rebuilds

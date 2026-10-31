@@ -12,7 +12,6 @@ using Dcad.App.Localization;
 using Dcad.App.Parts;
 using Dcad.App.Plugins;
 using Dcad.App.Ribbon;
-using Dcad.App.Schematic;
 using Dcad.App.Selection;
 using Dcad.App.Services;
 using Dcad.App.Settings;
@@ -23,6 +22,7 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Plugins;
 using Dcad.Sdk.Ui;
@@ -712,7 +712,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             return open.Editor;
         }
 
-        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, Selection);
+        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection);
         var modes = _host.DrawingModes;
         editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
         editor.Message += (_, message) => _host.Report(message);

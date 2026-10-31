@@ -7,6 +7,7 @@ using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
 using Dcad.Core;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Plugins;
 using Dcad.Sdk.Ui;
 

@@ -127,12 +127,12 @@ built-in parts (one entry per id, same priority as `PartResolver`), excludes non
 manufacturer/description/category) and category. "Temporary part" means the built-in
 `dcad/generic-2pin` / `dcad/generic-device` (+ pin count = `Device.DynamicPinCount`), per
 docs/04-domain-model.md section 6 - no new part type. `ViewModels.NewDeviceViewModel` pre-fills the tag
-from `Devices.DeviceTagSuggester` (IEC 81346 prefix by category + next free number; a user-typed tag
+from `Dcad.Modules.Schematic.Devices.DeviceTagSuggester` (IEC 81346 prefix by category + next free number; a user-typed tag
 is never overwritten), offers the project's `Locations`, and runs one `AddDevice` (harness connectors
 per port). Opened by Device > New Device... and the `NEWDEVICE`/`ND` command (both via
 `MainWindowViewModel.NewDeviceCommand`, enabled only with a project open) through
 `Services.INewDeviceDialogService` (`Views.NewDeviceDialog`).
-Schematic editing (M5-T7): `ViewModels.SheetEditorViewModel` (one per open sheet tab, `Views.SheetView`)
+Schematic editing (M5-T7): `Dcad.Modules.Schematic.Pages.SheetEditorViewModel` (one per open sheet tab, `Views.SheetView`)
 wraps the Canvas tools over the session's `DocumentStore` - each tool command is one undo step, rejected
 commands are reported on the command line, never thrown. `MainWindowViewModel` implements
 `Commands.ISchematicHost` (`ActiveSheet`, `OpenSheet`, NEWSHEET, Delete key) and opens sheet tabs via
@@ -140,9 +140,9 @@ commands are reported on the command line, never thrown. `MainWindowViewModel` i
 opens) and devices (double-click places). Commands: SELECT, WIRE, OFFSHEET/O (ends the drawn wire off-sheet at
 the pointer, other end typed as TAG.PORT.PIN), PD (`PD K1 coil` picks a symbol), MOVE, ROTATE, MIRROR
 (`Core.Commands.Sheets.MirrorSymbols`), DELETE (asks whether to delete the devices too), SPLICE/SP
-(`Schematic.InsertSpliceTool`: splits a wire drawn once on this sheet, one `Transaction`), LABEL, TEXT, ZOOM E;
+(`Pages.InsertSpliceTool`: splits a wire drawn once on this sheet, one `Transaction`), LABEL, TEXT, ZOOM E;
 COPY/RENUMBER/DRC still report "not available yet". A wire landing on a pin that already has one asks
-[S]plice/[A]llow/[C]ancel through `CommandLineViewModel.Ask`. New wires take `Schematic.WireDefaults` (next
+[S]plice/[A]llow/[C]ancel through `CommandLineViewModel.Ask`. New wires take `Pages.WireDefaults` (next
 free number, part-recommended CSA else the last used). Status bar: GRID(F7) = grid snap, SNAP(F3) = object
 snap, ORTHO(F8) = constrain moves/vertices; wires are always orthogonally auto-routed. `HeadlampScenarioTests`
 rebuilds samples/headlamp.dcad's devices, 14 wires and nets through the view models only.
@@ -178,9 +178,9 @@ each sheet); Esc/another tool cancels (`SheetEditorViewModel.PendingWireEnded`).
 list (`PinPickerViewModel`, `IPinPickerDialogService`/`Views.PinPickerDialog`), `TAG.PORT.PIN` = typed.
 Cross-sheet wires get no second-wire splice prompt (allowed; DRC CONN002 warns). Cross-references are
 drawn: `SceneBuilder.Build(..., crossReferences:)` adds `CrossReferenceRenderItem` ("sheet.zone") past each
-off-sheet arrow and under each symbol of a multi-symbol device; the App passes
-`Schematic.CrossReferenceCache` (per snapshot, no nets). A lone off-sheet break targets where the far pin
-is drawn on another sheet (Engine `CrossReferenceBuilder`). Ground points (`Schematic.GroundPlacement`):
+off-sheet arrow and under each symbol of a multi-symbol device; the page editor passes
+`Pages.CrossReferenceCache` (per snapshot, no nets). A lone off-sheet break targets where the far pin
+is drawn on another sheet (Engine `CrossReferenceBuilder`). Ground points (`Pages.GroundPlacement`):
 placing one that already has a symbol adds a dynamic pin shown only by the new symbol (existing
 show-all symbols are pinned via the new Core command `SetSymbolPins`), one Transaction.
 Autosave & recovery (M5-T12): `Dcad.IO.Project.AutosaveStore` writes the full project file set to

@@ -5,7 +5,7 @@
 using System.Globalization;
 using Dcad.Core.Library;
 
-namespace Dcad.App.Devices;
+namespace Dcad.Modules.Schematic.Devices;
 
 /// <summary>
 /// Suggests the next free device tag for a part category: the IEC 81346 letter recommended (not

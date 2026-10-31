@@ -4,8 +4,6 @@
 
 using System.Collections.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Dcad.App.Schematic;
-using Dcad.App.Selection;
 using Dcad.Canvas;
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
@@ -19,7 +17,7 @@ using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
 using Dcad.Sdk.Ui;
 
-namespace Dcad.App.ViewModels;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
 /// One open sheet (M5-T7): owns its <see cref="Scene"/> (rebuilt from the document on every change while shown, see <see cref="IsShown"/>),
@@ -34,7 +32,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private readonly DocumentStore _store;
     private readonly WireDefaults _wireDefaults;
-    private readonly SelectionModel? _selection;
+    private readonly IUiSelection? _selection;
     private HashSet<RenderOwner> _publishedSelection = [];
     private SnapEngine _snapEngine = new();
     private ITool _activeTool = new SelectTool();
@@ -63,8 +61,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _activeToolName = "SELECT";
 
-    /// <param name="selection">The shared selection (M5-T9) this canvas publishes to and mirrors; null for an isolated editor.</param>
-    public SheetEditorViewModel(DocumentStore store, SheetId sheetId, WireDefaults wireDefaults, SelectionModel? selection = null)
+    /// <param name="selection">The shared selection (M5-T9, <see cref="IUiHost.Selection"/>) this canvas publishes to and
+    /// mirrors; null for an isolated editor.</param>
+    public SheetEditorViewModel(DocumentStore store, SheetId sheetId, WireDefaults wireDefaults, IUiSelection? selection = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(wireDefaults);
@@ -82,7 +81,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         if (_selection is not null)
         {
-            Mirror(_selection.Current);
+            Mirror(_selection);
             State.Changed += OnStateChanged;
             _selection.Changed += OnSharedSelectionChanged;
         }
@@ -397,8 +396,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         _publishedSelection = [.. State.Selected];
         var symbols = State.Selected.Where(o => o.Kind == RenderOwnerKind.SymbolInstance).Select(o => new SymbolInstanceId(o.Id)).ToImmutableHashSet();
-        _selection.Select(
-            new SelectionSet
+        _selection.SelectEntities(
+            new SelectionTarget
             {
                 Symbols = symbols,
                 Devices = symbols.Where(sheet.Symbols.ContainsKey).Select(s => sheet.Symbols[s].DeviceId).ToImmutableHashSet(),
@@ -408,16 +407,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             origin: this);
     }
 
-    private void OnSharedSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void OnSharedSelectionChanged(object? sender, EventArgs e)
     {
-        if (!ReferenceEquals(e.Origin, this))
+        if (_selection is { } selection && !ReferenceEquals(selection.ChangeOrigin, this))
         {
-            Mirror(e.Selection);
+            Mirror(selection);
         }
     }
 
     /// <summary>Highlights another view's selection here: every symbol of a selected device, and every selected wire drawn on this sheet.</summary>
-    private void Mirror(SelectionSet selection)
+    private void Mirror(IUiSelection selection)
     {
         if (Sheet is not { } sheet)
         {

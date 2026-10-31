@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Dcad.App.Devices;
 using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
@@ -13,8 +12,9 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 
-namespace Dcad.App.Schematic;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
 /// SPLICE (SP, docs/07-ui-ux.md section 4): click a drawn wire A-B to insert a splice device there and split
