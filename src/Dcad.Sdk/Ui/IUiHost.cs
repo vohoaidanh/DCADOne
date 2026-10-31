@@ -32,6 +32,9 @@ public interface IUiHost
     /// <summary>Raised when <see cref="ActiveCommand"/> changes.</summary>
     event EventHandler? ActiveCommandChanged;
 
+    /// <summary>The last command line submitted (what an empty Enter repeats), or null.</summary>
+    string? LastCommand { get; }
+
     /// <summary>
     /// Asks a question on the command line on behalf of <paramref name="commandName"/> (e.g. a drawing tool finding a
     /// second wire on a pin, or a command's own step asking for confirmation): it ends whatever command was waiting,
@@ -71,10 +74,9 @@ public interface IUiHost
     /// <summary>Raised when <see cref="DrawingModes"/> changes.</summary>
     event EventHandler? DrawingModesChanged;
 
-    /// <summary>Shows the shared selection where it is drawn ("click to zoom to entity", cross-probing): the page the
-    /// selection names if it draws any of it, else the active page if it does, else the first page that does, opened
-    /// and zoomed to the selection; a selection that is only a page opens it. False (and reported) when nothing
-    /// selected is drawn anywhere.</summary>
+    /// <summary>Shows the shared selection where it is drawn ("click to zoom to entity", cross-probing), asking the
+    /// document kinds (<see cref="IDocumentKind.Reveal"/>, the active document's first). False (and reported) when
+    /// nothing selected is drawn anywhere.</summary>
     bool RevealSelection();
 }
 

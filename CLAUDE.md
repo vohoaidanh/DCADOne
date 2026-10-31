@@ -132,12 +132,15 @@ is never overwritten), offers the project's `Locations`, and runs one `AddDevice
 per port). Opened by Device > New Device... and the `NEWDEVICE`/`ND` command (both via
 `MainWindowViewModel.NewDeviceCommand`, enabled only with a project open) through
 `Services.INewDeviceDialogService` (`Views.NewDeviceDialog`).
-Schematic editing (M5-T7): `Dcad.Modules.Schematic.Pages.SheetEditorViewModel` (one per open sheet tab, `Views.SheetView`)
-wraps the Canvas tools over the session's `DocumentStore` - each tool command is one undo step, rejected
-commands are reported on the command line, never thrown. `MainWindowViewModel` implements
-`Commands.ISchematicHost` (`ActiveSheet`, `OpenSheet`, NEWSHEET, Delete key) and opens sheet tabs via
-`DcadDockFactory.AddSheetDocument`; `ProjectTreeViewModel`/`Views.ProjectPaneView` list sheets (double-click
-opens) and devices (double-click places). Commands: SELECT, WIRE, OFFSHEET/O (ends the drawn wire off-sheet at
+Schematic editing (M5-T7; since U2.5 the Schematic module's): `Dcad.Modules.Schematic.Pages.SheetEditorViewModel`
+(one per open page tab, `Pages.SheetView`) wraps the Canvas tools over the open `DocumentStore` - each tool command is
+one undo step, rejected commands are reported on the command line, never thrown. Pages are the document kind
+`schematic.page` (`Pages.PageDocumentKind`, key = sheet id, the first page opens with the project); `Pages.SchematicPages`
+(one per host, attached through `IHostAttachable`) keeps the editors of the open page tabs, the active page, the
+pending off-sheet wire, NEWSHEET / NEXTPAGE / PREVPAGE, reveal and the pin picker; `Pages.PageCommands` are the drawing
+commands (scope schematic, ZOOM global); `Pages.PageContextMenu` the right-click menu (SH-28). The App's own commands
+(`Commands.CadCommands` over `IShellCommands`) are UNDO, REDO, DRC, PROPERTIES and NEWDEVICE;
+`ProjectTreeViewModel`/`Views.ProjectPaneView` list sheets (double-click opens) and devices (double-click places). Commands: SELECT, WIRE, OFFSHEET/O (ends the drawn wire off-sheet at
 the pointer, other end typed as TAG.PORT.PIN), PD (`PD K1 coil` picks a symbol), MOVE, ROTATE, MIRROR
 (`Core.Commands.Sheets.MirrorSymbols`), DELETE (asks whether to delete the devices too), SPLICE/SP
 (`Pages.InsertSpliceTool`: splits a wire drawn once on this sheet, one `Transaction`), LABEL, TEXT, ZOOM E;
@@ -167,15 +170,15 @@ DRC panel (M5-T10): `ViewModels.DrcPanelViewModel` in the Messages / DRC pane (`
 open document, lists issues errors first, and marks the results `IsStale` on any document change (DRC
 results are derived, never stored). Clicking an issue (`Show`) turns its subject strings
 (`device:{id}[:pin:..|:io:..]`, `wire:{id}`, `part:{id}`; networks have no drawing) into the shared
-selection and calls `MainWindowViewModel.RevealSelection`: the active sheet if it draws any of it, else
-the lowest-numbered sheet that does, then `SheetEditorViewModel.ZoomToSelection`. The `DRC` command
-runs the same thing via `ISchematicHost.RunDrc` and reports the summary.
+selection and calls `IUiHost.RevealSelection` (the page kind's `SchematicPages.Reveal`: the named page, the active
+page, else the lowest-numbered page drawing any of it, then `SheetEditorViewModel.ZoomToSelection`). The `DRC`
+command runs the same thing via `IShellCommands.RunDrc` and reports the summary.
 Cross-sheet wiring (M5-T11): `OFFSHEET`/`O` while drawing a wire: Enter = pending (`WireTool.BreakOffSheet`
--> `Canvas.Tools.PendingOffSheetWire`, held by `MainWindowViewModel.PendingWire`, nothing committed); the
-next OTHER sheet activated (tab, Ctrl+PgDn/PgUp = `NextSheet`/`PreviousSheet`) gets
+-> `Canvas.Tools.PendingOffSheetWire`, held by `SchematicPages.PendingWire`, nothing committed); the
+next OTHER page activated (tab, Ctrl+PgDn/PgUp = the shell's next / previous document of the active kind) gets
 `ContinueOffSheetWireTool`: optional click = its arrow, pin click = one Transaction (wire + drawing on
 each sheet); Esc/another tool cancels (`SheetEditorViewModel.PendingWireEnded`). `L` = searchable pin
-list (`PinPickerViewModel`, `IPinPickerDialogService`/`Views.PinPickerDialog`), `TAG.PORT.PIN` = typed.
+list (`Pages.PinPickerViewModel` / `Pages.PinPickerDialog` through `IUiHost.ShowDialogAsync`), `TAG.PORT.PIN` = typed.
 Cross-sheet wires get no second-wire splice prompt (allowed; DRC CONN002 warns). Cross-references are
 drawn: `SceneBuilder.Build(..., crossReferences:)` adds `CrossReferenceRenderItem` ("sheet.zone") past each
 off-sheet arrow and under each symbol of a multi-symbol device; the page editor passes
@@ -199,9 +202,9 @@ Plugins & UI contributions (M5-T13): `Dcad.Sdk.Plugins` (`IDcadPlugin`, `IPlugin
 (`IUiHost`/`IUiSelection`, `ICommandContribution`, `IViewContribution`, `IPanelContribution`,
 `ISettingsPage`, `IPropertyEditorContribution`; content is `object` - an Avalonia control in the app; the
 Sdk stays Avalonia-free). `MainWindowViewModel(..., plugins:)` builds the registry from
-`Plugins.BuiltInUiPlugin` (view `dcad.sheet` per sheet, General settings page = autosave minutes + undo limit),
-`Dcad.Modules.Schematic.SchematicModule` (U2.5, ADR 0016: the `schematic` workspace and the document kinds
-`schematic.devices` (open on start) and `schematic.wires`, one view model per open tab; the shell tells tab content
+`Plugins.BuiltInUiPlugin` (General settings page = autosave minutes + undo limit),
+`Dcad.Modules.Schematic.SchematicModule` (U2.5, ADR 0016: the `schematic` workspace, the drawing commands and the
+document kinds `schematic.page` (per sheet), `schematic.devices` (open on start) and `schematic.wires`, one view model per open tab; the shell tells tab content
 or its data context when it is shown or hidden through `IVisibilityAware`), `BasicDrcPlugin`
 (DrcBasic; the DRC panel runs `Plugins.DrcRules`) and the given plugins. Views open via `OpenView(id, key)`
 (dock ids `View:<id>`, sheets `Sheet:<guid>`), View > Views and Tools menus list contributions, panels dock

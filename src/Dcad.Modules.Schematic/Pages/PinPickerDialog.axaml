@@ -1,19 +1,19 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:Dcad.App.ViewModels"
-        xmlns:loc="using:Dcad.App.Localization"
-        x:Class="Dcad.App.Views.PinPickerDialog"
+        xmlns:vm="using:Dcad.Modules.Schematic.Pages"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Pages.PinPickerDialog"
         x:DataType="vm:PinPickerViewModel"
-        Title="{x:Static loc:Strings.PinPickerTitle}"
+        Title="{x:Static loc:SchematicStrings.PinPickerTitle}"
         Width="560" Height="480"
         MinWidth="400" MinHeight="300"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="12">
     <TextBox DockPanel.Dock="Top" x:Name="FilterBox" Text="{Binding Filter}"
-             PlaceholderText="{x:Static loc:Strings.PinPickerSearch}" Margin="0,0,0,8" />
+             PlaceholderText="{x:Static loc:SchematicStrings.PinPickerSearch}" Margin="0,0,0,8" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
-      <Button Content="{x:Static loc:Strings.PinPickerOk}" Command="{Binding AcceptCommand}" IsDefault="True" />
-      <Button Content="{x:Static loc:Strings.NewDeviceCancel}" Click="OnCancel" IsCancel="True" />
+      <Button Content="{x:Static loc:SchematicStrings.PinPickerOk}" Command="{Binding AcceptCommand}" IsDefault="True" />
+      <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" />
     </StackPanel>
     <ListBox x:Name="PinList" ItemsSource="{Binding Pins}" SelectedItem="{Binding SelectedPin}">
       <ListBox.ItemTemplate>

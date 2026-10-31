@@ -19,4 +19,20 @@
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Thiết bị cha</value></data>
   <data name="DeviceColumnError" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Trang</value></data>
+  <data name="StatusPage" xml:space="preserve"><value>Trang {0}/{1}</value></data>
+  <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: đang chờ - chuyển sang trang khác (tab hoặc Ctrl+PgDn) và chọn pin đầu kia; Esc để hủy.</value></data>
+  <data name="PendingWireCompleted" xml:space="preserve"><value>WIRE: đã thêm dây nối giữa hai trang.</value></data>
+  <data name="PendingWireCancelled" xml:space="preserve"><value>WIRE: đã hủy dây off-sheet đang chờ.</value></data>
+  <data name="PinPickerTitle" xml:space="preserve"><value>Chọn pin đầu kia</value></data>
+  <data name="PinPickerSearch" xml:space="preserve"><value>Tìm theo tag, cổng, pin hoặc tên</value></data>
+  <data name="PinPickerOk" xml:space="preserve"><value>Đồng ý</value></data>
+  <data name="PinPickerCancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="PinPickerNotDrawn" xml:space="preserve"><value>chưa vẽ</value></data>
+  <data name="ContextRepeat" xml:space="preserve"><value>Lặp lại {0}</value></data>
+  <data name="ContextFit" xml:space="preserve"><value>Vừa nội dung</value></data>
+  <data name="ContextRotate" xml:space="preserve"><value>Xoay</value></data>
+  <data name="ContextMirror" xml:space="preserve"><value>Lật</value></data>
+  <data name="ContextProperties" xml:space="preserve"><value>Thuộc tính</value></data>
+  <data name="ContextDelete" xml:space="preserve"><value>Xoá</value></data>
 </root>

@@ -15,6 +15,7 @@
     <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
     <ProjectReference Include="../Dcad.Engine/Dcad.Engine.csproj" />
     <ProjectReference Include="../Dcad.Canvas/Dcad.Canvas.csproj" />
+    <ProjectReference Include="../Dcad.Canvas.Avalonia/Dcad.Canvas.Avalonia.csproj" />
     <ProjectReference Include="../Dcad.Sdk/Dcad.Sdk.csproj" />
   </ItemGroup>
 </Project>

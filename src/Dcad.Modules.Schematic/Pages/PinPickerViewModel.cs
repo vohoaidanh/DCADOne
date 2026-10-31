@@ -5,12 +5,11 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Dcad.App.Localization;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 
-namespace Dcad.App.ViewModels;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>One pin in the pin picker: "TAG.PORT.PIN", the part's pin name, and the sheets it is drawn on.</summary>
 public sealed record PinChoice(PinRef Pin, string Label, string Name, string Sheets)
@@ -64,7 +63,7 @@ public sealed partial class PinPickerViewModel : ObservableObject
                     pin,
                     $"{device.Tag}.{local.Port}.{local.Pin}",
                     name,
-                    sheets.Count == 0 ? Strings.PinPickerNotDrawn : string.Join(", ", sheets));
+                    sheets.Count == 0 ? SchematicStrings.PinPickerNotDrawn : string.Join(", ", sheets));
                 _all.Add((choice, $"{choice.Label} {name} {device.Description}"));
             }
         }

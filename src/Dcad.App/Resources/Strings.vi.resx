@@ -134,19 +134,11 @@
   <data name="DrcColumnSeverity" xml:space="preserve"><value>Mức độ</value></data>
   <data name="DrcColumnRule" xml:space="preserve"><value>Quy tắc</value></data>
   <data name="DrcColumnMessage" xml:space="preserve"><value>Nội dung</value></data>
-  <data name="PinPickerTitle" xml:space="preserve"><value>Chọn pin đầu kia</value></data>
-  <data name="PinPickerSearch" xml:space="preserve"><value>Tìm theo tag, cổng, pin hoặc tên</value></data>
-  <data name="PinPickerOk" xml:space="preserve"><value>Đồng ý</value></data>
-  <data name="PinPickerNotDrawn" xml:space="preserve"><value>chưa vẽ</value></data>
-  <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: đang chờ - chuyển sang trang khác (tab hoặc Ctrl+PgDn) và chọn pin đầu kia; Esc để hủy.</value></data>
-  <data name="PendingWireCompleted" xml:space="preserve"><value>WIRE: đã thêm dây nối giữa hai trang.</value></data>
-  <data name="PendingWireCancelled" xml:space="preserve"><value>WIRE: đã hủy dây off-sheet đang chờ.</value></data>
   <data name="RecoveryTitle" xml:space="preserve"><value>Khôi phục thay đổi chưa lưu</value></data>
   <data name="RecoveryMessage" xml:space="preserve"><value>dcad đã đóng mà chưa lưu thay đổi của "{0}". Khôi phục các thay đổi đã tự động lưu lúc {1}?</value></data>
   <data name="RecoveryRecover" xml:space="preserve"><value>Khôi phục</value></data>
   <data name="RecoveryDiscard" xml:space="preserve"><value>Bỏ</value></data>
   <data name="RecoveryLater" xml:space="preserve"><value>Để sau</value></data>
-  <data name="ViewSheetTitle" xml:space="preserve"><value>Trang</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>Cài đặt</value></data>
   <data name="SettingsGeneralTitle" xml:space="preserve"><value>Chung</value></data>
   <data name="SettingsClose" xml:space="preserve"><value>Đóng</value></data>
@@ -171,7 +163,6 @@
   <data name="OutputTabHistory" xml:space="preserve"><value>Lịch sử lệnh</value></data>
   <data name="OutputToggle" xml:space="preserve"><value>Mở / đóng Kết quả (Ctrl+J)</value></data>
   <data name="StatusSelected" xml:space="preserve"><value>{0} đang chọn</value></data>
-  <data name="StatusPage" xml:space="preserve"><value>Trang {0}/{1}</value></data>
   <data name="StatusGridSize" xml:space="preserve"><value>Lưới 2.5 mm</value></data>
   <data name="ToastSaved" xml:space="preserve"><value>Đã lưu {0}</value></data>
   <data name="ToastSaveFailed" xml:space="preserve"><value>Không lưu được: {0}</value></data>
@@ -225,7 +216,6 @@
   <data name="AboutLicence" xml:space="preserve"><value>Giấy phép: MPL-2.0 (mã nguồn) · CC-BY-SA 4.0 (dữ liệu thư viện) · CC-BY 4.0 (định dạng file)</value></data>
   <data name="AboutIcons" xml:space="preserve"><value>Biểu tượng: Material Symbols (Google), Apache-2.0</value></data>
   <data name="AboutComponents" xml:space="preserve"><value>Xây dựng với .NET, Avalonia, SkiaSharp, Dock, ProDataGrid (MIT)</value></data>
-  <data name="ContextRepeat" xml:space="preserve"><value>Lặp lại {0}</value></data>
   <data name="ReplaceProjectTitle" xml:space="preserve"><value>Thay thế dự án?</value></data>
   <data name="ReplaceProjectMessage" xml:space="preserve"><value>Thư mục {0} đã chứa dự án "{1}". Thay thế sẽ ghi đè trang, thiết bị, dây và linh kiện của dự án đó. Một bản sao lưu được giữ trong .backup của thư mục, nơi chỉ giữ 5 lần lưu gần nhất.</value></data>
   <data name="ReplaceProjectReplace" xml:space="preserve"><value>Thay thế</value></data>

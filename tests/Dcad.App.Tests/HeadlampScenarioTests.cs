@@ -112,7 +112,7 @@ public sealed class HeadlampScenarioTests
         {
             shell.CommandLine.Invoke("PD " + device);
             shell.ActiveSheet!.PointerDown(new Point2(x, y));
-            shell.ActiveSheet.PointerUp(new Point2(x, y));
+            shell.ActiveSheet!.PointerUp(new Point2(x, y));
         }
 
         Point2 PinAt(string tag, string port, string pin)
@@ -129,7 +129,7 @@ public sealed class HeadlampScenarioTests
             var (tb, pb, nb) = Split(b);
             shell.CommandLine.Invoke("W");
             shell.ActiveSheet!.PointerDown(PinAt(ta, pa, na));
-            shell.ActiveSheet.PointerDown(PinAt(tb, pb, nb));
+            shell.ActiveSheet!.PointerDown(PinAt(tb, pb, nb));
             if (shell.CommandLine.ActivePrompt?.Contains("already has wire", StringComparison.Ordinal) == true)
             {
                 // The sample has two wires on A1.BAT.1 and on F1.P.2: allow them, as the user would.
@@ -137,7 +137,7 @@ public sealed class HeadlampScenarioTests
                 shell.CommandLine.SubmitCommand.Execute(null);
             }
 
-            shell.ActiveSheet.Cancel();
+            shell.ActiveSheet!.Cancel();
         }
 
         // Sheet 1: supply, fuse, relay and switch.
@@ -162,18 +162,18 @@ public sealed class HeadlampScenarioTests
         // K1.87 leaves sheet 1 for the splice drawn on sheet 2.
         shell.CommandLine.Invoke("W");
         shell.ActiveSheet!.PointerDown(PinAt("K1", "P", "87"));
-        shell.ActiveSheet.PointerMove(new Point2(380, 150));
+        shell.ActiveSheet!.PointerMove(new Point2(380, 150));
         shell.CommandLine.Invoke("O SP1.P.1");
-        shell.ActiveSheet.Cancel();
+        shell.ActiveSheet!.Cancel();
 
         var document = shell.Session.Store!.Current;
         var k87 = new PinRef(document.Devices.Values.Single(d => d.Tag == "K1").Id, "P", "87");
         var wire9 = document.Wires.Values.Single(w => w.A == k87 || w.B == k87).Id;
-        var drawn9 = shell.ActiveSheet.Scene.Items.OfType<WireRenderItem>().Single(i => i.Owner == RenderOwner.Of(wire9)).Points;
+        var drawn9 = shell.ActiveSheet!.Scene.Items.OfType<WireRenderItem>().Single(i => i.Owner == RenderOwner.Of(wire9)).Points;
         shell.CommandLine.Invoke("L HEADLAMP");
-        shell.ActiveSheet.PointerDown(new Point2((drawn9[0].X + drawn9[1].X) / 2, (drawn9[0].Y + drawn9[1].Y) / 2));
+        shell.ActiveSheet!.PointerDown(new Point2((drawn9[0].X + drawn9[1].X) / 2, (drawn9[0].Y + drawn9[1].Y) / 2));
         shell.CommandLine.Invoke("T Relay K1 and fuse F1 sit in fuse box A1.");
-        shell.ActiveSheet.PointerDown(new Point2(20, 20));
+        shell.ActiveSheet!.PointerDown(new Point2(20, 20));
 
         // Sheet 2: splice, lamps and ground.
         shell.OpenSheet(sheet2);

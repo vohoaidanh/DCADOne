@@ -230,20 +230,6 @@ public static class Strings
 
     public static string DrcColumnMessage => Get(nameof(DrcColumnMessage));
 
-    public static string PinPickerTitle => Get(nameof(PinPickerTitle));
-
-    public static string PinPickerSearch => Get(nameof(PinPickerSearch));
-
-    public static string PinPickerOk => Get(nameof(PinPickerOk));
-
-    public static string PinPickerNotDrawn => Get(nameof(PinPickerNotDrawn));
-
-    public static string PendingWireStarted => Get(nameof(PendingWireStarted));
-
-    public static string PendingWireCompleted => Get(nameof(PendingWireCompleted));
-
-    public static string PendingWireCancelled => Get(nameof(PendingWireCancelled));
-
     public static string RecoveryTitle => Get(nameof(RecoveryTitle));
 
     public static string RecoveryMessage => Get(nameof(RecoveryMessage));
@@ -253,8 +239,6 @@ public static class Strings
     public static string RecoveryDiscard => Get(nameof(RecoveryDiscard));
 
     public static string RecoveryLater => Get(nameof(RecoveryLater));
-
-    public static string ViewSheetTitle => Get(nameof(ViewSheetTitle));
 
     public static string SettingsTitle => Get(nameof(SettingsTitle));
 
@@ -332,8 +316,6 @@ public static class Strings
 
     /// <summary>Status bar fields (SH-13).</summary>
     public static string StatusSelected => Get(nameof(StatusSelected));
-
-    public static string StatusPage => Get(nameof(StatusPage));
 
     public static string StatusGridSize => Get(nameof(StatusGridSize));
 
@@ -451,9 +433,6 @@ public static class Strings
     public static string AboutIcons => Get(nameof(AboutIcons));
 
     public static string AboutComponents => Get(nameof(AboutComponents));
-
-    /// <summary>Canvas context menu (SH-28): first entry on empty paper; {0} = the last command.</summary>
-    public static string ContextRepeat => Get(nameof(ContextRepeat));
 
     public static string ReplaceProjectTitle => Get(nameof(ReplaceProjectTitle));
 

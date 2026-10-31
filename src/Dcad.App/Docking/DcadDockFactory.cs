@@ -38,9 +38,8 @@ internal sealed class DcadDockFactory : Factory
 
     /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told
     /// otherwise, activates it. The content is created once per open tab (the Sdk contract), however often Dock asks.
-    /// The title follows <paramref name="titleSource"/> from now on when given (a tab still in the background is renamed
-    /// too), else the content's own <see cref="IDocumentTitle"/> once it exists.</summary>
-    public IDockable AddViewDocument(string id, string title, Func<object> content, bool activate = true, IDocumentTitle? titleSource = null)
+    /// The title follows the content's own <see cref="IDocumentTitle"/> once it exists.</summary>
+    public IDockable AddViewDocument(string id, string title, Func<object> content, bool activate = true)
     {
         ArgumentNullException.ThrowIfNull(content);
         var documents = _documents ?? throw new InvalidOperationException("CreateLayout must run first.");
@@ -50,18 +49,13 @@ internal sealed class DcadDockFactory : Factory
             Title = title,
             CanClose = true,
         };
-        if (titleSource is not null)
-        {
-            _createdContent[document] = (null, TrackTitle(document, titleSource));
-        }
-
         document.Content = (Func<IServiceProvider, object>)(_ =>
         {
             _createdContent.TryGetValue(document, out var created);
             if (created.Content is not { } made)
             {
                 made = content();
-                _createdContent[document] = (made, TrackVisibility(made) + (created.StopTracking ?? TrackTitle(document, made)));
+                _createdContent[document] = (made, TrackVisibility(made) + TrackTitle(document, made));
             }
 
             return made;

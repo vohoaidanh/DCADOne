@@ -1,0 +1,48 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using System.Text;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic.Pages;
+
+/// <summary>One item of a page's context menu: what it shows, its key or alias, and the command line it runs.</summary>
+public sealed record PageMenuEntry(string Label, string? Keys, string CommandLine, bool IsSeparatorBefore = false);
+
+/// <summary>
+/// The page's context menu (docs/ui SH-28), built from the page's own selection (what ROTATE / DELETE act on, not the
+/// shared one, which may hold another page's symbols or grid-selected devices). Every item runs a typed command through
+/// <see cref="IUiHost.RunCommand"/>, the same command objects as the command line.
+/// </summary>
+public static class PageContextMenu
+{
+    private static readonly CompositeFormat RepeatFormat = CompositeFormat.Parse(SchematicStrings.ContextRepeat);
+
+    public static IReadOnlyList<PageMenuEntry> Entries(IUiHost host, SheetEditorViewModel? page)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        var entries = new List<PageMenuEntry>();
+        if (page is null || page.State.Selected.Count == 0)
+        {
+            if (host.LastCommand is { } last)
+            {
+                entries.Add(new PageMenuEntry(string.Format(CultureInfo.CurrentCulture, RepeatFormat, last), "Enter", last));
+            }
+
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextFit, "Ctrl+8", "ZOOM E"));
+            return entries;
+        }
+
+        if (page.SelectedSymbols.Count > 0)
+        {
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextRotate, PageCommands.FirstAliases.GetValueOrDefault("ROTATE"), "ROTATE"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
+        }
+
+        entries.Add(new PageMenuEntry(SchematicStrings.ContextProperties + "…", "Ctrl+E", "PROPERTIES", IsSeparatorBefore: entries.Count > 0));
+        entries.Add(new PageMenuEntry(SchematicStrings.ContextDelete, "Del", "DELETE"));
+        return entries;
+    }
+}

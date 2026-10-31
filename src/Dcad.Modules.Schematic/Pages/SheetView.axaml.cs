@@ -4,17 +4,16 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
-using Dcad.App.ViewModels;
+using CommunityToolkit.Mvvm.Input;
 using Dcad.Canvas.Avalonia;
-using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
-namespace Dcad.App.Views;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
-/// One sheet tab (M5-T7): the canvas, with its world-space pointer events routed to the
-/// <see cref="SheetEditorViewModel"/>. Left button drives the active tool, right button cancels
-/// like Escape; middle-button panning and wheel zoom stay inside <see cref="CadCanvasControl"/>.
+/// One page tab (M5-T7): the canvas, with its world-space pointer events routed to the
+/// <see cref="SheetEditorViewModel"/>. Left button drives the active tool; right button cancels a running tool or opens
+/// the page's context menu; middle-button panning and wheel zoom stay inside <see cref="CadCanvasControl"/>.
 /// </summary>
 public sealed partial class SheetView : UserControl
 {
@@ -27,7 +26,7 @@ public sealed partial class SheetView : UserControl
         Canvas.CadCancelRequested += (_, _) => Editor?.Cancel();
     }
 
-    /// <summary>The host this tab was opened by: which command is waiting for input decides what right-click does.</summary>
+    /// <summary>The host this tab was opened by: the waiting command, the active page and the commands the menu runs.</summary>
     public IUiHost? Host { get; init; }
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
@@ -57,9 +56,8 @@ public sealed partial class SheetView : UserControl
             return;
         }
 
-        var shell = TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel;
         var running = Host?.ActiveCommand;
-        if (shell is null || editor.ActiveTool is not Dcad.Canvas.Tools.SelectTool || (running is not null && running != "SELECT"))
+        if (Host is not { } host || editor.ActiveTool is not Dcad.Canvas.Tools.SelectTool || (running is not null && running != "SELECT"))
         {
             editor.Cancel();
             return;
@@ -67,9 +65,10 @@ public sealed partial class SheetView : UserControl
 
         // Right-clicking a page that is not the active one makes it active first, as any click on a page does in a
         // CAD tool: the menu's commands (ROTATE, DELETE…) act on the active page.
-        if (!ReferenceEquals(shell.ActiveSheet, editor))
+        var pages = SchematicPages.For(host);
+        if (!ReferenceEquals(pages.Active, editor))
         {
-            shell.OpenSheet(editor.SheetId);
+            pages.Open(editor.SheetId);
         }
 
         if (!editor.IsSelectedAt(e.WorldPoint))
@@ -79,7 +78,7 @@ public sealed partial class SheetView : UserControl
         }
 
         var menu = new ContextMenu();
-        foreach (var entry in shell.CanvasMenuEntries())
+        foreach (var entry in PageContextMenu.Entries(host, editor))
         {
             if (entry.IsSeparatorBefore)
             {
@@ -87,12 +86,13 @@ public sealed partial class SheetView : UserControl
             }
 
             var gesture = Gesture(entry.Keys);
+            var commandLine = entry.CommandLine;
             menu.Items.Add(new MenuItem
             {
                 // An alias (RO, MI) is not a key: shown after the label instead of in the gesture column.
                 Header = gesture is null && entry.Keys is { } alias ? $"{entry.Label}    {alias}" : entry.Label,
                 InputGesture = gesture,
-                Command = entry.Command,
+                Command = new RelayCommand(() => host.RunCommand(commandLine)),
             });
         }
 

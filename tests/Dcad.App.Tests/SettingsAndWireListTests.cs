@@ -137,6 +137,8 @@ public sealed class SettingsAndWireListTests
 
         public string? ActiveCommand => null;
 
+        public string? LastCommand => null;
+
         public DocumentRef? ActiveDocument => null;
 
         public DrawingModes DrawingModes => default;

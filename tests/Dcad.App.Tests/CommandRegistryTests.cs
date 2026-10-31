@@ -146,8 +146,13 @@ public sealed class CommandRegistryTests
     [Fact]
     public void TheBuiltInCommands_AreScoped_GlobalOnesStayGlobal()
     {
-        Assert.Null(CadCommands.ScopeOf("UNDO"));
-        Assert.Null(CadCommands.ScopeOf("DRC"));
-        Assert.Equal(CadCommands.SchematicScope, CadCommands.ScopeOf("WIRE"));
+        var path = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json");
+        var commands = new Dcad.App.ViewModels.MainWindowViewModel(new Dcad.App.Settings.AppSettingsStore(path)).CommandLine.Registry.Commands;
+        string? ScopeOf(string name) => commands.Single(c => c.Name == name).Scope;
+
+        Assert.Null(ScopeOf("UNDO"));
+        Assert.Null(ScopeOf("DRC"));
+        Assert.Null(ScopeOf("ZOOM")); // the module's, still global
+        Assert.Equal(CadCommands.SchematicScope, ScopeOf("WIRE"));
     }
 }

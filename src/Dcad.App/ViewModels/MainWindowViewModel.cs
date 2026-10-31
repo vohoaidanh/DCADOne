@@ -36,28 +36,20 @@ namespace Dcad.App.ViewModels;
 /// all persisted via <see cref="AppSettingsStore"/>. Language changes apply on the next restart,
 /// per docs/10-implementation-plan.md's M5-T2 "done when" criterion.
 /// </summary>
-public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHost, IShellViews
+public sealed partial class MainWindowViewModel : ObservableObject, IShellCommands, IShellViews
 {
-    private const string SheetDocumentPrefix = "Sheet:";
     private const string ToolStripSeparator = "-";
     private const string GridField = "grid";
     private const string SnapField = "snap";
     private const string OrthoField = "ortho";
 
-    // The App's schematic page, until it moves into the Schematic module as a document kind (U2.5 b3d).
-    private static readonly IReadOnlyList<string> SheetToolStrip = ["SELECT", "WIRE", "PLACEDEVICE", "TEXT", ToolStripSeparator, "ZOOM E"];
-    private static readonly IReadOnlyList<string> SheetStatusFields = [GridField, SnapField, OrthoField];
     private const string ViewDocumentPrefix = "View:";
 
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
     private readonly INewDeviceDialogService _newDeviceDialogs;
-    private readonly IPinPickerDialogService _pinPickerDialogs;
     private readonly IDialogService _dialogs;
-    private PendingOffSheetWire? _pendingWire;
-    private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
     private readonly UiHost _host;
-    private readonly Dictionary<SheetId, (SheetEditorViewModel Editor, IDockable Document)> _openSheets = [];
     private readonly Dictionary<IDockable, DocumentRef> _openDocuments = [];
     private readonly Dictionary<string, IReadOnlyList<ToolStripItemViewModel>> _toolStrips = [];
     private IReadOnlyList<ToolStripItemViewModel> _toolStrip = [];
@@ -66,10 +58,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private DocumentStore? _sheetsStore;
     private bool _initializing = true;
     private string? _errorBeforeSave;
-
-    /// <summary>The sheet tab the user last activated (M5-T7); what the command line's schematic commands act on.</summary>
-    [ObservableProperty]
-    private SheetEditorViewModel? _activeSheet;
 
     [ObservableProperty]
     private string _title = "dcad";
@@ -121,12 +109,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         IProjectDialogService? projectDialogs = null,
         INewDeviceDialogService? newDeviceDialogs = null,
         InMemoryPartCatalog? library = null,
-        IPinPickerDialogService? pinPickerDialogs = null,
         IEnumerable<IDcadPlugin>? plugins = null,
         IDialogService? dialogs = null)
     {
         _dialogs = dialogs ?? new AvaloniaDialogService();
-        _pinPickerDialogs = pinPickerDialogs ?? new AvaloniaPinPickerDialogService();
         _settingsStore = settingsStore;
         _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService();
         Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(), settingsStore, library: library);
@@ -161,19 +147,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         };
 
         CommandLine = new CommandLineViewModel(Session, this);
-        ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
         _host = new UiHost(Session, Selection, CommandLine, this);
+        // The Project tab opens and places through the Schematic module's pages until it becomes the module's navigation
+        // tab (U2.5 slice d).
+        ProjectTree = new ProjectTreeViewModel(
+            Session,
+            id => _host.OpenView(PageDocumentKind.KindId, SchematicPages.KeyOf(id)),
+            id => SchematicPages.For(_host).PlaceDevice(id),
+            Selection);
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
-            new BuiltInUiPlugin(id => _editors.GetValueOrDefault(id), _settingsStore),
+            new BuiltInUiPlugin(_settingsStore),
             new BasicDrcPlugin(),
             .. plugins ?? [],
         ]);
         CommandLine.RegisterContributions(Plugins.Commands, _host);
-        Properties = new PropertiesViewModel(Session, Selection, WireDefaults, Plugins.PropertyEditors, _host);
+        AttachContributions();
+        Properties = new PropertiesViewModel(Session, Selection, SchematicPages.For(_host).WireDefaults, Plugins.PropertyEditors, _host);
         Drc = new DrcPanelViewModel(_host, Plugins.DrcRules);
         // Shell regions (docs/ui SH-08, SH-11, SH-12, SH-16): the left column tabs, the Output panel, the toast and
         // the quick tool strip; the dock only holds the document tabs. Plugin panels become left-column tabs
@@ -209,9 +202,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         // second through U2.5, after which IViewContribution goes.
         _documentTypes =
         [
-            .. Plugins.Views.Select(v => v.Id == BuiltInUiPlugin.SheetViewId
-                ? new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, SheetToolStrip, SheetStatusFields)
-                : new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, [], [])),
+            .. Plugins.Views.Select(v => new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, [], [])),
             .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.ToolStrip, k.StatusFields)
             {
                 ListDocuments = k.ListDocuments,
@@ -279,44 +270,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     /// <summary>The Help sheets: keyboard shortcuts, command reference, about (SH-17, SH-HELP-*).</summary>
     public HelpSheetViewModel Help { get; }
 
-    /// <summary>
-    /// Entries of the canvas context menu (SH-28) for the active sheet's selection: with symbols selected - Rotate, Mirror,
-    /// Properties…, Delete; with only wires, labels or texts - Properties…, Delete; with nothing - Repeat the last command and Fit
-    /// content. Properties… is always last before Delete; entries that cannot run are left out (not greyed).
-    /// Workspace steps add their own entries (SC-CTX-*).
-    /// </summary>
-    public IReadOnlyList<ContextMenuEntry> CanvasMenuEntries()
-    {
-        string Item(string id) => RibbonStrings.Get(RibbonStrings.ItemKey(id));
-        RelayCommand Typed(string command) => new(() => CommandLine.Invoke(command));
-        string? Alias(string command) =>
-            CommandLine.Registry.TryResolve(command, out var descriptor) && descriptor!.Aliases.Count > 0 ? descriptor.Aliases[0] : null;
-        // The active canvas's own selection (what ROTATE / DELETE act on), not the shared one: that may still hold
-        // another sheet's symbols or grid-selected devices, and it has no labels or texts.
-        var sheet = ActiveSheet is { IsRemoved: false } active ? active : null;
-        var entries = new List<ContextMenuEntry>();
-        if (sheet is null || sheet.State.Selected.Count == 0)
-        {
-            if (CommandLine.LastCommand is { } last)
-            {
-                entries.Add(new ContextMenuEntry(Strings.ContextRepeat.Replace("{0}", last, StringComparison.Ordinal), "Enter", Typed(last)));
-            }
-
-            entries.Add(new ContextMenuEntry(Item("SR-VIEW-02"), "Ctrl+8", FitContentCommand));
-            return entries;
-        }
-
-        if (sheet.SelectedSymbols.Count > 0)
-        {
-            entries.Add(new ContextMenuEntry(Item("SR-HOME-10"), Alias("ROTATE"), Typed("ROTATE")));
-            entries.Add(new ContextMenuEntry(Item("SR-HOME-11"), Alias("MIRROR"), Typed("MIRROR")));
-        }
-
-        entries.Add(new ContextMenuEntry(Item("SR-HOME-14") + "…", "Ctrl+E", ShowPropertiesCommand, IsSeparatorBefore: entries.Count > 0));
-        entries.Add(new ContextMenuEntry(Item("SR-HOME-13"), "Del", DeleteSelectionCommand));
-        return entries;
-    }
-
     /// <summary>Ctrl+8 (SH-17): fit the content of the active page.</summary>
     [RelayCommand]
     private void FitContent() => CommandLine.Invoke("ZOOM E");
@@ -371,8 +324,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     /// <summary>Title bar (SH-02): project name with the unsaved marker, or the app name.</summary>
     public string ProjectTitle => Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)}";
 
-    /// <summary>Title bar (SH-02): the active page ("2 · Lights"), or empty.</summary>
-    public string DocumentTitle => ActiveSheet is { IsRemoved: false } sheet ? sheet.Title : string.Empty;
+    /// <summary>Title bar (SH-02): the active document's tab title (a page: "2 Lights"), or empty.</summary>
+    public string DocumentTitle => _host.ActiveDocument is { } active && OpenDocument(active) is { } tab ? tab.Title ?? string.Empty : string.Empty;
 
     /// <summary>Status bar (SH-13): "3 selected", or empty when nothing is selected.</summary>
     public string SelectionStatus
@@ -385,8 +338,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
     }
 
-    /// <summary>Status bar (SH-13): the active document's field from its kind (<see cref="IDocumentKind.StatusText"/>),
-    /// else for the App's page "Page 2/5", or empty.</summary>
+    /// <summary>Status bar (SH-13): the active document's field from its kind (<see cref="IDocumentKind.StatusText"/>,
+    /// a page's "Page 2/5"), or empty.</summary>
     public string PageStatus
     {
         get
@@ -397,15 +350,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
                 return FromContribution(active.Kind, () => status(open.Current, active.Key)) ?? string.Empty;
             }
 
-            if (Session.Store is not { } store || ActiveSheet is not { IsRemoved: false } sheet
-                || !store.Current.Sheets.TryGetValue(sheet.SheetId, out var page))
-            {
-                return string.Empty;
-            }
-
-            return Strings.StatusPage
-                .Replace("{0}", page.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
-                .Replace("{1}", store.Current.Sheets.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            return string.Empty;
         }
     }
 
@@ -583,7 +528,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     public bool HasToolsMenuItems => ToolsMenuItems.Count > 0;
 
-    /// <summary>Opens (or activates) a registered view; sheets (the per-item "dcad.sheet" view) by their id.</summary>
+    /// <summary>Opens (or activates) a registered view or document kind; a per-item one (a page) by its item's key.</summary>
     public void OpenView(string viewId, string? key = null) => OpenView(viewId, key, activate: true);
 
     private void OpenView(string viewId, string? key, bool activate)
@@ -592,16 +537,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         if (_documentTypes.FirstOrDefault(v => v.Id == viewId) is not { } view)
         {
             CommandLine.Report($"No view '{viewId}'.");
-            return;
-        }
-
-        if (view.Id == BuiltInUiPlugin.SheetViewId)
-        {
-            if (Guid.TryParse(key, out var sheet))
-            {
-                OpenSheet(new SheetId(sheet));
-            }
-
             return;
         }
 
@@ -628,6 +563,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         var document = _factory.AddViewDocument(dockId, view.Title, () => ContentOrError(view.Title, () => view.Create(_host, key)), activate: false);
         AddOpenDocument(document, reference, activate);
         RefreshItemTitles();
+        OnPropertyChanged(nameof(DocumentTitle)); // the new tab's item title arrived after its activation
     }
 
     /// <summary>The open tab showing <paramref name="reference"/>, or null.</summary>
@@ -649,28 +585,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     public void CloseView(string viewId, string? key = null)
     {
         ArgumentNullException.ThrowIfNull(viewId);
-        if (viewId == BuiltInUiPlugin.SheetViewId)
-        {
-            if (Guid.TryParse(key, out var sheet))
-            {
-                CloseSheet(new SheetId(sheet));
-            }
-
-            return;
-        }
-
         if (OpenDocument(new DocumentRef(viewId, key)) is { } document)
         {
             _factory.CloseDockable(document);
         }
     }
-
-    /// <summary>The open sheet editor a document is, or null for any other document (a table, a plugin view).</summary>
-    private SheetEditorViewModel? SheetOf(DocumentRef? document) =>
-        document is { Kind: BuiltInUiPlugin.SheetViewId, Key: { } key } && Guid.TryParse(key, out var id)
-        && _openSheets.TryGetValue(new SheetId(id), out var open)
-            ? open.Editor
-            : null;
 
     /// <summary>A kind of document tab the shell can open: a registered view or a module's document kind.</summary>
     private sealed record DocumentType(
@@ -702,165 +621,55 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
     public SelectionModel Selection { get; } = new();
 
-    /// <summary>Placing a device from the Project panel arms PLACEDEVICE on the active sheet (the next click places it).</summary>
-    public void PlaceDeviceOnActiveSheet(DeviceId deviceId)
-    {
-        if (ActiveSheet is not { IsRemoved: false } sheet)
-        {
-            CommandLine.Report("PLACEDEVICE: open a sheet first.");
-            return;
-        }
-
-        sheet.UsePlaceDevice(deviceId);
-    }
-
-    /// <summary>New-wire defaults shared by every sheet editor ("last used" CSA/color, docs/07-ui-ux.md section 5).</summary>
-    public WireDefaults WireDefaults { get; } = new();
-
-    public IReadOnlyCollection<SheetEditorViewModel> OpenSheets => _openSheets.Values.Select(s => s.Editor).ToList();
-
-    /// <summary>Shows <paramref name="sheetId"/> in a tab (activating it if already open) and makes it the active sheet.</summary>
-    public SheetEditorViewModel? OpenSheet(SheetId sheetId)
-    {
-        if (Session.Store is not { } store || !store.Current.Sheets.ContainsKey(sheetId))
-        {
-            return null;
-        }
-
-        if (_openSheets.TryGetValue(sheetId, out var open))
-        {
-            _factory.Activate(open.Document);
-            SetActiveDocument(_openDocuments[open.Document]);
-            return open.Editor;
-        }
-
-        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection);
-        var modes = _host.DrawingModes;
-        editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
-        editor.Message += (_, message) => _host.Report(message);
-        editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
-        {
-            editor.AnswerSecondWire(answer);
-            return null;
-        });
-        editor.SheetRemoved += (_, _) => CloseSheet(sheetId);
-        editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
-        _editors[sheetId] = editor;
-        var sheetView = Plugins.Views.Single(v => v.Id == BuiltInUiPlugin.SheetViewId);
-        var document = _factory.AddViewDocument(SheetDocumentPrefix + sheetId, editor.Title, () => sheetView.CreateContent(_host, sheetId.ToString()), activate: false, titleSource: editor);
-        _openSheets[sheetId] = (editor, document);
-        AddOpenDocument(document, new DocumentRef(BuiltInUiPlugin.SheetViewId, sheetId.ToString()), activate: true);
-        return editor;
-    }
-
     /// <summary>The Delete key: the same DELETE command the command line runs (docs/07-ui-ux.md section 4).</summary>
     [RelayCommand]
     private void DeleteSelection() => CommandLine.Invoke("DELETE");
 
-    void ISchematicHost.NewDevice() => NewDeviceCommand.Execute(null);
-
-    /// <summary>The wire broken off-sheet and waiting for its other pin on another sheet (docs/07-ui-ux.md section 6), or null.</summary>
-    public PendingOffSheetWire? PendingWire => _pendingWire;
-
-    bool ISchematicHost.BeginPendingWire() => BeginPendingWire();
-
-    /// <summary>OFFSHEET + Enter: the active sheet's wire becomes pending; whichever other sheet is activated next continues it.</summary>
-    public bool BeginPendingWire()
-    {
-        if (ActiveSheet is not { IsRemoved: false } sheet || sheet.BreakWireOffSheet() is not { } pending)
-        {
-            return false;
-        }
-
-        _pendingWire = pending;
-        CommandLine.Report(Strings.PendingWireStarted);
-        return true;
-    }
-
-    private void EndPendingWire(bool completed)
-    {
-        if (_pendingWire is null)
-        {
-            return;
-        }
-
-        _pendingWire = null;
-        foreach (var (editor, _) in _openSheets.Values)
-        {
-            editor.DropPendingWire();
-        }
-
-        CommandLine.Report(completed ? Strings.PendingWireCompleted : Strings.PendingWireCancelled);
-    }
-
-    partial void OnActiveSheetChanged(SheetEditorViewModel? value)
-    {
-        OnPropertyChanged(nameof(DocumentTitle));
-        OnPropertyChanged(nameof(PageStatus));
-        if (_pendingWire is { } pending && value is { IsRemoved: false } && value.SheetId != pending.Sheet)
-        {
-            value.ContinuePendingWire(pending);
-        }
-    }
-
-    void ISchematicHost.PickPin(Action<PinRef> picked) => _ = PickPinAsync(picked);
-
-    /// <summary>Shows the pin list for the wire being drawn on the active sheet and hands the chosen pin to <paramref name="picked"/>.</summary>
-    public async Task PickPinAsync(Action<PinRef> picked)
-    {
-        ArgumentNullException.ThrowIfNull(picked);
-        if (Session.Store is not { } store)
-        {
-            return;
-        }
-
-        var viewModel = new PinPickerViewModel(store.Current, store.Context.Parts, ActiveSheet?.RoutingStartPin);
-        if (await _pinPickerDialogs.PickAsync(viewModel) is { } pin)
-        {
-            picked(pin);
-        }
-    }
-
-    /// <summary>Ctrl+PgDn: the next sheet by number (opening its tab).</summary>
+    /// <summary>Ctrl+PgDn: the next document of the active per-item kind (the next page).</summary>
     [RelayCommand]
-    private void NextSheet() => StepSheetOrInvoke("NEXTPAGE", +1);
+    private void NextSheet() => StepDocument(+1);
 
-    /// <summary>Ctrl+PgUp: the previous sheet by number.</summary>
+    /// <summary>Ctrl+PgUp: the previous document of the active per-item kind (the previous page).</summary>
     [RelayCommand]
-    private void PreviousSheet() => StepSheetOrInvoke("PREVPAGE", -1);
+    private void PreviousSheet() => StepDocument(-1);
 
-    /// <summary>The page keys and buttons run the typed command, except while another command waits for input (a
-    /// prompt, a question): then the page changes under it, as before, instead of starting a command that would silently
-    /// drop the waiting one.</summary>
-    private void StepSheetOrInvoke(string command, int step)
+    /// <summary>The page keys and buttons step through the active per-item kind's documents in its list's order,
+    /// wrapping around; from any other document (a table, Welcome) they open the first document of the per-item kind that
+    /// opens with the project (page 1). They start no command, so a command or question waiting for input stays (and a
+    /// wire waiting for its other page continues on the page shown).</summary>
+    private void StepDocument(int offset)
     {
-        if (CommandLine.ActiveCommandName is not null)
-        {
-            StepSheet(step);
-        }
-        else
-        {
-            CommandLine.Invoke(command);
-        }
-    }
-
-    void ISchematicHost.StepSheet(int offset) => StepSheet(offset);
-
-    private void StepSheet(int step)
-    {
-        if (Session.Store is not { } store || store.Current.Sheets.Count == 0)
+        if (Session.Store?.Current is not { } project)
         {
             return;
         }
 
-        var sheets = store.Current.Sheets.Values.OrderBy(s => s.Number).ToList();
-        var index = ActiveSheet is { } active ? sheets.FindIndex(s => s.Id == active.SheetId) : -1;
-        var next = index < 0 ? 0 : (index + step + sheets.Count) % sheets.Count;
-        OpenSheet(sheets[next].Id);
+        var activeType = _host.ActiveDocument is { } active ? _documentTypes.FirstOrDefault(t => t.Id == active.Kind) : null;
+        var type = activeType is { IsPerItem: true, ListDocuments: not null }
+            ? activeType
+            : _documentTypes.FirstOrDefault(t => t is { IsPerItem: true, OpenOnStart: true, ListDocuments: not null });
+        if (type?.ListDocuments is not { } list)
+        {
+            return;
+        }
+
+        var keys = (FromContribution(type.Id, () => list(project)) ?? []).Select(e => e.Key).OfType<string>().ToList();
+        if (keys.Count == 0)
+        {
+            return;
+        }
+
+        var index = ReferenceEquals(type, activeType) && _host.ActiveDocument?.Key is { } key ? keys.IndexOf(key) : -1;
+        var next = index < 0 ? 0 : (((index + offset) % keys.Count) + keys.Count) % keys.Count;
+        OpenView(type.Id, keys[next]);
     }
+
+    void IShellCommands.NewDevice() => NewDeviceCommand.Execute(null);
+
+    void IShellCommands.ShowProperties() => ShowProperties();
 
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
-    string ISchematicHost.RunDrc()
+    string IShellCommands.RunDrc()
     {
         var summary = Drc.Run();
         Output.Show(OutputViewModel.DrcTabId);
@@ -868,7 +677,41 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         return summary;
     }
 
-    bool IShellViews.RevealSelection() => RevealSelection(Selection.Current) is not null;
+    /// <summary>Asks the document kinds to show the shared selection, the active document's kind first; reported when
+    /// none draws any of it.</summary>
+    bool IShellViews.RevealSelection()
+    {
+        var active = _host.ActiveDocument?.Kind;
+        foreach (var kind in Plugins.DocumentKinds.OrderBy(k => k.Id == active ? 0 : 1))
+        {
+            if (FromContribution(kind.Id, () => kind.Reveal(_host) ? kind : null) is not null)
+            {
+                return true;
+            }
+        }
+
+        CommandLine.Report(Strings.RevealNothingDrawn);
+        return false;
+    }
+
+    /// <summary>Contributions that follow the host from the start (<see cref="IHostAttachable"/>, e.g. the pages a
+    /// document kind keeps) are told it exists, before any project opens; one that fails is reported, not fatal.</summary>
+    private void AttachContributions()
+    {
+        IEnumerable<object> contributions =
+        [
+            .. Plugins.Workspaces, .. Plugins.DocumentKinds, .. Plugins.Views, .. Plugins.Panels, .. Plugins.Commands,
+            .. Plugins.NavigationTabs, .. Plugins.SettingsPages, .. Plugins.PropertyEditors,
+        ];
+        foreach (var attachable in contributions.OfType<IHostAttachable>().Distinct())
+        {
+            FromContribution(attachable.GetType().Name, () =>
+            {
+                attachable.Attach(_host);
+                return attachable;
+            });
+        }
+    }
 
     Task IShellViews.ShowDialogAsync(object dialog) => _dialogs.ShowAsync(dialog);
 
@@ -911,73 +754,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private void OnStoreDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
         RefreshItemTitles();
+        OnPropertyChanged(nameof(DocumentTitle));
         OnPropertyChanged(nameof(PageStatus));
     }
 
-    /// <summary>
-    /// Shows <paramref name="selection"/> on a sheet (M5-T10, "click to zoom to entity"): the active sheet if it draws
-    /// any of it, else the lowest-numbered sheet that does; opens that tab and zooms to the selected items there. A
-    /// selection of a page alone opens that page.
-    /// </summary>
-    public SheetEditorViewModel? RevealSelection(SelectionSet selection)
-    {
-        ArgumentNullException.ThrowIfNull(selection);
-        if (Session.Store is not { } store)
-        {
-            return null;
-        }
-
-        bool Shows(Sheet sheet) =>
-            sheet.Symbols.Values.Any(s => selection.Devices.Contains(s.DeviceId) || selection.Symbols.Contains(s.Id))
-            || sheet.WireGraphics.Values.Any(g => selection.Wires.Contains(g.WireId));
-
-        // The page the selection names, then the active page, then the lowest-numbered page drawing any of it.
-        var named = selection.Sheet is { } namedId && store.Current.Sheets.TryGetValue(namedId, out var namedPage) ? namedPage : null;
-        var target = named is not null && Shows(named)
-            ? named.Id
-            : ActiveSheet is { IsRemoved: false, Sheet: { } active } && Shows(active)
-                ? active.Id
-                : store.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault(Shows)?.Id;
-        if (target is null
-            && selection is { Devices.IsEmpty: true, Wires.IsEmpty: true, Symbols.IsEmpty: true, Sheet: { } page }
-            && store.Current.Sheets.ContainsKey(page))
-        {
-            return OpenSheet(page);
-        }
-
-        if (target is not { } sheetId)
-        {
-            CommandLine.Report(Strings.RevealNothingDrawn);
-            return null;
-        }
-
-        var editor = OpenSheet(sheetId);
-        editor?.ZoomToSelection();
-        return editor;
-    }
-
-    void ISchematicHost.NewSheet() => NewSheetCommand.Execute(null);
-
-    /// <summary>Adds a sheet numbered after the last one, on the A3 landscape template, and opens it.</summary>
+    /// <summary>New page (ribbon, palette): the NEWSHEET command.</summary>
     [RelayCommand(CanExecute = nameof(HasOpenProject))]
-    private void NewSheet()
-    {
-        if (Session.Store is not { } store)
-        {
-            return;
-        }
-
-        var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
-        var sheet = new Sheet { Id = SheetId.New(), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId };
-        var result = store.Execute(new AddSheet(sheet));
-        if (!result.Succeeded)
-        {
-            CommandLine.Report($"NEWSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}");
-            return;
-        }
-
-        OpenSheet(sheet.Id);
-    }
+    private void NewSheet() => CommandLine.Invoke("NEWSHEET");
 
     private void OnProjectChanged()
     {
@@ -986,19 +769,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             return;
         }
 
-        foreach (var sheetId in _openSheets.Keys.ToList())
-        {
-            CloseSheet(sheetId);
-        }
-
-        // A per-item tab names an item of the project that was open (as a page tab does): it closes with it.
+        // A per-item tab (a page) names an item of the project that was open: it closes with it.
         foreach (var tab in _openDocuments.Where(d => d.Value.Key is not null).Select(d => d.Key).ToList())
         {
             _factory.CloseDockable(tab);
         }
 
         Selection.Attach(Session.Store);
-        _pendingWire = null;
 
         if (_sheetsStore is { } previous)
         {
@@ -1011,31 +788,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             current.DocumentChanged += OnStoreDocumentChanged;
         }
 
-        if (Session.Store?.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault() is { } first)
+        // Each per-item kind that opens with the project opens its first document (the first page).
+        if (Session.Store?.Current is { } project)
         {
-            OpenSheet(first.Id);
+            foreach (var type in _documentTypes.Where(t => t is { IsPerItem: true, OpenOnStart: true, ListDocuments: not null }))
+            {
+                if ((FromContribution(type.Id, () => type.ListDocuments!(project)) ?? []).FirstOrDefault(e => e.Key is not null) is { Key: { } first })
+                {
+                    OpenView(type.Id, first);
+                }
+            }
         }
-    }
-
-    private void CloseSheet(SheetId sheetId)
-    {
-        if (_openSheets.TryGetValue(sheetId, out var open))
-        {
-            _factory.CloseDockable(open.Document);
-            RemoveSheet(sheetId);
-        }
-    }
-
-    private void RemoveSheet(SheetId sheetId)
-    {
-        if (!_openSheets.Remove(sheetId, out var open))
-        {
-            return;
-        }
-
-        _editors.Remove(sheetId);
-        open.Editor.Dispose();
-        ActiveSheet = SheetOf(_host.ActiveDocument); // the removed page is no longer one
     }
 
     /// <summary>The content of a panel or document tab supplied by a module or plugin, created when the tab is first
@@ -1075,11 +838,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     private void OnDocumentClosed(IDockable? dockable)
     {
-        if (TrySheetOf(dockable, out var sheetId))
-        {
-            RemoveSheet(sheetId);
-        }
-
         if (dockable is null)
         {
             return;
@@ -1119,24 +877,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
 
         SetActiveDocument(document);
-    }
-
-    private bool TrySheetOf(IDockable? dockable, out SheetId sheetId)
-    {
-        sheetId = default;
-        return dockable?.Id is { } id
-               && id.StartsWith(SheetDocumentPrefix, StringComparison.Ordinal)
-               && Guid.TryParse(id.AsSpan(SheetDocumentPrefix.Length), out var guid)
-               && _openSheets.ContainsKey(sheetId = new SheetId(guid));
-    }
-
-    private void ApplyModesToSheets()
-    {
-        var modes = _host.DrawingModes;
-        foreach (var (editor, _) in _openSheets.Values)
-        {
-            editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
-        }
     }
 
     private void UpdateTitle()
@@ -1219,17 +959,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private void OnDrawingModesChanged()
     {
         _host.DrawingModes = CurrentDrawingModes;
-        ApplyModesToSheets();
         SaveSettings();
     }
 
-    /// <summary>The one place the active document changes: the host tells modules, and the shell's own
-    /// <see cref="ActiveSheet"/> follows directly (not through a host event, whose fault barrier would hide a shell bug).</summary>
+    /// <summary>The one place the active document changes: the host tells modules, and the shell's own title, status
+    /// and tool strip follow directly (not through a host event, whose fault barrier would hide a shell bug).</summary>
     private void SetActiveDocument(DocumentRef? document)
     {
         var kindChanged = _host.ActiveDocument?.Kind != document?.Kind;
         _host.ActiveDocument = document;
-        ActiveSheet = SheetOf(document);
+        OnPropertyChanged(nameof(DocumentTitle));
         OnPropertyChanged(nameof(PageStatus));
         if (kindChanged)
         {

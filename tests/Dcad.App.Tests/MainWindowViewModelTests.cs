@@ -330,7 +330,7 @@ public sealed class MainWindowViewModelTests
         var sheet = Assert.Single(viewModel.Session.Store!.Current.Sheets.Values);
         Assert.Equal(1, sheet.Number);
         Assert.Equal(sheet.Id, viewModel.ActiveSheet?.SheetId);
-        Assert.True(ContainsId(viewModel.Layout, "Sheet:" + sheet.Id));
+        Assert.True(ContainsId(viewModel.Layout, "View:schematic.page:" + sheet.Id));
     }
 
     [AvaloniaFact]
@@ -355,7 +355,7 @@ public sealed class MainWindowViewModelTests
 
         Assert.Null(viewModel.ActiveSheet);
         Assert.Empty(viewModel.OpenSheets);
-        Assert.False(ContainsId(viewModel.Layout, "Sheet:" + sheetId));
+        Assert.False(ContainsId(viewModel.Layout, "View:schematic.page:" + sheetId));
     }
 
     [AvaloniaFact]

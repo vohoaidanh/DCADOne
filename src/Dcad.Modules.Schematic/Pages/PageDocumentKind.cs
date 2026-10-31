@@ -1,0 +1,70 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using System.Text;
+using Dcad.Core.Model;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic.Pages;
+
+/// <summary>
+/// The schematic page document (SC-DOC-01, REP-13): one tab per sheet, keyed by the sheet id; the first page opens with
+/// the project; drawing tools on the tool strip and the drawing aids in the status bar. Its editors live in
+/// <see cref="SchematicPages"/>, attached to the host before any project opens.
+/// </summary>
+public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
+{
+    public const string KindId = "schematic.page";
+
+    private static readonly CompositeFormat StatusFormat = CompositeFormat.Parse(SchematicStrings.StatusPage);
+
+    public string Id => KindId;
+
+    public string Workspace => SchematicModule.WorkspaceId;
+
+    public string Title => SchematicStrings.PageTitle;
+
+    public string Icon => "description";
+
+    public bool IsPerItem => true;
+
+    public bool OpenOnStart => true;
+
+    public IReadOnlyList<string> ToolStrip => ["SELECT", "WIRE", "PLACEDEVICE", "TEXT", "-", "ZOOM E"];
+
+    public IReadOnlyList<string> StatusFields => ["grid", "snap", "ortho"];
+
+    /// <summary>"2 Lights", or "Sheet 2" (localized) for an untitled sheet: the tab title and the Project tab entry.</summary>
+    public static string TitleOf(Sheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        return string.IsNullOrWhiteSpace(sheet.Title)
+            ? $"{SchematicStrings.PageTitle} {sheet.Number.ToString(CultureInfo.InvariantCulture)}"
+            : $"{sheet.Number.ToString(CultureInfo.InvariantCulture)} {sheet.Title}";
+    }
+
+    public void Attach(IUiHost host) => SchematicPages.For(host);
+
+    public IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return [.. document.Sheets.Values.OrderBy(s => s.Number).Select(s => new DocumentEntry(SchematicPages.KeyOf(s.Id), TitleOf(s)))];
+    }
+
+    public object CreateContent(IUiHost host, string? key) =>
+        SchematicPages.TryParseKey(key, out var sheetId) && SchematicPages.For(host).EditorOf(sheetId) is { } editor
+            ? new SheetView { Host = host, DataContext = editor }
+            : throw new ArgumentException($"No sheet '{key}' in the open project.", nameof(key));
+
+    public string? StatusText(ProjectDocument document, string? key)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return SchematicPages.TryParseKey(key, out var sheetId) && document.Sheets.TryGetValue(sheetId, out var sheet)
+            ? string.Format(CultureInfo.CurrentCulture, StatusFormat, sheet.Number, document.Sheets.Count)
+            : null;
+    }
+
+    public bool Reveal(IUiHost host) => SchematicPages.For(host).Reveal();
+}

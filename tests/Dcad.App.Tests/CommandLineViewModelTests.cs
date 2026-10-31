@@ -28,44 +28,32 @@ public sealed class CommandLineViewModelTests
         public Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync() => Task.FromResult(UnsavedChangesChoice.Cancel);
     }
 
-    private sealed class FakeHost : ISchematicHost
+    private sealed class FakeHost : IShellCommands
     {
-        public SheetEditorViewModel? ActiveSheet { get; set; }
-
         public int NewDeviceCount { get; private set; }
-
-        public int NewSheetCount { get; private set; }
 
         public void NewDevice() => NewDeviceCount++;
 
-        public void NewSheet() => NewSheetCount++;
-
-        public void StepSheet(int offset)
-        {
-        }
-
         public string RunDrc() => "0 error(s), 0 warning(s), 0 info";
 
-        public bool BeginPendingWire() => false;
-
-        public void PickPin(Action<Dcad.Core.PinRef> picked)
+        public void ShowProperties()
         {
         }
     }
 
-    /// <summary>A command line over a project with one lamp "E1" and one open sheet.</summary>
+    /// <summary>The shell's command line over a project with one lamp "E1" and one open page (the schematic commands are
+    /// the Schematic module's, registered by the shell).</summary>
     private static (CommandLineViewModel CommandLine, SheetEditorViewModel Sheet, DocumentStore Store) WithAnOpenSheet()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var context = new CommandContext(TestParts.Catalog);
-        var sheetId = SheetId.New();
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
         document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }).Apply(document, context).Document!;
-        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = sheetId, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }).Apply(document, context).Document!;
+        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }).Apply(document, context).Document!;
         var store = new DocumentStore(document, context);
-        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)) { Store = store };
-        var sheet = new SheetEditorViewModel(store, sheetId, new WireDefaults());
-        return (new CommandLineViewModel(session, new FakeHost { ActiveSheet = sheet }), sheet, store);
+        var shell = new MainWindowViewModel(new AppSettingsStore(path));
+        shell.Session.Store = store; // opens the first page
+        return (shell.CommandLine, shell.ActiveSheet!, store);
     }
 
     [Fact]
@@ -125,18 +113,14 @@ public sealed class CommandLineViewModelTests
     }
 
     [Fact]
-    public void NewSheet_GoesToTheHost_WhenAProjectIsOpen()
+    public void NewSheet_AddsAPageAfterTheLast_AndOpensIt()
     {
-        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
-        var host = new FakeHost();
-        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path))
-        {
-            Store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), CommandContext.Default),
-        };
+        var (commandLine, sheet, store) = WithAnOpenSheet();
 
-        new CommandLineViewModel(session, host).Invoke("NEWSHEET");
+        commandLine.Invoke("NEWSHEET");
 
-        Assert.Equal(1, host.NewSheetCount);
+        var added = Assert.Single(store.Current.Sheets.Values, s => s.Id != sheet.SheetId);
+        Assert.Equal(2, added.Number);
     }
 
     private sealed class ScriptedSession(Queue<string> prompts) : ICommandSession
@@ -163,13 +147,13 @@ public sealed class CommandLineViewModelTests
         var byAlias = NewCommandLine();
         var byName = NewCommandLine();
 
-        byAlias.InputText = "W";
+        byAlias.InputText = "ND";
         byAlias.SubmitCommand.Execute(null);
-        byName.InputText = "WIRE";
+        byName.InputText = "NEWDEVICE";
         byName.SubmitCommand.Execute(null);
 
-        // Both echo the typed text first ("W" vs "WIRE"), but the resolved command's own message is identical either way.
-        Assert.Contains("WIRE: open a sheet first.", byAlias.History);
+        // Both echo the typed text first ("ND" vs "NEWDEVICE"), but the resolved command's own message is identical.
+        Assert.Contains("NEWDEVICE: open or create a project first.", byAlias.History);
         Assert.Equal(byName.History[^1], byAlias.History[^1]);
     }
 
@@ -201,9 +185,9 @@ public sealed class CommandLineViewModelTests
     {
         var commandLine = NewCommandLine();
 
-        commandLine.Invoke("WIRE");
+        commandLine.Invoke("NEWDEVICE");
 
-        Assert.Contains("WIRE: open a sheet first.", commandLine.History);
+        Assert.Contains("NEWDEVICE: open or create a project first.", commandLine.History);
     }
 
     [Fact]

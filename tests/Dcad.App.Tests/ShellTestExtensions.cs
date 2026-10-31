@@ -6,7 +6,10 @@ using Avalonia;
 using Dcad.App.Plugins;
 using Dcad.App.Selection;
 using Dcad.App.ViewModels;
+using Dcad.Canvas.Tools;
+using Dcad.Core;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 using Dock.Model.Core;
 
@@ -15,6 +18,31 @@ namespace Dcad.App.Tests;
 /// <summary>Reaching module document tabs from a shell, and a host for module view models tested on their own.</summary>
 internal static class ShellTestExtensions
 {
+    /// <summary>The Schematic module's pages of a shell (U2.5 b3d2), read the way the shell's sheet API read before.</summary>
+    extension(MainWindowViewModel shell)
+    {
+        public SchematicPages Pages => SchematicPages.For(shell.Host);
+
+        public SheetEditorViewModel? ActiveSheet => SchematicPages.For(shell.Host).Active;
+
+        public IReadOnlyCollection<SheetEditorViewModel> OpenSheets => SchematicPages.For(shell.Host).OpenEditors;
+
+        public PendingOffSheetWire? PendingWire => SchematicPages.For(shell.Host).PendingWire;
+
+        public WireDefaults WireDefaults => SchematicPages.For(shell.Host).WireDefaults;
+
+        public SheetEditorViewModel? OpenSheet(SheetId sheetId) => SchematicPages.For(shell.Host).Open(sheetId);
+
+        /// <summary>Makes <paramref name="selection"/> the shared one and shows it on a page; the page shown, or null.</summary>
+        public SheetEditorViewModel? RevealSelection(SelectionSet selection)
+        {
+            shell.Selection.Select(selection, origin: null);
+            return shell.Host.RevealSelection() ? SchematicPages.For(shell.Host).Active : null;
+        }
+
+        public IReadOnlyList<PageMenuEntry> CanvasMenuEntries() => PageContextMenu.Entries(shell.Host, SchematicPages.For(shell.Host).Active);
+    }
+
     /// <summary>The view model of the Devices tab (open on start; a module document since U2.5).</summary>
     public static DeviceGridViewModel DeviceGrid(this MainWindowViewModel shell)
     {

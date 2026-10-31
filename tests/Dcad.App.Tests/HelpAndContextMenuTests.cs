@@ -80,7 +80,7 @@ public sealed class HelpAndContextMenuTests
 
         var entries = vm.CanvasMenuEntries();
 
-        Assert.Equal(Strings.ContextRepeat.Replace("{0}", "ZOOM E", StringComparison.Ordinal), entries[0].Label);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.ContextRepeat.Replace("{0}", "ZOOM E", StringComparison.Ordinal), entries[0].Label);
         Assert.Equal(2, entries.Count);
     }
 

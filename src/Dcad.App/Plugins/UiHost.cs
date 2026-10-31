@@ -102,6 +102,8 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public string? ActiveCommand => _commandLine.ActiveCommandName;
 
+    public string? LastCommand => _commandLine.LastCommand;
+
     /// <summary>Set by the shell when a document tab is activated (or the active one closes).</summary>
     public DocumentRef? ActiveDocument
     {

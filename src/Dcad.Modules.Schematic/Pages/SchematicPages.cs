@@ -1,0 +1,303 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Runtime.CompilerServices;
+using Dcad.Canvas.Tools;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Model;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic.Pages;
+
+/// <summary>
+/// The open schematic pages of one host (SC-DOC-01): an editor per open page tab - created when the tab opens or is
+/// first needed, disposed when it closes - the active page (the active document, when it is a page), the wire waiting
+/// to be finished on another page (docs/07-ui-ux.md section 6, M5-T11) and the page-level actions the commands, the
+/// Project tab and the shell's reveal use. Everything goes through <see cref="IUiHost"/>; one per host.
+/// </summary>
+public sealed class SchematicPages
+{
+    private static readonly ConditionalWeakTable<IUiHost, SchematicPages> ByHost = new();
+
+    private readonly IUiHost _host;
+    private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
+    private SheetEditorViewModel? _active;
+    private DocumentStore? _store; // the project the editors and the pending wire belong to
+
+    private SchematicPages(IUiHost host)
+    {
+        _host = host;
+        _store = host.Store;
+        host.ActiveDocumentChanged += (_, _) => OnActiveDocumentChanged();
+        host.DocumentClosed += (_, document) => OnDocumentClosed(document);
+        host.DrawingModesChanged += (_, _) => ApplyModes();
+        host.StoreChanged += (_, _) => FollowStore();
+        OnActiveDocumentChanged();
+    }
+
+    /// <summary>New-wire defaults shared by every page ("last used" CSA / color, docs/07-ui-ux.md section 5).</summary>
+    public WireDefaults WireDefaults { get; } = new();
+
+    /// <summary>The page the user works in: the active document when it is a page, else null (a table is active).</summary>
+    public SheetEditorViewModel? Active => _active is { IsRemoved: false } active ? active : null;
+
+    /// <summary>The editors of the open page tabs.</summary>
+    public IReadOnlyCollection<SheetEditorViewModel> OpenEditors => [.. _editors.Values];
+
+    /// <summary>The wire broken off-sheet and waiting for its other pin on another page, or null.</summary>
+    public PendingOffSheetWire? PendingWire { get; private set; }
+
+    /// <summary>The pages of <paramref name="host"/>, created on first use.</summary>
+    public static SchematicPages For(IUiHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return ByHost.GetValue(host, h => new SchematicPages(h));
+    }
+
+    /// <summary>The document key of a page (its sheet id).</summary>
+    public static string KeyOf(SheetId sheetId) => sheetId.ToString();
+
+    public static bool TryParseKey(string? key, out SheetId sheetId)
+    {
+        sheetId = default;
+        if (!Guid.TryParse(key, out var id))
+        {
+            return false;
+        }
+
+        sheetId = new SheetId(id);
+        return true;
+    }
+
+    /// <summary>Shows the page in its tab (activating it if open) and returns its editor; null when it does not exist.</summary>
+    public SheetEditorViewModel? Open(SheetId sheetId)
+    {
+        if (_host.Store is not { } store || !store.Current.Sheets.ContainsKey(sheetId))
+        {
+            return null;
+        }
+
+        _host.OpenView(PageDocumentKind.KindId, KeyOf(sheetId));
+        return EditorOf(sheetId);
+    }
+
+    /// <summary>The editor of a page, created when first needed (its tab opening or showing); null when the sheet does
+    /// not exist in the open project.</summary>
+    public SheetEditorViewModel? EditorOf(SheetId sheetId)
+    {
+        FollowStore();
+        if (_editors.TryGetValue(sheetId, out var existing))
+        {
+            return existing;
+        }
+
+        if (_host.Store is not { } store || !store.Current.Sheets.ContainsKey(sheetId))
+        {
+            return null;
+        }
+
+        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection);
+        var modes = _host.DrawingModes;
+        editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
+        editor.Message += (_, message) => _host.Report(message);
+        editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
+        {
+            editor.AnswerSecondWire(answer);
+            return null;
+        });
+        editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
+        editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
+        _editors[sheetId] = editor;
+        return editor;
+    }
+
+    /// <summary>OFFSHEET + Enter: the active page's wire waits; whichever other page is activated next continues it.
+    /// False when no wire is being drawn.</summary>
+    public bool BeginPendingWire()
+    {
+        if (Active?.BreakWireOffSheet() is not { } pending)
+        {
+            return false;
+        }
+
+        PendingWire = pending;
+        _host.Report(SchematicStrings.PendingWireStarted);
+        return true;
+    }
+
+    /// <summary>NEXTPAGE (+1) / PREVPAGE (-1): the next / previous page by number, wrapping around.</summary>
+    public void Step(int offset)
+    {
+        if (_host.Store is not { } store || store.Current.Sheets.Count == 0)
+        {
+            return;
+        }
+
+        var sheets = store.Current.Sheets.Values.OrderBy(s => s.Number).ToList();
+        var index = Active is { } active ? sheets.FindIndex(s => s.Id == active.SheetId) : -1;
+        var next = index < 0 ? 0 : (((index + offset) % sheets.Count) + sheets.Count) % sheets.Count;
+        Open(sheets[next].Id);
+    }
+
+    /// <summary>NEWSHEET: adds a page numbered after the last one, on the A3 landscape template, and opens it.</summary>
+    public void NewPage()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
+        var sheet = new Sheet { Id = SheetId.New(), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+        var result = store.Execute(new AddSheet(sheet));
+        if (!result.Succeeded)
+        {
+            _host.Report($"NEWSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            return;
+        }
+
+        Open(sheet.Id);
+    }
+
+    /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>
+    public void PlaceDevice(DeviceId deviceId)
+    {
+        if (Active is not { } page)
+        {
+            _host.Report("PLACEDEVICE: open a sheet first.");
+            return;
+        }
+
+        page.UsePlaceDevice(deviceId);
+    }
+
+    /// <summary>
+    /// Shows the shared selection on a page (M5-T10, "click to zoom to entity"): the page the selection names if it
+    /// draws any of it, else the active page if it does, else the lowest-numbered page that does, opened and zoomed to
+    /// the selection; a selection that is only a page opens it. False when no page draws any of it.
+    /// </summary>
+    public bool Reveal()
+    {
+        if (_host.Store is not { } store)
+        {
+            return false;
+        }
+
+        var selection = _host.Selection;
+        bool Shows(Sheet sheet) =>
+            sheet.Symbols.Values.Any(s => selection.Devices.Contains(s.DeviceId) || selection.Symbols.Contains(s.Id))
+            || sheet.WireGraphics.Values.Any(g => selection.Wires.Contains(g.WireId));
+
+        var document = store.Current;
+        var named = selection.Sheet is { } namedId && document.Sheets.TryGetValue(namedId, out var namedPage) ? namedPage : null;
+        var target = named is not null && Shows(named)
+            ? named.Id
+            : Active is { Sheet: { } active } && Shows(active)
+                ? active.Id
+                : document.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault(Shows)?.Id;
+        if (target is null)
+        {
+            var onlyAPage = named is not null && selection.Devices.Count == 0 && selection.Wires.Count == 0 && selection.Symbols.Count == 0;
+            return onlyAPage && Open(named!.Id) is not null;
+        }
+
+        Open(target.Value)?.ZoomToSelection();
+        return true;
+    }
+
+    /// <summary>OFFSHEET + L: the pin list for the wire being drawn on the active page (a dialog over the main window);
+    /// <paramref name="picked"/> runs with the chosen pin, not when cancelled.</summary>
+    public async Task PickPinAsync(Action<PinRef> picked)
+    {
+        ArgumentNullException.ThrowIfNull(picked);
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new PinPickerViewModel(store.Current, store.Context.Parts, Active?.RoutingStartPin);
+        await _host.ShowDialogAsync(new PinPickerDialog { DataContext = viewModel }).ConfigureAwait(true);
+        if (viewModel.Result is { } pin)
+        {
+            picked(pin);
+        }
+    }
+
+    private void OnActiveDocumentChanged()
+    {
+        var previous = _active;
+        _active = _host.ActiveDocument is { Kind: PageDocumentKind.KindId } document && TryParseKey(document.Key, out var sheetId)
+            ? EditorOf(sheetId)
+            : null;
+        if (PendingWire is { } pending && Active is { } page && !ReferenceEquals(previous, page) && page.SheetId != pending.Sheet)
+        {
+            page.ContinuePendingWire(pending);
+        }
+    }
+
+    /// <summary>
+    /// The editors and the pending wire belong to one project: once the host's project changes they are dropped. Checked
+    /// whenever an editor is needed too, since the shell opens the new project's first page before the host announces
+    /// the change - an old wire must not continue there, nor an editor of the old store come back for the same sheet id.
+    /// </summary>
+    private void FollowStore()
+    {
+        if (ReferenceEquals(_store, _host.Store))
+        {
+            return;
+        }
+
+        _store = _host.Store;
+        PendingWire = null;
+        foreach (var editor in _editors.Values)
+        {
+            editor.Dispose();
+        }
+
+        _editors.Clear();
+        _active = null;
+    }
+
+    private void OnDocumentClosed(DocumentRef document)
+    {
+        if (document.Kind != PageDocumentKind.KindId || !TryParseKey(document.Key, out var sheetId)
+            || !_editors.Remove(sheetId, out var editor))
+        {
+            return;
+        }
+
+        editor.Dispose();
+        if (ReferenceEquals(_active, editor))
+        {
+            _active = null;
+        }
+    }
+
+    private void EndPendingWire(bool completed)
+    {
+        if (PendingWire is null)
+        {
+            return;
+        }
+
+        PendingWire = null;
+        foreach (var editor in _editors.Values)
+        {
+            editor.DropPendingWire();
+        }
+
+        _host.Report(completed ? SchematicStrings.PendingWireCompleted : SchematicStrings.PendingWireCancelled);
+    }
+
+    private void ApplyModes()
+    {
+        var modes = _host.DrawingModes;
+        foreach (var editor in _editors.Values)
+        {
+            editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
+        }
+    }
+}

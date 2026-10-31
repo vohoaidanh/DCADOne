@@ -40,8 +40,8 @@ public sealed partial class CommandLineViewModel : ObservableObject
     private string? _activeCommandName;
 
     /// <param name="session">The open project (UNDO/REDO, and whether NEWDEVICE can run).</param>
-    /// <param name="host">The shell's active sheet and dialogs the schematic commands act on; null where there is no UI.</param>
-    public CommandLineViewModel(ProjectSessionViewModel session, ISchematicHost? host = null)
+    /// <param name="host">What the shell's own commands act on (NEWDEVICE, DRC, PROPERTIES); null where there is no UI.</param>
+    public CommandLineViewModel(ProjectSessionViewModel session, IShellCommands? host = null)
     {
         foreach (var descriptor in CadCommands.CreateAll(session, Echo, host))
         {

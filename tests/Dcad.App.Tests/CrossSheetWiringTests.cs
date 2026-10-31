@@ -14,6 +14,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic;
 using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
@@ -24,23 +25,25 @@ namespace Dcad.App.Tests;
 /// </summary>
 public sealed class CrossSheetWiringTests
 {
-    private sealed class FakePinPicker(string label) : IPinPickerDialogService
+    /// <summary>The pin list dialog answered by typing <paramref name="label"/> and accepting.</summary>
+    private sealed class FakePinPicker(string label) : IDialogService
     {
         public PinPickerViewModel? Shown { get; private set; }
 
-        public Task<PinRef?> PickAsync(PinPickerViewModel viewModel)
+        public Task ShowAsync(object dialog)
         {
+            var viewModel = Assert.IsType<PinPickerViewModel>(Assert.IsType<PinPickerDialog>(dialog).DataContext);
             Shown = viewModel;
             viewModel.Filter = label;
             viewModel.AcceptCommand.Execute(null);
-            return Task.FromResult(viewModel.Result);
+            return Task.CompletedTask;
         }
     }
 
     private sealed record Setup(MainWindowViewModel Shell, DocumentStore Store, SheetId Sheet1, SheetId Sheet2, DeviceId E1, DeviceId E2);
 
     /// <summary>E1 on sheet 1, E2 on sheet 2, sheet 1 open.</summary>
-    private static Setup NewSetup(IPinPickerDialogService? pinPicker = null)
+    private static Setup NewSetup(IDialogService? pinPicker = null)
     {
         var (e1, e2, sheet1, sheet2) = (DeviceId.New(), DeviceId.New(), SheetId.New(), SheetId.New());
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
@@ -59,7 +62,7 @@ public sealed class CrossSheetWiringTests
 
         var shell = new MainWindowViewModel(
             new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
-            pinPickerDialogs: pinPicker);
+            dialogs: pinPicker);
         shell.Session.Store = store;
         Assert.Equal(sheet1, shell.ActiveSheet?.SheetId);
         return new Setup(shell, store, sheet1, sheet2, e1, e2);
@@ -80,8 +83,8 @@ public sealed class CrossSheetWiringTests
     private static void StartWireAtE1(Setup s)
     {
         s.Shell.CommandLine.Invoke("W");
-        s.Shell.ActiveSheet!.PointerDown(PinAt(s.Shell.ActiveSheet, s.E1, "1"));
-        s.Shell.ActiveSheet.PointerMove(new Point2(380, 150));
+        s.Shell.ActiveSheet!.PointerDown(PinAt(s.Shell.ActiveSheet!, s.E1, "1"));
+        s.Shell.ActiveSheet!.PointerMove(new Point2(380, 150));
     }
 
     [AvaloniaFact]
@@ -102,7 +105,7 @@ public sealed class CrossSheetWiringTests
         var wire = Assert.Single(s.Store.Current.Wires.Values);
         Assert.Equal((new PinRef(s.E1, "X1", "1"), new PinRef(s.E2, "X1", "1")), (wire.A, wire.B));
         Assert.Null(s.Shell.PendingWire);
-        Assert.Equal(Strings.PendingWireCompleted, s.Shell.CommandLine.History[^1]);
+        Assert.Equal(SchematicStrings.PendingWireCompleted, s.Shell.CommandLine.History[^1]);
         Assert.Equal("WIRE", sheet2.ActiveToolName); // the WIRE tool continues
 
         // Cross-references on both sheets: sheet 1's arrow points to sheet 2 and vice versa.
@@ -131,9 +134,29 @@ public sealed class CrossSheetWiringTests
 
         Assert.Null(s.Shell.PendingWire);
         Assert.False(sheet2.IsContinuingPendingWire);
-        Assert.Equal(Strings.PendingWireCancelled, s.Shell.CommandLine.History[^1]);
+        Assert.Equal(SchematicStrings.PendingWireCancelled, s.Shell.CommandLine.History[^1]);
         sheet2.PointerDown(PinAt(sheet2, s.E2, "1"));
         Assert.Empty(s.Store.Current.Wires);
+    }
+
+    [AvaloniaFact]
+    public void APendingOffSheetWire_DoesNotContinueInTheNextProjectOpened()
+    {
+        var s = NewSetup();
+        StartWireAtE1(s);
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, string.Empty);
+        Assert.NotNull(s.Shell.PendingWire);
+
+        // The shell opens the new project's first page before the host announces the new project.
+        var other = new DocumentStore(ProjectDocument.Create("Other", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        Assert.True(other.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        s.Shell.Session.Store = other;
+
+        Assert.Null(s.Shell.PendingWire);
+        var page = Assert.IsType<SheetEditorViewModel>(s.Shell.ActiveSheet);
+        Assert.False(page.IsContinuingPendingWire);
+        Assert.Equal("SELECT", page.ActiveToolName);
     }
 
     [AvaloniaFact]
@@ -212,7 +235,7 @@ public sealed class CrossSheetWiringTests
         var picker = new PinPickerViewModel(store.Current, TestParts.Catalog);
 
         Assert.Equal(["E1.X1.1", "E1.X1.2", "E2.X1.1", "E2.X1.2"], picker.Pins.Select(p => p.Label));
-        Assert.Equal(Strings.PinPickerNotDrawn, picker.Pins[0].Sheets);
+        Assert.Equal(SchematicStrings.PinPickerNotDrawn, picker.Pins[0].Sheets);
         Assert.Equal("3", picker.Pins[2].Sheets);
         Assert.False(picker.AcceptCommand.CanExecute(null));
 

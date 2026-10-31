@@ -4,9 +4,8 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Dcad.App.ViewModels;
 
-namespace Dcad.App.Views;
+namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>The pin picker dialog (M5-T11): closes when the view model accepts a pin; double-click accepts.</summary>
 public sealed partial class PinPickerDialog : Window

@@ -46,5 +46,38 @@ public static class SchematicStrings
 
     public static string DeviceColumnError => Get(nameof(DeviceColumnError));
 
+    /// <summary>Schematic pages (SC-DOC-01): tab, status bar, cross-sheet wiring, pin picker, context menu (SH-28).</summary>
+    public static string PageTitle => Get(nameof(PageTitle));
+
+    public static string StatusPage => Get(nameof(StatusPage));
+
+    public static string PendingWireStarted => Get(nameof(PendingWireStarted));
+
+    public static string PendingWireCompleted => Get(nameof(PendingWireCompleted));
+
+    public static string PendingWireCancelled => Get(nameof(PendingWireCancelled));
+
+    public static string PinPickerTitle => Get(nameof(PinPickerTitle));
+
+    public static string PinPickerSearch => Get(nameof(PinPickerSearch));
+
+    public static string PinPickerOk => Get(nameof(PinPickerOk));
+
+    public static string PinPickerCancel => Get(nameof(PinPickerCancel));
+
+    public static string PinPickerNotDrawn => Get(nameof(PinPickerNotDrawn));
+
+    public static string ContextRepeat => Get(nameof(ContextRepeat));
+
+    public static string ContextFit => Get(nameof(ContextFit));
+
+    public static string ContextRotate => Get(nameof(ContextRotate));
+
+    public static string ContextMirror => Get(nameof(ContextMirror));
+
+    public static string ContextProperties => Get(nameof(ContextProperties));
+
+    public static string ContextDelete => Get(nameof(ContextDelete));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -69,6 +69,7 @@ Multi-selection edits common properties.
 | `UNDO`/`REDO` | Ctrl+Z / Ctrl+Y | |
 | `RENUMBER` | `RN` | Wire numbering command |
 | `DRC` | | Run all rules |
+| `PROPERTIES` | Ctrl+E | Show the Properties of the selection |
 | `NEXTPAGE` / `PREVPAGE` | Ctrl+PgDn / Ctrl+PgUp | Next / previous page by number (opens its tab; continues a pending off-sheet wire) |
 
 Command line and toolbar invoke the same command objects. Commands print prompts in the

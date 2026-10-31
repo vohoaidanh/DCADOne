@@ -20,7 +20,7 @@ namespace Dcad.App.Tests;
 /// tells modules - and the shell's own active sheet following the same signal.</summary>
 public sealed class ActiveDocumentTests
 {
-    private const string SheetView = "dcad.sheet"; // the App's per-sheet view id
+    private const string SheetView = "schematic.page"; // the Schematic module's page kind
 
     private sealed record Setup(MainWindowViewModel Shell, DocumentStore Store, SheetId Sheet1, SheetId Sheet2);
 
@@ -67,7 +67,7 @@ public sealed class ActiveDocumentTests
         Assert.Equal(new DocumentRef(WiresDocumentKind.KindId, null), s.Shell.Host.ActiveDocument);
         Assert.Null(s.Shell.ActiveSheet); // ROTATE, DELETE... no longer act on the page hidden behind the table
 
-        Activate(Tab(s.Shell, "Sheet:" + s.Sheet1)); // the user clicks the page's tab
+        Activate(Tab(s.Shell, "View:schematic.page:" + s.Sheet1)); // the user clicks the page's tab
         Assert.Equal(page, s.Shell.Host.ActiveDocument);
         Assert.Equal(s.Sheet1, s.Shell.ActiveSheet?.SheetId);
 
@@ -90,7 +90,7 @@ public sealed class ActiveDocumentTests
         Assert.NotNull(s.Shell.Host.ActiveDocument); // the tab Dock shows next, not "no document"
 
         s.Shell.Host.CloseView(SheetView, s.Sheet1.ToString());
-        Assert.DoesNotContain(Dockables(s.Shell.Layout!), d => d.Id == "Sheet:" + s.Sheet1);
+        Assert.DoesNotContain(Dockables(s.Shell.Layout!), d => d.Id == "View:schematic.page:" + s.Sheet1);
         Assert.DoesNotContain(s.Shell.OpenSheets, e => e.SheetId == s.Sheet1);
     }
 
@@ -103,7 +103,7 @@ public sealed class ActiveDocumentTests
 
         Assert.True(s.Store.Execute(new RenameSheet(s.Sheet2, "Lamps")).Succeeded);
 
-        Assert.Equal("2 Lamps", Tab(s.Shell, "Sheet:" + s.Sheet2).Title);
+        Assert.Equal("2 Lamps", Tab(s.Shell, "View:schematic.page:" + s.Sheet2).Title);
     }
 
     [AvaloniaFact]
@@ -297,7 +297,7 @@ public sealed class ActiveDocumentTests
         Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
         Assert.Contains("NEXTPAGE", s.Shell.CommandLine.History);
 
-        s.Shell.PreviousSheetCommand.Execute(null); // Ctrl+PgUp runs PREVPAGE
+        s.Shell.PreviousSheetCommand.Execute(null); // Ctrl+PgUp steps back through the pages (no command)
         Assert.Equal(s.Sheet1, s.Shell.ActiveSheet?.SheetId);
     }
 
@@ -312,6 +312,17 @@ public sealed class ActiveDocumentTests
 
         Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
         Assert.Equal("PLACEDEVICE", s.Shell.CommandLine.ActiveCommandName);
+    }
+
+    [AvaloniaFact]
+    public void ThePageKeys_FromATable_OpenTheFirstPage()
+    {
+        var s = NewSetup();
+        s.Shell.OpenView(WiresDocumentKind.KindId);
+
+        s.Shell.NextSheetCommand.Execute(null);
+
+        Assert.Equal(new DocumentRef(SheetView, s.Sheet1.ToString()), s.Shell.Host.ActiveDocument);
     }
 
     [AvaloniaFact]

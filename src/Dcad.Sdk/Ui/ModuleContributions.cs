@@ -58,7 +58,8 @@ public interface IDocumentKind
     /// <see cref="CreateContent"/>. False for a single-instance document (key null).</summary>
     bool IsPerItem { get; }
 
-    /// <summary>Opened when the app starts (the Devices table). Single-instance kinds only.</summary>
+    /// <summary>Opened when the app starts (a single-instance kind, e.g. the Devices table), or, for a per-item kind,
+    /// its first listed document whenever a project opens (the first page).</summary>
     bool OpenOnStart => false;
 
     /// <summary>The quick tool strip while this kind of document is active (SH-11): typed command lines in order
@@ -81,6 +82,10 @@ public interface IDocumentKind
     /// <summary>The document's field in the status bar while it is active (SH-13, e.g. "Page 2/5"), or null; read on
     /// activation and on every document change.</summary>
     string? StatusText(ProjectDocument document, string? key) => null;
+
+    /// <summary>Shows the shared selection in a document of this kind (<see cref="IUiHost.RevealSelection"/>): opens it
+    /// and zooms to the selection; false when this kind draws none of it. The active document's kind is asked first.</summary>
+    bool Reveal(IUiHost host) => false;
 }
 
 /// <summary>
@@ -107,6 +112,15 @@ public interface IDocumentTitle
     string Title { get; }
 
     event EventHandler? TitleChanged;
+}
+
+/// <summary>
+/// Optional, for any contribution (a document kind, a command...): told once the host exists, before any project opens,
+/// so it can follow the host's events from the start (the pages a kind keeps for its open tabs).
+/// </summary>
+public interface IHostAttachable
+{
+    void Attach(IUiHost host);
 }
 
 /// <summary>A document of some <see cref="IDocumentKind"/>, as listed in the Project tab.</summary>
