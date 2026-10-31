@@ -212,6 +212,8 @@ beside the built-in pane of their `Placement` (dock id `Panel:<id>`), contribute
 command's behalf - WIRE's second-wire question; `IUiHost.ActiveDocument` (`DocumentRef(Kind, Key)`, the last document
 tab activated, null for Welcome; the shell's `ActiveSheet` follows it, so a table tab leaves no active sheet),
 `CloseView`, `DrawingModes` (grid/snap/ortho from the status bar); a tab's title follows its content's or data
-context's `IDocumentTitle`; every host event is raised per handler behind a fault barrier),
+context's `IDocumentTitle`; every host event is raised per handler behind a fault barrier;
+`IUiSelection.SelectEntities(SelectionTarget, origin)` selects devices, wires, symbols and a page - ids the project
+lacks are dropped - and `IUiHost.RevealSelection()` shows it on a page; the DRC panel uses only these),
 property editors appear under the Properties sections, Edit > Settings shows every page.
 `SamplePluginTests` is the done-when: a test-only plugin adds a view, panel, command, page, editor.

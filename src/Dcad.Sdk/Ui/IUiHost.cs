@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Immutable;
 using Dcad.Core;
 using Dcad.Core.Commands;
 
@@ -57,6 +58,12 @@ public interface IUiHost
 
     /// <summary>Raised when <see cref="DrawingModes"/> changes.</summary>
     event EventHandler? DrawingModesChanged;
+
+    /// <summary>Shows the shared selection where it is drawn ("click to zoom to entity", cross-probing): the page the
+    /// selection names if it draws any of it, else the active page if it does, else the first page that does, opened
+    /// and zoomed to the selection; a selection that is only a page opens it. False (and reported) when nothing
+    /// selected is drawn anywhere.</summary>
+    bool RevealSelection();
 }
 
 /// <summary>An open document tab: its view or document kind id and the item it shows (null for a single-instance kind).</summary>
@@ -79,14 +86,37 @@ public interface IUiSelection
 
     event EventHandler? Changed;
 
-    /// <summary>Who made the latest change: the <c>origin</c> given to <see cref="SelectEntities(IEnumerable{DeviceId}, IEnumerable{WireId}, object?)"/>
-    /// (null for the host's own changes, e.g. dropping deleted entities). Read it in a <see cref="Changed"/> handler: a
-    /// view that publishes its picks with itself as the origin ignores its own changes and mirrors everyone else's.</summary>
+    /// <summary>Who made the latest change: the <c>origin</c> given to
+    /// <see cref="SelectEntities(SelectionTarget, object?)"/> (null for the host's own changes, e.g. dropping deleted
+    /// entities). Read it in a <see cref="Changed"/> handler: a view that publishes its picks with itself as the origin
+    /// ignores its own changes and mirrors everyone else's.</summary>
     object? ChangeOrigin { get; }
+
+    /// <summary>Makes <paramref name="target"/> the selection in every view (it replaces the whole selection), naming
+    /// who picked it (see <see cref="ChangeOrigin"/>). Ids that do not exist in the open project are dropped.</summary>
+    void SelectEntities(SelectionTarget target, object? origin = null);
 
     /// <summary>Makes these devices and wires the selection in every view.</summary>
     void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires) => SelectEntities(devices, wires, origin: null);
 
     /// <summary>Makes these devices and wires the selection in every view, naming who picked them (see <see cref="ChangeOrigin"/>).</summary>
-    void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires, object? origin);
+    void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires, object? origin) =>
+        SelectEntities(new SelectionTarget { Devices = devices.ToImmutableHashSet(), Wires = wires.ToImmutableHashSet() }, origin);
+}
+
+/// <summary>
+/// A selection to make (<see cref="IUiSelection.SelectEntities(SelectionTarget, object?)"/>): devices and wires
+/// (selected in every view), symbols (the drawn instances, on whichever pages they are) and a page itself. The same
+/// typed sets the selection reads; when the selection becomes a set of entity references (docs/ui CORE-E1), this gains
+/// them without breaking callers.
+/// </summary>
+public sealed class SelectionTarget
+{
+    public IReadOnlySet<DeviceId> Devices { get; init; } = ImmutableHashSet<DeviceId>.Empty;
+
+    public IReadOnlySet<WireId> Wires { get; init; } = ImmutableHashSet<WireId>.Empty;
+
+    public IReadOnlySet<SymbolInstanceId> Symbols { get; init; } = ImmutableHashSet<SymbolInstanceId>.Empty;
+
+    public SheetId? Sheet { get; init; }
 }

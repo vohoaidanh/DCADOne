@@ -127,6 +127,7 @@
   <data name="DrcStale" xml:space="preserve"><value>The project changed since this run.</value></data>
   <data name="DrcNoProject" xml:space="preserve"><value>No open project.</value></data>
   <data name="DrcNothingToShow" xml:space="preserve"><value>This issue has nothing drawn on a sheet to show.</value></data>
+  <data name="RevealNothingDrawn" xml:space="preserve"><value>Nothing selected is drawn on a page.</value></data>
   <data name="DrcSeverityError" xml:space="preserve"><value>Error</value></data>
   <data name="DrcSeverityWarning" xml:space="preserve"><value>Warning</value></data>
   <data name="DrcSeverityInfo" xml:space="preserve"><value>Info</value></data>

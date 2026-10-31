@@ -145,6 +145,8 @@ public sealed class SettingsAndWireListTests
         {
         }
 
+        public bool RevealSelection() => false;
+
         public DocumentStore? Store { get; set; }
 
         public int StoreChangedListeners => StoreChanged?.GetInvocationList().Length ?? 0;

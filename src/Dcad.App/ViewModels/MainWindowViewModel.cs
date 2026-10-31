@@ -36,7 +36,7 @@ namespace Dcad.App.ViewModels;
 /// all persisted via <see cref="AppSettingsStore"/>. Language changes apply on the next restart,
 /// per docs/10-implementation-plan.md's M5-T2 "done when" criterion.
 /// </summary>
-public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHost
+public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHost, IShellViews
 {
     private const string SheetDocumentPrefix = "Sheet:";
     private const string ToolStripSeparator = "-";
@@ -161,7 +161,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         ProjectTree = new ProjectTreeViewModel(Session, id => OpenSheet(id), PlaceDeviceOnActiveSheet, Selection);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
-        _host = new UiHost(Session, Selection, CommandLine, (id, key) => OpenView(id, key), CloseView);
+        _host = new UiHost(Session, Selection, CommandLine, this);
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
@@ -171,7 +171,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         ]);
         CommandLine.RegisterContributions(Plugins.Commands, _host);
         Properties = new PropertiesViewModel(Session, Selection, WireDefaults, Plugins.PropertyEditors, _host);
-        Drc = new DrcPanelViewModel(Session, Selection, selection => RevealSelection(selection), Plugins.DrcRules);
+        Drc = new DrcPanelViewModel(_host, Plugins.DrcRules);
         // Shell regions (docs/ui SH-08, SH-11, SH-12, SH-16): the left column tabs, the Output panel, the toast and
         // the quick tool strip; the dock only holds the document tabs. Plugin panels become left-column tabs
         // (Left / Right placement) or Output tabs (Bottom).
@@ -829,9 +829,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         return summary;
     }
 
+    bool IShellViews.RevealSelection() => RevealSelection(Selection.Current) is not null;
+
     /// <summary>
     /// Shows <paramref name="selection"/> on a sheet (M5-T10, "click to zoom to entity"): the active sheet if it draws
-    /// any of it, else the lowest-numbered sheet that does; opens that tab and zooms to the selected items there.
+    /// any of it, else the lowest-numbered sheet that does; opens that tab and zooms to the selected items there. A
+    /// selection of a page alone opens that page.
     /// </summary>
     public SheetEditorViewModel? RevealSelection(SelectionSet selection)
     {
@@ -845,12 +848,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             sheet.Symbols.Values.Any(s => selection.Devices.Contains(s.DeviceId) || selection.Symbols.Contains(s.Id))
             || sheet.WireGraphics.Values.Any(g => selection.Wires.Contains(g.WireId));
 
-        var target = ActiveSheet is { IsRemoved: false, Sheet: { } active } && Shows(active)
-            ? active.Id
-            : store.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault(Shows)?.Id;
+        // The page the selection names, then the active page, then the lowest-numbered page drawing any of it.
+        var named = selection.Sheet is { } namedId && store.Current.Sheets.TryGetValue(namedId, out var namedPage) ? namedPage : null;
+        var target = named is not null && Shows(named)
+            ? named.Id
+            : ActiveSheet is { IsRemoved: false, Sheet: { } active } && Shows(active)
+                ? active.Id
+                : store.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault(Shows)?.Id;
+        if (target is null
+            && selection is { Devices.IsEmpty: true, Wires.IsEmpty: true, Symbols.IsEmpty: true, Sheet: { } page }
+            && store.Current.Sheets.ContainsKey(page))
+        {
+            return OpenSheet(page);
+        }
+
         if (target is not { } sheetId)
         {
-            CommandLine.Report(Strings.DrcNothingToShow);
+            CommandLine.Report(Strings.RevealNothingDrawn);
             return null;
         }
 

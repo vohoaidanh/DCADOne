@@ -33,7 +33,21 @@ internal static class ShellTestExtensions
 
     /// <summary>The host a module sees, over a session and a shared selection, without a shell.</summary>
     public static IUiHost Host(ProjectSessionViewModel session, SelectionModel? selection = null) =>
-        new UiHost(session, selection ?? new SelectionModel(), new CommandLineViewModel(session), (_, _) => { }, (_, _) => { });
+        new UiHost(session, selection ?? new SelectionModel(), new CommandLineViewModel(session), new NoShell());
+
+    /// <summary>No window: tabs open nowhere and nothing is drawn.</summary>
+    private sealed class NoShell : IShellViews
+    {
+        public void OpenView(string viewId, string? key)
+        {
+        }
+
+        public void CloseView(string viewId, string? key)
+        {
+        }
+
+        public bool RevealSelection() => false;
+    }
 
     private static IEnumerable<IDockable> Dockables(IDockable dockable)
     {

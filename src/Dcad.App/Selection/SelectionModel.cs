@@ -32,12 +32,13 @@ public sealed record SelectionSet
     public SelectionSet Prune(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var symbols = document.Sheets.Values.SelectMany(s => s.Symbols.Keys).ToHashSet();
         return this with
         {
             Devices = Devices.Where(document.Devices.ContainsKey).ToImmutableHashSet(),
             Wires = Wires.Where(document.Wires.ContainsKey).ToImmutableHashSet(),
-            Symbols = Symbols.Where(symbols.Contains).ToImmutableHashSet(),
+            Symbols = Symbols.IsEmpty
+                ? Symbols
+                : Symbols.Intersect(document.Sheets.Values.SelectMany(s => s.Symbols.Keys)),
             Sheet = Sheet is { } sheet && document.Sheets.ContainsKey(sheet) ? sheet : null,
         };
     }

@@ -85,7 +85,8 @@ public sealed class DrcPanelTests
 
         // The stray device is drawn nowhere: reported, nothing else opened.
         Assert.True(shell.Drc.Show(strayIssue));
-        Assert.Equal(Strings.DrcNothingToShow, shell.CommandLine.History[^1]);
+        Assert.Equal(Strings.RevealNothingDrawn, shell.CommandLine.History[^1]);
+        Assert.Equal(Strings.DrcNothingToShow, shell.Drc.Notice);
         Assert.Same(editor, shell.ActiveSheet);
 
         // Results are derived data: any edit marks them stale.

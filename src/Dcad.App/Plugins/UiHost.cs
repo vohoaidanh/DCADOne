@@ -15,6 +15,17 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Plugins;
 
+/// <summary>What <see cref="UiHost"/> asks of the window shell: its tabs and where things are drawn.</summary>
+public interface IShellViews
+{
+    void OpenView(string viewId, string? key);
+
+    void CloseView(string viewId, string? key);
+
+    /// <summary>Shows the current shared selection on a page; false when nothing selected is drawn anywhere.</summary>
+    bool RevealSelection();
+}
+
 /// <summary>
 /// The desktop app as seen by UI contributions (M5-T13): the open project of <see cref="ProjectSessionViewModel"/>,
 /// the shared <see cref="SelectionModel"/>, the command line (feedback, questions, the command waiting for input), and
@@ -28,8 +39,7 @@ public sealed class UiHost : IUiHost, IUiSelection
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
     private readonly CommandLineViewModel _commandLine;
-    private readonly Action<string, string?> _openView;
-    private readonly Action<string, string?> _closeView;
+    private readonly IShellViews _shell;
     private DocumentRef? _activeDocument;
     private DrawingModes _drawingModes;
 
@@ -37,14 +47,12 @@ public sealed class UiHost : IUiHost, IUiSelection
         ProjectSessionViewModel session,
         SelectionModel selection,
         CommandLineViewModel commandLine,
-        Action<string, string?> openView,
-        Action<string, string?> closeView)
+        IShellViews shell)
     {
         _session = session;
         _selection = selection;
         _commandLine = commandLine;
-        _openView = openView;
-        _closeView = closeView;
+        _shell = shell;
         session.PropertyChanged += OnSessionPropertyChanged;
         commandLine.PropertyChanged += (_, e) =>
         {
@@ -121,17 +129,42 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
 
-    public void OpenView(string viewId, string? key = null) => _openView(viewId, key);
+    public void OpenView(string viewId, string? key = null) => _shell.OpenView(viewId, key);
 
-    public void CloseView(string viewId, string? key = null) => _closeView(viewId, key);
+    public void CloseView(string viewId, string? key = null) => _shell.CloseView(viewId, key);
 
-    /// <summary>A pick without a named origin counts as the host's (still never null, so the App's own views, which
-    /// ignore only their own changes, mirror it).</summary>
-    public void SelectEntities(IEnumerable<DeviceId> devices, IEnumerable<WireId> wires, object? origin)
+    public bool RevealSelection() => _shell.RevealSelection();
+
+    /// <summary>Ids the open project does not have are dropped (a module or plugin cannot put stale ids into the shared
+    /// selection; with no project open nothing is kept), and a selected symbol's device is selected too, as a canvas
+    /// pick does (<see cref="SelectionSet.Symbols"/>). A pick without a named origin counts as the host's (still never
+    /// null, so the App's own views, which ignore only their own changes, mirror it).</summary>
+    public void SelectEntities(SelectionTarget target, object? origin = null)
     {
-        ArgumentNullException.ThrowIfNull(devices);
-        ArgumentNullException.ThrowIfNull(wires);
-        _selection.Select(new SelectionSet { Devices = devices.ToImmutableHashSet(), Wires = wires.ToImmutableHashSet() }, origin ?? this);
+        ArgumentNullException.ThrowIfNull(target);
+        if (Store?.Current is not { } document)
+        {
+            _selection.Select(SelectionSet.Empty, origin ?? this);
+            return;
+        }
+
+        var selection = new SelectionSet
+        {
+            Devices = target.Devices.ToImmutableHashSet(),
+            Wires = target.Wires.ToImmutableHashSet(),
+            Symbols = target.Symbols.ToImmutableHashSet(),
+            Sheet = target.Sheet,
+        }.Prune(document);
+        if (!selection.Symbols.IsEmpty)
+        {
+            var owners = document.Sheets.Values
+                .SelectMany(s => s.Symbols.Values)
+                .Where(s => selection.Symbols.Contains(s.Id))
+                .Select(s => s.DeviceId);
+            selection = selection with { Devices = selection.Devices.Union(owners) };
+        }
+
+        _selection.Select(selection, origin ?? this);
     }
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)

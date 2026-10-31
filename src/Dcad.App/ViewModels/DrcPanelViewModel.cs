@@ -4,19 +4,18 @@
 
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Localization;
-using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
 using Dcad.Engine;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Drc;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
@@ -38,16 +37,15 @@ public sealed record DrcIssueItem(DrcIssue Issue)
 /// <summary>
 /// The DRC panel (M5-T10): runs the registered design rules (<see cref="BasicDrcPlugin"/> and any plugin's) on the open project, lists the issues by severity, and shows an issue's subjects - devices and
 /// wires, from the rules' "device:{id}..." / "wire:{id}" subject strings - by making them the shared selection
-/// and asking the shell to reveal them (open the sheet they are drawn on and zoom to them). DRC results are
-/// derived data: never stored, and marked <see cref="IsStale"/> as soon as the document changes.
+/// and asking the host to reveal them (open the sheet they are drawn on and zoom to them). DRC results are
+/// derived data: never stored, and marked <see cref="IsStale"/> as soon as the document changes. Uses only the
+/// <see cref="IUiHost"/>, as a module's panel would.
 /// </summary>
 public sealed partial class DrcPanelViewModel : ObservableObject
 {
     private static readonly CompositeFormat SummaryFormat = CompositeFormat.Parse(Strings.DrcSummary);
 
-    private readonly ProjectSessionViewModel _session;
-    private readonly SelectionModel _selection;
-    private readonly Action<SelectionSet>? _reveal;
+    private readonly IUiHost _host;
     private readonly IReadOnlyList<IDrcRule> _rules;
     private DocumentStore? _attachedStore;
 
@@ -60,18 +58,15 @@ public sealed partial class DrcPanelViewModel : ObservableObject
     [ObservableProperty]
     private string? _notice;
 
-    /// <param name="reveal">Opens the sheet showing the given selection and zooms to it (the shell); null where there is no UI.</param>
+    /// <param name="host">The open project, the shared selection and the shell revealing it.</param>
     /// <param name="rules">The registered rules (plugins, M5-T13); the basic rules when null.</param>
-    public DrcPanelViewModel(ProjectSessionViewModel session, SelectionModel selection, Action<SelectionSet>? reveal = null, IEnumerable<IDrcRule>? rules = null)
+    public DrcPanelViewModel(IUiHost host, IEnumerable<IDrcRule>? rules = null)
     {
+        ArgumentNullException.ThrowIfNull(host);
         _rules = rules?.ToList() ?? [.. BasicDrcRules.All];
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(selection);
-        _session = session;
-        _selection = selection;
-        _reveal = reveal;
-        _session.PropertyChanged += OnSessionPropertyChanged;
-        Attach(_session.Store);
+        _host = host;
+        _host.StoreChanged += (_, _) => Attach(_host.Store);
+        Attach(_host.Store);
     }
 
     public ObservableCollection<DrcIssueItem> Issues { get; } = [];
@@ -119,15 +114,14 @@ public sealed partial class DrcPanelViewModel : ObservableObject
         }
 
         var targets = Targets(store.Current, item.Issue.Subjects);
-        if (targets.Devices.IsEmpty && targets.Wires.IsEmpty)
+        if (targets.Devices.Count == 0 && targets.Wires.Count == 0)
         {
             Notice = Strings.DrcNothingToShow;
             return false;
         }
 
-        Notice = null;
-        _selection.Select(targets, origin: this);
-        _reveal?.Invoke(targets);
+        _host.Selection.SelectEntities(targets, origin: this);
+        Notice = _host.RevealSelection() ? null : Strings.DrcNothingToShow;
         return true;
     }
 
@@ -136,7 +130,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
     /// "device:{id}:io:...", "wire:{id}", "part:{part id}" = every device of that part). Subjects that no longer
     /// exist, and kinds with no drawing (networks), are skipped.
     /// </summary>
-    public static SelectionSet Targets(ProjectDocument document, IEnumerable<string> subjects)
+    public static SelectionTarget Targets(ProjectDocument document, IEnumerable<string> subjects)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(subjects);
@@ -165,15 +159,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
             }
         }
 
-        return new SelectionSet { Devices = devices.ToImmutable(), Wires = wires.ToImmutable() };
-    }
-
-    private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
-        {
-            Attach(_session.Store);
-        }
+        return new SelectionTarget { Devices = devices.ToImmutable(), Wires = wires.ToImmutable() };
     }
 
     private void Attach(DocumentStore? store)

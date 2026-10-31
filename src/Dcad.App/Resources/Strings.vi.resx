@@ -127,6 +127,7 @@
   <data name="DrcStale" xml:space="preserve"><value>Dự án đã thay đổi sau lần chạy này.</value></data>
   <data name="DrcNoProject" xml:space="preserve"><value>Chưa mở dự án nào.</value></data>
   <data name="DrcNothingToShow" xml:space="preserve"><value>Lỗi này không có đối tượng nào trên trang để hiển thị.</value></data>
+  <data name="RevealNothingDrawn" xml:space="preserve"><value>Không có đối tượng nào được chọn nằm trên trang.</value></data>
   <data name="DrcSeverityError" xml:space="preserve"><value>Lỗi</value></data>
   <data name="DrcSeverityWarning" xml:space="preserve"><value>Cảnh báo</value></data>
   <data name="DrcSeverityInfo" xml:space="preserve"><value>Thông tin</value></data>

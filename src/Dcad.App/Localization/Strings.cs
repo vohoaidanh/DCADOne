@@ -216,6 +216,8 @@ public static class Strings
 
     public static string DrcNothingToShow => Get(nameof(DrcNothingToShow));
 
+    public static string RevealNothingDrawn => Get(nameof(RevealNothingDrawn));
+
     public static string DrcSeverityError => Get(nameof(DrcSeverityError));
 
     public static string DrcSeverityWarning => Get(nameof(DrcSeverityWarning));

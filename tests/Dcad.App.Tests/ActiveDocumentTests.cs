@@ -141,6 +141,53 @@ public sealed class ActiveDocumentTests
     }
 
     [AvaloniaFact]
+    public void AModuleSelectsASymbolOnAPage_AndRevealsIt_ThroughTheHost()
+    {
+        var s = NewSetup();
+        var e1 = DeviceId.New();
+        var symbol = SymbolInstanceId.New();
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet2, new SymbolInstance { Id = symbol, DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
+        var selection = s.Shell.Host.Selection;
+
+        selection.SelectEntities(new SelectionTarget { Symbols = new HashSet<SymbolInstanceId> { symbol, SymbolInstanceId.New() }, Sheet = s.Sheet2 });
+
+        Assert.Equal([symbol], selection.Symbols); // an id the project does not have is dropped
+        Assert.Equal([e1], selection.Devices); // a symbol's device is selected too, as a canvas pick does
+        Assert.Equal(s.Sheet2, selection.Sheet);
+        Assert.Same(s.Shell.Host, selection.ChangeOrigin); // no origin named: the host's
+
+        Assert.True(s.Shell.Host.RevealSelection()); // sheet 1 is active, the symbol is drawn on sheet 2
+        Assert.Equal(new DocumentRef(SheetView, s.Sheet2.ToString()), s.Shell.Host.ActiveDocument);
+
+        selection.SelectEntities(new SelectionTarget { Devices = new HashSet<DeviceId> { DeviceId.New() } });
+        Assert.Empty(selection.Devices);
+        Assert.False(s.Shell.Host.RevealSelection()); // nothing selected is drawn anywhere
+
+        s.Shell.OpenSheet(s.Sheet1);
+        selection.SelectEntities(new SelectionTarget { Sheet = s.Sheet2 });
+        Assert.True(s.Shell.Host.RevealSelection()); // a page alone opens that page
+        Assert.Equal(new DocumentRef(SheetView, s.Sheet2.ToString()), s.Shell.Host.ActiveDocument);
+    }
+
+    [AvaloniaFact]
+    public void Reveal_PrefersThePageTheSelectionNames_OverTheActivePage()
+    {
+        var s = NewSetup();
+        var e1 = DeviceId.New();
+        var onPage2 = SymbolInstanceId.New();
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet1, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
+        Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet2, new SymbolInstance { Id = onPage2, DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
+        Assert.Equal(s.Sheet1, s.Shell.ActiveSheet?.SheetId); // page 1 draws E1 too
+
+        s.Shell.Host.Selection.SelectEntities(new SelectionTarget { Symbols = new HashSet<SymbolInstanceId> { onPage2 }, Sheet = s.Sheet2 });
+        Assert.True(s.Shell.Host.RevealSelection());
+
+        Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
+    }
+
+    [AvaloniaFact]
     public void AHostEventHandlerThatThrows_IsReported_AndTheOtherHandlersStillRun()
     {
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")));
