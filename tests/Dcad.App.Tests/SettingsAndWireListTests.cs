@@ -147,6 +147,18 @@ public sealed class SettingsAndWireListTests
 
         public bool RevealSelection() => false;
 
+        public event EventHandler<DocumentRef>? DocumentClosed
+        {
+            add { }
+            remove { }
+        }
+
+        public void RunCommand(string commandLine)
+        {
+        }
+
+        public Task ShowDialogAsync(object dialog) => Task.CompletedTask;
+
         public DocumentStore? Store { get; set; }
 
         public int StoreChangedListeners => StoreChanged?.GetInvocationList().Length ?? 0;

@@ -18,6 +18,9 @@ public interface ISchematicHost
 
     void NewSheet();
 
+    /// <summary>NEXTPAGE (+1) / PREVPAGE (-1): the next / previous page by number, opening its tab.</summary>
+    void StepSheet(int offset);
+
     /// <summary>Runs DRC on the open project and shows the issue list; returns the summary line.</summary>
     string RunDrc();
 

@@ -47,6 +47,8 @@ internal static class ShellTestExtensions
         }
 
         public bool RevealSelection() => false;
+
+        public Task ShowDialogAsync(object dialog) => Task.CompletedTask;
     }
 
     private static IEnumerable<IDockable> Dockables(IDockable dockable)

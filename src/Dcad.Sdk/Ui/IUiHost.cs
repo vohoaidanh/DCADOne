@@ -40,6 +40,14 @@ public interface IUiHost
     /// </summary>
     void Ask(string commandName, string prompt, Func<string, string?> answer);
 
+    /// <summary>Runs a command line as if typed ("ROTATE", "ZOOM E"): a menu item or button of a module reaches the
+    /// same command objects the command line does (docs/07-ui-ux.md section 4).</summary>
+    void RunCommand(string commandLine);
+
+    /// <summary>Shows a dialog modally over the main window (in the desktop app: an Avalonia window) and completes when
+    /// it closes; the dialog's own view model holds the answer.</summary>
+    Task ShowDialogAsync(object dialog);
+
     /// <summary>Opens (or activates) a registered view; <paramref name="key"/> picks the item of a per-item view (e.g. a sheet id).</summary>
     void OpenView(string viewId, string? key = null);
 
@@ -52,6 +60,10 @@ public interface IUiHost
 
     /// <summary>Raised when <see cref="ActiveDocument"/> changes.</summary>
     event EventHandler? ActiveDocumentChanged;
+
+    /// <summary>Raised when a document tab closes (also one whose content was never created): release what was kept for
+    /// it (a page's editor).</summary>
+    event EventHandler<DocumentRef>? DocumentClosed;
 
     /// <summary>The status bar's drawing aids (docs/ui SH-13), the shell's setting for every drawing document.</summary>
     DrawingModes DrawingModes { get; }

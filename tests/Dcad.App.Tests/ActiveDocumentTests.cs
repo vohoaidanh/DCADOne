@@ -187,6 +187,133 @@ public sealed class ActiveDocumentTests
         Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
     }
 
+    /// <summary>A per-item document kind: one tab per device, titled by its tag, with a status-bar field.</summary>
+    private sealed class DeviceSheetKind : IDocumentKind
+    {
+        public const string KindId = "test.device-sheet";
+
+        public string Id => KindId;
+
+        public string Workspace => TestWorkspace.WorkspaceId;
+
+        public string Title => "Device sheet";
+
+        public string Icon => "memory";
+
+        public bool IsPerItem => true;
+
+        public IReadOnlyList<string> ToolStrip => [];
+
+        public IReadOnlyList<string> StatusFields => [];
+
+        public IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document) =>
+            [.. document.Devices.Values.Select(d => new DocumentEntry(d.Id.ToString(), d.Tag))];
+
+        public object CreateContent(IUiHost host, string? key) => new Avalonia.Controls.TextBlock();
+
+        public string? StatusText(ProjectDocument document, string? key) =>
+            key is not null && document.Devices.Values.FirstOrDefault(d => d.Id.ToString() == key) is { } device ? $"Device {device.Tag}" : null;
+    }
+
+    private sealed class TestWorkspace : IWorkspaceContribution
+    {
+        public const string WorkspaceId = "test.workspace";
+
+        public string Id => WorkspaceId;
+
+        public string Title => "Test";
+
+        public string Icon => "science";
+
+        public int Order => 99;
+
+        public IReadOnlyList<string> DocumentKinds => [DeviceSheetKind.KindId];
+
+        public IReadOnlyList<string> NavigationTabs => [];
+
+        public double NavigationShare => 0.5;
+    }
+
+    private sealed class KindPlugin(IDocumentKind kind) : Dcad.Sdk.Plugins.IDcadPlugin
+    {
+        public string Id => "test.kind";
+
+        public void Register(Dcad.Sdk.Plugins.IPluginRegistry registry)
+        {
+            registry.Workspaces.Add(new TestWorkspace());
+            registry.DocumentKinds.Add(kind);
+        }
+    }
+
+    private sealed class RecordingDialogs : Dcad.App.Services.IDialogService
+    {
+        public List<object> Shown { get; } = [];
+
+        public Task ShowAsync(object dialog)
+        {
+            Shown.Add(dialog);
+            return Task.CompletedTask;
+        }
+    }
+
+    [AvaloniaFact]
+    public void APerItemKindsTab_TakesItsTitleAndStatusFromTheKind_AndClosingItIsAnnounced()
+    {
+        var dialogs = new RecordingDialogs();
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new KindPlugin(new DeviceSheetKind())],
+            dialogs: dialogs);
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var e1 = DeviceId.New();
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        shell.Session.Store = store;
+        var closed = new List<DocumentRef>();
+        shell.Host.DocumentClosed += (_, document) => closed.Add(document);
+
+        shell.OpenView(DeviceSheetKind.KindId, e1.ToString());
+        var tab = Tab(shell, $"View:{DeviceSheetKind.KindId}:{e1}");
+        Assert.Equal("E1", tab.Title);
+        Assert.Equal("Device E1", shell.PageStatus);
+
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.RenameDeviceTag(e1, "K1")).Succeeded);
+        Assert.Equal("K1", tab.Title); // never shown, still renamed
+        Assert.Equal("Device K1", shell.PageStatus);
+
+        shell.Host.CloseView(DeviceSheetKind.KindId, e1.ToString()); // its content was never created
+        Assert.Equal([new DocumentRef(DeviceSheetKind.KindId, e1.ToString())], closed);
+
+        var dialog = new object();
+        Assert.True(shell.Host.ShowDialogAsync(dialog).IsCompleted);
+        Assert.Same(dialog, Assert.Single(dialogs.Shown));
+    }
+
+    [AvaloniaFact]
+    public void RunCommand_RunsACommandLine_AndTheNextPageCommandsStepThroughPages()
+    {
+        var s = NewSetup();
+
+        s.Shell.Host.RunCommand("NEXTPAGE");
+        Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
+        Assert.Contains("NEXTPAGE", s.Shell.CommandLine.History);
+
+        s.Shell.PreviousSheetCommand.Execute(null); // Ctrl+PgUp runs PREVPAGE
+        Assert.Equal(s.Sheet1, s.Shell.ActiveSheet?.SheetId);
+    }
+
+    [AvaloniaFact]
+    public void ThePageKeys_WhileACommandWaits_ChangePageAndKeepTheCommand()
+    {
+        var s = NewSetup();
+        s.Shell.CommandLine.Invoke("PD");
+        Assert.Equal("PLACEDEVICE", s.Shell.CommandLine.ActiveCommandName);
+
+        s.Shell.NextSheetCommand.Execute(null);
+
+        Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
+        Assert.Equal("PLACEDEVICE", s.Shell.CommandLine.ActiveCommandName);
+    }
+
     [AvaloniaFact]
     public void AHostEventHandlerThatThrows_IsReported_AndTheOtherHandlersStillRun()
     {

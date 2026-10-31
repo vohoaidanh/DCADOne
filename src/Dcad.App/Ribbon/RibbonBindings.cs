@@ -56,8 +56,9 @@ internal static class RibbonBindings
 
             // Page
             ["SR-PAGE-01"] = Run(vm.NewSheetCommand),
-            ["SR-PAGE-05"] = Run(vm.PreviousSheetCommand),
-            ["SR-PAGE-06"] = Run(vm.NextSheetCommand),
+            // The typed commands, through the shell's page keys (which keep a waiting command alive).
+            ["SR-PAGE-05"] = new RibbonAction.Command(vm.PreviousSheetCommand, "PREVPAGE"),
+            ["SR-PAGE-06"] = new RibbonAction.Command(vm.NextSheetCommand, "NEXTPAGE"),
 
             // Devices
             ["SR-DEV-01"] = showProperties,

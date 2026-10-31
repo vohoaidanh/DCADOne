@@ -70,12 +70,17 @@ public interface IDocumentKind
     IReadOnlyList<string> StatusFields { get; }
 
     /// <summary>The documents of this kind in <paramref name="document"/>, as listed under its Project-tab
-    /// node: key (null for a single-instance kind) and title.</summary>
+    /// node: key (null for a single-instance kind) and title. An open tab of a per-item kind takes its title from here,
+    /// re-read on every document change (a page renamed while its tab is in the background).</summary>
     IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document);
 
     /// <summary>Creates the tab's content once per open tab; content that is <see cref="IDisposable"/> is disposed when
     /// its tab closes.</summary>
     object CreateContent(IUiHost host, string? key);
+
+    /// <summary>The document's field in the status bar while it is active (SH-13, e.g. "Page 2/5"), or null; read on
+    /// activation and on every document change.</summary>
+    string? StatusText(ProjectDocument document, string? key) => null;
 }
 
 /// <summary>

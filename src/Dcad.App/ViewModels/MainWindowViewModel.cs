@@ -53,6 +53,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     private readonly AppSettingsStore _settingsStore;
     private readonly INewDeviceDialogService _newDeviceDialogs;
     private readonly IPinPickerDialogService _pinPickerDialogs;
+    private readonly IDialogService _dialogs;
     private PendingOffSheetWire? _pendingWire;
     private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
     private readonly UiHost _host;
@@ -121,8 +122,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         INewDeviceDialogService? newDeviceDialogs = null,
         InMemoryPartCatalog? library = null,
         IPinPickerDialogService? pinPickerDialogs = null,
-        IEnumerable<IDcadPlugin>? plugins = null)
+        IEnumerable<IDcadPlugin>? plugins = null,
+        IDialogService? dialogs = null)
     {
+        _dialogs = dialogs ?? new AvaloniaDialogService();
         _pinPickerDialogs = pinPickerDialogs ?? new AvaloniaPinPickerDialogService();
         _settingsStore = settingsStore;
         _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService();
@@ -209,7 +212,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             .. Plugins.Views.Select(v => v.Id == BuiltInUiPlugin.SheetViewId
                 ? new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, SheetToolStrip, SheetStatusFields)
                 : new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, [], [])),
-            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.ToolStrip, k.StatusFields)),
+            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.ToolStrip, k.StatusFields)
+            {
+                ListDocuments = k.ListDocuments,
+                StatusText = k.StatusText,
+            }),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -378,11 +385,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
     }
 
-    /// <summary>Status bar (SH-13): "Page 2/5", or empty without an open page.</summary>
+    /// <summary>Status bar (SH-13): the active document's field from its kind (<see cref="IDocumentKind.StatusText"/>),
+    /// else for the App's page "Page 2/5", or empty.</summary>
     public string PageStatus
     {
         get
         {
+            if (Session.Store is { } open && _host.ActiveDocument is { } active
+                && _documentTypes.FirstOrDefault(t => t.Id == active.Kind)?.StatusText is { } status)
+            {
+                return FromContribution(active.Kind, () => status(open.Current, active.Key)) ?? string.Empty;
+            }
+
             if (Session.Store is not { } store || ActiveSheet is not { IsRemoved: false } sheet
                 || !store.Current.Sheets.TryGetValue(sheet.SheetId, out var page))
             {
@@ -613,6 +627,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         var dockId = ViewDocumentPrefix + view.Id + (key is null ? string.Empty : ":" + key);
         var document = _factory.AddViewDocument(dockId, view.Title, () => ContentOrError(view.Title, () => view.Create(_host, key)), activate: false);
         AddOpenDocument(document, reference, activate);
+        RefreshItemTitles();
     }
 
     /// <summary>The open tab showing <paramref name="reference"/>, or null.</summary>
@@ -665,7 +680,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         bool OpenOnStart,
         Func<IUiHost, string?, object> Create,
         IReadOnlyList<string> ToolStrip,
-        IReadOnlyList<string> StatusFields);
+        IReadOnlyList<string> StatusFields)
+    {
+        /// <summary>A document kind's titles per item (<see cref="IDocumentKind.ListDocuments"/>); null for a view.</summary>
+        public Func<ProjectDocument, IReadOnlyList<DocumentEntry>>? ListDocuments { get; init; }
+
+        /// <summary>A document kind's status-bar field (<see cref="IDocumentKind.StatusText"/>); null for a view.</summary>
+        public Func<ProjectDocument, string?, string?>? StatusText { get; init; }
+    }
 
     [RelayCommand]
     private void OpenViewFromMenu(string viewId) => OpenView(viewId);
@@ -801,11 +823,28 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
 
     /// <summary>Ctrl+PgDn: the next sheet by number (opening its tab).</summary>
     [RelayCommand]
-    private void NextSheet() => StepSheet(+1);
+    private void NextSheet() => StepSheetOrInvoke("NEXTPAGE", +1);
 
     /// <summary>Ctrl+PgUp: the previous sheet by number.</summary>
     [RelayCommand]
-    private void PreviousSheet() => StepSheet(-1);
+    private void PreviousSheet() => StepSheetOrInvoke("PREVPAGE", -1);
+
+    /// <summary>The page keys and buttons run the typed command, except while another command waits for input (a
+    /// prompt, a question): then the page changes under it, as before, instead of starting a command that would silently
+    /// drop the waiting one.</summary>
+    private void StepSheetOrInvoke(string command, int step)
+    {
+        if (CommandLine.ActiveCommandName is not null)
+        {
+            StepSheet(step);
+        }
+        else
+        {
+            CommandLine.Invoke(command);
+        }
+    }
+
+    void ISchematicHost.StepSheet(int offset) => StepSheet(offset);
 
     private void StepSheet(int step)
     {
@@ -830,6 +869,50 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
     }
 
     bool IShellViews.RevealSelection() => RevealSelection(Selection.Current) is not null;
+
+    Task IShellViews.ShowDialogAsync(object dialog) => _dialogs.ShowAsync(dialog);
+
+    /// <summary>Open tabs of per-item document kinds take their titles from the kind's list (a page renamed while its tab
+    /// is in the background, too); a kind listing no entry for an open tab leaves its title alone.</summary>
+    private void RefreshItemTitles()
+    {
+        if (Session.Store?.Current is not { } document)
+        {
+            return;
+        }
+
+        foreach (var group in _openDocuments.GroupBy(d => d.Value.Kind))
+        {
+            if (_documentTypes.FirstOrDefault(t => t.Id == group.Key) is not { IsPerItem: true, ListDocuments: { } list })
+            {
+                continue;
+            }
+
+            // A module's or plugin's list: one that throws or repeats a key must not break the store's change event.
+            var titles = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var entry in FromContribution(group.Key, () => list(document)) ?? [])
+            {
+                if (entry.Key is { } entryKey)
+                {
+                    titles.TryAdd(entryKey, entry.Title);
+                }
+            }
+
+            foreach (var (tab, reference) in group)
+            {
+                if (reference.Key is { } key && titles.TryGetValue(key, out var title))
+                {
+                    tab.Title = title;
+                }
+            }
+        }
+    }
+
+    private void OnStoreDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        RefreshItemTitles();
+        OnPropertyChanged(nameof(PageStatus));
+    }
 
     /// <summary>
     /// Shows <paramref name="selection"/> on a sheet (M5-T10, "click to zoom to entity"): the active sheet if it draws
@@ -908,10 +991,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
             CloseSheet(sheetId);
         }
 
+        // A per-item tab names an item of the project that was open (as a page tab does): it closes with it.
+        foreach (var tab in _openDocuments.Where(d => d.Value.Key is not null).Select(d => d.Key).ToList())
+        {
+            _factory.CloseDockable(tab);
+        }
+
         Selection.Attach(Session.Store);
         _pendingWire = null;
 
+        if (_sheetsStore is { } previous)
+        {
+            previous.DocumentChanged -= OnStoreDocumentChanged;
+        }
+
         _sheetsStore = Session.Store;
+        if (_sheetsStore is { } current)
+        {
+            current.DocumentChanged += OnStoreDocumentChanged;
+        }
+
         if (Session.Store?.Current.Sheets.Values.OrderBy(s => s.Number).FirstOrDefault() is { } first)
         {
             OpenSheet(first.Id);
@@ -957,6 +1056,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
     }
 
+    /// <summary>The fault barrier around a module's or plugin's document-kind callback (titles, status text): a bug there
+    /// is reported and yields null instead of reaching the store's change event or a binding.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin callbacks.")]
+    private T? FromContribution<T>(string kind, Func<T?> read)
+        where T : class
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            CommandLine.Report(string.Format(System.Globalization.CultureInfo.CurrentCulture, ContributionFailedFormat, kind, ex.Message));
+            return null;
+        }
+    }
+
     private void OnDocumentClosed(IDockable? dockable)
     {
         if (TrySheetOf(dockable, out var sheetId))
@@ -970,7 +1086,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         }
 
         _factory.ReleaseContent(dockable);
-        if (_openDocuments.Remove(dockable, out var closed) && closed == _host.ActiveDocument)
+        if (!_openDocuments.Remove(dockable, out var closed))
+        {
+            return;
+        }
+
+        if (closed == _host.ActiveDocument)
         {
             // Dock picks the tab shown next (it may have said so already, or not at all): ask the closed tab's dock.
             SetActiveDocument(dockable.Owner is IDock { ActiveDockable: { } next } && !ReferenceEquals(next, dockable)
@@ -978,6 +1099,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
                 ? shown
                 : null);
         }
+
+        // Announced once the closed tab is no longer the active document, so a handler never sees it as current.
+        _host.OnDocumentClosed(closed);
     }
 
     /// <summary>A document tab activated becomes the active document (a table or the Welcome tab too: commands acting on
@@ -1106,6 +1230,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, ISchematicHo
         var kindChanged = _host.ActiveDocument?.Kind != document?.Kind;
         _host.ActiveDocument = document;
         ActiveSheet = SheetOf(document);
+        OnPropertyChanged(nameof(PageStatus));
         if (kindChanged)
         {
             UpdateDocumentChrome();

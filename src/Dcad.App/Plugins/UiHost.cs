@@ -25,6 +25,8 @@ public interface IShellViews
 
     /// <summary>Shows the current shared selection on a page; false when nothing selected is drawn anywhere.</summary>
     bool RevealSelection();
+
+    Task ShowDialogAsync(object dialog);
 }
 
 /// <summary>
@@ -82,6 +84,8 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public event EventHandler? DrawingModesChanged;
 
+    public event EventHandler<DocumentRef>? DocumentClosed;
+
     public object? ChangeOrigin { get; private set; }
 
     public DocumentStore? Store => _session.Store;
@@ -129,6 +133,14 @@ public sealed class UiHost : IUiHost, IUiSelection
     public void Report(string message) => _commandLine.Report(message);
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
+
+    public void RunCommand(string commandLine) => _commandLine.Invoke(commandLine);
+
+    public Task ShowDialogAsync(object dialog) => _shell.ShowDialogAsync(dialog);
+
+    /// <summary>Called by the shell once a document tab has closed.</summary>
+    public void OnDocumentClosed(DocumentRef document) =>
+        Raise(DocumentClosed, nameof(DocumentClosed), handler => ((EventHandler<DocumentRef>)handler)(this, document));
 
     public void OpenView(string viewId, string? key = null) => _shell.OpenView(viewId, key);
 
@@ -190,22 +202,25 @@ public sealed class UiHost : IUiHost, IUiSelection
         }
     }
 
+    private void Raise(EventHandler? handlers, string eventName, Action? before = null) =>
+        Raise(handlers, eventName, handler => ((EventHandler)handler)(this, EventArgs.Empty), before);
+
     /// <summary>The fault barrier for host events: each handler runs on its own (after <paramref name="before"/>), and
     /// one that throws is reported instead of stopping the rest or reaching the app.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin handlers.")]
-    private void Raise(EventHandler? handlers, string eventName, Action? before = null)
+    private void Raise(Delegate? handlers, string eventName, Action<Delegate> invoke, Action? before = null)
     {
         if (handlers is null)
         {
             return;
         }
 
-        foreach (var handler in handlers.GetInvocationList().Cast<EventHandler>())
+        foreach (var handler in handlers.GetInvocationList())
         {
             before?.Invoke();
             try
             {
-                handler(this, EventArgs.Empty);
+                invoke(handler);
             }
             catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
             {

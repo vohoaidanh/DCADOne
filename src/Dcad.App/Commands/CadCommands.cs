@@ -198,6 +198,8 @@ public static class CadCommands
             Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
             Immediate("NEWDEVICE", ["ND"], () => WithProject("NEWDEVICE", () => host!.NewDevice())),
             Immediate("NEWSHEET", [], () => WithProject("NEWSHEET", () => host!.NewSheet())),
+            Immediate("NEXTPAGE", [], () => WithProject("NEXTPAGE", () => host!.StepSheet(+1))),
+            Immediate("PREVPAGE", [], () => WithProject("PREVPAGE", () => host!.StepSheet(-1))),
             OnSheet("MOVE", ["M"], s => s.UseMove()),
             Pending("COPY", ["CO"]),
             OnSheet("ROTATE", ["RO"], s =>

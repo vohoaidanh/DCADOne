@@ -40,6 +40,10 @@ public sealed class CommandLineViewModelTests
 
         public void NewSheet() => NewSheetCount++;
 
+        public void StepSheet(int offset)
+        {
+        }
+
         public string RunDrc() => "0 error(s), 0 warning(s), 0 info";
 
         public bool BeginPendingWire() => false;
