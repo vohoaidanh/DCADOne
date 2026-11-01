@@ -11,8 +11,8 @@ namespace Dcad.App.Services;
 /// <summary>The real <see cref="IDialogService"/>: a <see cref="Window"/> shown modally, owned by the main window.</summary>
 public sealed class AvaloniaDialogService : IDialogService
 {
-    /// <exception cref="ArgumentException"><paramref name="dialog"/> is not a window (a module bug, reported by the
-    /// command's fault barrier rather than silently showing nothing).</exception>
+    /// <exception cref="ArgumentException"><paramref name="dialog"/> is not a window (a module bug, reported by
+    /// <see cref="Plugins.UiHost.ShowDialogAsync"/>'s fault barrier rather than silently showing nothing).</exception>
     public Task ShowAsync(object dialog)
     {
         ArgumentNullException.ThrowIfNull(dialog);

@@ -454,5 +454,7 @@ public static class Strings
 
     public static string HostEventHandlerFailed => Get(nameof(HostEventHandlerFailed));
 
+    public static string HostDialogFailed => Get(nameof(HostDialogFailed));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

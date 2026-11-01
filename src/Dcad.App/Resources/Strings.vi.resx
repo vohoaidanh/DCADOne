@@ -223,5 +223,6 @@
   <data name="ProjectExistsError" xml:space="preserve"><value>Thư mục này đã chứa một dự án dcad; không có gì được ghi. Hãy chọn thư mục khác.</value></data>
   <data name="ContributionFailed" xml:space="preserve"><value>Không mở được "{0}": {1}</value></data>
   <data name="CommandFailed" xml:space="preserve"><value>{0}: lỗi - {1}</value></data>
+  <data name="HostDialogFailed" xml:space="preserve"><value>Không hiển thị được hộp thoại {0}: {1}</value></data>
   <data name="HostEventHandlerFailed" xml:space="preserve"><value>Một phần mở rộng bị lỗi khi xử lý "{0}": {1}</value></data>
 </root>

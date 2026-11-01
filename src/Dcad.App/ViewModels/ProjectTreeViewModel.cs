@@ -138,17 +138,41 @@ public sealed partial class ProjectTreeViewModel : ObservableObject
         Refresh();
     }
 
-    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => Refresh();
+    /// <summary>The lists show a sheet's number and title and a device's tag and description only, so an edit that
+    /// changes none of them (a wire, a drawing on a page, a device's part) leaves the lists alone.</summary>
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) =>
+        Refresh(
+            sheets: Lists(e.Changes.Sheets, id => e.Before.Sheets[id] is var b && e.After.Sheets[id] is var a
+                && (b.Number != a.Number || b.Title != a.Title)),
+            devices: Lists(e.Changes.Devices, id => e.Before.Devices[id] is var b && e.After.Devices[id] is var a
+                && (b.Tag != a.Tag || b.Description != a.Description)));
 
-    private void Refresh()
+    /// <summary>Whether a change to one collection reaches its list: an entity added or removed, or a shown field modified.</summary>
+    private static bool Lists<TId>(EntityChanges<TId> changes, Func<TId, bool> shownFieldChanged)
+        where TId : notnull =>
+        changes.Added.Count > 0 || changes.Removed.Count > 0 || changes.Modified.Any(shownFieldChanged);
+
+    private void Refresh(bool sheets = true, bool devices = true)
     {
+        if (!sheets && !devices)
+        {
+            return;
+        }
+
         var document = _attachedStore?.Current;
-        Replace(Sheets, document?.Sheets.Values
-            .OrderBy(s => s.Number)
-            .Select(s => new SheetItem(s.Id, string.IsNullOrWhiteSpace(s.Title) ? $"{s.Number}" : $"{s.Number}  {s.Title}")) ?? []);
-        Replace(Devices, document?.Devices.Values
-            .OrderBy(d => d.Tag, StringComparer.Ordinal)
-            .Select(d => new DeviceItem(d.Id, string.IsNullOrWhiteSpace(d.Description) ? d.Tag : $"{d.Tag}  {d.Description}")) ?? []);
+        if (sheets)
+        {
+            Replace(Sheets, document?.Sheets.Values
+                .OrderBy(s => s.Number)
+                .Select(s => new SheetItem(s.Id, string.IsNullOrWhiteSpace(s.Title) ? $"{s.Number}" : $"{s.Number}  {s.Title}")) ?? []);
+        }
+
+        if (devices)
+        {
+            Replace(Devices, document?.Devices.Values
+                .OrderBy(d => d.Tag, StringComparer.Ordinal)
+                .Select(d => new DeviceItem(d.Id, string.IsNullOrWhiteSpace(d.Description) ? d.Tag : $"{d.Tag}  {d.Description}")) ?? []);
+        }
 
         // Replacing the items drops the list boxes' selection; show the shared one again.
         if (_selection is not null)

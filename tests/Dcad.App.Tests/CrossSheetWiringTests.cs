@@ -26,7 +26,8 @@ namespace Dcad.App.Tests;
 public sealed class CrossSheetWiringTests
 {
     /// <summary>The pin list dialog answered by typing <paramref name="label"/> and accepting.</summary>
-    private sealed class FakePinPicker(string label) : IDialogService
+    /// <param name="whileOpen">What the user does while the dialog is open, before picking.</param>
+    private sealed class FakePinPicker(string label, Action? whileOpen = null) : IDialogService
     {
         public PinPickerViewModel? Shown { get; private set; }
 
@@ -34,6 +35,7 @@ public sealed class CrossSheetWiringTests
         {
             var viewModel = Assert.IsType<PinPickerViewModel>(Assert.IsType<PinPickerDialog>(dialog).DataContext);
             Shown = viewModel;
+            whileOpen?.Invoke();
             viewModel.Filter = label;
             viewModel.AcceptCommand.Execute(null);
             return Task.CompletedTask;
@@ -175,6 +177,50 @@ public sealed class CrossSheetWiringTests
         var graphic = Assert.Single(s.Store.Current.Sheets[s.Sheet1].WireGraphics.Values);
         Assert.IsType<OffSheetAnchor>(graphic.End);
         Assert.Contains(s.Shell.ActiveSheet!.Scene.Items.OfType<CrossReferenceRenderItem>(), t => t.Text.StartsWith("2.", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void OffSheet_L_CommitsNothing_WhenTheProjectChangedWhileTheListWasOpen()
+    {
+        Setup? s = null;
+        var other = new DocumentStore(ProjectDocument.Create("Other", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        s = NewSetup(new FakePinPicker("E2.X1.1", () => s!.Shell.Session.Store = other));
+        StartWireAtE1(s);
+
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, "L");
+
+        Assert.Empty(s.Store.Current.Wires);
+        Assert.Empty(other.Current.Wires);
+    }
+
+    [AvaloniaFact]
+    public void OffSheet_L_CommitsNothing_WhenThePageClosedWhileTheListWasOpen()
+    {
+        Setup? s = null;
+        s = NewSetup(new FakePinPicker("E2.X1.1", () => s!.Shell.Host.CloseView(PageDocumentKind.KindId, s.Sheet1.ToString())));
+        StartWireAtE1(s);
+
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, "L");
+
+        Assert.Empty(s.Store.Current.Wires);
+    }
+
+    [AvaloniaFact]
+    public void ADialogThatCannotBeShown_IsReported_AndEndsLikeACancelledOne()
+    {
+        var s = NewSetup(new FailingDialogs());
+
+        var shown = s.Shell.Host.ShowDialogAsync(new object());
+
+        Assert.True(shown.IsCompletedSuccessfully);
+        Assert.Contains(s.Shell.CommandLine.History, h => h.Contains("not a window", StringComparison.Ordinal));
+    }
+
+    private sealed class FailingDialogs : IDialogService
+    {
+        public Task ShowAsync(object dialog) => throw new ArgumentException("not a window", nameof(dialog));
     }
 
     [AvaloniaFact]

@@ -208,23 +208,29 @@ public sealed class SchematicPages
         return true;
     }
 
-    /// <summary>OFFSHEET + L: the pin list for the wire being drawn on the active page (a dialog over the main window);
-    /// <paramref name="picked"/> runs with the chosen pin, not when cancelled.</summary>
-    public async Task PickPinAsync(Action<PinRef> picked)
+    /// <summary>OFFSHEET + L: the pin list for the wire being drawn on <paramref name="target"/> (a dialog over the main
+    /// window), which then ends at the chosen pin. Nothing happens when the dialog is cancelled, or when the page is no
+    /// longer open in the same project once it closes - the command that asked has already ended, so the dialog must
+    /// not commit onto a closed page or into another project.</summary>
+    public async Task PickPinAsync(SheetEditorViewModel target)
     {
-        ArgumentNullException.ThrowIfNull(picked);
+        ArgumentNullException.ThrowIfNull(target);
         if (_host.Store is not { } store)
         {
             return;
         }
 
-        var viewModel = new PinPickerViewModel(store.Current, store.Context.Parts, Active?.RoutingStartPin);
+        var viewModel = new PinPickerViewModel(store.Current, store.Context.Parts, target.RoutingStartPin);
         await _host.ShowDialogAsync(new PinPickerDialog { DataContext = viewModel }).ConfigureAwait(true);
-        if (viewModel.Result is { } pin)
+        if (viewModel.Result is { } pin && ReferenceEquals(_host.Store, store) && IsOpen(target))
         {
-            picked(pin);
+            target.FinishWireOffSheet(pin);
         }
     }
+
+    /// <summary>Whether <paramref name="editor"/> is the editor of an open page tab of the current project.</summary>
+    private bool IsOpen(SheetEditorViewModel editor) =>
+        !editor.IsRemoved && _editors.TryGetValue(editor.SheetId, out var open) && ReferenceEquals(open, editor);
 
     private void OnActiveDocumentChanged()
     {

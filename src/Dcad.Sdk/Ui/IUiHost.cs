@@ -48,7 +48,8 @@ public interface IUiHost
     void RunCommand(string commandLine);
 
     /// <summary>Shows a dialog modally over the main window (in the desktop app: an Avalonia window) and completes when
-    /// it closes; the dialog's own view model holds the answer.</summary>
+    /// it closes; the dialog's own view model holds the answer. A dialog that cannot be shown (not a window) is reported
+    /// and the task completes as if it was cancelled - it never throws into the caller.</summary>
     Task ShowDialogAsync(object dialog);
 
     /// <summary>Opens (or activates) a registered view; <paramref name="key"/> picks the item of a per-item view (e.g. a sheet id).</summary>

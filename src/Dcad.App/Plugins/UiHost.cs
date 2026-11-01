@@ -39,6 +39,7 @@ public interface IShellViews
 public sealed class UiHost : IUiHost, IUiSelection
 {
     private static readonly CompositeFormat HandlerFailedFormat = CompositeFormat.Parse(Strings.HostEventHandlerFailed);
+    private static readonly CompositeFormat DialogFailedFormat = CompositeFormat.Parse(Strings.HostDialogFailed);
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
     private readonly CommandLineViewModel _commandLine;
@@ -138,7 +139,20 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public void RunCommand(string commandLine) => _commandLine.Invoke(commandLine);
 
-    public Task ShowDialogAsync(object dialog) => _shell.ShowDialogAsync(dialog);
+    /// <summary>Behind a fault barrier: a module's async command step awaiting it has no command-line barrier around it
+    /// any more, so a dialog that cannot be shown is reported here and ends like a cancelled one.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a contributed dialog.")]
+    public async Task ShowDialogAsync(object dialog)
+    {
+        try
+        {
+            await _shell.ShowDialogAsync(dialog).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            _commandLine.Report(string.Format(CultureInfo.CurrentCulture, DialogFailedFormat, dialog?.GetType().Name, ex.Message));
+        }
+    }
 
     /// <summary>Called by the shell once a document tab has closed.</summary>
     public void OnDocumentClosed(DocumentRef document) =>

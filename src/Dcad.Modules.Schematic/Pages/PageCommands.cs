@@ -211,7 +211,7 @@ public static class PageCommands
     {
         try
         {
-            await pages.PickPinAsync(pin => target.FinishWireOffSheet(pin)).ConfigureAwait(true);
+            await pages.PickPinAsync(target).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {

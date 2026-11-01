@@ -51,6 +51,24 @@ public sealed class ProjectTreeViewModelTests
     }
 
     [Fact]
+    public void ARenamedDevice_IsReSorted_AndAnEditOfNoShownFieldLeavesTheListAlone()
+    {
+        var session = NewSession(out var store);
+        var k1 = DeviceId.New();
+        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }));
+        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }));
+        var tree = new ProjectTreeViewModel(session, _ => { }, _ => { });
+        var changes = 0;
+        tree.Devices.CollectionChanged += (_, _) => changes++;
+
+        store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        Assert.Equal(0, changes);
+
+        store.Execute(new RenameDeviceTag(k1, "A1"));
+        Assert.Equal(["A1", "E1"], tree.Devices.Select(d => d.Label));
+    }
+
+    [Fact]
     public void OpenSheetAndPlaceDevice_AreHandedToTheShell()
     {
         var session = NewSession(out var store);
