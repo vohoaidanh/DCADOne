@@ -147,6 +147,9 @@
   <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
   <data name="SettingsGeneralTitle" xml:space="preserve"><value>General</value></data>
   <data name="SettingsClose" xml:space="preserve"><value>Close</value></data>
+  <data name="SettingsResetPage" xml:space="preserve"><value>Reset this page</value></data>
+  <data name="SettingsResetAll" xml:space="preserve"><value>Reset all</value></data>
+  <data name="SettingsResetFailed" xml:space="preserve"><value>Settings page {0} could not be reset: {1}</value></data>
   <data name="SettingsAutosaveMinutes" xml:space="preserve"><value>Autosave every (minutes, 0 = off)</value></data>
   <data name="SettingsUndoLimit" xml:space="preserve"><value>Undo steps</value></data>
   <data name="SettingsAppliesLater" xml:space="preserve"><value>The autosave interval applies from the next start; the undo limit to the next project opened.</value></data>

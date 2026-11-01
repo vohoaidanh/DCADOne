@@ -34,6 +34,14 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
         _undoLimit = settings.UndoLimit;
     }
 
+    /// <summary>Reset this page (SH-21): the autosave interval and undo limit back to their defaults, saved.</summary>
+    public static void Reset(AppSettingsStore settingsStore)
+    {
+        ArgumentNullException.ThrowIfNull(settingsStore);
+        var defaults = new AppSettings();
+        settingsStore.Save(settingsStore.Load() with { AutosaveMinutes = defaults.AutosaveMinutes, UndoLimit = defaults.UndoLimit });
+    }
+
     partial void OnAutosaveMinutesChanged(decimal? value)
     {
         if (value is { } minutes)

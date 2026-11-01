@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Dcad.App.ViewModels;
 
 namespace Dcad.App.Settings;
 
@@ -24,6 +26,11 @@ public sealed class AppSettingsStore
 
     public string FilePath { get; }
 
+    /// <summary>
+    /// Reads the settings, tolerating what an older or newer version, or a hand edit, left behind (docs/ui SH-21): a
+    /// missing key keeps its default, an unknown key is ignored, and a value of the wrong type or a null resets only that
+    /// key - the rest of the file (recent projects, theme, ...) is kept rather than every setting falling back together.
+    /// </summary>
     public AppSettings Load()
     {
         if (!File.Exists(FilePath))
@@ -33,13 +40,68 @@ public sealed class AppSettingsStore
 
         try
         {
-            var json = File.ReadAllText(FilePath);
-            return JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
+            // The common case reads the text once; only a file that does not read as a whole is taken apart key by key.
+            var text = File.ReadAllText(FilePath);
+            return Normalize(TryDeserialize(text) ?? (JsonNode.Parse(text) is JsonObject json ? WithoutBadValues(json) : new AppSettings()));
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException
+            or ArgumentException) // a duplicate key: JsonObject refuses it where the serializer keeps the last value
         {
             return new AppSettings();
         }
+    }
+
+    private static AppSettings? TryDeserialize(string text)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<AppSettings>(text, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static AppSettings? TryDeserialize(JsonObject json)
+    {
+        try
+        {
+            return json.Deserialize<AppSettings>(JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The settings from every key that reads on its own; a key that does not is left at its default.</summary>
+    private static AppSettings WithoutBadValues(JsonObject json)
+    {
+        var good = new JsonObject();
+        foreach (var (name, value) in json)
+        {
+            if (TryDeserialize(new JsonObject { [name] = value?.DeepClone() }) is not null)
+            {
+                good[name] = value?.DeepClone();
+            }
+        }
+
+        return TryDeserialize(good) ?? new AppSettings();
+    }
+
+    /// <summary>A null where a value is required ("RecentProjects": null) or a number out of range (an autosave interval
+    /// the timer cannot take) takes the default, never a value the shell would trip over.</summary>
+    private static AppSettings Normalize(AppSettings settings)
+    {
+        var defaults = new AppSettings();
+        return settings with
+        {
+            Language = string.IsNullOrWhiteSpace(settings.Language) ? defaults.Language : settings.Language,
+            AutosaveMinutes = settings.AutosaveMinutes is >= 0 and <= GeneralSettingsViewModel.MaxAutosaveMinutes ? settings.AutosaveMinutes : defaults.AutosaveMinutes,
+            UndoLimit = settings.UndoLimit is >= 1 and <= GeneralSettingsViewModel.MaxUndoLimit ? settings.UndoLimit : defaults.UndoLimit,
+            RecentProjects = settings.RecentProjects is null ? defaults.RecentProjects : [.. settings.RecentProjects.Where(p => !string.IsNullOrWhiteSpace(p))],
+        };
     }
 
     public void Save(AppSettings settings)

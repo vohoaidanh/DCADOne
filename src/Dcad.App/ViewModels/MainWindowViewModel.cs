@@ -668,9 +668,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [RelayCommand]
     private void RunContributedCommand(string name) => CommandLine.Invoke(name);
 
-    /// <summary>The Settings dialog's pages: every registered settings page, created now.</summary>
-    public IReadOnlyList<SettingsPageItem> CreateSettingsPages() =>
-        [.. Plugins.SettingsPages.Select(p => new SettingsPageItem(p.Title, p.CreateContent(_host)))];
+    /// <summary>A Settings dialog over every registered settings page (SH-21); dispose it when the dialog closes.</summary>
+    public SettingsDialogViewModel CreateSettingsDialog() => new(Plugins.SettingsPages, _host, ContentOrError, CommandLine.Report);
 
     /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
     public SelectionModel Selection { get; } = new();

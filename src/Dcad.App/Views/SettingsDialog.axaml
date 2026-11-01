@@ -3,24 +3,28 @@
         xmlns:vm="using:Dcad.App.ViewModels"
         xmlns:loc="using:Dcad.App.Localization"
         x:Class="Dcad.App.Views.SettingsDialog"
+        x:DataType="vm:SettingsDialogViewModel"
         Title="{x:Static loc:Strings.SettingsTitle}"
-        Width="560" Height="400"
-        MinWidth="420" MinHeight="300"
+        Width="640" Height="420"
+        MinWidth="480" MinHeight="300"
         WindowStartupLocation="CenterOwner">
+  <!-- SH-21: pages listed on the left, the selected page beside them; changes apply at once, so only Close. -->
   <DockPanel Margin="12">
-    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,12,0,0"
-            Content="{x:Static loc:Strings.SettingsClose}" Click="OnClose" IsDefault="True" IsCancel="True" />
-    <TabControl x:Name="Pages">
-      <TabControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:SettingsPageItem">
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="0,12,0,0">
+      <Button Grid.Column="0" Content="{x:Static loc:Strings.SettingsResetPage}" Command="{Binding ResetPageCommand}" />
+      <Button Grid.Column="1" Content="{x:Static loc:Strings.SettingsResetAll}" Command="{Binding ResetAllCommand}" />
+      <Button Grid.Column="3" Content="{x:Static loc:Strings.SettingsClose}" Click="OnClose" IsDefault="True" IsCancel="True" />
+    </Grid>
+    <ListBox DockPanel.Dock="Left" Width="160" Margin="0,0,12,0" SelectionMode="Single,AlwaysSelected"
+             ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:SettingsPageViewModel">
           <TextBlock Text="{Binding Title}" />
         </DataTemplate>
-      </TabControl.ItemTemplate>
-      <TabControl.ContentTemplate>
-        <DataTemplate x:DataType="vm:SettingsPageItem">
-          <ContentControl Content="{Binding Content}" />
-        </DataTemplate>
-      </TabControl.ContentTemplate>
-    </TabControl>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <ScrollViewer>
+      <ContentControl Content="{Binding SelectedPage.Content}" />
+    </ScrollViewer>
   </DockPanel>
 </Window>

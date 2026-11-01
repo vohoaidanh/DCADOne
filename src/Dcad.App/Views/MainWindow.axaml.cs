@@ -475,12 +475,13 @@ public sealed partial class MainWindow : Window
     private void OnMaximize(object? sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
-    /// <summary>Edit > Settings: one tab per registered settings page (M5-T13).</summary>
+    /// <summary>File ▸ Settings (SH-21): every registered settings page.</summary>
     private async void OnSettings(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainWindowViewModel viewModel)
         {
-            await new SettingsDialog(viewModel.CreateSettingsPages()).ShowDialog(this);
+            using var settings = viewModel.CreateSettingsDialog();
+            await new SettingsDialog { DataContext = settings }.ShowDialog(this);
         }
     }
 

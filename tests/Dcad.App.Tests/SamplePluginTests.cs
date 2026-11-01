@@ -517,7 +517,10 @@ public sealed class SamplePluginTests
     {
         var (shell, e1) = NewShell();
 
-        Assert.Equal(["General", "Hello"], shell.CreateSettingsPages().Select(p => p.Title));
+        using (var settings = shell.CreateSettingsDialog())
+        {
+            Assert.Equal(["General", "Hello"], settings.Pages.Select(p => p.Title));
+        }
 
         Assert.Empty(shell.Properties.Editors);
         shell.ProjectTab.SelectedDevice = shell.ProjectTab.Devices.Single(d => d.Id == e1);

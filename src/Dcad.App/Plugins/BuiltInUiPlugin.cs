@@ -25,15 +25,23 @@ internal sealed class BuiltInUiPlugin(AppSettingsStore settingsStore) : IDcadPlu
     {
         ArgumentNullException.ThrowIfNull(registry);
         registry.Ribbons.Add(new Ribbon.ShellRibbon());
-        registry.SettingsPages.Add(new SettingsPage("dcad.general", Strings.SettingsGeneralTitle, () => new GeneralSettingsView { DataContext = new GeneralSettingsViewModel(settingsStore) }));
+        registry.SettingsPages.Add(new SettingsPage(
+            "dcad.general",
+            Strings.SettingsGeneralTitle,
+            () => new GeneralSettingsView { DataContext = new GeneralSettingsViewModel(settingsStore) },
+            () => GeneralSettingsViewModel.Reset(settingsStore)));
     }
 
-    private sealed class SettingsPage(string id, string title, Func<object> create) : ISettingsPage
+    private sealed class SettingsPage(string id, string title, Func<object> create, Action reset) : ISettingsPage
     {
         public string Id => id;
 
         public string Title => title;
 
+        public bool CanReset => true;
+
         public object CreateContent(IUiHost host) => create();
+
+        public void Reset(IUiHost host) => reset();
     }
 }

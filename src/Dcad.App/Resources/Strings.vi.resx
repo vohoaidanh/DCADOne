@@ -147,6 +147,9 @@
   <data name="SettingsTitle" xml:space="preserve"><value>Cài đặt</value></data>
   <data name="SettingsGeneralTitle" xml:space="preserve"><value>Chung</value></data>
   <data name="SettingsClose" xml:space="preserve"><value>Đóng</value></data>
+  <data name="SettingsResetPage" xml:space="preserve"><value>Đặt lại trang này</value></data>
+  <data name="SettingsResetAll" xml:space="preserve"><value>Đặt lại tất cả</value></data>
+  <data name="SettingsResetFailed" xml:space="preserve"><value>Không đặt lại được trang cài đặt {0}: {1}</value></data>
   <data name="SettingsAutosaveMinutes" xml:space="preserve"><value>Tự động lưu mỗi (phút, 0 = tắt)</value></data>
   <data name="SettingsUndoLimit" xml:space="preserve"><value>Số bước hoàn tác</value></data>
   <data name="SettingsAppliesLater" xml:space="preserve"><value>Khoảng tự động lưu áp dụng từ lần khởi động sau; số bước hoàn tác áp dụng cho dự án mở tiếp theo.</value></data>

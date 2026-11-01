@@ -256,6 +256,12 @@ public static class Strings
 
     public static string SettingsClose => Get(nameof(SettingsClose));
 
+    public static string SettingsResetPage => Get(nameof(SettingsResetPage));
+
+    public static string SettingsResetAll => Get(nameof(SettingsResetAll));
+
+    public static string SettingsResetFailed => Get(nameof(SettingsResetFailed));
+
     public static string SettingsAutosaveMinutes => Get(nameof(SettingsAutosaveMinutes));
 
     public static string SettingsUndoLimit => Get(nameof(SettingsUndoLimit));

@@ -4,24 +4,14 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Dcad.App.ViewModels;
 
 namespace Dcad.App.Views;
 
-/// <summary>Edit > Settings: one tab per registered settings page (M5-T13), built-in and plugin pages alike.</summary>
+/// <summary>File ▸ Settings (SH-21) over a <see cref="ViewModels.SettingsDialogViewModel"/>; the window's owner disposes
+/// the view model once it closes.</summary>
 public sealed partial class SettingsDialog : Window
 {
-    public SettingsDialog()
-        : this([])
-    {
-    }
-
-    public SettingsDialog(IReadOnlyList<SettingsPageItem> pages)
-    {
-        InitializeComponent();
-        Pages.ItemsSource = pages;
-        Pages.SelectedIndex = pages.Count > 0 ? 0 : -1;
-    }
+    public SettingsDialog() => InitializeComponent();
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close();
 }

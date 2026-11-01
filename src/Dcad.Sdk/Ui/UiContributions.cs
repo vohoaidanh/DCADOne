@@ -81,14 +81,29 @@ public interface IPanelContribution
     object CreateContent(IUiHost host);
 }
 
-/// <summary>A page of the Settings dialog.</summary>
+/// <summary>
+/// A page of the Settings dialog (docs/ui SH-21), listed on the dialog's left. A change applies at once where it can;
+/// otherwise the page says when it does ("applies at restart / to new pages").
+/// </summary>
 public interface ISettingsPage
 {
     string Id { get; }
 
     string Title { get; }
 
+    /// <summary>Creates the page's content each time the dialog shows it, and again after a reset so it shows the
+    /// defaults. Content that is <see cref="IDisposable"/> is disposed when it is replaced or the dialog closes.</summary>
     object CreateContent(IUiHost host);
+
+    /// <summary>Whether <see cref="Reset"/> does anything: <i>Reset this page</i> is enabled for it and <i>Reset all</i>
+    /// includes it.</summary>
+    bool CanReset => false;
+
+    /// <summary>Puts this page's settings back to their defaults and saves them. A failure is reported and leaves the
+    /// other pages' reset to run.</summary>
+    void Reset(IUiHost host)
+    {
+    }
 }
 
 /// <summary>An editor shown in the Properties panel below the built-in fields, for selections it applies to.</summary>
