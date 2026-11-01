@@ -1,0 +1,191 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Wires;
+using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic.Ribbon;
+
+/// <summary>
+/// The Wiring tab's wire defaults (SR-WIRE-04…06): CSA, colour and number for new wires, from the module's
+/// <see cref="WireDefaults"/>. Picking a CSA or colour with wires selected also applies it to them, as one undo step;
+/// the typed commands WIRECOLOR / WIRENUMBER do the same from the command line (and from the combos' "Type…").
+/// </summary>
+public static class WireDefaultEdits
+{
+    /// <summary>The usual automotive cross-sections (mm²) the CSA combo offers.</summary>
+    public static IReadOnlyList<double> StandardCsas { get; } = [0.35, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50];
+
+    public static string FormatCsa(double csa) => csa.ToString("0.###", CultureInfo.InvariantCulture) + " mm²";
+
+    /// <summary>The CSA for new wires, and for the selected wires.</summary>
+    public static void SetCsa(IUiHost host, double csa)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        SchematicPages.For(host).WireDefaults.LastCsaMm2 = csa;
+        ApplyToSelectedWires(host, "WIRECSA", $"Wire CSA {FormatCsa(csa)}", w => w with { CsaMm2 = csa });
+    }
+
+    /// <summary>The colour for new wires, and for the selected wires; false (and a report) when it is not one colour or a
+    /// BASE/STRIPE pair of the project's colour table.</summary>
+    public static bool SetColor(IUiHost host, string color)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(color);
+        var code = color.Trim().ToUpperInvariant();
+        var table = host.Store?.Current.ColorTable;
+        var parts = code.Split('/');
+        if (code.Length == 0 || parts.Length > 2 || parts.Any(p => p.Length == 0)
+            || (table is { Count: > 0 } && parts.Any(p => !table.ContainsKey(p))))
+        {
+            host.Report($"WIRECOLOR: '{color.Trim()}' is not a colour of the project (CODE or BASE/STRIPE).");
+            return false;
+        }
+
+        SchematicPages.For(host).WireDefaults.LastColor = code;
+        ApplyToSelectedWires(host, "WIRECOLOR", $"Wire colour {code}", w => w with { Color = code });
+        return true;
+    }
+
+    private static void ApplyToSelectedWires(IUiHost host, string name, string description, Func<Wire, Wire> change)
+    {
+        if (host.Store is not { } store)
+        {
+            return;
+        }
+
+        var commands = host.Selection.Wires
+            .Select(id => store.Current.Wires.GetValueOrDefault(id))
+            .OfType<Wire>()
+            .Select(w => (Old: w, New: change(w)))
+            .Where(x => x.New != x.Old)
+            .Select(x => (IDocumentCommand)new UpdateWire(x.New))
+            .ToList();
+        if (commands.Count > 0 && store.Execute(new Transaction(description, commands)) is { Succeeded: false } result)
+        {
+            host.Report($"{name}: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+        }
+    }
+}
+
+/// <summary>A wire-default combo: raises <see cref="Changed"/> when the defaults change, and - for what depends on the
+/// project (the colour table, whether a typed number was used) - when the project or its document changes.</summary>
+internal abstract class WireDefaultChoices : IRibbonChoices
+{
+    private DocumentStore? _store;
+
+    protected WireDefaultChoices(IUiHost host, bool followsDocument)
+    {
+        Host = host;
+        Defaults = SchematicPages.For(host).WireDefaults;
+        Defaults.Changed += (_, _) => RaiseChanged();
+        if (followsDocument)
+        {
+            Follow();
+            host.StoreChanged += (_, _) => Follow();
+        }
+    }
+
+    public event EventHandler? Changed;
+
+    public abstract string Current { get; }
+
+    public abstract IReadOnlyList<string> Options { get; }
+
+    protected IUiHost Host { get; }
+
+    protected WireDefaults Defaults { get; }
+
+    public abstract void Choose(string choice);
+
+    private void Follow()
+    {
+        if (ReferenceEquals(_store, Host.Store))
+        {
+            return;
+        }
+
+        if (_store is not null)
+        {
+            _store.DocumentChanged -= OnDocumentChanged;
+        }
+
+        _store = Host.Store;
+        if (_store is not null)
+        {
+            _store.DocumentChanged += OnDocumentChanged;
+        }
+
+        RaiseChanged();
+    }
+
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => RaiseChanged();
+
+    private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+}
+
+/// <summary>SR-WIRE-04: the CSA for new wires (and the selected ones).</summary>
+internal sealed class CsaChoices(IUiHost host) : WireDefaultChoices(host, followsDocument: false)
+{
+    public override string Current => WireDefaultEdits.FormatCsa(Defaults.LastCsaMm2);
+
+    public override IReadOnlyList<string> Options => [.. WireDefaultEdits.StandardCsas.Select(WireDefaultEdits.FormatCsa)];
+
+    public override void Choose(string choice)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        var number = choice.Replace("mm²", string.Empty, StringComparison.Ordinal).Trim();
+        if (double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0)
+        {
+            WireDefaultEdits.SetCsa(Host, csa);
+        }
+    }
+}
+
+/// <summary>SR-WIRE-05: the colour for new wires (and the selected ones) from the project's colour table; "Type…" asks
+/// for any code or BASE/STRIPE pair on the command line (WIRECOLOR).</summary>
+internal sealed class ColorChoices(IUiHost host) : WireDefaultChoices(host, followsDocument: true)
+{
+    public override string Current => Defaults.LastColor;
+
+    public override IReadOnlyList<string> Options =>
+        [.. (Host.Store?.Current.ColorTable.Keys ?? []).Order(StringComparer.Ordinal), SchematicStrings.RibbonTypeOption];
+
+    public override void Choose(string choice)
+    {
+        if (choice == SchematicStrings.RibbonTypeOption)
+        {
+            Host.RunCommand("WIRECOLOR");
+        }
+        else
+        {
+            WireDefaultEdits.SetColor(Host, choice);
+        }
+    }
+}
+
+/// <summary>SR-WIRE-06: the number of the next new wire - "auto" (the next free one) or a typed one (WIRENUMBER).</summary>
+internal sealed class NumberChoices(IUiHost host) : WireDefaultChoices(host, followsDocument: true)
+{
+    public override string Current =>
+        Host.Store?.Current is { } document && Defaults.TypedNumberPending(document) ? Defaults.NextNumber! : SchematicStrings.WireNumberAuto;
+
+    public override IReadOnlyList<string> Options => [SchematicStrings.WireNumberAuto, SchematicStrings.RibbonTypeOption];
+
+    public override void Choose(string choice)
+    {
+        if (choice == SchematicStrings.RibbonTypeOption)
+        {
+            Host.RunCommand("WIRENUMBER");
+        }
+        else
+        {
+            Defaults.NextNumber = null;
+        }
+    }
+}

@@ -256,8 +256,20 @@ public sealed class SchematicPages
             return;
         }
 
+        if (_store is not null)
+        {
+            _store.DocumentChanged -= OnStoreDocumentChanged;
+        }
+
         _store = _host.Store;
+        if (_store is not null)
+        {
+            _store.DocumentChanged += OnStoreDocumentChanged;
+        }
+
         PendingWire = null;
+        WireDefaults.NextNumber = null; // a typed number belongs to the project it was typed for
+
         foreach (var editor in _editors.Values)
         {
             editor.Dispose();
@@ -265,6 +277,16 @@ public sealed class SchematicPages
 
         _editors.Clear();
         _active = null;
+    }
+
+    /// <summary>A typed wire number is used once: as soon as a wire has it, numbering is automatic again - deleting that
+    /// wire later (or undoing it) does not bring the typed number back for the next one.</summary>
+    private void OnStoreDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        if (WireDefaults.NextNumber is { } typed && e.After.Wires.Values.Any(w => string.Equals(w.Number, typed, StringComparison.Ordinal)))
+        {
+            WireDefaults.NextNumber = null;
+        }
     }
 
     private void OnDocumentClosed(DocumentRef document)

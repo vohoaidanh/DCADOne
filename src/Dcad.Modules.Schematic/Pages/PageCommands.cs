@@ -10,6 +10,7 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Ribbon;
 using Dcad.Modules.Schematic.Wires;
 using Dcad.Sdk.Ui;
 
@@ -85,6 +86,29 @@ public static class PageCommands
                 }
             });
 
+        // A command that needs an open project (not a page) and asks one question; an empty answer keeps the value.
+        PageCommand WithProjectAsking(string name, Func<IUiHost, string> prompt, Action<IUiHost, string> answer) =>
+            new(name, [], host => new StepSession(
+                () =>
+                {
+                    if (host.Store is null)
+                    {
+                        host.Report($"{name}: open or create a project first.");
+                        return null;
+                    }
+
+                    return prompt(host);
+                },
+                input =>
+                {
+                    if (input.Trim().Length > 0)
+                    {
+                        answer(host, input.Trim());
+                    }
+
+                    return null;
+                }));
+
         PageCommand[] all =
         [
             OnPage("SELECT", [], (_, p) => p.UseSelect()),
@@ -105,6 +129,11 @@ public static class PageCommands
             GroundCommand(),
             RenameTagCommand(),
             PinsShownCommand(),
+            WithProjectAsking("WIRECOLOR", host => $"Wire colour (CODE or BASE/STRIPE) <{SchematicPages.For(host).WireDefaults.LastColor}>:",
+                (host, color) => WireDefaultEdits.SetColor(host, color)),
+            // The prompt runs only with a project open (WithProjectAsking checks first).
+            WithProjectAsking("WIRENUMBER", host => $"Next wire number (A = auto) <{SchematicPages.For(host).WireDefaults.NumberFor(host.Store!.Current)}>:",
+                SetNextNumber),
             Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
             WithProject("NEWSHEET", pages => pages.NewPage()),
             WithProject("NEXTPAGE", pages => pages.Step(+1)) with { IsTransparent = true },
@@ -409,6 +438,24 @@ public static class PageCommands
                 return null;
             });
     });
+
+    // WIRENUMBER (SR-WIRE-06's "Type…"): the number of the next new wire, or A for the next free one again.
+    private static void SetNextNumber(IUiHost host, string input)
+    {
+        var defaults = SchematicPages.For(host).WireDefaults;
+        if (input is "A" or "a" || string.Equals(input, "auto", StringComparison.OrdinalIgnoreCase))
+        {
+            defaults.NextNumber = null;
+        }
+        else if (host.Store?.Current.Wires.Values.Any(w => string.Equals(w.Number, input, StringComparison.Ordinal)) == true)
+        {
+            host.Report($"WIRENUMBER: wire {input} already exists.");
+        }
+        else
+        {
+            defaults.NextNumber = input;
+        }
+    }
 
     /// <summary>Runs <paramref name="command"/> as one undo step on the open project; a rejection is reported, never thrown.</summary>
     private static void Run(IUiHost host, string name, IDocumentCommand command)

@@ -84,6 +84,15 @@ public sealed class SchematicRibbon : IRibbonContribution
 
     public string? Label(string labelKey, CultureInfo culture) => RibbonLabels.Find(Resources, labelKey, culture);
 
+    /// <summary>The wire-default combos (SR-WIRE-04…06) over the module's <see cref="Pages.WireDefaults"/>.</summary>
+    public IRibbonChoices? Choices(string itemId, IUiHost host) => itemId switch
+    {
+        "SR-WIRE-04" => new CsaChoices(host),
+        "SR-WIRE-05" => new ColorChoices(host),
+        "SR-WIRE-06" => new NumberChoices(host),
+        _ => null,
+    };
+
     private static RibbonItemSpec Bind(RibbonItemSpec item) =>
         Commands.TryGetValue(item.Id, out var command) ? item with { CommandName = command }
         : States.TryGetValue(item.Id, out var state) ? item with { State = state }

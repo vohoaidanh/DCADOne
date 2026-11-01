@@ -76,6 +76,8 @@ Multi-selection edits common properties.
 | `PICKPIN` | | Pick the far end of the wire being drawn from a searchable pin list (as `OFFSHEET` + `L`) |
 | `RENAMETAG` | | New tag for the one selected device; its connector tags follow |
 | `PINS` | | Which pins the one selected symbol draws: `PORT.PIN, ...`, or `*` for all |
+| `WIRECOLOR` | | Colour for new wires and the selected ones: a code of the project's colour table, or `BASE/STRIPE` |
+| `WIRENUMBER` | | Number of the next new wire, or `A` for the next free number (used once a wire has it) |
 
 Command line and toolbar invoke the same command objects. Commands print prompts in the
 command line and accept typed coordinates (`100,50`, `@20,0`) where relevant.

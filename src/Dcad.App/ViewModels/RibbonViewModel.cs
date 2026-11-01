@@ -39,12 +39,12 @@ public sealed partial class RibbonViewModel : ObservableObject
     /// Builds the ribbon of <paramref name="workspace"/> from the contributions (REP-12): their tabs of that workspace
     /// and of every workspace by <see cref="RibbonTabSpec.Order"/>, each with its own groups and then the groups others
     /// add to it, every label from the contribution that declares it. <paramref name="actionFor"/> says what an item
-    /// does (null = disabled, naming its plan step).
+    /// of a contribution does (null = disabled, naming its plan step).
     /// </summary>
     internal RibbonViewModel(
         IEnumerable<IRibbonContribution> ribbons,
         string? workspace,
-        Func<RibbonItemSpec, RibbonAction?> actionFor,
+        Func<IRibbonContribution, RibbonItemSpec, RibbonAction?> actionFor,
         INotifyPropertyChanged? stateSource = null)
     {
         ArgumentNullException.ThrowIfNull(ribbons);
@@ -89,7 +89,7 @@ public sealed partial class RibbonViewModel : ObservableObject
         {
             var search = string.Join(' ', Languages.Select(l => FindLabel(owner, spec.LabelKey, l)).OfType<string>());
             // The same command can appear on two tabs (Wire on Insert and Wiring): one view model per placement.
-            var item = new RibbonItemViewModel(spec, Label(owner, spec.LabelKey), search, actionFor(spec));
+            var item = new RibbonItemViewModel(spec, Label(owner, spec.LabelKey), search, actionFor(owner, spec));
             _allItems.Add(item);
             _items.TryAdd(spec.Id, item);
             return item;

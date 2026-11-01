@@ -57,7 +57,7 @@ public sealed class SchematicRibbonCommandsTests
     }
 
     [AvaloniaFact]
-    public void TheRibbonItemsOfU25_AllRunACommand_ExceptTheWireDefaultCombos()
+    public void TheRibbonItemsOfU25_AllDoSomething()
     {
         var s = NewSetup();
         var ids = new SchematicRibbon().Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items)
@@ -66,7 +66,7 @@ public sealed class SchematicRibbonCommandsTests
 
         var unbound = ids.Where(id => s.Shell.Ribbon.FindItem(id) is not { IsAvailable: true }).ToList();
 
-        Assert.Equal(["SR-WIRE-04", "SR-WIRE-05", "SR-WIRE-06"], unbound); // the combos come with slice f2
+        Assert.Empty(unbound); // the wire-default combos too (slice f2)
     }
 
     [AvaloniaFact]
@@ -168,5 +168,101 @@ public sealed class SchematicRibbonCommandsTests
         s.Shell.CommandLine.Invoke("PICKPIN");
 
         Assert.Contains("PICKPIN: start a wire on a pin first.", s.Shell.CommandLine.History);
+    }
+
+    private static WireId AddWire(Setup s, string number)
+    {
+        var wire = new Wire { Id = WireId.New(), Number = number, A = new PinRef(s.E1, "X1", "1"), B = new PinRef(s.E1, "X1", "2"), CsaMm2 = 0.5, Color = "BK" };
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Wires.AddWire(wire)).Succeeded);
+        return wire.Id;
+    }
+
+    [AvaloniaFact]
+    public void TheCsaCombo_SetsTheNewWireCsa_AndTheSelectedWires_AsOneUndoStep()
+    {
+        var s = NewSetup();
+        var (w1, w2) = (AddWire(s, "1"), AddWire(s, "2"));
+        var csa = s.Shell.Ribbon.FindItem("SR-WIRE-04")!;
+        Assert.Equal("0.5 mm²", csa.Value);
+        Assert.Contains(csa.Choices, c => c.Label == "1.5 mm²");
+        s.Shell.Host.Selection.SelectEntities(new SelectionTarget { Wires = ImmutableHashSet.Create(w1, w2) });
+        var changed = new List<string?>();
+        csa.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        csa.Choices.Single(c => c.Label == "1.5 mm²").Run.Execute(null);
+
+        Assert.Equal("1.5 mm²", csa.Value);
+        Assert.Contains(nameof(RibbonItemViewModel.Value), changed);
+        Assert.All([w1, w2], id => Assert.Equal(1.5, s.Store.Current.Wires[id].CsaMm2));
+        s.Store.Undo();
+        Assert.All([w1, w2], id => Assert.Equal(0.5, s.Store.Current.Wires[id].CsaMm2));
+    }
+
+    [AvaloniaFact]
+    public void TheColourCombo_OffersTheProjectsColours_AndTypeAsksForAnyCodeOrPair()
+    {
+        var s = NewSetup();
+        var w1 = AddWire(s, "1");
+        var colour = s.Shell.Ribbon.FindItem("SR-WIRE-05")!;
+        Assert.Equal("BK", colour.Value);
+        Assert.Contains(colour.Choices, c => c.Label == "RD");
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.RibbonTypeOption, colour.Choices[^1].Label);
+
+        colour.Choices.Single(c => c.Label == "RD").Run.Execute(null);
+        Assert.Equal("RD", colour.Value);
+        Assert.Equal("BK", s.Store.Current.Wires[w1].Color); // nothing selected: only new wires
+
+        s.Shell.Host.Selection.SelectEntities(new SelectionTarget { Wires = ImmutableHashSet.Create(w1) });
+        colour.Choices[^1].Run.Execute(null);
+        Assert.Equal("WIRECOLOR", s.Shell.CommandLine.ActiveCommandName);
+        Type(s.Shell, "rd/wh");
+        Assert.Equal("RD/WH", colour.Value);
+        Assert.Equal("RD/WH", s.Store.Current.Wires[w1].Color);
+
+        s.Shell.CommandLine.Invoke("WIRECOLOR");
+        Type(s.Shell, "ZZ");
+        Assert.Equal("RD/WH", colour.Value);
+        Assert.Contains(s.Shell.CommandLine.History, l => l.StartsWith("WIRECOLOR: 'ZZ' is not a colour", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void TheNumberCombo_ShowsAuto_UntilANumberIsTyped_WhichTheNextAddedWireTakes()
+    {
+        var s = NewSetup();
+        AddWire(s, "7");
+        var number = s.Shell.Ribbon.FindItem("SR-WIRE-06")!;
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.WireNumberAuto, number.Value);
+
+        s.Shell.CommandLine.Invoke("WIRENUMBER");
+        Assert.Equal("Next wire number (A = auto) <8>:", s.Shell.CommandLine.ActivePrompt);
+        Type(s.Shell, "7");
+        Assert.Contains("WIRENUMBER: wire 7 already exists.", s.Shell.CommandLine.History);
+        s.Shell.CommandLine.Invoke("WIRENUMBER");
+        Type(s.Shell, "100");
+        Assert.Equal("100", number.Value);
+
+        var defaults = Dcad.Modules.Schematic.Pages.SchematicPages.For(s.Shell.Host).WireDefaults;
+        var drawn = defaults.Create(s.Store.Current, s.Store.Context.Parts, new PinRef(s.E1, "X1", "1"), new PinRef(s.E1, "X1", "2"));
+        Assert.Equal("100", drawn.Number);
+        Assert.Equal("100", number.Value); // drawn, not yet added: still waiting
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Wires.AddWire(drawn)).Succeeded);
+
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.WireNumberAuto, number.Value);
+        Assert.Equal("101", defaults.NumberFor(s.Store.Current));
+
+        s.Store.Undo(); // wire 100 gone again: the typed number was used, it does not come back
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.WireNumberAuto, number.Value);
+        Assert.Null(defaults.NextNumber);
+    }
+
+    [AvaloniaFact]
+    public void AComboFollowsAChangeMadeElsewhere()
+    {
+        var s = NewSetup();
+        var csa = s.Shell.Ribbon.FindItem("SR-WIRE-04")!;
+
+        Dcad.Modules.Schematic.Pages.SchematicPages.For(s.Shell.Host).WireDefaults.LastCsaMm2 = 2.5; // e.g. a Properties edit
+
+        Assert.Equal("2.5 mm²", csa.Value);
     }
 }

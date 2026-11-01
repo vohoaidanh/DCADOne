@@ -94,7 +94,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
         var pin1 = new PinGraphicAnchor(symbolId, new LocalPinRef("P", "1"));
         var pin2 = new PinGraphicAnchor(symbolId, new LocalPinRef("P", "2"));
         var first = wire with { Id = WireId.New(), B = new PinRef(spliceId, "P", "1") };
-        var second = wire with { Id = WireId.New(), A = new PinRef(spliceId, "P", "2"), Number = WireDefaults.NextNumber(document) };
+        var second = wire with { Id = WireId.New(), A = new PinRef(spliceId, "P", "2"), Number = WireDefaults.NextFreeNumber(document) };
 
         // The drawing runs Start -> End; its Start is either the wire's A end (normal) or its B end.
         var startIsA = !(graphic.Start is PinGraphicAnchor start

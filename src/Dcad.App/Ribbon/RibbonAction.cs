@@ -25,4 +25,8 @@ public abstract record RibbonAction
     /// <summary>A combo with fixed options (Theme, Language): the box shows <paramref name="Current"/>, clicking opens
     /// <paramref name="Options"/>; refreshed when the state source changes one of <paramref name="PropertyNames"/>.</summary>
     public sealed record Choice(IReadOnlyList<string> PropertyNames, Func<string> Current, IReadOnlyList<RibbonChoice> Options) : RibbonAction;
+
+    /// <summary>A combo whose value and options a module or plugin supplies (<see cref="Dcad.Sdk.Ui.IRibbonChoices"/>,
+    /// already behind the fault barrier); refreshed when it raises Changed.</summary>
+    public sealed record Source(Dcad.Sdk.Ui.IRibbonChoices Choices) : RibbonAction;
 }

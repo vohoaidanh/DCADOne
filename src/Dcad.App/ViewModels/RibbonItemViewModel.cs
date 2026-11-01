@@ -19,6 +19,7 @@ public sealed partial class RibbonItemViewModel : ObservableObject
     private static readonly ICommand Unavailable = new RelayCommand(() => { }, () => false);
 
     private readonly RibbonAction? _action;
+    private IReadOnlyList<RibbonChoice> _sourceChoices = [];
 
     /// <param name="label">The label in the UI language.</param>
     /// <param name="searchText">The label in every UI language, for the command palette.</param>
@@ -32,9 +33,25 @@ public sealed partial class RibbonItemViewModel : ObservableObject
         {
             RibbonAction.Command c => c.Run,
             RibbonAction.Toggle t => new RelayCommand(() => IsChecked = !t.Get()),
-            RibbonAction.Choice => new RelayCommand(() => { }), // enabled: the button opens its options
+            RibbonAction.Choice or RibbonAction.Source => new RelayCommand(() => { }), // enabled: the button opens its options
             _ => Unavailable,
         };
+
+        if (action is RibbonAction.Source source)
+        {
+            _sourceChoices = SourceChoices(source.Choices);
+            // Lives as long as the ribbon (the shell's); the source belongs to the module, which outlives no ribbon.
+            source.Choices.Changed += (_, _) =>
+            {
+                OnPropertyChanged(nameof(Value));
+                // A source may say "changed" on every document edit: rebuild the menu only when its options did.
+                if (!source.Choices.Options.SequenceEqual(_sourceChoices.Select(c => c.Label), StringComparer.Ordinal))
+                {
+                    _sourceChoices = SourceChoices(source.Choices);
+                    OnPropertyChanged(nameof(Choices));
+                }
+            };
+        }
 
         var tip = string.IsNullOrEmpty(spec.Shortcut) ? Label : $"{Label} ({spec.Shortcut})";
         ToolTip = IsAvailable || string.IsNullOrEmpty(spec.AvailableIn)
@@ -69,10 +86,20 @@ public sealed partial class RibbonItemViewModel : ObservableObject
 
     /// <summary>The value shown in a combo's box: the current option of a choice combo, else the spec's sample
     /// value (e.g. <c>1.5 mm²</c>); null for other items.</summary>
-    public string? Value => _action is RibbonAction.Choice c ? c.Current() : Spec.Value;
+    public string? Value => _action switch
+    {
+        RibbonAction.Choice c => c.Current(),
+        RibbonAction.Source s => s.Choices.Current,
+        _ => Spec.Value,
+    };
 
-    /// <summary>The options a choice combo opens (Theme, Language); empty for other items.</summary>
-    public IReadOnlyList<RibbonChoice> Choices => (_action as RibbonAction.Choice)?.Options ?? [];
+    /// <summary>The options a choice combo opens (Theme, Language, a module's CSA); empty for other items.</summary>
+    public IReadOnlyList<RibbonChoice> Choices => _action switch
+    {
+        RibbonAction.Choice c => c.Options,
+        RibbonAction.Source => _sourceChoices,
+        _ => [],
+    };
 
     public string ToolTip { get; }
 
@@ -102,6 +129,9 @@ public sealed partial class RibbonItemViewModel : ObservableObject
             }
         }
     }
+
+    private static IReadOnlyList<RibbonChoice> SourceChoices(IRibbonChoices source) =>
+        [.. source.Options.Select(o => new RibbonChoice(o, new RelayCommand(() => source.Choose(o))))];
 
     /// <summary>Re-reads the toggle state when the state source changed one of its properties.</summary>
     internal void OnStateChanged(string? propertyName)

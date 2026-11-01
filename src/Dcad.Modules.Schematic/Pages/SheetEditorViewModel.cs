@@ -588,9 +588,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // The splice's second half takes the next free number, so the new wire takes the one after it.
-        var number = (int.Parse(WireDefaults.NextNumber(_store.Current), System.Globalization.CultureInfo.InvariantCulture) + 1)
-            .ToString(System.Globalization.CultureInfo.InvariantCulture);
+        // The splice's second half takes the next free number, so the new wire takes the one after it - unless it was
+        // drawn with a typed number (WIRENUMBER) the second half does not take.
+        var nextFree = WireDefaults.NextFreeNumber(_store.Current);
+        var drawnNumber = pending.AddWire.Wire.Number;
+        var number = _wireDefaults.TypedNumberPending(_store.Current) && drawnNumber == _wireDefaults.NextNumber && drawnNumber != nextFree
+            ? drawnNumber
+            : (int.Parse(nextFree, System.Globalization.CultureInfo.InvariantCulture) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var spliceEnd = new PinRef(built.SpliceId, "P", "3");
         var spliceAnchor = new PinGraphicAnchor(built.SymbolId, new LocalPinRef("P", "3"));
         var startsAtPin = pending.AddWire.Wire.A == pending.Pin;

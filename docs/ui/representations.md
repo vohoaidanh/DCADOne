@@ -120,7 +120,9 @@ The ribbon is **data**: tabs (id, label key, order, workspace or `*` for all), g
 items (command id, icon key, size Large / Small / Combo, label key, KeyTip, visibility rule). Contextual tabs
 declare the entity kinds that show them (`wire`, `symbol`, `segment`…). A contribution may add a group to an
 existing tab. Validation at start-up: every item references a registered command; every label key exists in
-en and vi; duplicate ids are errors (as in `PluginRegistry.Build`).
+en and vi; duplicate ids are errors (as in `PluginRegistry.Build`). A combo item whose value and options are the
+contribution's own (the CSA for new wires) is backed by an `IRibbonChoices` the contribution returns from
+`Choices(itemId, host)` - current text, options, `Choose`, `Changed` - called behind the host's fault barrier.
 
 ### REP-13 `IDocumentKind`
 Creates, opens and closes one kind of document (canvas or grid), provides its icon, its Project-tab node, its

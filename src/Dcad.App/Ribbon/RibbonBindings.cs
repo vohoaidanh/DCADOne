@@ -19,7 +19,7 @@ internal static class RibbonBindings
     /// <summary>The toggle states a contributed item may name (as the status bar's drawing-aid fields).</summary>
     public static IReadOnlySet<string> States { get; } = new HashSet<string>(StringComparer.Ordinal) { "grid", "snap", "ortho" };
 
-    public static Func<RibbonItemSpec, RibbonAction?> For(MainWindowViewModel vm)
+    public static Func<IRibbonContribution, RibbonItemSpec, RibbonAction?> For(MainWindowViewModel vm)
     {
         var shell = ShellActions(vm);
         // A binding to an id the shell's layout lacks is a programming error, not a silent no-op.
@@ -35,12 +35,70 @@ internal static class RibbonBindings
             ["snap"] = new RibbonAction.Toggle([nameof(vm.IsSnapEnabled)], () => vm.IsSnapEnabled, v => vm.IsSnapEnabled = v),
             ["ortho"] = new RibbonAction.Toggle([nameof(vm.IsOrthoEnabled)], () => vm.IsOrthoEnabled, v => vm.IsOrthoEnabled = v),
         };
-        return spec =>
+        return (owner, spec) =>
             shell.TryGetValue(spec.Id, out var own) ? own
             : spec.State is { } state ? states.GetValueOrDefault(state)
             : spec.CommandName is { Length: > 0 } line
                 ? new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(line)), CommandLineViewModel.SplitFirstToken(line).Token)
-                : null;
+            : spec.Kind == RibbonItemKind.Combo && ChoicesOf(owner, spec, vm) is { } choices ? new RibbonAction.Source(choices)
+            : null;
+    }
+
+    /// <summary>A contributed combo's source (<see cref="IRibbonContribution.Choices"/>), behind the fault barrier: a
+    /// source that throws is reported and shows the spec's sample value, never breaking the ribbon.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin ribbon code.")]
+    private static GuardedChoices? ChoicesOf(IRibbonContribution owner, RibbonItemSpec spec, MainWindowViewModel vm)
+    {
+        try
+        {
+            return owner.Choices(spec.Id, vm.Host) is { } source ? new GuardedChoices(source, spec, vm.CommandLine.Report) : null;
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            vm.CommandLine.Report($"{spec.Id}: {ex.Message}");
+            return null;
+        }
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin ribbon code.")]
+    private sealed class GuardedChoices : IRibbonChoices
+    {
+        private readonly IRibbonChoices _inner;
+        private readonly RibbonItemSpec _spec;
+        private readonly Action<string> _report;
+
+        public GuardedChoices(IRibbonChoices inner, RibbonItemSpec spec, Action<string> report)
+        {
+            _inner = inner;
+            _spec = spec;
+            _report = report;
+            inner.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        public event EventHandler? Changed;
+
+        public string Current => Guard(() => _inner.Current, _spec.Value ?? string.Empty);
+
+        public IReadOnlyList<string> Options => Guard(() => _inner.Options, []);
+
+        public void Choose(string choice) => Guard(() =>
+        {
+            _inner.Choose(choice);
+            return true;
+        }, false);
+
+        private T Guard<T>(Func<T> read, T fallback)
+        {
+            try
+            {
+                return read();
+            }
+            catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+            {
+                _report($"{_spec.Id}: {ex.Message}");
+                return fallback;
+            }
+        }
     }
 
     /// <summary>The shell's own items, by id (they run shell actions, not typed commands).</summary>

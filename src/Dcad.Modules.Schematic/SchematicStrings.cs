@@ -88,6 +88,10 @@ public static class SchematicStrings
 
     public static string ContextText => Get(nameof(ContextText));
 
+    public static string RibbonTypeOption => Get(nameof(RibbonTypeOption));
+
+    public static string WireNumberAuto => Get(nameof(WireNumberAuto));
+
     public static string ContextRotate => Get(nameof(ContextRotate));
 
     public static string ContextMirror => Get(nameof(ContextMirror));

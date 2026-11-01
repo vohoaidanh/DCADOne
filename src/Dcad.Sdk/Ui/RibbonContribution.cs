@@ -91,6 +91,29 @@ public interface IRibbonContribution
     /// fallback to another language (the host shows the English one), or the start-up check could not see a
     /// missing translation (<see cref="RibbonLabels.Find"/> does this for .resx labels).</summary>
     string? Label(string labelKey, CultureInfo culture);
+
+    /// <summary>The live value and options of one of this contribution's combo items (<see cref="RibbonItemKind.Combo"/>,
+    /// e.g. the CSA for new wires), asked once when the host builds its ribbon; null for an item bound to a typed command
+    /// or none. The host calls the source behind its fault barrier.</summary>
+    IRibbonChoices? Choices(string itemId, IUiHost host) => null;
+}
+
+/// <summary>
+/// What a contributed combo item shows and does: <see cref="Current"/> in its box, <see cref="Options"/> when opened,
+/// <see cref="Choose"/> when one is picked. <see cref="Changed"/> says the value or the options changed (the host
+/// re-reads both).
+/// </summary>
+public interface IRibbonChoices
+{
+    /// <summary>The text in the box ("1.5 mm²").</summary>
+    string Current { get; }
+
+    /// <summary>The options, in order, as shown and as passed back to <see cref="Choose"/>.</summary>
+    IReadOnlyList<string> Options { get; }
+
+    void Choose(string choice);
+
+    event EventHandler? Changed;
 }
 
 /// <summary>Ribbon labels from .resx resources, for <see cref="IRibbonContribution.Label"/>.</summary>

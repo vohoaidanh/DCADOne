@@ -39,6 +39,8 @@
   <data name="ContextPlaceDevice" xml:space="preserve"><value>Place device</value></data>
   <data name="ContextNewDevice" xml:space="preserve"><value>New device</value></data>
   <data name="ContextText" xml:space="preserve"><value>Text</value></data>
+  <data name="RibbonTypeOption" xml:space="preserve"><value>Type…</value></data>
+  <data name="WireNumberAuto" xml:space="preserve"><value>auto</value></data>
   <data name="ContextRotate" xml:space="preserve"><value>Rotate</value></data>
   <data name="ContextMirror" xml:space="preserve"><value>Mirror</value></data>
   <data name="ContextProperties" xml:space="preserve"><value>Properties</value></data>
