@@ -76,7 +76,8 @@ public interface IDocumentKind
     IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document);
 
     /// <summary>Creates the tab's content once per open tab; content that is <see cref="IDisposable"/> is disposed when
-    /// its tab closes.</summary>
+    /// its tab closes. Its data context is not - it may be shared or owned elsewhere (a page's editor is the module's) -
+    /// so a view given a view model of its own disposes it in its own <c>Dispose</c>.</summary>
     object CreateContent(IUiHost host, string? key);
 
     /// <summary>The document's field in the status bar while it is active (SH-13, e.g. "Page 2/5"), or null; read on

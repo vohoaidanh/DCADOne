@@ -57,7 +57,8 @@ public interface IViewContribution
     bool OpenOnStart { get; }
 
     /// <summary>Creates the tab's content once per open tab. Content that is <see cref="IDisposable"/> is disposed when
-    /// its tab closes - release subscriptions to the host or the document store there.</summary>
+    /// its tab closes - release subscriptions to the host or the document store there; its data context is not
+    /// disposed, so a view given a view model of its own disposes it in its own <c>Dispose</c>.</summary>
     object CreateContent(IUiHost host, string? key);
 }
 
