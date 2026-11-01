@@ -3,6 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Wires;
 using Dcad.Sdk.Ui;
@@ -84,6 +90,21 @@ public static class PageCommands
             OnPage("SELECT", [], (_, p) => p.UseSelect()),
             OnPage("WIRE", ["W"], (_, p) => p.UseWire()),
             OffSheetCommand(),
+            OnPage("PICKPIN", [], (host, p) =>
+            {
+                // Pick target pin (SR-WIRE-03): the searchable pin list for the wire being drawn - OFFSHEET's [L]ist.
+                if (p.RoutingStartPin is null)
+                {
+                    host.Report("PICKPIN: start a wire on a pin first.");
+                }
+                else
+                {
+                    _ = PickPinAsync(host, "PICKPIN", SchematicPages.For(host), p);
+                }
+            }),
+            GroundCommand(),
+            RenameTagCommand(),
+            PinsShownCommand(),
             Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
             WithProject("NEWSHEET", pages => pages.NewPage()),
             WithProject("NEXTPAGE", pages => pages.Step(+1)) with { IsTransparent = true },
@@ -193,7 +214,7 @@ public static class PageCommands
                 }
                 else if (text is "L" or "l")
                 {
-                    _ = PickPinAsync(host, pages, page!);
+                    _ = PickPinAsync(host, "OFFSHEET", pages, page!);
                 }
                 else
                 {
@@ -204,10 +225,11 @@ public static class PageCommands
             });
     });
 
-    /// <summary>OFFSHEET + L runs on after its command step returned (the dialog is awaited), so the command line's fault
-    /// barrier no longer covers it: a failure is reported here instead of vanishing in a discarded task.</summary>
+    /// <summary>OFFSHEET + L / PICKPIN run on after their command step returned (the dialog is awaited), so the command
+    /// line's fault barrier no longer covers it: a failure is reported here, under <paramref name="name"/>, instead of
+    /// vanishing in a discarded task.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a step that outlives its command.")]
-    private static async Task PickPinAsync(IUiHost host, SchematicPages pages, SheetEditorViewModel target)
+    private static async Task PickPinAsync(IUiHost host, string name, SchematicPages pages, SheetEditorViewModel target)
     {
         try
         {
@@ -215,7 +237,7 @@ public static class PageCommands
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            host.Report($"OFFSHEET: {ex.Message}");
+            host.Report($"{name}: {ex.Message}");
         }
     }
 
@@ -250,6 +272,152 @@ public static class PageCommands
                 return null;
             });
     });
+
+    // GROUND / GND (SR-INS-07): places another symbol of a ground point - PLACEDEVICE with the ground device picked for
+    // you (M5-T11: a ground point already drawn gets a new pin for the new symbol, GroundPlacement).
+    private static PageCommand GroundCommand() => new("GROUND", ["GND"], host =>
+    {
+        SheetEditorViewModel? page = null;
+        string? fallback = null;
+        return new StepSession(
+            () =>
+            {
+                if ((page = Page(host, "GROUND")) is null || host.Store is not { } store)
+                {
+                    return null;
+                }
+
+                var grounds = GroundPoints(store.Current, store.Context.Parts);
+                if (grounds.Count == 0)
+                {
+                    host.Report("GROUND: the project has no ground point device; create one with NEWDEVICE.");
+                    return null;
+                }
+
+                fallback = grounds[0].Tag.Trim();
+                return $"Ground point <{fallback}>:";
+            },
+            input =>
+            {
+                var tag = input.Trim().Length == 0 ? fallback! : input.Trim();
+                var device = host.Store is { } store
+                    ? GroundPoints(store.Current, store.Context.Parts, tag).FirstOrDefault()
+                    : null;
+                if (device is null)
+                {
+                    host.Report($"GROUND: no ground point with tag '{tag}'.");
+                    return null;
+                }
+
+                // The page active now: NEXTPAGE / PREVPAGE run beside this prompt, so it may not be the one that asked.
+                (SchematicPages.For(host).Active ?? page!).UsePlaceDevice(device.Id);
+                host.Report($"GROUND: click to place {device.Tag}.");
+                return null;
+            });
+    });
+
+    // The ground point devices by tag; with tag, only those whose tag matches it (checked before the part lookup).
+    private static List<Device> GroundPoints(ProjectDocument document, IPartCatalog parts, string? tag = null) =>
+        [.. document.Devices.Values
+            .Where(d => tag is null || string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase))
+            .Where(d => PartResolver.TryResolve(document, parts, d.PartId, out var part) && part.Category == PartCategory.GroundPoint)
+            .OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase)];
+
+    // RENAMETAG (SR-DEV-02): the one selected device's new tag; its connector tags follow (RenameDeviceTag).
+    private static PageCommand RenameTagCommand() => new("RENAMETAG", [], host =>
+    {
+        Device? device = null;
+        return new StepSession(
+            () =>
+            {
+                if (host.Store?.Current is not { } document)
+                {
+                    host.Report("RENAMETAG: open or create a project first.");
+                    return null;
+                }
+
+                if (host.Selection.Devices.Count != 1
+                    || !document.Devices.TryGetValue(host.Selection.Devices.First(), out device))
+                {
+                    host.Report("RENAMETAG: select one device first.");
+                    return null;
+                }
+
+                return $"New tag for {device.Tag}:";
+            },
+            input =>
+            {
+                var tag = input.Trim();
+                if (tag.Length == 0 || tag == device!.Tag)
+                {
+                    host.Report("RENAMETAG: cancelled.");
+                }
+                else
+                {
+                    Run(host, "RENAMETAG", new RenameDeviceTag(device.Id, tag));
+                }
+
+                return null;
+            });
+    });
+
+    // PINS (SR-SYM-06): which pins the one selected symbol draws (SetSymbolPins) - "PORT.PIN, ..." or * for all.
+    private static PageCommand PinsShownCommand() => new("PINS", [], host =>
+    {
+        SheetEditorViewModel? page = null;
+        SymbolInstanceId symbol = default;
+        return new StepSession(
+            () =>
+            {
+                if ((page = Page(host, "PINS")) is null)
+                {
+                    return null;
+                }
+
+                if (page.SelectedSymbols is not [var only] || page.Sheet?.Symbols.GetValueOrDefault(only) is not { } instance)
+                {
+                    host.Report("PINS: select one symbol first.");
+                    return null;
+                }
+
+                symbol = only;
+                var current = instance.PinSubset.Count == 0 ? "*" : string.Join(", ", instance.PinSubset.Select(p => $"{p.Port}.{p.Pin}"));
+                return $"Pins shown (PORT.PIN, ... or * for all) <{current}>:";
+            },
+            input =>
+            {
+                var text = input.Trim();
+                if (text.Length == 0)
+                {
+                    return null; // the current pins stay
+                }
+
+                var pins = new List<LocalPinRef>();
+                foreach (var item in text == "*" ? [] : text.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var dot = item.LastIndexOf('.');
+                    if (dot <= 0 || dot == item.Length - 1)
+                    {
+                        host.Report($"PINS: expected PORT.PIN, got '{item}'.");
+                        return null;
+                    }
+
+                    pins.Add(new LocalPinRef(item[..dot], item[(dot + 1)..]));
+                }
+
+                Run(host, "PINS", new SetSymbolPins(page!.SheetId, symbol, ValueList.From(pins.Distinct())));
+                return null;
+            });
+    });
+
+    /// <summary>Runs <paramref name="command"/> as one undo step on the open project; a rejection is reported, never thrown.</summary>
+    private static void Run(IUiHost host, string name, IDocumentCommand command)
+    {
+        if (host.Store?.Execute(command) is { Succeeded: false } result)
+        {
+            host.Report($"{name}: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+        }
+    }
 
     /// <summary>One schematic command; every run gets a fresh session.</summary>
     private sealed record PageCommand(string Name, IReadOnlyList<string> Aliases, Func<IUiHost, ICommandSession> Start) : ICommandContribution

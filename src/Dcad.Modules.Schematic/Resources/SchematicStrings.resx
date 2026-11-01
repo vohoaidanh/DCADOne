@@ -34,6 +34,11 @@
   <data name="PinPickerNotDrawn" xml:space="preserve"><value>not drawn</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Repeat {0}</value></data>
   <data name="ContextFit" xml:space="preserve"><value>Fit content</value></data>
+  <data name="ContextMove" xml:space="preserve"><value>Move</value></data>
+  <data name="ContextPinsShown" xml:space="preserve"><value>Pins shown</value></data>
+  <data name="ContextPlaceDevice" xml:space="preserve"><value>Place device</value></data>
+  <data name="ContextNewDevice" xml:space="preserve"><value>New device</value></data>
+  <data name="ContextText" xml:space="preserve"><value>Text</value></data>
   <data name="ContextRotate" xml:space="preserve"><value>Rotate</value></data>
   <data name="ContextMirror" xml:space="preserve"><value>Mirror</value></data>
   <data name="ContextProperties" xml:space="preserve"><value>Properties</value></data>

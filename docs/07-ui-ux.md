@@ -72,6 +72,10 @@ Multi-selection edits common properties.
 | `PROPERTIES` | Ctrl+E | Show the Properties of the selection |
 | `NEXTPAGE` / `PREVPAGE` | Ctrl+PgDn / Ctrl+PgUp | Next / previous page by number (opens its tab; continues a pending off-sheet wire); transparent: from a button or key it leaves a command waiting for input waiting |
 | `DEVICES` / `WIRES` | | Open the Devices / Wires table |
+| `GROUND` | `GND` | Place a ground point symbol (asks which ground point, default the first by tag; another symbol of one already drawn gets a new pin) |
+| `PICKPIN` | | Pick the far end of the wire being drawn from a searchable pin list (as `OFFSHEET` + `L`) |
+| `RENAMETAG` | | New tag for the one selected device; its connector tags follow |
+| `PINS` | | Which pins the one selected symbol draws: `PORT.PIN, ...`, or `*` for all |
 
 Command line and toolbar invoke the same command objects. Commands print prompts in the
 command line and accept typed coordinates (`100,50`, `@20,0`) where relevant.

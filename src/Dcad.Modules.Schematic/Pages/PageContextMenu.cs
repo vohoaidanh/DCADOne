@@ -31,14 +31,24 @@ public static class PageContextMenu
                 entries.Add(new PageMenuEntry(string.Format(CultureInfo.CurrentCulture, RepeatFormat, last), "Enter", last));
             }
 
+            // SC-CTX-01 (entries of later steps - Paste, Page properties - arrive with them).
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextPlaceDevice, PageCommands.FirstAliases.GetValueOrDefault("PLACEDEVICE"), "PLACEDEVICE"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextNewDevice, "ND", "NEWDEVICE"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextText, PageCommands.FirstAliases.GetValueOrDefault("TEXT"), "TEXT"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextFit, "Ctrl+8", "ZOOM E"));
             return entries;
         }
 
         if (page.SelectedSymbols.Count > 0)
         {
+            // SC-CTX-02 (entries of later steps - Variant, Reset texts, Lock, Show all locations, ... - arrive with them).
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextMove, PageCommands.FirstAliases.GetValueOrDefault("MOVE"), "MOVE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextRotate, PageCommands.FirstAliases.GetValueOrDefault("ROTATE"), "ROTATE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
+            if (page.SelectedSymbols.Count == 1)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextPinsShown + "…", null, "PINS"));
+            }
         }
 
         entries.Add(new PageMenuEntry(SchematicStrings.ContextProperties + "…", "Ctrl+E", "PROPERTIES", IsSeparatorBefore: entries.Count > 0));

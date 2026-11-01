@@ -34,6 +34,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-02"] = "NEWDEVICE",
         ["SR-INS-05"] = "WIRE",
         ["SR-INS-06"] = "SPLICE",
+        ["SR-INS-07"] = "GROUND",
         ["SR-INS-08"] = "OFFSHEET",
         ["SR-INS-09"] = "LABEL",
         ["SR-INS-10"] = "TEXT",
@@ -42,6 +43,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         // Wiring
         ["SR-WIRE-01"] = "WIRE",
         ["SR-WIRE-02"] = "OFFSHEET",
+        ["SR-WIRE-03"] = "PICKPIN",
 
         // Page (NEXTPAGE / PREVPAGE run beside a waiting command)
         ["SR-PAGE-01"] = "NEWSHEET",
@@ -50,6 +52,7 @@ public sealed class SchematicRibbon : IRibbonContribution
 
         // Devices
         ["SR-DEV-01"] = "PROPERTIES",
+        ["SR-DEV-02"] = "RENAMETAG",
         ["SR-DEV-08"] = "DEVICES",
         ["SR-DEV-09"] = "WIRES",
 
@@ -62,6 +65,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         // Symbol Tools (contextual)
         ["SR-SYM-01"] = "ROTATE",
         ["SR-SYM-02"] = "MIRROR",
+        ["SR-SYM-06"] = "PINS",
         ["SR-SYM-08"] = "PROPERTIES",
     };
 

@@ -78,6 +78,16 @@ public static class SchematicStrings
 
     public static string ContextFit => Get(nameof(ContextFit));
 
+    public static string ContextMove => Get(nameof(ContextMove));
+
+    public static string ContextPinsShown => Get(nameof(ContextPinsShown));
+
+    public static string ContextPlaceDevice => Get(nameof(ContextPlaceDevice));
+
+    public static string ContextNewDevice => Get(nameof(ContextNewDevice));
+
+    public static string ContextText => Get(nameof(ContextText));
+
     public static string ContextRotate => Get(nameof(ContextRotate));
 
     public static string ContextMirror => Get(nameof(ContextMirror));

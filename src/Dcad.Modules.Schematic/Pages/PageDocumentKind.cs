@@ -32,7 +32,9 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
 
     public bool OpenOnStart => true;
 
-    public IReadOnlyList<string> ToolStrip => ["SELECT", "WIRE", "PLACEDEVICE", "TEXT", "-", "ZOOM E"];
+    /// <summary>The quick tools of docs/ui schematic.md (SC-TOOL default strip) that exist so far; Line / Rectangle arrive
+    /// with U3.6.</summary>
+    public IReadOnlyList<string> ToolStrip => ["SELECT", "WIRE", "PLACEDEVICE", "SPLICE", "OFFSHEET", "GROUND", "LABEL", "TEXT", "-", "ZOOM E"];
 
     public IReadOnlyList<string> StatusFields => ["grid", "snap", "ortho"];
 

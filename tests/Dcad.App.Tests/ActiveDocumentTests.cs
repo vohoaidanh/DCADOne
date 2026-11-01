@@ -125,7 +125,7 @@ public sealed class ActiveDocumentTests
     public void TheToolStripAndDrawingAids_FollowTheActiveDocumentsKind()
     {
         var s = NewSetup();
-        Assert.Equal(["SELECT", "WIRE", "PLACEDEVICE", "TEXT", null, "ZOOM E"], s.Shell.ToolStrip.Select(t => t.CommandName));
+        Assert.Equal(["SELECT", "WIRE", "PLACEDEVICE", "SPLICE", "OFFSHEET", "GROUND", "LABEL", "TEXT", null, "ZOOM E"], s.Shell.ToolStrip.Select(t => t.CommandName));
         Assert.All(s.Shell.ToolStrip.Where(t => !t.IsSeparator), t => Assert.NotEqual("terminal", t.Icon)); // icons from the ribbon
         Assert.True(s.Shell.HasToolStrip);
         Assert.True(s.Shell.ShowsGridField && s.Shell.ShowsSnapField && s.Shell.ShowsOrthoField);

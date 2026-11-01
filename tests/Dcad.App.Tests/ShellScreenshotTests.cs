@@ -15,7 +15,8 @@ namespace Dcad.App.Tests;
 /// <summary>
 /// The U2 gate's screenshots (docs/ui/PLAN.md step template 5, acceptance.md U2): the real main window rendered by Skia
 /// at 1920 × 1080 and 1366 × 768, light and dark, with no project (Welcome page) and with the headlamp sample open, for
-/// the owner to compare with docs/ui/shell/shell.html. <c>DCAD_UI_SCREENSHOTS=1</c> writes them to docs/ui/assets/u2/;
+/// the owner to compare with docs/ui/shell/shell.html. <c>DCAD_UI_SCREENSHOTS=1</c> writes them to docs/ui/shots/U2/ (where
+/// acceptance.md keeps the screenshots of our own app);
 /// otherwise a run renders them into a temporary folder and never writes into the repository.
 /// </summary>
 public sealed class ShellScreenshotTests
@@ -56,7 +57,7 @@ public sealed class ShellScreenshotTests
     {
         var root = RepoRoot();
         var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
-            ? Path.Combine(root, "docs", "ui", "assets", "u2")
+            ? Path.Combine(root, "docs", "ui", "shots", "U2")
             : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(output);
         var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
