@@ -44,6 +44,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private const string OrthoField = "ortho";
 
     private const string ViewDocumentPrefix = "View:";
+    private const string WelcomeDocumentId = "Welcome";
 
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
@@ -56,6 +57,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private IReadOnlyList<string> _statusFields = [];
     private Dictionary<string, RibbonItemViewModel> _ribbonItemsByCommand = [];
     private DocumentStore? _sheetsStore;
+    private IDockable? _welcomeTab;
     private bool _initializing = true;
     private string? _errorBeforeSave;
 
@@ -220,6 +222,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         var visibleCommands = CommandLine.Registry.VisibleCommands.Select(d => d.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         ToolsMenuItems = [.. Plugins.Commands.Where(c => c.MenuHeader is not null && visibleCommands.Contains(c.Name))
             .Select(c => new ContributionMenuItem(c.MenuHeader!, c.Name))];
+        // No project is open yet: the Welcome page comes first and in front (SH-19).
+        Welcome = new WelcomeViewModel(Session);
+        ShowWelcomePage();
         foreach (var view in _documentTypes.Where(v => v.OpenOnStart && !v.IsPerItem))
         {
             OpenView(view.Id, key: null, activate: false);
@@ -275,6 +280,35 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>The Help sheets: keyboard shortcuts, command reference, about (SH-17, SH-HELP-*).</summary>
     public HelpSheetViewModel Help { get; }
+
+    /// <summary>The Welcome page's content (SH-19), kept for the shell's life so reopening it shows the same page.</summary>
+    public WelcomeViewModel Welcome { get; }
+
+    /// <summary>Whether the Welcome page's tab is open.</summary>
+    public bool IsWelcomePageOpen => _welcomeTab is not null;
+
+    /// <summary>Help ▸ Welcome page (SH-HELP-05): shows the Welcome page, opening its tab again if it was closed. It
+    /// is not a document of the project, so while it is in front there is no active document (as for any shell tab).</summary>
+    [RelayCommand]
+    private void ShowWelcomePage()
+    {
+        if (_welcomeTab is { } open)
+        {
+            _factory.Activate(open);
+            return;
+        }
+
+        _welcomeTab = _factory.AddViewDocument(WelcomeDocumentId, Strings.WelcomeTitle, () => new Views.WelcomeView { DataContext = Welcome }, activate: true);
+        OnPropertyChanged(nameof(IsWelcomePageOpen));
+    }
+
+    private void CloseWelcomePage()
+    {
+        if (_welcomeTab is { } open)
+        {
+            _factory.CloseDockable(open);
+        }
+    }
 
     /// <summary>Ctrl+8 (SH-17): fit the content of the active page.</summary>
     [RelayCommand]
@@ -808,6 +842,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             current.DocumentChanged += OnStoreDocumentChanged;
         }
 
+        // The Welcome page is for when no project is open (SH-19): it closes when one opens and comes back when it closes.
+        if (Session.Store is null)
+        {
+            ShowWelcomePage();
+        }
+        else
+        {
+            CloseWelcomePage();
+        }
+
         // Each per-item kind that opens with the project opens its first document (the first page).
         if (Session.Store?.Current is { } project)
         {
@@ -864,6 +908,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
 
         _factory.ReleaseContent(dockable);
+        if (ReferenceEquals(dockable, _welcomeTab))
+        {
+            _welcomeTab = null;
+            OnPropertyChanged(nameof(IsWelcomePageOpen));
+        }
+
         if (!_openDocuments.Remove(dockable, out var closed))
         {
             return;

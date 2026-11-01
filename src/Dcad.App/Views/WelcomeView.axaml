@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:ctl="using:Dcad.App.Controls"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel">
+  <!-- SH-19: Start (New, Open), Recent projects, the user guide link. -->
+  <ScrollViewer>
+    <StackPanel Margin="32,28" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
+      <StackPanel Spacing="4">
+        <TextBlock Text="dcad" FontSize="24" FontWeight="SemiBold" />
+        <TextBlock Text="{x:Static loc:Strings.WelcomeTagline}" Foreground="{DynamicResource ShInk3Brush}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Static loc:Strings.WelcomeStart}" FontWeight="SemiBold" Foreground="{DynamicResource ShInk2Brush}" />
+        <Button Classes="flat" Padding="10,6" Command="{Binding NewProjectCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:SymbolIcon Kind="note_add" Size="18" Foreground="{DynamicResource ShAccentBrush}" />
+            <TextBlock Text="{x:Static loc:Strings.WelcomeNewProject}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="flat" Padding="10,6" Command="{Binding OpenProjectCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:SymbolIcon Kind="folder_open" Size="18" Foreground="{DynamicResource ShAccentBrush}" />
+            <TextBlock Text="{x:Static loc:Strings.WelcomeOpenProject}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Static loc:Strings.WelcomeRecent}" FontWeight="SemiBold" Foreground="{DynamicResource ShInk2Brush}" />
+        <TextBlock Text="{x:Static loc:Strings.BackstageNoRecent}" Foreground="{DynamicResource ShInk3Brush}"
+                   IsVisible="{Binding !HasRecent}" />
+        <ItemsControl ItemsSource="{Binding Recent}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecentProjectItem">
+              <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,6"
+                      Command="{Binding $parent[UserControl].((vm:WelcomeViewModel)DataContext).OpenRecentCommand}"
+                      CommandParameter="{Binding Folder}" ToolTip.Tip="{Binding Folder}">
+                <!-- A Grid, not a horizontal StackPanel: the path gets the remaining width, so a long one is trimmed. -->
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                  <ctl:SymbolIcon Kind="folder_open" Size="18" Foreground="{DynamicResource ShAccentBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Folder}" FontFamily="{DynamicResource ShMonoFont}" FontSize="11.5"
+                             Foreground="{DynamicResource ShInk3Brush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Static loc:Strings.WelcomeHelp}" FontWeight="SemiBold" Foreground="{DynamicResource ShInk2Brush}" />
+        <!-- No user guide is published yet (docs/open-questions.md D7; Help ▸ User guide is U2.4): shown disabled, as
+             the ribbon shows an item of a later step. -->
+        <Button Classes="flat" Padding="10,6" IsEnabled="False"
+                ToolTip.Tip="{x:Static loc:Strings.WelcomeUserGuideLater}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:SymbolIcon Kind="menu_book" Size="18" Foreground="{DynamicResource ShLaterBrush}" />
+            <TextBlock Text="{x:Static loc:Strings.WelcomeUserGuide}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

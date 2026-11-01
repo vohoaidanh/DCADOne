@@ -143,6 +143,7 @@ blue navigation column and a content pane; Esc returns.
 | SH-HELP-02 | Help ▸ Help | Keyboard shortcuts | Phím tắt | — | U2.4 |
 | SH-HELP-03 | Help ▸ Help | Command reference | Danh sách lệnh | — | U2.4 |
 | SH-HELP-04 | Help ▸ Help | About dcad | Giới thiệu dcad | — | U2.4 |
+| SH-HELP-05 | Help ▸ Help | Welcome page | Trang chào mừng | — | U2.5 |
 
 ## 3. Left column, documents, tool strip
 

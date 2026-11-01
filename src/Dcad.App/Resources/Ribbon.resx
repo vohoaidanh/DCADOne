@@ -24,6 +24,7 @@
   <data name="SH_HELP_02" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="SH_HELP_03" xml:space="preserve"><value>Command reference</value></data>
   <data name="SH_HELP_04" xml:space="preserve"><value>About dcad</value></data>
+  <data name="SH_HELP_05" xml:space="preserve"><value>Welcome page</value></data>
   <data name="SH_FILE_01" xml:space="preserve"><value>Info</value></data>
   <data name="SH_FILE_02" xml:space="preserve"><value>New</value></data>
   <data name="SH_FILE_03" xml:space="preserve"><value>Open</value></data>

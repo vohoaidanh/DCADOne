@@ -5,7 +5,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Recycling;
-using Dcad.App.Localization;
 using Dcad.Sdk.Ui;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
@@ -24,8 +23,9 @@ internal sealed class DcadDockFactory : Factory
     /// <summary>Id prefix of a contributed panel (now a left-column or Output tab).</summary>
     public const string PanelPrefix = "Panel:";
 
-    // Per open tab: its content once created, and what stops the shell tracking it (title, shown / hidden).
-    private readonly Dictionary<IDockable, (object? Content, Action? StopTracking)> _createdContent = [];
+    // Per open tab: its content once created, the control Dock shows for it, and what stops the shell tracking it
+    // (title, shown / hidden).
+    private readonly Dictionary<IDockable, (object Content, Control Shown, Action? StopTracking)> _createdContent = [];
     private readonly Dictionary<IVisibilityAware, int> _shownViews = new(ReferenceEqualityComparer.Instance);
     private DocumentDock? _documents;
 
@@ -38,7 +38,9 @@ internal sealed class DcadDockFactory : Factory
 
     /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told
     /// otherwise, activates it. The content is created once per open tab (the Sdk contract), however often Dock asks.
-    /// The title follows the content's own <see cref="IDocumentTitle"/> once it exists.</summary>
+    /// The title follows the content's own <see cref="IDocumentTitle"/> once it exists. Content that is not a control (a
+    /// view model, or the error placeholder of content that failed to build) is shown through the app's data templates
+    /// - Dock itself only accepts a control and would throw while laying the tab out.</summary>
     public IDockable AddViewDocument(string id, string title, Func<object> content, bool activate = true)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -51,14 +53,17 @@ internal sealed class DcadDockFactory : Factory
         };
         document.Content = (Func<IServiceProvider, object>)(_ =>
         {
-            _createdContent.TryGetValue(document, out var created);
-            if (created.Content is not { } made)
+            if (!_createdContent.TryGetValue(document, out var created))
             {
-                made = content();
-                _createdContent[document] = (made, TrackVisibility(made) + TrackTitle(document, made));
+                var made = content();
+                // A wrapped view model is the wrapper's data context, so it is told it is shown and gives the title as
+                // the data context of a view would.
+                var shown = made as Control ?? new ContentControl { Content = made, DataContext = made };
+                created = (made, shown, TrackVisibility(shown) + TrackTitle(document, shown));
+                _createdContent[document] = created;
             }
 
-            return made;
+            return created.Shown;
         });
         AddDockable(documents, document);
         if (activate)
@@ -248,20 +253,13 @@ internal sealed class DcadDockFactory : Factory
 
     public override IRootDock CreateLayout()
     {
-        var welcome = new Document
-        {
-            Id = "Welcome",
-            Title = Strings.DocumentWelcomeTitle,
-            Content = Placeholder(Strings.DocumentWelcomeTitle, Strings.DocumentWelcomeBody),
-        };
-
+        // The Welcome page (SH-19) is the shell's own document tab, added and closed by the shell like any other.
         var documents = new DocumentDock
         {
             Id = "Documents",
             Title = "Documents",
             IsCollapsable = false,
-            VisibleDockables = CreateList<IDockable>(welcome),
-            ActiveDockable = welcome,
+            VisibleDockables = CreateList<IDockable>(),
         };
         _documents = documents;
 
@@ -273,19 +271,4 @@ internal sealed class DcadDockFactory : Factory
         root.ActiveDockable = documents;
         return root;
     }
-
-    private static Func<IServiceProvider, object> Placeholder(string header, string text) =>
-        _ => new Border
-        {
-            Padding = new Thickness(24),
-            Child = new StackPanel
-            {
-                Spacing = 6,
-                Children =
-                {
-                    new TextBlock { Text = header, FontSize = 18, FontWeight = Avalonia.Media.FontWeight.SemiBold },
-                    new TextBlock { Text = text, TextWrapping = Avalonia.Media.TextWrapping.Wrap, Opacity = 0.7 },
-                },
-            },
-        };
 }

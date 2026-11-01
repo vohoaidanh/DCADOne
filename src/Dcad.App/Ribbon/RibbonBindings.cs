@@ -55,6 +55,7 @@ internal static class RibbonBindings
             ["SH-HELP-02"] = Do(() => vm.Help.ShowShortcutsCommand.Execute(null)),
             ["SH-HELP-03"] = Do(() => vm.Help.ShowCommandsCommand.Execute(null)),
             ["SH-HELP-04"] = Do(() => vm.Help.ShowAboutCommand.Execute(null)),
+            ["SH-HELP-05"] = Do(() => vm.ShowWelcomePageCommand.Execute(null)),
 
             // View (the shared shell groups at the end of the workspace's View tab)
             ["SH-VIEW-01"] = Toggle(nameof(vm.IsProjectPaneVisible), () => vm.IsProjectPaneVisible, v => vm.IsProjectPaneVisible = v),

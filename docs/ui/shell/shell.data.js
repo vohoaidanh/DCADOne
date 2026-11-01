@@ -21,7 +21,8 @@ helpTab: { id:'help', en:'Help', vi:'Trợ giúp', groups:[
   { id:'SH-HELP-01', en:'User guide', vi:'Hướng dẫn sử dụng', icon:'menu_book', size:'L', key:'F1', step:'U2.4', does:'Open the user guide.' },
   { id:'SH-HELP-02', en:'Keyboard shortcuts', vi:'Phím tắt', icon:'keyboard', size:'S', step:'U2.4', does:'Searchable shortcut table (SH-17).' },
   { id:'SH-HELP-03', en:'Command reference', vi:'Danh sách lệnh', icon:'terminal', size:'S', step:'U2.4', does:'Commands and aliases per workspace.' },
-  { id:'SH-HELP-04', en:'About dcad', vi:'Giới thiệu dcad', icon:'info', size:'S', step:'U2.4', does:'Version, licences.' } ]} ]},
+  { id:'SH-HELP-04', en:'About dcad', vi:'Giới thiệu dcad', icon:'info', size:'S', step:'U2.4', does:'Version, licences.' },
+  { id:'SH-HELP-05', en:'Welcome page', vi:'Trang chào mừng', icon:'dashboard', size:'S', step:'U2.5', does:'Reopens the Welcome page (SH-19).' } ]} ]},
 backstage: [
  { id:'SH-FILE-01', en:'Info', vi:'Thông tin', icon:'info', step:'U2.5' },
  { id:'SH-FILE-02', en:'New', vi:'Mới', icon:'note_add', step:'U2.5' },

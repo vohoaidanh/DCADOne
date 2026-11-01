@@ -53,6 +53,7 @@ internal static class ShellRibbonLayout
                 new("SH-HELP-02", null, "keyboard", RibbonItemKind.Small, "SH_HELP_02") { AvailableIn = "U2.4" },
                 new("SH-HELP-03", null, "terminal", RibbonItemKind.Small, "SH_HELP_03") { AvailableIn = "U2.4" },
                 new("SH-HELP-04", null, "info", RibbonItemKind.Small, "SH_HELP_04") { AvailableIn = "U2.4" },
+                new("SH-HELP-05", null, "dashboard", RibbonItemKind.Small, "SH_HELP_05") { AvailableIn = "U2.5" },
             ]),
             ]);
 

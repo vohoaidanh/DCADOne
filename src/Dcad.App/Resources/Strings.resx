@@ -37,8 +37,15 @@
   <data name="PanelMessagesBody" xml:space="preserve"><value>Empty for now.</value></data>
   <data name="PanelCommandTitle" xml:space="preserve"><value>Command</value></data>
   <data name="PanelCommandBody" xml:space="preserve"><value>Empty for now.</value></data>
-  <data name="DocumentWelcomeTitle" xml:space="preserve"><value>dcad</value></data>
-  <data name="DocumentWelcomeBody" xml:space="preserve"><value>Open or create a project to get started (not implemented yet).</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Welcome</value></data>
+  <data name="WelcomeTagline" xml:space="preserve"><value>Automotive electrical schematics and wiring harness design.</value></data>
+  <data name="WelcomeStart" xml:space="preserve"><value>Start</value></data>
+  <data name="WelcomeNewProject" xml:space="preserve"><value>New project...</value></data>
+  <data name="WelcomeOpenProject" xml:space="preserve"><value>Open project...</value></data>
+  <data name="WelcomeRecent" xml:space="preserve"><value>Recent projects</value></data>
+  <data name="WelcomeHelp" xml:space="preserve"><value>Help</value></data>
+  <data name="WelcomeUserGuide" xml:space="preserve"><value>User guide</value></data>
+  <data name="WelcomeUserGuideLater" xml:space="preserve"><value>The user guide is not published yet.</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Ready</value></data>
   <data name="StatusSaving" xml:space="preserve"><value>Saving...</value></data>
   <data name="MenuInsert" xml:space="preserve"><value>_Insert</value></data>

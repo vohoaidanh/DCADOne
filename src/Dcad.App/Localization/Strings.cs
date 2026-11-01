@@ -84,9 +84,23 @@ public static class Strings
 
     public static string PanelCommandBody => Get(nameof(PanelCommandBody));
 
-    public static string DocumentWelcomeTitle => Get(nameof(DocumentWelcomeTitle));
+    public static string WelcomeTitle => Get(nameof(WelcomeTitle));
 
-    public static string DocumentWelcomeBody => Get(nameof(DocumentWelcomeBody));
+    public static string WelcomeTagline => Get(nameof(WelcomeTagline));
+
+    public static string WelcomeStart => Get(nameof(WelcomeStart));
+
+    public static string WelcomeNewProject => Get(nameof(WelcomeNewProject));
+
+    public static string WelcomeOpenProject => Get(nameof(WelcomeOpenProject));
+
+    public static string WelcomeRecent => Get(nameof(WelcomeRecent));
+
+    public static string WelcomeHelp => Get(nameof(WelcomeHelp));
+
+    public static string WelcomeUserGuide => Get(nameof(WelcomeUserGuide));
+
+    public static string WelcomeUserGuideLater => Get(nameof(WelcomeUserGuideLater));
 
     public static string StatusReady => Get(nameof(StatusReady));
 

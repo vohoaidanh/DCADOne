@@ -24,6 +24,7 @@
   <data name="SH_HELP_02" xml:space="preserve"><value>Phím tắt</value></data>
   <data name="SH_HELP_03" xml:space="preserve"><value>Danh sách lệnh</value></data>
   <data name="SH_HELP_04" xml:space="preserve"><value>Giới thiệu dcad</value></data>
+  <data name="SH_HELP_05" xml:space="preserve"><value>Trang chào mừng</value></data>
   <data name="SH_FILE_01" xml:space="preserve"><value>Thông tin</value></data>
   <data name="SH_FILE_02" xml:space="preserve"><value>Mới</value></data>
   <data name="SH_FILE_03" xml:space="preserve"><value>Mở</value></data>

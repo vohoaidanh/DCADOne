@@ -37,8 +37,15 @@
   <data name="PanelMessagesBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
   <data name="PanelCommandTitle" xml:space="preserve"><value>Lệnh</value></data>
   <data name="PanelCommandBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
-  <data name="DocumentWelcomeTitle" xml:space="preserve"><value>dcad</value></data>
-  <data name="DocumentWelcomeBody" xml:space="preserve"><value>Mở hoặc tạo dự án để bắt đầu (chưa triển khai).</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Chào mừng</value></data>
+  <data name="WelcomeTagline" xml:space="preserve"><value>Thiết kế sơ đồ điện và bó dây ô tô.</value></data>
+  <data name="WelcomeStart" xml:space="preserve"><value>Bắt đầu</value></data>
+  <data name="WelcomeNewProject" xml:space="preserve"><value>Dự án mới...</value></data>
+  <data name="WelcomeOpenProject" xml:space="preserve"><value>Mở dự án...</value></data>
+  <data name="WelcomeRecent" xml:space="preserve"><value>Dự án gần đây</value></data>
+  <data name="WelcomeHelp" xml:space="preserve"><value>Trợ giúp</value></data>
+  <data name="WelcomeUserGuide" xml:space="preserve"><value>Hướng dẫn sử dụng</value></data>
+  <data name="WelcomeUserGuideLater" xml:space="preserve"><value>Hướng dẫn sử dụng chưa được phát hành.</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Sẵn sàng</value></data>
   <data name="StatusSaving" xml:space="preserve"><value>Đang lưu...</value></data>
   <data name="MenuInsert" xml:space="preserve"><value>_Chèn</value></data>

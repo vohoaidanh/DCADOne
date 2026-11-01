@@ -584,6 +584,72 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
+    public void InTheWindow_ATabWhoseContentFails_OrIsNotAControl_RendersWithoutBreakingTheShell()
+    {
+        var model = new ViewModelContent { Title = "Model title" };
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new ViewsPlugin(
+                new ObjectView("test.broken-view", () => throw new InvalidOperationException("view exploded")),
+                new ObjectView("test.model-view", () => model))]);
+        var window = new MainWindow { DataContext = shell };
+        try
+        {
+            window.Show();
+            shell.OpenView("test.broken-view");
+            Dispatcher.UIThread.RunJobs(); // Dock lays the tab out: content that is not a control must not throw here
+            shell.OpenView("test.model-view");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.Contains("view exploded", StringComparison.Ordinal) == true);
+            Assert.True(model.IsShown); // a view model given as content is told it is shown, as a view's data context is
+            Assert.Equal("Model title", Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:test.model-view").Title);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private sealed class ViewsPlugin(params IViewContribution[] views) : IDcadPlugin
+    {
+        public string Id => "test.views";
+
+        public void Register(IPluginRegistry registry)
+        {
+            foreach (var view in views)
+            {
+                registry.Views.Add(view);
+            }
+        }
+    }
+
+    /// <summary>A view whose content is whatever <paramref name="create"/> gives: a failure, or a plain view model.</summary>
+    private sealed class ObjectView(string id, Func<object> create) : IViewContribution
+    {
+        public string Id => id;
+
+        public string Title => id;
+
+        public bool IsPerItem => false;
+
+        public bool OpenOnStart => false;
+
+        public object CreateContent(IUiHost host, string? key) => create();
+    }
+
+    private sealed class ViewModelContent : IVisibilityAware, IDocumentTitle
+    {
+        public event EventHandler? TitleChanged;
+
+        public bool IsShown { get; set; }
+
+        public required string Title { get; init; }
+
+        public void Touch() => TitleChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    [AvaloniaFact]
     public void APluginView_IsCreatedOncePerTab_AndDisposedWhenTheTabCloses()
     {
         var view = new CountingView();

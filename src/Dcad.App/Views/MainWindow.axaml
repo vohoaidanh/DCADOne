@@ -47,12 +47,6 @@
     <DataTemplate DataType="vm:DrcPanelViewModel">
       <v:DrcPaneView />
     </DataTemplate>
-    <DataTemplate DataType="vm:PlaceholderViewModel">
-      <StackPanel Margin="12" Spacing="4">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource ShInk2Brush}" />
-        <TextBlock Text="{Binding Text}" Foreground="{DynamicResource ShInk3Brush}" TextWrapping="Wrap" />
-      </StackPanel>
-    </DataTemplate>
   </Window.DataTemplates>
 
   <!-- docs/ui/shell/shell.html: rows title 32 | ribbon tabs 28 + body 86 | body | Output 26 / 140 | status 24. -->
