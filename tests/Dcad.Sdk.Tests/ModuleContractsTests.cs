@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Dcad.Canvas.Rendering;
 using Dcad.Core.Model;
 using Dcad.Sdk.Canvas;
@@ -160,30 +161,86 @@ public sealed class ModuleContractsTests
     public void RibbonValidation_AcceptsAValidRibbon()
     {
         var ribbon = new Ribbon(
-            [Tab("home", "schematic", Group("home.modify", Item("home.move", "MOVE")))],
-            [new RibbonGroupAddition("home", Group("plugin.tools", Item("plugin.hello", "HELLO")))]);
+            [Tab("home", "schematic", Group("home.modify", Item("home.move", "MOVE"), Item("home.grid", null) with { State = "grid" }))],
+            [new RibbonGroupAddition("home", Group("plugin.tools", Item("plugin.hello", "HELLO 1")))]);
 
-        Assert.Empty(RibbonValidation.Validate([ribbon], _ => true, _ => true));
+        Assert.Empty(Validate(ribbon));
     }
 
     [Fact]
     public void RibbonValidation_ReportsEveryProblem()
     {
-        var core = new Ribbon([Tab("home", "schematic", Group("home.modify", Item("home.move", "MOVE"), Item("home.move", "NOPE")))], []);
+        var core = new Ribbon(
+            [Tab("home", "schematic", Group("home.modify", Item("home.move", "MOVE") with { KeyTip = "M" }, Item("home.move", "NOPE") with { KeyTip = "m" }))],
+            []);
         var plugin = new Ribbon(
-            [Tab("home", "schematic")],
-            [new RibbonGroupAddition("route", Group("home.modify"))]);
+            [Tab("home", "schematic", Group("plugin.aids", Item("plugin.aid", null) with { State = "nope" }))],
+            [new RibbonGroupAddition("route", Group("home.modify"))],
+            missing: "Label_plugin.aid");
 
-        var errors = RibbonValidation.Validate([core, plugin], name => name == "MOVE", key => key != "Label_home.move");
+        var errors = Validate(core, plugin);
 
         Assert.Contains(errors, e => e.Contains("ribbon tabs have the id 'home'", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("ribbon groups have the id 'home.modify'", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("ribbon items have the id 'home.move'", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("unknown tab 'route'", StringComparison.Ordinal));
-        Assert.Contains(errors, e => e.Contains("unregistered command 'NOPE'", StringComparison.Ordinal));
-        Assert.Contains(errors, e => e.Contains("label 'Label_home.move'", StringComparison.Ordinal));
-        Assert.Equal(6, errors.Count);
+        Assert.Contains(errors, e => e.Contains("command 'NOPE'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("unknown state 'nope'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("KeyTip 'M'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("label 'Label_plugin.aid' is missing in 'vi'", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void RibbonValidation_ReportsAKeyTipThatIsNotOneLetterOrDigit_AndAThrowingLabelLookup()
+    {
+        var ribbon = new ThrowingLabels(
+            [Tab("home", "schematic", Group("home.modify", Item("home.move", "MOVE") with { KeyTip = "MV" }, Item("home.copy", "MOVE") with { KeyTip = "C" }))]);
+
+        var errors = Validate(ribbon);
+
+        Assert.Contains(errors, e => e.Contains("KeyTip 'MV'", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Contains("KeyTip 'C'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("label 'Label_home.move' is missing", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void RibbonValidation_ChecksACommandInItsTabsWorkspace()
+    {
+        // HARNESS is a harness command: fine on a harness tab, not on a schematic one nor on a tab every workspace shows.
+        var ribbon = new Ribbon(
+            [
+                Tab("route", "harness", Group("route.go", Item("route.go", "HARNESS"))),
+                Tab("home", "schematic", Group("home.go", Item("home.go", "HARNESS"))),
+                Tab("help", UiScopes.AllWorkspaces, Group("help.go", Item("help.go", "HARNESS"))),
+            ],
+            []);
+
+        var errors = RibbonValidation.Validate(
+            [ribbon],
+            (command, workspace) => command != "HARNESS" || workspace == "harness",
+            _ => true,
+            [CultureInfo.InvariantCulture]);
+
+        Assert.Equal(2, errors.Count);
+        Assert.Contains(errors, e => e.Contains("'home.go'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("'help.go'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void RibbonTab_MapItems_ChangesEveryItemAndKeepsTheRest()
+    {
+        var tab = Tab("home", "schematic", Group("home.modify", Item("home.move", null), Item("home.rotate", null))) with { CaptionKey = "Caption" };
+
+        var bound = tab.MapItems(i => i with { CommandName = i.Id.ToUpperInvariant() });
+
+        Assert.Equal(["HOME.MOVE", "HOME.ROTATE"], bound.Groups[0].Items.Select(i => i.CommandName));
+        Assert.Equal("Caption", bound.CaptionKey);
+        Assert.Null(tab.Groups[0].Items[0].CommandName);
+    }
+
+    // Commands MOVE and HELLO, the state "grid", labels in en and vi.
+    private static IReadOnlyList<string> Validate(params IRibbonContribution[] ribbons) =>
+        RibbonValidation.Validate(ribbons, (command, _) => command is "MOVE" or "HELLO", state => state == "grid", [CultureInfo.InvariantCulture, new CultureInfo("vi")]);
 
     [Fact]
     public void CommandContribution_IsGlobalUnlessItNamesAScope()
@@ -208,7 +265,7 @@ public sealed class ModuleContractsTests
 
     private static RibbonGroupSpec Group(string id, params RibbonItemSpec[] items) => new(id, $"Label_{id}", 0, items);
 
-    private static RibbonItemSpec Item(string id, string command) => new(id, command, "open_with", RibbonItemKind.Large, $"Label_{id}");
+    private static RibbonItemSpec Item(string id, string? command) => new(id, command, "open_with", RibbonItemKind.Large, $"Label_{id}");
 
     private sealed class Module(Action<IPluginRegistry> register, string id = "test") : IDcadPlugin
     {
@@ -268,7 +325,27 @@ public sealed class ModuleContractsTests
         public object CreateContent(IUiHost host) => Id;
     }
 
-    private sealed record Ribbon(IReadOnlyList<RibbonTabSpec> Tabs, IReadOnlyList<RibbonGroupAddition> GroupAdditions) : IRibbonContribution;
+    /// <summary>A ribbon with every label in every language, except <paramref name="missing"/> in Vietnamese.</summary>
+    private sealed class Ribbon(IReadOnlyList<RibbonTabSpec> tabs, IReadOnlyList<RibbonGroupAddition> groupAdditions, string? missing = null)
+        : IRibbonContribution
+    {
+        public IReadOnlyList<RibbonTabSpec> Tabs => tabs;
+
+        public IReadOnlyList<RibbonGroupAddition> GroupAdditions => groupAdditions;
+
+        public string? Label(string labelKey, CultureInfo culture) =>
+            labelKey == missing && culture.Name == "vi" ? null : labelKey;
+    }
+
+    /// <summary>A ribbon whose label lookup throws (a plugin's bug).</summary>
+    private sealed class ThrowingLabels(IReadOnlyList<RibbonTabSpec> tabs) : IRibbonContribution
+    {
+        public IReadOnlyList<RibbonTabSpec> Tabs => tabs;
+
+        public IReadOnlyList<RibbonGroupAddition> GroupAdditions => [];
+
+        public string? Label(string labelKey, CultureInfo culture) => throw new InvalidOperationException("broken");
+    }
 
     private sealed record Representation(string ViewKind) : IRepresentationProvider
     {

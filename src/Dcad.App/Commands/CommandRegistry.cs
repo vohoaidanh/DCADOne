@@ -70,6 +70,17 @@ public sealed class CommandRegistry
         return _byKey.TryGetValue((string.Empty, key), out descriptor);
     }
 
+    /// <summary>Whether a name or alias can be typed in <paramref name="workspace"/> (its own commands and the global
+    /// ones); for <see cref="Dcad.Sdk.Ui.UiScopes.AllWorkspaces"/> only the global ones.</summary>
+    public bool CanType(string input, string workspace)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(workspace);
+        var key = input.Trim();
+        return _byKey.ContainsKey((string.Empty, key))
+            || (workspace != Dcad.Sdk.Ui.UiScopes.AllWorkspaces && _byKey.ContainsKey((workspace, key)));
+    }
+
     private static IEnumerable<string> Keys(CommandDescriptor descriptor)
     {
         yield return descriptor.Name;

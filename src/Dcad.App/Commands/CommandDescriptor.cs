@@ -15,4 +15,10 @@ namespace Dcad.App.Commands;
 /// </summary>
 /// <param name="Scope">The workspace the command belongs to (<see cref="CadCommands.SchematicScope"/>), or null for a
 /// global command that every workspace can type (docs/ui SH-25).</param>
-public sealed record CommandDescriptor(string Name, IReadOnlyList<string> Aliases, Func<ICommandSession> CreateSession, string? Scope = null);
+/// <param name="IsTransparent">Runs beside a command waiting for input (<see cref="ICommandContribution.IsTransparent"/>).</param>
+public sealed record CommandDescriptor(
+    string Name,
+    IReadOnlyList<string> Aliases,
+    Func<ICommandSession> CreateSession,
+    string? Scope = null,
+    bool IsTransparent = false);

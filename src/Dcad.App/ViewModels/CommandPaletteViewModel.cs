@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,9 +20,6 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
 {
     /// <summary>Most rows shown at once.</summary>
     public const int MaxResults = 12;
-
-    private static readonly CultureInfo English = CultureInfo.InvariantCulture;
-    private static readonly CultureInfo Vietnamese = new("vi");
 
     private readonly List<PaletteEntry> _all = [];
 
@@ -56,8 +52,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
                     continue;
                 }
 
-                var key = RibbonStrings.ItemKey(item.Id);
-                var search = string.Join(' ', RibbonStrings.Find(key, English), RibbonStrings.Find(key, Vietnamese), item.CommandName, item.Definition.Shortcut);
+                var search = string.Join(' ', item.SearchText, item.CommandName, item.Shortcut);
                 if (item.Choices.Count > 0)
                 {
                     // A choice combo's own command only opens its options: list each option instead (Theme: Dark).
@@ -69,7 +64,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
                     continue;
                 }
 
-                _all.Add(new PaletteEntry(item.Label, item.Definition.Shortcut, tab.Label, Fold(search), item.Command));
+                _all.Add(new PaletteEntry(item.Label, item.Shortcut, tab.Label, Fold(search), item.Command));
                 if (item.CommandName is { } name)
                 {
                     covered.Add(name);

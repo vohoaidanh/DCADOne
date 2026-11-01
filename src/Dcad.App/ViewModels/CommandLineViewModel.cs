@@ -154,10 +154,27 @@ public sealed partial class CommandLineViewModel : ObservableObject
             return;
         }
 
-        ActiveCommandName = descriptor.Name;
+        // A transparent command started while another waits (NEXTPAGE from a button) runs beside it: the waiting command
+        // stays the active one throughout (no ActiveCommandChanged flicker) unless the transparent one prompts itself.
+        var beside = descriptor.IsTransparent && _activeSession is not null;
+        if (!beside)
+        {
+            ActiveCommandName = descriptor.Name;
+        }
+
         ICommandSession? session = null;
         var asked = _questionsAsked;
         var prompt = Guarded(descriptor.Name, () => (session = descriptor.CreateSession()).Start(argument));
+        if (beside)
+        {
+            if (prompt is null || _questionsAsked != asked)
+            {
+                return; // finished at once (the waiting command keeps waiting), or asked a question that now waits
+            }
+
+            ActiveCommandName = descriptor.Name; // it asks for input: it takes over like any other command
+        }
+
         SetPromptStateUnlessAsked(asked, session, prompt);
     }
 
@@ -170,7 +187,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         {
             // A blank scope means global, as everywhere else in the registry (VisibleCommands tests Scope for null).
             var scope = string.IsNullOrWhiteSpace(command.Scope) ? null : command.Scope;
-            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => command.CreateSession(host), scope));
+            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => command.CreateSession(host), scope, command.IsTransparent));
         }
     }
 

@@ -1,17 +1,19 @@
 #!/usr/bin/env node
-// dcad UI specification — generates the App's Schematic ribbon catalogue and its en / vi strings from the
-// same *.data.js files that the HTML mockups and gen-md.mjs use, so the app shows exactly the specified
-// tabs, groups, items, shortcuts and plan steps.
+// dcad UI specification — generates the Schematic module's ribbon layout, the shell's own ribbon parts and their
+// en / vi strings from the same *.data.js files that the HTML mockups and gen-md.mjs use, so the app shows exactly
+// the specified tabs, groups, items, shortcuts and plan steps.
 //
 //   node docs/ui/tools/gen-app-ribbon.mjs          rewrite the generated files
 //   node docs/ui/tools/gen-app-ribbon.mjs --check  exit 1 if a generated file is out of date
 //
 // Output (do not edit by hand):
-//   src/Dcad.App/Ribbon/RibbonCatalog.g.cs        tabs → groups → items (id, size, shortcut, step)
-//   src/Dcad.App/Resources/Ribbon.resx            English labels (neutral culture)
-//   src/Dcad.App/Resources/Ribbon.vi.resx         Vietnamese labels
-//   src/Dcad.App/Controls/IconData.g.cs          icon path data from src/Dcad.App/Assets/Icons/*.svg
-// Which command an item runs is NOT generated: it is bound in src/Dcad.App/Ribbon/RibbonBindings.cs.
+//   src/Dcad.Modules.Schematic/Ribbon/SchematicRibbonLayout.g.cs   the Schematic tabs (Sdk RibbonTabSpec)
+//   src/Dcad.Modules.Schematic/Resources/SchematicRibbon(.vi).resx their labels
+//   src/Dcad.App/Ribbon/ShellRibbonLayout.g.cs                     the shell's View groups, Help tab, File backstage
+//   src/Dcad.App/Resources/Ribbon(.vi).resx                        their labels
+//   src/Dcad.App/Controls/IconData.g.cs                            icon path data from src/Dcad.App/Assets/Icons/*.svg
+// Which command an item runs is NOT generated: the module binds its items in Ribbon/SchematicRibbon.cs, the shell
+// its own in src/Dcad.App/Ribbon/RibbonBindings.cs.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,60 +32,60 @@ function load(files) {
 }
 
 const w = load(['shell/shell.data.js', 'schematic/schematic.data.js']);
-const sizeName = s => ({ L: 'Large', S: 'Small', C: 'Combo', T: 'Toggle' }[s]);
+const kindName = s => ({ L: 'Large', S: 'Small', C: 'Combo', T: 'Toggle' }[s]);
 const key = id => id.replace(/[^A-Za-z0-9]/g, '_');
+const q = s => (s == null || s === '' ? 'null' : JSON.stringify(String(s)));
 
-// Tabs as the shell shows them in the Schematic workspace: the workspace tabs, then the shared View groups
-// appended to the View tab, then Help (SH-05).
-const tabs = w.SCHEMATIC.ribbon.map(t => ({ ...t, groups: [...t.groups] }));
-const view = tabs.find(t => t.id === 'view');
-if (!view) throw new Error('schematic.data.js has no "view" tab');
-view.groups.push(...w.SHELL.viewGroups);
-tabs.push(w.SHELL.helpTab);
+// One string table per output assembly.
+function strings() {
+  const list = [];
+  const seen = new Set();
+  return {
+    list,
+    add(name, en, vi) {
+      if (seen.has(name)) return;
+      if (!en || !vi) throw new Error(`missing en / vi label for ${name}`);
+      seen.add(name);
+      list.push({ name, en, vi });
+    },
+  };
+}
 
-const strings = [];
-const seen = new Set();
-const add = (name, en, vi) => {
-  if (seen.has(name)) return;
-  if (!en || !vi) throw new Error(`missing en / vi label for ${name}`);
-  seen.add(name);
-  strings.push({ name, en, vi });
+const itemCode = (it, table, indent) => {
+  const kind = kindName(it.size);
+  if (!kind) throw new Error(`${it.id}: unknown size ${it.size}`);
+  if (!it.icon) throw new Error(`${it.id}: no icon`);
+  table.add(key(it.id), it.en, it.vi);
+  const init = [
+    it.key ? `Shortcut = ${q(it.key)}` : null,
+    it.value ? `Value = ${q(it.value.replace(/\s*▾$/, ''))}` : null,
+    `AvailableIn = ${q(it.step)}`,
+  ].filter(Boolean).join(', ');
+  return `${indent}new(${q(it.id)}, null, ${q(it.icon)}, RibbonItemKind.${kind}, ${q(key(it.id))}) { ${init} },`;
 };
 
-const q = s => (s == null || s === '' ? 'null' : JSON.stringify(String(s)));
-const tabCode = t => {
+const groupCode = (tabId, g, gi, order, table, indent) => {
+  const groupKey = `RibbonGroup_${key(tabId)}_${key(g.id ?? String(gi + 1))}`;
+  table.add(groupKey, g.en, g.vi);
+  const items = g.items.map(it => itemCode(it, table, `${indent}    `));
+  return `${indent}new(${q(`${tabId}.${g.id ?? gi + 1}`)}, ${q(groupKey)}, ${order},\n${indent}[\n${items.join('\n')}\n${indent}]),`;
+};
+
+const tabCode = (t, order, workspace, table) => {
   const tabKey = `RibbonTab_${key(t.id)}`;
-  add(tabKey, t.en, t.vi);
+  table.add(tabKey, t.en, t.vi);
   let context = '';
+  let caption = '';
   if (t.kinds) {
     // Contextual tab (SH-06): caption above the tab (the mockup's uppercase "WIRE"), and the entity kinds that show it.
     const captionKey = `RibbonCaption_${key(t.id)}`;
-    add(captionKey, t.caption ?? t.en, t.captionVi ?? t.vi);
-    context = `, ${q(captionKey)}, [${t.kinds.map(q).join(', ')}]`;
+    table.add(captionKey, t.caption ?? t.en, t.captionVi ?? t.vi);
+    context = `, [${t.kinds.map(q).join(', ')}]`;
+    caption = ` { CaptionKey = ${q(captionKey)} }`;
   }
-  const groups = [];
-  t.groups.forEach((g, gi) => {
-    const groupKey = `RibbonGroup_${key(t.id)}_${key(g.id ?? String(gi + 1))}`;
-    add(groupKey, g.en, g.vi);
-    const items = g.items.map(it => {
-      const size = sizeName(it.size);
-      if (!size) throw new Error(`${it.id}: unknown size ${it.size}`);
-      add(key(it.id), it.en, it.vi);
-      if (!it.icon) throw new Error(`${it.id}: no icon`);
-      return `                    new(${q(it.id)}, RibbonItemSize.${size}, ${q(it.key)}, ${q(it.step)}, ${q(it.icon)}, ${q(it.value?.replace(/\s*▾$/, ''))}),`;
-    });
-    groups.push(`                new(${q(groupKey)},\n                [\n${items.join('\n')}\n                ]),`);
-  });
-  return `        new(${q(t.id)}, ${q(tabKey)},\n            [\n${groups.join('\n')}\n            ]${context}),`;
+  const groups = t.groups.map((g, gi) => groupCode(t.id, g, gi, (gi + 1) * 10, table, '            '));
+  return `        new(${q(t.id)}, ${q(tabKey)}, ${order}, ${workspace},\n            [\n${groups.join('\n')}\n            ]${context})${caption}`;
 };
-const cs = tabs.map(tabCode);
-const ctx = w.SCHEMATIC.ctxTabs.map(tabCode);
-// File backstage (SH-07): items in order, "-" = separator (null in C#).
-const backstage = w.SHELL.backstage.map(b => {
-  if (b === '-') return '        null,';
-  add(key(b.id), b.en, b.vi);
-  return `        new(${q(b.id)}, RibbonItemSize.Large, null, ${q(b.step)}, ${q(b.icon)}, null),`;
-});
 
 const header = `// This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -94,29 +96,73 @@ const header = `// This Source Code Form is subject to the terms of the Mozilla 
 // docs/ui/schematic/schematic.data.js. Do not edit: change the spec data and run the generator.
 // </auto-generated>
 `;
-const catalog = `${header}
+
+// The Schematic module: its tabs (View included; the shell adds its shared View groups to it), then its contextual tabs.
+if (!w.SCHEMATIC.ribbon.some(t => t.id === 'view')) throw new Error('schematic.data.js has no "view" tab');
+const schematicStrings = strings();
+const workspace = 'SchematicModule.WorkspaceId';
+const schematicTabs = w.SCHEMATIC.ribbon.map((t, i) => `${tabCode(t, (i + 1) * 10, workspace, schematicStrings)},`);
+const schematicContext = w.SCHEMATIC.ctxTabs.map((t, i) => `${tabCode(t, 500 + (i + 1) * 10, workspace, schematicStrings)},`);
+const schematicLayout = `${header}
 #nullable enable
 
-namespace Dcad.App.Ribbon;
+using Dcad.Sdk.Ui;
 
-/// <summary>The Schematic workspace ribbon as specified in docs/ui/schematic/schematic.md (SR-*) and
-/// docs/ui/shell/shell.md (SH-VIEW-*, SH-HELP-*): tab, group and item ids, sizes, shortcuts and plan steps.
-/// Labels are in Resources/Ribbon.resx keyed by the ids; commands are bound in <see cref="RibbonBindings"/>.</summary>
-public static class RibbonCatalog
+namespace Dcad.Modules.Schematic.Ribbon;
+
+/// <summary>The Schematic workspace ribbon as specified in docs/ui/schematic/schematic.md (SR-*): tabs, groups and
+/// items with their sizes, shortcuts and plan steps, no commands yet (<see cref="SchematicRibbon"/> binds them).
+/// Labels are in Resources/SchematicRibbon.resx keyed by the label keys.</summary>
+internal static class SchematicRibbonLayout
 {
-    public static IReadOnlyList<RibbonTabDefinition> Schematic { get; } =
+    public static IReadOnlyList<RibbonTabSpec> Tabs { get; } =
     [
-${cs.join('\n')}
+${schematicTabs.join('\n')}
     ];
 
     /// <summary>Contextual tabs (SH-06, SR-WT / SR-SYM / SR-TXT): shown while an entity of one of their kinds is selected.</summary>
-    public static IReadOnlyList<RibbonTabDefinition> SchematicContextual { get; } =
+    public static IReadOnlyList<RibbonTabSpec> ContextTabs { get; } =
     [
-${ctx.join('\n')}
+${schematicContext.join('\n')}
+    ];
+}
+`;
+
+// The shell: its View groups (after a workspace's own View groups), the Help tab (every workspace, last) and the File
+// backstage (SH-07).
+const shellStrings = strings();
+const viewGroups = w.SHELL.viewGroups.map((g, gi) => groupCode('view', g, gi, 1000 + (gi + 1) * 10, shellStrings, '        '));
+const helpTab = tabCode(w.SHELL.helpTab, 1000, 'UiScopes.AllWorkspaces', shellStrings);
+const backstage = w.SHELL.backstage.map(b => {
+  if (b === '-') return '        null,';
+  shellStrings.add(key(b.id), b.en, b.vi);
+  return `        new(${q(b.id)}, null, ${q(b.icon)}, RibbonItemKind.Large, ${q(key(b.id))}) { AvailableIn = ${q(b.step)} },`;
+});
+const shellLayout = `${header}
+#nullable enable
+
+using Dcad.Sdk.Ui;
+
+namespace Dcad.App.Ribbon;
+
+/// <summary>The shell's own ribbon parts as specified in docs/ui/shell/shell.md (SH-VIEW-*, SH-HELP-*, SH-FILE-*): the
+/// View groups every workspace's View tab ends with, the Help tab and the File backstage. Labels are in
+/// Resources/Ribbon.resx; the shell binds the items in <see cref="RibbonBindings"/>.</summary>
+internal static class ShellRibbonLayout
+{
+    /// <summary>The id of the workspace tab the View groups are added to.</summary>
+    public const string ViewTabId = "view";
+
+    public static IReadOnlyList<RibbonGroupSpec> ViewGroups { get; } =
+    [
+${viewGroups.join('\n')}
     ];
 
+    public static RibbonTabSpec HelpTab { get; } =
+${helpTab};
+
     /// <summary>File backstage navigation (SH-07, SH-FILE-*) in order; null is a separator line.</summary>
-    public static IReadOnlyList<RibbonItemDefinition?> Backstage { get; } =
+    public static IReadOnlyList<RibbonItemSpec?> Backstage { get; } =
     [
 ${backstage.join('\n')}
     ];
@@ -149,22 +195,25 @@ ${iconRows.join('\n')}
 `;
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const resx = lang => `<?xml version="1.0" encoding="utf-8"?>
+const resx = (table, lang) => `<?xml version="1.0" encoding="utf-8"?>
 <!-- Generated by docs/ui/tools/gen-app-ribbon.mjs from docs/ui/*.data.js. Do not edit. -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-${strings.map(s => `  <data name="${s.name}" xml:space="preserve"><value>${esc(s[lang])}</value></data>`).join('\n')}
+${table.list.map(s => `  <data name="${s.name}" xml:space="preserve"><value>${esc(s[lang])}</value></data>`).join('\n')}
 </root>
 `;
 
 const outputs = [
-  ['src/Dcad.App/Ribbon/RibbonCatalog.g.cs', catalog],
+  ['src/Dcad.Modules.Schematic/Ribbon/SchematicRibbonLayout.g.cs', schematicLayout],
+  ['src/Dcad.Modules.Schematic/Resources/SchematicRibbon.resx', resx(schematicStrings, 'en')],
+  ['src/Dcad.Modules.Schematic/Resources/SchematicRibbon.vi.resx', resx(schematicStrings, 'vi')],
+  ['src/Dcad.App/Ribbon/ShellRibbonLayout.g.cs', shellLayout],
+  ['src/Dcad.App/Resources/Ribbon.resx', resx(shellStrings, 'en')],
+  ['src/Dcad.App/Resources/Ribbon.vi.resx', resx(shellStrings, 'vi')],
   ['src/Dcad.App/Controls/IconData.g.cs', icons],
-  ['src/Dcad.App/Resources/Ribbon.resx', resx('en')],
-  ['src/Dcad.App/Resources/Ribbon.vi.resx', resx('vi')],
 ];
 let stale = 0;
 for (const [rel, text] of outputs) {

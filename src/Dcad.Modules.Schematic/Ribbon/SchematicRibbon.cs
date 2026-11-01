@@ -1,0 +1,87 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using System.Resources;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic.Ribbon;
+
+/// <summary>
+/// The Schematic workspace's ribbon (SH-05, REP-12): the specified layout (<see cref="SchematicRibbonLayout"/>,
+/// generated from docs/ui/schematic) with the items that already work bound to the typed command they run - the same
+/// path as typing it - or to a drawing aid's state. Every other item stays disabled and names the plan step that
+/// brings it; a step that delivers an item adds its binding here.
+/// </summary>
+public sealed class SchematicRibbon : IRibbonContribution
+{
+    private static readonly ResourceManager Resources = new("Dcad.Modules.Schematic.Resources.SchematicRibbon", typeof(SchematicRibbon).Assembly);
+
+    /// <summary>Item id → the command line it runs.</summary>
+    public static IReadOnlyDictionary<string, string> Commands { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        // Home
+        ["SR-HOME-05"] = "SELECT",
+        ["SR-HOME-09"] = "MOVE",
+        ["SR-HOME-10"] = "ROTATE",
+        ["SR-HOME-11"] = "MIRROR",
+        ["SR-HOME-13"] = "DELETE",
+        ["SR-HOME-14"] = "PROPERTIES",
+
+        // Insert
+        ["SR-INS-01"] = "PLACEDEVICE",
+        ["SR-INS-02"] = "NEWDEVICE",
+        ["SR-INS-05"] = "WIRE",
+        ["SR-INS-06"] = "SPLICE",
+        ["SR-INS-08"] = "OFFSHEET",
+        ["SR-INS-09"] = "LABEL",
+        ["SR-INS-10"] = "TEXT",
+        ["SR-INS-16"] = "NEWSHEET",
+
+        // Wiring
+        ["SR-WIRE-01"] = "WIRE",
+        ["SR-WIRE-02"] = "OFFSHEET",
+
+        // Page (NEXTPAGE / PREVPAGE run beside a waiting command)
+        ["SR-PAGE-01"] = "NEWSHEET",
+        ["SR-PAGE-05"] = "PREVPAGE",
+        ["SR-PAGE-06"] = "NEXTPAGE",
+
+        // Devices
+        ["SR-DEV-01"] = "PROPERTIES",
+        ["SR-DEV-08"] = "DEVICES",
+        ["SR-DEV-09"] = "WIRES",
+
+        // Check
+        ["SR-CHECK-01"] = "DRC",
+
+        // View
+        ["SR-VIEW-02"] = "ZOOM E",
+
+        // Symbol Tools (contextual)
+        ["SR-SYM-01"] = "ROTATE",
+        ["SR-SYM-02"] = "MIRROR",
+        ["SR-SYM-08"] = "PROPERTIES",
+    };
+
+    /// <summary>Item id → the drawing aid it toggles (the host's states, as in the page's status fields).</summary>
+    public static IReadOnlyDictionary<string, string> States { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["SR-HOME-17"] = "grid",
+        ["SR-HOME-18"] = "snap",
+        ["SR-HOME-19"] = "ortho",
+    };
+
+    public IReadOnlyList<RibbonTabSpec> Tabs { get; } =
+        [.. SchematicRibbonLayout.Tabs.Concat(SchematicRibbonLayout.ContextTabs).Select(t => t.MapItems(Bind))];
+
+    public IReadOnlyList<RibbonGroupAddition> GroupAdditions => [];
+
+    public string? Label(string labelKey, CultureInfo culture) => RibbonLabels.Find(Resources, labelKey, culture);
+
+    private static RibbonItemSpec Bind(RibbonItemSpec item) =>
+        Commands.TryGetValue(item.Id, out var command) ? item with { CommandName = command }
+        : States.TryGetValue(item.Id, out var state) ? item with { State = state }
+        : item;
+}

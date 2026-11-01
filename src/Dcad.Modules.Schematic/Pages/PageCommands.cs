@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Wires;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
@@ -11,7 +13,8 @@ namespace Dcad.Modules.Schematic.Pages;
 /// The schematic's typed commands (docs/07-ui-ux.md section 4), acting on the active page of
 /// <see cref="SchematicPages"/>. Tools (WIRE, MOVE, PLACEDEVICE, LABEL, TEXT) switch the active page's tool; selection
 /// commands (ROTATE, MIRROR, DELETE) act at once on what is selected there. COPY and RENUMBER belong to later tasks and
-/// still say that they are not available, rather than silently doing nothing. ZOOM is global (every workspace has it),
+/// still say that they are not available, rather than silently doing nothing. DEVICES and WIRES open the tables (the
+/// ribbon's Tables group). ZOOM is global (every workspace has it),
 /// the others are scoped to the Schematic workspace (SH-25).
 /// </summary>
 public static class PageCommands
@@ -83,8 +86,10 @@ public static class PageCommands
             OffSheetCommand(),
             Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
             WithProject("NEWSHEET", pages => pages.NewPage()),
-            WithProject("NEXTPAGE", pages => pages.Step(+1)),
-            WithProject("PREVPAGE", pages => pages.Step(-1)),
+            WithProject("NEXTPAGE", pages => pages.Step(+1)) with { IsTransparent = true },
+            WithProject("PREVPAGE", pages => pages.Step(-1)) with { IsTransparent = true },
+            Immediate("DEVICES", [], host => host.OpenView(DevicesDocumentKind.KindId)),
+            Immediate("WIRES", [], host => host.OpenView(WiresDocumentKind.KindId)),
             OnPage("MOVE", ["M"], (_, p) => p.UseMove()),
             Pending("COPY", ["CO"]),
             OnPage("ROTATE", ["RO"], (host, p) =>
@@ -251,6 +256,9 @@ public static class PageCommands
     {
         /// <summary>A command every workspace can type (ZOOM).</summary>
         public bool IsGlobal { get; init; }
+
+        /// <summary>Runs beside a waiting command (NEXTPAGE / PREVPAGE from the ribbon).</summary>
+        public bool IsTransparent { get; init; }
 
         public string? Scope => IsGlobal ? null : SchematicModule.WorkspaceId;
 

@@ -39,7 +39,7 @@ public sealed class HelpAndContextMenuTests
         var vm = NewViewModel();
         vm.Ribbon.FindItem("SH-HELP-03")!.Command.Execute(null);
 
-        var wire = Assert.Single(vm.Help.Rows, r => r.Keys.StartsWith("WIRE", StringComparison.Ordinal));
+        var wire = Assert.Single(vm.Help.Rows, r => r.Keys.StartsWith("WIRE ", StringComparison.Ordinal)); // not WIRES
         Assert.Contains("W", wire.Keys, StringComparison.Ordinal);
         Assert.Equal("Wire", wire.Label);
         Assert.Contains(vm.Help.Rows, r => r.Keys.StartsWith("UNDO", StringComparison.Ordinal) && r.Group == Strings.HelpScopeGlobal);

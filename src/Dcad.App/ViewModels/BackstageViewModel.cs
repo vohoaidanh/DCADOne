@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Localization;
 using Dcad.App.Ribbon;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
@@ -33,7 +34,7 @@ public sealed partial class BackstageViewModel : ObservableObject
     public BackstageViewModel(ProjectSessionViewModel session)
     {
         _session = session;
-        Items = [.. RibbonCatalog.Backstage.Select(CreateItem)];
+        Items = [.. ShellRibbonLayout.Backstage.Select(CreateItem)];
         _session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(ProjectSessionViewModel.Store) or nameof(ProjectSessionViewModel.ProjectFolder))
@@ -113,7 +114,7 @@ public sealed partial class BackstageViewModel : ObservableObject
         OnPropertyChanged(nameof(IsRecentPage));
     }
 
-    private BackstageItemViewModel CreateItem(Ribbon.RibbonItemDefinition? definition)
+    private BackstageItemViewModel CreateItem(RibbonItemSpec? definition)
     {
         if (definition is null)
         {
@@ -121,7 +122,7 @@ public sealed partial class BackstageViewModel : ObservableObject
         }
 
         var id = definition.Id;
-        var label = RibbonStrings.Get(RibbonStrings.ItemKey(id));
+        var label = RibbonStrings.Get(definition.LabelKey);
         BackstageItemViewModel? page = null;
         return id switch
         {
@@ -132,7 +133,7 @@ public sealed partial class BackstageViewModel : ObservableObject
             "SH-FILE-11" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(SettingsRequested))),
             "SH-FILE-12" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(ExitRequested))),
             _ => BackstageItemViewModel.Later(id, label, definition.Icon,
-                Strings.RibbonNotAvailableYet.Replace("{0}", definition.Step, StringComparison.Ordinal)),
+                Strings.RibbonNotAvailableYet.Replace("{0}", definition.AvailableIn, StringComparison.Ordinal)),
         };
     }
 

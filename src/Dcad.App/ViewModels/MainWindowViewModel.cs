@@ -234,7 +234,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
         _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
-        Ribbon = new RibbonViewModel(RibbonCatalog.Schematic, RibbonBindings.For(this), this, RibbonCatalog.SchematicContextual);
+        Ribbon = new RibbonViewModel(Plugins.Ribbons, ActiveWorkspace, RibbonBindings.For(this), this);
+        ReportRibbonErrors();
         Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
         _ribbonItemsByCommand = RibbonItemsByCommand();
         UpdateDocumentChrome(); // the tool strip is built from the ribbon's items
@@ -258,7 +259,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// <summary>The document tabs' control cache (see <see cref="DcadDockFactory.ControlRecycling"/>), bound on the window's DockControl.</summary>
     public Avalonia.Controls.Recycling.ControlRecycling ControlRecycling => _factory.ControlRecycling;
 
-    /// <summary>The Schematic ribbon (docs/ui plan step U2.A); replaces the M5 menu bar except File.</summary>
+    /// <summary>The active workspace's ribbon, from the modules', plugins' and shell's contributions (REP-12).</summary>
     public RibbonViewModel Ribbon { get; }
 
     /// <summary>The on-canvas command input (SH-14).</summary>
@@ -439,6 +440,22 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
 
         Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName);
+    }
+
+    /// <summary>The start-up checks of the contributed ribbon (REP-12): a broken item (a command that cannot be typed in
+    /// its workspace, an unknown state, a missing label) is reported on the command line, not fatal - its button just
+    /// does nothing useful, as a plugin's bug must not stop the app.</summary>
+    private void ReportRibbonErrors()
+    {
+        var errors = RibbonValidation.Validate(
+            Plugins.Ribbons,
+            (command, workspace) => CommandLine.Registry.CanType(command, workspace),
+            RibbonBindings.States.Contains,
+            RibbonViewModel.Languages);
+        foreach (var error in errors)
+        {
+            CommandLine.Report(error);
+        }
     }
 
     /// <summary>The first ribbon item running each typed command (WIRE → the Insert tab's Wire), for the command

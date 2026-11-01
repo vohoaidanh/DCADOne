@@ -221,5 +221,8 @@ lacks are dropped - and `IUiHost.RevealSelection()` shows it on a page; the DRC 
 `IUiHost.RunCommand`, `ShowDialogAsync` (shell's `Services.IDialogService`), `DocumentClosed`; a per-item document
 kind's tab title comes from `IDocumentKind.ListDocuments` and the status-bar field from `StatusText`, both re-read on
 every document change; NEXTPAGE / PREVPAGE are typed commands behind Ctrl+PgDn / PgUp),
-property editors appear under the Properties sections, Edit > Settings shows every page.
+property editors appear under the Properties sections, Edit > Settings shows every page. The ribbon (U2.5) is built
+from `IRibbonContribution`s: the Schematic module's `Ribbon.SchematicRibbon` (generated layout + item → typed command /
+state bindings) and the shell's `Ribbon.ShellRibbon` (View groups, Help tab); `RibbonValidation` runs at start-up and
+reports, never throws; `ICommandContribution.IsTransparent` commands (NEXTPAGE / PREVPAGE) run beside a waiting one.
 `SamplePluginTests` is the done-when: a test-only plugin adds a view, panel, command, page, editor.

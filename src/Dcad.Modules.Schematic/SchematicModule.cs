@@ -4,6 +4,7 @@
 
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Pages;
+using Dcad.Modules.Schematic.Ribbon;
 using Dcad.Modules.Schematic.Wires;
 using Dcad.Sdk.Plugins;
 using Dcad.Sdk.Ui;
@@ -30,6 +31,7 @@ public sealed class SchematicModule : IDcadPlugin
         registry.DocumentKinds.Add(new PageDocumentKind());
         registry.DocumentKinds.Add(new DevicesDocumentKind());
         registry.DocumentKinds.Add(new WiresDocumentKind());
+        registry.Ribbons.Add(new SchematicRibbon());
         foreach (var command in PageCommands.All())
         {
             registry.Commands.Add(command);

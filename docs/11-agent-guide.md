@@ -37,9 +37,11 @@
   shortcuts, en + vi strings and tests together (vertical slice).
 - Never change a `Done` item or a Frozen decision without an approved change request in `docs/ui/decisions.md`.
 - Catalogue tables in `docs/ui/**.md` are generated: edit `*.data.js`, then run `node docs/ui/tools/gen-md.mjs`.
-- The App's ribbon catalogue and its en / vi labels are generated from the same data:
-  `node docs/ui/tools/gen-app-ribbon.mjs` (writes `src/Dcad.App/Ribbon/RibbonCatalog.g.cs`,
-  `Resources/Ribbon*.resx`). What an item runs is bound by hand in `src/Dcad.App/Ribbon/RibbonBindings.cs` —
+- The ribbon layouts and their en / vi labels are generated from the same data:
+  `node docs/ui/tools/gen-app-ribbon.mjs` (writes the Schematic module's `Ribbon/SchematicRibbonLayout.g.cs` +
+  `Resources/SchematicRibbon*.resx` and the shell's `src/Dcad.App/Ribbon/ShellRibbonLayout.g.cs` +
+  `Resources/Ribbon*.resx`). What an item runs is bound by hand: a Schematic item to its typed command or state in
+  `src/Dcad.Modules.Schematic/Ribbon/SchematicRibbon.cs`, a shell item in `src/Dcad.App/Ribbon/RibbonBindings.cs` —
   a step that delivers a ribbon item adds its binding there. Both generators have `--check`.
 - Icons are Material Symbols SVGs in `src/Dcad.App/Assets/Icons/` (CR-02): a new icon name in a `*.data.js`
   file or in the shell needs `node docs/ui/tools/fetch-icons.mjs` once (downloads it), then gen-app-ribbon.

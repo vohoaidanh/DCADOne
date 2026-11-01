@@ -13,8 +13,9 @@ namespace Dcad.App.Plugins;
 
 /// <summary>
 /// The app's own settings, registered through the same UI contribution interfaces a plugin uses
-/// (docs/15-extensibility.md section 2, dogfooding): the General settings page. (The schematic pages and the Devices
-/// and Wires tables are the Schematic module's document kinds.)
+/// (docs/15-extensibility.md section 2, dogfooding): the General settings page and the shell's ribbon parts (View
+/// groups, Help tab). (The schematic pages and the Devices and Wires tables are the Schematic module's document kinds,
+/// its ribbon tabs the module's ribbon.)
 /// </summary>
 internal sealed class BuiltInUiPlugin(AppSettingsStore settingsStore) : IDcadPlugin
 {
@@ -23,6 +24,7 @@ internal sealed class BuiltInUiPlugin(AppSettingsStore settingsStore) : IDcadPlu
     public void Register(IPluginRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
+        registry.Ribbons.Add(new Ribbon.ShellRibbon());
         registry.SettingsPages.Add(new SettingsPage("dcad.general", Strings.SettingsGeneralTitle, () => new GeneralSettingsView { DataContext = new GeneralSettingsViewModel(settingsStore) }));
     }
 

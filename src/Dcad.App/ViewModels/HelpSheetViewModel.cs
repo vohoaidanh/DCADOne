@@ -91,7 +91,8 @@ public sealed partial class HelpSheetViewModel : ObservableObject
     /// items that have a shortcut, each listed once.</summary>
     private List<HelpRow> ShortcutRows()
     {
-        string Item(string id) => RibbonStrings.Get(RibbonStrings.ItemKey(id));
+        // A ribbon item's label (the module's), else a shell label (the File backstage's items).
+        string Item(string id) => _ribbon.FindItem(id)?.Label ?? RibbonStrings.Get(id.Replace('-', '_'));
         var project = Strings.HelpGroupProject;
         var edit = Strings.HelpGroupEdit;
         var view = Strings.HelpGroupView;
@@ -132,12 +133,12 @@ public sealed partial class HelpSheetViewModel : ObservableObject
         {
             foreach (var item in tab.Groups.SelectMany(g => g.Items))
             {
-                if (!item.IsAvailable || string.IsNullOrEmpty(item.Definition.Shortcut))
+                if (!item.IsAvailable || item.Shortcut is not { Length: > 0 } shortcut)
                 {
                     continue;
                 }
 
-                var keys = string.Join(" / ", item.Definition.Shortcut.Split(" / ")
+                var keys = string.Join(" / ", shortcut.Split(" / ")
                     .Where(k => boundKeys.Contains(k) || k.All(char.IsAsciiLetterUpper)));
                 if (keys.Length > 0 && seen.Add(item.Label))
                 {

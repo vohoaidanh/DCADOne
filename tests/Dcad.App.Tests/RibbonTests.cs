@@ -3,43 +3,59 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
-using System.Resources;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using Dcad.App.Localization;
-using Dcad.App.Ribbon;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Ribbon;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
 
-/// <summary>docs/ui plan step U2.A: the ribbon is the spec catalogue, every label exists in en and vi, the items
-/// that already work run the M5 commands, and every other item is disabled and names its plan step.</summary>
+/// <summary>docs/ui plan steps U2.A and U2.5: the ribbon is built from the contributions (the Schematic module's tabs,
+/// the shell's View groups and Help tab), passes the start-up checks (every label in en and vi, every command typeable
+/// in its tab's workspace, every state known), the items that already work run the M5 commands, and every other item
+/// is disabled and names its plan step.</summary>
 public sealed class RibbonTests
 {
     private static MainWindowViewModel NewViewModel() =>
         new(new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json")));
 
-    private static IEnumerable<RibbonTabDefinition> AllTabs => RibbonCatalog.Schematic.Concat(RibbonCatalog.SchematicContextual);
+    // A project with one page, its tab open.
+    private static MainWindowViewModel NewViewModelWithProject()
+    {
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        var vm = NewViewModel();
+        vm.Session.Store = store;
+        return vm;
+    }
 
-    private static IEnumerable<string> AllLabelKeys() =>
-        AllTabs.SelectMany(t =>
-            new[] { t.LabelKey, t.CaptionKey ?? t.LabelKey }
-                .Concat(t.Groups.Select(g => g.LabelKey))
-                .Concat(t.Groups.SelectMany(g => g.Items).Select(i => RibbonStrings.ItemKey(i.Id))));
+    [AvaloniaFact]
+    public void BuiltInRibbon_PassesTheStartupChecks()
+    {
+        var vm = NewViewModel();
+
+        var errors = RibbonValidation.Validate(
+            vm.Plugins.Ribbons,
+            (command, workspace) => vm.CommandLine.Registry.CanType(command, workspace),
+            state => state is "grid" or "snap" or "ortho",
+            [CultureInfo.InvariantCulture, new CultureInfo("vi")]);
+
+        Assert.Empty(errors);
+        Assert.Equal(2, vm.Plugins.Ribbons.Count); // the Schematic module's and the shell's
+    }
 
     [Fact]
-    public void Catalog_EveryLabel_ExistsInEnglishAndVietnamese()
+    public void SchematicRibbon_BindsOnlyItemsOfItsLayout()
     {
-        var resources = new ResourceManager("Dcad.App.Resources.Ribbon", typeof(RibbonStrings).Assembly);
-        var english = resources.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!;
-        var vietnamese = resources.GetResourceSet(new CultureInfo("vi"), createIfNotExists: true, tryParents: false)!;
+        var ids = new SchematicRibbon().Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Id).ToHashSet();
 
-        var missing = AllLabelKeys()
-            .Where(k => string.IsNullOrWhiteSpace(english.GetString(k)) || string.IsNullOrWhiteSpace(vietnamese.GetString(k)))
-            .ToList();
-
-        Assert.Empty(missing);
+        Assert.All(SchematicRibbon.Commands.Keys.Concat(SchematicRibbon.States.Keys), id => Assert.Contains(id, ids));
     }
 
     [AvaloniaFact]
@@ -48,7 +64,9 @@ public sealed class RibbonTests
         var shellIcons = new[] { "cable", "save", "undo", "redo", "expand_more", "expand_less", "search", "close", "tune",
             "left_panel_close", "filter_alt", "check_circle", "error", "unfold_less", "folder_open", "account_tree",
             "local_library", "arrow_selector_tool", "timeline", "memory", "title", "zoom_out_map" };
-        var names = AllTabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Icon).Concat(shellIcons).Distinct();
+        var vm = NewViewModel();
+        var ribbon = vm.Ribbon.Tabs.Concat(vm.Ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Icon);
+        var names = ribbon.Concat(vm.Backstage.Items.Select(i => i.Icon)).Concat(shellIcons).Where(n => !string.IsNullOrEmpty(n)).Distinct();
 
         foreach (var name in names)
         {
@@ -57,12 +75,15 @@ public sealed class RibbonTests
         }
     }
 
-    [Fact]
-    public void Catalog_ItemIds_AreUnique()
+    [AvaloniaFact]
+    public void Ribbon_ShowsTheSchematicTabsThenHelp_AndTheShellsGroupsEndTheViewTab()
     {
-        var ids = AllTabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Id).ToList();
+        var ribbon = NewViewModel().Ribbon;
 
-        Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(["home", "insert", "wiring", "page", "devices", "check", "view", "help"], ribbon.Tabs.Select(t => t.Id));
+        var view = ribbon.Tabs.Single(t => t.Id == "view");
+        Assert.Contains(view.Groups[^1].Items, i => i.Id.StartsWith("SH-VIEW-", StringComparison.Ordinal));
+        Assert.DoesNotContain(view.Groups[0].Items, i => i.Id.StartsWith("SH-VIEW-", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]
@@ -75,7 +96,7 @@ public sealed class RibbonTests
         foreach (var item in items.Where(i => !i.IsAvailable))
         {
             Assert.False(item.Command.CanExecute(null));
-            Assert.Contains(item.Definition.Step, item.ToolTip, StringComparison.Ordinal);
+            Assert.Contains(item.Spec.AvailableIn!, item.ToolTip, StringComparison.Ordinal);
         }
     }
 
@@ -84,9 +105,37 @@ public sealed class RibbonTests
     {
         // Only shell steps (U2.x) are built so far: no item of a later step may be bound before that step delivers it.
         var ribbon = NewViewModel().Ribbon;
-        var bound = ribbon.Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items).Where(i => i.IsAvailable);
+        var bound = ribbon.Tabs.Concat(ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items).Where(i => i.IsAvailable);
 
-        Assert.All(bound, i => Assert.StartsWith("U2.", i.Definition.Step, StringComparison.Ordinal));
+        Assert.All(bound, i => Assert.StartsWith("U2.", i.Spec.AvailableIn, StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_PageButtons_ChangeThePage_AndLeaveAWaitingCommandWaiting()
+    {
+        var vm = NewViewModelWithProject();
+        vm.NewSheetCommand.Execute(null); // page 2, now active
+        vm.CommandLine.Invoke("PLACEDEVICE"); // waits for a device tag
+        Assert.Equal("PLACEDEVICE", vm.CommandLine.ActiveCommandName);
+        var changes = 0;
+        vm.Host.ActiveCommandChanged += (_, _) => changes++;
+
+        vm.Ribbon.FindItem("SR-PAGE-06")!.Command.Execute(null);
+
+        Assert.Equal(0, changes); // the waiting command stayed the active one throughout
+        Assert.Equal(1, vm.ActiveSheet!.Sheet!.Number); // wrapped round to page 1
+        Assert.Equal("PLACEDEVICE", vm.CommandLine.ActiveCommandName);
+        Assert.NotNull(vm.CommandLine.ActivePrompt);
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_TablesButtons_OpenTheDevicesAndWiresTables()
+    {
+        var vm = NewViewModelWithProject();
+
+        vm.Ribbon.FindItem("SR-DEV-09")!.Command.Execute(null);
+
+        Assert.Equal(Dcad.Modules.Schematic.Wires.WiresDocumentKind.KindId, vm.Host.ActiveDocument?.Kind);
     }
 
     [AvaloniaFact]

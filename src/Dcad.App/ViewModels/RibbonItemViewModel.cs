@@ -7,22 +7,27 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Localization;
 using Dcad.App.Ribbon;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
-/// <summary>One ribbon button, toggle or combo (SH-05). An item without an action is disabled and its tooltip
-/// names the plan step that delivers it, so the whole specified ribbon is visible from the first step.</summary>
+/// <summary>One ribbon button, toggle or combo (SH-05) of a contributed <see cref="RibbonItemSpec"/>. An item without an
+/// action is disabled and its tooltip names the plan step that delivers it, so the whole specified ribbon is visible
+/// from the first step.</summary>
 public sealed partial class RibbonItemViewModel : ObservableObject
 {
     private static readonly ICommand Unavailable = new RelayCommand(() => { }, () => false);
 
     private readonly RibbonAction? _action;
 
-    internal RibbonItemViewModel(RibbonItemDefinition definition, RibbonAction? action)
+    /// <param name="label">The label in the UI language.</param>
+    /// <param name="searchText">The label in every UI language, for the command palette.</param>
+    internal RibbonItemViewModel(RibbonItemSpec spec, string label, string searchText, RibbonAction? action)
     {
-        Definition = definition;
+        Spec = spec;
         _action = action;
-        Label = RibbonStrings.Get(RibbonStrings.ItemKey(definition.Id));
+        Label = label;
+        SearchText = searchText;
         Command = action switch
         {
             RibbonAction.Command c => c.Run,
@@ -31,17 +36,17 @@ public sealed partial class RibbonItemViewModel : ObservableObject
             _ => Unavailable,
         };
 
-        var tip = string.IsNullOrEmpty(definition.Shortcut) ? Label : $"{Label} ({definition.Shortcut})";
-        ToolTip = IsAvailable
+        var tip = string.IsNullOrEmpty(spec.Shortcut) ? Label : $"{Label} ({spec.Shortcut})";
+        ToolTip = IsAvailable || string.IsNullOrEmpty(spec.AvailableIn)
             ? tip
-            : tip + Environment.NewLine + Strings.RibbonNotAvailableYet.Replace("{0}", definition.Step, StringComparison.Ordinal);
+            : tip + Environment.NewLine + Strings.RibbonNotAvailableYet.Replace("{0}", spec.AvailableIn, StringComparison.Ordinal);
     }
 
     /// <summary>Pressed look (SH-05, spec.css .rb.on): this item's tool is the one running now.</summary>
     [ObservableProperty]
     private bool _isActive;
 
-    public RibbonItemDefinition Definition { get; }
+    public RibbonItemSpec Spec { get; }
 
     /// <summary>The KeyTip of the item within its tab (Alt, tab letter, then this runs it - SH-05).</summary>
     public string KeyTip { get; internal set; } = string.Empty;
@@ -49,16 +54,22 @@ public sealed partial class RibbonItemViewModel : ObservableObject
     /// <summary>The typed command a tool item runs (WIRE, SELECT, …), or null.</summary>
     public string? CommandName => (_action as RibbonAction.Command)?.CommandName;
 
-    public string Id => Definition.Id;
+    public string Id => Spec.Id;
 
     public string Label { get; }
 
+    /// <summary>The label in every UI language (en and vi), so the palette finds an item in either.</summary>
+    public string SearchText { get; }
+
+    /// <summary>Shortcut or alias text ("Ctrl+V", "W"), or null.</summary>
+    public string? Shortcut => Spec.Shortcut;
+
     /// <summary>Material Symbols icon name (SH-22).</summary>
-    public string Icon => Definition.Icon;
+    public string Icon => Spec.Icon;
 
     /// <summary>The value shown in a combo's box: the current option of a choice combo, else the spec's sample
     /// value (e.g. <c>1.5 mm²</c>); null for other items.</summary>
-    public string? Value => _action is RibbonAction.Choice c ? c.Current() : Definition.Value;
+    public string? Value => _action is RibbonAction.Choice c ? c.Current() : Spec.Value;
 
     /// <summary>The options a choice combo opens (Theme, Language); empty for other items.</summary>
     public IReadOnlyList<RibbonChoice> Choices => (_action as RibbonAction.Choice)?.Options ?? [];
@@ -70,13 +81,13 @@ public sealed partial class RibbonItemViewModel : ObservableObject
 
     public ICommand Command { get; }
 
-    public bool IsLarge => Definition.Size == RibbonItemSize.Large;
+    public bool IsLarge => Spec.Kind == RibbonItemKind.Large;
 
-    public bool IsSmall => Definition.Size == RibbonItemSize.Small;
+    public bool IsSmall => Spec.Kind == RibbonItemKind.Small;
 
-    public bool IsToggle => Definition.Size == RibbonItemSize.Toggle;
+    public bool IsToggle => Spec.Kind == RibbonItemKind.Toggle;
 
-    public bool IsCombo => Definition.Size == RibbonItemSize.Combo;
+    public bool IsCombo => Spec.Kind == RibbonItemKind.Combo;
 
     /// <summary>On/off state of a toggle item; always false for other items.</summary>
     public bool IsChecked

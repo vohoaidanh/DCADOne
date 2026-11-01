@@ -4,16 +4,17 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Dcad.App.Localization;
 using Dcad.App.Ribbon;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
 /// <summary>
-/// The ribbon (SH-05, plan step U2.A): tabs, groups and items built from a spec catalogue
-/// (<see cref="RibbonCatalog"/>), with the items that already work bound to an action. Every other item is shown
+/// The ribbon (SH-05): tabs, groups and items built from the ribbon contributions of the workspace's modules, plugins
+/// and the shell (REP-12), with the items that already work bound to an action. Every other item is shown
 /// disabled with its plan step, so the owner sees the whole specified ribbon from the first step. Contextual
 /// tabs (SH-06) appear while their entity kind is selected; the item of the running tool is shown pressed.
 /// </summary>
@@ -34,23 +35,28 @@ public sealed partial class RibbonViewModel : ObservableObject
     [ObservableProperty]
     private string? _contextCaption;
 
-    /// <summary>Builds the ribbon; every key of <paramref name="actions"/> must be an item id of
-    /// <paramref name="tabs"/> or <paramref name="contextTabs"/> (a binding to an unknown id is a programming
-    /// error, not a silent no-op).</summary>
+    /// <summary>
+    /// Builds the ribbon of <paramref name="workspace"/> from the contributions (REP-12): their tabs of that workspace
+    /// and of every workspace by <see cref="RibbonTabSpec.Order"/>, each with its own groups and then the groups others
+    /// add to it, every label from the contribution that declares it. <paramref name="actionFor"/> says what an item
+    /// does (null = disabled, naming its plan step).
+    /// </summary>
     internal RibbonViewModel(
-        IReadOnlyList<RibbonTabDefinition> tabs,
-        IReadOnlyDictionary<string, RibbonAction> actions,
-        INotifyPropertyChanged? stateSource = null,
-        IReadOnlyList<RibbonTabDefinition>? contextTabs = null)
+        IEnumerable<IRibbonContribution> ribbons,
+        string? workspace,
+        Func<RibbonItemSpec, RibbonAction?> actionFor,
+        INotifyPropertyChanged? stateSource = null)
     {
-        Tabs = [.. tabs.Select(CreateTab)];
-        ContextTabs = [.. (contextTabs ?? []).Select(CreateTab)];
-
-        var unknown = actions.Keys.Where(id => !_items.ContainsKey(id)).ToList();
-        if (unknown.Count > 0)
-        {
-            throw new ArgumentException($"Ribbon actions bound to unknown item ids: {string.Join(", ", unknown)}", nameof(actions));
-        }
+        ArgumentNullException.ThrowIfNull(ribbons);
+        ArgumentNullException.ThrowIfNull(actionFor);
+        var list = ribbons.ToList();
+        var additions = list.SelectMany(r => r.GroupAdditions.Select(a => (Owner: r, a.TabId, a.Group))).ToList();
+        var shown = list.SelectMany(r => r.Tabs.Select(t => (Owner: r, Tab: t)))
+            .Where(x => x.Tab.Workspace == UiScopes.AllWorkspaces || string.Equals(x.Tab.Workspace, workspace, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.Tab.Order)
+            .ToList();
+        Tabs = [.. shown.Where(x => x.Tab.ContextKinds is not { Count: > 0 }).Select(CreateTab)];
+        ContextTabs = [.. shown.Where(x => x.Tab.ContextKinds is { Count: > 0 }).Select(CreateTab)];
 
         if (stateSource is not null)
         {
@@ -67,20 +73,49 @@ public sealed partial class RibbonViewModel : ObservableObject
         SetActiveCommand(null);
         AssignKeyTips();
 
-        RibbonTabViewModel CreateTab(RibbonTabDefinition t) => new(
-            t.Id,
-            RibbonStrings.Get(t.LabelKey),
-            [.. t.Groups.Select(g => new RibbonGroupViewModel(RibbonStrings.Get(g.LabelKey), [.. g.Items.Select(CreateItem)]))],
-            t.CaptionKey is null ? null : RibbonStrings.Get(t.CaptionKey),
-            t.ContextKinds);
-
-        RibbonItemViewModel CreateItem(RibbonItemDefinition definition)
+        RibbonTabViewModel CreateTab((IRibbonContribution Owner, RibbonTabSpec Tab) x)
         {
+            var groups = x.Tab.Groups.OrderBy(g => g.Order).Select(g => (x.Owner, Group: g))
+                .Concat(additions.Where(a => a.TabId == x.Tab.Id).OrderBy(a => a.Group.Order).Select(a => (a.Owner, a.Group)));
+            return new(
+                x.Tab.Id,
+                Label(x.Owner, x.Tab.LabelKey),
+                [.. groups.Select(g => new RibbonGroupViewModel(Label(g.Owner, g.Group.LabelKey), [.. g.Group.Items.Select(i => CreateItem(g.Owner, i))]))],
+                x.Tab.ContextKinds is { Count: > 0 } ? Label(x.Owner, x.Tab.CaptionKey ?? x.Tab.LabelKey) : null,
+                x.Tab.ContextKinds);
+        }
+
+        RibbonItemViewModel CreateItem(IRibbonContribution owner, RibbonItemSpec spec)
+        {
+            var search = string.Join(' ', Languages.Select(l => FindLabel(owner, spec.LabelKey, l)).OfType<string>());
             // The same command can appear on two tabs (Wire on Insert and Wiring): one view model per placement.
-            var item = new RibbonItemViewModel(definition, actions.GetValueOrDefault(definition.Id));
+            var item = new RibbonItemViewModel(spec, Label(owner, spec.LabelKey), search, actionFor(spec));
             _allItems.Add(item);
-            _items.TryAdd(definition.Id, item);
+            _items.TryAdd(spec.Id, item);
             return item;
+        }
+    }
+
+    /// <summary>The UI languages (en, the neutral resources, and vi): every ribbon label exists in each (REP-12).</summary>
+    public static IReadOnlyList<CultureInfo> Languages { get; } = [CultureInfo.InvariantCulture, new CultureInfo("vi")];
+
+    /// <summary>A label in the UI language, else the English one, else its key (never empty on screen).</summary>
+    private static string Label(IRibbonContribution owner, string key) =>
+        FindLabel(owner, key, CultureInfo.CurrentUICulture) is { Length: > 0 } label ? label
+        : FindLabel(owner, key, CultureInfo.InvariantCulture) is { Length: > 0 } english ? english
+        : key;
+
+    /// <summary>A contribution's label behind a fault barrier: a plugin whose lookup throws shows the key instead.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a plugin's label lookup.")]
+    private static string? FindLabel(IRibbonContribution owner, string key, CultureInfo culture)
+    {
+        try
+        {
+            return owner.Label(key, culture);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            return null;
         }
     }
 
@@ -208,7 +243,8 @@ public sealed partial class RibbonViewModel : ObservableObject
     }
 
     /// <summary>
-    /// One letter per tab, unique across tabs and never F (File); one letter per item, unique within its tab.
+    /// One letter per tab, unique across tabs and never F (File); one letter per item, unique within its tab (an item's
+    /// own <see cref="RibbonItemSpec.KeyTip"/> first).
     /// Each takes the first free letter of its label (Insert ▸ Wire = I, W), then the label's other letters, then
     /// a free letter or digit - deterministic, so the same build always shows the same KeyTips.
     /// </summary>
@@ -218,10 +254,13 @@ public sealed partial class RibbonViewModel : ObservableObject
         foreach (var tab in Tabs.Concat(ContextTabs))
         {
             tab.KeyTip = Pick(tab.Label, tabLetters);
-            var itemLetters = new HashSet<char>();
-            foreach (var item in tab.Groups.SelectMany(g => g.Items))
+            // A KeyTip the contribution chose is kept; the others take free letters.
+            var items = tab.Groups.SelectMany(g => g.Items).ToList();
+            var itemLetters = items.Select(i => i.Spec.KeyTip).OfType<string>().Where(k => k.Length == 1)
+                .Select(k => char.ToUpperInvariant(k[0])).ToHashSet();
+            foreach (var item in items)
             {
-                item.KeyTip = Pick(item.Label, itemLetters);
+                item.KeyTip = item.Spec.KeyTip is { Length: 1 } chosen ? chosen.ToUpperInvariant() : Pick(item.Label, itemLetters);
             }
         }
 

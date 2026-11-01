@@ -30,6 +30,11 @@ public interface ICommandContribution
     /// workspace-scoped name or alias may be reused by another workspace, never by a global command.</summary>
     string? Scope => null;
 
+    /// <summary>A command that can run while another one waits for input, from a button or a key (NEXTPAGE: the page
+    /// changes and the waiting command stays). It must finish at once when started that way; if it asks for input
+    /// instead, it takes over like any other command. Typed text still answers the waiting command.</summary>
+    bool IsTransparent => false;
+
     /// <summary>Runs the command; <paramref name="arguments"/> is the text typed after the name or at the prompt. Returns feedback for the command line, or null.</summary>
     string? Execute(IUiHost host, string arguments) => null;
 

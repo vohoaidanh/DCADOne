@@ -70,7 +70,8 @@ Multi-selection edits common properties.
 | `RENUMBER` | `RN` | Wire numbering command |
 | `DRC` | | Run all rules |
 | `PROPERTIES` | Ctrl+E | Show the Properties of the selection |
-| `NEXTPAGE` / `PREVPAGE` | Ctrl+PgDn / Ctrl+PgUp | Next / previous page by number (opens its tab; continues a pending off-sheet wire) |
+| `NEXTPAGE` / `PREVPAGE` | Ctrl+PgDn / Ctrl+PgUp | Next / previous page by number (opens its tab; continues a pending off-sheet wire); transparent: from a button or key it leaves a command waiting for input waiting |
+| `DEVICES` / `WIRES` | | Open the Devices / Wires table |
 
 Command line and toolbar invoke the same command objects. Commands print prompts in the
 command line and accept typed coordinates (`100,50`, `@20,0`) where relevant.
