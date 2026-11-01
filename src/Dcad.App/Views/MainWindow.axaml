@@ -34,6 +34,12 @@
     <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleLeftColumnCommand}" />
     <KeyBinding Gesture="Ctrl+J" Command="{Binding Output.ToggleOpenCommand}" />
     <KeyBinding Gesture="Ctrl+F1" Command="{Binding Ribbon.ToggleCollapsedCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+F" Command="{Binding ToggleFocusModeCommand}" />
+    <KeyBinding Gesture="F11" Command="{Binding ToggleFullScreenCommand}" />
+    <KeyBinding Gesture="Ctrl+F4" Command="{Binding CloseFrontDocumentCommand}" />
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding SelectNavTabAtCommand}" CommandParameter="1" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding SelectNavTabAtCommand}" CommandParameter="2" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding SelectNavTabAtCommand}" CommandParameter="3" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding Palette.OpenCommand}" />
     <KeyBinding Gesture="F9" Command="{Binding RunDrcCommand}" />
     <KeyBinding Gesture="Ctrl+D8" Command="{Binding FitContentCommand}" />
@@ -291,7 +297,7 @@
       </Panel>
 
       <!-- Quick tool strip (SH-11). -->
-      <Border Grid.Column="2" Width="38" IsVisible="{Binding HasToolStrip}" Background="{DynamicResource ShSurfaceBrush}"
+      <Border Grid.Column="2" Width="38" IsVisible="{Binding ShowsToolStrip}" Background="{DynamicResource ShSurfaceBrush}"
               BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1,0,0,0" Padding="0,6">
         <ItemsControl ItemsSource="{Binding ToolStrip}">
           <ItemsControl.ItemTemplate>

@@ -119,6 +119,10 @@ internal static class RibbonBindings
             ["SH-VIEW-01"] = Toggle(nameof(vm.IsProjectPaneVisible), () => vm.IsProjectPaneVisible, v => vm.IsProjectPaneVisible = v),
             ["SH-VIEW-02"] = Toggle(nameof(vm.IsPropertiesPaneVisible), () => vm.IsPropertiesPaneVisible, v => vm.IsPropertiesPaneVisible = v),
             ["SH-VIEW-03"] = new RibbonAction.Toggle([nameof(vm.Output)], () => vm.Output.IsOpen, v => vm.Output.IsOpen = v),
+            ["SH-VIEW-04"] = Toggle(nameof(vm.IsToolStripVisible), () => vm.IsToolStripVisible, v => vm.IsToolStripVisible = v),
+            ["SH-VIEW-05"] = Toggle(nameof(vm.IsFocusMode), () => vm.IsFocusMode, v => vm.IsFocusMode = v),
+            ["SH-VIEW-06"] = Toggle(nameof(vm.IsFullScreen), () => vm.IsFullScreen, v => vm.IsFullScreen = v),
+            ["SH-VIEW-07"] = Do(() => vm.ResetLayoutCommand.Execute(null)),
             ["SH-VIEW-08"] = new RibbonAction.Choice(
                 [nameof(vm.Theme)],
                 () => vm.Theme switch

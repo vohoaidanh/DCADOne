@@ -72,6 +72,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private bool _isPropertiesPaneVisible = true;
 
+    /// <summary>View ▸ Quick tools (SH-VIEW-04): the quick tool strip is shown when the active document has one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsToolStrip))]
+    private bool _isToolStripVisible = true;
+
+    /// <summary>F11 (SH-18, SH-VIEW-06): the window covers the screen; the window applies it.</summary>
+    [ObservableProperty]
+    private bool _isFullScreen;
+
+    /// <summary>Ctrl+Shift+F (SH-18, SH-VIEW-05): ribbon collapsed, left column and Output hidden; off restores them.</summary>
+    [ObservableProperty]
+    private bool _isFocusMode;
+
+    private (bool RibbonCollapsed, bool LeftColumn, bool Output)? _beforeFocusMode;
+
+    private bool _batchingSettings;
+
     [ObservableProperty]
     private PanelTabViewModel? _selectedNavTab;
 
@@ -343,11 +360,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             if (SetProperty(ref _toolStrip, value))
             {
                 OnPropertyChanged(nameof(HasToolStrip));
+                OnPropertyChanged(nameof(ShowsToolStrip));
             }
         }
     }
 
     public bool HasToolStrip => ToolStrip.Count > 0;
+
+    /// <summary>The quick tool strip is on screen: the active document has tools and View ▸ Quick tools is on.</summary>
+    public bool ShowsToolStrip => HasToolStrip && IsToolStripVisible;
 
     /// <summary>Status bar (SH-13): the drawing aids are shown while the active document's kind lists them.</summary>
     public bool ShowsGridField => _statusFields.Contains(GridField, StringComparer.OrdinalIgnoreCase);
@@ -404,6 +425,119 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// <summary>Ctrl+B (SH-08).</summary>
     [RelayCommand]
     private void ToggleLeftColumn() => IsProjectPaneVisible = !IsProjectPaneVisible;
+
+    /// <summary>Ctrl+1 / 2 / 3 (SH-08): the left column's first, second, third tab (shown if the column was collapsed).</summary>
+    [RelayCommand]
+    private void SelectNavTabAt(string position)
+    {
+        if (int.TryParse(position, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n)
+            && n >= 1 && n <= NavTabs.Count)
+        {
+            SelectNavTab(NavTabs[n - 1]);
+        }
+    }
+
+    /// <summary>Ctrl+Tab / Ctrl+Shift+Tab (SH-10): the next / previous document tab, in tab order, wrapping around.</summary>
+    public void CycleDocument(int step)
+    {
+        var tabs = _factory.DocumentTabs;
+        if (tabs.Count < 2)
+        {
+            return;
+        }
+
+        // No tab in front (or it is not in the list): forward starts at the first tab, backward at the last.
+        var index = -1;
+        for (var i = 0; i < tabs.Count; i++)
+        {
+            if (ReferenceEquals(tabs[i], _factory.FrontDocument))
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index < 0 && step < 0)
+        {
+            index = 0;
+        }
+
+        _factory.Activate(tabs[((index + step) % tabs.Count + tabs.Count) % tabs.Count]);
+    }
+
+    /// <summary>Ctrl+F4 (SH-10): closes the document tab in front.</summary>
+    [RelayCommand]
+    private void CloseFrontDocument()
+    {
+        if (_factory.FrontDocument is { CanClose: true } front)
+        {
+            _factory.CloseDockable(front);
+        }
+    }
+
+    /// <summary>View ▸ Reset layout (SH-18): the regions as SH-01 defines them - left column with Properties, Output
+    /// collapsed, ribbon expanded, quick tools shown, not in focus mode or full screen.</summary>
+    [RelayCommand]
+    private void ResetLayout() => SaveSettingsOnce(() =>
+    {
+        _beforeFocusMode = null;
+        IsFocusMode = false;
+        IsFullScreen = false;
+        IsProjectPaneVisible = true;
+        IsPropertiesPaneVisible = true;
+        IsToolStripVisible = true;
+        Output.IsOpen = false;
+        Ribbon.IsCollapsed = false;
+    });
+
+    [RelayCommand]
+    private void ToggleFocusMode() => IsFocusMode = !IsFocusMode;
+
+    [RelayCommand]
+    private void ToggleFullScreen() => IsFullScreen = !IsFullScreen;
+
+    /// <summary>Focus mode is not stored: while it is on, the settings keep the layout it will restore (so quitting in
+    /// focus mode does not start the next session with the left column and Output hidden).</summary>
+    partial void OnIsFocusModeChanged(bool value) => SaveSettingsOnce(() =>
+    {
+        if (value)
+        {
+            _beforeFocusMode = (Ribbon.IsCollapsed, IsProjectPaneVisible, Output.IsOpen);
+            Ribbon.IsCollapsed = true;
+            IsProjectPaneVisible = false;
+            Output.IsOpen = false;
+        }
+        else if (_beforeFocusMode is { } before)
+        {
+            _beforeFocusMode = null;
+            Ribbon.IsCollapsed = before.RibbonCollapsed;
+            IsProjectPaneVisible = before.LeftColumn;
+            Output.IsOpen = before.Output;
+        }
+    });
+
+    /// <summary>Runs several layout changes and writes the settings file once at the end, not once per change.</summary>
+    private void SaveSettingsOnce(Action changes)
+    {
+        var outer = !_batchingSettings;
+        _batchingSettings = true;
+        try
+        {
+            changes();
+        }
+        finally
+        {
+            if (outer)
+            {
+                _batchingSettings = false;
+            }
+        }
+
+        if (outer)
+        {
+            SaveSettings();
+        }
+    }
 
     partial void OnSelectedNavTabChanged(PanelTabViewModel? oldValue, PanelTabViewModel? newValue)
     {
@@ -1064,7 +1198,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     private void SaveSettings()
     {
-        if (_initializing)
+        if (_initializing || _batchingSettings)
         {
             return;
         }
@@ -1076,9 +1210,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         {
             Theme = Theme,
             Language = Language,
-            ShowProjectPane = IsProjectPaneVisible,
+            ShowProjectPane = _beforeFocusMode?.LeftColumn ?? IsProjectPaneVisible,
             ShowPropertiesPane = IsPropertiesPaneVisible,
-            OutputOpen = Output.IsOpen,
+            OutputOpen = _beforeFocusMode?.Output ?? Output.IsOpen,
             GridEnabled = IsGridEnabled,
             SnapEnabled = IsSnapEnabled,
             OrthoEnabled = IsOrthoEnabled,

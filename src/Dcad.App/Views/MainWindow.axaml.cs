@@ -24,6 +24,8 @@ public sealed partial class MainWindow : Window
     private BackstageViewModel? _backstage;
     private RibbonViewModel? _ribbon;
     private HelpSheetViewModel? _help;
+    private MainWindowViewModel? _shell;
+    private WindowState _beforeFullScreen = WindowState.Normal;
     private bool _altAlone;
     private bool _swallowTextInput;
     private Point _pointer;
@@ -122,6 +124,59 @@ public sealed partial class MainWindow : Window
         if (_help is not null)
         {
             _help.PropertyChanged += OnHelpChanged;
+        }
+
+        if (_shell is not null)
+        {
+            _shell.PropertyChanged -= OnShellChanged;
+        }
+
+        _shell = ViewModel;
+        if (_shell is not null)
+        {
+            _shell.PropertyChanged += OnShellChanged;
+        }
+    }
+
+    /// <summary>The window entering or leaving full screen by itself (the OS, a restore) moves the view model's flag
+    /// with it. Minimizing is not leaving: a full-screen window restored from the taskbar comes back full screen.</summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != WindowStateProperty || ViewModel is not { } shell)
+        {
+            return;
+        }
+
+        var state = change.GetNewValue<WindowState>();
+        if (state == WindowState.FullScreen && !shell.IsFullScreen)
+        {
+            var old = change.GetOldValue<WindowState>();
+            _beforeFullScreen = old == WindowState.Minimized ? WindowState.Normal : old;
+            shell.IsFullScreen = true;
+        }
+        else if (state is WindowState.Normal or WindowState.Maximized && shell.IsFullScreen)
+        {
+            shell.IsFullScreen = false;
+        }
+    }
+
+    /// <summary>F11 (SH-18): full screen and back to the state the window had before.</summary>
+    private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainWindowViewModel.IsFullScreen) || sender is not MainWindowViewModel shell)
+        {
+            return;
+        }
+
+        if (shell.IsFullScreen && WindowState != WindowState.FullScreen)
+        {
+            _beforeFullScreen = WindowState;
+            WindowState = WindowState.FullScreen;
+        }
+        else if (!shell.IsFullScreen && WindowState == WindowState.FullScreen)
+        {
+            WindowState = _beforeFullScreen;
         }
     }
 
@@ -262,6 +317,16 @@ public sealed partial class MainWindow : Window
         _swallowTextInput = false; // a KeyTip letter whose text input never arrived must not eat the next character
         if (ViewModel is { } kvm && HandleKeyTipKey(kvm, e))
         {
+            return;
+        }
+
+        // SH-10: Ctrl+Tab / Ctrl+Shift+Tab cycle the document tabs (handled here, before Tab moves the focus); not
+        // while the backstage, the palette or a Help sheet covers them.
+        if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.Control or (KeyModifiers.Control | KeyModifiers.Shift)
+            && ViewModel is { Backstage.IsOpen: false, Palette.IsOpen: false, Help.IsOpen: false } tvm)
+        {
+            tvm.CycleDocument(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : +1);
+            e.Handled = true;
             return;
         }
 
