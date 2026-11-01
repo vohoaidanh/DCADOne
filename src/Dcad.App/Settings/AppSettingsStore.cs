@@ -101,6 +101,9 @@ public sealed class AppSettingsStore
             AutosaveMinutes = settings.AutosaveMinutes is >= 0 and <= GeneralSettingsViewModel.MaxAutosaveMinutes ? settings.AutosaveMinutes : defaults.AutosaveMinutes,
             UndoLimit = settings.UndoLimit is >= 1 and <= GeneralSettingsViewModel.MaxUndoLimit ? settings.UndoLimit : defaults.UndoLimit,
             RecentProjects = settings.RecentProjects is null ? defaults.RecentProjects : [.. settings.RecentProjects.Where(p => !string.IsNullOrWhiteSpace(p))],
+            Dialogs = (settings.Dialogs ?? defaults.Dialogs)
+                .Where(d => d.Value is { Width: > 0 and < 100_000, Height: > 0 and < 100_000 })
+                .ToDictionary(d => d.Key, d => d.Value, StringComparer.Ordinal) is { Count: > 0 } dialogs ? dialogs : AppSettings.NoDialogs,
         };
     }
 

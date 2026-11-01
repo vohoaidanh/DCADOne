@@ -146,6 +146,31 @@ public sealed class NewDeviceViewModelTests
     }
 
     [Fact]
+    public void ATakenTagOrABadPinCount_IsShownWhileTyping_AndDisablesCreate()
+    {
+        // docs/ui SH-20: validation errors inline, OK disabled while invalid.
+        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id });
+        var dialog = NewDialog(store);
+        dialog.UseTemporaryDeviceCommand.Execute(null);
+
+        dialog.Tag = "e1";
+        Assert.Contains("already used", dialog.Error, StringComparison.Ordinal);
+        Assert.False(dialog.CreateCommand.CanExecute(null));
+
+        dialog.Tag = "E2";
+        Assert.Null(dialog.Error);
+        Assert.True(dialog.CreateCommand.CanExecute(null));
+
+        dialog.PinCount = 1000;
+        Assert.NotNull(dialog.Error);
+        Assert.False(dialog.CreateCommand.CanExecute(null));
+
+        dialog.PinCount = 4;
+        Assert.Null(dialog.Error);
+        Assert.True(dialog.CreateCommand.CanExecute(null));
+    }
+
+    [Fact]
     public void Create_WithATagThatDiffersOnlyInCase_IsTreatedAsTaken()
     {
         var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id });

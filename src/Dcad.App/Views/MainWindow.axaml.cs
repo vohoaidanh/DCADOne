@@ -481,7 +481,7 @@ public sealed partial class MainWindow : Window
         if (DataContext is MainWindowViewModel viewModel)
         {
             using var settings = viewModel.CreateSettingsDialog();
-            await new SettingsDialog { DataContext = settings }.ShowDialog(this);
+            await viewModel.ShowDialogAsync(new SettingsDialog { DataContext = settings });
         }
     }
 

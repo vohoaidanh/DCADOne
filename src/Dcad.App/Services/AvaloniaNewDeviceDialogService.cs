@@ -10,7 +10,8 @@ using Dcad.App.Views;
 namespace Dcad.App.Services;
 
 /// <summary>The real <see cref="INewDeviceDialogService"/>: a modal <see cref="NewDeviceDialog"/> owned by the main window.</summary>
-public sealed class AvaloniaNewDeviceDialogService : INewDeviceDialogService
+/// <param name="settingsStore">Where the dialog's size and position are remembered (SH-20); null remembers nothing.</param>
+public sealed class AvaloniaNewDeviceDialogService(Settings.AppSettingsStore? settingsStore = null) : INewDeviceDialogService
 {
     public async Task ShowAsync(NewDeviceViewModel viewModel)
     {
@@ -19,6 +20,12 @@ public sealed class AvaloniaNewDeviceDialogService : INewDeviceDialogService
             return;
         }
 
-        await new NewDeviceDialog { DataContext = viewModel }.ShowDialog(owner);
+        var dialog = new NewDeviceDialog { DataContext = viewModel };
+        if (settingsStore is not null)
+        {
+            DialogPlacement.Remember(dialog, settingsStore);
+        }
+
+        await dialog.ShowDialog(owner);
     }
 }

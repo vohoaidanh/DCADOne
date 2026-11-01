@@ -102,7 +102,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private readonly IReadOnlyList<DocumentType> _documentTypes;
 
     public MainWindowViewModel()
-        : this(new AppSettingsStore(), new AvaloniaProjectDialogService(), new AvaloniaNewDeviceDialogService(), BundledLibrary.Load())
+        : this(new AppSettingsStore(), new AvaloniaProjectDialogService(), library: BundledLibrary.Load())
     {
     }
 
@@ -114,9 +114,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IEnumerable<IDcadPlugin>? plugins = null,
         IDialogService? dialogs = null)
     {
-        _dialogs = dialogs ?? new AvaloniaDialogService();
         _settingsStore = settingsStore;
-        _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService();
+        _dialogs = dialogs ?? new AvaloniaDialogService(settingsStore);
+        _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService(settingsStore);
         Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(), settingsStore, library: library);
         Session.PropertyChanged += (_, e) =>
         {
@@ -667,6 +667,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     [RelayCommand]
     private void RunContributedCommand(string name) => CommandLine.Invoke(name);
+
+    /// <summary>Shows a dialog the window builds itself (Settings) through the shell's dialog service, so it follows the
+    /// same conventions as every other dialog (SH-20: size and position remembered).</summary>
+    public Task ShowDialogAsync(object dialog) => _dialogs.ShowAsync(dialog);
 
     /// <summary>A Settings dialog over every registered settings page (SH-21); dispose it when the dialog closes.</summary>
     public SettingsDialogViewModel CreateSettingsDialog() => new(Plugins.SettingsPages, _host, ContentOrError, CommandLine.Report);

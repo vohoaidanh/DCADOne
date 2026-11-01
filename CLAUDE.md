@@ -223,7 +223,8 @@ kind's tab title comes from `IDocumentKind.ListDocuments` and the status-bar fie
 every document change; NEXTPAGE / PREVPAGE are typed commands behind Ctrl+PgDn / PgUp),
 property editors appear under the Properties sections, File ▸ Settings (SH-21, `SettingsDialogViewModel`) lists every
 page on the left with Reset this page / Reset all (`ISettingsPage.CanReset` / `Reset`), each page created when shown, behind
-the fault barrier; `AppSettingsStore.Load` keeps every good key when one is bad, null or out of range. The ribbon (U2.5) is built
+the fault barrier; `AppSettingsStore.Load` keeps every good key when one is bad, null or out of range; resizable dialogs reopen at their
+last size and position (`Services.DialogPlacement`, `AppSettings.Dialogs`, SH-20). The ribbon (U2.5) is built
 from `IRibbonContribution`s: the Schematic module's `Ribbon.SchematicRibbon` (generated layout + item → typed command /
 state bindings) and the shell's `Ribbon.ShellRibbon` (View groups, Help tab); `RibbonValidation` runs at start-up and
 reports, never throws; `ICommandContribution.IsTransparent` commands (NEXTPAGE / PREVPAGE) run beside a waiting one.

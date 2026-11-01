@@ -32,7 +32,6 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private bool _tagEditedByUser;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     private string _tag = string.Empty;
 
     [ObservableProperty]
@@ -79,7 +78,31 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [RelayCommand]
     private void UseTemporaryDevice() => Picker.Select(BuiltInParts.GenericDevice);
 
-    private bool CanCreate() => Picker.SelectedPart is not null && !string.IsNullOrWhiteSpace(Tag);
+    private bool CanCreate() => Picker.SelectedPart is not null && !string.IsNullOrWhiteSpace(Tag) && InputError() is null;
+
+    /// <summary>What is wrong with the typed values (docs/ui SH-20: shown inline while typing, and Create stays disabled):
+    /// a tag already used, or a pin count out of range; null when they are fine.</summary>
+    private string? InputError()
+    {
+        var tag = Tag.Trim();
+        // Same rule as DocumentValidator's DEVICE_TAG_DUPLICATE (trimmed, case-insensitive), checked here to give a
+        // clearer message than the generic invariant error, and before Create rather than after.
+        if (tag.Length > 0 && _store.Current.Devices.Values.Any(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase)))
+        {
+            return string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.NewDeviceTagTaken), tag);
+        }
+
+        return NeedsPinCount && (PinCount is not { } count || count < 0 || count > MaxPinCount || count != decimal.Truncate(count))
+            ? string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.NewDevicePinCountInvalid), MaxPinCount)
+            : null;
+    }
+
+    /// <summary>Shows the typed values' problem at once and enables Create only when there is none.</summary>
+    private void Validate()
+    {
+        Error = InputError();
+        CreateCommand.NotifyCanExecuteChanged();
+    }
 
     [RelayCommand(CanExecute = nameof(CanCreate))]
     private void Create()
@@ -89,26 +112,14 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             return;
         }
 
-        var tag = Tag.Trim();
-        // Same rule as DocumentValidator's DEVICE_TAG_DUPLICATE (trimmed, case-insensitive), checked
-        // here only to give a clearer message than the generic invariant error.
-        if (_store.Current.Devices.Values.Any(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase)))
+        if (InputError() is { } invalid)
         {
-            Error = string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.NewDeviceTagTaken), tag);
+            Error = invalid; // Create is disabled meanwhile; a direct call is refused the same way
             return;
         }
 
-        var pins = 0;
-        if (NeedsPinCount)
-        {
-            if (PinCount is not { } count || count < 0 || count > MaxPinCount || count != decimal.Truncate(count))
-            {
-                Error = string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.NewDevicePinCountInvalid), MaxPinCount);
-                return;
-            }
-
-            pins = (int)count;
-        }
+        var tag = Tag.Trim();
+        var pins = NeedsPinCount && PinCount is { } count ? (int)count : 0;
 
         var device = new Device
         {
@@ -139,7 +150,11 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             // A cleared tag hands control back to the suggestion; any other edit is the user's choice.
             _tagEditedByUser = !string.IsNullOrWhiteSpace(value);
         }
+
+        Validate();
     }
+
+    partial void OnPinCountChanged(decimal? value) => Validate();
 
     private void OnPickerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -164,7 +179,6 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             }
         }
 
-        Error = null;
-        CreateCommand.NotifyCanExecuteChanged();
+        Validate();
     }
 }

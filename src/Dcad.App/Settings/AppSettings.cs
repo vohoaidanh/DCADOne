@@ -36,4 +36,13 @@ public sealed record AppSettings
 
     /// <summary>Opened project folders, most recent first, capped at <see cref="ProjectSessionViewModel.MaxRecentProjects"/>.</summary>
     public IReadOnlyList<string> RecentProjects { get; init; } = [];
+
+    /// <summary>The last size and position of each resizable dialog, by dialog type (docs/ui SH-20).</summary>
+    public IReadOnlyDictionary<string, DialogBounds> Dialogs { get; init; } = NoDialogs;
+
+    /// <summary>The one empty <see cref="Dialogs"/>, shared so default settings stay equal to each other.</summary>
+    internal static IReadOnlyDictionary<string, DialogBounds> NoDialogs { get; } = System.Collections.Immutable.ImmutableDictionary.Create<string, DialogBounds>(StringComparer.Ordinal);
 }
+
+/// <summary>A dialog's last position (screen pixels) and client size (logical pixels).</summary>
+public sealed record DialogBounds(int X, int Y, double Width, double Height);
