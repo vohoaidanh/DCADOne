@@ -4,7 +4,7 @@
 
 using Dcad.Core;
 
-namespace Dcad.App.ViewModels;
+namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>A device in the project tree.</summary>
 public sealed record DeviceItem(DeviceId Id, string Label)

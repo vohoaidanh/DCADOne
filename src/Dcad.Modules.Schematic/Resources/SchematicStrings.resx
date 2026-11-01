@@ -19,6 +19,9 @@
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Location</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Parent</value></data>
   <data name="DeviceColumnError" xml:space="preserve"><value>Error</value></data>
+  <data name="ProjectTabTitle" xml:space="preserve"><value>Project</value></data>
+  <data name="ProjectSheetsHeader" xml:space="preserve"><value>Sheets</value></data>
+  <data name="ProjectDevicesHeader" xml:space="preserve"><value>Devices</value></data>
   <data name="PageTitle" xml:space="preserve"><value>Sheet</value></data>
   <data name="StatusPage" xml:space="preserve"><value>Page {0}/{1}</value></data>
   <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: pending - switch to another sheet (tab or Ctrl+PgDn) and pick the other pin; Esc cancels.</value></data>

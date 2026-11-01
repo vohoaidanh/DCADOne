@@ -140,7 +140,7 @@ one undo step, rejected commands are reported on the command line, never thrown.
 pending off-sheet wire, NEWSHEET / NEXTPAGE / PREVPAGE, reveal and the pin picker; `Pages.PageCommands` are the drawing
 commands (scope schematic, ZOOM global); `Pages.PageContextMenu` the right-click menu (SH-28). The App's own commands
 (`Commands.CadCommands` over `IShellCommands`) are UNDO, REDO, DRC, PROPERTIES and NEWDEVICE;
-`ProjectTreeViewModel`/`Views.ProjectPaneView` list sheets (double-click opens) and devices (double-click places). Commands: SELECT, WIRE, OFFSHEET/O (ends the drawn wire off-sheet at
+the Schematic module's Project tab (`Navigation.ProjectTab`, an `INavigationTabContribution` the workspace lists; `ProjectTabViewModel`/`ProjectTabView`, over `IUiHost`) lists sheets (double-click opens) and devices (double-click places). Commands: SELECT, WIRE, OFFSHEET/O (ends the drawn wire off-sheet at
 the pointer, other end typed as TAG.PORT.PIN), PD (`PD K1 coil` picks a symbol), MOVE, ROTATE, MIRROR
 (`Core.Commands.Sheets.MirrorSymbols`), DELETE (asks whether to delete the devices too), SPLICE/SP
 (`Pages.InsertSpliceTool`: splits a wire drawn once on this sheet, one `Transaction`), LABEL, TEXT, ZOOM E;

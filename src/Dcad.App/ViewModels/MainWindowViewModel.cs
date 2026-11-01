@@ -150,13 +150,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
         _host = new UiHost(Session, Selection, CommandLine, this);
-        // The Project tab opens and places through the Schematic module's pages until it becomes the module's navigation
-        // tab (U2.5 slice d).
-        ProjectTree = new ProjectTreeViewModel(
-            Session,
-            id => _host.OpenView(PageDocumentKind.KindId, SchematicPages.KeyOf(id)),
-            id => SchematicPages.For(_host).PlaceDevice(id),
-            Selection);
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
@@ -173,9 +166,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         // (Left / Right placement) or Output tabs (Bottom).
         PanelTabViewModel PluginTab(Dcad.Sdk.Ui.IPanelContribution p) =>
             new(DcadDockFactory.PanelPrefix + p.Id, p.Title, "widgets", () => ContentOrError(p.Title, () => p.CreateContent(_host)));
+        // The active workspace's navigation tabs (REP-14, in its order; the content is created when first shown, behind
+        // the contribution fault barrier), then the other tabs of that workspace or of every workspace by Order (a plugin
+        // cannot add to a module's list), then the tabs of later steps, then plugin panels.
+        var workspaceTabs = Plugins.Workspaces.FirstOrDefault(w => string.Equals(w.Id, ActiveWorkspace, StringComparison.OrdinalIgnoreCase))?.NavigationTabs ?? [];
+        var navigation = Plugins.NavigationTabs.ToDictionary(n => n.Id, StringComparer.Ordinal);
+        PanelTabViewModel NavigationTab(INavigationTabContribution n) =>
+            new(n.Id, n.Title, n.Icon, () => ContentOrError(n.Title, () => n.CreateContent(_host)));
         NavTabs =
         [
-            new PanelTabViewModel("project", Strings.NavTabProject, "folder_open", ProjectTree),
+            .. workspaceTabs.Select(id => navigation[id]).Select(NavigationTab),
+            .. Plugins.NavigationTabs
+                .Where(n => !workspaceTabs.Contains(n.Id)
+                    && (n.Workspace == UiScopes.AllWorkspaces || string.Equals(n.Workspace, ActiveWorkspace, StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(n => n.Order)
+                .Select(NavigationTab),
             new PanelTabViewModel("design", Strings.NavTabDesign, "account_tree",
                 new PlaceholderViewModel(Strings.NavTabDesign, Strings.PlaceholderLater.Replace("{0}", "U3.9", StringComparison.Ordinal))),
             new PanelTabViewModel("parts", Strings.NavTabParts, "local_library",
@@ -520,8 +525,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>The host the shell hands its modules and plugins (<see cref="IUiHost"/>).</summary>
     public IUiHost Host => _host;
-
-    public ProjectTreeViewModel ProjectTree { get; }
 
     public PropertiesViewModel Properties { get; }
 

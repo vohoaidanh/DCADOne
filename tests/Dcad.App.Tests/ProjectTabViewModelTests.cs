@@ -10,11 +10,13 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Navigation;
 
 namespace Dcad.App.Tests;
 
-/// <summary>M5-T7: the Project panel lists sheets and devices and hands open/place requests to the shell.</summary>
-public sealed class ProjectTreeViewModelTests
+/// <summary>M5-T7 / U2.5: the Schematic module's Project tab lists sheets and devices and hands open / place requests
+/// on.</summary>
+public sealed class ProjectTabViewModelTests
 {
     private sealed class FakeProjectDialogService : IProjectDialogService
     {
@@ -38,7 +40,7 @@ public sealed class ProjectTreeViewModelTests
     public void ListsSheetsByNumber_AndDevicesByTag_AndFollowsTheDocument()
     {
         var session = NewSession(out var store);
-        var tree = new ProjectTreeViewModel(session, _ => { }, _ => { });
+        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { }, _ => { });
         Assert.Empty(tree.Sheets);
 
         store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 2, Title = "Lamps", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
@@ -57,7 +59,7 @@ public sealed class ProjectTreeViewModelTests
         var k1 = DeviceId.New();
         store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }));
         store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }));
-        var tree = new ProjectTreeViewModel(session, _ => { }, _ => { });
+        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { }, _ => { });
         var changes = 0;
         tree.Devices.CollectionChanged += (_, _) => changes++;
 
@@ -78,7 +80,7 @@ public sealed class ProjectTreeViewModelTests
         store.Execute(new AddDevice(new Device { Id = deviceId, Tag = "E1", PartId = TestParts.Lamp.Id }));
         SheetId? opened = null;
         DeviceId? placed = null;
-        var tree = new ProjectTreeViewModel(session, id => opened = id, id => placed = id);
+        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), id => opened = id, id => placed = id);
 
         tree.OpenSheetCommand.Execute(tree.Sheets.Single());
         tree.PlaceDeviceCommand.Execute(tree.Devices.Single());

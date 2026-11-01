@@ -46,6 +46,13 @@ public static class SchematicStrings
 
     public static string DeviceColumnError => Get(nameof(DeviceColumnError));
 
+    /// <summary>The Project tab of the left column (SC-NAV-01): its title and list headers.</summary>
+    public static string ProjectTabTitle => Get(nameof(ProjectTabTitle));
+
+    public static string ProjectSheetsHeader => Get(nameof(ProjectSheetsHeader));
+
+    public static string ProjectDevicesHeader => Get(nameof(ProjectDevicesHeader));
+
     /// <summary>Schematic pages (SC-DOC-01): tab, status bar, cross-sheet wiring, pin picker, context menu (SH-28).</summary>
     public static string PageTitle => Get(nameof(PageTitle));
 

@@ -41,9 +41,6 @@
   </Window.KeyBindings>
 
   <Window.DataTemplates>
-    <DataTemplate DataType="vm:ProjectTreeViewModel">
-      <v:ProjectPaneView />
-    </DataTemplate>
     <DataTemplate DataType="vm:CommandLineViewModel">
       <v:CommandPaneView />
     </DataTemplate>

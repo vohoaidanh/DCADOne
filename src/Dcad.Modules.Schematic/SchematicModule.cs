@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Modules.Schematic.Ribbon;
 using Dcad.Modules.Schematic.Wires;
@@ -32,6 +33,7 @@ public sealed class SchematicModule : IDcadPlugin
         registry.DocumentKinds.Add(new DevicesDocumentKind());
         registry.DocumentKinds.Add(new WiresDocumentKind());
         registry.Ribbons.Add(new SchematicRibbon());
+        registry.NavigationTabs.Add(new ProjectTab());
         foreach (var command in PageCommands.All())
         {
             registry.Commands.Add(command);
@@ -48,10 +50,9 @@ public sealed class SchematicModule : IDcadPlugin
 
         public int Order => 0;
 
-        // The navigation tabs move into the module in U2.5 slice d.
         public IReadOnlyList<string> DocumentKinds => [PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId];
 
-        public IReadOnlyList<string> NavigationTabs => [];
+        public IReadOnlyList<string> NavigationTabs => [ProjectTab.TabId];
 
         public double NavigationShare => 0.6;
     }

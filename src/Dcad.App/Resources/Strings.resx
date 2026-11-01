@@ -41,8 +41,6 @@
   <data name="DocumentWelcomeBody" xml:space="preserve"><value>Open or create a project to get started (not implemented yet).</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Ready</value></data>
   <data name="StatusSaving" xml:space="preserve"><value>Saving...</value></data>
-  <data name="ProjectSheetsHeader" xml:space="preserve"><value>Sheets</value></data>
-  <data name="ProjectDevicesHeader" xml:space="preserve"><value>Devices</value></data>
   <data name="MenuInsert" xml:space="preserve"><value>_Insert</value></data>
   <data name="MenuInsertSheet" xml:space="preserve"><value>_Sheet</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>GRID</value></data>
@@ -149,7 +147,6 @@
   <data name="MenuViewViews" xml:space="preserve"><value>Views</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Tools</value></data>
   <data name="RibbonNotAvailableYet" xml:space="preserve"><value>Not available yet (plan step {0})</value></data>
-  <data name="NavTabProject" xml:space="preserve"><value>Project</value></data>
   <data name="NavTabDesign" xml:space="preserve"><value>Design</value></data>
   <data name="NavTabParts" xml:space="preserve"><value>Parts</value></data>
   <data name="NavFilter" xml:space="preserve"><value>Filter…</value></data>

@@ -92,10 +92,6 @@ public static class Strings
 
     public static string StatusSaving => Get(nameof(StatusSaving));
 
-    public static string ProjectSheetsHeader => Get(nameof(ProjectSheetsHeader));
-
-    public static string ProjectDevicesHeader => Get(nameof(ProjectDevicesHeader));
-
     public static string MenuInsert => Get(nameof(MenuInsert));
 
     public static string MenuInsertSheet => Get(nameof(MenuInsertSheet));
@@ -284,8 +280,6 @@ public static class Strings
         Resources.GetString("PartCategory" + category, CultureInfo.CurrentUICulture) ?? category.ToString();
 
     /// <summary>Left column navigation tab (SH-08).</summary>
-    public static string NavTabProject => Get(nameof(NavTabProject));
-
     public static string NavTabDesign => Get(nameof(NavTabDesign));
 
     public static string NavTabParts => Get(nameof(NavTabParts));

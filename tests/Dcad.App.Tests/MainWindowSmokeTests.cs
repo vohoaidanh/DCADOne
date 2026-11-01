@@ -86,7 +86,7 @@ public sealed class MainWindowSmokeTests
 
             // docs/ui shell regions around the documents: left column (navigation + Properties) and Output.
             var visuals = window.GetVisualDescendants().ToList();
-            Assert.Single(visuals.OfType<ProjectPaneView>());
+            Assert.Single(visuals.OfType<Dcad.Modules.Schematic.Navigation.ProjectTabView>()); // the Schematic workspace's first navigation tab
             Assert.Single(visuals.OfType<PropertiesPaneView>());
             Assert.Single(visuals.OfType<OutputView>());
         }

@@ -4,27 +4,26 @@
 
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Ui;
 
-namespace Dcad.App.ViewModels;
+namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>
-/// The Project panel (M5-T7): the open project's sheets (by number) and devices (by tag), kept in step
-/// with the document. Opening a sheet and placing a device are delegated to the shell, which owns the
-/// sheet tabs and the active sheet. Picking a sheet or a device here is published to the shared
-/// <see cref="SelectionModel"/> (M5-T9), and a single device or sheet selected elsewhere is shown here.
+/// The Project tab of the Schematic workspace (M5-T7, SC-NAV-01): the open project's sheets (by number) and devices (by
+/// tag), kept in step with the document. Double-clicking a sheet opens its page, a device arms PLACEDEVICE on the
+/// active page (<see cref="SchematicPages"/>). Picking a sheet or a device here is published to the shared selection
+/// (M5-T9), and a single device or sheet selected elsewhere is shown here. Everything goes through <see cref="IUiHost"/>.
 /// </summary>
-public sealed partial class ProjectTreeViewModel : ObservableObject
+public sealed partial class ProjectTabViewModel : ObservableObject
 {
-    private readonly ProjectSessionViewModel _session;
+    private readonly IUiHost _host;
     private readonly Action<SheetId> _openSheet;
     private readonly Action<DeviceId> _placeDevice;
-    private readonly SelectionModel? _selection;
     private DocumentStore? _attachedStore;
     private bool _mirroring;
 
@@ -34,25 +33,24 @@ public sealed partial class ProjectTreeViewModel : ObservableObject
     [ObservableProperty]
     private DeviceItem? _selectedDevice;
 
-    public ProjectTreeViewModel(ProjectSessionViewModel session, Action<SheetId> openSheet, Action<DeviceId> placeDevice, SelectionModel? selection = null)
+    /// <param name="host">The host whose project and selection the tab shows.</param>
+    /// <param name="openSheet">Opens a page (default: the module's pages).</param>
+    /// <param name="placeDevice">Arms PLACEDEVICE for a device (default: on the module's active page).</param>
+    public ProjectTabViewModel(IUiHost host, Action<SheetId>? openSheet = null, Action<DeviceId>? placeDevice = null)
     {
-        ArgumentNullException.ThrowIfNull(session);
-        _session = session;
-        _openSheet = openSheet;
-        _placeDevice = placeDevice;
-        _selection = selection;
-        _session.PropertyChanged += OnSessionPropertyChanged;
-        Attach(_session.Store);
-        if (_selection is not null)
+        ArgumentNullException.ThrowIfNull(host);
+        _host = host;
+        _openSheet = openSheet ?? (id => SchematicPages.For(host).Open(id));
+        _placeDevice = placeDevice ?? (id => SchematicPages.For(host).PlaceDevice(id));
+        host.StoreChanged += (_, _) => Attach(host.Store);
+        Attach(host.Store);
+        host.Selection.Changed += (_, _) =>
         {
-            _selection.Changed += (_, e) =>
+            if (!ReferenceEquals(host.Selection.ChangeOrigin, this))
             {
-                if (!ReferenceEquals(e.Origin, this))
-                {
-                    Mirror(e.Selection);
-                }
-            };
-        }
+                Mirror(host.Selection.Devices, host.Selection.Sheet);
+            }
+        };
     }
 
     partial void OnSelectedSheetChanged(SheetItem? value)
@@ -62,8 +60,8 @@ public sealed partial class ProjectTreeViewModel : ObservableObject
             return;
         }
 
-        Mirror(SelectionSet.Empty with { Sheet = value.Id });
-        _selection?.Select(new SelectionSet { Sheet = value.Id }, origin: this);
+        Mirror(ImmutableHashSet<DeviceId>.Empty, value.Id);
+        _host.Selection.SelectEntities(new SelectionTarget { Sheet = value.Id }, origin: this);
     }
 
     partial void OnSelectedDeviceChanged(DeviceItem? value)
@@ -73,18 +71,18 @@ public sealed partial class ProjectTreeViewModel : ObservableObject
             return;
         }
 
-        Mirror(new SelectionSet { Devices = [value.Id] });
-        _selection?.Select(new SelectionSet { Devices = ImmutableHashSet.Create(value.Id) }, origin: this);
+        Mirror(ImmutableHashSet.Create(value.Id), null);
+        _host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(value.Id) }, origin: this);
     }
 
-    /// <summary>Shows <paramref name="selection"/> in the two lists: its only device, and its sheet when no device is picked.</summary>
-    private void Mirror(SelectionSet selection)
+    /// <summary>Shows a selection in the two lists: its only device, and its sheet when no device is picked.</summary>
+    private void Mirror(IReadOnlySet<DeviceId> devices, SheetId? sheet)
     {
         _mirroring = true;
         try
         {
-            SelectedDevice = selection.Devices.Count == 1 ? Devices.FirstOrDefault(d => d.Id == selection.Devices.First()) : null;
-            SelectedSheet = selection.Devices.IsEmpty && selection.Sheet is { } sheet ? Sheets.FirstOrDefault(s => s.Id == sheet) : null;
+            SelectedDevice = devices.Count == 1 ? Devices.FirstOrDefault(d => d.Id == devices.First()) : null;
+            SelectedSheet = devices.Count == 0 && sheet is { } page ? Sheets.FirstOrDefault(s => s.Id == page) : null;
         }
         finally
         {
@@ -111,14 +109,6 @@ public sealed partial class ProjectTreeViewModel : ObservableObject
         if (device is not null)
         {
             _placeDevice(device.Id);
-        }
-    }
-
-    private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
-        {
-            Attach(_session.Store);
         }
     }
 
@@ -175,10 +165,7 @@ public sealed partial class ProjectTreeViewModel : ObservableObject
         }
 
         // Replacing the items drops the list boxes' selection; show the shared one again.
-        if (_selection is not null)
-        {
-            Mirror(_selection.Current);
-        }
+        Mirror(_host.Selection.Devices, _host.Selection.Sheet);
     }
 
     private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)

@@ -164,7 +164,7 @@ public sealed class MainWindowViewModelTests
         Assert.Same(parts, viewModel.SelectedNavTab);
         Assert.Single(viewModel.NavTabs, t => t.IsSelected);
         Assert.True(viewModel.IsProjectPaneVisible);
-        Assert.Equal(["project", "design", "parts"], viewModel.NavTabs.Select(t => t.Id));
+        Assert.Equal(["schematic.project", "design", "parts"], viewModel.NavTabs.Select(t => t.Id)); // the module's tab first
     }
 
     [Fact]

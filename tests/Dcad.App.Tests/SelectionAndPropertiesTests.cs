@@ -15,6 +15,7 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
@@ -42,7 +43,7 @@ public sealed class SelectionAndPropertiesTests
 
         public required SelectionModel Selection { get; init; }
 
-        public required ProjectTreeViewModel Tree { get; init; }
+        public required ProjectTabViewModel Tree { get; init; }
 
         public required DeviceGridViewModel Grid { get; init; }
 
@@ -113,7 +114,7 @@ public sealed class SelectionAndPropertiesTests
             WireDefaults = wireDefaults,
             Store = store,
             Selection = selection,
-            Tree = new ProjectTreeViewModel(session, _ => { }, _ => { }, selection),
+            Tree = new ProjectTabViewModel(host, _ => { }, _ => { }),
             Grid = new DeviceGridViewModel(host),
             Properties = new PropertiesViewModel(session, selection, wireDefaults),
             Editor1 = new SheetEditorViewModel(store, sheet1, new WireDefaults(), host.Selection),

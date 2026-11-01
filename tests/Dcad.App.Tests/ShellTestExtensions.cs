@@ -9,6 +9,7 @@ using Dcad.App.ViewModels;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 using Dock.Model.Core;
@@ -39,6 +40,11 @@ internal static class ShellTestExtensions
             shell.Selection.Select(selection, origin: null);
             return shell.Host.RevealSelection() ? SchematicPages.For(shell.Host).Active : null;
         }
+
+        /// <summary>The Schematic module's Project tab of the left column (U2.5 slice d), created on first read.</summary>
+        public ProjectTabViewModel ProjectTab =>
+            Assert.IsType<ProjectTabViewModel>(Assert.IsAssignableFrom<StyledElement>(
+                shell.NavTabs.Single(t => t.Id == Dcad.Modules.Schematic.Navigation.ProjectTab.TabId).Content).DataContext);
 
         public IReadOnlyList<PageMenuEntry> CanvasMenuEntries() => PageContextMenu.Entries(shell.Host, SchematicPages.For(shell.Host).Active);
     }

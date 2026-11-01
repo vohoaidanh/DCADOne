@@ -14,8 +14,10 @@ using Dcad.App.Views;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Modules.Schematic.Wires;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Plugins;
@@ -177,6 +179,77 @@ public sealed class SamplePluginTests
 
         Assert.Contains("panel exploded", placeholder.Text, StringComparison.Ordinal);
         Assert.Contains(shell.CommandLine.History, h => h.Contains("panel exploded", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void APluginNavigationTabForEveryWorkspace_FollowsTheWorkspacesOwnTabs_AndItsFailureStaysInIt()
+    {
+        var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json"));
+        var shell = new MainWindowViewModel(settings, plugins: [new NavigationPlugin()]);
+
+        // A plugin cannot add to the Schematic workspace's own list; its Schematic-only tab still shows, by Order.
+        Assert.Equal(["schematic.project", "test.nav", "test.nav.schematic"], shell.NavTabs.Take(3).Select(t => t.Id));
+        var placeholder = Assert.IsType<PlaceholderViewModel>(shell.NavTabs[1].Content);
+        Assert.Contains("tab exploded", placeholder.Text, StringComparison.Ordinal);
+        Assert.Equal("Schematic only", Assert.IsType<TextBlock>(shell.NavTabs[2].Content).Text);
+    }
+
+    [AvaloniaFact]
+    public void TheProjectTab_OpensAPage_AndArmsPlaceDevice_ThroughTheSchematicPages()
+    {
+        var (shell, e1) = NewShell();
+        var sheet = SheetId.New();
+        Assert.True(shell.Session.Store!.Execute(
+            new AddSheet(new Sheet { Id = sheet, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        var tab = shell.ProjectTab;
+
+        tab.OpenSheetCommand.Execute(tab.Sheets.Single());
+        tab.PlaceDeviceCommand.Execute(tab.Devices.Single(d => d.Id == e1));
+
+        var page = Assert.IsType<SheetEditorViewModel>(shell.ActiveSheet);
+        Assert.Equal(sheet, page.SheetId);
+        Assert.Equal("PLACEDEVICE", page.ActiveToolName);
+    }
+
+    private sealed class NavigationPlugin : IDcadPlugin
+    {
+        public string Id => "test.nav";
+
+        public void Register(IPluginRegistry registry)
+        {
+            registry.NavigationTabs.Add(new SchematicOnlyTab());
+            registry.NavigationTabs.Add(new BrokenTab());
+        }
+
+        private sealed class SchematicOnlyTab : INavigationTabContribution
+        {
+            public string Id => "test.nav.schematic";
+
+            public string Workspace => Dcad.Modules.Schematic.SchematicModule.WorkspaceId;
+
+            public string Title => "Schematic only";
+
+            public string Icon => "widgets";
+
+            public int Order => 1;
+
+            public object CreateContent(IUiHost host) => new TextBlock { Text = "Schematic only" };
+        }
+
+        private sealed class BrokenTab : INavigationTabContribution
+        {
+            public string Id => "test.nav";
+
+            public string Workspace => UiScopes.AllWorkspaces;
+
+            public string Title => "Nav";
+
+            public string Icon => "widgets";
+
+            public int Order => 0;
+
+            public object CreateContent(IUiHost host) => throw new InvalidOperationException("tab exploded");
+        }
     }
 
     private sealed class BrokenPanel : IPanelContribution
@@ -447,7 +520,7 @@ public sealed class SamplePluginTests
         Assert.Equal(["General", "Hello"], shell.CreateSettingsPages().Select(p => p.Title));
 
         Assert.Empty(shell.Properties.Editors);
-        shell.ProjectTree.SelectedDevice = shell.ProjectTree.Devices.Single(d => d.Id == e1);
+        shell.ProjectTab.SelectedDevice = shell.ProjectTab.Devices.Single(d => d.Id == e1);
         var editor = Assert.Single(shell.Properties.Editors);
         Assert.Equal("Hello editor", editor.Title);
         Assert.Equal("E1", Assert.IsType<TextBlock>(editor.Content).Text);

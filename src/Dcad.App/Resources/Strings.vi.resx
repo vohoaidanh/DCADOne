@@ -41,8 +41,6 @@
   <data name="DocumentWelcomeBody" xml:space="preserve"><value>Mở hoặc tạo dự án để bắt đầu (chưa triển khai).</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Sẵn sàng</value></data>
   <data name="StatusSaving" xml:space="preserve"><value>Đang lưu...</value></data>
-  <data name="ProjectSheetsHeader" xml:space="preserve"><value>Bản vẽ</value></data>
-  <data name="ProjectDevicesHeader" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="MenuInsert" xml:space="preserve"><value>_Chèn</value></data>
   <data name="MenuInsertSheet" xml:space="preserve"><value>_Bản vẽ</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>LƯỚI</value></data>
@@ -149,7 +147,6 @@
   <data name="MenuViewViews" xml:space="preserve"><value>Khung xem</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Công cụ</value></data>
   <data name="RibbonNotAvailableYet" xml:space="preserve"><value>Chưa có (bước {0} của kế hoạch)</value></data>
-  <data name="NavTabProject" xml:space="preserve"><value>Dự án</value></data>
   <data name="NavTabDesign" xml:space="preserve"><value>Thiết kế</value></data>
   <data name="NavTabParts" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="NavFilter" xml:space="preserve"><value>Lọc…</value></data>

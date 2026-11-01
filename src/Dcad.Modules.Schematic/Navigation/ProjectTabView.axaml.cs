@@ -3,19 +3,18 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Avalonia.Controls;
-using Dcad.App.ViewModels;
 
-namespace Dcad.App.Views;
+namespace Dcad.Modules.Schematic.Navigation;
 
-/// <summary>The Project panel: double-click a sheet to open it, a device to place one of its symbols on the active sheet.</summary>
-public sealed partial class ProjectPaneView : UserControl
+/// <summary>The Project tab: double-click a sheet to open it, a device to place one of its symbols on the active sheet.</summary>
+public sealed partial class ProjectTabView : UserControl
 {
-    public ProjectPaneView()
+    public ProjectTabView()
     {
         InitializeComponent();
         SheetList.DoubleTapped += (_, _) => Tree?.OpenSheetCommand.Execute(SheetList.SelectedItem as SheetItem);
         DeviceList.DoubleTapped += (_, _) => Tree?.PlaceDeviceCommand.Execute(DeviceList.SelectedItem as DeviceItem);
     }
 
-    private ProjectTreeViewModel? Tree => DataContext as ProjectTreeViewModel;
+    private ProjectTabViewModel? Tree => DataContext as ProjectTabViewModel;
 }
