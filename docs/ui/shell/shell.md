@@ -305,7 +305,8 @@ another workspace (palette, typed alias) switches workspace first.
 
 ### SH-26 Plugin contributions placement
 **Step U2.5.** Old `IPanelContribution` placements map: Left / Right → a left-column tab; Bottom → an Output
-tab. `IViewContribution` views open as documents. Plugin ribbon groups appear in their declared tab after the
+tab. A plugin's own documents are `IDocumentKind`s (the M5 `IViewContribution` merged into it); one of every
+workspace (`"*"`) needs no workspace to list it and opens from View ▸ Views and the palette. Plugin ribbon groups appear in their declared tab after the
 built-in groups. `SamplePluginTests` covers each.
 
 ### SH-27 Responsive behaviour

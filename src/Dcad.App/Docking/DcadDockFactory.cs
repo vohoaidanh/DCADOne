@@ -15,7 +15,7 @@ namespace Dcad.App.Docking;
 
 /// <summary>
 /// The document area of the main window (SH-10): one tab strip of documents - sheets, the Devices grid, any
-/// registered view - added with <see cref="AddViewDocument"/>. The left column, Output panel, tool strip and
+/// document kind's tab - added with <see cref="AddViewDocument"/>. The left column, Output panel, tool strip and
 /// status bar are fixed shell regions (docs/ui/shell, D-09 / SH-12), not dock panes.
 /// </summary>
 internal sealed class DcadDockFactory : Factory
@@ -36,7 +36,7 @@ internal sealed class DcadDockFactory : Factory
     /// </summary>
     public ControlRecycling ControlRecycling { get; } = new();
 
-    /// <summary>Adds a document tab whose content is created on first show (a registered view, M5-T13) and, unless told
+    /// <summary>Adds a document tab whose content is created on first show (a document kind's, or the Welcome page) and, unless told
     /// otherwise, activates it. The content is created once per open tab (the Sdk contract), however often Dock asks.
     /// The title follows the content's own <see cref="IDocumentTitle"/> once it exists. Content that is not a control (a
     /// view model, or the error placeholder of content that failed to build) is shown through the app's data templates

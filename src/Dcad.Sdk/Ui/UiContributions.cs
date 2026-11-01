@@ -43,25 +43,6 @@ public interface ICommandContribution
     ICommandSession CreateSession(IUiHost host) => new PromptedCommandSession(this, host);
 }
 
-/// <summary>A document type shown as a tab (sheet, devices grid, wire list, a plugin's diagram...).</summary>
-public interface IViewContribution
-{
-    string Id { get; }
-
-    string Title { get; }
-
-    /// <summary>Single-instance views open from the View menu and take a null key; per-item views (one tab per sheet) are opened by the host with the item's key.</summary>
-    bool IsPerItem { get; }
-
-    /// <summary>Opened when the app starts (e.g. the Devices grid).</summary>
-    bool OpenOnStart { get; }
-
-    /// <summary>Creates the tab's content once per open tab. Content that is <see cref="IDisposable"/> is disposed when
-    /// its tab closes - release subscriptions to the host or the document store there; its data context is not
-    /// disposed, so a view given a view model of its own disposes it in its own <c>Dispose</c>.</summary>
-    object CreateContent(IUiHost host, string? key);
-}
-
 public enum PanelPlacement
 {
     Left,

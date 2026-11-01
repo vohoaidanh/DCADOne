@@ -41,7 +41,7 @@ public sealed class SamplePluginTests
             registry.Commands.Add(new HelloCommand());
             registry.Commands.Add(new GreetCommand());
             registry.Commands.Add(new CrashCommand());
-            registry.Views.Add(new HelloView());
+            registry.DocumentKinds.Add(new HelloView());
             registry.Panels.Add(new HelloPanel());
             registry.SettingsPages.Add(new HelloSettings());
             registry.PropertyEditors.Add(new HelloEditor());
@@ -122,8 +122,10 @@ public sealed class SamplePluginTests
         }
     }
 
-    private sealed class HelloView : IViewContribution
+    private sealed class HelloView : IDocumentKind
     {
+        public string Workspace => UiScopes.AllWorkspaces;
+
         public string Id => "test.hello-view";
 
         public string Title => "Hello view";
@@ -502,6 +504,70 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
+    public void ABottomPanel_BecomesAnOutputTab_AfterTheBuiltInOnes()
+    {
+        // docs/ui SH-26: Bottom → an Output tab, not a left-column tab.
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new PanelPlugin(new BottomPanel())]);
+
+        Assert.Equal([OutputViewModel.OutputTabId, OutputViewModel.DrcTabId], shell.Output.Tabs.Take(2).Select(t => t.Id));
+        Assert.Equal("Panel:test.bottom-panel", shell.Output.Tabs[^1].Id);
+        Assert.DoesNotContain(shell.NavTabs, t => t.Id == "Panel:test.bottom-panel");
+        Assert.Equal("Bottom content", Assert.IsType<TextBlock>(shell.Output.Tabs[^1].Content).Text);
+    }
+
+    [AvaloniaFact]
+    public void APluginsRibbonGroup_AppearsInItsDeclaredTab_AfterTheBuiltInGroups()
+    {
+        // docs/ui SH-26: plugin ribbon groups appear in their declared tab after the built-in groups.
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new RibbonPlugin()]);
+
+        var home = shell.Ribbon.Tabs.Single(t => t.Id == "home");
+        Assert.Equal("Plugin group", home.Groups[^1].Label);
+        Assert.True(home.Groups.Count > 1);
+        var item = Assert.Single(home.Groups[^1].Items);
+        Assert.Equal("Plugin zoom", item.Label);
+        Assert.True(item.IsAvailable); // bound to a typed command, like a built-in item
+        Assert.DoesNotContain(shell.CommandLine.History, line => line.Contains("Ribbon", StringComparison.Ordinal)); // validation found nothing
+    }
+
+    private sealed class BottomPanel : IPanelContribution
+    {
+        public string Id => "test.bottom-panel";
+
+        public string Title => "Bottom";
+
+        public PanelPlacement Placement => PanelPlacement.Bottom;
+
+        public object CreateContent(IUiHost host) => new TextBlock { Text = "Bottom content" };
+    }
+
+    private sealed class RibbonPlugin : IDcadPlugin
+    {
+        public string Id => "test.ribbon";
+
+        public void Register(IPluginRegistry registry) => registry.Ribbons.Add(new Contribution());
+
+        private sealed class Contribution : IRibbonContribution
+        {
+            public IReadOnlyList<RibbonTabSpec> Tabs => [];
+
+            public IReadOnlyList<RibbonGroupAddition> GroupAdditions =>
+                [new("home", new RibbonGroupSpec("test.ribbon.group", "TEST_GROUP", 0, [new RibbonItemSpec("TEST-RIBBON-01", "ZOOM E", "widgets", RibbonItemKind.Small, "TEST_ITEM")]))];
+
+            public string? Label(string labelKey, System.Globalization.CultureInfo culture) => labelKey switch
+            {
+                "TEST_GROUP" => culture.TwoLetterISOLanguageName == "vi" ? "Nhóm plugin" : "Plugin group",
+                "TEST_ITEM" => culture.TwoLetterISOLanguageName == "vi" ? "Thu phóng plugin" : "Plugin zoom",
+                _ => null,
+            };
+        }
+    }
+
+    [AvaloniaFact]
     public void ThePluginsPanel_BecomesALeftColumnTab()
     {
         // docs/ui SH-26: a Left / Right panel is a navigation tab of the left column; Bottom is an Output tab.
@@ -530,16 +596,17 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
-    public void TheBuiltInViews_AndBasicDrc_RegisterThroughTheSameInterfaces()
+    public void TheBuiltInDocuments_AndBasicDrc_RegisterThroughTheSameInterfaces()
     {
         var (shell, _) = NewShell();
 
-        Assert.Equal(
-            ["test.hello-view"],
-            shell.Plugins.Views.Select(v => v.Id)); // the pages are the Schematic module's document kind now
+        // One contract for every document tab (SH-26): the plugin's own view is a document kind of every workspace.
+        Assert.Equal(["test.hello-view"], shell.Plugins.DocumentKinds.Where(k => k.Workspace == UiScopes.AllWorkspaces).Select(k => k.Id));
         Assert.Equal(BasicDrcRules.All.Count, shell.Plugins.DrcRules.Count);
         Assert.IsType<DeviceGridView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + DevicesDocumentKind.KindId))); // open on start
-        Assert.Equal([Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId], shell.Plugins.DocumentKinds.Select(k => k.Id)); // moved to the Schematic module (U2.5)
+        Assert.Equal(
+            [Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId],
+            shell.Plugins.DocumentKinds.Where(k => k.Workspace == Dcad.Modules.Schematic.SchematicModule.WorkspaceId).Select(k => k.Id)); // the Schematic module's (U2.5)
         shell.OpenView(WiresDocumentKind.KindId);
         Assert.IsType<WireListView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + WiresDocumentKind.KindId)));
     }
@@ -614,7 +681,7 @@ public sealed class SamplePluginTests
         }
     }
 
-    private sealed class ViewsPlugin(params IViewContribution[] views) : IDcadPlugin
+    private sealed class ViewsPlugin(params IDocumentKind[] views) : IDcadPlugin
     {
         public string Id => "test.views";
 
@@ -622,14 +689,16 @@ public sealed class SamplePluginTests
         {
             foreach (var view in views)
             {
-                registry.Views.Add(view);
+                registry.DocumentKinds.Add(view);
             }
         }
     }
 
     /// <summary>A view whose content is whatever <paramref name="create"/> gives: a failure, or a plain view model.</summary>
-    private sealed class ObjectView(string id, Func<object> create) : IViewContribution
+    private sealed class ObjectView(string id, Func<object> create) : IDocumentKind
     {
+        public string Workspace => UiScopes.AllWorkspaces;
+
         public string Id => id;
 
         public string Title => id;
@@ -776,15 +845,17 @@ public sealed class SamplePluginTests
         }
     }
 
-    private sealed class ViewPlugin(IViewContribution view) : IDcadPlugin
+    private sealed class ViewPlugin(IDocumentKind view) : IDcadPlugin
     {
         public string Id => "test.view";
 
-        public void Register(IPluginRegistry registry) => registry.Views.Add(view);
+        public void Register(IPluginRegistry registry) => registry.DocumentKinds.Add(view);
     }
 
-    private sealed class CountingView : IViewContribution
+    private sealed class CountingView : IDocumentKind
     {
+        public string Workspace => UiScopes.AllWorkspaces;
+
         public int Created { get; private set; }
 
         public DisposableContent? LastContent { get; private set; }
@@ -817,8 +888,10 @@ public sealed class SamplePluginTests
         }
     }
 
-    private sealed class LateTitleView : IViewContribution
+    private sealed class LateTitleView : IDocumentKind
     {
+        public string Workspace => UiScopes.AllWorkspaces;
+
         public string Id => "test.late-title";
 
         public string Title => "Late view";
@@ -835,8 +908,10 @@ public sealed class SamplePluginTests
         public bool IsShown { get; set; } = true;
     }
 
-    private sealed class ProbeView : IViewContribution
+    private sealed class ProbeView : IDocumentKind
     {
+        public string Workspace => UiScopes.AllWorkspaces;
+
         public VisibilityProbe Probe { get; } = new();
 
         public TextBlock? Content { get; private set; }

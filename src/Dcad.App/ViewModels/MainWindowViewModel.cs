@@ -205,16 +205,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         var layout = _factory.CreateLayout();
         _factory.InitLayout(layout);
         Layout = layout;
-        // Views (M5-T13) and module document kinds (ADR 0016) open the same way; built-ins move from the first to the
-        // second through U2.5, after which IViewContribution goes.
+        // Every document tab is a document kind's (ADR 0016; the M5 view contribution merged into it in U2.5).
         _documentTypes =
         [
-            .. Plugins.Views.Select(v => new DocumentType(v.Id, v.Title, v.IsPerItem, v.OpenOnStart, v.CreateContent, [], [])),
-            .. Plugins.DocumentKinds.Select(k => new DocumentType(k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.ToolStrip, k.StatusFields)
-            {
-                ListDocuments = k.ListDocuments,
-                StatusText = k.StatusText,
-            }),
+            .. Plugins.DocumentKinds.Select(k => new DocumentType(
+                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.ToolStrip, k.StatusFields, k.ListDocuments, k.StatusText)),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -573,8 +568,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// <summary>The workspace selector (SH-04): the registered workspaces (ADR 0016), in order.</summary>
     public IReadOnlyList<WorkspaceItem> Workspaces { get; }
 
-    /// <summary>View menu: the single-instance registered views (Devices, plugin views), then the single-instance module
-    /// document kinds (Wires).</summary>
+    /// <summary>View menu: the single-instance document kinds (Devices, Wires, plugin documents), in registration order.</summary>
     public IReadOnlyList<ContributionMenuItem> ViewMenuItems { get; }
 
     /// <summary>Tools menu: registered commands that asked for a menu item.</summary>
@@ -582,7 +576,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     public bool HasToolsMenuItems => ToolsMenuItems.Count > 0;
 
-    /// <summary>Opens (or activates) a registered view or document kind; a per-item one (a page) by its item's key.</summary>
+    /// <summary>Opens (or activates) a document kind's tab; a per-item one (a page) by its item's key.</summary>
     public void OpenView(string viewId, string? key = null) => OpenView(viewId, key, activate: true);
 
     private void OpenView(string viewId, string? key, bool activate)
@@ -645,7 +639,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
     }
 
-    /// <summary>A kind of document tab the shell can open: a registered view or a module's document kind.</summary>
+    /// <summary>A kind of document tab the shell can open (a module's or plugin's <see cref="IDocumentKind"/>).</summary>
     private sealed record DocumentType(
         string Id,
         string Title,
@@ -653,14 +647,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         bool OpenOnStart,
         Func<IUiHost, string?, object> Create,
         IReadOnlyList<string> ToolStrip,
-        IReadOnlyList<string> StatusFields)
-    {
-        /// <summary>A document kind's titles per item (<see cref="IDocumentKind.ListDocuments"/>); null for a view.</summary>
-        public Func<ProjectDocument, IReadOnlyList<DocumentEntry>>? ListDocuments { get; init; }
-
-        /// <summary>A document kind's status-bar field (<see cref="IDocumentKind.StatusText"/>); null for a view.</summary>
-        public Func<ProjectDocument, string?, string?>? StatusText { get; init; }
-    }
+        IReadOnlyList<string> StatusFields,
+        Func<ProjectDocument, IReadOnlyList<DocumentEntry>> ListDocuments,
+        Func<ProjectDocument, string?, string?> StatusText);
 
     [RelayCommand]
     private void OpenViewFromMenu(string viewId) => OpenView(viewId);
@@ -702,16 +691,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
 
         var activeType = _host.ActiveDocument is { } active ? _documentTypes.FirstOrDefault(t => t.Id == active.Kind) : null;
-        var type = activeType is { IsPerItem: true, ListDocuments: not null }
-            ? activeType
-            : _documentTypes.FirstOrDefault(t => t is { IsPerItem: true, OpenOnStart: true, ListDocuments: not null });
-        if (type?.ListDocuments is not { } list)
+        List<string> Keys(DocumentType t) =>
+            [.. (FromContribution(t.Id, () => t.ListDocuments(project)) ?? []).Select(e => e.Key).OfType<string>()];
+
+        // A per-item kind that lists no documents (a plugin's, which keeps the default list) steps like any other
+        // document: to the first document of the kind that opens with the project.
+        var type = activeType is { IsPerItem: true } ? activeType : null;
+        var keys = type is null ? [] : Keys(type);
+        if (keys.Count == 0)
         {
-            return;
+            type = _documentTypes.FirstOrDefault(t => t is { IsPerItem: true, OpenOnStart: true });
+            keys = type is null ? [] : Keys(type);
         }
 
-        var keys = (FromContribution(type.Id, () => list(project)) ?? []).Select(e => e.Key).OfType<string>().ToList();
-        if (keys.Count == 0)
+        if (type is null || keys.Count == 0)
         {
             return;
         }
@@ -757,7 +750,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     {
         IEnumerable<object> contributions =
         [
-            .. Plugins.Workspaces, .. Plugins.DocumentKinds, .. Plugins.Views, .. Plugins.Panels, .. Plugins.Commands,
+            .. Plugins.Workspaces, .. Plugins.DocumentKinds, .. Plugins.Panels, .. Plugins.Commands,
             .. Plugins.NavigationTabs, .. Plugins.SettingsPages, .. Plugins.PropertyEditors,
         ];
         foreach (var attachable in contributions.OfType<IHostAttachable>().Distinct())
@@ -783,7 +776,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
         foreach (var group in _openDocuments.GroupBy(d => d.Value.Kind))
         {
-            if (_documentTypes.FirstOrDefault(t => t.Id == group.Key) is not { IsPerItem: true, ListDocuments: { } list })
+            if (_documentTypes.FirstOrDefault(t => t.Id == group.Key) is not { IsPerItem: true, ListDocuments: var list })
             {
                 continue;
             }
@@ -858,9 +851,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         // Each per-item kind that opens with the project opens its first document (the first page).
         if (Session.Store?.Current is { } project)
         {
-            foreach (var type in _documentTypes.Where(t => t is { IsPerItem: true, OpenOnStart: true, ListDocuments: not null }))
+            foreach (var type in _documentTypes.Where(t => t is { IsPerItem: true, OpenOnStart: true }))
             {
-                if ((FromContribution(type.Id, () => type.ListDocuments!(project)) ?? []).FirstOrDefault(e => e.Key is not null) is { Key: { } first })
+                if ((FromContribution(type.Id, () => type.ListDocuments(project)) ?? []).FirstOrDefault(e => e.Key is not null) is { Key: { } first })
                 {
                     OpenView(type.Id, first);
                 }

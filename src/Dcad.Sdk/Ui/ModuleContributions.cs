@@ -41,18 +41,24 @@ public interface IWorkspaceContribution
     double NavigationShare { get; }
 }
 
-/// <summary>One kind of document shown as a tab (REP-13): schematic page, Devices table, topology…</summary>
+/// <summary>
+/// One kind of document shown as a tab (REP-13): schematic page, Devices table, topology, a plugin's own diagram…
+/// The one contract for document tabs - a module's and a plugin's alike (the M5 view contribution merged into it in
+/// U2.5). A single-instance kind opens from View ▸ Views and the command palette; a per-item kind is opened with an
+/// item's key.
+/// </summary>
 public interface IDocumentKind
 {
     /// <summary>"schematic.page", "schematic.devices"…</summary>
     string Id { get; }
 
-    /// <summary>Id of the workspace that owns it.</summary>
+    /// <summary>Id of the workspace that owns it, which lists it in <see cref="IWorkspaceContribution.DocumentKinds"/>;
+    /// <see cref="UiScopes.AllWorkspaces"/> for a document of every workspace (a plugin's own view), listed by none.</summary>
     string Workspace { get; }
 
     string Title { get; }
 
-    string Icon { get; }
+    string Icon => "description";
 
     /// <summary>True when one tab is opened per item (a page per sheet); the item key is then passed to
     /// <see cref="CreateContent"/>. False for a single-instance document (key null).</summary>
@@ -64,16 +70,17 @@ public interface IDocumentKind
 
     /// <summary>The quick tool strip while this kind of document is active (SH-11): typed command lines in order
     /// ("WIRE", "ZOOM E"), "-" for a separator. Empty = no tool strip (a table).</summary>
-    IReadOnlyList<string> ToolStrip { get; }
+    IReadOnlyList<string> ToolStrip => [];
 
     /// <summary>Status-bar fields shown while this kind of document is active (SH-13): "grid", "snap", "ortho" (the
     /// drawing aids); fields the shell does not know yet are ignored.</summary>
-    IReadOnlyList<string> StatusFields { get; }
+    IReadOnlyList<string> StatusFields => [];
 
     /// <summary>The documents of this kind in <paramref name="document"/>, as listed under its Project-tab
     /// node: key (null for a single-instance kind) and title. An open tab of a per-item kind takes its title from here,
-    /// re-read on every document change (a page renamed while its tab is in the background).</summary>
-    IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document);
+    /// re-read on every document change (a page renamed while its tab is in the background). None by default (a
+    /// single-instance kind is titled <see cref="Title"/>).</summary>
+    IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document) => [];
 
     /// <summary>Creates the tab's content once per open tab; content that is <see cref="IDisposable"/> is disposed when
     /// its tab closes. Its data context is not - it may be shared or owned elsewhere (a page's editor is the module's) -
@@ -187,6 +194,6 @@ public interface IEntityKindContribution
 /// <summary>Well-known scope values.</summary>
 public static class UiScopes
 {
-    /// <summary>A ribbon tab or navigation tab shown in every workspace.</summary>
+    /// <summary>A ribbon tab, navigation tab or document kind of every workspace.</summary>
     public const string AllWorkspaces = "*";
 }

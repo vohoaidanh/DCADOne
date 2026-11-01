@@ -326,6 +326,47 @@ public sealed class ActiveDocumentTests
     }
 
     [AvaloniaFact]
+    public void ThePageKeys_FromAPerItemPluginDocumentThatListsNothing_OpenTheFirstPage()
+    {
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var sheet1 = SheetId.New();
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        var shell = new MainWindowViewModel(
+            new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
+            plugins: [new UnlistedKindPlugin()]);
+        shell.Session.Store = store;
+        shell.OpenView(UnlistedPerItemKind.KindId, "a");
+        Assert.Equal(new DocumentRef(UnlistedPerItemKind.KindId, "a"), shell.Host.ActiveDocument);
+
+        shell.NextSheetCommand.Execute(null);
+
+        Assert.Equal(new DocumentRef(SheetView, sheet1.ToString()), shell.Host.ActiveDocument);
+    }
+
+    private sealed class UnlistedKindPlugin : Dcad.Sdk.Plugins.IDcadPlugin
+    {
+        public string Id => "test.unlisted";
+
+        public void Register(Dcad.Sdk.Plugins.IPluginRegistry registry) => registry.DocumentKinds.Add(new UnlistedPerItemKind());
+    }
+
+    /// <summary>A plugin's per-item document that keeps the default (empty) <see cref="IDocumentKind.ListDocuments"/>.</summary>
+    private sealed class UnlistedPerItemKind : IDocumentKind
+    {
+        public const string KindId = "test.unlisted";
+
+        public string Id => KindId;
+
+        public string Workspace => UiScopes.AllWorkspaces;
+
+        public string Title => "Unlisted";
+
+        public bool IsPerItem => true;
+
+        public object CreateContent(IUiHost host, string? key) => new Avalonia.Controls.TextBlock { Text = key };
+    }
+
+    [AvaloniaFact]
     public void AHostEventHandlerThatThrows_IsReported_AndTheOtherHandlersStillRun()
     {
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")));

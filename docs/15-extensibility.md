@@ -38,7 +38,7 @@ public sealed class ExamplePlugin : IDcadPlugin
         r.Commands.Add(new AssignTerminalLevelsCommand());
         r.Tools.Add(new PlaceTerminalStripTool());
         r.RenderItems.Add(new TerminalStripRenderItemProvider());
-        r.Views.Add(new TerminalDiagramView());
+        r.DocumentKinds.Add(new TerminalDiagramDocument()); // Workspace = "*": a document of every workspace
         r.PropertyEditors.Add(new TerminalLevelPropertyEditor());
         r.DrcRules.Add(new TerminalOverloadRule());
         r.Reports.Add(new TerminalDiagramReport());
@@ -62,10 +62,9 @@ public sealed class ExamplePlugin : IDcadPlugin
 | `IPluginCollection` | Plugin-owned entity collections stored in `ext/<pluginId>/` | M2 |
 | `IToolContribution` | Canvas tools (state machines) | M4 |
 | `IRenderItemProvider` | Render items for plugin entities / extension data | M4 |
-| `IViewContribution` | New document types (canvas-based or grid-based) | M5 |
 | `IPropertyEditorContribution` | Editors in the Properties panel | M5 |
-| `IWorkspaceContribution`, `IRibbonContribution`, `IDocumentKind`, `INavigationTabContribution`, `IRepresentationProvider`, `IEntityKindContribution` | Workspaces, ribbon data, document kinds, left-column tabs, view kinds, plugin entity kinds (docs/ui/representations.md §5, ADR 0016) | U2.1 |
-| `IPanelContribution`, `ISettingsPage` | Dock panels, settings pages | M5 |
+| `IWorkspaceContribution`, `IRibbonContribution`, `IDocumentKind`, `INavigationTabContribution`, `IRepresentationProvider`, `IEntityKindContribution` | Workspaces, ribbon data, document kinds (every document tab - canvas- or grid-based; the M5 `IViewContribution` merged into `IDocumentKind` in U2.5), left-column tabs, view kinds, plugin entity kinds (docs/ui/representations.md §5, ADR 0016) | U2.1 |
+| `IPanelContribution`, `ISettingsPage` | Left-column / Output tabs (by `Placement`, SH-26), settings pages (SH-21) | M5 |
 
 **Dogfooding:** built-in features register through the same interfaces (sheet view, harness view,
 DRC basic, Excel, PDF, DXF). If a built-in feature needs a private hook, the SDK is incomplete.

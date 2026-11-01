@@ -53,15 +53,41 @@ public sealed class ModuleContractsTests
     }
 
     [Fact]
-    public void Build_RejectsAViewWithTheIdOfADocumentKind()
+    public void Build_RejectsTwoDocumentKindsWithOneId()
     {
         var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
         [
             new Module(r => AddWorkspace(r, "schematic")),
-            new Module(r => r.Views.Add(new ViewContribution("schematic.page")), "second"),
+            new Module(r => r.DocumentKinds.Add(new DocumentKind("schematic.page", UiScopes.AllWorkspaces)), "second"),
         ]));
 
-        Assert.Contains("view or document kind 'schematic.page'", error.Message, StringComparison.Ordinal);
+        Assert.Contains("document kind 'schematic.page'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_AcceptsADocumentKindOfEveryWorkspace_ThatNoWorkspaceLists()
+    {
+        // A plugin's own document (the M5 view contribution, merged into IDocumentKind in U2.5, SH-26).
+        var registry = PluginRegistry.Build(
+        [
+            new Module(r => AddWorkspace(r, "schematic")),
+            new Module(r => r.DocumentKinds.Add(new DocumentKind("plugin.diagram", UiScopes.AllWorkspaces)), "second"),
+        ]);
+
+        Assert.Contains(registry.DocumentKinds, k => k.Id == "plugin.diagram");
+    }
+
+    [Fact]
+    public void Build_RejectsAWorkspaceListingADocumentKindOfEveryWorkspace()
+    {
+        // A kind of every workspace is listed by none, or it would show in that workspace only.
+        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build([new Module(r =>
+        {
+            r.DocumentKinds.Add(new DocumentKind("plugin.diagram", UiScopes.AllWorkspaces));
+            r.Workspaces.Add(new Workspace("schematic", ["plugin.diagram"], []));
+        })]));
+
+        Assert.Contains("document kind 'plugin.diagram' of workspace '*'", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -301,17 +327,6 @@ public sealed class ModuleContractsTests
             [.. document.Sheets.Values.Select(s => new DocumentEntry(s.Id.ToString(), s.Title))];
 
         public object CreateContent(IUiHost host, string? key) => key ?? string.Empty;
-    }
-
-    private sealed record ViewContribution(string Id) : IViewContribution
-    {
-        public string Title => Id;
-
-        public bool IsPerItem => false;
-
-        public bool OpenOnStart => false;
-
-        public object CreateContent(IUiHost host, string? key) => string.Empty;
     }
 
     private sealed record NavigationTab(string Id, string Workspace) : INavigationTabContribution

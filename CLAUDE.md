@@ -199,16 +199,17 @@ autosaved state as unsaved changes. `AppSettings.UndoLimit` (default 200) sizes 
 (the test exe re-run with xUnit's own `-method` filter) after it autosaved, then recovers.
 Plugins & UI contributions (M5-T13): `Dcad.Sdk.Plugins` (`IDcadPlugin`, `IPluginRegistry`,
 `PluginRegistry.Build` - stage-1 static registration, duplicate ids throw) and `Dcad.Sdk.Ui`
-(`IUiHost`/`IUiSelection`, `ICommandContribution`, `IViewContribution`, `IPanelContribution`,
+(`IUiHost`/`IUiSelection`, `ICommandContribution`, `IPanelContribution`,
 `ISettingsPage`, `IPropertyEditorContribution`; content is `object` - an Avalonia control in the app; the
 Sdk stays Avalonia-free). `MainWindowViewModel(..., plugins:)` builds the registry from
 `Plugins.BuiltInUiPlugin` (General settings page = autosave minutes + undo limit),
 `Dcad.Modules.Schematic.SchematicModule` (U2.5, ADR 0016: the `schematic` workspace, the drawing commands and the
 document kinds `schematic.page` (per sheet), `schematic.devices` (open on start) and `schematic.wires`, one view model per open tab; the shell tells tab content
 or its data context when it is shown or hidden through `IVisibilityAware`), `BasicDrcPlugin`
-(DrcBasic; the DRC panel runs `Plugins.DrcRules`) and the given plugins. Views open via `OpenView(id, key)`
-(dock ids `View:<id>`, sheets `Sheet:<guid>`), View > Views and Tools menus list contributions, panels dock
-beside the built-in pane of their `Placement` (dock id `Panel:<id>`), contributed commands go through
+(DrcBasic; the DRC panel runs `Plugins.DrcRules`) and the given plugins. Every document tab is an `IDocumentKind`
+(U2.5 e3: `IViewContribution` is gone; a plugin's own document has `Workspace = "*"` and no workspace lists it) and
+opens via `OpenView(id, key)` (dock ids `View:<id>`), View > Views and Tools menus list contributions, panels become a
+left-column tab (Left / Right) or an Output tab (Bottom) by their `Placement` (id `Panel:<id>`, SH-26), contributed commands go through
 `CommandLineViewModel.RegisterContributions` (`ICommandContribution.CreateSession`: by default the
 `PromptedCommandSession` = optional `Prompt` then `Execute`; a multi-step command returns its own session;
 `IUiHost.ActiveCommand`/`ActiveCommandChanged` say which command waits for input, `IUiHost.Ask` asks on a

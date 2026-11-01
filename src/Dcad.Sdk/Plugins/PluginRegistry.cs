@@ -22,8 +22,6 @@ public interface IPluginRegistry
 {
     ICollection<ICommandContribution> Commands { get; }
 
-    ICollection<IViewContribution> Views { get; }
-
     ICollection<IPanelContribution> Panels { get; }
 
     ICollection<ISettingsPage> SettingsPages { get; }
@@ -50,14 +48,12 @@ public interface IPluginRegistry
 
 /// <summary>
 /// Stage-1 plugin loading (ADR 0007): the host builds one registry from a fixed list of plugins at start-up. Ids of
-/// views, panels, settings pages and property editors must be unique; a clash is a plugin bug and fails loudly
+/// document kinds, panels, settings pages and property editors must be unique; a clash is a plugin bug and fails loudly
 /// (command names and aliases are checked by the host's command registry the same way).
 /// </summary>
 public sealed class PluginRegistry : IPluginRegistry
 {
     public ICollection<ICommandContribution> Commands { get; } = new List<ICommandContribution>();
-
-    public ICollection<IViewContribution> Views { get; } = new List<IViewContribution>();
 
     public ICollection<IPanelContribution> Panels { get; } = new List<IPanelContribution>();
 
@@ -97,15 +93,11 @@ public sealed class PluginRegistry : IPluginRegistry
             plugin.Register(registry);
         }
 
-        RequireUnique("view", registry.Views.Select(v => v.Id));
         RequireUnique("panel", registry.Panels.Select(p => p.Id));
         RequireUnique("settings page", registry.SettingsPages.Select(p => p.Id));
         RequireUnique("property editor", registry.PropertyEditors.Select(p => p.Id));
         RequireUnique("workspace", registry.Workspaces.Select(w => w.Id));
         RequireUnique("document kind", registry.DocumentKinds.Select(d => d.Id));
-        // Views and document kinds open through one id space (the host's View menu and OpenView), so neither may shadow
-        // the other.
-        RequireUnique("view or document kind", registry.Views.Select(v => v.Id).Concat(registry.DocumentKinds.Select(d => d.Id)));
         RequireUnique("navigation tab", registry.NavigationTabs.Select(n => n.Id));
         RequireUnique("view kind", registry.Representations.Select(r => r.ViewKind));
         RequireUnique("entity kind", registry.EntityKinds.Select(e => e.Kind));
@@ -157,15 +149,17 @@ public sealed class PluginRegistry : IPluginRegistry
             }
         }
 
-        bool Known(string workspace, bool allowAll) =>
-            workspaces.Contains(workspace) || (allowAll && workspace == UiScopes.AllWorkspaces);
+        bool Known(string workspace) =>
+            workspaces.Contains(workspace) || workspace == UiScopes.AllWorkspaces;
 
-        if (registry.DocumentKinds.FirstOrDefault(d => !Known(d.Workspace, allowAll: false)) is { } document)
+        if (registry.DocumentKinds.FirstOrDefault(d => !Known(d.Workspace)) is { } document)
         {
             throw new InvalidOperationException($"Document kind '{document.Id}' belongs to the unknown workspace '{document.Workspace}'.");
         }
 
-        if (registry.DocumentKinds.FirstOrDefault(d => !registry.Workspaces.Any(w => w.Id == d.Workspace && w.DocumentKinds.Contains(d.Id)))
+        // A kind of one workspace is listed by it; a kind of every workspace (a plugin's own document, SH-26) is not.
+        if (registry.DocumentKinds.FirstOrDefault(d => d.Workspace != UiScopes.AllWorkspaces
+                && !registry.Workspaces.Any(w => w.Id == d.Workspace && w.DocumentKinds.Contains(d.Id)))
             is { } orphan)
         {
             throw new InvalidOperationException($"Document kind '{orphan.Id}' is not listed by its workspace '{orphan.Workspace}'.");
@@ -176,12 +170,12 @@ public sealed class PluginRegistry : IPluginRegistry
             throw new InvalidOperationException($"Entity kind '{entityKind.Kind}' must be named '{EntityKindPrefix}<plugin id>/<name>'.");
         }
 
-        if (registry.NavigationTabs.FirstOrDefault(n => !Known(n.Workspace, allowAll: true)) is { } navigation)
+        if (registry.NavigationTabs.FirstOrDefault(n => !Known(n.Workspace)) is { } navigation)
         {
             throw new InvalidOperationException($"Navigation tab '{navigation.Id}' belongs to the unknown workspace '{navigation.Workspace}'.");
         }
 
-        if (registry.Ribbons.SelectMany(r => r.Tabs).FirstOrDefault(t => !Known(t.Workspace, allowAll: true)) is { } ribbonTab)
+        if (registry.Ribbons.SelectMany(r => r.Tabs).FirstOrDefault(t => !Known(t.Workspace)) is { } ribbonTab)
         {
             throw new InvalidOperationException($"Ribbon tab '{ribbonTab.Id}' belongs to the unknown workspace '{ribbonTab.Workspace}'.");
         }
