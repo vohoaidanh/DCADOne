@@ -48,6 +48,7 @@ public sealed class WelcomePageTests
         Assert.Equal("Welcome", documents.ActiveDockable?.Id);
         Assert.Equal("Welcome", documents.VisibleDockables![0].Id); // before the tables that open on start
         Assert.Null(shell.Host.ActiveDocument);
+        Assert.Null(shell.DocumentTitle); // the title bar shows "dcad" with no dangling " — "
     }
 
     [AvaloniaFact]

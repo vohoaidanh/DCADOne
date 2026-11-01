@@ -359,8 +359,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// <summary>Title bar (SH-02): project name with the unsaved marker, or the app name.</summary>
     public string ProjectTitle => Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)}";
 
-    /// <summary>Title bar (SH-02): the active document's tab title (a page: "2 Lights"), or empty.</summary>
-    public string DocumentTitle => _host.ActiveDocument is { } active && OpenDocument(active) is { } tab ? tab.Title ?? string.Empty : string.Empty;
+    /// <summary>Title bar (SH-02): the active document's tab title (a page: "2 Lights"), or null - then the title bar
+    /// shows no " — " separator after the project name (the Welcome page in front, no document open).</summary>
+    public string? DocumentTitle =>
+        _host.ActiveDocument is { } active && OpenDocument(active) is { Title: { Length: > 0 } title } ? title : null;
 
     /// <summary>Status bar (SH-13): "3 selected", or empty when nothing is selected.</summary>
     public string SelectionStatus
