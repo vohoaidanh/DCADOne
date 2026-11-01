@@ -20,13 +20,13 @@ A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.m
 
 | Item | Check | Result | Notes |
 |---|---|---|---|
-| SH-01 | Drawing area ≥ 80 % of the width at 1920 × 1080; regions as in the mockup | ☐ | |
-| SH-02 | Drag the window by the title bar; snap layouts; `*` after an edit | ☐ | |
+| SH-01 | Drawing area ≥ 80 % of the width at 1920 × 1080; regions as in the mockup | ✅ | 2026-11-01 |
+| SH-02 | Drag the window by the title bar; maximise / restore; `*` after an edit | ✅ | 2026-11-01: drag, maximise, `*` OK; snap layouts dropped by the owner (CR-03) |
 | SH-03 | Quick Access save / undo / redo; add a command via ▾ | ☐ | |
 | SH-04 | Workspace selector; Ctrl+Shift+1/2 | ☐ | |
-| SH-05 | Ribbon tabs, groups, sizes; tooltips with shortcut; Ctrl+F1 collapse; KeyTips; overflow at 1366 px | ☐ | |
-| SH-06 | Contextual tab appears / disappears with the selection | ☐ | |
-| SH-07 | File backstage opens and closes with Esc | ☐ | |
+| SH-05 | Ribbon tabs, groups, sizes; tooltips with shortcut; Ctrl+F1 collapse; KeyTips; overflow at 1366 px | ✅ | 2026-11-01 |
+| SH-06 | Contextual tab appears / disappears with the selection | ✅ | 2026-11-01 |
+| SH-07 | File backstage opens and closes with Esc | ✅ | 2026-11-01 |
 | SH-08 | Left column tabs, splitter, Ctrl+B collapse, slide-in, pin | ☐ | |
 | SH-09 | Properties header, sections, (varies), shrink when nothing selected, Tool tab while a tool runs | ☐ | |
 | SH-10 | Document tabs: icon, close, reorder, overflow, Ctrl+Tab | ☐ | |
@@ -38,7 +38,7 @@ A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.m
 | SH-16 | Success toast fades; error toast stays and opens Output | ☐ | |
 | SH-17 | Help ▸ Keyboard shortcuts lists the map; Esc returns focus to the canvas | ☐ | |
 | SH-18 | Restart: layout restored; Reset layout; focus mode; F11 | ☐ | |
-| SH-19…SH-21 | Welcome page; dialog conventions; settings dialog reset | ☐ | |
+| SH-19…SH-21 | Welcome page; dialog conventions; settings dialog reset | ☐ | 2026-11-01: SH-19 Welcome page ✅ (closes on open, Help ▸ Welcome page reopens); SH-20, SH-21 to check |
 | SH-22, SH-23 | Light / dark screenshots approved; sharp at 150 % | ☐ | |
 | SH-24 | Opening a schematic page from Harness switches workspace; selection survives | ☐ | |
 | SH-25 | `SP` resolves per workspace; duplicate alias in one scope is rejected | ☐ | |

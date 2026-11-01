@@ -134,3 +134,15 @@ Affected items:    SH-01…SH-05, SH-08…SH-13, SH-16, SH-22 (done visually in 
 Affected code/tests: Dcad.App shell views, RibbonTests (icons exist and parse).
 Rework estimate:   none (U2.3 had not started).
 Decision (owner):  Approved 2026-10-24.
+
+### CR-03  No Windows 11 snap layouts on the title bar                Status: Approved
+Requested by / date: owner, 2026-11-01, at the U2 gate ("bỏ chức năng SH-02, tôi không cần chức năng này, chỉ cần
+                   mở maximum cửa sổ như các app bình thường")
+Change:            SH-02 no longer requires the Windows 11 snap layouts flyout on the maximise button; the button
+                   maximises / restores like any app. The custom caption buttons stay as they are.
+Reason:            Not needed by the owner; making the drawn button the system's (HTMAXBUTTON) hands its clicks to
+                   Windows and could not be verified here.
+Affected items:    SH-02 (text and check).
+Affected code/tests: none (the attempt was not kept).
+Rework estimate:   none.
+Decision (owner):  Approved 2026-11-01.

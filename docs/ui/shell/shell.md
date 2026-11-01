@@ -58,14 +58,14 @@ Navy band (`#0B2A45` light, `#081521` dark) using Avalonia `ExtendClientAreaToDe
 buttons stay. From left: app icon + "dcad", Quick Access (SH-03), workspace selector (SH-04), optional
 workspace field (Harness: Active harness, see harness.md), centred title `Project* — Document`
 (`*` = unsaved), command search box (opens SH-15), caption buttons. Empty parts drag the window; double-click
-maximises; Windows 11 snap layouts work. Setting *Use the system title bar* falls back to the OS title bar.
+maximises; the maximise button maximises / restores like any app (Windows 11 snap layouts are not required, CR-03). Setting *Use the system title bar* falls back to the OS title bar.
 
 | Label | en | vi |
 |---|---|---|
 | search placeholder | Search commands (Ctrl+Shift+P) | Tìm lệnh (Ctrl+Shift+P) |
 | unsaved marker | `*` | `*` |
 
-**Check** drag, maximise, snap layout; edit → `*` appears; save → disappears.
+**Check** drag, maximise / restore; edit → `*` appears; save → disappears.
 
 ### SH-03 Quick Access toolbar
 **Step U2.2.** Small icons in the title bar: Save (Ctrl+S), Undo (Ctrl+Z), Redo (Ctrl+Y) and a ▾ menu to add
