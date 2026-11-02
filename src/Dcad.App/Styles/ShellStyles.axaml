@@ -249,4 +249,18 @@
     <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
     <Setter Property="FontWeight" Value="Medium" />
   </Style>
+  <!-- The DRC field; after Button.slit: of two matching styles the later one wins. -->
+  <Style Selector="Button.drc.issues">
+    <Setter Property="Foreground" Value="{DynamicResource ShWarnBrush}" />
+  </Style>
+  <Style Selector="Border.sfield.drc.stale">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0,0" EndPoint="6,6" SpreadMethod="Repeat">
+        <GradientStop Offset="0" Color="#33808080" />
+        <GradientStop Offset="0.5" Color="#33808080" />
+        <GradientStop Offset="0.5" Color="#00808080" />
+        <GradientStop Offset="1" Color="#00808080" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
 </Styles>

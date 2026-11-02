@@ -25,6 +25,12 @@ public interface IUiHost
     /// <summary>Feedback shown in the command line history.</summary>
     void Report(string message);
 
+    /// <summary>The status bar's cursor field (SH-13): where the pointer is on this document ("X 125.0 Y 80.5 mm"), or null
+    /// when it left. Cheap enough to call on every pointer move.</summary>
+    void SetCursorStatus(string? text)
+    {
+    }
+
     /// <summary>The name of the command waiting for typed input (e.g. "DELETE" asking Y/N), or null when the command
     /// line is idle.</summary>
     string? ActiveCommand { get; }

@@ -27,6 +27,9 @@ public interface IShellViews
     bool RevealSelection();
 
     Task ShowDialogAsync(object dialog);
+
+    /// <summary>The status bar's cursor field (SH-13); null clears it.</summary>
+    void ShowCursorStatus(string? text);
 }
 
 /// <summary>
@@ -134,6 +137,8 @@ public sealed class UiHost : IUiHost, IUiSelection
     }
 
     public void Report(string message) => _commandLine.Report(message);
+
+    public void SetCursorStatus(string? text) => _shell.ShowCursorStatus(text);
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
 

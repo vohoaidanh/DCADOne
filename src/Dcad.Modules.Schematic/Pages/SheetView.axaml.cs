@@ -21,7 +21,13 @@ public sealed partial class SheetView : UserControl
     {
         InitializeComponent();
         Canvas.CadPointerPressed += OnPressed;
-        Canvas.CadPointerMoved += (_, e) => Editor?.PointerMove(e.WorldPoint);
+        Canvas.CadPointerMoved += (_, e) =>
+        {
+            Host?.SetCursorStatus(PageDocumentKind.CursorText(e.WorldPoint));
+            Editor?.PointerMove(e.WorldPoint);
+        };
+        Canvas.PointerExited += (_, _) => Host?.SetCursorStatus(null);
+        Canvas.DetachedFromVisualTree += (_, _) => Host?.SetCursorStatus(null);
         Canvas.CadPointerReleased += OnReleased;
         Canvas.CadCancelRequested += (_, _) => Editor?.Cancel();
     }

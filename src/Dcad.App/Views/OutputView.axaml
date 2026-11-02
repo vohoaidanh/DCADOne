@@ -11,6 +11,10 @@
     <Border DockPanel.Dock="Top" Height="26" Background="{DynamicResource ShChromeBrush}"
             BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,1,0,0" Padding="6,0">
       <DockPanel>
+        <ToggleButton DockPanel.Dock="Right" Classes="flat" Padding="6,2" IsVisible="{Binding IsOpen}" IsChecked="{Binding IsPinned}"
+                      ToolTip.Tip="{x:Static loc:Strings.OutputPin}">
+          <ctl:SymbolIcon Kind="keep" Size="15" />
+        </ToggleButton>
         <Button DockPanel.Dock="Right" Classes="flat" Padding="6,2" Command="{Binding ToggleOpenCommand}"
                 ToolTip.Tip="{x:Static loc:Strings.OutputToggle}">
           <Panel>

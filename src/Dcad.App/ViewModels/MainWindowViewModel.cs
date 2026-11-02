@@ -118,6 +118,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private string? _savedText;
 
+    /// <summary>Status bar (SH-13): the cursor's position on the drawing, from the document under it; null off a drawing.</summary>
+    [ObservableProperty]
+    private string? _cursorStatus;
+
     [ObservableProperty]
     private bool _isGridEnabled = true;
 
@@ -242,6 +246,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         {
             if (e.PropertyName == nameof(OutputViewModel.IsOpen))
             {
+                OnPropertyChanged(nameof(Output)); // View ▸ Output on the ribbon follows the panel
+            }
+
+            if (e.PropertyName is nameof(OutputViewModel.IsOpen) or nameof(OutputViewModel.IsPinned))
+            {
                 SaveSettings();
             }
         };
@@ -282,6 +291,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsProjectPaneVisible = settings.ShowProjectPane;
         IsPropertiesPaneVisible = settings.ShowPropertiesPane;
         Output.IsOpen = settings.OutputOpen;
+        Output.IsPinned = settings.OutputPinned;
         IsGridEnabled = settings.GridEnabled;
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
@@ -376,6 +386,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// <summary>F9 (SH-17): run DRC.</summary>
     [RelayCommand]
     private void RunDrc() => CommandLine.Invoke("DRC");
+
+    /// <summary>The status bar's DRC field (SH-13): the DRC tab.</summary>
+    [RelayCommand]
+    private void ShowDrcTab() => Output.ShowForUser(OutputViewModel.DrcTabId);
+
+    void IShellViews.ShowCursorStatus(string? text) => CursorStatus = text;
 
     /// <summary>Ctrl+E (SH-17): show the Properties of the selection (left column and its Properties part).</summary>
     [RelayCommand]
@@ -575,6 +591,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsPropertiesPaneVisible = true;
         IsToolStripVisible = true;
         Output.IsOpen = false;
+        Output.IsPinned = false;
         Ribbon.IsCollapsed = false;
     });
 
@@ -591,7 +608,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsLeftColumnSlidOut = false;
         if (value)
         {
-            _beforeFocusMode = (Ribbon.IsCollapsed, IsProjectPaneVisible, Output.IsOpen);
+            _beforeFocusMode = (Ribbon.IsCollapsed, IsProjectPaneVisible, Output.StaysOpen);
             Ribbon.IsCollapsed = true;
             IsProjectPaneVisible = false;
             Output.IsOpen = false;
@@ -1408,7 +1425,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             NavigationShare = NavigationShare == WorkspaceNavigationShare ? null : NavigationShare, // null follows the workspace
             ActiveNavigationTab = SelectedNavTab?.Id,
             ShowPropertiesPane = IsPropertiesPaneVisible,
-            OutputOpen = _beforeFocusMode?.Output ?? Output.IsOpen,
+            OutputOpen = _beforeFocusMode?.Output ?? Output.StaysOpen,
+            OutputPinned = Output.IsPinned,
             GridEnabled = IsGridEnabled,
             SnapEnabled = IsSnapEnabled,
             OrthoEnabled = IsOrthoEnabled,

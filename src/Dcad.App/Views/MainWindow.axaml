@@ -344,8 +344,10 @@
     <Border Grid.Row="4" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,1,0,0">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Border Classes="sfield" IsVisible="{Binding Output.Tabs[1].Badge, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Foreground="{DynamicResource ShWarnBrush}" Text="{Binding Output.Tabs[1].Badge, StringFormat='⚠ DRC {0}'}" />
+          <!-- SH-13: orange with issues, grey with none, striped when the document changed since the run; click = DRC tab. -->
+          <Border Classes="sfield drc" Classes.stale="{Binding Drc.IsStale}" Padding="0">
+            <Button Classes="flat slit drc" Classes.issues="{Binding Drc.HasIssues}" Content="{Binding Drc.BadgeText}"
+                    Command="{Binding ShowDrcTabCommand}" ToolTip.Tip="{Binding Drc.Summary}" />
           </Border>
           <Border Classes="sfield" IsVisible="{Binding SavedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Text="{Binding SavedText, StringFormat='✓ {0}'}" />
@@ -361,6 +363,9 @@
               <TextBlock Text="{x:Static loc:Strings.StatusReady}" IsVisible="{Binding !Session.IsSaving}" />
               <TextBlock Text="{x:Static loc:Strings.StatusSaving}" IsVisible="{Binding Session.IsSaving}" />
             </StackPanel>
+          </Border>
+          <Border Classes="sfield" MinWidth="130" IsVisible="{Binding CursorStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding CursorStatus}" />
           </Border>
           <Border Classes="sfield" IsVisible="{Binding ShowsGridField}">
             <TextBlock Text="{x:Static loc:Strings.StatusGridSize}" />

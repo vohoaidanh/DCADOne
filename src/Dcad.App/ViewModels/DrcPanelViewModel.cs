@@ -67,7 +67,19 @@ public sealed partial class DrcPanelViewModel : ObservableObject
         _host = host;
         _host.StoreChanged += (_, _) => Attach(_host.Store);
         Attach(_host.Store);
+        Issues.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(BadgeText));
+            OnPropertyChanged(nameof(HasIssues));
+        };
     }
+
+    /// <summary>The status bar's field (SH-13): "DRC" with no issues listed, else their number.</summary>
+    public string BadgeText => Issues.Count == 0
+        ? Strings.StatusDrc
+        : Strings.StatusDrcIssues.Replace("{0}", Issues.Count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
+    public bool HasIssues => Issues.Count > 0;
 
     public ObservableCollection<DrcIssueItem> Issues { get; } = [];
 

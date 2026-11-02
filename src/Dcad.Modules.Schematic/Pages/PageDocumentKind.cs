@@ -60,6 +60,13 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
             ? new SheetView { Host = host, DataContext = editor }
             : throw new ArgumentException($"No sheet '{key}' in the open project.", nameof(key));
 
+    /// <summary>The status bar's cursor field on a page: paper millimetres, one decimal, whatever the UI language.</summary>
+    public static string CursorText(Dcad.Core.Point2 world) =>
+        string.Create(CultureInfo.InvariantCulture, $"X {Shown(world.X):0.0} Y {Shown(world.Y):0.0} mm");
+
+    // Rounded first, and + 0.0 turns -0.0 into 0.0: a position just left of the origin reads 0.0, not -0.0.
+    private static double Shown(double millimetres) => Math.Round(millimetres, 1) + 0.0;
+
     public string? StatusText(ProjectDocument document, string? key)
     {
         ArgumentNullException.ThrowIfNull(document);

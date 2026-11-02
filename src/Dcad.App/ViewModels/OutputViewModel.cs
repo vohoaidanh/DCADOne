@@ -53,21 +53,61 @@ public sealed partial class OutputViewModel : ObservableObject
     /// <summary>The newest line of the command line / message log, shown on the collapsed line.</summary>
     public string? LastMessage => _commandLine.History.Count == 0 ? null : _commandLine.History[^1];
 
-    /// <summary>Opens the panel on <paramref name="tabId"/> (e.g. DRC after a run).</summary>
+    /// <summary>SH-12: pinned, the panel stays open when the drawing is clicked.</summary>
+    [ObservableProperty]
+    private bool _isPinned;
+
+    private bool _openedByItself;
+    private bool _openingByItself;
+
+    /// <summary>Open, and not just for the moment: what the settings keep. A panel that opened by itself and is not
+    /// pinned is not.</summary>
+    public bool StaysOpen => IsOpen && (!_openedByItself || IsPinned);
+
+    /// <summary>Opens the panel by itself on <paramref name="tabId"/> (DRC after a run, an error): if it was collapsed, the
+    /// next click on the drawing collapses it again unless it is pinned.</summary>
     public void Show(string tabId)
+    {
+        SelectTabOf(tabId);
+        _openingByItself = true;
+        IsOpen = true;
+        _openingByItself = false;
+    }
+
+    /// <summary>Whoever opened or closed it last owns it: only <see cref="Show"/> opens it "by itself". Runs before
+    /// <see cref="IsOpen"/>'s change is announced, so a listener already reads the right <see cref="StaysOpen"/>.</summary>
+    partial void OnIsOpenChanged(bool value) => _openedByItself = value && _openingByItself;
+
+    /// <summary>Opens the panel on <paramref name="tabId"/> because the user asked (the status bar's DRC field): it stays.</summary>
+    public void ShowForUser(string tabId)
+    {
+        _openedByItself = false;
+        SelectTabOf(tabId);
+        IsOpen = true;
+    }
+
+    /// <summary>The drawing was clicked: a panel that opened by itself goes back to its line, unless pinned.</summary>
+    public void CollapseIfOpenedByItself()
+    {
+        if (!StaysOpen)
+        {
+            IsOpen = false;
+        }
+    }
+
+    private void SelectTabOf(string tabId)
     {
         if (Tabs.FirstOrDefault(t => t.Id == tabId) is { } tab)
         {
             SelectedTab = tab;
         }
-
-        IsOpen = true;
     }
 
     /// <summary>Clicking a tab: opens the panel on it; clicking the open panel's own tab collapses it again.</summary>
     [RelayCommand]
     private void SelectTab(PanelTabViewModel tab)
     {
+        _openedByItself = false;
         if (IsOpen && SelectedTab == tab)
         {
             IsOpen = false;

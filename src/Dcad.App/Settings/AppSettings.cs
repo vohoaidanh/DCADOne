@@ -22,6 +22,9 @@ public sealed record AppSettings
     /// <summary>Output panel open (about 140 px) instead of its one-line collapsed state (docs/ui SH-12, default collapsed).</summary>
     public bool OutputOpen { get; init; }
 
+    /// <summary>Output pinned: it stays open when the drawing is clicked (SH-12).</summary>
+    public bool OutputPinned { get; init; }
+
     public bool GridEnabled { get; init; } = true;
 
     public bool SnapEnabled { get; init; } = true;

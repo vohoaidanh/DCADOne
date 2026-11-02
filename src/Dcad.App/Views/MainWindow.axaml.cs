@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
@@ -74,8 +75,8 @@ public sealed partial class MainWindow : Window
         // The box's size is only known once it shows (and changes with the prompt): keep it inside the area.
         CommandBox.SizeChanged += (_, _) => PlaceCommandBox();
 
-        // SH-08: clicking the drawing sends a slid-out left column away (the click still reaches the drawing).
-        DocumentArea.AddHandler(PointerPressedEvent, (_, _) => ViewModel?.HideSlidOutLeftColumn(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        DocumentArea.AddHandler(PointerPressedEvent, OnDocumentAreaPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        DocumentArea.AddHandler(PointerReleasedEvent, OnDocumentAreaReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         // SH-08 / SH-18: the left column's width and its tabs / Properties split, saved when a drag ends.
         LeftColumnResizer.DragDelta += (_, e) =>
@@ -99,6 +100,48 @@ public sealed partial class MainWindow : Window
 
     // The last of normal / maximized: a window closed minimized or full screen reopens as it would have come back.
     private bool _maximized;
+
+    /// <summary>SH-08: any click on the documents sends a slid-out left column away; on the drawing it does only that -
+    /// the drawing never sees it, or a running tool would place something where the user only meant to dismiss the column
+    /// (a tab or a table still gets its click). SH-12: any other click on the drawing collapses an Output panel that opened
+    /// by itself and is not pinned.</summary>
+    private void OnDocumentAreaPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _swallowRelease = false; // a release that never came (capture lost) must not eat this click's
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        var onDrawing = e.Source is Visual source && source.FindAncestorOfType<CadCanvasControl>(includeSelf: true) is not null;
+        if (vm.IsLeftColumnSlidOut)
+        {
+            vm.HideSlidOutLeftColumn();
+            if (onDrawing)
+            {
+                _swallowRelease = true;
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (onDrawing)
+        {
+            vm.Output.CollapseIfOpenedByItself();
+        }
+    }
+
+    private void OnDocumentAreaReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_swallowRelease)
+        {
+            _swallowRelease = false;
+            e.Handled = true;
+        }
+    }
+
+    private bool _swallowRelease;
 
     private void RememberNormalBounds()
     {

@@ -569,4 +569,304 @@ public sealed class ShellLayoutTests
             window.Close();
         }
     }
+
+    [AvaloniaFact]
+    public void TheClickThatDismissesTheColumn_DoesNotReachTheRunningTool()
+    {
+        var shell = WithAProject();
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var pressed = 0;
+            var canvas = window.GetVisualDescendants().OfType<Dcad.Canvas.Avalonia.CadCanvasControl>().First();
+            canvas.CadPointerPressed += (_, _) => pressed++;
+            canvas.CadPointerReleased += (_, _) => pressed++;
+            var point = canvas.TranslatePoint(new Avalonia.Point(canvas.Bounds.Width - 40, canvas.Bounds.Height / 2), window)!.Value;
+            shell.ToggleLeftColumnCommand.Execute(null);
+            shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            window.MouseDown(point, Avalonia.Input.MouseButton.Left);
+            window.MouseUp(point, Avalonia.Input.MouseButton.Left);
+            Assert.False(shell.IsLeftColumnSlidOut);
+            Assert.Equal(0, pressed);
+
+            window.MouseDown(point, Avalonia.Input.MouseButton.Left); // the next click is the drawing's again
+            window.MouseUp(point, Avalonia.Input.MouseButton.Left);
+            Assert.Equal(2, pressed);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Output_ThatOpenedByItself_CollapsesOnADrawingClick_UnlessPinnedOrOpenedByTheUser()
+    {
+        var shell = NewShell();
+        var output = shell.Output;
+
+        output.Show(OutputViewModel.DrcTabId);
+        output.CollapseIfOpenedByItself();
+        Assert.False(output.IsOpen);
+
+        output.Show(OutputViewModel.DrcTabId);
+        output.IsPinned = true;
+        output.CollapseIfOpenedByItself();
+        Assert.True(output.IsOpen); // pinned
+        output.IsPinned = false;
+        output.ToggleOpenCommand.Execute(null);
+
+        output.ToggleOpenCommand.Execute(null); // Ctrl+J: the user's
+        output.CollapseIfOpenedByItself();
+        Assert.True(output.IsOpen);
+        output.Show(OutputViewModel.DrcTabId); // already open by the user: it stays theirs
+        output.CollapseIfOpenedByItself();
+        Assert.True(output.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void TheOutputPin_IsKeptAcrossRestarts()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var first = new MainWindowViewModel(settings);
+
+        first.Output.IsPinned = true;
+
+        Assert.True(new MainWindowViewModel(settings).Output.IsPinned);
+    }
+
+    [AvaloniaFact]
+    public void TheDrcField_CountsTheIssues_AndOpensTheDrcTabForGood()
+    {
+        var shell = WithAProject();
+        Assert.Equal("DRC", shell.Drc.BadgeText);
+        Assert.False(shell.Drc.HasIssues);
+
+        shell.Drc.Issues.Add(new DrcIssueItem(new Dcad.Sdk.Drc.DrcIssue("TEST", Dcad.Sdk.Drc.DrcSeverity.Warning, "test.key", "a warning")));
+        Assert.Equal("⚠ DRC 1", shell.Drc.BadgeText);
+        Assert.True(shell.Drc.HasIssues);
+
+        shell.ShowDrcTabCommand.Execute(null);
+        Assert.True(shell.Output.IsOpen);
+        Assert.Equal(OutputViewModel.DrcTabId, shell.Output.SelectedTab.Id);
+        shell.Output.CollapseIfOpenedByItself();
+        Assert.True(shell.Output.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void ThePagesCursorPosition_ReachesTheStatusBar_AndIsFormattedAlike()
+    {
+        var shell = NewShell();
+        Assert.Null(shell.CursorStatus);
+
+        shell.Host.SetCursorStatus(Dcad.Modules.Schematic.Pages.PageDocumentKind.CursorText(new Dcad.Core.Point2(125, 80.54)));
+        Assert.Equal("X 125.0 Y 80.5 mm", shell.CursorStatus);
+
+        shell.Host.SetCursorStatus(null);
+        Assert.Null(shell.CursorStatus);
+    }
+
+    /// <summary>A release that never comes (capture lost, the window left) must not eat the next click's release, or the
+    /// running tool would stay in the middle of a drag.</summary>
+    [AvaloniaFact]
+    public void TheDismissingClick_WhoseReleaseWasLost_DoesNotSwallowTheNextRelease()
+    {
+        var shell = WithAProject();
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var pressed = 0;
+            var released = 0;
+            var canvas = window.GetVisualDescendants().OfType<Dcad.Canvas.Avalonia.CadCanvasControl>().First();
+            canvas.CadPointerPressed += (_, _) => pressed++;
+            canvas.CadPointerReleased += (_, _) => released++;
+            var point = canvas.TranslatePoint(new Avalonia.Point(canvas.Bounds.Width - 40, canvas.Bounds.Height / 2), window)!.Value;
+            shell.ToggleLeftColumnCommand.Execute(null);
+            shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            window.MouseDown(point, MouseButton.Left); // its release never arrives
+
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Assert.Equal(1, pressed);
+            Assert.Equal(1, released);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>Only the drawing loses the dismissing click: a document tab still activates, and a click there is no
+    /// "drawing click" for an Output panel that opened by itself.</summary>
+    [AvaloniaFact]
+    public void AClickOnADocumentTab_IsNotADrawingClick()
+    {
+        var shell = WithAProject();
+        var store = shell.Session.Store!;
+        foreach (var number in Enumerable.Range(2, 5)) // enough tabs for one to lie beyond the slid-out column
+        {
+            var sheet = new Sheet { Id = SheetId.New(), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+            Assert.True(store.Execute(new AddSheet(sheet)).Succeeded);
+            shell.OpenSheet(sheet.Id);
+        }
+
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            shell.ToggleLeftColumnCommand.Execute(null);
+            shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
+            shell.Output.Show(OutputViewModel.DrcTabId);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            var documents = Documents(shell);
+            var point = default(Avalonia.Point);
+            var other = window.GetVisualDescendants().OfType<Dock.Avalonia.Controls.DocumentTabStripItem>().First(t =>
+            {
+                point = t.TranslatePoint(new Avalonia.Point(t.Bounds.Width / 2, t.Bounds.Height / 2), window)!.Value;
+                return !ReferenceEquals(t.DataContext, documents.ActiveDockable) && point.X > shell.LeftColumnWidth + 30;
+            });
+            var target = other.DataContext;
+
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Assert.False(shell.IsLeftColumnSlidOut);
+            Assert.Same(target, documents.ActiveDockable);
+
+            var back = window.GetVisualDescendants().OfType<Dock.Avalonia.Controls.DocumentTabStripItem>()
+                .First(t => !ReferenceEquals(t.DataContext, documents.ActiveDockable));
+            var backPoint = back.TranslatePoint(new Avalonia.Point(back.Bounds.Width / 2, back.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(backPoint, MouseButton.Left);
+            window.MouseUp(backPoint, MouseButton.Left);
+
+            Assert.True(shell.Output.IsOpen);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void AClickOnTheDrawing_CollapsesAnOutputThatOpenedByItself()
+    {
+        var shell = WithAProject();
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var canvas = window.GetVisualDescendants().OfType<Dcad.Canvas.Avalonia.CadCanvasControl>().First();
+            var point = canvas.TranslatePoint(new Avalonia.Point(canvas.Bounds.Width / 2, 10), window)!.Value;
+            shell.Output.Show(OutputViewModel.DrcTabId);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+
+            Assert.False(shell.Output.IsOpen);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Output_OpenedFromTheRibbon_AfterItCollapsedByItself_IsTheUsers()
+    {
+        var shell = NewShell();
+        var toggle = shell.Ribbon.FindItem("SH-VIEW-03")!;
+
+        shell.Output.Show(OutputViewModel.DrcTabId);
+        shell.Output.CollapseIfOpenedByItself();
+        toggle.Command.Execute(null);
+        shell.Output.CollapseIfOpenedByItself();
+
+        Assert.True(shell.Output.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void TheRibbonsOutputToggle_FollowsThePanel()
+    {
+        var shell = NewShell();
+        var toggle = shell.Ribbon.FindItem("SH-VIEW-03")!;
+        var changes = 0;
+        toggle.PropertyChanged += (_, e) => changes += e.PropertyName == nameof(toggle.IsChecked) ? 1 : 0;
+
+        shell.Output.Show(OutputViewModel.DrcTabId);
+        Assert.Equal(1, changes);
+        Assert.True(toggle.IsChecked);
+
+        shell.Output.CollapseIfOpenedByItself();
+        Assert.Equal(2, changes);
+        Assert.False(toggle.IsChecked);
+    }
+
+    /// <summary>D-06: a panel that opened by itself is a moment's state: the next session starts collapsed. A pinned one
+    /// is meant to stay.</summary>
+    [AvaloniaFact]
+    public void Output_ThatOpenedByItself_IsNotSavedAsOpen_UnlessPinned()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var shell = new MainWindowViewModel(settings);
+
+        shell.Output.Show(OutputViewModel.DrcTabId);
+        Assert.False(settings.Load().OutputOpen);
+
+        shell.Output.IsPinned = true;
+        Assert.True(settings.Load().OutputOpen);
+    }
+
+    [AvaloniaFact]
+    public void ResetLayout_DropsTheOutputPin()
+    {
+        var shell = NewShell();
+        shell.Output.IsPinned = true;
+
+        shell.Ribbon.FindItem("SH-VIEW-07")!.Command.Execute(null);
+
+        Assert.False(shell.Output.IsPinned);
+    }
+
+    [AvaloniaFact]
+    public void TheDrcField_TurnsOrangeWithIssues()
+    {
+        var shell = WithAProject();
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var field = window.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("drc"));
+            Assert.True(window.TryFindResource("ShWarnBrush", window.ActualThemeVariant, out var warn));
+            Assert.NotEqual(warn, field.Foreground);
+
+            shell.Drc.Issues.Add(new DrcIssueItem(new Dcad.Sdk.Drc.DrcIssue("TEST", Dcad.Sdk.Drc.DrcSeverity.Warning, "test.key", "a warning")));
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(warn, field.Foreground);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [Theory]
+    [InlineData(-0.04, 0, "X 0.0 Y 0.0 mm")]
+    [InlineData(-0.06, 10, "X -0.1 Y 10.0 mm")]
+    public void TheCursorText_NeverShowsMinusZero(double x, double y, string expected) =>
+        Assert.Equal(expected, Dcad.Modules.Schematic.Pages.PageDocumentKind.CursorText(new Point2(x, y)));
 }

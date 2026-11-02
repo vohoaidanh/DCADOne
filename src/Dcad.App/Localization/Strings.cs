@@ -311,6 +311,8 @@ public static class Strings
 
     public static string NavPin => Get(nameof(NavPin));
 
+    public static string OutputPin => Get(nameof(OutputPin));
+
     /// <summary>Properties panel tabs (SH-09).</summary>
     public static string PropertiesTabProps => Get(nameof(PropertiesTabProps));
 
@@ -334,6 +336,10 @@ public static class Strings
     public static string StatusSelected => Get(nameof(StatusSelected));
 
     public static string StatusGridSize => Get(nameof(StatusGridSize));
+
+    public static string StatusDrc => Get(nameof(StatusDrc));
+
+    public static string StatusDrcIssues => Get(nameof(StatusDrcIssues));
 
     /// <summary>Toasts (SH-16); {0} = time or reason.</summary>
     public static string ToastSaved => Get(nameof(ToastSaved));
