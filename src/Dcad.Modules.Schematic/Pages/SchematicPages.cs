@@ -31,6 +31,11 @@ public sealed class SchematicPages
     {
         _host = host;
         _store = host.Store;
+        if (_store is not null)
+        {
+            _store.DocumentChanged += OnStoreDocumentChanged;
+        }
+
         host.ActiveDocumentChanged += (_, _) => OnActiveDocumentChanged();
         host.DocumentClosed += (_, document) => OnDocumentClosed(document);
         host.DrawingModesChanged += (_, _) => ApplyModes();
@@ -280,9 +285,15 @@ public sealed class SchematicPages
     }
 
     /// <summary>A typed wire number is used once: as soon as a wire has it, numbering is automatic again - deleting that
-    /// wire later (or undoing it) does not bring the typed number back for the next one.</summary>
+    /// wire later (or undoing it) does not bring the typed number back for the next one. An undo / redo ends the pending
+    /// wire, whose start may be what went away, whether or not a page has started continuing it yet.</summary>
     private void OnStoreDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
+        if (e.Kind != DocumentChangeKind.Execute)
+        {
+            EndPendingWire(completed: false);
+        }
+
         if (WireDefaults.NextNumber is { } typed && e.After.Wires.Values.Any(w => string.Equals(w.Number, typed, StringComparison.Ordinal)))
         {
             WireDefaults.NextNumber = null;

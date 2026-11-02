@@ -503,10 +503,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             allSucceeded &= Execute(command);
         }
 
-        if (allSucceeded && _activeTool is ContinueOffSheetWireTool { IsComplete: true })
+        if (_activeTool is ContinueOffSheetWireTool { IsComplete: true })
         {
+            // A rejected wire ends the wait too: the tool has emitted its one transaction and takes no further click.
             UseWire();
-            PendingWireEnded?.Invoke(this, true);
+            PendingWireEnded?.Invoke(this, allSucceeded);
             return;
         }
 
@@ -533,7 +534,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var choice = answer.Trim().ToUpperInvariant();
         if (choice.StartsWith('C'))
         {
-            Message?.Invoke(this, new EditorMessage("WIRE: cancelled.", MessageSeverity.Info));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
         }
         else if (choice.StartsWith('S'))
         {
@@ -663,7 +664,38 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         private set => SetProperty(ref _scene, value);
     }
 
-    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => Rebuild();
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        if (e.Kind != DocumentChangeKind.Execute)
+        {
+            AbortGesture();
+        }
+
+        Rebuild();
+    }
+
+    /// <summary>Undo / redo: a gesture in progress may hold a pin or symbol that is gone. The tool stays for the next one
+    /// (draw a wire, undo it, draw it again), except an armed one-shot tool, whose device may be what went away, and a wait
+    /// for a pending wire, whose start may be. A second-wire question loses its wire; it says so, since the command line
+    /// keeps showing the question until its next line.</summary>
+    private void AbortGesture()
+    {
+        if (_pendingSecondWire is not null)
+        {
+            _pendingSecondWire = null;
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
+        }
+
+        if (_singleShot || _activeTool is ContinueOffSheetWireTool)
+        {
+            UseSelect();
+        }
+        else
+        {
+            // Cancelling reads no scene: NewContext would build a hidden page's on every undo.
+            _activeTool.Cancel(new ToolContext { Document = _store.Current, SheetId = SheetId, Scene = _scene, State = State });
+        }
+    }
 
     private void EnsureScene()
     {

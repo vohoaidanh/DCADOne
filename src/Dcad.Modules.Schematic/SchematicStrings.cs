@@ -64,6 +64,8 @@ public static class SchematicStrings
 
     public static string PendingWireCancelled => Get(nameof(PendingWireCancelled));
 
+    public static string WireCancelled => Get(nameof(WireCancelled));
+
     public static string PinPickerTitle => Get(nameof(PinPickerTitle));
 
     public static string PinPickerSearch => Get(nameof(PinPickerSearch));

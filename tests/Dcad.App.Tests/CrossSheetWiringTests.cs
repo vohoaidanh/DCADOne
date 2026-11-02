@@ -142,6 +142,58 @@ public sealed class CrossSheetWiringTests
     }
 
     [AvaloniaFact]
+    public void AnUndo_EndsAPendingOffSheetWire_BeforeAnotherSheetContinuesIt()
+    {
+        var s = NewSetup();
+        StartWireAtE1(s);
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, string.Empty);
+
+        s.Store.Undo(); // E2's symbol on sheet 2 goes; the pending wire may hold what an undo removes
+
+        Assert.Null(s.Shell.PendingWire);
+        Assert.Equal(SchematicStrings.PendingWireCancelled, s.Shell.CommandLine.History[^1]);
+        Assert.False(s.Shell.OpenSheet(s.Sheet2)!.IsContinuingPendingWire);
+    }
+
+    [AvaloniaFact]
+    public void AnUndo_EndsAPendingOffSheetWire_WhileASheetContinuesIt()
+    {
+        var s = NewSetup();
+        StartWireAtE1(s);
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, string.Empty);
+        var sheet2 = s.Shell.OpenSheet(s.Sheet2)!;
+        Assert.True(sheet2.IsContinuingPendingWire);
+
+        s.Store.Undo();
+
+        Assert.Null(s.Shell.PendingWire);
+        Assert.False(sheet2.IsContinuingPendingWire);
+        Assert.Equal("SELECT", sheet2.ActiveToolName);
+    }
+
+    [AvaloniaFact]
+    public void ARejectedPendingWire_EndsTheWait()
+    {
+        var s = NewSetup();
+        StartWireAtE1(s);
+        s.Shell.CommandLine.Invoke("O");
+        Submit(s.Shell, string.Empty);
+        var e1Symbol = s.Store.Current.Sheets[s.Sheet1].Symbols.Values.Single(x => x.DeviceId == s.E1);
+        Assert.True(s.Store.Execute(new RemoveSymbol(s.Sheet1, e1Symbol.Id)).Succeeded); // not an undo: the wire still waits
+        var sheet2 = s.Shell.OpenSheet(s.Sheet2)!;
+        Assert.True(sheet2.IsContinuingPendingWire);
+
+        sheet2.PointerDown(PinAt(sheet2, s.E2, "1"));
+
+        Assert.Empty(s.Store.Current.Wires);
+        Assert.Null(s.Shell.PendingWire);
+        Assert.Equal("WIRE", sheet2.ActiveToolName);
+        Assert.False(sheet2.IsContinuingPendingWire);
+    }
+
+    [AvaloniaFact]
     public void APendingOffSheetWire_DoesNotContinueInTheNextProjectOpened()
     {
         var s = NewSetup();

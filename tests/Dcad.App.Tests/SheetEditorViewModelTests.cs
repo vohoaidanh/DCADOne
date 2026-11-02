@@ -11,6 +11,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic;
 using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
@@ -157,6 +158,99 @@ public sealed class SheetEditorViewModelTests
 
         s.Store.Undo();
         Assert.Equal(before, s.Store.Current);
+    }
+
+    [Fact]
+    public void AnUndo_AbortsAWireBeingDrawn_ButTheToolStaysForTheNextOne()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        var messages = new List<EditorMessage>();
+        s.Editor.Message += (_, message) => messages.Add(message);
+        var target = PinPosition(s.Editor, s.Lamp2, "1");
+        var other = PinPosition(s.Editor, s.Lamp2, "2");
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+
+        s.Store.Undo(); // the symbol the wire started from is gone
+
+        Assert.Equal("WIRE", s.Editor.ActiveToolName);
+        Assert.Null(s.Editor.State.ToolPreview);
+        s.Editor.PointerDown(target); // starts a new wire instead of ending the old one
+        Assert.Empty(s.Store.Current.Wires);
+        Assert.Empty(messages);
+
+        s.Editor.PointerDown(other);
+        Assert.Single(s.Store.Current.Wires);
+    }
+
+    [Fact]
+    public void AnUndo_DisarmsAOneShotTool_WhoseDeviceMayBeGone()
+    {
+        var s = NewSetup();
+        var added = DeviceId.New();
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = added, Tag = "E3", PartId = TestParts.Lamp.Id })).Succeeded);
+        var messages = new List<EditorMessage>();
+        s.Editor.Message += (_, message) => messages.Add(message);
+        s.Editor.UsePlaceDevice(added);
+
+        s.Store.Undo(); // the device being placed is gone
+
+        Assert.Equal("SELECT", s.Editor.ActiveToolName);
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+        Assert.Empty(messages);
+    }
+
+    [Fact]
+    public void AnUndo_DropsASecondWireWaitingForItsAnswer_AndSaysSo()
+    {
+        var (s, _) = WithASecondWireOnAPin();
+        var messages = new List<EditorMessage>();
+        s.Editor.Message += (_, message) => messages.Add(message);
+
+        s.Store.Undo(); // the first wire
+
+        Assert.Empty(s.Store.Current.Wires);
+        Assert.Equal(SchematicStrings.WireCancelled, Assert.Single(messages).Text);
+        s.Editor.AnswerSecondWire("A");
+        Assert.Empty(s.Store.Current.Wires);
+    }
+
+    [Fact]
+    public void AnUndo_OnAHiddenSheetWithADrawingTool_BuildsNoScene()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.IsShown = false;
+        var rebuilds = 0;
+        s.Editor.PropertyChanged += (_, e) => rebuilds += e.PropertyName == nameof(SheetEditorViewModel.Scene) ? 1 : 0;
+
+        s.Store.Undo();
+        s.Store.Redo();
+
+        Assert.Equal(0, rebuilds);
+        Assert.Null(s.Editor.RoutingStartPin); // the wire being drawn was still aborted
+    }
+
+    [Fact]
+    public void AnUndo_KeepsTheSelection_WithTheSelectTool()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseSelect();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+        var selected = s.Editor.State.Selected.ToHashSet(); // a copy: State.Selected is one set, mutated in place
+        Assert.NotEmpty(selected);
+
+        s.Store.Undo(); // removes Lamp2's symbol, not the selected one
+
+        Assert.Equal(selected, s.Editor.State.Selected);
     }
 
     [Fact]
