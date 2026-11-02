@@ -11,6 +11,7 @@ using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Model;
 using SkiaSharp;
+using RenderOptions = Dcad.Canvas.Rendering.RenderOptions;
 
 namespace Dcad.Canvas.Avalonia;
 
@@ -31,9 +32,11 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
     private readonly Sheet? _sheet;
     private readonly InteractionFrame _interaction;
     private readonly BaseLayerCache _baseLayer;
+    private readonly RenderOptions _options;
 
-    public CadDrawOperation(Rect bounds, Scene? scene, Viewport viewport, SheetTemplate? template, Sheet? sheet, InteractionFrame interaction, BaseLayerCache baseLayer)
+    public CadDrawOperation(Rect bounds, Scene? scene, Viewport viewport, SheetTemplate? template, Sheet? sheet, InteractionFrame interaction, BaseLayerCache baseLayer, RenderOptions options)
     {
+        _options = options;
         Bounds = bounds;
         _scene = scene;
         _viewport = viewport;
@@ -55,6 +58,8 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         && ReferenceEquals(o._template, _template)
         && ReferenceEquals(o._sheet, _sheet)
         && ReferenceEquals(o._baseLayer, _baseLayer)
+        && o._options.Equals(_options)
+        && o._interaction.ToolPreviewIsBox == _interaction.ToolPreviewIsBox
         && ReferenceEquals(o._interaction.Selected, _interaction.Selected)
         && o._interaction.Snap == _interaction.Snap
         && SamePreview(o._interaction.ToolPreview, _interaction.ToolPreview);
@@ -72,13 +77,13 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         var canvas = lease.SkCanvas;
         canvas.Save();
         canvas.ClipRect(new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height));
-        using (var background = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill })
+        using (var background = new SKPaint { Color = _options.Style.Outside, Style = SKPaintStyle.Fill })
         {
             canvas.DrawRect(new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height), background);
         }
 
-        _baseLayer.Draw(canvas, _viewport, _scene, _template, _sheet, _interaction.Selected);
-        Renderer.DrawInteraction(canvas, _viewport, _interaction.Snap, _interaction.ToolPreview);
+        _baseLayer.Draw(canvas, _viewport, _scene, _template, _sheet, _interaction.Selected, _options);
+        Renderer.DrawInteraction(canvas, _viewport, _interaction, _options);
         canvas.Restore();
     }
 

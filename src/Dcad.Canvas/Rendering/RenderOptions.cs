@@ -4,24 +4,28 @@
 
 namespace Dcad.Canvas.Rendering;
 
-/// <summary>Level-of-detail thresholds and style for <see cref="Renderer"/>. See docs/03-architecture.md section 4.</summary>
+/// <summary>The style and level-of-detail thresholds for <see cref="Renderer"/>. See docs/03-architecture.md section 4.</summary>
 public sealed record RenderOptions
 {
+    /// <summary>The screen, light theme.</summary>
     public static RenderOptions Default { get; } = new();
+
+    /// <summary>The screen, dark theme.</summary>
+    public static RenderOptions Dark { get; } = new() { Style = DrawingStyle.Dark };
+
+    /// <summary>Paper: true line widths, however thin, in the light style.</summary>
+    public static RenderOptions Print { get; } = new() { MinStrokePixels = 0f };
+
+    public DrawingStyle Style { get; init; } = DrawingStyle.Light;
+
+    /// <summary>The thinnest line on screen (VS-03): widths are true to scale above it.</summary>
+    public float MinStrokePixels { get; init; } = 1f;
 
     /// <summary>Text below this screen height (px) is skipped entirely.</summary>
     public float MinTextPixelHeight { get; init; } = 4f;
 
-    /// <summary>Symbols whose screen bounds are below this height (px) are drawn as a filled box, not full detail.</summary>
-    public float MinSymbolDetailPixelHeight { get; init; } = 8f;
-
-    public float WireStrokeWidth { get; init; } = 1f;
-
-    public float SymbolStrokeWidth { get; init; } = 1f;
+    /// <summary>Symbols whose screen bounds are below this height (px) are drawn as their outline box (VS-10).</summary>
+    public float MinSymbolDetailPixelHeight { get; init; } = 6f;
 
     public float PinMarkerRadius { get; init; } = 1.5f;
-
-    public float FrameStrokeWidth { get; init; } = 1.5f;
-
-    public float ZoneGridStrokeWidth { get; init; } = 0.5f;
 }

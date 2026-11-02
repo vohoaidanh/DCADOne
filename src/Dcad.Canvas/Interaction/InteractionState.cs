@@ -65,15 +65,27 @@ public sealed class InteractionState
 
     private IReadOnlyList<Point2>? _toolPreview;
 
-    /// <summary>World-space points of the active tool's preview geometry (rubber-band box, wire-in-progress, drag ghost), or null.</summary>
+    /// <summary>World-space points of the active tool's preview geometry (selection rectangle, wire-in-progress, drag ghost), or null.</summary>
     public IReadOnlyList<Point2>? ToolPreview
     {
         get => _toolPreview;
         set
         {
             _toolPreview = value;
+            ToolPreviewIsBox = false;
             Changed?.Invoke();
         }
+    }
+
+    /// <summary>The preview is a selection rectangle between its two points, not a path through them.</summary>
+    public bool ToolPreviewIsBox { get; private set; }
+
+    /// <summary>Shows a selection rectangle dragged from <paramref name="start"/> to <paramref name="end"/>.</summary>
+    public void ShowSelectionBox(Point2 start, Point2 end)
+    {
+        _toolPreview = [start, end];
+        ToolPreviewIsBox = true;
+        Changed?.Invoke();
     }
 
     public void ReplaceSelection(IEnumerable<RenderOwner> owners)
@@ -108,6 +120,6 @@ public sealed class InteractionState
             _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
         }
 
-        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null);
+        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox);
     }
 }

@@ -31,16 +31,17 @@ public sealed class BaseLayerCache : IDisposable
 
     /// <summary>Draws the frame (when <paramref name="template"/> and <paramref name="sheet"/> are set), the scene and the
     /// highlight of <paramref name="selected"/>, from the cached picture when nothing they depend on changed.</summary>
-    public void Draw(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected)
+    public void Draw(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected, RenderOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(selected);
-        var key = new Key(viewport, scene, template, sheet, selected);
+        var opts = options ?? RenderOptions.Default;
+        var key = new Key(viewport, scene, template, sheet, selected, opts);
         lock (_lock)
         {
             if (_disposed)
             {
-                DrawLayers(canvas, viewport, scene, template, sheet, selected);
+                DrawLayers(canvas, viewport, scene, template, sheet, selected, opts);
                 return;
             }
 
@@ -50,7 +51,7 @@ public sealed class BaseLayerCache : IDisposable
                 {
                     // A new view (pan, zoom, edit): draw it directly; record only if the next frame repeats it.
                     _lastUncached = key;
-                    DrawLayers(canvas, viewport, scene, template, sheet, selected);
+                    DrawLayers(canvas, viewport, scene, template, sheet, selected, opts);
                     return;
                 }
 
@@ -58,7 +59,7 @@ public sealed class BaseLayerCache : IDisposable
                 _picture?.Dispose();
                 using var recorder = new SKPictureRecorder();
                 var recording = recorder.BeginRecording(new SKRect(0, 0, (float)viewport.ScreenWidth, (float)viewport.ScreenHeight));
-                DrawLayers(recording, viewport, scene, template, sheet, selected);
+                DrawLayers(recording, viewport, scene, template, sheet, selected, opts);
                 _picture = recorder.EndRecording();
                 _key = key;
                 Recordings++;
@@ -69,21 +70,21 @@ public sealed class BaseLayerCache : IDisposable
     }
 
     /// <summary>The same layers drawn directly, without caching (also what a disposed cache does).</summary>
-    public static void DrawLayers(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected)
+    public static void DrawLayers(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected, RenderOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(selected);
         if (template is not null && sheet is not null)
         {
-            Renderer.DrawFrame(canvas, viewport, template, sheet);
+            Renderer.DrawFrame(canvas, viewport, template, sheet, options);
         }
 
         if (scene is not null)
         {
-            Renderer.DrawBase(canvas, viewport, scene);
+            Renderer.DrawBase(canvas, viewport, scene, options);
             if (selected.Count > 0)
             {
-                Renderer.DrawOverlay(canvas, viewport, scene, selected);
+                Renderer.DrawOverlay(canvas, viewport, scene, selected, options);
             }
         }
     }
@@ -100,7 +101,7 @@ public sealed class BaseLayerCache : IDisposable
 
     /// <summary>What the cached picture depends on. The model objects are immutable, so identity is enough and avoids a
     /// deep comparison of the scene or sheet on every frame.</summary>
-    private sealed record Key(Viewport Viewport, Scene? Scene, SheetTemplate? Template, Sheet? Sheet, IReadOnlySet<RenderOwner> Selected)
+    private sealed record Key(Viewport Viewport, Scene? Scene, SheetTemplate? Template, Sheet? Sheet, IReadOnlySet<RenderOwner> Selected, RenderOptions Options)
     {
         public bool Matches(Key? other) =>
             other is not null
@@ -108,6 +109,7 @@ public sealed class BaseLayerCache : IDisposable
             && ReferenceEquals(Scene, other.Scene)
             && ReferenceEquals(Template, other.Template)
             && ReferenceEquals(Sheet, other.Sheet)
-            && ReferenceEquals(Selected, other.Selected);
+            && ReferenceEquals(Selected, other.Selected)
+            && Options.Equals(other.Options);
     }
 }

@@ -47,7 +47,7 @@ public static class SceneBuilder
             items.Add(new LabelRenderItem
             {
                 Owner = RenderOwner.Of(label.Id),
-                Bounds = PointBounds(label.Position),
+                Bounds = TextBounds(label.Position, label.SignalName, DrawingStyle.NoteHeightMm),
                 Position = label.Position,
                 Text = label.SignalName,
             });
@@ -78,7 +78,7 @@ public static class SceneBuilder
         return new Scene(items);
     }
 
-    private const double CrossReferenceHeightMm = 2.5;
+    private const double CrossReferenceHeightMm = DrawingStyle.CrossReferenceHeightMm;
 
     /// <summary>"sheet.zone" texts: beyond each off-sheet arrow (its target), and under each symbol of a device drawn more than once.</summary>
     private static void AddCrossReferences(Sheet sheet, CrossReferenceSet crossReferences, List<RenderItem> items)

@@ -1,0 +1,105 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using SkiaSharp;
+
+namespace Dcad.Canvas.Rendering;
+
+/// <summary>
+/// The one style table behind the screen, the PDF and the symbol library (docs/ui VS-01, VS-04, VS-06, VS-08): colours per
+/// theme, line widths in millimetres. Print always uses <see cref="Light"/>.
+/// </summary>
+public sealed record DrawingStyle
+{
+    public static DrawingStyle Light { get; } = new()
+    {
+        Outside = new SKColor(0xD4, 0xD7, 0xDC),
+        Paper = SKColors.White,
+        Frame = SKColors.Black,
+        ZoneLine = SKColors.Black,
+        SymbolBody = SKColors.Black,
+        Wire = new SKColor(0x1F, 0x3A, 0x93),
+        Selection = new SKColor(0x00, 0x78, 0xD4),
+        Hover = new SKColor(0x00, 0x78, 0xD4, 0x66),
+        Crossing = new SKColor(0x10, 0x7C, 0x10),
+        UnconnectedPin = new SKColor(0xD1, 0x34, 0x38),
+        GridDot = new SKColor(0xC8, 0xC8, 0xC8),
+        Text = SKColors.Black,
+        Snap = SKColors.OrangeRed,
+    };
+
+    public static DrawingStyle Dark { get; } = new()
+    {
+        Outside = new SKColor(0x12, 0x12, 0x12),
+        Paper = new SKColor(0x1E, 0x1E, 0x1E),
+        Frame = new SKColor(0xD0, 0xD0, 0xD0),
+        ZoneLine = new SKColor(0xA0, 0xA0, 0xA0),
+        SymbolBody = new SKColor(0xE6, 0xE6, 0xE6),
+        Wire = new SKColor(0x7F, 0xA7, 0xFF),
+        Selection = new SKColor(0x4C, 0xC2, 0xFF),
+        Hover = new SKColor(0x4C, 0xC2, 0xFF, 0x66),
+        Crossing = new SKColor(0x4C, 0xC3, 0x8A),
+        UnconnectedPin = new SKColor(0xFF, 0x6B, 0x6B),
+        GridDot = new SKColor(0x3A, 0x3A, 0x3A),
+        Text = new SKColor(0xE6, 0xE6, 0xE6),
+        Snap = new SKColor(0xFF, 0x8C, 0x5A),
+    };
+
+    /// <summary>Around the paper (TB-14).</summary>
+    public required SKColor Outside { get; init; }
+
+    public required SKColor Paper { get; init; }
+
+    public required SKColor Frame { get; init; }
+
+    /// <summary>Zone dividers and title block lines.</summary>
+    public required SKColor ZoneLine { get; init; }
+
+    /// <summary>Symbol bodies, pin stubs and off-sheet arrows.</summary>
+    public required SKColor SymbolBody { get; init; }
+
+    public required SKColor Wire { get; init; }
+
+    /// <summary>The selection halo, and the window selection rectangle.</summary>
+    public required SKColor Selection { get; init; }
+
+    public required SKColor Hover { get; init; }
+
+    /// <summary>The crossing selection rectangle (VS-06).</summary>
+    public required SKColor Crossing { get; init; }
+
+    public required SKColor UnconnectedPin { get; init; }
+
+    public required SKColor GridDot { get; init; }
+
+    public required SKColor Text { get; init; }
+
+    public required SKColor Snap { get; init; }
+
+    public double FrameWidthMm { get; init; } = 0.5;
+
+    public double ZoneLineWidthMm { get; init; } = 0.25;
+
+    public double SymbolWidthMm { get; init; } = 0.35;
+
+    public double WireWidthMm { get; init; } = 0.35;
+
+    /// <summary>What a selected item's line gains (VS-01); at least <see cref="MinHaloPixels"/> on screen (VS-03).</summary>
+    public double SelectionHaloMm { get; init; } = 0.3;
+
+    /// <summary>The smallest selection halo, in screen pixels: an adorner stays visible when zoomed out.</summary>
+    public float MinHaloPixels { get; init; } = 2f;
+
+    /// <summary>Text sizes do not change with the theme; the scene lays out with them (VS-04).</summary>
+    public const double CrossReferenceHeightMm = 2.0;
+
+    /// <inheritdoc cref="CrossReferenceHeightMm"/>
+    public const double NoteHeightMm = 2.5;
+
+    /// <summary>The fill of a selection rectangle, 15 % of its border colour (VS-06).</summary>
+    public static SKColor SelectionBoxFill(SKColor border) => border.WithAlpha(0x26);
+
+    /// <summary>The ghost of something being dragged or placed: 50 % of the selection colour (VS-07).</summary>
+    public SKColor Ghost => Selection.WithAlpha(0x80);
+}

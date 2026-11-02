@@ -22,7 +22,7 @@ public sealed class SelectTool : ITool
     {
         ArgumentNullException.ThrowIfNull(context);
         _start = worldPoint;
-        context.State.ToolPreview = [worldPoint, worldPoint];
+        context.State.ShowSelectionBox(worldPoint, worldPoint);
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
@@ -33,7 +33,7 @@ public sealed class SelectTool : ITool
             return;
         }
 
-        context.State.ToolPreview = [start, worldPoint];
+        context.State.ShowSelectionBox(start, worldPoint);
     }
 
     public void PointerUp(ToolContext context, Point2 worldPoint)

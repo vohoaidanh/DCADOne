@@ -7,10 +7,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Model;
+using RenderOptions = Dcad.Canvas.Rendering.RenderOptions;
 
 namespace Dcad.Canvas.Avalonia;
 
@@ -54,7 +56,11 @@ public sealed class CadCanvasControl : Control
         ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
     }
 
-    public CadCanvasControl() => Focusable = true;
+    public CadCanvasControl()
+    {
+        Focusable = true;
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
 
     public Scene? Scene
     {
@@ -108,7 +114,8 @@ public sealed class CadCanvasControl : Control
         ArgumentNullException.ThrowIfNull(context);
         base.Render(context);
         context.Custom(new CadDrawOperation(
-            new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer));
+            new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer,
+            ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default));
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

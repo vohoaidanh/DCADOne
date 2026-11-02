@@ -217,4 +217,33 @@ public sealed class CadCanvasControlTests
 
         return false;
     }
+
+    [AvaloniaFact]
+    public void TheOutsideOfThePaper_FollowsTheTheme()
+    {
+        var control = new CadCanvasControl { Viewport = new Viewport(Point2.Origin, 1, 300, 200) };
+        var window = new Window { Width = 300, Height = 200, Content = control, RequestedThemeVariant = global::Avalonia.Styling.ThemeVariant.Light };
+        window.Show();
+        try
+        {
+            AssertOutside(window, DrawingStyle.Light.Outside);
+
+            window.RequestedThemeVariant = global::Avalonia.Styling.ThemeVariant.Dark;
+
+            AssertOutside(window, DrawingStyle.Dark.Outside);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        static void AssertOutside(Window shown, SkiaSharp.SKColor expected)
+        {
+            using var frame = shown.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            using var locked = frame!.Lock();
+            var rgba = System.Runtime.InteropServices.Marshal.ReadInt32(locked.Address + (50 * locked.RowBytes) + (50 * 4));
+            Assert.Equal(expected, new SkiaSharp.SKColor((byte)rgba, (byte)(rgba >> 8), (byte)(rgba >> 16), (byte)(rgba >> 24)));
+        }
+    }
 }
