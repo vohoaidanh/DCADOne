@@ -66,7 +66,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>The left column (SH-08; Ctrl+B): navigation tabs over Properties.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLeftColumn))]
     private bool _isProjectPaneVisible = true;
+
+    /// <summary>SH-08: the collapsed left column is shown over the drawing, until the drawing is clicked or it is pinned.
+    /// A moment's state, never saved.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLeftColumn))]
+    [NotifyPropertyChangedFor(nameof(LeftColumnSpan))]
+    private bool _isLeftColumnSlidOut;
 
     /// <summary>The Properties part of the left column (SH-09).</summary>
     [ObservableProperty]
@@ -454,16 +462,55 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// <summary>UI language code shown at the end of the status bar.</summary>
     public string LanguageCode => Language.ToUpperInvariant();
 
-    [RelayCommand]
     private void SelectNavTab(PanelTabViewModel tab)
     {
         SelectedNavTab = tab;
         IsProjectPaneVisible = true;
     }
 
-    /// <summary>Ctrl+B (SH-08).</summary>
+    /// <summary>Whether the left column is on screen, docked or over the drawing.</summary>
+    public bool ShowsLeftColumn => IsProjectPaneVisible || IsLeftColumnSlidOut;
+
+    /// <summary>The body grid columns the left column takes: its own, or also the documents' while it lies over them.</summary>
+    public int LeftColumnSpan => IsLeftColumnSlidOut ? 2 : 1;
+
+    /// <summary>A tab of the left column, or an icon of its collapsed strip, clicked (SH-08): shows that tab; a collapsed
+    /// column slides out over the drawing rather than taking space from it.</summary>
     [RelayCommand]
-    private void ToggleLeftColumn() => IsProjectPaneVisible = !IsProjectPaneVisible;
+    private void ShowNavTab(PanelTabViewModel tab)
+    {
+        SelectedNavTab = tab;
+        IsLeftColumnSlidOut = !IsProjectPaneVisible;
+    }
+
+    /// <summary>The pin of a slid-out left column: it stays, docked (SH-08), also after a focus mode it was pinned in.</summary>
+    [RelayCommand]
+    private void PinLeftColumn()
+    {
+        if (_beforeFocusMode is { } before)
+        {
+            _beforeFocusMode = before with { LeftColumn = true };
+        }
+
+        IsProjectPaneVisible = true;
+    }
+
+    /// <summary>The drawing was clicked: a slid-out left column goes away (a pinned one is docked, not slid out).</summary>
+    public void HideSlidOutLeftColumn() => IsLeftColumnSlidOut = false;
+
+    /// <summary>Ctrl+B (SH-08): collapses or expands the column; a slid-out one just goes away.</summary>
+    [RelayCommand]
+    private void ToggleLeftColumn()
+    {
+        if (IsLeftColumnSlidOut)
+        {
+            IsLeftColumnSlidOut = false;
+        }
+        else
+        {
+            IsProjectPaneVisible = !IsProjectPaneVisible;
+        }
+    }
 
     /// <summary>Ctrl+1 / 2 / 3 (SH-08): the left column's first, second, third tab (shown if the column was collapsed).</summary>
     [RelayCommand]
@@ -541,6 +588,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// focus mode does not start the next session with the left column and Output hidden).</summary>
     partial void OnIsFocusModeChanged(bool value) => SaveSettingsOnce(() =>
     {
+        IsLeftColumnSlidOut = false;
         if (value)
         {
             _beforeFocusMode = (Ribbon.IsCollapsed, IsProjectPaneVisible, Output.IsOpen);
@@ -1291,7 +1339,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         SaveSettings();
     }
 
-    partial void OnIsProjectPaneVisibleChanged(bool value) => SaveSettings();
+    partial void OnIsProjectPaneVisibleChanged(bool value)
+    {
+        IsLeftColumnSlidOut = false; // docked or collapsed: either way no longer lying over the drawing
+        SaveSettings();
+    }
 
     partial void OnIsPropertiesPaneVisibleChanged(bool value) => SaveSettings();
 

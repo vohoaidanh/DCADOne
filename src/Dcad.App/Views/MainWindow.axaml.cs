@@ -74,6 +74,9 @@ public sealed partial class MainWindow : Window
         // The box's size is only known once it shows (and changes with the prompt): keep it inside the area.
         CommandBox.SizeChanged += (_, _) => PlaceCommandBox();
 
+        // SH-08: clicking the drawing sends a slid-out left column away (the click still reaches the drawing).
+        DocumentArea.AddHandler(PointerPressedEvent, (_, _) => ViewModel?.HideSlidOutLeftColumn(), RoutingStrategies.Tunnel, handledEventsToo: true);
+
         // SH-08 / SH-18: the left column's width and its tabs / Properties split, saved when a drag ends.
         LeftColumnResizer.DragDelta += (_, e) =>
         {
@@ -254,6 +257,18 @@ public sealed partial class MainWindow : Window
     /// <summary>F11 (SH-18): full screen and back to the state the window had before.</summary>
     private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // SH-08 / SH-14: a slid-out column that goes away (Ctrl+B, its pin) leaves no focus on what the user was clicking
+        // in it, so letters typed next must reach the canvas.
+        if (e.PropertyName == nameof(MainWindowViewModel.IsLeftColumnSlidOut))
+        {
+            if (sender is MainWindowViewModel { IsLeftColumnSlidOut: false } && FocusedCanvas() is null)
+            {
+                FocusCanvas();
+            }
+
+            return;
+        }
+
         if (e.PropertyName == nameof(MainWindowViewModel.NavigationShare) && sender is MainWindowViewModel { NavigationShare: var share })
         {
             ApplyNavigationShare(share);

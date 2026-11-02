@@ -309,6 +309,8 @@ public static class Strings
 
     public static string NavCollapse => Get(nameof(NavCollapse));
 
+    public static string NavPin => Get(nameof(NavPin));
+
     /// <summary>Properties panel tabs (SH-09).</summary>
     public static string PropertiesTabProps => Get(nameof(PropertiesTabProps));
 

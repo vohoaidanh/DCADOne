@@ -62,7 +62,7 @@ public sealed class RibbonTests
     public void EveryRibbonAndShellIcon_Exists_AndItsPathParses()
     {
         var shellIcons = new[] { "cable", "save", "undo", "redo", "expand_more", "expand_less", "search", "close", "tune",
-            "left_panel_close", "filter_alt", "check_circle", "error", "unfold_less", "folder_open", "account_tree",
+            "keep", "left_panel_close", "filter_alt", "check_circle", "error", "unfold_less", "folder_open", "account_tree",
             "local_library", "arrow_selector_tool", "timeline", "memory", "title", "zoom_out_map" };
         var vm = NewViewModel();
         var ribbon = vm.Ribbon.Tabs.Concat(vm.Ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Icon);

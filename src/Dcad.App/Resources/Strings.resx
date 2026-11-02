@@ -160,6 +160,7 @@
   <data name="NavTabDesign" xml:space="preserve"><value>Design</value></data>
   <data name="NavTabParts" xml:space="preserve"><value>Parts</value></data>
   <data name="NavFilter" xml:space="preserve"><value>Filter…</value></data>
+  <data name="NavPin" xml:space="preserve"><value>Pin the left column</value></data>
   <data name="NavCollapse" xml:space="preserve"><value>Collapse the left column (Ctrl+B)</value></data>
   <data name="PropertiesTabProps" xml:space="preserve"><value>Props</value></data>
   <data name="PropertiesTabDisplay" xml:space="preserve"><value>Display</value></data>

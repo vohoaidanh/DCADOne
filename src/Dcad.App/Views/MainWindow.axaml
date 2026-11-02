@@ -179,7 +179,7 @@
             <DataTemplate x:DataType="vm:PanelTabViewModel">
               <Button Classes="flat" Width="26" Height="26" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,0,6"
                       ToolTip.Tip="{Binding Label}"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectNavTabCommand}" CommandParameter="{Binding}">
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNavTabCommand}" CommandParameter="{Binding}">
                 <ctl:SymbolIcon Kind="{Binding Icon}" Size="18" Foreground="{DynamicResource ShInk3Brush}" />
               </Button>
             </DataTemplate>
@@ -187,7 +187,9 @@
         </ItemsControl>
       </Border>
 
-      <Panel Grid.Column="0" IsVisible="{Binding IsProjectPaneVisible}">
+      <!-- Docked in its column, or (slid out from the collapsed strip, SH-08) over the documents' too. -->
+      <Panel Grid.Column="0" Grid.ColumnSpan="{Binding LeftColumnSpan}" HorizontalAlignment="Left" ZIndex="10"
+             IsVisible="{Binding ShowsLeftColumn}">
       <Border Width="{Binding LeftColumnWidth}" Background="{DynamicResource ShSurfaceBrush}"
               BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,1,0">
         <Grid x:Name="LeftColumnGrid" RowDefinitions="45*,Auto,55*">
@@ -195,6 +197,10 @@
           <DockPanel Grid.Row="0">
             <Border DockPanel.Dock="Top" Classes="ph">
               <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="flat" Padding="2" Command="{Binding PinLeftColumnCommand}"
+                        IsVisible="{Binding IsLeftColumnSlidOut}" ToolTip.Tip="{x:Static loc:Strings.NavPin}">
+                  <ctl:SymbolIcon Kind="keep" Size="16" Foreground="{DynamicResource ShInk3Brush}" />
+                </Button>
                 <Button DockPanel.Dock="Right" Classes="flat" Padding="2" Command="{Binding ToggleLeftColumnCommand}"
                         ToolTip.Tip="{x:Static loc:Strings.NavCollapse}">
                   <ctl:SymbolIcon Kind="left_panel_close" Size="16" Foreground="{DynamicResource ShInk3Brush}" />
@@ -208,7 +214,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PanelTabViewModel">
                       <Button Classes="flat phtab" Classes.on="{Binding IsSelected}" Content="{Binding Label}"
-                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectNavTabCommand}" CommandParameter="{Binding}" />
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNavTabCommand}" CommandParameter="{Binding}" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -257,9 +263,13 @@
         </Thumb>
       </Panel>
 
-      <!-- Documents + toast (SH-16). -->
+      <!-- Documents. -->
       <Panel Grid.Column="1" x:Name="DocumentArea">
         <dc:DockControl Layout="{Binding Layout}" rc:ControlRecyclingDataTemplate.ControlRecycling="{Binding ControlRecycling}" />
+      </Panel>
+
+      <!-- Over the documents, and over a slid-out left column too (same origin as DocumentArea). -->
+      <Panel Grid.Column="1" ZIndex="11">
         <!-- SH-14 on-canvas command input: follows the cursor; the prompt of a running command shows here too. -->
         <Canvas IsHitTestVisible="False">
           <Border x:Name="CommandBox" MinWidth="200" MaxWidth="360"
@@ -289,6 +299,7 @@
             </StackPanel>
           </Border>
         </Canvas>
+        <!-- SH-16 toast. -->
         <Border IsVisible="{Binding Toast.IsVisible}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12"
                 Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="0">

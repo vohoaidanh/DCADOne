@@ -160,6 +160,7 @@
   <data name="NavTabDesign" xml:space="preserve"><value>Thiết kế</value></data>
   <data name="NavTabParts" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="NavFilter" xml:space="preserve"><value>Lọc…</value></data>
+  <data name="NavPin" xml:space="preserve"><value>Ghim cột trái</value></data>
   <data name="NavCollapse" xml:space="preserve"><value>Thu gọn cột trái (Ctrl+B)</value></data>
   <data name="PropertiesTabProps" xml:space="preserve"><value>Thuộc tính</value></data>
   <data name="PropertiesTabDisplay" xml:space="preserve"><value>Hiển thị</value></data>

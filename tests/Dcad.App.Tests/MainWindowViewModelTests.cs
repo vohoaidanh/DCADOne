@@ -159,7 +159,7 @@ public sealed class MainWindowViewModelTests
         viewModel.IsProjectPaneVisible = false;
         var parts = viewModel.NavTabs.Single(t => t.Id == "parts");
 
-        viewModel.SelectNavTabCommand.Execute(parts);
+        viewModel.SelectNavTabAtCommand.Execute("3"); // Ctrl+3
 
         Assert.Same(parts, viewModel.SelectedNavTab);
         Assert.Single(viewModel.NavTabs, t => t.IsSelected);

@@ -27,24 +27,24 @@ A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.m
 | SH-05 | Ribbon tabs, groups, sizes; tooltips with shortcut; Ctrl+F1 collapse; KeyTips; overflow at 1366 px | ✅ | 2026-11-01 |
 | SH-06 | Contextual tab appears / disappears with the selection | ✅ | 2026-11-01 |
 | SH-07 | File backstage opens and closes with Esc | ✅ | 2026-11-01 |
-| SH-08 | Left column tabs, splitter, Ctrl+B collapse, slide-in, pin | ☐ | |
+| SH-08 | Left column tabs, splitter, Ctrl+B collapse, slide-in, pin | ☐ | 2026-11-02: tabs, Ctrl+1/2/3, Ctrl+B OK; slide-in and pin to check (slice g2) |
 | SH-09 | Properties header, sections, (varies), shrink when nothing selected, Tool tab while a tool runs | ☐ | |
-| SH-10 | Document tabs: icon, close, reorder, overflow, Ctrl+Tab | ☐ | |
-| SH-11 | Tool strip shows the active tool; hidden for grids | ☐ | |
+| SH-10 | Document tabs: icon, close, reorder, overflow, Ctrl+Tab | ☐ | 2026-11-02: close, Ctrl+Tab, Ctrl+F4, right-click menu OK; icon, reorder, overflow to check |
+| SH-11 | Tool strip shows the active tool; hidden for grids | ✅ | 2026-11-02 |
 | SH-12 | Output collapsed line, opens on DRC, links select + zoom, pin | ☐ | |
 | SH-13 | Status fields react (coordinates, prompt, DRC badge, save state) | ☐ | |
-| SH-14 | Type `w` on the canvas, autocomplete, Enter, prompt follows the cursor, Esc twice | ☐ | |
-| SH-15 | Ctrl+Shift+P finds "new page" in en and "trang mới" in vi | ☐ | |
-| SH-16 | Success toast fades; error toast stays and opens Output | ☐ | |
+| SH-14 | Type `w` on the canvas, autocomplete, Enter, prompt follows the cursor, Esc twice | ✅ | 2026-11-02 |
+| SH-15 | Ctrl+Shift+P finds "new page" in en and "trang mới" in vi | ✅ | 2026-11-02 |
+| SH-16 | Success toast fades; error toast stays and opens Output | ✅ | 2026-11-02 (error toast not forced by hand; covered by tests) |
 | SH-17 | Help ▸ Keyboard shortcuts lists the map; Esc returns focus to the canvas | ☐ | |
-| SH-18 | Restart: layout restored; Reset layout; focus mode; F11 | ☐ | |
+| SH-18 | Restart: layout restored; Reset layout; focus mode; F11 | ✅ | 2026-11-02 |
 | SH-19…SH-21 | Welcome page; dialog conventions; settings dialog reset | ☐ | 2026-11-01: SH-19 Welcome page ✅ (closes on open, Help ▸ Welcome page reopens); SH-20, SH-21 to check |
 | SH-22, SH-23 | Light / dark screenshots approved; sharp at 150 % | ☐ | |
 | SH-24 | Opening a schematic page from Harness switches workspace; selection survives | ☐ | |
 | SH-25 | `SP` resolves per workspace; duplicate alias in one scope is rejected | ☐ | |
 | SH-26 | Sample plugin: ribbon group, left tab, Output tab, document | ☐ | |
 | SH-27 | 1366 × 768 behaviour as specified | ☐ | |
-| SH-28 | Right-click selects first; Properties… last before Delete | ☐ | |
+| SH-28 | Right-click selects first; Properties… last before Delete | ✅ | 2026-11-02 |
 | SH-29 | History tab: click a step = undo to it | ☐ | |
 | U2.5 | Headlamp scenario (draw, save, reopen, DRC) through the new shell, behaviour as in M5 | ☐ | |
 
