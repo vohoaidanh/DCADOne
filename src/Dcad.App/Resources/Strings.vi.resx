@@ -171,6 +171,8 @@
   <data name="PlaceholderLater" xml:space="preserve"><value>Sẽ có ở bước {0} của kế hoạch.</value></data>
   <data name="OutputTabOutput" xml:space="preserve"><value>Kết quả</value></data>
   <data name="OutputTabFind" xml:space="preserve"><value>Kết quả tìm</value></data>
+  <data name="OutputSourceCommand" xml:space="preserve"><value>Lệnh</value></data>
+  <data name="OutputSourceApp" xml:space="preserve"><value>dcad</value></data>
   <data name="OutputTabHistory" xml:space="preserve"><value>Lịch sử lệnh</value></data>
   <data name="OutputToggle" xml:space="preserve"><value>Mở / đóng Kết quả (Ctrl+J)</value></data>
   <data name="StatusSelected" xml:space="preserve"><value>{0} đang chọn</value></data>

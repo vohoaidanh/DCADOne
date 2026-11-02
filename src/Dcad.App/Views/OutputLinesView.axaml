@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             x:Class="Dcad.App.Views.OutputLinesView"
+             x:DataType="vm:OutputLogViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.meta">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="TextBlock.message">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.error TextBlock.message">
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+    </Style>
+    <Style Selector="Grid.warning TextBlock.message">
+      <Setter Property="Foreground" Value="{DynamicResource ShWarnBrush}" />
+    </Style>
+    <Style Selector="Grid.success TextBlock.message">
+      <Setter Property="Foreground" Value="{DynamicResource ShOkBrush}" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+  </UserControl.Styles>
+  <ListBox x:Name="LinesList" ItemsSource="{Binding Lines}">
+    <ListBox.ItemTemplate>
+      <DataTemplate x:DataType="vm:OutputLine">
+        <Grid ColumnDefinitions="Auto,Auto,*" Classes.error="{Binding IsError}" Classes.warning="{Binding IsWarning}" Classes.success="{Binding IsSuccess}">
+          <TextBlock Classes="meta" Text="{Binding TimeText}" />
+          <TextBlock Grid.Column="1" Classes="meta" Text="{Binding Source}"
+                     IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <ItemsControl Grid.Column="2" ItemsSource="{Binding Parts}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:OutputLinePart">
+                <Panel>
+                  <TextBlock Classes="message" Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding !IsLink}" />
+                  <Button Classes="flat link" IsVisible="{Binding IsLink}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[ListBox].((vm:OutputLogViewModel)DataContext).OpenEntityCommand}">
+                    <TextBlock Text="{Binding Text}" />
+                  </Button>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </DataTemplate>
+    </ListBox.ItemTemplate>
+  </ListBox>
+</UserControl>

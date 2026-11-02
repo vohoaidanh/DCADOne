@@ -332,6 +332,10 @@ public static class Strings
 
     public static string OutputTabHistory => Get(nameof(OutputTabHistory));
 
+    public static string OutputSourceCommand => Get(nameof(OutputSourceCommand));
+
+    public static string OutputSourceApp => Get(nameof(OutputSourceApp));
+
     public static string OutputToggle => Get(nameof(OutputToggle));
 
     /// <summary>Status bar fields (SH-13).</summary>

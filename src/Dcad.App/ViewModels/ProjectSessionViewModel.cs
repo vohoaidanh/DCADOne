@@ -372,6 +372,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     /// <summary>Opens the saved project in <paramref name="folder"/>; false (with <see cref="LastError"/>) when it cannot be read.</summary>
     private bool LoadFolder(string folder)
     {
+        LastError = null;
         try
         {
             var result = ProjectStorage.Load(folder);
@@ -430,6 +431,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     private async Task<bool> WriteAfterAsync(Task previous, string folder, ProjectDocument document, bool replace, Action onSaved)
     {
         await AfterAsync(previous);
+        LastError = null; // an equal message would raise no change: a failure repeated must read as a new one
         IsSaving = true;
         try
         {

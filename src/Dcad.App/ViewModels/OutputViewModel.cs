@@ -37,14 +37,14 @@ public sealed partial class OutputViewModel : ObservableObject
             drcTab,
             new PanelTabViewModel("find", Localization.Strings.OutputTabFind, "search",
                 new PlaceholderViewModel(Localization.Strings.OutputTabFind, Localization.Strings.PlaceholderLater.Replace("{0}", "U3.5", StringComparison.Ordinal))),
-            new PanelTabViewModel("history", Localization.Strings.OutputTabHistory, "history",
-                new PlaceholderViewModel(Localization.Strings.OutputTabHistory, Localization.Strings.PlaceholderLater.Replace("{0}", "U2.4", StringComparison.Ordinal))),
+            new PanelTabViewModel("history", Localization.Strings.OutputTabHistory, "history", commandLine.CommandLog),
             .. extraTabs,
         ];
         _selectedTab = Tabs[0];
         _selectedTab.IsSelected = true;
 
         ((INotifyCollectionChanged)commandLine.History).CollectionChanged += (_, _) => OnPropertyChanged(nameof(LastMessage));
+        commandLine.ErrorReported += (_, _) => Show(OutputTabId);
         drc.Issues.CollectionChanged += (_, _) => drcTab.Badge = drc.Issues.Count == 0 ? null : drc.Issues.Count;
     }
 

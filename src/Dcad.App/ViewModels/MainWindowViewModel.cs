@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -59,7 +60,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private DocumentStore? _sheetsStore;
     private IDockable? _welcomeTab;
     private bool _initializing = true;
-    private string? _errorBeforeSave;
 
     [ObservableProperty]
     private string _title = "dcad";
@@ -204,10 +204,19 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         };
 
         CommandLine = new CommandLineViewModel(Session, this);
+        Session.PropertyChanged += (_, e) =>
+        {
+            // A project that cannot be opened or recovered, a failed autosave. A failed save says so when it ends.
+            if (e.PropertyName == nameof(ProjectSessionViewModel.LastError) && !Session.IsSaving && Session.LastError is { } error)
+            {
+                CommandLine.ReportFromApp(error, MessageSeverity.Error);
+            }
+        };
         History = new HistoryViewModel(Session, CommandLine.Invoke);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
         _host = new UiHost(Session, Selection, CommandLine, this);
+        CommandLine.Log.EntityClicked += (_, entity) => ShowEntity(entity);
         Plugins = PluginRegistry.Build(
         [
             new SchematicModule(),
@@ -297,6 +306,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsPropertiesPaneVisible = settings.ShowPropertiesPane;
         Output.IsOpen = settings.OutputOpen;
         Output.IsPinned = settings.OutputPinned;
+        if (CommandLine.Log.Lines.Any(line => line.IsError))
+        {
+            Output.Show(OutputViewModel.OutputTabId); // reported before the panel existed, or closed again by the line above
+        }
+
         IsGridEnabled = settings.GridEnabled;
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
@@ -846,7 +860,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             RibbonViewModel.Languages);
         foreach (var error in errors)
         {
-            CommandLine.Report(error);
+            CommandLine.Report(error, MessageSeverity.Warning);
         }
     }
 
@@ -890,20 +904,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     {
         if (Session.IsSaving)
         {
-            _errorBeforeSave = Session.LastError;
             return;
         }
 
-        if (Session.LastError is { } error && !ReferenceEquals(error, _errorBeforeSave))
+        if (Session.LastError is { } error)
         {
             Toast.ShowError(Strings.ToastSaveFailed.Replace("{0}", error, StringComparison.Ordinal));
-            CommandLine.Report(error);
-            Output.Show(OutputViewModel.OutputTabId);
+            CommandLine.ReportFromApp(error, MessageSeverity.Error); // opens the Output tab
             return;
         }
 
         SavedText = DateTime.Now.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
-        Toast.ShowSuccess(Strings.ToastSaved.Replace("{0}", SavedText, StringComparison.Ordinal));
+        var saved = Strings.ToastSaved.Replace("{0}", SavedText, StringComparison.Ordinal);
+        Toast.ShowSuccess(saved);
+        CommandLine.ReportFromApp(saved, MessageSeverity.Success);
     }
 
     public ProjectSessionViewModel Session { get; }
@@ -945,13 +959,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         ArgumentNullException.ThrowIfNull(viewId);
         if (_documentTypes.FirstOrDefault(v => v.Id == viewId) is not { } view)
         {
-            CommandLine.Report($"No view '{viewId}'.");
+            CommandLine.Report($"No view '{viewId}'.", MessageSeverity.Warning);
             return;
         }
 
         if (view.IsPerItem && key is null)
         {
-            CommandLine.Report($"View '{viewId}' needs an item to show.");
+            CommandLine.Report($"View '{viewId}' needs an item to show.", MessageSeverity.Warning);
             return;
         }
 
@@ -1023,7 +1037,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     public Task ShowDialogAsync(object dialog) => _dialogs.ShowAsync(dialog);
 
     /// <summary>A Settings dialog over every registered settings page (SH-21); dispose it when the dialog closes.</summary>
-    public SettingsDialogViewModel CreateSettingsDialog() => new(Plugins.SettingsPages, _host, ContentOrError, CommandLine.Report);
+    public SettingsDialogViewModel CreateSettingsDialog() => new(Plugins.SettingsPages, _host, ContentOrError, message => CommandLine.Report(message, MessageSeverity.Error));
 
     /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
     public SelectionModel Selection { get; } = new();
@@ -1080,12 +1094,37 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     void IShellCommands.ShowProperties() => ShowProperties();
 
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
-    string IShellCommands.RunDrc()
+    (string Summary, MessageSeverity Severity) IShellCommands.RunDrc()
     {
         var summary = Drc.Run();
         Output.Show(OutputViewModel.DrcTabId);
         Toast.ShowSuccess(summary);
-        return summary;
+
+        // Issues are the DRC tab's to show: a line of severity Error would take the panel to the Output tab.
+        return (summary, Drc.HasIssues ? MessageSeverity.Warning : MessageSeverity.Success);
+    }
+
+    /// <summary>A link of the Output panel (SH-12): selects what it names and zooms to it, like an issue of the DRC tab. If
+    /// that is gone by now the selection stays as it is.</summary>
+    private void ShowEntity(EntityRef entity)
+    {
+        var document = Session.Store?.Current;
+        SelectionTarget? target = entity.Kind switch
+        {
+            EntityKind.Device when document?.Devices.ContainsKey(new DeviceId(entity.Id)) == true =>
+                new SelectionTarget { Devices = ImmutableHashSet.Create(new DeviceId(entity.Id)) },
+            EntityKind.Wire when document?.Wires.ContainsKey(new WireId(entity.Id)) == true =>
+                new SelectionTarget { Wires = ImmutableHashSet.Create(new WireId(entity.Id)) },
+            _ => null,
+        };
+        if (target is null)
+        {
+            CommandLine.ReportFromApp(Strings.RevealNothingDrawn, MessageSeverity.Warning);
+            return;
+        }
+
+        _host.Selection.SelectEntities(target, origin: this);
+        _host.RevealSelection();
     }
 
     /// <summary>Asks the document kinds to show the shared selection, the active document's kind first; reported when
@@ -1101,7 +1140,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             }
         }
 
-        CommandLine.Report(Strings.RevealNothingDrawn);
+        CommandLine.ReportFromApp(Strings.RevealNothingDrawn, MessageSeverity.Warning);
         return false;
     }
 
@@ -1240,7 +1279,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
             var message = string.Format(System.Globalization.CultureInfo.CurrentCulture, ContributionFailedFormat, title, ex.Message);
-            CommandLine.Report(message);
+            CommandLine.Report(message, MessageSeverity.Error);
             return new PlaceholderViewModel(title, message);
         }
     }
@@ -1257,7 +1296,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            CommandLine.Report(string.Format(System.Globalization.CultureInfo.CurrentCulture, ContributionFailedFormat, kind, ex.Message));
+            CommandLine.Report(string.Format(System.Globalization.CultureInfo.CurrentCulture, ContributionFailedFormat, kind, ex.Message), MessageSeverity.Error);
             return null;
         }
     }

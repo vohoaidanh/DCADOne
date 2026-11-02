@@ -6,6 +6,7 @@ using System.Globalization;
 using Dcad.App.Localization;
 using Dcad.App.ViewModels;
 using Dcad.Modules.Schematic;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Commands;
 
@@ -19,7 +20,7 @@ public static class CadCommands
     /// <summary>Scope of the Schematic workspace's typed commands (docs/ui SH-25).</summary>
     public const string SchematicScope = SchematicModule.WorkspaceId;
 
-    public static IReadOnlyList<CommandDescriptor> CreateAll(ProjectSessionViewModel session, Action<string> report, IShellCommands? shell = null)
+    public static IReadOnlyList<CommandDescriptor> CreateAll(ProjectSessionViewModel session, Action<string, MessageSeverity> report, IShellCommands? shell = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(report);
@@ -41,7 +42,7 @@ public static class CadCommands
                 }
                 else
                 {
-                    report(Strings.CommandExpectedSteps.Replace("{0}", name, StringComparison.Ordinal));
+                    report(Strings.CommandExpectedSteps.Replace("{0}", name, StringComparison.Ordinal), MessageSeverity.Warning);
                 }
             }));
 
@@ -49,11 +50,11 @@ public static class CadCommands
         {
             if (session.Store is null)
             {
-                report($"{name}: open or create a project first.");
+                report($"{name}: open or create a project first.", MessageSeverity.Warning);
             }
             else if (shell is null)
             {
-                report($"{name}: not available in this context.");
+                report($"{name}: not available in this context.", MessageSeverity.Warning);
             }
             else
             {
@@ -66,7 +67,11 @@ public static class CadCommands
             Immediate("NEWDEVICE", ["ND"], () => WithProject("NEWDEVICE", () => shell!.NewDevice()), SchematicScope),
             Stepped("UNDO", session.Undo),
             Stepped("REDO", session.Redo),
-            Immediate("DRC", [], () => WithProject("DRC", () => report($"DRC: {shell!.RunDrc()}"))),
+            Immediate("DRC", [], () => WithProject("DRC", () =>
+            {
+                var (summary, severity) = shell!.RunDrc();
+                report($"DRC: {summary}", severity);
+            })),
             Immediate("PROPERTIES", [], () => shell?.ShowProperties()),
         ];
     }

@@ -50,6 +50,9 @@
     <DataTemplate DataType="vm:CommandLineViewModel">
       <v:CommandPaneView />
     </DataTemplate>
+    <DataTemplate DataType="vm:OutputLogViewModel">
+      <v:OutputLinesView />
+    </DataTemplate>
     <DataTemplate DataType="vm:DrcPanelViewModel">
       <v:DrcPaneView />
     </DataTemplate>

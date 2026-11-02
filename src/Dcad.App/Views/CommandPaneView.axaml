@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:v="using:Dcad.App.Views"
              x:Class="Dcad.App.Views.CommandPaneView"
              x:DataType="vm:CommandLineViewModel">
   <UserControl.KeyBindings>
@@ -15,6 +16,6 @@
       <TextBlock Text="{Binding ActivePrompt}" VerticalAlignment="Center" />
       <TextBox Text="{Binding InputText}" Width="240" PlaceholderText="Command (e.g. W, UNDO)" />
     </StackPanel>
-    <ListBox x:Name="HistoryList" ItemsSource="{Binding History}" />
+    <v:OutputLinesView DataContext="{Binding Log}" />
   </DockPanel>
 </UserControl>

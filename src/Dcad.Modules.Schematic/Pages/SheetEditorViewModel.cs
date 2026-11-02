@@ -88,7 +88,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public event EventHandler? SheetRemoved;
 
     /// <summary>A rejected command or other feedback for the command line / messages panel.</summary>
-    public event EventHandler<string>? Message;
+    public event EventHandler<EditorMessage>? Message;
 
     /// <summary>
     /// A new wire would land on a pin that already has one: the prompt to show; answer with
@@ -131,7 +131,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void UseText(string text) => UseTool(new PlaceTextTool(text, TextNoteId.New), "TEXT", singleShot: true);
 
     /// <summary>SPLICE: the next click on a drawn wire inserts a splice there, then SELECT resumes.</summary>
-    public void UseSplice() => UseTool(new InsertSpliceTool(message => Message?.Invoke(this, message)), "SPLICE", singleShot: true);
+    public void UseSplice() => UseTool(new InsertSpliceTool(message => Message?.Invoke(this, new EditorMessage(message, MessageSeverity.Warning))), "SPLICE", singleShot: true);
 
     public void PointerDown(Point2 worldPoint) => Dispatch(worldPoint, (tool, context) => tool.PointerDown(context, worldPoint));
 
@@ -239,7 +239,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         if (_activeTool is not WireTool { IsRouting: true } wire)
         {
-            Message?.Invoke(this, "OFFSHEET: start a wire on a pin first.");
+            Message?.Invoke(this, new EditorMessage("OFFSHEET: start a wire on a pin first.", MessageSeverity.Warning));
             return false;
         }
 
@@ -259,7 +259,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         if (_activeTool is not WireTool { IsRouting: true } wire)
         {
-            Message?.Invoke(this, "OFFSHEET: start a wire on a pin first.");
+            Message?.Invoke(this, new EditorMessage("OFFSHEET: start a wire on a pin first.", MessageSeverity.Warning));
             return null;
         }
 
@@ -357,7 +357,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var result = _store.Execute(command);
         if (!result.Succeeded)
         {
-            Message?.Invoke(this, $"{command.Description}: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            Message?.Invoke(this, new EditorMessage($"{command.Description}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error));
         }
 
         return result.Succeeded;
@@ -533,7 +533,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var choice = answer.Trim().ToUpperInvariant();
         if (choice.StartsWith('C'))
         {
-            Message?.Invoke(this, "WIRE: cancelled.");
+            Message?.Invoke(this, new EditorMessage("WIRE: cancelled.", MessageSeverity.Info));
         }
         else if (choice.StartsWith('S'))
         {
@@ -574,7 +574,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var pinPosition = PinPositionOnThisSheet(pending.Pin);
         if (drawn is not { Count: >= 2 } || pinPosition is not { } p)
         {
-            Message?.Invoke(this, $"WIRE: wire {pending.Existing.Number} is not drawn here, so no splice can be placed on it.");
+            Message?.Invoke(this, new EditorMessage($"WIRE: wire {pending.Existing.Number} is not drawn here, so no splice can be placed on it.", MessageSeverity.Warning));
             return;
         }
 
@@ -584,7 +584,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Existing.Id, new Point2((a.X + b.X) / 2, (a.Y + b.Y) / 2), pinCount: 3);
         if (built.Commands is null)
         {
-            Message?.Invoke(this, $"WIRE: {built.Error}");
+            Message?.Invoke(this, new EditorMessage($"WIRE: {built.Error}", MessageSeverity.Warning));
             return;
         }
 

@@ -138,6 +138,8 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public void Report(string message) => _commandLine.Report(message);
 
+    public void Report(string message, MessageSeverity severity) => _commandLine.Report(message, severity);
+
     public void SetCursorStatus(string? text) => _shell.ShowCursorStatus(text);
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
@@ -155,7 +157,7 @@ public sealed class UiHost : IUiHost, IUiSelection
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            _commandLine.Report(string.Format(CultureInfo.CurrentCulture, DialogFailedFormat, dialog?.GetType().Name, ex.Message));
+            _commandLine.Report(string.Format(CultureInfo.CurrentCulture, DialogFailedFormat, dialog?.GetType().Name, ex.Message), MessageSeverity.Error);
         }
     }
 
@@ -245,7 +247,7 @@ public sealed class UiHost : IUiHost, IUiSelection
             }
             catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
             {
-                _commandLine.Report(string.Format(CultureInfo.CurrentCulture, HandlerFailedFormat, eventName, ex.Message));
+                _commandLine.ReportFromApp(string.Format(CultureInfo.CurrentCulture, HandlerFailedFormat, eventName, ex.Message), MessageSeverity.Error);
             }
         }
     }

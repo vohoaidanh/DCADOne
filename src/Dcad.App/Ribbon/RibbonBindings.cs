@@ -51,11 +51,11 @@ internal static class RibbonBindings
     {
         try
         {
-            return owner.Choices(spec.Id, vm.Host) is { } source ? new GuardedChoices(source, spec, vm.CommandLine.Report) : null;
+            return owner.Choices(spec.Id, vm.Host) is { } source ? new GuardedChoices(source, spec, message => vm.CommandLine.Report(message, MessageSeverity.Error)) : null;
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            vm.CommandLine.Report($"{spec.Id}: {ex.Message}");
+            vm.CommandLine.Report($"{spec.Id}: {ex.Message}", MessageSeverity.Error);
             return null;
         }
     }

@@ -102,7 +102,7 @@ public sealed class SchematicPages
         var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection);
         var modes = _host.DrawingModes;
         editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
-        editor.Message += (_, message) => _host.Report(message);
+        editor.Message += (_, message) => _host.Report(message.Text, message.Severity);
         editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
         {
             editor.AnswerSecondWire(answer);
@@ -155,7 +155,7 @@ public sealed class SchematicPages
         var result = store.Execute(new AddSheet(sheet));
         if (!result.Succeeded)
         {
-            _host.Report($"NEWSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            _host.Report($"NEWSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
             return;
         }
 
@@ -167,7 +167,7 @@ public sealed class SchematicPages
     {
         if (Active is not { } page)
         {
-            _host.Report("PLACEDEVICE: open a sheet first.");
+            _host.Report("PLACEDEVICE: open a sheet first.", MessageSeverity.Warning);
             return;
         }
 

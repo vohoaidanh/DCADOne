@@ -34,7 +34,7 @@ public sealed class CommandLineViewModelTests
 
         public void NewDevice() => NewDeviceCount++;
 
-        public string RunDrc() => "0 error(s), 0 warning(s), 0 info";
+        public (string Summary, MessageSeverity Severity) RunDrc() => ("0 error(s), 0 warning(s), 0 info", MessageSeverity.Success);
 
         public void ShowProperties()
         {

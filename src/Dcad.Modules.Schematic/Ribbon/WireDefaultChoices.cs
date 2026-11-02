@@ -43,7 +43,7 @@ public static class WireDefaultEdits
         if (code.Length == 0 || parts.Length > 2 || parts.Any(p => p.Length == 0)
             || (table is { Count: > 0 } && parts.Any(p => !table.ContainsKey(p))))
         {
-            host.Report($"WIRECOLOR: '{color.Trim()}' is not a colour of the project (CODE or BASE/STRIPE).");
+            host.Report($"WIRECOLOR: '{color.Trim()}' is not a colour of the project (CODE or BASE/STRIPE).", MessageSeverity.Warning);
             return false;
         }
 
@@ -68,7 +68,7 @@ public static class WireDefaultEdits
             .ToList();
         if (commands.Count > 0 && store.Execute(new Transaction(description, commands)) is { Succeeded: false } result)
         {
-            host.Report($"{name}: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            host.Report($"{name}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
         }
     }
 }

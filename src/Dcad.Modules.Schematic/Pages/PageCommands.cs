@@ -78,7 +78,7 @@ public static class PageCommands
             {
                 if (host.Store is null)
                 {
-                    host.Report($"{name}: open or create a project first.");
+                    host.Report($"{name}: open or create a project first.", MessageSeverity.Warning);
                 }
                 else
                 {
@@ -93,7 +93,7 @@ public static class PageCommands
                 {
                     if (host.Store is null)
                     {
-                        host.Report($"{name}: open or create a project first.");
+                        host.Report($"{name}: open or create a project first.", MessageSeverity.Warning);
                         return null;
                     }
 
@@ -119,7 +119,7 @@ public static class PageCommands
                 // Pick target pin (SR-WIRE-03): the searchable pin list for the wire being drawn - OFFSHEET's [L]ist.
                 if (p.RoutingStartPin is null)
                 {
-                    host.Report("PICKPIN: start a wire on a pin first.");
+                    host.Report("PICKPIN: start a wire on a pin first.", MessageSeverity.Warning);
                 }
                 else
                 {
@@ -146,14 +146,14 @@ public static class PageCommands
             {
                 if (!p.RotateSelection())
                 {
-                    host.Report("ROTATE: select symbols first.");
+                    host.Report("ROTATE: select symbols first.", MessageSeverity.Warning);
                 }
             }),
             OnPage("MIRROR", ["MI"], (host, p) =>
             {
                 if (!p.MirrorSelection())
                 {
-                    host.Report("MIRROR: select symbols first.");
+                    host.Report("MIRROR: select symbols first.", MessageSeverity.Warning);
                 }
             }),
             DeleteCommand(),
@@ -168,7 +168,7 @@ public static class PageCommands
                 }
                 else
                 {
-                    host.Report($"ZOOM: unknown option '{option}'.");
+                    host.Report($"ZOOM: unknown option '{option}'.", MessageSeverity.Warning);
                 }
             }) with { IsGlobal = true },
             Pending("RENUMBER", ["RN"]),
@@ -184,7 +184,7 @@ public static class PageCommands
             return page;
         }
 
-        host.Report($"{name}: open a sheet first.");
+        host.Report($"{name}: open a sheet first.", MessageSeverity.Warning);
         return null;
     }
 
@@ -195,7 +195,7 @@ public static class PageCommands
         var device = host.Store?.Current.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag.Trim(), parts[0], StringComparison.OrdinalIgnoreCase));
         if (device is null)
         {
-            host.Report($"PLACEDEVICE: no device with tag '{parts[0]}'.");
+            host.Report($"PLACEDEVICE: no device with tag '{parts[0]}'.", MessageSeverity.Warning);
             return;
         }
 
@@ -211,7 +211,7 @@ public static class PageCommands
         var document = host.Store?.Current;
         if (portDot <= 0 || document is null)
         {
-            host.Report($"OFFSHEET: expected TAG.PORT.PIN, got '{input}'.");
+            host.Report($"OFFSHEET: expected TAG.PORT.PIN, got '{input}'.", MessageSeverity.Warning);
             return;
         }
 
@@ -219,7 +219,7 @@ public static class PageCommands
         var device = document.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase));
         if (device is null)
         {
-            host.Report($"OFFSHEET: no device with tag '{tag}'.");
+            host.Report($"OFFSHEET: no device with tag '{tag}'.", MessageSeverity.Warning);
             return;
         }
 
@@ -266,7 +266,7 @@ public static class PageCommands
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            host.Report($"{name}: {ex.Message}");
+            host.Report($"{name}: {ex.Message}", MessageSeverity.Error);
         }
     }
 
@@ -287,7 +287,7 @@ public static class PageCommands
                     // Only wires (or nothing) selected: no device question to ask.
                     if (!page.DeleteSelection(withDevices: false))
                     {
-                        host.Report("DELETE: nothing selected.");
+                        host.Report("DELETE: nothing selected.", MessageSeverity.Warning);
                     }
 
                     return null;
@@ -319,7 +319,7 @@ public static class PageCommands
                 var grounds = GroundPoints(store.Current, store.Context.Parts);
                 if (grounds.Count == 0)
                 {
-                    host.Report("GROUND: the project has no ground point device; create one with NEWDEVICE.");
+                    host.Report("GROUND: the project has no ground point device; create one with NEWDEVICE.", MessageSeverity.Warning);
                     return null;
                 }
 
@@ -334,7 +334,7 @@ public static class PageCommands
                     : null;
                 if (device is null)
                 {
-                    host.Report($"GROUND: no ground point with tag '{tag}'.");
+                    host.Report($"GROUND: no ground point with tag '{tag}'.", MessageSeverity.Warning);
                     return null;
                 }
 
@@ -361,14 +361,14 @@ public static class PageCommands
             {
                 if (host.Store?.Current is not { } document)
                 {
-                    host.Report("RENAMETAG: open or create a project first.");
+                    host.Report("RENAMETAG: open or create a project first.", MessageSeverity.Warning);
                     return null;
                 }
 
                 if (host.Selection.Devices.Count != 1
                     || !document.Devices.TryGetValue(host.Selection.Devices.First(), out device))
                 {
-                    host.Report("RENAMETAG: select one device first.");
+                    host.Report("RENAMETAG: select one device first.", MessageSeverity.Warning);
                     return null;
                 }
 
@@ -405,7 +405,7 @@ public static class PageCommands
 
                 if (page.SelectedSymbols is not [var only] || page.Sheet?.Symbols.GetValueOrDefault(only) is not { } instance)
                 {
-                    host.Report("PINS: select one symbol first.");
+                    host.Report("PINS: select one symbol first.", MessageSeverity.Warning);
                     return null;
                 }
 
@@ -427,7 +427,7 @@ public static class PageCommands
                     var dot = item.LastIndexOf('.');
                     if (dot <= 0 || dot == item.Length - 1)
                     {
-                        host.Report($"PINS: expected PORT.PIN, got '{item}'.");
+                        host.Report($"PINS: expected PORT.PIN, got '{item}'.", MessageSeverity.Warning);
                         return null;
                     }
 
@@ -449,7 +449,7 @@ public static class PageCommands
         }
         else if (host.Store?.Current.Wires.Values.Any(w => string.Equals(w.Number, input, StringComparison.Ordinal)) == true)
         {
-            host.Report($"WIRENUMBER: wire {input} already exists.");
+            host.Report($"WIRENUMBER: wire {input} already exists.", MessageSeverity.Warning);
         }
         else
         {
@@ -462,7 +462,7 @@ public static class PageCommands
     {
         if (host.Store?.Execute(command) is { Succeeded: false } result)
         {
-            host.Report($"{name}: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            host.Report($"{name}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
         }
     }
 

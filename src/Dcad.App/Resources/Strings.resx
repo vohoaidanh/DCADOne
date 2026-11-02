@@ -171,6 +171,8 @@
   <data name="PlaceholderLater" xml:space="preserve"><value>Comes with plan step {0}.</value></data>
   <data name="OutputTabOutput" xml:space="preserve"><value>Output</value></data>
   <data name="OutputTabFind" xml:space="preserve"><value>Find results</value></data>
+  <data name="OutputSourceCommand" xml:space="preserve"><value>Command</value></data>
+  <data name="OutputSourceApp" xml:space="preserve"><value>dcad</value></data>
   <data name="OutputTabHistory" xml:space="preserve"><value>Command history</value></data>
   <data name="OutputToggle" xml:space="preserve"><value>Open / close Output (Ctrl+J)</value></data>
   <data name="StatusSelected" xml:space="preserve"><value>{0} selected</value></data>

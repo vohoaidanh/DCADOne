@@ -273,7 +273,7 @@ public sealed class SheetEditorViewModelTests
     {
         var s = NewSetup();
         var messages = new List<string>();
-        s.Editor.Message += (_, m) => messages.Add(m);
+        s.Editor.Message += (_, m) => messages.Add(m.Text);
         s.Store.Execute(new DeleteDevice(s.Lamp1)); // placing its symbol will now be rejected
 
         s.Editor.UsePlaceDevice(s.Lamp1);
@@ -351,7 +351,7 @@ public sealed class SheetEditorViewModelTests
     {
         var s = NewSetup();
         var messages = new List<string>();
-        s.Editor.Message += (_, m) => messages.Add(m);
+        s.Editor.Message += (_, m) => messages.Add(m.Text);
 
         Assert.False(s.Editor.FinishWireOffSheet(new PinRef(s.Lamp2, "X1", "1")));
 

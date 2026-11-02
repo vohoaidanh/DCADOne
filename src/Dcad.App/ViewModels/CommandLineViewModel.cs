@@ -39,17 +39,31 @@ public sealed partial class CommandLineViewModel : ObservableObject
     [ObservableProperty]
     private string? _activeCommandName;
 
+    private readonly ProjectSessionViewModel _session;
+    private readonly OutputEntityLinks _links = new();
+    private string? _runningBeside; // the transparent command running while another waits
+
     /// <param name="session">The open project (UNDO/REDO, and whether NEWDEVICE can run).</param>
     /// <param name="host">What the shell's own commands act on (NEWDEVICE, DRC, PROPERTIES); null where there is no UI.</param>
     public CommandLineViewModel(ProjectSessionViewModel session, IShellCommands? host = null)
     {
-        foreach (var descriptor in CadCommands.CreateAll(session, Echo, host))
+        _session = session;
+        foreach (var descriptor in CadCommands.CreateAll(session, Report, host))
         {
             _registry.Register(descriptor);
         }
     }
 
     public ObservableCollection<string> History { get; } = [];
+
+    /// <summary>The Output tab (SH-12): what <see cref="History"/> says, with time, source, severity and links.</summary>
+    public OutputLogViewModel Log { get; } = new();
+
+    /// <summary>The Command history tab (SH-12): every command run, typed or from a button, as its line was given (not what its prompts were answered).</summary>
+    public OutputLogViewModel CommandLog { get; } = new();
+
+    /// <summary>An error was reported: the Output panel opens for it (SH-12).</summary>
+    public event EventHandler? ErrorReported;
 
     /// <summary>The last command line submitted (what an empty Enter repeats), or null.</summary>
     public string? LastCommand => _lastSubmittedCommand;
@@ -150,9 +164,11 @@ public sealed partial class CommandLineViewModel : ObservableObject
         var (token, argument) = SplitFirstToken(input);
         if (!_registry.TryResolve(token, out var descriptor) || descriptor is null)
         {
-            Echo($"Unknown command: {token}");
+            Report($"Unknown command: {token}", MessageSeverity.Warning);
             return;
         }
+
+        CommandLog.Lines.Add(new OutputLine(DateTime.Now, string.Empty, MessageSeverity.Info, [new OutputLinePart(input.Trim())]));
 
         // A transparent command started while another waits (NEXTPAGE from a button) runs beside it: the waiting command
         // stays the active one throughout (no ActiveCommandChanged flicker) unless the transparent one prompts itself.
@@ -164,7 +180,9 @@ public sealed partial class CommandLineViewModel : ObservableObject
 
         ICommandSession? session = null;
         var asked = _questionsAsked;
+        _runningBeside = beside ? descriptor.Name : null;
         var prompt = Guarded(descriptor.Name, () => (session = descriptor.CreateSession()).Start(argument));
+        _runningBeside = null;
         if (beside)
         {
             if (prompt is null || _questionsAsked != asked)
@@ -233,7 +251,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            Echo(string.Format(System.Globalization.CultureInfo.CurrentCulture, CommandFailedFormat, commandName, ex.Message));
+            Report(string.Format(System.Globalization.CultureInfo.CurrentCulture, CommandFailedFormat, commandName, ex.Message), MessageSeverity.Error);
             return null;
         }
     }
@@ -252,8 +270,28 @@ public sealed partial class CommandLineViewModel : ObservableObject
         }
     }
 
-    /// <summary>Feedback from elsewhere in the shell (e.g. a sheet editor rejecting a command), shown in the history.</summary>
-    public void Report(string message) => Echo(message);
+    /// <summary>Feedback from a command or elsewhere in the shell (e.g. a sheet editor rejecting a command): its source is
+    /// the running command, and what it names becomes links.</summary>
+    public void Report(string message, MessageSeverity severity = MessageSeverity.Info) =>
+        Write(message, severity, _runningBeside ?? ActiveCommandName ?? Strings.OutputSourceApp);
+
+    /// <summary>Feedback that is the shell's own (a save ending, a link clicked): whichever command waits meanwhile did
+    /// not say it.</summary>
+    public void ReportFromApp(string message, MessageSeverity severity = MessageSeverity.Info) =>
+        Write(message, severity, Strings.OutputSourceApp);
+
+    private void Write(string message, MessageSeverity severity, string source)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        History.Add(message);
+        var prefix = source + ": ";
+        var text = message.StartsWith(prefix, StringComparison.Ordinal) ? message[prefix.Length..] : message; // no "WIRE  WIRE: ..."
+        Log.Lines.Add(new OutputLine(DateTime.Now, source, severity, _links.Split(text, _session.Store?.Current)));
+        if (severity == MessageSeverity.Error)
+        {
+            ErrorReported?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>
     /// Asks a question on behalf of <paramref name="commandName"/> (e.g. WIRE's second-wire prompt): the next
@@ -269,5 +307,14 @@ public sealed partial class CommandLineViewModel : ObservableObject
         SetPromptState(new PromptSession(() => prompt, answer), prompt);
     }
 
-    private void Echo(string text) => History.Add(text);
+    /// <summary>What the user typed, or a prompt answered: said back as it is. An empty Enter at a prompt leaves no line
+    /// in the Output tab.</summary>
+    private void Echo(string text)
+    {
+        History.Add(text);
+        if (text.Length > 0)
+        {
+            Log.Lines.Add(new OutputLine(DateTime.Now, Strings.OutputSourceCommand, MessageSeverity.Info, [new OutputLinePart(text)]));
+        }
+    }
 }
