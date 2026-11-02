@@ -320,6 +320,8 @@ public static class Strings
 
     public static string PropertiesTabHistory => Get(nameof(PropertiesTabHistory));
 
+    public static string HistoryStart => Get(nameof(HistoryStart));
+
     /// <summary>Content of a shell tab a later plan step delivers; {0} = the step id.</summary>
     public static string PlaceholderLater => Get(nameof(PlaceholderLater));
 
@@ -473,6 +475,9 @@ public static class Strings
 
     /// <summary>A command that threw and was ended by the command line's fault barrier; {0} its name, {1} the error.</summary>
     public static string CommandFailed => Get(nameof(CommandFailed));
+
+    /// <summary>UNDO / REDO with an argument that is not a number of steps; {0} = the command.</summary>
+    public static string CommandExpectedSteps => Get(nameof(CommandExpectedSteps));
 
     public static string HostEventHandlerFailed => Get(nameof(HostEventHandlerFailed));
 

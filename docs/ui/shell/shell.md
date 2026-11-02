@@ -322,7 +322,9 @@ built-in groups. `SamplePluginTests` covers each.
 
 ### SH-29 History tab
 *Replaces PN-14.* **Step U2.3.** In the Properties panel: the undo steps with descriptions, newest on top;
-clicking a step undoes / redoes to it (repeated Undo / Redo); the current position is marked.
+clicking a step undoes / redoes to it (repeated Undo / Redo, as one change of the drawing); the current position is
+marked; undone steps stay listed above it, dimmed, until a new edit drops them; the bottom row is the state before the
+oldest step kept.
 
 ### SH-30 Second window on a document (Deferred)
 *Replaces WS-12.* A second view of the same page with its own zoom, sharing document and selection.

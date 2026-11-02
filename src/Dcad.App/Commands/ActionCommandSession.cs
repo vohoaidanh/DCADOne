@@ -6,12 +6,18 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Commands;
 
-/// <summary>A command with no prompt: runs once and completes immediately (e.g. UNDO, REDO); typed arguments are ignored.</summary>
-public sealed class ActionCommandSession(Action execute) : ICommandSession
+/// <summary>A command with no prompt: runs once and completes immediately (e.g. DRC, or UNDO with its typed arguments).</summary>
+public sealed class ActionCommandSession(Action<string> execute) : ICommandSession
 {
+    /// <summary>A command that ignores typed arguments.</summary>
+    public ActionCommandSession(Action execute)
+        : this(_ => execute())
+    {
+    }
+
     public string? Start(string arguments)
     {
-        execute();
+        execute(arguments);
         return null;
     }
 

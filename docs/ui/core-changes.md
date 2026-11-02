@@ -108,6 +108,7 @@ Every UI action is a command (ADR 0005). Existing commands are listed in `src/Dc
 | CMD-CAVITY | `SetHousing(DeviceId, PortId, PartId?)`, `SetCavityAssignment(DeviceId, PortId, CavityId, Terminal?, Seal?, Plug?)` | connector table | P1 |
 | CMD-ROUTEVIA | `SetRouteVia(WireId, SegmentId[])`, `MoveNodes(TopologyId, {NodeId → Point})` | route via, scale to length, straighten | P1 |
 | CMD-INLINE | `InsertInlineConnector`, `SplitHarness`, `MergeHarnesses` | already planned in 06 §4 / M7 | P1 |
+| CMD-HISTORY | Not a command: `DocumentStore.Undo(n)`, `Redo(n)`, `UndoSteps`, `RedoSteps` (no model or format change; added at the U2 gate, slice g4, not in U1) | History tab, SH-29: list the steps, go to one as a single change | P0 |
 
 ## 4. Format v2 sketch
 

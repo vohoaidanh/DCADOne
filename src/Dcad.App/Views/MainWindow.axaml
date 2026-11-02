@@ -238,9 +238,11 @@
             <Border DockPanel.Dock="Top" Classes="ph">
               <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
-                  <Button Classes="flat phtab on" Content="{x:Static loc:Strings.PropertiesTabProps}" />
+                  <Button Classes="flat phtab" Classes.on="{Binding !IsHistoryTabSelected}" Content="{x:Static loc:Strings.PropertiesTabProps}"
+                          Command="{Binding ShowPropsTabCommand}" />
                   <Button Classes="flat phtab" Content="{x:Static loc:Strings.PropertiesTabDisplay}" IsEnabled="False" ToolTip.Tip="U3.9" />
-                  <Button Classes="flat phtab" Content="{x:Static loc:Strings.PropertiesTabHistory}" IsEnabled="False" ToolTip.Tip="SH-29 · U2.3" />
+                  <Button Classes="flat phtab" Classes.on="{Binding IsHistoryTabSelected}" Content="{x:Static loc:Strings.PropertiesTabHistory}"
+                          Command="{Binding ShowHistoryTabCommand}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <ctl:SymbolIcon Kind="tune" Size="16" Foreground="{DynamicResource ShInk3Brush}" />
@@ -248,7 +250,14 @@
                 </StackPanel>
               </DockPanel>
             </Border>
-            <v:PropertiesPaneView DataContext="{Binding Properties}" />
+            <Panel>
+              <Panel IsVisible="{Binding !IsHistoryTabSelected}">
+                <v:PropertiesPaneView DataContext="{Binding Properties}" />
+              </Panel>
+              <Panel IsVisible="{Binding IsHistoryTabSelected}">
+                <v:HistoryPaneView DataContext="{Binding History}" />
+              </Panel>
+            </Panel>
           </DockPanel>
         </Grid>
       </Border>

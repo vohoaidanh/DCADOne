@@ -165,6 +165,8 @@
   <data name="NavCollapse" xml:space="preserve"><value>Thu gọn cột trái (Ctrl+B)</value></data>
   <data name="PropertiesTabProps" xml:space="preserve"><value>Thuộc tính</value></data>
   <data name="PropertiesTabDisplay" xml:space="preserve"><value>Hiển thị</value></data>
+  <data name="HistoryStart" xml:space="preserve"><value>Đầu lịch sử</value></data>
+  <data name="CommandExpectedSteps" xml:space="preserve"><value>{0}: cần nhập số bước.</value></data>
   <data name="PropertiesTabHistory" xml:space="preserve"><value>Lịch sử</value></data>
   <data name="PlaceholderLater" xml:space="preserve"><value>Sẽ có ở bước {0} của kế hoạch.</value></data>
   <data name="OutputTabOutput" xml:space="preserve"><value>Kết quả</value></data>

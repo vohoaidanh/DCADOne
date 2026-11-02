@@ -212,14 +212,14 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
 
     public bool CanRedo => Store?.CanRedo ?? false;
 
-    public void Undo()
+    public void Undo(int steps = 1)
     {
-        Store?.Undo();
+        Store?.Undo(steps);
     }
 
-    public void Redo()
+    public void Redo(int steps = 1)
     {
-        Store?.Redo();
+        Store?.Redo(steps);
     }
 
     [RelayCommand]

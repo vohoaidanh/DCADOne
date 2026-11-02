@@ -165,6 +165,8 @@
   <data name="NavCollapse" xml:space="preserve"><value>Collapse the left column (Ctrl+B)</value></data>
   <data name="PropertiesTabProps" xml:space="preserve"><value>Props</value></data>
   <data name="PropertiesTabDisplay" xml:space="preserve"><value>Display</value></data>
+  <data name="HistoryStart" xml:space="preserve"><value>Start of history</value></data>
+  <data name="CommandExpectedSteps" xml:space="preserve"><value>{0}: expected a number of steps.</value></data>
   <data name="PropertiesTabHistory" xml:space="preserve"><value>History</value></data>
   <data name="PlaceholderLater" xml:space="preserve"><value>Comes with plan step {0}.</value></data>
   <data name="OutputTabOutput" xml:space="preserve"><value>Output</value></data>

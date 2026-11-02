@@ -223,6 +223,75 @@ public sealed class DocumentStoreTests
         public CommandResult Apply(ProjectDocument document, CommandContext context) => CommandResult.Success(change(document));
     }
 
+    [Fact]
+    public void Steps_ListTheHistory_NextToBeUndoneOrRedoneFirst()
+    {
+        var store = new DocumentStore(Empty(), Context);
+        Assert.Empty(store.UndoSteps);
+        Assert.Empty(store.RedoSteps);
+
+        store.Execute(AddLamp(1, "E1"));
+        store.Execute(AddLamp(2, "E2"));
+        store.Execute(AddLamp(3, "E3"));
+        store.Undo();
+        store.Undo();
+
+        Assert.Equal(["Add device E1"], store.UndoSteps);
+        Assert.Equal(["Add device E2", "Add device E3"], store.RedoSteps);
+    }
+
+    [Fact]
+    public void UndoOfSeveralSteps_ReachesTheSameSnapshot_WithOneChange()
+    {
+        var initial = Empty();
+        var store = new DocumentStore(initial, Context);
+        store.Execute(AddLamp(1, "E1"));
+        var afterFirst = store.Current;
+        store.Execute(AddLamp(2, "E2"));
+        store.Execute(AddLamp(3, "E3"));
+        var last = store.Current;
+        var events = new List<DocumentChangedEventArgs>();
+        store.DocumentChanged += (_, e) => events.Add(e);
+
+        Assert.Equal(2, store.Undo(2));
+
+        Assert.Same(afterFirst, store.Current);
+        var change = Assert.Single(events);
+        Assert.Equal(DocumentChangeKind.Undo, change.Kind);
+        Assert.Same(last, change.Before);
+        Assert.Same(afterFirst, change.After);
+        Assert.Equal(["Add device E1"], store.UndoSteps);
+        Assert.Equal(["Add device E2", "Add device E3"], store.RedoSteps); // the same order as undoing one at a time
+
+        events.Clear();
+        Assert.Equal(2, store.Redo(2));
+
+        Assert.Same(last, store.Current);
+        Assert.Equal(DocumentChangeKind.Redo, Assert.Single(events).Kind);
+        Assert.Empty(store.RedoSteps);
+    }
+
+    [Fact]
+    public void SeveralSteps_StopAtTheEndOfTheHistory_AndNothingToDoStaysSilent()
+    {
+        var initial = Empty();
+        var store = new DocumentStore(initial, Context);
+        store.Execute(AddLamp(1, "E1"));
+        var events = new List<DocumentChangedEventArgs>();
+        store.DocumentChanged += (_, e) => events.Add(e);
+
+        Assert.Equal(1, store.Undo(5));
+        Assert.Same(initial, store.Current);
+        Assert.Single(events);
+
+        events.Clear();
+        Assert.Equal(0, store.Undo(5));
+        Assert.Empty(events);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => store.Undo(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => store.Redo(-1));
+    }
+
     private sealed class ForeignCommand : IDocumentCommand
     {
         public string Description => "Plugin command";

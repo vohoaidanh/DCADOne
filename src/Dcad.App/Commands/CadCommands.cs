@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
+using Dcad.App.Localization;
 using Dcad.App.ViewModels;
 using Dcad.Modules.Schematic;
 
@@ -25,6 +27,24 @@ public static class CadCommands
         CommandDescriptor Immediate(string name, string[] aliases, Action execute, string? scope = null) =>
             new(name, aliases, () => new ActionCommandSession(execute), scope);
 
+        // UNDO 3 goes back three steps as one change (the History tab's click, SH-29).
+        CommandDescriptor Stepped(string name, Action<int> step) =>
+            new(name, [], () => new ActionCommandSession(arguments =>
+            {
+                if (arguments.Length == 0)
+                {
+                    step(1);
+                }
+                else if (int.TryParse(arguments, NumberStyles.None, CultureInfo.InvariantCulture, out var steps) && steps > 0)
+                {
+                    step(steps);
+                }
+                else
+                {
+                    report(Strings.CommandExpectedSteps.Replace("{0}", name, StringComparison.Ordinal));
+                }
+            }));
+
         void WithProject(string name, Action action)
         {
             if (session.Store is null)
@@ -44,8 +64,8 @@ public static class CadCommands
         return
         [
             Immediate("NEWDEVICE", ["ND"], () => WithProject("NEWDEVICE", () => shell!.NewDevice()), SchematicScope),
-            Immediate("UNDO", [], session.Undo),
-            Immediate("REDO", [], session.Redo),
+            Stepped("UNDO", session.Undo),
+            Stepped("REDO", session.Redo),
             Immediate("DRC", [], () => WithProject("DRC", () => report($"DRC: {shell!.RunDrc()}"))),
             Immediate("PROPERTIES", [], () => shell?.ShowProperties()),
         ];

@@ -41,6 +41,12 @@ public sealed class DocumentStore
 
     public string? RedoDescription => _redo.Count > 0 ? _redo.Peek().Description : null;
 
+    /// <summary>What can be undone, by description, the next to be undone first (a new list on every read).</summary>
+    public IReadOnlyList<string> UndoSteps => [.. _undo.Reverse().Select(entry => entry.Description)];
+
+    /// <summary>What can be redone, by description, the next to be redone first (a new list on every read).</summary>
+    public IReadOnlyList<string> RedoSteps => [.. _redo.Select(entry => entry.Description)];
+
     /// <summary>Applies the command; a result that breaks a document invariant is rejected, whatever the command's type. Rejected commands and commands that change nothing leave history untouched.</summary>
     public CommandResult Execute(IDocumentCommand command)
     {
@@ -71,29 +77,52 @@ public sealed class DocumentStore
         return result;
     }
 
-    public bool Undo()
+    public bool Undo() => Undo(1) > 0;
+
+    public bool Redo() => Redo(1) > 0;
+
+    /// <summary>Undoes up to <paramref name="steps"/> steps as one change: the same snapshot and history as undoing them one
+    /// at a time, but <see cref="DocumentChanged"/> is raised once, with the net change, described by the last step taken.</summary>
+    /// <returns>The steps undone; nothing is raised when there were none.</returns>
+    public int Undo(int steps)
     {
-        if (_undo.Last is not { } node)
+        ArgumentOutOfRangeException.ThrowIfLessThan(steps, 1);
+        HistoryEntry? last = null;
+        var done = 0;
+        for (; done < steps && _undo.Last is { } node; done++)
         {
-            return false;
+            _undo.RemoveLast();
+            _redo.Push(node.Value);
+            last = node.Value;
         }
 
-        _undo.RemoveLast();
-        _redo.Push(node.Value);
-        Switch(node.Value.Before, DocumentChangeKind.Undo, node.Value.Description);
-        return true;
+        if (last is not null)
+        {
+            Switch(last.Before, DocumentChangeKind.Undo, last.Description);
+        }
+
+        return done;
     }
 
-    public bool Redo()
+    /// <summary>Redoes up to <paramref name="steps"/> steps as one change, like <see cref="Undo(int)"/>.</summary>
+    /// <returns>The steps redone; nothing is raised when there were none.</returns>
+    public int Redo(int steps)
     {
-        if (!_redo.TryPop(out var entry))
+        ArgumentOutOfRangeException.ThrowIfLessThan(steps, 1);
+        HistoryEntry? last = null;
+        var done = 0;
+        for (; done < steps && _redo.TryPop(out var entry); done++)
         {
-            return false;
+            _undo.AddLast(entry);
+            last = entry;
         }
 
-        _undo.AddLast(entry);
-        Switch(entry.After, DocumentChangeKind.Redo, entry.Description);
-        return true;
+        if (last is not null)
+        {
+            Switch(last.After, DocumentChangeKind.Redo, last.Description);
+        }
+
+        return done;
     }
 
     private void Switch(ProjectDocument target, DocumentChangeKind kind, string description)

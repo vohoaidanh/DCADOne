@@ -80,6 +80,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private bool _isPropertiesPaneVisible = true;
 
+    /// <summary>The Properties panel shows its History tab rather than the selection's properties (SH-29). Not saved.</summary>
+    [ObservableProperty]
+    private bool _isHistoryTabSelected;
+
     /// <summary>View ▸ Quick tools (SH-VIEW-04): the quick tool strip is shown when the active document has one.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsToolStrip))]
@@ -200,6 +204,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         };
 
         CommandLine = new CommandLineViewModel(Session, this);
+        History = new HistoryViewModel(Session, CommandLine.Invoke);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
         _host = new UiHost(Session, Selection, CommandLine, this);
@@ -399,7 +404,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     {
         IsProjectPaneVisible = true;
         IsPropertiesPaneVisible = true;
+        IsHistoryTabSelected = false;
     }
+
+    /// <summary>The Props tab of the Properties panel (SH-09).</summary>
+    [RelayCommand]
+    private void ShowPropsTab() => IsHistoryTabSelected = false;
+
+    /// <summary>The History tab of the Properties panel (SH-29).</summary>
+    [RelayCommand]
+    private void ShowHistoryTab() => IsHistoryTabSelected = true;
+
+    partial void OnIsHistoryTabSelectedChanged(bool value) => UpdateHistoryShown();
+
+    partial void OnIsLeftColumnSlidOutChanged(bool value) => UpdateHistoryShown();
+
+    /// <summary>The History rows are only kept up to date on screen: the tab, in the Properties part, in a shown column.</summary>
+    private void UpdateHistoryShown() => History.IsShown = IsHistoryTabSelected && IsPropertiesPaneVisible && ShowsLeftColumn;
 
     /// <summary>The command palette (SH-15).</summary>
     public CommandPaletteViewModel Palette { get; }
@@ -589,6 +610,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         NavigationShare = WorkspaceNavigationShare;
         IsProjectPaneVisible = true;
         IsPropertiesPaneVisible = true;
+        IsHistoryTabSelected = false;
         IsToolStripVisible = true;
         Output.IsOpen = false;
         Output.IsPinned = false;
@@ -892,6 +914,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     public IUiHost Host => _host;
 
     public PropertiesViewModel Properties { get; }
+
+    /// <summary>The Properties panel's History tab (SH-29).</summary>
+    public HistoryViewModel History { get; }
 
     public DrcPanelViewModel Drc { get; }
 
@@ -1359,10 +1384,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     partial void OnIsProjectPaneVisibleChanged(bool value)
     {
         IsLeftColumnSlidOut = false; // docked or collapsed: either way no longer lying over the drawing
+        UpdateHistoryShown();
         SaveSettings();
     }
 
-    partial void OnIsPropertiesPaneVisibleChanged(bool value) => SaveSettings();
+    partial void OnIsPropertiesPaneVisibleChanged(bool value)
+    {
+        UpdateHistoryShown();
+        SaveSettings();
+    }
 
     private DrawingModes CurrentDrawingModes => new(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
 
