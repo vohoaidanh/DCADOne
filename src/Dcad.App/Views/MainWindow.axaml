@@ -187,9 +187,10 @@
         </ItemsControl>
       </Border>
 
-      <Border Grid.Column="0" Width="300" IsVisible="{Binding IsProjectPaneVisible}" Background="{DynamicResource ShSurfaceBrush}"
+      <Panel Grid.Column="0" IsVisible="{Binding IsProjectPaneVisible}">
+      <Border Width="{Binding LeftColumnWidth}" Background="{DynamicResource ShSurfaceBrush}"
               BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,1,0">
-        <Grid RowDefinitions="45*,Auto,55*">
+        <Grid x:Name="LeftColumnGrid" RowDefinitions="45*,Auto,55*">
           <!-- Navigation: tabs, filter, content. -->
           <DockPanel Grid.Row="0">
             <Border DockPanel.Dock="Top" Classes="ph">
@@ -223,7 +224,7 @@
             <ContentControl Content="{Binding SelectedNavTab.Content}" />
           </DockPanel>
 
-          <GridSplitter Grid.Row="1" Height="2" Background="{DynamicResource ShLineBrush}" ResizeDirection="Rows"
+          <GridSplitter x:Name="NavigationSplitter" Grid.Row="1" Height="2" Background="{DynamicResource ShLineBrush}" ResizeDirection="Rows"
                         IsVisible="{Binding IsPropertiesPaneVisible}" />
 
           <!-- Properties (SH-09): header with tabs, then the selection's sections. -->
@@ -245,6 +246,16 @@
           </DockPanel>
         </Grid>
       </Border>
+
+        <!-- Drag the column's right edge to resize it (SH-08); the width is kept across restarts (SH-18). -->
+        <Thumb x:Name="LeftColumnResizer" Width="5" HorizontalAlignment="Right" Cursor="SizeWestEast" Background="Transparent">
+          <Thumb.Template>
+            <ControlTemplate>
+              <Border Background="Transparent" />
+            </ControlTemplate>
+          </Thumb.Template>
+        </Thumb>
+      </Panel>
 
       <!-- Documents + toast (SH-16). -->
       <Panel Grid.Column="1" x:Name="DocumentArea">

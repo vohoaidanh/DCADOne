@@ -37,12 +37,49 @@ public sealed record AppSettings
     /// <summary>Opened project folders, most recent first, capped at <see cref="ProjectSessionViewModel.MaxRecentProjects"/>.</summary>
     public IReadOnlyList<string> RecentProjects { get; init; } = [];
 
+    /// <summary>Ribbon collapsed to its tab row (SH-05, Ctrl+F1), kept across restarts (SH-18).</summary>
+    public bool RibbonCollapsed { get; init; }
+
+    /// <summary>View ▸ Quick tools (SH-VIEW-04).</summary>
+    public bool ShowToolStrip { get; init; } = true;
+
+    /// <summary>Width of the left column in logical pixels (SH-08).</summary>
+    public double LeftColumnWidth { get; init; } = DefaultLeftColumnWidth;
+
+    /// <summary>Share of the left column's height given to the navigation tabs (the rest is Properties); null = the
+    /// active workspace's default.</summary>
+    public double? NavigationShare { get; init; }
+
+    /// <summary>Id of the left column's selected tab, or null for the first.</summary>
+    public string? ActiveNavigationTab { get; init; }
+
+    /// <summary>The main window's last normal (not maximized) bounds, or null to let the OS place it.</summary>
+    public DialogBounds? MainWindow { get; init; }
+
+    public bool MainWindowMaximized { get; init; }
+
+    /// <summary>The document tabs open in each recent project and the one in front, by project folder (SH-18).</summary>
+    public IReadOnlyDictionary<string, ProjectTabSet> ProjectTabs { get; init; } = NoProjectTabs;
+
+    public const double DefaultLeftColumnWidth = 300;
+    public const double MinLeftColumnWidth = 200;
+    public const double MaxLeftColumnWidth = 600;
+
+    internal static IReadOnlyDictionary<string, ProjectTabSet> NoProjectTabs { get; } =
+        System.Collections.Immutable.ImmutableDictionary.Create<string, ProjectTabSet>(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The last size and position of each resizable dialog, by dialog type (docs/ui SH-20).</summary>
     public IReadOnlyDictionary<string, DialogBounds> Dialogs { get; init; } = NoDialogs;
 
     /// <summary>The one empty <see cref="Dialogs"/>, shared so default settings stay equal to each other.</summary>
     internal static IReadOnlyDictionary<string, DialogBounds> NoDialogs { get; } = System.Collections.Immutable.ImmutableDictionary.Create<string, DialogBounds>(StringComparer.Ordinal);
 }
+
+/// <summary>The document tabs a project had open, in tab order, and the one in front.</summary>
+public sealed record ProjectTabSet(IReadOnlyList<OpenDocument> Documents, OpenDocument? Active);
+
+/// <summary>An open document tab: its document kind and item key (null for a single-instance kind).</summary>
+public sealed record OpenDocument(string Kind, string? Key);
 
 /// <summary>A dialog's last position (screen pixels) and client size (logical pixels).</summary>
 public sealed record DialogBounds(int X, int Y, double Width, double Height);

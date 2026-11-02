@@ -177,4 +177,189 @@ public sealed class ShellLayoutTests
             window.Close();
         }
     }
+
+    private static string NewSettingsPath() => Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json");
+
+    /// <summary>A saved project with two pages, in its own folder.</summary>
+    private static (string Folder, SheetId Page1, SheetId Page2) SavedProject()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "layout.dcad");
+        var (page1, page2) = (SheetId.New(), SheetId.New());
+        var store = new DocumentStore(ProjectDocument.Create("Layout", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        new Dcad.IO.Project.ProjectStorage().Save(folder, store.Current);
+        return (folder, page1, page2);
+    }
+
+    [AvaloniaFact]
+    public void TheLayout_IsKeptAcrossRestarts()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var first = new MainWindowViewModel(settings);
+        first.Ribbon.IsCollapsed = true;
+        first.IsToolStripVisible = false;
+        first.LeftColumnWidth = 420;
+        first.NavigationShare = 0.3;
+        first.SelectNavTabAtCommand.Execute("2");
+        first.SaveLayout();
+        first.SaveOnClose(new DialogBounds(40, 50, 1200, 800), maximized: true);
+
+        var second = new MainWindowViewModel(settings);
+
+        Assert.True(second.Ribbon.IsCollapsed);
+        Assert.False(second.IsToolStripVisible);
+        Assert.Equal(420, second.LeftColumnWidth);
+        Assert.Equal(0.3, second.NavigationShare);
+        Assert.Same(second.NavTabs[1], second.SelectedNavTab);
+        Assert.Equal((new DialogBounds(40, 50, 1200, 800), true), second.WindowPlacement);
+    }
+
+    [AvaloniaFact]
+    public void FocusMode_DoesNotSaveTheCollapsedRibbon()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var shell = new MainWindowViewModel(settings);
+
+        shell.ToggleFocusModeCommand.Execute(null);
+
+        Assert.False(settings.Load().RibbonCollapsed);
+    }
+
+    [AvaloniaFact]
+    public void ResetLayout_AlsoResetsTheColumnWidthAndSplit()
+    {
+        var shell = NewShell();
+        shell.LeftColumnWidth = 500;
+        shell.NavigationShare = 0.2;
+
+        shell.ResetLayoutCommand.Execute(null);
+
+        Assert.Equal(AppSettings.DefaultLeftColumnWidth, shell.LeftColumnWidth);
+        Assert.Equal(0.6, shell.NavigationShare); // the Schematic workspace's share
+    }
+
+    [AvaloniaFact]
+    public void AProjectsTabs_OpenAgain_WithTheOneInFront()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var (folder, _, page2) = SavedProject();
+        var first = new MainWindowViewModel(settings);
+        first.Session.OpenRecentCommand.Execute(folder);
+        first.OpenView(Dcad.Modules.Schematic.Wires.WiresDocumentKind.KindId);
+        first.OpenView(Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, Dcad.Modules.Schematic.Pages.SchematicPages.KeyOf(page2));
+        first.SaveOnClose(null, maximized: false);
+
+        var second = new MainWindowViewModel(settings);
+        second.Session.OpenRecentCommand.Execute(folder);
+
+        var titles = Documents(second).VisibleDockables!.Select(d => d.Id).ToList();
+        Assert.Contains(titles, id => id.EndsWith(Dcad.Modules.Schematic.Wires.WiresDocumentKind.KindId, StringComparison.Ordinal));
+        Assert.Equal(new Dcad.Sdk.Ui.DocumentRef(Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, Dcad.Modules.Schematic.Pages.SchematicPages.KeyOf(page2)), second.Host.ActiveDocument);
+    }
+
+    [AvaloniaFact]
+    public void ATabWhoseItemIsGone_IsNotOpenedAgain()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var (folder, _, _) = SavedProject();
+        var gone = Dcad.Modules.Schematic.Pages.SchematicPages.KeyOf(SheetId.New());
+        settings.Save(settings.Load() with
+        {
+            RecentProjects = [folder],
+            ProjectTabs = new Dictionary<string, ProjectTabSet>
+            {
+                [folder] = new([new OpenDocument("schematic.page", gone), new OpenDocument("no.such.kind", null)], null),
+            },
+        });
+
+        var shell = new MainWindowViewModel(settings);
+        shell.Session.OpenRecentCommand.Execute(folder);
+
+        Assert.DoesNotContain(Documents(shell).VisibleDockables!, d => d.Id.Contains("no.such.kind", StringComparison.Ordinal));
+        Assert.DoesNotContain(Documents(shell).VisibleDockables!, d => d.Id.EndsWith(gone, StringComparison.Ordinal));
+        Assert.Contains(Documents(shell).VisibleDockables!, d => d.Id.Contains("schematic.page", StringComparison.Ordinal)); // the first page opened
+    }
+
+    [AvaloniaFact]
+    public void AProjectsTabs_ComeBackInTheirOrder_AndClosedOnesStayClosed()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var (folder, _, page2) = SavedProject();
+        var pageKind = Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId;
+        var wiresKind = Dcad.Modules.Schematic.Wires.WiresDocumentKind.KindId;
+        var page2Key = Dcad.Modules.Schematic.Pages.SchematicPages.KeyOf(page2);
+        settings.Save(settings.Load() with
+        {
+            RecentProjects = [folder],
+            ProjectTabs = new Dictionary<string, ProjectTabSet>
+            {
+                [folder] = new([new OpenDocument(wiresKind, null), new OpenDocument(pageKind, page2Key)], new OpenDocument(wiresKind, null)),
+            },
+        });
+
+        var shell = new MainWindowViewModel(settings);
+        shell.Session.OpenRecentCommand.Execute(folder);
+
+        var tabs = Documents(shell).VisibleDockables!.Select(d => d.Id).ToList();
+        Assert.Equal(2, tabs.Count); // not the first page or the Devices tab that open by default
+        Assert.EndsWith(wiresKind, tabs[0], StringComparison.Ordinal);
+        Assert.EndsWith(page2Key, tabs[1], StringComparison.Ordinal);
+        Assert.Equal(new Dcad.Sdk.Ui.DocumentRef(wiresKind, null), shell.Host.ActiveDocument);
+    }
+
+    [AvaloniaFact]
+    public void TheDefaultSplit_IsNotStoredAsTheUsersOwn()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var shell = new MainWindowViewModel(settings);
+
+        shell.SaveLayout();
+
+        Assert.Null(settings.Load().NavigationShare);
+    }
+
+    [AvaloniaFact]
+    public void ASettingsFileThatCannotBeWritten_DoesNotFailTheAction()
+    {
+        var path = NewSettingsPath();
+        Directory.CreateDirectory(path); // a folder where the file goes: the final rename fails
+        var (folder, _, _) = SavedProject();
+        var shell = new MainWindowViewModel(new AppSettingsStore(path));
+
+        shell.IsToolStripVisible = false;
+        shell.Session.OpenRecentCommand.Execute(folder);
+        shell.SaveOnClose(null, maximized: false);
+
+        Assert.Equal(folder, shell.Session.ProjectFolder);
+    }
+
+    [AvaloniaFact]
+    public void AWindowClosedFullScreen_ReopensMaximized_IfItWasBefore()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var shell = new MainWindowViewModel(settings);
+        var window = new MainWindow { DataContext = shell };
+        window.Show();
+        window.WindowState = WindowState.Maximized;
+        shell.IsFullScreen = true;
+
+        window.Close();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        Assert.True(settings.Load().MainWindowMaximized);
+    }
+
+    [Fact]
+    public void ProjectTabKeysThatDifferOnlyByCase_DoNotCostTheOtherSettings()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        Directory.CreateDirectory(Path.GetDirectoryName(settings.FilePath)!);
+        File.WriteAllText(settings.FilePath, "{ \"Language\": \"vi\", \"ProjectTabs\": { \"P\": { \"Documents\": [] }, \"p\": { \"Documents\": [] } } }");
+
+        var loaded = settings.Load();
+
+        Assert.Equal("vi", loaded.Language);
+        Assert.Single(loaded.ProjectTabs);
+    }
 }

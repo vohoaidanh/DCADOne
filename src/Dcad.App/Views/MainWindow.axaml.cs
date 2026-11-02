@@ -8,6 +8,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Dcad.App.Services;
+using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Avalonia;
 
@@ -71,6 +73,82 @@ public sealed partial class MainWindow : Window
 
         // The box's size is only known once it shows (and changes with the prompt): keep it inside the area.
         CommandBox.SizeChanged += (_, _) => PlaceCommandBox();
+
+        // SH-08 / SH-18: the left column's width and its tabs / Properties split, saved when a drag ends.
+        LeftColumnResizer.DragDelta += (_, e) =>
+        {
+            if (ViewModel is { } vm)
+            {
+                vm.LeftColumnWidth = Math.Clamp(vm.LeftColumnWidth + e.Vector.X, AppSettings.MinLeftColumnWidth, AppSettings.MaxLeftColumnWidth);
+            }
+        };
+        LeftColumnResizer.DragCompleted += (_, _) => ViewModel?.SaveLayout();
+        NavigationSplitter.DragCompleted += (_, _) => OnNavigationSplitterMoved();
+
+        // The last normal bounds, so a window closed maximized still reopens at its normal size. Read once the change is
+        // over: Windows moves a window being maximized or minimized before the window's state says so.
+        PositionChanged += (_, _) => Dispatcher.UIThread.Post(RememberNormalBounds);
+        SizeChanged += (_, _) => Dispatcher.UIThread.Post(RememberNormalBounds);
+    }
+
+    private DialogBounds? _normalBounds;
+    private bool _placementApplied;
+
+    // The last of normal / maximized: a window closed minimized or full screen reopens as it would have come back.
+    private bool _maximized;
+
+    private void RememberNormalBounds()
+    {
+        if (WindowState == WindowState.Normal && IsVisible)
+        {
+            _normalBounds = new DialogBounds(Position.X, Position.Y, ClientSize.Width, ClientSize.Height);
+        }
+    }
+
+    /// <summary>The saved window bounds (SH-18), once, before the window first shows; a position no screen shows any
+    /// more is not used.</summary>
+    private void ApplyPlacement(MainWindowViewModel vm)
+    {
+        if (_placementApplied)
+        {
+            return;
+        }
+
+        _placementApplied = true;
+        if (vm.WindowPlacement.Bounds is { } bounds)
+        {
+            DialogPlacement.Apply(this, bounds);
+        }
+
+        if (vm.WindowPlacement.Maximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
+    }
+
+    /// <summary>The tabs / Properties split follows the view model (a saved share, Reset layout).</summary>
+    private void ApplyNavigationShare(double share)
+    {
+        if (LeftColumnGrid.RowDefinitions is [var tabs, _, var properties])
+        {
+            tabs.Height = new GridLength(share, GridUnitType.Star);
+            properties.Height = new GridLength(1 - share, GridUnitType.Star);
+        }
+    }
+
+    private void OnNavigationSplitterMoved()
+    {
+        if (ViewModel is not { } vm || LeftColumnGrid.RowDefinitions is not [var tabs, _, var properties])
+        {
+            return;
+        }
+
+        var total = tabs.ActualHeight + properties.ActualHeight;
+        if (total > 0)
+        {
+            vm.NavigationShare = Math.Clamp(tabs.ActualHeight / total, 0.1, 0.9);
+            vm.SaveLayout();
+        }
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
@@ -135,6 +213,8 @@ public sealed partial class MainWindow : Window
         if (_shell is not null)
         {
             _shell.PropertyChanged += OnShellChanged;
+            ApplyPlacement(_shell);
+            ApplyNavigationShare(_shell.NavigationShare);
         }
     }
 
@@ -143,12 +223,22 @@ public sealed partial class MainWindow : Window
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property != WindowStateProperty || ViewModel is not { } shell)
+        if (change.Property != WindowStateProperty)
         {
             return;
         }
 
         var state = change.GetNewValue<WindowState>();
+        if (state is WindowState.Normal or WindowState.Maximized)
+        {
+            _maximized = state == WindowState.Maximized;
+        }
+
+        if (ViewModel is not { } shell)
+        {
+            return;
+        }
+
         if (state == WindowState.FullScreen && !shell.IsFullScreen)
         {
             var old = change.GetOldValue<WindowState>();
@@ -164,6 +254,12 @@ public sealed partial class MainWindow : Window
     /// <summary>F11 (SH-18): full screen and back to the state the window had before.</summary>
     private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MainWindowViewModel.NavigationShare) && sender is MainWindowViewModel { NavigationShare: var share })
+        {
+            ApplyNavigationShare(share);
+            return;
+        }
+
         if (e.PropertyName != nameof(MainWindowViewModel.IsFullScreen) || sender is not MainWindowViewModel shell)
         {
             return;
@@ -565,6 +661,7 @@ public sealed partial class MainWindow : Window
         if (await viewModel.Session.ResolveUnsavedChangesAsync())
         {
             _confirmedClose = true;
+            viewModel.SaveOnClose(_normalBounds, _maximized);
             Close();
         }
     }

@@ -67,7 +67,8 @@ public static class DialogPlacement
         dialog.Closed += OnClosed;
     }
 
-    private static void Apply(Window dialog, DialogBounds saved)
+    /// <summary>Applies saved bounds to a window not yet shown; a position no screen shows any more is not used.</summary>
+    internal static void Apply(Window dialog, DialogBounds saved)
     {
         dialog.Width = Math.Max(saved.Width, double.IsNaN(dialog.MinWidth) ? 0 : dialog.MinWidth);
         dialog.Height = Math.Max(saved.Height, double.IsNaN(dialog.MinHeight) ? 0 : dialog.MinHeight);

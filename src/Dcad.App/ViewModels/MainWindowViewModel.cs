@@ -87,6 +87,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     private (bool RibbonCollapsed, bool LeftColumn, bool Output)? _beforeFocusMode;
 
+    /// <summary>Width of the left column (SH-08); the window saves it once a resize ends (<see cref="SaveLayout"/>).</summary>
+    [ObservableProperty]
+    private double _leftColumnWidth = AppSettings.DefaultLeftColumnWidth;
+
+    /// <summary>Share of the left column's height for the navigation tabs, the rest for Properties (SH-08).</summary>
+    [ObservableProperty]
+    private double _navigationShare = DefaultNavigationShare;
+
+    private const double DefaultNavigationShare = 0.45;
+
+    // The project folder the open document tabs belong to, and the store whose saved tabs were restored (SH-18).
+    private string? _layoutFolder;
+    private DocumentStore? _layoutRestoredFor;
+
     private bool _batchingSettings;
 
     [ObservableProperty]
@@ -142,6 +156,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
                 NewDeviceCommand.NotifyCanExecuteChanged();
                 NewSheetCommand.NotifyCanExecuteChanged();
                 OnProjectChanged();
+            }
+
+            // The store is set before the folder (ProjectSessionViewModel.OpenDocument), which then announces the project
+            // name: the tabs restored here belong to the folder just opened (once per opened project, so a reopened
+            // same folder restores too); a folder change alone (Save As) keeps the tabs as they are.
+            if (e.PropertyName is nameof(ProjectSessionViewModel.ProjectFolder) or nameof(ProjectSessionViewModel.ProjectName))
+            {
+                RestoreProjectLayout();
             }
 
             if (e.PropertyName is nameof(ProjectSessionViewModel.ProjectName) or nameof(ProjectSessionViewModel.IsDirty))
@@ -256,7 +278,24 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
         _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
+        IsToolStripVisible = settings.ShowToolStrip;
+        LeftColumnWidth = settings.LeftColumnWidth;
+        NavigationShare = settings.NavigationShare ?? WorkspaceNavigationShare;
+        if (NavTabs.FirstOrDefault(t => t.Id == settings.ActiveNavigationTab) is { } savedTab)
+        {
+            SelectedNavTab = savedTab;
+        }
+
+        WindowPlacement = (settings.MainWindow, settings.MainWindowMaximized);
         Ribbon = new RibbonViewModel(Plugins.Ribbons, ActiveWorkspace, RibbonBindings.For(this), this);
+        Ribbon.IsCollapsed = settings.RibbonCollapsed;
+        Ribbon.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RibbonViewModel.IsCollapsed))
+            {
+                SaveSettings();
+            }
+        };
         ReportRibbonErrors();
         Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
         _ribbonItemsByCommand = RibbonItemsByCommand();
@@ -483,6 +522,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _beforeFocusMode = null;
         IsFocusMode = false;
         IsFullScreen = false;
+        LeftColumnWidth = AppSettings.DefaultLeftColumnWidth;
+        NavigationShare = WorkspaceNavigationShare;
         IsProjectPaneVisible = true;
         IsPropertiesPaneVisible = true;
         IsToolStripVisible = true;
@@ -550,6 +591,100 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         {
             newValue.IsSelected = true;
         }
+
+        SaveSettings();
+    }
+
+    partial void OnIsToolStripVisibleChanged(bool value) => SaveSettings();
+
+    /// <summary>The window's last normal bounds and whether it was maximized, as saved (SH-18).</summary>
+    public (DialogBounds? Bounds, bool Maximized) WindowPlacement { get; private set; }
+
+    /// <summary>The active workspace's default split of the left column (IWorkspaceContribution.NavigationShare).</summary>
+    private double WorkspaceNavigationShare =>
+        Plugins.Workspaces.FirstOrDefault(w => string.Equals(w.Id, ActiveWorkspace, StringComparison.OrdinalIgnoreCase))?.NavigationShare
+            is { } share and >= 0.1 and <= 0.9 ? share : DefaultNavigationShare;
+
+    /// <summary>Saves the left column's size once the user finished resizing it (not on every pixel of the drag).</summary>
+    public void SaveLayout() => SaveSettings();
+
+    /// <summary>The window closes: its bounds and the open project's tabs are kept for the next start (SH-18).</summary>
+    public void SaveOnClose(DialogBounds? normalBounds, bool maximized)
+    {
+        SaveProjectLayout();
+        WindowPlacement = (normalBounds ?? WindowPlacement.Bounds, maximized);
+        _settingsStore.TryUpdate(current => current with { MainWindow = WindowPlacement.Bounds, MainWindowMaximized = maximized });
+    }
+
+    /// <summary>Remembers the document tabs of the project they belong to, in tab order, and the one in front; only for
+    /// projects in the recent list, so the settings never grow without bound.</summary>
+    private void SaveProjectLayout()
+    {
+        if (_layoutFolder is not { } folder)
+        {
+            return;
+        }
+
+        static OpenDocument Of(DocumentRef d) => new(d.Kind, d.Key);
+        // The main window's tabs in order, then any floated out of it (they open docked next time).
+        var mainTabs = _factory.DocumentTabs;
+        var tabs = mainTabs.Where(_openDocuments.ContainsKey).Concat(_openDocuments.Keys.Except(mainTabs)).Select(t => Of(_openDocuments[t])).ToList();
+        var active = _host.ActiveDocument is { } a && _openDocuments.ContainsValue(a) ? Of(a) : null;
+        _settingsStore.TryUpdate(current =>
+        {
+            var keep = current.RecentProjects.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var layouts = current.ProjectTabs.Where(p => keep.Contains(p.Key) && !string.Equals(p.Key, folder, StringComparison.OrdinalIgnoreCase))
+                .ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
+            layouts[folder] = new ProjectTabSet(tabs, active);
+            return current with { ProjectTabs = layouts };
+        });
+    }
+
+    /// <summary>A project opened from a folder: its document tabs are those of last time, in that order (those whose item
+    /// still exists; other tabs close, whether opened by default or left by the previous project), and the one that was
+    /// in front comes to the front. When none of them exists any more, the tabs stay as they opened.</summary>
+    private void RestoreProjectLayout()
+    {
+        if (Session.Store is not { } store || ReferenceEquals(_layoutRestoredFor, store))
+        {
+            _layoutFolder = Session.ProjectFolder; // the same project saved elsewhere (Save As): its tabs stay
+            return;
+        }
+
+        _layoutRestoredFor = store;
+        _layoutFolder = Session.ProjectFolder;
+        if (_layoutFolder is null || _settingsStore.Load().ProjectTabs.GetValueOrDefault(_layoutFolder) is not { } layout)
+        {
+            return;
+        }
+
+        var wanted = layout.Documents.Where(Exists).Select(d => new DocumentRef(d.Kind, d.Key)).ToList();
+        if (wanted.Count == 0 && layout.Documents.Count > 0)
+        {
+            return;
+        }
+
+        foreach (var document in wanted)
+        {
+            OpenView(document.Kind, document.Key, activate: false);
+        }
+
+        foreach (var tab in _openDocuments.Where(d => !wanted.Contains(d.Value)).Select(d => d.Key).ToList())
+        {
+            _factory.CloseDockable(tab);
+        }
+
+        var front = layout.Active is { } active && Exists(active) ? new DocumentRef(active.Kind, active.Key) : _host.ActiveDocument;
+        _factory.ArrangeDocuments(wanted.Select(OpenDocument).OfType<IDockable>());
+        if (front is not null)
+        {
+            OpenView(front.Kind, front.Key);
+        }
+
+        bool Exists(OpenDocument document) =>
+            _documentTypes.FirstOrDefault(t => t.Id == document.Kind) is { } type
+            && (!type.IsPerItem || (document.Key is not null
+                && (FromContribution(type.Id, () => type.ListDocuments(store.Current)) ?? []).Any(e => e.Key == document.Key)));
     }
 
     partial void OnLanguageChanged(string value) => OnPropertyChanged(nameof(LanguageCode));
@@ -955,6 +1090,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             return;
         }
 
+        // The tabs still open belong to the project being left: remember them for when it opens again (SH-18).
+        SaveProjectLayout();
+        _layoutFolder = null;
+        _layoutRestoredFor = null;
+
         // A per-item tab (a page) names an item of the project that was open: it closes with it.
         foreach (var tab in _openDocuments.Where(d => d.Value.Key is not null).Select(d => d.Key).ToList())
         {
@@ -1205,12 +1345,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
         // Load-then-with, not a fresh AppSettings { ... }: ProjectSessionViewModel also persists to
         // this same file (RecentProjects) - overwriting the whole record here would wipe that out.
-        var current = _settingsStore.Load();
-        _settingsStore.Save(current with
+        _settingsStore.TryUpdate(current => current with
         {
             Theme = Theme,
             Language = Language,
             ShowProjectPane = _beforeFocusMode?.LeftColumn ?? IsProjectPaneVisible,
+            RibbonCollapsed = _beforeFocusMode?.RibbonCollapsed ?? Ribbon.IsCollapsed,
+            ShowToolStrip = IsToolStripVisible,
+            LeftColumnWidth = LeftColumnWidth,
+            NavigationShare = NavigationShare == WorkspaceNavigationShare ? null : NavigationShare, // null follows the workspace
+            ActiveNavigationTab = SelectedNavTab?.Id,
             ShowPropertiesPane = IsPropertiesPaneVisible,
             OutputOpen = _beforeFocusMode?.Output ?? Output.IsOpen,
             GridEnabled = IsGridEnabled,

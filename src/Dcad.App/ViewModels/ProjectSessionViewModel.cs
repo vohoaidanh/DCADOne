@@ -577,7 +577,6 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
 
     private void PersistRecentProjects()
     {
-        var settings = _settingsStore.Load();
-        _settingsStore.Save(settings with { RecentProjects = RecentProjects });
+        _settingsStore.TryUpdate(settings => settings with { RecentProjects = RecentProjects });
     }
 }

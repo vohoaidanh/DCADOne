@@ -23,7 +23,7 @@ A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.m
 | SH-01 | Drawing area ≥ 80 % of the width at 1920 × 1080; regions as in the mockup | ✅ | 2026-11-01 |
 | SH-02 | Drag the window by the title bar; maximise / restore; `*` after an edit | ✅ | 2026-11-01: drag, maximise, `*` OK; snap layouts dropped by the owner (CR-03) |
 | SH-03 | Quick Access save / undo / redo; add a command via ▾ | ☐ | |
-| SH-04 | Workspace selector; Ctrl+Shift+1/2 | ☐ | |
+| SH-04 | Workspace selector; Ctrl+Shift+1/2 | ⏭ | 2026-11-01, owner: one workspace so far - the selector shows Schematic (Harness / Layout greyed); switching and Ctrl+Shift+1/2 with U4.1 |
 | SH-05 | Ribbon tabs, groups, sizes; tooltips with shortcut; Ctrl+F1 collapse; KeyTips; overflow at 1366 px | ✅ | 2026-11-01 |
 | SH-06 | Contextual tab appears / disappears with the selection | ✅ | 2026-11-01 |
 | SH-07 | File backstage opens and closes with Esc | ✅ | 2026-11-01 |

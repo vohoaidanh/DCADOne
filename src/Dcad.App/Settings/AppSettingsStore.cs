@@ -101,10 +101,35 @@ public sealed class AppSettingsStore
             AutosaveMinutes = settings.AutosaveMinutes is >= 0 and <= GeneralSettingsViewModel.MaxAutosaveMinutes ? settings.AutosaveMinutes : defaults.AutosaveMinutes,
             UndoLimit = settings.UndoLimit is >= 1 and <= GeneralSettingsViewModel.MaxUndoLimit ? settings.UndoLimit : defaults.UndoLimit,
             RecentProjects = settings.RecentProjects is null ? defaults.RecentProjects : [.. settings.RecentProjects.Where(p => !string.IsNullOrWhiteSpace(p))],
+            LeftColumnWidth = settings.LeftColumnWidth is >= AppSettings.MinLeftColumnWidth and <= AppSettings.MaxLeftColumnWidth ? settings.LeftColumnWidth : defaults.LeftColumnWidth,
+            NavigationShare = settings.NavigationShare is >= 0.1 and <= 0.9 ? settings.NavigationShare : null,
+            MainWindow = settings.MainWindow is { Width: > 0 and < 100_000, Height: > 0 and < 100_000 } bounds ? bounds : null,
+            ProjectTabs = (settings.ProjectTabs ?? defaults.ProjectTabs)
+                .Where(p => p.Value is { Documents: not null } && !string.IsNullOrWhiteSpace(p.Key))
+                .DistinctBy(p => p.Key, StringComparer.OrdinalIgnoreCase) // keys read from the file may differ only by case
+                .ToDictionary(
+                    p => p.Key,
+                    p => p.Value with { Documents = [.. p.Value.Documents.Where(d => d is { Kind.Length: > 0 })] },
+                    StringComparer.OrdinalIgnoreCase) is { Count: > 0 } layouts ? layouts : AppSettings.NoProjectTabs,
             Dialogs = (settings.Dialogs ?? defaults.Dialogs)
                 .Where(d => d.Value is { Width: > 0 and < 100_000, Height: > 0 and < 100_000 })
                 .ToDictionary(d => d.Key, d => d.Value, StringComparer.Ordinal) is { Count: > 0 } dialogs ? dialogs : AppSettings.NoDialogs,
         };
+    }
+
+    /// <summary>Load, change, save - for what the shell keeps as it goes (layout, recent projects). A settings file that
+    /// cannot be written loses only this update: it never fails the action that triggered it.</summary>
+    public void TryUpdate(Func<AppSettings, AppSettings> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        try
+        {
+            Save(change(Load()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A convenience boundary, like Load.
+        }
     }
 
     public void Save(AppSettings settings)

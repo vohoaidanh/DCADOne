@@ -244,6 +244,27 @@ internal sealed class DcadDockFactory : Factory
     /// <summary>The document tabs of the main window in tab order (tabs floated into their own window are not cycled).</summary>
     public IReadOnlyList<IDockable> DocumentTabs => _documents?.VisibleDockables is { } tabs ? [.. tabs] : [];
 
+    /// <summary>Puts the given tabs first in the main window's document area, in this order (a floated tab is left where it is).
+    /// Moving a tab activates it: the caller brings the right one to the front afterwards.</summary>
+    public void ArrangeDocuments(IEnumerable<IDockable> order)
+    {
+        if (_documents is not { VisibleDockables: { } tabs } documents)
+        {
+            return;
+        }
+
+        var position = 0;
+        foreach (var tab in order.Where(tabs.Contains))
+        {
+            if (!ReferenceEquals(tabs[position], tab))
+            {
+                MoveDockable(documents, tab, tabs[position]);
+            }
+
+            position++;
+        }
+    }
+
     /// <summary>The tab in front in the main window's document area, or null.</summary>
     public IDockable? FrontDocument => _documents?.ActiveDockable;
 
