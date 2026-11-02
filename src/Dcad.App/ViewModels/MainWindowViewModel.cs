@@ -138,6 +138,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private bool _isOrthoEnabled;
 
+    /// <summary>The grid is drawn (SR-VIEW-10), independent of snapping to it (CV-04).</summary>
+    [ObservableProperty]
+    private bool _isGridVisible = true;
+
+    /// <summary>What the pointer snaps to (SC-STAT-02).</summary>
+    [ObservableProperty]
+    private string? _snapStatus;
+
+    /// <summary>The active page's grid step (SH-13).</summary>
+    [ObservableProperty]
+    private string _gridStatus = GridStatusText(2.5);
+
     [ObservableProperty]
     private AppTheme _theme = AppTheme.System;
 
@@ -317,6 +329,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsGridEnabled = settings.GridEnabled;
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
+        IsGridVisible = settings.ShowGrid;
         _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
         IsToolStripVisible = settings.ShowToolStrip;
         LeftColumnWidth = settings.LeftColumnWidth;
@@ -414,6 +427,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private void ShowDrcTab() => Output.ShowForUser(OutputViewModel.DrcTabId);
 
     void IShellViews.ShowCursorStatus(string? text) => CursorStatus = text;
+
+    void IShellViews.ShowSnapStatus(string? text) => SnapStatus = text;
+
+    void IShellViews.ShowGridStatus(double stepMm) => GridStatus = GridStatusText(stepMm);
+
+    private static string GridStatusText(double stepMm) =>
+        Strings.StatusGridSize.Replace("{0}", stepMm.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     /// <summary>Ctrl+E (SH-17): show the Properties of the selection (left column and its Properties part).</summary>
     [RelayCommand]
@@ -1451,7 +1471,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         SaveSettings();
     }
 
-    private DrawingModes CurrentDrawingModes => new(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled);
+    private DrawingModes CurrentDrawingModes => new(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled, IsGridVisible);
 
     /// <summary>A status-bar toggle changed: the host tells every drawing document, and the setting is saved.</summary>
     private void OnDrawingModesChanged()
@@ -1479,6 +1499,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     partial void OnIsSnapEnabledChanged(bool value) => OnDrawingModesChanged();
 
     partial void OnIsOrthoEnabledChanged(bool value) => OnDrawingModesChanged();
+
+    partial void OnIsGridVisibleChanged(bool value) => OnDrawingModesChanged();
 
     private void SetLanguage(string cultureCode)
     {
@@ -1517,6 +1539,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             GridEnabled = IsGridEnabled,
             SnapEnabled = IsSnapEnabled,
             OrthoEnabled = IsOrthoEnabled,
+            ShowGrid = IsGridVisible,
         });
     }
 }

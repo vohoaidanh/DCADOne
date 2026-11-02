@@ -79,6 +79,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-HOME-17"] = "grid",
         ["SR-HOME-18"] = "snap",
         ["SR-HOME-19"] = "ortho",
+        ["SR-VIEW-10"] = "showgrid",
     };
 
     public IReadOnlyList<RibbonTabSpec> Tabs { get; } =
@@ -91,6 +92,7 @@ public sealed class SchematicRibbon : IRibbonContribution
     /// <summary>The wire-default combos (SR-WIRE-04…06) over the module's <see cref="Pages.WireDefaults"/>.</summary>
     public IRibbonChoices? Choices(string itemId, IUiHost host) => itemId switch
     {
+        "SR-HOME-20" => new GridStepChoices(host),
         "SR-WIRE-04" => new CsaChoices(host),
         "SR-WIRE-05" => new ColorChoices(host),
         "SR-WIRE-06" => new NumberChoices(host),

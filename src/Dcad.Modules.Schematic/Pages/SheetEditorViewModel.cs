@@ -30,6 +30,9 @@ namespace Dcad.Modules.Schematic.Pages;
 public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable, IVisibilityAware
 {
     private const double DefaultZoom = 2;
+    internal const double DefaultGridStepMm = 2.5;
+    private const double MinGridStepMm = 0.1;
+    private const double MaxGridStepMm = 100;
     private const double MarginFraction = 0.05;
     private const double ZoomStepFactor = 1.2;
 
@@ -47,6 +50,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Point2 _lastPointer;
     private PendingSecondWire? _pendingSecondWire;
     private bool _fitOnFirstSize = true;
+    private double _gridStepMm = DefaultGridStepMm;
+    private bool _showGrid = true;
     private Viewport? _pageFit;
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
@@ -119,7 +124,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>The status bar's GRID (F7), SNAP (F3) and ORTHO (F8) toggles.</summary>
     public void ApplyModes(bool snapToGrid, bool snapToObjects, bool ortho)
     {
-        _snapEngine = new SnapEngine { SnapToGrid = snapToGrid, SnapToObjects = snapToObjects };
+        NewSnapEngine(snapToGrid, snapToObjects);
         _ortho = ortho;
         ApplyOrtho(_activeTool);
     }
@@ -142,11 +147,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>SPLICE: the next click on a drawn wire inserts a splice there, then SELECT resumes.</summary>
     public void UseSplice() => UseTool(new InsertSpliceTool(message => Message?.Invoke(this, new EditorMessage(message, MessageSeverity.Warning))), "SPLICE", singleShot: true);
 
-    public void PointerDown(Point2 worldPoint) => Dispatch(worldPoint, (tool, context) => tool.PointerDown(context, worldPoint));
+    /// <param name="worldPoint">Where the pointer is.</param>
+    /// <param name="free">Alt is held: no snapping at all (CV-05).</param>
+    public void PointerDown(Point2 worldPoint, bool free = false) => Dispatch(worldPoint, free, (tool, context) => tool.PointerDown(context, worldPoint));
 
-    public void PointerMove(Point2 worldPoint) => Dispatch(worldPoint, (tool, context) => tool.PointerMove(context, worldPoint));
+    public void PointerMove(Point2 worldPoint, bool free = false) => Dispatch(worldPoint, free, (tool, context) => tool.PointerMove(context, worldPoint));
 
-    public void PointerUp(Point2 worldPoint) => Dispatch(worldPoint, (tool, context) => tool.PointerUp(context, worldPoint));
+    public void PointerUp(Point2 worldPoint, bool free = false) => Dispatch(worldPoint, free, (tool, context) => tool.PointerUp(context, worldPoint));
 
     /// <summary>Escape: abort the gesture in progress; outside SELECT it also returns to SELECT (docs/07-ui-ux.md section 4).</summary>
     public void Cancel()
@@ -424,21 +431,83 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         _singleShot = singleShot;
     }
 
+    /// <summary>The step of this page's grid, in millimetres (SR-HOME-20, CV-04). Kept with the view until pages hold it (PG-04).</summary>
+    public double GridStepMm
+    {
+        get => _gridStepMm;
+        set
+        {
+            if (value is >= MinGridStepMm and <= MaxGridStepMm && SetProperty(ref _gridStepMm, value))
+            {
+                NewSnapEngine(_snapEngine.SnapToGrid, _snapEngine.SnapToObjects);
+                OnPropertyChanged(nameof(ShownGridStepMm));
+                GridStepChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    /// <summary>Whether the grid is drawn, whatever the snapping (SR-VIEW-10, CV-04).</summary>
+    public bool ShowGrid
+    {
+        get => _showGrid;
+        set
+        {
+            if (SetProperty(ref _showGrid, value))
+            {
+                OnPropertyChanged(nameof(ShownGridStepMm));
+            }
+        }
+    }
+
+    /// <summary>What the canvas draws: the grid's step, or null when it is hidden.</summary>
+    public double? ShownGridStepMm => ShowGrid ? GridStepMm : null;
+
+    public event EventHandler? GridStepChanged;
+
+    /// <summary>What the pointer snaps to, for the status bar (SC-STAT-02); null when nothing.</summary>
+    public string? SnapText => State.Snap switch
+    {
+        { Kind: SnapKind.Pin, Owner: { } owner, Pin: { } pin } => $"⌖ {SchematicStrings.SnapPin} {PinNameOf(owner, pin)}",
+        { Kind: SnapKind.Endpoint, Owner: { } owner } => $"⌖ {SchematicStrings.SnapWireEnd} {WireNumberOf(owner)}",
+        { Kind: SnapKind.OnSegment, Owner: { } owner } => $"⌖ {SchematicStrings.SnapOnWire} {WireNumberOf(owner)}",
+        { Kind: SnapKind.Grid } => $"⌖ {SchematicStrings.SnapGrid}",
+        _ => null,
+    };
+
+    private string PinNameOf(RenderOwner symbol, LocalPinRef pin)
+    {
+        var sheet = _store.Current.Sheets.GetValueOrDefault(SheetId);
+        var device = sheet is not null && sheet.Symbols.TryGetValue(new SymbolInstanceId(symbol.Id), out var instance)
+            ? _store.Current.Devices.GetValueOrDefault(instance.DeviceId)
+            : null;
+        return $"{device?.Tag}.{pin.Port}.{pin.Pin}";
+    }
+
+    private string WireNumberOf(RenderOwner wire) =>
+        _store.Current.Wires.GetValueOrDefault(new WireId(wire.Id))?.Number ?? string.Empty;
+
+    private void NewSnapEngine(bool snapToGrid, bool snapToObjects) =>
+        _snapEngine = new SnapEngine { GridSpacingMm = _gridStepMm, SnapToGrid = snapToGrid, SnapToObjects = snapToObjects };
+
     /// <summary>The view as text, for the next time the project opens (CV-14); null while the page still waits for its
     /// first fit: it has no view of its own yet, and remembering the default would keep it from ever being fit.</summary>
     public string? ViewState
     {
-        get => _fitOnFirstSize ? null : string.Create(CultureInfo.InvariantCulture, $"{State.Viewport.Center.X} {State.Viewport.Center.Y} {State.Viewport.Zoom}");
+        get => _fitOnFirstSize ? null : string.Create(CultureInfo.InvariantCulture, $"{State.Viewport.Center.X} {State.Viewport.Center.Y} {State.Viewport.Zoom} {GridStepMm}");
         set
         {
             var parts = (value ?? string.Empty).Split(' ');
-            if (parts.Length == 3
+            if (parts.Length is 3 or 4
                 && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && double.IsFinite(x)
                 && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && double.IsFinite(y)
                 && double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var zoom) && double.IsFinite(zoom) && zoom > 0)
             {
                 _fitOnFirstSize = false;
                 State.Viewport = State.Viewport with { Center = new Point2(x, y), Zoom = Math.Clamp(zoom, Viewport.MinZoom, Viewport.MaxZoom) };
+                if (parts.Length == 4 && double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out var step))
+                {
+                    GridStepMm = step;
+                }
             }
         }
     }
@@ -593,7 +662,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void Dispatch(Point2 worldPoint, Action<ITool, ToolContext> action)
+    private void Dispatch(Point2 worldPoint, bool free, Action<ITool, ToolContext> action)
     {
         if (IsRemoved)
         {
@@ -601,7 +670,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         _lastPointer = worldPoint;
-        State.Snap = _snapEngine.Snap(worldPoint, State.Viewport, Scene);
+        State.Snap = free ? null : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
         var context = NewContext();
         action(_activeTool, context);
         ApplyCommands(context);

@@ -883,7 +883,7 @@ public sealed class ShellLayoutTests
         var reopened = pages.Open(sheet)!;
 
         Assert.NotSame(editor, reopened);
-        Assert.Equal("11 22 3", reopened.ViewState);
+        Assert.Equal("11 22 3 2.5", reopened.ViewState);
     }
 
     [AvaloniaFact]
@@ -915,6 +915,54 @@ public sealed class ShellLayoutTests
 
         shell.Session.OpenRecentCommand.Execute(other);
 
-        Assert.Equal("11 22 3", settings.Load().ProjectTabs[folder].Documents.Single(d => d.Key == pageKey).View);
+        Assert.Equal("11 22 3 2.5", settings.Load().ProjectTabs[folder].Documents.Single(d => d.Key == pageKey).View);
+    }
+
+    [AvaloniaFact]
+    public void TheGridCombo_SetsTheActivePagesStep_AndTheStatusBarFollows()
+    {
+        var shell = WithAProject();
+        var pages = Dcad.Modules.Schematic.Pages.SchematicPages.For(shell.Host);
+        var page = pages.Open(shell.Session.Store!.Current.Sheets.Keys.Single())!;
+        var combo = new Dcad.Modules.Schematic.Ribbon.SchematicRibbon().Choices("SR-HOME-20", shell.Host)!;
+        var changes = 0;
+        combo.Changed += (_, _) => changes++;
+        Assert.Equal("2.5 mm", combo.Current);
+        Assert.Equal(["1 mm", "2.5 mm", "5 mm", "10 mm"], combo.Options);
+
+        combo.Choose("5 mm");
+
+        Assert.Equal(5, page.GridStepMm);
+        Assert.Equal("5 mm", combo.Current);
+        Assert.Equal(1, changes);
+        Assert.Contains("5 mm", shell.GridStatus, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void HidingTheGrid_ReachesThePages_AndIsSaved()
+    {
+        var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json"));
+        var shell = new MainWindowViewModel(settings);
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        shell.Session.Store = store;
+        var page = Dcad.Modules.Schematic.Pages.SchematicPages.For(shell.Host).Open(store.Current.Sheets.Keys.Single())!;
+
+        shell.IsGridVisible = false;
+
+        Assert.False(page.ShowGrid);
+        Assert.False(settings.Load().ShowGrid);
+    }
+
+    [AvaloniaFact]
+    public void TheSnapField_ShowsWhatTheHostSays()
+    {
+        var shell = NewShell();
+
+        shell.Host.SetSnapStatus("⌖ pin K1.X1.30");
+        Assert.Equal("⌖ pin K1.X1.30", shell.SnapStatus);
+
+        shell.Host.SetSnapStatus(null);
+        Assert.Null(shell.SnapStatus);
     }
 }

@@ -36,6 +36,10 @@
   <data name="PinPickerCancel" xml:space="preserve"><value>Hủy</value></data>
   <data name="PinPickerNotDrawn" xml:space="preserve"><value>chưa vẽ</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Lặp lại {0}</value></data>
+  <data name="SnapPin" xml:space="preserve"><value>chân</value></data>
+  <data name="SnapWireEnd" xml:space="preserve"><value>đầu dây</value></data>
+  <data name="SnapOnWire" xml:space="preserve"><value>trên dây</value></data>
+  <data name="SnapGrid" xml:space="preserve"><value>lưới</value></data>
   <data name="ContextFit" xml:space="preserve"><value>Vừa nội dung</value></data>
   <data name="ContextMove" xml:space="preserve"><value>Di chuyển</value></data>
   <data name="ContextPinsShown" xml:space="preserve"><value>Chân hiển thị</value></data>

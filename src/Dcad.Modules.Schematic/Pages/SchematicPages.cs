@@ -50,6 +50,9 @@ public sealed class SchematicPages
     /// <summary>The page the user works in: the active document when it is a page, else null (a table is active).</summary>
     public SheetEditorViewModel? Active => _active is { IsRemoved: false } active ? active : null;
 
+    /// <summary>Another page became active, or the active page's grid changed.</summary>
+    public event EventHandler? ActivePageChanged;
+
     /// <summary>The editors of the open page tabs.</summary>
     public IReadOnlyCollection<SheetEditorViewModel> OpenEditors => [.. _editors.Values];
 
@@ -106,8 +109,8 @@ public sealed class SchematicPages
         }
 
         var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection);
-        var modes = _host.DrawingModes;
-        editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
+        ApplyModes(editor, _host.DrawingModes);
+        editor.GridStepChanged += (_, _) => OnActiveGridChanged(editor);
         editor.Message += (_, message) => _host.Report(message.Text, message.Severity);
         editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
         {
@@ -253,6 +256,22 @@ public sealed class SchematicPages
         {
             page.ContinuePendingWire(pending);
         }
+
+        if (Active is { } now)
+        {
+            _host.SetGridStatus(now.GridStepMm);
+        }
+
+        ActivePageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnActiveGridChanged(SheetEditorViewModel editor)
+    {
+        if (ReferenceEquals(Active, editor))
+        {
+            _host.SetGridStatus(editor.GridStepMm);
+            ActivePageChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>
@@ -377,7 +396,13 @@ public sealed class SchematicPages
         var modes = _host.DrawingModes;
         foreach (var editor in _editors.Values)
         {
-            editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
+            ApplyModes(editor, modes);
         }
+    }
+
+    private static void ApplyModes(SheetEditorViewModel editor, DrawingModes modes)
+    {
+        editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
+        editor.ShowGrid = modes.ShowGrid;
     }
 }

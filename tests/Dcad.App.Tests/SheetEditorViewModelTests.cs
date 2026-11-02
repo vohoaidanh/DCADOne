@@ -770,4 +770,95 @@ public sealed class SheetEditorViewModelTests
         s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
         return s.Editor.BreakWireOffSheet()!;
     }
+
+    [Fact]
+    public void AltHeld_MeansNoSnap()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        var pin = PinPosition(s.Editor, s.Lamp1, "1");
+
+        s.Editor.PointerMove(pin);
+        Assert.Equal(SnapKind.Pin, s.Editor.State.Snap?.Kind);
+
+        s.Editor.PointerMove(pin, free: true);
+        Assert.Null(s.Editor.State.Snap);
+        Assert.Null(s.Editor.SnapText);
+    }
+
+    [Fact]
+    public void TheSnapText_NamesThePin()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+
+        s.Editor.PointerMove(PinPosition(s.Editor, s.Lamp1, "1"));
+
+        Assert.Contains("E1.X1.1", s.Editor.SnapText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheGridStep_SnapsThePointer_AndIsKeptWithTheView()
+    {
+        var s = NewSetup();
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: false, ortho: false);
+
+        s.Editor.GridStepMm = 10;
+        s.Editor.PointerMove(new Point2(14, 26));
+        Assert.Equal(new Point2(10, 30), s.Editor.State.Snap?.WorldPoint);
+
+        s.Editor.ViewState = "1 2 3"; // a view of its own: a page still waiting for its first fit remembers nothing
+        var other = NewSetup();
+        other.Editor.ViewState = s.Editor.ViewState;
+        Assert.Equal(10, other.Editor.GridStepMm);
+
+        other.Editor.ViewState = "1 2 3"; // saved before pages had a grid step: keeps the step it has
+        Assert.Equal(10, other.Editor.GridStepMm);
+    }
+
+    [Theory]
+    [InlineData("1e-9")] // would ask the renderer for more dots than an int can count
+    [InlineData("0")]
+    [InlineData("-5")]
+    [InlineData("1000")]
+    [InlineData("NaN")]
+    public void ADamagedGridStep_IsIgnored(string step)
+    {
+        var s = NewSetup();
+        s.Editor.GridStepMm = 10;
+
+        s.Editor.ViewState = $"1 2 3 {step}";
+
+        Assert.Equal(10, s.Editor.GridStepMm);
+        Assert.Equal(3, s.Editor.State.Viewport.Zoom); // the rest of the view is still good
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(double.NaN)]
+    public void AGridStepThatCannotSnap_IsRefused(double step)
+    {
+        var s = NewSetup();
+
+        s.Editor.GridStepMm = step;
+
+        Assert.Equal(2.5, s.Editor.GridStepMm);
+    }
+
+    [Fact]
+    public void HidingTheGrid_LeavesItsSnapping()
+    {
+        var s = NewSetup();
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: false, ortho: false);
+
+        s.Editor.ShowGrid = false;
+        s.Editor.PointerMove(new Point2(3, 3));
+
+        Assert.Null(s.Editor.ShownGridStepMm);
+        Assert.Equal(SnapKind.Grid, s.Editor.State.Snap?.Kind);
+
+        s.Editor.ShowGrid = true;
+        Assert.Equal(2.5, s.Editor.ShownGridStepMm);
+    }
 }

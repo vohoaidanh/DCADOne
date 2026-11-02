@@ -176,7 +176,7 @@
   <data name="OutputTabHistory" xml:space="preserve"><value>Lịch sử lệnh</value></data>
   <data name="OutputToggle" xml:space="preserve"><value>Mở / đóng Kết quả (Ctrl+J)</value></data>
   <data name="StatusSelected" xml:space="preserve"><value>{0} đang chọn</value></data>
-  <data name="StatusGridSize" xml:space="preserve"><value>Lưới 2.5 mm</value></data>
+  <data name="StatusGridSize" xml:space="preserve"><value>Lưới {0} mm</value></data>
   <data name="StatusDrc" xml:space="preserve"><value>DRC</value></data>
   <data name="StatusDrcIssues" xml:space="preserve"><value>⚠ DRC {0}</value></data>
   <data name="ToastSaved" xml:space="preserve"><value>Đã lưu {0}</value></data>

@@ -31,6 +31,9 @@ public sealed record AppSettings
 
     public bool OrthoEnabled { get; init; }
 
+    /// <summary>The grid is drawn on the paper (SR-VIEW-10); snapping to it is <see cref="GridEnabled"/>.</summary>
+    public bool ShowGrid { get; init; } = true;
+
     /// <summary>Minutes between autosaves of unsaved changes to the project's .autosave/ folder; 0 turns autosave off (docs/07-ui-ux.md section 9).</summary>
     public int AutosaveMinutes { get; init; } = 5;
 
@@ -85,5 +88,6 @@ public sealed record ProjectTabSet(IReadOnlyList<OpenDocument> Documents, OpenDo
 /// <summary>An open document tab: its document kind, item key (null for a single-instance kind) and what its kind wants
 /// remembered of its view (a page's zoom and centre, docs/ui CV-14).</summary>
 public sealed record OpenDocument(string Kind, string? Key, string? View = null);
+
 /// <summary>A dialog's last position (screen pixels) and client size (logical pixels).</summary>
 public sealed record DialogBounds(int X, int Y, double Width, double Height);

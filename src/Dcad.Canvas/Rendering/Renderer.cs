@@ -18,7 +18,8 @@ namespace Dcad.Canvas.Rendering;
 /// </summary>
 public static class Renderer
 {
-    /// <summary>Sheet border, zone grid and a minimal title block, per the sheet's <see cref="SheetTemplate"/>.</summary>
+    /// <summary>The paper, the grid on it (when <see cref="RenderOptions.GridStepMm"/> is set), then the sheet border, zone
+    /// lines and a minimal title block over the grid, per the sheet's <see cref="SheetTemplate"/>.</summary>
     public static void DrawFrame(SKCanvas canvas, Viewport viewport, SheetTemplate template, Sheet sheet, RenderOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
@@ -36,6 +37,7 @@ public static class Renderer
         var corner2 = viewport.WorldToScreen(new Point2(template.WidthMm, template.HeightMm));
         var paper = SkRectFromCorners(corner1, corner2);
         canvas.DrawRect(paper, paperPaint);
+        DrawGrid(canvas, viewport, template, opts);
         canvas.DrawRect(paper, framePaint);
 
         var columnWidth = template.WidthMm / template.ZoneColumns;
@@ -91,6 +93,100 @@ public static class Renderer
             var p = viewport.WorldToScreen(new Point2(left + 2, y));
             canvas.DrawText(text, (float)p.X, (float)p.Y, font, textPaint);
         }
+    }
+
+    /// <summary>
+    /// The grid (docs/ui CV-04): a dot per <see cref="RenderOptions.GridStepMm"/> on the visible part of the paper, the
+    /// tenth steps stronger. Dots closer than <see cref="MinGridSpacingPixels"/> are thinned to every 2nd, 5th, 10th, 20th…,
+    /// so the grid never turns into a fog and a frame never holds more dots than the screen has room for.
+    /// </summary>
+    public static void DrawGrid(SKCanvas canvas, Viewport viewport, SheetTemplate template, RenderOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(template);
+        var opts = options ?? RenderOptions.Default;
+        if (opts.GridStepMm is not { } step || step <= 0)
+        {
+            return;
+        }
+
+        var visible = VisibleWorldRect(viewport, opts);
+        var every = GridThinning(step, viewport.Zoom) * step;
+        var firstX = (int)Math.Ceiling(Math.Max(visible.MinX, 0) / every);
+        var lastX = (int)Math.Floor(Math.Min(visible.MaxX, template.WidthMm) / every);
+        var firstY = (int)Math.Ceiling(Math.Max(visible.MinY, 0) / every);
+        var lastY = (int)Math.Floor(Math.Min(visible.MaxY, template.HeightMm) / every);
+        var columns = lastX - firstX + 1;
+        var rows = lastY - firstY + 1;
+        if (columns <= 0 || rows <= 0)
+        {
+            return;
+        }
+
+        // Every frame of a pan or zoom comes here, so the two arrays are sized once instead of grown and copied.
+        var majorEvery = 10 * step;
+        var major = new SKPoint[MajorLines(firstX, lastX) * MajorLines(firstY, lastY)];
+        var minor = new SKPoint[(columns * rows) - major.Length];
+        var majors = 0;
+        var minors = 0;
+        for (var y = firstY; y <= lastY; y++)
+        {
+            for (var x = firstX; x <= lastX; x++)
+            {
+                var point = ToSk(viewport.WorldToScreen(new Point2(x * every, y * every)));
+                if (IsMajor(x) && IsMajor(y))
+                {
+                    major[majors++] = point;
+                }
+                else
+                {
+                    minor[minors++] = point;
+                }
+            }
+        }
+
+        using var dot = new SKPaint { Color = opts.Style.GridDot, StrokeWidth = 1f, IsStroke = true, IsAntialias = false };
+        canvas.DrawPoints(SKPointMode.Points, minor, dot);
+        dot.Color = opts.Style.GridMajorDot;
+        canvas.DrawPoints(SKPointMode.Points, major, dot);
+
+        bool IsMajor(int index)
+        {
+            var steps = index * every / majorEvery;
+            return Math.Abs(steps - Math.Round(steps)) < 1e-6;
+        }
+
+        int MajorLines(int first, int last)
+        {
+            var count = 0;
+            for (var i = first; i <= last; i++)
+            {
+                count += IsMajor(i) ? 1 : 0;
+            }
+
+            return count;
+        }
+    }
+
+    /// <summary>The smallest distance between two grid dots on screen (CV-04).</summary>
+    public const double MinGridSpacingPixels = 8;
+
+    /// <summary>Which grid dots to draw: every one, or every 2nd, 5th, 10th, 20th… when they would be too close.</summary>
+    public static int GridThinning(double stepMm, double zoom)
+    {
+        ReadOnlySpan<int> steps = [1, 2, 5];
+        for (var scale = 1; scale < 1_000_000; scale *= 10)
+        {
+            foreach (var factor in steps)
+            {
+                if (stepMm * scale * factor * zoom >= MinGridSpacingPixels)
+                {
+                    return scale * factor;
+                }
+            }
+        }
+
+        return 1_000_000;
     }
 
     /// <summary>The base layer: every item in <paramref name="scene"/> visible in <paramref name="viewport"/>.</summary>
@@ -200,15 +296,16 @@ public static class Renderer
             using var snapPaint = new SKPaint { Color = style.Snap, StrokeWidth = 1.5f, IsStroke = true, IsAntialias = true };
             var screen = viewport.WorldToScreen(snap.WorldPoint);
             const float size = 5f;
+            const float gridSize = 3f; // a small cross: the grid is the least of the snaps
             switch (snap.Kind)
             {
                 case SnapKind.Pin:
-                    canvas.DrawCircle(ToSk(screen), size, snapPaint);
-                    break;
-                case SnapKind.Endpoint:
                     canvas.DrawRect((float)screen.X - size, (float)screen.Y - size, size * 2, size * 2, snapPaint);
                     break;
-                case SnapKind.Midpoint:
+                case SnapKind.Endpoint:
+                    canvas.DrawCircle(ToSk(screen), size, snapPaint);
+                    break;
+                case SnapKind.OnSegment:
                     {
                         using var path = new SKPath();
                         path.MoveTo((float)screen.X - size, (float)screen.Y + size);
@@ -219,8 +316,8 @@ public static class Renderer
                         break;
                     }
                 case SnapKind.Grid:
-                    canvas.DrawLine((float)screen.X - size, (float)screen.Y, (float)screen.X + size, (float)screen.Y, snapPaint);
-                    canvas.DrawLine((float)screen.X, (float)screen.Y - size, (float)screen.X, (float)screen.Y + size, snapPaint);
+                    canvas.DrawLine((float)screen.X - gridSize, (float)screen.Y, (float)screen.X + gridSize, (float)screen.Y, snapPaint);
+                    canvas.DrawLine((float)screen.X, (float)screen.Y - gridSize, (float)screen.X, (float)screen.Y + gridSize, snapPaint);
                     break;
             }
         }

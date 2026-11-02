@@ -30,6 +30,12 @@ public interface IShellViews
 
     /// <summary>The status bar's cursor field (SH-13); null clears it.</summary>
     void ShowCursorStatus(string? text);
+
+    /// <summary>The status bar's snap field (SC-STAT-02); null clears it.</summary>
+    void ShowSnapStatus(string? text);
+
+    /// <summary>The status bar's grid field (SH-13).</summary>
+    void ShowGridStatus(double stepMm);
 }
 
 /// <summary>
@@ -141,6 +147,10 @@ public sealed class UiHost : IUiHost, IUiSelection
     public void Report(string message, MessageSeverity severity) => _commandLine.Report(message, severity);
 
     public void SetCursorStatus(string? text) => _shell.ShowCursorStatus(text);
+
+    public void SetSnapStatus(string? text) => _shell.ShowSnapStatus(text);
+
+    public void SetGridStatus(double stepMm) => _shell.ShowGridStatus(stepMm);
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
 

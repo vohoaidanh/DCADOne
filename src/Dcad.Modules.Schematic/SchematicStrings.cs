@@ -85,6 +85,14 @@ public static class SchematicStrings
 
     public static string ContextFit => Get(nameof(ContextFit));
 
+    public static string SnapPin => Get(nameof(SnapPin));
+
+    public static string SnapWireEnd => Get(nameof(SnapWireEnd));
+
+    public static string SnapOnWire => Get(nameof(SnapOnWire));
+
+    public static string SnapGrid => Get(nameof(SnapGrid));
+
     public static string ContextMove => Get(nameof(ContextMove));
 
     public static string ContextPinsShown => Get(nameof(ContextPinsShown));

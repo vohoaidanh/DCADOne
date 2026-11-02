@@ -43,7 +43,7 @@ public sealed class RibbonTests
         var errors = RibbonValidation.Validate(
             vm.Plugins.Ribbons,
             (command, workspace) => vm.CommandLine.Registry.CanType(command, workspace),
-            state => state is "grid" or "snap" or "ortho",
+            state => state is "grid" or "snap" or "ortho" or "showgrid",
             [CultureInfo.InvariantCulture, new CultureInfo("vi")]);
 
         Assert.Empty(errors);

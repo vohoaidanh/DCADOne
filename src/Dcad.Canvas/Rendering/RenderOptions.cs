@@ -18,6 +18,9 @@ public sealed record RenderOptions
 
     public DrawingStyle Style { get; init; } = DrawingStyle.Light;
 
+    /// <summary>The step of the grid to draw on the paper (CV-04), or null for none; never set for print.</summary>
+    public double? GridStepMm { get; init; }
+
     /// <summary>The thinnest line on screen (VS-03): widths are true to scale above it.</summary>
     public float MinStrokePixels { get; init; } = 1f;
 

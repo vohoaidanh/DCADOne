@@ -48,6 +48,9 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<InteractionState?> InteractionStateProperty =
         AvaloniaProperty.Register<CadCanvasControl, InteractionState?>(nameof(InteractionState));
 
+    public static readonly StyledProperty<double?> GridStepMmProperty =
+        AvaloniaProperty.Register<CadCanvasControl, double?>(nameof(GridStepMm));
+
     public static readonly StyledProperty<bool> SmoothZoomProperty =
         AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(SmoothZoom));
 
@@ -65,7 +68,7 @@ public sealed class CadCanvasControl : Control
 
     static CadCanvasControl()
     {
-        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty);
+        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty, GridStepMmProperty);
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
         InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
         ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
@@ -109,6 +112,13 @@ public sealed class CadCanvasControl : Control
         set => SetValue(InteractionStateProperty, value);
     }
 
+    /// <summary>The step of the grid drawn on the paper, or null for no grid (CV-04).</summary>
+    public double? GridStepMm
+    {
+        get => GetValue(GridStepMmProperty);
+        set => SetValue(GridStepMmProperty, value);
+    }
+
     /// <summary>The wheel eases to the new zoom over 120 ms instead of jumping there (CV-01).</summary>
     public bool SmoothZoom
     {
@@ -140,7 +150,7 @@ public sealed class CadCanvasControl : Control
         base.Render(context);
         context.Custom(new CadDrawOperation(
             new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer,
-            ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default));
+            (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm }));
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

@@ -28,8 +28,19 @@ public interface IUiHost
     /// <summary>Reports a message of the given severity; a host that does not tell them apart just reports it.</summary>
     void Report(string message, MessageSeverity severity) => Report(message);
 
-    /// <summary>The status bar's cursor field (SH-13): where the pointer is on this document ("X 125.0 Y 80.5 mm"), or null
-    /// when it left. Cheap enough to call on every pointer move.</summary>
+    /// <summary>The status bar's snap field (SC-STAT-02): what the pointer snaps to; null when nothing. A host without a
+    /// status bar ignores it.</summary>
+    void SetSnapStatus(string? text)
+    {
+    }
+
+    /// <summary>The status bar's grid field (SH-13): the step of the active page's grid.</summary>
+    void SetGridStatus(double stepMm)
+    {
+    }
+
+    /// <summary>The status bar's cursor field (SH-13): the pointer's position on a page, formatted by whoever knows its
+    /// units; null when the pointer is not over one. A host without a status bar ignores it.</summary>
     void SetCursorStatus(string? text)
     {
     }
@@ -95,7 +106,7 @@ public sealed record DocumentRef(string Kind, string? Key);
 
 /// <summary>Drawing aids: <paramref name="Grid"/> snaps points to the grid (F7), <paramref name="Snap"/> to objects
 /// (F3), <paramref name="Ortho"/> constrains moves and vertices to horizontal / vertical (F8).</summary>
-public readonly record struct DrawingModes(bool Grid, bool Snap, bool Ortho);
+public readonly record struct DrawingModes(bool Grid, bool Snap, bool Ortho, bool ShowGrid = true);
 
 /// <summary>The selection shared by every view, by entity id (docs/07-ui-ux.md section 3).</summary>
 public interface IUiSelection

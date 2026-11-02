@@ -87,6 +87,14 @@ internal static class ShellTestExtensions
         public void ShowCursorStatus(string? text)
         {
         }
+
+        public void ShowSnapStatus(string? text)
+        {
+        }
+
+        public void ShowGridStatus(double stepMm)
+        {
+        }
     }
 
     private static IEnumerable<IDockable> Dockables(IDockable dockable)

@@ -25,10 +25,11 @@ public sealed partial class SheetView : UserControl
         Canvas.CadPointerMoved += (_, e) =>
         {
             Host?.SetCursorStatus(PageDocumentKind.CursorText(e.WorldPoint));
-            Editor?.PointerMove(e.WorldPoint);
+            Editor?.PointerMove(e.WorldPoint, IsFree(e));
+            Host?.SetSnapStatus(Editor?.SnapText);
         };
-        Canvas.PointerExited += (_, _) => Host?.SetCursorStatus(null);
-        Canvas.DetachedFromVisualTree += (_, _) => Host?.SetCursorStatus(null);
+        Canvas.PointerExited += (_, _) => ClearPointerStatus();
+        Canvas.DetachedFromVisualTree += (_, _) => ClearPointerStatus();
         Canvas.CadPointerReleased += OnReleased;
         Canvas.CadCancelRequested += (_, _) => Editor?.Cancel();
         Canvas.ViewportSized += (_, _) => Editor?.CanvasSized();
@@ -47,6 +48,14 @@ public sealed partial class SheetView : UserControl
     public IUiHost? Host { get; init; }
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
+
+    private static bool IsFree(CadPointerEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+
+    private void ClearPointerStatus()
+    {
+        Host?.SetCursorStatus(null);
+        Host?.SetSnapStatus(null);
+    }
 
     private void ShowViewOnScrollBars()
     {
@@ -75,7 +84,7 @@ public sealed partial class SheetView : UserControl
         switch (e.ChangedButton)
         {
             case MouseButton.Left:
-                Editor?.PointerDown(e.WorldPoint);
+                Editor?.PointerDown(e.WorldPoint, IsFree(e));
                 break;
             case MouseButton.Right:
                 OnRightPressed(e);
@@ -152,7 +161,7 @@ public sealed partial class SheetView : UserControl
     {
         if (e.ChangedButton == MouseButton.Left)
         {
-            Editor?.PointerUp(e.WorldPoint);
+            Editor?.PointerUp(e.WorldPoint, IsFree(e));
         }
     }
 }

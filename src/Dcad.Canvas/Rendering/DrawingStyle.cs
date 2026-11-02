@@ -25,6 +25,7 @@ public sealed record DrawingStyle
         Crossing = new SKColor(0x10, 0x7C, 0x10),
         UnconnectedPin = new SKColor(0xD1, 0x34, 0x38),
         GridDot = new SKColor(0xC8, 0xC8, 0xC8),
+        GridMajorDot = new SKColor(0x96, 0x96, 0x96),
         Text = SKColors.Black,
         Snap = SKColors.OrangeRed,
     };
@@ -42,6 +43,7 @@ public sealed record DrawingStyle
         Crossing = new SKColor(0x4C, 0xC3, 0x8A),
         UnconnectedPin = new SKColor(0xFF, 0x6B, 0x6B),
         GridDot = new SKColor(0x3A, 0x3A, 0x3A),
+        GridMajorDot = new SKColor(0x5E, 0x5E, 0x5E),
         Text = new SKColor(0xE6, 0xE6, 0xE6),
         Snap = new SKColor(0xFF, 0x8C, 0x5A),
     };
@@ -72,6 +74,9 @@ public sealed record DrawingStyle
     public required SKColor UnconnectedPin { get; init; }
 
     public required SKColor GridDot { get; init; }
+
+    /// <summary>Every tenth step of the grid, slightly stronger (CV-04).</summary>
+    public required SKColor GridMajorDot { get; init; }
 
     public required SKColor Text { get; init; }
 

@@ -7,6 +7,7 @@
   <Grid RowDefinitions="*,Auto" ColumnDefinitions="*,Auto">
     <canvas:CadCanvasControl x:Name="Canvas"
                              SmoothZoom="True"
+                             GridStepMm="{Binding ShownGridStepMm}"
                              Scene="{Binding Scene}"
                              Template="{Binding Template}"
                              Sheet="{Binding Sheet}"

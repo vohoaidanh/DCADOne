@@ -599,6 +599,13 @@ public sealed partial class MainWindow : Window
     /// <summary>The input box and the prompt follow the cursor at an offset, kept inside the document area.</summary>
     private void OnDocumentPointerMoved(object? sender, PointerEventArgs e)
     {
+        // Alt held while moving over a document is free drawing (CV-05), not "Alt alone" asking for the KeyTips. Elsewhere
+        // a hand resting on the mouse must not cost the keyboard its KeyTips.
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+        {
+            _altAlone = false;
+        }
+
         _pointer = e.GetPosition(DocumentArea);
         PlaceCommandBox();
     }

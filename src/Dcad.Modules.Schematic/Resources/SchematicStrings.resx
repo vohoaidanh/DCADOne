@@ -36,6 +36,10 @@
   <data name="PinPickerCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="PinPickerNotDrawn" xml:space="preserve"><value>not drawn</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Repeat {0}</value></data>
+  <data name="SnapPin" xml:space="preserve"><value>pin</value></data>
+  <data name="SnapWireEnd" xml:space="preserve"><value>end of wire</value></data>
+  <data name="SnapOnWire" xml:space="preserve"><value>on wire</value></data>
+  <data name="SnapGrid" xml:space="preserve"><value>grid</value></data>
   <data name="ContextFit" xml:space="preserve"><value>Fit content</value></data>
   <data name="ContextMove" xml:space="preserve"><value>Move</value></data>
   <data name="ContextPinsShown" xml:space="preserve"><value>Pins shown</value></data>

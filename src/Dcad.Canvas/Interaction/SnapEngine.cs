@@ -10,15 +10,20 @@ namespace Dcad.Canvas.Interaction;
 public enum SnapKind
 {
     Pin,
+
+    /// <summary>A wire's end or vertex.</summary>
     Endpoint,
-    Midpoint,
+
+    /// <summary>On a wire: the foot of the perpendicular from the pointer, for a splice or a branch.</summary>
+    OnSegment,
     Grid,
 }
 
-public readonly record struct SnapResult(Point2 WorldPoint, SnapKind Kind, RenderOwner? Owner);
+/// <param name="Pin">For <see cref="SnapKind.Pin"/>: which pin of the symbol <paramref name="Owner"/> names.</param>
+public readonly record struct SnapResult(Point2 WorldPoint, SnapKind Kind, RenderOwner? Owner, LocalPinRef? Pin = null);
 
 /// <summary>
-/// Grid, pin, endpoint and midpoint snapping, in priority order (pin &gt; endpoint &gt; midpoint &gt; grid).
+/// Pin, wire end or vertex, on a wire and grid snapping, in that priority order (docs/ui CV-05).
 /// Grid always succeeds when enabled (it is the fallback); the object snaps only within
 /// <see cref="ToleranceScreenPx"/> of the pointer. <see cref="SnapToGrid"/> and <see cref="SnapToObjects"/>
 /// are the status bar's GRID (F7) and SNAP (F3) toggles (docs/07-ui-ux.md section 5); with nothing to snap
@@ -33,7 +38,7 @@ public sealed class SnapEngine
 
     public bool SnapToGrid { get; init; } = true;
 
-    /// <summary>Pin, wire endpoint and wire midpoint snapping.</summary>
+    /// <summary>Pin, wire end, vertex and on-wire snapping.</summary>
     public bool SnapToObjects { get; init; } = true;
 
     public SnapResult? Snap(Point2 worldPoint, Viewport viewport, Scene scene)
@@ -52,7 +57,7 @@ public sealed class SnapEngine
         SnapResult? best = null;
         var bestDistance = double.PositiveInfinity;
 
-        void Consider(Point2 candidate, SnapKind kind, RenderOwner? owner)
+        void Consider(Point2 candidate, SnapKind kind, RenderOwner? owner, LocalPinRef? pin = null)
         {
             var distance = Distance(candidate, worldPoint);
             if (distance > toleranceWorld)
@@ -65,7 +70,7 @@ public sealed class SnapEngine
                 return;
             }
 
-            best = new SnapResult(candidate, kind, owner);
+            best = new SnapResult(candidate, kind, owner, pin);
             bestDistance = distance;
         }
 
@@ -74,15 +79,16 @@ public sealed class SnapEngine
             switch (item)
             {
                 case PinMarkerRenderItem pin:
-                    Consider(pin.Position, SnapKind.Pin, pin.Owner);
+                    Consider(pin.Position, SnapKind.Pin, pin.Owner, pin.Pin);
                     break;
                 case WireRenderItem wire when wire.Points.Count > 0:
-                    Consider(wire.Points[0], SnapKind.Endpoint, wire.Owner);
-                    Consider(wire.Points[^1], SnapKind.Endpoint, wire.Owner);
-                    for (var i = 0; i < wire.Points.Count - 1; i++)
+                    for (var i = 0; i < wire.Points.Count; i++)
                     {
-                        var mid = new Point2((wire.Points[i].X + wire.Points[i + 1].X) / 2, (wire.Points[i].Y + wire.Points[i + 1].Y) / 2);
-                        Consider(mid, SnapKind.Midpoint, wire.Owner);
+                        Consider(wire.Points[i], SnapKind.Endpoint, wire.Owner);
+                        if (i + 1 < wire.Points.Count)
+                        {
+                            Consider(OnWire(worldPoint, wire.Points[i], wire.Points[i + 1]), SnapKind.OnSegment, wire.Owner);
+                        }
                     }
 
                     break;
@@ -102,6 +108,41 @@ public sealed class SnapEngine
             new Point2(Math.Round(worldPoint.X / GridSpacingMm) * GridSpacingMm, Math.Round(worldPoint.Y / GridSpacingMm) * GridSpacingMm),
             SnapKind.Grid,
             null);
+
+    /// <summary>Where the pointer lands on a wire: its perpendicular foot. With the grid on, a straight run keeps to the grid
+    /// along its length, so what is placed near a wire stays on the grid too.</summary>
+    private Point2 OnWire(Point2 point, Point2 start, Point2 end)
+    {
+        var foot = Foot(point, start, end);
+        if (!SnapToGrid)
+        {
+            return foot;
+        }
+
+        var x = Math.Round(foot.X / GridSpacingMm) * GridSpacingMm;
+        var y = Math.Round(foot.Y / GridSpacingMm) * GridSpacingMm;
+        if (start.Y == end.Y && x >= Math.Min(start.X, end.X) && x <= Math.Max(start.X, end.X))
+        {
+            return new Point2(x, foot.Y);
+        }
+
+        return start.X == end.X && y >= Math.Min(start.Y, end.Y) && y <= Math.Max(start.Y, end.Y) ? new Point2(foot.X, y) : foot;
+    }
+
+    /// <summary>The point of the segment closest to <paramref name="point"/>.</summary>
+    private static Point2 Foot(Point2 point, Point2 start, Point2 end)
+    {
+        var dx = end.X - start.X;
+        var dy = end.Y - start.Y;
+        var length = dx * dx + dy * dy;
+        if (length == 0)
+        {
+            return start;
+        }
+
+        var along = Math.Clamp(((point.X - start.X) * dx + (point.Y - start.Y) * dy) / length, 0, 1);
+        return new Point2(start.X + along * dx, start.Y + along * dy);
+    }
 
     private static double Distance(Point2 a, Point2 b)
     {

@@ -189,3 +189,34 @@ internal sealed class NumberChoices(IUiHost host) : WireDefaultChoices(host, fol
         }
     }
 }
+
+/// <summary>The active page's grid step (SR-HOME-20, docs/ui CV-04).</summary>
+internal sealed class GridStepChoices : IRibbonChoices
+{
+    private static readonly double[] Steps = [1, 2.5, 5, 10];
+    private static readonly string[] Labels = [.. Steps.Select(Format)];
+    private readonly SchematicPages _pages;
+
+    public GridStepChoices(IUiHost host)
+    {
+        _pages = SchematicPages.For(host);
+        _pages.ActivePageChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public event EventHandler? Changed;
+
+    public string Current => Format(_pages.Active?.GridStepMm ?? SheetEditorViewModel.DefaultGridStepMm);
+
+    public IReadOnlyList<string> Options => Labels;
+
+    public void Choose(string choice)
+    {
+        var index = Array.IndexOf(Labels, choice);
+        if (_pages.Active is { } page && index >= 0)
+        {
+            page.GridStepMm = Steps[index];
+        }
+    }
+
+    private static string Format(double step) => step.ToString("0.###", CultureInfo.InvariantCulture) + " mm";
+}

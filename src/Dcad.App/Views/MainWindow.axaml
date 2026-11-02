@@ -387,8 +387,11 @@
           <Border Classes="sfield" MinWidth="130" IsVisible="{Binding CursorStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Text="{Binding CursorStatus}" />
           </Border>
+          <Border Classes="sfield" IsVisible="{Binding SnapStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding SnapStatus}" />
+          </Border>
           <Border Classes="sfield" IsVisible="{Binding ShowsGridField}">
-            <TextBlock Text="{x:Static loc:Strings.StatusGridSize}" />
+            <TextBlock Text="{Binding GridStatus}" />
           </Border>
           <Border Classes="sfield">
             <Border.IsVisible>

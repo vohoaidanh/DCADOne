@@ -6,6 +6,7 @@ using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Collections;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tests;
 
@@ -53,12 +54,12 @@ public sealed class SnapEngineTests
         var wire = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 20, 0), Points = ValueList.From([new Point2(0, 0), new Point2(20, 0)]) };
         var scene = new Scene([wire]);
         // Default 8 px tolerance (= 8 mm at zoom 1): the endpoints are ~10 mm away (out of range),
-        // but the midpoint is 0.1 mm away (in range), so only the midpoint candidate is considered.
+        // but the wire is 0.1 mm away (in range).
         var engine = new SnapEngine();
 
         var result = engine.Snap(new Point2(10, 0.1), ViewportAt(1), scene);
 
-        Assert.Equal(SnapKind.Midpoint, result?.Kind);
+        Assert.Equal(SnapKind.OnSegment, result?.Kind);
         Assert.Equal(new Point2(10, 0), result?.WorldPoint);
     }
 
@@ -119,5 +120,65 @@ public sealed class SnapEngineTests
         var engine = new SnapEngine { SnapToGrid = false, SnapToObjects = false };
 
         Assert.Null(engine.Snap(new Point2(1, 1), ViewportAt(1), new Scene([])));
+    }
+
+    [Fact]
+    public void OnAWire_SnapsToThePerpendicularFoot_NotTheMiddle()
+    {
+        var wire = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 100, 0), Points = ValueList.From([new Point2(0, 0), new Point2(100, 0)]) };
+
+        var result = new SnapEngine().Snap(new Point2(30, 2), ViewportAt(1), new Scene([wire]));
+
+        Assert.Equal(SnapKind.OnSegment, result?.Kind);
+        Assert.Equal(new Point2(30, 0), result?.WorldPoint);
+    }
+
+    [Fact]
+    public void AVertex_IsAnEnd_AndBeatsTheWireThroughIt()
+    {
+        var wire = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 100, 50), Points = ValueList.From([new Point2(0, 0), new Point2(50, 0), new Point2(50, 50), new Point2(100, 50)]) };
+
+        var result = new SnapEngine().Snap(new Point2(49, 1), ViewportAt(1), new Scene([wire]));
+
+        Assert.Equal(SnapKind.Endpoint, result?.Kind);
+        Assert.Equal(new Point2(50, 0), result?.WorldPoint);
+    }
+
+    [Fact]
+    public void APin_BeatsAWireEnd_EvenIfFurther()
+    {
+        var pin = new PinMarkerRenderItem { Owner = AnyOwner, Bounds = new Rect2(5, 0, 5, 0), Pin = new LocalPinRef("X1", "1"), Position = new Point2(5, 0) };
+        var wire = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 0, 20), Points = ValueList.From([new Point2(0, 0), new Point2(0, 20)]) };
+
+        var result = new SnapEngine().Snap(new Point2(1, 0), ViewportAt(1), new Scene([wire, pin]));
+
+        Assert.Equal(SnapKind.Pin, result?.Kind);
+        Assert.Equal(new LocalPinRef("X1", "1"), result?.Pin);
+    }
+
+    [Theory]
+    [InlineData(30.4, 2, true, 30, 0)] // the run keeps to the 2.5 mm grid along its length
+    [InlineData(30.4, 2, false, 30.4, 0)] // no grid: the foot itself
+    public void OnAStraightRun_TheGridStillApplies_AlongIt(double x, double y, bool grid, double expectedX, double expectedY)
+    {
+        var wire = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 100, 0), Points = ValueList.From([new Point2(0, 0), new Point2(100, 0)]) };
+
+        var result = new SnapEngine { SnapToGrid = grid }.Snap(new Point2(x, y), ViewportAt(1), new Scene([wire]));
+
+        Assert.Equal(new Point2(expectedX, expectedY), result?.WorldPoint);
+    }
+
+    [Fact]
+    public void OnADiagonal_ItIsTheFoot_AndAGridPointOffTheEndStaysOnTheWire()
+    {
+        var diagonal = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 10, 10), Points = ValueList.From([new Point2(0, 0), new Point2(10, 10)]) };
+        var result = new SnapEngine { ToleranceScreenPx = 3 }.Snap(new Point2(5.3, 4.7), ViewportAt(1), new Scene([diagonal]));
+        Assert.Equal(5, result?.WorldPoint.X ?? 0, 9);
+        Assert.Equal(5, result?.WorldPoint.Y ?? 0, 9);
+
+        var shortRun = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(1, 0, 2, 0), Points = ValueList.From([new Point2(1, 0), new Point2(2, 0)]) };
+        var far = new SnapEngine { ToleranceScreenPx = 0.5 }.Snap(new Point2(1.5, 0.1), ViewportAt(1), new Scene([shortRun]));
+        Assert.Equal(SnapKind.OnSegment, far?.Kind); // no grid point on this run: the foot, not a point beyond its end
+        Assert.Equal(1.5, far?.WorldPoint.X ?? 0, 9);
     }
 }
