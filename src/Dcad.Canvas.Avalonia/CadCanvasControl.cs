@@ -2,12 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
@@ -18,15 +20,18 @@ namespace Dcad.Canvas.Avalonia;
 
 /// <summary>
 /// Hosts a <see cref="Rendering.Scene"/> via a custom draw operation (<see cref="CadDrawOperation"/>,
-/// the only class touching the Skia lease API). Handles pan (middle-button drag) and zoom-at-cursor
-/// (wheel) itself; forwards other pointer input as <see cref="CadPointerEventArgs"/> for a host
+/// the only class touching the Skia lease API). Handles pan (middle-button or Space + left drag, Shift+wheel, the arrow
+/// keys with nothing selected) and zoom-at-cursor (wheel) itself; forwards other pointer input as <see cref="CadPointerEventArgs"/> for a host
 /// view-model to route to a tool. See docs/03-architecture.md section 4 (M5-T1).
 /// </summary>
 [SuppressMessage("Design", "CA1001", Justification = "An Avalonia control is never disposed; the cache is released when the control leaves the visual tree (OnDetachedFromVisualTree).")]
 public sealed class CadCanvasControl : Control
 {
-    private const double MinZoom = 0.02;
-    private const double MaxZoom = 100.0;
+    private const double WheelZoomStep = 1.2; // CV-01
+    private const double WheelPanPixels = 60;
+    private const double ArrowPanFraction = 0.1;
+    private static readonly TimeSpan ZoomAnimation = TimeSpan.FromMilliseconds(120);
+    private static readonly TimeSpan ZoomFrame = TimeSpan.FromMilliseconds(16);
 
     public static readonly StyledProperty<Scene?> SceneProperty =
         AvaloniaProperty.Register<CadCanvasControl, Scene?>(nameof(Scene));
@@ -43,10 +48,20 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<InteractionState?> InteractionStateProperty =
         AvaloniaProperty.Register<CadCanvasControl, InteractionState?>(nameof(InteractionState));
 
+    public static readonly StyledProperty<bool> SmoothZoomProperty =
+        AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(SmoothZoom));
+
     private BaseLayerCache _baseLayer = new();
     private bool _panning;
     private Point _panScreenStart;
     private Viewport _panViewportStart;
+    private bool _spaceHeld;
+    private DispatcherTimer? _zoomTimer;
+    private bool _applyingZoom;
+    private double _zoomFrom;
+    private double _zoomTarget;
+    private Point2 _zoomPivot;
+    private long _zoomStart;
 
     static CadCanvasControl()
     {
@@ -94,6 +109,16 @@ public sealed class CadCanvasControl : Control
         set => SetValue(InteractionStateProperty, value);
     }
 
+    /// <summary>The wheel eases to the new zoom over 120 ms instead of jumping there (CV-01).</summary>
+    public bool SmoothZoom
+    {
+        get => GetValue(SmoothZoomProperty);
+        set => SetValue(SmoothZoomProperty, value);
+    }
+
+    /// <summary>The control has its real size and <see cref="Viewport"/> knows it: a host can now fit the view (CV-02).</summary>
+    public event EventHandler? ViewportSized;
+
     /// <summary>Raised for a non-panning pointer press, in world coordinates.</summary>
     public event EventHandler<CadPointerEventArgs>? CadPointerPressed;
 
@@ -122,6 +147,7 @@ public sealed class CadCanvasControl : Control
     {
         base.OnDetachedFromVisualTree(e);
 
+        StopZoomAnimation();
         // Frees the cached picture of a hidden tab; an operation still queued with the old cache draws uncached.
         _baseLayer.Dispose();
         _baseLayer = new BaseLayerCache();
@@ -132,12 +158,13 @@ public sealed class CadCanvasControl : Control
         base.OnPointerPressed(e);
         Focus();
         var point = e.GetCurrentPoint(this);
-        if (point.Properties.IsMiddleButtonPressed)
+        if (point.Properties.IsMiddleButtonPressed || (_spaceHeld && point.Properties.IsLeftButtonPressed))
         {
+            StopZoomAnimation();
             _panning = true;
             _panScreenStart = point.Position;
             _panViewportStart = Viewport;
-            Cursor = new Cursor(StandardCursorType.SizeAll);
+            Cursor = new Cursor(StandardCursorType.Hand);
             e.Pointer.Capture(this);
             e.Handled = true;
             return;
@@ -201,25 +228,112 @@ public sealed class CadCanvasControl : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Key == Key.Escape)
+        switch (e.Key)
         {
-            CadCancelRequested?.Invoke(this, EventArgs.Empty);
-            e.Handled = true;
+            case Key.Escape:
+                CadCancelRequested?.Invoke(this, EventArgs.Empty);
+                e.Handled = true;
+                break;
+            case Key.Space when e.KeyModifiers == KeyModifiers.None:
+                _spaceHeld = true;
+                e.Handled = true;
+                break;
+            case Key.Left or Key.Right or Key.Up or Key.Down when e.KeyModifiers == KeyModifiers.None && InteractionState is not { Selected.Count: > 0 }:
+                PanByArrow(e.Key);
+                e.Handled = true;
+                break;
         }
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+        if (e.Key == Key.Space)
+        {
+            _spaceHeld = false;
+        }
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        _spaceHeld = false; // its release goes to whatever has the focus now
+    }
+
+    private void PanByArrow(Key key)
+    {
+        var dx = ArrowPanFraction * Viewport.ScreenWidth;
+        var dy = ArrowPanFraction * Viewport.ScreenHeight;
+        var to = key switch
+        {
+            Key.Left => new Point2(dx, 0),
+            Key.Right => new Point2(-dx, 0),
+            Key.Up => new Point2(0, dy),
+            _ => new Point2(0, -dy),
+        };
+        SetCurrentValue(ViewportProperty, Viewport.Pan(Point2.Origin, to));
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
-        var factor = Math.Pow(1.1, e.Delta.Y);
-        var targetZoom = Math.Clamp(Viewport.Zoom * factor, MinZoom, MaxZoom);
-        var actualFactor = targetZoom / Viewport.Zoom;
-        if (Math.Abs(actualFactor - 1.0) > 1e-9)
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
         {
-            SetCurrentValue(ViewportProperty, Viewport.ZoomAt(ToPoint2(e.GetPosition(this)), actualFactor));
+            var delta = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X; // some platforms turn a Shift+wheel into a sideways one
+            SetCurrentValue(ViewportProperty, Viewport.Pan(Point2.Origin, new Point2(delta * WheelPanPixels, 0)));
+        }
+        else if (e.Delta.Y != 0)
+        {
+            ZoomWheel(ToPoint2(e.GetPosition(this)), Math.Pow(WheelZoomStep, e.Delta.Y));
         }
 
         e.Handled = true;
+    }
+
+    private void ZoomWheel(Point2 pivot, double factor)
+    {
+        var from = _zoomTimer is { IsEnabled: true } ? _zoomTarget : Viewport.Zoom;
+        var target = Math.Clamp(from * factor, Viewport.MinZoom, Viewport.MaxZoom);
+        if (!SmoothZoom)
+        {
+            ApplyZoom(pivot, target);
+            return;
+        }
+
+        _zoomFrom = Viewport.Zoom;
+        _zoomTarget = target;
+        _zoomPivot = pivot;
+        _zoomStart = Stopwatch.GetTimestamp();
+        if (_zoomTimer is null)
+        {
+            _zoomTimer = new DispatcherTimer { Interval = ZoomFrame };
+            _zoomTimer.Tick += (_, _) => OnZoomFrame();
+        }
+
+        _zoomTimer.Start();
+    }
+
+    private void OnZoomFrame()
+    {
+        var progress = Math.Min(1, Stopwatch.GetElapsedTime(_zoomStart) / ZoomAnimation);
+        ApplyZoom(_zoomPivot, progress < 1 ? _zoomFrom * Math.Pow(_zoomTarget / _zoomFrom, progress) : _zoomTarget);
+        if (progress >= 1)
+        {
+            StopZoomAnimation();
+        }
+    }
+
+    private void StopZoomAnimation() => _zoomTimer?.Stop();
+
+    private void ApplyZoom(Point2 pivot, double zoom)
+    {
+        var factor = zoom / Viewport.Zoom;
+        if (Math.Abs(factor - 1.0) > 1e-9)
+        {
+            _applyingZoom = true;
+            SetCurrentValue(ViewportProperty, Viewport.ZoomAt(pivot, factor));
+            _applyingZoom = false;
+        }
     }
 
     private void OnInteractionStateChanged(AvaloniaPropertyChangedEventArgs e)
@@ -236,6 +350,8 @@ public sealed class CadCanvasControl : Control
             {
                 SetCurrentValue(ViewportProperty, newState.Viewport);
             }
+
+            OnBoundsChanged(); // this state may not know the size yet, and the bounds will not change again to tell it
         }
 
         InvalidateVisual();
@@ -260,6 +376,11 @@ public sealed class CadCanvasControl : Control
 
     private void OnViewportChanged(AvaloniaPropertyChangedEventArgs e)
     {
+        if (!_applyingZoom)
+        {
+            StopZoomAnimation(); // a fit or a pan took over
+        }
+
         if (InteractionState is { } state && e.NewValue is Viewport newViewport && !state.Viewport.Equals(newViewport))
         {
             state.Viewport = newViewport;
@@ -275,6 +396,7 @@ public sealed class CadCanvasControl : Control
         }
 
         SetCurrentValue(ViewportProperty, Viewport with { ScreenWidth = size.Width, ScreenHeight = size.Height });
+        ViewportSized?.Invoke(this, EventArgs.Empty);
     }
 
     private Point2 ToWorld(Point screenPoint) => Viewport.ScreenToWorld(ToPoint2(screenPoint));

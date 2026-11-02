@@ -28,6 +28,8 @@
   <data name="PendingWireCompleted" xml:space="preserve"><value>WIRE: đã thêm dây nối giữa hai trang.</value></data>
   <data name="PendingWireCancelled" xml:space="preserve"><value>WIRE: đã hủy dây off-sheet đang chờ.</value></data>
   <data name="WireCancelled" xml:space="preserve"><value>WIRE: đã hủy.</value></data>
+  <data name="ZoomPrompt" xml:space="preserve"><value>[P] trang / [E] toàn bộ nội dung / [S] vùng chọn / [W] cửa sổ / [1] 100 % / [I] phóng to / [O] thu nhỏ:</value></data>
+  <data name="ZoomNothingSelected" xml:space="preserve"><value>ZOOM: không có gì được chọn trên trang này.</value></data>
   <data name="PinPickerTitle" xml:space="preserve"><value>Chọn pin đầu kia</value></data>
   <data name="PinPickerSearch" xml:space="preserve"><value>Tìm theo tag, cổng, pin hoặc tên</value></data>
   <data name="PinPickerOk" xml:space="preserve"><value>Đồng ý</value></data>

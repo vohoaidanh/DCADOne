@@ -869,4 +869,52 @@ public sealed class ShellLayoutTests
     [InlineData(-0.06, 10, "X -0.1 Y 10.0 mm")]
     public void TheCursorText_NeverShowsMinusZero(double x, double y, string expected) =>
         Assert.Equal(expected, Dcad.Modules.Schematic.Pages.PageDocumentKind.CursorText(new Point2(x, y)));
+
+    [AvaloniaFact]
+    public void APage_KeepsItsView_WhenItsTabClosesAndOpens()
+    {
+        var shell = WithAProject();
+        var pages = Dcad.Modules.Schematic.Pages.SchematicPages.For(shell.Host);
+        var sheet = shell.Session.Store!.Current.Sheets.Keys.Single();
+        var editor = pages.Open(sheet)!;
+        editor.ViewState = "11 22 3";
+
+        shell.Host.CloseView(Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, sheet.Value.ToString());
+        var reopened = pages.Open(sheet)!;
+
+        Assert.NotSame(editor, reopened);
+        Assert.Equal("11 22 3", reopened.ViewState);
+    }
+
+    [AvaloniaFact]
+    public void ANoteOfAnotherProjectsView_DoesNotReachThisOne()
+    {
+        var shell = WithAProject();
+        var pages = Dcad.Modules.Schematic.Pages.SchematicPages.For(shell.Host);
+        var sheet = shell.Session.Store!.Current.Sheets.Keys.Single();
+        pages.Open(sheet)!.ViewState = "11 22 3";
+        shell.Host.CloseView(Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, sheet.Value.ToString());
+
+        var document = shell.Session.Store!.Current; // the same sheet ids, in a store of its own
+        shell.Session.Store = new DocumentStore(document, new CommandContext(TestParts.Catalog));
+
+        Assert.NotEqual("11 22 3", pages.Open(sheet)!.ViewState);
+    }
+
+    [AvaloniaFact]
+    public void APagesView_IsRemembered_WhenAnotherProjectOpens()
+    {
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var (folder, _, page2) = SavedProject();
+        var (other, _, _) = SavedProject();
+        var pageKey = Dcad.Modules.Schematic.Pages.SchematicPages.KeyOf(page2);
+        var shell = new MainWindowViewModel(settings);
+        shell.Session.OpenRecentCommand.Execute(folder);
+        shell.OpenView(Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, pageKey);
+        Dcad.Modules.Schematic.Pages.SchematicPages.For(shell.Host).Open(page2)!.ViewState = "11 22 3";
+
+        shell.Session.OpenRecentCommand.Execute(other);
+
+        Assert.Equal("11 22 3", settings.Load().ProjectTabs[folder].Documents.Single(d => d.Key == pageKey).View);
+    }
 }

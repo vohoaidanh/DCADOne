@@ -91,6 +91,15 @@ public interface IDocumentKind
     /// activation and on every document change.</summary>
     string? StatusText(ProjectDocument document, string? key) => null;
 
+    /// <summary>What to remember of a tab's view across restarts (a page's zoom and centre, CV-14), as text only this kind
+    /// reads; null when there is nothing to remember.</summary>
+    string? ViewStateOf(IUiHost host, string? key) => null;
+
+    /// <summary>Gives a tab back what <see cref="ViewStateOf"/> said. The text may be old or damaged: ignore what it cannot read.</summary>
+    void RestoreViewState(IUiHost host, string? key, string state)
+    {
+    }
+
     /// <summary>Shows the shared selection in a document of this kind (<see cref="IUiHost.RevealSelection"/>): opens it
     /// and zooms to the selection; false when this kind draws none of it. The active document's kind is asked first.</summary>
     bool Reveal(IUiHost host) => false;

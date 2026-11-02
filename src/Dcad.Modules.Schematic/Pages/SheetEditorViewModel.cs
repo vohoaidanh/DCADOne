@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.Canvas;
 using Dcad.Canvas.Interaction;
@@ -29,18 +30,26 @@ namespace Dcad.Modules.Schematic.Pages;
 public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable, IVisibilityAware
 {
     private const double DefaultZoom = 2;
+    private const double MarginFraction = 0.05;
+    private const double ZoomStepFactor = 1.2;
 
     private readonly DocumentStore _store;
     private readonly WireDefaults _wireDefaults;
     private readonly IUiSelection? _selection;
     private HashSet<RenderOwner> _publishedSelection = [];
+
     private SnapEngine _snapEngine = new();
     private ITool _activeTool = new SelectTool();
+
     private bool _singleShot;
     private bool _ortho;
     private bool _disposed;
     private Point2 _lastPointer;
     private PendingSecondWire? _pendingSecondWire;
+    private bool _fitOnFirstSize = true;
+    private Viewport? _pageFit;
+    private Viewport? _beforePageFit;
+    private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
     private bool _isShown = true;
     private bool _sceneStale;
 
@@ -142,6 +151,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>Escape: abort the gesture in progress; outside SELECT it also returns to SELECT (docs/07-ui-ux.md section 4).</summary>
     public void Cancel()
     {
+        if (_activeTool is ZoomWindowTool)
+        {
+            EndZoomWindow();
+            return;
+        }
+
         if (_activeTool is SelectTool)
         {
             _activeTool.Cancel(NewContext());
@@ -271,6 +286,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void ContinuePendingWire(PendingOffSheetWire pending)
     {
         ArgumentNullException.ThrowIfNull(pending);
+        LeaveZoomWindow();
         if (_activeTool is ContinueOffSheetWireTool { IsComplete: false } current)
         {
             if (current.Pending == pending)
@@ -290,6 +306,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>The pending wire ended elsewhere (completed on another sheet): stop waiting for it here, silently.</summary>
     public void DropPendingWire()
     {
+        LeaveZoomWindow();
         if (_activeTool is ContinueOffSheetWireTool)
         {
             _activeTool = new SelectTool();
@@ -314,17 +331,124 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public bool IsSelectedAt(Point2 worldPoint) =>
         SelectTool.HitTest(Scene, worldPoint) is { } hit && State.Selected.Contains(hit.Owner);
 
-    /// <summary>ZOOM E: fit the whole sheet in the current canvas size.</summary>
-    public void ZoomToSheet()
+    /// <summary>The canvas now knows its size: a page that has no view yet opens fit to the page (CV-02).</summary>
+    public void CanvasSized()
     {
-        if (Template is not { } template)
+        if (_fitOnFirstSize)
+        {
+            FitPage();
+            _fitOnFirstSize = false;
+        }
+    }
+
+    /// <summary>ZOOM P: the whole page in view; asked again with the view untouched, back to the view before (CV-02).</summary>
+    public void ZoomToPage()
+    {
+        _fitOnFirstSize = false;
+        if (_pageFit == State.Viewport && _beforePageFit is { } previous)
+        {
+            State.Viewport = previous;
+            _pageFit = null;
+            _beforePageFit = null;
+            return;
+        }
+
+        _beforePageFit = State.Viewport;
+        FitPage();
+        _pageFit = State.Viewport;
+    }
+
+    /// <summary>ZOOM E: everything drawn in view; an empty page fits the page (CV-02).</summary>
+    public void ZoomToContent()
+    {
+        _fitOnFirstSize = false;
+        if (Scene.Items.Count == 0)
+        {
+            FitPage();
+            return;
+        }
+
+        State.Viewport = State.Viewport.FitToRect(Scene.Items.Select(i => i.Bounds).Aggregate((a, b) => a.Union(b)), MarginFraction);
+    }
+
+    /// <summary>ZOOM 1: real size on screen, around the view's centre (CV-02).</summary>
+    public void ZoomToFullSize()
+    {
+        _fitOnFirstSize = false;
+        State.Viewport = State.Viewport with { Zoom = Viewport.FullSizeZoom };
+    }
+
+    /// <summary>ZOOM I / ZOOM O: one wheel step around the view's centre (CV-01).</summary>
+    public void ZoomStep(bool closer)
+    {
+        _fitOnFirstSize = false;
+        var zoom = State.Viewport.Zoom * (closer ? ZoomStepFactor : 1 / ZoomStepFactor);
+        State.Viewport = State.Viewport with { Zoom = Math.Clamp(zoom, Viewport.MinZoom, Viewport.MaxZoom) };
+    }
+
+    /// <summary>ZOOM W: the next drag is a rectangle to zoom into; the running tool waits, and carries on after it.</summary>
+    public void UseZoomWindow()
+    {
+        if (_activeTool is ZoomWindowTool)
         {
             return;
         }
 
-        var viewport = State.Viewport;
-        var zoom = Math.Min(viewport.ScreenWidth / template.WidthMm, viewport.ScreenHeight / template.HeightMm) * 0.95;
-        State.Viewport = viewport with { Center = new Point2(template.WidthMm / 2, template.HeightMm / 2), Zoom = Math.Max(zoom, 0.02) };
+        _beforeZoomWindow = (_activeTool, ActiveToolName, _singleShot);
+        _activeTool = new ZoomWindowTool(window =>
+        {
+            _fitOnFirstSize = false;
+            State.Viewport = State.Viewport.FitToRect(window, MarginFraction);
+            EndZoomWindow();
+        });
+        ActiveToolName = "ZOOM";
+    }
+
+    /// <summary>Whatever ends or replaces the running tool must reach the tool waiting behind a zoom window, not the window.</summary>
+    private void LeaveZoomWindow()
+    {
+        if (_activeTool is ZoomWindowTool)
+        {
+            EndZoomWindow();
+        }
+    }
+
+    private void EndZoomWindow()
+    {
+        _activeTool.Cancel(SceneFreeContext());
+        var (tool, name, singleShot) = _beforeZoomWindow ?? (new SelectTool(), "SELECT", false);
+        _beforeZoomWindow = null;
+        ApplyOrtho(tool); // the mode may have changed while it waited
+        _activeTool = tool;
+        ActiveToolName = name;
+        _singleShot = singleShot;
+    }
+
+    /// <summary>The view as text, for the next time the project opens (CV-14); null while the page still waits for its
+    /// first fit: it has no view of its own yet, and remembering the default would keep it from ever being fit.</summary>
+    public string? ViewState
+    {
+        get => _fitOnFirstSize ? null : string.Create(CultureInfo.InvariantCulture, $"{State.Viewport.Center.X} {State.Viewport.Center.Y} {State.Viewport.Zoom}");
+        set
+        {
+            var parts = (value ?? string.Empty).Split(' ');
+            if (parts.Length == 3
+                && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && double.IsFinite(x)
+                && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && double.IsFinite(y)
+                && double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var zoom) && double.IsFinite(zoom) && zoom > 0)
+            {
+                _fitOnFirstSize = false;
+                State.Viewport = State.Viewport with { Center = new Point2(x, y), Zoom = Math.Clamp(zoom, Viewport.MinZoom, Viewport.MaxZoom) };
+            }
+        }
+    }
+
+    private void FitPage()
+    {
+        if (Template is { } template)
+        {
+            State.Viewport = State.Viewport.FitToRect(new Rect2(0, 0, template.WidthMm, template.HeightMm), MarginFraction / 2);
+        }
     }
 
     /// <summary>
@@ -339,6 +463,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return false;
         }
 
+        _fitOnFirstSize = false;
         var box = bounds.Aggregate((a, b) => a.Union(b));
         var viewport = State.Viewport;
         var zoom = Math.Min(viewport.ScreenWidth / Math.Max(box.Width, 1), viewport.ScreenHeight / Math.Max(box.Height, 1)) * 0.5;
@@ -440,6 +565,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private void UseTool(ITool tool, string name, bool singleShot)
     {
+        LeaveZoomWindow();
         _activeTool.Cancel(NewContext());
         if (_activeTool is ContinueOffSheetWireTool { IsComplete: false })
         {
@@ -626,6 +752,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private ToolContext NewContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = Scene, State = State };
 
+    // For cancelling, which reads no scene: NewContext would build a hidden page's on every undo.
+    private ToolContext SceneFreeContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = _scene, State = State };
+
     /// <summary>
     /// Whether the sheet's tab is on screen (<see cref="IVisibilityAware"/>: the shell says so; true for an editor
     /// without a tab). A hidden
@@ -686,14 +815,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
         }
 
+        LeaveZoomWindow();
         if (_singleShot || _activeTool is ContinueOffSheetWireTool)
         {
             UseSelect();
         }
         else
         {
-            // Cancelling reads no scene: NewContext would build a hidden page's on every undo.
-            _activeTool.Cancel(new ToolContext { Document = _store.Current, SheetId = SheetId, Scene = _scene, State = State });
+            _activeTool.Cancel(SceneFreeContext());
         }
     }
 

@@ -42,7 +42,15 @@
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding SelectNavTabAtCommand}" CommandParameter="3" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding Palette.OpenCommand}" />
     <KeyBinding Gesture="F9" Command="{Binding RunDrcCommand}" />
-    <KeyBinding Gesture="Ctrl+D8" Command="{Binding FitContentCommand}" />
+    <KeyBinding Gesture="Ctrl+D9" Command="{Binding ZoomCommand}" CommandParameter="P" />
+    <KeyBinding Gesture="Ctrl+D8" Command="{Binding ZoomCommand}" CommandParameter="E" />
+    <KeyBinding Gesture="Ctrl+D7" Command="{Binding ZoomCommand}" CommandParameter="S" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ZoomCommand}" CommandParameter="1" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomCommand}" CommandParameter="I" />
+    <KeyBinding Gesture="Ctrl+Shift+OemPlus" Command="{Binding ZoomCommand}" CommandParameter="I" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomCommand}" CommandParameter="I" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomCommand}" CommandParameter="O" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomCommand}" CommandParameter="O" />
     <KeyBinding Gesture="Ctrl+E" Command="{Binding ShowPropertiesCommand}" />
   </Window.KeyBindings>
 

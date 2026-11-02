@@ -246,4 +246,173 @@ public sealed class CadCanvasControlTests
             Assert.Equal(expected, new SkiaSharp.SKColor((byte)rgba, (byte)(rgba >> 8), (byte)(rgba >> 16), (byte)(rgba >> 24)));
         }
     }
+
+    private static (CadCanvasControl Control, Window Window) ShownCanvas()
+    {
+        var control = new CadCanvasControl { Viewport = new Viewport(new Point2(50, 50), 1, 200, 200) };
+        var window = new Window { Width = 200, Height = 200, Content = control };
+        window.Show();
+        control.Focus();
+        return (control, window);
+    }
+
+    [AvaloniaFact]
+    public void TheWheel_ZoomsBy1Point2_WithinTheLimits()
+    {
+        var (control, window) = ShownCanvas();
+        try
+        {
+            window.MouseWheel(new Point(100, 100), new Vector(0, 1));
+            Assert.Equal(1.2, control.Viewport.Zoom, 9);
+
+            for (var i = 0; i < 100; i++)
+            {
+                window.MouseWheel(new Point(100, 100), new Vector(0, 1));
+            }
+
+            Assert.Equal(Viewport.MaxZoom, control.Viewport.Zoom, 9);
+
+            for (var i = 0; i < 100; i++)
+            {
+                window.MouseWheel(new Point(100, 100), new Vector(0, -1));
+            }
+
+            Assert.Equal(Viewport.MinZoom, control.Viewport.Zoom, 9);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ASidewaysWheel_DoesNotZoom()
+    {
+        var (control, window) = ShownCanvas();
+        try
+        {
+            var before = control.Viewport;
+
+            window.MouseWheel(new Point(100, 100), new Vector(1, 0));
+
+            Assert.Equal(before, control.Viewport);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ShiftWheel_PansSideways_WithoutZooming()
+    {
+        var (control, window) = ShownCanvas();
+        try
+        {
+            window.MouseWheel(new Point(100, 100), new Vector(0, 1), RawInputModifiers.Shift);
+
+            Assert.Equal(1, control.Viewport.Zoom);
+            Assert.Equal(50 - 60, control.Viewport.Center.X, 9);
+            Assert.Equal(50, control.Viewport.Center.Y, 9);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ArrowKeys_Pan_OnlyWithNothingSelected()
+    {
+        var (control, window) = ShownCanvas();
+        control.InteractionState = new InteractionState(control.Viewport);
+        try
+        {
+            window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+            Assert.True(control.Viewport.Center.X > 50);
+            var panned = control.Viewport;
+
+            control.InteractionState.Selected.Add(new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid()));
+            window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+
+            Assert.Equal(panned, control.Viewport);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void SpaceAndLeftDrag_Pans_AndTheToolSeesNothing()
+    {
+        var (control, window) = ShownCanvas();
+        var pressed = 0;
+        control.CadPointerPressed += (_, _) => pressed++;
+        try
+        {
+            window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            window.MouseDown(new Point(100, 100), MouseButton.Left);
+            window.MouseMove(new Point(120, 100));
+            window.MouseUp(new Point(120, 100), MouseButton.Left);
+            window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+
+            Assert.Equal(0, pressed);
+            Assert.Equal(30, control.Viewport.Center.X, 9);
+
+            window.MouseDown(new Point(100, 100), MouseButton.Left);
+            window.MouseUp(new Point(100, 100), MouseButton.Left);
+
+            Assert.Equal(1, pressed); // Space released: a click again
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void SmoothZoom_ReachesTheSamePlace_KeepingThePointUnderTheCursor()
+    {
+        var (control, window) = ShownCanvas();
+        control.SmoothZoom = true;
+        var cursor = new Point(40, 160);
+        var worldBefore = control.Viewport.ScreenToWorld(new Point2(cursor.X, cursor.Y));
+        try
+        {
+            window.MouseWheel(cursor, new Vector(0, 1));
+            Assert.Equal(1, control.Viewport.Zoom); // not there yet: the frames are still to come
+            using var enough = new CancellationTokenSource(TimeSpan.FromMilliseconds(400));
+            global::Avalonia.Threading.Dispatcher.UIThread.MainLoop(enough.Token);
+
+            Assert.Equal(1.2, control.Viewport.Zoom, 9);
+            var worldAfter = control.Viewport.ScreenToWorld(new Point2(cursor.X, cursor.Y));
+            Assert.Equal(worldBefore.X, worldAfter.X, 6);
+            Assert.Equal(worldBefore.Y, worldAfter.Y, 6);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ViewportSized_SaysWhenTheRealSizeIsKnown()
+    {
+        var control = new CadCanvasControl();
+        var sized = 0;
+        control.ViewportSized += (_, _) => sized++;
+        var window = new Window { Width = 300, Height = 200, Content = control };
+
+        window.Show();
+        try
+        {
+            Assert.True(sized > 0);
+            Assert.Equal(300, control.Viewport.ScreenWidth);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 }

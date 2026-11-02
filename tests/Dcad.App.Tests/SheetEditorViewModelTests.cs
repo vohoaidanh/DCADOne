@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.App.ViewModels;
+using Dcad.Canvas;
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Tools;
@@ -537,5 +538,236 @@ public sealed class SheetEditorViewModelTests
         s.Editor.PointerMove(new Point2(pin.X + 1, pin.Y));
 
         Assert.Equal(SnapKind.Pin, s.Editor.State.Snap?.Kind);
+    }
+
+    [Fact]
+    public void ANewPage_FitsThePage_WhenTheCanvasIsSized_ButOnlyOnce()
+    {
+        var s = NewSetup();
+        s.Editor.State.Viewport = s.Editor.State.Viewport with { ScreenWidth = 1000, ScreenHeight = 700 };
+
+        s.Editor.CanvasSized();
+
+        var fitted = s.Editor.State.Viewport;
+        Assert.Equal(new Point2(420.0 / 2, 297.0 / 2), fitted.Center);
+        Assert.True(fitted.Zoom * 420 <= 1000 && fitted.Zoom * 420 > 900);
+
+        s.Editor.State.Viewport = fitted with { Zoom = 9 };
+        s.Editor.CanvasSized();
+
+        Assert.Equal(9, s.Editor.State.Viewport.Zoom);
+    }
+
+    [Fact]
+    public void ARememberedView_IsNotReplacedByTheFirstFit()
+    {
+        var s = NewSetup();
+
+        s.Editor.ViewState = "10 20 3";
+        s.Editor.CanvasSized();
+
+        Assert.Equal(new Point2(10, 20), s.Editor.State.Viewport.Center);
+        Assert.Equal(3, s.Editor.State.Viewport.Zoom);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("10 20")]
+    [InlineData("a b c")]
+    [InlineData("10 20 0")]
+    [InlineData("10 20 -1")]
+    [InlineData("NaN 20 1")]
+    [InlineData("10 20 Infinity")]
+    public void ADamagedView_IsIgnored(string state)
+    {
+        var s = NewSetup();
+        var before = s.Editor.State.Viewport;
+
+        s.Editor.ViewState = state;
+
+        Assert.Equal(before, s.Editor.State.Viewport);
+    }
+
+    [Fact]
+    public void AViewState_RoundTrips_AndTooMuchZoomIsLimited()
+    {
+        var s = NewSetup();
+        s.Editor.ViewState = "1.5 -2.25 3.125";
+        var saved = s.Editor.ViewState;
+
+        var other = NewSetup();
+        other.Editor.ViewState = saved;
+
+        Assert.Equal(s.Editor.State.Viewport, other.Editor.State.Viewport);
+
+        other.Editor.ViewState = "0 0 100000";
+        Assert.Equal(Viewport.MaxZoom, other.Editor.State.Viewport.Zoom);
+    }
+
+    [Fact]
+    public void ZoomPage_Fits_AndAskedAgain_GoesBack_UnlessTheViewMoved()
+    {
+        var s = NewSetup();
+        s.Editor.ViewState = "10 20 3";
+        var start = s.Editor.State.Viewport;
+
+        s.Editor.ZoomToPage();
+        Assert.NotEqual(start, s.Editor.State.Viewport);
+
+        s.Editor.ZoomToPage();
+        Assert.Equal(start, s.Editor.State.Viewport);
+
+        s.Editor.ZoomToPage();
+        s.Editor.State.Viewport = s.Editor.State.Viewport with { Zoom = 5 };
+        var moved = s.Editor.State.Viewport;
+        s.Editor.ZoomToPage();
+        Assert.NotEqual(moved, s.Editor.State.Viewport); // fits again rather than going back
+        Assert.NotEqual(start, s.Editor.State.Viewport);
+    }
+
+    [Fact]
+    public void ZoomContent_FitsWhatIsDrawn_AnEmptyPageFitsThePage()
+    {
+        var s = NewSetup();
+        s.Editor.ZoomToContent();
+        var page = s.Editor.State.Viewport;
+        Assert.Equal(new Point2(210, 148.5), page.Center);
+
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.ZoomToContent();
+
+        Assert.True(s.Editor.State.Viewport.Zoom > page.Zoom);
+        Assert.InRange(s.Editor.State.Viewport.Center.X, 30, 70);
+    }
+
+    [Fact]
+    public void Zoom100_IsRealSize_AndASteppedZoomKeepsTheCentre()
+    {
+        var s = NewSetup();
+        s.Editor.ViewState = "10 20 3";
+
+        s.Editor.ZoomToFullSize();
+        Assert.Equal(Viewport.FullSizeZoom, s.Editor.State.Viewport.Zoom);
+
+        s.Editor.ZoomStep(closer: true);
+        Assert.Equal(Viewport.FullSizeZoom * 1.2, s.Editor.State.Viewport.Zoom, 9);
+        Assert.Equal(new Point2(10, 20), s.Editor.State.Viewport.Center);
+
+        s.Editor.ZoomStep(closer: false);
+        Assert.Equal(Viewport.FullSizeZoom, s.Editor.State.Viewport.Zoom, 9);
+    }
+
+    [Fact]
+    public void ZoomWindow_Zooms_AndGivesTheRunningToolBack_WithItsGesture()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        var target = PinPosition(s.Editor, s.Lamp2, "1");
+
+        s.Editor.UseZoomWindow();
+        Assert.Equal("ZOOM", s.Editor.ActiveToolName);
+        s.Editor.PointerDown(new Point2(100, 90));
+        s.Editor.PointerUp(new Point2(200, 110));
+
+        Assert.Equal("WIRE", s.Editor.ActiveToolName);
+        Assert.Equal(new Point2(150, 100), s.Editor.State.Viewport.Center);
+        s.Editor.PointerDown(target);
+        Assert.Single(s.Store.Current.Wires); // the wire started before the zoom ends here
+    }
+
+    [Fact]
+    public void EscDuringZoomWindow_GivesTheToolBack()
+    {
+        var s = NewSetup();
+        s.Editor.UseWire();
+        var view = s.Editor.State.Viewport;
+
+        s.Editor.UseZoomWindow();
+        s.Editor.PointerDown(new Point2(1, 1));
+        s.Editor.Cancel();
+
+        Assert.Equal("WIRE", s.Editor.ActiveToolName);
+        Assert.Equal(view, s.Editor.State.Viewport);
+        Assert.Null(s.Editor.State.ToolPreview);
+    }
+
+    [Fact]
+    public void UndoDuringZoomWindow_AbortsTheWaitingToolsGesture()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.UseZoomWindow();
+
+        s.Store.Undo();
+
+        Assert.Equal("WIRE", s.Editor.ActiveToolName);
+        Assert.Null(s.Editor.RoutingStartPin);
+    }
+
+    [Fact]
+    public void AnotherToolDuringZoomWindow_EndsTheWaitForAPendingWire()
+    {
+        var s = NewSetup();
+        var pending = PendingWire(s);
+        s.Editor.ContinuePendingWire(pending);
+        bool? ended = null;
+        s.Editor.PendingWireEnded += (_, completed) => ended = completed;
+        s.Editor.UseZoomWindow();
+
+        s.Editor.UseSelect();
+
+        Assert.False(ended);
+        Assert.IsType<SelectTool>(s.Editor.ActiveTool);
+    }
+
+    [Fact]
+    public void APendingWireEndedElsewhere_IsNotGivenBackAfterZoomWindow()
+    {
+        var s = NewSetup();
+        s.Editor.ContinuePendingWire(PendingWire(s));
+        s.Editor.UseZoomWindow();
+
+        s.Editor.DropPendingWire();
+        s.Editor.Cancel();
+
+        Assert.False(s.Editor.IsContinuingPendingWire);
+        Assert.Equal("SELECT", s.Editor.ActiveToolName);
+    }
+
+    [Fact]
+    public void OrthoChangedDuringZoomWindow_ReachesTheWaitingTool()
+    {
+        var s = NewSetup();
+        s.Editor.UseWire();
+        s.Editor.UseZoomWindow();
+
+        s.Editor.ApplyModes(snapToGrid: false, snapToObjects: true, ortho: true);
+        s.Editor.Cancel();
+
+        Assert.True(Assert.IsType<WireTool>(s.Editor.ActiveTool).Ortho);
+    }
+
+    [Fact]
+    public void APageNotYetShown_HasNoViewToRemember()
+    {
+        var s = NewSetup();
+        Assert.Null(s.Editor.ViewState);
+
+        s.Editor.CanvasSized();
+
+        Assert.NotNull(s.Editor.ViewState);
+    }
+
+    private static PendingOffSheetWire PendingWire(Setup s)
+    {
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        return s.Editor.BreakWireOffSheet()!;
     }
 }

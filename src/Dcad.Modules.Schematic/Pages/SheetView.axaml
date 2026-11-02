@@ -4,9 +4,14 @@
              xmlns:canvas="using:Dcad.Canvas.Avalonia"
              x:Class="Dcad.Modules.Schematic.Pages.SheetView"
              x:DataType="pages:SheetEditorViewModel">
-  <canvas:CadCanvasControl x:Name="Canvas"
-                           Scene="{Binding Scene}"
-                           Template="{Binding Template}"
-                           Sheet="{Binding Sheet}"
-                           InteractionState="{Binding State}" />
+  <Grid RowDefinitions="*,Auto" ColumnDefinitions="*,Auto">
+    <canvas:CadCanvasControl x:Name="Canvas"
+                             SmoothZoom="True"
+                             Scene="{Binding Scene}"
+                             Template="{Binding Template}"
+                             Sheet="{Binding Sheet}"
+                             InteractionState="{Binding State}" />
+    <ScrollBar x:Name="VerticalBar" Grid.Column="1" Orientation="Vertical" AllowAutoHide="False" />
+    <ScrollBar x:Name="HorizontalBar" Grid.Row="1" Orientation="Horizontal" AllowAutoHide="False" />
+  </Grid>
 </UserControl>

@@ -66,6 +66,11 @@ public static class SchematicStrings
 
     public static string WireCancelled => Get(nameof(WireCancelled));
 
+    /// <summary>ZOOM's question and its answer when there is nothing to zoom to (CV-02).</summary>
+    public static string ZoomPrompt => Get(nameof(ZoomPrompt));
+
+    public static string ZoomNothingSelected => Get(nameof(ZoomNothingSelected));
+
     public static string PinPickerTitle => Get(nameof(PinPickerTitle));
 
     public static string PinPickerSearch => Get(nameof(PinPickerSearch));

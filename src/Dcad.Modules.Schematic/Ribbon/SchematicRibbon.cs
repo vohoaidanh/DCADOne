@@ -60,7 +60,11 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-CHECK-01"] = "DRC",
 
         // View
+        ["SR-VIEW-01"] = "ZOOM P",
         ["SR-VIEW-02"] = "ZOOM E",
+        ["SR-VIEW-03"] = "ZOOM S",
+        ["SR-VIEW-04"] = "ZOOM W",
+        ["SR-VIEW-05"] = "ZOOM 1",
 
         // Symbol Tools (contextual)
         ["SR-SYM-01"] = "ROTATE",

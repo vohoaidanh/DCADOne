@@ -101,13 +101,13 @@ public sealed class RibbonTests
     }
 
     [AvaloniaFact]
-    public void Ribbon_BoundItems_AreOnlyItemsOfTheShellSteps()
+    public void Ribbon_BoundItems_AreOnlyItemsOfTheStepsBuiltSoFar()
     {
-        // Only shell steps (U2.x) are built so far: no item of a later step may be bound before that step delivers it.
+        // Up to U3.1 is built: no item of a later step may be bound before that step delivers it.
         var ribbon = NewViewModel().Ribbon;
         var bound = ribbon.Tabs.Concat(ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items).Where(i => i.IsAvailable);
 
-        Assert.All(bound, i => Assert.StartsWith("U2.", i.Spec.AvailableIn, StringComparison.Ordinal));
+        Assert.All(bound, i => Assert.True(i.Spec.AvailableIn!.StartsWith("U2.", StringComparison.Ordinal) || i.Spec.AvailableIn == "U3.1", i.Spec.Id));
     }
 
     [AvaloniaFact]

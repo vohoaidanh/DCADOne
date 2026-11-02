@@ -5,6 +5,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.Canvas;
 using Dcad.Canvas.Avalonia;
 using Dcad.Sdk.Ui;
 
@@ -30,12 +31,44 @@ public sealed partial class SheetView : UserControl
         Canvas.DetachedFromVisualTree += (_, _) => Host?.SetCursorStatus(null);
         Canvas.CadPointerReleased += OnReleased;
         Canvas.CadCancelRequested += (_, _) => Editor?.Cancel();
+        Canvas.ViewportSized += (_, _) => Editor?.CanvasSized();
+        Canvas.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == CadCanvasControl.ViewportProperty || e.Property == CadCanvasControl.TemplateProperty)
+            {
+                ShowViewOnScrollBars();
+            }
+        };
+        HorizontalBar.Scroll += (_, e) => Canvas.Viewport = ViewScroll.WithHorizontal(Canvas.Viewport, e.NewValue);
+        VerticalBar.Scroll += (_, e) => Canvas.Viewport = ViewScroll.WithVertical(Canvas.Viewport, e.NewValue);
     }
 
     /// <summary>The host this tab was opened by: the waiting command, the active page and the commands the menu runs.</summary>
     public IUiHost? Host { get; init; }
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
+
+    private void ShowViewOnScrollBars()
+    {
+        if (Canvas.Template is not { } template)
+        {
+            return;
+        }
+
+        var page = new Dcad.Core.Rect2(0, 0, template.WidthMm, template.HeightMm);
+        Show(HorizontalBar, ViewScroll.Horizontal(Canvas.Viewport, page));
+        Show(VerticalBar, ViewScroll.Vertical(Canvas.Viewport, page));
+
+        static void Show(Avalonia.Controls.Primitives.ScrollBar bar, ScrollAxis axis)
+        {
+            bar.Minimum = axis.Minimum;
+            bar.Maximum = axis.Maximum;
+            bar.ViewportSize = axis.ViewportSize;
+            bar.LargeChange = axis.ViewportSize; // a click beside the thumb moves a view, its arrows a tenth, like the arrow keys
+            bar.SmallChange = axis.ViewportSize / 10;
+            bar.Value = axis.Value;
+        }
+    }
 
     private void OnPressed(object? sender, CadPointerEventArgs e)
     {

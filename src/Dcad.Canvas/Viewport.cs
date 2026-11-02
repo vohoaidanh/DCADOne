@@ -12,6 +12,15 @@ namespace Dcad.Canvas;
 /// </summary>
 public readonly record struct Viewport
 {
+    /// <summary>Zoom 100 %: real size on a 96 dpi screen, in pixels per millimetre (CV-02).</summary>
+    public const double FullSizeZoom = 96 / 25.4;
+
+    /// <summary>The lowest zoom, 5 % (CV-01).</summary>
+    public const double MinZoom = FullSizeZoom * 0.05;
+
+    /// <summary>The highest zoom, 3200 % (CV-01).</summary>
+    public const double MaxZoom = FullSizeZoom * 32;
+
     /// <summary>World point shown at the center of the viewport.</summary>
     public Point2 Center { get; init; }
 
@@ -100,6 +109,6 @@ public readonly record struct Viewport
             zoom = Zoom;
         }
 
-        return this with { Center = center, Zoom = zoom };
+        return this with { Center = center, Zoom = Math.Clamp(zoom, MinZoom, MaxZoom) };
     }
 }

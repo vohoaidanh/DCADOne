@@ -24,6 +24,7 @@ public sealed class SchematicPages
 
     private readonly IUiHost _host;
     private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
+    private readonly Dictionary<SheetId, string> _closedViews = [];
     private SheetEditorViewModel? _active;
     private DocumentStore? _store; // the project the editors and the pending wire belong to
 
@@ -115,6 +116,11 @@ public sealed class SchematicPages
         });
         editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
+        if (_closedViews.Remove(sheetId, out var view))
+        {
+            editor.ViewState = view;
+        }
+
         _editors[sheetId] = editor;
         return editor;
     }
@@ -272,6 +278,7 @@ public sealed class SchematicPages
             _store.DocumentChanged += OnStoreDocumentChanged;
         }
 
+        _closedViews.Clear();
         PendingWire = null;
         WireDefaults.NextNumber = null; // a typed number belongs to the project it was typed for
 
@@ -300,12 +307,46 @@ public sealed class SchematicPages
         }
     }
 
+    /// <summary>A page's view to remember across restarts (CV-14), or null if it has not been opened. Does not follow the
+    /// store: the shell asks while it leaves a project, when the host already has the next one and these editors are still
+    /// the ones being left.</summary>
+    internal string? ViewStateOf(string? key)
+    {
+        return !TryParseKey(key, out var sheetId) ? null
+            : _editors.TryGetValue(sheetId, out var editor) ? editor.ViewState
+            : _closedViews.GetValueOrDefault(sheetId);
+    }
+
+    /// <summary>Gives a page back its remembered view, now or when its editor is created.</summary>
+    internal void RestoreViewState(string? key, string state)
+    {
+        FollowStore();
+        if (!TryParseKey(key, out var sheetId))
+        {
+            return;
+        }
+
+        if (_editors.TryGetValue(sheetId, out var editor))
+        {
+            editor.ViewState = state;
+        }
+        else
+        {
+            _closedViews[sheetId] = state;
+        }
+    }
+
     private void OnDocumentClosed(DocumentRef document)
     {
         if (document.Kind != PageDocumentKind.KindId || !TryParseKey(document.Key, out var sheetId)
             || !_editors.Remove(sheetId, out var editor))
         {
             return;
+        }
+
+        if (editor.ViewState is { } view)
+        {
+            _closedViews[sheetId] = view; // CV-14: while the project is open, a page keeps its view
         }
 
         editor.Dispose();

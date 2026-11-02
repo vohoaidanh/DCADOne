@@ -65,6 +65,7 @@ public sealed record AppSettings
     public IReadOnlyDictionary<string, ProjectTabSet> ProjectTabs { get; init; } = NoProjectTabs;
 
     public const double DefaultLeftColumnWidth = 300;
+
     public const double MinLeftColumnWidth = 200;
     public const double MaxLeftColumnWidth = 600;
 
@@ -81,8 +82,8 @@ public sealed record AppSettings
 /// <summary>The document tabs a project had open, in tab order, and the one in front.</summary>
 public sealed record ProjectTabSet(IReadOnlyList<OpenDocument> Documents, OpenDocument? Active);
 
-/// <summary>An open document tab: its document kind and item key (null for a single-instance kind).</summary>
-public sealed record OpenDocument(string Kind, string? Key);
-
+/// <summary>An open document tab: its document kind, item key (null for a single-instance kind) and what its kind wants
+/// remembered of its view (a page's zoom and centre, docs/ui CV-14).</summary>
+public sealed record OpenDocument(string Kind, string? Key, string? View = null);
 /// <summary>A dialog's last position (screen pixels) and client size (logical pixels).</summary>
 public sealed record DialogBounds(int X, int Y, double Width, double Height);

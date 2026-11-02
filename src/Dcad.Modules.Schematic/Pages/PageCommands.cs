@@ -160,20 +160,46 @@ public static class PageCommands
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()),
             Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)),
             Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)),
-            Asking("ZOOM", ["Z"], "[E]xtents:", (host, p, option) =>
-            {
-                if (option.StartsWith('E') || option.StartsWith('e'))
-                {
-                    p.ZoomToSheet();
-                }
-                else
-                {
-                    host.Report($"ZOOM: unknown option '{option}'.", MessageSeverity.Warning);
-                }
-            }) with { IsGlobal = true },
+            Asking("ZOOM", ["Z"], SchematicStrings.ZoomPrompt, Zoom) with { IsGlobal = true, IsTransparent = true },
             Pending("RENUMBER", ["RN"]),
         ];
         return all;
+    }
+
+    /// <summary>The view commands (docs/ui CV-01, CV-02). They run beside a waiting command: looking closer never ends a wire.</summary>
+    private static void Zoom(IUiHost host, SheetEditorViewModel page, string option)
+    {
+        switch (char.ToUpperInvariant(option[0]))
+        {
+            case 'P':
+                page.ZoomToPage();
+                break;
+            case 'E':
+                page.ZoomToContent();
+                break;
+            case 'S':
+                if (!page.ZoomToSelection())
+                {
+                    host.Report(SchematicStrings.ZoomNothingSelected, MessageSeverity.Warning);
+                }
+
+                break;
+            case 'W':
+                page.UseZoomWindow();
+                break;
+            case '1':
+                page.ZoomToFullSize();
+                break;
+            case 'I':
+                page.ZoomStep(closer: true);
+                break;
+            case 'O':
+                page.ZoomStep(closer: false);
+                break;
+            default:
+                host.Report($"ZOOM: unknown option '{option}'.", MessageSeverity.Warning);
+                break;
+        }
     }
 
     // The active page, or null after saying why the command cannot run.

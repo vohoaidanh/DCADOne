@@ -76,4 +76,8 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
     }
 
     public bool Reveal(IUiHost host) => SchematicPages.For(host).Reveal();
+
+    public string? ViewStateOf(IUiHost host, string? key) => SchematicPages.For(host).ViewStateOf(key);
+
+    public void RestoreViewState(IUiHost host, string? key, string state) => SchematicPages.For(host).RestoreViewState(key, state);
 }

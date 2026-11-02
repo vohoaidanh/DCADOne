@@ -56,8 +56,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private readonly Dictionary<string, IReadOnlyList<ToolStripItemViewModel>> _toolStrips = [];
     private IReadOnlyList<ToolStripItemViewModel> _toolStrip = [];
     private IReadOnlyList<string> _statusFields = [];
+
     private Dictionary<string, RibbonItemViewModel> _ribbonItemsByCommand = [];
     private DocumentStore? _sheetsStore;
+
     private IDockable? _welcomeTab;
     private bool _initializing = true;
 
@@ -111,6 +113,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     // The project folder the open document tabs belong to, and the store whose saved tabs were restored (SH-18).
     private string? _layoutFolder;
+
     private DocumentStore? _layoutRestoredFor;
 
     private bool _batchingSettings;
@@ -398,9 +401,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
     }
 
-    /// <summary>Ctrl+8 (SH-17): fit the content of the active page.</summary>
+    /// <summary>Ctrl+9, Ctrl+8, Ctrl+7, Ctrl+0, Ctrl+ +/- (SH-17, CV-01, CV-02): an option of ZOOM on the active page.</summary>
     [RelayCommand]
-    private void FitContent() => CommandLine.Invoke("ZOOM E");
+    private void Zoom(string option) => CommandLine.Invoke($"ZOOM {option}");
 
     /// <summary>F9 (SH-17): run DRC.</summary>
     [RelayCommand]
@@ -717,6 +720,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _settingsStore.TryUpdate(current => current with { MainWindow = WindowPlacement.Bounds, MainWindowMaximized = maximized });
     }
 
+    private string? ViewStateOf(DocumentRef document) =>
+        Plugins.DocumentKinds.FirstOrDefault(k => k.Id == document.Kind) is { } kind
+            ? FromContribution(kind.Id, () => kind.ViewStateOf(_host, document.Key))
+            : null;
+
     /// <summary>Remembers the document tabs of the project they belong to, in tab order, and the one in front; only for
     /// projects in the recent list, so the settings never grow without bound.</summary>
     private void SaveProjectLayout()
@@ -726,7 +734,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             return;
         }
 
-        static OpenDocument Of(DocumentRef d) => new(d.Kind, d.Key);
+        OpenDocument Of(DocumentRef d) => new(d.Kind, d.Key, ViewStateOf(d));
         // The main window's tabs in order, then any floated out of it (they open docked next time).
         var mainTabs = _factory.DocumentTabs;
         var tabs = mainTabs.Where(_openDocuments.ContainsKey).Concat(_openDocuments.Keys.Except(mainTabs)).Select(t => Of(_openDocuments[t])).ToList();
@@ -759,14 +767,24 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             return;
         }
 
-        var wanted = layout.Documents.Where(Exists).Select(d => new DocumentRef(d.Kind, d.Key)).ToList();
+        var existing = layout.Documents.Where(Exists).ToList();
+        var wanted = existing.Select(d => new DocumentRef(d.Kind, d.Key)).ToList();
         if (wanted.Count == 0 && layout.Documents.Count > 0)
         {
             return;
         }
 
-        foreach (var document in wanted)
+        foreach (var document in existing)
         {
+            if (document.View is { } view && Plugins.DocumentKinds.FirstOrDefault(k => k.Id == document.Kind) is { } kind)
+            {
+                FromContribution(kind.Id, () =>
+                {
+                    kind.RestoreViewState(_host, document.Key, view);
+                    return kind;
+                });
+            }
+
             OpenView(document.Kind, document.Key, activate: false);
         }
 
