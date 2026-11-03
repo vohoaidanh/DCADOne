@@ -10,5 +10,5 @@ namespace Dcad.Canvas.Rendering;
 /// <summary>Generates a <see cref="SymbolDef"/> for a part (or pin subset) that has no hand-drawn symbol.</summary>
 public interface ISymbolGenerator
 {
-    SymbolDef Generate(IReadOnlyList<LocalPinRef> pins);
+    SymbolDef Generate(Part part, IReadOnlyList<LocalPinRef> pins);
 }

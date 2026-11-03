@@ -113,6 +113,9 @@ public sealed record PinMarkerRenderItem : RenderItem
     public required LocalPinRef Pin { get; init; }
 
     public required Point2 Position { get; init; }
+
+    /// <summary>A wire ends on this pin anywhere in the project; only a free pin draws a marker (SY-03).</summary>
+    public bool Connected { get; init; }
 }
 
 /// <summary>The drawing of one wire: pin/off-sheet anchor, user vertices, pin/off-sheet anchor.</summary>

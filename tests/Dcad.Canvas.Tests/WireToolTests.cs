@@ -55,8 +55,8 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(0, 5)); // pin X1.1 of symbol 1 (left edge)
-        tool.PointerDown(context, new Point2(100, 5)); // pin X1.1 of symbol 2 (left edge)
+        tool.PointerDown(context, new Point2(0, 0)); // pin X1.1 of symbol 1 (left edge)
+        tool.PointerDown(context, new Point2(100, 0)); // pin X1.1 of symbol 2 (left edge)
 
         var (addWire, addGraphic) = Unpack(context);
         Assert.Equal(D(1), addWire.Wire.A.Device);
@@ -76,14 +76,14 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerDown(context, new Point2(0, 0));
         tool.PointerDown(context, new Point2(50, 30));
-        tool.PointerDown(context, new Point2(100, 5));
+        tool.PointerDown(context, new Point2(100, 0));
 
-        // Every leg is horizontal or vertical (docs/07-ui-ux.md section 5): (0,5) -> (50,5) corner ->
-        // (50,30) clicked vertex -> (100,30) corner -> (100,5) end pin.
+        // Every leg is horizontal or vertical (docs/07-ui-ux.md section 5): (0,0) -> (50,0) corner ->
+        // (50,30) clicked vertex -> (100,30) corner -> (100,0) end pin.
         var (_, addGraphic) = Unpack(context);
-        Assert.Equal([new Point2(50, 5), new Point2(50, 30), new Point2(100, 30)], addGraphic.Graphic.Vertices);
+        Assert.Equal([new Point2(50, 0), new Point2(50, 30), new Point2(100, 30)], addGraphic.Graphic.Vertices);
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(0, 5));
-        tool.PointerDown(context, new Point2(100, 5));
+        tool.PointerDown(context, new Point2(0, 0));
+        tool.PointerDown(context, new Point2(100, 0));
 
         Assert.Empty(Unpack(context).AddGraphic.Graphic.Vertices);
     }
@@ -106,11 +106,11 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1)) { Ortho = true };
 
-        tool.PointerDown(context, new Point2(0, 5));
-        tool.PointerDown(context, new Point2(50, 8)); // mostly horizontal: lands on y = 5
-        tool.PointerDown(context, new Point2(100, 5));
+        tool.PointerDown(context, new Point2(0, 0));
+        tool.PointerDown(context, new Point2(50, 8)); // mostly horizontal: lands on y = 0
+        tool.PointerDown(context, new Point2(100, 0));
 
-        Assert.Equal([new Point2(50, 5)], Unpack(context).AddGraphic.Graphic.Vertices);
+        Assert.Equal([new Point2(50, 0)], Unpack(context).AddGraphic.Graphic.Vertices);
     }
 
     [Fact]
@@ -120,10 +120,10 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerDown(context, new Point2(0, 0));
         tool.PointerMove(context, new Point2(40, 30));
 
-        Assert.Equal([new Point2(0, 5), new Point2(40, 5), new Point2(40, 30)], context.State.ToolPreview);
+        Assert.Equal([new Point2(0, 0), new Point2(40, 0), new Point2(40, 30)], context.State.ToolPreview);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(0.3, 5.3)); // close to pin (0, 5), not exact
+        tool.PointerDown(context, new Point2(0.3, 0.3)); // close to pin (0, 0), not exact
 
         Assert.True(tool.IsRouting);
     }
@@ -145,8 +145,8 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(0, 5));
-        tool.PointerDown(context, new Point2(0, 5)); // same pin again
+        tool.PointerDown(context, new Point2(0, 0));
+        tool.PointerDown(context, new Point2(0, 0)); // same pin again
 
         Assert.Empty(context.Commands);
         Assert.True(tool.IsRouting);
@@ -173,13 +173,13 @@ public sealed class WireToolTests
         var tool = new WireTool(MakeWire, () => Gr(1));
         var otherEnd = Pin(2, "X1", "1");
 
-        tool.PointerDown(context, new Point2(0, 5));
-        tool.FinishOffSheet(context, otherEnd, new Point2(200, 5), Direction.Right);
+        tool.PointerDown(context, new Point2(0, 0));
+        tool.FinishOffSheet(context, otherEnd, new Point2(200, 0), Direction.Right);
 
         var (addWire, addGraphic) = Unpack(context);
         Assert.Equal(otherEnd, addWire.Wire.B);
         var end = Assert.IsType<OffSheetAnchor>(addGraphic.Graphic.End);
-        Assert.Equal(new Point2(200, 5), end.Position);
+        Assert.Equal(new Point2(200, 0), end.Position);
         Assert.Equal(Direction.Right, end.Direction);
     }
 
@@ -190,7 +190,7 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(0, 5));
+        tool.PointerDown(context, new Point2(0, 0));
         tool.Cancel(context);
         tool.PointerDown(context, new Point2(50, 30)); // empty space: idle after cancel, so this is a no-op, not a finish
 
@@ -206,8 +206,8 @@ public sealed class WireToolTests
         var (doc, sheet, scene) = TwoLampsOnASheet();
         var context = NewContext(doc, sheet, scene);
         var tool = new WireTool(MakeWire, () => Gr(1));
-        tool.PointerDown(context, new Point2(0, 5));
-        tool.PointerDown(context, new Point2(100, 5));
+        tool.PointerDown(context, new Point2(0, 0));
+        tool.PointerDown(context, new Point2(100, 0));
         var store = new DocumentStore(doc, Context);
 
         var result = store.Execute(Assert.Single(context.Commands));
@@ -228,8 +228,8 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene, zoom: 1); // 8 px tolerance = 8 mm
         var tool = new WireTool(MakeWire, () => Gr(1));
 
-        tool.PointerDown(context, new Point2(3, 5)); // 3 mm right of pin X1.1 (0, 5)
-        tool.PointerDown(context, new Point2(100, 5));
+        tool.PointerDown(context, new Point2(3, 0)); // 3 mm right of pin X1.1 (0, 0)
+        tool.PointerDown(context, new Point2(100, 0));
 
         Assert.Equal(Pin(1, "X1", "1"), Unpack(context).AddWire.Wire.A);
     }
@@ -241,7 +241,7 @@ public sealed class WireToolTests
         var context = NewContext(doc, sheet, scene, zoom: 10); // 8 px tolerance = 0.8 mm
 
         var tool = new WireTool(MakeWire, () => Gr(1));
-        tool.PointerDown(context, new Point2(3, 5));
+        tool.PointerDown(context, new Point2(3, 0));
 
         Assert.False(tool.IsRouting);
     }
@@ -258,7 +258,7 @@ public sealed class WireToolTests
         var tool = new WireTool(MakeWire, () => Gr(1));
 
         tool.PointerDown(context, closerToB);
-        tool.PointerDown(context, new Point2(100, 5));
+        tool.PointerDown(context, new Point2(100, 0));
 
         Assert.Equal(b.Pin, Unpack(context).AddWire.Wire.A.Local);
     }
@@ -276,8 +276,8 @@ public sealed class WireToolTests
             .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 0) }));
         var sheet1 = NewContext(doc, doc.Sheets[S(1)], SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog));
         var wireTool = new WireTool(MakeWire, () => Gr(1));
-        wireTool.PointerDown(sheet1, new Point2(0, 5));
-        wireTool.PointerDown(sheet1, new Point2(-30, 5));
+        wireTool.PointerDown(sheet1, new Point2(0, 0));
+        wireTool.PointerDown(sheet1, new Point2(-30, 0));
 
         var pending = wireTool.BreakOffSheet(sheet1, new Point2(-30, 40), Direction.Left);
 
@@ -285,13 +285,13 @@ public sealed class WireToolTests
         Assert.Empty(sheet1.Commands); // nothing committed while pending
         Assert.False(wireTool.IsRouting);
         Assert.Equal(new PinRef(D(1), "X1", "1"), pending.StartPin);
-        Assert.Equal(new Point2(-30, 5), pending.Vertices[^1]);
+        Assert.Equal(new Point2(-30, 0), pending.Vertices[^1]);
         Assert.Null(wireTool.BreakOffSheet(sheet1, Point2.Origin, Direction.Left)); // nothing in progress any more
 
         var ids = new Queue<WireGraphicId>([Gr(1), Gr(2)]);
         var sheet2 = NewContext(doc, doc.Sheets[S(2)], SceneBuilder.Build(doc.Sheets[S(2)], doc, TestParts.Catalog));
         var continueTool = new ContinueOffSheetWireTool(pending, MakeWire, ids.Dequeue);
-        continueTool.PointerDown(sheet2, new Point2(100, 5)); // E2.X1.1
+        continueTool.PointerDown(sheet2, new Point2(100, 0)); // E2.X1.1
 
         Assert.True(continueTool.IsComplete);
         var transaction = Assert.IsType<Transaction>(Assert.Single(sheet2.Commands));
@@ -302,7 +302,7 @@ public sealed class WireToolTests
         Assert.Equal((S(1), S(2)), (first.SheetId, second.SheetId));
         Assert.Equal(pending.Break, first.Graphic.End);
         var arrow = Assert.IsType<OffSheetAnchor>(second.Graphic.Start);
-        Assert.Equal((new Point2(100 - ContinueOffSheetWireTool.DefaultArrowOffsetMm, 5), Direction.Left), (arrow.Position, arrow.Direction));
+        Assert.Equal((new Point2(100 - ContinueOffSheetWireTool.DefaultArrowOffsetMm, 0), Direction.Left), (arrow.Position, arrow.Direction));
 
         // The transaction applies cleanly: one wire, drawn on both sheets.
         var after = doc.Run(transaction);
@@ -320,7 +320,7 @@ public sealed class WireToolTests
         var tool = new ContinueOffSheetWireTool(pending, MakeWire, () => Gr(5));
 
         tool.PointerDown(context, new Point2(150, 40)); // empty: the arrow goes here
-        tool.PointerDown(context, new Point2(100, 5));  // E2.X1.1
+        tool.PointerDown(context, new Point2(100, 0));  // E2.X1.1
 
         var transaction = Assert.IsType<Transaction>(Assert.Single(context.Commands));
         var here = Assert.IsType<AddWireGraphic>(transaction.Commands[2]).Graphic;
@@ -329,7 +329,7 @@ public sealed class WireToolTests
 
         var onStartSheet = new ContinueOffSheetWireTool(pending with { Sheet = S(1) }, MakeWire, () => Gr(6));
         var startContext = NewContext(doc, sheet, scene);
-        onStartSheet.PointerDown(startContext, new Point2(100, 5));
+        onStartSheet.PointerDown(startContext, new Point2(100, 0));
         Assert.Empty(startContext.Commands);
     }
 }

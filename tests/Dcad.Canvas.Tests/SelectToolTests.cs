@@ -113,9 +113,9 @@ public sealed class SelectToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new SelectTool();
 
-        // The wire runs along Y=5 from X=0 to X=100; click slightly off the line, within tolerance.
-        tool.PointerDown(context, new Point2(50, 5.1));
-        tool.PointerUp(context, new Point2(50, 5.1));
+        // The wire runs along Y=0 from X=0 to X=100; click slightly off the line, within tolerance.
+        tool.PointerDown(context, new Point2(50, 0.1));
+        tool.PointerUp(context, new Point2(50, 0.1));
 
         Assert.Equal(RenderOwner.Of(wire.Id), Assert.Single(context.State.Selected));
     }

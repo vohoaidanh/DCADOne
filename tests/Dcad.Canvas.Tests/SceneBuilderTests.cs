@@ -31,7 +31,7 @@ public sealed class SceneBuilderTests
         Assert.Equal(new Point2(50, 50), symbolRef.Position);
         var pins = scene.Items.OfType<PinMarkerRenderItem>().ToList();
         Assert.Equal(2, pins.Count);
-        Assert.All(pins, p => Assert.True(p.Bounds.MinX >= 50 && p.Bounds.MinX <= 70));
+        Assert.All(pins, p => Assert.True(p.Bounds.MinX >= 50 && p.Bounds.MinX <= 80));
     }
 
     [Fact]
@@ -155,6 +155,29 @@ public sealed class SceneBuilderTests
 
         var found = scene.Index.Query(new Rect2(0, 0, 200, 200)).ToList();
         Assert.Equal(scene.Items.Count, found.Count);
+    }
+
+    [Fact]
+    public void BuildIncremental_AWire_RebuildsOnlyTheSheetsDrawingItsPins()
+    {
+        var before = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(0, 0) }));
+        var previousScenes = new Dictionary<SheetId, Scene>
+        {
+            [S(1)] = SceneBuilder.Build(before.Sheets[S(1)], before, TestParts.Catalog),
+            [S(2)] = SceneBuilder.Build(before.Sheets[S(2)], before, TestParts.Catalog),
+        };
+
+        var after = before.Run(new AddWire(NewWire(1, "1", new PinRef(D(1), "X1", "1"), new PinRef(D(1), "X1", "2"))));
+        var result = SceneBuilder.BuildIncremental(after, ChangeSet.Compute(before, after), previousScenes, TestParts.Catalog);
+
+        Assert.Equal(SceneBuilder.Build(after.Sheets[S(1)], after, TestParts.Catalog).Items, result[S(1)].Items);
+        Assert.Same(previousScenes[S(2)], result[S(2)]);
     }
 
     [Fact]

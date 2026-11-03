@@ -48,6 +48,38 @@ public sealed class InteractionState
         }
     }
 
+    private Point2? _hoverPin;
+
+    /// <summary>Where the pin under the pointer is; it gets a ring whatever the tool (SY-03).</summary>
+    public Point2? HoverPin
+    {
+        get => _hoverPin;
+        set
+        {
+            if (_hoverPin != value)
+            {
+                _hoverPin = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
+    private bool _emphasizeFreePins;
+
+    /// <summary>The wire tool is running, so the page's free pins stand out (SY-03).</summary>
+    public bool EmphasizeFreePins
+    {
+        get => _emphasizeFreePins;
+        set
+        {
+            if (_emphasizeFreePins != value)
+            {
+                _emphasizeFreePins = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
     private SnapResult? _snap;
 
     public SnapResult? Snap
@@ -120,6 +152,6 @@ public sealed class InteractionState
             _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
         }
 
-        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover);
+        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins);
     }
 }

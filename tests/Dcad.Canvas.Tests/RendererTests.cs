@@ -72,7 +72,7 @@ public sealed class RendererTests
         {
             Owner = default,
             Bounds = new Rect2(0, 0, 20, 10),
-            Symbol = new DefaultSymbolGenerator().Generate([new("X1", "1"), new("X1", "2")]),
+            Symbol = new DefaultSymbolGenerator().Generate(TestParts.Lamp, [new("X1", "1"), new("X1", "2")]),
             Position = Point2.Origin,
             Rotation = Rotation.R0,
             Mirrored = false,

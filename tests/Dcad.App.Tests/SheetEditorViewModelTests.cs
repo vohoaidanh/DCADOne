@@ -726,6 +726,35 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
+    public void APendingWireEndedElsewhere_StopsEmphasizingFreePins()
+    {
+        var s = NewSetup();
+        s.Editor.ContinuePendingWire(PendingWire(s));
+        Assert.True(s.Editor.State.EmphasizeFreePins);
+
+        s.Editor.DropPendingWire();
+
+        Assert.False(s.Editor.State.EmphasizeFreePins);
+    }
+
+    [Fact]
+    public void TheHoverRing_DoesNotOutliveItsPin()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        var pin = PinPosition(s.Editor, s.Lamp1, "1");
+        s.Editor.PointerMove(pin);
+        Assert.Equal(pin, s.Editor.State.HoverPin);
+
+        s.Editor.PointerDown(pin);
+        s.Editor.PointerUp(pin);
+        Assert.True(s.Editor.DeleteSelection(withDevices: false));
+
+        Assert.Null(s.Editor.State.HoverPin);
+    }
+
+    [Fact]
     public void APendingWireEndedElsewhere_IsNotGivenBackAfterZoomWindow()
     {
         var s = NewSetup();
@@ -944,8 +973,8 @@ public sealed class SheetEditorViewModelTests
         Assert.StartsWith("E1.X1.1 — ", pinTip, StringComparison.Ordinal);
         Assert.EndsWith("1", pinTip, StringComparison.Ordinal); // wire 1
 
-        s.Editor.PointerMove(new Point2(50, 100));
-        Assert.StartsWith("E1 · ", s.Editor.TooltipAt(new Point2(50, 100)), StringComparison.Ordinal);
+        s.Editor.PointerMove(new Point2(60, 105));
+        Assert.StartsWith("E1 · ", s.Editor.TooltipAt(new Point2(60, 105)), StringComparison.Ordinal);
 
         s.Editor.PointerMove(new Point2(300, 250));
         Assert.Null(s.Editor.TooltipAt(new Point2(300, 250)));

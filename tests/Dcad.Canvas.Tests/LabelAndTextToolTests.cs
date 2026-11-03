@@ -52,7 +52,7 @@ public sealed class LabelAndTextToolTests
         var hit = WireHitTest.Nearest(context.Scene, new Point2(50, 8), context.State.Viewport);
 
         Assert.Equal(W(1), hit?.Wire);
-        Assert.Equal(new Point2(50, 5), hit?.PointOnWire);
+        Assert.Equal(new Point2(50, 0), hit?.PointOnWire);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class LabelAndTextToolTests
         var add = Assert.IsType<AddLabel>(Assert.Single(context.Commands));
         Assert.Equal("HEADLAMP", add.Label.SignalName);
         Assert.Equal(W(1), add.Label.AttachedWireId);
-        Assert.Equal(new Point2(50, 5), add.Label.Position);
+        Assert.Equal(new Point2(50, 0), add.Label.Position);
     }
 
     [Fact]

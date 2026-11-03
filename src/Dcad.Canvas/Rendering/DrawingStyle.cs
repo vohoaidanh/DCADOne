@@ -105,6 +105,16 @@ public sealed record DrawingStyle
     /// <inheritdoc cref="CrossReferenceHeightMm"/>
     public const double NoteHeightMm = 2.5;
 
+    /// <summary>The open circle of a free pin (SY-03).</summary>
+    public const double UnconnectedPinDiameterMm = 1;
+
+    public const double UnconnectedPinWidthMm = 0.25;
+
+    /// <summary>The ring on the pin under the pointer (SY-03).</summary>
+    public const double HoverPinDiameterMm = 2;
+
+    public const float MinHoverPinPixels = 4;
+
     /// <summary>The fill of a selection rectangle, 15 % of its border colour (VS-06).</summary>
     public static SKColor SelectionBoxFill(SKColor border) => border.WithAlpha(0x26);
 

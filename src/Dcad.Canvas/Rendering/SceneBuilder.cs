@@ -32,10 +32,11 @@ public static class SceneBuilder
         var items = new List<RenderItem>();
         var pinWorldPositions = new Dictionary<(SymbolInstanceId Symbol, LocalPinRef Pin), Point2>();
         var symbols = new SymbolLookup(document, catalog);
+        var connected = ConnectedPins(document);
 
         foreach (var (_, symbol) in sheet.Symbols)
         {
-            BuildSymbol(symbol, document, catalog, symbols, generator, items, pinWorldPositions);
+            BuildSymbol(symbol, document, catalog, symbols, generator, connected, items, pinWorldPositions);
         }
 
         foreach (var (_, graphic) in sheet.WireGraphics)
@@ -127,8 +128,9 @@ public static class SceneBuilder
         };
 
     /// <summary>
-    /// Rebuilds only the sheets affected by <paramref name="changes"/> (project data, the sheet itself, or a device, local part or
-    /// local library symbol used by one of its symbols); every other sheet's previous <see cref="Scene"/> is reused unchanged.
+    /// Rebuilds only the sheets affected by <paramref name="changes"/> (project data, the sheet itself, a device, local part or
+    /// local library symbol used by one of its symbols, or a wire that frees or connects one of its pins); every other sheet's
+    /// previous <see cref="Scene"/> is reused unchanged.
     /// The result always equals a full rebuild of <paramref name="after"/> (correctness first).
     /// </summary>
     public static IReadOnlyDictionary<SheetId, Scene> BuildIncremental(
@@ -170,6 +172,7 @@ public static class SceneBuilder
         var addedOrModifiedSheets = new HashSet<SheetId>(changes.Sheets.Added);
         addedOrModifiedSheets.UnionWith(changes.Sheets.Modified);
 
+        var connected = changes.Wires.IsEmpty ? null : ConnectedPins(after);
         var result = new Dictionary<SheetId, Scene>();
         foreach (var (sheetId, sheet) in after.Sheets)
         {
@@ -177,7 +180,7 @@ public static class SceneBuilder
                 || sheet.Symbols.Values.Any(s => changedDevices.Contains(s.DeviceId)
                     || (after.Devices.TryGetValue(s.DeviceId, out var device) && changedParts.Contains(device.PartId)));
 
-            result[sheetId] = !affected && previous.TryGetValue(sheetId, out var reused)
+            result[sheetId] = !affected && previous.TryGetValue(sheetId, out var reused) && (connected is null || !PinStatesDiffer(reused, sheet, connected))
                 ? reused
                 : Build(sheet, after, catalog, symbolGenerator);
         }
@@ -185,12 +188,31 @@ public static class SceneBuilder
         return result;
     }
 
+    /// <summary>The pins a wire ends on, anywhere in the project, whichever sheet draws it.</summary>
+    private static HashSet<PinRef> ConnectedPins(ProjectDocument document)
+    {
+        var connected = new HashSet<PinRef>(document.Wires.Count * 2);
+        foreach (var wire in document.Wires.Values)
+        {
+            connected.Add(wire.A);
+            connected.Add(wire.B);
+        }
+
+        return connected;
+    }
+
+    private static bool PinStatesDiffer(Scene scene, Sheet sheet, HashSet<PinRef> connected) =>
+        scene.Items.OfType<PinMarkerRenderItem>().Any(pin =>
+            sheet.Symbols.TryGetValue(new SymbolInstanceId(pin.Owner.Id), out var symbol)
+            && connected.Contains(new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin)) != pin.Connected);
+
     private static void BuildSymbol(
         SymbolInstance symbol,
         ProjectDocument document,
         IPartCatalog catalog,
         SymbolLookup symbols,
         ISymbolGenerator generator,
+        HashSet<PinRef> connected,
         List<RenderItem> items,
         Dictionary<(SymbolInstanceId, LocalPinRef), Point2> pinWorldPositions)
     {
@@ -205,7 +227,7 @@ public static class SceneBuilder
             : ValueList.From(PartPins.Enumerate(part, device.DynamicPinCount));
 
         var symbolDef = symbol.SymbolId is { } symbolId ? symbols.Find(part, symbolId) : null;
-        symbolDef ??= generator.Generate(pins);
+        symbolDef ??= generator.Generate(part, pins);
 
         var localBounds = LocalBounds(symbolDef);
         var worldBounds = TransformBounds(localBounds, symbol);
@@ -230,6 +252,7 @@ public static class SceneBuilder
                 Bounds = PointBounds(world),
                 Pin = anchor.Pin,
                 Position = world,
+                Connected = connected.Contains(new PinRef(symbol.DeviceId, anchor.Pin.Port, anchor.Pin.Pin)),
             });
         }
     }

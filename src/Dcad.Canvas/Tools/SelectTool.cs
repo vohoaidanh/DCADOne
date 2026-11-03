@@ -17,6 +17,9 @@ public sealed class SelectTool : ITool
     private const double HitTestRadiusMm = 0.5;
     private const double HitTestRadiusPixels = 4;
 
+    /// <summary>A thin symbol body (a contact) is hit across at least this much (SY-04).</summary>
+    private const double MinBodyHitMm = 3;
+
     private Point2? _start;
 
     public void PointerDown(ToolContext context, Point2 worldPoint)
@@ -100,7 +103,8 @@ public sealed class SelectTool : ITool
     }
 
     /// <summary>The item a click at <paramref name="point"/> picks: the smallest-bounds item within the 0.5 mm pick
-    /// radius, or null. A wire must be near its own line: the bounds of one with a corner are mostly empty paper.</summary>
+    /// radius, or null. A wire must be near its own line: the bounds of one with a corner are mostly empty paper. A thin
+    /// symbol's wider hit area (SY-04) only counts where nothing is hit directly: it never takes a click from a neighbour.</summary>
     /// <param name="scene">What is drawn.</param>
     /// <param name="point">Where the pointer is.</param>
     /// <param name="zoom">The view's zoom: the reach is at least <see cref="HitTestRadiusPixels"/> on screen, or a wire takes a
@@ -110,24 +114,40 @@ public sealed class SelectTool : ITool
         ArgumentNullException.ThrowIfNull(scene);
         var radius = Math.Max(HitTestRadiusMm, HitTestRadiusPixels / zoom);
         var probe = new Rect2(point.X - radius, point.Y - radius, point.X + radius, point.Y + radius);
+        var reach = radius + (MinBodyHitMm / 2);
         RenderItem? best = null;
         var bestArea = double.PositiveInfinity;
-        foreach (var item in scene.Index.Query(probe))
+        RenderItem? nearThin = null;
+        var nearThinArea = double.PositiveInfinity;
+        foreach (var item in scene.Index.Query(new Rect2(point.X - reach, point.Y - reach, point.X + reach, point.Y + reach)))
         {
-            if (!item.Bounds.Intersects(probe) || (item is WireRenderItem wire && !IsNearLine(wire, point, radius)))
+            var area = item.Bounds.Width * item.Bounds.Height;
+            if (!item.Bounds.Intersects(probe))
             {
+                if (item is SymbolRefRenderItem && area < nearThinArea && AtLeast(item.Bounds, MinBodyHitMm).Intersects(probe))
+                {
+                    nearThinArea = area;
+                    nearThin = item;
+                }
+
                 continue;
             }
 
-            var area = item.Bounds.Width * item.Bounds.Height;
-            if (area < bestArea)
+            if (area < bestArea && (item is not WireRenderItem wire || IsNearLine(wire, point, radius)))
             {
                 bestArea = area;
                 best = item;
             }
         }
 
-        return best;
+        return best ?? nearThin;
+    }
+
+    private static Rect2 AtLeast(Rect2 bounds, double size)
+    {
+        var growX = Math.Max(0, size - bounds.Width) / 2;
+        var growY = Math.Max(0, size - bounds.Height) / 2;
+        return new Rect2(bounds.MinX - growX, bounds.MinY - growY, bounds.MaxX + growX, bounds.MaxY + growY);
     }
 
     private static bool IsNearLine(WireRenderItem wire, Point2 point, double radius)

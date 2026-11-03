@@ -179,6 +179,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         State.Snap = null;
         State.Hover = null;
+        State.HoverPin = null;
     }
 
     /// <summary>ROTATE: the selected symbols turn 90° counter-clockwise around their insertion points.</summary>
@@ -321,6 +322,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (_activeTool is ContinueOffSheetWireTool)
         {
             _activeTool = new SelectTool();
+            State.EmphasizeFreePins = false;
             ActiveToolName = "SELECT";
             State.ToolPreview = null;
         }
@@ -714,6 +716,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         ApplyOrtho(tool);
         _activeTool = tool;
+        State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool;
         _singleShot = singleShot;
         ActiveToolName = name;
         State.ToolPreview = null;
@@ -743,6 +746,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State.Snap = free ? null : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
         State.Hover = SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
         var context = NewContext();
+        State.HoverPin = PinHitTest.Nearest(context, worldPoint)?.Position;
         action(_activeTool, context);
         ApplyCommands(context);
     }
@@ -1011,6 +1015,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts, crossReferences: CrossReferenceCache.For(document, _store.Context.Parts));
+
+        // The ring holds a place, not an owner: it must not stay behind when its pin moves or goes without the pointer moving.
+        if (State.HoverPin is { } hovered
+            && !_scene.Index.Query(new Rect2(hovered.X, hovered.Y, hovered.X, hovered.Y)).Any(i => i is PinMarkerRenderItem pin && pin.Position == hovered))
+        {
+            State.HoverPin = null;
+        }
 
         // Dropping what no longer exists is not a new pick: the shared selection prunes itself, so this must not
         // republish (that would replace another view's selection with what is left on this sheet).

@@ -240,9 +240,10 @@ public sealed class CadCanvasControl : Control
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        if (InteractionState is { } state && (state.Hover is not null || state.Snap is not null))
+        if (InteractionState is { } state && (state.Hover is not null || state.HoverPin is not null || state.Snap is not null))
         {
             state.Hover = null;
+            state.HoverPin = null;
             state.Snap = null;
         }
     }

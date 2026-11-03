@@ -289,6 +289,8 @@ public static class Renderer
             DrawHover(canvas, viewport, scene, hover, options ?? RenderOptions.Default);
         }
 
+        DrawPinEmphasis(canvas, viewport, frame, scene, options ?? RenderOptions.Default);
+
         if (frame.ToolPreview is { Count: > 0 } preview)
         {
             if (frame.ToolPreviewIsBox && preview.Count == 2)
@@ -333,6 +335,33 @@ public static class Renderer
                     canvas.DrawLine((float)screen.X, (float)screen.Y - gridSize, (float)screen.X, (float)screen.Y + gridSize, snapPaint);
                     break;
             }
+        }
+    }
+
+    private static float FreePinRadius(Viewport viewport, RenderOptions options) =>
+        Math.Max((float)(DrawingStyle.UnconnectedPinDiameterMm / 2 * viewport.Zoom), options.PinMarkerRadius);
+
+    /// <summary>SY-03: the wire tool's stronger free pins, and a ring on the pin under the pointer, at least <see cref="DrawingStyle.MinHoverPinPixels"/> across.</summary>
+    private static void DrawPinEmphasis(SKCanvas canvas, Viewport viewport, InteractionFrame frame, Scene? scene, RenderOptions options)
+    {
+        if (frame.EmphasizeFreePins && scene is not null && viewport.Zoom >= options.MinPinMarkerZoom)
+        {
+            using var strong = StrokePaint(options.Style.UnconnectedPin, DrawingStyle.UnconnectedPinWidthMm, viewport, options);
+            strong.StrokeWidth *= 2; // after the minimum on screen, or zoomed out it would be no stronger than the base marker
+            foreach (var item in scene.Index.Query(VisibleWorldRect(viewport, options)))
+            {
+                if (item is PinMarkerRenderItem { Connected: false } pin)
+                {
+                    canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), FreePinRadius(viewport, options), strong);
+                }
+            }
+        }
+
+        if (frame.HoverPin is { } hovered)
+        {
+            using var ring = StrokePaint(options.Style.Hover.WithAlpha(255), DrawingStyle.UnconnectedPinWidthMm, viewport, options);
+            var radius = Math.Max((float)(DrawingStyle.HoverPinDiameterMm / 2 * viewport.Zoom), DrawingStyle.MinHoverPinPixels / 2);
+            canvas.DrawCircle(ToSk(viewport.WorldToScreen(hovered)), radius, ring);
         }
     }
 
@@ -405,9 +434,9 @@ public static class Renderer
                 DrawSymbol(canvas, viewport, symbolRef, options, paints);
                 break;
             case PinMarkerRenderItem pin:
-                if (viewport.Zoom >= options.MinPinMarkerZoom)
+                if (!pin.Connected && viewport.Zoom >= options.MinPinMarkerZoom)
                 {
-                    canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), options.PinMarkerRadius, paints.Fill);
+                    canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), FreePinRadius(viewport, options), paints.PinStroke);
                 }
 
                 break;
@@ -600,9 +629,9 @@ public static class Renderer
     {
         public SKPaint SymbolStroke { get; } = StrokePaint(options.Style.SymbolBody, options.Style.SymbolWidthMm, viewport, options);
 
-        public SKPaint WireStroke { get; } = StrokePaint(options.Style.Wire, options.Style.WireWidthMm, viewport, options);
+        public SKPaint PinStroke { get; } = StrokePaint(options.Style.UnconnectedPin, DrawingStyle.UnconnectedPinWidthMm, viewport, options);
 
-        public SKPaint Fill { get; } = new() { Color = options.Style.SymbolBody, IsStroke = false, IsAntialias = true };
+        public SKPaint WireStroke { get; } = StrokePaint(options.Style.Wire, options.Style.WireWidthMm, viewport, options);
 
         public SKPaint Text { get; } = new() { Color = options.Style.Text, IsAntialias = true };
 
@@ -613,8 +642,8 @@ public static class Renderer
         public void Dispose()
         {
             SymbolStroke.Dispose();
+            PinStroke.Dispose();
             WireStroke.Dispose();
-            Fill.Dispose();
             Text.Dispose();
             Font.Dispose();
             Path.Dispose();
