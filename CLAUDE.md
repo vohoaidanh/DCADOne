@@ -236,3 +236,5 @@ options P/E/S/W/1/I/O run beside a waiting command; a page's view reaches the se
 Symbols (U3.2, ADR 0018): `PartCategory` is an open value over a string. A `LibrarySymbol` (`symbols/<namespace>/<id>.json`) knows nothing about parts; `Part.SymbolMaps` map its
 pins to part pins, and `SymbolResolver.Find` turns a role into a `SymbolDef`, so draw a role through it, not `Part.FindSymbol`. Used symbols are embedded with their parts (`ProjectDocument.LocalSymbols`).
 Before the first release the format changes in place at version 1, with no migrator (CR-04).
+Placing: `PlaceSymbolTool` holds a ghost (`InteractionState.Ghost`), with Space/R, M and Tab through `CadCanvasControl.ToolKey`; `SheetEditorViewModel.UsePlaceDevice` / `UsePlacePart` arm it (a part makes a new device per click).
+The Parts tab is `Navigation.PartsTab`; the Tool tab comes from `IUiHost.ShowToolOptions`. A symbol's texts are `SymbolTextRenderItem`s; their offsets and second line live in its Ext (`SymbolTexts`).

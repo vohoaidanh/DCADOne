@@ -9,6 +9,8 @@ using Avalonia.Threading;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
+using Dcad.Modules.Schematic.Navigation;
+using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
 
@@ -83,6 +85,64 @@ public sealed class ShellScreenshotTests
         {
             window.Close();
             application.RequestedThemeVariant = ThemeVariant.Default; // the theme is app-wide: leave it as other tests expect
+        }
+    }
+
+    /// <summary>U3.2: a page placed through the module, the same way the user does: relay coil and contact, a lamp and a wire,
+    /// then a symbol in hand with the Tool tab, then the Parts tab.</summary>
+    [AvaloniaFact]
+    public void ThePlacing_IsCaptured()
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "U3")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "headlamp.dcad");
+        CopyFolder(Path.Combine(root, "samples", "headlamp.dcad"), project);
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            Dispatcher.UIThread.RunJobs();
+            shell.CommandLine.Invoke("NEWSHEET");
+            Dispatcher.UIThread.RunJobs();
+            var page = SchematicPages.For(shell.Host).Active!;
+            page.State.Viewport = page.State.Viewport with { Zoom = 6, Center = new Dcad.Core.Point2(70, 60) };
+
+            void Click(double x, double y)
+            {
+                page.PointerMove(new Dcad.Core.Point2(x, y));
+                page.PointerDown(new Dcad.Core.Point2(x, y));
+                page.PointerUp(new Dcad.Core.Point2(x, y));
+            }
+
+            var relay = Dcad.Core.PartId.Parse("generic/micro-relay-5pin");
+            page.UsePlacePart(relay);
+            Click(25, 70);
+            page.Cancel();
+            var k = shell.Session.Store!.Current.Devices.Values.Single(d => d.PartId == relay && !d.Tag.Equals("K1", StringComparison.Ordinal));
+            page.UsePlaceDevice(k.Id);
+            Click(75, 80);
+            page.UsePlacePart(Dcad.Core.PartId.Parse("generic/lamp-h7-12v-55w"));
+            Click(105, 60);
+            page.PointerMove(new Dcad.Core.Point2(55, 40));
+            Save(window, Path.Combine(output, "placing-ghost-and-tool-tab.png"));
+
+            page.PlacementRotate();
+            page.PlacementRotate();
+            page.PointerMove(new Dcad.Core.Point2(55, 40));
+            page.Cancel();
+            shell.Host.ShowNavigationTab(PartsTab.TabId);
+            Save(window, Path.Combine(output, "placed-and-parts-tab.png"));
+        }
+        finally
+        {
+            window.Close();
         }
     }
 
