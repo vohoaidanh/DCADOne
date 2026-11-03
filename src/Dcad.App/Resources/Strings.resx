@@ -245,4 +245,14 @@
   <data name="CommandFailed" xml:space="preserve"><value>{0}: failed - {1}</value></data>
   <data name="HostDialogFailed" xml:space="preserve"><value>The dialog {0} could not be shown: {1}</value></data>
   <data name="HostEventHandlerFailed" xml:space="preserve"><value>An extension failed while handling "{0}": {1}</value></data>
+  <data name="NewProjectTitle" xml:space="preserve"><value>New project</value></data>
+  <data name="NewProjectName" xml:space="preserve"><value>Project name</value></data>
+  <data name="NewProjectFolder" xml:space="preserve"><value>Create in folder</value></data>
+  <data name="NewProjectBrowse" xml:space="preserve"><value>Browse...</value></data>
+  <data name="NewProjectCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="NewProjectDefaultName" xml:space="preserve"><value>New project</value></data>
+  <data name="NewProjectNoName" xml:space="preserve"><value>Enter a project name.</value></data>
+  <data name="NewProjectNoFolder" xml:space="preserve"><value>Choose the folder to create the project in.</value></data>
+  <data name="NewProjectBadName" xml:space="preserve"><value>A project name cannot contain &lt; &gt; : " / \ | ? * or start or end with a dot, and cannot be a name Windows reserves (such as con or nul).</value></data>
+  <data name="NewProjectFolderTaken" xml:space="preserve"><value>{0} already exists and is not empty. Choose another name.</value></data>
 </root>

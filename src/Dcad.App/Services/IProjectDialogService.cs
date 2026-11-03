@@ -12,7 +12,7 @@ namespace Dcad.App.Services;
 /// </summary>
 public interface IProjectDialogService
 {
-    /// <summary>Picks an empty (or non-existent) folder to create a new project in, or null if cancelled.</summary>
+    /// <summary>Asks for a new project's name and place; the folder to create it in, or null if cancelled.</summary>
     Task<string?> PickNewProjectFolderAsync();
 
     /// <summary>Picks an existing project's folder to open, or null if cancelled.</summary>

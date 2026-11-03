@@ -245,4 +245,14 @@
   <data name="CommandFailed" xml:space="preserve"><value>{0}: lỗi - {1}</value></data>
   <data name="HostDialogFailed" xml:space="preserve"><value>Không hiển thị được hộp thoại {0}: {1}</value></data>
   <data name="HostEventHandlerFailed" xml:space="preserve"><value>Một phần mở rộng bị lỗi khi xử lý "{0}": {1}</value></data>
+  <data name="NewProjectTitle" xml:space="preserve"><value>Dự án mới</value></data>
+  <data name="NewProjectName" xml:space="preserve"><value>Tên dự án</value></data>
+  <data name="NewProjectFolder" xml:space="preserve"><value>Tạo trong thư mục</value></data>
+  <data name="NewProjectBrowse" xml:space="preserve"><value>Chọn...</value></data>
+  <data name="NewProjectCreate" xml:space="preserve"><value>Tạo</value></data>
+  <data name="NewProjectDefaultName" xml:space="preserve"><value>Dự án mới</value></data>
+  <data name="NewProjectNoName" xml:space="preserve"><value>Hãy nhập tên dự án.</value></data>
+  <data name="NewProjectNoFolder" xml:space="preserve"><value>Hãy chọn thư mục để tạo dự án.</value></data>
+  <data name="NewProjectBadName" xml:space="preserve"><value>Tên dự án không được chứa &lt; &gt; : " / \ | ? *, không được bắt đầu hoặc kết thúc bằng dấu chấm và không được là tên Windows dành riêng (như con, nul).</value></data>
+  <data name="NewProjectFolderTaken" xml:space="preserve"><value>{0} đã có và không trống. Hãy chọn tên khác.</value></data>
 </root>

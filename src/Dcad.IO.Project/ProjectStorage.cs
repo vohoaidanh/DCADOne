@@ -57,9 +57,7 @@ public sealed class ProjectStorage
         ArgumentException.ThrowIfNullOrEmpty(folder);
         ArgumentNullException.ThrowIfNull(document);
         var files = ProjectFormat.Serialize(document);
-        if (Directory.Exists(folder)
-            && !IsProject(folder)
-            && Directory.EnumerateFileSystemEntries(folder).Any())
+        if (HoldsOtherFiles(folder))
         {
             throw new IOException($"'{folder}' is not empty and is not a dcad project; choose an empty folder.");
         }
@@ -90,6 +88,13 @@ public sealed class ProjectStorage
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
         return File.Exists(Full(folder, ProjectLayout.ProjectFile));
+    }
+
+    /// <summary>Whether <paramref name="folder"/> is not empty and not a dcad project, which <see cref="Save"/> refuses.</summary>
+    public static bool HoldsOtherFiles(string folder)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(folder);
+        return Directory.Exists(folder) && !IsProject(folder) && Directory.EnumerateFileSystemEntries(folder).Any();
     }
 
     /// <summary>Reads the project in <paramref name="folder"/>.</summary>

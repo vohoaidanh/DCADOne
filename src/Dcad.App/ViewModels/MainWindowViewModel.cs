@@ -168,7 +168,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private readonly IReadOnlyList<DocumentType> _documentTypes;
 
     public MainWindowViewModel()
-        : this(new AppSettingsStore(), new AvaloniaProjectDialogService(), library: BundledLibrary.Load())
+        : this(new AppSettingsStore(), library: BundledLibrary.Load())
     {
     }
 
@@ -183,7 +183,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _settingsStore = settingsStore;
         _dialogs = dialogs ?? new AvaloniaDialogService(settingsStore);
         _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService(settingsStore);
-        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(), settingsStore, library: library);
+        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(settingsStore), settingsStore, library: library);
         Session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ProjectSessionViewModel.Store))

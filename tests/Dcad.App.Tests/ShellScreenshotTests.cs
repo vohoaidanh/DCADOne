@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
@@ -88,6 +89,26 @@ public sealed class ShellScreenshotTests
         }
     }
 
+    [AvaloniaFact]
+    public void TheNewProjectDialog_IsCaptured()
+    {
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(RepoRoot(), "docs", "ui", "shots", "U3")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var dialog = new NewProjectDialog { DataContext = new NewProjectViewModel(output) };
+        try
+        {
+            dialog.Show();
+            Save(dialog, Path.Combine(output, "new-project-dialog.png"));
+            Assert.True(File.Exists(Path.Combine(output, "new-project-dialog.png")));
+        }
+        finally
+        {
+            dialog.Close();
+        }
+    }
+
     /// <summary>U3.2: a page placed through the module, the same way the user does: relay coil and contact, a lamp and a wire,
     /// then a symbol in hand with the Tool tab, then the Parts tab.</summary>
     [AvaloniaFact]
@@ -146,7 +167,7 @@ public sealed class ShellScreenshotTests
         }
     }
 
-    private static void Save(MainWindow window, string path)
+    private static void Save(Window window, string path)
     {
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();

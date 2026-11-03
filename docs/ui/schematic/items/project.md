@@ -17,6 +17,8 @@ work. A new project starts empty: no page, no locations, default meta (name, aut
 3. *Title block data:* company, author, customer, vehicle/project number (PR-02 fields).
 
 Finish creates the folder, saves and opens the first page.
+*Built early, on the owner's report that a project could not be created (2026-11-03):* step 1 as a one-page dialog,
+`NewProjectDialog` (New project, Welcome page, Ctrl+N). Steps 2 and 3 and opening the first page stay with U3.7.
 **Ref.** E (project wizard), Q (new project settings). **Layer.** App. **Core.** none; it only runs existing
 commands. The PR-02 fields need its ADR.
 **Tests.** View-model test: the wizard result produces the expected document (pages, locations).

@@ -485,6 +485,27 @@ public static class Strings
 
     public static string ReplaceProjectCancel => Get(nameof(ReplaceProjectCancel));
 
+    public static string NewProjectTitle => Get(nameof(NewProjectTitle));
+
+    public static string NewProjectName => Get(nameof(NewProjectName));
+
+    public static string NewProjectFolder => Get(nameof(NewProjectFolder));
+
+    public static string NewProjectBrowse => Get(nameof(NewProjectBrowse));
+
+    public static string NewProjectCreate => Get(nameof(NewProjectCreate));
+
+    public static string NewProjectDefaultName => Get(nameof(NewProjectDefaultName));
+
+    public static string NewProjectNoName => Get(nameof(NewProjectNoName));
+
+    public static string NewProjectNoFolder => Get(nameof(NewProjectNoFolder));
+
+    public static string NewProjectBadName => Get(nameof(NewProjectBadName));
+
+    /// <summary>The folder a new project would use holds other things; {0} the folder.</summary>
+    public static string NewProjectFolderTaken => Get(nameof(NewProjectFolderTaken));
+
     /// <summary>Shown when a new project would land in a folder that became a project after the Replace check.</summary>
     public static string ProjectExistsError => Get(nameof(ProjectExistsError));
 

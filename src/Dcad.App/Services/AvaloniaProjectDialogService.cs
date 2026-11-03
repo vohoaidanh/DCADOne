@@ -6,17 +6,29 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
+using Dcad.App.Settings;
+using Dcad.App.ViewModels;
 using Dcad.App.Views;
 
 namespace Dcad.App.Services;
 
-/// <summary>The real <see cref="IProjectDialogService"/>: folder pickers via <see cref="IStorageProvider"/>, a custom window for the unsaved-changes prompt.</summary>
-public sealed class AvaloniaProjectDialogService : IProjectDialogService
+/// <summary>The real <see cref="IProjectDialogService"/>: a name and folder window for a new project, folder pickers via <see cref="IStorageProvider"/>, a custom window for the unsaved-changes prompt.</summary>
+public sealed class AvaloniaProjectDialogService(AppSettingsStore settingsStore) : IProjectDialogService
 {
     private static Window? MainWindow =>
         Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window } ? window : null;
 
-    public Task<string?> PickNewProjectFolderAsync() => PickFolderAsync("New Project");
+    public async Task<string?> PickNewProjectFolderAsync()
+    {
+        if (MainWindow is not { } owner)
+        {
+            return null;
+        }
+
+        var parent = NewProjectViewModel.DefaultParent(settingsStore.Load().RecentProjects);
+        var dialog = new NewProjectDialog { DataContext = new NewProjectViewModel(parent) };
+        return await dialog.ShowDialog<string?>(owner);
+    }
 
     public Task<string?> PickOpenFolderAsync() => PickFolderAsync("Open Project");
 
