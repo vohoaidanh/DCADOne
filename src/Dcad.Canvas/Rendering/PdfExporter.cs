@@ -27,7 +27,16 @@ public static class PdfExporter
         using var canvas = document.BeginPage(widthPt, heightPt);
 
         var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), PointsPerMm, widthPt, heightPt);
-        var print = (options ?? RenderOptions.Print) with { Style = DrawingStyle.Light, MinStrokePixels = 0f }; // paper: always light (VS-08), true widths (VS-03)
+
+        // Paper: always light (VS-08), true widths (VS-03), no level of detail (VS-10 is for the screen).
+        var print = (options ?? RenderOptions.Print) with
+        {
+            Style = DrawingStyle.Light,
+            MinStrokePixels = RenderOptions.Print.MinStrokePixels,
+            MinTextPixelHeight = RenderOptions.Print.MinTextPixelHeight,
+            MinSymbolDetailPixelHeight = RenderOptions.Print.MinSymbolDetailPixelHeight,
+            MinPinMarkerZoom = RenderOptions.Print.MinPinMarkerZoom,
+        };
         Renderer.DrawFrame(canvas, viewport, template, sheet, print);
         Renderer.DrawBase(canvas, viewport, scene, print);
 

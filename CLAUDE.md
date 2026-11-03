@@ -230,3 +230,6 @@ from `IRibbonContribution`s: the Schematic module's `Ribbon.SchematicRibbon` (ge
 state bindings) and the shell's `Ribbon.ShellRibbon` (View groups, Help tab); `RibbonValidation` runs at start-up and
 reports, never throws; `ICommandContribution.IsTransparent` commands (NEXTPAGE / PREVPAGE) run beside a waiting one.
 `SamplePluginTests` is the done-when: a test-only plugin adds a view, panel, command, page, editor.
+Canvas view (U3.1): `Rendering.DrawingStyle` is the one style table (light, dark; print always light); `RenderOptions` carries it with the
+grid step and level-of-detail thresholds (`Print` has none); `DrawingFonts` is the embedded Inter (OFL, the one font exception, docs/08). The ZOOM
+options P/E/S/W/1/I/O run beside a waiting command; a page's view reaches the settings through `IDocumentKind.ViewStateOf` / `RestoreViewState`.

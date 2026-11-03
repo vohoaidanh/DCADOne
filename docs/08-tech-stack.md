@@ -53,6 +53,9 @@ SVG files copied unchanged into `src/Dcad.App/Assets/Icons/` with the licence te
 `docs/ui/tools/fetch-icons.mjs` and compiled into `IconData.g.cs` (docs/ui CR-02, 2026-10-24). UI fonts: the
 system fonts; the mockups' web fonts (Be Vietnam Pro, IBM Plex, SIL OFL 1.1) are not bundled — OFL is not on
 the allowlist above.
+The drawings' font is the one exception (docs/ui VS-02, which allows OFL for a font, not a code dependency): Inter Regular,
+SIL OFL 1.1, © The Inter Project Authors, taken unchanged from the Avalonia.Fonts.Inter 12.1.4 package and embedded in
+`Dcad.Canvas` with its licence (`Assets/Fonts/OFL.txt`), since a PDF needs the font inside it.
 
 **Banned** (license changed to commercial / maintenance-fee, or controversial): FluentAssertions,
 MediatR, AutoMapper, Moq, JsonSchema.Net, Avalonia `TreeDataGrid`. Use xUnit `Assert`, plain code, NSubstitute.

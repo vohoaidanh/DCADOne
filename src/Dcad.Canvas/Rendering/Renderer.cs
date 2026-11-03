@@ -31,7 +31,8 @@ public static class Renderer
         using var framePaint = StrokePaint(style.Frame, style.FrameWidthMm, viewport, opts);
         using var gridPaint = StrokePaint(style.ZoneLine, style.ZoneLineWidthMm, viewport, opts);
         using var textPaint = new SKPaint { Color = style.Text, IsAntialias = true };
-        using var font = new SKFont { Size = 3f * (float)viewport.Zoom };
+        using var font = new SKFont(DrawingFonts.Regular, 3f * (float)viewport.Zoom);
+        var showText = font.Size >= opts.MinTextPixelHeight;
 
         var corner1 = viewport.WorldToScreen(Point2.Origin);
         var corner2 = viewport.WorldToScreen(new Point2(template.WidthMm, template.HeightMm));
@@ -54,24 +55,27 @@ public static class Renderer
             canvas.DrawLine(ToSk(viewport.WorldToScreen(new Point2(0, y))), ToSk(viewport.WorldToScreen(new Point2(template.WidthMm, y))), gridPaint);
         }
 
-        for (var c = 0; c < template.ZoneColumns; c++)
+        if (showText)
         {
-            var label = (c + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-            var p = viewport.WorldToScreen(new Point2((c + 0.5) * columnWidth, rowHeight * 0.3));
-            canvas.DrawText(label, (float)p.X, (float)p.Y, font, textPaint);
+            for (var c = 0; c < template.ZoneColumns; c++)
+            {
+                var label = (c + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var p = viewport.WorldToScreen(new Point2((c + 0.5) * columnWidth, rowHeight * 0.3));
+                canvas.DrawText(label, (float)p.X, (float)p.Y, font, textPaint);
+            }
+
+            for (var r = 0; r < template.ZoneRows; r++)
+            {
+                var label = ((char)('A' + r)).ToString();
+                var p = viewport.WorldToScreen(new Point2(columnWidth * 0.3, template.HeightMm - (r + 0.5) * rowHeight));
+                canvas.DrawText(label, (float)p.X, (float)p.Y, font, textPaint);
+            }
         }
 
-        for (var r = 0; r < template.ZoneRows; r++)
-        {
-            var label = ((char)('A' + r)).ToString();
-            var p = viewport.WorldToScreen(new Point2(columnWidth * 0.3, template.HeightMm - (r + 0.5) * rowHeight));
-            canvas.DrawText(label, (float)p.X, (float)p.Y, font, textPaint);
-        }
-
-        DrawTitleBlock(canvas, viewport, template, sheet, font, textPaint, gridPaint);
+        DrawTitleBlock(canvas, viewport, template, sheet, font, textPaint, gridPaint, showText);
     }
 
-    private static void DrawTitleBlock(SKCanvas canvas, Viewport viewport, SheetTemplate template, Sheet sheet, SKFont font, SKPaint textPaint, SKPaint linePaint)
+    private static void DrawTitleBlock(SKCanvas canvas, Viewport viewport, SheetTemplate template, Sheet sheet, SKFont font, SKPaint textPaint, SKPaint linePaint, bool showText)
     {
         var fields = template.TitleBlockFields.Where(f => sheet.TitleBlock.ContainsKey(f)).ToList();
         if (fields.Count == 0)
@@ -85,6 +89,10 @@ public static class Renderer
         var left = template.WidthMm - width;
 
         canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(new Point2(left, 0)), viewport.WorldToScreen(new Point2(template.WidthMm, height))), linePaint);
+        if (!showText)
+        {
+            return;
+        }
 
         for (var i = 0; i < fields.Count; i++)
         {
@@ -397,7 +405,11 @@ public static class Renderer
                 DrawSymbol(canvas, viewport, symbolRef, options, paints);
                 break;
             case PinMarkerRenderItem pin:
-                canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), options.PinMarkerRadius, paints.Fill);
+                if (viewport.Zoom >= options.MinPinMarkerZoom)
+                {
+                    canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), options.PinMarkerRadius, paints.Fill);
+                }
+
                 break;
             default:
                 throw new NotSupportedException($"Unknown render item type: {item.GetType()}");
@@ -594,7 +606,7 @@ public static class Renderer
 
         public SKPaint Text { get; } = new() { Color = options.Style.Text, IsAntialias = true };
 
-        public SKFont Font { get; } = new();
+        public SKFont Font { get; } = new(DrawingFonts.Regular);
 
         public SKPath Path { get; } = new();
 

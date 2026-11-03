@@ -64,5 +64,5 @@ Paper dark grey #1E1E1E, outside #121212, contents as in VS-01 dark column; prin
 See WS-03.
 
 ### VS-10 Level-of-detail thresholds
-Texts hidden below 4 px height; symbol details below a 6 px body → outline only; grips hidden below 3 px
-segment length; wire numbers hidden below 3 px.
+Texts hidden below 4 px height; symbol details below a 6 px body → outline only; pin markers hidden below
+1 px/mm; grips hidden below 3 px segment length; wire numbers hidden below 3 px. Print applies none of these.

@@ -52,7 +52,7 @@ A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.m
 
 | Step | Items | Check | Result | Notes |
 |---|---|---|---|---|
-| U3.1 | VS-01…VS-10 | Sample sheet in light and dark; Vietnamese text renders; lines crisp 25–800 %; text sizes | ☐ | |
+| U3.1 | VS-01…VS-10 | Sample sheet in light and dark; Vietnamese text renders; lines crisp 25–800 %; text sizes | ☐ | Built 2026-11-03, waiting for the owner. Grips (VS-05) and wire numbers (VS-10) come with U3.4; monospace font not embedded |
 | U3.1 | CV-01…CV-11, CV-13, CV-14, TB-14 | Zoom at cursor; fit commands; four pan methods; grid never fog; snap priority, Alt = free; cursors; coordinates; LOD; hover; tooltips; paper shading; view per page | ☐ | |
 | U3.2 | SY-01…SY-05 | Drawing standard approved; pins visible and easy to hit; thin contacts clickable; upright texts in 8 orientations | ☐ | |
 | U3.2 | SY-06…SY-11 | Symbol sheets per family approved (power, switching, loads, connection, electronics) | ☐ | |

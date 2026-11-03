@@ -13,8 +13,9 @@ public sealed record RenderOptions
     /// <summary>The screen, dark theme.</summary>
     public static RenderOptions Dark { get; } = new() { Style = DrawingStyle.Dark };
 
-    /// <summary>Paper: true line widths, however thin, in the light style.</summary>
-    public static RenderOptions Print { get; } = new() { MinStrokePixels = 0f };
+    /// <summary>Paper: true line widths, however thin, in the light style, and every detail: a page can be enlarged, so
+    /// nothing is left out for its size.</summary>
+    public static RenderOptions Print { get; } = new() { MinStrokePixels = 0f, MinTextPixelHeight = 0f, MinSymbolDetailPixelHeight = 0f, MinPinMarkerZoom = 0 };
 
     public DrawingStyle Style { get; init; } = DrawingStyle.Light;
 
@@ -31,4 +32,7 @@ public sealed record RenderOptions
     public float MinSymbolDetailPixelHeight { get; init; } = 6f;
 
     public float PinMarkerRadius { get; init; } = 1.5f;
+
+    /// <summary>Below this zoom (px per mm) pin markers are not drawn: at the usual 5 mm spacing they would crowd each other (CV-08).</summary>
+    public double MinPinMarkerZoom { get; init; } = 1;
 }
