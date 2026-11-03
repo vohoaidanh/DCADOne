@@ -35,6 +35,9 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
     /// <summary>The device pin the in-progress wire starts on, or null when idle.</summary>
     public PinRef? StartPin => _startPin;
 
+    /// <summary>The last clicked point the segment being drawn runs from, or null when idle.</summary>
+    public Point2? SegmentStart => _startAnchor is null ? null : LastPoint;
+
     /// <summary>
     /// ORTHO (F8): a clicked vertex is pulled onto the same row or column as the previous point.
     /// Independently of this, every segment is routed orthogonally (docs/07-ui-ux.md section 5): a

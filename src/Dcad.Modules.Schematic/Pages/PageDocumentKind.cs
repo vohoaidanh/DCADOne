@@ -64,6 +64,14 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
     public static string CursorText(Dcad.Core.Point2 world) =>
         string.Create(CultureInfo.InvariantCulture, $"X {Shown(world.X):0.0} Y {Shown(world.Y):0.0} mm");
 
+    /// <summary>How far a move goes, for the status bar's cursor field (CV-07).</summary>
+    public static string DeltaText(Dcad.Core.Point2 delta) =>
+        string.Create(CultureInfo.InvariantCulture, $"ΔX {Shown(delta.X):0.0} ΔY {Shown(delta.Y):0.0}");
+
+    /// <summary>The status bar's zoom field: 100 % is real size on screen.</summary>
+    public static string ZoomText(double zoom) =>
+        string.Create(CultureInfo.InvariantCulture, $"{zoom / Dcad.Canvas.Viewport.FullSizeZoom * 100:0} %");
+
     // Rounded first, and + 0.0 turns -0.0 into 0.0: a position just left of the origin reads 0.0, not -0.0.
     private static double Shown(double millimetres) => Math.Round(millimetres, 1) + 0.0;
 

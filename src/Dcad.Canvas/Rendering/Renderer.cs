@@ -271,11 +271,16 @@ public static class Renderer
     }
 
     /// <summary>The interaction layer from a snapshot taken on the UI thread for the render thread.</summary>
-    public static void DrawInteraction(SKCanvas canvas, Viewport viewport, InteractionFrame frame, RenderOptions? options = null)
+    public static void DrawInteraction(SKCanvas canvas, Viewport viewport, InteractionFrame frame, RenderOptions? options = null, Scene? scene = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(frame);
         var style = (options ?? RenderOptions.Default).Style;
+        if (frame.Hover is { } hover && scene is not null)
+        {
+            DrawHover(canvas, viewport, scene, hover, options ?? RenderOptions.Default);
+        }
+
         if (frame.ToolPreview is { Count: > 0 } preview)
         {
             if (frame.ToolPreviewIsBox && preview.Count == 2)
@@ -321,6 +326,28 @@ public static class Renderer
                     break;
             }
         }
+    }
+
+    /// <summary>The item under the pointer (CV-10): a light outline, which never changes the selection.</summary>
+    private static void DrawHover(SKCanvas canvas, Viewport viewport, Scene scene, RenderOwner hover, RenderOptions options)
+    {
+        var style = options.Style;
+        using var paints = new BasePaints(options, viewport);
+        using var halo = HoverPaint(style.SymbolWidthMm);
+        using var wireHalo = HoverPaint(style.WireWidthMm);
+        using var box = new SKPaint { Color = style.Hover, StrokeWidth = options.MinStrokePixels + 0.5f, IsStroke = true, IsAntialias = true };
+        foreach (var item in scene.ItemsOf(hover))
+        {
+            DrawHighlight(canvas, viewport, item, options, paints, halo, wireHalo, box);
+        }
+
+        SKPaint HoverPaint(double lineWidthMm) => new()
+        {
+            Color = style.Hover,
+            StrokeWidth = (float)Math.Max((lineWidthMm + style.HoverHaloMm) * viewport.Zoom, options.MinStrokePixels + style.MinHaloPixels),
+            IsStroke = true,
+            IsAntialias = true,
+        };
     }
 
     /// <summary>Dragged to the right: a window, solid and blue; to the left: a crossing, dashed and green (VS-06).</summary>

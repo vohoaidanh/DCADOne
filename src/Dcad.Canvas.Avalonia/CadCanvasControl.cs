@@ -27,6 +27,7 @@ namespace Dcad.Canvas.Avalonia;
 [SuppressMessage("Design", "CA1001", Justification = "An Avalonia control is never disposed; the cache is released when the control leaves the visual tree (OnDetachedFromVisualTree).")]
 public sealed class CadCanvasControl : Control
 {
+    private static readonly Lazy<Cursor> HandCursor = new(() => new Cursor(StandardCursorType.Hand)); // Space repeats: one cursor, not one per key
     private const double WheelZoomStep = 1.2; // CV-01
     private const double WheelPanPixels = 60;
     private const double ArrowPanFraction = 0.1;
@@ -51,6 +52,9 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<double?> GridStepMmProperty =
         AvaloniaProperty.Register<CadCanvasControl, double?>(nameof(GridStepMm));
 
+    public static readonly StyledProperty<Cursor?> ToolCursorProperty =
+        AvaloniaProperty.Register<CadCanvasControl, Cursor?>(nameof(ToolCursor));
+
     public static readonly StyledProperty<bool> SmoothZoomProperty =
         AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(SmoothZoom));
 
@@ -72,6 +76,7 @@ public sealed class CadCanvasControl : Control
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
         InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
         ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
+        ToolCursorProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.ShowCursor());
     }
 
     public CadCanvasControl()
@@ -117,6 +122,13 @@ public sealed class CadCanvasControl : Control
     {
         get => GetValue(GridStepMmProperty);
         set => SetValue(GridStepMmProperty, value);
+    }
+
+    /// <summary>The cursor of the running tool (CV-06), shown whenever the canvas is not panning.</summary>
+    public Cursor? ToolCursor
+    {
+        get => GetValue(ToolCursorProperty);
+        set => SetValue(ToolCursorProperty, value);
     }
 
     /// <summary>The wheel eases to the new zoom over 120 ms instead of jumping there (CV-01).</summary>
@@ -174,7 +186,7 @@ public sealed class CadCanvasControl : Control
             _panning = true;
             _panScreenStart = point.Position;
             _panViewportStart = Viewport;
-            Cursor = new Cursor(StandardCursorType.Hand);
+            ShowCursor();
             e.Pointer.Capture(this);
             e.Handled = true;
             return;
@@ -204,7 +216,7 @@ public sealed class CadCanvasControl : Control
         if (_panning)
         {
             _panning = false;
-            Cursor = Cursor.Default;
+            ShowCursor();
             e.Pointer.Capture(null);
             e.Handled = true;
             return;
@@ -221,7 +233,7 @@ public sealed class CadCanvasControl : Control
         if (_panning)
         {
             _panning = false;
-            Cursor = Cursor.Default;
+            ShowCursor();
         }
     }
 
@@ -246,6 +258,7 @@ public sealed class CadCanvasControl : Control
                 break;
             case Key.Space when e.KeyModifiers == KeyModifiers.None:
                 _spaceHeld = true;
+                ShowCursor();
                 e.Handled = true;
                 break;
             case Key.Left or Key.Right or Key.Up or Key.Down when e.KeyModifiers == KeyModifiers.None && InteractionState is not { Selected.Count: > 0 }:
@@ -261,6 +274,7 @@ public sealed class CadCanvasControl : Control
         if (e.Key == Key.Space)
         {
             _spaceHeld = false;
+            ShowCursor();
         }
     }
 
@@ -268,7 +282,10 @@ public sealed class CadCanvasControl : Control
     {
         base.OnLostFocus(e);
         _spaceHeld = false; // its release goes to whatever has the focus now
+        ShowCursor();
     }
+
+    private void ShowCursor() => Cursor = _panning || _spaceHeld ? HandCursor.Value : ToolCursor ?? Cursor.Default;
 
     private void PanByArrow(Key key)
     {

@@ -95,6 +95,10 @@ internal static class ShellTestExtensions
         public void ShowGridStatus(double stepMm)
         {
         }
+
+        public void ShowZoomStatus(string? text)
+        {
+        }
     }
 
     private static IEnumerable<IDockable> Dockables(IDockable dockable)

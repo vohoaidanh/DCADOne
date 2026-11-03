@@ -25,6 +25,7 @@ public sealed class SchematicPages
     private readonly IUiHost _host;
     private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
     private readonly Dictionary<SheetId, string> _closedViews = [];
+    private double? _shownZoom;
     private SheetEditorViewModel? _active;
     private DocumentStore? _store; // the project the editors and the pending wire belong to
 
@@ -111,6 +112,7 @@ public sealed class SchematicPages
         var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection);
         ApplyModes(editor, _host.DrawingModes);
         editor.GridStepChanged += (_, _) => OnActiveGridChanged(editor);
+        editor.State.Changed += () => OnPageViewChanged(editor);
         editor.Message += (_, message) => _host.Report(message.Text, message.Severity);
         editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
         {
@@ -262,7 +264,28 @@ public sealed class SchematicPages
             _host.SetGridStatus(now.GridStepMm);
         }
 
+        ShowZoom();
+
         ActivePageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnPageViewChanged(SheetEditorViewModel editor)
+    {
+        if (ReferenceEquals(Active, editor))
+        {
+            ShowZoom();
+        }
+    }
+
+    /// <summary>Told only when it changes: this follows every state change of the page, down to each pointer move.</summary>
+    private void ShowZoom()
+    {
+        var zoom = Active?.State.Viewport.Zoom;
+        if (zoom != _shownZoom)
+        {
+            _shownZoom = zoom;
+            _host.SetZoomStatus(zoom is { } shown ? PageDocumentKind.ZoomText(shown) : null);
+        }
     }
 
     private void OnActiveGridChanged(SheetEditorViewModel editor)

@@ -34,6 +34,11 @@ public interface IUiHost
     {
     }
 
+    /// <summary>The status bar's zoom field (SH-13), formatted by whoever knows it; null when no page is active.</summary>
+    void SetZoomStatus(string? text)
+    {
+    }
+
     /// <summary>The status bar's grid field (SH-13): the step of the active page's grid.</summary>
     void SetGridStatus(double stepMm)
     {

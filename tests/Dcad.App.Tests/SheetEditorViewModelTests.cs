@@ -861,4 +861,251 @@ public sealed class SheetEditorViewModelTests
         s.Editor.ShowGrid = true;
         Assert.Equal(2.5, s.Editor.ShownGridStepMm);
     }
+
+    [Fact]
+    public void TheCursor_FollowsTheTool()
+    {
+        var s = NewSetup();
+        Assert.Equal(PageCursor.Select, s.Editor.CursorKind);
+
+        s.Editor.UseWire();
+        Assert.Equal(PageCursor.Wire, s.Editor.CursorKind);
+
+        s.Editor.UseMove();
+        Assert.Equal(PageCursor.Move, s.Editor.CursorKind);
+
+        s.Editor.UsePlaceDevice(s.Lamp1);
+        Assert.Equal(PageCursor.Place, s.Editor.CursorKind);
+    }
+
+    [Fact]
+    public void TheHover_FollowsThePointer_AndNeverChangesTheSelection()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        Assert.Empty(s.Editor.State.Selected);
+
+        s.Editor.PointerMove(new Point2(50, 100));
+        Assert.Equal(RenderOwnerKind.SymbolInstance, s.Editor.State.Hover?.Kind);
+        Assert.Empty(s.Editor.State.Selected);
+
+        s.Editor.PointerMove(new Point2(300, 250));
+        Assert.Null(s.Editor.State.Hover);
+    }
+
+    [Fact]
+    public void TheStatus_IsTheSnappedPosition_AndWhileDrawingTheLengthOfTheLeg()
+    {
+        var s = NewSetup();
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: true, ortho: false);
+        s.Editor.PointerMove(new Point2(300.4, 200.4));
+        Assert.Equal("X 300.0 Y 200.0 mm", s.Editor.CursorStatus(new Point2(300.4, 200.4)));
+
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        var pin = PinPosition(s.Editor, s.Lamp1, "1");
+        s.Editor.UseWire();
+        s.Editor.PointerDown(pin);
+        s.Editor.PointerMove(new Point2(pin.X, pin.Y + 40));
+
+        Assert.Contains(" L ", s.Editor.CursorStatus(new Point2(pin.X, pin.Y + 40)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheStatus_ShowsHowFarAMoveHasGone()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+
+        s.Editor.UseMove();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerMove(new Point2(70, 100));
+
+        Assert.Contains("ΔX 20.0 ΔY 0.0", s.Editor.CursorStatus(new Point2(70, 100)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheTooltip_NamesThePin_TheSymbol_AndNothingOnEmptyPaper()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        s.Editor.UseSelect();
+
+        var pin = PinPosition(s.Editor, s.Lamp1, "1");
+        s.Editor.PointerMove(pin);
+        var pinTip = s.Editor.TooltipAt(pin);
+        Assert.StartsWith("E1.X1.1 — ", pinTip, StringComparison.Ordinal);
+        Assert.EndsWith("1", pinTip, StringComparison.Ordinal); // wire 1
+
+        s.Editor.PointerMove(new Point2(50, 100));
+        Assert.StartsWith("E1 · ", s.Editor.TooltipAt(new Point2(50, 100)), StringComparison.Ordinal);
+
+        s.Editor.PointerMove(new Point2(300, 250));
+        Assert.Null(s.Editor.TooltipAt(new Point2(300, 250)));
+    }
+
+    [Fact]
+    public void TheTooltipOfAWire_SaysWhereItRuns()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseWire();
+        var a = PinPosition(s.Editor, s.Lamp1, "1");
+        s.Editor.PointerDown(a);
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        var points = s.Editor.Scene.Items.OfType<WireRenderItem>().Single().Points;
+        var mid = new Point2((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
+        s.Editor.UseSelect();
+
+        s.Editor.PointerMove(mid);
+        var tip = s.Editor.TooltipAt(mid);
+
+        Assert.Contains("E1.X1.1 → E2.X1.1", tip, StringComparison.Ordinal);
+        Assert.Contains("mm²", tip, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheEmptyPaperInsideARoutedWiresBounds_IsNotTheWire()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(200, 200));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        var points = s.Editor.Scene.Items.OfType<WireRenderItem>().Single().Points;
+        Assert.True(points.Count > 2); // routed with a corner: its bounds are a big rectangle
+        var inside = new Point2((points[0].X + points[^1].X) / 2, (points[0].Y + points[^1].Y) / 2);
+        s.Editor.UseSelect();
+
+        s.Editor.PointerMove(inside);
+        Assert.Null(s.Editor.State.Hover);
+        Assert.Null(s.Editor.TooltipAt(inside));
+
+        var onTheWire = new Point2((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
+        s.Editor.PointerMove(onTheWire);
+        Assert.Equal(RenderOwnerKind.Wire, s.Editor.State.Hover?.Kind);
+    }
+
+    [Fact]
+    public void TheMoveStatus_IsTheMoveARelease_WouldMake()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: false, ortho: true);
+
+        s.Editor.UseMove();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerMove(new Point2(70.4, 103.1)); // on the grid 70, 102.5, and ORTHO keeps only the longer axis
+
+        Assert.Contains("ΔX 20.0 ΔY 0.0", s.Editor.CursorStatus(new Point2(70.4, 103.1)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheMoveStatus_NeverReadsMinusZero()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+        s.Editor.ApplyModes(snapToGrid: false, snapToObjects: false, ortho: false);
+
+        s.Editor.UseMove();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerMove(new Point2(49.98, 99.97));
+
+        Assert.Contains("ΔX 0.0 ΔY 0.0", s.Editor.CursorStatus(new Point2(49.98, 99.97)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheMoveStatus_EndsWithTheMove()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerUp(new Point2(50, 100));
+
+        s.Editor.UseMove();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerMove(new Point2(70, 100));
+        s.Editor.PointerUp(new Point2(70, 100));
+
+        Assert.DoesNotContain("Δ", s.Editor.CursorStatus(new Point2(70, 100)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheWireStatus_IsTheWholeSegment_NotItsLastLeg()
+    {
+        var s = NewSetup();
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: true, ortho: false);
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        var pin = PinPosition(s.Editor, s.Lamp1, "1");
+        s.Editor.UseWire();
+        s.Editor.PointerDown(pin);
+
+        // 100 mm along and 2.5 mm down: a corner, and two legs.
+        var cursor = new Point2(pin.X + 100, pin.Y + 2.5);
+        s.Editor.PointerMove(cursor);
+
+        Assert.Contains("L 102.5 mm", s.Editor.CursorStatus(cursor), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ThePinTooltip_DoesNotNeedTheSnap()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        var pin = PinPosition(s.Editor, s.Lamp1, "1");
+
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: false, ortho: false);
+        s.Editor.PointerMove(pin);
+        Assert.StartsWith("E1.X1.1 — ", s.Editor.TooltipAt(pin), StringComparison.Ordinal);
+        Assert.Equal(new LocalPinRef("X1", "1"), s.Editor.PinAt(pin)?.Pin);
+
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: true, ortho: false);
+        s.Editor.PointerMove(pin, free: true); // Alt
+        Assert.StartsWith("E1.X1.1 — ", s.Editor.TooltipAt(pin), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ThePinTooltip_SaysTheDirectionInTheUiLanguage()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        var pin = PinPosition(s.Editor, s.Lamp1, "1");
+
+        s.Editor.PointerMove(pin);
+
+        Assert.Contains($"({SchematicStrings.TooltipPinPassive})", s.Editor.TooltipAt(pin), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LeavingThePage_LeavesNoHoverOrSnapBehind()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        s.Editor.PointerMove(new Point2(50, 100));
+        Assert.NotNull(s.Editor.State.Hover);
+
+        s.Editor.PointerExited();
+
+        Assert.Null(s.Editor.State.Hover);
+        Assert.Null(s.Editor.State.Snap);
+    }
 }

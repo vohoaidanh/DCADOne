@@ -60,6 +60,7 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         && ReferenceEquals(o._baseLayer, _baseLayer)
         && o._options.Equals(_options)
         && o._interaction.ToolPreviewIsBox == _interaction.ToolPreviewIsBox
+        && o._interaction.Hover == _interaction.Hover
         && ReferenceEquals(o._interaction.Selected, _interaction.Selected)
         && o._interaction.Snap == _interaction.Snap
         && SamePreview(o._interaction.ToolPreview, _interaction.ToolPreview);
@@ -83,7 +84,7 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         }
 
         _baseLayer.Draw(canvas, _viewport, _scene, _template, _sheet, _interaction.Selected, _options);
-        Renderer.DrawInteraction(canvas, _viewport, _interaction, _options);
+        Renderer.DrawInteraction(canvas, _viewport, _interaction, _options, _scene);
         canvas.Restore();
     }
 

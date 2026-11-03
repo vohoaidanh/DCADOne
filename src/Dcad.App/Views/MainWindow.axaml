@@ -364,6 +364,9 @@
     <Border Grid.Row="4" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,1,0,0">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Border Classes="sfield" IsVisible="{Binding ZoomStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding ZoomStatus}" />
+          </Border>
           <!-- SH-13: orange with issues, grey with none, striped when the document changed since the run; click = DRC tab. -->
           <Border Classes="sfield drc" Classes.stale="{Binding Drc.IsStale}" Padding="0">
             <Button Classes="flat slit drc" Classes.issues="{Binding Drc.HasIssues}" Content="{Binding Drc.BadgeText}"

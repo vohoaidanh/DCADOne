@@ -120,6 +120,6 @@ public sealed class InteractionState
             _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
         }
 
-        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox);
+        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover);
     }
 }

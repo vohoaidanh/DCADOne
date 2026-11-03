@@ -36,6 +36,9 @@ public interface IShellViews
 
     /// <summary>The status bar's grid field (SH-13).</summary>
     void ShowGridStatus(double stepMm);
+
+    /// <summary>The status bar's zoom field (SH-13); null clears it.</summary>
+    void ShowZoomStatus(string? text);
 }
 
 /// <summary>
@@ -151,6 +154,8 @@ public sealed class UiHost : IUiHost, IUiSelection
     public void SetSnapStatus(string? text) => _shell.ShowSnapStatus(text);
 
     public void SetGridStatus(double stepMm) => _shell.ShowGridStatus(stepMm);
+
+    public void SetZoomStatus(string? text) => _shell.ShowZoomStatus(text);
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
 

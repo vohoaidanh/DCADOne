@@ -142,6 +142,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private bool _isGridVisible = true;
 
+    /// <summary>The active page's zoom (SH-13); null when no page is active.</summary>
+    [ObservableProperty]
+    private string? _zoomStatus;
+
     /// <summary>What the pointer snaps to (SC-STAT-02).</summary>
     [ObservableProperty]
     private string? _snapStatus;
@@ -429,6 +433,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     void IShellViews.ShowCursorStatus(string? text) => CursorStatus = text;
 
     void IShellViews.ShowSnapStatus(string? text) => SnapStatus = text;
+
+    void IShellViews.ShowZoomStatus(string? text) => ZoomStatus = text;
 
     void IShellViews.ShowGridStatus(double stepMm) => GridStatus = GridStatusText(stepMm);
 

@@ -85,6 +85,20 @@ public static class SchematicStrings
 
     public static string ContextFit => Get(nameof(ContextFit));
 
+    public static string TooltipWire => Get(nameof(TooltipWire));
+
+    public static string TooltipWires => Get(nameof(TooltipWires));
+
+    public static string TooltipNoWires => Get(nameof(TooltipNoWires));
+
+    public static string TooltipPinPassive => Get(nameof(TooltipPinPassive));
+
+    public static string TooltipPinIn => Get(nameof(TooltipPinIn));
+
+    public static string TooltipPinOut => Get(nameof(TooltipPinOut));
+
+    public static string TooltipPinBidir => Get(nameof(TooltipPinBidir));
+
     public static string SnapPin => Get(nameof(SnapPin));
 
     public static string SnapWireEnd => Get(nameof(SnapWireEnd));

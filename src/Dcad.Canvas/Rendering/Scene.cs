@@ -7,10 +7,13 @@ namespace Dcad.Canvas.Rendering;
 /// <summary>Render items of one sheet plus a spatial index over their bounds. See docs/03-architecture.md section 4.</summary>
 public sealed class Scene
 {
+    private readonly Lazy<ILookup<RenderOwner, RenderItem>> _byOwner;
+
     public Scene(IReadOnlyList<RenderItem> items)
     {
         ArgumentNullException.ThrowIfNull(items);
         Items = items;
+        _byOwner = new Lazy<ILookup<RenderOwner, RenderItem>>(() => items.ToLookup(item => item.Owner));
         Index = new SpatialIndex<RenderItem>();
         foreach (var item in items)
         {
@@ -19,6 +22,9 @@ public sealed class Scene
     }
 
     public IReadOnlyList<RenderItem> Items { get; }
+
+    /// <summary>What an owner draws: the hover highlight asks on every pointer move, so it must not walk the scene.</summary>
+    public IEnumerable<RenderItem> ItemsOf(RenderOwner owner) => _byOwner.Value[owner];
 
     public SpatialIndex<RenderItem> Index { get; }
 }

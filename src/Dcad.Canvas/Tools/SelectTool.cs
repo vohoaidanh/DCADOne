@@ -15,6 +15,7 @@ public sealed class SelectTool : ITool
 {
     private const double ClickToleranceMm = 0.01;
     private const double HitTestRadiusMm = 0.5;
+    private const double HitTestRadiusPixels = 4;
 
     private Point2? _start;
 
@@ -49,7 +50,7 @@ public sealed class SelectTool : ITool
 
         if (Math.Abs(worldPoint.X - start.X) < ClickToleranceMm && Math.Abs(worldPoint.Y - start.Y) < ClickToleranceMm)
         {
-            var hit = HitTest(context.Scene, start);
+            var hit = HitTest(context.Scene, start, context.State.Viewport.Zoom);
             context.State.ReplaceSelection(hit is { } item ? [item.Owner] : []);
             return;
         }
@@ -99,16 +100,21 @@ public sealed class SelectTool : ITool
     }
 
     /// <summary>The item a click at <paramref name="point"/> picks: the smallest-bounds item within the 0.5 mm pick
-    /// radius, or null.</summary>
-    public static RenderItem? HitTest(Scene scene, Point2 point)
+    /// radius, or null. A wire must be near its own line: the bounds of one with a corner are mostly empty paper.</summary>
+    /// <param name="scene">What is drawn.</param>
+    /// <param name="point">Where the pointer is.</param>
+    /// <param name="zoom">The view's zoom: the reach is at least <see cref="HitTestRadiusPixels"/> on screen, or a wire takes a
+    /// 1 px aim when the whole page is in view.</param>
+    public static RenderItem? HitTest(Scene scene, Point2 point, double zoom)
     {
         ArgumentNullException.ThrowIfNull(scene);
-        var probe = new Rect2(point.X - HitTestRadiusMm, point.Y - HitTestRadiusMm, point.X + HitTestRadiusMm, point.Y + HitTestRadiusMm);
+        var radius = Math.Max(HitTestRadiusMm, HitTestRadiusPixels / zoom);
+        var probe = new Rect2(point.X - radius, point.Y - radius, point.X + radius, point.Y + radius);
         RenderItem? best = null;
         var bestArea = double.PositiveInfinity;
         foreach (var item in scene.Index.Query(probe))
         {
-            if (!item.Bounds.Intersects(probe))
+            if (!item.Bounds.Intersects(probe) || (item is WireRenderItem wire && !IsNearLine(wire, point, radius)))
             {
                 continue;
             }
@@ -122,5 +128,21 @@ public sealed class SelectTool : ITool
         }
 
         return best;
+    }
+
+    private static bool IsNearLine(WireRenderItem wire, Point2 point, double radius)
+    {
+        for (var i = 0; i < wire.Points.Count - 1; i++)
+        {
+            var onSegment = WireHitTest.ClosestPointOnSegment(point, wire.Points[i], wire.Points[i + 1]);
+            var dx = point.X - onSegment.X;
+            var dy = point.Y - onSegment.Y;
+            if (dx * dx + dy * dy <= radius * radius)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

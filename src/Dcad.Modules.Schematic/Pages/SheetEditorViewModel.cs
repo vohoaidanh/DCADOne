@@ -174,8 +174,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         UseSelect();
     }
 
-    /// <summary>The pointer left the canvas: no snap marker or hover should linger.</summary>
-    public void PointerExited() => State.Snap = null;
+    /// <summary>The pointer left the canvas, or the page moved under it: no snap marker or hover should linger.</summary>
+    public void PointerExited()
+    {
+        State.Snap = null;
+        State.Hover = null;
+    }
 
     /// <summary>ROTATE: the selected symbols turn 90° counter-clockwise around their insertion points.</summary>
     public bool RotateSelection() => RunOnSelectedSymbols(symbols => new RotateSymbols(SheetId, symbols, Rotation.R90));
@@ -336,7 +340,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>Whether the item a click at <paramref name="worldPoint"/> would pick (the select tool's own hit test) is
     /// already selected - a right-click there keeps the selection (docs/ui SH-28).</summary>
     public bool IsSelectedAt(Point2 worldPoint) =>
-        SelectTool.HitTest(Scene, worldPoint) is { } hit && State.Selected.Contains(hit.Owner);
+        SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom) is { } hit && State.Selected.Contains(hit.Owner);
 
     /// <summary>The canvas now knows its size: a page that has no view yet opens fit to the page (CV-02).</summary>
     public void CanvasSized()
@@ -463,6 +467,72 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public double? ShownGridStepMm => ShowGrid ? GridStepMm : null;
 
     public event EventHandler? GridStepChanged;
+
+    /// <summary>The cursor the running tool shows (CV-06).</summary>
+    public PageCursor CursorKind => _activeTool switch
+    {
+        SelectTool => PageCursor.Select,
+        MoveTool => PageCursor.Move,
+        WireTool or ContinueOffSheetWireTool => PageCursor.Wire,
+        _ => PageCursor.Place,
+    };
+
+    /// <summary>The status bar's cursor field (CV-07): the snapped position; during a move also how far a release would
+    /// move it, while drawing a wire the length of the segment since the last click (both of its legs).</summary>
+    public string CursorStatus(Point2 worldPoint)
+    {
+        var at = State.Snap?.WorldPoint ?? worldPoint;
+        var position = PageDocumentKind.CursorText(at);
+        if (_activeTool is MoveTool move)
+        {
+            return move.DeltaTo(at) is { } delta ? $"{position}  {PageDocumentKind.DeltaText(delta)}" : position;
+        }
+
+        if (State.ToolPreview is not { Count: >= 2 } preview)
+        {
+            return position;
+        }
+
+        Point2? from = _activeTool switch
+        {
+            WireTool wire => wire.SegmentStart,
+            ContinueOffSheetWireTool => preview[0],
+            _ => null,
+        };
+        if (from is not { } start)
+        {
+            return position;
+        }
+
+        var length = Math.Abs(preview[^1].X - start.X) + Math.Abs(preview[^1].Y - start.Y); // routed: only horizontal and vertical legs
+        return string.Create(CultureInfo.InvariantCulture, $"{position}  L {length:0.0} mm");
+    }
+
+    /// <summary>The pin under the pointer, by the rule a click uses; SNAP off or Alt held does not hide it (SY-03, CV-11).</summary>
+    public PinHit? PinAt(Point2 worldPoint) => PinHitTest.Nearest(NewContext(), worldPoint);
+
+    /// <summary>What a tooltip says about the thing under the pointer (CV-11); null over empty paper.</summary>
+    public string? TooltipAt(Point2 worldPoint)
+    {
+        var document = _store.Current;
+        if (Sheet is not { } sheet)
+        {
+            return null;
+        }
+
+        if (PinAt(worldPoint) is { } pin)
+        {
+            return PageTooltip.OfPin(document, _store.Context, pin.DevicePin.Device, pin.Pin);
+        }
+
+        return SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner switch
+        {
+            { Kind: RenderOwnerKind.SymbolInstance } symbol => PageTooltip.OfSymbol(document, _store.Context, sheet, new SymbolInstanceId(symbol.Id)),
+            { Kind: RenderOwnerKind.Wire } wire => PageTooltip.OfWire(document, new WireId(wire.Id)),
+            { Kind: RenderOwnerKind.WireGraphic } drawing => PageTooltip.OfWireDrawing(document, sheet, Scene, new WireGraphicId(drawing.Id)),
+            _ => null,
+        };
+    }
 
     /// <summary>What the pointer snaps to, for the status bar (SC-STAT-02); null when nothing.</summary>
     public string? SnapText => State.Snap switch
@@ -671,6 +741,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         _lastPointer = worldPoint;
         State.Snap = free ? null : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
+        State.Hover = SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
         var context = NewContext();
         action(_activeTool, context);
         ApplyCommands(context);
@@ -950,4 +1021,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             State.NotifyChanged();
         }
     }
+}
+
+/// <summary>Which cursor a page shows for its running tool (docs/ui CV-06).</summary>
+public enum PageCursor
+{
+    Select,
+    Move,
+    Wire,
+    Place,
 }

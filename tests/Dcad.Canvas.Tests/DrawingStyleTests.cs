@@ -252,4 +252,34 @@ public sealed class DrawingStyleTests
         Frame(RenderOptions.Dark, DrawingStyle.Dark.Wire);
         Frame(RenderOptions.Default, DrawingStyle.Light.Wire);
     }
+
+    [Fact]
+    public void TheHoveredItem_GetsALightOutline()
+    {
+        var wire = Wire(new Point2(-4, -4), new Point2(4, 4));
+        var frame = InteractionFrame.Empty with { Hover = Owner };
+
+        using var bitmap = Draw(SKColors.White, c => Renderer.DrawInteraction(c, View(20), frame, null, wire));
+
+        var centre = bitmap.GetPixel(Size / 2, Size / 2);
+        Assert.NotEqual(SKColors.White, centre);
+        Assert.NotEqual(DrawingStyle.Light.Selection, centre); // lighter than a selection
+    }
+
+    [Fact]
+    public void AScene_FindsWhatAnOwnerDraws()
+    {
+        var wire = Wire(new Point2(0, 0), new Point2(1, 1));
+
+        Assert.Single(wire.ItemsOf(Owner));
+        Assert.Empty(wire.ItemsOf(new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid())));
+    }
+
+    [Fact]
+    public void TheSnapshot_CarriesTheHover()
+    {
+        var state = new InteractionState(View(1)) { Hover = Owner };
+
+        Assert.Equal(Owner, state.Snapshot().Hover);
+    }
 }

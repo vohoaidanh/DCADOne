@@ -36,6 +36,13 @@
   <data name="PinPickerCancel" xml:space="preserve"><value>Hủy</value></data>
   <data name="PinPickerNotDrawn" xml:space="preserve"><value>chưa vẽ</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Lặp lại {0}</value></data>
+  <data name="TooltipWire" xml:space="preserve"><value>Dây</value></data>
+  <data name="TooltipWires" xml:space="preserve"><value>dây</value></data>
+  <data name="TooltipNoWires" xml:space="preserve"><value>chưa có dây</value></data>
+  <data name="TooltipPinPassive" xml:space="preserve"><value>thụ động</value></data>
+  <data name="TooltipPinIn" xml:space="preserve"><value>vào</value></data>
+  <data name="TooltipPinOut" xml:space="preserve"><value>ra</value></data>
+  <data name="TooltipPinBidir" xml:space="preserve"><value>hai chiều</value></data>
   <data name="SnapPin" xml:space="preserve"><value>chân</value></data>
   <data name="SnapWireEnd" xml:space="preserve"><value>đầu dây</value></data>
   <data name="SnapOnWire" xml:space="preserve"><value>trên dây</value></data>

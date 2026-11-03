@@ -181,4 +181,18 @@ public sealed class SnapEngineTests
         Assert.Equal(SnapKind.OnSegment, far?.Kind); // no grid point on this run: the foot, not a point beyond its end
         Assert.Equal(1.5, far?.WorldPoint.X ?? 0, 9);
     }
+
+    [Theory]
+    [InlineData(0.5, 6, true)] // 3 px away with the whole page in view: within the 4 px reach
+    [InlineData(0.5, 10, false)]
+    [InlineData(10, 0.4, true)] // close up the 0.5 mm reach applies
+    [InlineData(10, 0.8, false)]
+    public void APick_ReachesAtLeast4Pixels_ButStillHasToBeNearTheLine(double zoom, double off, bool hit)
+    {
+        var wire = new WireRenderItem { Owner = AnyOwner, Bounds = new Rect2(0, 0, 100, 0), Points = ValueList.From([new Point2(0, 0), new Point2(100, 0)]) };
+
+        var found = Dcad.Canvas.Tools.SelectTool.HitTest(new Scene([wire]), new Point2(50, off), zoom);
+
+        Assert.Equal(hit, found is not null);
+    }
 }

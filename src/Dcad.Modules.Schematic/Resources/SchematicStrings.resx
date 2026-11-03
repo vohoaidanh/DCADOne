@@ -36,6 +36,13 @@
   <data name="PinPickerCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="PinPickerNotDrawn" xml:space="preserve"><value>not drawn</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Repeat {0}</value></data>
+  <data name="TooltipWire" xml:space="preserve"><value>Wire</value></data>
+  <data name="TooltipWires" xml:space="preserve"><value>wires</value></data>
+  <data name="TooltipNoWires" xml:space="preserve"><value>no wires</value></data>
+  <data name="TooltipPinPassive" xml:space="preserve"><value>passive</value></data>
+  <data name="TooltipPinIn" xml:space="preserve"><value>input</value></data>
+  <data name="TooltipPinOut" xml:space="preserve"><value>output</value></data>
+  <data name="TooltipPinBidir" xml:space="preserve"><value>bidirectional</value></data>
   <data name="SnapPin" xml:space="preserve"><value>pin</value></data>
   <data name="SnapWireEnd" xml:space="preserve"><value>end of wire</value></data>
   <data name="SnapOnWire" xml:space="preserve"><value>on wire</value></data>

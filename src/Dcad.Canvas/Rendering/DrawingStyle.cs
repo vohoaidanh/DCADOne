@@ -93,6 +93,9 @@ public sealed record DrawingStyle
     /// <summary>What a selected item's line gains (VS-01); at least <see cref="MinHaloPixels"/> on screen (VS-03).</summary>
     public double SelectionHaloMm { get; init; } = 0.3;
 
+    /// <summary>What the item under the pointer gains (VS-01).</summary>
+    public double HoverHaloMm { get; init; } = 0.2;
+
     /// <summary>The smallest selection halo, in screen pixels: an adorner stays visible when zoomed out.</summary>
     public float MinHaloPixels { get; init; } = 2f;
 

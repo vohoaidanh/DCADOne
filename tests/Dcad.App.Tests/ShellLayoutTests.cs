@@ -965,4 +965,21 @@ public sealed class ShellLayoutTests
         shell.Host.SetSnapStatus(null);
         Assert.Null(shell.SnapStatus);
     }
+
+    [AvaloniaFact]
+    public void TheZoomField_FollowsTheActivePage_AndGoesWithIt()
+    {
+        var shell = WithAProject();
+        var pages = Dcad.Modules.Schematic.Pages.SchematicPages.For(shell.Host);
+        var page = pages.Open(shell.Session.Store!.Current.Sheets.Keys.Single())!;
+
+        page.ZoomToFullSize();
+        Assert.Equal("100 %", shell.ZoomStatus);
+
+        page.ViewState = "0 0 " + (Dcad.Canvas.Viewport.FullSizeZoom * 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal("200 %", shell.ZoomStatus);
+
+        shell.OpenViewFromMenuCommand.Execute(Dcad.Modules.Schematic.Devices.DevicesDocumentKind.KindId);
+        Assert.Null(shell.ZoomStatus);
+    }
 }

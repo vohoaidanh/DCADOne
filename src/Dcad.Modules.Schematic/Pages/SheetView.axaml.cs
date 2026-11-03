@@ -2,11 +2,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Canvas;
 using Dcad.Canvas.Avalonia;
+using Dcad.Canvas.Rendering;
+using Dcad.Canvas.Tools;
+using Dcad.Core;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
@@ -22,19 +29,33 @@ public sealed partial class SheetView : UserControl
     {
         InitializeComponent();
         Canvas.CadPointerPressed += OnPressed;
+        _tooltipDelay.Tick += (_, _) => ShowTooltip();
+        DataContextChanged += (_, _) => FollowEditor();
         Canvas.CadPointerMoved += (_, e) =>
         {
-            Host?.SetCursorStatus(PageDocumentKind.CursorText(e.WorldPoint));
             Editor?.PointerMove(e.WorldPoint, IsFree(e));
-            Host?.SetSnapStatus(Editor?.SnapText);
+            ShowPointerStatus(e.WorldPoint);
+            FollowTooltip(e.WorldPoint);
         };
         Canvas.PointerExited += (_, _) => ClearPointerStatus();
         Canvas.DetachedFromVisualTree += (_, _) => ClearPointerStatus();
         Canvas.CadPointerReleased += OnReleased;
-        Canvas.CadCancelRequested += (_, _) => Editor?.Cancel();
+        Canvas.CadCancelRequested += (_, _) =>
+        {
+            Editor?.Cancel();
+            if (_pointer is { } pointer)
+            {
+                ShowPointerStatus(pointer); // a running move or wire no longer has a Δ or a length to show
+            }
+        };
         Canvas.ViewportSized += (_, _) => Editor?.CanvasSized();
         Canvas.PropertyChanged += (_, e) =>
         {
+            if (e.Property == CadCanvasControl.ViewportProperty)
+            {
+                OnViewMoved();
+            }
+
             if (e.Property == CadCanvasControl.ViewportProperty || e.Property == CadCanvasControl.TemplateProperty)
             {
                 ShowViewOnScrollBars();
@@ -47,14 +68,130 @@ public sealed partial class SheetView : UserControl
     /// <summary>The host this tab was opened by: the waiting command, the active page and the commands the menu runs.</summary>
     public IUiHost? Host { get; init; }
 
+    private static readonly Lazy<Cursor> PenCursor = new(MakePenCursor);
+
+    private readonly DispatcherTimer _tooltipDelay = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private (RenderOwner? Hover, PinHit? Pin)? _tooltipTarget;
+    private Point2? _pointer;
+    private SheetEditorViewModel? _followed;
+
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
 
     private static bool IsFree(CadPointerEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Alt);
 
+    /// <summary>The cursor and snap fields, for the pointer and the tool as they are now (CV-07).</summary>
+    private void ShowPointerStatus(Point2 pointer)
+    {
+        _pointer = pointer;
+        Host?.SetCursorStatus(Editor?.CursorStatus(pointer) ?? PageDocumentKind.CursorText(pointer));
+        Host?.SetSnapStatus(Editor?.SnapText);
+    }
+
     private void ClearPointerStatus()
     {
+        _pointer = null;
         Host?.SetCursorStatus(null);
         Host?.SetSnapStatus(null);
+        Editor?.PointerExited(); // a hidden tab gets no pointer exit: its highlight would be back with the tab
+        HideTooltip();
+        _tooltipTarget = null;
+    }
+
+    /// <summary>Panning and zooming bring no pointer move here, and what was under the pointer is no longer there: the
+    /// hover and the tooltip wait for the next move.</summary>
+    private void OnViewMoved()
+    {
+        HideTooltip();
+        _tooltipTarget = null;
+        Editor?.PointerExited();
+        Host?.SetSnapStatus(null);
+    }
+
+    /// <summary>CV-11: a moment after the pointer settles on something, say what it is; moving onto something else starts over.</summary>
+    private void FollowTooltip(Point2 pointer)
+    {
+        var target = Editor is { } editor ? (editor.State.Hover, editor.PinAt(pointer)) : ((RenderOwner?, PinHit?)?)null;
+        if (target != _tooltipTarget)
+        {
+            _tooltipTarget = target;
+            HideTooltip();
+            if (target is not (null, null) and not null)
+            {
+                _tooltipDelay.Start();
+            }
+        }
+    }
+
+    private void ShowTooltip()
+    {
+        _tooltipDelay.Stop();
+        if (_pointer is { } pointer && Editor?.TooltipAt(pointer) is { } text)
+        {
+            ToolTip.SetTip(Canvas, text);
+            ToolTip.SetIsOpen(Canvas, true);
+        }
+    }
+
+    private void HideTooltip()
+    {
+        _tooltipDelay.Stop();
+        ToolTip.SetIsOpen(Canvas, false);
+        ToolTip.SetTip(Canvas, null);
+    }
+
+    private void FollowEditor()
+    {
+        if (_followed is { } previous)
+        {
+            previous.PropertyChanged -= OnEditorChanged;
+        }
+
+        _followed = Editor;
+        if (_followed is { } editor)
+        {
+            editor.PropertyChanged += OnEditorChanged;
+        }
+
+        ShowToolCursor();
+    }
+
+    private void OnEditorChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SheetEditorViewModel.ActiveToolName))
+        {
+            ShowToolCursor();
+        }
+    }
+
+    /// <summary>CV-06: an arrow, cross arrows, a pen or a crosshair, by the running tool.</summary>
+    private void ShowToolCursor() => Canvas.ToolCursor = Editor?.CursorKind switch
+    {
+        PageCursor.Move => new Cursor(StandardCursorType.SizeAll),
+        PageCursor.Wire => PenCursor.Value,
+        PageCursor.Place => new Cursor(StandardCursorType.Cross),
+        _ => Cursor.Default,
+    };
+
+    /// <summary>There is no standard pen cursor: drawn once, its tip at the hot spot. A platform that cannot make one from
+    /// a bitmap gets the crosshair.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "A cursor is not worth failing a page for.")]
+    private static Cursor MakePenCursor()
+    {
+        try
+        {
+            var bitmap = new RenderTargetBitmap(new PixelSize(24, 24));
+            using (var context = bitmap.CreateDrawingContext())
+            {
+                var pen = StreamGeometry.Parse("M 2,22 L 4,16 L 17,3 L 21,7 L 8,20 Z");
+                context.DrawGeometry(Brushes.White, new Pen(Brushes.Black, 1.2), pen);
+            }
+
+            return new Cursor(bitmap, new PixelPoint(2, 22));
+        }
+        catch (Exception)
+        {
+            return new Cursor(StandardCursorType.Cross);
+        }
     }
 
     private void ShowViewOnScrollBars()
@@ -64,7 +201,7 @@ public sealed partial class SheetView : UserControl
             return;
         }
 
-        var page = new Dcad.Core.Rect2(0, 0, template.WidthMm, template.HeightMm);
+        var page = new Rect2(0, 0, template.WidthMm, template.HeightMm);
         Show(HorizontalBar, ViewScroll.Horizontal(Canvas.Viewport, page));
         Show(VerticalBar, ViewScroll.Vertical(Canvas.Viewport, page));
 
@@ -81,10 +218,12 @@ public sealed partial class SheetView : UserControl
 
     private void OnPressed(object? sender, CadPointerEventArgs e)
     {
+        HideTooltip();
         switch (e.ChangedButton)
         {
             case MouseButton.Left:
                 Editor?.PointerDown(e.WorldPoint, IsFree(e));
+                ShowPointerStatus(e.WorldPoint);
                 break;
             case MouseButton.Right:
                 OnRightPressed(e);
@@ -162,6 +301,7 @@ public sealed partial class SheetView : UserControl
         if (e.ChangedButton == MouseButton.Left)
         {
             Editor?.PointerUp(e.WorldPoint, IsFree(e));
+            ShowPointerStatus(e.WorldPoint); // a finished move or wire leaves no Δ or length behind
         }
     }
 }

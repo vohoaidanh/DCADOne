@@ -22,6 +22,21 @@ public sealed class MoveTool : ITool
     /// <summary>ORTHO (F8): the move is constrained to its dominant axis.</summary>
     public bool Ortho { get; set; }
 
+    /// <summary>How far the selection goes if released at <paramref name="current"/> (the snapped pointer); null when no
+    /// move is in progress.</summary>
+    public Point2? DeltaTo(Point2 current)
+    {
+        if (_start is not { } start || _movingSymbols is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var delta = new Point2(current.X - start.X, current.Y - start.Y);
+        return !Ortho ? delta
+            : Math.Abs(delta.X) >= Math.Abs(delta.Y) ? new Point2(delta.X, 0)
+            : new Point2(0, delta.Y);
+    }
+
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -47,22 +62,11 @@ public sealed class MoveTool : ITool
     {
         ArgumentNullException.ThrowIfNull(context);
         context.State.ToolPreview = null;
-        if (_start is not { } start || _movingSymbols is not { Count: > 0 } symbols)
-        {
-            _start = null;
-            _movingSymbols = null;
-            return;
-        }
-
-        var current = context.State.Snap?.WorldPoint ?? worldPoint;
-        var delta = new Point2(current.X - start.X, current.Y - start.Y);
-        if (Ortho)
-        {
-            delta = Math.Abs(delta.X) >= Math.Abs(delta.Y) ? new Point2(delta.X, 0) : new Point2(0, delta.Y);
-        }
+        var moved = DeltaTo(context.State.Snap?.WorldPoint ?? worldPoint);
+        var symbols = _movingSymbols;
         _start = null;
         _movingSymbols = null;
-        if (delta.X == 0 && delta.Y == 0)
+        if (moved is not { } delta || symbols is null || (delta.X == 0 && delta.Y == 0))
         {
             return;
         }
