@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.App.Localization;
 using Dcad.Core;
@@ -52,7 +53,9 @@ public sealed partial class PartPickerViewModel : ObservableObject
         Categories =
         [
             new CategoryOption(null, Strings.PartCategoryAll),
-            .. _all.Select(c => c.Part.Category).Distinct().Order().Select(c => new CategoryOption(c, Strings.PartCategoryName(c))),
+            .. _all.Select(c => c.Part.Category).Distinct()
+                .Select(c => new CategoryOption(c, Strings.PartCategoryName(c)))
+                .OrderBy(o => o.Label, StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false)),
         ];
         SelectedCategory = Categories[0];
     }

@@ -295,9 +295,13 @@ public static class Strings
 
     public static string PartSourceBuiltIn => Get(nameof(PartSourceBuiltIn));
 
-    /// <summary>Display name of a part category (falls back to the enum name for categories without a translation).</summary>
-    public static string PartCategoryName(PartCategory category) =>
-        Resources.GetString("PartCategory" + category, CultureInfo.CurrentUICulture) ?? category.ToString();
+    /// <summary>Display name of a part category (falls back to its value for one without a translation, such as a plugin's).</summary>
+    public static string PartCategoryName(PartCategory category)
+    {
+        var value = category.Value;
+        var key = value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..];
+        return Resources.GetString("PartCategory" + key, CultureInfo.CurrentUICulture) ?? value;
+    }
 
     /// <summary>Left column navigation tab (SH-08).</summary>
     public static string NavTabDesign => Get(nameof(NavTabDesign));

@@ -81,6 +81,7 @@ internal static class DcadJson
         options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false));
         options.Converters.Add(new RoundedDoubleConverter());
         options.Converters.Add(new PartIdConverter());
+        options.Converters.Add(new PartCategoryConverter());
         options.Converters.Add(new UtcDateTimeOffsetConverter());
         options.MakeReadOnly();
         return options;

@@ -14,21 +14,22 @@ namespace Dcad.Modules.Schematic.Devices;
 /// </summary>
 public static class DeviceTagSuggester
 {
-    public static string PrefixFor(PartCategory category) => category switch
+    private static readonly Dictionary<PartCategory, string> Prefixes = new()
     {
-        PartCategory.Ecu or PartCategory.Controller or PartCategory.FuseRelayBox => "A",
-        PartCategory.Relay => "K",
-        PartCategory.Fuse => "F",
-        PartCategory.Switch => "S",
-        PartCategory.Lamp => "E",
-        PartCategory.Motor or PartCategory.Actuator => "M",
-        PartCategory.Sensor => "B",
-        PartCategory.Battery => "G",
-        PartCategory.GroundPoint => "GP",
-        PartCategory.Splice => "SP",
-        PartCategory.InlineConnector => "X",
-        _ => "A",
+        [PartCategory.Relay] = "K",
+        [PartCategory.Fuse] = "F",
+        [PartCategory.Switch] = "S",
+        [PartCategory.Lamp] = "E",
+        [PartCategory.Motor] = "M",
+        [PartCategory.Actuator] = "M",
+        [PartCategory.Sensor] = "B",
+        [PartCategory.Battery] = "G",
+        [PartCategory.GroundPoint] = "GP",
+        [PartCategory.Splice] = "SP",
+        [PartCategory.InlineConnector] = "X",
     };
+
+    public static string PrefixFor(PartCategory category) => Prefixes.GetValueOrDefault(category, "A");
 
     public static string Suggest(PartCategory category, IEnumerable<string> existingTags)
     {

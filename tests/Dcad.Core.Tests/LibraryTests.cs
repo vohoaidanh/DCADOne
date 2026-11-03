@@ -122,6 +122,7 @@ public sealed class LibraryTests
     {
         { "empty mpn", TestParts.Lamp with { Mpn = " " }, "PART_MPN_EMPTY" },
         { "empty id", TestParts.Lamp with { Id = default }, "PART_ID_EMPTY" },
+        { "empty category", TestParts.Lamp with { Category = default }, "PART_CATEGORY_EMPTY" },
         { "duplicate port", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0], TestParts.Lamp.Ports[0]] }, "PART_PORT_DUPLICATE" },
         { "empty port id", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Id = "" }] }, "PART_PORT_ID_EMPTY" },
         { "pins on dynamic port", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { IsDynamic = true }] }, "PART_PIN_ON_DYNAMIC_PORT" },

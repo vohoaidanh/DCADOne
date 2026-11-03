@@ -17,6 +17,8 @@ namespace Dcad.IO.Project.Tests;
 /// </summary>
 internal sealed class RandomDocuments(int seed)
 {
+    private static readonly PartCategory[] Categories = [.. PartCategory.BuiltIn, PartCategory.Parse("dcad.panel/din-rail")];
+
     private static readonly string[] Words = ["K3", "Đèn pha", "x\"y", "a/b", "<&>", "tab\tnew\nline", "ü", "🚗", "1000", "z"];
 
     private readonly Random _r = new(seed);
@@ -248,7 +250,7 @@ internal sealed class RandomDocuments(int seed)
         Manufacturer = Text(),
         Mpn = Text(),
         Description = Maybe(Text) ?? string.Empty,
-        Category = Pick<PartCategory>(),
+        Category = Categories[_r.Next(Categories.Length)],
         Attributes = Strings(),
         Ports = List(3, () => new PortDef
         {

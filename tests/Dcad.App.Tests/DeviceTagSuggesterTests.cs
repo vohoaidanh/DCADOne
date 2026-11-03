@@ -11,15 +11,16 @@ namespace Dcad.App.Tests;
 public sealed class DeviceTagSuggesterTests
 {
     [Theory]
-    [InlineData(PartCategory.Relay, "K1")]
-    [InlineData(PartCategory.Lamp, "E1")]
-    [InlineData(PartCategory.Fuse, "F1")]
-    [InlineData(PartCategory.Ecu, "A1")]
-    [InlineData(PartCategory.GroundPoint, "GP1")]
-    [InlineData(PartCategory.Splice, "SP1")]
-    [InlineData(PartCategory.InlineConnector, "X1")]
-    public void Suggest_WithNoDevices_StartsAtOne(PartCategory category, string expected) =>
-        Assert.Equal(expected, DeviceTagSuggester.Suggest(category, []));
+    [InlineData("relay", "K1")]
+    [InlineData("lamp", "E1")]
+    [InlineData("fuse", "F1")]
+    [InlineData("ecu", "A1")]
+    [InlineData("groundPoint", "GP1")]
+    [InlineData("splice", "SP1")]
+    [InlineData("inlineConnector", "X1")]
+    [InlineData("dcad.panel/din-rail", "A1")]
+    public void Suggest_WithNoDevices_StartsAtOne(string category, string expected) =>
+        Assert.Equal(expected, DeviceTagSuggester.Suggest(PartCategory.Parse(category), []));
 
     [Fact]
     public void Suggest_FollowsTheHighestNumberUsedWithThatPrefix()

@@ -34,6 +34,11 @@ public static class PartValidator
             errors.Add(new("PART_MPN_EMPTY", "Manufacturer part number is empty.", subject));
         }
 
+        if (part.Category == default)
+        {
+            errors.Add(new("PART_CATEGORY_EMPTY", "Part category is empty.", subject));
+        }
+
         CheckPorts(part, subject, errors);
         CheckLinks(part, subject, errors);
         CheckSymbols(part, subject, errors);
@@ -141,32 +146,43 @@ public static class PartValidator
             return missing.Count == 0 ? Completeness.Complete : Completeness.Partial;
         }
 
-        switch (part.Category)
+        if (part.Category == PartCategory.ConnectorHousing)
         {
-            case PartCategory.ConnectorHousing:
-                if (part.Housing is null || part.Housing.Cavities.Count == 0)
-                {
-                    missing.Add("cavities");
-                    return Completeness.Stub;
-                }
+            if (part.Housing is null || part.Housing.Cavities.Count == 0)
+            {
+                missing.Add("cavities");
+                return Completeness.Stub;
+            }
 
-                foreach (var cavity in part.Housing.Cavities.Where(c => c.CompatibleTerminalIds.Count == 0))
-                {
-                    missing.Add($"terminals for cavity {cavity.Id}");
-                }
+            foreach (var cavity in part.Housing.Cavities.Where(c => c.CompatibleTerminalIds.Count == 0))
+            {
+                missing.Add($"terminals for cavity {cavity.Id}");
+            }
 
-                return missing.Count == 0 ? Completeness.Complete : Completeness.Partial;
-            case PartCategory.Terminal:
-                return Require(part.Terminal is { CsaMinMm2: > 0 } t && t.CsaMaxMm2 >= t.CsaMinMm2, "terminal CSA range", missing);
-            case PartCategory.Seal:
-                return Require(part.Seal is { WireDiaMinMm: > 0 } s && s.WireDiaMaxMm >= s.WireDiaMinMm, "seal wire diameter range", missing);
-            case PartCategory.WireType:
-                return Require(part.WireType is { CsaMm2: > 0, OuterDiaMm: > 0 }, "wire CSA and outer diameter", missing);
-            case PartCategory.Cable:
-                return Require(part.Cable is { Cores.Count: > 0 }, "cable cores", missing);
-            default:
-                return Completeness.Complete;
+            return missing.Count == 0 ? Completeness.Complete : Completeness.Partial;
         }
+
+        if (part.Category == PartCategory.Terminal)
+        {
+            return Require(part.Terminal is { CsaMinMm2: > 0 } t && t.CsaMaxMm2 >= t.CsaMinMm2, "terminal CSA range", missing);
+        }
+
+        if (part.Category == PartCategory.Seal)
+        {
+            return Require(part.Seal is { WireDiaMinMm: > 0 } s && s.WireDiaMaxMm >= s.WireDiaMinMm, "seal wire diameter range", missing);
+        }
+
+        if (part.Category == PartCategory.WireType)
+        {
+            return Require(part.WireType is { CsaMm2: > 0, OuterDiaMm: > 0 }, "wire CSA and outer diameter", missing);
+        }
+
+        if (part.Category == PartCategory.Cable)
+        {
+            return Require(part.Cable is { Cores.Count: > 0 }, "cable cores", missing);
+        }
+
+        return Completeness.Complete;
     }
 
     private static Completeness Require(bool condition, string what, List<string> missing)

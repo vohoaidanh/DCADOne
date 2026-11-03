@@ -28,6 +28,9 @@ public sealed class SchemaTests
         { "sheets/s.json", "{\"formatVersion\":1,\"id\":\"00000000-0000-7000-8000-000000000001\",\"number\":1,\"template\":\"t\",\"symbols\":[{\"id\":\"00000000-0000-7000-8000-000000000002\",\"device\":\"00000000-0000-7000-8000-000000000003\",\"position\":{\"x\":0,\"y\":0},\"rotation\":45}]}" },
         { "project.json", "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"colorTable\":[{\"code\":\"RD\",\"rgb\":\"red\"}]}" },
         { "parts/a/b.json", "{\"formatVersion\":1,\"id\":\"a/b\",\"manufacturer\":\"A\",\"mpn\":\"b\",\"category\":\"relay\",\"completeness\":\"complete\",\"revision\":1,\"ports\":[{\"id\":\"P\",\"kind\":\"blade\",\"pins\":[{\"id\":\"1\",\"function\":\"magic\"}]}]}" },
+        { "parts/a/b.json", "{\"formatVersion\":1,\"id\":\"a/b\",\"manufacturer\":\"A\",\"mpn\":\"b\",\"category\":\"relayy\",\"completeness\":\"complete\",\"revision\":1}" },
+        { "parts/a/b.json", "{\"formatVersion\":1,\"id\":\"a/b\",\"manufacturer\":\"A\",\"mpn\":\"b\",\"category\":\"Dcad/din\",\"completeness\":\"complete\",\"revision\":1}" },
+        { "parts/a/b.json", "{\"formatVersion\":1,\"id\":\"a/b\",\"manufacturer\":\"A\",\"mpn\":\"b\",\"category\":\"\",\"completeness\":\"complete\",\"revision\":1}" },
     };
 
     [Theory]

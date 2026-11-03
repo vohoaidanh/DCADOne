@@ -40,7 +40,7 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | `Manufacturer` | string | ✓ | Display name |
 | `Mpn` | string | ✓ | Manufacturer part number |
 | `Description` | string | | |
-| `Category` | enum `PartCategory` | ✓ | `Ecu, Controller, Relay, Fuse, Switch, Lamp, Motor, Sensor, Battery, Actuator, ConnectorHousing, Terminal, Seal, WireType, Cable, Splice, GroundPoint, InlineConnector, FuseRelayBox, Generic` |
+| `Category` | value `PartCategory` (string) | ✓ | Constants `Ecu, Controller, Relay, Fuse, Switch, Lamp, Motor, Sensor, Battery, Actuator, ConnectorHousing, Terminal, Seal, WireType, Cable, Splice, GroundPoint, InlineConnector, FuseRelayBox, Generic` (written in camelCase); a plugin adds a namespaced value (`dcad.panel/din-rail`) |
 | `Attributes` | map string→string | | Category-specific (rated current, voltage, power…) |
 | `Ports` | list PortDef | | Physical interfaces of the device |
 | `InternalLinks` | list InternalLink | | Electrical paths inside the part |

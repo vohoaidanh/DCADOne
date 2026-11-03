@@ -32,27 +32,34 @@
     },
     "category": {
       "type": "string",
-      "enum": [
-        "ecu",
-        "controller",
-        "relay",
-        "fuse",
-        "switch",
-        "lamp",
-        "motor",
-        "sensor",
-        "battery",
-        "actuator",
-        "connectorHousing",
-        "terminal",
-        "seal",
-        "wireType",
-        "cable",
-        "splice",
-        "groundPoint",
-        "inlineConnector",
-        "fuseRelayBox",
-        "generic"
+      "anyOf": [
+        {
+          "enum": [
+            "ecu",
+            "controller",
+            "relay",
+            "fuse",
+            "switch",
+            "lamp",
+            "motor",
+            "sensor",
+            "battery",
+            "actuator",
+            "connectorHousing",
+            "terminal",
+            "seal",
+            "wireType",
+            "cable",
+            "splice",
+            "groundPoint",
+            "inlineConnector",
+            "fuseRelayBox",
+            "generic"
+          ]
+        },
+        {
+          "pattern": "^[a-z][a-z0-9._-]*/[a-z][a-z0-9._-]*$"
+        }
       ]
     },
     "attributes": {
