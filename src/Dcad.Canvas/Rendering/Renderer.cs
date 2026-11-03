@@ -293,7 +293,12 @@ public static class Renderer
 
         if (frame.Ghost is { } inHand)
         {
-            DrawGhost(canvas, viewport, inHand, options ?? RenderOptions.Default);
+            DrawGhosts(canvas, viewport, [inHand], options ?? RenderOptions.Default);
+        }
+
+        if (frame.Moving is { } moving)
+        {
+            DrawMoving(canvas, viewport, moving, options ?? RenderOptions.Default);
         }
 
         if (frame.ToolPreview is { Count: > 0 } preview)
@@ -344,15 +349,36 @@ public static class Renderer
     }
 
     /// <summary>VS-07: the symbol in hand at 50 % in the selection colour.</summary>
-    private static void DrawGhost(SKCanvas canvas, Viewport viewport, GhostSymbol ghost, RenderOptions options)
+    private static void DrawGhosts(SKCanvas canvas, Viewport viewport, IReadOnlyList<GhostSymbol> ghosts, RenderOptions options)
     {
         using var paints = new BasePaints(options, viewport);
         paints.Text.Color = options.Style.Ghost; // its pin names and title are as much the ghost as its lines
         using var line = StrokePaint(options.Style.Ghost, options.Style.SymbolWidthMm, viewport, options);
-        var place = new Placement(ghost.Position, ghost.Rotation, ghost.Mirrored);
-        foreach (var primitive in ghost.Symbol.Graphics)
+        foreach (var ghost in ghosts)
         {
-            DrawPrimitive(canvas, viewport, place, primitive, options, paints, line);
+            var place = new Placement(ghost.Position, ghost.Rotation, ghost.Mirrored);
+            foreach (var primitive in ghost.Symbol.Graphics)
+            {
+                DrawPrimitive(canvas, viewport, place, primitive, options, paints, line);
+            }
+        }
+    }
+
+    /// <summary>SE-03: the selection where a release would put it.</summary>
+    private static void DrawMoving(SKCanvas canvas, Viewport viewport, MoveGhost moving, RenderOptions options)
+    {
+        DrawGhosts(canvas, viewport, moving.Symbols, options);
+        using var line = StrokePaint(options.Style.Ghost, options.Style.SymbolWidthMm, viewport, options);
+        using var path = new SKPath();
+        foreach (var wire in moving.Wires)
+        {
+            DrawPolyline(canvas, viewport, Placement.Identity, wire, closed: false, line, path);
+        }
+
+        foreach (var box in moving.Boxes)
+        {
+            Point2[] corners = [new(box.MinX, box.MinY), new(box.MaxX, box.MinY), new(box.MaxX, box.MaxY), new(box.MinX, box.MaxY)];
+            DrawPolyline(canvas, viewport, Placement.Identity, corners, closed: true, line, path);
         }
     }
 

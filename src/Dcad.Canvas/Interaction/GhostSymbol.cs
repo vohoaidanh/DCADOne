@@ -9,3 +9,6 @@ namespace Dcad.Canvas.Interaction;
 
 /// <summary>What the place tool holds under the pointer (SY-17, VS-07).</summary>
 public sealed record GhostSymbol(SymbolDef Symbol, Point2 Position, Rotation Rotation, bool Mirrored);
+
+/// <summary>A move before it is released (SE-03): where the symbols would land, the wires as they would run, and an outline of anything else.</summary>
+public sealed record MoveGhost(IReadOnlyList<GhostSymbol> Symbols, IReadOnlyList<IReadOnlyList<Point2>> Wires, IReadOnlyList<Rect2> Boxes);

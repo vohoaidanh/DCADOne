@@ -151,6 +151,10 @@ public sealed class CadCanvasControl : Control
     /// <summary>Raised for a non-panning pointer release, in world coordinates.</summary>
     public event EventHandler<CadPointerEventArgs>? CadPointerReleased;
 
+    /// <summary>The press is over, whether or not a release came: after <see cref="CadPointerReleased"/>, or alone when another
+    /// window took the pointer or the control left the screen.</summary>
+    public event EventHandler? CadPointerCaptureLost;
+
     /// <summary>
     /// Raised when Escape is pressed, for a host to call the active tool's <c>ITool.Cancel</c> (the
     /// control has no reference to the active tool itself). See docs/07-ui-ux.md section 4 (Esc = SELECT/cancel).
@@ -245,7 +249,10 @@ public sealed class CadCanvasControl : Control
         {
             _panning = false;
             ShowCursor();
+            return;
         }
+
+        CadPointerCaptureLost?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)

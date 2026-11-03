@@ -86,9 +86,9 @@ public sealed class SelectToolTests
         var context = NewContext(doc, sheet, scene);
         var tool = new SelectTool();
 
-        // Same region as the window test above, but dragged right-to-left: crossing mode selects
+        // The window test's region, dragged right to left from clear paper: crossing mode selects
         // symbol 2 too, since the box only needs to touch it, not fully enclose it.
-        tool.PointerDown(context, new Point2(110, 10));
+        tool.PointerDown(context, new Point2(110, 40));
         tool.PointerUp(context, new Point2(-5, -10));
 
         Assert.Equal(2, context.State.Selected.Count);

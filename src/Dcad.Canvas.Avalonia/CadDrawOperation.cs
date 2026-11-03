@@ -63,6 +63,7 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         && o._interaction.Hover == _interaction.Hover
         && o._interaction.HoverPin == _interaction.HoverPin
         && o._interaction.Ghost == _interaction.Ghost
+        && o._interaction.Moving == _interaction.Moving
         && o._interaction.EmphasizeFreePins == _interaction.EmphasizeFreePins
         && ReferenceEquals(o._interaction.Selected, _interaction.Selected)
         && o._interaction.Snap == _interaction.Snap

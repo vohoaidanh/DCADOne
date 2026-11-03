@@ -96,6 +96,22 @@ public sealed class InteractionState
         }
     }
 
+    private MoveGhost? _moving;
+
+    /// <summary>The selection being dragged, in the state only until it is released (SE-03).</summary>
+    public MoveGhost? Moving
+    {
+        get => _moving;
+        set
+        {
+            if (_moving != value)
+            {
+                _moving = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
     private SnapResult? _snap;
 
     public SnapResult? Snap
@@ -168,6 +184,6 @@ public sealed class InteractionState
             _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
         }
 
-        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins, Ghost);
+        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins, Ghost, Moving);
     }
 }

@@ -340,12 +340,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void UseSplice() => UseTool(new InsertSpliceTool(message => Message?.Invoke(this, new EditorMessage(message, MessageSeverity.Warning))), "SPLICE", singleShot: true);
 
     /// <param name="worldPoint">Where the pointer is.</param>
-    /// <param name="free">Alt is held: no snapping at all (CV-05).</param>
-    public void PointerDown(Point2 worldPoint, bool free = false) => Dispatch(worldPoint, free, (tool, context) => tool.PointerDown(context, worldPoint));
+    /// <param name="modifiers">The keys held: Alt means no snapping at all (CV-05).</param>
+    public void PointerDown(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerDown(context, worldPoint));
 
-    public void PointerMove(Point2 worldPoint, bool free = false) => Dispatch(worldPoint, free, (tool, context) => tool.PointerMove(context, worldPoint));
+    public void PointerMove(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerMove(context, worldPoint));
 
-    public void PointerUp(Point2 worldPoint, bool free = false) => Dispatch(worldPoint, free, (tool, context) => tool.PointerUp(context, worldPoint));
+    public void PointerUp(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerUp(context, worldPoint));
 
     /// <summary>Escape: abort the gesture in progress; outside SELECT it also returns to SELECT (docs/07-ui-ux.md section 4).</summary>
     public void Cancel()
@@ -356,14 +356,29 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (_activeTool is SelectTool)
+        if (_activeTool is SelectTool select)
         {
-            _activeTool.Cancel(NewContext());
-            State.ClearSelection();
+            var gesture = select.IsInGesture;
+            select.Cancel(NewContext());
+            if (!gesture)
+            {
+                State.ClearSelection(); // the first Esc ends a drag and keeps what it held (SE-03)
+            }
+
             return;
         }
 
         UseSelect();
+    }
+
+    /// <summary>The press ended, with or without a release: a drag does not go on with no button held (another window took
+    /// the pointer, the tab went away).</summary>
+    public void PointerCaptureLost()
+    {
+        if (_activeTool is SelectTool { IsInGesture: true } or MoveTool)
+        {
+            _activeTool.Cancel(SceneFreeContext());
+        }
     }
 
     /// <summary>The pointer left the canvas, or the page moved under it: no snap marker or hover should linger.</summary>
@@ -537,7 +552,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         LeaveZoomWindow();
         if (_activeTool is ContinueOffSheetWireTool)
         {
-            _activeTool = new SelectTool();
+            _activeTool = new SelectTool { Ortho = _ortho };
             State.EmphasizeFreePins = false;
             ActiveToolName = "SELECT";
             State.ToolPreview = null;
@@ -690,7 +705,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>The cursor the running tool shows (CV-06).</summary>
     public PageCursor CursorKind => _activeTool switch
     {
-        SelectTool => PageCursor.Select,
+        SelectTool { MoveDelta: not null } => PageCursor.Move,
+        SelectTool => State.Hover is { } hover && SheetMove.IsMovable(hover) ? PageCursor.Move : PageCursor.Select,
         MoveTool => PageCursor.Move,
         WireTool or ContinueOffSheetWireTool => PageCursor.Wire,
         _ => PageCursor.Place,
@@ -705,6 +721,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (_activeTool is MoveTool move)
         {
             return move.DeltaTo(at) is { } delta ? $"{position}  {PageDocumentKind.DeltaText(delta)}" : position;
+        }
+
+        if (_activeTool is SelectTool { MoveDelta: { } moved })
+        {
+            return $"{position}  {PageDocumentKind.DeltaText(moved)}";
         }
 
         if (State.ToolPreview is not { Count: >= 2 } preview)
@@ -963,10 +984,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             case MoveTool move:
                 move.Ortho = _ortho;
                 break;
+            case SelectTool select:
+                select.Ortho = _ortho;
+                break;
         }
     }
 
-    private void Dispatch(Point2 worldPoint, bool free, Action<ITool, ToolContext> action)
+    private void Dispatch(Point2 worldPoint, ToolModifiers modifiers, Action<ITool, ToolContext> action)
     {
         if (IsRemoved)
         {
@@ -974,9 +998,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         _lastPointer = worldPoint;
+        // A drag snaps what it holds to the grid, not the pointer: no marker to follow.
+        var free = modifiers.HasFlag(ToolModifiers.Alt) || _activeTool is SelectTool { MoveDelta: not null };
         State.Snap = free ? null : _activeTool is PlaceSymbolTool ? _snapEngine.SnapToGridOnly(worldPoint) : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
         State.Hover = SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
-        var context = NewContext();
+        var context = NewContext(modifiers);
         State.HoverPin = PinHitTest.Nearest(context, worldPoint)?.Position;
         action(_activeTool, context);
         ApplyCommands(context);
@@ -1130,7 +1156,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private sealed record PendingSecondWire(Transaction Command, AddWire AddWire, AddWireGraphic AddGraphic, PinRef Pin, Wire Existing);
 
-    private ToolContext NewContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = Scene, State = State };
+    private ToolContext NewContext(ToolModifiers modifiers = ToolModifiers.None) => new()
+    {
+        Document = _store.Current,
+        SheetId = SheetId,
+        Scene = Scene,
+        State = State,
+        Modifiers = modifiers,
+        SnapToGrid = point => _snapEngine.SnapToGridOnly(point)?.WorldPoint,
+    };
 
     // For cancelling, which reads no scene: NewContext would build a hidden page's on every undo.
     private ToolContext SceneFreeContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = _scene, State = State };

@@ -51,6 +51,20 @@ public sealed class DocumentStore
     public CommandResult Execute(IDocumentCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        return Run(command, merge: false);
+    }
+
+    /// <summary>Applies the command as part of the last undo step (SE-06: nudges in a row undo together), so undo goes
+    /// back to where that step began. A result that returns there leaves no step behind; a rejected command leaves the
+    /// step as it was. With no history it is a step of its own.</summary>
+    public CommandResult ExecuteMerged(IDocumentCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return Run(command, merge: true);
+    }
+
+    private CommandResult Run(IDocumentCommand command, bool merge)
+    {
         // Built-in commands validate themselves; anything else is validated here, the single entry point of every change.
         var result = (command as DocumentCommand ?? new ValidatedCommand(command)).Apply(Current, Context);
         if (!result.Succeeded)
@@ -65,10 +79,24 @@ public sealed class DocumentStore
             return result;
         }
 
-        _undo.AddLast(new HistoryEntry(before, result.Document, command.Description));
-        if (_undo.Count > UndoLimit)
+        if (merge && _undo.Last is { } last)
         {
-            _undo.RemoveFirst();
+            if (ChangeSet.Compute(last.Value.Before, result.Document).IsEmpty)
+            {
+                _undo.RemoveLast();
+            }
+            else
+            {
+                last.Value = new HistoryEntry(last.Value.Before, result.Document, command.Description);
+            }
+        }
+        else
+        {
+            _undo.AddLast(new HistoryEntry(before, result.Document, command.Description));
+            if (_undo.Count > UndoLimit)
+            {
+                _undo.RemoveFirst();
+            }
         }
 
         _redo.Clear();

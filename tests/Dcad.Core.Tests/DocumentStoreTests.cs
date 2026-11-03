@@ -66,6 +66,85 @@ public sealed class DocumentStoreTests
     }
 
     [Fact]
+    public void ExecuteMerged_JoinsTheLastUndoStep()
+    {
+        var initial = Empty();
+        var store = new DocumentStore(initial, Context);
+        store.Execute(AddLamp(1, "E1"));
+        var afterFirst = store.Current;
+        store.Execute(AddLamp(2, "E2"));
+
+        Assert.True(store.ExecuteMerged(AddLamp(3, "E3")).Succeeded);
+
+        Assert.Equal(3, store.Current.Devices.Count);
+        Assert.Equal("Add device E3", store.UndoDescription);
+        Assert.Equal(2, store.UndoSteps.Count);
+        store.Undo();
+        Assert.Equal(afterFirst, store.Current); // E2 and E3 went in one step
+        store.Redo();
+        Assert.Equal(3, store.Current.Devices.Count);
+    }
+
+    [Fact]
+    public void ExecuteMerged_ClearsRedo_AndRaisesTheChangeItMade()
+    {
+        var store = new DocumentStore(Empty(), Context);
+        store.Execute(AddLamp(1, "E1"));
+        store.Execute(AddLamp(2, "E2"));
+        store.Undo();
+        var raised = new List<DocumentChangedEventArgs>();
+        store.DocumentChanged += (_, e) => raised.Add(e);
+        var before = store.Current;
+
+        store.ExecuteMerged(AddLamp(3, "E3"));
+
+        Assert.False(store.CanRedo);
+        var change = Assert.Single(raised);
+        Assert.Equal(before, change.Before);
+        Assert.Equal(store.Current, change.After);
+        Assert.Equal(DocumentChangeKind.Execute, change.Kind);
+    }
+
+    [Fact]
+    public void ExecuteMerged_WithNoHistory_IsAStepOfItsOwn()
+    {
+        var initial = Empty();
+        var store = new DocumentStore(initial, Context);
+
+        store.ExecuteMerged(AddLamp(1, "E1"));
+
+        Assert.Single(store.UndoSteps);
+        store.Undo();
+        Assert.Equal(initial, store.Current);
+    }
+
+    [Fact]
+    public void ExecuteMerged_Rejected_LeavesTheLastStepAlone()
+    {
+        var store = new DocumentStore(Empty(), Context);
+        store.Execute(AddLamp(1, "E1"));
+        var before = store.Current;
+
+        Assert.False(store.ExecuteMerged(AddLamp(1, "E1")).Succeeded);
+
+        Assert.Equal(before, store.Current);
+        Assert.Equal("Add device E1", store.UndoDescription);
+    }
+
+    [Fact]
+    public void ExecuteMerged_BackToWhereTheStepBegan_LeavesNoStep()
+    {
+        var initial = Empty().Run(AddLamp(1, "E1"));
+        var store = new DocumentStore(initial, Context);
+        store.Execute(new RenameDeviceTag(D(1), "E2"));
+
+        store.ExecuteMerged(new RenameDeviceTag(D(1), "E1"));
+
+        Assert.Equal(initial, store.Current);
+        Assert.False(store.CanUndo);
+    }
+
+    [Fact]
     public void Execute_RejectedCommand_LeavesStoreUntouched()
     {
         var store = new DocumentStore(Empty(), Context);

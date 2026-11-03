@@ -57,13 +57,14 @@ public sealed partial class SheetView : UserControl
         DataContextChanged += (_, _) => FollowEditor();
         Canvas.CadPointerMoved += (_, e) =>
         {
-            Editor?.PointerMove(e.WorldPoint, IsFree(e));
+            Editor?.PointerMove(e.WorldPoint, Modifiers(e));
             ShowPointerStatus(e.WorldPoint);
             FollowTooltip(e.WorldPoint);
         };
         Canvas.PointerExited += (_, _) => ClearPointerStatus();
         Canvas.DetachedFromVisualTree += (_, _) => ClearPointerStatus();
         Canvas.CadPointerReleased += OnReleased;
+        Canvas.CadPointerCaptureLost += (_, _) => Editor?.PointerCaptureLost();
         Canvas.CadCancelRequested += (_, _) =>
         {
             Editor?.Cancel();
@@ -93,6 +94,8 @@ public sealed partial class SheetView : UserControl
     public IUiHost? Host { get; init; }
 
     private static readonly Lazy<Cursor> PenCursor = new(MakePenCursor);
+    private static readonly Lazy<Cursor> MoveCursor = new(() => new Cursor(StandardCursorType.SizeAll)); // shown from every pointer move: one cursor, not one per move
+    private static readonly Lazy<Cursor> PlaceCursor = new(() => new Cursor(StandardCursorType.Cross));
 
     private readonly DispatcherTimer _tooltipDelay = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private (EntityRef? Hover, PinHit? Pin)? _tooltipTarget;
@@ -101,13 +104,17 @@ public sealed partial class SheetView : UserControl
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
 
-    private static bool IsFree(CadPointerEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+    private static ToolModifiers Modifiers(CadPointerEventArgs e) =>
+        (e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? ToolModifiers.Shift : ToolModifiers.None)
+        | (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta) ? ToolModifiers.Ctrl : ToolModifiers.None)
+        | (e.KeyModifiers.HasFlag(KeyModifiers.Alt) ? ToolModifiers.Alt : ToolModifiers.None);
 
     /// <summary>The cursor and snap fields, for the pointer and the tool as they are now (CV-07).</summary>
     private void ShowPointerStatus(Point2 pointer)
     {
         _pointer = pointer;
         Host?.SetCursorStatus(Editor?.CursorStatus(pointer) ?? PageDocumentKind.CursorText(pointer));
+        ShowToolCursor(); // over a movable item, or dragging one, the select tool's cursor is the move cursor (CV-06)
         Host?.SetSnapStatus(Editor?.SnapText);
     }
 
@@ -202,9 +209,9 @@ public sealed partial class SheetView : UserControl
     /// <summary>CV-06: an arrow, cross arrows, a pen or a crosshair, by the running tool.</summary>
     private void ShowToolCursor() => Canvas.ToolCursor = Editor?.CursorKind switch
     {
-        PageCursor.Move => new Cursor(StandardCursorType.SizeAll),
+        PageCursor.Move => MoveCursor.Value,
         PageCursor.Wire => PenCursor.Value,
-        PageCursor.Place => new Cursor(StandardCursorType.Cross),
+        PageCursor.Place => PlaceCursor.Value,
         _ => Cursor.Default,
     };
 
@@ -258,7 +265,7 @@ public sealed partial class SheetView : UserControl
         switch (e.ChangedButton)
         {
             case MouseButton.Left:
-                Editor?.PointerDown(e.WorldPoint, IsFree(e));
+                Editor?.PointerDown(e.WorldPoint, Modifiers(e));
                 ShowPointerStatus(e.WorldPoint);
                 break;
             case MouseButton.Right:
@@ -338,7 +345,7 @@ public sealed partial class SheetView : UserControl
     {
         if (e.ChangedButton == MouseButton.Left)
         {
-            Editor?.PointerUp(e.WorldPoint, IsFree(e));
+            Editor?.PointerUp(e.WorldPoint, Modifiers(e));
             ShowPointerStatus(e.WorldPoint); // a finished move or wire leaves no Δ or length behind
         }
     }

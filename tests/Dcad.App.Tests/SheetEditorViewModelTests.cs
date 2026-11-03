@@ -900,6 +900,37 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
+    public void ADroppedPendingWire_LeavesASelectToolThatKeepsOrtho()
+    {
+        var s = NewSetup();
+        s.Editor.ApplyModes(snapToGrid: false, snapToObjects: true, ortho: true);
+        s.Editor.ContinuePendingWire(PendingWire(s));
+
+        s.Editor.DropPendingWire();
+
+        Assert.True(Assert.IsType<SelectTool>(s.Editor.ActiveTool).Ortho);
+    }
+
+    [Fact]
+    public void ADrag_EndsWithItsPress_WhenTheCaptureIsLost()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerMove(new Point2(80, 120));
+        Assert.NotNull(s.Editor.State.Moving);
+        var before = s.Store.Current;
+
+        s.Editor.PointerCaptureLost();
+        s.Editor.PointerMove(new Point2(90, 130));
+        s.Editor.PointerUp(new Point2(90, 130));
+
+        Assert.Null(s.Editor.State.Moving);
+        Assert.Equal(before, s.Store.Current);
+    }
+
+    [Fact]
     public void TheHoverRing_DoesNotOutliveItsPin()
     {
         var s = NewSetup();
@@ -972,7 +1003,7 @@ public sealed class SheetEditorViewModelTests
         s.Editor.PointerMove(pin);
         Assert.Equal(SnapKind.Pin, s.Editor.State.Snap?.Kind);
 
-        s.Editor.PointerMove(pin, free: true);
+        s.Editor.PointerMove(pin, Dcad.Canvas.Tools.ToolModifiers.Alt);
         Assert.Null(s.Editor.State.Snap);
         Assert.Null(s.Editor.SnapText);
     }
@@ -1268,7 +1299,7 @@ public sealed class SheetEditorViewModelTests
         Assert.Equal(new LocalPinRef("X1", "1"), s.Editor.PinAt(pin)?.Pin);
 
         s.Editor.ApplyModes(snapToGrid: true, snapToObjects: true, ortho: false);
-        s.Editor.PointerMove(pin, free: true); // Alt
+        s.Editor.PointerMove(pin, Dcad.Canvas.Tools.ToolModifiers.Alt); // Alt
         Assert.StartsWith("E1.X1.1 — ", s.Editor.TooltipAt(pin), StringComparison.Ordinal);
     }
 

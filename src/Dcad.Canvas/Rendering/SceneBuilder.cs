@@ -395,6 +395,7 @@ public static class SceneBuilder
             Owner = EntityRef.Of(graphic.WireId),
             Bounds = PointsBounds(points),
             Points = ValueList.From(points),
+            Graphic = graphic.Id,
         });
 
         if (graphic.Start is OffSheetAnchor startOffSheet)

@@ -2,140 +2,301 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Frozen;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands.Extensions;
+using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tools;
 
 /// <summary>
-/// Click to select the topmost (smallest-bounds) item under the pointer; drag to select by window
-/// (left-to-right: only fully enclosed items) or crossing (right-to-left: anything touched).
+/// The default tool (SE-01...SE-05). A click selects the topmost item: alone, added with Shift, toggled with Ctrl. A drag
+/// from empty paper selects by window (left to right: what is fully inside) or crossing (right to left: what it touches).
+/// A drag from an item moves the selection, as one step: to the grid by what was grabbed, freely with Alt, along one axis
+/// with Shift or ORTHO. See the table in docs/ui/schematic/items/selection-editing.md.
 /// </summary>
 public sealed class SelectTool : ITool
 {
-    private const double ClickToleranceMm = 0.01;
     private const double HitTestRadiusMm = 0.5;
     private const double HitTestRadiusPixels = 4;
 
     /// <summary>A thin symbol body (a contact) is hit across at least this much (SY-04).</summary>
     private const double MinBodyHitMm = 3;
 
-    /// <summary>A text dragged less than this on screen was clicked, not moved (SE-03).</summary>
-    private const double TextDragThresholdPixels = 4;
+    /// <summary>A press that travels less than this on screen is a click, not a drag (SE-03).</summary>
+    private const double DragThresholdPixels = 4;
 
-    private Point2? _start;
+    private Gesture _gesture;
+    private Point2 _start;
+    private ToolModifiers _pressed;
+    private RenderItem? _hit;
 
-    /// <summary>The tag or second line being dragged (SY-12); no selection box while it is.</summary>
+    /// <summary>The tag or second line being dragged (SY-12).</summary>
     private SymbolTextRenderItem? _draggedText;
+
+    private IReadOnlySet<EntityRef> _moving = FrozenSet<EntityRef>.Empty;
+    private Point2 _grabbed;
+    private Point2 _delta;
+
+    private enum Gesture
+    {
+        None,
+        Pressed,
+        Text,
+        Box,
+        Move,
+    }
+
+    /// <summary>ORTHO (F8): a drag is constrained to its dominant axis, as with Shift held (SE-05).</summary>
+    public bool Ortho { get; set; }
+
+    /// <summary>A press has not been released yet, so Esc ends that and leaves the selection alone.</summary>
+    public bool IsInGesture => _gesture != Gesture.None;
+
+    /// <summary>How far a release would move the selection; null when it is not being dragged.</summary>
+    public Point2? MoveDelta => _gesture == Gesture.Move ? _delta : null;
 
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
         _start = worldPoint;
+        _pressed = context.Modifiers;
         _draggedText = DraggableTextAt(context, worldPoint);
-        if (_draggedText is null)
-        {
-            context.State.ShowSelectionBox(worldPoint, worldPoint);
-        }
+        _hit = HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom);
+        _gesture = _draggedText is null ? Gesture.Pressed : Gesture.Text;
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (_start is not { } start)
+        switch (_gesture)
         {
-            return;
+            case Gesture.Pressed when HasTravelled(context, worldPoint):
+                Begin(context, worldPoint);
+                break;
+            case Gesture.Text when _draggedText is { } text:
+                context.State.ToolPreview = TextOutline(text, worldPoint.X - _start.X, worldPoint.Y - _start.Y);
+                break;
+            case Gesture.Box:
+                context.State.ShowSelectionBox(_start, worldPoint);
+                break;
+            case Gesture.Move:
+                ShowMove(context, worldPoint);
+                break;
         }
-
-        if (_draggedText is { } text)
-        {
-            context.State.ToolPreview = TextOutline(text, worldPoint.X - start.X, worldPoint.Y - start.Y);
-            return;
-        }
-
-        context.State.ShowSelectionBox(start, worldPoint);
     }
 
     public void PointerUp(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (_start is not { } start)
+        if (_gesture == Gesture.Pressed && HasTravelled(context, worldPoint))
         {
-            return;
+            Begin(context, worldPoint); // a fast drag can reach the release with no move in between
         }
 
-        var dragged = _draggedText;
-        _start = null;
-        _draggedText = null;
-        context.State.ToolPreview = null;
-        if (dragged is not null)
+        switch (_gesture)
         {
-            var (dx, dy) = (worldPoint.X - start.X, worldPoint.Y - start.Y);
-            if (Math.Max(Math.Abs(dx), Math.Abs(dy)) * context.State.Viewport.Zoom >= TextDragThresholdPixels)
-            {
-                MoveText(context, dragged, dx, dy);
-            }
-            else
-            {
-                context.State.ReplaceSelection([dragged.Owner]);
-            }
-
-            return;
-        }
-
-        if (Math.Abs(worldPoint.X - start.X) < ClickToleranceMm && Math.Abs(worldPoint.Y - start.Y) < ClickToleranceMm)
-        {
-            var hit = HitTest(context.Scene, start, context.State.Viewport.Zoom);
-            context.State.ReplaceSelection(hit is { } item ? [item.Owner] : []);
-            return;
-        }
-
-        var rect = Rect2.FromCorners(start, worldPoint);
-        var window = worldPoint.X >= start.X;
-        var touchedOwners = context.Scene.Index.Query(rect).Select(i => i.Owner).Distinct();
-
-        HashSet<EntityRef> owners;
-        if (window)
-        {
-            // Window-select is an all-or-nothing entity test: union every item owned by a touched
-            // entity (not just the ones the query happened to return) before checking containment,
-            // otherwise a single small item (e.g. a pin marker) inside the rect could select an
-            // entity whose other geometry (e.g. its symbol box) sticks out of it.
-            var touchedSet = touchedOwners.ToHashSet();
-            var boundsByOwner = new Dictionary<EntityRef, Rect2>();
-            foreach (var item in context.Scene.Items)
-            {
-                // A symbol is inside a window by its drawing: its texts and contact image may stick out of it (SY-12, SY-16).
-                if (!touchedSet.Contains(item.Owner) || item is SymbolTextRenderItem or CrossReferenceRenderItem)
+            case Gesture.Pressed:
+                Click(context, _hit?.Owner);
+                break;
+            case Gesture.Text when _draggedText is { } text:
+                if (HasTravelled(context, worldPoint))
                 {
-                    continue;
+                    MoveText(context, text, worldPoint.X - _start.X, worldPoint.Y - _start.Y);
+                }
+                else
+                {
+                    Click(context, text.Owner);
                 }
 
-                boundsByOwner[item.Owner] = boundsByOwner.TryGetValue(item.Owner, out var existing) ? existing.Union(item.Bounds) : item.Bounds;
-            }
+                break;
+            case Gesture.Box:
+                SelectBox(context, worldPoint);
+                break;
+            case Gesture.Move:
+                ShowMove(context, worldPoint);
+                if (_delta.X != 0 || _delta.Y != 0)
+                {
+                    context.Commands.Add(new MoveSheetItems(context.SheetId, ValueList.From(_moving), _delta));
+                }
 
-            owners = touchedSet
-                .Where(o => boundsByOwner.TryGetValue(o, out var bounds)
-                    && rect.MinX <= bounds.MinX && bounds.MaxX <= rect.MaxX
-                    && rect.MinY <= bounds.MinY && bounds.MaxY <= rect.MaxY)
-                .ToHashSet();
-        }
-        else
-        {
-            owners = touchedOwners.ToHashSet();
+                break;
         }
 
-        context.State.ReplaceSelection(owners);
+        Cancel(context);
     }
 
     public void Cancel(ToolContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        _start = null;
+        _gesture = Gesture.None;
+        _hit = null;
         _draggedText = null;
+        _moving = FrozenSet<EntityRef>.Empty;
         context.State.ToolPreview = null;
+        context.State.Moving = null;
+    }
+
+    private bool HasTravelled(ToolContext context, Point2 point) =>
+        Math.Max(Math.Abs(point.X - _start.X), Math.Abs(point.Y - _start.Y)) * context.State.Viewport.Zoom >= DragThresholdPixels;
+
+    /// <summary>The press became a drag: of the selection when an item that can take it along was grabbed, else a selection box.</summary>
+    private void Begin(ToolContext context, Point2 point)
+    {
+        // A symbol's text is picked from beside it, and even when too small to be drawn: a drag from there is a box, unless it began on the symbol itself.
+        if (_hit is { } hit && (hit is not SymbolTextRenderItem || IsOnOwnSymbol(context, hit)) && context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
+        {
+            var state = context.State;
+            var held = state.Selected.Contains(hit.Owner);
+            if (held || SheetMove.IsMovable(hit.Owner))
+            {
+                var keeps = held || (_pressed & (ToolModifiers.Shift | ToolModifiers.Ctrl)) != 0;
+                var selection = keeps ? [.. state.Selected, hit.Owner] : new HashSet<EntityRef> { hit.Owner };
+                var moving = SheetMove.Targets(sheet, selection);
+                if (moving.Count > 0)
+                {
+                    if (!state.Selected.SetEquals(selection))
+                    {
+                        state.ReplaceSelection(selection);
+                    }
+
+                    _moving = moving;
+                    _grabbed = GrabbedPoint(context, sheet, hit);
+                    _gesture = Gesture.Move;
+                    ShowMove(context, point);
+                    return;
+                }
+            }
+        }
+
+        _gesture = Gesture.Box;
+        context.State.ShowSelectionBox(_start, point);
+    }
+
+    private bool IsOnOwnSymbol(ToolContext context, RenderItem text) =>
+        context.Scene.Index.Query(new Rect2(_start.X, _start.Y, _start.X, _start.Y))
+            .Any(item => item is SymbolRefRenderItem && item.Owner == text.Owner && item.Bounds.Contains(_start));
+
+    /// <summary>What lands on the grid: the pin under the press, else the insertion point of what was pressed.</summary>
+    private Point2 GrabbedPoint(ToolContext context, Sheet sheet, RenderItem hit)
+    {
+        if (PinHitTest.Nearest(context, _start) is { } pin && _moving.Contains(EntityRef.Of(pin.Symbol)))
+        {
+            return pin.Position;
+        }
+
+        if (hit is OffSheetMarkerRenderItem marker)
+        {
+            return marker.Position;
+        }
+
+        var owner = hit.Owner;
+        return owner.Kind switch
+        {
+            EntityKind.Symbol when sheet.Symbols.TryGetValue(new SymbolInstanceId(owner.Id), out var symbol) => symbol.Position,
+            EntityKind.Label when sheet.Labels.TryGetValue(new SignalLabelId(owner.Id), out var label) => label.Position,
+            EntityKind.Text when sheet.Texts.TryGetValue(new TextNoteId(owner.Id), out var text) => text.Position,
+            _ => _start,
+        };
+    }
+
+    private void ShowMove(ToolContext context, Point2 point)
+    {
+        var delta = new Point2(point.X - _start.X, point.Y - _start.Y);
+        if (!context.Modifiers.HasFlag(ToolModifiers.Alt)
+            && context.SnapToGrid?.Invoke(new Point2(_grabbed.X + delta.X, _grabbed.Y + delta.Y)) is { } snapped)
+        {
+            delta = new Point2(snapped.X - _grabbed.X, snapped.Y - _grabbed.Y);
+        }
+
+        if (Ortho || context.Modifiers.HasFlag(ToolModifiers.Shift))
+        {
+            delta = Math.Abs(delta.X) >= Math.Abs(delta.Y) ? new Point2(delta.X, 0) : new Point2(0, delta.Y);
+        }
+
+        _delta = delta;
+        if (context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
+        {
+            context.State.Moving = SheetMove.Preview(context.Scene, sheet, _moving, delta);
+        }
+    }
+
+    private void Click(ToolContext context, EntityRef? hit)
+    {
+        var state = context.State;
+        if (hit is not { } owner)
+        {
+            if ((_pressed & (ToolModifiers.Shift | ToolModifiers.Ctrl)) == 0)
+            {
+                state.ReplaceSelection([]);
+            }
+
+            return;
+        }
+
+        var selection = _pressed.HasFlag(ToolModifiers.Shift) || _pressed.HasFlag(ToolModifiers.Ctrl) ? state.Selected.ToHashSet() : [];
+        if (_pressed.HasFlag(ToolModifiers.Ctrl) && selection.Contains(owner))
+        {
+            selection.Remove(owner);
+        }
+        else
+        {
+            selection.Add(owner);
+        }
+
+        state.ReplaceSelection(selection);
+    }
+
+    private void SelectBox(ToolContext context, Point2 end)
+    {
+        var owners = OwnersInBox(context, end);
+        var state = context.State;
+        if (_pressed.HasFlag(ToolModifiers.Ctrl))
+        {
+            owners.SymmetricExceptWith(state.Selected);
+        }
+        else if (_pressed.HasFlag(ToolModifiers.Shift))
+        {
+            owners.UnionWith(state.Selected);
+        }
+
+        state.ReplaceSelection(owners);
+    }
+
+    private HashSet<EntityRef> OwnersInBox(ToolContext context, Point2 end)
+    {
+        var rect = Rect2.FromCorners(_start, end);
+        var touchedOwners = context.Scene.Index.Query(rect).Select(i => i.Owner).Distinct();
+        if (end.X < _start.X)
+        {
+            return touchedOwners.ToHashSet();
+        }
+
+        // Window-select is an all-or-nothing entity test: union every item owned by a touched
+        // entity (not just the ones the query happened to return) before checking containment,
+        // otherwise a single small item (e.g. a pin marker) inside the rect could select an
+        // entity whose other geometry (e.g. its symbol box) sticks out of it.
+        var touchedSet = touchedOwners.ToHashSet();
+        var boundsByOwner = new Dictionary<EntityRef, Rect2>();
+        foreach (var item in context.Scene.Items)
+        {
+            // A symbol is inside a window by its drawing: its texts and contact image may stick out of it (SY-12, SY-16).
+            if (!touchedSet.Contains(item.Owner) || item is SymbolTextRenderItem or CrossReferenceRenderItem)
+            {
+                continue;
+            }
+
+            boundsByOwner[item.Owner] = boundsByOwner.TryGetValue(item.Owner, out var existing) ? existing.Union(item.Bounds) : item.Bounds;
+        }
+
+        return touchedSet
+            .Where(o => boundsByOwner.TryGetValue(o, out var bounds)
+                && rect.MinX <= bounds.MinX && bounds.MaxX <= rect.MaxX
+                && rect.MinY <= bounds.MinY && bounds.MaxY <= rect.MaxY)
+            .ToHashSet();
     }
 
     /// <summary>The tag or second line a press on it would drag. Only a text that is drawn, under the pointer itself: the

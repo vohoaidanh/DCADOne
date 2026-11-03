@@ -25,6 +25,12 @@ public sealed class ToolContext
 
     public required InteractionState State { get; init; }
 
+    /// <summary>The modifier keys held during this event.</summary>
+    public ToolModifiers Modifiers { get; init; }
+
+    /// <summary>Where a point lands on the page's grid; null when GRID is off. A drag snaps what it holds rather than the pointer (SE-03).</summary>
+    public Func<Point2, Point2?>? SnapToGrid { get; init; }
+
     /// <summary>
     /// Commands produced so far; the host applies and clears this after each pointer event. Each entry
     /// is one undo step, so a tool whose single user action needs several commands wraps them in one

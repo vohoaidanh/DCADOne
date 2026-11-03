@@ -13,7 +13,7 @@ using static Dcad.Canvas.Tests.Fixture;
 
 namespace Dcad.Canvas.Tests;
 
-/// <summary>M4-T7: MoveTool (drags the current selection; MoveSymbols already carries attached wires along).</summary>
+/// <summary>M4-T7: MoveTool (drags the current selection; attached wires follow their pins).</summary>
 public sealed class MoveToolTests
 {
     private static (ProjectDocument Doc, Sheet Sheet, Scene Scene) OneSymbol()
@@ -27,7 +27,7 @@ public sealed class MoveToolTests
     }
 
     [Fact]
-    public void Drag_WithASelectedSymbol_EmitsMoveSymbolsWithTheDraggedDelta()
+    public void Drag_WithASelectedSymbol_EmitsAMoveWithTheDraggedDelta()
     {
         var (doc, sheet, scene) = OneSymbol();
         var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
@@ -39,9 +39,9 @@ public sealed class MoveToolTests
         tool.PointerMove(context, new Point2(15, 5));
         tool.PointerUp(context, new Point2(25, 15));
 
-        var move = Assert.IsType<MoveSymbols>(Assert.Single(context.Commands));
+        var move = Assert.IsType<MoveSheetItems>(Assert.Single(context.Commands));
         Assert.Equal(sheet.Id, move.SheetId);
-        Assert.Equal(Sym(1), Assert.Single(move.Symbols));
+        Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(move.Items));
         Assert.Equal(new Point2(20, 10), move.Delta);
     }
 
@@ -58,7 +58,7 @@ public sealed class MoveToolTests
         state.Snap = new Dcad.Canvas.Interaction.SnapResult(new Point2(25, 15), Dcad.Canvas.Interaction.SnapKind.Grid, null);
         tool.PointerUp(context, new Point2(24.7, 14.6)); // raw cursor near, but the snap point should win
 
-        var move = Assert.IsType<MoveSymbols>(Assert.Single(context.Commands));
+        var move = Assert.IsType<MoveSheetItems>(Assert.Single(context.Commands));
         Assert.Equal(new Point2(20, 10), move.Delta);
     }
 
@@ -74,7 +74,7 @@ public sealed class MoveToolTests
         tool.PointerDown(context, new Point2(5, 5));
         tool.PointerUp(context, new Point2(25, 8));
 
-        Assert.Equal(new Point2(20, 0), Assert.IsType<MoveSymbols>(Assert.Single(context.Commands)).Delta);
+        Assert.Equal(new Point2(20, 0), Assert.IsType<MoveSheetItems>(Assert.Single(context.Commands)).Delta);
     }
 
     [Fact]

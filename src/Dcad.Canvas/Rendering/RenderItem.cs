@@ -111,6 +111,9 @@ public sealed record PinMarkerRenderItem : RenderItem
 public sealed record WireRenderItem : RenderItem
 {
     public required ValueList<Point2> Points { get; init; }
+
+    /// <summary>The drawing this is: a wire can be drawn on a page more than once.</summary>
+    public WireGraphicId? Graphic { get; init; }
 }
 
 public sealed record LabelRenderItem : RenderItem

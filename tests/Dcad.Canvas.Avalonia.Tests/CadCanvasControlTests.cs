@@ -53,6 +53,29 @@ public sealed class CadCanvasControlTests
     }
 
     [AvaloniaFact]
+    public void ARelease_ComesBeforeTheCaptureIsLost_SoADragStillLands()
+    {
+        var control = new CadCanvasControl
+        {
+            Width = 200,
+            Height = 200,
+            Viewport = new Viewport(new Point2(50, 50), 1, 200, 200),
+        };
+        var window = new Window { Content = control, SizeToContent = SizeToContent.WidthAndHeight };
+        window.Show();
+        var events = new List<string>();
+        control.CadPointerReleased += (_, _) => events.Add("released");
+        control.CadPointerCaptureLost += (_, _) => events.Add("lost");
+
+        window.MouseDown(new Point(60, 40), MouseButton.Left, RawInputModifiers.None);
+        window.MouseMove(new Point(90, 70), RawInputModifiers.LeftMouseButton);
+        Assert.Empty(events);
+        window.MouseUp(new Point(90, 70), MouseButton.Left, RawInputModifiers.None);
+
+        Assert.Equal(["released", "lost"], events);
+    }
+
+    [AvaloniaFact]
     public void MouseClick_NotMiddleButton_RaisesCadPointerPressedInWorldCoordinates()
     {
         var control = new CadCanvasControl

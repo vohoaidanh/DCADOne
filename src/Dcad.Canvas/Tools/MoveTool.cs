@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Dcad.Canvas.Rendering;
+using System.Collections.Frozen;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands.Sheets;
@@ -11,13 +11,13 @@ using Dcad.Core.Model;
 namespace Dcad.Canvas.Tools;
 
 /// <summary>
-/// Drags the currently selected symbols; attached wire graphics follow because their endpoints come
-/// from the pin anchors (<see cref="MoveSymbols"/> already handles that).
+/// MOVE: from a base point to a destination, for the current selection (<see cref="SheetMove.Targets"/>). Attached wire
+/// drawings follow because their ends come from the pin anchors.
 /// </summary>
 public sealed class MoveTool : ITool
 {
     private Point2? _start;
-    private IReadOnlyList<SymbolInstanceId>? _movingSymbols;
+    private IReadOnlySet<EntityRef>? _moving;
 
     /// <summary>ORTHO (F8): the move is constrained to its dominant axis.</summary>
     public bool Ortho { get; set; }
@@ -26,7 +26,7 @@ public sealed class MoveTool : ITool
     /// move is in progress.</summary>
     public Point2? DeltaTo(Point2 current)
     {
-        if (_start is not { } start || _movingSymbols is not { Count: > 0 })
+        if (_start is not { } start || _moving is not { Count: > 0 })
         {
             return null;
         }
@@ -41,44 +41,46 @@ public sealed class MoveTool : ITool
     {
         ArgumentNullException.ThrowIfNull(context);
         _start = worldPoint;
-        _movingSymbols = context.State.Selected
-            .Where(o => o.Kind == EntityKind.Symbol)
-            .Select(o => new SymbolInstanceId(o.Id))
-            .ToList();
+        _moving = context.Document.Sheets.TryGetValue(context.SheetId, out var sheet) ? SheetMove.Targets(sheet, context.State.Selected) : FrozenSet<EntityRef>.Empty;
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (_start is not { } start || _movingSymbols is not { Count: > 0 })
+        if (_start is not { } start || _moving is not { Count: > 0 } moving
+            || !context.Document.Sheets.TryGetValue(context.SheetId, out var sheet)
+            || DeltaTo(context.State.Snap?.WorldPoint ?? worldPoint) is not { } delta)
         {
             return;
         }
 
         context.State.ToolPreview = [start, worldPoint];
+        context.State.Moving = SheetMove.Preview(context.Scene, sheet, moving, delta);
     }
 
     public void PointerUp(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
         context.State.ToolPreview = null;
+        context.State.Moving = null;
         var moved = DeltaTo(context.State.Snap?.WorldPoint ?? worldPoint);
-        var symbols = _movingSymbols;
+        var items = _moving;
         _start = null;
-        _movingSymbols = null;
-        if (moved is not { } delta || symbols is null || (delta.X == 0 && delta.Y == 0))
+        _moving = null;
+        if (moved is not { } delta || items is null || (delta.X == 0 && delta.Y == 0))
         {
             return;
         }
 
-        context.Commands.Add(new MoveSymbols(context.SheetId, ValueList.From(symbols), delta));
+        context.Commands.Add(new MoveSheetItems(context.SheetId, ValueList.From(items), delta));
     }
 
     public void Cancel(ToolContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         _start = null;
-        _movingSymbols = null;
+        _moving = null;
         context.State.ToolPreview = null;
+        context.State.Moving = null;
     }
 }

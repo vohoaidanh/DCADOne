@@ -76,6 +76,64 @@ public sealed class SheetCommandsTests
     }
 
     [Fact]
+    public void MoveSheetItems_MovesEveryKindByTheDelta()
+    {
+        var graphic = new WireGraphic
+        {
+            Id = Gr(9),
+            WireId = W(1),
+            Start = new PinGraphicAnchor(Sym(1), new LocalPinRef("P", "87")),
+            End = new OffSheetAnchor(new Point2(5, 5), Direction.Right),
+            Vertices = [new Point2(1, 2)],
+        };
+        var start = Build()
+            .Run(new AddLabel(S(1), new SignalLabel { Id = Lbl(1), SignalName = "S", Position = new Point2(1, 1) }))
+            .Run(new AddText(S(1), new TextNote { Id = Txt(1), Text = "T", Position = new Point2(2, 2) }))
+            .Run(new AddWireGraphic(S(1), graphic));
+        var before = start.Sheets[S(1)].Symbols[Sym(1)].Position;
+
+        var doc = start.Run(new MoveSheetItems(
+            S(1),
+            [EntityRef.Of(Sym(1)), EntityRef.Of(Lbl(1)), EntityRef.Of(Txt(1)), EntityRef.Of(Gr(9))],
+            new Point2(10, -5)));
+
+        var sheet = doc.Sheets[S(1)];
+        Assert.Equal(before + new Point2(10, -5), sheet.Symbols[Sym(1)].Position);
+        Assert.Equal(new Point2(11, -4), sheet.Labels[Lbl(1)].Position);
+        Assert.Equal(new Point2(12, -3), sheet.Texts[Txt(1)].Position);
+        Assert.Equal(new Point2(11, -3), Assert.Single(sheet.WireGraphics[Gr(9)].Vertices));
+        Assert.Equal(graphic.Start, sheet.WireGraphics[Gr(9)].Start); // a pin end comes from its symbol
+        Assert.Equal(new Point2(15, 0), Assert.IsType<OffSheetAnchor>(sheet.WireGraphics[Gr(9)].End).Position);
+    }
+
+    [Fact]
+    public void MoveSheetItems_RejectsWhatItCannotMove()
+    {
+        var doc = Build();
+
+        doc.Fails(new MoveSheetItems(S(9), [EntityRef.Of(Sym(1))], new Point2(1, 1)), "SHEET_NOT_FOUND");
+        doc.Fails(new MoveSheetItems(S(1), [EntityRef.Of(Sym(9))], new Point2(1, 1)), "SYMBOL_NOT_FOUND");
+        doc.Fails(new MoveSheetItems(S(1), [EntityRef.Of(Lbl(9))], new Point2(1, 1)), "LABEL_NOT_FOUND");
+        doc.Fails(new MoveSheetItems(S(1), [EntityRef.Of(Txt(9))], new Point2(1, 1)), "TEXT_NOT_FOUND");
+        doc.Fails(new MoveSheetItems(S(1), [EntityRef.Of(Gr(9))], new Point2(1, 1)), "WIREGRAPHIC_NOT_FOUND");
+        doc.Fails(new MoveSheetItems(S(1), [EntityRef.Of(W(1))], new Point2(1, 1)), "MOVE_ITEM_UNSUPPORTED");
+    }
+
+    [Fact]
+    public void MoveSheetItems_ListedTwice_MovesOnce_AndSaysWhatMoved()
+    {
+        var doc = Build();
+        var before = doc.Sheets[S(1)].Symbols[Sym(1)].Position;
+        var twice = new MoveSheetItems(S(1), [EntityRef.Of(Sym(1)), EntityRef.Of(Sym(1))], new Point2(1, 0));
+
+        Assert.Equal(before + new Point2(1, 0), doc.Run(twice).Sheets[S(1)].Symbols[Sym(1)].Position);
+        Assert.Equal("Move symbol", twice.Description);
+        Assert.Equal("Move 2 symbols", new MoveSheetItems(S(1), [EntityRef.Of(Sym(1)), EntityRef.Of(Sym(2))], Point2.Origin).Description);
+        Assert.Equal("Move 2 items", new MoveSheetItems(S(1), [EntityRef.Of(Sym(1)), EntityRef.Of(Lbl(1))], Point2.Origin).Description);
+        Assert.Equal("Move 2 symbols", new MoveSheetItems(S(1), [EntityRef.Of(Sym(1)), EntityRef.Of(Sym(2)), EntityRef.Of(Gr(1))], Point2.Origin).Description); // the drawing between them follows
+    }
+
+    [Fact]
     public void MirrorSymbols_TogglesMirrored_AndTwiceIsANoOp()
     {
         var doc = Build().Run(new MirrorSymbols(S(1), [Sym(1)]));
