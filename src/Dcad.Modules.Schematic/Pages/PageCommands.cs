@@ -168,6 +168,7 @@ public static class PageCommands
                 }
             }),
             WithProject("FROMLIBRARY", pages => pages.ShowLibrary()),
+            WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
             OnPage("RESETTEXTS", [], (host, p) =>
             {
                 if (!p.ResetTextsOfSelection())

@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
@@ -131,13 +132,13 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         Refresh();
     }
 
-    /// <summary>The lists show a sheet's number and title and a device's tag and description only, so an edit that
-    /// changes none of them (a wire, a drawing on a page, a device's part) leaves the lists alone.</summary>
+    /// <summary>The lists show a sheet's number and title and a device's tag, description and status (SY-21), so an edit
+    /// that changes none of them leaves the lists alone.</summary>
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) =>
         Refresh(
             sheets: Lists(e.Changes.Sheets, id => e.Before.Sheets[id] is var b && e.After.Sheets[id] is var a
                 && (b.Number != a.Number || b.Title != a.Title)),
-            devices: Lists(e.Changes.Devices, id => e.Before.Devices[id] is var b && e.After.Devices[id] is var a
+            devices: DeviceStatus.MayChange(e) || Lists(e.Changes.Devices, id => e.Before.Devices[id] is var b && e.After.Devices[id] is var a
                 && (b.Tag != a.Tag || b.Description != a.Description)));
 
     /// <summary>Whether a change to one collection reaches its list: an entity added or removed, or a shown field modified.</summary>
@@ -162,20 +163,32 @@ public sealed partial class ProjectTabViewModel : ObservableObject
 
         if (devices)
         {
+            var statuses = document is null || _attachedStore is null
+                ? new Dictionary<DeviceId, DeviceStatus>()
+                : DeviceStatus.Of(document, _attachedStore.Context.Parts);
             Replace(Devices, document?.Devices.Values
                 .OrderBy(d => d.Tag, StringComparer.Ordinal)
-                .Select(d => new DeviceItem(d.Id, string.IsNullOrWhiteSpace(d.Description) ? d.Tag : $"{d.Tag}  {d.Description}")) ?? []);
+                .Select(d => new DeviceItem(d.Id, string.IsNullOrWhiteSpace(d.Description) ? d.Tag : $"{d.Tag}  {d.Description}", statuses[d.Id].Glyph, statuses[d.Id].Detail)) ?? []);
         }
 
         // Replacing the items drops the list boxes' selection; show the shared one again.
         Mirror(_host.Selection.Devices, _host.Selection.Sheet);
     }
 
+    /// <summary>Touches only the rows that differ: a status changing with an edit must not scroll the list back to its top.</summary>
     private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)
     {
         var list = items.ToList();
-        if (target.SequenceEqual(list))
+        if (target.Count == list.Count)
         {
+            for (var i = 0; i < list.Count; i++)
+            {
+                if (!EqualityComparer<T>.Default.Equals(target[i], list[i]))
+                {
+                    target[i] = list[i];
+                }
+            }
+
             return;
         }
 

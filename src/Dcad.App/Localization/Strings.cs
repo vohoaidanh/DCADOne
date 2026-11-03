@@ -204,7 +204,17 @@ public static class Strings
 
     public static string PropertiesSymbolDevice => Get(nameof(PropertiesSymbolDevice));
 
-    public static string PropertiesSymbolName => Get(nameof(PropertiesSymbolName));
+    public static string PropertiesSymbolVariant => Get(nameof(PropertiesSymbolVariant));
+
+    public static string PropertiesVariantGenerated => Get(nameof(PropertiesVariantGenerated));
+
+    public static string PropertiesSymbolSecondLine => Get(nameof(PropertiesSymbolSecondLine));
+
+    public static string PropertiesSecondLineNone => Get(nameof(PropertiesSecondLineNone));
+
+    public static string PropertiesSecondLineDescription => Get(nameof(PropertiesSecondLineDescription));
+
+    public static string PropertiesSecondLinePart => Get(nameof(PropertiesSecondLinePart));
 
     public static string PropertiesSymbolRotation => Get(nameof(PropertiesSymbolRotation));
 

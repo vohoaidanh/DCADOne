@@ -333,12 +333,24 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         Refresh();
     }
 
-    /// <summary>Rows show device fields only (tag, description, part, location, parent tag), so an edit that changes no
-    /// device - moving a symbol, drawing a wire - leaves them alone.</summary>
+    /// <summary>Rows show device fields (tag, description, part, location, parent tag) and the status, so an edit that changes
+    /// no device leaves the fields alone and only one that can change a status (SY-21) reads it again.</summary>
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
         if (e.Changes.Devices.IsEmpty)
         {
+            if (DeviceStatus.MayChange(e))
+            {
+                if (_isShown)
+                {
+                    UpdateStatuses();
+                }
+                else
+                {
+                    _stale = true;
+                }
+            }
+
             return;
         }
 
@@ -352,12 +364,36 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         }
     }
 
+    private void UpdateStatuses()
+    {
+        if (_attachedStore is not { } store)
+        {
+            return;
+        }
+
+        var statuses = DeviceStatus.Of(store.Current, store.Context.Parts);
+        foreach (var row in Rows)
+        {
+            if (statuses.TryGetValue(row.Id, out var status))
+            {
+                row.StatusGlyph = status.Glyph;
+                row.StatusDetail = status.Detail;
+            }
+        }
+    }
+
+    private void Refresh()
+    {
+        RefreshRows();
+        UpdateStatuses();
+    }
+
     /// <summary>
     /// Reconciles <see cref="Rows"/> with the document in place: an existing row object is updated
     /// (not recreated) and moved only if its sort position changed, so the grid keeps its selection and
     /// scroll position across an edit; rows are added/removed only for added/deleted devices.
     /// </summary>
-    private void Refresh()
+    private void RefreshRows()
     {
         _stale = false;
         _idByTag.Clear();

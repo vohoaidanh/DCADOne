@@ -279,6 +279,26 @@ public sealed class ChangeDevicePartTests
     }
 
     [Fact]
+    public void UpdateDevice_RefusesAPartChangeThatWouldDropAConnectorWithPluginData()
+    {
+        var before = Apply(Empty(), new AddDevice(NewDevice(1, "K1", Old.Id)));
+        before = before with
+        {
+            Devices = before.Devices.Update(D(1), d => d with
+            {
+                HarnessConnectors = d.HarnessConnectors.Update("P", c => c with
+                {
+                    Ext = ValueDictionary.Create([new KeyValuePair<string, string>("acme.x", "1")]),
+                }),
+            }),
+        };
+
+        var rejected = new UpdateDevice(before.Devices[D(1)] with { PartId = New.Id }).Apply(before, Parts);
+
+        Assert.Contains(rejected.Errors, e => e.Code == "CHANGE_PART_CONNECTOR_DATA_LOST");
+    }
+
+    [Fact]
     public void SetSymbolVariant_ChangesTheRoleAndClearsThePinSubset()
     {
         var before = Apply(Wired(One), new SetSymbolPins(S(1), Sym(1), [One]));

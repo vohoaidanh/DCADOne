@@ -7,7 +7,9 @@ using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Sdk.Ui;
 
@@ -181,6 +183,36 @@ public sealed class SchematicPages
         }
 
         Open(sheet.Id);
+    }
+
+    /// <summary>SR-DEV-03: Change part for the one selected device.</summary>
+    public async Task ChangePartAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        if (_host.Selection.Devices.Count != 1)
+        {
+            _host.Report("CHANGEPART: select one device first.", MessageSeverity.Warning);
+            return;
+        }
+
+        // The command discards this task, so what goes wrong here must be said here.
+        var deviceId = _host.Selection.Devices.First();
+        if (!store.Current.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out _))
+        {
+            _host.Report("CHANGEPART: the device's part is not in the project or a library, so its pins are unknown.", MessageSeverity.Warning);
+            return;
+        }
+
+        var offered = store.Current.LocalParts.Values.Concat(store.Context.Parts.Parts).Concat(BuiltInParts.All)
+            .Where(p => p.Category.IsDevice && !p.Ports.Any(x => x.IsDynamic))
+            .DistinctBy(p => p.Id)
+            .OrderBy(p => p.Id);
+        var viewModel = new ChangePartViewModel(store, deviceId, offered);
+        await _host.ShowDialogAsync(new ChangePartDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
     /// <summary>SR-INS-04: the Parts tab, with its search box ready for typing.</summary>

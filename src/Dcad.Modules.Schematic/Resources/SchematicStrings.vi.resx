@@ -72,6 +72,13 @@
   <data name="PartCategoryInlineConnector" xml:space="preserve"><value>Giắc nối trung gian</value></data>
   <data name="PartCategoryFuseRelayBox" xml:space="preserve"><value>Hộp cầu chì/rơ-le</value></data>
   <data name="PartCategoryGeneric" xml:space="preserve"><value>Chung</value></data>
+  <data name="DeviceNotPlaced" xml:space="preserve"><value>Chưa đặt</value></data>
+  <data name="DeviceOpenPins" xml:space="preserve"><value>Chân chưa nối: {0}</value></data>
+  <data name="DevicePartUnknown" xml:space="preserve"><value>Linh kiện không có trong dự án hay thư viện</value></data>
+  <data name="ChangePartTitle" xml:space="preserve"><value>Đổi linh kiện</value></data>
+  <data name="ChangePartPinGoes" xml:space="preserve"><value>(bỏ)</value></data>
+  <data name="ChangePartWiresGo" xml:space="preserve"><value>Các dây này nằm trên chân sẽ bị bỏ:</value></data>
+  <data name="ChangePartConfirm" xml:space="preserve"><value>Xoá các dây này</value></data>
   <data name="ContextResetTexts" xml:space="preserve"><value>Đặt lại chữ</value></data>
   <data name="ContextPlaceDevice" xml:space="preserve"><value>Đặt thiết bị</value></data>
   <data name="ContextNewDevice" xml:space="preserve"><value>Thiết bị mới</value></data>

@@ -72,6 +72,13 @@
   <data name="PartCategoryInlineConnector" xml:space="preserve"><value>Inline connector</value></data>
   <data name="PartCategoryFuseRelayBox" xml:space="preserve"><value>Fuse/relay box</value></data>
   <data name="PartCategoryGeneric" xml:space="preserve"><value>Generic</value></data>
+  <data name="DeviceNotPlaced" xml:space="preserve"><value>Not placed</value></data>
+  <data name="DeviceOpenPins" xml:space="preserve"><value>Open pins: {0}</value></data>
+  <data name="DevicePartUnknown" xml:space="preserve"><value>Its part is not in the project or a library</value></data>
+  <data name="ChangePartTitle" xml:space="preserve"><value>Change part</value></data>
+  <data name="ChangePartPinGoes" xml:space="preserve"><value>(goes)</value></data>
+  <data name="ChangePartWiresGo" xml:space="preserve"><value>These wires are on pins that go:</value></data>
+  <data name="ChangePartConfirm" xml:space="preserve"><value>Delete these wires</value></data>
   <data name="ContextResetTexts" xml:space="preserve"><value>Reset texts</value></data>
   <data name="ContextPlaceDevice" xml:space="preserve"><value>Place device</value></data>
   <data name="ContextNewDevice" xml:space="preserve"><value>New device</value></data>

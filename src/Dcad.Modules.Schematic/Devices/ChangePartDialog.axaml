@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dcad.Modules.Schematic.Devices"
+        xmlns:lib="using:Dcad.Core.Library"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Devices.ChangePartDialog"
+        x:DataType="vm:ChangePartViewModel"
+        Title="{x:Static loc:SchematicStrings.ChangePartTitle}"
+        Width="820" Height="560"
+        MinWidth="560" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <TextBlock DockPanel.Dock="Top" Text="{Binding DeviceLabel}" FontWeight="SemiBold" Margin="0,0,0,8" />
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <StackPanel Spacing="4" IsVisible="{Binding HasDroppedWires}">
+        <TextBlock Text="{x:Static loc:SchematicStrings.ChangePartWiresGo}" />
+        <TextBlock Text="{Binding DroppedWires}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <CheckBox IsChecked="{Binding ConfirmDrop}" Content="{x:Static loc:SchematicStrings.ChangePartConfirm}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
+                 IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="{x:Static loc:SchematicStrings.PinPickerOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </StackPanel>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+      <DockPanel>
+        <TextBox DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{x:Static loc:SchematicStrings.PartsSearch}" Margin="0,0,0,8" />
+        <ListBox ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="lib:Part">
+              <StackPanel>
+                <TextBlock Text="{Binding Mpn}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Description}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <ScrollViewer Grid.Column="1">
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PinMapRow">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,2">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedNew}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

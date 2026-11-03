@@ -25,13 +25,17 @@ public sealed class PartItem(Part part, ProjectDocument document, IPartCatalog c
     /// <summary>What placing it draws: its first role, else the generated symbol.</summary>
     public SymbolDef? Preview => _preview.Value;
 
-    public bool Matches(string term)
+    public bool Matches(string term) => Matches(Part, term);
+
+    /// <summary>What a part search looks at.</summary>
+    public static bool Matches(Part part, string term)
     {
+        ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(term);
-        return Part.Id.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || Part.Mpn.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || Part.Manufacturer.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || Part.Description.Contains(term, StringComparison.OrdinalIgnoreCase);
+        return part.Id.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
+               || part.Mpn.Contains(term, StringComparison.OrdinalIgnoreCase)
+               || part.Manufacturer.Contains(term, StringComparison.OrdinalIgnoreCase)
+               || part.Description.Contains(term, StringComparison.OrdinalIgnoreCase);
     }
 
     private static SymbolDef? Drawing(Part part, ProjectDocument document, IPartCatalog catalog)

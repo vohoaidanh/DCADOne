@@ -11,6 +11,7 @@ using Dcad.App.Selection;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Extensions;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
@@ -96,8 +97,18 @@ public sealed partial class PropertiesViewModel : ObservableObject
     }
 
     // Entities that are gone are pruned by the SelectionModel (which then rebuilds the sections); until then the
-    // fields skip them.
-    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) => RefreshValues();
+    // fields skip them. A symbol's variant choices come from its device's part, so a part change rebuilds them.
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        if (_selection.Current.Symbols.Count > 0 && e.Changes.Devices.Modified.Any(id => e.Before.Devices[id].PartId != e.After.Devices[id].PartId))
+        {
+            Rebuild();
+        }
+        else
+        {
+            RefreshValues();
+        }
+    }
 
     private void RefreshValues()
     {
@@ -312,7 +323,8 @@ public sealed partial class PropertiesViewModel : ObservableObject
         return new PropertySection(Title(Strings.PropertiesSymbol, ids.Count),
         [
             Field(Strings.PropertiesSymbolDevice, d => Read(d, s => d.Devices.TryGetValue(s.DeviceId, out var device) ? device.Tag : "?")),
-            Field(Strings.PropertiesSymbolName, d => Read(d, s => s.SymbolId ?? string.Empty)),
+            VariantField(Find, Read, PerSymbol),
+            SecondLineField(Read, PerSymbol),
             Field("X", d => Read(d, s => Mm(s.Position.X)), (d, v) => Coordinate(d, v, x: true)),
             Field("Y", d => Read(d, s => Mm(s.Position.Y)), (d, v) => Coordinate(d, v, x: false)),
             Field(Strings.PropertiesSymbolRotation, d => Read(d, s => s.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
@@ -324,6 +336,57 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 (d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == Strings.PropertiesYes) ? new MirrorSymbols(sheet, [s.Id]) : null),
                 [Strings.PropertiesNo, Strings.PropertiesYes]),
         ]);
+    }
+
+    /// <summary>SY-22: the roles every selected symbol can draw; a symbol with none has only the generated one.</summary>
+    private PropertyFieldViewModel VariantField(
+        Func<ProjectDocument, List<(SheetId Sheet, SymbolInstance Symbol)>> find,
+        Func<ProjectDocument, Func<SymbolInstance, string>, IReadOnlyList<string>> read,
+        Func<ProjectDocument, Func<SheetId, SymbolInstance, IDocumentCommand?>, PropertyEdit> perSymbol)
+    {
+        string Label(string? role) => role ?? Strings.PropertiesVariantGenerated;
+        IReadOnlyList<string> Roles(ProjectDocument d, SymbolInstance s) =>
+            _attachedStore is { } store && d.Devices.TryGetValue(s.DeviceId, out var device) && PartResolver.TryResolve(d, store.Context.Parts, device.PartId, out var part)
+                ? SymbolResolver.Roles(d, store.Context.Parts, part)
+                : [];
+
+        var document = _attachedStore!.Current;
+        var shared = find(document).Select(x => Roles(document, x.Symbol)).Aggregate((IEnumerable<string>?)null, (all, roles) => all is null ? roles : all.Intersect(roles))?.ToList() ?? [];
+        return Field(
+            Strings.PropertiesSymbolVariant,
+            d => read(d, s => Label(s.SymbolId)),
+            (d, v) => perSymbol(d, (sheet, s) =>
+            {
+                var role = v == Strings.PropertiesVariantGenerated ? null : v;
+                return s.SymbolId == role ? null : new SetSymbolVariant(sheet, s.Id, role);
+            }),
+            [.. shared, Strings.PropertiesVariantGenerated]);
+    }
+
+    /// <summary>SY-14: an optional second text line under the tag.</summary>
+    private PropertyFieldViewModel SecondLineField(
+        Func<ProjectDocument, Func<SymbolInstance, string>, IReadOnlyList<string>> read,
+        Func<ProjectDocument, Func<SheetId, SymbolInstance, IDocumentCommand?>, PropertyEdit> perSymbol)
+    {
+        string Label(string? line) => line switch
+        {
+            SymbolTexts.SecondLineDescription => Strings.PropertiesSecondLineDescription,
+            SymbolTexts.SecondLinePart => Strings.PropertiesSecondLinePart,
+            _ => Strings.PropertiesSecondLineNone,
+        };
+        return Field(
+            Strings.PropertiesSymbolSecondLine,
+            d => read(d, s => Label(SymbolTexts.SecondLineOf(s))),
+            (d, v) => perSymbol(d, (_, s) =>
+            {
+                var line = v == Strings.PropertiesSecondLineDescription ? SymbolTexts.SecondLineDescription
+                    : v == Strings.PropertiesSecondLinePart ? SymbolTexts.SecondLinePart
+                    : null;
+                return SymbolTexts.SecondLineOf(s) == line
+                    ? null
+                    : new SetExtensionData(EntityRef.Of(s.Id), SymbolTexts.SecondLineKey, line is null ? null : $"\"{line}\"");
+            }),
+            [Strings.PropertiesSecondLineNone, Strings.PropertiesSecondLineDescription, Strings.PropertiesSecondLinePart]);
     }
 
     // Sheet

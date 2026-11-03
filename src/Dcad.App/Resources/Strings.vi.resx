@@ -121,7 +121,12 @@
   <data name="PropertiesWireSignal" xml:space="preserve"><value>Tín hiệu</value></data>
   <data name="PropertiesWireMarker" xml:space="preserve"><value>Nhãn đánh dấu</value></data>
   <data name="PropertiesSymbolDevice" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="PropertiesSymbolName" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="PropertiesSymbolVariant" xml:space="preserve"><value>Biến thể</value></data>
+  <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(tự sinh, mọi chân)</value></data>
+  <data name="PropertiesSymbolSecondLine" xml:space="preserve"><value>Dòng thứ hai</value></data>
+  <data name="PropertiesSecondLineNone" xml:space="preserve"><value>Không</value></data>
+  <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Số hiệu</value></data>
   <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Góc xoay (°)</value></data>
   <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Lật gương</value></data>
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Số trang</value></data>

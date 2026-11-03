@@ -55,6 +55,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         // Devices
         ["SR-DEV-01"] = "PROPERTIES",
         ["SR-DEV-02"] = "RENAMETAG",
+        ["SR-DEV-03"] = "CHANGEPART",
         ["SR-DEV-08"] = "DEVICES",
         ["SR-DEV-09"] = "WIRES",
 
@@ -97,6 +98,7 @@ public sealed class SchematicRibbon : IRibbonContribution
     public IRibbonChoices? Choices(string itemId, IUiHost host) => itemId switch
     {
         "SR-HOME-20" => new GridStepChoices(host),
+        "SR-SYM-05" => new SymbolVariantChoices(host),
         "SR-WIRE-04" => new CsaChoices(host),
         "SR-WIRE-05" => new ColorChoices(host),
         "SR-WIRE-06" => new NumberChoices(host),

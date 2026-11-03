@@ -46,6 +46,12 @@ public sealed partial class DeviceRowViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
+    [ObservableProperty]
+    private string _statusGlyph = string.Empty;
+
+    [ObservableProperty]
+    private string? _statusDetail;
+
     /// <summary>Resets the row's displayed values from the model without re-triggering a commit.</summary>
     internal void LoadFrom(string tag, string description, string part, string location, string parent)
     {

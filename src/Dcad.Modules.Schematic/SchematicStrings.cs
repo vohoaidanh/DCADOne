@@ -115,6 +115,20 @@ public static class SchematicStrings
 
     public static string ContextResetTexts => Get(nameof(ContextResetTexts));
 
+    public static string DeviceNotPlaced => Get(nameof(DeviceNotPlaced));
+
+    public static string DeviceOpenPins => Get(nameof(DeviceOpenPins));
+
+    public static string DevicePartUnknown => Get(nameof(DevicePartUnknown));
+
+    public static string ChangePartTitle => Get(nameof(ChangePartTitle));
+
+    public static string ChangePartPinGoes => Get(nameof(ChangePartPinGoes));
+
+    public static string ChangePartWiresGo => Get(nameof(ChangePartWiresGo));
+
+    public static string ChangePartConfirm => Get(nameof(ChangePartConfirm));
+
     public static string PartsTabTitle => Get(nameof(PartsTabTitle));
 
     public static string PartsSearch => Get(nameof(PartsSearch));

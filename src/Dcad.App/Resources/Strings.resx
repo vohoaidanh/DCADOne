@@ -121,7 +121,12 @@
   <data name="PropertiesWireSignal" xml:space="preserve"><value>Signal</value></data>
   <data name="PropertiesWireMarker" xml:space="preserve"><value>Marker text</value></data>
   <data name="PropertiesSymbolDevice" xml:space="preserve"><value>Device</value></data>
-  <data name="PropertiesSymbolName" xml:space="preserve"><value>Symbol</value></data>
+  <data name="PropertiesSymbolVariant" xml:space="preserve"><value>Variant</value></data>
+  <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(generated, all pins)</value></data>
+  <data name="PropertiesSymbolSecondLine" xml:space="preserve"><value>Second line</value></data>
+  <data name="PropertiesSecondLineNone" xml:space="preserve"><value>None</value></data>
+  <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Part number</value></data>
   <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Rotation (°)</value></data>
   <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Mirrored</value></data>
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Number</value></data>

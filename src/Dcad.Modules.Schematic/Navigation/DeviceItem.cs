@@ -7,7 +7,7 @@ using Dcad.Core;
 namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>A device in the project tree.</summary>
-public sealed record DeviceItem(DeviceId Id, string Label)
+public sealed record DeviceItem(DeviceId Id, string Label, string StatusGlyph = "", string? StatusDetail = null)
 {
     public override string ToString() => Label;
 }

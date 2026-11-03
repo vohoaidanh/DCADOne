@@ -8,6 +8,15 @@
     <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
     <ListBox Grid.Row="1" Background="Transparent" x:Name="SheetList" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}" />
     <TextBlock Grid.Row="2" Text="{x:Static loc:SchematicStrings.ProjectDevicesHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
-    <ListBox Grid.Row="3" Background="Transparent" x:Name="DeviceList" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice, Mode=TwoWay}" />
+    <ListBox Grid.Row="3" Background="Transparent" x:Name="DeviceList" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice, Mode=TwoWay}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="nav:DeviceItem">
+          <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding StatusDetail}">
+            <TextBlock Text="{Binding StatusGlyph}" />
+            <TextBlock Text="{Binding Label}" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
   </Grid>
 </UserControl>
