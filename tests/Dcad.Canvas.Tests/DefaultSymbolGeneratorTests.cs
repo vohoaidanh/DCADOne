@@ -159,6 +159,75 @@ public sealed class DefaultSymbolGeneratorTests
     }
 
     [Fact]
+    public void AGroundPoint_DrawsTheGroundSymbolWithItsPinOnTop()
+    {
+        var part = PartWith() with { Category = PartCategory.GroundPoint };
+
+        var symbol = _generator.Generate(part, [new LocalPinRef("D", "1")]);
+
+        Assert.Empty(symbol.Graphics.OfType<RectanglePrimitive>());
+        var pin = Assert.Single(symbol.PinAnchors);
+        Assert.Equal(new Point2(0, 0), pin.Position);
+        Assert.Equal(Direction.Up, pin.Outward);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void ASplice_IsADotWithAPinPerSide(int count)
+    {
+        var part = PartWith() with { Category = PartCategory.Splice };
+
+        var symbol = _generator.Generate(part, Enumerable.Range(1, count).Select(i => new LocalPinRef("D", $"{i}")).ToArray());
+
+        Assert.Empty(symbol.Graphics.OfType<RectanglePrimitive>());
+        Assert.Equal(new Point2(0, 0), symbol.PinAnchors[0].Position);
+        Assert.Equal(count, symbol.PinAnchors.Select(a => a.Position).Distinct().Count());
+    }
+
+    [Fact]
+    public void AGroundPointShowingSeveralPins_IsStillAGround_WithAPinPerPitchOnTop()
+    {
+        var part = PartWith() with { Category = PartCategory.GroundPoint };
+
+        var symbol = _generator.Generate(part, Enumerable.Range(1, 4).Select(i => new LocalPinRef("P", $"{i}")).ToArray());
+
+        Assert.Empty(symbol.Graphics.OfType<RectanglePrimitive>());
+        Assert.Equal([0d, 5, 10, 15], symbol.PinAnchors.Select(a => a.Position.X));
+        Assert.All(symbol.PinAnchors, a =>
+        {
+            Assert.Equal(0, a.Position.Y);
+            Assert.Equal(Direction.Up, a.Outward);
+        });
+    }
+
+    [Fact]
+    public void ASplice_IsASolidDotOfOnePointFiveMillimetres()
+    {
+        var part = PartWith() with { Category = PartCategory.Splice };
+        var half = DrawingStyle.Light.SymbolWidthMm / 2;
+
+        var symbol = _generator.Generate(part, [new LocalPinRef("D", "1"), new LocalPinRef("D", "2")]);
+
+        var radii = symbol.Graphics.OfType<CirclePrimitive>().Select(c => c.Radius).Order().ToList();
+        Assert.True(radii[0] <= half, "the innermost ring leaves a hole in the middle");
+        Assert.All(radii.Zip(radii.Skip(1)), r => Assert.True(r.Second - r.First <= 2 * half, "two rings leave a gap"));
+        Assert.Equal(0.75, radii[^1] + half, 6);
+    }
+
+    [Fact]
+    public void ASpliceWithManyPins_IsABox()
+    {
+        var part = PartWith() with { Category = PartCategory.Splice };
+
+        var symbol = _generator.Generate(part, Enumerable.Range(1, 5).Select(i => new LocalPinRef("D", $"{i}")).ToArray());
+
+        Assert.Single(symbol.Graphics.OfType<RectanglePrimitive>());
+    }
+
+    [Fact]
     public void ADynamicPin_WithNoDefinition_StillGetsASide()
     {
         var symbol = _generator.Generate(PartWith(), [new LocalPinRef("D", "1")]);

@@ -21,7 +21,24 @@ public sealed record DrawingSettings
     public string TagFormat { get; init; } = TagOnly;
 
     /// <summary>What draws a part with no symbol of its own, by category (REP-03); its pins go in order (ADR 0018).</summary>
-    public ValueDictionary<PartCategory, ValueList<DefaultSymbol>> DefaultSymbols { get; init; } = ValueDictionary<PartCategory, ValueList<DefaultSymbol>>.Empty;
+    public ValueDictionary<PartCategory, ValueList<DefaultSymbol>> DefaultSymbols { get; init; } = StandardDefaultSymbols;
+
+    /// <summary>
+    /// Only categories of two-pin parts with interchangeable pins, whose pin order cannot draw a wrong function: a relay's
+    /// pins come in any order and a battery's can swap + and -, so these need their own map. The symbols are the bundled
+    /// library's; without them a part falls to the generator.
+    /// </summary>
+    public static ValueDictionary<PartCategory, ValueList<DefaultSymbol>> StandardDefaultSymbols { get; } = ValueDictionary.Create(
+    [
+        Default(PartCategory.Fuse, "fuse"),
+        Default(PartCategory.Lamp, "lamp"),
+        Default(PartCategory.Motor, "motor"),
+        Default(PartCategory.Switch, "switch-toggle"),
+        Default(PartCategory.Actuator, "solenoid"),
+    ]);
+
+    private static KeyValuePair<PartCategory, ValueList<DefaultSymbol>> Default(PartCategory category, string symbol) =>
+        new(category, [new DefaultSymbol("symbol", SymbolRef.Parse($"dcad.iec/{symbol}"))]);
 
     public static bool IsValidTagFormat(string format) => format is TagOnly or DashTag or LocationTag;
 

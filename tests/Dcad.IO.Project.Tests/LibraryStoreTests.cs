@@ -32,12 +32,19 @@ public sealed class LibraryStoreTests
     }
 
     [Fact]
-    public void BundledLibraryFiles_AreInCanonicalForm()
+    public void BundledSymbolFiles_AreInCanonicalForm() =>
+        AssertCanonical("symbols", (bytes, file) => SymbolFile.Write(SymbolFile.Read(bytes, file)));
+
+    [Fact]
+    public void BundledLibraryFiles_AreInCanonicalForm() =>
+        AssertCanonical("parts", (bytes, file) => PartFile.Write(PartFile.Read(bytes, file)));
+
+    private static void AssertCanonical(string folder, Func<byte[], string, byte[]> rewrite)
     {
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(Repo.Library, "parts"), "*.json", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(Repo.Library, folder), "*.json", SearchOption.AllDirectories))
         {
             var bytes = File.ReadAllBytes(file);
-            var canonical = PartFile.Write(PartFile.Read(bytes, file));
+            var canonical = rewrite(bytes, file);
             if (Repo.UpdateGolden)
             {
                 File.WriteAllBytes(file, canonical);

@@ -46,8 +46,8 @@ When a device is drawn in a view kind, the representation is taken from the firs
 1. the part's own representation for that view kind (`Part.Symbols` for `schematic`, `Part.Artwork[kind]`
    for others);
 2. the library symbol the part maps to (`Part.SymbolMaps`, CORE-B1) — `schematic` only;
-3. the category default (`ProjectSettings.Drawing.DefaultSymbols`, e.g. Relay → `dcad.iec/relay-coil` +
-   `dcad.iec/contact-changeover`);
+3. the category default (`ProjectSettings.Drawing.DefaultSymbols`, e.g. Lamp → `dcad.iec/lamp`; only
+   two-pin categories whose pins are interchangeable, a relay or a battery needs a map, step 2);
 4. the generator registered for the view kind (`DefaultSymbolGenerator` v2 for `schematic`; outline
    generators for the others). Step 4 always succeeds, so every part can be drawn everywhere, including the
    temporary parts `dcad/generic-*`.

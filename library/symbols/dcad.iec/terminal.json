@@ -1,0 +1,46 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/terminal",
+  "description": "Terminal",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -3.5
+      },
+      "radius": 1
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1
+}

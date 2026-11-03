@@ -1,0 +1,138 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/switch-rotary",
+  "description": "Switch, rotary, three positions",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": -5,
+        "y": -10
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -5,
+        "y": -12.5
+      },
+      "to": {
+        "x": -5,
+        "y": -15
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -12.5
+      },
+      "to": {
+        "x": 0,
+        "y": -15
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": -12.5
+      },
+      "to": {
+        "x": 5,
+        "y": -15
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -2.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": -5,
+        "y": -12.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -12.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 5,
+        "y": -12.5
+      },
+      "radius": 0.5
+    }
+  ],
+  "pins": [
+    {
+      "id": "C",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "1",
+      "position": {
+        "x": -5,
+        "y": -15
+      },
+      "outward": "down"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "down"
+    },
+    {
+      "id": "3",
+      "position": {
+        "x": 5,
+        "y": -15
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 3.75,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1
+}

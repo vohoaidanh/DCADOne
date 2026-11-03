@@ -131,7 +131,7 @@ internal static class ProjectFileMapper
                 : new DrawingDto
                 {
                     TagFormat = s.Drawing.TagFormat == d.Drawing.TagFormat ? null : s.Drawing.TagFormat,
-                    DefaultSymbols = s.Drawing.DefaultSymbols.Count == 0
+                    DefaultSymbols = s.Drawing.DefaultSymbols == d.Drawing.DefaultSymbols
                         ? null
                         : new SortedDictionary<string, List<DefaultSymbolDto>>(
                             s.Drawing.DefaultSymbols.ToDictionary(
@@ -178,11 +178,13 @@ internal static class ProjectFileMapper
                 ? new DrawingSettings
                 {
                     TagFormat = drawing.TagFormat ?? d.Drawing.TagFormat,
-                    DefaultSymbols = Map.Dictionary(
-                        (drawing.DefaultSymbols ?? []).Select(e => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(
-                            PartCategory.TryParse(e.Key, out var category) ? category : throw new InvalidDataException($"'{e.Key}' is not a valid part category."),
-                            Map.List(e.Value, x => new DefaultSymbol(x.Role, x.Symbol)))),
-                        "category"),
+                    DefaultSymbols = drawing.DefaultSymbols is { } defaults
+                        ? Map.Dictionary(
+                            defaults.Select(e => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(
+                                PartCategory.TryParse(e.Key, out var category) ? category : throw new InvalidDataException($"'{e.Key}' is not a valid part category."),
+                                Map.List(e.Value, x => new DefaultSymbol(x.Role, x.Symbol)))),
+                            "category")
+                        : d.Drawing.DefaultSymbols,
                 }
                 : d.Drawing,
         };

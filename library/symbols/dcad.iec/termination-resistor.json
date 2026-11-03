@@ -1,0 +1,77 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/termination-resistor",
+  "description": "Termination resistor",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": 0
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -1.25
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 1.25
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 5,
+        "y": 1.75
+      },
+      "text": "120R",
+      "heightMm": 2
+    }
+  ],
+  "pins": [
+    {
+      "id": "H",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "L",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

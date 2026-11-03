@@ -34,6 +34,16 @@ public sealed class DefaultSymbolGenerator : ISymbolGenerator
 
         // A subset can name a pin twice (nothing rejects it, and a part change can merge two pins): it is drawn once.
         var unique = pins.Distinct().ToList();
+        if (part.Category == PartCategory.GroundPoint && unique.Count > 0)
+        {
+            return Ground(unique);
+        }
+
+        if (part.Category == PartCategory.Splice && unique.Count is > 0 and <= 4)
+        {
+            return Splice(unique);
+        }
+
         var named = unique.Select(p => (Pin: p, Def: PartPins.FindPinDef(part, p))).ToList();
         var left = new List<LocalPinRef>();
         var right = new List<LocalPinRef>();
@@ -94,6 +104,56 @@ public sealed class DefaultSymbolGenerator : ISymbolGenerator
             Graphics = ValueList.From(graphics.Select(g => Moved(g, origin))),
             PinAnchors = ValueList.From(ordered.Select(a => a with { Position = Minus(a.Position, origin) })),
         };
+    }
+
+    /// <summary>
+    /// The chassis ground. A ground point normally shows one pin per symbol (M5-T11); a symbol showing them all gets a
+    /// longer bar with a pin per pitch.
+    /// </summary>
+    private static SymbolDef Ground(List<LocalPinRef> pins)
+    {
+        var barEnd = ((pins.Count - 1) * PitchMm) + StubMm;
+        var graphics = new List<Primitive> { new LinePrimitive(new Point2(-StubMm, -StubMm), new Point2(barEnd, -StubMm)) };
+        var anchors = new List<SymbolPinAnchor>(pins.Count);
+        for (var i = 0; i < pins.Count; i++)
+        {
+            var end = new Point2(i * PitchMm, 0);
+            graphics.Add(new LinePrimitive(end, new Point2(end.X, -StubMm)));
+            anchors.Add(new SymbolPinAnchor(pins[i], end, Direction.Up));
+        }
+
+        for (var i = 0; i <= 2 * pins.Count; i++)
+        {
+            var x = (i - 1) * StubMm;
+            graphics.Add(new LinePrimitive(new Point2(x, -StubMm), new Point2(x - 1.25, -4)));
+        }
+
+        return new SymbolDef { Id = "auto", Graphics = ValueList.From(graphics), PinAnchors = ValueList.From(anchors) };
+    }
+
+    /// <summary>
+    /// The filled dot of a splice, 1.5 mm across (SY-10), with a pin on each side it uses, the first at the insertion
+    /// point. Circles have no fill yet (CORE-B4), so overlapping rings of the 0.35 mm line draw it solid.
+    /// </summary>
+    private static SymbolDef Splice(List<LocalPinRef> pins)
+    {
+        (Point2 End, Direction Outward)[] sides =
+        [
+            (new Point2(0, 0), Direction.Left),
+            (new Point2(2 * StubMm, 0), Direction.Right),
+            (new Point2(StubMm, StubMm), Direction.Up),
+            (new Point2(StubMm, -StubMm), Direction.Down),
+        ];
+        var center = new Point2(StubMm, 0);
+        var graphics = new List<Primitive> { new CirclePrimitive(center, 0.575), new CirclePrimitive(center, 0.25), new CirclePrimitive(center, 0.1) };
+        var anchors = new List<SymbolPinAnchor>(pins.Count);
+        for (var i = 0; i < pins.Count; i++)
+        {
+            graphics.Add(new LinePrimitive(center, sides[i].End));
+            anchors.Add(new SymbolPinAnchor(pins[i], sides[i].End, sides[i].Outward));
+        }
+
+        return new SymbolDef { Id = "auto", Graphics = ValueList.From(graphics), PinAnchors = ValueList.From(anchors) };
     }
 
     private static List<LocalPinRef> Side(PinDef? def, List<LocalPinRef> left, List<LocalPinRef> right, List<LocalPinRef> top, List<LocalPinRef> bottom) =>

@@ -1,0 +1,88 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/contact-changeover",
+  "description": "Contact, changeover",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": -2.5,
+        "y": -12.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -2.5,
+        "y": -12.5
+      },
+      "to": {
+        "x": -2.5,
+        "y": -15
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": -12.5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -15
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "11",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "12",
+      "position": {
+        "x": -2.5,
+        "y": -15
+      },
+      "outward": "down"
+    },
+    {
+      "id": "14",
+      "position": {
+        "x": 2.5,
+        "y": -15
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 3.75,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

@@ -1,0 +1,67 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/connector-socket",
+  "description": "Connector, socket half",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 5,
+        "y": 0
+      },
+      "radius": 2.5,
+      "startAngleDeg": 90,
+      "sweepAngleDeg": 180
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": 0
+      },
+      "to": {
+        "x": 7.5,
+        "y": 0
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 7.5,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 3.75
+      }
+    }
+  ],
+  "revision": 1
+}

@@ -75,89 +75,43 @@
       "kind": "contactNC"
     }
   ],
-  "symbols": [
+  "symbolMaps": [
     {
-      "id": "coil",
-      "graphics": [
-        {
-          "kind": "rect",
-          "corner1": {
-            "x": -5,
-            "y": -2.5
-          },
-          "corner2": {
-            "x": 5,
-            "y": 2.5
-          }
-        }
-      ],
+      "role": "coil",
+      "symbol": "dcad.iec/relay-coil",
       "pins": [
         {
+          "symbolPin": "A1",
           "port": "P",
-          "pin": "86",
-          "position": {
-            "x": 0,
-            "y": 5
-          },
-          "outward": "up"
+          "pin": "86"
         },
         {
+          "symbolPin": "A2",
           "port": "P",
-          "pin": "85",
-          "position": {
-            "x": 0,
-            "y": -5
-          },
-          "outward": "down"
+          "pin": "85"
         }
-      ],
-      "partial": true
+      ]
     },
     {
-      "id": "contact",
-      "graphics": [
-        {
-          "kind": "line",
-          "from": {
-            "x": 0,
-            "y": -2.5
-          },
-          "to": {
-            "x": 4,
-            "y": 2.5
-          }
-        }
-      ],
+      "role": "contact",
+      "symbol": "dcad.iec/contact-changeover",
       "pins": [
         {
+          "symbolPin": "11",
           "port": "P",
-          "pin": "30",
-          "position": {
-            "x": 0,
-            "y": -5
-          },
-          "outward": "down"
+          "pin": "30"
         },
         {
+          "symbolPin": "12",
           "port": "P",
-          "pin": "87",
-          "position": {
-            "x": 5,
-            "y": 5
-          },
-          "outward": "up"
+          "pin": "87a"
         },
         {
+          "symbolPin": "14",
           "port": "P",
-          "pin": "87a",
-          "position": {
-            "x": -5,
-            "y": 5
-          },
-          "outward": "up"
+          "pin": "87"
         }
-      ],
-      "partial": true
+      ]
     }
   ],
   "provenance": {

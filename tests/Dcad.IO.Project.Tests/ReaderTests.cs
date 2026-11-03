@@ -109,6 +109,29 @@ public sealed class ReaderTests
     }
 
     [Fact]
+    public void ATagFormatAlone_KeepsTheStandardDefaultSymbols()
+    {
+        const string json = "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"settings\":{\"drawing\":{\"tagFormat\":\"-{tag}\"}}}";
+
+        var document = ProjectFormat.Deserialize(Files.Minimal().With(ProjectLayout.ProjectFile, json)).Document;
+
+        Assert.Equal(DrawingSettings.DashTag, document.Settings.Drawing.TagFormat);
+        Assert.Equal(DrawingSettings.StandardDefaultSymbols, document.Settings.Drawing.DefaultSymbols);
+    }
+
+    [Fact]
+    public void NoDefaultSymbols_StayNone_ThroughARoundTrip()
+    {
+        const string json = "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"settings\":{\"drawing\":{\"defaultSymbols\":{}}}}";
+
+        var document = ProjectFormat.Deserialize(Files.Minimal().With(ProjectLayout.ProjectFile, json)).Document;
+        var again = ProjectFormat.Deserialize(ProjectFormat.Serialize(document)).Document;
+
+        Assert.Empty(document.Settings.Drawing.DefaultSymbols);
+        Assert.Empty(again.Settings.Drawing.DefaultSymbols);
+    }
+
+    [Fact]
     public void AnchorDiscriminator_MayComeAfterOtherProperties()
     {
         const string json = "{\"formatVersion\":1,\"id\":\"" + Id1 + "\",\"number\":1,\"template\":\"t\",\"wireGraphics\":[{\"id\":\"00000000-0000-7000-8000-000000000002\",\"wire\":\"00000000-0000-7000-8000-000000000003\",\"start\":{\"position\":{\"x\":1,\"y\":2},\"direction\":\"left\",\"kind\":\"offSheet\"},\"end\":{\"symbol\":\"00000000-0000-7000-8000-000000000004\",\"port\":\"P\",\"pin\":\"1\",\"kind\":\"pin\"}}]}";

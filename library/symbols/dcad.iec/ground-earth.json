@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/ground-earth",
+  "description": "Ground, earth",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -2.5,
+        "y": -2.5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1.5,
+        "y": -3.5
+      },
+      "to": {
+        "x": 1.5,
+        "y": -3.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -0.5,
+        "y": -4.5
+      },
+      "to": {
+        "x": 0.5,
+        "y": -4.5
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1
+}

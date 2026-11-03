@@ -1,0 +1,96 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/motor",
+  "description": "Motor",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": 0
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 7.5,
+        "y": 0
+      },
+      "radius": 3.75
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 6,
+        "y": -1
+      },
+      "text": "M",
+      "heightMm": 2.5
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 3.75,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 11.25,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

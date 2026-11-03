@@ -1,0 +1,77 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/can-node",
+  "description": "CAN node marker",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -7.5
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.5,
+        "y": -3.5
+      },
+      "text": "CAN",
+      "heightMm": 2.5
+    }
+  ],
+  "pins": [
+    {
+      "id": "H",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "L",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1
+}

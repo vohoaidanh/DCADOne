@@ -423,6 +423,36 @@ public sealed class SheetEditorViewModelTests
         Assert.Equal(before, s.Store.Current);
     }
 
+    [Theory]
+    [InlineData(0, -60)]
+    [InlineData(0, 60)]
+    [InlineData(-100, 0)]
+    public void Splice_LinesItsPinsUpWithTheSplitSegment_SoNoHalfRunsDiagonally(double dx, double dy)
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(200, 100));
+        Place(s.Editor, s.Lamp2, new Point2(200 + dx, 100 + dy));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        var points = s.Editor.Scene.Items.OfType<WireRenderItem>().Single().Points;
+        var longest = Enumerable.Range(0, points.Count - 1).MaxBy(i => Math.Abs(points[i + 1].X - points[i].X) + Math.Abs(points[i + 1].Y - points[i].Y));
+        var onWire = new Point2((points[longest].X + points[longest + 1].X) / 2, (points[longest].Y + points[longest + 1].Y) / 2);
+        s.Editor.UseSelect();
+
+        s.Editor.UseSplice();
+        s.Editor.PointerDown(onWire);
+
+        Assert.Equal(2, s.Store.Current.Wires.Count);
+        Assert.All(s.Editor.Scene.Items.OfType<WireRenderItem>(), wire =>
+        {
+            for (var i = 0; i < wire.Points.Count - 1; i++)
+            {
+                Assert.True(wire.Points[i].X == wire.Points[i + 1].X || wire.Points[i].Y == wire.Points[i + 1].Y, $"segment {i} of {string.Join(' ', wire.Points)}");
+            }
+        });
+    }
+
     [Fact]
     public void OffSheet_EndsTheWireAtThePointer_ConnectedToThePinOnTheOtherSheet()
     {

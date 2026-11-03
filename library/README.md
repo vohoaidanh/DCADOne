@@ -8,5 +8,6 @@ Format: [docs/05-file-format.md](../docs/05-file-format.md) section 7 and [docs/
 - Content license: **CC-BY-SA 4.0** (the code of dcad is MPL-2.0).
 - Files must stay in canonical form; `dotnet test` checks this. To reformat after a hand edit run
   `DCAD_UPDATE_GOLDEN=1 dotnet test --project tests/Dcad.IO.Project.Tests` and review the diff.
+- `symbols/dcad.iec/` holds the shared symbols, drawn by the project to [docs/16-drawing-standard.md](../docs/16-drawing-standard.md).
 - The built-in parts (`dcad/splice`, `dcad/ground-point`, `dcad/inline-connector`, `dcad/generic-*`) are defined
   in code (`Dcad.Core.Library.BuiltInParts`), not here.

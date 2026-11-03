@@ -34,6 +34,24 @@
       ]
     }
   ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/battery",
+      "pins": [
+        {
+          "symbolPin": "+",
+          "port": "POS",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "-",
+          "port": "NEG",
+          "pin": "1"
+        }
+      ]
+    }
+  ],
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

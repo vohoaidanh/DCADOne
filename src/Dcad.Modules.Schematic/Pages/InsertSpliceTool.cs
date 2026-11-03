@@ -117,11 +117,12 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
             Vertices = ValueList.From(graphic.Vertices.Skip(segment)),
         };
 
+        var rotation = startIsA ? Along(drawn[segment], drawn[segment + 1]) : Along(drawn[segment + 1], drawn[segment]);
         var tag = DeviceTagSuggester.Suggest(PartCategory.Splice, document.Devices.Values.Select(d => d.Tag));
         var commands = new List<IDocumentCommand>
         {
             new AddDevice(new Device { Id = spliceId, Tag = tag, PartId = BuiltInParts.Splice, DynamicPinCount = pinCount }),
-            new PlaceSymbol(sheetId, new SymbolInstance { Id = symbolId, DeviceId = spliceId, Position = at }),
+            new PlaceSymbol(sheetId, new SymbolInstance { Id = symbolId, DeviceId = spliceId, Position = at, Rotation = rotation }),
             new DeleteWire(wire.Id),
             new AddWire(first),
             new AddWire(second),
@@ -135,6 +136,16 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
         }
 
         return new SpliceBuild(commands, null, spliceId, symbolId, tag);
+    }
+
+    /// <summary>Turns a splice's pin 2, drawn right of pin 1, the way a segment runs: the wire's halves then stay on its line.</summary>
+    private static Rotation Along(Point2 from, Point2 to)
+    {
+        var dx = to.X - from.X;
+        var dy = to.Y - from.Y;
+        return Math.Abs(dx) >= Math.Abs(dy)
+            ? dx >= 0 ? Rotation.R0 : Rotation.R180
+            : dy > 0 ? Rotation.R90 : Rotation.R270;
     }
 
     /// <summary>The index of the drawn segment (between point i and i + 1) nearest <paramref name="point"/>.</summary>

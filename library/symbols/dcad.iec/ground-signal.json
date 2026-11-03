@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/ground-signal",
+  "description": "Ground, signal or electronic",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -2.5,
+          "y": -2.5
+        },
+        {
+          "x": 2.5,
+          "y": -2.5
+        },
+        {
+          "x": 0,
+          "y": -5
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1
+}

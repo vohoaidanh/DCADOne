@@ -1,0 +1,89 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/fusible-link",
+  "description": "Fusible link",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": 0
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -1.25
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 1.25
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 2.5,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 1.25
+        },
+        {
+          "x": 10,
+          "y": -1.25
+        },
+        {
+          "x": 12.5,
+          "y": 0
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 4
+      }
+    }
+  ],
+  "revision": 1
+}

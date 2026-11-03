@@ -98,7 +98,9 @@ violations are listed as issues, so the user can repair it with normal commands.
   ]
 }
 ```
-`settings` is omitted when all settings have their defaults.
+`settings` is omitted when all settings have their defaults. So is each value inside it: `settings.drawing` without
+`defaultSymbols` means the standard category defaults (`DrawingSettings.StandardDefaultSymbols`), and
+`"defaultSymbols": {}` means none.
 
 `devices.json`
 ```json

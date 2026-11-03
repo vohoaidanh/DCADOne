@@ -5,6 +5,7 @@
 using Dcad.Canvas;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.IO.Project;
@@ -26,18 +27,26 @@ public sealed class ExportSampleSchematicTests
         return dir ?? throw new InvalidOperationException("Could not find repository root.");
     }
 
+    /// <summary>
+    /// DCAD_EXPORT_SAMPLES=1 keeps the files in samples/output (git-ignored) for a visual check;
+    /// otherwise a test run never writes into the repository.
+    /// </summary>
+    private static string OutputDir(string root)
+    {
+        var dir = Environment.GetEnvironmentVariable("DCAD_EXPORT_SAMPLES") == "1"
+            ? Path.Combine(root, "samples", "output")
+            : Path.Combine(Path.GetTempPath(), "dcad-export-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        return dir;
+    }
+
     [Fact]
     public void Export_HeadlampSample_To_Png_And_Pdf()
     {
         var root = FindRepoRoot();
         var samplePath = Path.Combine(root, "samples", "headlamp.dcad");
         var libraryPath = Path.Combine(root, "library");
-        // DCAD_EXPORT_SAMPLES=1 keeps the files in samples/output (git-ignored) for a visual check;
-        // otherwise a test run never writes into the repository.
-        var outputDir = Environment.GetEnvironmentVariable("DCAD_EXPORT_SAMPLES") == "1"
-            ? Path.Combine(root, "samples", "output")
-            : Path.Combine(Path.GetTempPath(), "dcad-export-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(outputDir);
+        var outputDir = OutputDir(root);
 
         var libraryStore = LibraryStore.Load([libraryPath]);
         var catalog = new InMemoryPartCatalog(libraryStore.Parts, libraryStore.Symbols);
@@ -90,6 +99,69 @@ public sealed class ExportSampleSchematicTests
             }
             Assert.True(File.Exists(pngPath) && new FileInfo(pngPath).Length > 0);
         }
+    }
+
+    /// <summary>SY-06: the sheet the owner approves the symbol set on, one cell per library symbol with its pins and its name.</summary>
+    [Fact]
+    public void Export_SymbolSheet_To_Png()
+    {
+        var root = FindRepoRoot();
+        var outputDir = OutputDir(root);
+
+        const int Columns = 6;
+        const double CellWidth = 45;
+        const double CellHeight = 40;
+        var symbols = LibraryStore.Load([Path.Combine(root, "library")]).Symbols.ToList();
+        Assert.NotEmpty(symbols);
+
+        var rows = (symbols.Count + Columns - 1) / Columns;
+        var items = new List<RenderItem>();
+        for (var i = 0; i < symbols.Count; i++)
+        {
+            var symbol = symbols[i];
+            var origin = new Point2(10 + ((i % Columns) * CellWidth), ((rows - (i / Columns)) * CellHeight) - 15);
+            items.Add(new SymbolRefRenderItem
+            {
+                Owner = default,
+                Bounds = new Rect2(origin.X - 10, origin.Y - 20, origin.X + 30, origin.Y + 10),
+                Symbol = new SymbolDef
+                {
+                    Id = symbol.Id.Id,
+                    Graphics = symbol.Graphics,
+                    PinAnchors = ValueList.From(symbol.Pins.Select(p => new SymbolPinAnchor(new LocalPinRef("P", p.Id), p.Position, p.Outward))),
+                },
+                Position = origin,
+                Rotation = Rotation.R0,
+                Mirrored = false,
+            });
+            foreach (var pin in symbol.Pins)
+            {
+                var world = pin.Position + origin;
+                items.Add(new PinMarkerRenderItem { Owner = default, Bounds = new Rect2(world.X, world.Y, world.X, world.Y), Pin = new LocalPinRef("P", pin.Id), Position = world });
+            }
+
+            var label = new Point2(origin.X - 8, origin.Y - 21);
+            items.Add(new TextRenderItem { Owner = default, Bounds = new Rect2(label.X, label.Y, label.X + 40, label.Y + 2), Position = label, Text = symbol.Id.Id, HeightMm = 2 });
+        }
+
+        const double Zoom = 5;
+        var width = (int)(Columns * CellWidth * Zoom);
+        var height = (int)(rows * CellHeight * Zoom);
+        using var bitmap = new SKBitmap(width, height);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            Renderer.DrawBase(canvas, new Viewport(new Point2(Columns * CellWidth / 2, rows * CellHeight / 2), Zoom, width, height), new Scene(items));
+        }
+
+        var path = Path.Combine(outputDir, "symbol-sheet.png");
+        using (var stream = File.Create(path))
+        using (var data = bitmap.Encode(SKEncodedImageFormat.Png, 90))
+        {
+            data.SaveTo(stream);
+        }
+
+        Assert.True(new FileInfo(path).Length > 0);
     }
 }
 
