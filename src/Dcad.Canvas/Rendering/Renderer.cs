@@ -242,7 +242,7 @@ public static class Renderer
     {
         switch (item)
         {
-            case PinMarkerRenderItem:
+            case PinMarkerRenderItem or SymbolTextRenderItem:
                 break; // its symbol's highlight covers it
             case SymbolRefRenderItem symbolRef when HasDetail(symbolRef, viewport, options) && symbolRef.Symbol.Graphics.Any(g => g is not TextPrimitive):
                 var place = new Placement(symbolRef.Position, symbolRef.Rotation, symbolRef.Mirrored);
@@ -424,6 +424,9 @@ public static class Renderer
             case TextRenderItem text:
                 DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints);
                 break;
+            case SymbolTextRenderItem symbolText:
+                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints);
+                break;
             case CrossReferenceRenderItem crossReference:
                 DrawTextIfVisible(canvas, viewport, crossReference.Position, crossReference.Text, crossReference.HeightMm, options, paints);
                 break;
@@ -434,7 +437,7 @@ public static class Renderer
                 DrawSymbol(canvas, viewport, symbolRef, options, paints);
                 break;
             case PinMarkerRenderItem pin:
-                if (!pin.Connected && viewport.Zoom >= options.MinPinMarkerZoom)
+                if (options.ShowFreePinMarkers && !pin.Connected && viewport.Zoom >= options.MinPinMarkerZoom)
                 {
                     canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), FreePinRadius(viewport, options), paints.PinStroke);
                 }

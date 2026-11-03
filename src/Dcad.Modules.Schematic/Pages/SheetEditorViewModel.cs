@@ -13,6 +13,8 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Extensions;
+using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
@@ -184,6 +186,29 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>ROTATE: the selected symbols turn 90° counter-clockwise around their insertion points.</summary>
     public bool RotateSelection() => RunOnSelectedSymbols(symbols => new RotateSymbols(SheetId, symbols, Rotation.R90));
+
+    /// <summary>SY-12: the selected symbols' dragged texts go back to their default places, one undo step.</summary>
+    public bool ResetTextsOfSelection()
+    {
+        if (Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var commands = SelectedSymbols
+            .SelectMany(id => new[] { SymbolTexts.TagOffsetKey, SymbolTexts.SecondOffsetKey }
+                .Where(sheet.Symbols[id].Ext.ContainsKey)
+                .Select(key => (IDocumentCommand)new SetExtensionData(EntityRef.Of(id), key, null)))
+            .ToList();
+        return SelectedSymbols.Count > 0 && (commands.Count == 0 || Execute(new Transaction("Reset texts", commands)));
+    }
+
+    /// <summary>SY-13: pin numbers on or off for the whole project, one undo step.</summary>
+    public void TogglePinNumbers()
+    {
+        var settings = _store.Current.Settings;
+        Execute(new UpdateSettings(settings with { Drawing = settings.Drawing with { ShowPinNumbers = !settings.Drawing.ShowPinNumbers } }));
+    }
 
     /// <summary>MIRROR: the selected symbols are mirrored across their own vertical axis.</summary>
     public bool MirrorSelection() => RunOnSelectedSymbols(symbols => new MirrorSymbols(SheetId, symbols));

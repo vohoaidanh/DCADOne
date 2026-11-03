@@ -16,6 +16,13 @@ public static partial class ExtensionKeys
 
     public static bool IsValid(string? key) => key is not null && KeyPattern().IsMatch(key);
 
+    /// <summary>A key dcad itself keeps on an entity (<c>dcad.ui.*</c>, docs/ui/decisions.md): no plugin's data to report.</summary>
+    public static bool IsAppOwned(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return key.StartsWith("dcad.ui.", StringComparison.Ordinal);
+    }
+
     /// <summary>The plugin id of a valid key: everything before the last dot (<c>acme.panel.rail</c> → <c>acme.panel</c>).</summary>
     public static string PluginIdOf(string key)
     {

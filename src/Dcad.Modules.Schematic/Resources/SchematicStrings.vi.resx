@@ -50,6 +50,7 @@
   <data name="ContextFit" xml:space="preserve"><value>Vừa nội dung</value></data>
   <data name="ContextMove" xml:space="preserve"><value>Di chuyển</value></data>
   <data name="ContextPinsShown" xml:space="preserve"><value>Chân hiển thị</value></data>
+  <data name="ContextResetTexts" xml:space="preserve"><value>Đặt lại chữ</value></data>
   <data name="ContextPlaceDevice" xml:space="preserve"><value>Đặt thiết bị</value></data>
   <data name="ContextNewDevice" xml:space="preserve"><value>Thiết bị mới</value></data>
   <data name="ContextText" xml:space="preserve"><value>Chữ</value></data>

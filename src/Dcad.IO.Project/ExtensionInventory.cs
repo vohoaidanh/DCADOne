@@ -37,7 +37,7 @@ internal static class ExtensionInventory
         }
 
         maps.AddRange(document.LocalParts.Values.Select(p => p.Ext));
-        return maps.SelectMany(m => m.Keys).Select(ExtensionKeys.PluginIdOf)
+        return maps.SelectMany(m => m.Keys).Where(k => !ExtensionKeys.IsAppOwned(k)).Select(ExtensionKeys.PluginIdOf)
             .Concat(document.ExtFiles.Keys.Select(ExtensionKeys.PluginIdOfFile))
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)

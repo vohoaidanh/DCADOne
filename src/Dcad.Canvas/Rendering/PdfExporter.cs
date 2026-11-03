@@ -36,6 +36,8 @@ public static class PdfExporter
             MinTextPixelHeight = RenderOptions.Print.MinTextPixelHeight,
             MinSymbolDetailPixelHeight = RenderOptions.Print.MinSymbolDetailPixelHeight,
             MinPinMarkerZoom = RenderOptions.Print.MinPinMarkerZoom,
+            PinMarkerRadius = RenderOptions.Print.PinMarkerRadius,
+            ShowFreePinMarkers = RenderOptions.Print.ShowFreePinMarkers,
         };
         Renderer.DrawFrame(canvas, viewport, template, sheet, print);
         Renderer.DrawBase(canvas, viewport, scene, print);

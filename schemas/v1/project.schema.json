@@ -111,6 +111,9 @@
                 "{tag}"
               ]
             },
+            "showPinNumbers": {
+              "type": "boolean"
+            },
             "defaultSymbols": {
               "type": "object",
               "additionalProperties": {

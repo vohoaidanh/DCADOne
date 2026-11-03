@@ -113,6 +113,8 @@ public static class SchematicStrings
 
     public static string ContextPlaceDevice => Get(nameof(ContextPlaceDevice));
 
+    public static string ContextResetTexts => Get(nameof(ContextResetTexts));
+
     public static string ContextNewDevice => Get(nameof(ContextNewDevice));
 
     public static string ContextText => Get(nameof(ContextText));

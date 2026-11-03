@@ -131,6 +131,7 @@ internal static class ProjectFileMapper
                 : new DrawingDto
                 {
                     TagFormat = s.Drawing.TagFormat == d.Drawing.TagFormat ? null : s.Drawing.TagFormat,
+                    ShowPinNumbers = Map.Value(s.Drawing.ShowPinNumbers, d.Drawing.ShowPinNumbers),
                     DefaultSymbols = s.Drawing.DefaultSymbols == d.Drawing.DefaultSymbols
                         ? null
                         : new SortedDictionary<string, List<DefaultSymbolDto>>(
@@ -178,6 +179,7 @@ internal static class ProjectFileMapper
                 ? new DrawingSettings
                 {
                     TagFormat = drawing.TagFormat ?? d.Drawing.TagFormat,
+                    ShowPinNumbers = drawing.ShowPinNumbers ?? d.Drawing.ShowPinNumbers,
                     DefaultSymbols = drawing.DefaultSymbols is { } defaults
                         ? Map.Dictionary(
                             defaults.Select(e => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(

@@ -50,6 +50,7 @@
   <data name="ContextFit" xml:space="preserve"><value>Fit content</value></data>
   <data name="ContextMove" xml:space="preserve"><value>Move</value></data>
   <data name="ContextPinsShown" xml:space="preserve"><value>Pins shown</value></data>
+  <data name="ContextResetTexts" xml:space="preserve"><value>Reset texts</value></data>
   <data name="ContextPlaceDevice" xml:space="preserve"><value>Place device</value></data>
   <data name="ContextNewDevice" xml:space="preserve"><value>New device</value></data>
   <data name="ContextText" xml:space="preserve"><value>Text</value></data>

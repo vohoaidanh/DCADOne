@@ -41,7 +41,7 @@ public static class PageContextMenu
 
         if (page.SelectedSymbols.Count > 0)
         {
-            // SC-CTX-02 (entries of later steps - Variant, Reset texts, Lock, Show all locations, ... - arrive with them).
+            // SC-CTX-02 (entries of later steps - Variant, Lock, Show all locations, ... - arrive with them).
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMove, PageCommands.FirstAliases.GetValueOrDefault("MOVE"), "MOVE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextRotate, PageCommands.FirstAliases.GetValueOrDefault("ROTATE"), "ROTATE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
@@ -49,6 +49,8 @@ public static class PageContextMenu
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextPinsShown + "…", null, "PINS"));
             }
+
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextResetTexts, null, "RESETTEXTS"));
         }
 
         entries.Add(new PageMenuEntry(SchematicStrings.ContextProperties + "…", "Ctrl+E", "PROPERTIES", IsSeparatorBefore: entries.Count > 0));

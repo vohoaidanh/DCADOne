@@ -9,7 +9,7 @@ using Dcad.Core.Model;
 
 namespace Dcad.Core.Commands.Extensions;
 
-/// <summary>Sets (or removes, with null) plugin data on a device, wire, cable, harness, sheet or network. JSON is stored compact.</summary>
+/// <summary>Sets (or removes, with null) plugin data on a device, wire, cable, harness, sheet, placed symbol or network. JSON is stored compact.</summary>
 public sealed record SetExtensionData(EntityRef Target, string Key, string? Json) : DocumentCommand
 {
     public override string Description => $"Set extension data {Key}";
@@ -52,6 +52,11 @@ public sealed record SetExtensionData(EntityRef Target, string Key, string? Json
                 CommandResult.Success(document with { Sheets = document.Sheets.SetItem(s.Id, s with { Ext = Apply(s.Ext) }) }),
             EntityKind.Network when document.Networks.TryGetValue(new NetworkId(Target.Id), out var n) =>
                 CommandResult.Success(document with { Networks = document.Networks.SetItem(n.Id, n with { Ext = Apply(n.Ext) }) }),
+            EntityKind.Symbol when document.Sheets.Values.FirstOrDefault(s => s.Symbols.ContainsKey(new SymbolInstanceId(Target.Id))) is { } s =>
+                CommandResult.Success(document with
+                {
+                    Sheets = document.Sheets.SetItem(s.Id, s with { Symbols = s.Symbols.Update(new SymbolInstanceId(Target.Id), y => y with { Ext = Apply(y.Ext) }) }),
+                }),
             _ => CommandResult.Failure("ENTITY_NOT_FOUND", $"{Target} does not exist.", Target.ToString()),
         };
     }

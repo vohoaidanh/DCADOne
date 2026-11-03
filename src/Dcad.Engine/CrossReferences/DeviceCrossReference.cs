@@ -24,4 +24,7 @@ public sealed record DeviceCrossReference
     /// contact's coil. Otherwise every other symbol instance of the device.
     /// </summary>
     public required ValueList<SheetZone> Others { get; init; }
+
+    /// <summary>On a relay's coil: where each of its contacts is drawn, by pins (SY-16).</summary>
+    public ValueList<ContactImageLine> Contacts { get; init; } = [];
 }

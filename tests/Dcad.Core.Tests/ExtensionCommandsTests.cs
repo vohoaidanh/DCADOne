@@ -51,6 +51,21 @@ public sealed class ExtensionCommandsTests
         Assert.Equal("null", doc.Networks[Net(1)].Ext[Key]);
     }
 
+    [Fact]
+    public void SetExtensionData_OnAPlacedSymbol_FindsItsSheet_AndRemoves()
+    {
+        var doc = Build();
+        var symbol = doc.Sheets[S(1)].Symbols.Keys.First();
+
+        var set = doc.Run(new SetExtensionData(EntityRef.Of(symbol), Key, "1"));
+        Assert.Equal("1", set.Sheets[S(1)].Symbols[symbol].Ext[Key]);
+
+        var removed = set.Run(new SetExtensionData(EntityRef.Of(symbol), Key, null));
+        Assert.Equal(doc.Sheets[S(1)], removed.Sheets[S(1)]);
+
+        doc.Fails(new SetExtensionData(EntityRef.Of(Sym(999)), Key, "1"), "ENTITY_NOT_FOUND");
+    }
+
     [Theory]
     [InlineData("plc")]
     [InlineData("Org.Example.x")]

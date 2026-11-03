@@ -63,6 +63,8 @@ internal sealed class DrawingDto
 {
     public string? TagFormat { get; set; }
 
+    public bool? ShowPinNumbers { get; set; }
+
     /// <summary>Category → the roles it draws, in pin order.</summary>
     public SortedDictionary<string, List<DefaultSymbolDto>>? DefaultSymbols { get; set; }
 }

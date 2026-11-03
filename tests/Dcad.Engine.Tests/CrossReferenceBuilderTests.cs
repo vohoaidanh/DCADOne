@@ -53,6 +53,40 @@ public sealed class CrossReferenceBuilderTests
     }
 
     [Fact]
+    public void Build_RelayCoil_ListsItsContactsByPins_ContactsListNone()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), PinSubset = [new("P", "85"), new("P", "86")], Position = new(10, 280) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(1), PinSubset = [new("P", "30"), new("P", "87")], Position = new(400, 10) }));
+
+        var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);
+
+        var coil = Assert.Single(crossRefs.DeviceReferences, r => r.SymbolInstance == Sym(1));
+        var contact = Assert.Single(crossRefs.DeviceReferences, r => r.SymbolInstance == Sym(2));
+        Assert.Equal("30-87 → 2.8F", Assert.Single(coil.Contacts).ToString());
+        Assert.Empty(contact.Contacts);
+    }
+
+    [Fact]
+    public void Build_RelayCoil_ListsASymbolShowingOnlyPartOfAContact()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), PinSubset = [new("P", "85"), new("P", "86")], Position = new(10, 280) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(1), PinSubset = [new("P", "30"), new("P", "87")], Position = new(400, 10) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(3), DeviceId = D(1), PinSubset = [new("P", "87a")], Position = new(10, 10) }));
+
+        var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);
+
+        var coil = Assert.Single(crossRefs.DeviceReferences, r => r.SymbolInstance == Sym(1));
+        Assert.Equal(["30-87 → 1.8F", "87a → 1.1F"], coil.Contacts.Select(l => l.ToString()));
+    }
+
+    [Fact]
     public void Build_OffSheetBreaks_PairAcrossSheets()
     {
         var doc = Empty()

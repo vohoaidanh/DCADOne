@@ -107,6 +107,26 @@ public sealed record SymbolRefRenderItem : RenderItem
     public required bool Mirrored { get; init; }
 }
 
+/// <summary>Which text of a placed symbol an item is.</summary>
+public enum SymbolTextKind
+{
+    Tag,
+    SecondLine,
+    PinNumber,
+}
+
+/// <summary>A text that goes with a placed symbol (SY-12…SY-14): re-placed with the symbol, always upright.</summary>
+public sealed record SymbolTextRenderItem : RenderItem
+{
+    public required SymbolTextKind Kind { get; init; }
+
+    public required Point2 Position { get; init; }
+
+    public required string Text { get; init; }
+
+    public required double HeightMm { get; init; }
+}
+
 /// <summary>A connection point of a placed symbol, in world coordinates. Used for wire endpoints and snapping.</summary>
 public sealed record PinMarkerRenderItem : RenderItem
 {

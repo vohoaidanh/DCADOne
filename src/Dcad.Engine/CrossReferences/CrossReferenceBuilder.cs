@@ -82,10 +82,12 @@ public static class CrossReferenceBuilder
                 && PartResolver.TryResolve(document, catalog, device.PartId, out var part)
                 && TryClassifyRelay(document, catalog, part, device, instances, out var coil, out var contact))
             {
+                var image = ContactImage(document, catalog, part, device, instances, contact);
                 foreach (var instance in instances)
                 {
                     var others = coil.Contains(instance.Symbol) ? contact : contact.Contains(instance.Symbol) ? coil : null;
-                    result.Add(ToReference(instance, others is null ? OtherLocations(instances, instance) : LocationsOf(instances, others)));
+                    var reference = ToReference(instance, others is null ? OtherLocations(instances, instance) : LocationsOf(instances, others));
+                    result.Add(coil.Contains(instance.Symbol) ? reference with { Contacts = image } : reference);
                 }
 
                 continue;
@@ -121,6 +123,28 @@ public static class CrossReferenceBuilder
         }
 
         return coil.Count > 0 && contact.Count > 0 && !coil.Overlaps(contact);
+    }
+
+    private static ValueList<ContactImageLine> ContactImage(ProjectDocument document, IPartCatalog catalog, Part part, Device device, List<Loc> instances, HashSet<SymbolInstanceId> contact)
+    {
+        var contacts = instances.Where(i => contact.Contains(i.Symbol)).Select(i => (Instance: i, Shown: ShownPins(document, catalog, part, device, i))).ToList();
+        var links = PartPins.EffectiveInternalLinks(part, device.DynamicPinCount).Where(l => l.Kind is InternalLinkKind.ContactNO or InternalLinkKind.ContactNC).ToList();
+        var lines = new List<ContactImageLine>();
+        foreach (var link in links)
+        {
+            lines.AddRange(contacts
+                .Where(c => c.Shown.Contains(link.A) && c.Shown.Contains(link.B))
+                .Select(c => new ContactImageLine($"{link.A.Pin}-{link.B.Pin}", c.Instance.Location)));
+        }
+
+        // A symbol showing only part of a contact is still where that contact is drawn: it lists the pins it has.
+        foreach (var (instance, shown) in contacts.Where(c => !links.Any(l => c.Shown.Contains(l.A) && c.Shown.Contains(l.B))))
+        {
+            var pins = links.SelectMany(l => new[] { l.A, l.B }).Where(shown.Contains).Select(p => p.Pin).Distinct();
+            lines.Add(new ContactImageLine(string.Join("-", pins), instance.Location));
+        }
+
+        return ValueList.From(lines);
     }
 
     private static HashSet<LocalPinRef> ShownPins(ProjectDocument document, IPartCatalog catalog, Part part, Device device, Loc instance)

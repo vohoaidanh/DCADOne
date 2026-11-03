@@ -14,6 +14,28 @@ public sealed class ExtensionDataTests
     private const string Rails = "{\n  \"schemaVersion\": 3,\n  \"rails\": [ { \"id\": \"r1\", \"lengthMm\": 0.123456789, \"tags\": [\"Đ\", null] } ]\n}\n";
 
     [Fact]
+    public void DcadsOwnUiData_IsKept_ButReportedAsNoPlugin()
+    {
+        using var temp = new TempFolder();
+        new ProjectStorage().Save(temp.Project, Files.Minimal());
+        var devices = JsonNode.Parse(File.ReadAllText(temp.File("devices.json")))!;
+        devices["devices"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "0192f7c4-0001-7000-8000-000000000099",
+            ["tag"] = "PANEL1",
+            ["part"] = "dcad/generic-device",
+            ["ext"] = new JsonObject { ["dcad.ui.text.tag"] = new JsonObject { ["x"] = 1, ["y"] = 2 } },
+        });
+        File.WriteAllText(temp.File("devices.json"), devices.ToJsonString());
+
+        var loaded = ProjectStorage.Load(temp.Project);
+
+        Assert.Empty(loaded.ExtensionPluginIds);
+        Assert.DoesNotContain(loaded.Issues, i => i.Code == "EXT_PLUGIN_DATA");
+        Assert.Contains(loaded.Document.Devices.Values, d => d.Ext.ContainsKey("dcad.ui.text.tag"));
+    }
+
+    [Fact]
     public void UnknownPluginData_SurvivesLoadAndSave()
     {
         using var temp = new TempFolder();

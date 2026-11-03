@@ -4,6 +4,8 @@
 
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Commands.Extensions;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tools;
 
@@ -20,13 +22,23 @@ public sealed class SelectTool : ITool
     /// <summary>A thin symbol body (a contact) is hit across at least this much (SY-04).</summary>
     private const double MinBodyHitMm = 3;
 
+    /// <summary>A text dragged less than this on screen was clicked, not moved (SE-03).</summary>
+    private const double TextDragThresholdPixels = 4;
+
     private Point2? _start;
+
+    /// <summary>The tag or second line being dragged (SY-12); no selection box while it is.</summary>
+    private SymbolTextRenderItem? _draggedText;
 
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
         _start = worldPoint;
-        context.State.ShowSelectionBox(worldPoint, worldPoint);
+        _draggedText = DraggableTextAt(context, worldPoint);
+        if (_draggedText is null)
+        {
+            context.State.ShowSelectionBox(worldPoint, worldPoint);
+        }
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
@@ -34,6 +46,12 @@ public sealed class SelectTool : ITool
         ArgumentNullException.ThrowIfNull(context);
         if (_start is not { } start)
         {
+            return;
+        }
+
+        if (_draggedText is { } text)
+        {
+            context.State.ToolPreview = TextOutline(text, worldPoint.X - start.X, worldPoint.Y - start.Y);
             return;
         }
 
@@ -48,8 +66,24 @@ public sealed class SelectTool : ITool
             return;
         }
 
+        var dragged = _draggedText;
         _start = null;
+        _draggedText = null;
         context.State.ToolPreview = null;
+        if (dragged is not null)
+        {
+            var (dx, dy) = (worldPoint.X - start.X, worldPoint.Y - start.Y);
+            if (Math.Max(Math.Abs(dx), Math.Abs(dy)) * context.State.Viewport.Zoom >= TextDragThresholdPixels)
+            {
+                MoveText(context, dragged, dx, dy);
+            }
+            else
+            {
+                context.State.ReplaceSelection([dragged.Owner]);
+            }
+
+            return;
+        }
 
         if (Math.Abs(worldPoint.X - start.X) < ClickToleranceMm && Math.Abs(worldPoint.Y - start.Y) < ClickToleranceMm)
         {
@@ -73,7 +107,8 @@ public sealed class SelectTool : ITool
             var boundsByOwner = new Dictionary<RenderOwner, Rect2>();
             foreach (var item in context.Scene.Items)
             {
-                if (!touchedSet.Contains(item.Owner))
+                // A symbol is inside a window by its drawing: its texts and contact image may stick out of it (SY-12, SY-16).
+                if (!touchedSet.Contains(item.Owner) || item is SymbolTextRenderItem or CrossReferenceRenderItem)
                 {
                     continue;
                 }
@@ -99,7 +134,43 @@ public sealed class SelectTool : ITool
     {
         ArgumentNullException.ThrowIfNull(context);
         _start = null;
+        _draggedText = null;
         context.State.ToolPreview = null;
+    }
+
+    /// <summary>The tag or second line a press on it would drag. Only a text that is drawn, under the pointer itself: the
+    /// pick radius is for clicks, and a drag starting beside a text, or on one too small to show, is a selection window.</summary>
+    private static SymbolTextRenderItem? DraggableTextAt(ToolContext context, Point2 point)
+    {
+        var zoom = context.State.Viewport.Zoom;
+        return HitTest(context.Scene, point, zoom) is SymbolTextRenderItem { Kind: not SymbolTextKind.PinNumber } text
+               && text.Bounds.Contains(point)
+               && text.HeightMm * zoom >= RenderOptions.Default.MinTextPixelHeight
+            ? text
+            : null;
+    }
+
+    private static List<Point2> TextOutline(SymbolTextRenderItem text, double dx, double dy)
+    {
+        var b = text.Bounds;
+        return
+        [
+            new Point2(b.MinX + dx, b.MinY + dy), new Point2(b.MaxX + dx, b.MinY + dy), new Point2(b.MaxX + dx, b.MaxY + dy),
+            new Point2(b.MinX + dx, b.MaxY + dy), new Point2(b.MinX + dx, b.MinY + dy),
+        ];
+    }
+
+    private static void MoveText(ToolContext context, SymbolTextRenderItem text, double dx, double dy)
+    {
+        var id = new SymbolInstanceId(text.Owner.Id);
+        if (!context.Document.Sheets.TryGetValue(context.SheetId, out var sheet) || !sheet.Symbols.TryGetValue(id, out var symbol))
+        {
+            return;
+        }
+
+        var key = text.Kind == SymbolTextKind.Tag ? SymbolTexts.TagOffsetKey : SymbolTexts.SecondOffsetKey;
+        var offset = SymbolTexts.OffsetOf(symbol, key);
+        context.Commands.Add(new SetExtensionData(EntityRef.Of(id), key, SymbolTexts.OffsetJson(new Point2(offset.X + dx, offset.Y + dy))));
     }
 
     /// <summary>The item a click at <paramref name="point"/> picks: the smallest-bounds item within the 0.5 mm pick

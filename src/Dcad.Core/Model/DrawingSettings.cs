@@ -20,6 +20,9 @@ public sealed record DrawingSettings
     /// <summary>How a device tag is shown: <see cref="TagOnly"/>, <see cref="DashTag"/> or <see cref="LocationTag"/> (D-23).</summary>
     public string TagFormat { get; init; } = TagOnly;
 
+    /// <summary>Pin numbers are drawn next to the stubs (SY-13).</summary>
+    public bool ShowPinNumbers { get; init; } = true;
+
     /// <summary>What draws a part with no symbol of its own, by category (REP-03); its pins go in order (ADR 0018).</summary>
     public ValueDictionary<PartCategory, ValueList<DefaultSymbol>> DefaultSymbols { get; init; } = StandardDefaultSymbols;
 

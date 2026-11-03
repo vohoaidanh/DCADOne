@@ -19,5 +19,7 @@ public readonly record struct EntityRef(EntityKind Kind, Guid Id)
 
     public static EntityRef Of(NetworkId id) => new(EntityKind.Network, id.Value);
 
+    public static EntityRef Of(SymbolInstanceId id) => new(EntityKind.Symbol, id.Value);
+
     public override string ToString() => $"{Kind.ToString().ToLowerInvariant()}:{Id:D}";
 }

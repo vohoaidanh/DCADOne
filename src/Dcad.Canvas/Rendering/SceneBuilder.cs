@@ -106,14 +106,29 @@ public static class SceneBuilder
             items.Add(CrossReferenceText(RenderOwner.Of(graphic.Id), position, text));
         }
 
-        var symbolBounds = items.OfType<SymbolRefRenderItem>().GroupBy(i => i.Owner).ToDictionary(g => g.Key, g => g.First().Bounds);
+        var drawings = items.OfType<SymbolRefRenderItem>().GroupBy(i => i.Owner).ToDictionary(g => g.Key, g => g.First());
         foreach (var reference in crossReferences.DeviceReferences.Where(r => r.Others.Count > 0 && sheet.Symbols.ContainsKey(r.SymbolInstance)))
         {
             var owner = RenderOwner.Of(reference.SymbolInstance);
-            var below = symbolBounds.TryGetValue(owner, out var bounds)
-                ? new Point2(bounds.MinX, bounds.MinY - CrossReferenceHeightMm - 1)
-                : sheet.Symbols[reference.SymbolInstance].Position;
-            items.Add(CrossReferenceText(owner, below, string.Join(", ", reference.Others)));
+            var symbol = sheet.Symbols[reference.SymbolInstance];
+            var hasContacts = reference.Contacts.Count > 0;
+            var firstLine = hasContacts ? reference.Contacts[0].ToString() : string.Join(", ", reference.Others);
+            var below = drawings.TryGetValue(owner, out var drawn)
+                ? AnchorOf(drawn.Symbol, hasContacts ? SymbolAnchorNames.Contacts : SymbolAnchorNames.CrossReference, symbol, firstLine, CrossReferenceHeightMm)
+                  ?? new Point2(drawn.Bounds.MinX, drawn.Bounds.MinY - CrossReferenceHeightMm - 1)
+                : symbol.Position;
+            if (!hasContacts)
+            {
+                items.Add(CrossReferenceText(owner, below, firstLine));
+                continue;
+            }
+
+            // SY-16: the contact image, one line per contact.
+            foreach (var line in reference.Contacts)
+            {
+                items.Add(CrossReferenceText(owner, below, line.ToString()));
+                below = new Point2(below.X, below.Y - CrossReferenceHeightMm - 0.5);
+            }
         }
     }
 
@@ -255,6 +270,109 @@ public static class SceneBuilder
                 Connected = connected.Contains(new PinRef(symbol.DeviceId, anchor.Pin.Port, anchor.Pin.Pin)),
             });
         }
+
+        AddSymbolTexts(symbol, device, part, symbolDef, worldBounds, document.Settings.Drawing, items);
+    }
+
+    /// <summary>
+    /// SY-12…SY-14. A text sits at its anchor, else at the upper left of the symbol, plus what the user dragged it by; a
+    /// second line goes under the tag, so without an anchor the tag rises to keep both clear of the drawing. A ground point
+    /// or splice is identified by its tag alone: its pin numbers are only counters.
+    /// </summary>
+    private static void AddSymbolTexts(SymbolInstance symbol, Device device, Part part, SymbolDef symbolDef, Rect2 worldBounds, DrawingSettings drawing, List<RenderItem> items)
+    {
+        var owner = RenderOwner.Of(symbol.Id);
+        void Add(SymbolTextKind kind, Point2 position, string text, double height) => items.Add(new SymbolTextRenderItem
+        {
+            Owner = owner,
+            Bounds = TextBounds(position, text, height),
+            Kind = kind,
+            Position = position,
+            Text = text,
+            HeightMm = height,
+        });
+
+        const double lineStep = DrawingStyle.SecondLineHeightMm + 0.5;
+        var second = SecondLine(symbol, device, part);
+        var secondAnchor = second is { } wanted ? AnchorOf(symbolDef, wanted.AnchorName, symbol, wanted.Text, DrawingStyle.SecondLineHeightMm) : null;
+
+        var tagText = drawing.FormatTag(device.Tag, device.Location);
+        var tagAt = AnchorOf(symbolDef, SymbolAnchorNames.Tag, symbol, tagText, DrawingStyle.TagHeightMm)
+                    ?? new Point2(worldBounds.MinX, worldBounds.MaxY + 1 + (second is not null && secondAnchor is null ? lineStep : 0));
+        tagAt += SymbolTexts.OffsetOf(symbol, SymbolTexts.TagOffsetKey);
+        Add(SymbolTextKind.Tag, tagAt, tagText, DrawingStyle.TagHeightMm);
+
+        if (second is { } line)
+        {
+            var at = secondAnchor ?? new Point2(tagAt.X, tagAt.Y - lineStep);
+            Add(SymbolTextKind.SecondLine, at + SymbolTexts.OffsetOf(symbol, SymbolTexts.SecondOffsetKey), line.Text, DrawingStyle.SecondLineHeightMm);
+        }
+
+        if (!drawing.ShowPinNumbers || part.Category == PartCategory.GroundPoint || part.Category == PartCategory.Splice)
+        {
+            return;
+        }
+
+        foreach (var anchor in symbolDef.PinAnchors)
+        {
+            var number = anchor.Pin.Pin;
+            Add(SymbolTextKind.PinNumber, PinNumberPosition(anchor, symbol, number), number, DrawingStyle.PinNumberHeightMm);
+        }
+    }
+
+    /// <summary>The second line the symbol chose (SY-14), or null when it chose none or there is nothing to show.</summary>
+    private static (string Text, string AnchorName)? SecondLine(SymbolInstance symbol, Device device, Part part)
+    {
+        var (text, anchorName) = SymbolTexts.SecondLineOf(symbol) switch
+        {
+            SymbolTexts.SecondLineDescription => (device.Description, SymbolAnchorNames.Description),
+            SymbolTexts.SecondLinePart => (part.Mpn, SymbolAnchorNames.Part),
+            _ => (string.Empty, string.Empty),
+        };
+        return text.Length > 0 ? (text, anchorName) : null;
+    }
+
+    /// <summary>Where a text starts to sit at the named anchor. Text stays upright, so on a drawing turned end for end
+    /// (mirrored, or at 180 degrees) the alignment reverses, or the text would run off the part of the drawing it belongs to.</summary>
+    private static Point2? AnchorOf(SymbolDef symbolDef, string name, SymbolInstance symbol, string text, double height)
+    {
+        if (symbolDef.Anchors.FirstOrDefault(a => a.Name == name) is not { } anchor)
+        {
+            return null;
+        }
+
+        var at = Transform(anchor.Point, symbol);
+        var width = TextBounds(Point2.Origin, text, height).Width;
+        var endForEnd = symbol.Mirrored != (symbol.Rotation == Rotation.R180);
+        return anchor.HAlign switch
+        {
+            HorizontalAlign.Center => new Point2(at.X - (width / 2), at.Y),
+            HorizontalAlign.Right when !endForEnd => new Point2(at.X - width, at.Y),
+            HorizontalAlign.Left when endForEnd => new Point2(at.X - width, at.Y),
+            _ => at,
+        };
+    }
+
+    /// <summary>Beside the stub, within its length, whichever way the placed symbol leaves the pin.</summary>
+    private static Point2 PinNumberPosition(SymbolPinAnchor anchor, SymbolInstance symbol, string number)
+    {
+        const double gap = 0.4;
+        var (localX, localY) = anchor.Outward switch
+        {
+            Direction.Left => (-1.0, 0.0),
+            Direction.Right => (1.0, 0.0),
+            Direction.Up => (0.0, 1.0),
+            _ => (0.0, -1.0),
+        };
+        var world = Transform(anchor.Position, symbol);
+        var ahead = Transform(new Point2(anchor.Position.X + localX, anchor.Position.Y + localY), symbol);
+        var width = TextBounds(Point2.Origin, number, DrawingStyle.PinNumberHeightMm).Width;
+        if (Math.Abs(ahead.Y - world.Y) < 1e-6)
+        {
+            return new Point2(ahead.X < world.X ? world.X + gap : world.X - gap - width, world.Y + gap);
+        }
+
+        return new Point2(world.X + gap, ahead.Y > world.Y ? world.Y - gap - DrawingStyle.PinNumberHeightMm : world.Y + gap);
     }
 
     private static void BuildWire(

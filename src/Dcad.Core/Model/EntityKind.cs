@@ -13,4 +13,5 @@ public enum EntityKind
     Harness,
     Sheet,
     Network,
+    Symbol,
 }

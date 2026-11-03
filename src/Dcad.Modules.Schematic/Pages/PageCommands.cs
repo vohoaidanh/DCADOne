@@ -156,6 +156,14 @@ public static class PageCommands
                     host.Report("MIRROR: select symbols first.", MessageSeverity.Warning);
                 }
             }),
+            OnPage("RESETTEXTS", [], (host, p) =>
+            {
+                if (!p.ResetTextsOfSelection())
+                {
+                    host.Report("RESETTEXTS: select symbols first.", MessageSeverity.Warning);
+                }
+            }),
+            OnPage("PINNUMBERS", [], (_, p) => p.TogglePinNumbers()),
             DeleteCommand(),
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()),
             Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)),

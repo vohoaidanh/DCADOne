@@ -105,6 +105,12 @@ public sealed record DrawingStyle
     /// <inheritdoc cref="CrossReferenceHeightMm"/>
     public const double NoteHeightMm = 2.5;
 
+    public const double TagHeightMm = 3.0;
+
+    public const double SecondLineHeightMm = 2.5;
+
+    public const double PinNumberHeightMm = 2.0;
+
     /// <summary>The open circle of a free pin (SY-03).</summary>
     public const double UnconnectedPinDiameterMm = 1;
 
