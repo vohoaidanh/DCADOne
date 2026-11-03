@@ -527,8 +527,16 @@ public sealed partial class MainWindow : Window
             }
         }
 
-        if (ViewModel is not { } vm || e.KeyModifiers != KeyModifiers.None || FocusedCanvas() is null)
+        if (ViewModel is not { } vm || e.KeyModifiers != KeyModifiers.None || FocusedCanvas() is not { } canvas)
         {
+            return;
+        }
+
+        // A command waiting for typed text (PD's "which device?") owns the keys: R3 is a tag, not a turn.
+        if (!vm.CommandInput.IsOpen && vm.CommandLine.ActiveCommandName is null && canvas.ToolKey?.Invoke(e.Key) == true)
+        {
+            _swallowTextInput = true; // the same key also arrives as text input: not a command
+            e.Handled = true;
             return;
         }
 

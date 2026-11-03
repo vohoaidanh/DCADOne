@@ -62,6 +62,7 @@ public sealed class CadCanvasControl : Control
     private bool _panning;
     private Point _panScreenStart;
     private Viewport _panViewportStart;
+    private bool _spacePanned;
     private bool _spaceHeld;
     private DispatcherTimer? _zoomTimer;
     private bool _applyingZoom;
@@ -156,6 +157,15 @@ public sealed class CadCanvasControl : Control
     /// </summary>
     public event EventHandler? CadCancelRequested;
 
+    /// <summary>Space went down and up without panning: a key for the running tool.</summary>
+    public event EventHandler? SpaceTapped;
+
+    /// <summary>
+    /// A key for the running tool (a letter, Tab, Enter...), asked before the key becomes command text or moves the focus; true = it took
+    /// the key. The window asks it, since the control hears a key only after the window has.
+    /// </summary>
+    public Func<Key, bool>? ToolKey { get; set; }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -184,6 +194,7 @@ public sealed class CadCanvasControl : Control
         {
             StopZoomAnimation();
             _panning = true;
+            _spacePanned = _spaceHeld;
             _panScreenStart = point.Position;
             _panViewportStart = Viewport;
             ShowCursor();
@@ -258,6 +269,11 @@ public sealed class CadCanvasControl : Control
                 e.Handled = true;
                 break;
             case Key.Space when e.KeyModifiers == KeyModifiers.None:
+                if (!_spaceHeld)
+                {
+                    _spacePanned = false;
+                }
+
                 _spaceHeld = true;
                 ShowCursor();
                 e.Handled = true;
@@ -274,8 +290,13 @@ public sealed class CadCanvasControl : Control
         base.OnKeyUp(e);
         if (e.Key == Key.Space)
         {
+            var tapped = _spaceHeld && !_spacePanned;
             _spaceHeld = false;
             ShowCursor();
+            if (tapped)
+            {
+                SpaceTapped?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 

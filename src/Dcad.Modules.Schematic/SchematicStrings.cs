@@ -115,6 +115,8 @@ public static class SchematicStrings
 
     public static string ContextResetTexts => Get(nameof(ContextResetTexts));
 
+    public static string PlacedDeviceGone => Get(nameof(PlacedDeviceGone));
+
     public static string ContextNewDevice => Get(nameof(ContextNewDevice));
 
     public static string ContextText => Get(nameof(ContextText));

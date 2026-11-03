@@ -179,7 +179,7 @@ the Parts tab after its quick popup (*part source*). A page must be open.
 | Ghost | right click | — | the page's context menu; the tool stays | Ghost | — |
 | Ghost | Enter, Backspace, Delete, drag | — | none (a press is a click) | Ghost | — |
 | Ghost | typed text | a transparent command (ZOOM, NEXTPAGE) | runs beside the tool | Ghost | — |
-| Ghost | typed text | another command | that command replaces the tool | — | — |
+| Ghost | typed text | another command | that command replaces the tool; R and M are this tool's keys on the page, so a command starting with them is typed in the command box | — | — |
 | Ghost | focus loss, pointer leaves | — | hide the ghost | Ghost | shown again on the next move |
 | Ghost | page changes | — | the tool stays on the page it was armed on; returning shows it again | Ghost | — |
 | Ghost | document changed elsewhere | the device is gone | end the tool, say why | Select | "K1 no longer exists" |

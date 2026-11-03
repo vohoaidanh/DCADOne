@@ -11,6 +11,7 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic;
 using Dcad.Modules.Schematic.Pages;
@@ -199,9 +200,140 @@ public sealed class SheetEditorViewModelTests
         s.Store.Undo(); // the device being placed is gone
 
         Assert.Equal("SELECT", s.Editor.ActiveToolName);
+        Assert.Contains("E3", Assert.Single(messages).Text, StringComparison.Ordinal); // it says why, once
         s.Editor.PointerDown(new Point2(50, 100));
         s.Editor.PointerUp(new Point2(50, 100));
-        Assert.Empty(messages);
+        Assert.Single(messages);
+    }
+
+    [Fact]
+    public void AnUndo_KeepsThePlaceTool_WhenItsDeviceStays()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UsePlaceDevice(s.Lamp2);
+
+        s.Store.Undo(); // lamp 1's symbol goes; lamp 2 is still in hand
+
+        Assert.Equal("PLACEDEVICE", s.Editor.ActiveToolName);
+    }
+
+    [Fact]
+    public void AGhost_FollowsThePointer_OnTheGrid_AndGoesWithTheTool()
+    {
+        var s = NewSetup();
+        s.Editor.ApplyModes(snapToGrid: true, snapToObjects: true, ortho: false);
+        s.Editor.UsePlaceDevice(s.Lamp1);
+
+        s.Editor.PointerMove(new Point2(51, 99));
+        var ghost = s.Editor.State.Ghost;
+        Assert.NotNull(ghost);
+        Assert.Equal(0, ghost.Position.X % 2.5, 6);
+        Assert.True(s.Editor.PlacementRotate());
+        Assert.Equal(Rotation.R90, s.Editor.State.Ghost!.Rotation);
+        Assert.True(s.Editor.PlacementMirror());
+
+        s.Editor.Cancel();
+
+        Assert.Null(s.Editor.State.Ghost);
+        Assert.False(s.Editor.PlacementRotate());
+    }
+
+    [Fact]
+    public void AClick_SaysWhichDeviceItPlaced_ArmingAloneDoesNot()
+    {
+        var s = NewSetup();
+        var placed = new List<DeviceId>();
+        s.Editor.DevicePlaced += (_, device) => placed.Add(device);
+
+        s.Editor.UsePlaceDevice(s.Lamp1);
+        s.Editor.Cancel();
+        Assert.Empty(placed);
+
+        Place(s.Editor, s.Lamp2, new Point2(50, 100));
+        Assert.Equal([s.Lamp2], placed);
+    }
+
+    [Fact]
+    public void AGhostHidden_StaysHidden_UntilThePointerMoves()
+    {
+        var s = NewSetup();
+        s.Editor.UsePlaceDevice(s.Lamp1);
+        s.Editor.PointerMove(new Point2(50, 100));
+
+        s.Editor.PointerExited();
+        Assert.True(s.Editor.PlacementRotate());
+
+        Assert.Null(s.Editor.State.Ghost); // a key does not bring it back where the pointer no longer is
+        s.Editor.PointerMove(new Point2(60, 100));
+        Assert.Equal(Rotation.R90, s.Editor.State.Ghost!.Rotation); // the turn was kept
+    }
+
+    [Fact]
+    public void AZoomWindow_HidesTheGhost_AndGivesTheToolBack()
+    {
+        var s = NewSetup();
+        s.Editor.UsePlaceDevice(s.Lamp1);
+        s.Editor.PointerMove(new Point2(50, 100));
+
+        s.Editor.UseZoomWindow();
+        Assert.Null(s.Editor.State.Ghost);
+
+        s.Editor.Cancel();
+        Assert.Equal("PLACEDEVICE", s.Editor.ActiveToolName);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ADeviceGone_EndsThePlaceTool_BehindAZoomWindow(bool byUndo)
+    {
+        var s = NewSetup();
+        var added = DeviceId.New();
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = added, Tag = "E3", PartId = TestParts.Lamp.Id })).Succeeded);
+        var messages = new List<EditorMessage>();
+        s.Editor.Message += (_, message) => messages.Add(message);
+        s.Editor.UsePlaceDevice(added);
+        s.Editor.UseZoomWindow();
+
+        if (byUndo)
+        {
+            s.Store.Undo();
+        }
+        else
+        {
+            Assert.True(s.Store.Execute(new DeleteDevice(added)).Succeeded);
+        }
+
+        s.Editor.Cancel();
+        Assert.Equal("SELECT", s.Editor.ActiveToolName);
+        Assert.Contains("E3", Assert.Single(messages).Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WithNoRoleNamed_ThePlaceToolTakesTheFirstNotPlaced()
+    {
+        var relay = TestParts.Relay with
+        {
+            Id = PartId.Parse("test/split-relay"),
+            Symbols =
+            [
+                new SymbolDef { Id = "coil", Graphics = [new LinePrimitive(new Point2(0, 0), new Point2(5, 0))] },
+                new SymbolDef { Id = "contact", Graphics = [new LinePrimitive(new Point2(0, 0), new Point2(0, 5))] },
+            ],
+        };
+        var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
+        var store = new DocumentStore(document, new CommandContext(new InMemoryPartCatalog([relay])));
+        var k1 = DeviceId.New();
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = relay.Id })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = Sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        var editor = new SheetEditorViewModel(store, Sheet1, new WireDefaults());
+
+        Place(editor, k1, new Point2(50, 100));
+        Place(editor, k1, new Point2(100, 100));
+        Place(editor, k1, new Point2(150, 100)); // both placed: the first again
+
+        Assert.Equal(["coil", "contact", "coil"], store.Current.Sheets[Sheet1].Symbols.Values.OrderBy(s => s.Position.X).Select(s => s.SymbolId));
     }
 
     [Fact]

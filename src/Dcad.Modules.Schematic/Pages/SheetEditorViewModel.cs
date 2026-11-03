@@ -17,6 +17,7 @@ using Dcad.Core.Commands.Extensions;
 using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Sdk.Ui;
 
@@ -57,6 +58,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Viewport? _pageFit;
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
+    private (ProjectDocument Document, DeviceId Device, string? Role, SymbolDef? Drawing)? _ghostDrawing;
     private bool _isShown = true;
     private bool _sceneStale;
 
@@ -138,9 +140,78 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     public void UseMove() => UseTool(new MoveTool(), "MOVE", singleShot: false);
 
-    /// <summary>PLACEDEVICE: the next click places one symbol of <paramref name="deviceId"/>, then SELECT resumes.</summary>
-    public void UsePlaceDevice(DeviceId deviceId, string? symbolId = null) =>
-        UseTool(new PlaceSymbolTool(deviceId, SymbolInstanceId.New, symbolId), "PLACEDEVICE", singleShot: true);
+    /// <summary>
+    /// PLACEDEVICE: the next click places one symbol of <paramref name="deviceId"/>, then SELECT resumes. With no role named
+    /// it takes the first one the device has not placed yet (SY-17), so PD K1 twice gives the coil, then the contact.
+    /// </summary>
+    public void UsePlaceDevice(DeviceId deviceId, string? symbolId = null)
+    {
+        var document = _store.Current;
+        var parts = _store.Context.Parts;
+        var roles = document.Devices.TryGetValue(deviceId, out var device) && PartResolver.TryResolve(document, parts, device.PartId, out var part)
+            ? SymbolResolver.Roles(document, parts, part)
+            : [];
+        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.SymbolId).ToHashSet();
+        var role = symbolId ?? roles.FirstOrDefault(r => !placed.Contains(r)) ?? (roles.Count > 0 ? roles[0] : null);
+        UseTool(
+            new PlaceSymbolTool(deviceId, SymbolInstanceId.New, role)
+            {
+                Variants = roles,
+                Drawing = variant => DrawingOf(deviceId, variant),
+            },
+            "PLACEDEVICE",
+            singleShot: true);
+        PlacementStarted?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>A symbol is now in hand: its keys (Space, R, M, Tab) belong to this page, wherever the tool was started from.</summary>
+    public event EventHandler? PlacementStarted;
+
+    /// <summary>A click placed a symbol of this device (what PLACEAGAIN repeats, on any page: SR-INS-03).</summary>
+    public event EventHandler<DeviceId>? DevicePlaced;
+
+    /// <summary>The place tool's own keys: Space or R turn, M mirrors, Tab changes the role (SY-17); false = not for it.</summary>
+    public bool PlacementRotate() => OnPlaceTool(t => t.Rotate(NewContext()));
+
+    public bool PlacementMirror() => OnPlaceTool(t => t.Mirror(NewContext()));
+
+    public bool PlacementNextVariant() => OnPlaceTool(t => t.NextVariant(NewContext()));
+
+    private bool OnPlaceTool(Action<PlaceSymbolTool> act)
+    {
+        if (_activeTool is not PlaceSymbolTool tool)
+        {
+            return false;
+        }
+
+        act(tool);
+        return true;
+    }
+
+    /// <summary>What the role draws in the document as it is now, kept while nothing changes: the tool asks on every pointer move.</summary>
+    private SymbolDef? DrawingOf(DeviceId deviceId, string? role)
+    {
+        var document = _store.Current;
+        if (_ghostDrawing is { } known && ReferenceEquals(known.Document, document) && known.Device == deviceId && known.Role == role)
+        {
+            return known.Drawing;
+        }
+
+        var parts = _store.Context.Parts;
+        SymbolDef? drawing = null;
+        if (document.Devices.TryGetValue(deviceId, out var device) && PartResolver.TryResolve(document, parts, device.PartId, out var part))
+        {
+            drawing = role is null
+                ? new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part, device.DynamicPinCount)])
+                : SymbolResolver.Find(document, parts, part, role);
+        }
+
+        _ghostDrawing = (document, deviceId, role, drawing);
+        return drawing;
+    }
+
+    /// <summary>The symbol in hand goes until the pointer next moves over the page; a key meanwhile turns it unseen.</summary>
+    public void HideGhost() => (_activeTool as PlaceSymbolTool)?.Cancel(SceneFreeContext());
 
     public void UseLabel(string signalName) => UseTool(new PlaceLabelTool(signalName, SignalLabelId.New), "LABEL", singleShot: true);
 
@@ -182,6 +253,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State.Snap = null;
         State.Hover = null;
         State.HoverPin = null;
+        HideGhost();
     }
 
     /// <summary>ROTATE: the selected symbols turn 90° counter-clockwise around their insertion points.</summary>
@@ -432,6 +504,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return;
         }
 
+        HideGhost();
         _beforeZoomWindow = (_activeTool, ActiveToolName, _singleShot);
         _activeTool = new ZoomWindowTool(window =>
         {
@@ -745,6 +818,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         _singleShot = singleShot;
         ActiveToolName = name;
         State.ToolPreview = null;
+        State.Ghost = null;
     }
 
     private void ApplyOrtho(ITool tool)
@@ -768,7 +842,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         _lastPointer = worldPoint;
-        State.Snap = free ? null : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
+        State.Snap = free ? null : _activeTool is PlaceSymbolTool ? _snapEngine.SnapToGridOnly(worldPoint) : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
         State.Hover = SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
         var context = NewContext();
         State.HoverPin = PinHitTest.Nearest(context, worldPoint)?.Position;
@@ -804,6 +878,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             UseWire();
             PendingWireEnded?.Invoke(this, allSucceeded);
             return;
+        }
+
+        if (allSucceeded && _activeTool is PlaceSymbolTool placed)
+        {
+            DevicePlaced?.Invoke(this, placed.DeviceId);
         }
 
         if (allSucceeded && _singleShot)
@@ -964,6 +1043,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
+        // A zoom window can be running in front of the place tool: its tool is the one that would come back.
+        if ((_beforeZoomWindow?.Tool ?? _activeTool) is PlaceSymbolTool { Placing: null } placing && !e.After.Devices.ContainsKey(placing.DeviceId))
+        {
+            UseSelect();
+            var tag = e.Before.Devices.TryGetValue(placing.DeviceId, out var gone) ? gone.Tag : string.Empty;
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.PlacedDeviceGone.Replace("{0}", tag, StringComparison.Ordinal), MessageSeverity.Warning));
+        }
+
         if (e.Kind != DocumentChangeKind.Execute)
         {
             AbortGesture();
@@ -973,8 +1060,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Undo / redo: a gesture in progress may hold a pin or symbol that is gone. The tool stays for the next one
-    /// (draw a wire, undo it, draw it again), except an armed one-shot tool, whose device may be what went away, and a wait
-    /// for a pending wire, whose start may be. A second-wire question loses its wire; it says so, since the command line
+    /// (draw a wire, undo it, draw it again), except an armed one-shot tool other than the place tool, which holds nothing of
+    /// the document and ends only with its device, and a wait for a pending wire, whose start may be gone. A second-wire question loses its wire; it says so, since the command line
     /// keeps showing the question until its next line.</summary>
     private void AbortGesture()
     {
@@ -985,6 +1072,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         LeaveZoomWindow();
+        if (_activeTool is PlaceSymbolTool)
+        {
+            return; // nothing in hand is lost: the document holds none of it (symbols-devices.md section E)
+        }
+
         if (_singleShot || _activeTool is ContinueOffSheetWireTool)
         {
             UseSelect();

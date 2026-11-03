@@ -2,31 +2,57 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Canvas.Interaction;
 using Dcad.Core;
+using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tools;
 
 /// <summary>
-/// Places one symbol of <paramref name="deviceId"/> per click, snapped if the context has a current snap.
-/// <paramref name="symbolId"/> picks one of the part's symbols (e.g. a relay's "coil" or "contact");
-/// null places the automatically generated symbol showing every pin.
+/// Places one symbol of <paramref name="deviceId"/> per click (state table: docs/ui/schematic/items/symbols-devices.md
+/// section E), snapped if the context has a current snap. <paramref name="symbolId"/> picks one of the part's roles (a
+/// relay's "coil" or "contact"); null places the generated symbol showing every pin. With <see cref="Drawing"/> the symbol
+/// follows the pointer as a ghost; Space or R, M and Tab turn, mirror and change it in hand.
 /// </summary>
 public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> nextId, string? symbolId = null) : ITool
 {
+    private Point2? _position;
+
+    public DeviceId DeviceId => deviceId;
+
+    /// <summary>The role a click places now.</summary>
+    public string? Variant { get; private set; } = symbolId;
+
+    public Rotation Rotation { get; private set; } = Rotation.R0;
+
+    public bool Mirrored { get; private set; }
+
+    /// <summary>The roles Tab cycles through.</summary>
+    public IReadOnlyList<string> Variants { get; init; } = [];
+
+    /// <summary>What a role looks like, for the ghost; without one (or for a role it cannot draw) a marker shows the point.</summary>
+    public Func<string?, SymbolDef?>? Drawing { get; init; }
+
+    /// <summary>The command of one click; by default it places the symbol.</summary>
+    public Func<SheetId, SymbolInstance, IDocumentCommand>? Placing { get; init; }
+
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
         var position = context.State.Snap?.WorldPoint ?? worldPoint;
-        context.Commands.Add(new PlaceSymbol(context.SheetId, new SymbolInstance { Id = nextId(), DeviceId = deviceId, SymbolId = symbolId, Position = position }));
+        var symbol = new SymbolInstance { Id = nextId(), DeviceId = deviceId, SymbolId = Variant, Position = position, Rotation = Rotation, Mirrored = Mirrored };
+        context.Commands.Add(Placing is { } placing ? placing(context.SheetId, symbol) : new PlaceSymbol(context.SheetId, symbol));
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var position = context.State.Snap?.WorldPoint ?? worldPoint;
-        context.State.ToolPreview = [position];
+        _position = context.State.Snap?.WorldPoint ?? worldPoint;
+        ShowGhost(context);
+        context.State.ToolPreview = context.State.Ghost is null ? [_position.Value] : null; // no drawing: at least where it goes
     }
 
     public void PointerUp(ToolContext context, Point2 worldPoint)
@@ -36,6 +62,44 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
     public void Cancel(ToolContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        _position = null;
         context.State.ToolPreview = null;
+        context.State.Ghost = null;
     }
+
+    /// <summary>Space or R: a quarter turn in hand.</summary>
+    public void Rotate(ToolContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Rotation = (Rotation)(((int)Rotation + 1) % 4);
+        ShowGhost(context);
+    }
+
+    /// <summary>M.</summary>
+    public void Mirror(ToolContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Mirrored = !Mirrored;
+        ShowGhost(context);
+    }
+
+    /// <summary>Tab: the next role; false when the part has only one.</summary>
+    public bool NextVariant(ToolContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (Variants.Count < 2)
+        {
+            return false;
+        }
+
+        var index = Variant is null ? -1 : Variants.ToList().IndexOf(Variant);
+        Variant = Variants[(index + 1) % Variants.Count];
+        ShowGhost(context);
+        return true;
+    }
+
+    private void ShowGhost(ToolContext context) =>
+        context.State.Ghost = _position is { } position && Drawing?.Invoke(Variant) is { } drawing
+            ? new GhostSymbol(drawing, position, Rotation, Mirrored)
+            : null;
 }

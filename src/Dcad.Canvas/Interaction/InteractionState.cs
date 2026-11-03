@@ -80,6 +80,21 @@ public sealed class InteractionState
         }
     }
 
+    private GhostSymbol? _ghost;
+
+    public GhostSymbol? Ghost
+    {
+        get => _ghost;
+        set
+        {
+            if (_ghost != value)
+            {
+                _ghost = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
     private SnapResult? _snap;
 
     public SnapResult? Snap
@@ -152,6 +167,6 @@ public sealed class InteractionState
             _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
         }
 
-        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins);
+        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins, Ghost);
     }
 }

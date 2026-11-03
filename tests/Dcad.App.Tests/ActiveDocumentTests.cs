@@ -5,11 +5,14 @@
 using Avalonia.Headless.XUnit;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
+using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Modules.Schematic.Wires;
 using Dcad.Sdk.Ui;
 using Dock.Model.Core;
@@ -312,6 +315,24 @@ public sealed class ActiveDocumentTests
 
         Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
         Assert.Equal("PLACEDEVICE", s.Shell.CommandLine.ActiveCommandName);
+    }
+
+    [AvaloniaFact]
+    public void PlaceAgain_RemembersTheLastDevice_OnAnotherPage()
+    {
+        var s = NewSetup();
+        var lamp = DeviceId.New();
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = lamp, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        var pages = SchematicPages.For(s.Shell.Host);
+        var first = Assert.IsType<SheetEditorViewModel>(pages.Open(s.Sheet1));
+        first.UsePlaceDevice(lamp);
+        first.PointerDown(new Point2(50, 100));
+
+        var second = Assert.IsType<SheetEditorViewModel>(pages.Open(s.Sheet2));
+        s.Shell.CommandLine.Invoke("PLACEAGAIN");
+
+        Assert.Equal("PLACEDEVICE", second.ActiveToolName);
+        Assert.Equal(lamp, Assert.IsType<PlaceSymbolTool>(second.ActiveTool).DeviceId);
     }
 
     [AvaloniaFact]

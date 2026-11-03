@@ -29,6 +29,16 @@ public sealed partial class SheetView : UserControl
     {
         InitializeComponent();
         Canvas.CadPointerPressed += OnPressed;
+        Canvas.SpaceTapped += (_, _) => Editor?.PlacementRotate();
+        Canvas.ToolKey = key => key switch
+        {
+            Key.R => Editor?.PlacementRotate() == true,
+            Key.M => Editor?.PlacementMirror() == true,
+            Key.Tab => Editor?.PlacementNextVariant() == true,
+            Key.Enter or Key.Back or Key.Delete => Editor?.ActiveTool is PlaceSymbolTool, // none while a symbol is in hand (symbols-devices.md section E)
+            _ => false,
+        };
+        Canvas.LostFocus += (_, _) => Editor?.HideGhost();
         _tooltipDelay.Tick += (_, _) => ShowTooltip();
         DataContextChanged += (_, _) => FollowEditor();
         Canvas.CadPointerMoved += (_, e) =>
@@ -144,12 +154,14 @@ public sealed partial class SheetView : UserControl
         if (_followed is { } previous)
         {
             previous.PropertyChanged -= OnEditorChanged;
+            previous.PlacementStarted -= OnPlacementStarted;
         }
 
         _followed = Editor;
         if (_followed is { } editor)
         {
             editor.PropertyChanged += OnEditorChanged;
+            editor.PlacementStarted += OnPlacementStarted;
         }
 
         ShowToolCursor();
@@ -162,6 +174,10 @@ public sealed partial class SheetView : UserControl
             ShowToolCursor();
         }
     }
+
+    /// <summary>Started from the Project tab or the ribbon, the focus is still there and the place keys would not reach the
+    /// tool. Posted: a command typed in the input box is still closing it.</summary>
+    private void OnPlacementStarted(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => Canvas.Focus());
 
     /// <summary>CV-06: an arrow, cross arrows, a pen or a crosshair, by the running tool.</summary>
     private void ShowToolCursor() => Canvas.ToolCursor = Editor?.CursorKind switch
@@ -234,7 +250,8 @@ public sealed partial class SheetView : UserControl
     /// <summary>
     /// Right button (docs/ui SH-28): while a command or tool runs it cancels it, as before (and as in other CAD
     /// tools); in the default select mode it selects the item under the cursor if it is not selected yet, then opens
-    /// the context menu of the selection (or of the empty paper).
+    /// the context menu of the selection (or of the empty paper). A symbol in hand stays there: the menu opens for what is
+    /// selected already, and the press selects nothing (symbols-devices.md section E).
     /// </summary>
     private void OnRightPressed(CadPointerEventArgs e)
     {
@@ -244,7 +261,8 @@ public sealed partial class SheetView : UserControl
         }
 
         var running = Host?.ActiveCommand;
-        if (Host is not { } host || editor.ActiveTool is not Dcad.Canvas.Tools.SelectTool || (running is not null && running != "SELECT"))
+        var placing = editor.ActiveTool is PlaceSymbolTool;
+        if (Host is not { } host || (!placing && editor.ActiveTool is not SelectTool) || (running is not null && running != "SELECT"))
         {
             editor.Cancel();
             return;
@@ -258,7 +276,7 @@ public sealed partial class SheetView : UserControl
             pages.Open(editor.SheetId);
         }
 
-        if (!editor.IsSelectedAt(e.WorldPoint))
+        if (!placing && !editor.IsSelectedAt(e.WorldPoint))
         {
             editor.PointerDown(e.WorldPoint);
             editor.PointerUp(e.WorldPoint);

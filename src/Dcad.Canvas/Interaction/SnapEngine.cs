@@ -103,6 +103,9 @@ public sealed class SnapEngine
         return SnapToGrid ? GridSnap(worldPoint) : null;
     }
 
+    /// <summary>The grid alone, for a symbol being placed: pins do not attract it (SY-17).</summary>
+    public SnapResult? SnapToGridOnly(Point2 worldPoint) => SnapToGrid ? GridSnap(worldPoint) : null;
+
     private SnapResult GridSnap(Point2 worldPoint) =>
         new(
             new Point2(Math.Round(worldPoint.X / GridSpacingMm) * GridSpacingMm, Math.Round(worldPoint.Y / GridSpacingMm) * GridSpacingMm),

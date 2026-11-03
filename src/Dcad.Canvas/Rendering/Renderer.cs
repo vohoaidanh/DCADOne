@@ -291,6 +291,11 @@ public static class Renderer
 
         DrawPinEmphasis(canvas, viewport, frame, scene, options ?? RenderOptions.Default);
 
+        if (frame.Ghost is { } inHand)
+        {
+            DrawGhost(canvas, viewport, inHand, options ?? RenderOptions.Default);
+        }
+
         if (frame.ToolPreview is { Count: > 0 } preview)
         {
             if (frame.ToolPreviewIsBox && preview.Count == 2)
@@ -335,6 +340,19 @@ public static class Renderer
                     canvas.DrawLine((float)screen.X, (float)screen.Y - gridSize, (float)screen.X, (float)screen.Y + gridSize, snapPaint);
                     break;
             }
+        }
+    }
+
+    /// <summary>VS-07: the symbol in hand at 50 % in the selection colour.</summary>
+    private static void DrawGhost(SKCanvas canvas, Viewport viewport, GhostSymbol ghost, RenderOptions options)
+    {
+        using var paints = new BasePaints(options, viewport);
+        paints.Text.Color = options.Style.Ghost; // its pin names and title are as much the ghost as its lines
+        using var line = StrokePaint(options.Style.Ghost, options.Style.SymbolWidthMm, viewport, options);
+        var place = new Placement(ghost.Position, ghost.Rotation, ghost.Mirrored);
+        foreach (var primitive in ghost.Symbol.Graphics)
+        {
+            DrawPrimitive(canvas, viewport, place, primitive, options, paints, line);
         }
     }
 

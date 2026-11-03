@@ -156,6 +156,17 @@ public static class PageCommands
                     host.Report("MIRROR: select symbols first.", MessageSeverity.Warning);
                 }
             }),
+            OnPage("PLACEAGAIN", [], (host, p) =>
+            {
+                if (SchematicPages.For(host).LastPlacedDevice is { } last && host.Store?.Current.Devices.ContainsKey(last) == true)
+                {
+                    p.UsePlaceDevice(last);
+                }
+                else
+                {
+                    host.Report("PLACEAGAIN: place a device first.", MessageSeverity.Warning);
+                }
+            }),
             OnPage("RESETTEXTS", [], (host, p) =>
             {
                 if (!p.ResetTextsOfSelection())

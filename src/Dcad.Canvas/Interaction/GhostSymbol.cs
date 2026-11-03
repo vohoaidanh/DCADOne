@@ -1,0 +1,11 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Library;
+
+namespace Dcad.Canvas.Interaction;
+
+/// <summary>What the place tool holds under the pointer (SY-17, VS-07).</summary>
+public sealed record GhostSymbol(SymbolDef Symbol, Point2 Position, Rotation Rotation, bool Mirrored);

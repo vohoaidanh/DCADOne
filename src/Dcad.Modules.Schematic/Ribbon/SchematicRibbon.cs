@@ -32,6 +32,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         // Insert
         ["SR-INS-01"] = "PLACEDEVICE",
         ["SR-INS-02"] = "NEWDEVICE",
+        ["SR-INS-03"] = "PLACEAGAIN",
         ["SR-INS-05"] = "WIRE",
         ["SR-INS-06"] = "SPLICE",
         ["SR-INS-07"] = "GROUND",

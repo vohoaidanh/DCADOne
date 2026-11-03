@@ -48,6 +48,9 @@ public sealed class SchematicPages
     /// <summary>New-wire defaults shared by every page ("last used" CSA / color, docs/07-ui-ux.md section 5).</summary>
     public WireDefaults WireDefaults { get; } = new();
 
+    /// <summary>The device a click on any page placed last (SR-INS-03); it may have been deleted since.</summary>
+    public DeviceId? LastPlacedDevice { get; private set; }
+
     /// <summary>The page the user works in: the active document when it is a page, else null (a table is active).</summary>
     public SheetEditorViewModel? Active => _active is { IsRemoved: false } active ? active : null;
 
@@ -121,6 +124,7 @@ public sealed class SchematicPages
         });
         editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
+        editor.DevicePlaced += (_, device) => LastPlacedDevice = device;
         if (_closedViews.Remove(sheetId, out var view))
         {
             editor.ViewState = view;
