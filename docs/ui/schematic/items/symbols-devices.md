@@ -158,3 +158,37 @@ symbols), shown pins (for split symbols), position, rotation, mirror, tag positi
 description/part text.
 **Layer.** App. **Core.** a new small command `SetSymbolVariant` (changes `SymbolInstance.SymbolId`; no
 format change — the field exists). No such command exists today (checked 2026-10-22).
+
+## E. Place symbol tool (G1)
+
+**Purpose.** Put one symbol of a device on the page (SY-17…SY-20).
+**Entry.** `PD TAG [role]`, the Project tab (double-click), a drag from a navigator (*device source*), or a drag from
+the Parts tab after its quick popup (*part source*). A page must be open.
+
+| State | Event | Guard | Action | Next state | Preview / prompt |
+|---|---|---|---|---|---|
+| Ghost | move | — | snap the insertion point | Ghost | ghost at the point; "Click to place K1" |
+| Ghost | left click | device source | `PlaceSymbol` | Select | — |
+| Ghost | left click | part source | `AddDevice` + `PlaceSymbol` in one `Transaction`, take the next free tag | Ghost | "Click to place E4" |
+| Ghost | left click | the command is rejected | show its message | Ghost | ghost unchanged |
+| Ghost | Space or R | — | rotate the ghost +90° | Ghost | ghost rotated |
+| Ghost | M | — | mirror the ghost | Ghost | ghost mirrored |
+| Ghost | Tab | the part has more than one role | next role | Ghost | ghost of that role, name in the prompt |
+| Ghost | Tab | one role | none | Ghost | — |
+| Ghost | Esc | — | drop the ghost; nothing is written | Select | — |
+| Ghost | right click | — | the page's context menu; the tool stays | Ghost | — |
+| Ghost | Enter, Backspace, Delete, drag | — | none (a press is a click) | Ghost | — |
+| Ghost | typed text | a transparent command (ZOOM, NEXTPAGE) | runs beside the tool | Ghost | — |
+| Ghost | typed text | another command | that command replaces the tool | — | — |
+| Ghost | focus loss, pointer leaves | — | hide the ghost | Ghost | shown again on the next move |
+| Ghost | page changes | — | the tool stays on the page it was armed on; returning shows it again | Ghost | — |
+| Ghost | document changed elsewhere | the device is gone | end the tool, say why | Select | "K1 no longer exists" |
+| Ghost | undo or redo | the device still exists | applied; nothing in hand is lost, unlike a gesture in progress | Ghost | — |
+
+**Snap and constraints.** The insertion point snaps to the grid (Alt = free); pins do not attract a placed symbol.
+**Result.** One undo step per click, described "Place symbol K1".
+**Rejection.** The command's message on the Output line; the tool and its ghost stay.
+**Acceptance.** Given K1 with coil and contact, when `PD K1`, Tab, Space and a click, then the contact is placed
+turned 90° and the tool returns to Select. Given a lamp part dragged from the Parts tab, when two clicks and Esc,
+then E3 and E4 exist, and two undos remove them.
+**Tests.** `PlaceSymbolToolTests` (Canvas), `SheetEditorViewModelTests` (App).

@@ -49,7 +49,7 @@ on them.
 |---|---|---|---|
 | D-30 | Part artwork stays compact: keep `Part.Symbols`, `Housing.FaceOutline`, `Mechanical`; add only `Part.Artwork` keyed by view kind for new drawing kinds. | K-2 | CORE-B2 |
 | D-31 | One identity type for everything selectable: `EntityRef(string Kind, Guid Id, string? Sub)`; also the DRC subject format and plugin entities. | K-3 | CORE-E1 |
-| D-32 | ~~One file format bump to v2 containing every model change, released once~~ — **changed by CR-01**: v2 is opened by the first step that needs it, additive only, frozen at U3.11 / U4.11; no v3 for these changes. | K-4 | CR-01 |
+| D-32 | ~~One file format bump to v2 containing every model change, released once~~ — **changed by CR-01**: v2 is opened by the first step that needs it, additive only, frozen at U3.11 / U4.11; no v3 for these changes. **Changed again by CR-04:** no v2 before the first release. | K-4 | CR-01, CR-04 |
 | D-33 | Three ADRs: 0016 Workspace modules and entity identity; 0017 Drawing presentation model and format v2; 0018 Symbol library and part artwork. | K-5 | U0.2 |
 | D-34 | Separate **symbol library** with pin mapping in parts (`Part.SymbolMaps`), done before the Schematic steps. | R-1 | CORE-B1 |
 | D-35 | `PartCategory` becomes a namespaced string value type with the current values as constants. | R-2 | CORE-B5 |
@@ -146,3 +146,18 @@ Affected items:    SH-02 (text and check).
 Affected code/tests: none (the attempt was not kept).
 Rework estimate:   none.
 Decision (owner):  Approved 2026-11-01.
+
+### CR-04  No format v2 before the first release                       Status: Approved
+Requested by / date: owner, 2026-11-03 ("do đang trong quá trình phát triển ta hãy làm theo hướng sạch sẽ code, không
+                   cần quan tâm các project nào đã tạo trước đó")
+Change:            `formatVersion` stays 1 and the format changes in place until the first public release, which
+                   freezes it. No migrator and no compatibility code for files saved by a development build; these
+                   may stop opening. `schemas/v1`, docs/05 and the golden files change in the step that changes the
+                   format. The migration framework (`Dcad.IO.Project.Migrations`) stays for the first change after
+                   the release. Replaces the "open v2, additive only" rule of CR-01 and D-32, and the Migration
+                   column of core-changes.md (CORE-A1 and CORE-C1 change their data directly).
+Reason:            Nothing has been released; a migrator would protect no files and leave code behind.
+Affected items:    PLAN §0, §1; D-32; core-changes.md; docs/05.
+Affected code/tests: none yet (`ProjectMigrations.All` stays empty).
+Rework estimate:   none; removes work.
+Decision (owner):  Approved 2026-11-03.

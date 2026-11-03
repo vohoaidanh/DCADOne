@@ -7,7 +7,8 @@ step that implements it. All of them are done in **U1**, before any UI step, so 
 reopen the model (see [PLAN.md](PLAN.md)).
 
 Nothing here breaks ADR 0001 (explicit connectivity) or ADR 0005 (immutable document, every change is a
-command). All model changes ship together as **file format v2** (D-32) with one migrator.
+command). **CR-04:** before the first release these changes are made directly to format 1, with no migrator; the
+"v2" and "Migration" wording below describes the data change, not a version step.
 
 Legend — Priority: **P0** needed by the shell / first Schematic steps, **P1** needed by later Schematic or
 Harness steps, **P2** small additive change included in v2 to avoid a v3. All are implemented in U1.

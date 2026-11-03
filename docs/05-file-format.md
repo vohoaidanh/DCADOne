@@ -173,6 +173,9 @@ Saving into a folder that is neither empty nor a dcad project is refused.
 
 ## 6. Versioning and migration
 
+**Until the first public release** this format is not frozen (CR-04): it changes in place at version 1, with no
+migration, and files saved by a development build may stop opening. The rules below apply from that release on.
+
 - `formatVersion` is an integer, incremented on any breaking change (including a changed default).
 - All dcad files of a project must have the same `formatVersion`.
 - `Dcad.IO.Project.Migrations` contains `IMigration { int FromVersion; int ToVersion;

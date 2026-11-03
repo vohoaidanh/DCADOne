@@ -75,3 +75,4 @@ background (not binding) · **Prop** proposal (not binding). Precedence and mean
 | Scope | Domain-neutral core; **v1 = automotive only**; automation & panel as later packs | [0014](adr/0014-domain-neutral-core-and-domain-packs.md) |
 | ECU & networks | ECU/controller I/O and CAN/LIN/Ethernet networks are core in v1 | [0015](adr/0015-ecu-io-and-vehicle-networks-in-core.md) |
 | Workspace modules | Schematic / Harness are built-in modules on Sdk contracts (workspace, ribbon data, document kinds, navigation tabs, representations, entity kinds); one `EntityRef` | [0016](adr/0016-workspace-modules-and-entity-identity.md) |
+| Symbol library | Shared library symbols with pin maps in parts, embedded in projects; open part categories | [0018](adr/0018-symbol-library-and-part-artwork.md) |

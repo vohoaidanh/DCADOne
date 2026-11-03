@@ -5,16 +5,17 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 [10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
 **M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
 
-> **Current step: U2.B — shell look as in shell.html** (CR-02), reviewed with the owner in the running app.
-> Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24.
+> **Current step: U3.2 — symbols, symbol texts, placing.** U2 and U3.1 wait for the owner's gate.
+> Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24; file format by [CR-04](decisions.md#4-change-requests) on 2026-11-03.
 
 ## 0. Revised order (CR-01)
 
 **U2 (shell, M5 parity) → U3.1 … U3.11 → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
 item below is built test-first **inside** the step that needs it, as the first part of that step (model →
 command → validator → IO → UI). U0 decisions are confirmed at the gate of the step that needs them.
-Format v2 is opened by the first step with a persisted change, stays additive only, and is frozen at U3.11
-(schematic) / U4.11 (harness).
+No version has been released, so the format stays `formatVersion: 1` and changes in place, with no migrator
+(CR-04); it is frozen by the first public release. Where this file or core-changes.md says "format v2" or
+"migration", read: the same change, made directly to format 1.
 
 | Step | Core items built in the step (from [core-changes.md](core-changes.md)) | Decisions confirmed at its gate |
 |---|---|---|
@@ -23,7 +24,7 @@ Format v2 is opened by the first step with a persisted change, stays additive on
 | U2.1 | CORE-E2 (Sdk contracts) | D-36 |
 | U2.5 | — (M5 parity) | — |
 | U3.1 | — | — |
-| U3.2 | CORE-B1, B3, B5, D1 (tag format, default symbols); CMD-CHGPART, CMD-SYMVAR — **opens format v2** | D-34, D-35 |
+| U3.2 | CORE-B1, B3, B5, D1 (tag format, default symbols); CMD-CHGPART, CMD-SYMVAR | D-34, D-35 |
 | U3.3 | CORE-E1 (EntityRef); CMD-MOVEITEMS | D-31 |
 | U3.4 | CORE-A1 (routing, migration → Manual), A2 (Ext on WireGraphic, SignalLabel); CMD-ROUTING | — |
 | U3.5 | CMD-PASTE | — |
@@ -52,8 +53,8 @@ owner runs the app and compares it with `shell.html` / `schematic.html`; finding
 ## 1. Why this order (no rework)
 
 1. **Data before screens — revised by CR-01.** Each step now builds its own model changes first, inside
-   the step, additive only within the open format v2 (§0). A step that needs to change a field another step
-   already shipped writes a change request.
+   the step, directly in format 1 (§0, CR-04). A step that needs to change a field another step already
+   shipped changes it and regenerates the golden files.
 2. **Contracts before features.** The shell and the module contracts (U2) are finished and frozen before
    the first Schematic feature, so features plug into a stable host instead of reshaping it.
 3. **Lower layers before the things that use them.** Canvas view and drawing style (U3.1) → symbols (U3.2)
@@ -232,4 +233,5 @@ from `harness.data.js`) is authoritative.
 | U3.1 (slice c) | Built 2026-11-02: the grid is drawn on the paper only, never printed: dots at the page's step, every tenth stronger, thinned to every 2nd, 5th, 10th, 20th… below 8 px (CV-04), with View ▸ Grid independent of snapping (`AppSettings.ShowGrid`). SR-HOME-20 sets the active page's step; it is kept in the page's view state until pages hold it (PG-04, U3.7). Snap priority pin > wire end or vertex > on a wire (the perpendicular foot, instead of the midpoint; with GRID on a horizontal or vertical run rounds to the grid along its length, or what is placed near a wire lands off the grid, a reading of CV-05 for the owner to check) > grid, with CV-05's marker shapes; Alt = no snap, and moving over a document with Alt held no longer asks for the KeyTips. The status bar shows the snap target (SC-STAT-02) and the page's grid step. Line grid (ST-04) with U3.10. | | |
 | U3.1 (slice d) | Built 2026-11-03: the cursor follows the tool: arrow, cross arrows for MOVE (over a draggable item too once U3.3 drags), a pen drawn by the app for wires, a crosshair for placing, a hand while panning or with Space held (CV-06). The status bar shows the snapped position, during a move ΔX ΔY, while drawing a wire the length of the segment since the last click, both legs (CV-07), and the zoom in % (SH-13). The item under the pointer gets a light outline, +0.2 mm (CV-10). After 500 ms a tooltip names the symbol, pin, wire or off-sheet arrow (CV-11). The optional full-screen crosshair waits for its setting (U3.10). | | |
 | U3.1 (slice e) | Built 2026-11-03: the drawings use Inter (OFL 1.1, taken from the Avalonia.Fonts.Inter package), embedded in `Dcad.Canvas` and so in every PDF (VS-02); recorded in docs/08-tech-stack.md. Level of detail (VS-10, CV-08): text below 4 px, frame labels and title block included; symbols below 6 px as their outline; pin markers below 1 px/mm. The benchmark covers panning a 500-symbol page with the grid at 1920 × 1080 (CV-09), measured 18.2 ms a frame in Release, CPU raster (24 ms in Debug); its drag scenario needs wire re-routing (WR-08, U3.4), and grips and wire numbers (VS-05, VS-10) come with U3.4. The monospace font of VS-02 is not embedded: the command box uses the system's. **U3.1 is built, waiting for the owner's gate.** | | |
+| U3.2 (slice a) | 2026-11-03: ADR 0018 written (the owner left its content to the agent); CR-04: no format v2 and no migrator before the first release (owner); G1 table of the place symbol tool in symbols-devices.md. Slices: **b** open part categories; **c** library symbols, pin maps, anchors, embedding; **d** drawing settings, change part, symbol variant; **e** generator v2 and pin rendering; **f** the IEC symbol set and drawing standard; **g** symbol texts; **h** placing, Parts tab, symbol properties. | | |
 | U2.5 (gate), U3.1 (gate) … U5.0 | Not started | | |
