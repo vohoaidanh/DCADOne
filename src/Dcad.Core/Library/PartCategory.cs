@@ -8,7 +8,7 @@ namespace Dcad.Core.Library;
 /// Kind of library part (CORE-B5): an open value, written in files as its text. The constants are dcad's own
 /// categories; a plugin adds a namespaced one (<c>dcad.panel/din-rail</c>).
 /// </summary>
-public readonly record struct PartCategory
+public readonly record struct PartCategory : IComparable<PartCategory>
 {
     private readonly string? _value;
 
@@ -88,6 +88,17 @@ public readonly record struct PartCategory
 
         return valid;
     }
+
+    public static bool operator <(PartCategory left, PartCategory right) => left.CompareTo(right) < 0;
+
+    public static bool operator <=(PartCategory left, PartCategory right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >(PartCategory left, PartCategory right) => left.CompareTo(right) > 0;
+
+    public static bool operator >=(PartCategory left, PartCategory right) => left.CompareTo(right) >= 0;
+
+    /// <summary>Ordered by value, so a category can key the document's sorted dictionaries.</summary>
+    public int CompareTo(PartCategory other) => string.CompareOrdinal(Value, other.Value);
 
     public override string ToString() => Value;
 

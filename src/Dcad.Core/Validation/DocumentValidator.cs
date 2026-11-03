@@ -155,6 +155,19 @@ public static class DocumentValidator
                 Add("PROJECT_NAME_EMPTY", "Project name is empty.", "project");
             }
 
+            if (!DrawingSettings.IsValidTagFormat(doc.Settings.Drawing.TagFormat))
+            {
+                Add("SETTINGS_TAG_FORMAT_INVALID", $"Tag format '{doc.Settings.Drawing.TagFormat}' is not one of the supported formats.", "project");
+            }
+
+            foreach (var (category, defaults) in doc.Settings.Drawing.DefaultSymbols)
+            {
+                foreach (var group in defaults.GroupBy(s => s.Role, StringComparer.Ordinal).Where(g => g.Count() > 1))
+                {
+                    Add("SETTINGS_DEFAULT_SYMBOL_DUPLICATE", $"Category '{category}' draws role '{group.Key}' more than once.", "project");
+                }
+            }
+
             if (!doc.SheetTemplates.ContainsKey(doc.Settings.DefaultSheetTemplateId))
             {
                 Add("SETTINGS_TEMPLATE_MISSING", $"Default sheet template '{doc.Settings.DefaultSheetTemplateId}' does not exist.", "project");

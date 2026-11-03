@@ -9,7 +9,8 @@ using Dcad.Core.Library;
 namespace Dcad.Core.Model;
 
 /// <summary>
-/// Finds what a role of a part draws (REP-03, ADR 0018): the part's own symbol, else its map onto a library symbol.
+/// Finds what a role of a part draws (REP-03, ADR 0018): the part's own symbol, else its map onto a library symbol,
+/// else the category default; the generator is the caller's last step.
 /// Everything below sees only a <see cref="SymbolDef"/>; where the drawing came from stays here.
 /// </summary>
 public static class SymbolResolver
@@ -31,7 +32,7 @@ public static class SymbolResolver
             return own;
         }
 
-        return part.SymbolMaps.FirstOrDefault(m => m.Role == role) is { } map && TryResolveLibrary(document, catalog, map.Symbol, out var symbol)
+        return Maps(document, catalog, part).FirstOrDefault(m => m.Role == role) is { } map && TryResolveLibrary(document, catalog, map.Symbol, out var symbol)
             ? Apply(symbol, map, part)
             : null;
     }
@@ -41,9 +42,63 @@ public static class SymbolResolver
     {
         ArgumentNullException.ThrowIfNull(part);
         return part.Symbols.Select(s => s.Id)
-            .Concat(part.SymbolMaps.Where(m => Find(document, catalog, part, m.Role) is not null).Select(m => m.Role))
+            .Concat(Maps(document, catalog, part).Where(m => Find(document, catalog, part, m.Role) is not null).Select(m => m.Role))
             .Distinct(StringComparer.Ordinal)
             .ToList();
+    }
+
+    /// <summary>
+    /// The maps a part draws through: its own, or when it has no symbol at all the category defaults. These take the
+    /// part's pins in order, role after role, and apply only when the pin counts are equal.
+    /// </summary>
+    public static IReadOnlyList<SymbolMap> Maps(ProjectDocument document, IPartCatalog catalog, Part part)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(part);
+        if (part.SymbolMaps.Count > 0)
+        {
+            return part.SymbolMaps;
+        }
+
+        if (part.Symbols.Count > 0 || !document.Settings.Drawing.DefaultSymbols.TryGetValue(part.Category, out var defaults))
+        {
+            return [];
+        }
+
+        var pins = PartPins.Enumerate(part, 0).ToList();
+        var maps = new List<SymbolMap>(defaults.Count);
+        var used = 0;
+        foreach (var entry in defaults)
+        {
+            if (!TryResolveLibrary(document, catalog, entry.Symbol, out var symbol) || used + symbol.Pins.Count > pins.Count)
+            {
+                return [];
+            }
+
+            var pinMap = symbol.Pins.Select((p, i) => new KeyValuePair<string, LocalPinRef>(p.Id, pins[used + i]));
+            maps.Add(new SymbolMap { Role = entry.Role, Symbol = entry.Symbol, PinMap = ValueDictionary.Create(pinMap) });
+            used += symbol.Pins.Count;
+        }
+
+        return used == pins.Count ? maps : [];
+    }
+
+    /// <summary>
+    /// The library symbols the drawings of a part depend on, whether or not they resolve now: a change to one can change
+    /// what <see cref="Maps"/> gives even when what it gives afterwards no longer names that symbol.
+    /// </summary>
+    public static IEnumerable<SymbolRef> References(ProjectDocument document, Part part)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(part);
+        if (part.SymbolMaps.Count > 0)
+        {
+            return part.SymbolMaps.Select(m => m.Symbol);
+        }
+
+        return part.Symbols.Count == 0 && document.Settings.Drawing.DefaultSymbols.TryGetValue(part.Category, out var defaults)
+            ? defaults.Select(d => d.Symbol)
+            : [];
     }
 
     /// <summary>The symbol in the part's own pin names; null when the map misses one of the symbol's pins.</summary>

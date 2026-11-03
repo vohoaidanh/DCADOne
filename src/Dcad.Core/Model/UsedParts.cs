@@ -56,7 +56,7 @@ public static class UsedParts
 
     /// <summary>
     /// Copies every referenced part that is neither local nor built in from <paramref name="catalog"/> into
-    /// <see cref="ProjectDocument.LocalParts"/>, and every library symbol a local part maps to into
+    /// <see cref="ProjectDocument.LocalParts"/>, and every library symbol a local or built-in part in use draws with into
     /// <see cref="ProjectDocument.LocalSymbols"/>. Existing local copies are never replaced (updates are explicit).
     /// Returns <paramref name="document"/> itself when nothing was added.
     /// </summary>
@@ -65,20 +65,34 @@ public static class UsedParts
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         var local = document.LocalParts;
-        foreach (var id in Referenced(document))
+        var builtIn = new List<Part>();
+        foreach (var id in Referenced(document).Where(id => !document.LocalParts.ContainsKey(id)))
         {
-            if (!local.ContainsKey(id) && !BuiltInParts.Catalog.TryGetPart(id, out _) && catalog.TryGetPart(id, out var part))
+            if (BuiltInParts.Catalog.TryGetPart(id, out var shipped))
+            {
+                builtIn.Add(shipped);
+            }
+            else if (catalog.TryGetPart(id, out var part))
             {
                 local = local.Add(id, part);
             }
         }
 
         var symbols = document.LocalSymbols;
-        foreach (var id in local.Values.SelectMany(p => p.SymbolMaps).Select(m => m.Symbol))
+        foreach (var part in local.Values.Concat(builtIn))
         {
-            if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
+            // This runs after every command: a part whose symbols are all here needs no maps built.
+            if (SymbolResolver.References(document, part).All(symbols.ContainsKey))
             {
-                symbols = symbols.Add(id, symbol);
+                continue;
+            }
+
+            foreach (var id in SymbolResolver.Maps(document, catalog, part).Select(m => m.Symbol))
+            {
+                if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
+                {
+                    symbols = symbols.Add(id, symbol);
+                }
             }
         }
 

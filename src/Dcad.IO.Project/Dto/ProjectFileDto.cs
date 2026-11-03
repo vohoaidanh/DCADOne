@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Core.Model;
 
 namespace Dcad.IO.Project.Dto;
@@ -54,6 +55,23 @@ internal sealed class SettingsDto
     public PrintDto? Print { get; set; }
 
     public string? DefaultSheetTemplateId { get; set; }
+
+    public DrawingDto? Drawing { get; set; }
+}
+
+internal sealed class DrawingDto
+{
+    public string? TagFormat { get; set; }
+
+    /// <summary>Category → the roles it draws, in pin order.</summary>
+    public SortedDictionary<string, List<DefaultSymbolDto>>? DefaultSymbols { get; set; }
+}
+
+internal sealed class DefaultSymbolDto
+{
+    public required string Role { get; set; }
+
+    public required SymbolRef Symbol { get; set; }
 }
 
 internal sealed class WireNumberingDto

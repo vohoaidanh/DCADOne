@@ -4,6 +4,7 @@
 
 using System.Text;
 using Dcad.Core;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 
 namespace Dcad.IO.Project.Tests;
@@ -95,6 +96,16 @@ public sealed class ReaderTests
         var error = Fails(ProjectLayout.ProjectFile, "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"colorTable\":[{\"code\":\"RD\",\"rgb\":\"red\"}]}");
 
         Assert.Contains("#RRGGBB", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ANullDefaultSymbolList_IsReadAsEmpty()
+    {
+        const string json = "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"settings\":{\"drawing\":{\"defaultSymbols\":{\"relay\":null}}}}";
+
+        var document = ProjectFormat.Deserialize(Files.Minimal().With(ProjectLayout.ProjectFile, json)).Document;
+
+        Assert.Empty(document.Settings.Drawing.DefaultSymbols[PartCategory.Relay]);
     }
 
     [Fact]

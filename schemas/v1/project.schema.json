@@ -98,6 +98,42 @@
         },
         "defaultSheetTemplateId": {
           "type": "string"
+        },
+        "drawing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tagFormat": {
+              "type": "string",
+              "enum": [
+                "-{tag}",
+                "+{location}-{tag}",
+                "{tag}"
+              ]
+            },
+            "defaultSymbols": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "role",
+                    "symbol"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "symbol": {
+                      "$ref": "common.schema.json#/definitions/symbolRef"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },

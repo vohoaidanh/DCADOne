@@ -127,7 +127,7 @@ public static class SceneBuilder
         };
 
     /// <summary>
-    /// Rebuilds only the sheets affected by <paramref name="changes"/> (the sheet itself, or a device, local part or
+    /// Rebuilds only the sheets affected by <paramref name="changes"/> (project data, the sheet itself, or a device, local part or
     /// local library symbol used by one of its symbols); every other sheet's previous <see cref="Scene"/> is reused unchanged.
     /// The result always equals a full rebuild of <paramref name="after"/> (correctness first).
     /// </summary>
@@ -160,7 +160,7 @@ public static class SceneBuilder
         {
             foreach (var partId in after.Devices.Values.Select(d => d.PartId).Distinct())
             {
-                if (PartResolver.TryResolve(after, catalog, partId, out var part) && part.SymbolMaps.Any(m => changedSymbols.Contains(m.Symbol)))
+                if (PartResolver.TryResolve(after, catalog, partId, out var part) && SymbolResolver.References(after, part).Any(changedSymbols.Contains))
                 {
                     changedParts.Add(partId);
                 }
@@ -173,7 +173,7 @@ public static class SceneBuilder
         var result = new Dictionary<SheetId, Scene>();
         foreach (var (sheetId, sheet) in after.Sheets)
         {
-            var affected = addedOrModifiedSheets.Contains(sheetId)
+            var affected = changes.ProjectChanged || addedOrModifiedSheets.Contains(sheetId)
                 || sheet.Symbols.Values.Any(s => changedDevices.Contains(s.DeviceId)
                     || (after.Devices.TryGetValue(s.DeviceId, out var device) && changedParts.Contains(device.PartId)));
 

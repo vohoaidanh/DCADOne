@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.IO.Project.Dto;
 
@@ -124,6 +126,19 @@ internal static class ProjectFileMapper
                     TileOverlapMm = Map.Number(s.Print.TileOverlapMm, d.Print.TileOverlapMm),
                 },
             DefaultSheetTemplateId = s.DefaultSheetTemplateId == d.DefaultSheetTemplateId ? null : s.DefaultSheetTemplateId,
+            Drawing = s.Drawing == d.Drawing
+                ? null
+                : new DrawingDto
+                {
+                    TagFormat = s.Drawing.TagFormat == d.Drawing.TagFormat ? null : s.Drawing.TagFormat,
+                    DefaultSymbols = s.Drawing.DefaultSymbols.Count == 0
+                        ? null
+                        : new SortedDictionary<string, List<DefaultSymbolDto>>(
+                            s.Drawing.DefaultSymbols.ToDictionary(
+                                e => e.Key.Value,
+                                e => e.Value.Select(x => new DefaultSymbolDto { Role = x.Role, Symbol = x.Symbol }).ToList()),
+                            StringComparer.Ordinal),
+                },
         };
     }
 
@@ -159,6 +174,17 @@ internal static class ProjectFileMapper
                 }
                 : d.Print,
             DefaultSheetTemplateId = s.DefaultSheetTemplateId ?? d.DefaultSheetTemplateId,
+            Drawing = s.Drawing is { } drawing
+                ? new DrawingSettings
+                {
+                    TagFormat = drawing.TagFormat ?? d.Drawing.TagFormat,
+                    DefaultSymbols = Map.Dictionary(
+                        (drawing.DefaultSymbols ?? []).Select(e => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(
+                            PartCategory.TryParse(e.Key, out var category) ? category : throw new InvalidDataException($"'{e.Key}' is not a valid part category."),
+                            Map.List(e.Value, x => new DefaultSymbol(x.Role, x.Symbol)))),
+                        "category"),
+                }
+                : d.Drawing,
         };
     }
 }

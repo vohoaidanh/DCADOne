@@ -22,4 +22,6 @@ public sealed record ProjectSettings
     public PrintSettings Print { get; init; } = new();
 
     public string DefaultSheetTemplateId { get; init; } = SheetTemplateDefaults.A3LandscapeId;
+
+    public DrawingSettings Drawing { get; init; } = new();
 }

@@ -54,6 +54,7 @@ internal sealed class RandomDocuments(int seed)
 
     private ProjectSettings Settings() => new()
     {
+        Drawing = Bool() ? new DrawingSettings() : Drawing(),
         ColorPreset = Text(),
         WireNumbering = new WireNumbering { Scheme = Pick<WireNumberingScheme>(), Start = _r.Next(0, 5000), Prefix = Maybe(Text) ?? string.Empty },
         WireSizeDisplay = Pick<WireSizeDisplay>(),
@@ -243,6 +244,14 @@ internal sealed class RandomDocuments(int seed)
             }),
             Ext = Ext(),
         }), s => s.Id),
+    };
+
+    private DrawingSettings Drawing() => new()
+    {
+        TagFormat = _r.Next(3) switch { 0 => DrawingSettings.TagOnly, 1 => DrawingSettings.DashTag, _ => DrawingSettings.LocationTag },
+        DefaultSymbols = ValueDictionary.Create(Many(2, () => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(
+            PartCategory.BuiltIn[_r.Next(PartCategory.BuiltIn.Count)],
+            List(2, () => new DefaultSymbol(Key(), SymbolRefOf())))).DistinctBy(e => e.Key)),
     };
 
     private SymbolRef SymbolRefOf() => SymbolRef.Parse($"ns{_r.Next(3)}/s{_r.Next(30)}");
