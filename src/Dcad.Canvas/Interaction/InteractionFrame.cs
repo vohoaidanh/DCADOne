@@ -5,6 +5,7 @@
 using System.Collections.Frozen;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Interaction;
 
@@ -14,7 +15,7 @@ namespace Dcad.Canvas.Interaction;
 /// never read the live state: it reads this. <see cref="Selected"/> keeps its identity while the selection does not
 /// change, which lets a cached layer compare it by reference.
 /// </summary>
-public sealed record InteractionFrame(IReadOnlySet<RenderOwner> Selected, SnapResult? Snap, IReadOnlyList<Point2>? ToolPreview, bool ToolPreviewIsBox = false, RenderOwner? Hover = null, Point2? HoverPin = null, bool EmphasizeFreePins = false, GhostSymbol? Ghost = null)
+public sealed record InteractionFrame(IReadOnlySet<EntityRef> Selected, SnapResult? Snap, IReadOnlyList<Point2>? ToolPreview, bool ToolPreviewIsBox = false, EntityRef? Hover = null, Point2? HoverPin = null, bool EmphasizeFreePins = false, GhostSymbol? Ghost = null)
 {
-    public static InteractionFrame Empty { get; } = new(FrozenSet<RenderOwner>.Empty, null, null);
+    public static InteractionFrame Empty { get; } = new(FrozenSet<EntityRef>.Empty, null, null);
 }

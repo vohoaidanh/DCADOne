@@ -43,7 +43,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private readonly DocumentStore _store;
     private readonly WireDefaults _wireDefaults;
     private readonly IUiSelection? _selection;
-    private HashSet<RenderOwner> _publishedSelection = [];
+    private HashSet<EntityRef> _publishedSelection = [];
 
     private SnapEngine _snapEngine = new();
     private ITool _activeTool = new SelectTool();
@@ -411,7 +411,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         get
         {
             EnsureScene();
-            return State.Selected.Where(o => o.Kind == RenderOwnerKind.SymbolInstance).Select(o => new SymbolInstanceId(o.Id)).ToList();
+            return State.Selected.Where(o => o.Kind == EntityKind.Symbol).Select(o => new SymbolInstanceId(o.Id)).ToList();
         }
     }
 
@@ -421,7 +421,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         get
         {
             EnsureScene();
-            return State.Selected.Where(o => o.Kind == RenderOwnerKind.Wire).Select(o => new WireId(o.Id)).ToList();
+            return State.Selected.Where(o => o.Kind == EntityKind.Wire).Select(o => new WireId(o.Id)).ToList();
         }
     }
 
@@ -438,8 +438,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return false;
         }
 
-        var labels = State.Selected.Where(o => o.Kind == RenderOwnerKind.SignalLabel).Select(o => new SignalLabelId(o.Id)).Where(sheet.Labels.ContainsKey).ToList();
-        var texts = State.Selected.Where(o => o.Kind == RenderOwnerKind.TextNote).Select(o => new TextNoteId(o.Id)).Where(sheet.Texts.ContainsKey).ToList();
+        var labels = State.Selected.Where(o => o.Kind == EntityKind.Label).Select(o => new SignalLabelId(o.Id)).Where(sheet.Labels.ContainsKey).ToList();
+        var texts = State.Selected.Where(o => o.Kind == EntityKind.Text).Select(o => new TextNoteId(o.Id)).Where(sheet.Texts.ContainsKey).ToList();
         if (symbols.Count == 0 && wires.Count == 0 && labels.Count == 0 && texts.Count == 0)
         {
             return false;
@@ -746,9 +746,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         return SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner switch
         {
-            { Kind: RenderOwnerKind.SymbolInstance } symbol => PageTooltip.OfSymbol(document, _store.Context, sheet, new SymbolInstanceId(symbol.Id)),
-            { Kind: RenderOwnerKind.Wire } wire => PageTooltip.OfWire(document, new WireId(wire.Id)),
-            { Kind: RenderOwnerKind.WireGraphic } drawing => PageTooltip.OfWireDrawing(document, sheet, Scene, new WireGraphicId(drawing.Id)),
+            { Kind: EntityKind.Symbol } symbol => PageTooltip.OfSymbol(document, _store.Context, sheet, new SymbolInstanceId(symbol.Id)),
+            { Kind: EntityKind.Wire } wire => PageTooltip.OfWire(document, new WireId(wire.Id)),
+            { Kind: EntityKind.WireGraphic } drawing => PageTooltip.OfWireDrawing(document, sheet, Scene, new WireGraphicId(drawing.Id)),
             _ => null,
         };
     }
@@ -763,7 +763,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         _ => null,
     };
 
-    private string PinNameOf(RenderOwner symbol, LocalPinRef pin)
+    private string PinNameOf(EntityRef symbol, LocalPinRef pin)
     {
         var sheet = _store.Current.Sheets.GetValueOrDefault(SheetId);
         var device = sheet is not null && sheet.Symbols.TryGetValue(new SymbolInstanceId(symbol.Id), out var instance)
@@ -772,7 +772,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return $"{device?.Tag}.{pin.Port}.{pin.Pin}";
     }
 
-    private string WireNumberOf(RenderOwner wire) =>
+    private string WireNumberOf(EntityRef wire) =>
         _store.Current.Wires.GetValueOrDefault(new WireId(wire.Id))?.Number ?? string.Empty;
 
     private void NewSnapEngine(bool snapToGrid, bool snapToObjects) =>
@@ -875,14 +875,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         _publishedSelection = [.. State.Selected];
-        var symbols = State.Selected.Where(o => o.Kind == RenderOwnerKind.SymbolInstance).Select(o => new SymbolInstanceId(o.Id)).ToImmutableHashSet();
+        var symbols = State.Selected.Where(o => o.Kind == EntityKind.Symbol).Select(o => new SymbolInstanceId(o.Id)).ToImmutableHashSet();
         _selection.SelectEntities(
             new SelectionTarget
             {
                 Symbols = symbols,
                 Devices = symbols.Where(sheet.Symbols.ContainsKey).Select(s => sheet.Symbols[s].DeviceId).ToImmutableHashSet(),
-                Wires = State.Selected.Where(o => o.Kind == RenderOwnerKind.Wire).Select(o => new WireId(o.Id)).ToImmutableHashSet(),
+                Wires = State.Selected.Where(o => o.Kind == EntityKind.Wire).Select(o => new WireId(o.Id)).ToImmutableHashSet(),
                 Sheet = SheetId,
+                Entities = State.Selected.Where(IsPageItem).ToImmutableHashSet(),
             },
             origin: this);
     }
@@ -895,6 +896,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>What only a page draws, published by reference: it has no typed set in the shared selection.</summary>
+    private static bool IsPageItem(EntityRef item) => item.Kind is EntityKind.Label or EntityKind.Text or EntityKind.WireGraphic;
+
+    private static bool IsOn(Sheet sheet, EntityRef item) => item.Kind switch
+    {
+        EntityKind.Label => sheet.Labels.ContainsKey(new SignalLabelId(item.Id)),
+        EntityKind.Text => sheet.Texts.ContainsKey(new TextNoteId(item.Id)),
+        _ => sheet.WireGraphics.ContainsKey(new WireGraphicId(item.Id)),
+    };
+
     /// <summary>Highlights another view's selection here: every symbol of a selected device, and every selected wire drawn on this sheet.</summary>
     private void Mirror(IUiSelection selection)
     {
@@ -905,8 +916,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var owners = sheet.Symbols.Values
             .Where(s => selection.Devices.Contains(s.DeviceId) || selection.Symbols.Contains(s.Id))
-            .Select(s => RenderOwner.Of(s.Id))
-            .Concat(sheet.WireGraphics.Values.Where(g => selection.Wires.Contains(g.WireId)).Select(g => RenderOwner.Of(g.WireId)))
+            .Select(s => EntityRef.Of(s.Id))
+            .Concat(sheet.WireGraphics.Values.Where(g => selection.Wires.Contains(g.WireId)).Select(g => EntityRef.Of(g.WireId)))
+            .Concat(selection.Entities.Where(e => IsPageItem(e) && IsOn(sheet, e)))
             .ToHashSet();
         _publishedSelection = owners;
         if (!State.Selected.SetEquals(owners))
@@ -1065,7 +1077,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private void SpliceIntoExistingWire(PendingSecondWire pending)
     {
-        var drawn = Scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == RenderOwner.Of(pending.Existing.Id))?.Points;
+        var drawn = Scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == EntityRef.Of(pending.Existing.Id))?.Points;
         var pinPosition = PinPositionOnThisSheet(pending.Pin);
         if (drawn is not { Count: >= 2 } || pinPosition is not { } p)
         {
@@ -1107,7 +1119,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return null;
         }
 
-        var symbols = sheet.Symbols.Values.Where(s => s.DeviceId == pin.Device).Select(s => RenderOwner.Of(s.Id)).ToHashSet();
+        var symbols = sheet.Symbols.Values.Where(s => s.DeviceId == pin.Device).Select(s => EntityRef.Of(s.Id)).ToHashSet();
         return Scene.Items.OfType<PinMarkerRenderItem>().FirstOrDefault(m => symbols.Contains(m.Owner) && m.Pin == pin.Local)?.Position;
     }
 

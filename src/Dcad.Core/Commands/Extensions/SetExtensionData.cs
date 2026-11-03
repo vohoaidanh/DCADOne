@@ -40,6 +40,7 @@ public sealed record SetExtensionData(EntityRef Target, string Key, string? Json
 
         return Target.Kind switch
         {
+            _ when Target.Sub is not null => CommandResult.Failure("ENTITY_NOT_FOUND", $"{Target} is a part of an entity and holds no extension data.", Target.ToString()),
             EntityKind.Device when document.Devices.TryGetValue(new DeviceId(Target.Id), out var d) =>
                 CommandResult.Success(document with { Devices = document.Devices.SetItem(d.Id, d with { Ext = Apply(d.Ext) }) }),
             EntityKind.Wire when document.Wires.TryGetValue(new WireId(Target.Id), out var w) =>

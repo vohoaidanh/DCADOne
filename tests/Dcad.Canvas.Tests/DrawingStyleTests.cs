@@ -17,7 +17,7 @@ public sealed class DrawingStyleTests
 {
     private const int Size = 200;
     private static readonly SheetTemplate Template = SheetTemplateDefaults.All[SheetTemplateDefaults.A4LandscapeId];
-    private static readonly RenderOwner Owner = new(RenderOwnerKind.Wire, Guid.NewGuid());
+    private static readonly EntityRef Owner = new(EntityKind.Wire, Guid.NewGuid());
 
     /// <summary>World and screen differ only by the zoom: the world point (0,0) is at the screen's centre.</summary>
     private static Viewport View(double zoom) => new(Point2.Origin, zoom, Size, Size);
@@ -113,7 +113,7 @@ public sealed class DrawingStyleTests
         var wire = Wire(new Point2(-4, -4), new Point2(4, 4)); // a diagonal: its bounds' corners are off the line
         var style = DrawingStyle.Light;
 
-        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(20), wire, new HashSet<RenderOwner> { Owner }));
+        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(20), wire, new HashSet<EntityRef> { Owner }));
 
         Assert.Equal(style.Selection, bitmap.GetPixel(Size / 2, Size / 2));
         var corner = View(20).WorldToScreen(new Point2(-4, 4));
@@ -125,7 +125,7 @@ public sealed class DrawingStyleTests
     {
         var wire = Wire(new Point2(-150, 0), new Point2(150, 0));
 
-        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(0.5), wire, new HashSet<RenderOwner> { Owner }));
+        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(0.5), wire, new HashSet<EntityRef> { Owner }));
 
         Assert.InRange(Thickness(bitmap, SKColors.White), 3, 4); // 1 px + the 2 px minimum halo, not 0.325 px
     }
@@ -145,7 +145,7 @@ public sealed class DrawingStyleTests
         // 25 px above the view: its 35 px line does not reach the view, its 65 px halo does.
         var wire = Wire(new Point2(-5, 1.25), new Point2(5, 1.25));
 
-        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(100), wire, new HashSet<RenderOwner> { Owner }));
+        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(100), wire, new HashSet<EntityRef> { Owner }));
 
         Assert.Equal(DrawingStyle.Light.Selection, bitmap.GetPixel(Size / 2, 2));
     }
@@ -156,7 +156,7 @@ public sealed class DrawingStyleTests
         var options = new RenderOptions { Style = DrawingStyle.Light with { WireWidthMm = 1.0 } };
         var wire = Wire(new Point2(-50, 0), new Point2(50, 0));
 
-        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(20), wire, new HashSet<RenderOwner> { Owner }, options));
+        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(20), wire, new HashSet<EntityRef> { Owner }, options));
 
         Assert.InRange(Thickness(bitmap, SKColors.White), 26, 28); // (1 + 0.3) mm at 20 px/mm = 26 px, not the symbol's 13 px
     }
@@ -188,7 +188,7 @@ public sealed class DrawingStyleTests
             Mirrored = false,
         }]);
 
-        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(10), scene, new HashSet<RenderOwner> { Owner }));
+        using var bitmap = Draw(SKColors.White, c => Renderer.DrawOverlay(c, View(10), scene, new HashSet<EntityRef> { Owner }));
 
         Assert.NotEqual(SKColors.White, bitmap.GetPixel(Size / 2, 50)); // the top of its bounds, an antialiased box
     }
@@ -240,7 +240,7 @@ public sealed class DrawingStyleTests
     {
         using var cache = new BaseLayerCache();
         var wire = Wire(new Point2(-50, 0), new Point2(50, 0));
-        var none = new HashSet<RenderOwner>();
+        var none = new HashSet<EntityRef>();
         void Frame(RenderOptions options, SKColor expected)
         {
             using var bitmap = Draw(SKColors.White, c => cache.Draw(c, View(20), wire, null, null, none, options));
@@ -272,7 +272,7 @@ public sealed class DrawingStyleTests
         var wire = Wire(new Point2(0, 0), new Point2(1, 1));
 
         Assert.Single(wire.ItemsOf(Owner));
-        Assert.Empty(wire.ItemsOf(new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid())));
+        Assert.Empty(wire.ItemsOf(new EntityRef(EntityKind.Wire, Guid.NewGuid())));
     }
 
     [Fact]

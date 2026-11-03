@@ -15,7 +15,7 @@ public sealed class SnapEngineTests
 {
     private static Viewport ViewportAt(double zoom) => new(Point2.Origin, zoom, 800, 600);
 
-    private static RenderOwner AnyOwner => new(RenderOwnerKind.SymbolInstance, Guid.NewGuid());
+    private static EntityRef AnyOwner => new(EntityKind.Symbol, Guid.NewGuid());
 
     [Fact]
     public void Snap_PrefersPinOverEndpointOverMidpointOverGrid_WhenAllAreEquidistant()

@@ -243,6 +243,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             new BasicDrcPlugin(),
             .. plugins ?? [],
         ]);
+        Selection.PluginKinds = kind => Plugins.EntityKinds.FirstOrDefault(e => e.Kind == kind);
         CommandLine.RegisterContributions(Plugins.Commands, _host);
         AttachContributions();
         Properties = new PropertiesViewModel(Session, Selection, SchematicPages.For(_host).WireDefaults, Plugins.PropertyEditors, _host);

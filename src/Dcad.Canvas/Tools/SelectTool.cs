@@ -96,7 +96,7 @@ public sealed class SelectTool : ITool
         var window = worldPoint.X >= start.X;
         var touchedOwners = context.Scene.Index.Query(rect).Select(i => i.Owner).Distinct();
 
-        HashSet<RenderOwner> owners;
+        HashSet<EntityRef> owners;
         if (window)
         {
             // Window-select is an all-or-nothing entity test: union every item owned by a touched
@@ -104,7 +104,7 @@ public sealed class SelectTool : ITool
             // otherwise a single small item (e.g. a pin marker) inside the rect could select an
             // entity whose other geometry (e.g. its symbol box) sticks out of it.
             var touchedSet = touchedOwners.ToHashSet();
-            var boundsByOwner = new Dictionary<RenderOwner, Rect2>();
+            var boundsByOwner = new Dictionary<EntityRef, Rect2>();
             foreach (var item in context.Scene.Items)
             {
                 // A symbol is inside a window by its drawing: its texts and contact image may stick out of it (SY-12, SY-16).

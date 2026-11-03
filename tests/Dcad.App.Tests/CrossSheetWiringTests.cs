@@ -72,7 +72,7 @@ public sealed class CrossSheetWiringTests
 
     private static Point2 PinAt(SheetEditorViewModel editor, DeviceId device, string pin)
     {
-        var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => RenderOwner.Of(s.Id)).ToHashSet();
+        var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => EntityRef.Of(s.Id)).ToHashSet();
         return editor.Scene.Items.OfType<PinMarkerRenderItem>().First(m => symbols.Contains(m.Owner) && m.Pin.Pin == pin).Position;
     }
 

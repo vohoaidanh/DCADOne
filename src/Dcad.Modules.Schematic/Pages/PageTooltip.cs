@@ -59,7 +59,7 @@ internal static class PageTooltip
             return null;
         }
 
-        var target = scene.ItemsOf(RenderOwner.Of(id)).OfType<CrossReferenceRenderItem>().FirstOrDefault()?.Text;
+        var target = scene.ItemsOf(EntityRef.Of(id)).OfType<CrossReferenceRenderItem>().FirstOrDefault()?.Text;
         var wire = OfWire(document, graphic.WireId);
         return target is null ? wire : $"→ {target}{Environment.NewLine}{wire}";
     }

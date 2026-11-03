@@ -318,7 +318,7 @@ public sealed class ChangePartAndStatusTests
         var session = new ProjectSessionViewModel(new NoDialogs(), settings) { Store = store };
         var selection = new SelectionModel();
         selection.Attach(store);
-        selection.Select(new SelectionSet { Devices = [K1], Symbols = [symbol] }, origin: null);
+        selection.Select(SelectionSet.Of(devices: [K1], symbols: [symbol]), origin: null);
         return (store, session, selection, sheet, symbol);
     }
 

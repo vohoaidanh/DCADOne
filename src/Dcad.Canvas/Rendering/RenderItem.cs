@@ -8,41 +8,10 @@ using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Rendering;
 
-/// <summary>Kind of document entity a <see cref="RenderItem"/> was generated from.</summary>
-public enum RenderOwnerKind
-{
-    Device,
-    Wire,
-    SymbolInstance,
-    WireGraphic,
-    SignalLabel,
-    TextNote,
-}
-
-/// <summary>
-/// The sheet-local entity a <see cref="RenderItem"/> was generated from. Sheet children (symbols,
-/// wire graphics, labels, texts) have no document-wide id of their own kind in <see cref="EntityKind"/>,
-/// so this is scoped to Canvas rather than reusing <see cref="EntityRef"/>.
-/// </summary>
-public readonly record struct RenderOwner(RenderOwnerKind Kind, Guid Id)
-{
-    public static RenderOwner Of(DeviceId id) => new(RenderOwnerKind.Device, id.Value);
-
-    public static RenderOwner Of(WireId id) => new(RenderOwnerKind.Wire, id.Value);
-
-    public static RenderOwner Of(SymbolInstanceId id) => new(RenderOwnerKind.SymbolInstance, id.Value);
-
-    public static RenderOwner Of(WireGraphicId id) => new(RenderOwnerKind.WireGraphic, id.Value);
-
-    public static RenderOwner Of(SignalLabelId id) => new(RenderOwnerKind.SignalLabel, id.Value);
-
-    public static RenderOwner Of(TextNoteId id) => new(RenderOwnerKind.TextNote, id.Value);
-}
-
 /// <summary>Geometry + style + bounds + owning entity, as produced by <see cref="SceneBuilder"/>. See docs/03-architecture.md section 4.</summary>
 public abstract record RenderItem
 {
-    public required RenderOwner Owner { get; init; }
+    public required EntityRef Owner { get; init; }
 
     public required Rect2 Bounds { get; init; }
 }

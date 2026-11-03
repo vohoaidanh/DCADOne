@@ -14,6 +14,7 @@ using Dcad.Canvas.Avalonia;
 using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
+using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Sdk.Ui;
 
@@ -94,7 +95,7 @@ public sealed partial class SheetView : UserControl
     private static readonly Lazy<Cursor> PenCursor = new(MakePenCursor);
 
     private readonly DispatcherTimer _tooltipDelay = new() { Interval = TimeSpan.FromMilliseconds(500) };
-    private (RenderOwner? Hover, PinHit? Pin)? _tooltipTarget;
+    private (EntityRef? Hover, PinHit? Pin)? _tooltipTarget;
     private Point2? _pointer;
     private SheetEditorViewModel? _followed;
 
@@ -133,7 +134,7 @@ public sealed partial class SheetView : UserControl
     /// <summary>CV-11: a moment after the pointer settles on something, say what it is; moving onto something else starts over.</summary>
     private void FollowTooltip(Point2 pointer)
     {
-        var target = Editor is { } editor ? (editor.State.Hover, editor.PinAt(pointer)) : ((RenderOwner?, PinHit?)?)null;
+        var target = Editor is { } editor ? (editor.State.Hover, editor.PinAt(pointer)) : ((EntityRef?, PinHit?)?)null;
         if (target != _tooltipTarget)
         {
             _tooltipTarget = target;

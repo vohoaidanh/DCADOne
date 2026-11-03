@@ -19,7 +19,7 @@ namespace Dcad.Canvas.Tests;
 /// <summary>SY-03, SY-04, SY-05: pins show whether they are free, are easy to hit, and texts stay upright.</summary>
 public sealed class PinDrawingTests
 {
-    private static readonly RenderOwner Owner = RenderOwner.Of(Sym(1));
+    private static readonly EntityRef Owner = EntityRef.Of(Sym(1));
 
     private static ProjectDocument TwoLamps() => Empty()
         .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
@@ -132,7 +132,7 @@ public sealed class PinDrawingTests
         };
         var wire = new WireRenderItem
         {
-            Owner = RenderOwner.Of(W(1)),
+            Owner = EntityRef.Of(W(1)),
             Bounds = new Rect2(1.2, 2, 20, 8),
             Points = [new Point2(1.2, 2), new Point2(1.2, 8), new Point2(20, 8)],
         };

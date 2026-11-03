@@ -48,7 +48,7 @@ public static class SceneBuilder
         {
             items.Add(new LabelRenderItem
             {
-                Owner = RenderOwner.Of(label.Id),
+                Owner = EntityRef.Of(label.Id),
                 Bounds = TextBounds(label.Position, label.SignalName, DrawingStyle.NoteHeightMm),
                 Position = label.Position,
                 Text = label.SignalName,
@@ -59,7 +59,7 @@ public static class SceneBuilder
         {
             items.Add(new TextRenderItem
             {
-                Owner = RenderOwner.Of(text.Id),
+                Owner = EntityRef.Of(text.Id),
                 Bounds = TextBounds(text.Position, text.Text, text.HeightMm),
                 Position = text.Position,
                 Text = text.Text,
@@ -103,13 +103,13 @@ public static class SceneBuilder
                 Direction.Down => new Point2(anchor.Position.X - width / 2, anchor.Position.Y - gap - CrossReferenceHeightMm),
                 _ => new Point2(anchor.Position.X + gap, anchor.Position.Y - CrossReferenceHeightMm / 2),
             };
-            items.Add(CrossReferenceText(RenderOwner.Of(graphic.Id), position, text));
+            items.Add(CrossReferenceText(EntityRef.Of(graphic.Id), position, text));
         }
 
         var drawings = items.OfType<SymbolRefRenderItem>().GroupBy(i => i.Owner).ToDictionary(g => g.Key, g => g.First());
         foreach (var reference in crossReferences.DeviceReferences.Where(r => r.Others.Count > 0 && sheet.Symbols.ContainsKey(r.SymbolInstance)))
         {
-            var owner = RenderOwner.Of(reference.SymbolInstance);
+            var owner = EntityRef.Of(reference.SymbolInstance);
             var symbol = sheet.Symbols[reference.SymbolInstance];
             var hasContacts = reference.Contacts.Count > 0;
             var firstLine = hasContacts ? reference.Contacts[0].ToString() : string.Join(", ", reference.Others);
@@ -132,7 +132,7 @@ public static class SceneBuilder
         }
     }
 
-    private static CrossReferenceRenderItem CrossReferenceText(RenderOwner owner, Point2 position, string text) =>
+    private static CrossReferenceRenderItem CrossReferenceText(EntityRef owner, Point2 position, string text) =>
         new()
         {
             Owner = owner,
@@ -249,7 +249,7 @@ public static class SceneBuilder
 
         items.Add(new SymbolRefRenderItem
         {
-            Owner = RenderOwner.Of(symbol.Id),
+            Owner = EntityRef.Of(symbol.Id),
             Bounds = worldBounds,
             Symbol = symbolDef,
             Position = symbol.Position,
@@ -263,7 +263,7 @@ public static class SceneBuilder
             pinWorldPositions[(symbol.Id, anchor.Pin)] = world;
             items.Add(new PinMarkerRenderItem
             {
-                Owner = RenderOwner.Of(symbol.Id),
+                Owner = EntityRef.Of(symbol.Id),
                 Bounds = PointBounds(world),
                 Pin = anchor.Pin,
                 Position = world,
@@ -281,7 +281,7 @@ public static class SceneBuilder
     /// </summary>
     private static void AddSymbolTexts(SymbolInstance symbol, Device device, Part part, SymbolDef symbolDef, Rect2 worldBounds, DrawingSettings drawing, List<RenderItem> items)
     {
-        var owner = RenderOwner.Of(symbol.Id);
+        var owner = EntityRef.Of(symbol.Id);
         void Add(SymbolTextKind kind, Point2 position, string text, double height) => items.Add(new SymbolTextRenderItem
         {
             Owner = owner,
@@ -392,7 +392,7 @@ public static class SceneBuilder
 
         items.Add(new WireRenderItem
         {
-            Owner = RenderOwner.Of(graphic.WireId),
+            Owner = EntityRef.Of(graphic.WireId),
             Bounds = PointsBounds(points),
             Points = ValueList.From(points),
         });
@@ -401,7 +401,7 @@ public static class SceneBuilder
         {
             items.Add(new OffSheetMarkerRenderItem
             {
-                Owner = RenderOwner.Of(graphic.Id),
+                Owner = EntityRef.Of(graphic.Id),
                 Bounds = PointBounds(startOffSheet.Position),
                 Position = startOffSheet.Position,
                 Direction = startOffSheet.Direction,
@@ -412,7 +412,7 @@ public static class SceneBuilder
         {
             items.Add(new OffSheetMarkerRenderItem
             {
-                Owner = RenderOwner.Of(graphic.Id),
+                Owner = EntityRef.Of(graphic.Id),
                 Bounds = PointBounds(endOffSheet.Position),
                 Position = endOffSheet.Position,
                 Direction = endOffSheet.Direction,

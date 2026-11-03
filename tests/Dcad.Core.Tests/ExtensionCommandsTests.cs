@@ -80,6 +80,7 @@ public sealed class ExtensionCommandsTests
     {
         Build().Fails(new SetExtensionData(EntityRef.Of(D(Lamp1)), Key, "{ not json"), "EXT_JSON_INVALID");
         Build().Fails(new SetExtensionData(EntityRef.Of(D(99)), Key, "1"), "ENTITY_NOT_FOUND");
+        Build().Fails(new SetExtensionData(new EntityRef(EntityKind.Device, D(Lamp1).Value, "pin:X1/1"), Key, "1"), "ENTITY_NOT_FOUND"); // a part has no data of its own, and must not land on the device
         Assert.True(ExtensionKeys.IsValid("dcad.panel.placement"));
         Assert.False(ExtensionKeys.IsValid(null));
     }

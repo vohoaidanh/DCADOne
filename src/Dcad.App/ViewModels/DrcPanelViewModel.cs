@@ -150,24 +150,21 @@ public sealed partial class DrcPanelViewModel : ObservableObject
         var wires = ImmutableHashSet.CreateBuilder<WireId>();
         foreach (var subject in subjects)
         {
-            var parts = subject.Split(':');
-            if (parts.Length < 2)
+            if (subject.StartsWith("part:", StringComparison.Ordinal))
             {
-                continue;
+                var partId = subject["part:".Length..];
+                devices.UnionWith(document.Devices.Values.Where(d => d.PartId.Value == partId).Select(d => d.Id));
             }
-
-            switch (parts[0])
+            else if (EntityRef.TryParse(subject, out var entity))
             {
-                case "device" when Guid.TryParse(parts[1], out var id) && document.Devices.ContainsKey(new DeviceId(id)):
-                    devices.Add(new DeviceId(id));
-                    break;
-                case "wire" when Guid.TryParse(parts[1], out var id) && document.Wires.ContainsKey(new WireId(id)):
-                    wires.Add(new WireId(id));
-                    break;
-                case "part":
-                    var partId = subject["part:".Length..];
-                    devices.UnionWith(document.Devices.Values.Where(d => d.PartId.Value == partId).Select(d => d.Id));
-                    break;
+                if (entity.Kind == EntityKind.Device && document.Devices.ContainsKey(new DeviceId(entity.Id)))
+                {
+                    devices.Add(new DeviceId(entity.Id));
+                }
+                else if (entity.Kind == EntityKind.Wire && document.Wires.ContainsKey(new WireId(entity.Id)))
+                {
+                    wires.Add(new WireId(entity.Id));
+                }
             }
         }
 

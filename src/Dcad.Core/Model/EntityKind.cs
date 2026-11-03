@@ -4,14 +4,30 @@
 
 namespace Dcad.Core.Model;
 
-/// <summary>Kinds of entities that can carry variant expressions or extension data.</summary>
-public enum EntityKind
+/// <summary>The kinds of <see cref="EntityRef"/> (CORE-E1). Open: a plugin's own kind is <c>ext:&lt;plugin id&gt;/&lt;name&gt;</c>.</summary>
+public static class EntityKind
 {
-    Device,
-    Wire,
-    Cable,
-    Harness,
-    Sheet,
-    Network,
-    Symbol,
+    public const string Device = "device";
+    public const string Wire = "wire";
+    public const string Cable = "cable";
+    public const string Harness = "harness";
+    public const string Sheet = "sheet";
+    public const string Network = "network";
+    public const string Symbol = "symbol";
+    public const string WireGraphic = "wire-graphic";
+    public const string Label = "label";
+    public const string Text = "text";
+    public const string SheetGraphic = "sheet-graphic";
+    public const string Node = "node";
+    public const string Segment = "segment";
+    public const string Protection = "protection";
+
+    /// <summary><see cref="EntityRef.Sub"/> is the port.</summary>
+    public const string HarnessConnector = "harness-connector";
+
+    /// <summary><see cref="EntityRef.Sub"/> is "port/cavity".</summary>
+    public const string Cavity = "cavity";
+
+    /// <summary>What a plugin's kind starts with.</summary>
+    public const string ExtensionPrefix = "ext:";
 }

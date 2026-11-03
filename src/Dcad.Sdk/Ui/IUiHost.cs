@@ -5,6 +5,7 @@
 using System.Collections.Immutable;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Core.Model;
 
 namespace Dcad.Sdk.Ui;
 
@@ -126,6 +127,9 @@ public readonly record struct DrawingModes(bool Grid, bool Snap, bool Ortho, boo
 /// <summary>The selection shared by every view, by entity id (docs/07-ui-ux.md section 3).</summary>
 public interface IUiSelection
 {
+    /// <summary>Everything selected (CORE-E1); the typed sets are views of it.</summary>
+    IReadOnlySet<EntityRef> Entities { get; }
+
     IReadOnlySet<DeviceId> Devices { get; }
 
     IReadOnlySet<WireId> Wires { get; }
@@ -156,9 +160,8 @@ public interface IUiSelection
 
 /// <summary>
 /// A selection to make (<see cref="IUiSelection.SelectEntities(SelectionTarget, object?)"/>): devices and wires
-/// (selected in every view), symbols (the drawn instances, on whichever pages they are) and a page itself. The same
-/// typed sets the selection reads; when the selection becomes a set of entity references (docs/ui CORE-E1), this gains
-/// them without breaking callers.
+/// (selected in every view), symbols (the drawn instances, on whichever pages they are), a page itself, and any other
+/// entity by its reference (a label, a text, a plugin's entity).
 /// </summary>
 public sealed class SelectionTarget
 {
@@ -169,4 +172,6 @@ public sealed class SelectionTarget
     public IReadOnlySet<SymbolInstanceId> Symbols { get; init; } = ImmutableHashSet<SymbolInstanceId>.Empty;
 
     public SheetId? Sheet { get; init; }
+
+    public IReadOnlySet<EntityRef> Entities { get; init; } = ImmutableHashSet<EntityRef>.Empty;
 }

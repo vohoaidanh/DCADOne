@@ -51,7 +51,7 @@ public sealed class SheetEditorViewModelTests
 
     private static Point2 PinPosition(SheetEditorViewModel editor, DeviceId device, string pin)
     {
-        var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => RenderOwner.Of(s.Id)).ToHashSet();
+        var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => EntityRef.Of(s.Id)).ToHashSet();
         return editor.Scene.Items.OfType<PinMarkerRenderItem>().First(p => symbols.Contains(p.Owner) && p.Pin.Pin == pin).Position;
     }
 
@@ -440,7 +440,7 @@ public sealed class SheetEditorViewModelTests
         var s = NewSetup();
         Place(s.Editor, s.Lamp1, new Point2(50, 100));
         var symbolId = s.Store.Current.Sheets[Sheet1].Symbols.Keys.Single();
-        s.Editor.State.ReplaceSelection([RenderOwner.Of(symbolId)]);
+        s.Editor.State.ReplaceSelection([EntityRef.Of(symbolId)]);
 
         Assert.True(s.Editor.RotateSelection());
         Assert.True(s.Editor.MirrorSelection());
@@ -470,13 +470,13 @@ public sealed class SheetEditorViewModelTests
         s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
         var lamp1Symbol = s.Store.Current.Sheets[Sheet1].Symbols.Values.Single(x => x.DeviceId == s.Lamp1).Id;
 
-        s.Editor.State.ReplaceSelection([RenderOwner.Of(lamp1Symbol)]);
+        s.Editor.State.ReplaceSelection([EntityRef.Of(lamp1Symbol)]);
         Assert.True(s.Editor.DeleteSelection(withDevices: false));
         Assert.True(s.Store.Current.Devices.ContainsKey(s.Lamp1));
         Assert.Single(s.Store.Current.Wires);
 
         s.Store.Undo();
-        s.Editor.State.ReplaceSelection([RenderOwner.Of(lamp1Symbol)]);
+        s.Editor.State.ReplaceSelection([EntityRef.Of(lamp1Symbol)]);
         Assert.True(s.Editor.DeleteSelection(withDevices: true));
         Assert.False(s.Store.Current.Devices.ContainsKey(s.Lamp1));
         Assert.Empty(s.Store.Current.Wires);
@@ -1078,7 +1078,7 @@ public sealed class SheetEditorViewModelTests
         Assert.Empty(s.Editor.State.Selected);
 
         s.Editor.PointerMove(new Point2(50, 100));
-        Assert.Equal(RenderOwnerKind.SymbolInstance, s.Editor.State.Hover?.Kind);
+        Assert.Equal(EntityKind.Symbol, s.Editor.State.Hover?.Kind);
         Assert.Empty(s.Editor.State.Selected);
 
         s.Editor.PointerMove(new Point2(300, 250));
@@ -1183,7 +1183,7 @@ public sealed class SheetEditorViewModelTests
 
         var onTheWire = new Point2((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
         s.Editor.PointerMove(onTheWire);
-        Assert.Equal(RenderOwnerKind.Wire, s.Editor.State.Hover?.Kind);
+        Assert.Equal(EntityKind.Wire, s.Editor.State.Hover?.Kind);
     }
 
     [Fact]

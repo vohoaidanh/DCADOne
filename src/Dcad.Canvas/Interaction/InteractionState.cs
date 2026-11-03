@@ -4,6 +4,7 @@
 
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Interaction;
 
@@ -29,13 +30,13 @@ public sealed class InteractionState
         }
     }
 
-    private HashSet<RenderOwner>? _selectionCopy;
+    private HashSet<EntityRef>? _selectionCopy;
 
-    public HashSet<RenderOwner> Selected { get; } = [];
+    public HashSet<EntityRef> Selected { get; } = [];
 
-    private RenderOwner? _hover;
+    private EntityRef? _hover;
 
-    public RenderOwner? Hover
+    public EntityRef? Hover
     {
         get => _hover;
         set
@@ -135,7 +136,7 @@ public sealed class InteractionState
         Changed?.Invoke();
     }
 
-    public void ReplaceSelection(IEnumerable<RenderOwner> owners)
+    public void ReplaceSelection(IEnumerable<EntityRef> owners)
     {
         Selected.Clear();
         Selected.UnionWith(owners);

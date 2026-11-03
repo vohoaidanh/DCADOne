@@ -31,7 +31,7 @@ public sealed class BaseLayerCache : IDisposable
 
     /// <summary>Draws the frame (when <paramref name="template"/> and <paramref name="sheet"/> are set), the scene and the
     /// highlight of <paramref name="selected"/>, from the cached picture when nothing they depend on changed.</summary>
-    public void Draw(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected, RenderOptions? options = null)
+    public void Draw(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<EntityRef> selected, RenderOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(selected);
@@ -70,7 +70,7 @@ public sealed class BaseLayerCache : IDisposable
     }
 
     /// <summary>The same layers drawn directly, without caching (also what a disposed cache does).</summary>
-    public static void DrawLayers(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<RenderOwner> selected, RenderOptions? options = null)
+    public static void DrawLayers(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<EntityRef> selected, RenderOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(selected);
@@ -101,7 +101,7 @@ public sealed class BaseLayerCache : IDisposable
 
     /// <summary>What the cached picture depends on. The model objects are immutable, so identity is enough and avoids a
     /// deep comparison of the scene or sheet on every frame.</summary>
-    private sealed record Key(Viewport Viewport, Scene? Scene, SheetTemplate? Template, Sheet? Sheet, IReadOnlySet<RenderOwner> Selected, RenderOptions Options)
+    private sealed record Key(Viewport Viewport, Scene? Scene, SheetTemplate? Template, Sheet? Sheet, IReadOnlySet<EntityRef> Selected, RenderOptions Options)
     {
         public bool Matches(Key? other) =>
             other is not null

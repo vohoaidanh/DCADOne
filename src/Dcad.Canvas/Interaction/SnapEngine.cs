@@ -4,6 +4,7 @@
 
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Interaction;
 
@@ -20,7 +21,7 @@ public enum SnapKind
 }
 
 /// <param name="Pin">For <see cref="SnapKind.Pin"/>: which pin of the symbol <paramref name="Owner"/> names.</param>
-public readonly record struct SnapResult(Point2 WorldPoint, SnapKind Kind, RenderOwner? Owner, LocalPinRef? Pin = null);
+public readonly record struct SnapResult(Point2 WorldPoint, SnapKind Kind, EntityRef? Owner, LocalPinRef? Pin = null);
 
 /// <summary>
 /// Pin, wire end or vertex, on a wire and grid snapping, in that priority order (docs/ui CV-05).
@@ -57,7 +58,7 @@ public sealed class SnapEngine
         SnapResult? best = null;
         var bestDistance = double.PositiveInfinity;
 
-        void Consider(Point2 candidate, SnapKind kind, RenderOwner? owner, LocalPinRef? pin = null)
+        void Consider(Point2 candidate, SnapKind kind, EntityRef? owner, LocalPinRef? pin = null)
         {
             var distance = Distance(candidate, worldPoint);
             if (distance > toleranceWorld)

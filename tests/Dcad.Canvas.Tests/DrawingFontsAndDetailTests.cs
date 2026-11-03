@@ -18,7 +18,7 @@ public sealed class DrawingFontsAndDetailTests
 {
     private static readonly SheetTemplate Template = SheetTemplateDefaults.All[SheetTemplateDefaults.A4LandscapeId];
     private static readonly Sheet Sheet = new() { Id = SheetId.New(), Number = 1, TemplateId = Template.Id };
-    private static readonly RenderOwner Owner = new(RenderOwnerKind.SymbolInstance, Guid.NewGuid());
+    private static readonly EntityRef Owner = new(EntityKind.Symbol, Guid.NewGuid());
 
     private static byte[] Pixels(Viewport viewport, Action<SKCanvas> draw)
     {
@@ -165,13 +165,13 @@ public sealed class DrawingFontsAndDetailTests
         for (var i = 0; i < 500; i++)
         {
             var at = new Point2(10 + (i % 25) * 16, 10 + (i / 25) * 14);
-            var owner = new RenderOwner(RenderOwnerKind.SymbolInstance, Guid.NewGuid());
+            var owner = new EntityRef(EntityKind.Symbol, Guid.NewGuid());
             items.Add(new SymbolRefRenderItem { Owner = owner, Bounds = new Rect2(at.X, at.Y, at.X + 10, at.Y + 7), Symbol = symbolDef, Position = at, Rotation = Rotation.R0, Mirrored = false });
             items.Add(new PinMarkerRenderItem { Owner = owner, Bounds = new Rect2(at.X, at.Y, at.X, at.Y), Pin = new LocalPinRef("X1", "1"), Position = at });
             items.Add(new TextRenderItem { Owner = owner, Bounds = new Rect2(at.X, at.Y - 3, at.X + 6, at.Y), Position = at, Text = "K" + i, HeightMm = 3 });
             items.Add(new WireRenderItem
             {
-                Owner = new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid()),
+                Owner = new EntityRef(EntityKind.Wire, Guid.NewGuid()),
                 Bounds = new Rect2(at.X, at.Y, at.X + 16, at.Y),
                 Points = ValueList.From([at, new Point2(at.X + 16, at.Y)]),
             });
@@ -182,7 +182,7 @@ public sealed class DrawingFontsAndDetailTests
         var options = RenderOptions.Default with { GridStepMm = 2.5 };
         using var bitmap = new SKBitmap(1920, 1080);
         using var canvas = new SKCanvas(bitmap);
-        var none = new HashSet<RenderOwner>();
+        var none = new HashSet<EntityRef>();
         var view = new Viewport(new Point2(a3.WidthMm / 2, a3.HeightMm / 2), 4, 1920, 1080);
         BaseLayerCache.DrawLayers(canvas, view, scene, a3, Sheet, none, options); // warm up
 

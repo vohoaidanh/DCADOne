@@ -461,7 +461,7 @@ public sealed class ShellLayoutTests
     {
         var shell = WithAProject();
         var sheet = shell.Session.Store!.Current.Sheets.Values.Single();
-        shell.Selection.Select(new Dcad.App.Selection.SelectionSet { Sheet = sheet.Id }, origin: null);
+        shell.Selection.Select(Dcad.App.Selection.SelectionSet.Of(sheet: sheet.Id), origin: null);
         var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
         try
         {

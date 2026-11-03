@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Collections;
+using Dcad.Core.Model;
 using SkiaSharp;
 
 namespace Dcad.Canvas.Tests;
@@ -57,7 +58,7 @@ public sealed class RendererBenchmarkTests
         var items = BuildItems(ItemCount);
         var scene = new Scene(items);
         var viewport = new Viewport(new Point2(500, 500), 1, 1000, 1000);
-        IReadOnlySet<RenderOwner> selected = items.Take(50).Select(i => i.Owner).ToHashSet();
+        IReadOnlySet<EntityRef> selected = items.Take(50).Select(i => i.Owner).ToHashSet();
         using var bitmap = new SKBitmap(1000, 1000);
         using var canvas = new SKCanvas(bitmap);
         using var cache = new BaseLayerCache();
@@ -94,7 +95,7 @@ public sealed class RendererBenchmarkTests
         {
             var x = random.NextDouble() * 1000;
             var y = random.NextDouble() * 1000;
-            var owner = new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid());
+            var owner = new EntityRef(EntityKind.Wire, Guid.NewGuid());
             var from = new Point2(x, y);
             var to = new Point2(x + 5, y + 5);
             items.Add(new WireRenderItem { Owner = owner, Bounds = Rect2.FromCorners(from, to), Points = ValueList.From([from, to]) });

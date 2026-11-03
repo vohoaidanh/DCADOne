@@ -111,6 +111,8 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public IUiSelection Selection => this;
 
+    public IReadOnlySet<EntityRef> Entities => _selection.Current.Items;
+
     public IReadOnlySet<DeviceId> Devices => _selection.Current.Devices;
 
     public IReadOnlySet<WireId> Wires => _selection.Current.Wires;
@@ -213,17 +215,22 @@ public sealed class UiHost : IUiHost, IUiSelection
 
         // Selected symbols are looked up by id, page by page (never a scan of every symbol): only on the page the target
         // names when it holds them all - a canvas publishing its own picks - else on every page.
+        // A symbol or a page given by reference counts as one given by its typed set, so it brings its device and the
+        // selection never holds two pages.
+        var requested = target.Entities.Where(e => e.Kind == EntityKind.Symbol).Select(e => new SymbolInstanceId(e.Id)).Concat(target.Symbols).ToHashSet();
+        var named = target.Sheet ?? target.Entities.Where(e => e.Kind == EntityKind.Sheet).Select(e => new SheetId(e.Id))
+            .Where(document.Sheets.ContainsKey).Select(id => (SheetId?)id).FirstOrDefault();
         var symbols = ImmutableHashSet.CreateBuilder<SymbolInstanceId>();
         var owners = new List<DeviceId>();
-        if (target.Symbols.Count > 0)
+        if (requested.Count > 0)
         {
-            IEnumerable<Sheet> pages = target.Sheet is { } named && document.Sheets.TryGetValue(named, out var page)
-                                       && target.Symbols.All(page.Symbols.ContainsKey)
+            IEnumerable<Sheet> pages = named is { } onlyPage && document.Sheets.TryGetValue(onlyPage, out var page)
+                                       && requested.All(page.Symbols.ContainsKey)
                 ? [page]
                 : document.Sheets.Values;
             foreach (var candidate in pages)
             {
-                foreach (var id in target.Symbols)
+                foreach (var id in requested)
                 {
                     if (candidate.Symbols.TryGetValue(id, out var symbol))
                     {
@@ -234,14 +241,16 @@ public sealed class UiHost : IUiHost, IUiSelection
             }
         }
 
-        var selection = new SelectionSet
-        {
-            Devices = target.Devices.Where(document.Devices.ContainsKey).Concat(owners).ToImmutableHashSet(),
-            Wires = target.Wires.Where(document.Wires.ContainsKey).ToImmutableHashSet(),
-            Symbols = symbols.ToImmutable(),
-            Sheet = target.Sheet is { } sheet && document.Sheets.ContainsKey(sheet) ? sheet : null,
-        };
-        _selection.Select(selection, origin ?? this);
+        var others = new SelectionSet(target.Entities.Where(e => e.Kind is not (EntityKind.Symbol or EntityKind.Sheet)))
+            .Prune(document, _selection.PluginKinds);
+        _selection.Select(
+            SelectionSet.Of(
+                target.Devices.Where(document.Devices.ContainsKey).Concat(owners),
+                target.Wires.Where(document.Wires.ContainsKey),
+                symbols.ToImmutable(),
+                named is { } sheet && document.Sheets.ContainsKey(sheet) ? sheet : null,
+                others.Items),
+            origin ?? this);
     }
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)

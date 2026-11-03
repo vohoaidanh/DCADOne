@@ -119,7 +119,7 @@ public sealed class HeadlampScenarioTests
         {
             var editor = shell.ActiveSheet!;
             var device = shell.Session.Store!.Current.Devices.Values.Single(d => d.Tag == tag).Id;
-            var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => RenderOwner.Of(s.Id)).ToHashSet();
+            var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => EntityRef.Of(s.Id)).ToHashSet();
             return editor.Scene.Items.OfType<PinMarkerRenderItem>().First(m => symbols.Contains(m.Owner) && m.Pin == new LocalPinRef(port, pin)).Position;
         }
 
@@ -169,7 +169,7 @@ public sealed class HeadlampScenarioTests
         var document = shell.Session.Store!.Current;
         var k87 = new PinRef(document.Devices.Values.Single(d => d.Tag == "K1").Id, "P", "87");
         var wire9 = document.Wires.Values.Single(w => w.A == k87 || w.B == k87).Id;
-        var drawn9 = shell.ActiveSheet!.Scene.Items.OfType<WireRenderItem>().Single(i => i.Owner == RenderOwner.Of(wire9)).Points;
+        var drawn9 = shell.ActiveSheet!.Scene.Items.OfType<WireRenderItem>().Single(i => i.Owner == EntityRef.Of(wire9)).Points;
         shell.CommandLine.Invoke("L HEADLAMP");
         shell.ActiveSheet!.PointerDown(new Point2((drawn9[0].X + drawn9[1].X) / 2, (drawn9[0].Y + drawn9[1].Y) / 2));
         shell.CommandLine.Invoke("T Relay K1 and fuse F1 sit in fuse box A1.");

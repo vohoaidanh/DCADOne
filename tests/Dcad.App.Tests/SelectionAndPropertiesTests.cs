@@ -135,16 +135,16 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
 
-        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.E1OnSheet1)]);
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1)]);
 
         Assert.Equal([s.E1], s.Selection.Current.Devices);
         Assert.Equal([s.E1OnSheet1], s.Selection.Current.Symbols);
-        Assert.Equal([RenderOwner.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
+        Assert.Equal([EntityRef.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
         Assert.Equal("E1", Assert.Single(s.Grid.SelectedRows).Tag);
         Assert.Equal(s.E1, s.Tree.SelectedDevice?.Id);
 
         // The origin canvas keeps exactly what the user picked (no feedback adding E1's other symbol).
-        Assert.Equal([RenderOwner.Of(s.E1OnSheet1)], s.Editor1.State.Selected);
+        Assert.Equal([EntityRef.Of(s.E1OnSheet1)], s.Editor1.State.Selected);
     }
 
     [Fact]
@@ -154,8 +154,8 @@ public sealed class SelectionAndPropertiesTests
 
         s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
 
-        Assert.Equal(new HashSet<RenderOwner> { RenderOwner.Of(s.E1OnSheet1), RenderOwner.Of(s.E1SecondOnSheet1) }, s.Editor1.State.Selected);
-        Assert.Equal([RenderOwner.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
+        Assert.Equal(new HashSet<EntityRef> { EntityRef.Of(s.E1OnSheet1), EntityRef.Of(s.E1SecondOnSheet1) }, s.Editor1.State.Selected);
+        Assert.Equal([EntityRef.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
         Assert.Equal("E1", Assert.Single(s.Grid.SelectedRows).Tag);
         Assert.Empty(s.Selection.Current.Symbols);
     }
@@ -180,7 +180,7 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
 
-        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.Wire)]);
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
 
         Assert.Equal([s.Wire], s.Selection.Current.Wires);
         Assert.Empty(s.Editor2.State.Selected); // not drawn on sheet 2
@@ -210,8 +210,8 @@ public sealed class SelectionAndPropertiesTests
 
         // Sheet 1's own prune is not a new pick: it must not replace the shared selection.
         Assert.Equal([s.E1], s.Selection.Current.Devices);
-        Assert.Equal([RenderOwner.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
-        Assert.Equal([RenderOwner.Of(s.E1OnSheet1)], s.Editor1.State.Selected);
+        Assert.Equal([EntityRef.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
+        Assert.Equal([EntityRef.Of(s.E1OnSheet1)], s.Editor1.State.Selected);
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class SelectionAndPropertiesTests
         var text = new TextNote { Id = TextNoteId.New(), Text = "Note", Position = new Point2(20, 20) };
         Assert.True(s.Store.Execute(new AddLabel(s.Editor1.SheetId, label)).Succeeded);
         Assert.True(s.Store.Execute(new AddText(s.Editor1.SheetId, text)).Succeeded);
-        s.Editor1.State.ReplaceSelection([RenderOwner.Of(label.Id), RenderOwner.Of(text.Id)]);
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(label.Id), EntityRef.Of(text.Id)]);
 
         Assert.True(s.Editor1.DeleteSelection(withDevices: false));
 
@@ -300,7 +300,7 @@ public sealed class SelectionAndPropertiesTests
     public void WireFields_EditTheWire_AndAnInvalidCsaChangesNothing()
     {
         var s = NewSetup();
-        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.Wire)]);
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
         Assert.Equal("E1.X1.1", s.Field(Strings.PropertiesWire, Strings.PropertiesWireFrom).Value);
         var csa = s.Field(Strings.PropertiesWire, Strings.PropertiesWireCsa);
 
@@ -322,7 +322,7 @@ public sealed class SelectionAndPropertiesTests
     public void SymbolFields_RotateMirrorAndMoveTheSelectedSymbols()
     {
         var s = NewSetup();
-        s.Editor1.State.ReplaceSelection([RenderOwner.Of(s.E1OnSheet1), RenderOwner.Of(s.E1SecondOnSheet1)]);
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1), EntityRef.Of(s.E1SecondOnSheet1)]);
 
         s.Field(Strings.PropertiesSymbol, Strings.PropertiesSymbolRotation).Value = "180";
         s.Field(Strings.PropertiesSymbol, Strings.PropertiesSymbolMirrored).Value = Strings.PropertiesYes;

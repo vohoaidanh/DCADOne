@@ -174,6 +174,29 @@ public sealed class ActiveDocumentTests
     }
 
     [AvaloniaFact]
+    public void ASymbolOrPageGivenByReference_CountsAsOneGivenByItsTypedSet()
+    {
+        var s = NewSetup();
+        var e1 = DeviceId.New();
+        var symbol = SymbolInstanceId.New();
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet2, new SymbolInstance { Id = symbol, DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
+        var selection = s.Shell.Host.Selection;
+
+        selection.SelectEntities(new SelectionTarget { Entities = new HashSet<EntityRef> { EntityRef.Of(symbol), EntityRef.Of(SymbolInstanceId.New()), EntityRef.Of(s.Sheet2) } });
+
+        Assert.Equal([symbol], selection.Symbols);
+        Assert.Equal([e1], selection.Devices); // a symbol's device comes with it, however the symbol was named
+        Assert.Equal(s.Sheet2, selection.Sheet);
+
+        // The typed page wins, and the selection never holds two pages.
+        selection.SelectEntities(new SelectionTarget { Sheet = s.Sheet1, Entities = new HashSet<EntityRef> { EntityRef.Of(s.Sheet2) } });
+
+        Assert.Equal(s.Sheet1, selection.Sheet);
+        Assert.Equal([EntityRef.Of(s.Sheet1)], selection.Entities);
+    }
+
+    [AvaloniaFact]
     public void Reveal_PrefersThePageTheSelectionNames_OverTheActivePage()
     {
         var s = NewSetup();

@@ -79,8 +79,8 @@ public sealed class DrcPanelTests
         Assert.Equal([wire.Id], shell.Selection.Current.Wires);
         var editor = shell.ActiveSheet!;
         Assert.Equal(drawnOn, editor.SheetId);
-        Assert.Contains(RenderOwner.Of(wire.Id), editor.State.Selected);
-        var wireBounds = editor.Scene.Items.Where(i => i.Owner == RenderOwner.Of(wire.Id)).Select(i => i.Bounds).Aggregate((a, b) => a.Union(b));
+        Assert.Contains(EntityRef.Of(wire.Id), editor.State.Selected);
+        var wireBounds = editor.Scene.Items.Where(i => i.Owner == EntityRef.Of(wire.Id)).Select(i => i.Bounds).Aggregate((a, b) => a.Union(b));
         Assert.True(wireBounds.Contains(editor.State.Viewport.Center), $"{editor.State.Viewport.Center} not in {wireBounds}");
 
         // The stray device is drawn nowhere: reported, nothing else opened.

@@ -12,6 +12,7 @@ using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Collections;
+using Dcad.Core.Model;
 using SkiaSharp;
 
 namespace Dcad.Canvas.Avalonia.Tests;
@@ -22,7 +23,7 @@ public sealed class CadCanvasControlTests
     private static Scene OneLineScene() =>
         new([new WireRenderItem
         {
-            Owner = new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid()),
+            Owner = new EntityRef(EntityKind.Wire, Guid.NewGuid()),
             Bounds = new Rect2(0, 0, 100, 100),
             Points = ValueList.From([new Point2(0, 0), new Point2(100, 100)]),
         }]);
@@ -185,7 +186,7 @@ public sealed class CadCanvasControlTests
         var control = new CadCanvasControl { Width = 200, Height = 200, Viewport = new Viewport(Point2.Origin, 1, 200, 200) };
         var state = new InteractionState(control.Viewport)
         {
-            Hover = new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid()),
+            Hover = new EntityRef(EntityKind.Wire, Guid.NewGuid()),
             Snap = new SnapResult(Point2.Origin, SnapKind.Grid, null),
         };
         control.InteractionState = state;
@@ -332,7 +333,7 @@ public sealed class CadCanvasControlTests
             Assert.True(control.Viewport.Center.X > 50);
             var panned = control.Viewport;
 
-            control.InteractionState.Selected.Add(new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid()));
+            control.InteractionState.Selected.Add(new EntityRef(EntityKind.Wire, Guid.NewGuid()));
             window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
 
             Assert.Equal(panned, control.Viewport);

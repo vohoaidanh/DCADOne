@@ -213,7 +213,7 @@ public static class Renderer
 
     /// <summary>The overlay layer: every visible item owned by <paramref name="selected"/> drawn again over itself, wider and
     /// in the selection colour (VS-01); a text, which has no line to widen, gets a box.</summary>
-    public static void DrawOverlay(SKCanvas canvas, Viewport viewport, Scene scene, IReadOnlySet<RenderOwner> selected, RenderOptions? options = null)
+    public static void DrawOverlay(SKCanvas canvas, Viewport viewport, Scene scene, IReadOnlySet<EntityRef> selected, RenderOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(scene);
@@ -384,7 +384,7 @@ public static class Renderer
     }
 
     /// <summary>The item under the pointer (CV-10): a light outline, which never changes the selection.</summary>
-    private static void DrawHover(SKCanvas canvas, Viewport viewport, Scene scene, RenderOwner hover, RenderOptions options)
+    private static void DrawHover(SKCanvas canvas, Viewport viewport, Scene scene, EntityRef hover, RenderOptions options)
     {
         var style = options.Style;
         using var paints = new BasePaints(options, viewport);

@@ -31,7 +31,7 @@ public sealed class MoveToolTests
     {
         var (doc, sheet, scene) = OneSymbol();
         var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
-        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        state.ReplaceSelection([EntityRef.Of(Sym(1))]);
         var context = new ToolContext { Document = doc, SheetId = sheet.Id, Scene = scene, State = state };
         var tool = new MoveTool();
 
@@ -50,7 +50,7 @@ public sealed class MoveToolTests
     {
         var (doc, sheet, scene) = OneSymbol();
         var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
-        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        state.ReplaceSelection([EntityRef.Of(Sym(1))]);
         var context = new ToolContext { Document = doc, SheetId = sheet.Id, Scene = scene, State = state };
         var tool = new MoveTool();
 
@@ -67,7 +67,7 @@ public sealed class MoveToolTests
     {
         var (doc, sheet, scene) = OneSymbol();
         var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
-        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        state.ReplaceSelection([EntityRef.Of(Sym(1))]);
         var context = new ToolContext { Document = doc, SheetId = sheet.Id, Scene = scene, State = state };
         var tool = new MoveTool { Ortho = true };
 
@@ -95,7 +95,7 @@ public sealed class MoveToolTests
     {
         var (doc, sheet, scene) = OneSymbol();
         var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
-        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        state.ReplaceSelection([EntityRef.Of(Sym(1))]);
         var context = new ToolContext { Document = doc, SheetId = sheet.Id, Scene = scene, State = state };
         var tool = new MoveTool();
 
@@ -110,7 +110,7 @@ public sealed class MoveToolTests
     {
         var (doc, sheet, scene) = OneSymbol();
         var state = new InteractionState(new Viewport(Point2.Origin, 1, 800, 600));
-        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        state.ReplaceSelection([EntityRef.Of(Sym(1))]);
         var context = new ToolContext { Document = doc, SheetId = sheet.Id, Scene = scene, State = state };
         var tool = new MoveTool();
 

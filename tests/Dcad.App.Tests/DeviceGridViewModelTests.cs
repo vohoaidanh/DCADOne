@@ -84,7 +84,7 @@ public sealed class DeviceGridViewModelTests
 
         var k1 = NewDevice("K1", TestParts.Relay.Id);
         session.Store!.Execute(new AddDevice(k1));
-        selection.Select(new Dcad.App.Selection.SelectionSet { Devices = [k1.Id] }, origin: "canvas");
+        selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [k1.Id]), origin: "canvas");
 
         Assert.Single(grid.Rows); // hidden: not followed yet, so the new device cannot be selected yet
         Assert.Empty(grid.SelectedRows);
@@ -105,7 +105,7 @@ public sealed class DeviceGridViewModelTests
 
         grid.Dispose();
         session.Store!.Execute(new AddDevice(NewDevice("K1", TestParts.Relay.Id)));
-        selection.Select(new Dcad.App.Selection.SelectionSet { Devices = [.. session.Store.Current.Devices.Keys] }, origin: "canvas");
+        selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [.. session.Store.Current.Devices.Keys]), origin: "canvas");
 
         Assert.Empty(grid.Rows);
         Assert.Empty(grid.SelectedRows);

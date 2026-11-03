@@ -236,7 +236,7 @@ public sealed class SymbolTextTests
         tool.PointerUp(context, new Point2(at.X + 0.1, at.Y)); // 1 px at this zoom
 
         Assert.Empty(context.Commands);
-        Assert.Equal(RenderOwner.Of(Sym(1)), Assert.Single(context.State.Selected));
+        Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(context.State.Selected));
     }
 
     [Theory]
@@ -274,7 +274,7 @@ public sealed class SymbolTextTests
         tool.PointerUp(context, at);
 
         Assert.Empty(context.Commands);
-        Assert.Equal(RenderOwner.Of(Sym(1)), Assert.Single(context.State.Selected));
+        Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(context.State.Selected));
     }
 
     [Fact]
@@ -290,7 +290,7 @@ public sealed class SymbolTextTests
         tool.PointerDown(context, new Point2(body.MinX - 1, body.MinY - 1));
         tool.PointerUp(context, new Point2(body.MaxX + 1, body.MaxY + 0.5));
 
-        Assert.Equal(RenderOwner.Of(Sym(1)), Assert.Single(context.State.Selected));
+        Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(context.State.Selected));
     }
 
     [Fact]
@@ -306,7 +306,7 @@ public sealed class SymbolTextTests
         tool.PointerDown(context, new Point2(body.MinX - 1, body.MinY - 0.5));
         tool.PointerUp(context, new Point2(body.MaxX + 1, body.MaxY + 0.5));
 
-        Assert.Equal(RenderOwner.Of(Sym(1)), Assert.Single(context.State.Selected));
+        Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(context.State.Selected));
     }
 
     [Fact]

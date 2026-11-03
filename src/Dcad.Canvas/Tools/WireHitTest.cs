@@ -4,6 +4,7 @@
 
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tools;
 
@@ -21,7 +22,7 @@ public static class WireHitTest
         WireHit? best = null;
         foreach (var item in scene.Index.Query(probe))
         {
-            if (item is not WireRenderItem wire || wire.Owner.Kind != RenderOwnerKind.Wire)
+            if (item is not WireRenderItem wire || wire.Owner.Kind != EntityKind.Wire)
             {
                 continue;
             }

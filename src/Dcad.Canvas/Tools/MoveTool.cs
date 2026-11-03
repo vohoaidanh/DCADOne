@@ -42,7 +42,7 @@ public sealed class MoveTool : ITool
         ArgumentNullException.ThrowIfNull(context);
         _start = worldPoint;
         _movingSymbols = context.State.Selected
-            .Where(o => o.Kind == RenderOwnerKind.SymbolInstance)
+            .Where(o => o.Kind == EntityKind.Symbol)
             .Select(o => new SymbolInstanceId(o.Id))
             .ToList();
     }

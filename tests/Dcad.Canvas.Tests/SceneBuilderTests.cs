@@ -56,7 +56,7 @@ public sealed class SceneBuilderTests
 
         var wire = Assert.Single(scene.Items.OfType<WireRenderItem>());
         Assert.Equal(2, wire.Points.Count);
-        Assert.Equal(RenderOwner.Of(W(1)), wire.Owner);
+        Assert.Equal(EntityRef.Of(W(1)), wire.Owner);
     }
 
     [Fact]
@@ -116,16 +116,16 @@ public sealed class SceneBuilderTests
         var sheet2 = SceneBuilder.Build(doc.Sheets[S(2)], doc, TestParts.Catalog, crossReferences: crossReferences);
         var plain = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
 
-        var toSheet2 = Assert.Single(sheet1.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Gr(1)));
+        var toSheet2 = Assert.Single(sheet1.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == EntityRef.Of(Gr(1)));
         Assert.StartsWith("2.", toSheet2.Text, StringComparison.Ordinal);
         Assert.True(toSheet2.Position.X > 400, "right-pointing break: text beyond the arrow");
-        var toSheet1 = Assert.Single(sheet2.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Gr(2)));
+        var toSheet1 = Assert.Single(sheet2.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == EntityRef.Of(Gr(2)));
         Assert.StartsWith("1.", toSheet1.Text, StringComparison.Ordinal);
         Assert.True(toSheet1.Position.X < 20, "left-pointing break: text before the arrow");
 
         // E1's symbol on sheet 1 lists its other location on sheet 2, and vice versa.
-        Assert.StartsWith("2.", Assert.Single(sheet1.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Sym(1))).Text, StringComparison.Ordinal);
-        Assert.StartsWith("1.", Assert.Single(sheet2.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == RenderOwner.Of(Sym(3))).Text, StringComparison.Ordinal);
+        Assert.StartsWith("2.", Assert.Single(sheet1.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == EntityRef.Of(Sym(1))).Text, StringComparison.Ordinal);
+        Assert.StartsWith("1.", Assert.Single(sheet2.Items.OfType<CrossReferenceRenderItem>(), t => t.Owner == EntityRef.Of(Sym(3))).Text, StringComparison.Ordinal);
         Assert.Empty(plain.Items.OfType<CrossReferenceRenderItem>());
     }
 

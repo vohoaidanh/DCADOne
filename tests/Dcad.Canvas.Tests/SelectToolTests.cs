@@ -9,6 +9,7 @@ using Dcad.Core;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
+using Dcad.Core.Model;
 using static Dcad.Canvas.Tests.Fixture;
 
 namespace Dcad.Canvas.Tests;
@@ -46,7 +47,7 @@ public sealed class SelectToolTests
         tool.PointerDown(context, new Point2(5, 5));
         tool.PointerUp(context, new Point2(5, 5));
 
-        Assert.Equal(RenderOwner.Of(Sym(1)), Assert.Single(context.State.Selected));
+        Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(context.State.Selected));
     }
 
     [Fact]
@@ -54,7 +55,7 @@ public sealed class SelectToolTests
     {
         var (doc, sheet, scene) = TwoSymbols();
         var context = NewContext(doc, sheet, scene);
-        context.State.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        context.State.ReplaceSelection([EntityRef.Of(Sym(1))]);
         var tool = new SelectTool();
 
         tool.PointerDown(context, new Point2(500, 500));
@@ -75,7 +76,7 @@ public sealed class SelectToolTests
         tool.PointerDown(context, new Point2(-5, -10));
         tool.PointerUp(context, new Point2(110, 10));
 
-        Assert.Equal(RenderOwner.Of(Sym(1)), Assert.Single(context.State.Selected));
+        Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(context.State.Selected));
     }
 
     [Fact]
@@ -91,8 +92,8 @@ public sealed class SelectToolTests
         tool.PointerUp(context, new Point2(-5, -10));
 
         Assert.Equal(2, context.State.Selected.Count);
-        Assert.Contains(RenderOwner.Of(Sym(1)), context.State.Selected);
-        Assert.Contains(RenderOwner.Of(Sym(2)), context.State.Selected);
+        Assert.Contains(EntityRef.Of(Sym(1)), context.State.Selected);
+        Assert.Contains(EntityRef.Of(Sym(2)), context.State.Selected);
     }
 
     [Fact]
@@ -117,7 +118,7 @@ public sealed class SelectToolTests
         tool.PointerDown(context, new Point2(50, 0.1));
         tool.PointerUp(context, new Point2(50, 0.1));
 
-        Assert.Equal(RenderOwner.Of(wire.Id), Assert.Single(context.State.Selected));
+        Assert.Equal(EntityRef.Of(wire.Id), Assert.Single(context.State.Selected));
     }
 
     [Fact]

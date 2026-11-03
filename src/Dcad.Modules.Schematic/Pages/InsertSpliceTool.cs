@@ -82,7 +82,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
         }
 
         var (sheet, graphic) = drawings[0];
-        var drawn = scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == RenderOwner.Of(wire.Id))?.Points;
+        var drawn = scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == EntityRef.Of(wire.Id))?.Points;
         if (drawn is not { Count: >= 2 })
         {
             return Fail("the wire's drawing could not be located.");

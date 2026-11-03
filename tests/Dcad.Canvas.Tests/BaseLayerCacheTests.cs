@@ -71,7 +71,7 @@ public sealed class BaseLayerCacheTests
         Frame(2); // repeated: recorded
         Frame(3);
         Frame(3); // new view, repeated: recorded again
-        state.ReplaceSelection([RenderOwner.Of(Sym(1))]);
+        state.ReplaceSelection([EntityRef.Of(Sym(1))]);
         Frame(3);
         Frame(3); // new selection, repeated: recorded again
 
@@ -98,7 +98,7 @@ public sealed class BaseLayerCacheTests
     {
         var (sheet, scene) = TwoLamps();
         using var cache = new BaseLayerCache();
-        IReadOnlySet<RenderOwner> selection = new HashSet<RenderOwner> { RenderOwner.Of(Sym(2)) };
+        IReadOnlySet<EntityRef> selection = new HashSet<EntityRef> { EntityRef.Of(Sym(2)) };
 
         var direct = Pixels(c => BaseLayerCache.DrawLayers(c, View(), scene, Template, sheet, selection));
         var first = Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
@@ -126,12 +126,12 @@ public sealed class BaseLayerCacheTests
     public void Snapshot_KeepsTheSelectionIdentity_UntilTheSelectionChanges()
     {
         var state = new InteractionState(View());
-        state.Selected.Add(RenderOwner.Of(Sym(1))); // mutated directly, as tools may
+        state.Selected.Add(EntityRef.Of(Sym(1))); // mutated directly, as tools may
 
         var first = state.Snapshot();
         state.Snap = new SnapResult(new Point2(1, 2), SnapKind.Grid, null);
         var second = state.Snapshot();
-        state.Selected.Add(RenderOwner.Of(Sym(2)));
+        state.Selected.Add(EntityRef.Of(Sym(2)));
         var third = state.Snapshot();
 
         Assert.Same(first.Selected, second.Selected);

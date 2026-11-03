@@ -5,6 +5,7 @@
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tests;
 
@@ -18,7 +19,7 @@ public sealed class InteractionStateTests
         var raised = false;
         state.Changed += () => raised = true;
 
-        state.Hover = new RenderOwner(RenderOwnerKind.Wire, Guid.NewGuid());
+        state.Hover = new EntityRef(EntityKind.Wire, Guid.NewGuid());
 
         Assert.True(raised);
     }

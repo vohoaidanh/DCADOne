@@ -67,6 +67,7 @@ public sealed class VariantCommandsTests
         doc.Fails(new SetVariantExpr(EntityRef.Of(D(99)), "LED"), "ENTITY_NOT_FOUND");
         doc.Fails(new SetVariantExpr(EntityRef.Of(S(1)), "LED"), "VARIANT_TARGET_UNSUPPORTED");
         doc.Fails(new SetVariantExpr(EntityRef.Of(C(1)), "LED"), "ENTITY_NOT_FOUND");
+        doc.Fails(new SetVariantExpr(new EntityRef(EntityKind.Device, D(Lamp1).Value, "pin:X1/1"), "LED"), "VARIANT_TARGET_UNSUPPORTED"); // a part of a device has no expression of its own
         Assert.Equal($"device:{D(1)}", EntityRef.Of(D(1)).ToString());
         Assert.Equal(EntityKind.Network, EntityRef.Of(Net(1)).Kind);
     }

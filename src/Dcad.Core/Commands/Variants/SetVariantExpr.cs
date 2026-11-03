@@ -14,6 +14,11 @@ public sealed record SetVariantExpr(EntityRef Target, string? Expression) : Docu
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);
+        if (Target.Sub is not null)
+        {
+            return CommandResult.Failure("VARIANT_TARGET_UNSUPPORTED", $"{Target} is a part of an entity and has no variant expression.", Target.ToString());
+        }
+
         var expression = string.IsNullOrWhiteSpace(Expression) ? null : Expression.Trim();
         switch (Target.Kind)
         {
