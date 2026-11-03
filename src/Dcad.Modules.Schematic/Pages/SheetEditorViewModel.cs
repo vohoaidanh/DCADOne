@@ -47,6 +47,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private SnapEngine _snapEngine = new();
     private ITool _activeTool = new SelectTool();
+    private PlaceToolOptionsViewModel? _placementOptions;
 
     private bool _singleShot;
     private bool _ortho;
@@ -156,15 +157,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             : [];
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.SymbolId).ToHashSet();
         var role = symbolId ?? roles.FirstOrDefault(r => !placed.Contains(r)) ?? (roles.Count > 0 ? roles[0] : null);
-        UseTool(
-            new PlaceSymbolTool(deviceId, SymbolInstanceId.New, role)
-            {
-                Variants = roles,
-                Drawing = variant => DrawingOf(deviceId, variant),
-            },
-            "PLACEDEVICE",
-            singleShot: true);
-        PlacementStarted?.Invoke(this, EventArgs.Empty);
+        var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, role)
+        {
+            Variants = roles,
+            Drawing = variant => DrawingOf(deviceId, variant),
+        };
+        UseTool(tool, "PLACEDEVICE", singleShot: true);
+        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => _store.Current.Devices.TryGetValue(deviceId, out var shown) ? shown.Tag : string.Empty, repeats: false);
+        ClaimPlacementKeys();
     }
 
     /// <summary>
@@ -182,22 +182,22 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var roles = SymbolResolver.Roles(document, parts, part);
-        UseTool(
-            new PlaceSymbolTool(default, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
+        string NextTag() => DeviceTagSuggester.Suggest(part.Category, _store.Current.Devices.Values.Select(d => d.Tag));
+        var tool = new PlaceSymbolTool(default, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
+        {
+            Variants = roles,
+            Drawing = role => DrawingOf(partId, 0, role),
+            Placing = (sheet, symbol) =>
             {
-                Variants = roles,
-                Drawing = role => DrawingOf(partId, 0, role),
-                Placing = (sheet, symbol) =>
-                {
-                    var tag = DeviceTagSuggester.Suggest(part.Category, _store.Current.Devices.Values.Select(d => d.Tag));
-                    var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = partId };
-                    _deviceFromPart = device.Id;
-                    return new Transaction($"Place {tag}", [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
-                },
+                var tag = NextTag();
+                var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = partId };
+                _deviceFromPart = device.Id;
+                return new Transaction($"Place {tag}", [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
             },
-            "PLACEDEVICE",
-            singleShot: false);
-        PlacementStarted?.Invoke(this, EventArgs.Empty);
+        };
+        UseTool(tool, "PLACEDEVICE", singleShot: false);
+        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.ToolOptionNewDevice.Replace("{0}", NextTag(), StringComparison.Ordinal), repeats: true);
+        ClaimPlacementKeys();
         return true;
     }
 
@@ -262,11 +262,29 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return part is { } partId && UsePlacePart(partId);
     }
 
-    /// <summary>A symbol is now in hand: its keys (Space, R, M, Tab) belong to this page, wherever the tool was started from.</summary>
-    public event EventHandler? PlacementStarted;
+    /// <summary>The place keys (Space, R, M, Tab, Esc) belong to this page now, wherever the focus is: a tool started
+    /// elsewhere, or a drop-down of the Tool tab that closed.</summary>
+    public event EventHandler? PlacementKeysClaimed;
 
     /// <summary>A click placed a symbol of this device (what PLACEAGAIN repeats, on any page: SR-INS-03).</summary>
     public event EventHandler<DeviceId>? DevicePlaced;
+
+    /// <summary>What the Tool tab shows while a symbol is in hand (SC-TOOL-02); null otherwise.</summary>
+    public PlaceToolOptionsViewModel? PlacementOptions
+    {
+        get => _placementOptions;
+        private set => SetProperty(ref _placementOptions, value);
+    }
+
+    /// <summary>The Tool tab stays while a zoom window runs in front of the place tool: its picks reach the tool that waits.</summary>
+    public void PlacementSetVariant(string? variant) => ToolInHand?.SetVariant(NewContext(), variant);
+
+    public void PlacementSetRotation(Rotation rotation) => ToolInHand?.SetRotation(NewContext(), rotation);
+
+    public void ClaimPlacementKeys() => PlacementKeysClaimed?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>The place tool, running or waiting behind a zoom window.</summary>
+    private PlaceSymbolTool? ToolInHand => (_beforeZoomWindow?.Tool ?? _activeTool) as PlaceSymbolTool;
 
     /// <summary>The place tool's own keys: Space or R turn, M mirrors, Tab changes the role (SY-17); false = not for it.</summary>
     public bool PlacementRotate() => OnPlaceTool(t => t.Rotate(NewContext()));
@@ -914,6 +932,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         ApplyOrtho(tool);
+        PlacementOptions = null;
         _activeTool = tool;
         State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool;
         _singleShot = singleShot;
@@ -1145,7 +1164,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
         // A zoom window can be running in front of the place tool: its tool is the one that would come back.
-        if ((_beforeZoomWindow?.Tool ?? _activeTool) is PlaceSymbolTool { Placing: null } placing && !e.After.Devices.ContainsKey(placing.DeviceId))
+        if (ToolInHand is { Placing: null } placing && !e.After.Devices.ContainsKey(placing.DeviceId))
         {
             UseSelect();
             var tag = e.Before.Devices.TryGetValue(placing.DeviceId, out var gone) ? gone.Tag : string.Empty;
@@ -1157,6 +1176,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             AbortGesture();
         }
 
+        PlacementOptions?.RefreshDevice();
         Rebuild();
     }
 

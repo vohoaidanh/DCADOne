@@ -79,6 +79,14 @@
   <data name="ChangePartPinGoes" xml:space="preserve"><value>(goes)</value></data>
   <data name="ChangePartWiresGo" xml:space="preserve"><value>These wires are on pins that go:</value></data>
   <data name="ChangePartConfirm" xml:space="preserve"><value>Delete these wires</value></data>
+  <data name="ToolOptionDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="ToolOptionNewDevice" xml:space="preserve"><value>{0} (new)</value></data>
+  <data name="ToolOptionVariant" xml:space="preserve"><value>Variant</value></data>
+  <data name="ToolOptionRotation" xml:space="preserve"><value>Rotation</value></data>
+  <data name="ToolOptionRepeat" xml:space="preserve"><value>Repeat</value></data>
+  <data name="ToolOptionOn" xml:space="preserve"><value>on</value></data>
+  <data name="ToolOptionOff" xml:space="preserve"><value>off</value></data>
+  <data name="ToolOptionKeys" xml:space="preserve"><value>Space or R: rotate · M: mirror · Tab: next variant · Esc: cancel</value></data>
   <data name="ContextResetTexts" xml:space="preserve"><value>Reset texts</value></data>
   <data name="ContextPlaceDevice" xml:space="preserve"><value>Place device</value></data>
   <data name="ContextNewDevice" xml:space="preserve"><value>New device</value></data>

@@ -167,6 +167,7 @@
   <data name="NavPin" xml:space="preserve"><value>Ghim cột trái</value></data>
   <data name="OutputPin" xml:space="preserve"><value>Giữ Output luôn mở</value></data>
   <data name="NavCollapse" xml:space="preserve"><value>Thu gọn cột trái (Ctrl+B)</value></data>
+  <data name="PropertiesTabTool" xml:space="preserve"><value>Công cụ</value></data>
   <data name="PropertiesTabProps" xml:space="preserve"><value>Thuộc tính</value></data>
   <data name="PropertiesTabDisplay" xml:space="preserve"><value>Hiển thị</value></data>
   <data name="HistoryStart" xml:space="preserve"><value>Đầu lịch sử</value></data>

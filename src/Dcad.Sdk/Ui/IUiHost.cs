@@ -77,6 +77,10 @@ public interface IUiHost
     /// and the task completes as if it was cancelled - it never throws into the caller.</summary>
     Task ShowDialogAsync(object dialog);
 
+    /// <summary>SH-09: while a tool runs, the Properties panel shows its options (null = none). A factory, because a control is
+    /// made only when the panel shows it; the content is an Avalonia control in the app.</summary>
+    void ShowToolOptions(Func<object>? content);
+
     /// <summary>Shows a tab of the left column by id, opening the column if it is closed.</summary>
     void ShowNavigationTab(string tabId);
 

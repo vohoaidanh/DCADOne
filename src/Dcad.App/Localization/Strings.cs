@@ -326,6 +326,8 @@ public static class Strings
     public static string OutputPin => Get(nameof(OutputPin));
 
     /// <summary>Properties panel tabs (SH-09).</summary>
+    public static string PropertiesTabTool => Get(nameof(PropertiesTabTool));
+
     public static string PropertiesTabProps => Get(nameof(PropertiesTabProps));
 
     public static string PropertiesTabDisplay => Get(nameof(PropertiesTabDisplay));

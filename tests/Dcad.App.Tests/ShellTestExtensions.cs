@@ -76,6 +76,10 @@ internal static class ShellTestExtensions
         {
         }
 
+        public void ShowToolOptions(Func<object>? content)
+        {
+        }
+
         public void ShowNavigationTab(string tabId)
         {
         }

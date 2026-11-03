@@ -115,6 +115,22 @@ public static class SchematicStrings
 
     public static string ContextResetTexts => Get(nameof(ContextResetTexts));
 
+    public static string ToolOptionDevice => Get(nameof(ToolOptionDevice));
+
+    public static string ToolOptionNewDevice => Get(nameof(ToolOptionNewDevice));
+
+    public static string ToolOptionVariant => Get(nameof(ToolOptionVariant));
+
+    public static string ToolOptionRotation => Get(nameof(ToolOptionRotation));
+
+    public static string ToolOptionRepeat => Get(nameof(ToolOptionRepeat));
+
+    public static string ToolOptionOn => Get(nameof(ToolOptionOn));
+
+    public static string ToolOptionOff => Get(nameof(ToolOptionOff));
+
+    public static string ToolOptionKeys => Get(nameof(ToolOptionKeys));
+
     public static string DeviceNotPlaced => Get(nameof(DeviceNotPlaced));
 
     public static string DeviceOpenPins => Get(nameof(DeviceOpenPins));

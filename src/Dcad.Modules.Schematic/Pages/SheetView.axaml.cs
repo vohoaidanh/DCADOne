@@ -173,14 +173,14 @@ public sealed partial class SheetView : UserControl
         if (_followed is { } previous)
         {
             previous.PropertyChanged -= OnEditorChanged;
-            previous.PlacementStarted -= OnPlacementStarted;
+            previous.PlacementKeysClaimed -= OnPlacementKeysClaimed;
         }
 
         _followed = Editor;
         if (_followed is { } editor)
         {
             editor.PropertyChanged += OnEditorChanged;
-            editor.PlacementStarted += OnPlacementStarted;
+            editor.PlacementKeysClaimed += OnPlacementKeysClaimed;
         }
 
         ShowToolCursor();
@@ -194,9 +194,9 @@ public sealed partial class SheetView : UserControl
         }
     }
 
-    /// <summary>Started from the Project tab or the ribbon, the focus is still there and the place keys would not reach the
-    /// tool. Posted: a command typed in the input box is still closing it.</summary>
-    private void OnPlacementStarted(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => Canvas.Focus());
+    /// <summary>Started from the Project tab or the ribbon, or picked in the Tool tab, the focus is still there and the place
+    /// keys would not reach the tool. Posted: a command typed in the input box is still closing it.</summary>
+    private void OnPlacementKeysClaimed(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => Canvas.Focus());
 
     /// <summary>CV-06: an arrow, cross arrows, a pen or a crosshair, by the running tool.</summary>
     private void ShowToolCursor() => Canvas.ToolCursor = Editor?.CursorKind switch

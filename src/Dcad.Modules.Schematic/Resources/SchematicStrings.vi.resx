@@ -79,6 +79,14 @@
   <data name="ChangePartPinGoes" xml:space="preserve"><value>(bỏ)</value></data>
   <data name="ChangePartWiresGo" xml:space="preserve"><value>Các dây này nằm trên chân sẽ bị bỏ:</value></data>
   <data name="ChangePartConfirm" xml:space="preserve"><value>Xoá các dây này</value></data>
+  <data name="ToolOptionDevice" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="ToolOptionNewDevice" xml:space="preserve"><value>{0} (mới)</value></data>
+  <data name="ToolOptionVariant" xml:space="preserve"><value>Biến thể</value></data>
+  <data name="ToolOptionRotation" xml:space="preserve"><value>Góc xoay</value></data>
+  <data name="ToolOptionRepeat" xml:space="preserve"><value>Đặt lặp lại</value></data>
+  <data name="ToolOptionOn" xml:space="preserve"><value>bật</value></data>
+  <data name="ToolOptionOff" xml:space="preserve"><value>tắt</value></data>
+  <data name="ToolOptionKeys" xml:space="preserve"><value>Space hoặc R: xoay · M: lật · Tab: biến thể tiếp · Esc: huỷ</value></data>
   <data name="ContextResetTexts" xml:space="preserve"><value>Đặt lại chữ</value></data>
   <data name="ContextPlaceDevice" xml:space="preserve"><value>Đặt thiết bị</value></data>
   <data name="ContextNewDevice" xml:space="preserve"><value>Thiết bị mới</value></data>

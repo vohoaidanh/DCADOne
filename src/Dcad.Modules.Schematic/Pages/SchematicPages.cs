@@ -30,6 +30,7 @@ public sealed class SchematicPages
     private readonly Dictionary<SheetId, string> _closedViews = [];
     private double? _shownZoom;
     private SheetEditorViewModel? _active;
+    private PlaceToolOptionsViewModel? _shownToolOptions;
     private DocumentStore? _store; // the project the editors and the pending wire belong to
 
     private SchematicPages(IUiHost host)
@@ -128,6 +129,13 @@ public sealed class SchematicPages
         editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
         editor.DevicePlaced += (_, device) => LastPlacedDevice = device;
+        editor.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SheetEditorViewModel.PlacementOptions))
+            {
+                ShowToolOptions();
+            }
+        };
         if (_closedViews.Remove(sheetId, out var view))
         {
             editor.ViewState = view;
@@ -294,6 +302,19 @@ public sealed class SchematicPages
     private bool IsOpen(SheetEditorViewModel editor) =>
         !editor.IsRemoved && _editors.TryGetValue(editor.SheetId, out var open) && ReferenceEquals(open, editor);
 
+    /// <summary>SC-TOOL-02: the Tool tab shows the active page's tool; another page or a table has none in hand. Told only
+    /// when that changes: the shell brings the Tool tab forward and rebuilds its controls each time, and a null from here
+    /// must not wipe what another module's document has shown.</summary>
+    private void ShowToolOptions()
+    {
+        var options = Active?.PlacementOptions;
+        if (!ReferenceEquals(options, _shownToolOptions))
+        {
+            _shownToolOptions = options;
+            _host.ShowToolOptions(options is null ? null : () => new PlaceToolOptionsView { DataContext = options });
+        }
+    }
+
     private void OnActiveDocumentChanged()
     {
         var previous = _active;
@@ -313,6 +334,7 @@ public sealed class SchematicPages
         ShowZoom();
 
         ActivePageChanged?.Invoke(this, EventArgs.Empty);
+        ShowToolOptions();
     }
 
     private void OnPageViewChanged(SheetEditorViewModel editor)
@@ -377,6 +399,7 @@ public sealed class SchematicPages
 
         _editors.Clear();
         _active = null;
+        ShowToolOptions(); // a reopened project can keep the same active document key, so nothing else would say so
     }
 
     /// <summary>A typed wire number is used once: as soon as a wire has it, numbering is automatic again - deleting that

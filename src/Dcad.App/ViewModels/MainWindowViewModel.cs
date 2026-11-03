@@ -430,6 +430,29 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     void IShellViews.ShowCursorStatus(string? text) => CursorStatus = text;
 
+    void IShellViews.ShowToolOptions(Func<object>? content)
+    {
+        _toolOptionsFactory = content;
+        _toolOptions = null;
+        OnPropertyChanged(nameof(HasToolOptions));
+        OnPropertyChanged(nameof(ToolOptions));
+        OnPropertyChanged(nameof(PropsTabLabel));
+        if (content is not null)
+        {
+            IsHistoryTabSelected = false;
+        }
+    }
+
+    /// <summary>A tool with options runs: the panel's first tab is its Tool tab (SH-09).</summary>
+    public bool HasToolOptions => _toolOptionsFactory is not null;
+
+    public object? ToolOptions => _toolOptions ??= _toolOptionsFactory is { } create ? ContentOrError(Strings.PropertiesTabTool, create) : null;
+
+    public string PropsTabLabel => HasToolOptions ? Strings.PropertiesTabTool : Strings.PropertiesTabProps;
+
+    private Func<object>? _toolOptionsFactory;
+    private object? _toolOptions;
+
     void IShellViews.ShowNavigationTab(string tabId)
     {
         if (NavTabs.FirstOrDefault(t => t.Id == tabId) is { } tab)

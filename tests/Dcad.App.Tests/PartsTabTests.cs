@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Dcad.App.Parts;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
@@ -231,6 +232,135 @@ public sealed class PartsTabTests
 
         Assert.Same(tab.Parts[1], PlacementDrag.RowAt<PartItem>(new RoutedEventArgs { Source = onARow }));
         Assert.Null(PlacementDrag.RowAt<PartItem>(new RoutedEventArgs { Source = onTheScrollbar }));
+    }
+
+    [AvaloniaFact]
+    public void TheToolTab_FollowsThePlaceTool()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        Assert.False(vm.HasToolOptions);
+        var propsLabel = vm.PropsTabLabel;
+
+        editor.UsePlacePart(PartId.Parse("generic/micro-relay-5pin"));
+
+        Assert.True(vm.HasToolOptions);
+        Assert.NotEqual(propsLabel, vm.PropsTabLabel);
+        var options = Assert.IsType<PlaceToolOptionsView>(vm.ToolOptions);
+        Assert.Same(editor.PlacementOptions, options.DataContext);
+
+        editor.Cancel();
+
+        Assert.False(vm.HasToolOptions);
+        Assert.Null(vm.ToolOptions);
+        Assert.Equal(propsLabel, vm.PropsTabLabel);
+    }
+
+    [AvaloniaFact]
+    public void TheToolTab_AndTheKeys_StayInStep()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        editor.UsePlacePart(PartId.Parse("generic/micro-relay-5pin"));
+        var options = editor.PlacementOptions!;
+        Assert.Equal(["coil", "contact"], options.Variants);
+        Assert.Equal("coil", options.SelectedVariant);
+
+        editor.PlacementRotate();
+        editor.PlacementNextVariant();
+        Assert.Equal("90°", options.SelectedRotation);
+        Assert.Equal("contact", options.SelectedVariant);
+
+        options.SelectedRotation = "270°";
+        options.SelectedVariant = "coil";
+        editor.PointerDown(new Point2(50, 50));
+        editor.PointerUp(new Point2(50, 50));
+
+        var symbol = vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Single();
+        Assert.Equal(Rotation.R270, symbol.Rotation);
+        Assert.Equal("coil", symbol.SymbolId);
+    }
+
+    [AvaloniaFact]
+    public void TheToolTab_NamesTheNewDevice_AndItsNextTagAfterEachClick()
+    {
+        var editor = SchematicPages.For(NewViewModel().Host).Active!;
+        editor.UsePlacePart(PartId.Parse("generic/micro-relay-5pin"));
+        var options = editor.PlacementOptions!;
+        Assert.Contains("K1", options.Device, StringComparison.Ordinal);
+
+        editor.PointerDown(new Point2(50, 50));
+        editor.PointerUp(new Point2(50, 50));
+
+        Assert.Same(options, editor.PlacementOptions);
+        Assert.Contains("K2", options.Device, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void APick_WhileAZoomWindowRuns_ReachesTheToolThatWaits()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        editor.UsePlacePart(PartId.Parse("generic/micro-relay-5pin"));
+        var options = editor.PlacementOptions!;
+
+        editor.UseZoomWindow();
+        options.SelectedRotation = "90°";
+        editor.Cancel(); // ends the window, not the place tool
+        editor.PointerDown(new Point2(50, 50));
+        editor.PointerUp(new Point2(50, 50));
+
+        var symbol = vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Single();
+        Assert.Equal(Rotation.R90, symbol.Rotation);
+    }
+
+    [AvaloniaFact]
+    public void TheHistoryTab_StaysOpen_WhenTheSameToolIsShownAgain()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        editor.UsePlacePart(PartId.Parse("generic/micro-relay-5pin"));
+        var view = vm.ToolOptions;
+        vm.ShowHistoryTabCommand.Execute(null);
+
+        editor.UseZoomWindow();
+        editor.Cancel();
+
+        Assert.True(vm.IsHistoryTabSelected);
+        Assert.Same(view, vm.ToolOptions);
+    }
+
+    [AvaloniaFact]
+    public void TheToolTab_Ends_WithTheProject()
+    {
+        var vm = NewViewModel();
+        var pages = SchematicPages.For(vm.Host);
+        pages.Active!.UsePlacePart(PartId.Parse("generic/micro-relay-5pin"));
+        Assert.True(vm.HasToolOptions);
+
+        vm.Session.Store = new DocumentStore(vm.Session.Store!.Current, vm.Session.Store.Context);
+
+        Assert.False(vm.HasToolOptions);
+    }
+
+    [AvaloniaFact]
+    public void ADropDownClosed_GivesThePlaceKeysBackToThePage()
+    {
+        var editor = SchematicPages.For(NewViewModel().Host).Active!;
+        editor.UsePlacePart(PartId.Parse("generic/micro-relay-5pin"));
+        var claimed = 0;
+        editor.PlacementKeysClaimed += (_, _) => claimed++;
+        var view = new PlaceToolOptionsView { DataContext = editor.PlacementOptions };
+        var window = new Window { Content = view };
+        window.Show();
+        var combo = view.GetVisualDescendants().OfType<ComboBox>().Last();
+
+        combo.IsDropDownOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        combo.IsDropDownOpen = false;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(1, claimed);
     }
 
     [Fact]

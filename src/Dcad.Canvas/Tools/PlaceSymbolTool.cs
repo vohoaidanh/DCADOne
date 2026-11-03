@@ -67,12 +67,28 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
         context.State.Ghost = null;
     }
 
+    /// <summary>The role, turn or mirror in hand changed (the Tool tab shows them).</summary>
+    public event EventHandler? Changed;
+
     /// <summary>Space or R: a quarter turn in hand.</summary>
-    public void Rotate(ToolContext context)
+    public void Rotate(ToolContext context) => SetRotation(context, (Rotation)(((int)Rotation + 1) % 4));
+
+    /// <summary>SC-TOOL-02: the turn picked in the Tool tab.</summary>
+    public void SetRotation(ToolContext context, Rotation rotation)
     {
         ArgumentNullException.ThrowIfNull(context);
-        Rotation = (Rotation)(((int)Rotation + 1) % 4);
+        Rotation = rotation;
         ShowGhost(context);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>SC-TOOL-02: the role picked in the Tool tab.</summary>
+    public void SetVariant(ToolContext context, string? variant)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Variant = variant;
+        ShowGhost(context);
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>M.</summary>
@@ -81,6 +97,7 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
         ArgumentNullException.ThrowIfNull(context);
         Mirrored = !Mirrored;
         ShowGhost(context);
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Tab: the next role; false when the part has only one.</summary>
@@ -93,8 +110,7 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
         }
 
         var index = Variant is null ? -1 : Variants.ToList().IndexOf(Variant);
-        Variant = Variants[(index + 1) % Variants.Count];
-        ShowGhost(context);
+        SetVariant(context, Variants[(index + 1) % Variants.Count]);
         return true;
     }
 

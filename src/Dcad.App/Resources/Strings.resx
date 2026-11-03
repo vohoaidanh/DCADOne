@@ -167,6 +167,7 @@
   <data name="NavPin" xml:space="preserve"><value>Pin the left column</value></data>
   <data name="OutputPin" xml:space="preserve"><value>Keep Output open</value></data>
   <data name="NavCollapse" xml:space="preserve"><value>Collapse the left column (Ctrl+B)</value></data>
+  <data name="PropertiesTabTool" xml:space="preserve"><value>Tool</value></data>
   <data name="PropertiesTabProps" xml:space="preserve"><value>Props</value></data>
   <data name="PropertiesTabDisplay" xml:space="preserve"><value>Display</value></data>
   <data name="HistoryStart" xml:space="preserve"><value>Start of history</value></data>

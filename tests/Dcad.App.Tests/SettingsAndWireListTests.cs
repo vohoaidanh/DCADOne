@@ -143,6 +143,10 @@ public sealed class SettingsAndWireListTests
 
         public DrawingModes DrawingModes => default;
 
+        public void ShowToolOptions(Func<object>? content)
+        {
+        }
+
         public void ShowNavigationTab(string tabId)
         {
         }
