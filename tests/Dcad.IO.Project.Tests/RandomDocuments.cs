@@ -47,6 +47,7 @@ internal sealed class RandomDocuments(int seed)
             Harnesses = ValueDictionary.FromValues(harnesses, h => h.Id),
             Topologies = ValueDictionary.FromValues(topologies, t => t.Id),
             LocalParts = ValueDictionary.FromValues(Many(3, Part).Append(Part() with { Id = PartId.Parse("nul/con.x") }).DistinctBy(p => p.Id), p => p.Id),
+            LocalSymbols = ValueDictionary.FromValues(Many(2, LibrarySymbolOf).Append(LibrarySymbolOf() with { Id = SymbolRef.Parse("nul/con.x") }).DistinctBy(s => s.Id), s => s.Id),
             ExtFiles = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>($"plugin-{_r.Next(3)}.x/{Key().ToLowerInvariant()}.json", Json())).DistinctBy(p => p.Key)),
         };
     }
@@ -244,6 +245,21 @@ internal sealed class RandomDocuments(int seed)
         }), s => s.Id),
     };
 
+    private SymbolRef SymbolRefOf() => SymbolRef.Parse($"ns{_r.Next(3)}/s{_r.Next(30)}");
+
+    private ValueList<SymbolAnchor> Anchors() => List(2, () => new SymbolAnchor(Key(), Point(), Pick<HorizontalAlign>()));
+
+    private LibrarySymbol LibrarySymbolOf() => new()
+    {
+        Id = SymbolRefOf(),
+        Description = Maybe(Text) ?? string.Empty,
+        Graphics = Primitives(),
+        Pins = List(2, () => new LibrarySymbolPin(Key(), Point(), Pick<Direction>())),
+        Anchors = Anchors(),
+        Revision = _r.Next(1, 9),
+        SourceLibrary = Maybe(Text),
+    };
+
     private Part Part() => new()
     {
         Id = PartRef(),
@@ -289,7 +305,14 @@ internal sealed class RandomDocuments(int seed)
             Id = Key(),
             Graphics = Primitives(),
             PinAnchors = List(2, () => new SymbolPinAnchor(Local(), Point(), Pick<Direction>())),
+            Anchors = Anchors(),
             IsPartial = Bool(),
+        }),
+        SymbolMaps = List(2, () => new SymbolMap
+        {
+            Role = Key(),
+            Symbol = SymbolRefOf(),
+            PinMap = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, LocalPinRef>(Key(), Local())).DistinctBy(p => p.Key)),
         }),
         Provenance = Bool() ? new Provenance(Text()) { File = Maybe(Text), ImportedAt = Bool() ? Date() : null, License = Maybe(Text) } : null,
         Completeness = Pick<Completeness>(),

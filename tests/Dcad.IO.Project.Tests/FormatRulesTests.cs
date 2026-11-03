@@ -118,6 +118,8 @@ public sealed class FormatRulesTests
     [InlineData("sheets/abc.json", ProjectFileKind.Sheet)]
     [InlineData("harnesses/abc.json", ProjectFileKind.Harness)]
     [InlineData("parts/a/b.json", ProjectFileKind.Part)]
+    [InlineData("symbols/dcad.iec/relay-coil.json", ProjectFileKind.Symbol)]
+    [InlineData("symbols/x.json", ProjectFileKind.None)]
     [InlineData("ext/acme.panel/rails.json", ProjectFileKind.Extension)]
     [InlineData("ext/acme/sub/x.json", ProjectFileKind.Extension)]
     [InlineData("ext/Acme/x.json", ProjectFileKind.None)]

@@ -1,0 +1,29 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Library;
+
+namespace Dcad.Core.Model;
+
+/// <summary>
+/// <see cref="SymbolResolver.Find"/> remembered for one document, for walks over many symbols: a mapped role builds a
+/// new <see cref="SymbolDef"/> on each call, and all symbols of a role can share one.
+/// </summary>
+public sealed class SymbolLookup(ProjectDocument document, IPartCatalog catalog)
+{
+    private readonly Dictionary<(PartId Part, string Role), SymbolDef?> _found = [];
+
+    public SymbolDef? Find(Part part, string role)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var key = (part.Id, role);
+        if (!_found.TryGetValue(key, out var symbol))
+        {
+            symbol = SymbolResolver.Find(document, catalog, part, role);
+            _found[key] = symbol;
+        }
+
+        return symbol;
+    }
+}

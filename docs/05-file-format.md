@@ -22,6 +22,8 @@ MyBus.dcad/
 │  └─ <harness-id>.json    # harness + its own topology, named by stable id
 ├─ parts/                  # custom parts + embedded copies of used library parts (ADR 0012)
 │  └─ <mfr-slug>/<mpn-slug>.json
+├─ symbols/                # embedded copies of the library symbols those parts use (ADR 0018)
+│  └─ <namespace>/<id>.json
 ├─ .gitignore              # generated once if missing; never overwritten
 ├─ .autosave/              # autosave snapshots (ignored by git)
 ├─ .backup/<id>/           # previous saved versions, newest K kept (ignored by git)
@@ -42,6 +44,8 @@ portable names only; each holds any JSON value.
 
 Why a folder: smaller diffs and fewer merge conflicts. A zipped single-file variant (`.dcadz`)
 may be added later for e-mailing.
+
+Symbol file names work the same way: `<namespace>/<id>` are the two halves of the symbol reference (`dcad.iec/relay-coil`).
 
 ## 2. Serialization rules (deterministic)
 
@@ -195,7 +199,8 @@ A library is a folder with a manifest and parts ([14-library-sharing.md](14-libr
 ```
 my-library/
 ├─ library.json              # formatVersion, id, name, version, author, license
-└─ parts/<mfr-slug>/<mpn-slug>.json
+├─ parts/<mfr-slug>/<mpn-slug>.json
+└─ symbols/<namespace>/<id>.json
 ```
 
 Part files use the same `Part` format as project `parts/` ([04-domain-model.md](04-domain-model.md));
@@ -205,3 +210,16 @@ content CC-BY-SA 4.0). The first library that has an id wins; a different copy i
 library is reported. Invalid parts are skipped and reported, never fatal. The built-in parts
 (`dcad/splice`, `dcad/ground-point`, `dcad/inline-connector`, `dcad/generic-*`) live in code and are
 never embedded.
+
+A symbol file holds `id`, `description`, `graphics`, `pins` (`id`, `position`, `outward`), `anchors` (`name`, `point`,
+`hAlign`), `revision` and, in project copies, `sourceLibrary`. A part draws it through `symbolMaps`:
+
+```json
+"symbolMaps": [
+  { "role": "coil", "symbol": "dcad.iec/relay-coil",
+    "pins": [ { "symbolPin": "A1", "port": "X1", "pin": "86" }, { "symbolPin": "A2", "port": "X1", "pin": "85" } ] }
+]
+```
+
+Symbols resolve in the same priority order as parts. A map must name every pin of its symbol and only those, with
+pins the part has; a library part that breaks this, or names a symbol no library has, is skipped and reported.

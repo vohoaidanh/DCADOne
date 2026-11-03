@@ -114,19 +114,43 @@ public static class PartValidator
             errors.Add(new("PART_SYMBOL_DUPLICATE", $"Symbol '{group.Key}' is declared more than once.", subject));
         }
 
+        foreach (var group in part.SymbolMaps.GroupBy(m => m.Role, StringComparer.Ordinal).Where(g => g.Count() > 1))
+        {
+            errors.Add(new("PART_SYMBOL_DUPLICATE", $"Role '{group.Key}' is mapped more than once.", subject));
+        }
+
+        foreach (var map in part.SymbolMaps)
+        {
+            foreach (var group in map.PinMap.Values.GroupBy(p => p).Where(g => g.Count() > 1))
+            {
+                errors.Add(new("PART_SYMBOL_MAP_PIN_TWICE", $"Role '{map.Role}' maps pin '{group.Key}' more than once.", subject));
+            }
+
+            foreach (var pin in map.PinMap.Values.Distinct().Where(p => !IsKnownPin(part, p)))
+            {
+                errors.Add(new("PART_SYMBOL_PIN_MISSING", $"Role '{map.Role}' maps unknown pin '{pin}'.", subject));
+            }
+        }
+
         foreach (var symbol in part.Symbols)
         {
+            foreach (var group in symbol.Anchors.GroupBy(a => a.Name, StringComparer.Ordinal).Where(g => g.Count() > 1))
+            {
+                errors.Add(new("PART_SYMBOL_ANCHOR_DUPLICATE", $"Symbol '{symbol.Id}' declares anchor '{group.Key}' more than once.", subject));
+            }
+
             foreach (var anchor in symbol.PinAnchors)
             {
-                var port = part.FindPort(anchor.Pin.Port);
-                var known = port is not null && (port.IsDynamic || port.Pins.Any(p => p.Id == anchor.Pin.Pin));
-                if (!known)
+                if (!IsKnownPin(part, anchor.Pin))
                 {
                     errors.Add(new("PART_SYMBOL_PIN_MISSING", $"Symbol '{symbol.Id}' anchors unknown pin '{anchor.Pin}'.", subject));
                 }
             }
         }
     }
+
+    private static bool IsKnownPin(Part part, LocalPinRef pin) =>
+        part.FindPort(pin.Port) is { } port && (port.IsDynamic || port.Pins.Any(p => p.Id == pin.Pin));
 
     private static Completeness ComputeCompleteness(Part part, List<string> missing)
     {

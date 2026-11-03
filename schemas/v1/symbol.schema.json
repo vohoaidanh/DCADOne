@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad library symbol",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "id",
+    "revision"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "id": {
+      "$ref": "common.schema.json#/definitions/symbolRef"
+    },
+    "description": {
+      "type": "string"
+    },
+    "graphics": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/definitions/primitive"
+      }
+    },
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "position",
+          "outward"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "common.schema.json#/definitions/point"
+          },
+          "outward": {
+            "$ref": "common.schema.json#/definitions/direction"
+          }
+        }
+      }
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/definitions/symbolAnchor"
+      }
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "sourceLibrary": {
+      "type": "string"
+    }
+  }
+}

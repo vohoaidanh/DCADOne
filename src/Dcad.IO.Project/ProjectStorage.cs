@@ -33,7 +33,7 @@ public sealed class ProjectStorage
 
     private static readonly string[] ManagedFolders =
     [
-        ProjectLayout.SheetsFolder, ProjectLayout.HarnessesFolder, ProjectLayout.PartsFolder, ProjectLayout.ExtFolder,
+        ProjectLayout.SheetsFolder, ProjectLayout.HarnessesFolder, ProjectLayout.PartsFolder, ProjectLayout.SymbolsFolder, ProjectLayout.ExtFolder,
     ];
 
     private readonly TimeProvider _time;

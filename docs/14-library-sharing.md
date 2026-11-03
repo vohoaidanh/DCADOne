@@ -6,7 +6,7 @@
 my-company-lib/
 ├─ library.json                 # manifest
 ├─ parts/<mfr-slug>/<mpn-slug>.json
-├─ symbols/                     # shared symbols (optional)
+├─ symbols/<namespace>/<id>.json  # shared symbols (optional, ADR 0018)
 └─ images/                      # pictures, face drawings (optional)
 ```
 

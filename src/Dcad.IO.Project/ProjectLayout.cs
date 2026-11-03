@@ -21,6 +21,7 @@ public static class ProjectLayout
     public const string SheetsFolder = "sheets";
     public const string HarnessesFolder = "harnesses";
     public const string PartsFolder = "parts";
+    public const string SymbolsFolder = "symbols";
     public const string ExtFolder = "ext";
     public const string BackupFolder = ".backup";
     public const string AutosaveFolder = ".autosave";
@@ -36,6 +37,9 @@ public static class ProjectLayout
 
     /// <summary><c>parts/&lt;manufacturer&gt;/&lt;mpn&gt;.json</c>; names Windows cannot store are wrapped in <c>~</c>.</summary>
     public static string PartPath(PartId id) => $"{PartsFolder}/{Slug(id.Manufacturer)}/{Slug(id.Mpn)}{JsonExtension}";
+
+    /// <summary><c>symbols/&lt;namespace&gt;/&lt;id&gt;.json</c>; names Windows cannot store are wrapped in <c>~</c>.</summary>
+    public static string SymbolPath(SymbolRef id) => $"{SymbolsFolder}/{Slug(id.Namespace)}/{Slug(id.Id)}{JsonExtension}";
 
     /// <summary>Path of a plugin-owned file (<see cref="Core.Model.ProjectDocument.ExtFiles"/> key).</summary>
     public static string ExtFilePath(string extFile) => $"{ExtFolder}/{extFile}";
@@ -70,6 +74,7 @@ public static class ProjectLayout
             [SheetsFolder, _] => ProjectFileKind.Sheet,
             [HarnessesFolder, _] => ProjectFileKind.Harness,
             [PartsFolder, _, _] => ProjectFileKind.Part,
+            [SymbolsFolder, _, _] => ProjectFileKind.Symbol,
             [ExtFolder, ..] when ExtensionKeys.IsValidFilePath(path[(ExtFolder.Length + 1)..]) => ProjectFileKind.Extension,
             _ => ProjectFileKind.None,
         };

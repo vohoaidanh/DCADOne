@@ -48,6 +48,9 @@ public sealed record ProjectDocument
     /// <summary>Custom parts and embedded copies of used library parts (ADR 0012).</summary>
     public ValueDictionary<PartId, Part> LocalParts { get; init; } = ValueDictionary<PartId, Part>.Empty;
 
+    /// <summary>Embedded copies of the library symbols the local parts use (ADR 0018).</summary>
+    public ValueDictionary<SymbolRef, LibrarySymbol> LocalSymbols { get; init; } = ValueDictionary<SymbolRef, LibrarySymbol>.Empty;
+
     /// <summary>
     /// Plugin-owned collections stored under <c>ext/</c> in the project folder (ADR 0013), keyed by the path
     /// below <c>ext/</c> (<c>pluginId/name.json</c>, see <see cref="Commands.Extensions.ExtensionKeys.IsValidFilePath"/>);

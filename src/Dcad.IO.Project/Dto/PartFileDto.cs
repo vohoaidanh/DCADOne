@@ -33,6 +33,8 @@ internal sealed class PartFileDto : FileDto
 
     public List<SymbolDefDto>? Symbols { get; set; }
 
+    public List<SymbolMapDto>? SymbolMaps { get; set; }
+
     public ProvenanceDto? Provenance { get; set; }
 
     public required Completeness Completeness { get; set; }
@@ -124,7 +126,37 @@ internal sealed class SymbolDefDto
 
     public List<SymbolPinDto>? Pins { get; set; }
 
+    public List<SymbolAnchorDto>? Anchors { get; set; }
+
     public bool? Partial { get; set; }
+}
+
+internal sealed class SymbolAnchorDto
+{
+    public required string Name { get; set; }
+
+    public required PointDto Point { get; set; }
+
+    public HorizontalAlign? HAlign { get; set; }
+}
+
+internal sealed class SymbolMapDto
+{
+    public required string Role { get; set; }
+
+    public required SymbolRef Symbol { get; set; }
+
+    /// <summary>Sorted by symbol pin.</summary>
+    public List<SymbolMapPinDto>? Pins { get; set; }
+}
+
+internal sealed class SymbolMapPinDto
+{
+    public required string SymbolPin { get; set; }
+
+    public required string Port { get; set; }
+
+    public required string Pin { get; set; }
 }
 
 internal sealed class SymbolPinDto

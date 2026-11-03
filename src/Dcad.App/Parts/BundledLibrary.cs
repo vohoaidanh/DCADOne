@@ -21,6 +21,6 @@ public static class BundledLibrary
     public static InMemoryPartCatalog Load(string? root = null)
     {
         var store = LibraryStore.Load([root ?? DefaultRoot]);
-        return new InMemoryPartCatalog(store.Parts);
+        return new InMemoryPartCatalog(store.Parts, store.Symbols);
     }
 }

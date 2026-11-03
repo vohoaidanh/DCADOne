@@ -15,6 +15,9 @@ public sealed record SymbolDef
 
     public ValueList<SymbolPinAnchor> PinAnchors { get; init; } = [];
 
+    /// <summary>Where the texts that go with the symbol are placed (ADR 0018).</summary>
+    public ValueList<SymbolAnchor> Anchors { get; init; } = [];
+
     /// <summary>True when the symbol shows only some pins of the part.</summary>
     public bool IsPartial { get; init; }
 }

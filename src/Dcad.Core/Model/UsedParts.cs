@@ -6,7 +6,7 @@ using Dcad.Core.Library;
 
 namespace Dcad.Core.Model;
 
-/// <summary>Parts a document refers to, and their embedding into <see cref="ProjectDocument.LocalParts"/> (ADR 0012).</summary>
+/// <summary>Parts a document refers to, and their embedding, with the library symbols they use, into the project (ADR 0012, ADR 0018).</summary>
 public static class UsedParts
 {
     /// <summary>Every part id referenced by devices, connectors, cavities, wires, cables and topologies, sorted.</summary>
@@ -56,7 +56,8 @@ public static class UsedParts
 
     /// <summary>
     /// Copies every referenced part that is neither local nor built in from <paramref name="catalog"/> into
-    /// <see cref="ProjectDocument.LocalParts"/>. Existing local copies are never replaced (updates are explicit).
+    /// <see cref="ProjectDocument.LocalParts"/>, and every library symbol a local part maps to into
+    /// <see cref="ProjectDocument.LocalSymbols"/>. Existing local copies are never replaced (updates are explicit).
     /// Returns <paramref name="document"/> itself when nothing was added.
     /// </summary>
     public static ProjectDocument Embed(ProjectDocument document, IPartCatalog catalog)
@@ -72,7 +73,18 @@ public static class UsedParts
             }
         }
 
-        return ReferenceEquals(local, document.LocalParts) ? document : document with { LocalParts = local };
+        var symbols = document.LocalSymbols;
+        foreach (var id in local.Values.SelectMany(p => p.SymbolMaps).Select(m => m.Symbol))
+        {
+            if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
+            {
+                symbols = symbols.Add(id, symbol);
+            }
+        }
+
+        return ReferenceEquals(local, document.LocalParts) && ReferenceEquals(symbols, document.LocalSymbols)
+            ? document
+            : document with { LocalParts = local, LocalSymbols = symbols };
     }
 
     private static void AddIfSet(SortedSet<PartId> ids, PartId? id)

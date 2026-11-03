@@ -271,8 +271,56 @@
               }
             }
           },
+          "anchors": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/symbolAnchor"
+            }
+          },
           "partial": {
             "type": "boolean"
+          }
+        }
+      }
+    },
+    "symbolMaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "symbol"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "symbol": {
+            "$ref": "common.schema.json#/definitions/symbolRef"
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "symbolPin",
+                "port",
+                "pin"
+              ],
+              "properties": {
+                "symbolPin": {
+                  "type": "string"
+                },
+                "port": {
+                  "type": "string"
+                },
+                "pin": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }

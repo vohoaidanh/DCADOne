@@ -58,7 +58,7 @@ public sealed partial class PinPickerViewModel : ObservableObject
                 }
 
                 var name = PartPins.FindPinDef(part, local)?.Name ?? string.Empty;
-                var sheets = symbols.Where(x => Shows(part, x.Symbol, local)).Select(x => x.Number).Distinct().ToList();
+                var sheets = symbols.Where(x => Shows(document, catalog, part, x.Symbol, local)).Select(x => x.Number).Distinct().ToList();
                 var choice = new PinChoice(
                     pin,
                     $"{device.Tag}.{local.Port}.{local.Pin}",
@@ -113,8 +113,8 @@ public sealed partial class PinPickerViewModel : ObservableObject
         }
     }
 
-    private static bool Shows(Part part, SymbolInstance symbol, LocalPinRef pin) =>
+    private static bool Shows(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol, LocalPinRef pin) =>
         symbol.PinSubset.Count > 0
             ? symbol.PinSubset.Contains(pin)
-            : symbol.SymbolId is not { } id || part.FindSymbol(id) is not { } definition || definition.PinAnchors.Any(a => a.Pin == pin);
+            : symbol.SymbolId is not { } id || SymbolResolver.Find(document, catalog, part, id) is not { } definition || definition.PinAnchors.Any(a => a.Pin == pin);
 }

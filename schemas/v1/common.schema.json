@@ -261,6 +261,33 @@
           }
         }
       ]
+    },
+    "symbolRef": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"
+    },
+    "symbolAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "point"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "point": {
+          "$ref": "#/definitions/point"
+        },
+        "hAlign": {
+          "type": "string",
+          "enum": [
+            "center",
+            "right"
+          ]
+        }
+      }
     }
   }
 }

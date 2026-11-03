@@ -6,8 +6,10 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Dcad.Core.Library;
 
-/// <summary>Looks up library parts by id.</summary>
+/// <summary>Looks up library parts and symbols by id.</summary>
 public interface IPartCatalog
 {
     bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part);
+
+    bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol);
 }

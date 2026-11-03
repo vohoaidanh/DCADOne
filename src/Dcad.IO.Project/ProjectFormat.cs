@@ -63,6 +63,11 @@ public static class ProjectFormat
             files.Add(ProjectLayout.PartPath(part.Id), DcadJson.Serialize(PartMapper.ToDto(part)));
         }
 
+        foreach (var symbol in document.LocalSymbols.Values)
+        {
+            files.Add(ProjectLayout.SymbolPath(symbol.Id), DcadJson.Serialize(SymbolMapper.ToDto(symbol)));
+        }
+
         foreach (var (path, json) in document.ExtFiles)
         {
             if (!ExtensionKeys.IsValidFilePath(path))
@@ -162,6 +167,7 @@ public static class ProjectFormat
         var harnesses = new List<(string Path, Harness Value)>();
         var topologies = new List<(string Path, Topology Value)>();
         var parts = new List<(string Path, Part Value)>();
+        var symbols = new List<(string Path, LibrarySymbol Value)>();
         foreach (var path in paths)
         {
             switch (ProjectLayout.Classify(path))
@@ -189,6 +195,9 @@ public static class ProjectFormat
                 case ProjectFileKind.Part:
                     parts.Add((path, reader.Read<PartFileDto, Part>(path, PartMapper.FromDto)));
                     break;
+                case ProjectFileKind.Symbol:
+                    symbols.Add((path, reader.Read<SymbolFileDto, LibrarySymbol>(path, SymbolMapper.FromDto)));
+                    break;
             }
         }
 
@@ -198,6 +207,7 @@ public static class ProjectFormat
             Harnesses = Unique(harnesses, h => h.Id, "harness"),
             Topologies = Unique(topologies, t => t.Id, "topology"),
             LocalParts = Unique(parts, p => p.Id, "part"),
+            LocalSymbols = Unique(symbols, s => s.Id, "symbol"),
         };
     }
 

@@ -80,7 +80,7 @@ public static class CrossReferenceBuilder
 
             if (document.Devices.TryGetValue(group.Key, out var device)
                 && PartResolver.TryResolve(document, catalog, device.PartId, out var part)
-                && TryClassifyRelay(part, device, instances, out var coil, out var contact))
+                && TryClassifyRelay(document, catalog, part, device, instances, out var coil, out var contact))
             {
                 foreach (var instance in instances)
                 {
@@ -101,11 +101,11 @@ public static class CrossReferenceBuilder
     }
 
     /// <summary>True when the part has coil/contact internal links and partial symbols that each show only one role.</summary>
-    private static bool TryClassifyRelay(Part part, Device device, List<Loc> instances, out HashSet<SymbolInstanceId> coil, out HashSet<SymbolInstanceId> contact)
+    private static bool TryClassifyRelay(ProjectDocument document, IPartCatalog catalog, Part part, Device device, List<Loc> instances, out HashSet<SymbolInstanceId> coil, out HashSet<SymbolInstanceId> contact)
     {
         coil = [];
         contact = [];
-        var shownPins = instances.ToDictionary(i => i.Symbol, i => ShownPins(part, device, i));
+        var shownPins = instances.ToDictionary(i => i.Symbol, i => ShownPins(document, catalog, part, device, i));
         foreach (var link in PartPins.EffectiveInternalLinks(part, device.DynamicPinCount))
         {
             if (link.Kind is not (InternalLinkKind.Coil or InternalLinkKind.ContactNO or InternalLinkKind.ContactNC))
@@ -123,14 +123,14 @@ public static class CrossReferenceBuilder
         return coil.Count > 0 && contact.Count > 0 && !coil.Overlaps(contact);
     }
 
-    private static HashSet<LocalPinRef> ShownPins(Part part, Device device, Loc instance)
+    private static HashSet<LocalPinRef> ShownPins(ProjectDocument document, IPartCatalog catalog, Part part, Device device, Loc instance)
     {
         if (instance.PinSubset.Count > 0)
         {
             return [.. instance.PinSubset];
         }
 
-        if (instance.SymbolId is { } id && part.FindSymbol(id) is { } def)
+        if (instance.SymbolId is { } id && SymbolResolver.Find(document, catalog, part, id) is { } def)
         {
             return [.. def.PinAnchors.Select(a => a.Pin)];
         }
@@ -223,7 +223,7 @@ public static class CrossReferenceBuilder
         }
 
         return locations.Values
-            .Where(l => l.Device == far.Device && l.Location.SheetNumber != sheet.Number && ShownPins(part, device, l).Contains(far.Local))
+            .Where(l => l.Device == far.Device && l.Location.SheetNumber != sheet.Number && ShownPins(document, catalog, part, device, l).Contains(far.Local))
             .Select(l => (SheetZone?)l.Location)
             .OrderBy(z => z!.Value.SheetNumber)
             .ThenBy(z => z!.Value.Zone, StringComparer.Ordinal)

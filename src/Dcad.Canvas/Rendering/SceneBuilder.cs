@@ -31,10 +31,11 @@ public static class SceneBuilder
 
         var items = new List<RenderItem>();
         var pinWorldPositions = new Dictionary<(SymbolInstanceId Symbol, LocalPinRef Pin), Point2>();
+        var symbols = new SymbolLookup(document, catalog);
 
         foreach (var (_, symbol) in sheet.Symbols)
         {
-            BuildSymbol(symbol, document, catalog, generator, items, pinWorldPositions);
+            BuildSymbol(symbol, document, catalog, symbols, generator, items, pinWorldPositions);
         }
 
         foreach (var (_, graphic) in sheet.WireGraphics)
@@ -126,8 +127,8 @@ public static class SceneBuilder
         };
 
     /// <summary>
-    /// Rebuilds only the sheets affected by <paramref name="changes"/> (the sheet itself, or a device/local-part
-    /// used by one of its symbols); every other sheet's previous <see cref="Scene"/> is reused unchanged.
+    /// Rebuilds only the sheets affected by <paramref name="changes"/> (the sheet itself, or a device, local part or
+    /// local library symbol used by one of its symbols); every other sheet's previous <see cref="Scene"/> is reused unchanged.
     /// The result always equals a full rebuild of <paramref name="after"/> (correctness first).
     /// </summary>
     public static IReadOnlyDictionary<SheetId, Scene> BuildIncremental(
@@ -152,6 +153,20 @@ public static class SceneBuilder
         changedParts.UnionWith(changes.LocalParts.Removed);
         changedParts.UnionWith(changes.LocalParts.Modified);
 
+        var changedSymbols = new HashSet<SymbolRef>(changes.LocalSymbols.Added);
+        changedSymbols.UnionWith(changes.LocalSymbols.Removed);
+        changedSymbols.UnionWith(changes.LocalSymbols.Modified);
+        if (changedSymbols.Count > 0)
+        {
+            foreach (var partId in after.Devices.Values.Select(d => d.PartId).Distinct())
+            {
+                if (PartResolver.TryResolve(after, catalog, partId, out var part) && part.SymbolMaps.Any(m => changedSymbols.Contains(m.Symbol)))
+                {
+                    changedParts.Add(partId);
+                }
+            }
+        }
+
         var addedOrModifiedSheets = new HashSet<SheetId>(changes.Sheets.Added);
         addedOrModifiedSheets.UnionWith(changes.Sheets.Modified);
 
@@ -174,6 +189,7 @@ public static class SceneBuilder
         SymbolInstance symbol,
         ProjectDocument document,
         IPartCatalog catalog,
+        SymbolLookup symbols,
         ISymbolGenerator generator,
         List<RenderItem> items,
         Dictionary<(SymbolInstanceId, LocalPinRef), Point2> pinWorldPositions)
@@ -188,7 +204,7 @@ public static class SceneBuilder
             ? symbol.PinSubset
             : ValueList.From(PartPins.Enumerate(part, device.DynamicPinCount));
 
-        var symbolDef = symbol.SymbolId is { } symbolId ? part.FindSymbol(symbolId) : null;
+        var symbolDef = symbol.SymbolId is { } symbolId ? symbols.Find(part, symbolId) : null;
         symbolDef ??= generator.Generate(pins);
 
         var localBounds = LocalBounds(symbolDef);

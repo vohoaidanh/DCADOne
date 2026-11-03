@@ -25,12 +25,14 @@ public sealed record ChangeSet
 
     public required EntityChanges<PartId> LocalParts { get; init; }
 
+    public required EntityChanges<SymbolRef> LocalSymbols { get; init; }
+
     /// <summary>Meta, settings, locations, colors, templates, options, configurations or revisions changed.</summary>
     public required bool ProjectChanged { get; init; }
 
     public bool IsEmpty =>
         !ProjectChanged && Devices.IsEmpty && Wires.IsEmpty && Cables.IsEmpty && Networks.IsEmpty
-        && Sheets.IsEmpty && Harnesses.IsEmpty && Topologies.IsEmpty && LocalParts.IsEmpty;
+        && Sheets.IsEmpty && Harnesses.IsEmpty && Topologies.IsEmpty && LocalParts.IsEmpty && LocalSymbols.IsEmpty;
 
     public static ChangeSet Compute(ProjectDocument before, ProjectDocument after)
     {
@@ -46,6 +48,7 @@ public sealed record ChangeSet
             Harnesses = EntityChanges<HarnessId>.Compute(before.Harnesses, after.Harnesses),
             Topologies = EntityChanges<TopologyId>.Compute(before.Topologies, after.Topologies),
             LocalParts = EntityChanges<PartId>.Compute(before.LocalParts, after.LocalParts),
+            LocalSymbols = EntityChanges<SymbolRef>.Compute(before.LocalSymbols, after.LocalSymbols),
             ProjectChanged = !Equals(before.Meta, after.Meta) || !Equals(before.Settings, after.Settings)
                 || !Equals(before.Locations, after.Locations) || !Equals(before.ColorTable, after.ColorTable)
                 || !Equals(before.SheetTemplates, after.SheetTemplates) || !Equals(before.Options, after.Options)

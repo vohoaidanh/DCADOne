@@ -53,6 +53,7 @@ public static class DocumentValidator
     {
         private readonly List<ValidationError> _errors = [];
         private readonly Dictionary<DeviceId, Part?> _parts = [];
+        private readonly SymbolLookup _symbols = new(doc, catalog);
         private readonly HashSet<SegmentId> _allSegments = [];
 
         public List<ValidationError> Run()
@@ -225,9 +226,16 @@ public static class DocumentValidator
         private void CheckLocalParts()
         {
             Keys(doc.LocalParts, p => p.Id, "part");
+            Keys(doc.LocalSymbols, s => s.Id, "symbol");
+            foreach (var symbol in doc.LocalSymbols.Values)
+            {
+                _errors.AddRange(SymbolValidator.Validate(symbol));
+            }
+
             foreach (var part in doc.LocalParts.Values)
             {
                 _errors.AddRange(PartValidator.Validate(part).Errors);
+                _errors.AddRange(SymbolValidator.CheckMaps(part, id => SymbolResolver.TryResolveLibrary(doc, catalog, id, out var symbol) ? symbol : null));
             }
         }
 
@@ -636,7 +644,7 @@ public static class DocumentValidator
             SymbolDef? definition = null;
             if (symbol.SymbolId is { } symbolId)
             {
-                definition = part.FindSymbol(symbolId);
+                definition = _symbols.Find(part, symbolId);
                 if (definition is null)
                 {
                     Add("SYMBOL_DEF_MISSING", $"Part has no symbol '{symbolId}'.", subject);
@@ -708,7 +716,7 @@ public static class DocumentValidator
 
             if (symbol.SymbolId is { } symbolId)
             {
-                if (part.FindSymbol(symbolId) is not { } definition || !definition.PinAnchors.Any(a => a.Pin == pin))
+                if (_symbols.Find(part, symbolId) is not { } definition || !definition.PinAnchors.Any(a => a.Pin == pin))
                 {
                     return false;
                 }

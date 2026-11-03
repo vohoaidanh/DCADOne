@@ -7,17 +7,26 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Library;
 
-/// <summary>A part catalog backed by a dictionary.</summary>
+/// <summary>A part catalog backed by dictionaries.</summary>
 public sealed class InMemoryPartCatalog : IPartCatalog
 {
     private readonly ValueDictionary<PartId, Part> _parts;
+    private readonly ValueDictionary<SymbolRef, LibrarySymbol> _symbols;
 
-    /// <summary>Creates the catalog; throws on duplicate part ids.</summary>
-    public InMemoryPartCatalog(IEnumerable<Part> parts) => _parts = ValueDictionary.FromValues(parts, p => p.Id);
+    /// <summary>Creates the catalog; throws on duplicate ids.</summary>
+    public InMemoryPartCatalog(IEnumerable<Part> parts, IEnumerable<LibrarySymbol>? symbols = null)
+    {
+        _parts = ValueDictionary.FromValues(parts, p => p.Id);
+        _symbols = ValueDictionary.FromValues(symbols ?? [], s => s.Id);
+    }
 
     public static InMemoryPartCatalog Empty { get; } = new([]);
 
     public IEnumerable<Part> Parts => _parts.Values;
 
+    public IEnumerable<LibrarySymbol> Symbols => _symbols.Values;
+
     public bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part) => _parts.TryGetValue(id, out part);
+
+    public bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol) => _symbols.TryGetValue(id, out symbol);
 }

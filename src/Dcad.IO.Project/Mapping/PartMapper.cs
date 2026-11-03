@@ -36,7 +36,16 @@ internal static class PartMapper
             Id = s.Id,
             Graphics = Map.List(s.Graphics, Map.Primitive),
             Pins = Map.List(s.PinAnchors, a => new SymbolPinDto { Port = a.Pin.Port, Pin = a.Pin.Pin, Position = Map.Point(a.Position), Outward = a.Outward }),
+            Anchors = SymbolMapper.Anchors(s.Anchors),
             Partial = Map.Flag(s.IsPartial),
+        }),
+        SymbolMaps = Map.List(p.SymbolMaps, m => new SymbolMapDto
+        {
+            Role = m.Role,
+            Symbol = m.Symbol,
+            Pins = Map.List(
+                m.PinMap.OrderBy(e => e.Key, StringComparer.Ordinal),
+                e => new SymbolMapPinDto { SymbolPin = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
         }),
         Provenance = p.Provenance is { } v ? new ProvenanceDto { Source = v.Source, File = v.File, ImportedAt = v.ImportedAt, License = v.License } : null,
         Completeness = p.Completeness,
@@ -132,7 +141,16 @@ internal static class PartMapper
             Id = s.Id,
             Graphics = Map.List(s.Graphics, Map.Primitive),
             PinAnchors = Map.List(s.Pins, a => new SymbolPinAnchor(new LocalPinRef(a.Port, a.Pin), Map.Point(a.Position), a.Outward)),
+            Anchors = SymbolMapper.Anchors(s.Anchors),
             IsPartial = s.Partial ?? false,
+        }),
+        SymbolMaps = Map.List(p.SymbolMaps, m => new SymbolMap
+        {
+            Role = m.Role,
+            Symbol = m.Symbol,
+            PinMap = Map.Dictionary(
+                (m.Pins ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.SymbolPin, new LocalPinRef(e.Port, e.Pin))),
+                "symbol pin"),
         }),
         Provenance = p.Provenance is { } v ? new Provenance(v.Source) { File = v.File, ImportedAt = v.ImportedAt, License = v.License } : null,
         Completeness = p.Completeness,

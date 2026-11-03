@@ -233,3 +233,6 @@ reports, never throws; `ICommandContribution.IsTransparent` commands (NEXTPAGE /
 Canvas view (U3.1): `Rendering.DrawingStyle` is the one style table (light, dark; print always light); `RenderOptions` carries it with the
 grid step and level-of-detail thresholds (`Print` has none); `DrawingFonts` is the embedded Inter (OFL, the one font exception, docs/08). The ZOOM
 options P/E/S/W/1/I/O run beside a waiting command; a page's view reaches the settings through `IDocumentKind.ViewStateOf` / `RestoreViewState`.
+Symbols (U3.2, ADR 0018): `PartCategory` is an open value over a string. A `LibrarySymbol` (`symbols/<namespace>/<id>.json`) knows nothing about parts; `Part.SymbolMaps` map its
+pins to part pins, and `SymbolResolver.Find` turns a role into a `SymbolDef`, so draw a role through it, not `Part.FindSymbol`. Used symbols are embedded with their parts (`ProjectDocument.LocalSymbols`).
+Before the first release the format changes in place at version 1, with no migrator (CR-04).

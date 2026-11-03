@@ -15,5 +15,6 @@ public enum ProjectFileKind
     Sheet,
     Harness,
     Part,
+    Symbol,
     Extension,
 }

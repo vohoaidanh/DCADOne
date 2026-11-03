@@ -44,7 +44,8 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | `Attributes` | map string→string | | Category-specific (rated current, voltage, power…) |
 | `Ports` | list PortDef | | Physical interfaces of the device |
 | `InternalLinks` | list InternalLink | | Electrical paths inside the part |
-| `Symbols` | list SymbolDef | | Optional; auto-generated if empty |
+| `Symbols` | list SymbolDef | | The part's own drawings; a role here wins over `SymbolMaps`. Auto-generated if a role has neither |
+| `SymbolMaps` | list {Role, Symbol, PinMap} | | Roles drawn by shared library symbols, with symbol pin → part pin (ADR 0018) |
 | `Provenance` | {source, file?, importedAt?, license?} | | |
 | `Completeness` | enum `Stub, Partial, Complete, Verified` | | Computed by a validator, stored as hint |
 | `Revision` | int | ✓ | +1 on every saved change (used for update detection, ADR 0012) |
@@ -99,24 +100,32 @@ Wire size is always stored as `CsaMm2`; AWG is a display option via a conversion
 | `Id` | string | `main`, `coil`, `contact` |
 | `Graphics` | list Primitive | Line, Polyline, Arc, Circle, Rect, Text (mm, symbol-local coords) |
 | `PinAnchors` | list {LocalPinRef, Point, Direction} | Where wires attach, outward direction |
+| `Anchors` | list {Name, Point, HAlign} | Where the texts that go with the symbol are placed (`label.tag`, `label.description`, `label.part`, `xref`, `contacts`) |
 | `IsPartial` | bool | Shows only some pins (multi-symbol devices) |
 
 **Auto-generated symbol** (`ISymbolGenerator`): rectangle titled with tag/description, pins
 listed on left/right in port order, 5 mm pin pitch (configurable). Used whenever a part has
 no SymbolDef or the user asks for a pin subset.
 
+### LibrarySymbol (ADR 0018)
+A drawing shared by many parts; it knows nothing about them. `Id` (`SymbolRef`, `namespace/id`), `Description`,
+`Graphics`, `Pins` ({Id, Position, Outward}), `Anchors`, `Revision`, `SourceLibrary`. `SymbolResolver` turns a part's
+`SymbolMaps` entry and its library symbol into a `SymbolDef`.
+
 ## 3. Project
 
 ### ProjectDocument (root)
 `Meta {Name, Description, Author, CreatedAt, FormatVersion}`, `Settings`, `Locations`, `ColorTable`,
 `Devices`, `Wires`, `Cables`, `Networks`, `Sheets`, `SheetTemplates`, `Harnesses`, `Topologies`, `Options`, `Configurations`,
-`Revisions`, `LocalParts` (custom parts + embedded copies of library parts, ADR 0012), `ExtFiles`
+`Revisions`, `LocalParts` (custom parts + embedded copies of library parts, ADR 0012), `LocalSymbols` (embedded
+copies of the library symbols those parts use, ADR 0018), `ExtFiles`
 (plugin-owned collections stored under `ext/`, ADR 0013: path `pluginId/name.json` → JSON).
 
 Part embedding (ADR 0012): after every successful command, each part the document references
 (device part, connector housing, cavity terminal/seal, wire type, cable part, node part, protection
 part) that is neither local nor built in is copied from the command's part catalog into `LocalParts`
-(`UsedParts.Embed`). Existing local copies are never replaced; updates from a library are explicit.
+(`UsedParts.Embed`), and every library symbol a local part maps to into `LocalSymbols`. Existing local copies are
+never replaced; updates from a library are explicit.
 
 ### ProjectSettings
 | Field | Default |

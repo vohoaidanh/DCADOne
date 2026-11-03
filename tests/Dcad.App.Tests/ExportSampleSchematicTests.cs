@@ -40,7 +40,7 @@ public sealed class ExportSampleSchematicTests
         Directory.CreateDirectory(outputDir);
 
         var libraryStore = LibraryStore.Load([libraryPath]);
-        var catalog = new InMemoryPartCatalog(libraryStore.Parts);
+        var catalog = new InMemoryPartCatalog(libraryStore.Parts, libraryStore.Symbols);
         var loaded = ProjectStorage.Load(samplePath);
         var doc = loaded.Document;
 
