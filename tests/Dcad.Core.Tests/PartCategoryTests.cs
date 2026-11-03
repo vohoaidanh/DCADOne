@@ -9,6 +9,16 @@ namespace Dcad.Core.Tests;
 /// <summary>CORE-B5: part categories are an open value; plugins add namespaced ones.</summary>
 public sealed class PartCategoryTests
 {
+    [Fact]
+    public void IsDevice_IsFalseOnlyForWhatIsNeverADeviceOnItsOwn()
+    {
+        PartCategory[] parts = [PartCategory.ConnectorHousing, PartCategory.Terminal, PartCategory.Seal, PartCategory.WireType, PartCategory.Cable];
+
+        Assert.All(parts, c => Assert.False(c.IsDevice));
+        Assert.All(PartCategory.BuiltIn.Except(parts), c => Assert.True(c.IsDevice));
+        Assert.True(PartCategory.Parse("dcad.panel/din-rail").IsDevice);
+    }
+
     [Theory]
     [InlineData("relay")]
     [InlineData("connectorHousing")]

@@ -14,6 +14,7 @@ using Dcad.Canvas.Avalonia;
 using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
+using Dcad.Modules.Schematic.Navigation;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
@@ -29,6 +30,18 @@ public sealed partial class SheetView : UserControl
     {
         InitializeComponent();
         Canvas.CadPointerPressed += OnPressed;
+        DragDrop.SetAllowDrop(Canvas, true);
+        Canvas.AddHandler(DragDrop.DragOverEvent, (_, e) =>
+        {
+            var (device, part) = PlacementDrag.Read(e.DataTransfer.TryGetText());
+            e.DragEffects = Editor?.DragOver(device, part, DragPoint(e)) == true ? DragDropEffects.Copy : DragDropEffects.None;
+        });
+        Canvas.AddHandler(DragDrop.DragLeaveEvent, (_, _) => Editor?.DragLeft());
+        Canvas.AddHandler(DragDrop.DropEvent, (_, e) =>
+        {
+            var (device, part) = PlacementDrag.Read(e.DataTransfer.TryGetText());
+            Editor?.Drop(device, part, DragPoint(e));
+        });
         Canvas.SpaceTapped += (_, _) => Editor?.PlacementRotate();
         Canvas.ToolKey = key => key switch
         {
@@ -147,6 +160,12 @@ public sealed partial class SheetView : UserControl
         _tooltipDelay.Stop();
         ToolTip.SetIsOpen(Canvas, false);
         ToolTip.SetTip(Canvas, null);
+    }
+
+    private Point2 DragPoint(DragEventArgs e)
+    {
+        var at = e.GetPosition(Canvas);
+        return Canvas.Viewport.ScreenToWorld(new Point2(at.X, at.Y));
     }
 
     private void FollowEditor()

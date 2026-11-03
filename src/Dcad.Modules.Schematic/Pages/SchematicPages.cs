@@ -8,6 +8,7 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Navigation;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
@@ -181,6 +182,15 @@ public sealed class SchematicPages
 
         Open(sheet.Id);
     }
+
+    /// <summary>SR-INS-04: the Parts tab, with its search box ready for typing.</summary>
+    public void ShowLibrary()
+    {
+        _host.ShowNavigationTab(PartsTab.TabId);
+        LibraryRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    public event EventHandler? LibraryRequested;
 
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>
     public void PlaceDevice(DeviceId deviceId)

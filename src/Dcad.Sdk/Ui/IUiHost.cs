@@ -77,6 +77,12 @@ public interface IUiHost
     /// and the task completes as if it was cancelled - it never throws into the caller.</summary>
     Task ShowDialogAsync(object dialog);
 
+    /// <summary>Shows a tab of the left column by id, opening the column if it is closed.</summary>
+    void ShowNavigationTab(string tabId);
+
+    /// <summary>The New device dialog, with <paramref name="part"/> already chosen when given (DL-02).</summary>
+    void NewDevice(PartId? part);
+
     /// <summary>Opens (or activates) a registered view; <paramref name="key"/> picks the item of a per-item view (e.g. a sheet id).</summary>
     void OpenView(string viewId, string? key = null);
 

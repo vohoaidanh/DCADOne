@@ -115,6 +115,26 @@ public static class SchematicStrings
 
     public static string ContextResetTexts => Get(nameof(ContextResetTexts));
 
+    public static string PartsTabTitle => Get(nameof(PartsTabTitle));
+
+    public static string PartsSearch => Get(nameof(PartsSearch));
+
+    public static string PartsCompatibleOnly => Get(nameof(PartsCompatibleOnly));
+
+    public static string PartCategoryAll => Get(nameof(PartCategoryAll));
+
+    public static string PlacementDragFailed => Get(nameof(PlacementDragFailed));
+
+    public static string DroppedItemUnknown => Get(nameof(DroppedItemUnknown));
+
+    /// <summary>Display name of a part category (its value for one without a translation, such as a plugin's).</summary>
+    public static string PartCategoryName(Dcad.Core.Library.PartCategory category)
+    {
+        var value = category.Value;
+        var key = value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..];
+        return Resources.GetString("PartCategory" + key, CultureInfo.CurrentUICulture) ?? value;
+    }
+
     public static string PlacedDeviceGone => Get(nameof(PlacedDeviceGone));
 
     public static string ContextNewDevice => Get(nameof(ContextNewDevice));

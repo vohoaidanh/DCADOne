@@ -157,14 +157,14 @@ public sealed class MainWindowViewModelTests
     {
         var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
         viewModel.IsProjectPaneVisible = false;
-        var parts = viewModel.NavTabs.Single(t => t.Id == "parts");
+        var design = viewModel.NavTabs.Single(t => t.Id == "design");
 
         viewModel.SelectNavTabAtCommand.Execute("3"); // Ctrl+3
 
-        Assert.Same(parts, viewModel.SelectedNavTab);
+        Assert.Same(design, viewModel.SelectedNavTab);
         Assert.Single(viewModel.NavTabs, t => t.IsSelected);
         Assert.True(viewModel.IsProjectPaneVisible);
-        Assert.Equal(["schematic.project", "design", "parts"], viewModel.NavTabs.Select(t => t.Id)); // the module's tab first
+        Assert.Equal(["schematic.project", "schematic.parts", "design"], viewModel.NavTabs.Select(t => t.Id)); // the module's tab first
     }
 
     [Fact]

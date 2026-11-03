@@ -167,6 +167,7 @@ public static class PageCommands
                     host.Report("PLACEAGAIN: place a device first.", MessageSeverity.Warning);
                 }
             }),
+            WithProject("FROMLIBRARY", pages => pages.ShowLibrary()),
             OnPage("RESETTEXTS", [], (host, p) =>
             {
                 if (!p.ResetTextsOfSelection())

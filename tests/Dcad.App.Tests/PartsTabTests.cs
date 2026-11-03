@@ -1,0 +1,248 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Dcad.App.Parts;
+using Dcad.App.Settings;
+using Dcad.App.ViewModels;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Navigation;
+using Dcad.Modules.Schematic.Pages;
+
+namespace Dcad.App.Tests;
+
+/// <summary>SC-NAV-03, SY-18, SY-19, SY-20: placing from the library.</summary>
+public sealed class PartsTabTests
+{
+    private static PartsTabViewModel Tab(MainWindowViewModel vm) => new(vm.Host);
+
+    private static MainWindowViewModel NewViewModel()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
+        var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(library));
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        var vm = new MainWindowViewModel(new AppSettingsStore(path));
+        vm.Session.Store = store;
+        return vm;
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = AppContext.BaseDirectory;
+        while (dir is not null && !File.Exists(Path.Combine(dir, "global.json")))
+        {
+            dir = Path.GetDirectoryName(dir);
+        }
+
+        return dir ?? throw new InvalidOperationException("Could not find repository root.");
+    }
+
+    [AvaloniaFact]
+    public void TheTab_ListsDeviceParts_WithoutHousingsOrDynamicParts()
+    {
+        var tab = Tab(NewViewModel());
+
+        Assert.Contains(tab.Parts, p => p.Id == PartId.Parse("generic/micro-relay-5pin"));
+        Assert.Contains(tab.Parts, p => p.Id == PartId.Parse("dcad/generic-2pin"));
+        Assert.DoesNotContain(tab.Parts, p => p.Part.Category == PartCategory.ConnectorHousing);
+        Assert.DoesNotContain(tab.Parts, p => p.Part.Ports.Any(x => x.IsDynamic));
+    }
+
+    [AvaloniaFact]
+    public void Search_MatchesEveryTerm_AndTheCategoryNarrows()
+    {
+        var tab = Tab(NewViewModel());
+
+        tab.SearchText = "micro relay";
+        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), Assert.Single(tab.Parts).Id);
+
+        tab.SearchText = string.Empty;
+        tab.SelectedCategory = tab.Categories.Single(c => c.Value == PartCategory.Lamp);
+        Assert.All(tab.Parts, p => Assert.Equal(PartCategory.Lamp, p.Part.Category));
+    }
+
+    [AvaloniaFact]
+    public void TheCategoryFilter_StartsWithAll()
+    {
+        var tab = Tab(NewViewModel());
+
+        Assert.Null(tab.Categories[0].Value);
+        Assert.Same(tab.Categories[0], tab.SelectedCategory);
+    }
+
+    [AvaloniaFact]
+    public void EveryRow_HasAPreview()
+    {
+        Assert.All(Tab(NewViewModel()).Parts, p => Assert.NotNull(p.Preview));
+    }
+
+    [AvaloniaFact]
+    public void EachClick_MakesADeviceWithTheNextTag_OneUndoStepEach_UntilEsc()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        var lamp = PartId.Parse("generic/lamp-h7-12v-55w");
+
+        editor.UsePlacePart(lamp);
+        editor.PointerMove(new Point2(50, 50));
+        editor.PointerDown(new Point2(50, 50));
+        editor.PointerUp(new Point2(50, 50));
+        editor.PointerDown(new Point2(100, 50));
+        editor.PointerUp(new Point2(100, 50));
+
+        Assert.Equal(["E1", "E2"], store.Current.Devices.Values.Select(d => d.Tag).Order());
+        Assert.Equal("PLACEDEVICE", editor.ActiveToolName);
+
+        editor.Cancel();
+        Assert.Equal("SELECT", editor.ActiveToolName);
+
+        store.Undo();
+        Assert.Single(store.Current.Devices);
+        store.Undo();
+        Assert.Empty(store.Current.Devices);
+    }
+
+    [AvaloniaFact]
+    public void DroppingAPart_PlacesItWhereItLands_AndStaysInHand()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+
+        editor.Drop(null, PartId.Parse("generic/lamp-h7-12v-55w"), new Point2(50, 50));
+
+        var symbol = vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Single();
+        Assert.Equal(new Point2(50, 50), symbol.Position);
+        Assert.Equal("PLACEDEVICE", editor.ActiveToolName);
+    }
+
+    [AvaloniaFact]
+    public void DroppingADevice_PlacesIt_AndTheToolEnds()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        editor.Drop(null, PartId.Parse("generic/lamp-h7-12v-55w"), new Point2(50, 50));
+        editor.Cancel();
+        var device = vm.Session.Store!.Current.Devices.Keys.Single();
+
+        editor.Drop(device, null, new Point2(100, 50));
+
+        Assert.Equal(2, vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Count());
+        Assert.Equal("SELECT", editor.ActiveToolName);
+    }
+
+    [AvaloniaFact]
+    public void DroppingWhatTheProjectLacks_DoesNotClickWithTheRunningTool_AndSaysSo()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var messages = new List<EditorMessage>();
+        editor.Message += (_, m) => messages.Add(m);
+        var before = vm.Session.Store!.Current;
+        editor.UseWire();
+
+        editor.Drop(null, PartId.Parse("nosuch/part"), new Point2(50, 50));
+        editor.Drop(DeviceId.New(), null, new Point2(50, 50));
+
+        Assert.Same(before, vm.Session.Store!.Current);
+        Assert.Equal("WIRE", editor.ActiveToolName);
+        Assert.Equal(2, messages.Count);
+    }
+
+    [AvaloniaFact]
+    public void DraggingOverThePage_ShowsThePreview_AndLeavingPutsItAway()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var before = vm.Session.Store!.Current;
+        var lamp = PartId.Parse("generic/lamp-h7-12v-55w");
+
+        Assert.True(editor.DragOver(null, lamp, new Point2(50, 50)));
+        Assert.NotNull(editor.State.Ghost);
+        Assert.True(editor.DragOver(null, lamp, new Point2(60, 50)));
+        Assert.Equal(new Point2(60, 50), editor.State.Ghost!.Position);
+        Assert.False(editor.DragOver(null, PartId.Parse("nosuch/part"), new Point2(60, 50)));
+
+        Assert.True(editor.DragOver(null, lamp, new Point2(60, 50)));
+        editor.DragLeft();
+
+        Assert.Null(editor.State.Ghost);
+        Assert.Equal("SELECT", editor.ActiveToolName);
+        Assert.Same(before, vm.Session.Store!.Current);
+    }
+
+    [AvaloniaFact]
+    public void PlaceAgain_FollowsADeviceMadeFromAPart()
+    {
+        var vm = NewViewModel();
+        var pages = SchematicPages.For(vm.Host);
+
+        pages.Active!.Drop(null, PartId.Parse("generic/lamp-h7-12v-55w"), new Point2(50, 50));
+
+        Assert.Equal(vm.Session.Store!.Current.Devices.Keys.Single(), pages.LastPlacedDevice);
+    }
+
+    [AvaloniaFact]
+    public void TheSelectedPart_SurvivesAReload()
+    {
+        var vm = NewViewModel();
+        var tab = Tab(vm);
+        var lamp = PartId.Parse("generic/lamp-h7-12v-55w");
+        tab.SelectedPart = tab.Parts.Single(p => p.Id == lamp);
+
+        SchematicPages.For(vm.Host).Active!.Drop(null, lamp, new Point2(50, 50)); // embeds the part: the rows are rebuilt
+
+        Assert.Equal(lamp, tab.SelectedPart?.Id);
+    }
+
+    [AvaloniaFact]
+    public void FromLibrary_FocusesTheSearchBox_AfterTheCommandBoxLetGo()
+    {
+        var vm = NewViewModel();
+        var pages = SchematicPages.For(vm.Host);
+        var view = new PartsTabView(pages) { DataContext = Tab(vm) };
+        var commandBox = new TextBox();
+        var window = new Window { Content = new StackPanel { Children = { commandBox, view } } };
+        window.Show();
+
+        pages.ShowLibrary();
+        commandBox.Focus(); // a typed command closes its box after running
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(view.FindControl<TextBox>("SearchBox")!.IsFocused);
+    }
+
+    [AvaloniaFact]
+    public void ARow_IsTheOneTheEventHit_NotTheSelection()
+    {
+        var tab = Tab(NewViewModel());
+        tab.SelectedPart = tab.Parts[0];
+        var onARow = new Border { DataContext = tab.Parts[1] };
+        var onTheScrollbar = new Border { DataContext = tab };
+
+        Assert.Same(tab.Parts[1], PlacementDrag.RowAt<PartItem>(new RoutedEventArgs { Source = onARow }));
+        Assert.Null(PlacementDrag.RowAt<PartItem>(new RoutedEventArgs { Source = onTheScrollbar }));
+    }
+
+    [Fact]
+    public void PlacementDrag_ReadsOnlyItsOwnText()
+    {
+        var id = DeviceId.New();
+
+        Assert.Equal((null, null), PlacementDrag.Read(null));
+        Assert.Equal((null, null), PlacementDrag.Read("hello"));
+        Assert.Equal((null, null), PlacementDrag.Read("dcad-device:nope"));
+        Assert.Equal((null, null), PlacementDrag.Read("dcad-part:NOT A PART"));
+        Assert.Equal(id, PlacementDrag.Read($"dcad-device:{id.Value}").Device);
+        Assert.Equal(PartId.Parse("a/b"), PlacementDrag.Read("dcad-part:a/b").Part);
+    }
+}

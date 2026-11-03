@@ -21,15 +21,6 @@ namespace Dcad.App.ViewModels;
 /// </summary>
 public sealed partial class PartPickerViewModel : ObservableObject
 {
-    private static readonly HashSet<PartCategory> NonDeviceCategories =
-    [
-        PartCategory.ConnectorHousing,
-        PartCategory.Terminal,
-        PartCategory.Seal,
-        PartCategory.WireType,
-        PartCategory.Cable,
-    ];
-
     private readonly List<PartChoice> _all = [];
 
     [ObservableProperty]
@@ -64,12 +55,6 @@ public sealed partial class PartPickerViewModel : ObservableObject
 
     public ObservableCollection<PartChoice> Results { get; } = [];
 
-    public static bool IsDevicePart(Part part)
-    {
-        ArgumentNullException.ThrowIfNull(part);
-        return !NonDeviceCategories.Contains(part.Category);
-    }
-
     /// <summary>Clears the filters and selects <paramref name="id"/>; false if no offered part has that id.</summary>
     public bool Select(PartId id)
     {
@@ -87,7 +72,7 @@ public sealed partial class PartPickerViewModel : ObservableObject
     {
         foreach (var part in parts.OrderBy(p => p.Id))
         {
-            if (IsDevicePart(part) && seen.Add(part.Id))
+            if (part.Category.IsDevice && seen.Add(part.Id))
             {
                 _all.Add(new PartChoice(part, source(part)));
             }

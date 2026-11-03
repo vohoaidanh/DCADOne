@@ -269,8 +269,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
                 .Select(NavigationTab),
             new PanelTabViewModel("design", Strings.NavTabDesign, "account_tree",
                 new PlaceholderViewModel(Strings.NavTabDesign, Strings.PlaceholderLater.Replace("{0}", "U3.9", StringComparison.Ordinal))),
-            new PanelTabViewModel("parts", Strings.NavTabParts, "local_library",
-                new PlaceholderViewModel(Strings.NavTabParts, Strings.PlaceholderLater.Replace("{0}", "U3.2", StringComparison.Ordinal))),
             .. Plugins.Panels.Where(p => p.Placement != Dcad.Sdk.Ui.PanelPlacement.Bottom).Select(PluginTab),
         ];
         SelectedNavTab = NavTabs[0];
@@ -431,6 +429,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private void ShowDrcTab() => Output.ShowForUser(OutputViewModel.DrcTabId);
 
     void IShellViews.ShowCursorStatus(string? text) => CursorStatus = text;
+
+    void IShellViews.ShowNavigationTab(string tabId)
+    {
+        if (NavTabs.FirstOrDefault(t => t.Id == tabId) is { } tab)
+        {
+            SelectNavTab(tab);
+        }
+    }
+
+    void IShellViews.NewDevice(PartId? part) => _ = ShowNewDeviceAsync(part);
 
     void IShellViews.ShowSnapStatus(string? text) => SnapStatus = text;
 
@@ -1439,14 +1447,22 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>NEWDEVICE (M5-T6): the menu item and the ND command line alias both land here.</summary>
     [RelayCommand(CanExecute = nameof(HasOpenProject))]
-    private async Task NewDeviceAsync()
+    private Task NewDeviceAsync() => ShowNewDeviceAsync(null);
+
+    private async Task ShowNewDeviceAsync(PartId? part)
     {
         if (Session.Store is not { } store)
         {
             return;
         }
 
-        await _newDeviceDialogs.ShowAsync(new NewDeviceViewModel(store, Session.Library.Parts));
+        var dialog = new NewDeviceViewModel(store, Session.Library.Parts);
+        if (part is { } id)
+        {
+            dialog.Picker.Select(id);
+        }
+
+        await _newDeviceDialogs.ShowAsync(dialog);
     }
 
     partial void OnThemeChanged(AppTheme value)

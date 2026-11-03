@@ -63,6 +63,9 @@ public readonly record struct PartCategory : IComparable<PartCategory>
 
     public string Value => _value ?? string.Empty;
 
+    /// <summary>False for what is never a device on its own: housings, terminals, seals, wire types, cables.</summary>
+    public bool IsDevice => this != ConnectorHousing && this != Terminal && this != Seal && this != WireType && this != Cable;
+
     public static PartCategory Parse(string text) =>
         TryParse(text, out var category)
             ? category

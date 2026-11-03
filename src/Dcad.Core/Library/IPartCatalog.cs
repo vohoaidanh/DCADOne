@@ -9,6 +9,9 @@ namespace Dcad.Core.Library;
 /// <summary>Looks up library parts and symbols by id.</summary>
 public interface IPartCatalog
 {
+    /// <summary>All parts the catalog offers (the Parts tab lists them).</summary>
+    IEnumerable<Part> Parts { get; }
+
     bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part);
 
     bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol);

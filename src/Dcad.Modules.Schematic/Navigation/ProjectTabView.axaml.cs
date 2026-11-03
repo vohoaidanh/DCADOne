@@ -12,8 +12,9 @@ public sealed partial class ProjectTabView : UserControl
     public ProjectTabView()
     {
         InitializeComponent();
-        SheetList.DoubleTapped += (_, _) => Tree?.OpenSheetCommand.Execute(SheetList.SelectedItem as SheetItem);
-        DeviceList.DoubleTapped += (_, _) => Tree?.PlaceDeviceCommand.Execute(DeviceList.SelectedItem as DeviceItem);
+        SheetList.DoubleTapped += (_, e) => Tree?.OpenSheetCommand.Execute(PlacementDrag.RowAt<SheetItem>(e));
+        DeviceList.DoubleTapped += (_, e) => Tree?.PlaceDeviceCommand.Execute(PlacementDrag.RowAt<DeviceItem>(e));
+        PlacementDrag.Attach<DeviceItem>(DeviceList, d => PlacementDrag.TextOf(d.Id), m => Tree?.ReportProblem(m));
     }
 
     private ProjectTabViewModel? Tree => DataContext as ProjectTabViewModel;

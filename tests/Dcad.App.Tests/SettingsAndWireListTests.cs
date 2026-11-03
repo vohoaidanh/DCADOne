@@ -143,6 +143,14 @@ public sealed class SettingsAndWireListTests
 
         public DrawingModes DrawingModes => default;
 
+        public void ShowNavigationTab(string tabId)
+        {
+        }
+
+        public void NewDevice(PartId? part)
+        {
+        }
+
         public void CloseView(string viewId, string? key = null)
         {
         }

@@ -94,6 +94,9 @@ public sealed partial class ProjectTabViewModel : ObservableObject
 
     public ObservableCollection<DeviceItem> Devices { get; } = [];
 
+    /// <summary>Something the tab's view could not do, for the messages panel.</summary>
+    public void ReportProblem(string message) => _host.Report(message, MessageSeverity.Warning);
+
     [RelayCommand]
     private void OpenSheet(SheetItem? sheet)
     {

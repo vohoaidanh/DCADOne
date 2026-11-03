@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nav="using:Dcad.Modules.Schematic.Navigation"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Navigation.PartsTabView"
+             x:DataType="nav:PartsTabViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="4" RowSpacing="4">
+    <TextBox Grid.Row="0" x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:SchematicStrings.PartsSearch}" />
+    <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+    <CheckBox Grid.Row="2" IsChecked="{Binding CompatibleOnly}" Content="{x:Static loc:SchematicStrings.PartsCompatibleOnly}" />
+    <ListBox Grid.Row="3" Background="Transparent" x:Name="PartList" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="nav:PartItem">
+          <StackPanel>
+            <ToolTip.Tip>
+              <nav:SymbolPreview Symbol="{Binding Preview}" Width="240" Height="180" />
+            </ToolTip.Tip>
+            <TextBlock Text="{Binding Mpn}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Description}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</UserControl>

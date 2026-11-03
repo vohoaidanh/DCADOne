@@ -19,6 +19,7 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
@@ -58,7 +59,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Viewport? _pageFit;
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
-    private (ProjectDocument Document, DeviceId Device, string? Role, SymbolDef? Drawing)? _ghostDrawing;
+    private (ProjectDocument Document, PartId Part, int DynamicPins, string? Role, SymbolDef? Drawing)? _ghostDrawing;
+    private (DeviceId? Device, PartId? Part)? _dragged;
+    private DeviceId _deviceFromPart;
     private bool _isShown = true;
     private bool _sceneStale;
 
@@ -164,6 +167,101 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         PlacementStarted?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// SY-19, SY-20: each click makes a new device of the part with the next free tag and places it, one undo step per
+    /// click, until Esc. The tag can be changed afterwards; nothing is written before a click. False when no part has the id:
+    /// the running tool stays.
+    /// </summary>
+    public bool UsePlacePart(PartId partId)
+    {
+        var document = _store.Current;
+        var parts = _store.Context.Parts;
+        if (!PartResolver.TryResolve(document, parts, partId, out var part))
+        {
+            return false;
+        }
+
+        var roles = SymbolResolver.Roles(document, parts, part);
+        UseTool(
+            new PlaceSymbolTool(default, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
+            {
+                Variants = roles,
+                Drawing = role => DrawingOf(partId, 0, role),
+                Placing = (sheet, symbol) =>
+                {
+                    var tag = DeviceTagSuggester.Suggest(part.Category, _store.Current.Devices.Values.Select(d => d.Tag));
+                    var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = partId };
+                    _deviceFromPart = device.Id;
+                    return new Transaction($"Place {tag}", [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
+                },
+            },
+            "PLACEDEVICE",
+            singleShot: false);
+        PlacementStarted?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>SY-18, SY-19: a device or part dragged over the page: its placement preview follows; false = not something this project can place.</summary>
+    public bool DragOver(DeviceId? device, PartId? part, Point2 worldPoint)
+    {
+        if (_dragged != (device, part) || _activeTool is not PlaceSymbolTool)
+        {
+            _dragged = StartPlacing(device, part) ? (device, part) : null;
+        }
+
+        if (_dragged is null)
+        {
+            return false;
+        }
+
+        PointerMove(worldPoint);
+        return true;
+    }
+
+    /// <summary>The drag went off the page without dropping: nothing is in hand any more.</summary>
+    public void DragLeft()
+    {
+        if (_dragged is not null)
+        {
+            _dragged = null;
+            UseSelect();
+        }
+    }
+
+    /// <summary>SY-18, SY-19: a device or part dropped on the page is placed where it lands; a part then stays in hand.</summary>
+    public void Drop(DeviceId? device, PartId? part, Point2 worldPoint)
+    {
+        if (!DragOver(device, part, worldPoint))
+        {
+            if (device is not null || part is not null)
+            {
+                Message?.Invoke(this, new EditorMessage(SchematicStrings.DroppedItemUnknown, MessageSeverity.Warning));
+            }
+
+            return;
+        }
+
+        _dragged = null;
+        PointerDown(worldPoint);
+        PointerUp(worldPoint);
+    }
+
+    private bool StartPlacing(DeviceId? device, PartId? part)
+    {
+        if (device is { } deviceId)
+        {
+            if (!_store.Current.Devices.ContainsKey(deviceId))
+            {
+                return false;
+            }
+
+            UsePlaceDevice(deviceId);
+            return true;
+        }
+
+        return part is { } partId && UsePlacePart(partId);
+    }
+
     /// <summary>A symbol is now in hand: its keys (Space, R, M, Tab) belong to this page, wherever the tool was started from.</summary>
     public event EventHandler? PlacementStarted;
 
@@ -189,26 +287,29 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>What the role draws in the document as it is now, kept while nothing changes: the tool asks on every pointer move.</summary>
-    private SymbolDef? DrawingOf(DeviceId deviceId, string? role)
+    private SymbolDef? DrawingOf(PartId partId, int dynamicPins, string? role)
     {
         var document = _store.Current;
-        if (_ghostDrawing is { } known && ReferenceEquals(known.Document, document) && known.Device == deviceId && known.Role == role)
+        if (_ghostDrawing is { } known && ReferenceEquals(known.Document, document) && known.Part == partId && known.DynamicPins == dynamicPins && known.Role == role)
         {
             return known.Drawing;
         }
 
         var parts = _store.Context.Parts;
         SymbolDef? drawing = null;
-        if (document.Devices.TryGetValue(deviceId, out var device) && PartResolver.TryResolve(document, parts, device.PartId, out var part))
+        if (PartResolver.TryResolve(document, parts, partId, out var part))
         {
             drawing = role is null
-                ? new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part, device.DynamicPinCount)])
+                ? new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part, dynamicPins)])
                 : SymbolResolver.Find(document, parts, part, role);
         }
 
-        _ghostDrawing = (document, deviceId, role, drawing);
+        _ghostDrawing = (document, partId, dynamicPins, role, drawing);
         return drawing;
     }
+
+    private SymbolDef? DrawingOf(DeviceId deviceId, string? role) =>
+        _store.Current.Devices.TryGetValue(deviceId, out var device) ? DrawingOf(device.PartId, device.DynamicPinCount, role) : null;
 
     /// <summary>The symbol in hand goes until the pointer next moves over the page; a key meanwhile turns it unseen.</summary>
     public void HideGhost() => (_activeTool as PlaceSymbolTool)?.Cancel(SceneFreeContext());
@@ -882,7 +983,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         if (allSucceeded && _activeTool is PlaceSymbolTool placed)
         {
-            DevicePlaced?.Invoke(this, placed.DeviceId);
+            DevicePlaced?.Invoke(this, placed.Placing is null ? placed.DeviceId : _deviceFromPart);
         }
 
         if (allSucceeded && _singleShot)
