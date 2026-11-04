@@ -1473,6 +1473,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [RelayCommand(CanExecute = nameof(HasOpenProject))]
     private Task NewDeviceAsync() => ShowNewDeviceAsync(null);
 
+    // Its task can be discarded (IShellViews.NewDevice), so what goes wrong is said here: nobody else would see it.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a dialog, reported on the Output line.")]
     private async Task ShowNewDeviceAsync(PartId? part)
     {
         if (Session.Store is not { } store)
@@ -1480,13 +1482,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             return;
         }
 
-        var dialog = new NewDeviceViewModel(store, Session.Library.Parts);
-        if (part is { } id)
+        try
         {
-            dialog.Picker.Select(id);
-        }
+            var dialog = new NewDeviceViewModel(store, Session.Library.Parts);
+            if (part is { } id)
+            {
+                dialog.Picker.Select(id);
+            }
 
-        await _newDeviceDialogs.ShowAsync(dialog);
+            await _newDeviceDialogs.ShowAsync(dialog);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            CommandLine.ReportFromApp($"NEWDEVICE: {ex.Message}", MessageSeverity.Error);
+        }
     }
 
     partial void OnThemeChanged(AppTheme value)

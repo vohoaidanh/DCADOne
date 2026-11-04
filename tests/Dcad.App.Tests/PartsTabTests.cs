@@ -223,6 +223,34 @@ public sealed class PartsTabTests
     }
 
     [AvaloniaFact]
+    public void AViewOffScreen_IsNotHeldByThePages()
+    {
+        var vm = NewViewModel();
+        var pages = SchematicPages.For(vm.Host);
+        var view = new PartsTabView(pages) { DataContext = Tab(vm) };
+        var window = new Window { Content = view };
+        static int Listeners(SchematicPages p) =>
+            (typeof(SchematicPages).GetField(nameof(SchematicPages.LibraryRequested), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .GetValue(p) as Delegate)?.GetInvocationList().Length ?? 0;
+        var before = Listeners(pages);
+
+        window.Show();
+        Assert.Equal(before + 1, Listeners(pages));
+
+        window.Content = null;
+        Assert.Equal(before, Listeners(pages));
+        window.Close();
+    }
+
+    [Fact]
+    public void APreviewWithNoRoom_HasNoScale()
+    {
+        Assert.Null(SymbolPreview.FitScale(new Avalonia.Size(10, 100), 10, 10)); // inside its 8 px padding
+        Assert.Null(SymbolPreview.FitScale(new Avalonia.Size(100, 16), 10, 10));
+        Assert.Equal(4, SymbolPreview.FitScale(new Avalonia.Size(56, 96), 10, 10));
+    }
+
+    [AvaloniaFact]
     public void ARow_IsTheOneTheEventHit_NotTheSelection()
     {
         var tab = Tab(NewViewModel());

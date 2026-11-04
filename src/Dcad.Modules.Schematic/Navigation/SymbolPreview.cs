@@ -46,15 +46,24 @@ public sealed class SymbolPreview : Control
         var maxX = points.Max(p => p.X);
         var minY = points.Min(p => p.Y);
         var maxY = points.Max(p => p.Y);
-        var scale = Math.Min(
-            (Bounds.Width - (2 * Padding)) / Math.Max(maxX - minX, 1),
-            (Bounds.Height - (2 * Padding)) / Math.Max(maxY - minY, 1));
+        if (FitScale(Bounds.Size, maxX - minX, maxY - minY) is not { } scale)
+        {
+            return;
+        }
+
         Point Place(Point p) => new(Padding + ((p.X - minX) * scale), Padding + ((maxY - p.Y) * scale));
         var pen = new Pen(TextElement.GetForeground(this) ?? Brushes.Black, 1.5);
         foreach (var (from, to) in lines)
         {
             context.DrawLine(pen, Place(from), Place(to));
         }
+    }
+
+    /// <summary>How much a drawing of this span is scaled to fit inside the padding; null when the control has no room for it.</summary>
+    public static double? FitScale(Size size, double spanX, double spanY)
+    {
+        var (width, height) = (size.Width - (2 * Padding), size.Height - (2 * Padding));
+        return width > 0 && height > 0 ? Math.Min(width / Math.Max(spanX, 1), height / Math.Max(spanY, 1)) : null;
     }
 
     private static IEnumerable<(Point From, Point To)> Segments(Primitive primitive) => primitive switch

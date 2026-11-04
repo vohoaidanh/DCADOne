@@ -279,6 +279,23 @@ public sealed class MainWindowViewModelTests
         Assert.Single(newDeviceDialogs.Shown);
     }
 
+    private sealed class BrokenNewDeviceDialogService : INewDeviceDialogService
+    {
+        public Task ShowAsync(NewDeviceViewModel viewModel) => throw new InvalidOperationException("no window");
+    }
+
+    [Fact]
+    public async Task NewDevice_ADialogThatFails_IsReported_NotLost()
+    {
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, new BrokenNewDeviceDialogService());
+        await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
+
+        await viewModel.NewDeviceCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.CommandLine.Log.Lines[^1].IsError);
+    }
+
     [Fact]
     public async Task NewDeviceAlias_OnTheCommandLine_OpensTheSameDialog()
     {
