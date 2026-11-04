@@ -107,6 +107,15 @@
             "items": {
               "$ref": "common.schema.json#/definitions/point"
             }
+          },
+          "routing": {
+            "enum": [
+              "auto",
+              "manual"
+            ]
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
           }
         }
       }
@@ -133,6 +142,9 @@
           },
           "wire": {
             "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
           }
         }
       }

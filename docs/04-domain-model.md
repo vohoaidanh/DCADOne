@@ -202,8 +202,9 @@ never replaced; updates from a library are explicit.
 `{Id, DeviceId, SymbolId? (null = auto), PinSubset? (list LocalPinRef), Position, Rotation (0/90/180/270), Mirrored}`
 
 ### WireGraphic
-`{Id, WireId, StartAnchor, EndAnchor, Vertices (list Point)}` where an anchor is either
-`PinAnchor {SymbolInstanceId, LocalPinRef}` or `OffSheet {Position, Direction}`.
+`{Id, WireId, StartAnchor, EndAnchor, Routing (Auto | Manual), Vertices (list Point), Ext}` where an anchor is either
+`PinAnchor {SymbolInstanceId, LocalPinRef}` or `OffSheet {Position, Direction}`. An Auto drawing stores no vertices: its
+path is computed when it is drawn (ADR 0017).
 A wire whose pins are on two sheets has one WireGraphic per sheet, each ending in an `OffSheet`
 anchor; cross-reference text is generated, not stored.
 

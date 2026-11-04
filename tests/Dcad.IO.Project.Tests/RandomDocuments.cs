@@ -189,7 +189,9 @@ internal sealed class RandomDocuments(int seed)
             WireId = new WireId(Id()),
             Start = Anchor(),
             End = Anchor(),
+            Routing = WireRouting.Manual, // with or without vertices: both must come back
             Vertices = List(3, Point),
+            Ext = Ext(),
         }), g => g.Id),
         Labels = ValueDictionary.FromValues(Many(2, () => new SignalLabel
         {
@@ -197,6 +199,7 @@ internal sealed class RandomDocuments(int seed)
             SignalName = Text(),
             Position = Point(),
             AttachedWireId = MaybeId(g => new WireId(g)),
+            Ext = Ext(),
         }), l => l.Id),
         Texts = ValueDictionary.FromValues(Many(2, () => new TextNote { Id = new TextNoteId(Id()), Text = Text(), Position = Point(), HeightMm = Bool() ? 2.5 : Number() }), t => t.Id),
         Ext = Ext(),

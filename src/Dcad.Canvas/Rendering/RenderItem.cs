@@ -103,6 +103,9 @@ public sealed record PinMarkerRenderItem : RenderItem
 
     public required Point2 Position { get; init; }
 
+    /// <summary>The way a wire leaves this pin, on the page.</summary>
+    public Direction Direction { get; init; }
+
     /// <summary>A wire ends on this pin anywhere in the project; only a free pin draws a marker (SY-03).</summary>
     public bool Connected { get; init; }
 }

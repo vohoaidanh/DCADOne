@@ -71,7 +71,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
                 return;
             }
 
-            RouteTo(_vertices, LastPoint, end.Position);
+            CloseProfile(end.Position);
             Finish(context, new PinGraphicAnchor(end.Symbol, end.Pin), end.DevicePin);
             return;
         }
@@ -110,7 +110,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             return null;
         }
 
-        RouteTo(_vertices, LastPoint, position);
+        CloseProfile(position);
         var pending = new PendingOffSheetWire(context.SheetId, _startPin!.Value, _startAnchor, ValueList.From(_vertices), new OffSheetAnchor(position, direction));
         Cancel(context);
         return pending;
@@ -125,7 +125,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             return;
         }
 
-        RouteTo(_vertices, LastPoint, position);
+        CloseProfile(position);
         Finish(context, new OffSheetAnchor(position, direction), otherEnd);
     }
 
@@ -153,6 +153,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
                 WireId = wire.Id,
                 Start = startAnchor,
                 End = endAnchor,
+                Routing = vertices.Count > 0 ? WireRouting.Manual : WireRouting.Auto,
                 Vertices = vertices,
             }),
         ]));
@@ -175,6 +176,15 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         }
 
         return preview;
+    }
+
+    /// <summary>Via points make a Manual profile, which needs its last corner; with none the wire is Auto and the router draws it (WR-03).</summary>
+    private void CloseProfile(Point2 end)
+    {
+        if (_vertices.Count > 0)
+        {
+            RouteTo(_vertices, LastPoint, end);
+        }
     }
 
     /// <summary>Appends the corner needed to reach <paramref name="to"/> from <paramref name="from"/> with horizontal and vertical legs only.</summary>

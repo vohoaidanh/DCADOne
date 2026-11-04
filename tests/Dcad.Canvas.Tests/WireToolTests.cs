@@ -84,6 +84,42 @@ public sealed class WireToolTests
         // (50,30) clicked vertex -> (100,30) corner -> (100,0) end pin.
         var (_, addGraphic) = Unpack(context);
         Assert.Equal([new Point2(50, 0), new Point2(50, 30), new Point2(100, 30)], addGraphic.Graphic.Vertices);
+        Assert.Equal(WireRouting.Manual, addGraphic.Graphic.Routing);
+    }
+
+    [Fact]
+    public void PinToPin_WithNoViaPoint_IsAuto_ThoughThePinsAreNotAligned()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 40) }));
+        var sheet = doc.Sheets[S(1)];
+        var context = NewContext(doc, sheet, SceneBuilder.Build(sheet, doc, TestParts.Catalog));
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, new Point2(0, 0));
+        tool.PointerDown(context, new Point2(100, 40));
+
+        var graphic = Unpack(context).AddGraphic.Graphic;
+        Assert.Equal(WireRouting.Auto, graphic.Routing);
+        Assert.Empty(graphic.Vertices);
+    }
+
+    [Fact]
+    public void AnOffSheetEnd_WithNoViaPoint_StoresNoVertices()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool(MakeWire, () => Gr(1));
+
+        tool.PointerDown(context, new Point2(0, 0));
+        var pending = tool.BreakOffSheet(context, new Point2(-30, 40), Direction.Left);
+
+        Assert.NotNull(pending);
+        Assert.Empty(pending.Vertices);
     }
 
     [Fact]
@@ -325,7 +361,8 @@ public sealed class WireToolTests
         var transaction = Assert.IsType<Transaction>(Assert.Single(context.Commands));
         var here = Assert.IsType<AddWireGraphic>(transaction.Commands[2]).Graphic;
         Assert.Equal(new OffSheetAnchor(new Point2(150, 40), Direction.Right), here.Start);
-        Assert.Equal([new Point2(100, 40)], here.Vertices);
+        Assert.Equal(WireRouting.Auto, here.Routing);
+        Assert.Empty(here.Vertices);
 
         var onStartSheet = new ContinueOffSheetWireTool(pending with { Sheet = S(1) }, MakeWire, () => Gr(6));
         var startContext = NewContext(doc, sheet, scene);

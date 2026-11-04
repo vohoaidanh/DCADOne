@@ -33,6 +33,7 @@ public sealed class LabelAndTextToolTests
                 WireId = W(1),
                 Start = new PinGraphicAnchor(Sym(1), new("X1", "1")),
                 End = new PinGraphicAnchor(Sym(2), new("X1", "1")),
+                Routing = WireRouting.Manual,
             }));
         var sheet = doc.Sheets[S(1)];
         return new ToolContext

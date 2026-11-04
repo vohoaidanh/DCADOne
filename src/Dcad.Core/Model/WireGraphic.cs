@@ -17,5 +17,10 @@ public sealed record WireGraphic
 
     public required GraphicAnchor End { get; init; }
 
+    public WireRouting Routing { get; init; }
+
+    /// <summary>The path between the two ends of a <see cref="WireRouting.Manual"/> drawing; empty when <see cref="WireRouting.Auto"/>.</summary>
     public ValueList<Point2> Vertices { get; init; } = [];
+
+    public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }

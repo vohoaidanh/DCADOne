@@ -39,9 +39,9 @@ overlapping), property tests (orthogonal, deterministic, stubs respected), bench
 **Behaviour.** A wire drawing is either **Auto** (no stored vertices; the path is WR-02's result, computed when
 the scene is built) or **Manual** (stored vertices = the user's profile). New wires are Auto. Dragging a
 segment (WR-10) turns it Manual. *Reset routing* (Ctrl+K) turns it back to Auto.
-**Ref.** Q (reset conductors, Ctrl+K). **Layer.** Canvas + Core. **Core.** **ADR** (`WireGraphic.Routing`;
-migration: existing graphics → Manual so nothing changes visually).
-**Tests.** Migration test, IO round-trip, scene builder uses the router for Auto.
+**Ref.** Q (reset conductors, Ctrl+K). **Layer.** Canvas + Core. **Core.** ADR 0017 (`WireGraphic.Routing`; no migration,
+CR-04: `vertices` in a file mean Manual, none mean Auto).
+**Tests.** IO round-trip, scene builder uses the router for Auto.
 
 ### WR-04 Manual profile preservation
 **Behaviour.** When an end of a Manual wire moves, the profile keeps its shape: the first/last segments

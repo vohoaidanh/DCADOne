@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Canvas.Routing;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
@@ -30,7 +31,7 @@ public static class SceneBuilder
         var generator = symbolGenerator ?? DefaultGenerator;
 
         var items = new List<RenderItem>();
-        var pinWorldPositions = new Dictionary<(SymbolInstanceId Symbol, LocalPinRef Pin), Point2>();
+        var pinWorldPositions = new Dictionary<(SymbolInstanceId Symbol, LocalPinRef Pin), (Point2 Position, Direction Leaving)>();
         var symbols = new SymbolLookup(document, catalog);
         var connected = ConnectedPins(document);
 
@@ -229,7 +230,7 @@ public static class SceneBuilder
         ISymbolGenerator generator,
         HashSet<PinRef> connected,
         List<RenderItem> items,
-        Dictionary<(SymbolInstanceId, LocalPinRef), Point2> pinWorldPositions)
+        Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions)
     {
         if (!document.Devices.TryGetValue(symbol.DeviceId, out var device)
             || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
@@ -260,13 +261,15 @@ public static class SceneBuilder
         foreach (var anchor in symbolDef.PinAnchors)
         {
             var world = Transform(anchor.Position, symbol);
-            pinWorldPositions[(symbol.Id, anchor.Pin)] = world;
+            var leaving = Transform(anchor.Outward, symbol);
+            pinWorldPositions[(symbol.Id, anchor.Pin)] = (world, leaving);
             items.Add(new PinMarkerRenderItem
             {
                 Owner = EntityRef.Of(symbol.Id),
                 Bounds = PointBounds(world),
                 Pin = anchor.Pin,
                 Position = world,
+                Direction = leaving,
                 Connected = connected.Contains(new PinRef(symbol.DeviceId, anchor.Pin.Port, anchor.Pin.Pin)),
             });
         }
@@ -357,15 +360,8 @@ public static class SceneBuilder
     private static Point2 PinNumberPosition(SymbolPinAnchor anchor, SymbolInstance symbol, string number)
     {
         const double gap = 0.4;
-        var (localX, localY) = anchor.Outward switch
-        {
-            Direction.Left => (-1.0, 0.0),
-            Direction.Right => (1.0, 0.0),
-            Direction.Up => (0.0, 1.0),
-            _ => (0.0, -1.0),
-        };
         var world = Transform(anchor.Position, symbol);
-        var ahead = Transform(new Point2(anchor.Position.X + localX, anchor.Position.Y + localY), symbol);
+        var ahead = Transform(anchor.Position + WireRouter.Vector(anchor.Outward), symbol);
         var width = TextBounds(Point2.Origin, number, DrawingStyle.PinNumberHeightMm).Width;
         if (Math.Abs(ahead.Y - world.Y) < 1e-6)
         {
@@ -377,18 +373,18 @@ public static class SceneBuilder
 
     private static void BuildWire(
         WireGraphic graphic,
-        Dictionary<(SymbolInstanceId, LocalPinRef), Point2> pinWorldPositions,
+        Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions,
         List<RenderItem> items)
     {
-        if (!TryAnchorPoint(graphic.Start, pinWorldPositions, out var start)
-            || !TryAnchorPoint(graphic.End, pinWorldPositions, out var end))
+        if (!TryAnchorPoint(graphic.Start, pinWorldPositions, out var start, out var leaving)
+            || !TryAnchorPoint(graphic.End, pinWorldPositions, out var end, out var leavingEnd))
         {
             return;
         }
 
-        var points = new List<Point2> { start };
-        points.AddRange(graphic.Vertices);
-        points.Add(end);
+        IReadOnlyList<Point2> points = graphic.Routing == WireRouting.Auto
+            ? WireRouter.Route(start, leaving, end, leavingEnd)
+            : [start, .. graphic.Vertices, end];
 
         items.Add(new WireRenderItem
         {
@@ -423,21 +419,31 @@ public static class SceneBuilder
 
     private static bool TryAnchorPoint(
         GraphicAnchor anchor,
-        Dictionary<(SymbolInstanceId, LocalPinRef), Point2> pinWorldPositions,
-        out Point2 point)
+        Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions,
+        out Point2 point,
+        out Direction leaving)
     {
         switch (anchor)
         {
             case OffSheetAnchor offSheet:
                 point = offSheet.Position;
+                leaving = WireRouter.Opposite(offSheet.Direction); // the arrow points on, away from the wire
                 return true;
             case PinGraphicAnchor pin when pinWorldPositions.TryGetValue((pin.Symbol, pin.Pin), out var world):
-                point = world;
+                (point, leaving) = world;
                 return true;
             default:
                 point = default;
+                leaving = default;
                 return false;
         }
+    }
+
+    private static Direction Transform(Direction local, SymbolInstance symbol)
+    {
+        var v = WireRouter.Vector(local);
+        var turned = (symbol.Mirrored ? new Point2(-v.X, v.Y) : v).Rotate(symbol.Rotation);
+        return WireRouter.Toward(Point2.Origin, turned);
     }
 
     private static Point2 Transform(Point2 local, SymbolInstance symbol)

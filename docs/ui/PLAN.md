@@ -26,7 +26,7 @@ No version has been released, so the format stays `formatVersion: 1` and changes
 | U3.1 | — | — |
 | U3.2 | CORE-B1, B3, B5, D1 (tag format, default symbols); CMD-CHGPART, CMD-SYMVAR | D-34, D-35 |
 | U3.3 | CORE-E1 (EntityRef); CMD-MOVEITEMS | D-31 |
-| U3.4 | CORE-A1 (routing, migration → Manual), A2 (Ext on WireGraphic, SignalLabel); CMD-ROUTING | — |
+| U3.4 | CORE-A1 (routing; no migration, CR-04), A2 (Ext on WireGraphic, SignalLabel); CMD-ROUTING | — |
 | U3.5 | CMD-PASTE | — |
 | U3.6 | CORE-A2 (TextNote), A4, A5, B4, B6; CMD-UPDTEXT, CMD-GRAPHIC, CMD-ASSET | D-38, Q-01 |
 | U3.7 | CORE-A3, A6, A7, A2 (SheetTemplate); CMD-UPDSHEET, CMD-META, CMD-DUPSHEET, CMD-TEMPLATE | D-37, Q-02, Q-03 |

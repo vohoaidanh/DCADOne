@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Canvas.Rendering;
+using Dcad.Canvas.Routing;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
@@ -35,6 +36,59 @@ public sealed class SceneBuilderTests
     }
 
     [Fact]
+    public void AnAutoWire_TakesTheRoutersPath_FromThePinsOnThePage()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 40), Rotation = Rotation.R90 }))
+            .Run(new AddWire(NewWire(1, "1", Pin(1, "X1", "2"), Pin(2, "X1", "1"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(1),
+                WireId = W(1),
+                Start = new PinGraphicAnchor(Sym(1), new("X1", "2")),
+                End = new PinGraphicAnchor(Sym(2), new("X1", "1")),
+            }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var pins = scene.Items.OfType<PinMarkerRenderItem>().ToList();
+        var from = pins.Single(p => p.Owner == EntityRef.Of(Sym(1)) && p.Pin.Pin == "2");
+        var to = pins.Single(p => p.Owner == EntityRef.Of(Sym(2)) && p.Pin.Pin == "1");
+        Assert.Equal(WireRouter.Opposite(Direction.Left), from.Direction);
+        Assert.Equal(Direction.Down, to.Direction); // the left pin, turned 90 degrees counter-clockwise
+        var wire = Assert.Single(scene.Items.OfType<WireRenderItem>());
+        Assert.Equal(WireRouter.Route(from.Position, from.Direction, to.Position, to.Direction), wire.Points);
+    }
+
+    [Fact]
+    public void AnOffSheetEnd_IsReachedAlongItsArrow()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
+            .Run(new AddWire(NewWire(1, "1", Pin(1, "X1", "2"), Pin(2, "X1", "1"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(1),
+                WireId = W(1),
+                Start = new PinGraphicAnchor(Sym(1), new("X1", "2")),
+                End = new OffSheetAnchor(new Point2(100, 40), Direction.Right),
+            }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var wire = Assert.Single(scene.Items.OfType<WireRenderItem>());
+        Assert.Equal(new Point2(100, 40), wire.Points[^1]);
+        Assert.True(wire.Points[^2].X < 100 && wire.Points[^2].Y == 40, "arrives moving right");
+    }
+
+    [Fact]
     public void Build_WireBetweenTwoSymbolPins_EmitsWireRenderItemAtPinPositions()
     {
         var doc = Empty()
@@ -50,6 +104,7 @@ public sealed class SceneBuilderTests
                 WireId = W(1),
                 Start = new PinGraphicAnchor(Sym(1), new("X1", "1")),
                 End = new PinGraphicAnchor(Sym(2), new("X1", "1")),
+                Routing = WireRouting.Manual,
             }));
 
         var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
@@ -109,6 +164,7 @@ public sealed class SceneBuilderTests
                 WireId = W(1),
                 Start = new OffSheetAnchor(new Point2(20, 100), Direction.Left),
                 End = new PinGraphicAnchor(Sym(2), new("X1", "1")),
+                Routing = WireRouting.Manual,
             }));
         var crossReferences = Dcad.Engine.CrossReferences.CrossReferenceBuilder.Build(doc, TestParts.Catalog);
 

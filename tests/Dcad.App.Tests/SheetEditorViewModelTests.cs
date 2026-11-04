@@ -555,6 +555,36 @@ public sealed class SheetEditorViewModelTests
         Assert.Equal(before, s.Store.Current);
     }
 
+    [Fact]
+    public void Splice_BothDrawingsKeepTheRoutingKindAndTheExtensionData()
+    {
+        const string Key = "com.example.note";
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        Place(s.Editor, s.Lamp2, new Point2(150, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerDown(new Point2(100, 120));
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
+        var graphic = Assert.Single(s.Store.Current.Sheets[Sheet1].WireGraphics.Values);
+        s.Store.Execute(new Dcad.Core.Commands.Extensions.SetExtensionData(EntityRef.Of(graphic.Id), Key, "1"));
+        Assert.Equal("1", s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id].Ext[Key]);
+        var points = s.Editor.Scene.Items.OfType<WireRenderItem>().Single().Points;
+        var onLastLeg = new Point2((points[^2].X + points[^1].X) / 2, (points[^2].Y + points[^1].Y) / 2);
+        s.Editor.UseSelect();
+
+        s.Editor.UseSplice();
+        s.Editor.PointerDown(onLastLeg);
+
+        var halves = s.Store.Current.Sheets[Sheet1].WireGraphics.Values.ToList();
+        Assert.Equal(2, halves.Count);
+        Assert.All(halves, half =>
+        {
+            Assert.Equal(WireRouting.Manual, half.Routing);
+            Assert.Equal("1", half.Ext[Key]);
+        });
+    }
+
     [Theory]
     [InlineData(0, -60)]
     [InlineData(0, 60)]
@@ -1184,7 +1214,8 @@ public sealed class SheetEditorViewModelTests
         s.Editor.PointerDown(a);
         s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp2, "1"));
         var points = s.Editor.Scene.Items.OfType<WireRenderItem>().Single().Points;
-        var mid = new Point2((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
+        var longest = Enumerable.Range(0, points.Count - 1).MaxBy(i => Math.Abs(points[i + 1].X - points[i].X) + Math.Abs(points[i + 1].Y - points[i].Y));
+        var mid = new Point2((points[longest].X + points[longest + 1].X) / 2, (points[longest].Y + points[longest + 1].Y) / 2);
         s.Editor.UseSelect();
 
         s.Editor.PointerMove(mid);
@@ -1212,7 +1243,8 @@ public sealed class SheetEditorViewModelTests
         Assert.Null(s.Editor.State.Hover);
         Assert.Null(s.Editor.TooltipAt(inside));
 
-        var onTheWire = new Point2((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
+        var longest = Enumerable.Range(0, points.Count - 1).MaxBy(i => Math.Abs(points[i + 1].X - points[i].X) + Math.Abs(points[i + 1].Y - points[i].Y));
+        var onTheWire = new Point2((points[longest].X + points[longest + 1].X) / 2, (points[longest].Y + points[longest + 1].Y) / 2);
         s.Editor.PointerMove(onTheWire);
         Assert.Equal(EntityKind.Wire, s.Editor.State.Hover?.Kind);
     }

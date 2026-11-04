@@ -163,5 +163,70 @@ public sealed class ExportSampleSchematicTests
 
         Assert.True(new FileInfo(path).Length > 0);
     }
+
+    /// <summary>WR-02: the sheet the owner reviews the routing on: all 16 direction pairs, at four relative positions each, and the same cases as text for routing.md.</summary>
+    [Fact]
+    public void Export_RoutingSheet_To_Png()
+    {
+        var root = FindRepoRoot();
+        var outputDir = OutputDir(root);
+        const double CellWidth = 70;
+        const double CellHeight = 50;
+        Direction[] directions = [Direction.Left, Direction.Right, Direction.Up, Direction.Down];
+        Point2[] places = [new(25, 15), new(-25, 15), new(25, -15), new(-25, -15)];
+        var items = new List<RenderItem>();
+        var table = new System.Text.StringBuilder();
+        var cell = 0;
+        foreach (var leaving in directions)
+        {
+            foreach (var leavingTo in directions)
+            {
+                foreach (var place in places)
+                {
+                    var origin = new Point2(35 + ((cell % 8) * CellWidth), 175 - ((cell / 8) * CellHeight) + 0);
+                    var a = new Point2(origin.X, origin.Y);
+                    var b = a + place;
+                    var path = Dcad.Canvas.Routing.WireRouter.Route(a, leaving, b, leavingTo);
+                    items.Add(new WireRenderItem { Owner = default, Bounds = Rect2.FromCorners(a, b), Points = Dcad.Core.Collections.ValueList.From(path) });
+                    foreach (var end in new[] { a, b })
+                    {
+                        items.Add(new PinMarkerRenderItem { Owner = default, Bounds = new Rect2(end.X, end.Y, end.X, end.Y), Pin = new LocalPinRef("P", "1"), Position = end });
+                    }
+
+                    var label = new Point2(origin.X - 30, origin.Y + 20);
+                    items.Add(new TextRenderItem { Owner = default, Bounds = new Rect2(label.X, label.Y, label.X + 30, label.Y + 2), Position = label, Text = $"{leaving} / {leavingTo}", HeightMm = 2 });
+                    table.Append(System.Globalization.CultureInfo.InvariantCulture, $"{leaving} {leavingTo} {place.X},{place.Y}: {path.Count - 2} bends:");
+                    foreach (var point in path)
+                    {
+                        table.Append(System.Globalization.CultureInfo.InvariantCulture, $" ({point.X - a.X},{point.Y - a.Y})");
+                    }
+
+                    table.AppendLine();
+                    cell++;
+                }
+            }
+        }
+
+        const double Zoom = 3;
+        var rows = (cell + 7) / 8;
+        var width = (int)(8 * CellWidth * Zoom);
+        var height = (int)(rows * CellHeight * Zoom);
+        using var bitmap = new SKBitmap(width, height);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            var center = new Point2(8 * CellWidth / 2, 200 - (rows * CellHeight / 2));
+            Renderer.DrawBase(canvas, new Viewport(center, Zoom, width, height), new Scene(items));
+        }
+
+        using (var stream = File.Create(Path.Combine(outputDir, "routing-sheet.png")))
+        using (var data = bitmap.Encode(SKEncodedImageFormat.Png, 90))
+        {
+            data.SaveTo(stream);
+        }
+
+        File.WriteAllText(Path.Combine(outputDir, "routing-cases.txt"), table.ToString());
+        Assert.True(new FileInfo(Path.Combine(outputDir, "routing-sheet.png")).Length > 0);
+    }
 }
 

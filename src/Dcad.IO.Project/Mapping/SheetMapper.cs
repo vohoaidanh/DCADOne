@@ -39,6 +39,8 @@ internal static class SheetMapper
             Start = Anchor(g.Start),
             End = Anchor(g.End),
             Vertices = Map.List(g.Vertices, Map.Point),
+            Routing = g.Routing == WireRouting.Manual && g.Vertices.Count == 0 ? WireRouting.Manual : null,
+            Ext = Map.Ext(g.Ext),
         }),
         Labels = Map.List(s.Labels.Values, l => new LabelDto
         {
@@ -46,6 +48,7 @@ internal static class SheetMapper
             Signal = l.SignalName,
             Position = Map.Point(l.Position),
             Wire = l.AttachedWireId?.Value,
+            Ext = Map.Ext(l.Ext),
         }),
         Texts = Map.List(s.Texts.Values, t => new TextDto
         {
@@ -86,6 +89,8 @@ internal static class SheetMapper
                 Start = Anchor(g.Start),
                 End = Anchor(g.End),
                 Vertices = Map.List(g.Vertices, Map.Point),
+                Routing = g.Routing ?? (g.Vertices is { Count: > 0 } ? WireRouting.Manual : WireRouting.Auto),
+                Ext = Map.Ext(g.Ext),
             }),
             g => g.Id,
             "wire graphic id"),
@@ -96,6 +101,7 @@ internal static class SheetMapper
                 SignalName = l.Signal,
                 Position = Map.Point(l.Position),
                 AttachedWireId = l.Wire is { } w ? new WireId(w) : null,
+                Ext = Map.Ext(l.Ext),
             }),
             l => l.Id,
             "label id"),

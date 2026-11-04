@@ -58,6 +58,16 @@ public sealed record SetExtensionData(EntityRef Target, string Key, string? Json
                 {
                     Sheets = document.Sheets.SetItem(s.Id, s with { Symbols = s.Symbols.Update(new SymbolInstanceId(Target.Id), y => y with { Ext = Apply(y.Ext) }) }),
                 }),
+            EntityKind.Label when document.Sheets.Values.FirstOrDefault(s => s.Labels.ContainsKey(new SignalLabelId(Target.Id))) is { } s =>
+                CommandResult.Success(document with
+                {
+                    Sheets = document.Sheets.SetItem(s.Id, s with { Labels = s.Labels.Update(new SignalLabelId(Target.Id), l => l with { Ext = Apply(l.Ext) }) }),
+                }),
+            EntityKind.WireGraphic when document.Sheets.Values.FirstOrDefault(s => s.WireGraphics.ContainsKey(new WireGraphicId(Target.Id))) is { } s =>
+                CommandResult.Success(document with
+                {
+                    Sheets = document.Sheets.SetItem(s.Id, s with { WireGraphics = s.WireGraphics.Update(new WireGraphicId(Target.Id), g => g with { Ext = Apply(g.Ext) }) }),
+                }),
             _ => CommandResult.Failure("ENTITY_NOT_FOUND", $"{Target} does not exist.", Target.ToString()),
         };
     }

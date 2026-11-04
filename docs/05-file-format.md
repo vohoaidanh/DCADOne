@@ -149,7 +149,9 @@ terminal and seal.
 ```
 
 Sheet files contain symbol instances, wire graphics (vertices only; endpoints come from anchors),
-labels and texts, each sorted by id:
+labels and texts, each sorted by id. A wire graphic with `vertices` keeps that manual path; one without them is routed
+automatically when it is drawn (WR-03), so a path that can be computed is never stored. `routing` is written only for
+the one case vertices cannot say: `"manual"` with no vertices, a straight wire the user reshaped.
 ```json
 {
   "id": "0192f7c4-0004-7000-8000-000000000004",

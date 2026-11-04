@@ -53,7 +53,6 @@ public sealed class ContinueOffSheetWireTool(
 
         var arrow = _arrow ?? new Point2(pin.Position.X - DefaultArrowOffsetMm, pin.Position.Y);
         var direction = arrow.X <= pin.Position.X ? Direction.Left : Direction.Right;
-        var corner = arrow.Y == pin.Position.Y ? null : (Point2?)new Point2(pin.Position.X, arrow.Y);
         var wire = wireFactory(pending.StartPin, pin.DevicePin);
         context.Commands.Add(new Transaction($"Add wire {wire.Number}",
         [
@@ -64,6 +63,7 @@ public sealed class ContinueOffSheetWireTool(
                 WireId = wire.Id,
                 Start = pending.StartAnchor,
                 End = pending.Break,
+                Routing = pending.Vertices.Count > 0 ? WireRouting.Manual : WireRouting.Auto,
                 Vertices = pending.Vertices,
             }),
             new AddWireGraphic(context.SheetId, new WireGraphic
@@ -72,7 +72,6 @@ public sealed class ContinueOffSheetWireTool(
                 WireId = wire.Id,
                 Start = new OffSheetAnchor(arrow, direction),
                 End = new PinGraphicAnchor(pin.Symbol, pin.Pin),
-                Vertices = corner is { } c ? [c] : [],
             }),
         ]));
         IsComplete = true;

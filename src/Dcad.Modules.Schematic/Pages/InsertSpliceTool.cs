@@ -19,7 +19,7 @@ namespace Dcad.Modules.Schematic.Pages;
 /// <summary>
 /// SPLICE (SP, docs/07-ui-ux.md section 4): click a drawn wire A-B to insert a splice device there and split
 /// the wire into A-SP.1 and SP.2-B, its drawing split at the click, as one <see cref="Transaction"/>. Both
-/// halves keep the original wire's properties (CSA, color, signal...); the first keeps its number, the second
+/// halves keep the original wire's properties (CSA, color, signal...) and both drawings its routing kind and Ext; the first keeps its number, the second
 /// gets the next free one; labels attached to it move to the first half. Only a wire drawn exactly once, on
 /// this sheet, and not a cable core, is spliced for now - anything else is reported, not guessed.
 /// </summary>
@@ -106,7 +106,9 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
             WireId = startIsA ? first.Id : second.Id,
             Start = graphic.Start,
             End = startIsA ? pin1 : pin2,
+            Routing = graphic.Routing,
             Vertices = ValueList.From(graphic.Vertices.Take(segment)),
+            Ext = graphic.Ext,
         };
         var after = new WireGraphic
         {
@@ -114,7 +116,9 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
             WireId = startIsA ? second.Id : first.Id,
             Start = startIsA ? pin2 : pin1,
             End = graphic.End,
+            Routing = graphic.Routing,
             Vertices = ValueList.From(graphic.Vertices.Skip(segment)),
+            Ext = graphic.Ext,
         };
 
         var rotation = startIsA ? Along(drawn[segment], drawn[segment + 1]) : Along(drawn[segment + 1], drawn[segment]);

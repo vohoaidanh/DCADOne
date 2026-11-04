@@ -4,6 +4,7 @@
 
 using System.Text.Json.Serialization;
 using Dcad.Core;
+using Dcad.Core.Model;
 
 namespace Dcad.IO.Project.Dto;
 
@@ -62,6 +63,11 @@ internal sealed class WireGraphicDto
     public required AnchorDto End { get; set; }
 
     public List<PointDto>? Vertices { get; set; }
+
+    /// <summary>Written only when vertices do not already say it: with vertices a drawing is manual, without them auto.</summary>
+    public WireRouting? Routing { get; set; }
+
+    public ExtDto? Ext { get; set; }
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
@@ -94,6 +100,8 @@ internal sealed class LabelDto
     public required PointDto Position { get; set; }
 
     public Guid? Wire { get; set; }
+
+    public ExtDto? Ext { get; set; }
 }
 
 internal sealed class TextDto

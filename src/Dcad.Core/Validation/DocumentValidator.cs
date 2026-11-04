@@ -685,6 +685,11 @@ public static class DocumentValidator
                 return;
             }
 
+            if (graphic.Routing == WireRouting.Auto && graphic.Vertices.Count > 0)
+            {
+                Add("GRAPHIC_AUTO_HAS_VERTICES", "An automatically routed wire drawing stores no vertices.", subject);
+            }
+
             if (graphic.Start is OffSheetAnchor && graphic.End is OffSheetAnchor)
             {
                 Add("GRAPHIC_BOTH_OFF_SHEET", "A wire drawing needs at least one pin anchor.", subject);

@@ -7,6 +7,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Electrical;
 using Dcad.Core.Commands.Extensions;
+using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Core.Validation;
@@ -49,6 +50,18 @@ public sealed class ExtensionCommandsTests
         Assert.Equal("null", doc.Harnesses[H(1)].Ext[Key]);
         Assert.Equal("null", doc.Sheets[S(1)].Ext[Key]);
         Assert.Equal("null", doc.Networks[Net(1)].Ext[Key]);
+    }
+
+    [Fact]
+    public void SetExtensionData_OnAWireDrawingAndALabel_FindsTheirSheet()
+    {
+        var doc = Build().Run(new AddLabel(S(1), new SignalLabel { Id = Lbl(1), SignalName = "S" }));
+
+        doc = doc.Run(new SetExtensionData(EntityRef.Of(Gr(1)), Key, "null")).Run(new SetExtensionData(EntityRef.Of(Lbl(1)), Key, "null"));
+
+        Assert.Equal("null", doc.Sheets[S(1)].WireGraphics[Gr(1)].Ext[Key]);
+        Assert.Equal("null", doc.Sheets[S(1)].Labels[Lbl(1)].Ext[Key]);
+        doc.Fails(new SetExtensionData(EntityRef.Of(Lbl(9)), Key, "null"), "ENTITY_NOT_FOUND");
     }
 
     [Fact]

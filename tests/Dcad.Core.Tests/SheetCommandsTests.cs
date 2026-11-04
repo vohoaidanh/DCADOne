@@ -84,6 +84,7 @@ public sealed class SheetCommandsTests
             WireId = W(1),
             Start = new PinGraphicAnchor(Sym(1), new LocalPinRef("P", "87")),
             End = new OffSheetAnchor(new Point2(5, 5), Direction.Right),
+            Routing = WireRouting.Manual,
             Vertices = [new Point2(1, 2)],
         };
         var start = Build()
@@ -178,7 +179,7 @@ public sealed class SheetCommandsTests
     [Fact]
     public void AddWireGraphic_AllowsOffSheetEnd()
     {
-        var doc = Build().Run(new AddWireGraphic(S(1), Graphic(2, At(1, "P", "87"), Off()) with { Vertices = [new(100, 50)] }));
+        var doc = Build().Run(new AddWireGraphic(S(1), Graphic(2, At(1, "P", "87"), Off()) with { Routing = WireRouting.Manual, Vertices = [new(100, 50)] }));
 
         Assert.Equal(2, doc.Sheets[S(1)].WireGraphics.Count);
         AssertValid(doc);
@@ -212,12 +213,39 @@ public sealed class SheetCommandsTests
     }
 
     [Fact]
+    public void AnAutoDrawing_StoresNoVertices()
+    {
+        var doc = Build();
+        var graphic = doc.Sheets[S(1)].WireGraphics[Gr(1)];
+
+        doc.Fails(new UpdateWireGraphic(S(1), graphic with { Routing = WireRouting.Auto, Vertices = [new(100, 50)] }), "GRAPHIC_AUTO_HAS_VERTICES");
+    }
+
+    [Fact]
+    public void SetWireRouting_ManualTakesAProfile_AutoDropsIt()
+    {
+        var doc = Build().Run(new SetWireRouting(S(1), [Gr(1)], WireRouting.Manual, [new Point2(100, 50)]));
+        Assert.Equal(WireRouting.Manual, doc.Sheets[S(1)].WireGraphics[Gr(1)].Routing);
+        Assert.Equal(new Point2(100, 50), Assert.Single(doc.Sheets[S(1)].WireGraphics[Gr(1)].Vertices));
+
+        var kept = doc.Run(new SetWireRouting(S(1), [Gr(1)], WireRouting.Manual));
+        Assert.Single(kept.Sheets[S(1)].WireGraphics[Gr(1)].Vertices);
+
+        doc = doc.Run(new SetWireRouting(S(1), [Gr(1)], WireRouting.Auto));
+        Assert.Equal(WireRouting.Auto, doc.Sheets[S(1)].WireGraphics[Gr(1)].Routing);
+        Assert.Empty(doc.Sheets[S(1)].WireGraphics[Gr(1)].Vertices);
+
+        doc.Fails(new SetWireRouting(S(9), [Gr(1)], WireRouting.Auto), "SHEET_NOT_FOUND");
+        doc.Fails(new SetWireRouting(S(1), [Gr(9)], WireRouting.Auto), "GRAPHIC_NOT_FOUND");
+    }
+
+    [Fact]
     public void UpdateAndRemoveWireGraphic()
     {
         var doc = Build();
         var graphic = doc.Sheets[S(1)].WireGraphics[Gr(1)];
 
-        doc = doc.Run(new UpdateWireGraphic(S(1), graphic with { Vertices = [new(100, 50)] }));
+        doc = doc.Run(new UpdateWireGraphic(S(1), graphic with { Routing = WireRouting.Manual, Vertices = [new(100, 50)] }));
         Assert.Single(doc.Sheets[S(1)].WireGraphics[Gr(1)].Vertices);
         doc.Fails(new UpdateWireGraphic(S(1), graphic with { Id = Gr(9) }), "GRAPHIC_NOT_FOUND");
 
