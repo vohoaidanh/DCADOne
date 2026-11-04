@@ -947,7 +947,7 @@ public sealed class SheetEditorViewModelTests
         var s = NewSetup();
         Place(s.Editor, s.Lamp1, new Point2(50, 100));
         s.Editor.UseSelect();
-        s.Editor.PointerDown(new Point2(50, 100));
+        s.Editor.PointerDown(new Point2(57.5, 100));
         s.Editor.PointerMove(new Point2(80, 120));
         Assert.NotNull(s.Editor.State.Moving);
         var before = s.Store.Current;

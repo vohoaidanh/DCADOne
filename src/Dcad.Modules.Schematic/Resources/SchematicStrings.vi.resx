@@ -97,4 +97,20 @@
   <data name="ContextMirror" xml:space="preserve"><value>Lật</value></data>
   <data name="ContextProperties" xml:space="preserve"><value>Thuộc tính</value></data>
   <data name="ContextDelete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="ToolOptionCsa" xml:space="preserve"><value>Tiết diện</value></data>
+  <data name="ToolOptionColour" xml:space="preserve"><value>Màu</value></data>
+  <data name="ToolOptionNumber" xml:space="preserve"><value>Số dây</value></data>
+  <data name="ToolOptionAuto" xml:space="preserve"><value>tự động</value></data>
+  <data name="ToolOptionNone" xml:space="preserve"><value>(không)</value></data>
+  <data name="ToolOptionWireType" xml:space="preserve"><value>Loại dây</value></data>
+  <data name="ToolOptionFirstBend" xml:space="preserve"><value>Gập đầu tiên</value></data>
+  <data name="ToolOptionHorizontal" xml:space="preserve"><value>ngang</value></data>
+  <data name="ToolOptionVertical" xml:space="preserve"><value>dọc</value></data>
+  <data name="ToolOptionSecondWire" xml:space="preserve"><value>Dây thứ hai trên chân</value></data>
+  <data name="ToolOptionAsk" xml:space="preserve"><value>hỏi</value></data>
+  <data name="ToolOptionAllow" xml:space="preserve"><value>cho phép</value></data>
+  <data name="ToolOptionSplice" xml:space="preserve"><value>nối rẽ</value></data>
+  <data name="ToolOptionContinuous" xml:space="preserve"><value>Vẽ liên tục</value></data>
+  <data name="ToolOptionWireKeys" xml:space="preserve"><value>Space: đổi chiều gập đầu. Backspace: bỏ điểm qua. O: đầu sang trang. L: chọn chân từ danh sách. Esc: huỷ dây, rồi thoát công cụ.</value></data>
+  <data name="WireInsertSplice" xml:space="preserve"><value>Chèn mối nối vào dây này? [Y] có / [N] không &lt;Y&gt;:</value></data>
 </root>

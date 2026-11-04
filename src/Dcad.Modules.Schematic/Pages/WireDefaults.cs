@@ -21,6 +21,10 @@ public sealed class WireDefaults
     private double _lastCsaMm2 = 0.5;
     private string _lastColor = "BK";
     private string? _nextNumber;
+    private PartId? _lastWireType;
+    private SecondWireMode _secondWire;
+    private bool _continuous = true;
+    private bool _horizontalFirst = true;
 
     public event EventHandler? Changed;
 
@@ -44,6 +48,34 @@ public sealed class WireDefaults
         set => Set(ref _nextNumber, string.IsNullOrWhiteSpace(value) ? null : value.Trim());
     }
 
+    /// <summary>The wire type part of new wires; null for none.</summary>
+    public PartId? LastWireType
+    {
+        get => _lastWireType;
+        set => Set(ref _lastWireType, value);
+    }
+
+    /// <summary>What to do when a new wire lands on a pin that has one (SC-TOOL-01).</summary>
+    public SecondWireMode SecondWire
+    {
+        get => _secondWire;
+        set => Set(ref _secondWire, value);
+    }
+
+    /// <summary>The wire tool stays for the next wire (WR-06); false, it ends with this one.</summary>
+    public bool Continuous
+    {
+        get => _continuous;
+        set => Set(ref _continuous, value);
+    }
+
+    /// <summary>A step between via points turns after its horizontal leg; false, after its vertical one (SC-TOOL-01).</summary>
+    public bool HorizontalFirst
+    {
+        get => _horizontalFirst;
+        set => Set(ref _horizontalFirst, value);
+    }
+
     public Wire Create(ProjectDocument document, IPartCatalog catalog, PinRef a, PinRef b)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -63,6 +95,7 @@ public sealed class WireDefaults
             B = b,
             CsaMm2 = recommended,
             Color = LastColor,
+            WireTypePartId = LastWireType,
         };
     }
 
@@ -110,4 +143,12 @@ public sealed class WireDefaults
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
+}
+
+/// <summary>A new wire on a pin that already has one (SC-TOOL-01).</summary>
+public enum SecondWireMode
+{
+    Ask,
+    Allow,
+    Splice,
 }

@@ -8,7 +8,7 @@ using Dcad.Core;
 namespace Dcad.Canvas.Tools;
 
 /// <summary>A symbol pin found under the pointer: the drawn pin and the device pin it stands for.</summary>
-public readonly record struct PinHit(SymbolInstanceId Symbol, LocalPinRef Pin, Point2 Position, PinRef DevicePin);
+public readonly record struct PinHit(SymbolInstanceId Symbol, LocalPinRef Pin, Point2 Position, PinRef DevicePin, Direction Leaving = default, bool Connected = false);
 
 /// <summary>
 /// The pin a click picks: the nearest pin marker within a tolerance in screen pixels - the same rule as
@@ -49,7 +49,7 @@ public static class PinHitTest
                 continue;
             }
 
-            nearest = new PinHit(symbolId, pin.Pin, pin.Position, new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin));
+            nearest = new PinHit(symbolId, pin.Pin, pin.Position, new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin), pin.Direction, pin.Connected);
             nearestDistanceSq = distanceSq;
         }
 

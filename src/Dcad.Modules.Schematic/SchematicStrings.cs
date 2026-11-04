@@ -121,6 +121,38 @@ public static class SchematicStrings
 
     public static string ToolOptionVariant => Get(nameof(ToolOptionVariant));
 
+    public static string ToolOptionCsa => Get(nameof(ToolOptionCsa));
+
+    public static string ToolOptionColour => Get(nameof(ToolOptionColour));
+
+    public static string ToolOptionNumber => Get(nameof(ToolOptionNumber));
+
+    public static string ToolOptionAuto => Get(nameof(ToolOptionAuto));
+
+    public static string ToolOptionNone => Get(nameof(ToolOptionNone));
+
+    public static string ToolOptionWireType => Get(nameof(ToolOptionWireType));
+
+    public static string ToolOptionFirstBend => Get(nameof(ToolOptionFirstBend));
+
+    public static string ToolOptionHorizontal => Get(nameof(ToolOptionHorizontal));
+
+    public static string ToolOptionVertical => Get(nameof(ToolOptionVertical));
+
+    public static string ToolOptionSecondWire => Get(nameof(ToolOptionSecondWire));
+
+    public static string ToolOptionAsk => Get(nameof(ToolOptionAsk));
+
+    public static string ToolOptionAllow => Get(nameof(ToolOptionAllow));
+
+    public static string ToolOptionSplice => Get(nameof(ToolOptionSplice));
+
+    public static string ToolOptionContinuous => Get(nameof(ToolOptionContinuous));
+
+    public static string ToolOptionWireKeys => Get(nameof(ToolOptionWireKeys));
+
+    public static string WireInsertSplice => Get(nameof(WireInsertSplice));
+
     public static string ToolOptionRotation => Get(nameof(ToolOptionRotation));
 
     public static string ToolOptionRepeat => Get(nameof(ToolOptionRepeat));

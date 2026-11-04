@@ -41,6 +41,8 @@ public sealed class SelectTool : ITool
     private Point2 _grabbed;
     private Point2 _delta;
 
+    private WireTool? _wire;
+
     private enum Gesture
     {
         None,
@@ -48,7 +50,11 @@ public sealed class SelectTool : ITool
         Text,
         Box,
         Move,
+        Wire,
     }
+
+    /// <summary>Makes the tool a drag from a free pin draws with (WR-07); null: such a drag moves the symbol.</summary>
+    public Func<WireTool>? NewWireTool { get; init; }
 
     /// <summary>ORTHO (F8): a drag is constrained to its dominant axis, as with Shift held (SE-05).</summary>
     public bool Ortho { get; set; }
@@ -58,6 +64,9 @@ public sealed class SelectTool : ITool
 
     /// <summary>How far a release would move the selection; null when it is not being dragged.</summary>
     public Point2? MoveDelta => _gesture == Gesture.Move ? _delta : null;
+
+    /// <summary>The press became a wire from a free pin (WR-07).</summary>
+    public bool IsDrawingWire => _gesture == Gesture.Wire;
 
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
@@ -85,6 +94,9 @@ public sealed class SelectTool : ITool
                 break;
             case Gesture.Move:
                 ShowMove(context, worldPoint);
+                break;
+            case Gesture.Wire:
+                _wire!.PointerMove(context, worldPoint);
                 break;
         }
     }
@@ -124,6 +136,9 @@ public sealed class SelectTool : ITool
                 }
 
                 break;
+            case Gesture.Wire when PinHitTest.Nearest(context, worldPoint) is not null:
+                _wire!.PointerDown(context, worldPoint); // on another pin it ends; on its own pin it stays, and Cancel below drops it
+                break;
         }
 
         Cancel(context);
@@ -136,6 +151,13 @@ public sealed class SelectTool : ITool
         _hit = null;
         _draggedText = null;
         _moving = FrozenSet<EntityRef>.Empty;
+        if (_wire is not null)
+        {
+            _wire.Cancel(context);
+            _wire = null;
+            context.State.EmphasizeFreePins = false;
+        }
+
         context.State.ToolPreview = null;
         context.State.Moving = null;
     }
@@ -143,9 +165,20 @@ public sealed class SelectTool : ITool
     private bool HasTravelled(ToolContext context, Point2 point) =>
         Math.Max(Math.Abs(point.X - _start.X), Math.Abs(point.Y - _start.Y)) * context.State.Viewport.Zoom >= DragThresholdPixels;
 
-    /// <summary>The press became a drag: of the selection when an item that can take it along was grabbed, else a selection box.</summary>
+    /// <summary>The press became a drag: a new wire from a free pin, the selection when an item that can take it along was grabbed, else a selection box.</summary>
     private void Begin(ToolContext context, Point2 point)
     {
+        // The press is on the pin's symbol too: paper or another item beside a pin stays a window or a move.
+        if (NewWireTool is { } newWire && PinHitTest.Nearest(context, _start) is { Connected: false } pin && _hit?.Owner == EntityRef.Of(pin.Symbol))
+        {
+            _wire = newWire();
+            _wire.PointerDown(context, _start);
+            _wire.PointerMove(context, point);
+            context.State.EmphasizeFreePins = true;
+            _gesture = Gesture.Wire;
+            return;
+        }
+
         // A symbol's text is picked from beside it, and even when too small to be drawn: a drag from there is a box, unless it began on the symbol itself.
         if (_hit is { } hit && (hit is not SymbolTextRenderItem || IsOnOwnSymbol(context, hit)) && context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
         {

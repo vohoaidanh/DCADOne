@@ -25,7 +25,7 @@ public sealed class SelectAndMoveTests
     private static readonly Point2 Paper = new(50, 80);
 
     /// <summary>Two lamps, one wire between them.</summary>
-    private static Sketch Build()
+    private static Sketch Build(Func<WireTool>? newWire = null)
     {
         var doc = Empty()
             .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
@@ -33,7 +33,7 @@ public sealed class SelectAndMoveTests
             .Run(new AddSheet(NewSheet(1, 1)))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 0) }));
-        return new Sketch(doc, new InteractionState(new Viewport(Point2.Origin, 1, 800, 600)));
+        return new Sketch(doc, new InteractionState(new Viewport(Point2.Origin, 1, 800, 600)), newWire);
     }
 
     private static EntityRef E1 => EntityRef.Of(Sym(1));
@@ -355,6 +355,83 @@ public sealed class SelectAndMoveTests
         Assert.NotNull(s.Tool.MoveDelta);
     }
 
+    private static WireTool NewWireTool() => new((a, b) => NewWire(1, "1", a, b), () => Gr(1));
+
+    [Fact]
+    public void ADragFromAFreePin_ToAnotherPin_DrawsAWire()
+    {
+        var s = Build(NewWireTool);
+        var pins = s.Scene.Items.OfType<PinMarkerRenderItem>().ToList();
+        var from = pins.First(p => p.Owner == E1);
+        var to = pins.First(p => p.Owner == E2);
+
+        s.Press(from.Position);
+        s.Move(new Point2(from.Position.X + 30, from.Position.Y));
+        Assert.Null(s.Tool.MoveDelta);
+        Assert.NotNull(s.State.ToolPreview);
+        Assert.True(s.State.EmphasizeFreePins);
+
+        s.Release(to.Position);
+
+        var add = Assert.IsType<Transaction>(Assert.Single(s.Emitted));
+        Assert.Single(add.Commands.OfType<AddWire>());
+        Assert.False(s.State.EmphasizeFreePins);
+        Assert.Null(s.State.ToolPreview);
+    }
+
+    [Fact]
+    public void ADragFromAFreePin_ReleasedOnPaper_DrawsNothing()
+    {
+        var s = Build(NewWireTool);
+        var from = s.Scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == E1);
+
+        s.Press(from.Position);
+        s.Move(Paper);
+        s.Release(Paper);
+
+        Assert.Empty(s.Emitted);
+        Assert.Null(s.State.ToolPreview);
+        Assert.False(s.Tool.IsInGesture);
+    }
+
+    [Fact]
+    public void ADragFromPaperBesideAFreePin_IsAWindow()
+    {
+        var s = Build(NewWireTool);
+        var left = s.Scene.Items.OfType<PinMarkerRenderItem>().Where(p => p.Owner == E1).MinBy(p => p.Position.X)!;
+        var beside = new Point2(left.Position.X - 6, left.Position.Y); // within the pin's 8 px, past the 4 px that pick an item
+        Assert.Null(SelectTool.HitTest(s.Scene, beside, 1));
+
+        s.Press(beside);
+        s.Move(new Point2(beside.X - 20, beside.Y - 20));
+
+        Assert.False(s.Tool.IsDrawingWire);
+    }
+
+    [Fact]
+    public void ADragFromAPinWithAWire_MovesTheSymbol()
+    {
+        var s = Build(NewWireTool).WithWire();
+        var from = s.Scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == E1 && p.Connected);
+
+        s.Press(from.Position);
+        s.Move(new Point2(from.Position.X + 30, from.Position.Y));
+
+        Assert.NotNull(s.Tool.MoveDelta);
+    }
+
+    [Fact]
+    public void AClickOnAFreePin_SelectsItsSymbol()
+    {
+        var s = Build(NewWireTool);
+        var from = s.Scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == E1);
+
+        s.Click(from.Position);
+
+        Assert.Equal(E1, Assert.Single(s.State.Selected));
+        Assert.Empty(s.Emitted);
+    }
+
     [Fact]
     public void TheTargets_LeaveOutWhatThePageLacksAndTheWiresThemselves()
     {
@@ -366,13 +443,13 @@ public sealed class SelectAndMoveTests
     }
 
     /// <summary>A document, a tool and the commands it emitted, so the tests read as gestures.</summary>
-    private sealed class Sketch(ProjectDocument document, InteractionState state)
+    private sealed class Sketch(ProjectDocument document, InteractionState state, Func<WireTool>? newWire)
     {
         private ProjectDocument _document = document;
 
         public InteractionState State { get; } = state;
 
-        public SelectTool Tool { get; } = new();
+        public SelectTool Tool { get; } = new() { NewWireTool = newWire };
 
         public List<IDocumentCommand> Emitted { get; } = [];
 

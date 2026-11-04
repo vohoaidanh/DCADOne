@@ -4,6 +4,7 @@
 
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
+using Dcad.Canvas.Routing;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Commands;
@@ -150,16 +151,92 @@ public sealed class WireToolTests
     }
 
     [Fact]
-    public void Preview_StartsAtThePin_AndShowsTheCornerToTheCursor()
+    public void Preview_IsTheRouteToThePointer_AsIfItWereAPinFacingBack()
     {
         var (doc, sheet, scene) = TwoLampsOnASheet();
         var context = NewContext(doc, sheet, scene);
-        var tool = new WireTool(MakeWire, () => Gr(1));
+        var tool = new WireTool((a, b) => NewWire(1, "1", a, b), () => Gr(1));
+        var pin = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(1)));
+        var pointer = new Point2(pin.Position.X + 50, pin.Position.Y + 30);
 
-        tool.PointerDown(context, new Point2(0, 0));
-        tool.PointerMove(context, new Point2(40, 30));
+        tool.PointerDown(context, pin.Position);
+        tool.PointerMove(context, pointer);
 
-        Assert.Equal([new Point2(0, 0), new Point2(40, 0), new Point2(40, 30)], context.State.ToolPreview);
+        Assert.Equal(WireRouter.Route(pin.Position, pin.Direction, pointer, WireRouter.Toward(pointer, pin.Position)), context.State.ToolPreview);
+    }
+
+    [Fact]
+    public void Preview_OverAPin_IsTheWireThatPinWillGet()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool((a, b) => NewWire(1, "1", a, b), () => Gr(1));
+        var from = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(1)));
+        var to = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(2)));
+
+        tool.PointerDown(context, from.Position);
+        tool.PointerMove(context, new Point2(to.Position.X + 1, to.Position.Y));
+
+        Assert.Equal(WireRouter.Route(from.Position, from.Direction, to.Position, to.Direction), context.State.ToolPreview);
+    }
+
+    [Fact]
+    public void AViaPoint_MakesTheWireManual_AndBackspaceTakesItBack()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool((a, b) => NewWire(1, "1", a, b), () => Gr(1));
+        var from = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(1)));
+        var to = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(2)));
+
+        tool.PointerDown(context, from.Position);
+        Assert.False(tool.RemoveLastVia(context));
+        tool.PointerDown(context, new Point2(50, 40));
+        tool.PointerDown(context, new Point2(60, 60));
+        Assert.True(tool.RemoveLastVia(context));
+        tool.PointerDown(context, to.Position);
+
+        var graphic = Assert.IsType<Transaction>(Assert.Single(context.Commands)).Commands.OfType<AddWireGraphic>().Single().Graphic;
+        Assert.Equal(WireRouting.Manual, graphic.Routing);
+        Assert.Contains(new Point2(50, 40), graphic.Vertices);
+        Assert.DoesNotContain(new Point2(60, 60), graphic.Vertices);
+    }
+
+    [Fact]
+    public void AFlip_LeavesTheStepsAlreadyClicked()
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool((a, b) => NewWire(1, "1", a, b), () => Gr(1));
+        var from = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(1)));
+        var to = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(2)));
+
+        tool.PointerDown(context, from.Position);
+        tool.PointerDown(context, new Point2(from.Position.X + 50, from.Position.Y + 40));
+        tool.FlipFirstBend(context);
+        tool.PointerDown(context, to.Position);
+
+        var graphic = Assert.IsType<Transaction>(Assert.Single(context.Commands)).Commands.OfType<AddWireGraphic>().Single().Graphic;
+        Assert.Equal(new Point2(from.Position.X + 50, from.Position.Y), graphic.Vertices[0]);
+    }
+
+    [Theory]
+    [InlineData(true, 50, 0)]
+    [InlineData(false, 0, 40)]
+    public void TheFirstBend_ChoosesTheCornerOfAStep(bool horizontalFirst, double cornerX, double cornerY)
+    {
+        var (doc, sheet, scene) = TwoLampsOnASheet();
+        var context = NewContext(doc, sheet, scene);
+        var tool = new WireTool((a, b) => NewWire(1, "1", a, b), () => Gr(1)) { HorizontalFirst = horizontalFirst };
+        var from = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(1)));
+        var to = scene.Items.OfType<PinMarkerRenderItem>().First(p => p.Owner == EntityRef.Of(Sym(2)));
+
+        tool.PointerDown(context, from.Position);
+        tool.PointerDown(context, new Point2(from.Position.X + 50, from.Position.Y + 40));
+        tool.PointerDown(context, to.Position);
+
+        var graphic = Assert.IsType<Transaction>(Assert.Single(context.Commands)).Commands.OfType<AddWireGraphic>().Single().Graphic;
+        Assert.Equal(new Point2(from.Position.X + cornerX, from.Position.Y + cornerY), graphic.Vertices[0]);
     }
 
     [Fact]

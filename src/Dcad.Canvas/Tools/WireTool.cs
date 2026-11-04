@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Canvas.Rendering;
+using Dcad.Canvas.Routing;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
@@ -13,22 +14,26 @@ using Dcad.Core.Model;
 namespace Dcad.Canvas.Tools;
 
 /// <summary>
-/// Click a pin to start, click intermediate points to add vertices, click another pin to finish
-/// (pin→vertices→pin). <see cref="FinishOffSheet"/> ends the drawing off-sheet instead: the other
-/// device pin cannot be hit-tested on this sheet, so the host supplies it (e.g. picked from a list of
-/// the net's other pins) along with the off-sheet marker's position and direction.
-/// Emits one <see cref="Transaction"/> of <see cref="AddWire"/> + <see cref="AddWireGraphic"/> on
-/// completion, so drawing a wire is a single undo step and the pair is validated together.
+/// WR-06: click a pin, then another pin: the wire is routed automatically, and the preview is that same route. Clicks on
+/// paper in between are via points, which make the wire follow them (Manual); Backspace takes the last one back.
+/// <see cref="FinishOffSheet"/> ends the drawing off-sheet instead: the other device pin cannot be hit-tested on this
+/// sheet, so the host supplies it along with the off-sheet marker's position and direction.
+/// Emits one <see cref="Transaction"/> of <see cref="AddWire"/> + <see cref="AddWireGraphic"/> on completion, so drawing a
+/// wire is a single undo step and the pair is validated together.
 /// A click hits the nearest pin within <paramref name="pinToleranceScreenPx"/> screen pixels (<see cref="PinHitTest"/>).
+/// See the table in docs/ui/schematic/items/wires.md.
 /// </summary>
 public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGraphicId> nextGraphicId, double pinToleranceScreenPx = 8) : ITool
 {
     private const double AxisEpsilonMm = 1e-6;
 
-    private readonly List<Point2> _vertices = [];
+    private readonly List<(Point2 Point, bool HorizontalFirst)> _via = [];
     private PinGraphicAnchor? _startAnchor;
     private PinRef? _startPin;
     private Point2 _startPosition;
+    private Direction _startLeaving;
+    private Point2 _pointer;
+    private bool _horizontalFirst = true;
 
     public bool IsRouting => _startAnchor is not null;
 
@@ -39,15 +44,31 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
     public Point2? SegmentStart => _startAnchor is null ? null : LastPoint;
 
     /// <summary>
-    /// ORTHO (F8): a clicked vertex is pulled onto the same row or column as the previous point.
-    /// Independently of this, every segment is routed orthogonally (docs/07-ui-ux.md section 5): a
-    /// diagonal step gets a corner, horizontal leg first.
+    /// ORTHO (F8): a clicked via point is pulled onto the same row or column as the previous point.
+    /// Independently of this, a step between via points is horizontal and vertical legs (docs/07-ui-ux.md section 5).
     /// </summary>
     public bool Ortho { get; set; }
+
+    /// <summary>The step being drawn turns after its horizontal leg; false, after its vertical one (SC-TOOL-01). A step already clicked keeps its corner.</summary>
+    public bool HorizontalFirst
+    {
+        get => _horizontalFirst;
+        set
+        {
+            if (_horizontalFirst != value)
+            {
+                _horizontalFirst = value;
+                HorizontalFirstChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    public event EventHandler? HorizontalFirstChanged;
 
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
+        _pointer = worldPoint;
         var hit = HitTestPin(context, worldPoint);
 
         if (_startAnchor is null)
@@ -60,6 +81,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             _startAnchor = new PinGraphicAnchor(start.Symbol, start.Pin);
             _startPin = start.DevicePin;
             _startPosition = start.Position;
+            _startLeaving = start.Leaving;
             context.State.ToolPreview = [start.Position];
             return;
         }
@@ -71,30 +93,53 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
                 return;
             }
 
-            CloseProfile(end.Position);
-            Finish(context, new PinGraphicAnchor(end.Symbol, end.Pin), end.DevicePin);
+            Finish(context, new PinGraphicAnchor(end.Symbol, end.Pin), end.DevicePin, end.Position);
             return;
         }
 
-        var vertex = Constrain(context.State.Snap?.WorldPoint ?? worldPoint);
-        RouteTo(_vertices, LastPoint, vertex);
-        _vertices.Add(vertex);
-        context.State.ToolPreview = BuildPreview(vertex);
+        _via.Add((Constrain(context.State.Snap?.WorldPoint ?? worldPoint), HorizontalFirst));
+        ShowPreview(context);
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
+        _pointer = worldPoint;
         if (_startAnchor is not null)
         {
-            context.State.ToolPreview = BuildPreview(Constrain(context.State.Snap?.WorldPoint ?? worldPoint));
+            ShowPreview(context);
         }
     }
 
-    private Point2 LastPoint => _vertices.Count > 0 ? _vertices[^1] : _startPosition;
+    private Point2 LastPoint => _via.Count > 0 ? _via[^1].Point : _startPosition;
 
     public void PointerUp(ToolContext context, Point2 worldPoint)
     {
+    }
+
+    /// <summary>Backspace: takes back the last via point; false when there is none.</summary>
+    public bool RemoveLastVia(ToolContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (_via.Count == 0)
+        {
+            return false;
+        }
+
+        _via.RemoveAt(_via.Count - 1);
+        ShowPreview(context);
+        return true;
+    }
+
+    /// <summary>Space: the other way round the next step between via points (SC-TOOL-01).</summary>
+    public void FlipFirstBend(ToolContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        HorizontalFirst = !HorizontalFirst;
+        if (_startAnchor is not null)
+        {
+            ShowPreview(context);
+        }
     }
 
     /// <summary>
@@ -110,8 +155,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             return null;
         }
 
-        CloseProfile(position);
-        var pending = new PendingOffSheetWire(context.SheetId, _startPin!.Value, _startAnchor, ValueList.From(_vertices), new OffSheetAnchor(position, direction));
+        var pending = new PendingOffSheetWire(context.SheetId, _startPin!.Value, _startAnchor, ProfileTo(position), new OffSheetAnchor(position, direction));
         Cancel(context);
         return pending;
     }
@@ -125,8 +169,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             return;
         }
 
-        CloseProfile(position);
-        Finish(context, new OffSheetAnchor(position, direction), otherEnd);
+        Finish(context, new OffSheetAnchor(position, direction), otherEnd, position);
     }
 
     public void Cancel(ToolContext context)
@@ -134,14 +177,14 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         ArgumentNullException.ThrowIfNull(context);
         _startAnchor = null;
         _startPin = null;
-        _vertices.Clear();
+        _via.Clear();
         context.State.ToolPreview = null;
     }
 
-    private void Finish(ToolContext context, GraphicAnchor endAnchor, PinRef endPin)
+    private void Finish(ToolContext context, GraphicAnchor endAnchor, PinRef endPin, Point2 endPosition)
     {
         var startAnchor = _startAnchor!;
-        var vertices = ValueList.From(_vertices);
+        var vertices = ProfileTo(endPosition);
 
         var wire = wireFactory(_startPin!.Value, endPin);
         context.Commands.Add(new Transaction($"Add wire {wire.Number}",
@@ -158,41 +201,53 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             }),
         ]));
 
-        _startAnchor = null;
-        _startPin = null;
-        _vertices.Clear();
-        context.State.ToolPreview = null;
+        Cancel(context);
     }
 
-    /// <summary>The wire as it would be drawn if the next click landed on <paramref name="cursor"/>: start pin, vertices, any corner, cursor.</summary>
-    private List<Point2> BuildPreview(Point2 cursor)
+    private void ShowPreview(ToolContext context) => context.State.ToolPreview = BuildPreview(context, _pointer);
+
+    /// <summary>The wire as it would be drawn if the next click landed on <paramref name="pointer"/>: the route the wire will
+    /// take over a pin, one to the pointer as if it were a pin facing back, or the steps through the via points.</summary>
+    private List<Point2> BuildPreview(ToolContext context, Point2 pointer)
     {
-        var preview = new List<Point2>(_vertices.Count + 3) { _startPosition };
-        preview.AddRange(_vertices);
-        RouteTo(preview, LastPoint, cursor);
-        if (preview[^1] != cursor)
+        var pin = HitTestPin(context, pointer);
+        var cursor = pin?.Position ?? Constrain(context.State.Snap?.WorldPoint ?? pointer);
+        if (_via.Count == 0)
         {
-            preview.Add(cursor);
+            var leavingCursor = pin?.Leaving ?? WireRouter.Toward(cursor, _startPosition);
+            return [.. WireRouter.Route(_startPosition, _startLeaving, cursor, leavingCursor)];
         }
 
-        return preview;
+        return [_startPosition, .. ProfileTo(cursor), cursor];
     }
 
-    /// <summary>Via points make a Manual profile, which needs its last corner; with none the wire is Auto and the router draws it (WR-03).</summary>
-    private void CloseProfile(Point2 end)
+    /// <summary>The vertices of a path through the via points that ends at <paramref name="end"/>; empty with no via point, which leaves it to the router.</summary>
+    private ValueList<Point2> ProfileTo(Point2 end)
     {
-        if (_vertices.Count > 0)
+        if (_via.Count == 0)
         {
-            RouteTo(_vertices, LastPoint, end);
+            return [];
         }
+
+        var points = new List<Point2>(_via.Count * 2);
+        var from = _startPosition;
+        foreach (var (via, horizontalFirst) in _via)
+        {
+            AddCorner(points, from, via, horizontalFirst);
+            points.Add(via);
+            from = via;
+        }
+
+        AddCorner(points, from, end, HorizontalFirst);
+        return ValueList.From(points);
     }
 
     /// <summary>Appends the corner needed to reach <paramref name="to"/> from <paramref name="from"/> with horizontal and vertical legs only.</summary>
-    private static void RouteTo(List<Point2> points, Point2 from, Point2 to)
+    private static void AddCorner(List<Point2> points, Point2 from, Point2 to, bool horizontalFirst)
     {
         if (Math.Abs(from.X - to.X) > AxisEpsilonMm && Math.Abs(from.Y - to.Y) > AxisEpsilonMm)
         {
-            points.Add(new Point2(to.X, from.Y));
+            points.Add(horizontalFirst ? new Point2(to.X, from.Y) : new Point2(from.X, to.Y));
         }
     }
 

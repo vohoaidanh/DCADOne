@@ -30,7 +30,7 @@ public sealed class SchematicPages
     private readonly Dictionary<SheetId, string> _closedViews = [];
     private double? _shownZoom;
     private SheetEditorViewModel? _active;
-    private PlaceToolOptionsViewModel? _shownToolOptions;
+    private object? _shownToolOptions;
     private DocumentStore? _store; // the project the editors and the pending wire belong to
 
     private SchematicPages(IUiHost host)
@@ -131,7 +131,7 @@ public sealed class SchematicPages
         editor.DevicePlaced += (_, device) => LastPlacedDevice = device;
         editor.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(SheetEditorViewModel.PlacementOptions))
+            if (e.PropertyName is nameof(SheetEditorViewModel.PlacementOptions) or nameof(SheetEditorViewModel.WireOptions))
             {
                 ShowToolOptions();
             }
@@ -307,11 +307,16 @@ public sealed class SchematicPages
     /// must not wipe what another module's document has shown.</summary>
     private void ShowToolOptions()
     {
-        var options = Active?.PlacementOptions;
+        object? options = (object?)Active?.PlacementOptions ?? Active?.WireOptions;
         if (!ReferenceEquals(options, _shownToolOptions))
         {
             _shownToolOptions = options;
-            _host.ShowToolOptions(options is null ? null : () => new PlaceToolOptionsView { DataContext = options });
+            _host.ShowToolOptions(options switch
+            {
+                PlaceToolOptionsViewModel place => () => new PlaceToolOptionsView { DataContext = place },
+                WireToolOptionsViewModel wire => () => new WireToolOptionsView { DataContext = wire },
+                _ => null,
+            });
         }
     }
 

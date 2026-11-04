@@ -23,6 +23,15 @@ public static class WireDefaultEdits
 
     public static string FormatCsa(double csa) => csa.ToString("0.###", CultureInfo.InvariantCulture) + " mm²";
 
+    /// <summary>A CSA as <see cref="FormatCsa"/> writes it, or a bare number; false unless it is above zero.</summary>
+    public static bool TryParseCsa(string? text, out double csa)
+    {
+        csa = 0;
+        return text is not null
+            && double.TryParse(text.Replace("mm²", string.Empty, StringComparison.Ordinal).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out csa)
+            && csa > 0;
+    }
+
     /// <summary>The CSA for new wires, and for the selected wires.</summary>
     public static void SetCsa(IUiHost host, double csa)
     {
@@ -139,8 +148,7 @@ internal sealed class CsaChoices(IUiHost host) : WireDefaultChoices(host, follow
     public override void Choose(string choice)
     {
         ArgumentNullException.ThrowIfNull(choice);
-        var number = choice.Replace("mm²", string.Empty, StringComparison.Ordinal).Trim();
-        if (double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0)
+        if (WireDefaultEdits.TryParseCsa(choice, out var csa))
         {
             WireDefaultEdits.SetCsa(Host, csa);
         }

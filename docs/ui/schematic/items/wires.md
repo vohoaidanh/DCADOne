@@ -12,6 +12,60 @@ automatic.
 
 ---
 
+## Wire tool (G1)
+
+**Purpose.** Draw a wire between two pins (WR-06, WR-14). **Entry.** `W`, the ribbon, or a drag from a free pin in the
+Select tool (WR-07). A page must be open. The free pins of the page stand out while it runs (SY-03).
+
+| State | Event | Guard | Action | Next state | Preview / prompt |
+|---|---|---|---|---|---|
+| Idle | press | on a pin | it is the start | Drawing | — |
+| Idle | press | on a drawn wire, not a pin | offer a splice | Asking | "Insert a splice on this wire?" |
+| Idle | press | on paper | none | Idle | — |
+| Idle | Esc | — | — | Select | — |
+| Idle | Space | — | flip the first bend | Idle | Tool tab follows |
+| Drawing | move | over a pin | — | Drawing | the route that pin will get |
+| Drawing | move | no via point | — | Drawing | the route to the pointer, as a pin facing back toward the start |
+| Drawing | move | via points | — | Drawing | the steps through them, to the pointer |
+| Drawing | press | on another pin | `AddWire` + `AddWireGraphic`, one `Transaction`; Auto with no via point, else Manual | Idle, or Select when not Continuous | — |
+| Drawing | press | on the start pin | none | Drawing | — |
+| Drawing | press | on a drawn wire, not a pin | offer a splice | Asking | "Insert a splice on this wire?" |
+| Drawing | press | on paper | a via point | Drawing | — |
+| Drawing | press | the pin already has a wire | per *Second wire on a pin*: ask, allow, or splice | Asking, or as above | "Pin … already has wire …" |
+| Drawing | Backspace | via points | the last one goes | Drawing | — |
+| Drawing | Space | — | flip the first bend | Drawing | the step to the pointer redrawn; steps already clicked keep their corners |
+| Drawing | Esc | — | drop the wire, nothing is written | Idle | — |
+| Drawing | `O`, `L` | — | off-sheet end, pin list (M5-T11) | as those commands | — |
+| Drawing | document changed elsewhere, undo or redo | — | drop the wire | Idle | — |
+| Asking | answer Yes, on a wire | — | the splice goes in, its own undo step; its free third pin ends the wire being drawn, or starts one | Idle or Drawing | — |
+| Asking | answer No, on a wire | — | counts as a press on paper | as that | — |
+| Any | typed text | a transparent command | runs beside the tool | same | — |
+| Any | typed text | another command | that command replaces the tool | — | — |
+
+**Snap and constraints.** Pins attract within 8 px. A via point snaps as everywhere (grid, objects; Alt free); ORTHO pulls it
+onto the row or column of the previous point. A step between via points is two legs, horizontal first unless flipped.
+**Result.** One undo step per wire, "Add wire 14". A splice from a click is a step of its own, so one undo takes back the
+wire and leaves the splice.
+**Rejection.** The command's message on the Output line; the tool stays Idle.
+**Acceptance.** Given three lamps, when `W` and clicks from pin to pin twice, then two Auto wires exist and the tool still
+runs. Given a wire being drawn, when Esc, then nothing is written and the tool still runs; a second Esc gives Select.
+**Tests.** `WireToolTests` (Canvas), `WireToolFlowTests` (App), `SelectAndMoveTests` (the drag from a pin).
+
+## Continue an off-sheet wire (G1)
+
+**Purpose.** Finish on another page a wire broken off-sheet (M5-T11). **Entry.** Activating another page with a pending wire.
+
+| State | Event | Guard | Action | Next state | Preview / prompt |
+|---|---|---|---|---|---|
+| Waiting | press | on paper, no arrow yet | it is the arrow's position | Waiting | — |
+| Waiting | press | on a pin | one `Transaction`: the wire, an Auto drawing here, the drawing on the first page | Wire tool, Idle | — |
+| Waiting | Esc, or another tool | — | the pending wire ends, nothing is written | Select or that tool | — |
+| Waiting | `L` | — | pin list | as a pin | — |
+
+**Result.** One undo step, on both pages. **Tests.** `CrossSheetWiringTests`.
+
+---
+
 ## A. Routing model
 
 ### WR-01 Routing specification (document)

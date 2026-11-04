@@ -43,12 +43,19 @@ public sealed partial class SheetView : UserControl
             var (device, part) = PlacementDrag.Read(e.DataTransfer.TryGetText());
             Editor?.Drop(device, part, DragPoint(e));
         });
-        Canvas.SpaceTapped += (_, _) => Editor?.PlacementRotate();
+        Canvas.SpaceTapped += (_, _) =>
+        {
+            if (Editor?.PlacementRotate() != true)
+            {
+                Editor?.WireFlipBend();
+            }
+        };
         Canvas.ToolKey = key => key switch
         {
             Key.R => Editor?.PlacementRotate() == true,
             Key.M => Editor?.PlacementMirror() == true,
             Key.Tab => Editor?.PlacementNextVariant() == true,
+            Key.Back when Editor?.WireRemoveVia() == true => true,
             Key.Enter or Key.Back or Key.Delete => Editor?.ActiveTool is PlaceSymbolTool, // none while a symbol is in hand (symbols-devices.md section E)
             _ => false,
         };

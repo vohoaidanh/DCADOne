@@ -48,12 +48,18 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private SnapEngine _snapEngine = new();
     private const double NudgeFreeMm = 0.5;
 
+    /// <summary>How far along a wire from a pin a second wire's splice goes: three grid steps, clear of the pin and its stub.</summary>
+    private const double SpliceDistanceMm = 7.5;
+
     private static readonly TimeSpan NudgeMergeWindow = TimeSpan.FromSeconds(1);
 
     private (DateTimeOffset At, ProjectDocument From, ProjectDocument After, IReadOnlySet<EntityRef> Targets)? _lastNudge;
 
-    private ITool _activeTool = new SelectTool();
+    private ITool _activeTool;
     private PlaceToolOptionsViewModel? _placementOptions;
+    private WireToolOptionsViewModel? _wireOptions;
+    private PendingSplice? _pendingSplice;
+    private bool _keepWireThroughChange;
 
     private bool _singleShot;
     private bool _ortho;
@@ -94,6 +100,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(wireDefaults);
         _store = store;
         _wireDefaults = wireDefaults;
+        _activeTool = NewSelectTool();
         _selection = selection;
         SheetId = sheetId;
         State = new InteractionState(new Viewport(Point2.Origin, DefaultZoom, 800, 600));
@@ -146,10 +153,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         ApplyOrtho(_activeTool);
     }
 
-    public void UseSelect() => UseTool(new SelectTool(), "SELECT", singleShot: false);
+    public void UseSelect() => UseTool(NewSelectTool(), "SELECT", singleShot: false);
 
-    public void UseWire() =>
-        UseTool(new WireTool((a, b) => _wireDefaults.Create(_store.Current, _store.Context.Parts, a, b), WireGraphicId.New), "WIRE", singleShot: false);
+    public void UseWire()
+    {
+        var tool = NewWireTool();
+        UseTool(tool, "WIRE", singleShot: false);
+        WireOptions = new WireToolOptionsViewModel(this, tool, _wireDefaults, () => _store.Current, _store.Context.Parts);
+    }
 
     public void UseMove() => UseTool(new MoveTool(), "MOVE", singleShot: false);
 
@@ -278,6 +289,44 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>A click placed a symbol of this device (what PLACEAGAIN repeats, on any page: SR-INS-03).</summary>
     public event EventHandler<DeviceId>? DevicePlaced;
 
+    /// <summary>What the Tool tab shows while the wire tool runs (SC-TOOL-01); null otherwise.</summary>
+    public WireToolOptionsViewModel? WireOptions
+    {
+        get => _wireOptions;
+        private set
+        {
+            var previous = _wireOptions;
+            if (SetProperty(ref _wireOptions, value))
+            {
+                previous?.Dispose();
+            }
+        }
+    }
+
+    /// <summary>Backspace while drawing a wire: the last via point goes; false = not for the wire tool (WR-06).</summary>
+    public bool WireRemoveVia()
+    {
+        if (_activeTool is not WireTool { IsRouting: true } wire)
+        {
+            return false;
+        }
+
+        wire.RemoveLastVia(NewContext());
+        return true;
+    }
+
+    /// <summary>Space with the wire tool running: the other way round the next step (SC-TOOL-01); false = not for it.</summary>
+    public bool WireFlipBend()
+    {
+        if (_activeTool is not WireTool wire)
+        {
+            return false;
+        }
+
+        wire.FlipFirstBend(NewContext());
+        return true;
+    }
+
     /// <summary>What the Tool tab shows while a symbol is in hand (SC-TOOL-02); null otherwise.</summary>
     public PlaceToolOptionsViewModel? PlacementOptions
     {
@@ -350,15 +399,30 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <param name="worldPoint">Where the pointer is.</param>
     /// <param name="modifiers">The keys held: Alt means no snapping at all (CV-05).</param>
-    public void PointerDown(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerDown(context, worldPoint));
+    public void PointerDown(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None)
+    {
+        _pendingSplice = null; // a new press passes over an unanswered question: its answer must not land on a later one
+        if (!AskToSplice(worldPoint))
+        {
+            Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerDown(context, worldPoint));
+        }
+    }
 
     public void PointerMove(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerMove(context, worldPoint));
 
     public void PointerUp(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerUp(context, worldPoint));
 
-    /// <summary>Escape: abort the gesture in progress; outside SELECT it also returns to SELECT (docs/07-ui-ux.md section 4).</summary>
+    /// <summary>Escape: abort the gesture in progress; outside SELECT it also returns to SELECT (docs/07-ui-ux.md section 4). A wire being
+    /// drawn goes first and the tool stays, so a second Esc leaves it (WR-06).</summary>
     public void Cancel()
     {
+        _pendingSplice = null;
+        if (_activeTool is WireTool { IsRouting: true } routing)
+        {
+            routing.Cancel(NewContext());
+            return;
+        }
+
         if (_activeTool is ZoomWindowTool)
         {
             EndZoomWindow();
@@ -584,7 +648,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 return; // already waiting for it (the tab was re-activated)
             }
 
-            _activeTool = new SelectTool(); // replaced, not cancelled: no PendingWireEnded
+            _activeTool = NewSelectTool(); // replaced, not cancelled: no PendingWireEnded
         }
 
         UseTool(
@@ -599,7 +663,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         LeaveZoomWindow();
         if (_activeTool is ContinueOffSheetWireTool)
         {
-            _activeTool = new SelectTool { Ortho = _ortho };
+            _activeTool = NewSelectTool();
             State.EmphasizeFreePins = false;
             ActiveToolName = "SELECT";
             State.ToolPreview = null;
@@ -708,7 +772,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private void EndZoomWindow()
     {
         _activeTool.Cancel(SceneFreeContext());
-        var (tool, name, singleShot) = _beforeZoomWindow ?? (new SelectTool(), "SELECT", false);
+        var (tool, name, singleShot) = _beforeZoomWindow ?? (NewSelectTool(), "SELECT", false);
         _beforeZoomWindow = null;
         ApplyOrtho(tool); // the mode may have changed while it waited
         _activeTool = tool;
@@ -753,6 +817,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public PageCursor CursorKind => _activeTool switch
     {
         SelectTool { MoveDelta: not null } => PageCursor.Move,
+        SelectTool { IsDrawingWire: true } => PageCursor.Wire,
         SelectTool => State.Hover is { } hover && SheetMove.IsMovable(hover) ? PageCursor.Move : PageCursor.Select,
         MoveTool => PageCursor.Move,
         WireTool or ContinueOffSheetWireTool => PageCursor.Wire,
@@ -926,6 +991,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         _disposed = true;
+        _wireOptions?.Dispose();
         _store.DocumentChanged -= OnDocumentChanged;
         State.Changed -= OnStateChanged;
         if (_selection is not null)
@@ -1016,7 +1082,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         ApplyOrtho(tool);
+        _pendingSplice = null;
         PlacementOptions = null;
+        WireOptions = null;
         _activeTool = tool;
         State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool;
         _singleShot = singleShot;
@@ -1079,11 +1147,18 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         foreach (var emitted in context.Commands)
         {
             var command = GroundPlacement.Expand(_store.Current, _store.Context.Parts, emitted);
-            if (SecondWireQuestion is not null && command is Transaction transaction && FindSecondWire(transaction) is { } pending)
+            if (_wireDefaults.SecondWire != SecondWireMode.Allow && command is Transaction transaction && FindSecondWire(transaction) is { } pending
+                && (_wireDefaults.SecondWire == SecondWireMode.Splice || SecondWireQuestion is not null))
             {
+                if (_wireDefaults.SecondWire == SecondWireMode.Splice)
+                {
+                    allSucceeded &= SpliceIntoExistingWire(pending);
+                    continue;
+                }
+
                 _pendingSecondWire = pending;
                 allSucceeded = false;
-                SecondWireQuestion.Invoke(this, $"Pin {PinLabel(pending.Pin)} already has wire {pending.Existing.Number}. [S]plice / [A]llow / [C]ancel <A>:");
+                SecondWireQuestion?.Invoke(this, $"Pin {PinLabel(pending.Pin)} already has wire {pending.Existing.Number}. [S]plice / [A]llow / [C]ancel <A>:");
                 continue;
             }
 
@@ -1095,6 +1170,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             // A rejected wire ends the wait too: the tool has emitted its one transaction and takes no further click.
             UseWire();
             PendingWireEnded?.Invoke(this, allSucceeded);
+            return;
+        }
+
+        if (allSucceeded && _activeTool is WireTool && !_wireDefaults.Continuous)
+        {
+            UseSelect();
             return;
         }
 
@@ -1117,6 +1198,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void AnswerSecondWire(string answer)
     {
         ArgumentNullException.ThrowIfNull(answer);
+        if (_pendingSplice is { } splice)
+        {
+            _pendingSplice = null;
+            AnswerSplice(splice, answer);
+            return;
+        }
+
         if (_pendingSecondWire is not { } pending)
         {
             return;
@@ -1128,13 +1216,60 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
         }
-        else if (choice.StartsWith('S'))
+        else if (choice.StartsWith('S') ? SpliceIntoExistingWire(pending) : Execute(pending.Command))
         {
-            SpliceIntoExistingWire(pending);
+            // The wire went in only now: not Continuous, the tool ends with it, as it does with no question asked.
+            if (_activeTool is WireTool { IsRouting: false } && !_wireDefaults.Continuous)
+            {
+                UseSelect();
+            }
         }
-        else
+    }
+
+    /// <summary>WR-14: a click on a drawn wire, not on a pin, with the wire tool running offers a splice there. True when it asked.</summary>
+    private bool AskToSplice(Point2 worldPoint)
+    {
+        if (SecondWireQuestion is null || _activeTool is not WireTool || PinAt(worldPoint) is not null
+            || WireHitTest.Nearest(Scene, worldPoint, State.Viewport) is not { } hit)
         {
-            Execute(pending.Command);
+            return false;
+        }
+
+        DropSecondWireQuestion();
+        _pendingSplice = new PendingSplice(hit.Wire, hit.PointOnWire);
+        SecondWireQuestion.Invoke(this, SchematicStrings.WireInsertSplice);
+        return true;
+    }
+
+    /// <summary>Yes: the splice goes in, one step, and the wire being drawn runs to its free third pin, or a new one starts there. No: the click counts as a click on paper.</summary>
+    private void AnswerSplice(PendingSplice pending, string answer)
+    {
+        if (answer.Trim().StartsWith('N') || answer.Trim().StartsWith('n'))
+        {
+            Dispatch(pending.At, ToolModifiers.None, (tool, context) => tool.PointerDown(context, pending.At));
+            return;
+        }
+
+        var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Wire, pending.At, pinCount: 3);
+        if (built.Commands is null)
+        {
+            Message?.Invoke(this, new EditorMessage($"WIRE: {built.Error}", MessageSeverity.Warning));
+            return;
+        }
+
+        _keepWireThroughChange = true; // the wire being drawn runs on to this splice
+        var inserted = Execute(new Transaction($"Insert splice {built.Tag}", built.Commands));
+        _keepWireThroughChange = false;
+        if (!inserted)
+        {
+            return;
+        }
+
+        var third = Scene.Items.OfType<PinMarkerRenderItem>()
+            .FirstOrDefault(m => m.Owner == EntityRef.Of(built.SymbolId) && m.Pin == new LocalPinRef("P", "3"));
+        if (third is not null)
+        {
+            Dispatch(third.Position, ToolModifiers.None, (tool, context) => tool.PointerDown(context, third.Position));
         }
     }
 
@@ -1161,24 +1296,24 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return null;
     }
 
-    private void SpliceIntoExistingWire(PendingSecondWire pending)
+    /// <summary>True when the new wire went in, through a splice on the existing one; false when it was reported and dropped.</summary>
+    private bool SpliceIntoExistingWire(PendingSecondWire pending)
     {
         var drawn = Scene.Items.OfType<WireRenderItem>().FirstOrDefault(i => i.Owner == EntityRef.Of(pending.Existing.Id))?.Points;
         var pinPosition = PinPositionOnThisSheet(pending.Pin);
         if (drawn is not { Count: >= 2 } || pinPosition is not { } p)
         {
             Message?.Invoke(this, new EditorMessage($"WIRE: wire {pending.Existing.Number} is not drawn here, so no splice can be placed on it.", MessageSeverity.Warning));
-            return;
+            return false;
         }
 
-        // Splice in the middle of the existing wire's drawn segment that touches the pin.
+        // Splice along the existing wire near the pin, but not on it: a routed wire can begin with a stub shorter than the dot.
         var atStart = Distance(drawn[0], p) <= Distance(drawn[^1], p);
-        var (a, b) = atStart ? (drawn[0], drawn[1]) : (drawn[^1], drawn[^2]);
-        var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Existing.Id, new Point2((a.X + b.X) / 2, (a.Y + b.Y) / 2), pinCount: 3);
+        var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Existing.Id, AlongFrom(atStart ? [.. drawn] : [.. drawn.Reverse()]), pinCount: 3);
         if (built.Commands is null)
         {
             Message?.Invoke(this, new EditorMessage($"WIRE: {built.Error}", MessageSeverity.Warning));
-            return;
+            return false;
         }
 
         // The splice's second half takes the next free number, so the new wire takes the one after it - unless it was
@@ -1195,7 +1330,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var graphic = startsAtPin ? pending.AddGraphic.Graphic with { Start = spliceAnchor } : pending.AddGraphic.Graphic with { End = spliceAnchor };
         built.Commands.Add(new AddWire(wire));
         built.Commands.Add(new AddWireGraphic(SheetId, graphic));
-        Execute(new Transaction($"Add wire {wire.Number} via splice {built.Tag}", built.Commands));
+        return Execute(new Transaction($"Add wire {wire.Number} via splice {built.Tag}", built.Commands));
     }
 
     private Point2? PinPositionOnThisSheet(PinRef pin)
@@ -1212,7 +1347,45 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private string PinLabel(PinRef pin) =>
         _store.Current.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"{pin.Port}.{pin.Pin}";
 
+    /// <summary>The point <see cref="SpliceDistanceMm"/> along a path, or its middle when it is shorter than twice that.</summary>
+    private static Point2 AlongFrom(List<Point2> path)
+    {
+        var total = Enumerable.Range(0, path.Count - 1).Sum(i => Distance(path[i], path[i + 1]));
+        var left = Math.Min(SpliceDistanceMm, total / 2);
+        for (var i = 0; i + 1 < path.Count; i++)
+        {
+            var length = Distance(path[i], path[i + 1]);
+            if (left <= length && length > 0)
+            {
+                var t = left / length;
+                return new Point2(path[i].X + ((path[i + 1].X - path[i].X) * t), path[i].Y + ((path[i + 1].Y - path[i].Y) * t));
+            }
+
+            left -= length;
+        }
+
+        return path[^1];
+    }
+
+    private SelectTool NewSelectTool() => new()
+    {
+        Ortho = _ortho,
+        NewWireTool = NewWireTool,
+    };
+
+    private WireTool NewWireTool()
+    {
+        var tool = new WireTool((a, b) => _wireDefaults.Create(_store.Current, _store.Context.Parts, a, b), WireGraphicId.New)
+        {
+            HorizontalFirst = _wireDefaults.HorizontalFirst,
+        };
+        tool.HorizontalFirstChanged += (_, _) => _wireDefaults.HorizontalFirst = tool.HorizontalFirst;
+        return tool;
+    }
+
     private static double Distance(Point2 a, Point2 b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+
+    private sealed record PendingSplice(WireId Wire, Point2 At);
 
     private sealed record PendingSecondWire(Transaction Command, AddWire AddWire, AddWireGraphic AddGraphic, PinRef Pin, Wire Existing);
 
@@ -1273,6 +1446,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
+        _pendingSplice = null; // where it would go was read from the old drawing
         // A zoom window can be running in front of the place tool: its tool is the one that would come back.
         if (ToolInHand is { Placing: null } placing && !e.After.Devices.ContainsKey(placing.DeviceId))
         {
@@ -1288,9 +1462,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         else
         {
             EndMove(); // its ghost and targets were built on the old document (a tool's own move has ended before it runs)
+            if (!_keepWireThroughChange && _activeTool is WireTool { IsRouting: true } routing)
+            {
+                routing.Cancel(SceneFreeContext()); // its start pin may be gone or elsewhere (WR-06; its own wire has ended before it runs)
+            }
         }
 
         PlacementOptions?.RefreshDevice();
+        WireOptions?.Refresh();
         Rebuild();
     }
 
@@ -1300,12 +1479,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// keeps showing the question until its next line.</summary>
     private void AbortGesture()
     {
-        if (_pendingSecondWire is not null)
-        {
-            _pendingSecondWire = null;
-            Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
-        }
-
+        DropSecondWireQuestion();
         LeaveZoomWindow();
         if (_activeTool is PlaceSymbolTool)
         {
@@ -1319,6 +1493,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         else
         {
             _activeTool.Cancel(SceneFreeContext());
+        }
+    }
+
+    private void DropSecondWireQuestion()
+    {
+        if (_pendingSecondWire is not null)
+        {
+            _pendingSecondWire = null;
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
         }
     }
 

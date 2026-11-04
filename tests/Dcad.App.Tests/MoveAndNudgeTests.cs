@@ -21,6 +21,11 @@ public sealed class MoveAndNudgeTests
     private static readonly SymbolInstanceId Lamp = SymbolInstanceId.New();
     private static readonly Point2 Start = new(50, 50);
 
+    /// <summary>The lamp's body: a press on its free pin would draw a wire (WR-07).</summary>
+    private static readonly Point2 Grab = new(57.5, 50);
+
+    private static readonly Point2 Drop = new(77.5, 60);
+
     private static (DocumentStore Store, SheetEditorViewModel Editor, Clock Time) NewEditor()
     {
         var device = new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id };
@@ -40,10 +45,10 @@ public sealed class MoveAndNudgeTests
         var (store, editor, _) = NewEditor();
         var steps = store.UndoSteps.Count;
 
-        editor.PointerDown(Start);
-        editor.PointerMove(new Point2(60, 50));
-        editor.PointerMove(new Point2(70, 60));
-        editor.PointerUp(new Point2(70, 60));
+        editor.PointerDown(Grab);
+        editor.PointerMove(new Point2(67.5, 50));
+        editor.PointerMove(Drop);
+        editor.PointerUp(Drop);
 
         Assert.Equal(new Point2(70, 60), Position(store));
         Assert.Equal(steps + 1, store.UndoSteps.Count);
@@ -56,14 +61,14 @@ public sealed class MoveAndNudgeTests
     public void Esc_WhileDragging_MovesNothing_ThenASecondClearsTheSelection()
     {
         var (store, editor, _) = NewEditor();
-        editor.PointerDown(Start);
-        editor.PointerMove(new Point2(70, 60));
+        editor.PointerDown(Grab);
+        editor.PointerMove(Drop);
 
         editor.Cancel();
 
         Assert.Null(editor.State.Moving);
         Assert.Single(editor.State.Selected);
-        editor.PointerUp(new Point2(70, 60));
+        editor.PointerUp(Drop);
         Assert.Equal(Start, Position(store));
 
         editor.Cancel();
@@ -74,10 +79,10 @@ public sealed class MoveAndNudgeTests
     public void TheStatusBar_ShowsHowFarADragGoes()
     {
         var (_, editor, _) = NewEditor();
-        editor.PointerDown(Start);
-        editor.PointerMove(new Point2(70, 60));
+        editor.PointerDown(Grab);
+        editor.PointerMove(Drop);
 
-        Assert.Contains(PageDocumentKind.DeltaText(new Point2(20, 10)), editor.CursorStatus(new Point2(70, 60)), StringComparison.Ordinal);
+        Assert.Contains(PageDocumentKind.DeltaText(new Point2(20, 10)), editor.CursorStatus(Drop), StringComparison.Ordinal);
         Assert.Equal(PageCursor.Move, editor.CursorKind);
         Assert.Null(editor.State.Snap); // nothing marks the pointer: what was grabbed lands on the grid
         Assert.Null(editor.State.HoverPin);
@@ -93,14 +98,14 @@ public sealed class MoveAndNudgeTests
     public void ADocumentChange_WhileDragging_EndsTheDrag()
     {
         var (store, editor, _) = NewEditor();
-        editor.PointerDown(Start);
-        editor.PointerMove(new Point2(70, 60));
+        editor.PointerDown(Grab);
+        editor.PointerMove(Drop);
 
         store.Execute(new RenameSheet(Page, "Power"));
 
         Assert.Null(editor.State.Moving);
         Assert.Single(editor.State.Selected);
-        editor.PointerUp(new Point2(70, 60));
+        editor.PointerUp(Drop);
         Assert.Equal(Start, Position(store));
     }
 
@@ -108,13 +113,13 @@ public sealed class MoveAndNudgeTests
     public void HidingTheTab_WhileDragging_EndsTheDrag()
     {
         var (store, editor, _) = NewEditor();
-        editor.PointerDown(Start);
-        editor.PointerMove(new Point2(70, 60));
+        editor.PointerDown(Grab);
+        editor.PointerMove(Drop);
 
         editor.IsShown = false;
 
         Assert.Null(editor.State.Moving);
-        editor.PointerUp(new Point2(70, 60));
+        editor.PointerUp(Drop);
         Assert.Equal(Start, Position(store));
     }
 
@@ -125,11 +130,11 @@ public sealed class MoveAndNudgeTests
         var (store, editor, _) = NewEditor();
         var messages = new List<string>();
         editor.Message += (_, m) => messages.Add(m.Text);
-        editor.PointerDown(Start);
-        editor.PointerMove(new Point2(70, 60));
+        editor.PointerDown(Grab);
+        editor.PointerMove(Drop);
 
         store.Execute(new RemoveSymbol(Page, Lamp));
-        editor.PointerUp(new Point2(70, 60));
+        editor.PointerUp(Drop);
 
         Assert.Empty(messages);
     }

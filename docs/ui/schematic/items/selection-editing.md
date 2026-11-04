@@ -28,6 +28,7 @@ proposed: it is still the one tool that selects).
 | Idle | right press | — | select the item if it is not selected yet, then the context menu (SH-28) | Idle | — |
 | Pressed | release | travelled under 4 px, on an item | select it; Shift adds, Ctrl toggles | Idle | — |
 | Pressed | release | travelled under 4 px, on paper | clear the selection; with Shift or Ctrl keep it | Idle | — |
+| Pressed | move or release | 4 px or more, on a free pin | begin a wire from it (WR-07) | Wire | the route to the pointer |
 | Pressed | move or release | 4 px or more, on a selected item, or a movable one | select it first (Shift or Ctrl keep the rest); the targets are not empty | Move | ghost |
 | Pressed | move or release | 4 px or more, otherwise (paper, an unselected wire, a symbol's text not on its body) | — | Box | rectangle |
 | Box | move | — | — | Box | left to right solid (window), right to left dashed (crossing) |
@@ -35,13 +36,16 @@ proposed: it is still the one tool that selects).
 | Move | move | — | new delta | Move | ghost: symbols, wires, outlines; Δ on the status bar |
 | Move | release | the delta is not zero | one `MoveSheetItems` | Idle | — |
 | Move | release | the delta is zero | none | Idle | — |
+| Wire | move | — | — | Wire | the route; free pins stand out |
+| Wire | release | on another pin | as the Wire tool ends a wire | Idle | — |
+| Wire | release | anywhere else | nothing is written (WR-24) | Idle | — |
 | Text | move | — | — | Text | outline of the text |
 | Text | release | 4 px or more | `SetExtensionData` with the new offset (SY-12) | Idle | — |
 | Text | release | under 4 px | as a click on its symbol | Idle | — |
-| Pressed, Box, Move, Text | Esc | — | end the gesture, nothing is written, the selection stays | Idle | — |
-| Pressed, Box, Move, Text | right press | — | as Esc | Idle | — |
-| Pressed, Box, Move, Text | pointer capture lost, tab hidden | — | as Esc | Idle | — |
-| Pressed, Box, Move, Text | document changed elsewhere, undo or redo | — | as Esc: the ghost was built on the old document | Idle | — |
+| Pressed, Box, Move, Text, Wire | Esc | — | end the gesture, nothing is written, the selection stays | Idle | — |
+| Pressed, Box, Move, Text, Wire | right press | — | as Esc | Idle | — |
+| Pressed, Box, Move, Text, Wire | pointer capture lost, tab hidden | — | as Esc | Idle | — |
+| Pressed, Box, Move, Text, Wire | document changed elsewhere, undo or redo | — | as Esc: the ghost was built on the old document | Idle | — |
 | Any | Enter, Space, Tab, Backspace, Delete, typed text | — | as the command line and CV-03 take them; Delete and a command that changes the document end a gesture as above | — | — |
 
 **Snap and constraints.** A move snaps what was grabbed to the grid, not the pointer: the pin under the press, else the

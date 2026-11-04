@@ -97,4 +97,20 @@
   <data name="ContextMirror" xml:space="preserve"><value>Mirror</value></data>
   <data name="ContextProperties" xml:space="preserve"><value>Properties</value></data>
   <data name="ContextDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ToolOptionCsa" xml:space="preserve"><value>CSA</value></data>
+  <data name="ToolOptionColour" xml:space="preserve"><value>Colour</value></data>
+  <data name="ToolOptionNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="ToolOptionAuto" xml:space="preserve"><value>auto</value></data>
+  <data name="ToolOptionNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="ToolOptionWireType" xml:space="preserve"><value>Wire type</value></data>
+  <data name="ToolOptionFirstBend" xml:space="preserve"><value>First bend</value></data>
+  <data name="ToolOptionHorizontal" xml:space="preserve"><value>horizontal</value></data>
+  <data name="ToolOptionVertical" xml:space="preserve"><value>vertical</value></data>
+  <data name="ToolOptionSecondWire" xml:space="preserve"><value>Second wire on a pin</value></data>
+  <data name="ToolOptionAsk" xml:space="preserve"><value>ask</value></data>
+  <data name="ToolOptionAllow" xml:space="preserve"><value>allow</value></data>
+  <data name="ToolOptionSplice" xml:space="preserve"><value>splice</value></data>
+  <data name="ToolOptionContinuous" xml:space="preserve"><value>Continuous</value></data>
+  <data name="ToolOptionWireKeys" xml:space="preserve"><value>Space: flip the first bend. Backspace: remove a via point. O: off-sheet end. L: pick a pin from a list. Esc: cancel the wire, then leave the tool.</value></data>
+  <data name="WireInsertSplice" xml:space="preserve"><value>Insert a splice on this wire? [Y]es / [N]o &lt;Y&gt;:</value></data>
 </root>
