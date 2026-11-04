@@ -53,6 +53,12 @@ public static class PageContextMenu
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetTexts, null, "RESETTEXTS"));
         }
 
+        if (page.SelectedWires.Count > 0)
+        {
+            // SC-CTX-03 (its other entries arrive with their items).
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextResetRouting, "Ctrl+K", "RESETROUTING"));
+        }
+
         entries.Add(new PageMenuEntry(SchematicStrings.ContextProperties + "…", "Ctrl+E", "PROPERTIES", IsSeparatorBefore: entries.Count > 0));
         entries.Add(new PageMenuEntry(SchematicStrings.ContextDelete, "Del", "DELETE"));
         return entries;

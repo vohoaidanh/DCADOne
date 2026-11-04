@@ -3,11 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Collections.Frozen;
+using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
+using Dcad.Canvas.Routing;
 using Dcad.Core;
 using Dcad.Core.Collections;
+using Dcad.Core.Commands;
 using Dcad.Core.Commands.Extensions;
 using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tools;
@@ -42,6 +46,8 @@ public sealed class SelectTool : ITool
     private Point2 _delta;
 
     private WireTool? _wire;
+    private WireHandle _handle;
+    private IReadOnlyList<Point2>? _reshaped;
 
     private enum Gesture
     {
@@ -51,10 +57,15 @@ public sealed class SelectTool : ITool
         Box,
         Move,
         Wire,
+        Segment,
+        WireEnd,
     }
 
     /// <summary>Makes the tool a drag from a free pin draws with (WR-07); null: such a drag moves the symbol.</summary>
     public Func<WireTool>? NewWireTool { get; init; }
+
+    /// <summary>The pointer is over a grip of a selected wire, or holds one: the cursor says it can be dragged.</summary>
+    public bool IsOverHandle { get; private set; }
 
     /// <summary>ORTHO (F8): a drag is constrained to its dominant axis, as with Shift held (SE-05).</summary>
     public bool Ortho { get; set; }
@@ -65,6 +76,9 @@ public sealed class SelectTool : ITool
     /// <summary>How far a release would move the selection; null when it is not being dragged.</summary>
     public Point2? MoveDelta => _gesture == Gesture.Move ? _delta : null;
 
+    /// <summary>A segment grip is held: it snaps to the grid by itself, so no snap marker follows the pointer.</summary>
+    public bool IsDraggingSegment => _gesture == Gesture.Segment;
+
     /// <summary>The press became a wire from a free pin (WR-07).</summary>
     public bool IsDrawingWire => _gesture == Gesture.Wire;
 
@@ -73,6 +87,14 @@ public sealed class SelectTool : ITool
         ArgumentNullException.ThrowIfNull(context);
         _start = worldPoint;
         _pressed = context.Modifiers;
+        if ((context.Modifiers & (ToolModifiers.Shift | ToolModifiers.Ctrl)) == 0 && WireHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is { } handle)
+        {
+            _handle = handle;
+            _reshaped = null;
+            _gesture = handle.IsEnd ? Gesture.WireEnd : Gesture.Segment;
+            return;
+        }
+
         _draggedText = DraggableTextAt(context, worldPoint);
         _hit = HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom);
         _gesture = _draggedText is null ? Gesture.Pressed : Gesture.Text;
@@ -81,8 +103,16 @@ public sealed class SelectTool : ITool
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
+        IsOverHandle = _gesture is Gesture.Segment or Gesture.WireEnd
+            || (_gesture == Gesture.None && WireHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is not null);
         switch (_gesture)
         {
+            case Gesture.Segment when IsGripDragged(context, worldPoint):
+                ShowSegment(context, worldPoint);
+                break;
+            case Gesture.WireEnd when IsGripDragged(context, worldPoint):
+                ShowEnd(context, worldPoint);
+                break;
             case Gesture.Pressed when HasTravelled(context, worldPoint):
                 Begin(context, worldPoint);
                 break;
@@ -136,6 +166,25 @@ public sealed class SelectTool : ITool
                 }
 
                 break;
+            case Gesture.Segment or Gesture.WireEnd when !IsGripDragged(context, worldPoint):
+                // A click, not a drag: what is under it is picked as usual. A grip reaches further than a click does, so beside the wire the selection stays.
+                if (HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom) is { } clicked)
+                {
+                    Click(context, clicked.Owner);
+                }
+
+                break;
+            case Gesture.Segment:
+                ShowSegment(context, worldPoint);
+                if (_reshaped is { } path && !path.SequenceEqual(_handle.Wire.Points) && _handle.Wire.Graphic is { } graphic)
+                {
+                    context.Commands.Add(new SetWireRouting(context.SheetId, [graphic], WireRouting.Manual, ValueList.From(path.Skip(1).Take(path.Count - 2))));
+                }
+
+                break;
+            case Gesture.WireEnd:
+                Reconnect(context, worldPoint);
+                break;
             case Gesture.Wire when PinHitTest.Nearest(context, worldPoint) is not null:
                 _wire!.PointerDown(context, worldPoint); // on another pin it ends; on its own pin it stays, and Cancel below drops it
                 break;
@@ -151,6 +200,7 @@ public sealed class SelectTool : ITool
         _hit = null;
         _draggedText = null;
         _moving = FrozenSet<EntityRef>.Empty;
+        IsOverHandle = false;
         if (_wire is not null)
         {
             _wire.Cancel(context);
@@ -161,6 +211,94 @@ public sealed class SelectTool : ITool
         context.State.ToolPreview = null;
         context.State.Moving = null;
     }
+
+    /// <summary>WR-10: the segment across itself, to the grid unless Alt is held. A place that would break the path is not taken: the last good one stays.</summary>
+    private void ShowSegment(ToolContext context, Point2 point)
+    {
+        var target = !context.Modifiers.HasFlag(ToolModifiers.Alt) && context.SnapToGrid?.Invoke(point) is { } snapped ? snapped : point;
+        if (ManualProfile.MoveSegment(_handle.Wire.Points, _handle.Segment, target) is { } path)
+        {
+            _reshaped = path;
+        }
+
+        context.State.Moving = _reshaped is null ? null : new MoveGhost([], [_reshaped], []);
+    }
+
+    /// <summary>WR-11: the end under the pointer, routed to the pin there or as if the pointer were one.</summary>
+    private void ShowEnd(ToolContext context, Point2 point)
+    {
+        var wire = _handle.Wire;
+        var (fixedEnd, leaving) = _handle.IsFirstEnd ? (wire.Points[^1], wire.EndLeaving) : (wire.Points[0], wire.StartLeaving);
+        var pin = PinHitTest.Nearest(context, point);
+        var target = pin?.Position ?? context.State.Snap?.WorldPoint ?? point;
+        var targetLeaving = pin?.Leaving ?? WireRouter.Toward(target, fixedEnd);
+        _reshaped = (pin is { } hit && GrabbedGraphic(context) is { Routing: WireRouting.Manual } ? KeptShape(hit) : null)
+            ?? WireRouter.Route(fixedEnd, leaving, target, targetLeaving);
+        context.State.Moving = new MoveGhost([], [_reshaped], []);
+    }
+
+    private WireGraphic? GrabbedGraphic(ToolContext context) =>
+        _handle.Wire.Graphic is { } id && context.Document.Sheets.TryGetValue(context.SheetId, out var sheet) && sheet.WireGraphics.TryGetValue(id, out var graphic)
+            ? graphic
+            : null;
+
+    /// <summary>A Manual wire's shape with the grabbed end on <paramref name="pin"/>; null when the pin faces another way, so the stub would enter it from behind, or the shape cannot be kept.</summary>
+    private IReadOnlyList<Point2>? KeptShape(PinHit pin)
+    {
+        var wire = _handle.Wire;
+        if (pin.Leaving != (_handle.IsFirstEnd ? wire.StartLeaving : wire.EndLeaving))
+        {
+            return null;
+        }
+
+        var points = wire.Points;
+        return ManualProfile.Follow(points, _handle.IsFirstEnd ? pin.Position : points[0], _handle.IsFirstEnd ? points[^1] : pin.Position);
+    }
+
+    /// <summary>A release on another pin moves the end there: the wire, and its drawing. Anywhere else it snaps back.</summary>
+    private void Reconnect(ToolContext context, Point2 point)
+    {
+        if (PinHitTest.Nearest(context, point) is not { } pin
+            || GrabbedGraphic(context) is not { } graphic
+            || !context.Document.Sheets.TryGetValue(context.SheetId, out var sheet)
+            || !context.Document.Wires.TryGetValue(graphic.WireId, out var wire)
+            || (_handle.IsFirstEnd ? graphic.Start : graphic.End) is not PinGraphicAnchor old
+            || !sheet.Symbols.TryGetValue(old.Symbol, out var symbol))
+        {
+            return;
+        }
+
+        var oldPin = new PinRef(symbol.DeviceId, old.Pin.Port, old.Pin.Pin);
+        if (pin.DevicePin == oldPin)
+        {
+            return;
+        }
+
+        var end = wire.A == oldPin ? WireEnd.A : WireEnd.B;
+        var anchor = new PinGraphicAnchor(pin.Symbol, pin.Pin);
+        var manual = graphic.Routing == WireRouting.Manual;
+        var profile = manual ? KeptShape(pin) : null;
+        if (manual && profile is null)
+        {
+            context.WiresWentAuto++;
+        }
+
+        var updated = graphic with
+        {
+            Start = _handle.IsFirstEnd ? anchor : graphic.Start,
+            End = _handle.IsFirstEnd ? graphic.End : anchor,
+            Routing = profile is null ? WireRouting.Auto : WireRouting.Manual,
+            Vertices = profile is null ? [] : ValueList.From(profile.Skip(1).Take(profile.Count - 2)),
+        };
+        context.Commands.Add(new Transaction("Reconnect wire",
+        [
+            new ReconnectWireEnd(wire.Id, end, pin.DevicePin),
+            new AddWireGraphic(context.SheetId, updated),
+        ]));
+    }
+
+    /// <summary>Once dragged a grip stays dragged, even back within the threshold of where it was pressed.</summary>
+    private bool IsGripDragged(ToolContext context, Point2 point) => _reshaped is not null || HasTravelled(context, point);
 
     private bool HasTravelled(ToolContext context, Point2 point) =>
         Math.Max(Math.Abs(point.X - _start.X), Math.Abs(point.Y - _start.Y)) * context.State.Viewport.Zoom >= DragThresholdPixels;

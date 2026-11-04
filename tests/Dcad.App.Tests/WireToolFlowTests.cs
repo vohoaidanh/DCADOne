@@ -396,4 +396,146 @@ public sealed class WireToolFlowTests
 
         Assert.False(((WireTool)s.Editor.ActiveTool).IsRouting);
     }
+
+    [Fact]
+    public void ResetRouting_BringsAReshapedWireBack_OneUndoStep()
+    {
+        var s = NewSetup();
+        s.Editor.UseWire();
+        Draw(s, Pin(s, s.E1, "2"), Pin(s, s.E2, "1"));
+        var graphic = s.Store.Current.Sheets[Page].WireGraphics.Values.Single();
+        s.Store.Execute(new SetWireRouting(Page, [graphic.Id], WireRouting.Manual, [new Point2(100, 110), new Point2(120, 110)]));
+        s.Editor.UseSelect();
+        s.Editor.State.ReplaceSelection([EntityRef.Of(graphic.WireId)]);
+        var steps = s.Store.UndoSteps.Count;
+
+        Assert.True(s.Editor.ResetRouting(wholePage: false));
+
+        var after = s.Store.Current.Sheets[Page].WireGraphics[graphic.Id];
+        Assert.Equal(WireRouting.Auto, after.Routing);
+        Assert.Empty(after.Vertices);
+        Assert.Equal(steps + 1, s.Store.UndoSteps.Count);
+        Assert.False(s.Editor.ResetRouting(wholePage: false)); // nothing left to reset
+    }
+
+    [Fact]
+    public void ResetRouting_WholePage_TakesEveryManualWire_AndLeavesTheSelectionOutOfIt()
+    {
+        var s = NewSetup();
+        s.Editor.UseWire();
+        Draw(s, Pin(s, s.E1, "2"), Pin(s, s.E2, "1"));
+        Draw(s, Pin(s, s.E2, "2"), Pin(s, s.E3, "1"));
+        var graphics = s.Store.Current.Sheets[Page].WireGraphics.Keys.ToList();
+        foreach (var id in graphics)
+        {
+            s.Store.Execute(new SetWireRouting(Page, [id], WireRouting.Manual));
+        }
+
+        Assert.False(s.Editor.ResetRouting(wholePage: false));
+        Assert.True(s.Editor.ResetRouting(wholePage: true));
+
+        Assert.All(s.Store.Current.Sheets[Page].WireGraphics.Values, g => Assert.Equal(WireRouting.Auto, g.Routing));
+    }
+
+    [Fact]
+    public void ReconnectingOntoAPinWithAWire_AsksFirst()
+    {
+        var s = NewSetup();
+        s.Editor.SecondWireQuestion += (_, q) => s.Questions.Add(q);
+        s.Editor.UseWire();
+        Draw(s, Pin(s, s.E1, "2"), Pin(s, s.E2, "1"));
+        Draw(s, Pin(s, s.E2, "2"), Pin(s, s.E3, "1"));
+        var first = s.Store.Current.Wires.Values.Single(w => w.A.Device == s.E1);
+        s.Editor.UseSelect();
+        s.Editor.State.ReplaceSelection([EntityRef.Of(first.Id)]);
+        var end = s.Editor.Scene.Items.OfType<WireRenderItem>().Single(w => w.Owner == EntityRef.Of(first.Id)).Points[^1];
+
+        s.Editor.PointerDown(end);
+        s.Editor.PointerMove(new Point2(end.X, end.Y + 30));
+        s.Editor.PointerUp(Pin(s, s.E3, "1"));
+
+        Assert.Single(s.Questions);
+        Assert.Equal(s.E2, s.Store.Current.Wires[first.Id].B.Device); // nothing moved yet
+
+        s.Editor.AnswerSecondWire("C");
+        Assert.Equal(s.E2, s.Store.Current.Wires[first.Id].B.Device);
+    }
+
+    [Fact]
+    public void ReconnectingOntoAPinWithAWire_Allowed_Moves()
+    {
+        var s = NewSetup();
+        s.Editor.SecondWireQuestion += (_, _) => s.Editor.AnswerSecondWire("A");
+        s.Editor.UseWire();
+        Draw(s, Pin(s, s.E1, "2"), Pin(s, s.E2, "1"));
+        Draw(s, Pin(s, s.E2, "2"), Pin(s, s.E3, "1"));
+        var first = s.Store.Current.Wires.Values.Single(w => w.A.Device == s.E1);
+        s.Editor.UseSelect();
+        s.Editor.State.ReplaceSelection([EntityRef.Of(first.Id)]);
+        var end = s.Editor.Scene.Items.OfType<WireRenderItem>().Single(w => w.Owner == EntityRef.Of(first.Id)).Points[^1];
+
+        s.Editor.PointerDown(end);
+        s.Editor.PointerMove(new Point2(end.X, end.Y + 30));
+        s.Editor.PointerUp(Pin(s, s.E3, "1"));
+
+        Assert.Equal(s.E3, s.Store.Current.Wires[first.Id].B.Device);
+    }
+
+    private static (Setup S, Wire First) AReconnectBeingAsked()
+    {
+        var s = NewSetup();
+        s.Editor.SecondWireQuestion += (_, q) => s.Questions.Add(q);
+        s.Editor.UseWire();
+        Draw(s, Pin(s, s.E1, "2"), Pin(s, s.E2, "1"));
+        Draw(s, Pin(s, s.E2, "2"), Pin(s, s.E3, "1"));
+        var first = s.Store.Current.Wires.Values.Single(w => w.A.Device == s.E1);
+        s.Editor.UseSelect();
+        s.Editor.State.ReplaceSelection([EntityRef.Of(first.Id)]);
+        var end = s.Editor.Scene.Items.OfType<WireRenderItem>().Single(w => w.Owner == EntityRef.Of(first.Id)).Points[^1];
+        s.Editor.PointerDown(end);
+        s.Editor.PointerMove(new Point2(end.X, end.Y + 30));
+        s.Editor.PointerUp(Pin(s, s.E3, "1"));
+        Assert.Single(s.Questions);
+        return (s, first);
+    }
+
+    [Fact]
+    public void AnUnansweredReconnect_EndsWithTheNextPress()
+    {
+        var (s, first) = AReconnectBeingAsked();
+
+        s.Editor.PointerDown(new Point2(10, 10));
+        s.Editor.PointerUp(new Point2(10, 10));
+        s.Editor.AnswerSecondWire("A");
+
+        Assert.Equal(s.E2, s.Store.Current.Wires[first.Id].B.Device);
+    }
+
+    [Fact]
+    public void AnUnansweredReconnect_EndsWithAChangeOfTheDocument()
+    {
+        var (s, first) = AReconnectBeingAsked();
+
+        s.Store.Undo();
+        s.Editor.AnswerSecondWire("A");
+
+        Assert.False(s.Store.Current.Wires.TryGetValue(first.Id, out var wire) && wire.B.Device == s.E3);
+    }
+
+    [Fact]
+    public void AnUnansweredReconnect_DoesNotTakeTheAnswerOfALaterQuestion()
+    {
+        var (s, first) = AReconnectBeingAsked();
+
+        s.Editor.Cancel();
+        s.Editor.UseWire();
+        Draw(s, Pin(s, s.E1, "1"), Pin(s, s.E3, "1"));
+        Assert.Equal(2, s.Questions.Count);
+        var wires = s.Store.Current.Wires.Count;
+        s.Editor.AnswerSecondWire("A");
+
+        Assert.Equal(s.E2, s.Store.Current.Wires[first.Id].B.Device);
+        Assert.Equal(wires + 1, s.Store.Current.Wires.Count);
+    }
+
 }

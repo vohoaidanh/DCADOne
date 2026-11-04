@@ -169,6 +169,7 @@ public static class PageCommands
             }),
             WithProject("FROMLIBRARY", pages => pages.ShowLibrary()),
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
+            ResetRoutingCommand(),
             OnPage("RESETTEXTS", [], (host, p) =>
             {
                 if (!p.ResetTextsOfSelection())
@@ -316,6 +317,42 @@ public static class PageCommands
             host.Report($"{name}: {ex.Message}", MessageSeverity.Error);
         }
     }
+
+    // RESETROUTING (WR-12): the selected wires; with none selected, the whole page after asking.
+    private static PageCommand ResetRoutingCommand() => new("RESETROUTING", ["RR"], host =>
+    {
+        SheetEditorViewModel? page = null;
+        return new StepSession(
+            () =>
+            {
+                page = Page(host, "RESETROUTING");
+                if (page is null)
+                {
+                    return null;
+                }
+
+                if (page.SelectedWires.Count == 0)
+                {
+                    return SchematicStrings.ResetRoutingWholePage;
+                }
+
+                if (!page.ResetRouting(wholePage: false))
+                {
+                    host.Report(SchematicStrings.ResetRoutingNothing, MessageSeverity.Info);
+                }
+
+                return null;
+            },
+            input =>
+            {
+                if ((input.Trim().StartsWith('Y') || input.Trim().StartsWith('y')) && !page!.ResetRouting(wholePage: true))
+                {
+                    host.Report(SchematicStrings.ResetRoutingNothing, MessageSeverity.Info);
+                }
+
+                return null;
+            });
+    });
 
     private static PageCommand DeleteCommand() => new("DELETE", ["E"], host =>
     {

@@ -121,6 +121,15 @@ public static class SchematicStrings
 
     public static string ToolOptionVariant => Get(nameof(ToolOptionVariant));
 
+    public static string ResetRoutingWholePage => Get(nameof(ResetRoutingWholePage));
+
+    public static string ResetRoutingNothing => Get(nameof(ResetRoutingNothing));
+
+    public static string ContextResetRouting => Get(nameof(ContextResetRouting));
+
+    /// <summary>A wire end dropped on a pin with a wire; {0} the pin, {1} the wire there.</summary>
+    public static string ReconnectSecondWire => Get(nameof(ReconnectSecondWire));
+
     /// <summary>A move took wires back to automatic routing; {0} how many.</summary>
     public static string WiresWentAuto => Get(nameof(WiresWentAuto));
 

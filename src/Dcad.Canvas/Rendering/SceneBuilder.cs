@@ -392,6 +392,8 @@ public static class SceneBuilder
             Bounds = PointsBounds(points),
             Points = ValueList.From(points),
             Graphic = graphic.Id,
+            StartOnPin = graphic.Start is PinGraphicAnchor,
+            EndOnPin = graphic.End is PinGraphicAnchor,
             StartLeaving = leaving,
             EndLeaving = leavingEnd,
         });

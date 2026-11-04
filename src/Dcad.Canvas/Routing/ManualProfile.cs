@@ -45,6 +45,41 @@ public static class ManualProfile
             : null;
     }
 
+    /// <summary>The path with its inner segment <paramref name="segment"/> moved across itself to <paramref name="to"/> (WR-10), its
+    /// neighbours stretching; null when that would turn the path back on itself or run the first or last segment backwards.</summary>
+    /// <param name="path">The drawn path, both ends included.</param>
+    /// <param name="segment">The index of the segment's first point.</param>
+    /// <param name="to">Where the pointer is: only its coordinate across the segment counts.</param>
+    public static IReadOnlyList<Point2>? MoveSegment(IReadOnlyList<Point2> path, int segment, Point2 to)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentOutOfRangeException.ThrowIfLessThan(segment, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(segment, path.Count - 3);
+        var horizontal = Math.Abs(path[segment].Y - path[segment + 1].Y) < Epsilon;
+        if (Math.Abs(horizontal ? to.Y - path[segment].Y : to.X - path[segment].X) < Epsilon)
+        {
+            return path; // along itself: nothing moved
+        }
+
+        var drawn = WithoutRepeats(path); // a via point on top of an end says nothing about which way the wire leaves it
+        if (drawn.Count < 2)
+        {
+            return null;
+        }
+
+        var moved = path.ToList();
+        moved[segment] = horizontal ? moved[segment] with { Y = to.Y } : moved[segment] with { X = to.X };
+        moved[segment + 1] = horizontal ? moved[segment + 1] with { Y = to.Y } : moved[segment + 1] with { X = to.X };
+        var (firstBefore, lastBefore) = (drawn[1] - drawn[0], drawn[^1] - drawn[^2]);
+        var kept = WithoutRepeats(moved);
+        return kept.Count >= 2
+            && Dot(kept[1] - kept[0], firstBefore) > 0
+            && Dot(kept[^1] - kept[^2], lastBefore) > 0
+            && IsOrthogonalAndForward(kept)
+            ? kept
+            : null;
+    }
+
     /// <summary>The neighbour of a moved end stays on its segment's line through that end, so only that segment changes length.</summary>
     private static Point2 Stretched(Point2 neighbour, Point2 segment, Point2 end)
     {

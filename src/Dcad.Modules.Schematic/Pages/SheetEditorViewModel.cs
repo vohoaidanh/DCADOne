@@ -59,6 +59,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private PlaceToolOptionsViewModel? _placementOptions;
     private WireToolOptionsViewModel? _wireOptions;
     private PendingSplice? _pendingSplice;
+    private (Transaction Command, int WentAuto)? _pendingReconnect;
     private bool _keepWireThroughChange;
 
     private bool _singleShot;
@@ -401,7 +402,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <param name="modifiers">The keys held: Alt means no snapping at all (CV-05).</param>
     public void PointerDown(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None)
     {
-        _pendingSplice = null; // a new press passes over an unanswered question: its answer must not land on a later one
+        DropPointQuestions(); // a new press passes over an unanswered question: its answer must not land on a later one
         if (!AskToSplice(worldPoint))
         {
             Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerDown(context, worldPoint));
@@ -416,7 +417,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// drawn goes first and the tool stays, so a second Esc leaves it (WR-06).</summary>
     public void Cancel()
     {
-        _pendingSplice = null;
+        DropPointQuestions();
         if (_activeTool is WireTool { IsRouting: true } routing)
         {
             routing.Cancel(NewContext());
@@ -501,6 +502,22 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         return true;
+    }
+
+    /// <summary>RESETROUTING (WR-12): the drawings of the selected wires go back to automatic routing, or all of the page's. False when nothing changes.</summary>
+    public bool ResetRouting(bool wholePage)
+    {
+        if (Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var wires = SelectedWires.ToHashSet();
+        var graphics = sheet.WireGraphics.Values
+            .Where(g => g.Routing == WireRouting.Manual && (wholePage || wires.Contains(g.WireId)))
+            .Select(g => g.Id)
+            .ToList();
+        return graphics.Count > 0 && Execute(new SetWireRouting(SheetId, ValueList.From(graphics), WireRouting.Auto));
     }
 
     /// <summary>ROTATE: the selected symbols turn 90° counter-clockwise around their insertion points.</summary>
@@ -818,7 +835,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>The cursor the running tool shows (CV-06).</summary>
     public PageCursor CursorKind => _activeTool switch
     {
-        SelectTool { MoveDelta: not null } => PageCursor.Move,
+        SelectTool { MoveDelta: not null } or SelectTool { IsOverHandle: true } => PageCursor.Move,
         SelectTool { IsDrawingWire: true } => PageCursor.Wire,
         SelectTool => State.Hover is { } hover && SheetMove.IsMovable(hover) ? PageCursor.Move : PageCursor.Select,
         MoveTool => PageCursor.Move,
@@ -1084,7 +1101,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         ApplyOrtho(tool);
-        _pendingSplice = null;
+        DropPointQuestions();
         PlacementOptions = null;
         WireOptions = null;
         _activeTool = tool;
@@ -1120,14 +1137,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         _lastPointer = worldPoint;
         // A drag snaps what it holds to the grid, not the pointer: no marker to follow.
-        var dragging = _activeTool is SelectTool { MoveDelta: not null };
+        var dragging = SnapsWhatItHolds;
         var free = dragging || modifiers.HasFlag(ToolModifiers.Alt);
         State.Snap = free ? null : _activeTool is PlaceSymbolTool ? _snapEngine.SnapToGridOnly(worldPoint) : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
         State.Hover = dragging ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
         var context = NewContext(modifiers);
         State.HoverPin = dragging ? null : PinHitTest.Nearest(context, worldPoint)?.Position;
         action(_activeTool, context);
-        if (_activeTool is SelectTool { MoveDelta: not null })
+        if (SnapsWhatItHolds)
         {
             // This event began the drag: its markers go with it.
             State.Snap = null;
@@ -1137,6 +1154,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         ApplyCommands(context);
     }
+
+    private bool SnapsWhatItHolds => _activeTool is SelectTool { MoveDelta: not null } or SelectTool { IsDraggingSegment: true };
 
     private void ApplyCommands(ToolContext context)
     {
@@ -1158,9 +1177,21 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                     continue;
                 }
 
+                DropPointQuestions();
                 _pendingSecondWire = pending;
                 allSucceeded = false;
                 SecondWireQuestion?.Invoke(this, $"Pin {PinLabel(pending.Pin)} already has wire {pending.Existing.Number}. [S]plice / [A]llow / [C]ancel <A>:");
+                continue;
+            }
+
+            if (_wireDefaults.SecondWire != SecondWireMode.Allow && SecondWireQuestion is not null && command is Transaction moving
+                && moving.Commands.OfType<ReconnectWireEnd>().FirstOrDefault() is { } reconnect
+                && _store.Current.Wires.Values.FirstOrDefault(w => w.Id != reconnect.WireId && (w.A == reconnect.Pin || w.B == reconnect.Pin)) is { } taken)
+            {
+                DropSecondWireQuestion();
+                _pendingReconnect = (moving, context.WiresWentAuto);
+                allSucceeded = false;
+                SecondWireQuestion.Invoke(this, SchematicStrings.ReconnectSecondWire.Replace("{0}", PinLabel(reconnect.Pin), StringComparison.Ordinal).Replace("{1}", taken.Number, StringComparison.Ordinal));
                 continue;
             }
 
@@ -1205,6 +1236,21 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void AnswerSecondWire(string answer)
     {
         ArgumentNullException.ThrowIfNull(answer);
+        if (_pendingReconnect is { } reconnect)
+        {
+            _pendingReconnect = null;
+            if (answer.Trim().StartsWith('C') || answer.Trim().StartsWith('c'))
+            {
+                Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
+            }
+            else if (Execute(reconnect.Command))
+            {
+                ReportWentAuto(reconnect.WentAuto);
+            }
+
+            return;
+        }
+
         if (_pendingSplice is { } splice)
         {
             _pendingSplice = null;
@@ -1462,7 +1508,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
-        _pendingSplice = null; // where it would go was read from the old drawing
+        DropPointQuestions(); // what they would do was read from the old drawing
         // A zoom window can be running in front of the place tool: its tool is the one that would come back.
         if (ToolInHand is { Placing: null } placing && !e.After.Devices.ContainsKey(placing.DeviceId))
         {
@@ -1509,6 +1555,17 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         else
         {
             _activeTool.Cancel(SceneFreeContext());
+        }
+    }
+
+    /// <summary>A splice or reconnect question ends with the press it came from. The command line keeps showing a reconnect's question, so that says so.</summary>
+    private void DropPointQuestions()
+    {
+        _pendingSplice = null;
+        if (_pendingReconnect is not null)
+        {
+            _pendingReconnect = null;
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.WireCancelled, MessageSeverity.Info));
         }
     }
 

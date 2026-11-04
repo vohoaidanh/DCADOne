@@ -114,4 +114,8 @@
   <data name="ToolOptionWireKeys" xml:space="preserve"><value>Space: đổi chiều gập đầu. Backspace: bỏ điểm qua. O: đầu sang trang. L: chọn chân từ danh sách. Esc: huỷ dây, rồi thoát công cụ.</value></data>
   <data name="WireInsertSplice" xml:space="preserve"><value>Chèn mối nối vào dây này? [Y] có / [N] không &lt;Y&gt;:</value></data>
   <data name="WiresWentAuto" xml:space="preserve"><value>{0} dây không giữ được hình dạng và đã trở lại định tuyến tự động.</value></data>
+  <data name="ResetRoutingWholePage" xml:space="preserve"><value>Chưa chọn dây. Đặt lại đường đi của mọi dây trên trang này? [Y/N] &lt;N&gt;:</value></data>
+  <data name="ResetRoutingNothing" xml:space="preserve"><value>Không có dây nào đã sửa đường đi.</value></data>
+  <data name="ContextResetRouting" xml:space="preserve"><value>Đặt lại đường dây</value></data>
+  <data name="ReconnectSecondWire" xml:space="preserve"><value>Chân {0} đã có dây {1}. [A] cho phép / [C] huỷ &lt;A&gt;:</value></data>
 </root>

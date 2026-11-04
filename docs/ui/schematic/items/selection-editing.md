@@ -19,6 +19,7 @@ proposed: it is still the one tool that selects).
 
 | State | Event | Guard | Action | Next state | Preview / prompt |
 |---|---|---|---|---|---|
+| Idle | press | on a grip of a selected wire, no Shift or Ctrl | remember the grip | Segment or WireEnd | — |
 | Idle | press | on a drawn tag or second line | remember the text | Text | — |
 | Idle | press | otherwise | remember what is under it | Pressed | — |
 | Idle | move | — | hover outline; the cursor is the move cursor over a movable item | Idle | tooltip after 500 ms |
@@ -39,13 +40,20 @@ proposed: it is still the one tool that selects).
 | Wire | move | — | — | Wire | the route; free pins stand out |
 | Wire | release | on another pin | as the Wire tool ends a wire | Idle | — |
 | Wire | release | anywhere else | nothing is written (WR-24) | Idle | — |
+| Segment | move | 4 px or more | across itself, to the grid unless Alt; a place that would break the path is not taken | Segment | the reshaped path |
+| Segment | release | moved across itself | `SetWireRouting` Manual with the new vertices | Idle | — |
+| Segment | release | dragged, not across itself | nothing is written | Idle | — |
+| Segment, WireEnd | release | travelled under 4 px | as a click on what is under it; beside the wire the selection stays | Idle | — |
+| WireEnd | move | 4 px or more | — | WireEnd | what a release would draw: a Manual wire's kept shape on a pin, else the route to the pin or pointer |
+| WireEnd | release | on another pin | `ReconnectWireEnd` + the drawing, one `Transaction`; a pin with a wire asks first | Idle | "Pin … already has wire …" |
+| WireEnd | release | anywhere else | it snaps back, nothing is written | Idle | — |
 | Text | move | — | — | Text | outline of the text |
 | Text | release | 4 px or more | `SetExtensionData` with the new offset (SY-12) | Idle | — |
 | Text | release | under 4 px | as a click on its symbol | Idle | — |
-| Pressed, Box, Move, Text, Wire | Esc | — | end the gesture, nothing is written, the selection stays | Idle | — |
-| Pressed, Box, Move, Text, Wire | right press | — | as Esc | Idle | — |
-| Pressed, Box, Move, Text, Wire | pointer capture lost, tab hidden | — | as Esc | Idle | — |
-| Pressed, Box, Move, Text, Wire | document changed elsewhere, undo or redo | — | as Esc: the ghost was built on the old document | Idle | — |
+| Pressed, Box, Move, Text, Wire, Segment, WireEnd | Esc | — | end the gesture, nothing is written, the selection stays | Idle | — |
+| Pressed, Box, Move, Text, Wire, Segment, WireEnd | right press | — | as Esc | Idle | — |
+| Pressed, Box, Move, Text, Wire, Segment, WireEnd | pointer capture lost, tab hidden | — | as Esc | Idle | — |
+| Pressed, Box, Move, Text, Wire, Segment, WireEnd | document changed elsewhere, undo or redo | — | as Esc: the ghost was built on the old document | Idle | — |
 | Any | Enter, Space, Tab, Backspace, Delete, typed text | — | as the command line and CV-03 take them; Delete and a command that changes the document end a gesture as above | — | — |
 
 **Snap and constraints.** A move snaps what was grabbed to the grid, not the pointer: the pin under the press, else the

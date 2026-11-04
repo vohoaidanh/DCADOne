@@ -46,6 +46,8 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-WIRE-01"] = "WIRE",
         ["SR-WIRE-02"] = "OFFSHEET",
         ["SR-WIRE-03"] = "PICKPIN",
+        ["SR-WIRE-07"] = "RESETROUTING",
+        ["SR-WT-04"] = "RESETROUTING",
 
         // Page (NEXTPAGE / PREVPAGE run beside a waiting command)
         ["SR-PAGE-01"] = "NEWSHEET",

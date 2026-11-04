@@ -118,6 +118,12 @@ public sealed record WireRenderItem : RenderItem
     /// <summary>The drawing this is: a wire can be drawn on a page more than once.</summary>
     public WireGraphicId? Graphic { get; init; }
 
+    /// <summary>Its first end is on a pin, not an off-sheet arrow.</summary>
+    public bool StartOnPin { get; init; }
+
+    /// <summary>Its last end is on a pin, not an off-sheet arrow.</summary>
+    public bool EndOnPin { get; init; }
+
     /// <summary>The way the wire leaves its first end.</summary>
     public Direction StartLeaving { get; init; }
 

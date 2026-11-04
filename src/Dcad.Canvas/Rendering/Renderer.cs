@@ -18,6 +18,9 @@ namespace Dcad.Canvas.Rendering;
 /// </summary>
 public static class Renderer
 {
+    private const float SegmentGripPixels = 6;
+    private const float EndGripPixels = 7;
+
     /// <summary>The paper, the grid on it (when <see cref="RenderOptions.GridStepMm"/> is set), then the sheet border, zone
     /// lines and a minimal title block over the grid, per the sheet's <see cref="SheetTemplate"/>.</summary>
     public static void DrawFrame(SKCanvas canvas, Viewport viewport, SheetTemplate template, Sheet sheet, RenderOptions? options = null)
@@ -291,6 +294,11 @@ public static class Renderer
 
         DrawPinEmphasis(canvas, viewport, frame, scene, options ?? RenderOptions.Default);
 
+        if (scene is not null && frame.Selected.Count > 0)
+        {
+            DrawWireGrips(canvas, viewport, scene, frame, options ?? RenderOptions.Default);
+        }
+
         if (frame.Ghost is { } inHand)
         {
             DrawGhosts(canvas, viewport, [inHand], options ?? RenderOptions.Default);
@@ -345,6 +353,41 @@ public static class Renderer
                     canvas.DrawLine((float)screen.X, (float)screen.Y - gridSize, (float)screen.X, (float)screen.Y + gridSize, snapPaint);
                     break;
             }
+        }
+    }
+
+    /// <summary>VS-05: a selected wire's grips, on screen at the same size at any zoom: white squares on its inner segments, circles on its ends, which also mark the pins it joins (WR-18).</summary>
+    private static void DrawWireGrips(SKCanvas canvas, Viewport viewport, Scene scene, InteractionFrame frame, RenderOptions options)
+    {
+        SKPaint? fill = null;
+        SKPaint? border = null;
+        try
+        {
+            foreach (var wire in WireHandles.SelectedWires(scene, frame.Selected))
+            {
+                fill ??= new SKPaint { Color = SKColors.White, IsAntialias = true };
+                border ??= new SKPaint { Color = options.Style.Selection, StrokeWidth = 1, IsStroke = true, IsAntialias = true };
+                foreach (var handle in WireHandles.Of(wire))
+                {
+                    var at = viewport.WorldToScreen(handle.Position);
+                    if (handle.IsEnd)
+                    {
+                        canvas.DrawCircle((float)at.X, (float)at.Y, EndGripPixels / 2, fill);
+                        canvas.DrawCircle((float)at.X, (float)at.Y, EndGripPixels / 2, border);
+                    }
+                    else
+                    {
+                        var box = SKRect.Create((float)at.X - (SegmentGripPixels / 2), (float)at.Y - (SegmentGripPixels / 2), SegmentGripPixels, SegmentGripPixels);
+                        canvas.DrawRect(box, fill);
+                        canvas.DrawRect(box, border);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            fill?.Dispose();
+            border?.Dispose();
         }
     }
 

@@ -42,6 +42,7 @@
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding SelectNavTabAtCommand}" CommandParameter="3" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding Palette.OpenCommand}" />
     <KeyBinding Gesture="F9" Command="{Binding RunDrcCommand}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding RunContributedCommandCommand}" CommandParameter="RESETROUTING" />
     <KeyBinding Gesture="Ctrl+D9" Command="{Binding ZoomCommand}" CommandParameter="P" />
     <KeyBinding Gesture="Ctrl+D8" Command="{Binding ZoomCommand}" CommandParameter="E" />
     <KeyBinding Gesture="Ctrl+D7" Command="{Binding ZoomCommand}" CommandParameter="S" />
