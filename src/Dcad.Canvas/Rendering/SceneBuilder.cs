@@ -9,6 +9,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.CrossReferences;
+using SkiaSharp;
 
 namespace Dcad.Canvas.Rendering;
 
@@ -42,7 +43,7 @@ public static class SceneBuilder
 
         foreach (var (_, graphic) in sheet.WireGraphics)
         {
-            BuildWire(graphic, pinWorldPositions, items);
+            BuildWire(graphic, pinWorldPositions, items, document);
         }
 
         foreach (var (_, label) in sheet.Labels)
@@ -374,7 +375,8 @@ public static class SceneBuilder
     private static void BuildWire(
         WireGraphic graphic,
         Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions,
-        List<RenderItem> items)
+        List<RenderItem> items,
+        ProjectDocument document)
     {
         if (!TryAnchorPoint(graphic.Start, pinWorldPositions, out var start, out var leaving)
             || !TryAnchorPoint(graphic.End, pinWorldPositions, out var end, out var leavingEnd))
@@ -386,12 +388,35 @@ public static class SceneBuilder
             ? WireRouter.Route(start, leaving, end, leavingEnd)
             : [start, .. graphic.Vertices, end];
 
+        var drawing = document.Settings.Drawing;
+        document.Wires.TryGetValue(graphic.WireId, out var wire);
+        var (colour, stripe) = drawing.ShowWireColours && wire is not null ? WireColours(wire.Color, document) : (null, null);
+        if (drawing.ShowWireNumbers && wire is not null)
+        {
+            var text = drawing.ShowWireSpecs
+                ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{wire.Number} {wire.CsaMm2:0.##} {wire.Color}")
+                : wire.Number;
+            var (position, vertical, bounds) = WireLabels.Place(points, WireTexts.LabelOffsetOf(graphic), text, DrawingStyle.WireNumberHeightMm);
+            items.Add(new WireLabelRenderItem
+            {
+                Owner = EntityRef.Of(graphic.WireId),
+                Bounds = bounds,
+                Graphic = graphic.Id,
+                Position = position,
+                Text = text,
+                HeightMm = DrawingStyle.WireNumberHeightMm,
+                Vertical = vertical,
+            });
+        }
+
         items.Add(new WireRenderItem
         {
             Owner = EntityRef.Of(graphic.WireId),
             Bounds = PointsBounds(points),
             Points = ValueList.From(points),
             Graphic = graphic.Id,
+            Colour = colour,
+            Stripe = stripe,
             StartOnPin = graphic.Start is PinGraphicAnchor,
             EndOnPin = graphic.End is PinGraphicAnchor,
             StartLeaving = leaving,
@@ -420,6 +445,17 @@ public static class SceneBuilder
             });
         }
     }
+
+    /// <summary>A wire's colours from the project's table: <c>BASE</c> or <c>BASE/STRIPE</c>. A code the table lacks is drawn as an ordinary wire.</summary>
+    private static (SKColor? Colour, SKColor? Stripe) WireColours(string code, ProjectDocument document)
+    {
+        var parts = code.Split('/');
+        var colour = document.ColorTable.TryGetValue(parts[0], out var first) ? ToColour(first.Rgb) : (SKColor?)null;
+        var stripe = parts.Length > 1 && document.ColorTable.TryGetValue(parts[1], out var second) ? ToColour(second.Rgb) : (SKColor?)null;
+        return (colour, colour is null ? null : stripe);
+    }
+
+    private static SKColor ToColour(uint rgb) => new((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 
     private static bool TryAnchorPoint(
         GraphicAnchor anchor,
@@ -506,10 +542,9 @@ public static class SceneBuilder
         return bounds;
     }
 
-    private static Rect2 TextBounds(Point2 position, string text, double heightMm)
-    {
-        // Monospace-ish width estimate; exact glyph metrics are a rendering (Skia) concern, not a layout one.
-        var width = Math.Max(1, text.Length) * heightMm * 0.6;
-        return new Rect2(position.X, position.Y, position.X + width, position.Y + heightMm);
-    }
+    private static Rect2 TextBounds(Point2 position, string text, double heightMm) =>
+        new(position.X, position.Y, position.X + TextWidth(text, heightMm), position.Y + heightMm);
+
+    /// <summary>Monospace-ish width estimate; exact glyph metrics are a rendering (Skia) concern, not a layout one.</summary>
+    internal static double TextWidth(string text, double heightMm) => Math.Max(1, text.Length) * heightMm * 0.6;
 }

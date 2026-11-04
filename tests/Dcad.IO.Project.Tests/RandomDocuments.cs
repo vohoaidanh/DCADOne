@@ -253,6 +253,9 @@ internal sealed class RandomDocuments(int seed)
     {
         TagFormat = _r.Next(3) switch { 0 => DrawingSettings.TagOnly, 1 => DrawingSettings.DashTag, _ => DrawingSettings.LocationTag },
         ShowPinNumbers = Bool(),
+        ShowWireNumbers = Bool(),
+        ShowWireColours = Bool(),
+        ShowWireSpecs = Bool(),
         DefaultSymbols = ValueDictionary.Create(Many(2, () => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(
             PartCategory.BuiltIn[_r.Next(PartCategory.BuiltIn.Count)],
             List(2, () => new DefaultSymbol(Key(), SymbolRefOf())))).DistinctBy(e => e.Key)),

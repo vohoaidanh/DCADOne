@@ -114,6 +114,15 @@
             "showPinNumbers": {
               "type": "boolean"
             },
+            "showWireNumbers": {
+              "type": "boolean"
+            },
+            "showWireColours": {
+              "type": "boolean"
+            },
+            "showWireSpecs": {
+              "type": "boolean"
+            },
             "defaultSymbols": {
               "type": "object",
               "additionalProperties": {

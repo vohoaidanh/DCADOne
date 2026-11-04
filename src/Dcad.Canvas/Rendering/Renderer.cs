@@ -20,6 +20,9 @@ public static class Renderer
 {
     private const float SegmentGripPixels = 6;
     private const float EndGripPixels = 7;
+    private const double ColouredWireWidthMm = 0.5;
+    private const double StripeDashMm = 3;
+    private const float MinWireColourContrast = 0.15f;
 
     /// <summary>The paper, the grid on it (when <see cref="RenderOptions.GridStepMm"/> is set), then the sheet border, zone
     /// lines and a minimal title block over the grid, per the sheet's <see cref="SheetTemplate"/>.</summary>
@@ -245,8 +248,8 @@ public static class Renderer
     {
         switch (item)
         {
-            case PinMarkerRenderItem or SymbolTextRenderItem:
-                break; // its symbol's highlight covers it
+            case PinMarkerRenderItem or SymbolTextRenderItem or WireLabelRenderItem:
+                break; // its symbol's or wire's highlight covers it
             case SymbolRefRenderItem symbolRef when HasDetail(symbolRef, viewport, options) && symbolRef.Symbol.Graphics.Any(g => g is not TextPrimitive):
                 var place = new Placement(symbolRef.Position, symbolRef.Rotation, symbolRef.Mirrored);
                 foreach (var primitive in symbolRef.Symbol.Graphics)
@@ -502,8 +505,14 @@ public static class Renderer
     {
         switch (item)
         {
+            case WireRenderItem { Colour: { } colour } coloured when HasContrast(colour, options.Style.Paper) || (coloured.Stripe is { } stripe && HasContrast(stripe, options.Style.Paper)):
+                DrawColouredWire(canvas, viewport, coloured, colour, options, paints);
+                break;
             case WireRenderItem:
                 DrawShape(canvas, viewport, item, paints.WireStroke, paints.Path);
+                break;
+            case WireLabelRenderItem label:
+                DrawWireLabel(canvas, viewport, label, options, paints);
                 break;
             case LineRenderItem or PolylineRenderItem or ArcRenderItem or CircleRenderItem or RectRenderItem or OffSheetMarkerRenderItem:
                 DrawShape(canvas, viewport, item, paints.SymbolStroke, paints.Path);
@@ -674,6 +683,37 @@ public static class Renderer
         canvas.DrawLine(ToSk(viewport.WorldToScreen(marker.Position)), ToSk(viewport.WorldToScreen(marker.Position + offset)), paint);
     }
 
+    /// <summary>WR-17: a colour close to the paper's would vanish, so a wire with no other colour keeps the ordinary line.</summary>
+    private static bool HasContrast(SKColor colour, SKColor paper) =>
+        Math.Abs(Luminance(colour) - Luminance(paper)) >= MinWireColourContrast;
+
+    private static float Luminance(SKColor c) => ((0.2126f * c.Red) + (0.7152f * c.Green) + (0.0722f * c.Blue)) / 255f;
+
+    /// <summary>WR-17: 0.5 mm in the wire's colour; a second colour is a dash over it. A base the paper would hide is the drawing's own colour under its dash.</summary>
+    private static void DrawColouredWire(SKCanvas canvas, Viewport viewport, WireRenderItem wire, SKColor colour, RenderOptions options, BasePaints paints)
+    {
+        DrawShape(canvas, viewport, wire, paints.ColouredWire(HasContrast(colour, options.Style.Paper) ? colour : options.Style.Wire), paints.Path);
+        if (wire.Stripe is { } stripe)
+        {
+            DrawShape(canvas, viewport, wire, paints.WireStripe(stripe), paints.Path);
+        }
+    }
+
+    private static void DrawWireLabel(SKCanvas canvas, Viewport viewport, WireLabelRenderItem label, RenderOptions options, BasePaints paints)
+    {
+        if (!label.Vertical)
+        {
+            DrawTextIfVisible(canvas, viewport, label.Position, label.Text, label.HeightMm, options, paints);
+            return;
+        }
+
+        var at = viewport.WorldToScreen(label.Position);
+        canvas.Save();
+        canvas.RotateDegrees(-90, (float)at.X, (float)at.Y);
+        DrawTextIfVisible(canvas, viewport, label.Position, label.Text, label.HeightMm, options, paints);
+        canvas.Restore();
+    }
+
     private static void DrawTextIfVisible(SKCanvas canvas, Viewport viewport, Point2 position, string text, double heightMm, RenderOptions options, BasePaints paints)
     {
         var screenHeight = (float)(heightMm * viewport.Zoom);
@@ -729,8 +769,48 @@ public static class Renderer
 
         public SKPath Path { get; } = new();
 
+        private Dictionary<SKColor, SKPaint>? ColouredWires { get; set; }
+
+        private Dictionary<SKColor, SKPaint>? WireStripes { get; set; }
+
+        private SKPathEffect? StripeDash { get; set; }
+
+        /// <summary>One paint per colour in use, not per wire.</summary>
+        public SKPaint ColouredWire(SKColor colour)
+        {
+            var paints = ColouredWires ??= [];
+            if (!paints.TryGetValue(colour, out var paint))
+            {
+                paint = StrokePaint(colour, ColouredWireWidthMm, viewport, options);
+                paints.Add(colour, paint);
+            }
+
+            return paint;
+        }
+
+        public SKPaint WireStripe(SKColor colour)
+        {
+            var paints = WireStripes ??= [];
+            if (!paints.TryGetValue(colour, out var paint))
+            {
+                var dash = (float)(StripeDashMm * viewport.Zoom);
+                StripeDash ??= SKPathEffect.CreateDash([dash, dash], 0);
+                paint = StrokePaint(colour, ColouredWireWidthMm, viewport, options);
+                paint.PathEffect = StripeDash;
+                paints.Add(colour, paint);
+            }
+
+            return paint;
+        }
+
         public void Dispose()
         {
+            foreach (var paint in (ColouredWires?.Values ?? Enumerable.Empty<SKPaint>()).Concat(WireStripes?.Values ?? Enumerable.Empty<SKPaint>()))
+            {
+                paint.Dispose();
+            }
+
+            StripeDash?.Dispose();
             SymbolStroke.Dispose();
             PinStroke.Dispose();
             WireStroke.Dispose();

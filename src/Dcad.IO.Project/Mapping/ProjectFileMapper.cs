@@ -132,6 +132,9 @@ internal static class ProjectFileMapper
                 {
                     TagFormat = s.Drawing.TagFormat == d.Drawing.TagFormat ? null : s.Drawing.TagFormat,
                     ShowPinNumbers = Map.Value(s.Drawing.ShowPinNumbers, d.Drawing.ShowPinNumbers),
+                    ShowWireNumbers = Map.Value(s.Drawing.ShowWireNumbers, d.Drawing.ShowWireNumbers),
+                    ShowWireColours = Map.Value(s.Drawing.ShowWireColours, d.Drawing.ShowWireColours),
+                    ShowWireSpecs = Map.Value(s.Drawing.ShowWireSpecs, d.Drawing.ShowWireSpecs),
                     DefaultSymbols = s.Drawing.DefaultSymbols == d.Drawing.DefaultSymbols
                         ? null
                         : new SortedDictionary<string, List<DefaultSymbolDto>>(
@@ -180,6 +183,9 @@ internal static class ProjectFileMapper
                 {
                     TagFormat = drawing.TagFormat ?? d.Drawing.TagFormat,
                     ShowPinNumbers = drawing.ShowPinNumbers ?? d.Drawing.ShowPinNumbers,
+                    ShowWireNumbers = drawing.ShowWireNumbers ?? d.Drawing.ShowWireNumbers,
+                    ShowWireColours = drawing.ShowWireColours ?? d.Drawing.ShowWireColours,
+                    ShowWireSpecs = drawing.ShowWireSpecs ?? d.Drawing.ShowWireSpecs,
                     DefaultSymbols = drawing.DefaultSymbols is { } defaults
                         ? Map.Dictionary(
                             defaults.Select(e => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(

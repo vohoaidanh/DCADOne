@@ -23,6 +23,15 @@ public sealed record DrawingSettings
     /// <summary>Pin numbers are drawn next to the stubs (SY-13).</summary>
     public bool ShowPinNumbers { get; init; } = true;
 
+    /// <summary>Wire numbers are drawn along the wires (WR-16).</summary>
+    public bool ShowWireNumbers { get; init; } = true;
+
+    /// <summary>A wire's line is drawn in its colour (WR-17).</summary>
+    public bool ShowWireColours { get; init; }
+
+    /// <summary>The CSA and colour are drawn beside the number, as "0.5 RD" (WR-17).</summary>
+    public bool ShowWireSpecs { get; init; }
+
     /// <summary>What draws a part with no symbol of its own, by category (REP-03); its pins go in order (ADR 0018).</summary>
     public ValueDictionary<PartCategory, ValueList<DefaultSymbol>> DefaultSymbols { get; init; } = StandardDefaultSymbols;
 

@@ -540,10 +540,21 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>SY-13: pin numbers on or off for the whole project, one undo step.</summary>
-    public void TogglePinNumbers()
+    public void TogglePinNumbers() => ChangeDrawing(d => d with { ShowPinNumbers = !d.ShowPinNumbers });
+
+    /// <summary>WR-16: wire numbers on or off for the whole project, one undo step.</summary>
+    public void ToggleWireNumbers() => ChangeDrawing(d => d with { ShowWireNumbers = !d.ShowWireNumbers });
+
+    /// <summary>WR-17: wires in their colours, on or off for the whole project, one undo step.</summary>
+    public void ToggleWireColours() => ChangeDrawing(d => d with { ShowWireColours = !d.ShowWireColours });
+
+    /// <summary>WR-17: CSA and colour beside the wire numbers, on or off for the whole project, one undo step.</summary>
+    public void ToggleWireSpecs() => ChangeDrawing(d => d with { ShowWireSpecs = !d.ShowWireSpecs });
+
+    private void ChangeDrawing(Func<DrawingSettings, DrawingSettings> change)
     {
         var settings = _store.Current.Settings;
-        Execute(new UpdateSettings(settings with { Drawing = settings.Drawing with { ShowPinNumbers = !settings.Drawing.ShowPinNumbers } }));
+        Execute(new UpdateSettings(settings with { Drawing = change(settings.Drawing) }));
     }
 
     /// <summary>MIRROR: the selected symbols are mirrored across their own vertical axis.</summary>

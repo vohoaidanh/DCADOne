@@ -71,6 +71,8 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-VIEW-04"] = "ZOOM W",
         ["SR-VIEW-05"] = "ZOOM 1",
         ["SR-VIEW-06"] = "PINNUMBERS",
+        ["SR-VIEW-07"] = "WIRENUMBERS",
+        ["SR-VIEW-08"] = "WIRECOLOURS",
 
         // Symbol Tools (contextual)
         ["SR-SYM-01"] = "ROTATE",

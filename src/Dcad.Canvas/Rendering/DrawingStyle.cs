@@ -111,6 +111,9 @@ public sealed record DrawingStyle
 
     public const double PinNumberHeightMm = 2.0;
 
+    /// <summary>A wire's number and specification (WR-16).</summary>
+    public const double WireNumberHeightMm = 2.0;
+
     /// <summary>The open circle of a free pin (SY-03).</summary>
     public const double UnconnectedPinDiameterMm = 1;
 

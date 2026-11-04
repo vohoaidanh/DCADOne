@@ -118,6 +118,12 @@ public sealed record WireRenderItem : RenderItem
     /// <summary>The drawing this is: a wire can be drawn on a page more than once.</summary>
     public WireGraphicId? Graphic { get; init; }
 
+    /// <summary>Its colour when wires are drawn in colour (WR-17); null: the drawing's wire colour.</summary>
+    public SkiaSharp.SKColor? Colour { get; init; }
+
+    /// <summary>The stripe of a two-colour wire, dashed over <see cref="Colour"/>.</summary>
+    public SkiaSharp.SKColor? Stripe { get; init; }
+
     /// <summary>Its first end is on a pin, not an off-sheet arrow.</summary>
     public bool StartOnPin { get; init; }
 
@@ -129,6 +135,21 @@ public sealed record WireRenderItem : RenderItem
 
     /// <summary>The way the wire leaves its last end.</summary>
     public Direction EndLeaving { get; init; }
+}
+
+/// <summary>A wire's number on the page (WR-16). Its owner is the wire, so a click on it selects the wire; its offset belongs to the drawing.</summary>
+public sealed record WireLabelRenderItem : RenderItem
+{
+    public required WireGraphicId Graphic { get; init; }
+
+    public required Point2 Position { get; init; }
+
+    public required string Text { get; init; }
+
+    public required double HeightMm { get; init; }
+
+    /// <summary>It reads upward, along a vertical segment.</summary>
+    public bool Vertical { get; init; }
 }
 
 public sealed record LabelRenderItem : RenderItem

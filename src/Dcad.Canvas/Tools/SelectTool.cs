@@ -59,12 +59,13 @@ public sealed class SelectTool : ITool
         Wire,
         Segment,
         WireEnd,
+        WireLabel,
     }
 
     /// <summary>Makes the tool a drag from a free pin draws with (WR-07); null: such a drag moves the symbol.</summary>
     public Func<WireTool>? NewWireTool { get; init; }
 
-    /// <summary>The pointer is over a grip of a selected wire, or holds one: the cursor says it can be dragged.</summary>
+    /// <summary>The pointer is over a grip of a selected wire or a wire's number, or holds one: the cursor says it can be dragged.</summary>
     public bool IsOverHandle { get; private set; }
 
     /// <summary>ORTHO (F8): a drag is constrained to its dominant axis, as with Shift held (SE-05).</summary>
@@ -97,18 +98,33 @@ public sealed class SelectTool : ITool
 
         _draggedText = DraggableTextAt(context, worldPoint);
         _hit = HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom);
-        _gesture = _draggedText is null ? Gesture.Pressed : Gesture.Text;
+        if (_draggedText is not null)
+        {
+            _gesture = Gesture.Text;
+        }
+        else if (DraggableLabelAt(context, worldPoint) is { } label)
+        {
+            _hit = label;
+            _gesture = Gesture.WireLabel;
+        }
+        else
+        {
+            _gesture = Gesture.Pressed;
+        }
     }
 
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
-        IsOverHandle = _gesture is Gesture.Segment or Gesture.WireEnd
-            || (_gesture == Gesture.None && WireHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is not null);
+        IsOverHandle = _gesture is Gesture.Segment or Gesture.WireEnd or Gesture.WireLabel
+            || (_gesture == Gesture.None && (WireHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is not null || DraggableLabelAt(context, worldPoint) is not null));
         switch (_gesture)
         {
             case Gesture.Segment when IsGripDragged(context, worldPoint):
                 ShowSegment(context, worldPoint);
+                break;
+            case Gesture.WireLabel when _hit is WireLabelRenderItem label && HasTravelled(context, worldPoint) && WireOf(context, label) is { } line:
+                context.State.Moving = new MoveGhost([], [], [WireLabels.Place(line.Points, OffsetTo(line, worldPoint), label.Text, label.HeightMm).Bounds]);
                 break;
             case Gesture.WireEnd when IsGripDragged(context, worldPoint):
                 ShowEnd(context, worldPoint);
@@ -184,6 +200,17 @@ public sealed class SelectTool : ITool
                 break;
             case Gesture.WireEnd:
                 Reconnect(context, worldPoint);
+                break;
+            case Gesture.WireLabel when _hit is WireLabelRenderItem label:
+                if (!HasTravelled(context, worldPoint))
+                {
+                    Click(context, label.Owner);
+                }
+                else if (WireOf(context, label) is { } line)
+                {
+                    context.Commands.Add(new SetExtensionData(EntityRef.Of(label.Graphic), WireTexts.LabelOffsetKey, WireTexts.LabelOffsetJson(OffsetTo(line, worldPoint))));
+                }
+
                 break;
             case Gesture.Wire when PinHitTest.Nearest(context, worldPoint) is not null:
                 _wire!.PointerDown(context, worldPoint); // on another pin it ends; on its own pin it stays, and Cancel below drops it
@@ -299,6 +326,12 @@ public sealed class SelectTool : ITool
 
     /// <summary>Once dragged a grip stays dragged, even back within the threshold of where it was pressed.</summary>
     private bool IsGripDragged(ToolContext context, Point2 point) => _reshaped is not null || HasTravelled(context, point);
+
+    private static WireRenderItem? WireOf(ToolContext context, WireLabelRenderItem label) =>
+        context.Scene.ItemsOf(label.Owner).OfType<WireRenderItem>().FirstOrDefault(w => w.Graphic == label.Graphic);
+
+    private static double OffsetTo(WireRenderItem wire, Point2 point) =>
+        WireLabels.DistanceAlong(wire.Points, point) - WireLabels.DefaultDistance(wire.Points);
 
     private bool HasTravelled(ToolContext context, Point2 point) =>
         Math.Max(Math.Abs(point.X - _start.X), Math.Abs(point.Y - _start.Y)) * context.State.Viewport.Zoom >= DragThresholdPixels;
@@ -455,7 +488,7 @@ public sealed class SelectTool : ITool
         foreach (var item in context.Scene.Items)
         {
             // A symbol is inside a window by its drawing: its texts and contact image may stick out of it (SY-12, SY-16).
-            if (!touchedSet.Contains(item.Owner) || item is SymbolTextRenderItem or CrossReferenceRenderItem)
+            if (!touchedSet.Contains(item.Owner) || item is SymbolTextRenderItem or CrossReferenceRenderItem or WireLabelRenderItem)
             {
                 continue;
             }
@@ -482,6 +515,19 @@ public sealed class SelectTool : ITool
             : null;
     }
 
+    /// <summary>The wire's number a press on it would drag: only one that is drawn, under the pointer itself. It is looked up by
+    /// itself because a straight wire has no area, so its line wins the pick over its own number; any other item picked keeps the press.</summary>
+    private static WireLabelRenderItem? DraggableLabelAt(ToolContext context, Point2 point)
+    {
+        var zoom = context.State.Viewport.Zoom;
+        var label = context.Scene.Index.Query(new Rect2(point.X, point.Y, point.X, point.Y))
+            .OfType<WireLabelRenderItem>()
+            .FirstOrDefault(l => l.Bounds.Contains(point) && IsDrawn(l, zoom));
+        return label is not null && HitTest(context.Scene, point, zoom)?.Owner == label.Owner ? label : null;
+    }
+
+    private static bool IsDrawn(WireLabelRenderItem label, double zoom) => label.HeightMm * zoom >= RenderOptions.Default.MinTextPixelHeight;
+
     private static List<Point2> TextOutline(SymbolTextRenderItem text, double dx, double dy)
     {
         var b = text.Bounds;
@@ -507,7 +553,8 @@ public sealed class SelectTool : ITool
 
     /// <summary>The item a click at <paramref name="point"/> picks: the smallest-bounds item within the 0.5 mm pick
     /// radius, or null. A wire must be near its own line: the bounds of one with a corner are mostly empty paper. A thin
-    /// symbol's wider hit area (SY-04) only counts where nothing is hit directly: it never takes a click from a neighbour.</summary>
+    /// symbol's wider hit area (SY-04) only counts where nothing is hit directly: it never takes a click from a neighbour.
+    /// A wire's number too small to be drawn picks nothing: there is only paper to see beside its wire.</summary>
     /// <param name="scene">What is drawn.</param>
     /// <param name="point">Where the pointer is.</param>
     /// <param name="zoom">The view's zoom: the reach is at least <see cref="HitTestRadiusPixels"/> on screen, or a wire takes a
@@ -524,6 +571,11 @@ public sealed class SelectTool : ITool
         var nearThinArea = double.PositiveInfinity;
         foreach (var item in scene.Index.Query(new Rect2(point.X - reach, point.Y - reach, point.X + reach, point.Y + reach)))
         {
+            if (item is WireLabelRenderItem label && !IsDrawn(label, zoom))
+            {
+                continue;
+            }
+
             var area = item.Bounds.Width * item.Bounds.Height;
             if (!item.Bounds.Intersects(probe))
             {

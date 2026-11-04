@@ -178,6 +178,9 @@ public static class PageCommands
                 }
             }),
             OnPage("PINNUMBERS", [], (_, p) => p.TogglePinNumbers()),
+            OnPage("WIRENUMBERS", [], (_, p) => p.ToggleWireNumbers()),
+            OnPage("WIRECOLOURS", [], (_, p) => p.ToggleWireColours()),
+            OnPage("WIRESPECS", [], (_, p) => p.ToggleWireSpecs()),
             DeleteCommand(),
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()),
             Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)),
