@@ -113,4 +113,5 @@
   <data name="ToolOptionContinuous" xml:space="preserve"><value>Continuous</value></data>
   <data name="ToolOptionWireKeys" xml:space="preserve"><value>Space: flip the first bend. Backspace: remove a via point. O: off-sheet end. L: pick a pin from a list. Esc: cancel the wire, then leave the tool.</value></data>
   <data name="WireInsertSplice" xml:space="preserve"><value>Insert a splice on this wire? [Y]es / [N]o &lt;Y&gt;:</value></data>
+  <data name="WiresWentAuto" xml:space="preserve"><value>{0} wire(s) could not keep their shape and went back to automatic routing.</value></data>
 </root>

@@ -392,6 +392,8 @@ public static class SceneBuilder
             Bounds = PointsBounds(points),
             Points = ValueList.From(points),
             Graphic = graphic.Id,
+            StartLeaving = leaving,
+            EndLeaving = leavingEnd,
         });
 
         if (graphic.Start is OffSheetAnchor startOffSheet)

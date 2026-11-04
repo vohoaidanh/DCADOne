@@ -132,7 +132,7 @@ public sealed class SelectTool : ITool
                 ShowMove(context, worldPoint);
                 if (_delta.X != 0 || _delta.Y != 0)
                 {
-                    context.Commands.Add(new MoveSheetItems(context.SheetId, ValueList.From(_moving), _delta));
+                    SheetMove.Emit(context, _moving, _delta);
                 }
 
                 break;

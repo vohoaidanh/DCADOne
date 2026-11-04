@@ -488,7 +488,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var step = modifiers.HasFlag(ToolModifiers.Alt) ? NudgeFreeMm : modifiers.HasFlag(ToolModifiers.Shift) ? 10 * GridStepMm : GridStepMm;
-        var command = new MoveSheetItems(SheetId, ValueList.From(targets), new Point2(dx * step, dy * step));
+        var move = SheetMove.Move(Scene, sheet, targets, new Point2(dx * step, dy * step));
+        var command = move.Command;
         var now = Time.GetUtcNow();
         var joins = _lastNudge is { } last && ReferenceEquals(last.After, _store.Current) && last.Targets.SetEquals(targets) && now - last.At <= NudgeMergeWindow;
         var from = joins ? _lastNudge!.Value.From : _store.Current;
@@ -496,6 +497,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             // Back where it began the step is gone from the history, so the next nudge has nothing to join.
             _lastNudge = Equals(from, _store.Current) ? null : (now, from, _store.Current, targets);
+            ReportWentAuto(move.WentAuto);
         }
 
         return true;
@@ -1165,6 +1167,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             allSucceeded &= Execute(command);
         }
 
+        if (allSucceeded)
+        {
+            ReportWentAuto(context.WiresWentAuto);
+        }
+
         if (_activeTool is ContinueOffSheetWireTool { IsComplete: true })
         {
             // A rejected wire ends the wait too: the tool has emitted its one transaction and takes no further click.
@@ -1398,6 +1405,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         Modifiers = modifiers,
         SnapToGrid = point => _snapEngine.SnapToGridOnly(point)?.WorldPoint,
     };
+
+    /// <summary>WR-04: a move that a Manual wire's shape could not survive is said on the Output line.</summary>
+    private void ReportWentAuto(int wires)
+    {
+        if (wires > 0)
+        {
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.WiresWentAuto.Replace("{0}", wires.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal), MessageSeverity.Info));
+        }
+    }
 
     // For cancelling, which reads no scene: NewContext would build a hidden page's on every undo.
     private ToolContext SceneFreeContext() => new() { Document = _store.Current, SheetId = SheetId, Scene = _scene, State = State };

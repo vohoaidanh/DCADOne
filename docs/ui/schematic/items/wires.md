@@ -99,9 +99,9 @@ CR-04: `vertices` in a file mean Manual, none mean Auto).
 
 ### WR-04 Manual profile preservation
 **Behaviour.** When an end of a Manual wire moves, the profile keeps its shape: the first/last segments
-stretch, the inner segments stay where the user put them; if a stretched segment would reverse
-direction, insert the minimum extra bend. If the profile can no longer be kept sensibly (an end moved past
-the middle), the wire falls back to Auto and the status bar says so.
+stretch, the inner segments stay where the user put them. If the profile can no longer be kept (an end moved
+past the middle; the exact test is in [routing.md](routing.md)), the wire falls back to Auto and the Output
+line says so.
 **Ref.** Q (modified conductors keep their profile). **Layer.** Canvas. **Core.** none.
 **Tests.** Profile tests for moves along x/y on both ends.
 

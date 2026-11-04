@@ -92,6 +92,17 @@ Back to back on one line (*Right*, *Left*, the second end behind the first): aro
 └───────────────┘
 ```
 
+## When an end of a Manual wire moves
+
+The first or last segment stretches, the point next to the moved end stays on that segment's line through it, and the
+inner segments stay where they were (`ManualProfile.Follow`). An inner segment may flip over: the shape is still there.
+
+**The shape can no longer be kept** (G10) when the first or last segment would run the other way, an end having moved
+past the inner segment; or when the path would stop being horizontal and vertical, or would go straight back on itself. A
+straight Manual wire with no vertices stays straight only while its ends stay on one line. The wire then goes back to Auto
+and the Output line says so. WR-04 first proposed inserting a bend to keep the wire Manual; this is simpler, and the
+wire can be reshaped again.
+
 ## Not here
 
 The router does not know about symbols, so a path can cross a symbol's body or another wire; avoiding bodies is WR-05 (P5).

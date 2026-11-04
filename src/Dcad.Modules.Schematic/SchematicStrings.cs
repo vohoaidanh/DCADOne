@@ -121,6 +121,9 @@ public static class SchematicStrings
 
     public static string ToolOptionVariant => Get(nameof(ToolOptionVariant));
 
+    /// <summary>A move took wires back to automatic routing; {0} how many.</summary>
+    public static string WiresWentAuto => Get(nameof(WiresWentAuto));
+
     public static string ToolOptionCsa => Get(nameof(ToolOptionCsa));
 
     public static string ToolOptionColour => Get(nameof(ToolOptionColour));

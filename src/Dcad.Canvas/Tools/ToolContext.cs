@@ -28,6 +28,9 @@ public sealed class ToolContext
     /// <summary>The modifier keys held during this event.</summary>
     public ToolModifiers Modifiers { get; init; }
 
+    /// <summary>How many Manual wires <see cref="Commands"/> take back to automatic routing (WR-04): the host says so once they have run.</summary>
+    public int WiresWentAuto { get; set; }
+
     /// <summary>Where a point lands on the page's grid; null when GRID is off. A drag snaps what it holds rather than the pointer (SE-03).</summary>
     public Func<Point2, Point2?>? SnapToGrid { get; init; }
 

@@ -52,8 +52,8 @@ proposed: it is still the one tool that selects).
 insertion point of the item (an off-sheet arrow's position). No object snap and no marker during a drag. Alt: no snap, again
 on the next move after it is released. Shift or ORTHO: along the larger axis, checked on every move.
 **Result.** One undo step per drag, described "Move symbol", "Move 3 symbols", "Move 4 items". A wire whose every pin end
-is on a moved symbol moves with it and keeps its shape; a wire to a fixed symbol keeps its vertices and only its moved end
-follows, so it can slant until the routing of U3.4 (WR-08, WR-09). A wire by itself does not move.
+is on a moved symbol moves with it and keeps its shape; a wire to a fixed symbol re-routes, or keeps its profile if it is
+Manual (WR-04, WR-08, WR-09). A wire by itself does not move.
 **Rejection.** The command's message on the Output line; nothing moves, the selection stays.
 **Acceptance.** Given two lamps, when one is clicked and the other Shift-clicked, then both are selected; Ctrl-clicking the
 first leaves the second. Given a wire partly inside a box, then a window leaves it and a crossing takes it. Given a relay

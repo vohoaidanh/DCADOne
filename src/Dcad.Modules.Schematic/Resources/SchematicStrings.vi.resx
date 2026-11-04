@@ -113,4 +113,5 @@
   <data name="ToolOptionContinuous" xml:space="preserve"><value>Vẽ liên tục</value></data>
   <data name="ToolOptionWireKeys" xml:space="preserve"><value>Space: đổi chiều gập đầu. Backspace: bỏ điểm qua. O: đầu sang trang. L: chọn chân từ danh sách. Esc: huỷ dây, rồi thoát công cụ.</value></data>
   <data name="WireInsertSplice" xml:space="preserve"><value>Chèn mối nối vào dây này? [Y] có / [N] không &lt;Y&gt;:</value></data>
+  <data name="WiresWentAuto" xml:space="preserve"><value>{0} dây không giữ được hình dạng và đã trở lại định tuyến tự động.</value></data>
 </root>

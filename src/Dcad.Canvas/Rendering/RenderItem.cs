@@ -117,6 +117,12 @@ public sealed record WireRenderItem : RenderItem
 
     /// <summary>The drawing this is: a wire can be drawn on a page more than once.</summary>
     public WireGraphicId? Graphic { get; init; }
+
+    /// <summary>The way the wire leaves its first end.</summary>
+    public Direction StartLeaving { get; init; }
+
+    /// <summary>The way the wire leaves its last end.</summary>
+    public Direction EndLeaving { get; init; }
 }
 
 public sealed record LabelRenderItem : RenderItem

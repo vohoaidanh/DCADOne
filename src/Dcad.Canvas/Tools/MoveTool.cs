@@ -72,7 +72,7 @@ public sealed class MoveTool : ITool
             return;
         }
 
-        context.Commands.Add(new MoveSheetItems(context.SheetId, ValueList.From(items), delta));
+        SheetMove.Emit(context, items, delta);
     }
 
     public void Cancel(ToolContext context)

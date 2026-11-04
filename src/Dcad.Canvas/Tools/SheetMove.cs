@@ -4,7 +4,11 @@
 
 using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
+using Dcad.Canvas.Routing;
 using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tools;
@@ -48,9 +52,9 @@ public static class SheetMove
                     symbols.Add(new GhostSymbol(symbol.Symbol, symbol.Position + delta, symbol.Rotation, symbol.Mirrored));
                     break;
                 case WireRenderItem { Graphic: { } id } wire when sheet.WireGraphics.TryGetValue(id, out var graphic):
-                    if (MovedWire(wire, graphic, moved, delta) is { } points)
+                    if (Follow(wire, graphic, moved, delta) is { } followed)
                     {
-                        wires.Add(points);
+                        wires.Add(followed.Points);
                     }
 
                     break;
@@ -64,26 +68,84 @@ public static class SheetMove
         return new MoveGhost(symbols, wires, boxes);
     }
 
-    private static List<Point2>? MovedWire(WireRenderItem wire, WireGraphic graphic, IReadOnlySet<EntityRef> moved, Point2 delta)
+    /// <summary>
+    /// The command of the move at <paramref name="delta"/>, one undo step (WR-08): the items, and any Manual wire with one end
+    /// moved, which keeps its shape or, when it cannot, goes back to automatic routing. An Auto wire has nothing to rewrite.
+    /// </summary>
+    public static SheetMoveResult Move(Scene scene, Sheet sheet, IReadOnlySet<EntityRef> moved, Point2 delta)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(moved);
+        var move = new MoveSheetItems(sheet.Id, ValueList.From(moved), delta);
+        var commands = new List<IDocumentCommand> { move };
+        var wentAuto = 0;
+        foreach (var wire in scene.Items.OfType<WireRenderItem>())
+        {
+            if (wire.Graphic is not { } id || !sheet.WireGraphics.TryGetValue(id, out var graphic) || graphic.Routing != WireRouting.Manual
+                || Follow(wire, graphic, moved, delta) is not { Rigid: false } followed)
+            {
+                continue;
+            }
+
+            wentAuto += followed.WentAuto ? 1 : 0;
+            var whole = moved.Contains(EntityRef.Of(id));
+            commands.Add(new UpdateWireGraphic(sheet.Id, graphic with
+            {
+                Start = whole ? Shifted(graphic.Start, delta) : graphic.Start,
+                End = whole ? Shifted(graphic.End, delta) : graphic.End,
+                Routing = followed.WentAuto ? WireRouting.Auto : WireRouting.Manual,
+                Vertices = followed.WentAuto ? [] : ValueList.From(followed.Points.Skip(1).Take(followed.Points.Count - 2)),
+            }));
+        }
+
+        return new SheetMoveResult(commands.Count == 1 ? move : new Transaction(move.Description, commands), wentAuto);
+    }
+
+    /// <summary>A tool's release: the command, and how many wires it takes back to Auto, for the host to say once it has run.</summary>
+    internal static void Emit(ToolContext context, IReadOnlySet<EntityRef> moved, Point2 delta)
+    {
+        if (context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
+        {
+            var move = Move(context.Scene, sheet, moved, delta);
+            context.Commands.Add(move.Command);
+            context.WiresWentAuto += move.WentAuto;
+        }
+    }
+
+    private static GraphicAnchor Shifted(GraphicAnchor anchor, Point2 delta) =>
+        anchor is OffSheetAnchor offSheet ? offSheet with { Position = offSheet.Position + delta } : anchor;
+
+    /// <summary>How a drawing runs after the move; null when the move does not touch it. An Auto wire is routed again. A Manual one
+    /// goes along whole with both ends moved, and with one keeps its profile if it can (WR-04).</summary>
+    private static FollowedWire? Follow(WireRenderItem wire, WireGraphic graphic, IReadOnlySet<EntityRef> moved, Point2 delta)
     {
         var whole = moved.Contains(EntityRef.Of(graphic.Id));
         var start = EndMoves(graphic.Start, whole, moved);
         var end = EndMoves(graphic.End, whole, moved);
-        if (!whole && !start && !end)
+        if (!start && !end)
         {
-            return null;
+            // Held by itself with its pin ends left behind: the command still moves a Manual drawing's vertices.
+            return whole && graphic.Routing == WireRouting.Manual
+                ? new FollowedWire([wire.Points[0], .. graphic.Vertices.Select(v => v + delta), wire.Points[^1]], Rigid: true, WentAuto: false)
+                : null;
         }
 
-        var points = wire.Points.ToList();
-        for (var i = 0; i < points.Count; i++)
+        var newStart = start ? wire.Points[0] + delta : wire.Points[0];
+        var newEnd = end ? wire.Points[^1] + delta : wire.Points[^1];
+        if (graphic.Routing == WireRouting.Auto)
         {
-            if (i == 0 ? start : i == points.Count - 1 ? end : whole)
-            {
-                points[i] += delta;
-            }
+            return new FollowedWire(WireRouter.Route(newStart, wire.StartLeaving, newEnd, wire.EndLeaving), Rigid: false, WentAuto: false);
         }
 
-        return points;
+        if (start && end)
+        {
+            return new FollowedWire([.. wire.Points.Select(p => p + delta)], Rigid: true, WentAuto: false);
+        }
+
+        return ManualProfile.Follow(wire.Points, newStart, newEnd) is { } kept
+            ? new FollowedWire(kept, Rigid: false, WentAuto: false)
+            : new FollowedWire(WireRouter.Route(newStart, wire.StartLeaving, newEnd, wire.EndLeaving), Rigid: false, WentAuto: true);
     }
 
     /// <summary>As the command does it: a pin end stays on its symbol, even when the drawing itself moves.</summary>
@@ -111,3 +173,8 @@ public static class SheetMove
         _ => false,
     };
 }
+
+/// <summary>What releasing a move writes: <paramref name="Command"/> is one undo step, and <paramref name="WentAuto"/> wires lost their profile to it.</summary>
+public sealed record SheetMoveResult(IDocumentCommand Command, int WentAuto);
+
+internal sealed record FollowedWire(IReadOnlyList<Point2> Points, bool Rigid, bool WentAuto);
