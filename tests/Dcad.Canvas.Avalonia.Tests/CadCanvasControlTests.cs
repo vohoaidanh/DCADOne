@@ -75,6 +75,27 @@ public sealed class CadCanvasControlTests
         Assert.Equal(["released", "lost"], events);
     }
 
+    /// <summary>Avalonia reports a button going down while another is held as a move, not a press (SE-03: the right button ends a drag).</summary>
+    [AvaloniaFact]
+    public void TheRightButton_DuringALeftDrag_IsStillAPress()
+    {
+        var (control, window) = ShownCanvas();
+        var pressed = new List<MouseButton>();
+        control.CadPointerPressed += (_, e) => pressed.Add(e.ChangedButton);
+        try
+        {
+            window.MouseDown(new Point(60, 40), MouseButton.Left, RawInputModifiers.None);
+            window.MouseMove(new Point(90, 70), RawInputModifiers.LeftMouseButton);
+            window.MouseDown(new Point(90, 70), MouseButton.Right, RawInputModifiers.LeftMouseButton | RawInputModifiers.RightMouseButton);
+
+            Assert.Equal([MouseButton.Left, MouseButton.Right], pressed);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void MouseClick_NotMiddleButton_RaisesCadPointerPressedInWorldCoordinates()
     {

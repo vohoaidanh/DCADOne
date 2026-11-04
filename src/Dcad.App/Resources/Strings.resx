@@ -255,4 +255,17 @@
   <data name="NewProjectNoFolder" xml:space="preserve"><value>Choose the folder to create the project in.</value></data>
   <data name="NewProjectBadName" xml:space="preserve"><value>A project name cannot contain &lt; &gt; : " / \ | ? * or start or end with a dot, and cannot be a name Windows reserves (such as con or nul).</value></data>
   <data name="NewProjectFolderTaken" xml:space="preserve"><value>{0} already exists and is not empty. Choose another name.</value></data>
+  <data name="PropertiesMixedSelection" xml:space="preserve"><value>Mixed selection</value></data>
+  <data name="PropertiesCountSymbol" xml:space="preserve"><value>{0} symbol</value></data>
+  <data name="PropertiesCountSymbols" xml:space="preserve"><value>{0} symbols</value></data>
+  <data name="PropertiesCountWire" xml:space="preserve"><value>{0} wire</value></data>
+  <data name="PropertiesCountWires" xml:space="preserve"><value>{0} wires</value></data>
+  <data name="PropertiesCountDevice" xml:space="preserve"><value>{0} device</value></data>
+  <data name="PropertiesCountDevices" xml:space="preserve"><value>{0} devices</value></data>
+  <data name="PropertiesCountLabel" xml:space="preserve"><value>{0} label</value></data>
+  <data name="PropertiesCountLabels" xml:space="preserve"><value>{0} labels</value></data>
+  <data name="PropertiesCountText" xml:space="preserve"><value>{0} text</value></data>
+  <data name="PropertiesCountTexts" xml:space="preserve"><value>{0} texts</value></data>
+  <data name="PropertiesCountArrow" xml:space="preserve"><value>{0} off-sheet arrow</value></data>
+  <data name="PropertiesCountArrows" xml:space="preserve"><value>{0} off-sheet arrows</value></data>
 </root>

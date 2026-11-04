@@ -485,6 +485,32 @@ public static class Strings
 
     public static string ReplaceProjectCancel => Get(nameof(ReplaceProjectCancel));
 
+    public static string PropertiesMixedSelection => Get(nameof(PropertiesMixedSelection));
+
+    public static string PropertiesCountSymbol => Get(nameof(PropertiesCountSymbol));
+
+    public static string PropertiesCountSymbols => Get(nameof(PropertiesCountSymbols));
+
+    public static string PropertiesCountWire => Get(nameof(PropertiesCountWire));
+
+    public static string PropertiesCountWires => Get(nameof(PropertiesCountWires));
+
+    public static string PropertiesCountDevice => Get(nameof(PropertiesCountDevice));
+
+    public static string PropertiesCountDevices => Get(nameof(PropertiesCountDevices));
+
+    public static string PropertiesCountLabel => Get(nameof(PropertiesCountLabel));
+
+    public static string PropertiesCountLabels => Get(nameof(PropertiesCountLabels));
+
+    public static string PropertiesCountText => Get(nameof(PropertiesCountText));
+
+    public static string PropertiesCountTexts => Get(nameof(PropertiesCountTexts));
+
+    public static string PropertiesCountArrow => Get(nameof(PropertiesCountArrow));
+
+    public static string PropertiesCountArrows => Get(nameof(PropertiesCountArrows));
+
     public static string NewProjectTitle => Get(nameof(NewProjectTitle));
 
     public static string NewProjectName => Get(nameof(NewProjectName));

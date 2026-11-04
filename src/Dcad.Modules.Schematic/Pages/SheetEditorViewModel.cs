@@ -46,6 +46,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private HashSet<EntityRef> _publishedSelection = [];
 
     private SnapEngine _snapEngine = new();
+    private const double NudgeFreeMm = 0.5;
+
+    private static readonly TimeSpan NudgeMergeWindow = TimeSpan.FromSeconds(1);
+
+    private (DateTimeOffset At, ProjectDocument From, ProjectDocument After, IReadOnlySet<EntityRef> Targets)? _lastNudge;
+
     private ITool _activeTool = new SelectTool();
     private PlaceToolOptionsViewModel? _placementOptions;
 
@@ -124,6 +130,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public SheetId SheetId { get; }
 
     public InteractionState State { get; }
+
+    /// <summary>The clock nudges are merged by.</summary>
+    public TimeProvider Time { get; init; } = TimeProvider.System;
 
     public ITool ActiveTool => _activeTool;
 
@@ -373,7 +382,10 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>The press ended, with or without a release: a drag does not go on with no button held (another window took
     /// the pointer, the tab went away).</summary>
-    public void PointerCaptureLost()
+    public void PointerCaptureLost() => EndMove();
+
+    /// <summary>A press under way on the select or move tool ends, and nothing is written. The tool stays.</summary>
+    private void EndMove()
     {
         if (_activeTool is SelectTool { IsInGesture: true } or MoveTool)
         {
@@ -388,6 +400,41 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State.Hover = null;
         State.HoverPin = null;
         HideGhost();
+    }
+
+    /// <summary>
+    /// An arrow key (SE-06): the selection moves by one grid step, ten with Shift, 0.5 mm with Alt. Nudges less than a
+    /// second apart, with nothing else in between, undo as one step. False when there is nothing to nudge, or a press or
+    /// another tool is under way.
+    /// </summary>
+    /// <param name="dx">-1, 0 or 1 along X.</param>
+    /// <param name="dy">-1, 0 or 1 along Y (up).</param>
+    /// <param name="modifiers">The keys held; an arrow with Ctrl is not a nudge.</param>
+    public bool Nudge(int dx, int dy, ToolModifiers modifiers)
+    {
+        if (IsRemoved || modifiers.HasFlag(ToolModifiers.Ctrl) || _activeTool is not SelectTool { IsInGesture: false } || Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var targets = SheetMove.Targets(sheet, State.Selected);
+        if (targets.Count == 0)
+        {
+            return false;
+        }
+
+        var step = modifiers.HasFlag(ToolModifiers.Alt) ? NudgeFreeMm : modifiers.HasFlag(ToolModifiers.Shift) ? 10 * GridStepMm : GridStepMm;
+        var command = new MoveSheetItems(SheetId, ValueList.From(targets), new Point2(dx * step, dy * step));
+        var now = Time.GetUtcNow();
+        var joins = _lastNudge is { } last && ReferenceEquals(last.After, _store.Current) && last.Targets.SetEquals(targets) && now - last.At <= NudgeMergeWindow;
+        var from = joins ? _lastNudge!.Value.From : _store.Current;
+        if (Report(command, joins ? _store.ExecuteMerged(command) : _store.Execute(command)))
+        {
+            // Back where it began the step is gone from the history, so the next nudge has nothing to join.
+            _lastNudge = Equals(from, _store.Current) ? null : (now, from, _store.Current, targets);
+        }
+
+        return true;
     }
 
     /// <summary>ROTATE: the selected symbols turn 90° counter-clockwise around their insertion points.</summary>
@@ -858,7 +905,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public bool Execute(IDocumentCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var result = _store.Execute(command);
+        return Report(command, _store.Execute(command));
+    }
+
+    private bool Report(IDocumentCommand command, CommandResult result)
+    {
         if (!result.Succeeded)
         {
             Message?.Invoke(this, new EditorMessage($"{command.Description}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error));
@@ -999,12 +1050,21 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         _lastPointer = worldPoint;
         // A drag snaps what it holds to the grid, not the pointer: no marker to follow.
-        var free = modifiers.HasFlag(ToolModifiers.Alt) || _activeTool is SelectTool { MoveDelta: not null };
+        var dragging = _activeTool is SelectTool { MoveDelta: not null };
+        var free = dragging || modifiers.HasFlag(ToolModifiers.Alt);
         State.Snap = free ? null : _activeTool is PlaceSymbolTool ? _snapEngine.SnapToGridOnly(worldPoint) : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
-        State.Hover = SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
+        State.Hover = dragging ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
         var context = NewContext(modifiers);
-        State.HoverPin = PinHitTest.Nearest(context, worldPoint)?.Position;
+        State.HoverPin = dragging ? null : PinHitTest.Nearest(context, worldPoint)?.Position;
         action(_activeTool, context);
+        if (_activeTool is SelectTool { MoveDelta: not null })
+        {
+            // This event began the drag: its markers go with it.
+            State.Snap = null;
+            State.Hover = null;
+            State.HoverPin = null;
+        }
+
         ApplyCommands(context);
     }
 
@@ -1191,6 +1251,10 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             {
                 EnsureScene();
             }
+            else
+            {
+                EndMove(); // no drag goes on behind another tab (a key can switch tabs with the button held)
+            }
         }
     }
 
@@ -1220,6 +1284,10 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (e.Kind != DocumentChangeKind.Execute)
         {
             AbortGesture();
+        }
+        else
+        {
+            EndMove(); // its ghost and targets were built on the old document (a tool's own move has ended before it runs)
         }
 
         PlacementOptions?.RefreshDevice();

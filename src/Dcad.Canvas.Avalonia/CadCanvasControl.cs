@@ -161,6 +161,10 @@ public sealed class CadCanvasControl : Control
     /// </summary>
     public event EventHandler? CadCancelRequested;
 
+    /// <summary>An arrow key, with its direction in world axes (up is +Y), asked before it pans the view; true = it took the
+    /// key, as a nudge of the selection does (SE-06).</summary>
+    public Func<int, int, KeyModifiers, bool>? ArrowKey { get; set; }
+
     /// <summary>Space went down and up without panning: a key for the running tool.</summary>
     public event EventHandler? SpaceTapped;
 
@@ -215,10 +219,18 @@ public sealed class CadCanvasControl : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        var position = e.GetPosition(this);
+        var point = e.GetCurrentPoint(this);
+        var position = point.Position;
         if (_panning)
         {
             SetCurrentValue(ViewportProperty, _panViewportStart.Pan(ToPoint2(_panScreenStart), ToPoint2(position)));
+            return;
+        }
+
+        // Avalonia reports a button going down while another is held as a move, not a press: the right button during a drag ends it (SE-03).
+        if (point.Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
+        {
+            CadPointerPressed?.Invoke(this, new CadPointerEventArgs(ToWorld(position), MouseButton.Right, e.KeyModifiers));
             return;
         }
 
@@ -285,9 +297,19 @@ public sealed class CadCanvasControl : Control
                 ShowCursor();
                 e.Handled = true;
                 break;
-            case Key.Left or Key.Right or Key.Up or Key.Down when e.KeyModifiers == KeyModifiers.None && InteractionState is not { Selected.Count: > 0 }:
-                PanByArrow(e.Key);
-                e.Handled = true;
+            case Key.Left or Key.Right or Key.Up or Key.Down:
+                var dx = e.Key == Key.Left ? -1 : e.Key == Key.Right ? 1 : 0;
+                var dy = e.Key == Key.Down ? -1 : e.Key == Key.Up ? 1 : 0;
+                if (ArrowKey?.Invoke(dx, dy, e.KeyModifiers) == true)
+                {
+                    e.Handled = true;
+                }
+                else if (e.KeyModifiers == KeyModifiers.None && InteractionState is not { Selected.Count: > 0 })
+                {
+                    PanByArrow(e.Key);
+                    e.Handled = true;
+                }
+
                 break;
         }
     }

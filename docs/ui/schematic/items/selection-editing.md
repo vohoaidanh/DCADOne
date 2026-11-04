@@ -11,6 +11,73 @@ The big change: **move by dragging** in the default (select) mode, with wires fo
 
 ---
 
+## Select tool (G1)
+
+**Purpose.** The default tool: pick, box and drag the selection (SE-01…SE-05; `SelectTool`, not renamed as SE-01 first
+proposed: it is still the one tool that selects).
+**Entry.** Esc from any other tool, SELECT, the ribbon's Select button. A page must be open.
+
+| State | Event | Guard | Action | Next state | Preview / prompt |
+|---|---|---|---|---|---|
+| Idle | press | on a drawn tag or second line | remember the text | Text | — |
+| Idle | press | otherwise | remember what is under it | Pressed | — |
+| Idle | move | — | hover outline; the cursor is the move cursor over a movable item | Idle | tooltip after 500 ms |
+| Idle | Esc | — | clear the selection | Idle | — |
+| Idle | arrow | something movable is selected, no Ctrl | nudge (SE-06) | Idle | — |
+| Idle | arrow | nothing is selected, no modifier | pan the view | Idle | — |
+| Idle | right press | — | select the item if it is not selected yet, then the context menu (SH-28) | Idle | — |
+| Pressed | release | travelled under 4 px, on an item | select it; Shift adds, Ctrl toggles | Idle | — |
+| Pressed | release | travelled under 4 px, on paper | clear the selection; with Shift or Ctrl keep it | Idle | — |
+| Pressed | move or release | 4 px or more, on a selected item, or a movable one | select it first (Shift or Ctrl keep the rest); the targets are not empty | Move | ghost |
+| Pressed | move or release | 4 px or more, otherwise (paper, an unselected wire, a symbol's text not on its body) | — | Box | rectangle |
+| Box | move | — | — | Box | left to right solid (window), right to left dashed (crossing) |
+| Box | release | — | select what it holds: alone, added with Shift, toggled with Ctrl | Idle | — |
+| Move | move | — | new delta | Move | ghost: symbols, wires, outlines; Δ on the status bar |
+| Move | release | the delta is not zero | one `MoveSheetItems` | Idle | — |
+| Move | release | the delta is zero | none | Idle | — |
+| Text | move | — | — | Text | outline of the text |
+| Text | release | 4 px or more | `SetExtensionData` with the new offset (SY-12) | Idle | — |
+| Text | release | under 4 px | as a click on its symbol | Idle | — |
+| Pressed, Box, Move, Text | Esc | — | end the gesture, nothing is written, the selection stays | Idle | — |
+| Pressed, Box, Move, Text | right press | — | as Esc | Idle | — |
+| Pressed, Box, Move, Text | pointer capture lost, tab hidden | — | as Esc | Idle | — |
+| Pressed, Box, Move, Text | document changed elsewhere, undo or redo | — | as Esc: the ghost was built on the old document | Idle | — |
+| Any | Enter, Space, Tab, Backspace, Delete, typed text | — | as the command line and CV-03 take them; Delete and a command that changes the document end a gesture as above | — | — |
+
+**Snap and constraints.** A move snaps what was grabbed to the grid, not the pointer: the pin under the press, else the
+insertion point of the item (an off-sheet arrow's position). No object snap and no marker during a drag. Alt: no snap, again
+on the next move after it is released. Shift or ORTHO: along the larger axis, checked on every move.
+**Result.** One undo step per drag, described "Move symbol", "Move 3 symbols", "Move 4 items". A wire whose every pin end
+is on a moved symbol moves with it and keeps its shape; a wire to a fixed symbol keeps its vertices and only its moved end
+follows, so it can slant until the routing of U3.4 (WR-08, WR-09). A wire by itself does not move.
+**Rejection.** The command's message on the Output line; nothing moves, the selection stays.
+**Acceptance.** Given two lamps, when one is clicked and the other Shift-clicked, then both are selected; Ctrl-clicking the
+first leaves the second. Given a wire partly inside a box, then a window leaves it and a crossing takes it. Given a relay
+dragged 20 mm, then one undo puts it back; with Esc during the drag nothing moves and it stays selected.
+**Tests.** `SelectAndMoveTests` (Canvas), `MoveAndNudgeTests` (App).
+
+## Move tool (G1)
+
+**Purpose.** MOVE: from a base point to a destination, without pressing on the selection.
+**Entry.** `MOVE` or `M`, the ribbon. Something movable should be selected; with nothing, a click does nothing.
+
+| State | Event | Guard | Action | Next state | Preview / prompt |
+|---|---|---|---|---|---|
+| Waiting | press | — | the base point; the targets from the selection | Moving | — |
+| Moving | move | there are targets | new delta, from the snapped pointer | Moving | ghost and a line from the base point; Δ on the status bar |
+| Moving | release | the delta is not zero | one `MoveSheetItems` | Waiting | — |
+| Moving | release | the delta is zero, or no targets | none | Waiting | — |
+| Moving | Esc | — | nothing is written | Select | — |
+| Waiting | Esc | — | — | Select | — |
+| Any | document changed elsewhere, undo or redo | — | the gesture ends, nothing is written | Waiting | — |
+
+**Snap and constraints.** The pointer snaps as everywhere (grid, objects; Alt free). ORTHO: along the larger axis.
+**Result.** As the Select tool's move. **Rejection.** The same.
+**Acceptance.** Given a selected lamp, when `M`, a press at one grid point and a release at another, then it moves by the
+difference, one undo step. **Tests.** `MoveToolTests` (Canvas).
+
+---
+
 ### SE-01 Click selection rules
 **Behaviour.**
 - Click an item: select it only. The topmost item wins; texts/pins of a symbol select the symbol unless
@@ -35,9 +102,9 @@ wire with a crossing.
 **Behaviour.** Press on a selected item (or an unselected one, which selects it first) and drag: the
 selection moves with the cursor, snapped to the grid by the item's insertion point (or the grabbed pin when
 a pin is grabbed). A semi-transparent ghost shows the new position; wires attached to moved symbols
-re-route live (WR-08). Release = one `MoveSymbols` command (plus graphic updates) = one undo step. Esc while
+re-route live (WR-08). Release = one `MoveSheetItems` command = one undo step. Esc while
 dragging cancels. A drag shorter than 4 px is a click, not a move.
-**Ref.** Q. **Layer.** Canvas (tool), App (command). **Core.** none (`MoveSymbols`, `UpdateWireGraphic`).
+**Ref.** Q. **Layer.** Canvas (tool), App (command). **Core.** `MoveSheetItems` (CMD-MOVEITEMS).
 **Tests.** Drag produces one transaction; the ghost and live routes are in `InteractionState` only.
 **Check.** Drag the relay around: its wires follow at 90°; Ctrl+Z puts it back in one step.
 
@@ -53,8 +120,8 @@ vertical (whichever is larger).
 ### SE-06 Keyboard nudge
 **Behaviour.** Arrow keys move the selection by one grid step; Shift+arrow by 10 steps; Alt+arrow by 0.5 mm.
 Consecutive nudges within 1 s merge into one undo step.
-**Ref.** Q (move text with the arrows). **Layer.** App/Canvas. **Core.** none (a merge at command level is
-App-only: the commands are combined before execution).
+**Ref.** Q (move text with the arrows). **Layer.** App/Canvas. **Core.** `DocumentStore.ExecuteMerged` joins the last
+undo step, so a merged nudge raises one document change rather than an undo and a redo of the sum.
 **Tests.** Merging rule. **Check.** Nudge 5×, undo once: back at the start.
 
 ### SE-07 Rotate

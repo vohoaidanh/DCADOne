@@ -72,6 +72,14 @@ public sealed partial class PropertiesViewModel : ObservableObject
 
     public bool IsEmpty => Sections.Count == 0 && Editors.Count == 0;
 
+    /// <summary>The header for several selected things (SC-PROP-09); null for one or none.</summary>
+    [ObservableProperty]
+    private string? _selectionSummary;
+
+    /// <summary>They are of more than one kind.</summary>
+    [ObservableProperty]
+    private bool _isMixedSelection;
+
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
@@ -123,14 +131,47 @@ public sealed partial class PropertiesViewModel : ObservableObject
         }
     }
 
+    /// <summary>"3 symbols, 2 wires" when several things are selected (SC-PROP-09); a symbol's device is not counted beside it.</summary>
+    public static string? SummaryOf(SelectionSet selection)
+    {
+        var present = KindsIn(selection);
+        if (present.Sum(k => k.Count) < 2)
+        {
+            return null;
+        }
+
+        return string.Join(", ", present.Select(k => (k.Count == 1 ? k.One : k.Many).Replace("{0}", k.Count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)));
+    }
+
+    /// <summary>The selection holds more than one kind of thing (SC-PROP-09).</summary>
+    public static bool IsMixed(SelectionSet selection) => KindsIn(selection).Count > 1;
+
+    private static List<(int Count, string One, string Many)> KindsIn(SelectionSet selection)
+    {
+        var kinds = new (int Count, string One, string Many)[]
+        {
+            (selection.Symbols.Count, Strings.PropertiesCountSymbol, Strings.PropertiesCountSymbols),
+            (selection.Wires.Count, Strings.PropertiesCountWire, Strings.PropertiesCountWires),
+            (selection.Symbols.IsEmpty ? selection.Devices.Count : 0, Strings.PropertiesCountDevice, Strings.PropertiesCountDevices),
+            (selection.Items.Count(i => i.Kind == EntityKind.Label), Strings.PropertiesCountLabel, Strings.PropertiesCountLabels),
+            (selection.Items.Count(i => i.Kind == EntityKind.Text), Strings.PropertiesCountText, Strings.PropertiesCountTexts),
+            (selection.Items.Count(i => i.Kind == EntityKind.WireGraphic), Strings.PropertiesCountArrow, Strings.PropertiesCountArrows),
+        };
+        return kinds.Where(k => k.Count > 0).ToList();
+    }
+
     private void Rebuild()
     {
         Sections.Clear();
         Error = null;
+        SelectionSummary = null;
+        IsMixedSelection = false;
         if (_attachedStore is { } store)
         {
             var document = store.Current;
             var selection = _selection.Current.Prune(document);
+            SelectionSummary = SummaryOf(selection);
+            IsMixedSelection = IsMixed(selection);
             var devices = selection.Devices.OrderBy(id => document.Devices[id].Tag, StringComparer.Ordinal).ToList();
             var wires = selection.Wires.ToList();
             var symbols = selection.Symbols.ToList();

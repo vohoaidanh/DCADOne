@@ -11,6 +11,11 @@
                Foreground="Red"
                TextWrapping="Wrap"
                Margin="0,0,0,4" />
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8"
+                IsVisible="{Binding SelectionSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" />
+      <TextBlock Text="{x:Static loc:Strings.PropertiesMixedSelection}" Opacity="0.6" IsVisible="{Binding IsMixedSelection}" />
+    </StackPanel>
     <TextBlock DockPanel.Dock="Top"
                Text="{x:Static loc:Strings.PropertiesNothingSelected}"
                IsVisible="{Binding IsEmpty}"

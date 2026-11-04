@@ -52,6 +52,7 @@ public sealed partial class SheetView : UserControl
             Key.Enter or Key.Back or Key.Delete => Editor?.ActiveTool is PlaceSymbolTool, // none while a symbol is in hand (symbols-devices.md section E)
             _ => false,
         };
+        Canvas.ArrowKey = (dx, dy, keys) => Editor?.Nudge(dx, dy, Modifiers(keys)) == true;
         Canvas.LostFocus += (_, _) => Editor?.HideGhost();
         _tooltipDelay.Tick += (_, _) => ShowTooltip();
         DataContextChanged += (_, _) => FollowEditor();
@@ -64,14 +65,15 @@ public sealed partial class SheetView : UserControl
         Canvas.PointerExited += (_, _) => ClearPointerStatus();
         Canvas.DetachedFromVisualTree += (_, _) => ClearPointerStatus();
         Canvas.CadPointerReleased += OnReleased;
-        Canvas.CadPointerCaptureLost += (_, _) => Editor?.PointerCaptureLost();
+        Canvas.CadPointerCaptureLost += (_, _) =>
+        {
+            Editor?.PointerCaptureLost();
+            RefreshPointerStatus();
+        };
         Canvas.CadCancelRequested += (_, _) =>
         {
             Editor?.Cancel();
-            if (_pointer is { } pointer)
-            {
-                ShowPointerStatus(pointer); // a running move or wire no longer has a Δ or a length to show
-            }
+            RefreshPointerStatus();
         };
         Canvas.ViewportSized += (_, _) => Editor?.CanvasSized();
         Canvas.PropertyChanged += (_, e) =>
@@ -104,10 +106,12 @@ public sealed partial class SheetView : UserControl
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
 
-    private static ToolModifiers Modifiers(CadPointerEventArgs e) =>
-        (e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? ToolModifiers.Shift : ToolModifiers.None)
-        | (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta) ? ToolModifiers.Ctrl : ToolModifiers.None)
-        | (e.KeyModifiers.HasFlag(KeyModifiers.Alt) ? ToolModifiers.Alt : ToolModifiers.None);
+    private static ToolModifiers Modifiers(CadPointerEventArgs e) => Modifiers(e.KeyModifiers);
+
+    private static ToolModifiers Modifiers(KeyModifiers keys) =>
+        (keys.HasFlag(KeyModifiers.Shift) ? ToolModifiers.Shift : ToolModifiers.None)
+        | (keys.HasFlag(KeyModifiers.Control) || keys.HasFlag(KeyModifiers.Meta) ? ToolModifiers.Ctrl : ToolModifiers.None)
+        | (keys.HasFlag(KeyModifiers.Alt) ? ToolModifiers.Alt : ToolModifiers.None);
 
     /// <summary>The cursor and snap fields, for the pointer and the tool as they are now (CV-07).</summary>
     private void ShowPointerStatus(Point2 pointer)
@@ -116,6 +120,15 @@ public sealed partial class SheetView : UserControl
         Host?.SetCursorStatus(Editor?.CursorStatus(pointer) ?? PageDocumentKind.CursorText(pointer));
         ShowToolCursor(); // over a movable item, or dragging one, the select tool's cursor is the move cursor (CV-06)
         Host?.SetSnapStatus(Editor?.SnapText);
+    }
+
+    /// <summary>A running move or wire ended with no pointer event: it no longer has a Δ or a length to show.</summary>
+    private void RefreshPointerStatus()
+    {
+        if (_pointer is { } pointer)
+        {
+            ShowPointerStatus(pointer);
+        }
     }
 
     private void ClearPointerStatus()
@@ -141,7 +154,8 @@ public sealed partial class SheetView : UserControl
     /// <summary>CV-11: a moment after the pointer settles on something, say what it is; moving onto something else starts over.</summary>
     private void FollowTooltip(Point2 pointer)
     {
-        var target = Editor is { } editor ? (editor.State.Hover, editor.PinAt(pointer)) : ((EntityRef?, PinHit?)?)null;
+        // Only over a page at rest: a drag that pauses asks nothing about what is under the pointer.
+        var target = Editor is { ActiveTool: not SelectTool { IsInGesture: true } } editor ? (editor.State.Hover, editor.PinAt(pointer)) : ((EntityRef?, PinHit?)?)null;
         if (target != _tooltipTarget)
         {
             _tooltipTarget = target;
@@ -284,6 +298,13 @@ public sealed partial class SheetView : UserControl
     {
         if (Editor is not { } editor)
         {
+            return;
+        }
+
+        if (editor.ActiveTool is SelectTool { IsInGesture: true })
+        {
+            editor.Cancel(); // the other button during a drag ends it, as Esc does
+            RefreshPointerStatus();
             return;
         }
 

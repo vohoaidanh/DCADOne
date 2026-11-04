@@ -160,6 +160,12 @@ public sealed class ShellScreenshotTests
             page.Cancel();
             shell.Host.ShowNavigationTab(PartsTab.TabId);
             Save(window, Path.Combine(output, "placed-and-parts-tab.png"));
+
+            // U3.3: the lamp dragged by its pin: the ghost's pin is at the pointer, on the grid.
+            page.UseSelect();
+            page.PointerDown(new Dcad.Core.Point2(105, 60));
+            page.PointerMove(new Dcad.Core.Point2(120, 35));
+            Save(window, Path.Combine(output, "dragging-a-symbol.png"));
         }
         finally
         {
