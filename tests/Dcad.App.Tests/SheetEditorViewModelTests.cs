@@ -460,7 +460,7 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
-    public void DeleteSelection_SymbolOnly_KeepsTheDevice_WithDevice_RemovesItAndItsWires()
+    public void DeleteSelection_SymbolOnly_KeepsTheDeviceButTakesItsWires_WithDevice_RemovesItAndItsWires()
     {
         var s = NewSetup();
         Place(s.Editor, s.Lamp1, new Point2(50, 100));
@@ -472,10 +472,11 @@ public sealed class SheetEditorViewModelTests
 
         s.Editor.State.ReplaceSelection([EntityRef.Of(lamp1Symbol)]);
         Assert.True(s.Editor.DeleteSelection(withDevices: false));
-        Assert.True(s.Store.Current.Devices.ContainsKey(s.Lamp1));
-        Assert.Single(s.Store.Current.Wires);
+        Assert.True(s.Store.Current.Devices.ContainsKey(s.Lamp1)); // the device stays, unplaced
+        Assert.Empty(s.Store.Current.Wires); // but the wire drawn to the symbol goes with it
 
         s.Store.Undo();
+        Assert.Single(s.Store.Current.Wires);
         s.Editor.State.ReplaceSelection([EntityRef.Of(lamp1Symbol)]);
         Assert.True(s.Editor.DeleteSelection(withDevices: true));
         Assert.False(s.Store.Current.Devices.ContainsKey(s.Lamp1));

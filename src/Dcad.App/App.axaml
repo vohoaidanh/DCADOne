@@ -23,6 +23,7 @@
   <Application.Styles>
     <FluentTheme DensityStyle="Compact" />
     <dock:DockFluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
     <StyleInclude Source="avares://Dcad/Styles/ShellStyles.axaml" />
   </Application.Styles>
 </Application>

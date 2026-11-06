@@ -584,6 +584,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>
     /// DELETE: removes the selected symbols (and, with <paramref name="withDevices"/>, their devices
     /// entirely - every symbol, wire and connector of them), the selected wires, labels and texts, as one undo step.
+    /// Without <paramref name="withDevices"/> the device stays but the wires of the removed symbols go too
+    /// (<see cref="WiresOfRemovedSymbols"/>).
     /// </summary>
     public bool DeleteSelection(bool withDevices)
     {
@@ -605,6 +607,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         commands.AddRange(labels.Select(l => new RemoveLabel(SheetId, l)));
         commands.AddRange(texts.Select(t => new RemoveText(SheetId, t)));
         var devices = symbols.Select(s => sheet.Symbols[s].DeviceId).Distinct().ToList();
+        var doomed = wires.ToHashSet();
         if (withDevices)
         {
             commands.AddRange(devices.Select(d => new DeleteDevice(d)));
@@ -612,13 +615,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         else
         {
             commands.AddRange(symbols.Select(s => new RemoveSymbol(SheetId, s)));
+            doomed.UnionWith(WiresOfRemovedSymbols(sheet, symbols, devices));
         }
 
         // A wire may already be gone with a deleted device (DeleteDevice cascades to its wires).
         var cascaded = withDevices
             ? _store.Current.Wires.Values.Where(w => devices.Contains(w.A.Device) || devices.Contains(w.B.Device)).Select(w => w.Id).ToHashSet()
             : [];
-        commands.AddRange(wires.Where(w => !cascaded.Contains(w)).Select(w => new DeleteWire(w)));
+        commands.AddRange(doomed.Where(w => !cascaded.Contains(w) && _store.Current.Wires.ContainsKey(w)).Select(w => new DeleteWire(w)));
 
         var ok = Execute(new Transaction("Delete", commands));
         if (ok)
@@ -627,6 +631,29 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         return ok;
+    }
+
+    /// <summary>
+    /// The wires that go with symbols removed from this page (the owner: removing a symbol takes its wires with it): every
+    /// wire drawn to one of them here, and, for a device left with no symbol anywhere, every wire of that device - they
+    /// would stay in the wire list with nothing to show them.
+    /// </summary>
+    private HashSet<WireId> WiresOfRemovedSymbols(Sheet sheet, IReadOnlyList<SymbolInstanceId> symbols, IReadOnlyList<DeviceId> devices)
+    {
+        var removed = symbols.ToHashSet();
+        bool OnRemoved(GraphicAnchor anchor) => anchor is PinGraphicAnchor pin && removed.Contains(pin.Symbol);
+        var result = sheet.WireGraphics.Values.Where(g => OnRemoved(g.Start) || OnRemoved(g.End)).Select(g => g.WireId).ToHashSet();
+
+        var document = _store.Current;
+        var stillDrawn = document.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(v => !removed.Contains(v.Id))).Select(v => v.DeviceId).ToHashSet();
+        var unplaced = devices.Where(d => !stillDrawn.Contains(d)).ToHashSet();
+        if (unplaced.Count == 0)
+        {
+            return result;
+        }
+
+        result.UnionWith(document.Wires.Values.Where(w => unplaced.Contains(w.A.Device) || unplaced.Contains(w.B.Device)).Select(w => w.Id));
+        return result;
     }
 
     /// <summary>

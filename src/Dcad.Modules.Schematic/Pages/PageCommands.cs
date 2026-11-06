@@ -387,7 +387,7 @@ public static class PageCommands
                     return null;
                 }
 
-                return "Delete the devices too? [Y/N] <N>:";
+                return "Remove the symbols and the wires drawn to them. Delete the devices too? [Y/N] <N>:";
             },
             input =>
             {

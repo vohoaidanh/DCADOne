@@ -154,7 +154,7 @@ selection centre; Shift+M mirrors vertically (once SY-05 supports it).
 **Layer.** Canvas/App. **Core.** none (horizontal exists; vertical = mirror + rotate 180).
 
 ### SE-09 Delete
-**Behaviour.** Del deletes the selection. Symbols: delete the symbol only (the device stays, "not placed");
+**Behaviour.** Del deletes the selection. Symbols: delete the symbol only (the device stays, "not placed"), **and the wires of that device go with it** (owner, 2026-11-07: the wires drawn to the symbol, and, when the device has no other symbol, all its wires - they would stay in the wire list with nothing to show them; one undo step, built in U3.4b);
 **Shift+Del** also deletes the devices (no prompt). Wires: delete the wire (all its drawings). Wire
 *segment* selected: delete the wire. Labels/texts/shapes: delete them. The existing prompt remains for the
 `DELETE` command.
