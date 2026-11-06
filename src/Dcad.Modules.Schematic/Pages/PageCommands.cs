@@ -188,7 +188,15 @@ public static class PageCommands
             OnPage("WIRENUMBERS", [], (_, p) => p.ToggleWireNumbers()),
             OnPage("WIRECOLOURS", [], (_, p) => p.ToggleWireColours()),
             OnPage("WIRESPECS", [], (_, p) => p.ToggleWireSpecs()),
-            DeleteCommand(),
+            // DELETE (CR-06): deletes what is selected on the page for real, with no question - a device goes with its last
+            // symbol, wires with the symbols they are drawn to. Ctrl+Z brings it all back in one step.
+            OnPage("DELETE", ["E"], (host, p) =>
+            {
+                if (!p.DeleteSelection(withDevices: false))
+                {
+                    host.Report("DELETE: nothing selected.", MessageSeverity.Warning);
+                }
+            }),
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()) with { Hotkey = "S" },
             Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
             Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)) with { Hotkey = "T" },
@@ -360,38 +368,6 @@ public static class PageCommands
                     host.Report(SchematicStrings.ResetRoutingNothing, MessageSeverity.Info);
                 }
 
-                return null;
-            });
-    });
-
-    private static PageCommand DeleteCommand() => new("DELETE", ["E"], host =>
-    {
-        SheetEditorViewModel? page = null;
-        return new StepSession(
-            () =>
-            {
-                page = Page(host, "DELETE");
-                if (page is null)
-                {
-                    return null;
-                }
-
-                if (page.SelectedSymbols.Count == 0)
-                {
-                    // Only wires (or nothing) selected: no device question to ask.
-                    if (!page.DeleteSelection(withDevices: false))
-                    {
-                        host.Report("DELETE: nothing selected.", MessageSeverity.Warning);
-                    }
-
-                    return null;
-                }
-
-                return "Remove the symbols and the wires drawn to them. Delete the devices too? [Y/N] <N>:";
-            },
-            input =>
-            {
-                page!.DeleteSelection(withDevices: input.Trim().StartsWith('Y') || input.Trim().StartsWith('y'));
                 return null;
             });
     });

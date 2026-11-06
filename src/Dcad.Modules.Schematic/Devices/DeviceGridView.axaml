@@ -14,7 +14,8 @@
               ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False"
               CanUserSortColumns="True"
-              CanUserResizeColumns="True">
+              CanUserResizeColumns="True"
+              CanUserDeleteRows="False">
       <DataGrid.Columns>
         <DataGridTemplateColumn Header="" SortMemberPath="StatusGlyph" IsReadOnly="True" Width="28">
           <DataGridTemplateColumn.CellTemplate>

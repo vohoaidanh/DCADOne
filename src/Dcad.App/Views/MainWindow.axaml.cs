@@ -45,6 +45,10 @@ public sealed partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnWindowKeyUp, RoutingStrategies.Tunnel);
 
+        // Del runs DELETE only when nothing under the focus took it (CR-06): a text box edits its text, the Devices and
+        // Wires tables delete their rows, a symbol in hand swallows it. A window KeyBinding would run before all of them.
+        AddHandler(KeyDownEvent, OnWindowDeleteKey);
+
         // Windows: releasing Alt alone starts the system menu loop (SC_KEYMENU), which swallows the next key, so
         // Alt, F would never reach the KeyTips. The window has no menu bar (D-04 ribbon), so that loop is dropped.
         if (OperatingSystem.IsWindows())
@@ -471,6 +475,15 @@ public sealed partial class MainWindow : Window
         >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),
         _ => null,
     };
+
+    private void OnWindowDeleteKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && ViewModel is { } vm)
+        {
+            vm.DeleteSelectionCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {

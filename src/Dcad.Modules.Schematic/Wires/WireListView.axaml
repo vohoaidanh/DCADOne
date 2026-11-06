@@ -4,10 +4,12 @@
              xmlns:loc="using:Dcad.Modules.Schematic"
              x:Class="Dcad.Modules.Schematic.Wires.WireListView"
              x:DataType="w:WireListViewModel">
-  <DataGrid Margin="4"
+  <DataGrid x:Name="Grid"
+            Margin="4"
             ItemsSource="{Binding Rows}"
             AutoGenerateColumns="False"
             IsReadOnly="True"
+            CanUserDeleteRows="False"
             CanUserSortColumns="True"
             CanUserResizeColumns="True">
     <DataGrid.Columns>

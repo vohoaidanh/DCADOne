@@ -192,6 +192,27 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         return Report(result.Succeeded ? [] : result.Errors.Select(e => e.Message).ToList());
     }
 
+    /// <summary>CR-06: deletes the selected devices from the project - their symbols on every page and their wires with
+    /// them - as one undo step. False when nothing is selected or the edit was refused (said in <see cref="LastError"/>).</summary>
+    public bool DeleteSelected()
+    {
+        if (_attachedStore is not { } store)
+        {
+            return false;
+        }
+
+        var commands = SelectedRows.Select(r => r.Id).Distinct().Where(store.Current.Devices.ContainsKey)
+            .Select(IDocumentCommand (id) => new DeleteDevice(id)).ToList();
+        if (commands.Count == 0)
+        {
+            return false;
+        }
+
+        var result = store.Execute(new Transaction($"Delete {commands.Count} device(s)", commands));
+        LastError = result.Succeeded ? null : string.Join("; ", result.Errors.Select(e => e.Message));
+        return result.Succeeded;
+    }
+
     internal static (Device? Updated, string? Error) ApplyTag(Device device, string value) =>
         (device with { Tag = value.Trim() }, null);
 

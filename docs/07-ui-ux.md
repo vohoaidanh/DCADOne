@@ -65,7 +65,7 @@ a one-key shortcut that runs at once on a drawing: `W` wire, `R` rotate, `M` mir
 | `COPY` | `CO` | Copies symbols + creates new devices with next tags (asks) |
 | `ROTATE` | `RO` | 90° steps |
 | `MIRROR` | `MI` | |
-| `DELETE` | `E`, Del | Symbol only, or device (asks) |
+| `DELETE` | `E`, Del | Deletes for real (CR-06): symbols with their wires; a device with its last symbol |
 | `SPLICE` | `SP` | Click on a wire → inserts splice device, splits wire |
 | `LABEL` | `L` | Signal label |
 | `TEXT` | `T` | Free text |

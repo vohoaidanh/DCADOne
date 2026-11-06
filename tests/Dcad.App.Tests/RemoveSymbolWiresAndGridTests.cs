@@ -5,6 +5,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Dcad.App.Settings;
@@ -16,7 +17,9 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Pages;
+using Dcad.Modules.Schematic.Wires;
 
 namespace Dcad.App.Tests;
 
@@ -58,7 +61,7 @@ public sealed class RemoveSymbolWiresAndGridTests
     }
 
     [AvaloniaFact]
-    public void RemovingASymbol_TakesTheWiresOfItsDeviceWithIt_InOneStep()
+    public void DeletingTheLastSymbolOfADevice_DeletesTheDeviceAndAllItsWires_InOneStep()
     {
         var p = NewProject();
         var editor = SchematicPages.For(p.Shell.Host).Open(Page)!;
@@ -68,12 +71,13 @@ public sealed class RemoveSymbolWiresAndGridTests
         Assert.True(editor.DeleteSelection(withDevices: false));
 
         var after = p.Store.Current;
-        Assert.True(after.Devices.ContainsKey(p.E1)); // only the symbol goes; the device stays, unplaced
-        Assert.False(after.Wires.ContainsKey(p.Drawn)); // drawn to the symbol
-        Assert.False(after.Wires.ContainsKey(p.Undrawn)); // E1 has no symbol left, so nothing shows this one
+        Assert.False(after.Devices.ContainsKey(p.E1)); // CR-06: deleted for real, nothing kept elsewhere
+        Assert.False(after.Wires.ContainsKey(p.Drawn));
+        Assert.False(after.Wires.ContainsKey(p.Undrawn)); // even the one no page drew
         Assert.Equal(steps + 1, p.Store.UndoSteps.Count);
 
         p.Store.Undo();
+        Assert.True(p.Store.Current.Devices.ContainsKey(p.E1));
         Assert.True(p.Store.Current.Wires.ContainsKey(p.Drawn));
         Assert.True(p.Store.Current.Wires.ContainsKey(p.Undrawn));
         Assert.Single(p.Store.Current.Sheets[Page].WireGraphics);
@@ -88,8 +92,81 @@ public sealed class RemoveSymbolWiresAndGridTests
 
         Assert.True(editor.DeleteSelection(withDevices: false));
 
+        Assert.True(p.Store.Current.Devices.ContainsKey(p.E1)); // still drawn by its other symbol
+        Assert.False(p.Store.Current.Wires.ContainsKey(p.Drawn)); // drawn to the deleted symbol
+        Assert.True(p.Store.Current.Wires.ContainsKey(p.Undrawn));
+    }
+
+    [AvaloniaFact]
+    public void TheDevicesTable_DeletesTheSelectedDevices_WithTheirSymbolsAndWires()
+    {
+        var p = NewProject();
+        using var grid = new DeviceGridViewModel(p.Shell.Host);
+        grid.SelectRows(grid.Rows.Where(r => r.Id == p.E1));
+
+        Assert.True(grid.DeleteSelected());
+
+        Assert.False(p.Store.Current.Devices.ContainsKey(p.E1));
+        Assert.Empty(p.Store.Current.Wires);
+        Assert.Single(p.Store.Current.Sheets[Page].Symbols); // E2's
+        p.Store.Undo();
+        Assert.True(p.Store.Current.Devices.ContainsKey(p.E1));
+    }
+
+    [AvaloniaFact]
+    public void TheWiresTable_DeletesTheSelectedWires_WithEveryDrawing()
+    {
+        var p = NewProject();
+        using var list = new WireListViewModel(p.Shell.Host);
+
+        Assert.True(list.Delete([p.Drawn]));
+
         Assert.False(p.Store.Current.Wires.ContainsKey(p.Drawn));
-        Assert.True(p.Store.Current.Wires.ContainsKey(p.Undrawn)); // E1 is still drawn by its other symbol
+        Assert.Empty(p.Store.Current.Sheets[Page].WireGraphics);
+        Assert.Equal(3, p.Store.Current.Devices.Count); // devices are not touched
+    }
+
+    [AvaloniaFact]
+    public void DelOnTheTables_DeletesTheSelectedRows_ThroughCommands()
+    {
+        var p = NewProject();
+        var window = new MainWindow { DataContext = p.Shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            // The tables take Del before the DataGrid (which marks it handled) and before the window's DELETE for the page.
+            void PressDelOn(string viewId, Func<DataGrid, bool> isGrid, Func<object, bool> selects)
+            {
+                p.Shell.OpenView(viewId);
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(isGrid);
+                grid.SelectedItems.Clear();
+                foreach (var row in grid.ItemsSource!.Cast<object>().Where(selects).ToList())
+                {
+                    grid.SelectedItems.Add(row);
+                }
+
+                grid.Focus();
+                window.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            PressDelOn("schematic.wires", g => g.DataContext is WireListViewModel, r => ((WireRow)r).Id == p.Undrawn);
+            Assert.False(p.Store.Current.Wires.ContainsKey(p.Undrawn));
+            Assert.True(p.Store.Current.Wires.ContainsKey(p.Drawn));
+
+            PressDelOn("schematic.devices", g => g.DataContext is DeviceGridViewModel, r => ((DeviceRowViewModel)r).Id == p.E1);
+            Assert.False(p.Store.Current.Devices.ContainsKey(p.E1));
+            Assert.Empty(p.Store.Current.Wires);
+            Assert.DoesNotContain("DELETE", p.Shell.CommandLine.History);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     [AvaloniaFact]

@@ -29,7 +29,6 @@
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextSheetCommand}" />
     <KeyBinding Gesture="Ctrl+PageUp" Command="{Binding PreviousSheetCommand}" />
-    <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectionCommand}" />
     <!-- docs/ui SH-17 layout keys -->
     <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleLeftColumnCommand}" />
     <KeyBinding Gesture="Ctrl+J" Command="{Binding Output.ToggleOpenCommand}" />

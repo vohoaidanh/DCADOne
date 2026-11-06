@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
 
 namespace Dcad.Modules.Schematic.Devices;
 
@@ -24,6 +25,10 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnKeyDown, handledEventsToo: false);
+
+        // CR-06: Del deletes the selected devices. Seen on the way down: the DataGrid marks Del handled itself, so a
+        // bubbling handler never gets it. A cell being edited (its TextBox has the focus) keeps Del for its text.
+        AddHandler(KeyDownEvent, OnDeleteKey, RoutingStrategies.Tunnel);
 
         // Row selection <-> the shared selection (M5-T9); the view model decides, this only moves rows.
         Grid.SelectionChanged += (_, _) =>
@@ -76,6 +81,15 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
         finally
         {
             _mirroring = false;
+        }
+    }
+
+    private void OnDeleteKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox && DataContext is DeviceGridViewModel viewModel)
+        {
+            e.Handled = true; // not the page's DELETE behind the table
+            viewModel.DeleteSelected();
         }
     }
 

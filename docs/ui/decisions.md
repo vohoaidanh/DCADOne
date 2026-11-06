@@ -185,3 +185,23 @@ Affected code/tests: `ICommandContribution.Hotkey`, `IUiHost.Ask` (choice keys),
                    new HotkeyTests.
 Rework estimate:   low: the tools and the command objects do not change.
 Decision (owner):  Approved 2026-11-06 (table of keys, command input kept and hidden, built before U3.5).
+
+### CR-06  Deleting on a page deletes for real                                 Status: Approved
+Requested by / date: owner, 2026-11-07 ("xoá trong schematic thì xoá thật, không còn lưu tại đâu nữa. Hãy sửa quy tắc
+                   này và code lại phần quản lý này")
+Change:            SE-09 said Del on a symbol removes only the symbol and keeps the device ("not placed"), with the
+                   DELETE command asking "Delete the devices too?". Now Del / DELETE deletes for real with no question:
+                   a symbol goes with the wires drawn to it, and a device whose last symbol goes is deleted with all
+                   its wires (a relay keeping its contact symbol on another page keeps the device). The Devices table
+                   and the Wires table delete their selected rows with Del (devices with their symbols and wires;
+                   wires with every drawing). Every delete is one undo step. The device-centric rule of the model
+                   (wires reference pins, connectivity never from geometry) does not change; devices made without a
+                   symbol (a harness-only inline connector) stay until deleted from the Devices table.
+Reason:            The owner expects what other drawing programs do; a device or wire kept after deleting it on the
+                   page looked like a bug (S1 with wires 1005 / 1006 and no drawing).
+Affected items:    SE-09; docs/07-ui-ux.md section 4 (DELETE); SC-DOC-02, SC-DOC-03 (Del in the tables). Harness
+                   deletion is decided with U4 (it acts on harness items, never on schematic devices behind the user).
+Affected code/tests: `SheetEditorViewModel.DeleteSelection`, `PageCommands` DELETE, `DeviceGridViewModel.DeleteSelected`,
+                   `WireListViewModel.Delete`; RemoveSymbolWiresAndGridTests, SheetEditorViewModelTests.
+Rework estimate:   low.
+Decision (owner):  Approved 2026-11-07.

@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Core.Commands.Wires;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Wires;
@@ -54,6 +55,30 @@ public sealed class WireListViewModel : IDisposable, IVisibilityAware
     {
         _host.StoreChanged -= OnStoreChanged;
         Attach(null);
+    }
+
+    /// <summary>CR-06: deletes <paramref name="wires"/> from the project, every drawing of them with them, as one undo step.</summary>
+    public bool Delete(IEnumerable<WireId> wires)
+    {
+        ArgumentNullException.ThrowIfNull(wires);
+        if (_attachedStore is not { } store)
+        {
+            return false;
+        }
+
+        var commands = wires.Distinct().Where(store.Current.Wires.ContainsKey).Select(IDocumentCommand (id) => new DeleteWire(id)).ToList();
+        if (commands.Count == 0)
+        {
+            return false;
+        }
+
+        var result = store.Execute(new Transaction($"Delete {commands.Count} wire(s)", commands));
+        if (!result.Succeeded)
+        {
+            _host.Report($"DELETE: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+        }
+
+        return result.Succeeded;
     }
 
     private void OnStoreChanged(object? sender, EventArgs e) => Attach(_host.Store);

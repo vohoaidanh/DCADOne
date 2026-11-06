@@ -126,6 +126,21 @@ public sealed class HotkeyTests
     }
 
     [AvaloniaFact]
+    public void Del_OnTheCanvas_DeletesTheSelection_WithNoQuestion()
+    {
+        var (shell, store, lamp) = TwoLamps(NewShell());
+        using var host = new Keys(shell);
+        host.EditorPage.State.ReplaceSelection([EntityRef.Of(lamp)]);
+
+        host.Window.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Single(store.Current.Devices); // CR-06: E1's only symbol went, so E1 and its wire went too
+        Assert.Empty(store.Current.Wires);
+        Assert.Null(shell.CommandLine.ActiveCommandName);
+    }
+
+    [AvaloniaFact]
     public void KeyW_StartsTheWireTool_WithNoEnter_AndTheLetterIsNotTyped()
     {
         var (shell, _, _) = TwoLamps(NewShell());
