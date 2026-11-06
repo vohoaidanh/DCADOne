@@ -86,8 +86,9 @@ public static class PageCommands
                 }
             });
 
-        // A command that needs an open project (not a page) and asks one question; an empty answer keeps the value.
-        PageCommand WithProjectAsking(string name, Func<IUiHost, string> prompt, Action<IUiHost, string> answer) =>
+        // A command that needs an open project (not a page) and asks one question; a null prompt ends it (it has said
+        // why), and an empty answer keeps the value unless the command takes it as an answer (SIGNALNAME clears).
+        PageCommand WithProjectAsking(string name, Func<IUiHost, string?> prompt, Action<IUiHost, string> answer, bool emptyIsAnswer = false) =>
             new(name, [], host => new StepSession(
                 () =>
                 {
@@ -101,7 +102,7 @@ public static class PageCommands
                 },
                 input =>
                 {
-                    if (input.Trim().Length > 0)
+                    if (emptyIsAnswer || input.Trim().Length > 0)
                     {
                         answer(host, input.Trim());
                     }
@@ -178,6 +179,12 @@ public static class PageCommands
                 }
             }),
             OnPage("PINNUMBERS", [], (_, p) => p.TogglePinNumbers()),
+            Immediate("HIGHLIGHTNET", [], WireNetEdits.HighlightNet),
+            Immediate("APPLYTONET", [], WireNetEdits.ApplyToNet),
+            Immediate("NETPINS", [], WireNetEdits.ShowConnections),
+            Immediate("TWIST", [], WireNetEdits.TwistTogether),
+            WithProjectAsking("SIGNALNAME", host => WireNetEdits.Selected(host, "SIGNALNAME") is null ? null : SchematicStrings.SignalNamePrompt, WireNetEdits.SetSignalName, emptyIsAnswer: true),
+            WithProjectAsking("WIRENO", host => WireNetEdits.OneSelected(host, "WIRENO") is null ? null : SchematicStrings.WireNumberPrompt, WireNetEdits.SetNumber),
             OnPage("WIRENUMBERS", [], (_, p) => p.ToggleWireNumbers()),
             OnPage("WIRECOLOURS", [], (_, p) => p.ToggleWireColours()),
             OnPage("WIRESPECS", [], (_, p) => p.ToggleWireSpecs()),

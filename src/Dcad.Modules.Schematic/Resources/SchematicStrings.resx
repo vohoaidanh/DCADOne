@@ -118,4 +118,17 @@
   <data name="ResetRoutingNothing" xml:space="preserve"><value>No wire here has a reshaped path.</value></data>
   <data name="ContextResetRouting" xml:space="preserve"><value>Reset routing</value></data>
   <data name="ReconnectSecondWire" xml:space="preserve"><value>Pin {0} already has wire {1}. [A]llow / [C]ancel &lt;A&gt;:</value></data>
+  <data name="SignalNamePrompt" xml:space="preserve"><value>Signal name (Enter = none):</value></data>
+  <data name="WireNumberPrompt" xml:space="preserve"><value>Wire number:</value></data>
+  <data name="NetAlreadyUniform" xml:space="preserve"><value>Every wire of this net already has this CSA and colour.</value></data>
+  <data name="TwistNeedsTwo" xml:space="preserve"><value>TWIST: select two or more wires.</value></data>
+  <data name="TwistAlready" xml:space="preserve"><value>These wires are already one twisted group.</value></data>
+  <data name="WireNeedsNumber" xml:space="preserve"><value>A wire needs a number.</value></data>
+  <data name="SelectWiresFirst" xml:space="preserve"><value>select wires first.</value></data>
+  <data name="SelectOneWire" xml:space="preserve"><value>select one wire.</value></data>
+  <data name="ContextHighlightNet" xml:space="preserve"><value>Highlight net</value></data>
+  <data name="ContextInsertSplice" xml:space="preserve"><value>Insert splice</value></data>
+  <data name="ContextSignalName" xml:space="preserve"><value>Signal name</value></data>
+  <data name="ContextTwist" xml:space="preserve"><value>Twisted pair</value></data>
+  <data name="ContextApplyToNet" xml:space="preserve"><value>Apply to net</value></data>
 </root>

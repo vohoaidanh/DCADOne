@@ -15,6 +15,8 @@
                 IsVisible="{Binding SelectionSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
       <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" />
       <TextBlock Text="{x:Static loc:Strings.PropertiesMixedSelection}" Opacity="0.6" IsVisible="{Binding IsMixedSelection}" />
+      <TextBlock Text="{Binding SelectionDetail}" Opacity="0.6" TextWrapping="Wrap"
+                 IsVisible="{Binding SelectionDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Top"
                Text="{x:Static loc:Strings.PropertiesNothingSelected}"

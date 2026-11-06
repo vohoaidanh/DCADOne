@@ -55,8 +55,17 @@ public static class PageContextMenu
 
         if (page.SelectedWires.Count > 0)
         {
-            // SC-CTX-03 (its other entries arrive with their items).
+            // SC-CTX-03 (Go to other end comes with XR-05).
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextHighlightNet, null, "HIGHLIGHTNET"));
+            if (page.SelectedWires.Count == 1)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextInsertSplice, "SP", "SPLICE"));
+            }
+
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetRouting, "Ctrl+K", "RESETROUTING"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextSignalName + "…", null, "SIGNALNAME"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextTwist, null, "TWIST"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextApplyToNet, null, "APPLYTONET"));
         }
 
         entries.Add(new PageMenuEntry(SchematicStrings.ContextProperties + "…", "Ctrl+E", "PROPERTIES", IsSeparatorBefore: entries.Count > 0));

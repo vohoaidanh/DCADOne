@@ -47,7 +47,16 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-WIRE-02"] = "OFFSHEET",
         ["SR-WIRE-03"] = "PICKPIN",
         ["SR-WIRE-07"] = "RESETROUTING",
+        ["SR-WIRE-08"] = "SELECT",
+        ["SR-WIRE-10"] = "HIGHLIGHTNET",
+        ["SR-WIRE-11"] = "SIGNALNAME",
+        ["SR-WIRE-12"] = "NETPINS",
+        ["SR-WIRE-13"] = "APPLYTONET",
+        ["SR-WIRE-14"] = "TWIST",
         ["SR-WT-04"] = "RESETROUTING",
+        ["SR-WT-06"] = "SELECT",
+        ["SR-WT-07"] = "SPLICE",
+        ["SR-WT-08"] = "HIGHLIGHTNET",
 
         // Page (NEXTPAGE / PREVPAGE run beside a waiting command)
         ["SR-PAGE-01"] = "NEWSHEET",
@@ -104,8 +113,11 @@ public sealed class SchematicRibbon : IRibbonContribution
         "SR-HOME-20" => new GridStepChoices(host),
         "SR-SYM-05" => new SymbolVariantChoices(host),
         "SR-WIRE-04" => new CsaChoices(host),
+        "SR-WT-01" => new CsaChoices(host, ofSelection: true),
         "SR-WIRE-05" => new ColorChoices(host),
+        "SR-WT-02" => new ColorChoices(host, ofSelection: true),
         "SR-WIRE-06" => new NumberChoices(host),
+        "SR-WT-03" => new SelectedWireNumberChoices(host),
         _ => null,
     };
 

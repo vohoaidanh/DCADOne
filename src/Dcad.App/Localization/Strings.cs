@@ -200,6 +200,40 @@ public static class Strings
 
     public static string PropertiesWireSignal => Get(nameof(PropertiesWireSignal));
 
+    public static string PropertiesWireType => Get(nameof(PropertiesWireType));
+
+    public static string PropertiesWireTwist => Get(nameof(PropertiesWireTwist));
+
+    public static string PropertiesWireShield => Get(nameof(PropertiesWireShield));
+
+    public static string PropertiesWireRouting => Get(nameof(PropertiesWireRouting));
+
+    public static string PropertiesRoutingAuto => Get(nameof(PropertiesRoutingAuto));
+
+    public static string PropertiesRoutingManual => Get(nameof(PropertiesRoutingManual));
+
+    public static string PropertiesWireSegments => Get(nameof(PropertiesWireSegments));
+
+    public static string PropertiesSpliceDetail => Get(nameof(PropertiesSpliceDetail));
+
+    public static string PropertiesSpliceWires => Get(nameof(PropertiesSpliceWires));
+
+    public static string PropertiesOffSheet => Get(nameof(PropertiesOffSheet));
+
+    public static string PropertiesOffSheetOther => Get(nameof(PropertiesOffSheetOther));
+
+    public static string PropertiesOffSheetDirection => Get(nameof(PropertiesOffSheetDirection));
+
+    public static string PropertiesDirectionLeft => Get(nameof(PropertiesDirectionLeft));
+
+    public static string PropertiesDirectionRight => Get(nameof(PropertiesDirectionRight));
+
+    public static string PropertiesDirectionUp => Get(nameof(PropertiesDirectionUp));
+
+    public static string PropertiesDirectionDown => Get(nameof(PropertiesDirectionDown));
+
+    public static string PropertiesPage => Get(nameof(PropertiesPage));
+
     public static string PropertiesWireMarker => Get(nameof(PropertiesWireMarker));
 
     public static string PropertiesSymbolDevice => Get(nameof(PropertiesSymbolDevice));

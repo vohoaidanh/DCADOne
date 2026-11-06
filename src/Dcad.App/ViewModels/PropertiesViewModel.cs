@@ -9,11 +9,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.App.Localization;
 using Dcad.App.Selection;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Extensions;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
@@ -40,6 +42,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
     private readonly IReadOnlyList<IPropertyEditorContribution> _editors;
     private readonly IUiHost? _host;
     private DocumentStore? _attachedStore;
+    private (DeviceId Splice, int Lines)? _spliceShown;
 
     [ObservableProperty]
     private string? _error;
@@ -76,6 +79,10 @@ public sealed partial class PropertiesViewModel : ObservableObject
     [ObservableProperty]
     private string? _selectionSummary;
 
+    /// <summary>What a single selected wire or splice is, under its header (SC-PROP-03, SC-PROP-04); null otherwise.</summary>
+    [ObservableProperty]
+    private string? _selectionDetail;
+
     /// <summary>They are of more than one kind.</summary>
     [ObservableProperty]
     private bool _isMixedSelection;
@@ -105,10 +112,12 @@ public sealed partial class PropertiesViewModel : ObservableObject
     }
 
     // Entities that are gone are pruned by the SelectionModel (which then rebuilds the sections); until then the
-    // fields skip them. A symbol's variant choices come from its device's part, so a part change rebuilds them.
+    // fields skip them. A symbol's variant choices come from its device's part, and a splice has a line per wire, so a
+    // part change or a splice's wires changing rebuilds them.
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
-        if (_selection.Current.Symbols.Count > 0 && e.Changes.Devices.Modified.Any(id => e.Before.Devices[id].PartId != e.After.Devices[id].PartId))
+        var spliceChanged = _spliceShown is { } shown && !e.Changes.Wires.IsEmpty && e.After.Wires.Values.Count(w => w.Touches(shown.Splice)) != shown.Lines;
+        if (spliceChanged || (_selection.Current.Symbols.Count > 0 && e.Changes.Devices.Modified.Any(id => e.Before.Devices[id].PartId != e.After.Devices[id].PartId)))
         {
             Rebuild();
         }
@@ -129,6 +138,11 @@ public sealed partial class PropertiesViewModel : ObservableObject
         {
             field.Refresh(store.Current);
         }
+
+        // The header says a wire's number, ends and spec, and a splice's wire count: they change with the document too.
+        var selection = _selection.Current.Prune(store.Current);
+        SelectionSummary = SummaryOf(selection) ?? HeaderOf(store.Current, selection);
+        SelectionDetail = DetailOf(store.Current, selection);
     }
 
     /// <summary>"3 symbols, 2 wires" when several things are selected (SC-PROP-09); a symbol's device is not counted beside it.</summary>
@@ -165,12 +179,13 @@ public sealed partial class PropertiesViewModel : ObservableObject
         Sections.Clear();
         Error = null;
         SelectionSummary = null;
+        SelectionDetail = null;
         IsMixedSelection = false;
+        _spliceShown = null;
         if (_attachedStore is { } store)
         {
             var document = store.Current;
             var selection = _selection.Current.Prune(document);
-            SelectionSummary = SummaryOf(selection);
             IsMixedSelection = IsMixed(selection);
             var devices = selection.Devices.OrderBy(id => document.Devices[id].Tag, StringComparer.Ordinal).ToList();
             var wires = selection.Wires.ToList();
@@ -190,7 +205,18 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 Sections.Add(WireSection(wires));
             }
 
-            if (devices.Count == 0 && wires.Count == 0 && symbols.Count == 0 && selection.Sheet is { } sheet)
+            var arrows = selection.Items.Where(i => i.Kind == EntityKind.WireGraphic).Select(i => new WireGraphicId(i.Id)).ToList();
+            if (arrows.Count == 1 && OffSheetSection(document, arrows[0]) is { } offSheet)
+            {
+                Sections.Add(offSheet);
+            }
+
+            if (devices.Count == 1 && document.Devices[devices[0]] is { } device && IsSplice(document, device))
+            {
+                Sections.Add(SpliceSection(device.Id));
+            }
+
+            if (devices.Count == 0 && wires.Count == 0 && symbols.Count == 0 && arrows.Count == 0 && selection.Sheet is { } sheet)
             {
                 Sections.Add(SheetSection(sheet));
             }
@@ -300,6 +326,138 @@ public sealed partial class PropertiesViewModel : ObservableObject
 
     // Wires
 
+    /// <summary>"Wire 14", or a splice's tag: the header of one thing selected (SC-PROP-03, SC-PROP-04).</summary>
+    private string? HeaderOf(ProjectDocument document, SelectionSet selection)
+    {
+        if (selection.Wires.Count == 1 && selection.Devices.IsEmpty && selection.Symbols.IsEmpty)
+        {
+            return $"{Strings.PropertiesWire} {document.Wires[selection.Wires.First()].Number}";
+        }
+
+        return selection.Devices.Count == 1 && selection.Wires.IsEmpty && IsSplice(document, document.Devices[selection.Devices.First()])
+            ? document.Devices[selection.Devices.First()].Tag
+            : null;
+    }
+
+    private bool IsSplice(ProjectDocument document, Device device) =>
+        _attachedStore is { } store && PartResolver.TryResolve(document, store.Context.Parts, device.PartId, out var part) && part.Category == PartCategory.Splice;
+
+    private static string PinText(ProjectDocument document, PinRef pin) =>
+        document.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";
+
+    private static string WireSpec(Wire wire) =>
+        string.Create(CultureInfo.InvariantCulture, $"{wire.Number} · {wire.CsaMm2:0.##} {wire.Color}");
+
+    /// <summary>"K1.X1.87 → E1.X1.1 · 1.5 RD" for one wire, "Splice · 3 wires" for one splice.</summary>
+    private string? DetailOf(ProjectDocument document, SelectionSet selection)
+    {
+        if (selection.Wires.Count == 1 && selection.Devices.IsEmpty && selection.Symbols.IsEmpty)
+        {
+            var wire = document.Wires[selection.Wires.First()];
+            return string.Create(CultureInfo.InvariantCulture, $"{PinText(document, wire.A)} → {PinText(document, wire.B)} · {wire.CsaMm2:0.##} {wire.Color}");
+        }
+
+        if (selection.Devices.Count == 1 && selection.Wires.IsEmpty && IsSplice(document, document.Devices[selection.Devices.First()]))
+        {
+            var splice = selection.Devices.First();
+            var count = document.Wires.Values.Count(w => w.Touches(splice));
+            return Strings.PropertiesSpliceDetail.Replace("{0}", count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        }
+
+        return null;
+    }
+
+    /// <summary>SC-PROP-04: the wires of a splice, one line each.</summary>
+    private PropertySection SpliceSection(DeviceId splice)
+    {
+        var count = _attachedStore!.Current.Wires.Values.Count(w => w.Touches(splice));
+        _spliceShown = (splice, count);
+        return new PropertySection(
+            Strings.PropertiesSpliceWires,
+            [.. Enumerable.Range(0, count).Select(i => Field(
+                Strings.PropertiesWire,
+                d => d.Wires.Values.Where(w => w.Touches(splice)).OrderBy(w => w.Number, StringComparer.Ordinal).Select(WireSpec).Skip(i).Take(1).ToList()))]);
+    }
+
+    /// <summary>SC-PROP-05: an off-sheet arrow: its wire, the other end, and the way it points.</summary>
+    private PropertySection? OffSheetSection(ProjectDocument document, WireGraphicId id)
+    {
+        var sheet = document.Sheets.Values.FirstOrDefault(s => s.WireGraphics.ContainsKey(id));
+        if (sheet is null || !document.Wires.ContainsKey(sheet.WireGraphics[id].WireId)
+            || (sheet.WireGraphics[id].Start is not OffSheetAnchor && sheet.WireGraphics[id].End is not OffSheetAnchor))
+        {
+            return null;
+        }
+
+        var sheetId = sheet.Id;
+        WireGraphic? Graphic(ProjectDocument d) => d.Sheets.TryGetValue(sheetId, out var s) && s.WireGraphics.TryGetValue(id, out var g) ? g : null;
+        static OffSheetAnchor? Arrow(WireGraphic g) => g.Start as OffSheetAnchor ?? g.End as OffSheetAnchor;
+
+        Direction[] directions = [Direction.Left, Direction.Right, Direction.Up, Direction.Down];
+        static string DirectionLabel(Direction direction) => direction switch
+        {
+            Direction.Left => Strings.PropertiesDirectionLeft,
+            Direction.Right => Strings.PropertiesDirectionRight,
+            Direction.Up => Strings.PropertiesDirectionUp,
+            Direction.Down => Strings.PropertiesDirectionDown,
+            _ => direction.ToString(),
+        };
+
+        string OtherEnd(ProjectDocument d)
+        {
+            if (Graphic(d) is not { } g || !d.Wires.TryGetValue(g.WireId, out var wire))
+            {
+                return string.Empty;
+            }
+
+            var here = (g.Start as PinGraphicAnchor ?? g.End as PinGraphicAnchor) is { } pin && d.Sheets[sheetId].Symbols.TryGetValue(pin.Symbol, out var symbol)
+                ? new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin)
+                : wire.A;
+            var other = wire.A == here ? wire.B : wire.A;
+
+            // Where the canvas's cross-reference says it continues, also for a break with no drawing on the far page.
+            var page = _attachedStore is { } store
+                ? CrossReferenceCache.For(d, store.Context.Parts).OffSheetReferences.FirstOrDefault(r => r.Graphic == id)?.Target?.SheetNumber
+                : null;
+            return page is { } number
+                ? string.Create(CultureInfo.InvariantCulture, $"{Strings.PropertiesPage} {number} · {PinText(d, other)}")
+                : PinText(d, other);
+        }
+
+        return new PropertySection(Strings.PropertiesOffSheet,
+        [
+            Field(Strings.PropertiesWireNumber, d => Graphic(d) is { } g && d.Wires.TryGetValue(g.WireId, out var w) ? [w.Number] : []),
+            Field(Strings.PropertiesOffSheetOther, d => [OtherEnd(d)]),
+            Field(Strings.PropertiesOffSheetDirection, d => Graphic(d) is { } g && Arrow(g) is { } a ? [DirectionLabel(a.Direction)] : [],
+                (d, v) => Graphic(d) is { } g && Arrow(g) is { } a && directions.Where(x => DirectionLabel(x) == v).Cast<Direction?>().FirstOrDefault() is { } direction
+                    ? PropertyEdit.Of([new UpdateWireGraphic(sheetId, g.Start is OffSheetAnchor
+                        ? g with { Start = a with { Direction = direction } }
+                        : g with { End = a with { Direction = direction } })])
+                    : PropertyEdit.Invalid($"'{v}' is not a direction."),
+                [.. directions.Select(DirectionLabel)]),
+        ]);
+    }
+
+    private static IEnumerable<WireGraphic> DrawingsOf(ProjectDocument document, WireId wire) =>
+        document.Sheets.Values.SelectMany(s => s.WireGraphics.Values).Where(g => g.WireId == wire);
+
+    /// <summary>Manual if any drawing of the wire is, since that is what a reset would change.</summary>
+    private static string RoutingOf(ProjectDocument document, WireId wire) =>
+        DrawingsOf(document, wire).Any(g => g.Routing == WireRouting.Manual) ? Strings.PropertiesRoutingManual : Strings.PropertiesRoutingAuto;
+
+    private static string SegmentsOf(ProjectDocument document, WireId wire) =>
+        DrawingsOf(document, wire).FirstOrDefault(g => g.Routing == WireRouting.Manual) is { } manual
+            ? (manual.Vertices.Count + 1).ToString(CultureInfo.InvariantCulture)
+            : "—";
+
+    /// <summary>Only Auto is a choice: going Manual happens by reshaping, because the router's path is not in the document.</summary>
+    private static PropertyEdit ResetRouting(ProjectDocument document, List<WireId> ids) =>
+        PropertyEdit.Of(document.Sheets.Values.SelectMany(sheet =>
+        {
+            var manual = sheet.WireGraphics.Values.Where(g => g.Routing == WireRouting.Manual && ids.Contains(g.WireId)).Select(g => g.Id).ToList();
+            return manual.Count == 0 ? [] : new IDocumentCommand[] { new SetWireRouting(sheet.Id, ValueList.From(manual), WireRouting.Auto) };
+        }));
+
     private PropertySection WireSection(List<WireId> ids)
     {
         IReadOnlyList<string> Read(ProjectDocument d, Func<Wire, string> value) =>
@@ -332,6 +490,18 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
             Field(Strings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
                 (d, v) => Update(d, w => w with { MarkerText = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(Strings.PropertiesWireType, d => Read(d, w => w.WireTypePartId?.Value ?? string.Empty),
+                (d, v) => string.IsNullOrWhiteSpace(v) ? Update(d, w => w with { WireTypePartId = null })
+                    : PartId.TryParse(v.Trim(), out var type) ? Update(d, w => w with { WireTypePartId = type })
+                    : PropertyEdit.Invalid($"'{v}' is not a valid part id (expected 'manufacturer/mpn').")),
+            Field(Strings.PropertiesWireTwist, d => Read(d, w => w.TwistGroup ?? string.Empty),
+                (d, v) => Update(d, w => w with { TwistGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(Strings.PropertiesWireShield, d => Read(d, w => w.ShieldGroup ?? string.Empty),
+                (d, v) => Update(d, w => w with { ShieldGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(Strings.PropertiesWireRouting, d => Read(d, w => RoutingOf(d, w.Id)),
+                (d, v) => v == Strings.PropertiesRoutingAuto ? ResetRouting(d, ids) : PropertyEdit.Of([]),
+                [Strings.PropertiesRoutingAuto, Strings.PropertiesRoutingManual]),
+            Field(Strings.PropertiesWireSegments, d => Read(d, w => SegmentsOf(d, w.Id))),
         ]);
     }
 

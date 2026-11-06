@@ -175,7 +175,7 @@ nothing is selected, after asking) → Auto.
 ### WR-13 Add/remove a bend
 **Behaviour.** Context menu on a segment: *Add bend here* (splits the segment into a step) and *Remove
 bend* on a handle (merges segments when possible).
-**Layer.** Canvas. **Core.** none. **Priority.** P5.
+**Layer.** Canvas. **Core.** none. **Priority.** P5. Not built in U3.4 (SR-WIRE-09, SR-WT-05 stay off).
 
 ## E. Appearance and labels
 
@@ -212,6 +212,7 @@ wire's pins are emphasised.
 **Behaviour.** Ctrl+E or double-click on a wire: the properties dialog (DL-03); the Properties panel edits
 it inline (exists).
 **Ref.** Q (Ctrl+E). **Layer.** App. **Core.** none.
+*Built in U3.4:* a double-click on a wire or a symbol shows the Properties panel, as Ctrl+E does; the dialog itself is DL-03 (U3.10).
 
 ### WR-20 Apply to the whole net
 **Behaviour.** In wire properties: *Apply colour/CSA to all wires of this net* (Q: "apply to all conductors of
@@ -234,6 +235,7 @@ routed in parallel.
 **Behaviour.** Off-sheet arrows get a real arrow symbol with the target text (XR-02); clicking the arrow's text
 jumps to the target page (XR-05). The pending cross-sheet flow (M5-T11) uses the v2 tool.
 **Layer.** Canvas/App. **Core.** none.
+*Built in U3.4:* the pending flow draws the v2 way (an Auto drawing on the page that continues it). The arrow symbol and the jump from its text are XR-02 and XR-05, built with the other cross-references in U3.8.
 
 ### WR-24 Dangling wire end (decision needed)
 **Behaviour.** QElectroTech allows conductors that end in the air; dcad wires always connect two pins

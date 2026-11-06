@@ -118,4 +118,17 @@
   <data name="ResetRoutingNothing" xml:space="preserve"><value>Không có dây nào đã sửa đường đi.</value></data>
   <data name="ContextResetRouting" xml:space="preserve"><value>Đặt lại đường dây</value></data>
   <data name="ReconnectSecondWire" xml:space="preserve"><value>Chân {0} đã có dây {1}. [A] cho phép / [C] huỷ &lt;A&gt;:</value></data>
+  <data name="SignalNamePrompt" xml:space="preserve"><value>Tên tín hiệu (Enter = không có):</value></data>
+  <data name="WireNumberPrompt" xml:space="preserve"><value>Số dây:</value></data>
+  <data name="NetAlreadyUniform" xml:space="preserve"><value>Mọi dây của mạng này đã có tiết diện và màu này.</value></data>
+  <data name="TwistNeedsTwo" xml:space="preserve"><value>TWIST: hãy chọn từ hai dây trở lên.</value></data>
+  <data name="TwistAlready" xml:space="preserve"><value>Các dây này đã thuộc cùng một nhóm xoắn.</value></data>
+  <data name="WireNeedsNumber" xml:space="preserve"><value>Dây phải có số.</value></data>
+  <data name="SelectWiresFirst" xml:space="preserve"><value>hãy chọn dây trước.</value></data>
+  <data name="SelectOneWire" xml:space="preserve"><value>hãy chọn một dây.</value></data>
+  <data name="ContextHighlightNet" xml:space="preserve"><value>Tô sáng mạng</value></data>
+  <data name="ContextInsertSplice" xml:space="preserve"><value>Chèn mối nối</value></data>
+  <data name="ContextSignalName" xml:space="preserve"><value>Tên tín hiệu</value></data>
+  <data name="ContextTwist" xml:space="preserve"><value>Xoắn đôi</value></data>
+  <data name="ContextApplyToNet" xml:space="preserve"><value>Áp cho cả mạng</value></data>
 </root>

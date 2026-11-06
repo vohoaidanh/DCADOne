@@ -31,6 +31,13 @@ public sealed partial class SheetView : UserControl
     {
         InitializeComponent();
         Canvas.CadPointerPressed += OnPressed;
+        Canvas.DoubleTapped += (_, _) =>
+        {
+            if (Editor?.ActiveTool is SelectTool && Editor.State.Selected.Count > 0)
+            {
+                Host?.RunCommand("PROPERTIES");
+            }
+        };
         DragDrop.SetAllowDrop(Canvas, true);
         Canvas.AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {

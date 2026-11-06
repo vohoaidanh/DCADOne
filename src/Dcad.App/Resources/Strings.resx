@@ -268,4 +268,21 @@
   <data name="PropertiesCountTexts" xml:space="preserve"><value>{0} texts</value></data>
   <data name="PropertiesCountArrow" xml:space="preserve"><value>{0} off-sheet arrow</value></data>
   <data name="PropertiesCountArrows" xml:space="preserve"><value>{0} off-sheet arrows</value></data>
+  <data name="PropertiesWireType" xml:space="preserve"><value>Wire type</value></data>
+  <data name="PropertiesWireTwist" xml:space="preserve"><value>Twist group</value></data>
+  <data name="PropertiesWireShield" xml:space="preserve"><value>Shield group</value></data>
+  <data name="PropertiesWireRouting" xml:space="preserve"><value>Routing</value></data>
+  <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="PropertiesRoutingManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="PropertiesWireSegments" xml:space="preserve"><value>Segments</value></data>
+  <data name="PropertiesSpliceDetail" xml:space="preserve"><value>Splice · {0} wires</value></data>
+  <data name="PropertiesSpliceWires" xml:space="preserve"><value>Wires</value></data>
+  <data name="PropertiesOffSheet" xml:space="preserve"><value>Off-sheet</value></data>
+  <data name="PropertiesOffSheetOther" xml:space="preserve"><value>Other end</value></data>
+  <data name="PropertiesOffSheetDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="PropertiesDirectionLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="PropertiesDirectionRight" xml:space="preserve"><value>Right</value></data>
+  <data name="PropertiesDirectionUp" xml:space="preserve"><value>Up</value></data>
+  <data name="PropertiesDirectionDown" xml:space="preserve"><value>Down</value></data>
+  <data name="PropertiesPage" xml:space="preserve"><value>page</value></data>
 </root>

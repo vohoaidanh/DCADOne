@@ -83,16 +83,23 @@ public static class WireDefaultEdits
 }
 
 /// <summary>A wire-default combo: raises <see cref="Changed"/> when the defaults change, and - for what depends on the
-/// project (the colour table, whether a typed number was used) - when the project or its document changes.</summary>
+/// project (the colour table, whether a typed number was used) - when the project or its document changes; one that
+/// shows the selected wires (the Wire Tools tab) also when the selection changes.</summary>
 internal abstract class WireDefaultChoices : IRibbonChoices
 {
     private DocumentStore? _store;
 
-    protected WireDefaultChoices(IUiHost host, bool followsDocument)
+    protected WireDefaultChoices(IUiHost host, bool followsDocument, bool followsSelection = false)
     {
         Host = host;
+        FollowsSelection = followsSelection;
         Defaults = SchematicPages.For(host).WireDefaults;
         Defaults.Changed += (_, _) => RaiseChanged();
+        if (followsSelection)
+        {
+            host.Selection.Changed += (_, _) => RaiseChanged();
+        }
+
         if (followsDocument)
         {
             Follow();
@@ -111,6 +118,21 @@ internal abstract class WireDefaultChoices : IRibbonChoices
     protected WireDefaults Defaults { get; }
 
     public abstract void Choose(string choice);
+
+    /// <summary>The combo shows the selected wires' value instead of the defaults.</summary>
+    protected bool FollowsSelection { get; }
+
+    /// <summary>What the selected wires have in common; empty when they differ or no wire is selected.</summary>
+    protected string CommonOfSelected(Func<Wire, string> value)
+    {
+        if (Host.Store?.Current is not { } document)
+        {
+            return string.Empty;
+        }
+
+        var values = Host.Selection.Wires.Where(document.Wires.ContainsKey).Select(id => value(document.Wires[id])).Distinct(StringComparer.Ordinal).ToList();
+        return values.Count == 1 ? values[0] : string.Empty;
+    }
 
     private void Follow()
     {
@@ -138,10 +160,10 @@ internal abstract class WireDefaultChoices : IRibbonChoices
     private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 }
 
-/// <summary>SR-WIRE-04: the CSA for new wires (and the selected ones).</summary>
-internal sealed class CsaChoices(IUiHost host) : WireDefaultChoices(host, followsDocument: false)
+/// <summary>SR-WIRE-04: the CSA for new wires (and the selected ones). SR-WT-01 (<paramref name="ofSelection"/>) shows the selected wires' CSA instead.</summary>
+internal sealed class CsaChoices(IUiHost host, bool ofSelection = false) : WireDefaultChoices(host, followsDocument: ofSelection, followsSelection: ofSelection)
 {
-    public override string Current => WireDefaultEdits.FormatCsa(Defaults.LastCsaMm2);
+    public override string Current => FollowsSelection ? CommonOfSelected(w => WireDefaultEdits.FormatCsa(w.CsaMm2)) : WireDefaultEdits.FormatCsa(Defaults.LastCsaMm2);
 
     public override IReadOnlyList<string> Options => [.. WireDefaultEdits.StandardCsas.Select(WireDefaultEdits.FormatCsa)];
 
@@ -156,10 +178,10 @@ internal sealed class CsaChoices(IUiHost host) : WireDefaultChoices(host, follow
 }
 
 /// <summary>SR-WIRE-05: the colour for new wires (and the selected ones) from the project's colour table; "Type…" asks
-/// for any code or BASE/STRIPE pair on the command line (WIRECOLOR).</summary>
-internal sealed class ColorChoices(IUiHost host) : WireDefaultChoices(host, followsDocument: true)
+/// for any code or BASE/STRIPE pair on the command line (WIRECOLOR). SR-WT-02 (<paramref name="ofSelection"/>) shows the selected wires' colour instead.</summary>
+internal sealed class ColorChoices(IUiHost host, bool ofSelection = false) : WireDefaultChoices(host, followsDocument: true, followsSelection: ofSelection)
 {
-    public override string Current => Defaults.LastColor;
+    public override string Current => FollowsSelection ? CommonOfSelected(w => w.Color) : Defaults.LastColor;
 
     public override IReadOnlyList<string> Options =>
         [.. (Host.Store?.Current.ColorTable.Keys ?? []).Order(StringComparer.Ordinal), SchematicStrings.RibbonTypeOption];
@@ -227,4 +249,14 @@ internal sealed class GridStepChoices : IRibbonChoices
     }
 
     private static string Format(double step) => step.ToString("0.###", CultureInfo.InvariantCulture) + " mm";
+}
+
+/// <summary>SR-WT-03: the number of the one selected wire; "Type…" asks for another (WIRENO).</summary>
+internal sealed class SelectedWireNumberChoices(IUiHost host) : WireDefaultChoices(host, followsDocument: true, followsSelection: true)
+{
+    public override string Current => Host.Selection.Wires.Count == 1 ? CommonOfSelected(w => w.Number) : string.Empty;
+
+    public override IReadOnlyList<string> Options => [SchematicStrings.RibbonTypeOption];
+
+    public override void Choose(string choice) => Host.RunCommand("WIRENO");
 }

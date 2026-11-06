@@ -268,4 +268,21 @@
   <data name="PropertiesCountTexts" xml:space="preserve"><value>{0} chữ</value></data>
   <data name="PropertiesCountArrow" xml:space="preserve"><value>{0} mũi tên sang trang</value></data>
   <data name="PropertiesCountArrows" xml:space="preserve"><value>{0} mũi tên sang trang</value></data>
+  <data name="PropertiesWireType" xml:space="preserve"><value>Loại dây</value></data>
+  <data name="PropertiesWireTwist" xml:space="preserve"><value>Nhóm xoắn</value></data>
+  <data name="PropertiesWireShield" xml:space="preserve"><value>Nhóm chống nhiễu</value></data>
+  <data name="PropertiesWireRouting" xml:space="preserve"><value>Đường dây</value></data>
+  <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Tự động</value></data>
+  <data name="PropertiesRoutingManual" xml:space="preserve"><value>Thủ công</value></data>
+  <data name="PropertiesWireSegments" xml:space="preserve"><value>Số đoạn</value></data>
+  <data name="PropertiesSpliceDetail" xml:space="preserve"><value>Mối nối · {0} dây</value></data>
+  <data name="PropertiesSpliceWires" xml:space="preserve"><value>Các dây</value></data>
+  <data name="PropertiesOffSheet" xml:space="preserve"><value>Sang trang</value></data>
+  <data name="PropertiesOffSheetOther" xml:space="preserve"><value>Đầu kia</value></data>
+  <data name="PropertiesOffSheetDirection" xml:space="preserve"><value>Hướng</value></data>
+  <data name="PropertiesDirectionLeft" xml:space="preserve"><value>Trái</value></data>
+  <data name="PropertiesDirectionRight" xml:space="preserve"><value>Phải</value></data>
+  <data name="PropertiesDirectionUp" xml:space="preserve"><value>Lên</value></data>
+  <data name="PropertiesDirectionDown" xml:space="preserve"><value>Xuống</value></data>
+  <data name="PropertiesPage" xml:space="preserve"><value>trang</value></data>
 </root>

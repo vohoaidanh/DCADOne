@@ -121,6 +121,32 @@ public static class SchematicStrings
 
     public static string ToolOptionVariant => Get(nameof(ToolOptionVariant));
 
+    public static string SignalNamePrompt => Get(nameof(SignalNamePrompt));
+
+    public static string WireNumberPrompt => Get(nameof(WireNumberPrompt));
+
+    public static string NetAlreadyUniform => Get(nameof(NetAlreadyUniform));
+
+    public static string TwistNeedsTwo => Get(nameof(TwistNeedsTwo));
+
+    public static string TwistAlready => Get(nameof(TwistAlready));
+
+    public static string WireNeedsNumber => Get(nameof(WireNeedsNumber));
+
+    public static string SelectWiresFirst => Get(nameof(SelectWiresFirst));
+
+    public static string SelectOneWire => Get(nameof(SelectOneWire));
+
+    public static string ContextHighlightNet => Get(nameof(ContextHighlightNet));
+
+    public static string ContextInsertSplice => Get(nameof(ContextInsertSplice));
+
+    public static string ContextSignalName => Get(nameof(ContextSignalName));
+
+    public static string ContextTwist => Get(nameof(ContextTwist));
+
+    public static string ContextApplyToNet => Get(nameof(ContextApplyToNet));
+
     public static string ResetRoutingWholePage => Get(nameof(ResetRoutingWholePage));
 
     public static string ResetRoutingNothing => Get(nameof(ResetRoutingNothing));

@@ -173,6 +173,45 @@ public sealed class ShellScreenshotTests
         }
     }
 
+    /// <summary>U3.4: the sample's first page with a wire selected: its route, number, grips, the Properties of a wire, and the wire tool's Tool tab.</summary>
+    [AvaloniaFact]
+    public void TheWires_AreCaptured()
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "U3")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "headlamp.dcad");
+        CopyFolder(Path.Combine(root, "samples", "headlamp.dcad"), project);
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        try
+        {
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            Dispatcher.UIThread.RunJobs();
+            var page = SchematicPages.For(shell.Host).Active!;
+            page.State.Viewport = page.State.Viewport with { Zoom = 5, Center = new Dcad.Core.Point2(120, 90) };
+            var wire = page.Scene.Items.OfType<Dcad.Canvas.Rendering.WireRenderItem>().First(w => w.Points.Count > 3);
+            page.State.ReplaceSelection([wire.Owner]);
+            Save(window, Path.Combine(output, "wire-selected-grips-and-properties.png"));
+
+            page.State.ClearSelection();
+            page.UseWire();
+            var free = page.Scene.Items.OfType<Dcad.Canvas.Rendering.PinMarkerRenderItem>().First(p => !p.Connected);
+            page.PointerDown(free.Position);
+            page.PointerMove(new Dcad.Core.Point2(free.Position.X + 40, free.Position.Y + 25));
+            Save(window, Path.Combine(output, "wire-tool-route-and-tool-tab.png"));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static void Save(Window window, string path)
     {
         Dispatcher.UIThread.RunJobs();
