@@ -49,6 +49,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     private readonly DcadDockFactory _factory;
     private readonly AppSettingsStore _settingsStore;
+
+    /// <summary>CR-05: letters on a drawing open the command input (CAD-style typing) instead of running their shortcut. Follows Settings at once.</summary>
+    public bool CadCommandTyping { get; private set; }
     private readonly INewDeviceDialogService _newDeviceDialogs;
     private readonly IDialogService _dialogs;
     private readonly UiHost _host;
@@ -318,6 +321,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _factory.FocusedDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
 
         var settings = _settingsStore.Load();
+        CadCommandTyping = settings.CadCommandTyping;
+        _settingsStore.Saved += (_, saved) => CadCommandTyping = saved.CadCommandTyping;
         Theme = settings.Theme;
         Language = settings.Language;
         IsProjectPaneVisible = settings.ShowProjectPane;

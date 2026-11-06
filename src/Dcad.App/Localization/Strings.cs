@@ -312,6 +312,8 @@ public static class Strings
 
     public static string SettingsAppliesLater => Get(nameof(SettingsAppliesLater));
 
+    public static string SettingsCadTyping => Get(nameof(SettingsCadTyping));
+
     public static string MenuEditSettings => Get(nameof(MenuEditSettings));
 
     public static string MenuViewViews => Get(nameof(MenuViewViews));

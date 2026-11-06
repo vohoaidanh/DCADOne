@@ -25,6 +25,9 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
     [ObservableProperty]
     private decimal? _undoLimit;
 
+    [ObservableProperty]
+    private bool _cadCommandTyping;
+
     public GeneralSettingsViewModel(AppSettingsStore settingsStore)
     {
         ArgumentNullException.ThrowIfNull(settingsStore);
@@ -32,6 +35,7 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
         var settings = settingsStore.Load();
         _autosaveMinutes = settings.AutosaveMinutes;
         _undoLimit = settings.UndoLimit;
+        _cadCommandTyping = settings.CadCommandTyping;
     }
 
     /// <summary>Reset this page (SH-21): the autosave interval and undo limit back to their defaults, saved.</summary>
@@ -39,7 +43,12 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(settingsStore);
         var defaults = new AppSettings();
-        settingsStore.Save(settingsStore.Load() with { AutosaveMinutes = defaults.AutosaveMinutes, UndoLimit = defaults.UndoLimit });
+        settingsStore.Save(settingsStore.Load() with
+        {
+            AutosaveMinutes = defaults.AutosaveMinutes,
+            UndoLimit = defaults.UndoLimit,
+            CadCommandTyping = defaults.CadCommandTyping,
+        });
     }
 
     partial void OnAutosaveMinutesChanged(decimal? value)
@@ -50,6 +59,9 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
             _settingsStore.Save(_settingsStore.Load() with { AutosaveMinutes = clamped });
         }
     }
+
+    partial void OnCadCommandTypingChanged(bool value) =>
+        _settingsStore.Save(_settingsStore.Load() with { CadCommandTyping = value });
 
     partial void OnUndoLimitChanged(decimal? value)
     {

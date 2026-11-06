@@ -51,6 +51,10 @@ Multi-selection edits common properties.
 
 ## 4. Commands and aliases (v1)
 
+*CR-05: a typed alias is for the command input (opened with `/`). The commands that are used all the time also have
+a one-key shortcut that runs at once on a drawing: `W` wire, `R` rotate, `M` mirror, `P` parts, `S` splice, `T` text,
+`L` label.*
+
 | Command | Alias | Behaviour |
 |---|---|---|
 | `SELECT` | Esc | Default tool, window/crossing selection like AutoCAD |

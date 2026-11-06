@@ -117,7 +117,7 @@ public sealed partial class HelpSheetViewModel : ObservableObject
             new(layout, "Ctrl+F1", Strings.HelpCollapseRibbon),
             new(layout, "Ctrl+B", Item("SH-VIEW-01")),
             new(layout, "Ctrl+J", Item("SH-VIEW-03")),
-            new(commands, "a…z", Strings.HelpTypeOnCanvas),
+            new(commands, "/", Strings.HelpTypeOnCanvas),
             new(commands, "Enter", Strings.HelpRepeat),
             new(commands, "Esc", Strings.HelpCancel),
             new(commands, "Ctrl+Shift+P", Strings.SearchCommands),

@@ -161,3 +161,27 @@ Affected items:    PLAN §0, §1; D-32; core-changes.md; docs/05.
 Affected code/tests: none yet (`ProjectMigrations.All` stays empty).
 Rework estimate:   none; removes work.
 Decision (owner):  Approved 2026-11-03.
+
+### CR-05  Drawing by tools and one-key shortcuts, not by typing commands     Status: Approved
+Requested by / date: owner, 2026-11-06 ("vẽ điện thì không cần thiết phải dạng gõ lệnh giống như cad, ta có thể dùng
+                   icon trên thanh công cụ hoặc phím tắt để chọn icon lệnh … chọn pin A, pin B là xuất hiện ngay dây,
+                   không cần Enter … xoay thì dùng phím R"; EPLAN as the model)
+Change:            SH-14 and SH-17 said a letter typed on a canvas opens the command input and Enter runs it. Now a
+                   letter on a canvas is a **shortcut that runs its command at once**: W wire, R rotate (the symbol
+                   in hand, else the selection), M mirror, P parts (to pick what to place), S splice, T text, L
+                   label. A command declares its shortcut in `ICommandContribution.Hotkey`; the registry resolves it
+                   per scope like an alias. The command input stays but opens with `/`; a command that waits for
+                   typed text (T, L, PD) still takes the letters that follow. Settings > General has "CAD-style
+                   command typing" (default off): on, letters open the input as before and the shortcuts are off.
+                   A question with a short list of answers (a second wire on a pin: [S]plice / [A]llow / [C]ancel)
+                   is answered by its letter at once, with no Enter. WR-06 does not change: a wire is made by the
+                   click on its second pin; Esc or the right button leaves the tool.
+Reason:            A wire between two pins is a pointing job; the Enter after it, and a letter that waits for Enter,
+                   cost a step in every drawing action. EPLAN, Capital and E3 work this way.
+Affected items:    SH-14, SH-17 (text and keyboard table), SH-25 (a shortcut is resolved like an alias), WR-06,
+                   SC-TOOL-01 (the question is answered by a key), docs/07-ui-ux.md section 4.
+Affected code/tests: `ICommandContribution.Hotkey`, `IUiHost.Ask` (choice keys), `CommandRegistry`, `CommandLineViewModel`,
+                   `MainWindow` key handling, `AppSettings.CadCommandTyping`, the Schematic commands; CommandInputTests,
+                   new HotkeyTests.
+Rework estimate:   low: the tools and the command objects do not change.
+Decision (owner):  Approved 2026-11-06 (table of keys, command input kept and hidden, built before U3.5).

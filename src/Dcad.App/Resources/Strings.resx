@@ -158,6 +158,7 @@
   <data name="SettingsAutosaveMinutes" xml:space="preserve"><value>Autosave every (minutes, 0 = off)</value></data>
   <data name="SettingsUndoLimit" xml:space="preserve"><value>Undo steps</value></data>
   <data name="SettingsAppliesLater" xml:space="preserve"><value>The autosave interval applies from the next start; the undo limit to the next project opened.</value></data>
+  <data name="SettingsCadTyping" xml:space="preserve"><value>CAD-style command typing (a letter on the drawing opens the command input; the one-key shortcuts are off)</value></data>
   <data name="MenuEditSettings" xml:space="preserve"><value>Settings...</value></data>
   <data name="MenuViewViews" xml:space="preserve"><value>Views</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Tools</value></data>
@@ -228,7 +229,7 @@
   <data name="HelpUndo" xml:space="preserve"><value>Undo</value></data>
   <data name="HelpRedo" xml:space="preserve"><value>Redo</value></data>
   <data name="HelpCollapseRibbon" xml:space="preserve"><value>Collapse / expand the ribbon</value></data>
-  <data name="HelpTypeOnCanvas" xml:space="preserve"><value>Type a command on the drawing</value></data>
+  <data name="HelpTypeOnCanvas" xml:space="preserve"><value>Open the command input and type a command</value></data>
   <data name="HelpRepeat" xml:space="preserve"><value>Repeat the last command</value></data>
   <data name="HelpCancel" xml:space="preserve"><value>Cancel the step, then the command</value></data>
   <data name="HelpKeyTips" xml:space="preserve"><value>Show the ribbon KeyTips</value></data>

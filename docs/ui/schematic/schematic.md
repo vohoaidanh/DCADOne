@@ -57,9 +57,9 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-HOME-06 | Select | Select all | Chọn tất cả | `Ctrl+A` | small | U3.3 | Every item of the page. |  |
 | SR-HOME-07 | Select | Select same | Chọn cùng loại |  | small | U3.5 | Menu: all symbols of this device · wires of this net · all of this part · same CSA / colour. | SE-14 |
 | SR-HOME-08 | Select | Selection filter | Bộ lọc chọn |  | small | U3.3 | Toggles which kinds can be selected: symbols, wires, labels, texts, graphics. |  |
-| SR-HOME-09 | Modify | Move | Di chuyển | `M` | large | U2.5 | Base point → destination; accepts typed coordinates (@20,0). | SE-03 |
-| SR-HOME-10 | Modify | Rotate | Xoay | `Space / RO` | small | U2.5 | 90° counter-clockwise around the selection centre; Shift = clockwise. | SE-07 |
-| SR-HOME-11 | Modify | Mirror | Lật | `MI` | small | U2.5 | Mirror horizontally around the selection centre. | SE-08 |
+| SR-HOME-09 | Modify | Move | Di chuyển |  | large | U2.5 | Base point → destination; accepts typed coordinates (@20,0). | SE-03 |
+| SR-HOME-10 | Modify | Rotate | Xoay | `R / Space` | small | U2.5 | 90° counter-clockwise around the selection centre; Shift = clockwise. | SE-07 |
+| SR-HOME-11 | Modify | Mirror | Lật | `M` | small | U2.5 | Mirror horizontally around the selection centre. | SE-08 |
 | SR-HOME-12 | Modify | Align | Căn chỉnh | `AL` | small | U3.5 | Left / centre / right / top / middle / bottom; distribute; one undo step. | SE-13 |
 | SR-HOME-13 | Modify | Delete | Xoá | `Del` | small | U2.5 | Delete symbols (device stays); Shift+Del also deletes the devices. | SE-09 |
 | SR-HOME-14 | Properties | Properties | Thuộc tính | `Ctrl+E` | large | U2.5 | Focus the Properties panel; with one item, Ctrl+E twice opens its dialog (U3.10). | SH-09 |
@@ -77,9 +77,9 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-INS-01 | Devices | Place device | Đặt thiết bị | `PD` | large | U2.5 | Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2). | SY-17 |
 | SR-INS-02 | Devices | New device | Thiết bị mới | `ND` | large | U2.5 | New device dialog: tag, part, location (exists since M5-T6). | DL-02 |
 | SR-INS-03 | Devices | Place again | Đặt lại |  | small | U3.2 | Place another symbol of the last placed device / the next device of the same part. | SY-20 |
-| SR-INS-04 | Devices | From library | Từ thư viện |  | small | U3.2 | Open the Parts tab of the left column with search focused. | SY-19 |
+| SR-INS-04 | Devices | From library | Từ thư viện | `P` | small | U3.2 | Open the Parts tab of the left column with search focused. | SY-19 |
 | SR-INS-05 | Connectivity | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
-| SR-INS-06 | Connectivity | Splice | Mối nối | `SP` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
+| SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
 | SR-INS-07 | Connectivity | Ground point | Điểm mass | `GND` | small | U2.5 | Place a ground point (new alias; behaviour of M5-T11). |  |
 | SR-INS-08 | Connectivity | Off-sheet end | Đầu sang trang | `O` | small | U2.5 | End the wire being drawn at the page edge; continue on another page. | XR-02 |
 | SR-INS-09 | Connectivity | Signal label | Nhãn tín hiệu | `L` | small | U2.5 | Signal-name label attached to a wire (no connection). | TX-04 |

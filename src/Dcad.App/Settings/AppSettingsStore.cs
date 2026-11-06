@@ -26,6 +26,9 @@ public sealed class AppSettingsStore
 
     public string FilePath { get; }
 
+    /// <summary>Raised after the settings were written, with what was written, so a setting that applies at once (CR-05) can follow.</summary>
+    public event EventHandler<AppSettings>? Saved;
+
     /// <summary>
     /// Reads the settings, tolerating what an older or newer version, or a hand edit, left behind (docs/ui SH-21): a
     /// missing key keeps its default, an unknown key is ignored, and a value of the wrong type or a null resets only that
@@ -146,5 +149,6 @@ public sealed class AppSettingsStore
         var tempPath = FilePath + ".tmp";
         File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, JsonOptions));
         File.Move(tempPath, FilePath, overwrite: true);
+        Saved?.Invoke(this, settings);
     }
 }

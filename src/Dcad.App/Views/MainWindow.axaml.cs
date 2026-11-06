@@ -390,13 +390,20 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (ViewModel is not { } vm || vm.CommandInput.IsOpen || FocusedCanvas() is null
-            || string.IsNullOrEmpty(e.Text) || !StartsCommandText(e.Text[0]))
+        if (ViewModel is not { } vm || vm.CommandInput.IsOpen || FocusedCanvas() is null || string.IsNullOrEmpty(e.Text))
         {
             return;
         }
 
-        vm.CommandInput.Open(e.Text);
+        // CR-05: "/" always opens the input; other characters only when a command waits for an answer or the CAD-style
+        // typing is on - otherwise a letter is a shortcut (OnWindowKeyDown) and never text.
+        var typing = vm.CadCommandTyping || vm.CommandLine.ActiveCommandName is not null;
+        if (e.Text != "/" && !(typing && StartsCommandText(e.Text[0])))
+        {
+            return;
+        }
+
+        vm.CommandInput.Open(e.Text == "/" ? string.Empty : e.Text);
         e.Handled = true;
         CommandBoxInput.Focus();
         CommandBoxInput.CaretIndex = CommandBoxInput.Text?.Length ?? 0;
@@ -532,12 +539,27 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // A command waiting for typed text (PD's "which device?") owns the keys: R3 is a tag, not a turn.
-        if (!vm.CommandInput.IsOpen && vm.CommandLine.ActiveCommandName is null && canvas.ToolKey?.Invoke(e.Key) == true)
+        if (!vm.CommandInput.IsOpen)
         {
-            _swallowTextInput = true; // the same key also arrives as text input: not a command
-            e.Handled = true;
-            return;
+            // CR-05: a question with one-letter answers ([S]plice / [A]llow / [C]ancel) takes the letter, no Enter.
+            if (KeyLetter(e.Key) is { Length: 1 } answer && vm.CommandLine.AnswerChoice(answer[0]))
+            {
+                _swallowTextInput = true;
+                e.Handled = true;
+                return;
+            }
+
+            // A command waiting for typed text (PD's "which device?") owns the keys: R3 is a tag, not a turn.
+            if (vm.CommandLine.ActiveCommandName is null)
+            {
+                if (canvas.ToolKey?.Invoke(e.Key) == true
+                    || (!vm.CadCommandTyping && e.Key is >= Key.A and <= Key.Z && vm.CommandLine.RunHotkey(KeyLetter(e.Key)!)))
+                {
+                    _swallowTextInput = true; // the same key also arrives as text input: not a command
+                    e.Handled = true;
+                    return;
+                }
+            }
         }
 
         switch (e.Key)

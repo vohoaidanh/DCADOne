@@ -26,9 +26,9 @@ namespace Dcad.Modules.Schematic.Pages;
 /// </summary>
 public static class PageCommands
 {
-    /// <summary>Command name and its first alias, as shown next to a menu item (the context menu, SH-28).</summary>
+    /// <summary>Command name and its one-key shortcut, else its first alias, as shown next to a menu item (the context menu, SH-28).</summary>
     public static IReadOnlyDictionary<string, string> FirstAliases { get; } =
-        All().Where(c => c.Aliases.Count > 0).ToDictionary(c => c.Name, c => c.Aliases[0], StringComparer.OrdinalIgnoreCase);
+        All().Where(c => c.Hotkey is not null || c.Aliases.Count > 0).ToDictionary(c => c.Name, c => c.Hotkey ?? c.Aliases[0], StringComparer.OrdinalIgnoreCase);
 
     public static IReadOnlyList<ICommandContribution> All()
     {
@@ -113,7 +113,7 @@ public static class PageCommands
         PageCommand[] all =
         [
             OnPage("SELECT", [], (_, p) => p.UseSelect()),
-            OnPage("WIRE", ["W"], (_, p) => p.UseWire()),
+            OnPage("WIRE", ["W"], (_, p) => p.UseWire()) with { Hotkey = "W" },
             OffSheetCommand(),
             OnPage("PICKPIN", [], (host, p) =>
             {
@@ -149,14 +149,14 @@ public static class PageCommands
                 {
                     host.Report("ROTATE: select symbols first.", MessageSeverity.Warning);
                 }
-            }),
+            }) with { Hotkey = "R" },
             OnPage("MIRROR", ["MI"], (host, p) =>
             {
                 if (!p.MirrorSelection())
                 {
                     host.Report("MIRROR: select symbols first.", MessageSeverity.Warning);
                 }
-            }),
+            }) with { Hotkey = "M" },
             OnPage("PLACEAGAIN", [], (host, p) =>
             {
                 if (SchematicPages.For(host).LastPlacedDevice is { } last && host.Store?.Current.Devices.ContainsKey(last) == true)
@@ -168,7 +168,7 @@ public static class PageCommands
                     host.Report("PLACEAGAIN: place a device first.", MessageSeverity.Warning);
                 }
             }),
-            WithProject("FROMLIBRARY", pages => pages.ShowLibrary()),
+            WithProject("FROMLIBRARY", pages => pages.ShowLibrary()) with { Hotkey = "P" },
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
             ResetRoutingCommand(),
             OnPage("RESETTEXTS", [], (host, p) =>
@@ -189,9 +189,9 @@ public static class PageCommands
             OnPage("WIRECOLOURS", [], (_, p) => p.ToggleWireColours()),
             OnPage("WIRESPECS", [], (_, p) => p.ToggleWireSpecs()),
             DeleteCommand(),
-            OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()),
-            Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)),
-            Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)),
+            OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()) with { Hotkey = "S" },
+            Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
+            Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)) with { Hotkey = "T" },
             Asking("ZOOM", ["Z"], SchematicStrings.ZoomPrompt, Zoom) with { IsGlobal = true, IsTransparent = true },
             Pending("RENUMBER", ["RN"]),
         ];
@@ -568,6 +568,8 @@ public static class PageCommands
 
         /// <summary>Runs beside a waiting command (NEXTPAGE / PREVPAGE from the ribbon).</summary>
         public bool IsTransparent { get; init; }
+
+        public string? Hotkey { get; init; }
 
         public string? Scope => IsGlobal ? null : SchematicModule.WorkspaceId;
 

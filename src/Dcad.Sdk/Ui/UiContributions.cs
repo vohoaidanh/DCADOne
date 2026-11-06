@@ -30,6 +30,10 @@ public interface ICommandContribution
     /// workspace-scoped name or alias may be reused by another workspace, never by a global command.</summary>
     string? Scope => null;
 
+    /// <summary>One letter that runs the command at once when typed on a drawing, with no Enter (CR-05). Resolved like an
+    /// alias, in the active workspace first: two commands of one workspace may not share a letter. Null = none.</summary>
+    string? Hotkey => null;
+
     /// <summary>A command that can run while another one waits for input, from a button or a key (NEXTPAGE: the page
     /// changes and the waiting command stays). It must finish at once when started that way; if it asks for input
     /// instead, it takes over like any other command. Typed text still answers the waiting command.</summary>

@@ -15,9 +15,9 @@ ribbon: [
    { id:'SR-HOME-07', en:'Select same', vi:'Chọn cùng loại', icon:'join_inner', size:'S', step:'U3.5', spec:'SE-14', does:'Menu: all symbols of this device · wires of this net · all of this part · same CSA / colour.' },
    { id:'SR-HOME-08', en:'Selection filter', vi:'Bộ lọc chọn', icon:'filter_alt', size:'S', step:'U3.3', does:'Toggles which kinds can be selected: symbols, wires, labels, texts, graphics.' } ]},
   { id:'modify', en:'Modify', vi:'Sửa', items:[
-   { id:'SR-HOME-09', en:'Move', vi:'Di chuyển', icon:'open_with', size:'L', key:'M', step:'U2.5', spec:'SE-03', does:'Base point → destination; accepts typed coordinates (@20,0).' },
-   { id:'SR-HOME-10', en:'Rotate', vi:'Xoay', icon:'rotate_90_degrees_cw', size:'S', key:'Space / RO', step:'U2.5', spec:'SE-07', does:'90° counter-clockwise around the selection centre; Shift = clockwise.' },
-   { id:'SR-HOME-11', en:'Mirror', vi:'Lật', icon:'flip', size:'S', key:'MI', step:'U2.5', spec:'SE-08', does:'Mirror horizontally around the selection centre.' },
+   { id:'SR-HOME-09', en:'Move', vi:'Di chuyển', icon:'open_with', size:'L', step:'U2.5', spec:'SE-03', does:'Base point → destination; accepts typed coordinates (@20,0).' },
+   { id:'SR-HOME-10', en:'Rotate', vi:'Xoay', icon:'rotate_90_degrees_cw', size:'S', key:'R / Space', step:'U2.5', spec:'SE-07', does:'90° counter-clockwise around the selection centre; Shift = clockwise.' },
+   { id:'SR-HOME-11', en:'Mirror', vi:'Lật', icon:'flip', size:'S', key:'M', step:'U2.5', spec:'SE-08', does:'Mirror horizontally around the selection centre.' },
    { id:'SR-HOME-12', en:'Align', vi:'Căn chỉnh', icon:'align_horizontal_left', size:'S', key:'AL', step:'U3.5', spec:'SE-13', does:'Left / centre / right / top / middle / bottom; distribute; one undo step.' },
    { id:'SR-HOME-13', en:'Delete', vi:'Xoá', icon:'delete', size:'S', key:'Del', step:'U2.5', spec:'SE-09', does:'Delete symbols (device stays); Shift+Del also deletes the devices.' } ]},
   { id:'props', en:'Properties', vi:'Thuộc tính', items:[
@@ -34,10 +34,10 @@ ribbon: [
    { id:'SR-INS-01', en:'Place device', vi:'Đặt thiết bị', icon:'memory', size:'L', key:'PD', step:'U2.5', spec:'SY-17', does:'Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2).' },
    { id:'SR-INS-02', en:'New device', vi:'Thiết bị mới', icon:'add_box', size:'L', key:'ND', step:'U2.5', spec:'DL-02', does:'New device dialog: tag, part, location (exists since M5-T6).' },
    { id:'SR-INS-03', en:'Place again', vi:'Đặt lại', icon:'replay', size:'S', step:'U3.2', spec:'SY-20', does:'Place another symbol of the last placed device / the next device of the same part.' },
-   { id:'SR-INS-04', en:'From library', vi:'Từ thư viện', icon:'local_library', size:'S', step:'U3.2', spec:'SY-19', does:'Open the Parts tab of the left column with search focused.' } ]},
+   { id:'SR-INS-04', en:'From library', vi:'Từ thư viện', icon:'local_library', size:'S', key:'P', step:'U3.2', spec:'SY-19', does:'Open the Parts tab of the left column with search focused.' } ]},
   { id:'conn', en:'Connectivity', vi:'Kết nối', items:[
    { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'timeline', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
-   { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'fiber_manual_record', size:'S', key:'SP', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },
+   { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'fiber_manual_record', size:'S', key:'S', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },
    { id:'SR-INS-07', en:'Ground point', vi:'Điểm mass', icon:'vertical_align_bottom', size:'S', key:'GND', step:'U2.5', does:'Place a ground point (new alias; behaviour of M5-T11).' },
    { id:'SR-INS-08', en:'Off-sheet end', vi:'Đầu sang trang', icon:'east', size:'S', key:'O', step:'U2.5', spec:'XR-02', does:'End the wire being drawn at the page edge; continue on another page.' },
    { id:'SR-INS-09', en:'Signal label', vi:'Nhãn tín hiệu', icon:'label', size:'S', key:'L', step:'U2.5', spec:'TX-04', does:'Signal-name label attached to a wire (no connection).' } ]},

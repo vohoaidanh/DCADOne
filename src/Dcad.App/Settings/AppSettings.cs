@@ -40,6 +40,10 @@ public sealed record AppSettings
     /// <summary>Undo steps kept per open project (docs/07-ui-ux.md section 9).</summary>
     public int UndoLimit { get; init; } = 200;
 
+    /// <summary>CR-05: false (the default), a letter typed on a drawing runs its shortcut (W wire, R rotate...); true, it
+    /// opens the command input as in a CAD program and the shortcuts are off.</summary>
+    public bool CadCommandTyping { get; init; }
+
     /// <summary>Opened project folders, most recent first, capped at <see cref="ProjectSessionViewModel.MaxRecentProjects"/>.</summary>
     public IReadOnlyList<string> RecentProjects { get; init; } = [];
 

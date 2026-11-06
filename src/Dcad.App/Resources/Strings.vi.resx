@@ -158,6 +158,7 @@
   <data name="SettingsAutosaveMinutes" xml:space="preserve"><value>Tự động lưu mỗi (phút, 0 = tắt)</value></data>
   <data name="SettingsUndoLimit" xml:space="preserve"><value>Số bước hoàn tác</value></data>
   <data name="SettingsAppliesLater" xml:space="preserve"><value>Khoảng tự động lưu áp dụng từ lần khởi động sau; số bước hoàn tác áp dụng cho dự án mở tiếp theo.</value></data>
+  <data name="SettingsCadTyping" xml:space="preserve"><value>Gõ lệnh kiểu CAD (phím chữ trên bản vẽ mở ô lệnh; các phím tắt một chữ bị tắt)</value></data>
   <data name="MenuEditSettings" xml:space="preserve"><value>Cài đặt...</value></data>
   <data name="MenuViewViews" xml:space="preserve"><value>Khung xem</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Công cụ</value></data>
@@ -228,7 +229,7 @@
   <data name="HelpUndo" xml:space="preserve"><value>Hoàn tác</value></data>
   <data name="HelpRedo" xml:space="preserve"><value>Làm lại</value></data>
   <data name="HelpCollapseRibbon" xml:space="preserve"><value>Thu gọn / mở rộng ribbon</value></data>
-  <data name="HelpTypeOnCanvas" xml:space="preserve"><value>Gõ lệnh ngay trên bản vẽ</value></data>
+  <data name="HelpTypeOnCanvas" xml:space="preserve"><value>Mở ô lệnh để gõ lệnh</value></data>
   <data name="HelpRepeat" xml:space="preserve"><value>Lặp lại lệnh vừa dùng</value></data>
   <data name="HelpCancel" xml:space="preserve"><value>Huỷ bước, rồi huỷ lệnh</value></data>
   <data name="HelpKeyTips" xml:space="preserve"><value>Hiện chữ tắt của ribbon</value></data>

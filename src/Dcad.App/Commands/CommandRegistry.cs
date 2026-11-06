@@ -14,6 +14,7 @@ namespace Dcad.App.Commands;
 public sealed class CommandRegistry
 {
     private readonly Dictionary<(string Scope, string Key), CommandDescriptor> _byKey = new(ScopedKeyComparer.Instance);
+    private readonly Dictionary<(string Scope, string Key), CommandDescriptor> _hotkeys = new(ScopedKeyComparer.Instance);
     private readonly List<CommandDescriptor> _commands = [];
 
     /// <summary>Every registered command, all scopes.</summary>
@@ -37,16 +38,26 @@ public sealed class CommandRegistry
         {
             // Same scope: a clash. Global vs. a workspace: also a clash - the workspace command would hide the global
             // one (or the reverse) and one of them could never be typed. Two different workspaces may share a key.
-            var existing = _byKey
-                .Where(e => string.Equals(e.Key.Key, key, StringComparison.OrdinalIgnoreCase)
-                            && (string.Equals(e.Key.Scope, scope, StringComparison.OrdinalIgnoreCase)
-                                || e.Key.Scope.Length == 0 || scope.Length == 0))
-                .Select(e => e.Value)
-                .FirstOrDefault(d => d != descriptor);
+            var existing = FindClash(_byKey, key, scope, descriptor);
             if (existing is not null)
             {
                 throw new InvalidOperationException(
                     $"'{key}' is already registered by command '{existing.Name}' in scope '{existing.Scope ?? "global"}'.");
+            }
+        }
+
+        if (descriptor.Hotkey is { } hotkey)
+        {
+            if (hotkey.Length != 1 || !char.IsAsciiLetter(hotkey[0]))
+            {
+                throw new InvalidOperationException($"The hotkey of command '{descriptor.Name}' must be one letter, not '{hotkey}'.");
+            }
+
+            var taken = FindClash(_hotkeys, hotkey, scope, descriptor);
+            if (taken is not null)
+            {
+                throw new InvalidOperationException(
+                    $"Hotkey '{hotkey}' is already used by command '{taken.Name}' in scope '{taken.Scope ?? "global"}'.");
             }
         }
 
@@ -55,6 +66,33 @@ public sealed class CommandRegistry
         {
             _byKey[(scope, key)] = descriptor;
         }
+
+        if (descriptor.Hotkey is { } letter)
+        {
+            _hotkeys[(scope, letter)] = descriptor;
+        }
+    }
+
+    /// <summary>The other descriptor that holds <paramref name="key"/> in the same scope or, across global and workspace, a
+    /// scope that would hide it.</summary>
+    private static CommandDescriptor? FindClash(
+        Dictionary<(string Scope, string Key), CommandDescriptor> map, string key, string scope, CommandDescriptor descriptor) =>
+        map.Where(e => string.Equals(e.Key.Key, key, StringComparison.OrdinalIgnoreCase)
+                       && (string.Equals(e.Key.Scope, scope, StringComparison.OrdinalIgnoreCase)
+                           || e.Key.Scope.Length == 0 || scope.Length == 0))
+            .Select(e => e.Value)
+            .FirstOrDefault(d => d != descriptor);
+
+    /// <summary>Resolves the command a letter runs at once (CR-05): the active scope first, then the global scope.</summary>
+    public bool TryResolveHotkey(string letter, out CommandDescriptor? descriptor)
+    {
+        ArgumentNullException.ThrowIfNull(letter);
+        if (ActiveScope is { } active && _hotkeys.TryGetValue((active, letter), out descriptor))
+        {
+            return true;
+        }
+
+        return _hotkeys.TryGetValue((string.Empty, letter), out descriptor);
     }
 
     /// <summary>Resolves a typed name or alias: the active scope first, then the global scope.</summary>

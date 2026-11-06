@@ -167,6 +167,9 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public void Ask(string commandName, string prompt, Func<string, string?> answer) => _commandLine.Ask(commandName, prompt, answer);
 
+    public void Ask(string commandName, string prompt, string choiceKeys, Func<string, string?> answer) =>
+        _commandLine.Ask(commandName, prompt, choiceKeys, answer);
+
     public void RunCommand(string commandLine) => _commandLine.Invoke(commandLine);
 
     /// <summary>Behind a fault barrier: a module's async command step awaiting it has no command-line barrier around it

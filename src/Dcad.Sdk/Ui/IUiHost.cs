@@ -69,6 +69,11 @@ public interface IUiHost
     /// </summary>
     void Ask(string commandName, string prompt, Func<string, string?> answer);
 
+    /// <summary><see cref="Ask(string, string, Func{string, string?})"/> for a question with a few one-letter answers
+    /// (<paramref name="choiceKeys"/>, "SAC"): pressing one of those letters on the drawing answers it at once, with no Enter.
+    /// A host without that keeps the typed answer.</summary>
+    void Ask(string commandName, string prompt, string choiceKeys, Func<string, string?> answer) => Ask(commandName, prompt, answer);
+
     /// <summary>Runs a command line as if typed ("ROTATE", "ZOOM E"): a menu item or button of a module reaches the
     /// same command objects the command line does (docs/07-ui-ux.md section 4).</summary>
     void RunCommand(string commandLine);

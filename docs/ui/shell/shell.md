@@ -214,8 +214,11 @@ when the window is narrow.
 
 ### SH-14 On-canvas command input
 *Replaces LY-09, CMD-02, CMD-03, CMD-04, CMD-08, CMD-09.* **Step U2.4.**
-- With a canvas focused, typing a letter opens a floating input next to the cursor, pre-filled with it, with
-  an autocomplete list of commands and aliases of the active workspace + global ones (SH-25); Tab completes.
+- With a canvas focused, `/` opens a floating input next to the cursor, with an autocomplete list of commands
+  and aliases of the active workspace + global ones (SH-25); Tab completes. *(CR-05: before, any letter opened it;
+  letters are now one-key shortcuts, see SH-17. Settings > General "CAD-style command typing" brings the old
+  behaviour back: a letter opens the input pre-filled with it, and the shortcuts are off.)* While a command waits
+  for typed text (T, L, PD) its answer is typed into the input as before.
 - Enter runs; the prompt then shows in the same box (`WIRE · pick end pin`), following the cursor at an
   offset, semi-transparent, never over the snap marker. While a tool runs, the box also shows its main
   options (e.g. `1.5 mm² · RD`).
@@ -237,9 +240,13 @@ that stays until dismissed + Output line + Output opens. Modal dialogs only for 
 changes, recovery, delete devices too?).
 
 ### SH-17 Keyboard map and focus
-*Replaces CMD-05, CMD-06, CMD-07, PN-16, WS-13.* **Step U2.4.** Letters typed on a canvas go to the command
-input; Ctrl / Alt / F-key shortcuts work everywhere except while editing a text field or grid cell; Esc always
-returns focus to the canvas. Help ▸ Keyboard shortcuts shows the table below plus the workspace tables,
+*Replaces CMD-05, CMD-06, CMD-07, PN-16, WS-13.* **Step U2.4, changed by CR-05 (U3.4b).** A letter typed on a
+canvas runs the command that claims it at once, with no Enter (`ICommandContribution.Hotkey`; the Schematic
+workspace: **W** wire · **R** rotate (the symbol in hand, else the selection) · **M** mirror · **P** parts (pick
+what to place) · **S** splice · **T** text · **L** label); a letter nothing claims does nothing; a command that waits
+for typed text owns the letters. A question with one-letter answers (a second wire on a pin: [S]plice / [A]llow /
+[C]ancel) is answered by its letter, no Enter; Enter still takes the default. Ctrl / Alt / F-key shortcuts work
+everywhere except while editing a text field or grid cell; Esc always returns focus to the canvas. Help ▸ Keyboard shortcuts shows the table below plus the workspace tables,
 searchable. Rebinding is Deferred.
 
 | Group | Keys |
@@ -248,7 +255,7 @@ searchable. Rebinding is Deferred.
 | Edit | Ctrl+Z / Ctrl+Y undo / redo · Ctrl+X / C / V / D · Del · Shift+Del · Ctrl+A · Ctrl+Shift+A · Ctrl+I · Ctrl+E properties · Ctrl+F find |
 | View | Ctrl+9 fit page · Ctrl+8 fit content · Ctrl+7 selection · Ctrl+0 100 % · F3 object snap · F7 grid snap · F8 ortho · F11 full screen |
 | Layout | Ctrl+F1 ribbon · Ctrl+B left column · Ctrl+J Output · Ctrl+1/2/3 navigation tabs · Ctrl+Shift+F focus mode · Ctrl+Shift+1/2/3 workspace · Ctrl+Tab next document |
-| Commands | letters = command input · Enter repeat · Esc cancel · Ctrl+Shift+P palette · F9 DRC · Alt+← / Alt+→ back / forward (XR-06) · F1 help |
+| Commands | letters = one-key shortcuts (W R M P S T L) · `/` command input · Enter repeat · Esc cancel · Ctrl+Shift+P palette · F9 DRC · Alt+← / Alt+→ back / forward (XR-06) · F1 help |
 
 ### SH-25 Command registry scopes
 **Step U2.4.** `CommandRegistry` resolves (active workspace, alias) first, then the global scope. Global:

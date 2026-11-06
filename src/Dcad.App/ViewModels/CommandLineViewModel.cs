@@ -54,6 +54,10 @@ public sealed partial class CommandLineViewModel : ObservableObject
         }
     }
 
+    /// <summary>The one-letter answers of the question that waits ("SAC"): pressing one on the drawing answers it with no
+    /// Enter (<see cref="AnswerChoice"/>). Null when the waiting prompt is not such a question.</summary>
+    public string? ActiveChoiceKeys { get; private set; }
+
     public ObservableCollection<string> History { get; } = [];
 
     /// <summary>The Output tab (SH-12): what <see cref="History"/> says, with time, source, severity and links.</summary>
@@ -148,6 +152,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         _activeSession = null;
         ActivePrompt = null;
         ActiveCommandName = null;
+        ActiveChoiceKeys = null;
         Echo("Cancelled.");
     }
 
@@ -196,6 +201,36 @@ public sealed partial class CommandLineViewModel : ObservableObject
         SetPromptStateUnlessAsked(asked, session, prompt);
     }
 
+    /// <summary>
+    /// A letter typed on a drawing (CR-05): runs the command that claims it, at once. False, and nothing run, while a
+    /// command waits for input (the letters are its answer) or when no command of the active scope claims the letter.
+    /// </summary>
+    public bool RunHotkey(string letter)
+    {
+        ArgumentNullException.ThrowIfNull(letter);
+        if (_activeSession is not null || !_registry.TryResolveHotkey(letter, out var descriptor) || descriptor is null)
+        {
+            return false;
+        }
+
+        Invoke(descriptor.Name);
+        return true;
+    }
+
+    /// <summary>A letter that answers the waiting question (<see cref="ActiveChoiceKeys"/>): the same as typing it and pressing
+    /// Enter. False when the letter is not one of its answers.</summary>
+    public bool AnswerChoice(char letter)
+    {
+        if (_activeSession is null || ActiveChoiceKeys is not { } keys || keys.IndexOf(letter, StringComparison.OrdinalIgnoreCase) < 0)
+        {
+            return false;
+        }
+
+        InputText = char.ToUpperInvariant(letter).ToString();
+        Submit();
+        return true;
+    }
+
     /// <summary>Registers plugin commands (M5-T13); a name or alias clash with an existing command throws.</summary>
     public void RegisterContributions(IEnumerable<ICommandContribution> commands, IUiHost host)
     {
@@ -205,7 +240,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         {
             // A blank scope means global, as everywhere else in the registry (VisibleCommands tests Scope for null).
             var scope = string.IsNullOrWhiteSpace(command.Scope) ? null : command.Scope;
-            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => command.CreateSession(host), scope, command.IsTransparent));
+            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => command.CreateSession(host), scope, command.IsTransparent, command.Hotkey));
         }
     }
 
@@ -258,6 +293,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
 
     private void SetPromptState(ICommandSession? session, string? prompt)
     {
+        ActiveChoiceKeys = null;
         ActivePrompt = prompt;
         if (prompt is null || session is null)
         {
@@ -297,14 +333,20 @@ public sealed partial class CommandLineViewModel : ObservableObject
     /// Asks a question on behalf of <paramref name="commandName"/> (e.g. WIRE's second-wire prompt): the next
     /// typed line goes to <paramref name="answer"/>, which returns a follow-up prompt or null when done.
     /// </summary>
-    public void Ask(string commandName, string prompt, Func<string, string?> answer)
+    public void Ask(string commandName, string prompt, Func<string, string?> answer) => Ask(commandName, prompt, string.Empty, answer);
+
+    /// <summary><see cref="Ask(string, string, Func{string, string?})"/> for a question with one-letter answers
+    /// (<paramref name="choiceKeys"/>): pressing one of them on the drawing answers it with no Enter.</summary>
+    public void Ask(string commandName, string prompt, string choiceKeys, Func<string, string?> answer)
     {
         ArgumentNullException.ThrowIfNull(prompt);
+        ArgumentNullException.ThrowIfNull(choiceKeys);
         ArgumentNullException.ThrowIfNull(answer);
         Echo(prompt);
         _questionsAsked++;
         ActiveCommandName = commandName;
         SetPromptState(new PromptSession(() => prompt, answer), prompt);
+        ActiveChoiceKeys = choiceKeys.Length == 0 ? null : choiceKeys;
     }
 
     /// <summary>What the user typed, or a prompt answered: said back as it is. An empty Enter at a prompt leaves no line

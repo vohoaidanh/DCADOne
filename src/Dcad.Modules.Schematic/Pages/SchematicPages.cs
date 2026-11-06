@@ -121,7 +121,7 @@ public sealed class SchematicPages
         editor.GridStepChanged += (_, _) => OnActiveGridChanged(editor);
         editor.State.Changed += () => OnPageViewChanged(editor);
         editor.Message += (_, message) => _host.Report(message.Text, message.Severity);
-        editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, answer =>
+        editor.SecondWireQuestion += (_, prompt) => _host.Ask("WIRE", prompt, ChoiceKeys(prompt), answer =>
         {
             editor.AnswerSecondWire(answer);
             return null;
@@ -143,6 +143,21 @@ public sealed class SchematicPages
 
         _editors[sheetId] = editor;
         return editor;
+    }
+
+    /// <summary>The one-letter answers a prompt offers: the letters in square brackets ("[S]plice / [A]llow" gives "SA").</summary>
+    private static string ChoiceKeys(string prompt)
+    {
+        var keys = new System.Text.StringBuilder();
+        for (var i = 0; i + 2 < prompt.Length; i++)
+        {
+            if (prompt[i] == '[' && prompt[i + 2] == ']' && char.IsAsciiLetter(prompt[i + 1]))
+            {
+                keys.Append(prompt[i + 1]);
+            }
+        }
+
+        return keys.ToString();
     }
 
     /// <summary>OFFSHEET + Enter: the active page's wire waits; whichever other page is activated next continues it.
