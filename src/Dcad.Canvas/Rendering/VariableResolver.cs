@@ -152,18 +152,36 @@ public static partial class VariableResolver
                 value = string.Empty;
                 return true;
             case "company":
+                value = ResolveMetaProp(document, "company", "Company") ?? ResolveSheetTB(sheet, "Company", "company") ?? string.Empty;
+                return true;
             case "customer":
             case "cust.":
+                value = ResolveMetaProp(document, "customer", "Customer") ?? ResolveSheetTB(sheet, "Customer", "customer") ?? string.Empty;
+                return true;
             case "vehicle":
+                value = ResolveMetaProp(document, "vehicle", "Vehicle") ?? string.Empty;
+                return true;
             case "proj.no":
             case "project.number":
+                value = ResolveMetaProp(document, "number", "Project.Number", "proj.no") ?? string.Empty;
+                return true;
+            case "approvedby":
+            case "approved.by":
+                value = ResolveMetaProp(document, "approvedBy", "ApprovedBy") ?? ResolveSheetTB(sheet, "ApprovedBy") ?? string.Empty;
+                return true;
             case "sheet.type":
+                value = sheet is not null ? sheet.Kind.ToString() : string.Empty;
+                return true;
             case "sheet.drawnby":
             case "drawnby":
+                value = ResolveSheetTB(sheet, "CreatedBy", "DrawnBy", "drawnby") ?? string.Empty;
+                return true;
             case "sheet.checkedby":
             case "checkedby":
+                value = ResolveSheetTB(sheet, "CheckedBy", "checkedby") ?? string.Empty;
+                return true;
             case "sheet.date":
-                value = string.Empty;
+                value = ResolveSheetTB(sheet, "DateOfIssue", "Date", "date") ?? string.Empty;
                 return true;
         }
 
@@ -188,11 +206,58 @@ public static partial class VariableResolver
 
         if (name.StartsWith("Project.Custom.", StringComparison.OrdinalIgnoreCase))
         {
+            var customKey = name["Project.Custom.".Length..];
+            if (document is not null)
+            {
+                if (document.Meta.Properties.TryGetValue("custom." + customKey, out var pVal) ||
+                    document.Meta.Properties.TryGetValue(customKey, out pVal))
+                {
+                    value = pVal;
+                    return true;
+                }
+            }
+
             value = string.Empty;
             return true;
         }
 
         value = string.Empty;
         return false;
+    }
+
+    private static string? ResolveMetaProp(ProjectDocument? document, params string[] keys)
+    {
+        if (document is null)
+        {
+            return null;
+        }
+
+        foreach (var key in keys)
+        {
+            if (document.Meta.Properties.TryGetValue(key, out var val))
+            {
+                return val;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? ResolveSheetTB(Sheet? sheet, params string[] keys)
+    {
+        if (sheet is null)
+        {
+            return null;
+        }
+
+        foreach (var key in keys)
+        {
+            if (sheet.TitleBlock.TryGetValue(key, out var val))
+            {
+                return val;
+            }
+        }
+
+        return null;
     }
 }

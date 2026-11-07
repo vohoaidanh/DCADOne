@@ -36,6 +36,8 @@ internal sealed class MetaDto
     public string? Author { get; set; }
 
     public required DateTimeOffset CreatedAt { get; set; }
+
+    public SortedDictionary<string, string>? Properties { get; set; }
 }
 
 internal sealed class SettingsDto

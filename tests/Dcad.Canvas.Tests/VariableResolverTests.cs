@@ -124,4 +124,30 @@ public sealed class VariableResolverTests
 
         Assert.Equal("Subsystem: HV Battery", resolved);
     }
+
+    [Fact]
+    public void Resolve_ResolvesProjectMetaProperties()
+    {
+        var doc = CreateTestDocument();
+        doc = doc with
+        {
+            Meta = doc.Meta with
+            {
+                Properties = ValueDictionary.Create([
+                    new KeyValuePair<string, string>("company", "Hyperion Dynamics"),
+                    new KeyValuePair<string, string>("customer", "Apex Racing"),
+                    new KeyValuePair<string, string>("number", "PRJ-9000"),
+                    new KeyValuePair<string, string>("vehicle", "EV-01"),
+                    new KeyValuePair<string, string>("approvedBy", "Chief Inspector"),
+                    new KeyValuePair<string, string>("custom.BatteryPack", "BP-800V"),
+                ]),
+            },
+        };
+        var sheet = doc.Sheets.Values.First(s => s.Number == 2); // Sheet 2 has no TitleBlock overrides
+
+        var text = "{Company} | {Customer} | {Proj.No} | {Vehicle} | {ApprovedBy} | {Project.Custom.BatteryPack}";
+        var resolved = VariableResolver.Resolve(text, doc, sheet);
+
+        Assert.Equal("Hyperion Dynamics | Apex Racing | PRJ-9000 | EV-01 | Chief Inspector | BP-800V", resolved);
+    }
 }

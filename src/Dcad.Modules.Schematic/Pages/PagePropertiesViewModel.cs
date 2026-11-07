@@ -242,3 +242,4 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
             : tb.SetItem(key, trimmed);
     }
 }
+

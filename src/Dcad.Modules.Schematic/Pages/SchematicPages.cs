@@ -351,6 +351,31 @@ public sealed class SchematicPages
         await _host.ShowDialogAsync(new PagePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
+    /// <summary>PG-01, SR-PAGE-01: Shows the New page dialog.</summary>
+    public async Task ShowNewPageDialogAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new NewPageViewModel(store, Active?.SheetId);
+        viewModel.PageCreated += (sheetId, _) => Open(sheetId);
+        await _host.ShowDialogAsync(new NewPageDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
+    /// <summary>PR-02, SR-DEV-15: Shows the Project properties dialog.</summary>
+    public async Task ShowProjectPropertiesAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new ProjectPropertiesViewModel(store);
+        await _host.ShowDialogAsync(new ProjectPropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
     /// <summary>SR-DEV-03: Change part for the one selected device.</summary>
     public async Task ChangePartAsync()
     {

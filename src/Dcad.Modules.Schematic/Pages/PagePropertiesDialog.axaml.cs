@@ -34,3 +34,4 @@ public sealed partial class PagePropertiesDialog : Window
 
     private void OnCancel(object? sender, RoutedEventArgs e) => Close();
 }
+

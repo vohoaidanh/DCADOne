@@ -378,4 +378,122 @@ public sealed class SchematicRibbonCommandsTests
         Assert.Equal("Lead B", updated.TitleBlock["CheckedBy"]);
         Assert.Contains("csa=1.5;color=RD", updated.Ext["dcad.ui.wireDefaults"]);
     }
+
+    [AvaloniaFact]
+    public void NewPageViewModel_SuggestsNumber_ValidatesAndCreates()
+    {
+        var s = NewSetup();
+        var vm = new Dcad.Modules.Schematic.Pages.NewPageViewModel(s.Store, s.Sheet);
+
+        // Next number is 2 (since sheet 1 exists)
+        Assert.Equal(2, vm.Number);
+        Assert.Equal(SheetKind.Schematic, vm.SelectedKind);
+        Assert.NotEmpty(vm.AvailableTemplates);
+
+        // Duplicate number validation
+        vm.Number = 1;
+        vm.CreateCommand.Execute(null);
+        Assert.NotNull(vm.Error);
+        Assert.Contains("already exists", vm.Error);
+
+        // Valid creation
+        vm.Number = 2;
+        vm.Description = "Overview Map";
+        vm.SelectedKind = SheetKind.Overview;
+
+        SheetId createdId = default;
+        bool wasClosed = false;
+        vm.PageCreated += (id, close) =>
+        {
+            createdId = id;
+            wasClosed = close;
+        };
+
+        vm.CreateCommand.Execute(null);
+
+        Assert.Null(vm.Error);
+        Assert.True(wasClosed);
+        Assert.True(s.Store.Current.Sheets.ContainsKey(createdId));
+        Assert.Equal("Overview Map", s.Store.Current.Sheets[createdId].Title);
+        Assert.Equal(SheetKind.Overview, s.Store.Current.Sheets[createdId].Kind);
+        Assert.Equal(2, s.Store.Current.Sheets[createdId].Number);
+    }
+
+    [AvaloniaFact]
+    public void NewPageViewModel_CreateAndNext_KeepsDialogOpenWithIncrementedNumber()
+    {
+        var s = NewSetup();
+        var vm = new Dcad.Modules.Schematic.Pages.NewPageViewModel(s.Store, s.Sheet);
+
+        Assert.Equal(2, vm.Number);
+        vm.Description = "Page 2";
+
+        bool wasClosed = true;
+        var createdList = new List<SheetId>();
+        vm.PageCreated += (id, close) =>
+        {
+            createdList.Add(id);
+            wasClosed = close;
+        };
+
+        vm.CreateAndNextCommand.Execute(null);
+
+        Assert.False(wasClosed);
+        Assert.Single(createdList);
+        Assert.Equal(3, vm.Number); // Automatically incremented to next free number
+        Assert.Empty(vm.Description); // Cleared ready for typing next description
+        Assert.Equal(2, s.Store.Current.Sheets.Count);
+    }
+
+    [AvaloniaFact]
+    public void ProjectPropertiesViewModel_UpdatesMetaAndProperties()
+    {
+        var s = NewSetup();
+        var vm = new Dcad.Modules.Schematic.Pages.ProjectPropertiesViewModel(s.Store);
+
+        Assert.Equal("Test", vm.Name);
+        Assert.Equal(1, vm.PageCount);
+        Assert.True(vm.DeviceCount > 0);
+
+        vm.Name = "Automotive Subsystem";
+        vm.Description = "Body control module";
+        vm.Author = "Lead Architect";
+        vm.Company = "ACME Auto";
+        vm.Customer = "Global Truck";
+        vm.ProjectNumber = "PRJ-2026-X";
+        vm.Vehicle = "Platform B";
+        vm.ApprovedBy = "Director C";
+
+        vm.AddCustomPropertyCommand.Execute(null);
+        var lastCustom = vm.CustomProperties.Last();
+        lastCustom.Key = "BatteryChemistry";
+        lastCustom.Value = "LFP";
+
+        var applied = false;
+        vm.Applied += (_, _) => applied = true;
+        vm.ApplyCommand.Execute(null);
+
+        Assert.True(applied);
+        Assert.Null(vm.Error);
+
+        var meta = s.Store.Current.Meta;
+        Assert.Equal("Automotive Subsystem", meta.Name);
+        Assert.Equal("Body control module", meta.Description);
+        Assert.Equal("Lead Architect", meta.Author);
+        Assert.Equal("ACME Auto", meta.Properties["company"]);
+        Assert.Equal("Global Truck", meta.Properties["customer"]);
+        Assert.Equal("PRJ-2026-X", meta.Properties["number"]);
+        Assert.Equal("Platform B", meta.Properties["vehicle"]);
+        Assert.Equal("Director C", meta.Properties["approvedBy"]);
+        Assert.Equal("LFP", meta.Properties["BatteryChemistry"]);
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_SR_DEV_15_IsBoundToProjectProperties()
+    {
+        var s = NewSetup();
+        var item = s.Shell.Ribbon.FindItem("SR-DEV-15");
+        Assert.NotNull(item);
+        Assert.Equal("PROJECTPROPERTIES", item.CommandName);
+    }
 }

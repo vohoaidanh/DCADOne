@@ -24,6 +24,7 @@ internal static class ProjectFileMapper
             Description = Map.Text(doc.Meta.Description),
             Author = Map.Text(doc.Meta.Author),
             CreatedAt = doc.Meta.CreatedAt,
+            Properties = Map.Strings(doc.Meta.Properties),
         },
         Settings = Settings(doc.Settings),
         Locations = Map.List(doc.Locations.Values, l => new LocationDto { Code = l.Code, Name = l.Name, Harness = l.HarnessId?.Value }),
@@ -59,6 +60,7 @@ internal static class ProjectFileMapper
             Description = dto.Meta.Description ?? string.Empty,
             Author = dto.Meta.Author ?? string.Empty,
             CreatedAt = dto.Meta.CreatedAt,
+            Properties = Map.Strings(dto.Meta.Properties),
         },
         Settings = Settings(dto.Settings),
         Locations = Map.Index(

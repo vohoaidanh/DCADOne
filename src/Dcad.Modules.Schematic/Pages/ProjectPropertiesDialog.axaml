@@ -1,0 +1,119 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dcad.Modules.Schematic.Pages"
+        xmlns:model="using:Dcad.Core.Model"
+        x:Class="Dcad.Modules.Schematic.Pages.ProjectPropertiesDialog"
+        x:DataType="vm:ProjectPropertiesViewModel"
+        Title="Project Properties"
+        Width="600" Height="480"
+        MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
+                 IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="OK" Command="{Binding ApplyCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Content="Cancel" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+
+    <TabControl>
+      <!-- General Tab -->
+      <TabItem Header="General">
+        <ScrollViewer Margin="8">
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Project name:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Name}" Margin="0,4" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Description:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Description}" Margin="0,4" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Author:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Author}" Margin="0,4" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Project number:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ProjectNumber}" Margin="0,4" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Customer:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Customer}" Margin="0,4" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Company:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Company}" Margin="0,4" />
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="Vehicle / Plant:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Vehicle}" Margin="0,4" />
+
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="Approved by:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding ApprovedBy}" Margin="0,4" />
+
+            <TextBlock Grid.Row="8" Grid.Column="0" Text="Created at:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding CreatedAt}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Custom Variables Tab -->
+      <TabItem Header="Custom variables">
+        <DockPanel Margin="8">
+          <Button DockPanel.Dock="Top" Content="Add variable" Command="{Binding AddCustomPropertyCommand}" Margin="0,0,0,8" />
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding CustomProperties}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CustomPropertyRow">
+                  <Grid ColumnDefinitions="140,*,Auto" ColumnSpacing="8" Margin="0,3">
+                    <TextBox Text="{Binding Key}" PlaceholderText="Variable name" />
+                    <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="Value" />
+                    <Button Grid.Column="2" Content="✕"
+                            Command="{Binding $parent[Window].((vm:ProjectPropertiesViewModel)DataContext).RemoveCustomPropertyCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Revisions Tab -->
+      <TabItem Header="Revisions">
+        <ScrollViewer Margin="8">
+          <ListBox ItemsSource="{Binding Revisions}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="model:Revision">
+                <Grid ColumnDefinitions="40,90,120,*" ColumnSpacing="8" Margin="0,2">
+                  <TextBlock Text="{Binding Rev}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding Date, StringFormat='yyyy-MM-dd'}" Opacity="0.8" />
+                  <TextBlock Grid.Column="2" Text="{Binding Author}" Opacity="0.8" />
+                  <TextBlock Grid.Column="3" Text="{Binding Description}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Statistics Tab -->
+      <TabItem Header="Statistics">
+        <ScrollViewer Margin="8">
+          <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,4">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Pages:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PageCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Devices:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DeviceCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Wires:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WireCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Cables:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CableCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Harnesses:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding HarnessCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

@@ -85,6 +85,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-DEV-03"] = "CHANGEPART",
         ["SR-DEV-08"] = "DEVICES",
         ["SR-DEV-09"] = "WIRES",
+        ["SR-DEV-15"] = "PROJECTPROPERTIES",
 
         // Check
         ["SR-CHECK-01"] = "DRC",
