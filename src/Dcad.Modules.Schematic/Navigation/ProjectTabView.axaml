@@ -7,8 +7,17 @@
   <Grid RowDefinitions="Auto,*,Auto,*" Margin="4" RowSpacing="4">
     <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
     <ListBox Grid.Row="1" Background="Transparent" x:Name="SheetList" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}" />
-    <TextBlock Grid.Row="2" Text="{x:Static loc:SchematicStrings.ProjectDevicesHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+      <TextBlock Grid.Column="0" Text="{x:Static loc:SchematicStrings.ProjectDevicesHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="Place" Command="{Binding PlaceDeviceCommand}" CommandParameter="{Binding SelectedDevice}"
+              ToolTip.Tip="Pick selected device to place on active sheet (Space/R to rotate)" Padding="6,1" FontSize="11" />
+    </Grid>
     <ListBox Grid.Row="3" Background="Transparent" x:Name="DeviceList" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice, Mode=TwoWay}">
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Place Symbol" Command="{Binding PlaceDeviceCommand}" CommandParameter="{Binding SelectedDevice}" />
+        </ContextMenu>
+      </ListBox.ContextMenu>
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="nav:DeviceItem">
           <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding StatusDetail}">

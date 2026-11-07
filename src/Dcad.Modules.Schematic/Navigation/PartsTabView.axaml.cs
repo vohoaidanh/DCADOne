@@ -17,6 +17,20 @@ public sealed partial class PartsTabView : UserControl
     public PartsTabView()
     {
         InitializeComponent();
+        PartList.SelectionChanged += (_, _) =>
+        {
+            if (PartList.SelectedItem is PartItem part && (PartList.IsFocused || PartList.IsPointerOver))
+            {
+                Parts?.PlacePartCommand.Execute(part);
+            }
+        };
+        PartList.Tapped += (_, e) =>
+        {
+            if (PlacementDrag.RowAt<PartItem>(e) is { } part)
+            {
+                Parts?.PlacePartCommand.Execute(part);
+            }
+        };
         PartList.DoubleTapped += (_, e) => Parts?.PlacePartCommand.Execute(PlacementDrag.RowAt<PartItem>(e));
         PartList.KeyDown += (_, e) =>
         {

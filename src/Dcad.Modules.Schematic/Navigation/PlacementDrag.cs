@@ -15,7 +15,7 @@ public static class PlacementDrag
 {
     private const string DevicePrefix = "dcad-device:";
     private const string PartPrefix = "dcad-part:";
-    private const double ThresholdPixels = 4;
+    private const double ThresholdPixels = 16;
 
     public static string TextOf(DeviceId device) => DevicePrefix + device.Value;
 
