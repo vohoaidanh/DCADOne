@@ -142,7 +142,33 @@ public static class PageCommands
             Immediate("DEVICES", [], host => host.OpenView(DevicesDocumentKind.KindId)),
             Immediate("WIRES", [], host => host.OpenView(WiresDocumentKind.KindId)),
             OnPage("MOVE", ["M"], (_, p) => p.UseMove()),
-            Pending("COPY", ["CO"]),
+            OnPage("COPY", ["CO"], (host, p) => Copy(host, p, cut: false)),
+            OnPage("CUT", [], (host, p) => Copy(host, p, cut: true)),
+            OnPage("PASTE", [], (host, p) =>
+            {
+                if (SchematicPages.For(host).Clipboard is { } clipboard)
+                {
+                    p.UsePaste(clipboard);
+                }
+                else
+                {
+                    host.Report("PASTE: copy something first.", MessageSeverity.Warning);
+                }
+            }),
+            // SE-12: a copy of the selection at +10 mm / +10 mm, with no preview; the clipboard is left as it was.
+            OnPage("DUPLICATE", [], (host, p) =>
+            {
+                if (p.CopySelection() is not { } copy)
+                {
+                    host.Report("DUPLICATE: select symbols, texts or labels first.", MessageSeverity.Warning);
+                }
+                else
+                {
+                    p.PasteNow(copy, [new Point2(10, 10)]);
+                }
+            }),
+            // SE-11: "3 10,0" = three more copies, each 10 mm further right.
+            Asking("PASTEMULTIPLE", [], "Copies and offset, N dx,dy (e.g. 3 10,0):", PasteMultiple),
             OnPage("ROTATE", ["RO"], (host, p) =>
             {
                 if (!p.RotateSelection())
@@ -212,6 +238,46 @@ public static class PageCommands
             Pending("RENUMBER", ["RN"]),
         ];
         return all;
+    }
+
+    /// <summary>COPY / CUT (SE-10): the selection goes to the clipboard; CUT then deletes it (as DELETE does).</summary>
+    private static void Copy(IUiHost host, SheetEditorViewModel page, bool cut)
+    {
+        var name = cut ? "CUT" : "COPY";
+        if (page.CopySelection() is not { } clipboard)
+        {
+            host.Report($"{name}: select symbols, texts or labels first.", MessageSeverity.Warning);
+            return;
+        }
+
+        SchematicPages.For(host).Clipboard = clipboard;
+        if (cut)
+        {
+            // Only what went to the clipboard is cut: a selected wire it did not take stays where it is.
+            page.State.ReplaceSelection(clipboard.Held);
+            page.DeleteSelection(withDevices: false);
+        }
+    }
+
+    /// <summary>PASTEMULTIPLE (SE-11): N copies of the clipboard, the k-th at k times the offset from where it was copied.</summary>
+    private static void PasteMultiple(IUiHost host, SheetEditorViewModel page, string answer)
+    {
+        var parts = answer.Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 3 || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) || count is < 1 or > 500
+            || !double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dx)
+            || !double.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dy))
+        {
+            host.Report($"PASTEMULTIPLE: expected N dx,dy (N from 1 to 500), got '{answer}'.", MessageSeverity.Warning);
+            return;
+        }
+
+        if (SchematicPages.For(host).Clipboard is not { } clipboard)
+        {
+            host.Report("PASTEMULTIPLE: copy something first.", MessageSeverity.Warning);
+            return;
+        }
+
+        page.PasteNow(clipboard, [.. Enumerable.Range(1, count).Select(k => new Point2(k * dx, k * dy))]);
     }
 
     /// <summary>The view commands (docs/ui CV-01, CV-02). They run beside a waiting command: looking closer never ends a wire.</summary>

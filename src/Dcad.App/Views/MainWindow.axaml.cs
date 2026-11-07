@@ -48,6 +48,7 @@ public sealed partial class MainWindow : Window
         // Del runs DELETE only when nothing under the focus took it (CR-06): a text box edits its text, the Devices and
         // Wires tables delete their rows, a symbol in hand swallows it. A window KeyBinding would run before all of them.
         AddHandler(KeyDownEvent, OnWindowDeleteKey);
+        AddHandler(KeyDownEvent, OnWindowEditKey); // SE-10, SE-12: after a text box or grid took its own Ctrl+C / V
 
         // Windows: releasing Alt alone starts the system menu loop (SC_KEYMENU), which swallows the next key, so
         // Alt, F would never reach the KeyTips. The window has no menu bar (D-04 ribbon), so that loop is dropped.
@@ -475,6 +476,21 @@ public sealed partial class MainWindow : Window
         >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),
         _ => null,
     };
+
+    private void OnWindowEditKey(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.Control || ViewModel is not { } vm || FocusedCanvas() is null)
+        {
+            return;
+        }
+
+        var command = e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", _ => null };
+        if (command is not null)
+        {
+            vm.CommandLine.Invoke(command);
+            e.Handled = true;
+        }
+    }
 
     private void OnWindowDeleteKey(object? sender, KeyEventArgs e)
     {

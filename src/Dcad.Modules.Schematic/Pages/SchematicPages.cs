@@ -145,6 +145,9 @@ public sealed class SchematicPages
         return editor;
     }
 
+    /// <summary>The internal clipboard (SE-10): the last COPY or CUT, kept for every page and project of this host.</summary>
+    public SheetClipboard? Clipboard { get; set; }
+
     /// <summary>The one-letter answers a prompt offers: the letters in square brackets ("[S]plice / [A]llow" gives "SA").</summary>
     private static string ChoiceKeys(string prompt)
     {

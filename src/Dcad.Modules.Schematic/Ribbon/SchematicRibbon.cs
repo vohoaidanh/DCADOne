@@ -22,6 +22,10 @@ public sealed class SchematicRibbon : IRibbonContribution
     public static IReadOnlyDictionary<string, string> Commands { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         // Home
+        ["SR-HOME-01"] = "PASTE",
+        ["SR-HOME-02"] = "CUT",
+        ["SR-HOME-03"] = "COPY",
+        ["SR-HOME-04"] = "DUPLICATE",
         ["SR-HOME-05"] = "SELECT",
         ["SR-HOME-09"] = "MOVE",
         ["SR-HOME-10"] = "ROTATE",

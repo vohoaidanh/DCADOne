@@ -565,6 +565,37 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>MIRROR (SE-08): the selected symbols are mirrored across the vertical line through the centre of their bounding box.</summary>
     public bool MirrorSelection() => TurnSelection(Rotation.R0, mirror: true);
 
+    /// <summary>COPY (SE-10): what is selected here - symbols with their devices, the wires drawn between them, texts and labels - as
+    /// a clipboard; null when nothing selected can be copied.</summary>
+    public SheetClipboard? CopySelection()
+    {
+        EnsureScene();
+        return Sheet is { } sheet ? SheetClipboard.From(_store.Current, sheet, Scene, State.Selected, _gridStepMm) : null;
+    }
+
+    /// <summary>PASTE (SE-10): <paramref name="clipboard"/> follows the pointer; a click pastes it there, until Esc.</summary>
+    public void UsePaste(SheetClipboard clipboard)
+    {
+        ArgumentNullException.ThrowIfNull(clipboard);
+        UseTool(new PasteTool(clipboard, _store.Context.Parts), "PASTE", singleShot: false);
+    }
+
+    /// <summary>Pastes <paramref name="clipboard"/> at once, one copy for each of <paramref name="deltas"/> (each from where the items
+    /// were copied), as one undo step (SE-11, SE-12), and selects the copies.</summary>
+    public bool PasteNow(SheetClipboard clipboard, IReadOnlyList<Point2> deltas)
+    {
+        ArgumentNullException.ThrowIfNull(clipboard);
+        ArgumentNullException.ThrowIfNull(deltas);
+        var result = clipboard.Paste(_store.Current, _store.Context.Parts, SheetId, deltas);
+        if (!Execute(result.Command))
+        {
+            return false;
+        }
+
+        State.ReplaceSelection(result.Pasted);
+        return true;
+    }
+
     private bool TurnSelection(Rotation by, bool mirror)
     {
         var symbols = SelectedSymbols;
@@ -1273,6 +1304,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             UseSelect();
             return;
+        }
+
+        if (allSucceeded && _activeTool is PasteTool paste && paste.TakePasted() is { } pasted)
+        {
+            State.ReplaceSelection(pasted); // what was pasted is selected, ready to be moved or turned
         }
 
         if (allSucceeded && _activeTool is PlaceSymbolTool placed)

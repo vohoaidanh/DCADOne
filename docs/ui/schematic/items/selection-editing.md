@@ -171,14 +171,16 @@ numbers. Ctrl+X = copy + delete. Paste on another page or project works.
 **Ref.** Q (copy/cut/paste). **Layer.** App/Canvas. **Core.** none (composition of commands).
 **Tests.** Paste of 2 symbols + 1 wire: new devices, a new wire between them, nothing linked to the
 originals. **Check.** Copy the lamp circuit, paste it twice.
+*Built in U3.5b:* Ctrl+C / Ctrl+X / Ctrl+V (and `COPY`, `CUT`, `PASTE`, the ribbon items) with an internal clipboard (`SheetClipboard`, kept for every page and project of the app): the selected symbols with their devices, the wires drawn between them (both ends on copied symbols), the selected labels (a label keeps its wire only when that wire was copied) and texts. Ctrl+V arms `PasteTool`: the copy follows the pointer as a ghost held by its centre on the grid, a click pastes it, Esc ends. A paste is one undo step: a new device for each copied device with the next tag (`DeviceTagSuggester`), a new wire for each copied wire with the next number, nothing linked to the originals; the copy is left selected. Ctrl+X = copy + `DELETE`. Not built: the copy as text for other apps; the I/O assignments of a copied device lose their load device; a part that exists only in the source project's local parts does not follow a paste into another project; a wire that does not run between two pins of the copied symbols (an off-sheet end, a junction) is not copied; a cut leaves the device in the project when another symbol draws it, so its paste makes a second device.
 
 ### SE-11 Paste multiple
 **Behaviour.** Edit ▸ Paste multiple… asks for the count and the offset (dx, dy) and creates an array.
 **Ref.** Q (multiple paste). **Layer.** App. **Core.** none.
+*Built in U3.5b:* the `PASTEMULTIPLE` command asks `N dx,dy` (typed, not yet a dialog - DL-*, U3.10): N more copies of the clipboard, the k-th at k times the offset, one undo step.
 
 ### SE-12 Duplicate
 **Behaviour.** Ctrl+D = copy + paste at +10 mm/+10 mm immediately (no preview), selecting the copy.
-**Layer.** App. **Core.** none.
+**Layer.** App. **Core.** none. *Built in U3.5b* (`DUPLICATE`; the clipboard is left as it was).
 
 ### SE-13 Align and distribute
 **Behaviour.** With ≥ 2 symbols selected: align left/centre/right/top/middle/bottom (by insertion point or
