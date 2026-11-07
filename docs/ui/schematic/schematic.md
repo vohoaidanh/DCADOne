@@ -446,12 +446,17 @@ item are the same command; an entry appears in the step of its command.
 6. The tool stays active (continuous); Esc cancels the current wire, a second Esc returns to Select.
 
 ### 10.2 Place a device (U3.2 · SY-17…SY-20)
-1. Drag a device (○ not placed) from the Design tab or a part from the Parts tab, or type `PD K1 coil`.
-2. A ghost follows the cursor, snapped by its insertion point; Space / R rotates, M mirrors, Tab cycles the
-   symbol variants (coil / contact).
-3. Click places. For a part: a small popup asks for the tag (suggested `K2`); Enter = new device + symbol in
-   one undo step. Multi-symbol devices: after the coil, the tool offers the contact (Enter = yes).
-4. Placing over an existing wire never connects anything (ADR 0001); pins lying on a wire are only
+1. Pick from the Parts tab (single click, double-click, Enter, or Place button), select an unplaced device (○)
+   from the Project/Design tab, or type `PD K1 coil`. Alternatively, drag from the navigator onto the page.
+2. The symbol is picked into hand (`PlaceSymbolTool`) immediately without requiring an OS drag loop.
+   A ghost follows the cursor; Space / R rotates, M mirrors, Tab cycles the symbol variants (coil / contact)
+   BEFORE placing the first symbol.
+3. Click places. For a part: automatically provisions the new device with the next suggested tag (`K1`, `K2`...)
+   + symbol in one undo step. Continuous placement continues for repeated placements (SY-20) until Esc.
+4. Ground points (`GROUND` / `GND`): Auto-provisions a default ground point device (`BuiltInParts.GroundPoint`,
+   tag `GP1`/`G1`, 1 dynamic pin) if the project has none. When ground points exist, offers the first tag or
+   accepts a typed tag (`GND G2`), auto-creating new ground devices on demand without requiring manual `NEWDEVICE`.
+5. Placing over an existing wire never connects anything (ADR 0001); pins lying on a wire are only
    highlighted as a warning.
 
 ### 10.3 Drag a part (U3.3 · SE-03, U3.4 · WR-08)

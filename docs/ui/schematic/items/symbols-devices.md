@@ -128,18 +128,22 @@ WR-21 (place-to-connect) is on. Space/R rotates, M mirrors, Tab cycles the devic
 **Ref.** E (Tab browses variants, Backspace chooses another symbol), Q (drag from collection).
 **Layer.** Canvas/App. **Core.** none. **Check.** PD K1, Tab to switch coil/contact, Space to rotate, click.
 
-### SY-18 Drag from the device navigator
-**Behaviour.** Drag a device from the Device navigator (PN-04) onto the page: the placement preview starts
-under the cursor; release places it. Devices already placed can be placed again (another symbol; for
-ground points, a new pin — M5-T11).
+### SY-18 Drag or pick from the device navigator
+**Behaviour.** Click or select a device (particularly an unplaced device ○) in the Project/Design Device list,
+or click its Place button / Enter, or drag it onto the page: the symbol is picked into hand immediately.
+Moving over the canvas displays the placement preview (ghost); Space/R rotates, M mirrors, Tab cycles roles,
+click places. Devices already placed can be placed again (another symbol; for ground points, a new pin — M5-T11).
 **Ref.** Q (drag from collection), E (device navigator, "place"). **Layer.** App. **Core.** none.
-**Check.** Drag E1 from the navigator onto page 2.
+**Check.** Pick or drag E1 from the navigator onto page 2.
 
 ### SY-19 Place from the part library
-**Behaviour.** Drag a part from the Part library panel (PN-07): a quick "new device" popup (tag suggested,
-location) then placement — one undo step for the new device + symbol.
+**Behaviour.** Click or select a part in the Part library panel (PN-07), or press Enter, or click the Place
+button, or drag it: the part is immediately armed into hand (`PlaceSymbolTool`) without requiring an OS drag.
+Over the canvas, the ghost preview follows the cursor; Space/R rotates, M mirrors, Tab cycles roles/variants
+BEFORE placing the first symbol; click places with next suggested tag in one undo step for the new device +
+symbol. Continuous placement continues for repeated placements (SY-20) until Esc.
 **Ref.** Q (drag element from the collection). **Layer.** App. **Core.** none.
-**Check.** Drag a lamp part onto the page: E3 is created and placed.
+**Check.** Click a lamp part in Parts: move to canvas, press Space to rotate, click to place E3.
 
 ### SY-20 Repeat placement
 **Behaviour.** After placing, the tool stays active for the *same part* with the next tag (E3, E4…) until Esc
