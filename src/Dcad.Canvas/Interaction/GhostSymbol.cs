@@ -14,4 +14,4 @@ public sealed record GhostSymbol(SymbolDef Symbol, Point2 Position, Rotation Rot
 public sealed record MoveGhost(IReadOnlyList<GhostSymbol> Symbols, IReadOnlyList<IReadOnlyList<Point2>> Wires, IReadOnlyList<Rect2> Boxes);
 
 /// <summary>What a text or label tool holds under the pointer as preview.</summary>
-public sealed record GhostText(string Text, Point2 Position, double HeightMm);
+public sealed record GhostText(string Text, Point2 Position, double HeightMm, Rotation Rotation = Rotation.R0);

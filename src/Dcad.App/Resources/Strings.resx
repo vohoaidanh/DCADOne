@@ -269,6 +269,22 @@
   <data name="PropertiesCountTexts" xml:space="preserve"><value>{0} texts</value></data>
   <data name="PropertiesCountArrow" xml:space="preserve"><value>{0} off-sheet arrow</value></data>
   <data name="PropertiesCountArrows" xml:space="preserve"><value>{0} off-sheet arrows</value></data>
+  <data name="PropertiesCountGraphic" xml:space="preserve"><value>{0} graphic</value></data>
+  <data name="PropertiesCountGraphics" xml:space="preserve"><value>{0} graphics</value></data>
+  <data name="PropertiesText" xml:space="preserve"><value>Text</value></data>
+  <data name="PropertiesLabel" xml:space="preserve"><value>Signal label</value></data>
+  <data name="PropertiesGraphic" xml:space="preserve"><value>Graphic</value></data>
+  <data name="PropertiesHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="PropertiesAlign" xml:space="preserve"><value>Align</value></data>
+  <data name="PropertiesBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="PropertiesItalic" xml:space="preserve"><value>Italic</value></data>
+  <data name="PropertiesFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="PropertiesNet" xml:space="preserve"><value>Net</value></data>
+  <data name="PropertiesShapeKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="PropertiesLineWidth" xml:space="preserve"><value>Line width</value></data>
+  <data name="PropertiesDash" xml:space="preserve"><value>Dash</value></data>
+  <data name="PropertiesStroke" xml:space="preserve"><value>Stroke</value></data>
+  <data name="PropertiesFill" xml:space="preserve"><value>Fill</value></data>
   <data name="PropertiesWireType" xml:space="preserve"><value>Wire type</value></data>
   <data name="PropertiesWireTwist" xml:space="preserve"><value>Twist group</value></data>
   <data name="PropertiesWireShield" xml:space="preserve"><value>Shield group</value></data>

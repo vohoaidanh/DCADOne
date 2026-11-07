@@ -75,7 +75,7 @@ public sealed class SelectionSet
             EntityKind.Segment => document.Topologies.Values.Any(t => t.Segments.ContainsKey(new SegmentId(item.Id))),
             EntityKind.HarnessConnector => HasConnector(document, item, item.Sub),
             EntityKind.Cavity => HasConnector(document, item, item.Sub?.Split('/')[0]),
-            EntityKind.Symbol or EntityKind.Label or EntityKind.Text or EntityKind.WireGraphic => onPages.Value.Contains(item),
+            EntityKind.Symbol or EntityKind.Label or EntityKind.Text or EntityKind.WireGraphic or EntityKind.SheetGraphic => onPages.Value.Contains(item),
             _ => PluginEntityExists(item, document, pluginKinds),
         }));
     }
@@ -94,6 +94,7 @@ public sealed class SelectionSet
             items.UnionWith(sheet.Labels.Keys.Select(EntityRef.Of));
             items.UnionWith(sheet.Texts.Keys.Select(EntityRef.Of));
             items.UnionWith(sheet.WireGraphics.Keys.Select(EntityRef.Of));
+            items.UnionWith(sheet.Graphics.Keys.Select(EntityRef.Of));
         }
 
         return items;

@@ -269,6 +269,22 @@
   <data name="PropertiesCountTexts" xml:space="preserve"><value>{0} chữ</value></data>
   <data name="PropertiesCountArrow" xml:space="preserve"><value>{0} mũi tên sang trang</value></data>
   <data name="PropertiesCountArrows" xml:space="preserve"><value>{0} mũi tên sang trang</value></data>
+  <data name="PropertiesCountGraphic" xml:space="preserve"><value>{0} hình vẽ</value></data>
+  <data name="PropertiesCountGraphics" xml:space="preserve"><value>{0} hình vẽ</value></data>
+  <data name="PropertiesText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="PropertiesLabel" xml:space="preserve"><value>Nhãn tín hiệu</value></data>
+  <data name="PropertiesGraphic" xml:space="preserve"><value>Hình vẽ</value></data>
+  <data name="PropertiesHeight" xml:space="preserve"><value>Cỡ chữ</value></data>
+  <data name="PropertiesAlign" xml:space="preserve"><value>Căn lề</value></data>
+  <data name="PropertiesBold" xml:space="preserve"><value>Đậm</value></data>
+  <data name="PropertiesItalic" xml:space="preserve"><value>Nghiêng</value></data>
+  <data name="PropertiesFrame" xml:space="preserve"><value>Khung</value></data>
+  <data name="PropertiesNet" xml:space="preserve"><value>Net</value></data>
+  <data name="PropertiesShapeKind" xml:space="preserve"><value>Loại</value></data>
+  <data name="PropertiesLineWidth" xml:space="preserve"><value>Độ dày nét</value></data>
+  <data name="PropertiesDash" xml:space="preserve"><value>Kiểu nét</value></data>
+  <data name="PropertiesStroke" xml:space="preserve"><value>Màu viền</value></data>
+  <data name="PropertiesFill" xml:space="preserve"><value>Màu nền</value></data>
   <data name="PropertiesWireType" xml:space="preserve"><value>Loại dây</value></data>
   <data name="PropertiesWireTwist" xml:space="preserve"><value>Nhóm xoắn</value></data>
   <data name="PropertiesWireShield" xml:space="preserve"><value>Nhóm chống nhiễu</value></data>

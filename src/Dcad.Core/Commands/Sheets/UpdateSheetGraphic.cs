@@ -27,3 +27,4 @@ public sealed record UpdateSheetGraphic(SheetId SheetId, SheetGraphic Graphic) :
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Graphics = sheet.Graphics.SetItem(Graphic.Id, Graphic) }) });
     }
 }
+

@@ -51,9 +51,11 @@ public static class SceneBuilder
             items.Add(new LabelRenderItem
             {
                 Owner = EntityRef.Of(label.Id),
-                Bounds = TextBounds(label.Position, label.SignalName, DrawingStyle.NoteHeightMm),
+                Bounds = TextBounds(label.Position, label.SignalName, label.HeightMm, label.Rotation),
                 Position = label.Position,
                 Text = label.SignalName,
+                HeightMm = label.HeightMm,
+                Rotation = label.Rotation,
             });
         }
 
@@ -62,10 +64,26 @@ public static class SceneBuilder
             items.Add(new TextRenderItem
             {
                 Owner = EntityRef.Of(text.Id),
-                Bounds = TextBounds(text.Position, text.Text, text.HeightMm),
+                Bounds = TextBounds(text.Position, text.Text, text.HeightMm, text.Rotation, text.HAlign, text.VAlign),
                 Position = text.Position,
                 Text = text.Text,
                 HeightMm = text.HeightMm,
+                Rotation = text.Rotation,
+                HAlign = text.HAlign,
+                VAlign = text.VAlign,
+                Bold = text.Bold,
+                Italic = text.Italic,
+                Framed = text.Framed,
+            });
+        }
+
+        foreach (var (_, graphic) in sheet.Graphics)
+        {
+            items.Add(new SheetGraphicRenderItem
+            {
+                Owner = EntityRef.Of(graphic.Id),
+                Bounds = PrimitiveBounds(graphic.Primitive),
+                Graphic = graphic,
             });
         }
 
@@ -526,10 +544,28 @@ public static class SceneBuilder
         CirclePrimitive circle => new Rect2(circle.Center.X - circle.Radius, circle.Center.Y - circle.Radius, circle.Center.X + circle.Radius, circle.Center.Y + circle.Radius),
         RectanglePrimitive rect => Rect2.FromCorners(rect.Corner1, rect.Corner2),
         EllipsePrimitive ellipse => new Rect2(ellipse.Center.X - ellipse.RadiusX, ellipse.Center.Y - ellipse.RadiusY, ellipse.Center.X + ellipse.RadiusX, ellipse.Center.Y + ellipse.RadiusY),
-        PathPrimitive => new Rect2(0, 0, 0, 0),
-        TextPrimitive text => TextBounds(text.Position, text.Text, text.HeightMm),
+        PathPrimitive path => PathBounds(path.Data),
+        TextPrimitive text => TextBounds(text.Position, text.Text, text.HeightMm, text.Rotation, text.HAlign, text.VAlign),
         _ => throw new NotSupportedException($"Unknown primitive type: {primitive.GetType()}"),
     };
+
+    private static Rect2 PathBounds(string data)
+    {
+        try
+        {
+            using var p = SKPath.ParseSvgPathData(data);
+            if (p is not null)
+            {
+                var r = p.Bounds;
+                return new Rect2(r.Left, r.Top, r.Right, r.Bottom);
+            }
+        }
+        catch
+        {
+        }
+
+        return new Rect2(0, 0, 0, 0);
+    }
 
     private static Rect2 PointBounds(Point2 point) => new(point.X, point.Y, point.X, point.Y);
 
@@ -544,8 +580,40 @@ public static class SceneBuilder
         return bounds;
     }
 
-    private static Rect2 TextBounds(Point2 position, string text, double heightMm) =>
-        new(position.X, position.Y, position.X + TextWidth(text, heightMm), position.Y + heightMm);
+    internal static Rect2 TextBounds(
+        Point2 position,
+        string text,
+        double heightMm,
+        Rotation rotation = Rotation.R0,
+        HorizontalAlign hAlign = HorizontalAlign.Left,
+        VerticalAlign vAlign = VerticalAlign.Baseline)
+    {
+        var width = TextWidth(text, heightMm);
+        var x0 = hAlign switch
+        {
+            HorizontalAlign.Center => -width / 2,
+            HorizontalAlign.Right => -width,
+            _ => 0,
+        };
+        var y0 = vAlign switch
+        {
+            VerticalAlign.Middle => -heightMm / 2,
+            VerticalAlign.Top => -heightMm,
+            _ => 0,
+        };
+
+        if (rotation == Rotation.R0)
+        {
+            return new Rect2(position.X + x0, position.Y + y0, position.X + x0 + width, position.Y + y0 + heightMm);
+        }
+
+        var c1 = new Point2(x0, y0).Rotate(rotation) + position;
+        var c2 = new Point2(x0 + width, y0).Rotate(rotation) + position;
+        var c3 = new Point2(x0 + width, y0 + heightMm).Rotate(rotation) + position;
+        var c4 = new Point2(x0, y0 + heightMm).Rotate(rotation) + position;
+
+        return PointsBounds([c1, c2, c3, c4]);
+    }
 
     /// <summary>Monospace-ish width estimate; exact glyph metrics are a rendering (Skia) concern, not a layout one.</summary>
     internal static double TextWidth(string text, double heightMm) => Math.Max(1, text.Length) * heightMm * 0.6;

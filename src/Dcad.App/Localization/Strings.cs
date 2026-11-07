@@ -547,6 +547,40 @@ public static class Strings
 
     public static string PropertiesCountArrows => Get(nameof(PropertiesCountArrows));
 
+    public static string PropertiesCountGraphic => Get(nameof(PropertiesCountGraphic));
+
+    public static string PropertiesCountGraphics => Get(nameof(PropertiesCountGraphics));
+
+    public static string PropertiesText => Get(nameof(PropertiesText));
+
+    public static string PropertiesLabel => Get(nameof(PropertiesLabel));
+
+    public static string PropertiesGraphic => Get(nameof(PropertiesGraphic));
+
+    public static string PropertiesHeight => Get(nameof(PropertiesHeight));
+
+    public static string PropertiesAlign => Get(nameof(PropertiesAlign));
+
+    public static string PropertiesBold => Get(nameof(PropertiesBold));
+
+    public static string PropertiesItalic => Get(nameof(PropertiesItalic));
+
+    public static string PropertiesFrame => Get(nameof(PropertiesFrame));
+
+    public static string PropertiesSignal => PropertiesWireSignal;
+
+    public static string PropertiesNet => Get(nameof(PropertiesNet));
+
+    public static string PropertiesShapeKind => Get(nameof(PropertiesShapeKind));
+
+    public static string PropertiesLineWidth => Get(nameof(PropertiesLineWidth));
+
+    public static string PropertiesDash => Get(nameof(PropertiesDash));
+
+    public static string PropertiesStroke => Get(nameof(PropertiesStroke));
+
+    public static string PropertiesFill => Get(nameof(PropertiesFill));
+
     public static string NewProjectTitle => Get(nameof(NewProjectTitle));
 
     public static string NewProjectName => Get(nameof(NewProjectName));

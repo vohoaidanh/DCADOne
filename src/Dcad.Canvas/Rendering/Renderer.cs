@@ -267,6 +267,9 @@ public static class Renderer
             case LineRenderItem or PolylineRenderItem or ArcRenderItem or CircleRenderItem or RectRenderItem or OffSheetMarkerRenderItem:
                 DrawShape(canvas, viewport, item, halo, paints.Path);
                 break;
+            case SheetGraphicRenderItem graphic:
+                DrawPrimitive(canvas, viewport, Placement.Identity, graphic.Graphic.Primitive, options, paints, halo);
+                break;
             default:
                 canvas.DrawRect(BoundsOnScreen(item, viewport), box);
                 break;
@@ -442,10 +445,9 @@ public static class Renderer
 
         using var paints = new BasePaints(options, viewport);
         paints.Text.Color = options.Style.Ghost;
-        DrawTextIfVisible(canvas, viewport, ghostText.Position, ghostText.Text, ghostText.HeightMm, options, paints);
+        DrawTextIfVisible(canvas, viewport, ghostText.Position, ghostText.Text, ghostText.HeightMm, options, paints, rotation: ghostText.Rotation);
 
-        var widthMm = SceneBuilder.TextWidth(ghostText.Text, ghostText.HeightMm);
-        var bounds = new Rect2(ghostText.Position.X, ghostText.Position.Y, ghostText.Position.X + widthMm, ghostText.Position.Y + ghostText.HeightMm);
+        var bounds = SceneBuilder.TextBounds(ghostText.Position, ghostText.Text, ghostText.HeightMm, ghostText.Rotation);
         Point2[] corners = [new(bounds.MinX, bounds.MinY), new(bounds.MaxX, bounds.MinY), new(bounds.MaxX, bounds.MaxY), new(bounds.MinX, bounds.MaxY)];
         using var dash = SKPathEffect.CreateDash([3f, 3f], 0);
         using var boxPaint = new SKPaint { Color = options.Style.Ghost, StrokeWidth = 1f, IsStroke = true, IsAntialias = true, PathEffect = dash };
@@ -543,7 +545,7 @@ public static class Renderer
                 DrawShape(canvas, viewport, item, paints.SymbolStroke, paints.Path);
                 break;
             case TextRenderItem text:
-                DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints);
+                DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints, text.Rotation, text.HAlign, text.VAlign, text.Bold, text.Italic, text.Framed);
                 break;
             case SymbolTextRenderItem symbolText:
                 DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints);
@@ -552,7 +554,10 @@ public static class Renderer
                 DrawTextIfVisible(canvas, viewport, crossReference.Position, crossReference.Text, crossReference.HeightMm, options, paints);
                 break;
             case LabelRenderItem label:
-                DrawTextIfVisible(canvas, viewport, label.Position, label.Text, DrawingStyle.NoteHeightMm, options, paints);
+                DrawTextIfVisible(canvas, viewport, label.Position, label.Text, label.HeightMm, options, paints, rotation: label.Rotation);
+                break;
+            case SheetGraphicRenderItem graphic:
+                DrawSheetGraphic(canvas, viewport, graphic, options, paints);
                 break;
             case SymbolRefRenderItem symbolRef:
                 DrawSymbol(canvas, viewport, symbolRef, options, paints);
@@ -643,10 +648,22 @@ public static class Renderer
                 var center = ToSk(viewport.WorldToScreen(place.ToWorld(ellipse.Center)));
                 canvas.DrawOval(center.X, center.Y, (float)(ellipse.RadiusX * viewport.Zoom), (float)(ellipse.RadiusY * viewport.Zoom), paint);
                 break;
-            case PathPrimitive:
+            case PathPrimitive svgPath:
+                try
+                {
+                    using var p = SKPath.ParseSvgPathData(svgPath.Data);
+                    if (p is not null)
+                    {
+                        canvas.DrawPath(p, paint);
+                    }
+                }
+                catch
+                {
+                }
+
                 break;
             case TextPrimitive text:
-                DrawTextIfVisible(canvas, viewport, place.ToWorld(text.Position), text.Text, text.HeightMm, options, paints);
+                DrawTextIfVisible(canvas, viewport, place.ToWorld(text.Position), text.Text, text.HeightMm, options, paints, text.Rotation, text.HAlign, text.VAlign);
                 break;
             default:
                 throw new NotSupportedException($"Unknown primitive type: {primitive.GetType()}");
@@ -745,7 +762,120 @@ public static class Renderer
         canvas.Restore();
     }
 
-    private static void DrawTextIfVisible(SKCanvas canvas, Viewport viewport, Point2 position, string text, double heightMm, RenderOptions options, BasePaints paints)
+    private static void DrawSheetGraphic(SKCanvas canvas, Viewport viewport, SheetGraphicRenderItem item, RenderOptions options, BasePaints paints)
+    {
+        var prim = item.Graphic.Primitive;
+        var style = prim.Style;
+        SKPaint strokePaint;
+        var disposeStroke = false;
+        if (style?.Stroke is not null || style?.StrokeWidthMm is not null || style?.Dash is not null)
+        {
+            var color = style?.Stroke is { } s ? new SKColor((byte)((s >> 16) & 0xFF), (byte)((s >> 8) & 0xFF), (byte)(s & 0xFF)) : paints.SymbolStroke.Color;
+            var width = style?.StrokeWidthMm ?? options.Style.SymbolWidthMm;
+            strokePaint = StrokePaint(color, width, viewport, options);
+            if (style?.Dash is { } dashStyle)
+            {
+                var zoom = (float)viewport.Zoom;
+                float[] intervals = dashStyle switch
+                {
+                    DashStyle.Dash => [4f * zoom, 2f * zoom],
+                    DashStyle.Dot => [1.5f * zoom, 1.5f * zoom],
+                    DashStyle.DashDot => [4f * zoom, 2f * zoom, 1.5f * zoom, 2f * zoom],
+                    _ => [],
+                };
+                if (intervals.Length > 0)
+                {
+                    strokePaint.PathEffect = SKPathEffect.CreateDash(intervals, 0);
+                }
+            }
+
+            disposeStroke = true;
+        }
+        else
+        {
+            strokePaint = paints.SymbolStroke;
+        }
+
+        try
+        {
+            if (style?.Fill is { } fillRgb)
+            {
+                using var fillPaint = new SKPaint
+                {
+                    Color = new SKColor((byte)((fillRgb >> 16) & 0xFF), (byte)((fillRgb >> 8) & 0xFF), (byte)(fillRgb & 0xFF)),
+                    IsStroke = false,
+                    IsAntialias = true,
+                };
+                DrawPrimitiveFill(canvas, viewport, prim, fillPaint, paints.Path);
+            }
+
+            DrawPrimitive(canvas, viewport, Placement.Identity, prim, options, paints, strokePaint);
+        }
+        finally
+        {
+            if (disposeStroke)
+            {
+                strokePaint.Dispose();
+            }
+        }
+    }
+
+    private static void DrawPrimitiveFill(SKCanvas canvas, Viewport viewport, Primitive primitive, SKPaint fillPaint, SKPath path)
+    {
+        switch (primitive)
+        {
+            case RectanglePrimitive rect:
+                canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(rect.Corner1), viewport.WorldToScreen(rect.Corner2)), fillPaint);
+                break;
+            case CirclePrimitive circle:
+                canvas.DrawCircle(ToSk(viewport.WorldToScreen(circle.Center)), (float)(circle.Radius * viewport.Zoom), fillPaint);
+                break;
+            case EllipsePrimitive ellipse:
+                var center = ToSk(viewport.WorldToScreen(ellipse.Center));
+                canvas.DrawOval(center.X, center.Y, (float)(ellipse.RadiusX * viewport.Zoom), (float)(ellipse.RadiusY * viewport.Zoom), fillPaint);
+                break;
+            case PolylinePrimitive polyline when polyline.Closed && polyline.Points.Count > 2:
+                path.Rewind();
+                path.MoveTo(ToSk(viewport.WorldToScreen(polyline.Points[0])));
+                for (var i = 1; i < polyline.Points.Count; i++)
+                {
+                    path.LineTo(ToSk(viewport.WorldToScreen(polyline.Points[i])));
+                }
+
+                path.Close();
+                canvas.DrawPath(path, fillPaint);
+                break;
+            case PathPrimitive svgPath:
+                try
+                {
+                    using var p = SKPath.ParseSvgPathData(svgPath.Data);
+                    if (p is not null)
+                    {
+                        canvas.DrawPath(p, fillPaint);
+                    }
+                }
+                catch
+                {
+                }
+
+                break;
+        }
+    }
+
+    private static void DrawTextIfVisible(
+        SKCanvas canvas,
+        Viewport viewport,
+        Point2 position,
+        string text,
+        double heightMm,
+        RenderOptions options,
+        BasePaints paints,
+        Rotation rotation = Rotation.R0,
+        HorizontalAlign hAlign = HorizontalAlign.Left,
+        VerticalAlign vAlign = VerticalAlign.Baseline,
+        bool bold = false,
+        bool italic = false,
+        bool framed = false)
     {
         var screenHeight = (float)(heightMm * viewport.Zoom);
         if (screenHeight < options.MinTextPixelHeight || text.Length == 0)
@@ -754,8 +884,50 @@ public static class Renderer
         }
 
         paints.Font.Size = screenHeight;
+        paints.Font.Typeface = DrawingFonts.For(bold, italic);
+
         var p = viewport.WorldToScreen(position);
-        canvas.DrawText(text, (float)p.X, (float)p.Y, paints.Font, paints.Text);
+        var textWidthMm = SceneBuilder.TextWidth(text, heightMm);
+        var screenWidth = (float)(textWidthMm * viewport.Zoom);
+
+        var ox = hAlign switch
+        {
+            HorizontalAlign.Center => -screenWidth / 2f,
+            HorizontalAlign.Right => -screenWidth,
+            _ => 0f,
+        };
+
+        var oy = vAlign switch
+        {
+            VerticalAlign.Top => screenHeight * 0.8f,
+            VerticalAlign.Middle => screenHeight * 0.35f,
+            _ => 0f,
+        };
+
+        canvas.Save();
+        canvas.Translate((float)p.X, (float)p.Y);
+        if (rotation != Rotation.R0)
+        {
+            canvas.RotateDegrees(-(float)((int)rotation * 90));
+        }
+
+        canvas.DrawText(text, ox, oy, paints.Font, paints.Text);
+
+        if (framed)
+        {
+            var pad = Math.Max(2f, screenHeight * 0.15f);
+            var frameRect = new SKRect(ox - pad, oy - screenHeight * 0.85f - pad, ox + screenWidth + pad, oy + screenHeight * 0.2f + pad);
+            using var framePaint = new SKPaint
+            {
+                Color = paints.Text.Color,
+                IsStroke = true,
+                StrokeWidth = paints.SymbolStroke.StrokeWidth,
+                IsAntialias = true,
+            };
+            canvas.DrawRect(frameRect, framePaint);
+        }
+
+        canvas.Restore();
     }
 
     /// <summary>A line of the drawing: its width true to scale, never thinner than the options' minimum (VS-03).</summary>

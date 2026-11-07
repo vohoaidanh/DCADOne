@@ -27,3 +27,4 @@ public sealed record UpdateText(SheetId SheetId, TextNote Note) : DocumentComman
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Texts = sheet.Texts.SetItem(Note.Id, Note) }) });
     }
 }
+

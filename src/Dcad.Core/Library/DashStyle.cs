@@ -12,3 +12,4 @@ public enum DashStyle
     Dot,
     DashDot,
 }
+

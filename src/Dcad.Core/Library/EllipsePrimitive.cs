@@ -6,3 +6,4 @@ namespace Dcad.Core.Library;
 
 /// <summary>An axis-aligned ellipse. Coordinates and radii in millimetres (CORE-B4).</summary>
 public sealed record EllipsePrimitive(Point2 Center, double RadiusX, double RadiusY) : Primitive;
+

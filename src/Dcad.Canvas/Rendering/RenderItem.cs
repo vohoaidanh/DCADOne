@@ -62,6 +62,23 @@ public sealed record TextRenderItem : RenderItem
     public required string Text { get; init; }
 
     public required double HeightMm { get; init; }
+
+    public Rotation Rotation { get; init; } = Rotation.R0;
+
+    public Dcad.Core.Library.HorizontalAlign HAlign { get; init; } = Dcad.Core.Library.HorizontalAlign.Left;
+
+    public Dcad.Core.Library.VerticalAlign VAlign { get; init; } = Dcad.Core.Library.VerticalAlign.Baseline;
+
+    public bool Bold { get; init; }
+
+    public bool Italic { get; init; }
+
+    public bool Framed { get; init; }
+}
+
+public sealed record SheetGraphicRenderItem : RenderItem
+{
+    public required SheetGraphic Graphic { get; init; }
 }
 
 /// <summary>One placed symbol. The renderer draws it via a cached <c>SKPicture</c> keyed by the symbol definition.</summary>
@@ -157,6 +174,10 @@ public sealed record LabelRenderItem : RenderItem
     public required Point2 Position { get; init; }
 
     public required string Text { get; init; }
+
+    public double HeightMm { get; init; } = 2.5;
+
+    public Rotation Rotation { get; init; } = Rotation.R0;
 }
 
 public sealed record OffSheetMarkerRenderItem : RenderItem

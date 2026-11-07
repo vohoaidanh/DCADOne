@@ -16,6 +16,18 @@ namespace Dcad.Canvas.Tools;
 /// </summary>
 public sealed class PlaceLabelTool(string signalName, Func<SignalLabelId> nextId) : ITool
 {
+    public Rotation Rotation { get; private set; } = Rotation.R0;
+
+    public void Rotate(ToolContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Rotation = Rotation.Add(Rotation.R90);
+        if (context.State.GhostText is { } ghost)
+        {
+            context.State.GhostText = ghost with { Rotation = Rotation };
+        }
+    }
+
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -30,6 +42,7 @@ public sealed class PlaceLabelTool(string signalName, Func<SignalLabelId> nextId
             SignalName = signalName,
             Position = hit.PointOnWire,
             AttachedWireId = hit.Wire,
+            Rotation = Rotation,
         }));
         Cancel(context);
     }
@@ -39,7 +52,7 @@ public sealed class PlaceLabelTool(string signalName, Func<SignalLabelId> nextId
         ArgumentNullException.ThrowIfNull(context);
         var hit = WireHitTest.Nearest(context.Scene, worldPoint, context.State.Viewport);
         var position = hit?.PointOnWire ?? worldPoint;
-        context.State.GhostText = new GhostText(signalName, position, DrawingStyle.NoteHeightMm);
+        context.State.GhostText = new GhostText(signalName, position, DrawingStyle.NoteHeightMm, Rotation);
     }
 
     public void PointerUp(ToolContext context, Point2 worldPoint)

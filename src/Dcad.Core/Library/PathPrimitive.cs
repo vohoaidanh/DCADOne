@@ -6,3 +6,4 @@ namespace Dcad.Core.Library;
 
 /// <summary>An arbitrary path in SVG path data syntax with coordinates in millimetres (CORE-B4).</summary>
 public sealed record PathPrimitive(string Data) : Primitive;
+

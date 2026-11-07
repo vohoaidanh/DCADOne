@@ -19,3 +19,4 @@ public sealed record SheetGraphic
 
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }
+

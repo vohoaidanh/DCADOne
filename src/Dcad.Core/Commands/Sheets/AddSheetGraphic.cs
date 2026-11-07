@@ -27,3 +27,4 @@ public sealed record AddSheetGraphic(SheetId SheetId, SheetGraphic Graphic) : Do
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Graphics = sheet.Graphics.Add(Graphic.Id, Graphic) }) });
     }
 }
+

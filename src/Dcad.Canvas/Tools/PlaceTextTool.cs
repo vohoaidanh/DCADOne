@@ -13,11 +13,23 @@ namespace Dcad.Canvas.Tools;
 /// <summary>TEXT: places a free text note at the clicked (snapped) point.</summary>
 public sealed class PlaceTextTool(string text, Func<TextNoteId> nextId) : ITool
 {
+    public Rotation Rotation { get; private set; } = Rotation.R0;
+
+    public void Rotate(ToolContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Rotation = Rotation.Add(Rotation.R90);
+        if (context.State.GhostText is { } ghost)
+        {
+            context.State.GhostText = ghost with { Rotation = Rotation };
+        }
+    }
+
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
         var position = context.State.Snap?.WorldPoint ?? worldPoint;
-        context.Commands.Add(new AddText(context.SheetId, new TextNote { Id = nextId(), Text = text, Position = position }));
+        context.Commands.Add(new AddText(context.SheetId, new TextNote { Id = nextId(), Text = text, Position = position, Rotation = Rotation }));
         Cancel(context);
     }
 
@@ -25,7 +37,7 @@ public sealed class PlaceTextTool(string text, Func<TextNoteId> nextId) : ITool
     {
         ArgumentNullException.ThrowIfNull(context);
         var position = context.State.Snap?.WorldPoint ?? worldPoint;
-        context.State.GhostText = new GhostText(text, position, DrawingStyle.NoteHeightMm);
+        context.State.GhostText = new GhostText(text, position, DrawingStyle.NoteHeightMm, Rotation);
     }
 
     public void PointerUp(ToolContext context, Point2 worldPoint)

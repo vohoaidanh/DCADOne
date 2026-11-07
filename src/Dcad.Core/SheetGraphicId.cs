@@ -24,3 +24,4 @@ public readonly record struct SheetGraphicId(Guid Value) : IComparable<SheetGrap
 
     public override string ToString() => Value.ToString("D");
 }
+

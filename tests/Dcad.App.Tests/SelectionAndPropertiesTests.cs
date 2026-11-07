@@ -366,4 +366,106 @@ public sealed class SelectionAndPropertiesTests
         s.Selection.Clear();
         Assert.True(s.Properties.IsEmpty);
     }
+
+    [Fact]
+    public void TextFields_EditTheTextNote_AndRotateSelectionTurnsIt()
+    {
+        var s = NewSetup();
+        var textId = TextNoteId.New();
+        s.Store.Execute(new AddText(s.Editor1.SheetId, new TextNote
+        {
+            Id = textId,
+            Text = "Original Note",
+            Position = new Point2(30, 40),
+            HeightMm = 2.5,
+        }));
+
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(textId)]);
+        Assert.Equal("Original Note", s.Field(Strings.PropertiesText, Strings.PropertiesText).Value);
+        Assert.Equal("2.5", s.Field(Strings.PropertiesText, Strings.PropertiesHeight).Value);
+        Assert.Equal("0", s.Field(Strings.PropertiesText, Strings.PropertiesSymbolRotation).Value);
+
+        // Edit properties
+        s.Field(Strings.PropertiesText, Strings.PropertiesText).Value = "Updated Note";
+        s.Field(Strings.PropertiesText, Strings.PropertiesHeight).Value = "5.0";
+        s.Field(Strings.PropertiesText, Strings.PropertiesAlign).Value = "Center";
+        s.Field(Strings.PropertiesText, Strings.PropertiesBold).Value = Strings.PropertiesYes;
+        s.Field(Strings.PropertiesText, Strings.PropertiesFrame).Value = Strings.PropertiesYes;
+        s.Field(Strings.PropertiesText, "X").Value = "60";
+
+        var note = s.Store.Current.Sheets[s.Editor1.SheetId].Texts[textId];
+        Assert.Equal("Updated Note", note.Text);
+        Assert.Equal(5.0, note.HeightMm);
+        Assert.Equal(Dcad.Core.Library.HorizontalAlign.Center, note.HAlign);
+        Assert.True(note.Bold);
+        Assert.True(note.Framed);
+        Assert.Equal(60, note.Position.X);
+
+        // Rotate selection turns text counter-clockwise
+        Assert.True(s.Editor1.RotateSelection());
+        Assert.Equal(Rotation.R90, s.Store.Current.Sheets[s.Editor1.SheetId].Texts[textId].Rotation);
+
+        // Undo
+        s.Store.Undo();
+        Assert.Equal(Rotation.R0, s.Store.Current.Sheets[s.Editor1.SheetId].Texts[textId].Rotation);
+    }
+
+    [Fact]
+    public void LabelFields_EditTheSignalLabel_AndRotateSelectionTurnsIt()
+    {
+        var s = NewSetup();
+        var labelId = SignalLabelId.New();
+        s.Store.Execute(new AddLabel(s.Editor1.SheetId, new SignalLabel
+        {
+            Id = labelId,
+            SignalName = "SIG_A",
+            Position = new Point2(50, 50),
+            HeightMm = 2.5,
+            AttachedWireId = s.Wire,
+        }));
+
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(labelId)]);
+        Assert.Equal("SIG_A", s.Field(Strings.PropertiesLabel, Strings.PropertiesSignal).Value);
+        Assert.Equal("1", s.Field(Strings.PropertiesLabel, Strings.PropertiesNet).Value);
+
+        s.Field(Strings.PropertiesLabel, Strings.PropertiesSignal).Value = "SIG_B";
+        s.Field(Strings.PropertiesLabel, Strings.PropertiesHeight).Value = "3.5";
+        s.Field(Strings.PropertiesLabel, "Y").Value = "80";
+
+        var label = s.Store.Current.Sheets[s.Editor1.SheetId].Labels[labelId];
+        Assert.Equal("SIG_B", label.SignalName);
+        Assert.Equal(3.5, label.HeightMm);
+        Assert.Equal(80, label.Position.Y);
+
+        Assert.True(s.Editor1.RotateSelection());
+        Assert.Equal(Rotation.R90, s.Store.Current.Sheets[s.Editor1.SheetId].Labels[labelId].Rotation);
+    }
+
+    [Fact]
+    public void GraphicFields_EditTheSheetGraphicProperties()
+    {
+        var s = NewSetup();
+        var graphicId = SheetGraphicId.New();
+        s.Store.Execute(new AddSheetGraphic(s.Editor1.SheetId, new SheetGraphic
+        {
+            Id = graphicId,
+            Primitive = new Dcad.Core.Library.RectanglePrimitive(new Point2(10, 10), new Point2(30, 30)),
+        }));
+
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(graphicId)]);
+        Assert.Equal("Rectangle", s.Field(Strings.PropertiesGraphic, Strings.PropertiesShapeKind).Value);
+        Assert.Equal("0.25", s.Field(Strings.PropertiesGraphic, Strings.PropertiesLineWidth).Value);
+        Assert.Equal("Solid", s.Field(Strings.PropertiesGraphic, Strings.PropertiesDash).Value);
+
+        s.Field(Strings.PropertiesGraphic, Strings.PropertiesLineWidth).Value = "0.70";
+        s.Field(Strings.PropertiesGraphic, Strings.PropertiesDash).Value = "Dash";
+        s.Field(Strings.PropertiesGraphic, Strings.PropertiesStroke).Value = "#FF0000";
+        s.Field(Strings.PropertiesGraphic, Strings.PropertiesFill).Value = "#0000FF";
+
+        var graphic = s.Store.Current.Sheets[s.Editor1.SheetId].Graphics[graphicId];
+        Assert.Equal(0.70, graphic.Primitive.Style?.StrokeWidthMm);
+        Assert.Equal(Dcad.Core.Library.DashStyle.Dash, graphic.Primitive.Style?.Dash);
+        Assert.Equal(0xFF0000u, graphic.Primitive.Style?.Stroke);
+        Assert.Equal(0x0000FFu, graphic.Primitive.Style?.Fill);
+    }
 }

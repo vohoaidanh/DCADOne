@@ -117,4 +117,40 @@ public sealed class LabelAndTextToolTests
 
         Assert.Equal("coil", Assert.IsType<PlaceSymbol>(Assert.Single(context.Commands)).Symbol.SymbolId);
     }
+
+    [Fact]
+    public void Text_Rotate_RotatesGhostAndPlacedNote()
+    {
+        var context = ContextWithAWire();
+        var tool = new PlaceTextTool("Note", () => new TextNoteId(G(2)));
+
+        tool.PointerMove(context, new Point2(20, 40));
+        Assert.Equal(Rotation.R0, context.State.GhostText!.Rotation);
+
+        tool.Rotate(context);
+        Assert.Equal(Rotation.R90, tool.Rotation);
+        Assert.Equal(Rotation.R90, context.State.GhostText!.Rotation);
+
+        tool.PointerDown(context, new Point2(20, 40));
+        var add = Assert.IsType<AddText>(Assert.Single(context.Commands));
+        Assert.Equal(Rotation.R90, add.Note.Rotation);
+    }
+
+    [Fact]
+    public void Label_Rotate_RotatesGhostAndPlacedLabel()
+    {
+        var context = ContextWithAWire();
+        var tool = new PlaceLabelTool("HEADLAMP", () => new SignalLabelId(G(1)));
+
+        tool.PointerMove(context, new Point2(50, 6));
+        Assert.Equal(Rotation.R0, context.State.GhostText!.Rotation);
+
+        tool.Rotate(context);
+        Assert.Equal(Rotation.R90, tool.Rotation);
+        Assert.Equal(Rotation.R90, context.State.GhostText!.Rotation);
+
+        tool.PointerDown(context, new Point2(50, 6));
+        var add = Assert.IsType<AddLabel>(Assert.Single(context.Commands));
+        Assert.Equal(Rotation.R90, add.Label.Rotation);
+    }
 }

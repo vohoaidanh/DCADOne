@@ -19,3 +19,4 @@ public sealed record PrimitiveStyle
     /// <summary>Dash style of the outline.</summary>
     public DashStyle? Dash { get; init; }
 }
+

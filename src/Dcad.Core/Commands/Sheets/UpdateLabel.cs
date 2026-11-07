@@ -27,3 +27,4 @@ public sealed record UpdateLabel(SheetId SheetId, SignalLabel Label) : DocumentC
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Labels = sheet.Labels.SetItem(Label.Id, Label) }) });
     }
 }
+

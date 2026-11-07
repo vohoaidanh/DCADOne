@@ -347,7 +347,28 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private PlaceSymbolTool? ToolInHand => (_beforeZoomWindow?.Tool ?? _activeTool) as PlaceSymbolTool;
 
     /// <summary>The place tool's own keys: Space or R turn, M mirrors, Tab changes the role (SY-17); false = not for it.</summary>
-    public bool PlacementRotate() => OnPlaceTool(t => t.Rotate(NewContext()));
+    public bool PlacementRotate()
+    {
+        if (_activeTool is PlaceSymbolTool symbolTool)
+        {
+            symbolTool.Rotate(NewContext());
+            return true;
+        }
+
+        if (_activeTool is PlaceTextTool textTool)
+        {
+            textTool.Rotate(NewContext());
+            return true;
+        }
+
+        if (_activeTool is PlaceLabelTool labelTool)
+        {
+            labelTool.Rotate(NewContext());
+            return true;
+        }
+
+        return false;
+    }
 
     public bool PlacementMirror() => OnPlaceTool(t => t.Mirror(NewContext()));
 
@@ -663,21 +684,49 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return false;
         }
 
+        var commands = new List<IDocumentCommand>();
+
         // A locked symbol (SE-16) is not turned.
         var symbols = SelectedSymbols.Where(id => !SymbolLock.IsLocked(sheet.Symbols[id])).ToList();
-        if (symbols.Count == 0)
+        var goingAuto = 0;
+        if (symbols.Count > 0)
+        {
+            goingAuto = TurnSymbols.WiresGoingAuto(sheet, symbols);
+            commands.Add(new TurnSymbols(SheetId, ValueList.From(symbols), TurnCentre(sheet, symbols), by, mirror));
+        }
+
+        var texts = SelectedTexts;
+        foreach (var textId in texts)
+        {
+            if (sheet.Texts.TryGetValue(textId, out var text))
+            {
+                var newRot = mirror ? (Rotation)((4 - (int)text.Rotation) % 4) : text.Rotation.Add(by);
+                commands.Add(new UpdateText(SheetId, text with { Rotation = newRot }));
+            }
+        }
+
+        var labels = SelectedLabels;
+        foreach (var labelId in labels)
+        {
+            if (sheet.Labels.TryGetValue(labelId, out var label))
+            {
+                var newRot = mirror ? (Rotation)((4 - (int)label.Rotation) % 4) : label.Rotation.Add(by);
+                commands.Add(new UpdateLabel(SheetId, label with { Rotation = newRot }));
+            }
+        }
+
+        if (commands.Count == 0)
         {
             return false;
         }
 
-        var goingAuto = TurnSymbols.WiresGoingAuto(sheet, symbols);
-        if (!Execute(new TurnSymbols(SheetId, ValueList.From(symbols), TurnCentre(sheet, symbols), by, mirror)))
+        var ok = commands.Count == 1 ? Execute(commands[0]) : Execute(new Transaction(mirror ? "Mirror" : "Rotate", commands));
+        if (ok && goingAuto > 0)
         {
-            return false;
+            ReportWentAuto(goingAuto);
         }
 
-        ReportWentAuto(goingAuto);
-        return true;
+        return ok;
     }
 
     /// <summary>The point a group turns about: one symbol's insertion point; several, the centre of their bounding box on the 2.5 mm
@@ -714,6 +763,36 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             EnsureScene();
             return State.Selected.Where(o => o.Kind == EntityKind.Wire).Select(o => new WireId(o.Id)).ToList();
+        }
+    }
+
+    /// <summary>The selected texts.</summary>
+    public IReadOnlyList<TextNoteId> SelectedTexts
+    {
+        get
+        {
+            EnsureScene();
+            return State.Selected.Where(o => o.Kind == EntityKind.Text).Select(o => new TextNoteId(o.Id)).ToList();
+        }
+    }
+
+    /// <summary>The selected signal labels.</summary>
+    public IReadOnlyList<SignalLabelId> SelectedLabels
+    {
+        get
+        {
+            EnsureScene();
+            return State.Selected.Where(o => o.Kind == EntityKind.Label).Select(o => new SignalLabelId(o.Id)).ToList();
+        }
+    }
+
+    /// <summary>The selected sheet graphics.</summary>
+    public IReadOnlyList<SheetGraphicId> SelectedGraphics
+    {
+        get
+        {
+            EnsureScene();
+            return State.Selected.Where(o => o.Kind == EntityKind.SheetGraphic).Select(o => new SheetGraphicId(o.Id)).ToList();
         }
     }
 
@@ -1209,12 +1288,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>What only a page draws, published by reference: it has no typed set in the shared selection.</summary>
-    private static bool IsPageItem(EntityRef item) => item.Kind is EntityKind.Label or EntityKind.Text or EntityKind.WireGraphic;
+    private static bool IsPageItem(EntityRef item) => item.Kind is EntityKind.Label or EntityKind.Text or EntityKind.WireGraphic or EntityKind.SheetGraphic;
 
     private static bool IsOn(Sheet sheet, EntityRef item) => item.Kind switch
     {
         EntityKind.Label => sheet.Labels.ContainsKey(new SignalLabelId(item.Id)),
         EntityKind.Text => sheet.Texts.ContainsKey(new TextNoteId(item.Id)),
+        EntityKind.SheetGraphic => sheet.Graphics.ContainsKey(new SheetGraphicId(item.Id)),
         _ => sheet.WireGraphics.ContainsKey(new WireGraphicId(item.Id)),
     };
 

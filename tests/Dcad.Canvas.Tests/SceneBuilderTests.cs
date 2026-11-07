@@ -307,4 +307,75 @@ public sealed class SceneBuilderTests
             Assert.Equal(full.Items, incrementalItems);
         }
     }
+
+    [Fact]
+    public void Build_SheetWithGraphicsAndStyledTexts_ProducesRenderItems()
+    {
+        var textId = TextNoteId.New();
+        var labelId = SignalLabelId.New();
+        var graphicId = SheetGraphicId.New();
+        var doc = Empty()
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddText(S(1), new TextNote
+            {
+                Id = textId,
+                Text = "High Voltage",
+                Position = new Point2(100, 100),
+                HeightMm = 5.0,
+                Rotation = Rotation.R90,
+                HAlign = Dcad.Core.Library.HorizontalAlign.Center,
+                VAlign = Dcad.Core.Library.VerticalAlign.Middle,
+                Bold = true,
+                Italic = true,
+                Framed = true,
+            }))
+            .Run(new AddLabel(S(1), new SignalLabel
+            {
+                Id = labelId,
+                SignalName = "CAN_H",
+                Position = new Point2(50, 50),
+                HeightMm = 3.5,
+                Rotation = Rotation.R180,
+            }))
+            .Run(new AddSheetGraphic(S(1), new SheetGraphic
+            {
+                Id = graphicId,
+                Primitive = new Dcad.Core.Library.RectanglePrimitive(new Point2(10, 10), new Point2(40, 30))
+                {
+                    Style = new Dcad.Core.Library.PrimitiveStyle
+                    {
+                        Stroke = 0xFF0000,
+                        StrokeWidthMm = 0.5,
+                        Fill = 0x00FF00,
+                        Dash = Dcad.Core.Library.DashStyle.Dash,
+                    },
+                },
+            }));
+
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
+
+        var textItem = Assert.Single(scene.Items.OfType<TextRenderItem>());
+        Assert.Equal("High Voltage", textItem.Text);
+        Assert.Equal(Rotation.R90, textItem.Rotation);
+        Assert.True(textItem.Bold);
+        Assert.True(textItem.Italic);
+        Assert.True(textItem.Framed);
+        Assert.True(textItem.Bounds.Width > 0 && textItem.Bounds.Height > 0);
+
+        var labelItem = Assert.Single(scene.Items.OfType<LabelRenderItem>());
+        Assert.Equal("CAN_H", labelItem.Text);
+        Assert.Equal(Rotation.R180, labelItem.Rotation);
+        Assert.Equal(3.5, labelItem.HeightMm);
+
+        var graphicItem = Assert.Single(scene.Items.OfType<SheetGraphicRenderItem>());
+        Assert.Equal(EntityRef.Of(graphicId), graphicItem.Owner);
+        Assert.Equal(new Rect2(10, 10, 40, 30), graphicItem.Bounds);
+        Assert.Equal(0xFF0000u, graphicItem.Graphic.Primitive.Style?.Stroke);
+
+        // Verify Renderer executes cleanly for base and overlay highlight
+        using var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(800, 600));
+        var viewport = new Viewport(new Point2(50, 50), 2.0, 800, 600);
+        Renderer.DrawBase(surface.Canvas, viewport, scene);
+        Renderer.DrawOverlay(surface.Canvas, viewport, scene, new HashSet<EntityRef> { EntityRef.Of(textId), EntityRef.Of(graphicId) });
+    }
 }

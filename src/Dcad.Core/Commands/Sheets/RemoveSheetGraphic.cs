@@ -27,3 +27,4 @@ public sealed record RemoveSheetGraphic(SheetId SheetId, SheetGraphicId GraphicI
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Graphics = sheet.Graphics.Remove(GraphicId) }) });
     }
 }
+
