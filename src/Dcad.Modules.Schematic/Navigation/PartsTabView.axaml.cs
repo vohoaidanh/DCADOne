@@ -17,7 +17,15 @@ public sealed partial class PartsTabView : UserControl
     public PartsTabView()
     {
         InitializeComponent();
-        PartList.DoubleTapped += (_, e) => Parts?.NewDevice(PlacementDrag.RowAt<PartItem>(e));
+        PartList.DoubleTapped += (_, e) => Parts?.PlacePartCommand.Execute(PlacementDrag.RowAt<PartItem>(e));
+        PartList.KeyDown += (_, e) =>
+        {
+            if (e.Key is Avalonia.Input.Key.Enter && Parts?.SelectedPart is { } part)
+            {
+                Parts.PlacePartCommand.Execute(part);
+                e.Handled = true;
+            }
+        };
         PlacementDrag.Attach<PartItem>(PartList, p => PlacementDrag.TextOf(p.Id), m => Parts?.ReportProblem(m));
     }
 

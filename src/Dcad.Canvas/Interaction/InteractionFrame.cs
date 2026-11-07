@@ -15,7 +15,7 @@ namespace Dcad.Canvas.Interaction;
 /// never read the live state: it reads this. <see cref="Selected"/> keeps its identity while the selection does not
 /// change, which lets a cached layer compare it by reference.
 /// </summary>
-public sealed record InteractionFrame(IReadOnlySet<EntityRef> Selected, SnapResult? Snap, IReadOnlyList<Point2>? ToolPreview, bool ToolPreviewIsBox = false, EntityRef? Hover = null, Point2? HoverPin = null, bool EmphasizeFreePins = false, GhostSymbol? Ghost = null, MoveGhost? Moving = null)
+public sealed record InteractionFrame(IReadOnlySet<EntityRef> Selected, SnapResult? Snap, IReadOnlyList<Point2>? ToolPreview, bool ToolPreviewIsBox = false, EntityRef? Hover = null, Point2? HoverPin = null, bool EmphasizeFreePins = false, GhostSymbol? Ghost = null, MoveGhost? Moving = null, GhostText? GhostText = null)
 {
     public static InteractionFrame Empty { get; } = new(FrozenSet<EntityRef>.Empty, null, null);
 }

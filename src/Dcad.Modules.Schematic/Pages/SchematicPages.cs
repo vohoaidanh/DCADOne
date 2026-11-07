@@ -262,6 +262,18 @@ public sealed class SchematicPages
         page.UsePlaceDevice(deviceId);
     }
 
+    /// <summary>Placing a part from the Parts tab arms PLACEDEVICE on the active page (the next click places it).</summary>
+    public void PlacePart(PartId partId)
+    {
+        if (Active is not { } page)
+        {
+            _host.Report("PLACEDEVICE: open a sheet first.", MessageSeverity.Warning);
+            return;
+        }
+
+        page.UsePlacePart(partId);
+    }
+
     /// <summary>
     /// Shows the shared selection on a page (M5-T10, "click to zoom to entity"): the page the selection names if it
     /// draws any of it, else the active page if it does, else the lowest-numbered page that does, opened and zoomed to

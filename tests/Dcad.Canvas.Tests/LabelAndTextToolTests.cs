@@ -94,11 +94,18 @@ public sealed class LabelAndTextToolTests
         var context = ContextWithAWire();
         context.State.Snap = new SnapResult(new Point2(20, 40), SnapKind.Grid, null);
 
-        new PlaceTextTool("Note", () => new TextNoteId(G(2))).PointerDown(context, new Point2(20.4, 39.8));
+        var tool = new PlaceTextTool("Note", () => new TextNoteId(G(2)));
+        tool.PointerMove(context, new Point2(20.4, 39.8));
+        Assert.NotNull(context.State.GhostText);
+        Assert.Equal("Note", context.State.GhostText.Text);
+        Assert.Equal(new Point2(20, 40), context.State.GhostText.Position);
+
+        tool.PointerDown(context, new Point2(20.4, 39.8));
 
         var add = Assert.IsType<AddText>(Assert.Single(context.Commands));
         Assert.Equal("Note", add.Note.Text);
         Assert.Equal(new Point2(20, 40), add.Note.Position);
+        Assert.Null(context.State.GhostText);
     }
 
     [Fact]

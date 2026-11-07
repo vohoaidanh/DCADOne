@@ -312,6 +312,11 @@ public static class Renderer
             DrawMoving(canvas, viewport, moving, options ?? RenderOptions.Default);
         }
 
+        if (frame.GhostText is { } ghostText)
+        {
+            DrawGhostText(canvas, viewport, ghostText, options ?? RenderOptions.Default);
+        }
+
         if (frame.ToolPreview is { Count: > 0 } preview)
         {
             if (frame.ToolPreviewIsBox && preview.Count == 2)
@@ -426,6 +431,26 @@ public static class Renderer
             Point2[] corners = [new(box.MinX, box.MinY), new(box.MaxX, box.MinY), new(box.MaxX, box.MaxY), new(box.MinX, box.MaxY)];
             DrawPolyline(canvas, viewport, Placement.Identity, corners, closed: true, line, path);
         }
+    }
+
+    private static void DrawGhostText(SKCanvas canvas, Viewport viewport, GhostText ghostText, RenderOptions options)
+    {
+        if (string.IsNullOrEmpty(ghostText.Text))
+        {
+            return;
+        }
+
+        using var paints = new BasePaints(options, viewport);
+        paints.Text.Color = options.Style.Ghost;
+        DrawTextIfVisible(canvas, viewport, ghostText.Position, ghostText.Text, ghostText.HeightMm, options, paints);
+
+        var widthMm = SceneBuilder.TextWidth(ghostText.Text, ghostText.HeightMm);
+        var bounds = new Rect2(ghostText.Position.X, ghostText.Position.Y, ghostText.Position.X + widthMm, ghostText.Position.Y + ghostText.HeightMm);
+        Point2[] corners = [new(bounds.MinX, bounds.MinY), new(bounds.MaxX, bounds.MinY), new(bounds.MaxX, bounds.MaxY), new(bounds.MinX, bounds.MaxY)];
+        using var dash = SKPathEffect.CreateDash([3f, 3f], 0);
+        using var boxPaint = new SKPaint { Color = options.Style.Ghost, StrokeWidth = 1f, IsStroke = true, IsAntialias = true, PathEffect = dash };
+        using var path = new SKPath();
+        DrawPolyline(canvas, viewport, Placement.Identity, corners, closed: true, boxPaint, path);
     }
 
     private static float FreePinRadius(Viewport viewport, RenderOptions options) =>

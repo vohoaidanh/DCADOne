@@ -12,3 +12,6 @@ public sealed record GhostSymbol(SymbolDef Symbol, Point2 Position, Rotation Rot
 
 /// <summary>A move before it is released (SE-03): where the symbols would land, the wires as they would run, and an outline of anything else.</summary>
 public sealed record MoveGhost(IReadOnlyList<GhostSymbol> Symbols, IReadOnlyList<IReadOnlyList<Point2>> Wires, IReadOnlyList<Rect2> Boxes);
+
+/// <summary>What a text or label tool holds under the pointer as preview.</summary>
+public sealed record GhostText(string Text, Point2 Position, double HeightMm);

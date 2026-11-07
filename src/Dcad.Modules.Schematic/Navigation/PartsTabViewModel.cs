@@ -9,6 +9,7 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Navigation;
@@ -27,6 +28,7 @@ public sealed record PartCategoryChoice(PartCategory? Value, string Label)
 public sealed partial class PartsTabViewModel : ObservableObject
 {
     private readonly IUiHost _host;
+    private readonly Action<PartId> _placePart;
     private readonly List<PartItem> _all = [];
     private DocumentStore? _attachedStore;
 
@@ -42,10 +44,11 @@ public sealed partial class PartsTabViewModel : ObservableObject
     [ObservableProperty]
     private PartItem? _selectedPart;
 
-    public PartsTabViewModel(IUiHost host)
+    public PartsTabViewModel(IUiHost host, Action<PartId>? placePart = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
+        _placePart = placePart ?? new Action<PartId>(id => SchematicPages.For(host).PlacePart(id));
         host.StoreChanged += (_, _) => Attach(host.Store);
         host.Selection.Changed += (_, _) =>
         {
@@ -64,11 +67,23 @@ public sealed partial class PartsTabViewModel : ObservableObject
     /// <summary>Something the tab's view could not do, for the messages panel.</summary>
     public void ReportProblem(string message) => _host.Report(message, MessageSeverity.Warning);
 
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    public void PlacePart(PartItem? part)
+    {
+        var target = part ?? SelectedPart;
+        if (target is not null)
+        {
+            _placePart(target.Id);
+        }
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
     public void NewDevice(PartItem? part)
     {
-        if (part is not null)
+        var target = part ?? SelectedPart;
+        if (target is not null)
         {
-            _host.NewDevice(part.Id);
+            _host.NewDevice(target.Id);
         }
     }
 

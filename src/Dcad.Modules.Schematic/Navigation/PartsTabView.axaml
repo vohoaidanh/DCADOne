@@ -5,10 +5,20 @@
              x:Class="Dcad.Modules.Schematic.Navigation.PartsTabView"
              x:DataType="nav:PartsTabViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="4" RowSpacing="4">
-    <TextBox Grid.Row="0" x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:SchematicStrings.PartsSearch}" />
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+      <TextBox Grid.Column="0" x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:SchematicStrings.PartsSearch}" />
+      <Button Grid.Column="1" Content="Place" Command="{Binding PlacePartCommand}" CommandParameter="{Binding SelectedPart}"
+              ToolTip.Tip="Pick into hand to place on drawing (Space/R to rotate, Tab to cycle role)" />
+    </Grid>
     <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
     <CheckBox Grid.Row="2" IsChecked="{Binding CompatibleOnly}" Content="{x:Static loc:SchematicStrings.PartsCompatibleOnly}" />
     <ListBox Grid.Row="3" Background="Transparent" x:Name="PartList" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}">
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Place Symbol" Command="{Binding PlacePartCommand}" CommandParameter="{Binding SelectedPart}" />
+          <MenuItem Header="New Device..." Command="{Binding NewDeviceCommand}" CommandParameter="{Binding SelectedPart}" />
+        </ContextMenu>
+      </ListBox.ContextMenu>
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="nav:PartItem">
           <StackPanel>

@@ -112,6 +112,22 @@ public sealed class InteractionState
         }
     }
 
+    private GhostText? _ghostText;
+
+    /// <summary>What the text or label placement tool holds under the pointer.</summary>
+    public GhostText? GhostText
+    {
+        get => _ghostText;
+        set
+        {
+            if (_ghostText != value)
+            {
+                _ghostText = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
     private SnapResult? _snap;
 
     public SnapResult? Snap
@@ -184,6 +200,6 @@ public sealed class InteractionState
             _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
         }
 
-        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins, Ghost, Moving);
+        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins, Ghost, Moving, GhostText);
     }
 }

@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     private BackstageViewModel? _backstage;
     private RibbonViewModel? _ribbon;
     private HelpSheetViewModel? _help;
+    private CommandLineViewModel? _commandLine;
     private MainWindowViewModel? _shell;
     private WindowState _beforeFullScreen = WindowState.Normal;
     private bool _altAlone;
@@ -255,6 +256,17 @@ public sealed partial class MainWindow : Window
             _help.PropertyChanged += OnHelpChanged;
         }
 
+        if (_commandLine is not null)
+        {
+            _commandLine.PropertyChanged -= OnCommandLinePropertyChanged;
+        }
+
+        _commandLine = ViewModel?.CommandLine;
+        if (_commandLine is not null)
+        {
+            _commandLine.PropertyChanged += OnCommandLinePropertyChanged;
+        }
+
         if (_shell is not null)
         {
             _shell.PropertyChanged -= OnShellChanged;
@@ -266,6 +278,25 @@ public sealed partial class MainWindow : Window
             _shell.PropertyChanged += OnShellChanged;
             ApplyPlacement(_shell);
             ApplyNavigationShare(_shell.NavigationShare);
+        }
+    }
+
+    private void OnCommandLinePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(CommandLineViewModel.ActivePrompt))
+        {
+            if (ViewModel is { } vm && vm.CommandLine.ActivePrompt is not null && vm.CommandLine.ActiveChoiceKeys is null && !vm.CommandInput.IsOpen)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (ViewModel is { } currentVm && currentVm.CommandLine.ActivePrompt is not null && currentVm.CommandLine.ActiveChoiceKeys is null && !currentVm.CommandInput.IsOpen)
+                    {
+                        currentVm.CommandInput.Open(string.Empty);
+                        CommandBoxInput.Focus();
+                        CommandBoxInput.CaretIndex = 0;
+                    }
+                });
+            }
         }
     }
 
@@ -386,6 +417,23 @@ public sealed partial class MainWindow : Window
     /// <summary>The canvas that has the keyboard focus, or null (a text box, grid or dialog has it).</summary>
     private CadCanvasControl? FocusedCanvas() => FocusManager?.GetFocusedElement() as CadCanvasControl;
 
+    private bool IsTypingInTextBox() => FocusManager?.GetFocusedElement() is TextBox tb && tb != CommandBoxInput;
+
+    private CadCanvasControl? ActiveCanvas()
+    {
+        if (FocusManager?.GetFocusedElement() is CadCanvasControl focused)
+        {
+            return focused;
+        }
+
+        if (_lastCanvas is { } last && TopLevel.GetTopLevel(last) is not null && last.IsVisible)
+        {
+            return last;
+        }
+
+        return DocumentArea.FindDescendantOfType<CadCanvasControl>();
+    }
+
     private void OnWindowTextInput(object? sender, TextInputEventArgs e)
     {
         if (_swallowTextInput)
@@ -395,7 +443,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (ViewModel is not { } vm || vm.CommandInput.IsOpen || FocusedCanvas() is null || string.IsNullOrEmpty(e.Text))
+        if (ViewModel is not { } vm || vm.CommandInput.IsOpen || IsTypingInTextBox() || ActiveCanvas() is null || string.IsNullOrEmpty(e.Text))
         {
             return;
         }
@@ -572,7 +620,41 @@ public sealed partial class MainWindow : Window
             }
         }
 
-        if (ViewModel is not { } vm || e.KeyModifiers != KeyModifiers.None || FocusedCanvas() is not { } canvas)
+        if (ViewModel is not { } vm || e.KeyModifiers != KeyModifiers.None)
+        {
+            return;
+        }
+
+        var canvas = ActiveCanvas();
+        var typingInTextBox = IsTypingInTextBox();
+
+        if (e.Key is Key.Escape)
+        {
+            if (vm.CommandInput.IsOpen)
+            {
+                vm.CommandInput.Escape();
+                FocusCanvas();
+                e.Handled = true;
+                return;
+            }
+
+            if (vm.CommandLine.ActiveCommandName is not null)
+            {
+                vm.CommandInput.Escape();
+                FocusCanvas();
+                e.Handled = true;
+                return;
+            }
+
+            if (canvas is not null)
+            {
+                vm.CommandInput.Escape(); // not handled: the canvas cancels its tool too
+                FocusCanvas();
+                return;
+            }
+        }
+
+        if (typingInTextBox || canvas is null)
         {
             return;
         }
