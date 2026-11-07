@@ -117,6 +117,7 @@ public sealed partial class SheetView : UserControl
     private (EntityRef? Hover, PinHit? Pin)? _tooltipTarget;
     private Point2? _pointer;
     private SheetEditorViewModel? _followed;
+    private bool _attached;
 
     private SheetEditorViewModel? Editor => DataContext as SheetEditorViewModel;
 
@@ -204,6 +205,22 @@ public sealed partial class SheetView : UserControl
         return Canvas.Viewport.ScreenToWorld(new Point2(at.X, at.Y));
     }
 
+    // The page's editor belongs to the module and outlives this view (a closed tab's editor stays for the project), so a
+    // view listens to it only while it is on screen: a closed tab must not stay alive through its editor's events.
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _attached = true;
+        FollowEditor();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _attached = false;
+        FollowEditor();
+    }
+
     private void FollowEditor()
     {
         if (_followed is { } previous)
@@ -212,7 +229,7 @@ public sealed partial class SheetView : UserControl
             previous.PlacementKeysClaimed -= OnPlacementKeysClaimed;
         }
 
-        _followed = Editor;
+        _followed = _attached ? Editor : null;
         if (_followed is { } editor)
         {
             editor.PropertyChanged += OnEditorChanged;

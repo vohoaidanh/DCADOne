@@ -11,6 +11,8 @@ namespace Dcad.App.Views;
 /// <summary>The History tab's content (SH-29); all behaviour is in <see cref="ViewModels.HistoryViewModel"/>.</summary>
 public sealed partial class HistoryPaneView : UserControl
 {
+    private HistoryViewModel? _followed;
+
     public HistoryPaneView()
     {
         InitializeComponent();
@@ -20,10 +22,19 @@ public sealed partial class HistoryPaneView : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (DataContext is HistoryViewModel viewModel)
+        if (_followed is { } previous)
         {
-            // Posted: the tab may only be about to appear, and an invisible list cannot scroll.
-            viewModel.Refreshed += (_, _) => Dispatcher.UIThread.Post(() => Rows.ScrollIntoView(viewModel.CurrentIndex), DispatcherPriority.Loaded);
+            previous.Refreshed -= OnRefreshed; // a new context must not leave the old one holding this view
+        }
+
+        _followed = DataContext as HistoryViewModel;
+        if (_followed is { } viewModel)
+        {
+            viewModel.Refreshed += OnRefreshed;
         }
     }
+
+    // Posted: the tab may only be about to appear, and an invisible list cannot scroll.
+    private void OnRefreshed(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(() => Rows.ScrollIntoView((_followed ?? (HistoryViewModel?)sender)?.CurrentIndex ?? 0), DispatcherPriority.Loaded);
 }
