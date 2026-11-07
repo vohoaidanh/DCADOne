@@ -27,9 +27,11 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-HOME-03"] = "COPY",
         ["SR-HOME-04"] = "DUPLICATE",
         ["SR-HOME-05"] = "SELECT",
+        ["SR-HOME-07"] = "SELECTSAME",
         ["SR-HOME-09"] = "MOVE",
         ["SR-HOME-10"] = "ROTATE",
         ["SR-HOME-11"] = "MIRROR",
+        ["SR-HOME-12"] = "ALIGN",
         ["SR-HOME-13"] = "DELETE",
         ["SR-HOME-14"] = "PROPERTIES",
 

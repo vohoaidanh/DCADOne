@@ -596,10 +596,75 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return true;
     }
 
-    private bool TurnSelection(Rotation by, bool mirror)
+    /// <summary>ALIGN / DISTRIBUTE (SE-13): the selected symbols line up by their insertion points, in one step.</summary>
+    public bool AlignSelection(SymbolAlignment how)
+    {
+        var symbols = SelectedSymbols;
+        if (symbols.Count == 0 || Sheet is not { } before)
+        {
+            return false;
+        }
+
+        if (!Execute(new AlignSymbols(SheetId, ValueList.From(symbols), how)))
+        {
+            return false;
+        }
+
+        var after = _store.Current.Sheets[SheetId];
+        ReportWentAuto(AlignSymbols.WiresGoingAuto(before, symbols.Where(id => before.Symbols[id].Position != after.Symbols[id].Position)));
+        return true;
+    }
+
+    /// <summary>SELECTDEVICE (SE-14): every symbol on this page of the devices of the selected symbols. False when no symbol is selected.</summary>
+    public bool SelectSameDevice() => SelectSymbolsLike(byPart: false);
+
+    /// <summary>SELECTSAME (SE-14): every symbol on this page whose device has the part of a selected symbol's device.</summary>
+    public bool SelectSamePart() => SelectSymbolsLike(byPart: true);
+
+    private bool SelectSymbolsLike(bool byPart)
+    {
+        var chosen = SelectedSymbols;
+        if (chosen.Count == 0 || Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var document = _store.Current;
+        object? KeyOf(SymbolInstance symbol) =>
+            byPart ? (document.Devices.TryGetValue(symbol.DeviceId, out var device) ? device.PartId : null) : symbol.DeviceId;
+        var keys = chosen.Select(id => KeyOf(sheet.Symbols[id])).OfType<object>().ToHashSet();
+        State.ReplaceSelection(sheet.Symbols.Values.Where(s => KeyOf(s) is { } key && keys.Contains(key)).Select(s => EntityRef.Of(s.Id)));
+        return true;
+    }
+
+    /// <summary>LOCK / UNLOCK (SE-16): the selected symbols cannot be moved, turned or aligned, nor taken by a window selection, one step.</summary>
+    public bool LockSelection(bool locked)
     {
         var symbols = SelectedSymbols;
         if (symbols.Count == 0 || Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var commands = symbols.Where(id => SymbolLock.IsLocked(sheet.Symbols[id]) != locked)
+            .Select(id => (IDocumentCommand)new SetExtensionData(EntityRef.Of(id), SymbolLock.Key, locked ? "1" : null)).ToList();
+        return commands.Count == 0 || Execute(new Transaction(locked ? "Lock position" : "Unlock position", commands));
+    }
+
+    /// <summary>Whether every selected symbol is locked (the context menu offers Unlock then, else Lock); false with none selected.</summary>
+    public bool SelectionIsLocked =>
+        Sheet is { } sheet && SelectedSymbols is { Count: > 0 } symbols && symbols.All(id => SymbolLock.IsLocked(sheet.Symbols[id]));
+
+    private bool TurnSelection(Rotation by, bool mirror)
+    {
+        if (Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        // A locked symbol (SE-16) is not turned.
+        var symbols = SelectedSymbols.Where(id => !SymbolLock.IsLocked(sheet.Symbols[id])).ToList();
+        if (symbols.Count == 0)
         {
             return false;
         }
@@ -616,7 +681,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>The point a group turns about: one symbol's insertion point; several, the centre of their bounding box on the 2.5 mm
     /// grid (so every pin stays on it).</summary>
-    private Point2 TurnCentre(Sheet sheet, IReadOnlyList<SymbolInstanceId> symbols)
+    private Point2 TurnCentre(Sheet sheet, List<SymbolInstanceId> symbols)
     {
         if (symbols.Count == 1)
         {

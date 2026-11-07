@@ -173,14 +173,14 @@ public static class PageCommands
             {
                 if (!p.RotateSelection())
                 {
-                    host.Report("ROTATE: select symbols first.", MessageSeverity.Warning);
+                    host.Report(p.SelectionIsLocked ? "ROTATE: the selected symbols are locked." : "ROTATE: select symbols first.", MessageSeverity.Warning);
                 }
             }) with { Hotkey = "R" },
             OnPage("MIRROR", ["MI"], (host, p) =>
             {
                 if (!p.MirrorSelection())
                 {
-                    host.Report("MIRROR: select symbols first.", MessageSeverity.Warning);
+                    host.Report(p.SelectionIsLocked ? "MIRROR: the selected symbols are locked." : "MIRROR: select symbols first.", MessageSeverity.Warning);
                 }
             }) with { Hotkey = "M" },
             OnPage("PLACEAGAIN", [], (host, p) =>
@@ -231,6 +231,45 @@ public static class PageCommands
                     host.Report("DELETEDEVICE: nothing selected.", MessageSeverity.Warning);
                 }
             }),
+            OnPage("SELECTDEVICE", [], (host, p) => SelectLike(host, "SELECTDEVICE", p.SelectSameDevice())),
+            OnPage("SELECTSAME", [], (host, p) => SelectLike(host, "SELECTSAME", p.SelectSamePart())),
+            OnPage("LOCK", [], (host, p) => LockSelection(host, p, locked: true)),
+            OnPage("UNLOCK", [], (host, p) => LockSelection(host, p, locked: false)),
+            // SE-13: one key picks how the selected symbols line up.
+            OnPage("ALIGN", ["AL"], (host, p) =>
+            {
+                if (p.SelectedSymbols.Count < 2)
+                {
+                    host.Report("ALIGN: select two or more symbols first.", MessageSeverity.Warning);
+                    return;
+                }
+
+                host.Ask("ALIGN", SchematicStrings.AlignPrompt, "LCRTMBHV", answer =>
+                {
+                SymbolAlignment? how = answer.Trim().ToUpperInvariant() switch
+                {
+                    "L" => SymbolAlignment.Left,
+                    "C" => SymbolAlignment.Centre,
+                    "R" => SymbolAlignment.Right,
+                    "T" => SymbolAlignment.Top,
+                    "M" => SymbolAlignment.Middle,
+                    "B" => SymbolAlignment.Bottom,
+                    "H" => SymbolAlignment.DistributeHorizontally,
+                    "V" => SymbolAlignment.DistributeVertically,
+                    _ => null,
+                };
+                if (how is null)
+                {
+                    host.Report("ALIGN: cancelled.");
+                }
+                else if (!p.AlignSelection(how.Value) && p.SelectedSymbols.Count == 0)
+                {
+                    host.Report("ALIGN: select symbols first.", MessageSeverity.Warning);
+                }
+
+                return null;
+                });
+            }),
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()) with { Hotkey = "S" },
             Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
             Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)) with { Hotkey = "T" },
@@ -238,6 +277,22 @@ public static class PageCommands
             Pending("RENUMBER", ["RN"]),
         ];
         return all;
+    }
+
+    private static void SelectLike(IUiHost host, string command, bool selected)
+    {
+        if (!selected)
+        {
+            host.Report($"{command}: select a symbol first.", MessageSeverity.Warning);
+        }
+    }
+
+    private static void LockSelection(IUiHost host, SheetEditorViewModel page, bool locked)
+    {
+        if (!page.LockSelection(locked))
+        {
+            host.Report($"{(locked ? "LOCK" : "UNLOCK")}: select symbols first.", MessageSeverity.Warning);
+        }
     }
 
     /// <summary>COPY / CUT (SE-10): the selection goes to the clipboard; CUT then deletes it (as DELETE does).</summary>

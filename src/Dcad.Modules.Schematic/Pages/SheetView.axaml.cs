@@ -388,6 +388,10 @@ public sealed partial class SheetView : UserControl
     {
         "Del" => new KeyGesture(Key.Delete),
         "Enter" => new KeyGesture(Key.Enter),
+        "Shift+Del" => new KeyGesture(Key.Delete, KeyModifiers.Shift),
+        "Ctrl+C" => new KeyGesture(Key.C, KeyModifiers.Control),
+        "Ctrl+X" => new KeyGesture(Key.X, KeyModifiers.Control),
+        "Ctrl+V" => new KeyGesture(Key.V, KeyModifiers.Control),
         "Ctrl+E" => new KeyGesture(Key.E, KeyModifiers.Control),
         "Ctrl+8" => new KeyGesture(Key.D8, KeyModifiers.Control),
         _ => null,

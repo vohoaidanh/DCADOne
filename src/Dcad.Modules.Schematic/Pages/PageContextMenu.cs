@@ -31,7 +31,12 @@ public static class PageContextMenu
                 entries.Add(new PageMenuEntry(string.Format(CultureInfo.CurrentCulture, RepeatFormat, last), "Enter", last));
             }
 
-            // SC-CTX-01 (entries of later steps - Paste, Page properties - arrive with them).
+            if (SchematicPages.For(host).Clipboard is not null)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextPaste, "Ctrl+V", "PASTE"));
+            }
+
+            // SC-CTX-01 (entries of later steps - Page properties - arrive with them).
             entries.Add(new PageMenuEntry(SchematicStrings.ContextPlaceDevice, PageCommands.FirstAliases.GetValueOrDefault("PLACEDEVICE"), "PLACEDEVICE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextNewDevice, "ND", "NEWDEVICE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextText, PageCommands.FirstAliases.GetValueOrDefault("TEXT"), "TEXT"));
@@ -42,6 +47,8 @@ public static class PageContextMenu
         if (page.SelectedSymbols.Count > 0)
         {
             // SC-CTX-02 (entries of later steps - Variant, Lock, Show all locations, ... - arrive with them).
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextCopy, "Ctrl+C", "COPY"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextCut, "Ctrl+X", "CUT"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMove, PageCommands.FirstAliases.GetValueOrDefault("MOVE"), "MOVE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextRotate, PageCommands.FirstAliases.GetValueOrDefault("ROTATE"), "ROTATE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
@@ -51,6 +58,17 @@ public static class PageContextMenu
             }
 
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetTexts, null, "RESETTEXTS"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextSelectDevice, null, "SELECTDEVICE", IsSeparatorBefore: true));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextSelectPart, null, "SELECTSAME"));
+            if (page.SelectedSymbols.Count > 1)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextAlign + "…", PageCommands.FirstAliases.GetValueOrDefault("ALIGN"), "ALIGN"));
+            }
+
+            entries.Add(page.SelectionIsLocked
+                ? new PageMenuEntry(SchematicStrings.ContextUnlock, null, "UNLOCK")
+                : new PageMenuEntry(SchematicStrings.ContextLock, null, "LOCK"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextDeleteDevice, "Shift+Del", "DELETEDEVICE"));
         }
 
         if (page.SelectedWires.Count > 0)

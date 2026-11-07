@@ -186,11 +186,13 @@ originals. **Check.** Copy the lamp circuit, paste it twice.
 **Behaviour.** With ≥ 2 symbols selected: align left/centre/right/top/middle/bottom (by insertion point or
 by bounding box, a setting), distribute horizontally/vertically with equal spacing. One undo step.
 **Layer.** App. **Core.** none. **Check.** Align three lamps on a row.
+*Built in U3.5c:* the `ALIGN` command (alias `AL`, ribbon Align) asks for one key - **L**eft, **C**entre, **R**ight, **T**op, **M**iddle, **B**ottom, distribute **H**orizontally / **V**ertically - and runs `AlignSymbols`, one step. It lines up by insertion points (not bounding boxes, so every symbol stays on the pin grid); a middle or an even space lands on the 2.5 mm grid; distributing needs three symbols and keeps the two outermost; a locked symbol stays but still counts for the edges; the Manual wires of a symbol that moves go back to Auto and Output says how many.
 
 ### SE-14 Select similar / select connected
 **Behaviour.** Context menu: *Select all symbols of this device*, *Select wires of this net*, *Select all
 of this part*.
 **Layer.** App (uses derived nets). **Core.** none.
+*Built in U3.5c:* `SELECTDEVICE` (every symbol on the page of the selected devices) and `SELECTSAME` (every symbol on the page whose device has the same part; ribbon Select same), in the context menu; *Select wires of this net* is the existing `HIGHLIGHTNET`.
 
 ### SE-15 Z-order
 **Behaviour.** Bring to front / Raise / Lower / Send to back for texts, shapes and images
@@ -200,6 +202,7 @@ of this part*.
 ### SE-16 Lock position
 **Behaviour.** Lock an item (context menu): it cannot be moved or selected by a window (only by click).
 **Ref.** Q (lock position). **Layer.** App/Canvas. **Core.** Ext (`SymbolInstance.Ext["dcad.ui.locked"]`).
+*Built in U3.5c:* `LOCK` / `UNLOCK` (context menu: Lock position / Unlock position, by the selection) set `SymbolLock.Key`; a locked symbol does not move by drag or nudge, turn, mirror or align, and a window selection skips it (a click takes it, Delete still deletes it). Not built: a lock symbol drawn on it, and Properties X / Y still move it.
 
 ### SE-17 Undo/redo descriptions
 **Behaviour.** The Edit menu shows `Undo Move 3 symbols` / `Redo Add wire 1004`; an Undo history panel
@@ -216,6 +219,7 @@ click = jump and select. Replace for texts and signal names (one undo step).
 - *Empty paper:* Paste, Place device…, Insert text, Insert label, Page properties…, Zoom to page.
 - *Symbol:* Properties…, Rotate, Mirror, Delete symbol, Delete device, Copy, Show in navigator, Select all
   symbols of the device, Lock, Reset text positions.
+  *Built in U3.5c:* Copy, Cut, Delete device (Shift+Del), Select all symbols of this device, Select all of this part, Align… (two or more symbols), Lock / Unlock position; on empty paper Paste once something is copied. Not built: Show in navigator.
 
 **Layer.** App. **Core.** none.
 

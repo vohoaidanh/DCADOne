@@ -246,6 +246,16 @@ public static class SchematicStrings
     public static string WireNumberAuto => Get(nameof(WireNumberAuto));
 
     public static string ContextRotate => Get(nameof(ContextRotate));
+    public static string ContextCopy => Get(nameof(ContextCopy));
+    public static string ContextCut => Get(nameof(ContextCut));
+    public static string ContextPaste => Get(nameof(ContextPaste));
+    public static string ContextDeleteDevice => Get(nameof(ContextDeleteDevice));
+    public static string ContextSelectDevice => Get(nameof(ContextSelectDevice));
+    public static string ContextSelectPart => Get(nameof(ContextSelectPart));
+    public static string ContextLock => Get(nameof(ContextLock));
+    public static string ContextUnlock => Get(nameof(ContextUnlock));
+    public static string ContextAlign => Get(nameof(ContextAlign));
+    public static string AlignPrompt => Get(nameof(AlignPrompt));
 
     public static string ContextMirror => Get(nameof(ContextMirror));
 

@@ -25,7 +25,7 @@ public static class SheetMove
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(selected);
-        var targets = selected.Where(item => IsMovable(item) && IsOn(sheet, item)).ToHashSet();
+        var targets = selected.Where(item => IsMovable(item) && IsOn(sheet, item) && !IsLocked(sheet, item)).ToHashSet();
         var symbols = targets.Where(t => t.Kind == EntityKind.Symbol).Select(t => new SymbolInstanceId(t.Id)).ToHashSet();
         if (symbols.Count > 0)
         {
@@ -112,6 +112,10 @@ public static class SheetMove
             context.WiresWentAuto += move.WentAuto;
         }
     }
+
+    /// <summary>A locked symbol (SE-16) stays where it is.</summary>
+    private static bool IsLocked(Sheet sheet, EntityRef item) =>
+        item.Kind == EntityKind.Symbol && sheet.Symbols.TryGetValue(new SymbolInstanceId(item.Id), out var symbol) && SymbolLock.IsLocked(symbol);
 
     private static GraphicAnchor Shifted(GraphicAnchor anchor, Point2 delta) =>
         anchor is OffSheetAnchor offSheet ? offSheet with { Position = offSheet.Position + delta } : anchor;

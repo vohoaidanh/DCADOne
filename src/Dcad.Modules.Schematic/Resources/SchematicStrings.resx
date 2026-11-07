@@ -94,6 +94,16 @@
   <data name="RibbonTypeOption" xml:space="preserve"><value>Type…</value></data>
   <data name="WireNumberAuto" xml:space="preserve"><value>auto</value></data>
   <data name="ContextRotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="ContextCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="ContextCut" xml:space="preserve"><value>Cut</value></data>
+  <data name="ContextPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="ContextDeleteDevice" xml:space="preserve"><value>Delete device</value></data>
+  <data name="ContextSelectDevice" xml:space="preserve"><value>Select all symbols of this device</value></data>
+  <data name="ContextSelectPart" xml:space="preserve"><value>Select all of this part</value></data>
+  <data name="ContextLock" xml:space="preserve"><value>Lock position</value></data>
+  <data name="ContextUnlock" xml:space="preserve"><value>Unlock position</value></data>
+  <data name="ContextAlign" xml:space="preserve"><value>Align</value></data>
+  <data name="AlignPrompt" xml:space="preserve"><value>Align: [L]eft [C]entre [R]ight [T]op [M]iddle [B]ottom, distribute [H]orizontally / [V]ertically:</value></data>
   <data name="ContextMirror" xml:space="preserve"><value>Mirror</value></data>
   <data name="ContextProperties" xml:space="preserve"><value>Properties</value></data>
   <data name="ContextDelete" xml:space="preserve"><value>Delete</value></data>

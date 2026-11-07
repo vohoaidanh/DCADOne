@@ -457,6 +457,12 @@ public sealed class SelectTool : ITool
     private void SelectBox(ToolContext context, Point2 end)
     {
         var owners = OwnersInBox(context, end);
+        if (context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
+        {
+            // SE-16: a locked symbol is taken by a click only.
+            owners.RemoveWhere(o => o.Kind == EntityKind.Symbol && sheet.Symbols.TryGetValue(new SymbolInstanceId(o.Id), out var symbol) && SymbolLock.IsLocked(symbol));
+        }
+
         var state = context.State;
         if (_pressed.HasFlag(ToolModifiers.Ctrl))
         {

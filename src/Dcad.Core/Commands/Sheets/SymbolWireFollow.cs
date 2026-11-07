@@ -34,6 +34,23 @@ internal static class SymbolWireFollow
         return graphics;
     }
 
+    /// <summary>Every Manual drawing with an end on <paramref name="symbols"/> goes back to automatic routing: they move by different
+    /// amounts, so no profile can follow.</summary>
+    public static ValueDictionary<WireGraphicId, WireGraphic> ToAuto(Sheet sheet, IReadOnlySet<SymbolInstanceId> symbols)
+    {
+        var graphics = sheet.WireGraphics;
+        foreach (var graphic in sheet.WireGraphics.Values.Where(g => g.Routing == WireRouting.Manual && (OnSymbols(g.Start, symbols) || OnSymbols(g.End, symbols))))
+        {
+            graphics = graphics.SetItem(graphic.Id, graphic with { Routing = WireRouting.Auto, Vertices = [] });
+        }
+
+        return graphics;
+    }
+
+    /// <summary>How many Manual drawings have an end on <paramref name="symbols"/>.</summary>
+    public static int CountTouching(Sheet sheet, IReadOnlySet<SymbolInstanceId> symbols) =>
+        sheet.WireGraphics.Values.Count(g => g.Routing == WireRouting.Manual && (OnSymbols(g.Start, symbols) || OnSymbols(g.End, symbols)));
+
     /// <summary>How many Manual drawings go back to automatic routing: those with exactly one end on <paramref name="symbols"/>.</summary>
     public static int CountGoingAuto(Sheet sheet, IReadOnlySet<SymbolInstanceId> symbols) =>
         sheet.WireGraphics.Values.Count(g => g.Routing == WireRouting.Manual && OnSymbols(g.Start, symbols) != OnSymbols(g.End, symbols));
