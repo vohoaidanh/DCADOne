@@ -84,7 +84,7 @@ public sealed class SchematicRibbonCommandsTests
     }
 
     [AvaloniaFact]
-    public void Gnd_TakesATypedTag_AndSaysWhenThereIsNoGroundPoint()
+    public void Gnd_TakesATypedTag_AndAutoCreatesWhenThereIsNoGroundPoint()
     {
         var s = NewSetup();
         s.Shell.CommandLine.Invoke("GROUND");
@@ -94,8 +94,10 @@ public sealed class SchematicRibbonCommandsTests
 
         var none = NewSetup(withGround: false);
         none.Shell.CommandLine.Invoke("GND");
-        Assert.Null(none.Shell.CommandLine.ActivePrompt);
-        Assert.Contains(none.Shell.CommandLine.History, l => l.StartsWith("GROUND: the project has no ground point", StringComparison.Ordinal));
+        Assert.Equal("Ground point <GP1>:", none.Shell.CommandLine.ActivePrompt);
+        Type(none.Shell, "");
+        none.Shell.ActiveSheet!.PointerDown(new Point2(60, 60));
+        Assert.Contains(none.Store.Current.Sheets[none.Sheet].Symbols.Values, x => none.Store.Current.Devices[x.DeviceId].Tag == "GP1");
     }
 
     [AvaloniaFact]

@@ -204,14 +204,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var roles = SymbolResolver.Roles(document, parts, part);
         string NextTag() => DeviceTagSuggester.Suggest(part.Category, _store.Current.Devices.Values.Select(d => d.Tag));
+        var dynamicPins = part.Ports.Any(p => p.IsDynamic) ? 1 : 0;
         var tool = new PlaceSymbolTool(default, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
         {
             Variants = roles,
-            Drawing = role => DrawingOf(partId, 0, role),
+            Drawing = role => DrawingOf(partId, dynamicPins, role),
             Placing = (sheet, symbol) =>
             {
                 var tag = NextTag();
-                var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = partId };
+                var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = partId, DynamicPinCount = dynamicPins };
                 _deviceFromPart = device.Id;
                 return new Transaction($"Place {tag}", [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
             },

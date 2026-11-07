@@ -582,13 +582,10 @@ public static class PageCommands
                 }
 
                 var grounds = GroundPoints(store.Current, store.Context.Parts);
-                if (grounds.Count == 0)
-                {
-                    host.Report("GROUND: the project has no ground point device; create one with NEWDEVICE.", MessageSeverity.Warning);
-                    return null;
-                }
+                fallback = grounds.Count > 0
+                    ? grounds[0].Tag.Trim()
+                    : DeviceTagSuggester.Suggest(PartCategory.GroundPoint, store.Current.Devices.Values.Select(d => d.Tag));
 
-                fallback = grounds[0].Tag.Trim();
                 return $"Ground point <{fallback}>:";
             },
             input =>
@@ -597,9 +594,15 @@ public static class PageCommands
                 var device = host.Store is { } store
                     ? GroundPoints(store.Current, store.Context.Parts, tag).FirstOrDefault()
                     : null;
+                if (device is null && host.Store is { } currentStore)
+                {
+                    device = new Device { Id = DeviceId.New(), Tag = tag, PartId = BuiltInParts.GroundPoint, DynamicPinCount = 1 };
+                    currentStore.Execute(new AddDevice(device));
+                }
+
                 if (device is null)
                 {
-                    host.Report($"GROUND: no ground point with tag '{tag}'.", MessageSeverity.Warning);
+                    host.Report($"GROUND: could not create ground point with tag '{tag}'.", MessageSeverity.Warning);
                     return null;
                 }
 
