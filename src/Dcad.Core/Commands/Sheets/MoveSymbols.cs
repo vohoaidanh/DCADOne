@@ -7,7 +7,8 @@ using Dcad.Core.Model;
 
 namespace Dcad.Core.Commands.Sheets;
 
-/// <summary>Moves symbols; attached wire drawings follow because their endpoints come from the anchors.</summary>
+/// <summary>Moves symbols; attached wire drawings follow because their endpoints come from the anchors. A Manual drawing with both
+/// ends on moved symbols moves whole; with one end it goes back to automatic routing (<see cref="SymbolWireFollow"/>).</summary>
 public sealed record MoveSymbols(SheetId SheetId, ValueList<SymbolInstanceId> Symbols, Point2 Delta) : DocumentCommand
 {
     public override string Description => "Move symbols";
@@ -32,6 +33,7 @@ public sealed record MoveSymbols(SheetId SheetId, ValueList<SymbolInstanceId> Sy
             symbols = symbols.Update(id, s => s with { Position = s.Position + Delta });
         }
 
-        return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Symbols = symbols }) });
+        var moved = sheet with { Symbols = symbols, WireGraphics = SymbolWireFollow.Apply(sheet, Symbols.ToHashSet(), v => v + Delta) };
+        return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, moved) });
     }
 }

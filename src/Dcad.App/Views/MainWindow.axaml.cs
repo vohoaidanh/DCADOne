@@ -478,9 +478,18 @@ public sealed partial class MainWindow : Window
 
     private void OnWindowDeleteKey(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && ViewModel is { } vm)
+        if (e.Key == Key.Delete && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift && ViewModel is { } vm)
         {
-            vm.DeleteSelectionCommand.Execute(null);
+            // Shift+Del (SE-09) deletes the devices of the selected symbols as well.
+            if (e.KeyModifiers == KeyModifiers.Shift)
+            {
+                vm.CommandLine.Invoke("DELETEDEVICE");
+            }
+            else
+            {
+                vm.DeleteSelectionCommand.Execute(null);
+            }
+
             e.Handled = true;
         }
     }

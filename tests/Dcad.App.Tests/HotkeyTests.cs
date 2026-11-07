@@ -196,6 +196,61 @@ public sealed class HotkeyTests
     }
 
     [AvaloniaFact]
+    public void Space_RotatesTheSelection_WhenNoToolClaimsIt()
+    {
+        var (shell, store, lamp) = TwoLamps(NewShell());
+        using var host = new Keys(shell);
+        host.EditorPage.State.ReplaceSelection([EntityRef.Of(lamp)]);
+        var steps = store.UndoSteps.Count;
+
+        host.Window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        host.Window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(steps + 1, store.UndoSteps.Count);
+        Assert.Equal(Rotation.R90, store.Current.Sheets[Page].Symbols[lamp].Rotation);
+    }
+
+    [AvaloniaFact]
+    public void ARotatedGroup_TurnsAboutItsCentre_AsOneStep()
+    {
+        var (shell, store, lamp) = TwoLamps(NewShell());
+        using var host = new Keys(shell);
+        var symbols = store.Current.Sheets[Page].Symbols;
+        var before = symbols.Values.ToDictionary(s => s.Id, s => s.Position);
+        host.EditorPage.State.ReplaceSelection(symbols.Keys.Select(id => EntityRef.Of(id)));
+        var steps = store.UndoSteps.Count;
+
+        Assert.True(host.EditorPage.RotateSelection());
+
+        Assert.Equal(steps + 1, store.UndoSteps.Count);
+        var after = store.Current.Sheets[Page].Symbols;
+        Assert.All(after.Values, s => Assert.Equal(Rotation.R90, s.Rotation));
+        // Both symbols were on one row; turned about a common centre they are on one column, the same distance apart.
+        Assert.Equal(after[lamp].Position.X, after.Values.Single(s => s.Id != lamp).Position.X);
+        Assert.Equal(Math.Abs(before.Values.Max(p => p.X) - before.Values.Min(p => p.X)), Math.Abs(after.Values.Max(s => s.Position.Y) - after.Values.Min(s => s.Position.Y)));
+
+        Assert.True(host.EditorPage.RotateSelection(clockwise: true)); // back where they were
+        Assert.All(store.Current.Sheets[Page].Symbols.Values, s => Assert.Equal(before[s.Id], s.Position));
+    }
+
+    [AvaloniaFact]
+    public void ShiftDel_DeletesTheDeviceOfTheSelectedSymbol_EvenWhenAnotherSymbolDrawsIt()
+    {
+        var (shell, store, lamp) = TwoLamps(NewShell());
+        var device = store.Current.Sheets[Page].Symbols[lamp].DeviceId;
+        Assert.True(store.Execute(new PlaceSymbol(Page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device, Position = new Point2(150, 200) })).Succeeded);
+        using var host = new Keys(shell);
+        host.EditorPage.State.ReplaceSelection([EntityRef.Of(lamp)]);
+
+        host.Window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.Shift);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(store.Current.Devices.ContainsKey(device));
+        Assert.DoesNotContain(store.Current.Sheets[Page].Symbols.Values, s => s.DeviceId == device); // both symbols went
+    }
+
+    [AvaloniaFact]
     public void ASecondWireOnAPin_IsAnsweredByOneKey_NoEnter()
     {
         var (shell, store, _) = TwoLamps(NewShell());

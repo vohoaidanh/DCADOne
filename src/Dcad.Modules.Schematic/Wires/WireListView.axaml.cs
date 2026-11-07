@@ -21,7 +21,7 @@ public sealed partial class WireListView : UserControl, IDisposable
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Delete || e.KeyModifiers != KeyModifiers.None || DataContext is not WireListViewModel viewModel)
+        if (e.Key != Key.Delete || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) || DataContext is not WireListViewModel viewModel)
         {
             return;
         }

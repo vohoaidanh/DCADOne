@@ -86,7 +86,7 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
 
     private void OnDeleteKey(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox && DataContext is DeviceGridViewModel viewModel)
+        if (e.Key == Key.Delete && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift && e.Source is not TextBox && DataContext is DeviceGridViewModel viewModel)
         {
             e.Handled = true; // not the page's DELETE behind the table
             viewModel.DeleteSelected();

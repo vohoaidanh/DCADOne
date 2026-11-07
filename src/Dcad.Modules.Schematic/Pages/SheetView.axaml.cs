@@ -52,9 +52,9 @@ public sealed partial class SheetView : UserControl
         });
         Canvas.SpaceTapped += (_, _) =>
         {
-            if (Editor?.PlacementRotate() != true)
+            if (Editor?.PlacementRotate() != true && Editor?.WireFlipBend() != true)
             {
-                Editor?.WireFlipBend();
+                Editor?.RotateSelectionWhenIdle(); // SE-07
             }
         };
         Canvas.ToolKey = key => key switch

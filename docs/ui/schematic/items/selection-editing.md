@@ -147,18 +147,20 @@ dragging and while placing. Wires re-route.
 **Ref.** Q (Space), E (rotation in 90° steps). **Layer.** Canvas/App. **Core.** none (`RotateSymbols`;
 group rotation = rotate + move per symbol in one transaction).
 **Check.** Rotate two symbols as a group: they rotate about their common centre.
+*Built in U3.5a:* **R** (the `ROTATE` command) and **Space** rotate the selection 90° counter-clockwise, in one step (`TurnSymbols`); the centre is the bounding box of the group, on the 2.5 mm grid so every pin stays on it, and a single symbol turns about its insertion point. A Manual wire with both ends on turned symbols turns with them; with one end it goes back to Auto, and Output says how many. Not built: Shift+Space (clockwise has `RotateSelection(clockwise: true)` only), rotating while a drag is running.
 
 ### SE-08 Mirror
 **Behaviour.** **M** while placing/dragging, or the `MI` command/menu, mirrors horizontally around the
 selection centre; Shift+M mirrors vertically (once SY-05 supports it).
 **Layer.** Canvas/App. **Core.** none (horizontal exists; vertical = mirror + rotate 180).
+*Built in U3.5a:* **M** (the `MIRROR` command) mirrors the group across the vertical line through the centre of its bounding box (the same centre and wire rules as SE-07); a turned symbol's rotation flips with it, so it looks mirrored on the page. Not built: Shift+M (vertical).
 
 ### SE-09 Delete
 **Behaviour.** *Changed by CR-06 (U3.4b).* Del (and `DELETE`) deletes the selection for real, with no question:
 a symbol goes with the wires drawn to it, and a device whose last symbol goes is deleted with all its wires (a device
 still drawn by another symbol stays). Wires: delete the wire (all its drawings). Wire *segment* selected: delete the
 wire. Labels/texts/shapes: delete them. The Devices and Wires tables delete their selected rows with Del. One undo
-step each. **Shift+Del** (U3.5) deletes the devices of the selected symbols even when they have other symbols.
+step each. **Shift+Del** (the `DELETEDEVICE` command, built in U3.5a) deletes the devices of the selected symbols even when they have other symbols.
 **Layer.** App. **Core.** none. **Check.** Del vs Shift+Del on a symbol.
 
 ### SE-10 Copy, cut, paste

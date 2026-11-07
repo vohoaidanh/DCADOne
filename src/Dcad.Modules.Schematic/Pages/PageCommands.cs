@@ -197,6 +197,14 @@ public static class PageCommands
                     host.Report("DELETE: nothing selected.", MessageSeverity.Warning);
                 }
             }),
+            // SE-09: Shift+Del - the devices of the selected symbols go even when other symbols draw them.
+            OnPage("DELETEDEVICE", [], (host, p) =>
+            {
+                if (!p.DeleteSelection(withDevices: true))
+                {
+                    host.Report("DELETEDEVICE: nothing selected.", MessageSeverity.Warning);
+                }
+            }),
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()) with { Hotkey = "S" },
             Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
             Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)) with { Hotkey = "T" },

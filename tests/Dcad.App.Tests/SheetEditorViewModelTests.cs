@@ -446,7 +446,7 @@ public sealed class SheetEditorViewModelTests
         Assert.True(s.Editor.MirrorSelection());
 
         var symbol = s.Store.Current.Sheets[Sheet1].Symbols[symbolId];
-        Assert.Equal(Rotation.R90, symbol.Rotation);
+        Assert.Equal(Rotation.R270, symbol.Rotation); // turned 90°, then mirrored across the vertical: the turn flips
         Assert.True(symbol.Mirrored);
     }
 
