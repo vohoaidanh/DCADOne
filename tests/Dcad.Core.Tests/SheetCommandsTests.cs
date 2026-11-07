@@ -274,4 +274,137 @@ public sealed class SheetCommandsTests
         doc.Fails(new RemoveLabel(S(1), Lbl(1)), "LABEL_NOT_FOUND");
         doc.Fails(new RemoveText(S(1), Txt(1)), "TEXT_NOT_FOUND");
     }
+
+    [Fact]
+    public void UpdateText_UpdatesContentAndStyle()
+    {
+        var doc = Build().Run(new AddText(S(1), new TextNote { Id = Txt(1), Text = "Initial" }));
+        var updated = new TextNote
+        {
+            Id = Txt(1),
+            Text = "Updated note",
+            Position = new Point2(50, 60),
+            HeightMm = 3.5,
+            Rotation = Rotation.R90,
+            HAlign = HorizontalAlign.Center,
+            VAlign = VerticalAlign.Middle,
+            Bold = true,
+            Italic = true,
+            Framed = true,
+            Ext = ValueDictionary.Create([new KeyValuePair<string, string>("custom.key", "val")]),
+        };
+
+        doc = doc.Run(new UpdateText(S(1), updated));
+        var note = doc.Sheets[S(1)].Texts[Txt(1)];
+        Assert.Equal("Updated note", note.Text);
+        Assert.Equal(new Point2(50, 60), note.Position);
+        Assert.Equal(3.5, note.HeightMm);
+        Assert.Equal(Rotation.R90, note.Rotation);
+        Assert.Equal(HorizontalAlign.Center, note.HAlign);
+        Assert.Equal(VerticalAlign.Middle, note.VAlign);
+        Assert.True(note.Bold);
+        Assert.True(note.Italic);
+        Assert.True(note.Framed);
+        Assert.Equal("val", note.Ext["custom.key"]);
+
+        doc.Fails(new UpdateText(S(99), updated), "SHEET_NOT_FOUND");
+        doc.Fails(new UpdateText(S(1), updated with { Id = Txt(99) }), "TEXT_NOT_FOUND");
+    }
+
+    [Fact]
+    public void UpdateLabel_UpdatesSignalAndRotation()
+    {
+        var doc = Build().Run(new AddLabel(S(1), new SignalLabel { Id = Lbl(1), SignalName = "SIG1" }));
+        var updated = new SignalLabel
+        {
+            Id = Lbl(1),
+            SignalName = "SIG1_REV",
+            Position = new Point2(20, 30),
+            Rotation = Rotation.R180,
+            HeightMm = 3.0,
+            Ext = ValueDictionary.Create([new KeyValuePair<string, string>("custom.k", "v")]),
+        };
+
+        doc = doc.Run(new UpdateLabel(S(1), updated));
+        var label = doc.Sheets[S(1)].Labels[Lbl(1)];
+        Assert.Equal("SIG1_REV", label.SignalName);
+        Assert.Equal(new Point2(20, 30), label.Position);
+        Assert.Equal(Rotation.R180, label.Rotation);
+        Assert.Equal(3.0, label.HeightMm);
+        Assert.Equal("v", label.Ext["custom.k"]);
+
+        doc.Fails(new UpdateLabel(S(99), updated), "SHEET_NOT_FOUND");
+        doc.Fails(new UpdateLabel(S(1), updated with { Id = Lbl(99) }), "SIGNALLABEL_NOT_FOUND");
+    }
+
+    [Fact]
+    public void SheetGraphicCommands_AddUpdateRemove()
+    {
+        var style = new PrimitiveStyle { Stroke = 0xFF0000, StrokeWidthMm = 0.5, Dash = DashStyle.Dash };
+        var graphic = new SheetGraphic
+        {
+            Id = ShGr(1),
+            Primitive = new RectanglePrimitive(new Point2(10, 10), new Point2(30, 40)) { Style = style },
+        };
+
+        var doc = Build().Run(new AddSheetGraphic(S(1), graphic));
+        Assert.Single(doc.Sheets[S(1)].Graphics);
+        Assert.Equal(graphic, doc.Sheets[S(1)].Graphics[ShGr(1)]);
+
+        doc.Fails(new AddSheetGraphic(S(1), graphic), "SHEETGRAPHIC_ALREADY_EXISTS");
+        doc.Fails(new AddSheetGraphic(S(99), graphic with { Id = ShGr(2) }), "SHEET_NOT_FOUND");
+
+        var updated = graphic with
+        {
+            Primitive = new CirclePrimitive(new Point2(50, 50), 15),
+            AssetHash = "abc123hash",
+        };
+        doc = doc.Run(new UpdateSheetGraphic(S(1), updated));
+        Assert.Equal(updated, doc.Sheets[S(1)].Graphics[ShGr(1)]);
+        doc.Fails(new UpdateSheetGraphic(S(1), updated with { Id = ShGr(99) }), "SHEETGRAPHIC_NOT_FOUND");
+        doc.Fails(new UpdateSheetGraphic(S(99), updated), "SHEET_NOT_FOUND");
+
+        doc = doc.Run(new RemoveSheetGraphic(S(1), ShGr(1)));
+        Assert.Empty(doc.Sheets[S(1)].Graphics);
+        doc.Fails(new RemoveSheetGraphic(S(1), ShGr(1)), "SHEETGRAPHIC_NOT_FOUND");
+        doc.Fails(new RemoveSheetGraphic(S(99), ShGr(1)), "SHEET_NOT_FOUND");
+    }
+
+    [Fact]
+    public void MoveSheetItems_TranslatesSheetGraphicPrimitives()
+    {
+        var doc = Build()
+            .Run(new AddSheetGraphic(S(1), new SheetGraphic
+            {
+                Id = ShGr(1),
+                Primitive = new RectanglePrimitive(new Point2(10, 10), new Point2(20, 30)),
+            }))
+            .Run(new AddSheetGraphic(S(1), new SheetGraphic
+            {
+                Id = ShGr(2),
+                Primitive = new EllipsePrimitive(new Point2(50, 60), 8, 4),
+            }))
+            .Run(new AddSheetGraphic(S(1), new SheetGraphic
+            {
+                Id = ShGr(3),
+                Primitive = new CirclePrimitive(new Point2(100, 100), 10),
+            }));
+
+        var moveCmd = new MoveSheetItems(S(1), [EntityRef.Of(ShGr(1)), EntityRef.Of(ShGr(2)), EntityRef.Of(ShGr(3))], new Point2(5, -10));
+        Assert.Equal("Move 3 graphics", moveCmd.Description);
+
+        doc = doc.Run(moveCmd);
+        var r = Assert.IsType<RectanglePrimitive>(doc.Sheets[S(1)].Graphics[ShGr(1)].Primitive);
+        Assert.Equal(new Point2(15, 0), r.Corner1);
+        Assert.Equal(new Point2(25, 20), r.Corner2);
+
+        var e = Assert.IsType<EllipsePrimitive>(doc.Sheets[S(1)].Graphics[ShGr(2)].Primitive);
+        Assert.Equal(new Point2(55, 50), e.Center);
+        Assert.Equal(8, e.RadiusX);
+        Assert.Equal(4, e.RadiusY);
+
+        var c = Assert.IsType<CirclePrimitive>(doc.Sheets[S(1)].Graphics[ShGr(3)].Primitive);
+        Assert.Equal(new Point2(105, 90), c.Center);
+        Assert.Equal(10, c.Radius);
+    }
 }

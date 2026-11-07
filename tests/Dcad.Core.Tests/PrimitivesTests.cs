@@ -2,10 +2,41 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core.Library;
+
 namespace Dcad.Core.Tests;
 
 public sealed class PrimitivesTests
 {
+    [Fact]
+    public void DrawingPrimitives_AndStyles()
+    {
+        var style = new PrimitiveStyle
+        {
+            Stroke = 0xFF0000,
+            StrokeWidthMm = 0.5,
+            Fill = 0x00FF00,
+            Dash = DashStyle.DashDot,
+        };
+
+        var path = new PathPrimitive("M 0 0 L 10 10 Z") { Style = style };
+        Assert.Equal("M 0 0 L 10 10 Z", path.Data);
+        Assert.Equal(style, path.Style);
+
+        var ellipse = new EllipsePrimitive(new Point2(5, 5), 10, 5) { Style = style };
+        Assert.Equal(new Point2(5, 5), ellipse.Center);
+        Assert.Equal(10, ellipse.RadiusX);
+        Assert.Equal(5, ellipse.RadiusY);
+        Assert.Equal(style, ellipse.Style);
+
+        var text = new TextPrimitive(new Point2(1, 2), "Test", 3.5, HorizontalAlign.Center, VerticalAlign.Middle, Rotation.R90);
+        Assert.Equal(new Point2(1, 2), text.Position);
+        Assert.Equal("Test", text.Text);
+        Assert.Equal(3.5, text.HeightMm);
+        Assert.Equal(HorizontalAlign.Center, text.HAlign);
+        Assert.Equal(VerticalAlign.Middle, text.VAlign);
+        Assert.Equal(Rotation.R90, text.Rotation);
+    }
     [Fact]
     public void TypedIds_RoundTripThroughTextAndCompareByValue()
     {

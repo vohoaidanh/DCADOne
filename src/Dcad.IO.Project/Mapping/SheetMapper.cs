@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.IO.Project.Dto;
 
@@ -48,6 +49,8 @@ internal static class SheetMapper
             Signal = l.SignalName,
             Position = Map.Point(l.Position),
             Wire = l.AttachedWireId?.Value,
+            Rotation = Map.Value(Map.Degrees(l.Rotation), 0),
+            HeightMm = Map.Number(l.HeightMm, 2.5),
             Ext = Map.Ext(l.Ext),
         }),
         Texts = Map.List(s.Texts.Values, t => new TextDto
@@ -56,6 +59,20 @@ internal static class SheetMapper
             Text = t.Text,
             Position = Map.Point(t.Position),
             HeightMm = Map.Number(t.HeightMm, DefaultText.HeightMm),
+            Rotation = Map.Value(Map.Degrees(t.Rotation), 0),
+            HAlign = t.HAlign == DefaultText.HAlign ? null : t.HAlign,
+            VAlign = t.VAlign == DefaultText.VAlign ? null : t.VAlign,
+            Bold = Map.Flag(t.Bold),
+            Italic = Map.Flag(t.Italic),
+            Framed = Map.Flag(t.Framed),
+            Ext = Map.Ext(t.Ext),
+        }),
+        Graphics = Map.List(s.Graphics.Values, g => new GraphicDto
+        {
+            Id = g.Id.Value,
+            Primitive = Map.Primitive(g.Primitive),
+            AssetHash = g.AssetHash,
+            Ext = Map.Ext(g.Ext),
         }),
         Ext = Map.Ext(s.Ext),
     };
@@ -101,6 +118,8 @@ internal static class SheetMapper
                 SignalName = l.Signal,
                 Position = Map.Point(l.Position),
                 AttachedWireId = l.Wire is { } w ? new WireId(w) : null,
+                Rotation = Map.Rotation(l.Rotation),
+                HeightMm = l.HeightMm ?? 2.5,
                 Ext = Map.Ext(l.Ext),
             }),
             l => l.Id,
@@ -112,9 +131,26 @@ internal static class SheetMapper
                 Text = t.Text,
                 Position = Map.Point(t.Position),
                 HeightMm = t.HeightMm ?? DefaultText.HeightMm,
+                Rotation = Map.Rotation(t.Rotation),
+                HAlign = t.HAlign ?? DefaultText.HAlign,
+                VAlign = t.VAlign ?? DefaultText.VAlign,
+                Bold = t.Bold ?? false,
+                Italic = t.Italic ?? false,
+                Framed = t.Framed ?? false,
+                Ext = Map.Ext(t.Ext),
             }),
             t => t.Id,
             "text id"),
+        Graphics = Map.Index(
+            (s.Graphics ?? []).Select(g => new SheetGraphic
+            {
+                Id = new SheetGraphicId(g.Id),
+                Primitive = Map.Primitive(g.Primitive),
+                AssetHash = g.AssetHash,
+                Ext = Map.Ext(g.Ext),
+            }),
+            g => g.Id,
+            "sheet graphic id"),
         Ext = Map.Ext(s.Ext),
     };
 

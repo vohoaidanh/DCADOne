@@ -4,5 +4,9 @@
 
 namespace Dcad.Core.Library;
 
-/// <summary>Base of the drawing primitives used by symbols and housing face drawings.</summary>
-public abstract record Primitive;
+/// <summary>Base of the drawing primitives used by symbols, sheet graphics and housing face drawings.</summary>
+public abstract record Primitive
+{
+    /// <summary>Optional stroke, fill and dash styling (CORE-B4).</summary>
+    public PrimitiveStyle? Style { get; init; }
+}

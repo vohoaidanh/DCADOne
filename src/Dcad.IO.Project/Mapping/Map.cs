@@ -135,25 +135,89 @@ internal static class Map
     public static string Normalize(JsonElement element) =>
         DcadJson.Normalize(JsonNode.Parse(element.GetRawText(), DcadJson.NodeOptions, DcadJson.DocumentOptions));
 
-    public static PrimitiveDto Primitive(Primitive primitive) => primitive switch
+    public static PrimitiveDto Primitive(Primitive primitive)
     {
-        LinePrimitive p => new LineDto { From = Point(p.From), To = Point(p.To) },
-        PolylinePrimitive p => new PolylineDto { Points = p.Points.Select(Point).ToList(), Closed = Flag(p.Closed) },
-        ArcPrimitive p => new ArcDto { Center = Point(p.Center), Radius = p.Radius, StartAngleDeg = p.StartAngleDeg, SweepAngleDeg = p.SweepAngleDeg },
-        CirclePrimitive p => new CircleDto { Center = Point(p.Center), Radius = p.Radius },
-        RectanglePrimitive p => new RectangleDto { Corner1 = Point(p.Corner1), Corner2 = Point(p.Corner2) },
-        TextPrimitive p => new TextPrimitiveDto { Position = Point(p.Position), Text = p.Text, HeightMm = p.HeightMm },
-        _ => throw new NotSupportedException($"Unknown primitive {primitive.GetType().Name}."),
-    };
+        PrimitiveDto dto = primitive switch
+        {
+            LinePrimitive p => new LineDto { From = Point(p.From), To = Point(p.To) },
+            PolylinePrimitive p => new PolylineDto { Points = p.Points.Select(Point).ToList(), Closed = Flag(p.Closed) },
+            ArcPrimitive p => new ArcDto { Center = Point(p.Center), Radius = p.Radius, StartAngleDeg = p.StartAngleDeg, SweepAngleDeg = p.SweepAngleDeg },
+            CirclePrimitive p => new CircleDto { Center = Point(p.Center), Radius = p.Radius },
+            RectanglePrimitive p => new RectangleDto { Corner1 = Point(p.Corner1), Corner2 = Point(p.Corner2) },
+            TextPrimitive p => new TextPrimitiveDto
+            {
+                Position = Point(p.Position),
+                Text = p.Text,
+                HeightMm = p.HeightMm,
+                HAlign = p.HAlign == HorizontalAlign.Left ? null : p.HAlign,
+                VAlign = p.VAlign == VerticalAlign.Baseline ? null : p.VAlign,
+                Rotation = p.Rotation == Core.Rotation.R0 ? null : Degrees(p.Rotation),
+            },
+            PathPrimitive p => new PathDto { Data = p.Data },
+            EllipsePrimitive p => new EllipseDto { Center = Point(p.Center), RadiusX = p.RadiusX, RadiusY = p.RadiusY },
+            _ => throw new NotSupportedException($"Unknown primitive {primitive.GetType().Name}."),
+        };
 
-    public static Primitive Primitive(PrimitiveDto dto) => dto switch
+        if (primitive.Style is { } style)
+        {
+            dto.Style = Style(style);
+        }
+
+        return dto;
+    }
+
+    public static Primitive Primitive(PrimitiveDto dto)
     {
-        LineDto p => new LinePrimitive(Point(p.From), Point(p.To)),
-        PolylineDto p => new PolylinePrimitive(ValueList.From(p.Points.Select(Point)), p.Closed ?? false),
-        ArcDto p => new ArcPrimitive(Point(p.Center), p.Radius, p.StartAngleDeg, p.SweepAngleDeg),
-        CircleDto p => new CirclePrimitive(Point(p.Center), p.Radius),
-        RectangleDto p => new RectanglePrimitive(Point(p.Corner1), Point(p.Corner2)),
-        TextPrimitiveDto p => new TextPrimitive(Point(p.Position), p.Text, p.HeightMm),
-        _ => throw new NotSupportedException($"Unknown primitive {dto.GetType().Name}."),
-    };
+        var primitive = dto switch
+        {
+            LineDto p => (Primitive)new LinePrimitive(Point(p.From), Point(p.To)),
+            PolylineDto p => new PolylinePrimitive(ValueList.From(p.Points.Select(Point)), p.Closed ?? false),
+            ArcDto p => new ArcPrimitive(Point(p.Center), p.Radius, p.StartAngleDeg, p.SweepAngleDeg),
+            CircleDto p => new CirclePrimitive(Point(p.Center), p.Radius),
+            RectangleDto p => new RectanglePrimitive(Point(p.Corner1), Point(p.Corner2)),
+            TextPrimitiveDto p => new TextPrimitive(Point(p.Position), p.Text, p.HeightMm, p.HAlign ?? HorizontalAlign.Left, p.VAlign ?? VerticalAlign.Baseline, Rotation(p.Rotation)),
+            PathDto p => new PathPrimitive(p.Data),
+            EllipseDto p => new EllipsePrimitive(Point(p.Center), p.RadiusX, p.RadiusY),
+            _ => throw new NotSupportedException($"Unknown primitive {dto.GetType().Name}."),
+        };
+
+        if (dto.Style is { } style)
+        {
+            primitive = primitive with { Style = Style(style) };
+        }
+
+        return primitive;
+    }
+
+    public static PrimitiveStyleDto? Style(PrimitiveStyle? style)
+    {
+        if (style is null)
+        {
+            return null;
+        }
+
+        return new PrimitiveStyleDto
+        {
+            Stroke = style.Stroke.HasValue ? Rgb(style.Stroke.Value) : null,
+            StrokeWidthMm = style.StrokeWidthMm,
+            Fill = style.Fill.HasValue ? Rgb(style.Fill.Value) : null,
+            Dash = style.Dash,
+        };
+    }
+
+    public static PrimitiveStyle? Style(PrimitiveStyleDto? dto)
+    {
+        if (dto is null)
+        {
+            return null;
+        }
+
+        return new PrimitiveStyle
+        {
+            Stroke = dto.Stroke is not null ? Rgb(dto.Stroke) : null,
+            StrokeWidthMm = dto.StrokeWidthMm,
+            Fill = dto.Fill is not null ? Rgb(dto.Fill) : null,
+            Dash = dto.Dash,
+        };
+    }
 }

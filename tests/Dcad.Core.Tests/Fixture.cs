@@ -43,6 +43,8 @@ internal static class Fixture
 
     public static TextNoteId Txt(int n) => new(G(12000 + n));
 
+    public static SheetGraphicId ShGr(int n) => new(G(13000 + n));
+
     public static ProjectDocument Empty() => ProjectDocument.Create("Test", Now);
 
     public static Device NewDevice(int n, string tag, PartId part, int dynamicPins = 0) =>

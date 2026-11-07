@@ -199,9 +199,31 @@ internal sealed class RandomDocuments(int seed)
             SignalName = Text(),
             Position = Point(),
             AttachedWireId = MaybeId(g => new WireId(g)),
+            Rotation = Pick<Rotation>(),
+            HeightMm = Bool() ? 2.5 : Number(),
             Ext = Ext(),
         }), l => l.Id),
-        Texts = ValueDictionary.FromValues(Many(2, () => new TextNote { Id = new TextNoteId(Id()), Text = Text(), Position = Point(), HeightMm = Bool() ? 2.5 : Number() }), t => t.Id),
+        Texts = ValueDictionary.FromValues(Many(2, () => new TextNote
+        {
+            Id = new TextNoteId(Id()),
+            Text = Text(),
+            Position = Point(),
+            HeightMm = Bool() ? 2.5 : Number(),
+            Rotation = Pick<Rotation>(),
+            HAlign = Pick<HorizontalAlign>(),
+            VAlign = Pick<VerticalAlign>(),
+            Bold = Bool(),
+            Italic = Bool(),
+            Framed = Bool(),
+            Ext = Ext(),
+        }), t => t.Id),
+        Graphics = ValueDictionary.FromValues(Many(2, () => new SheetGraphic
+        {
+            Id = new SheetGraphicId(Id()),
+            Primitive = Primitive(),
+            AssetHash = Maybe(Text),
+            Ext = Ext(),
+        }), g => g.Id),
         Ext = Ext(),
     };
 
@@ -381,15 +403,38 @@ internal sealed class RandomDocuments(int seed)
         Ext = Ext(),
     };
 
-    private ValueList<Primitive> Primitives() => List<Primitive>(4, () => _r.Next(6) switch
+    private Primitive Primitive()
     {
-        0 => new LinePrimitive(Point(), Point()),
-        1 => new PolylinePrimitive(List(3, Point), Bool()),
-        2 => new ArcPrimitive(Point(), Number(), Number(), Number()),
-        3 => new CirclePrimitive(Point(), Number()),
-        4 => new RectanglePrimitive(Point(), Point()),
-        _ => new TextPrimitive(Point(), Text(), Number()),
-    });
+        Primitive p = _r.Next(8) switch
+        {
+            0 => new LinePrimitive(Point(), Point()),
+            1 => new PolylinePrimitive(List(3, Point), Bool()),
+            2 => new ArcPrimitive(Point(), Number(), Number(), Number()),
+            3 => new CirclePrimitive(Point(), Number()),
+            4 => new RectanglePrimitive(Point(), Point()),
+            5 => new PathPrimitive(Text()),
+            6 => new EllipsePrimitive(Point(), Number(), Number()),
+            _ => new TextPrimitive(Point(), Text(), Number(), Pick<HorizontalAlign>(), Pick<VerticalAlign>(), Pick<Rotation>()),
+        };
+
+        if (Bool())
+        {
+            p = p with
+            {
+                Style = new PrimitiveStyle
+                {
+                    Stroke = Bool() ? (uint)_r.Next(0x1000000) : null,
+                    StrokeWidthMm = Bool() ? Number() : null,
+                    Fill = Bool() ? (uint)_r.Next(0x1000000) : null,
+                    Dash = Bool() ? Pick<DashStyle>() : null,
+                },
+            };
+        }
+
+        return p;
+    }
+
+    private ValueList<Primitive> Primitives() => List(4, Primitive);
 
     private ValueDictionary<string, string> Ext() =>
         ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>($"plugin-{_r.Next(3)}.x.type{_r.Next(3)}", Json())).DistinctBy(p => p.Key));

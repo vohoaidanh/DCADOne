@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Dcad.Core;
+using Dcad.Core.Library;
 
 namespace Dcad.IO.Project.Dto;
 
@@ -50,7 +51,7 @@ internal sealed class ExtDto : SortedDictionary<string, JsonElement>
     }
 }
 
-/// <summary>Primitive graphics of symbols, face views and outlines (mm, local coordinates).</summary>
+/// <summary>Primitive graphics of symbols, face views, outlines and sheet graphics (mm, local coordinates).</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
 [JsonDerivedType(typeof(LineDto), "line")]
 [JsonDerivedType(typeof(PolylineDto), "polyline")]
@@ -58,7 +59,23 @@ internal sealed class ExtDto : SortedDictionary<string, JsonElement>
 [JsonDerivedType(typeof(CircleDto), "circle")]
 [JsonDerivedType(typeof(RectangleDto), "rect")]
 [JsonDerivedType(typeof(TextPrimitiveDto), "text")]
-internal abstract class PrimitiveDto;
+[JsonDerivedType(typeof(PathDto), "path")]
+[JsonDerivedType(typeof(EllipseDto), "ellipse")]
+internal abstract class PrimitiveDto
+{
+    public PrimitiveStyleDto? Style { get; set; }
+}
+
+internal sealed class PrimitiveStyleDto
+{
+    public string? Stroke { get; set; }
+
+    public double? StrokeWidthMm { get; set; }
+
+    public string? Fill { get; set; }
+
+    public DashStyle? Dash { get; set; }
+}
 
 internal sealed class LineDto : PrimitiveDto
 {
@@ -106,6 +123,26 @@ internal sealed class TextPrimitiveDto : PrimitiveDto
     public required string Text { get; set; }
 
     public required double HeightMm { get; set; }
+
+    public HorizontalAlign? HAlign { get; set; }
+
+    public VerticalAlign? VAlign { get; set; }
+
+    public int? Rotation { get; set; }
+}
+
+internal sealed class PathDto : PrimitiveDto
+{
+    public required string Data { get; set; }
+}
+
+internal sealed class EllipseDto : PrimitiveDto
+{
+    public required PointDto Center { get; set; }
+
+    public required double RadiusX { get; set; }
+
+    public required double RadiusY { get; set; }
 }
 
 internal sealed class PartIdList : List<PartId>;

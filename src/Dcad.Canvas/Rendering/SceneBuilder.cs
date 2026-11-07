@@ -525,6 +525,8 @@ public static class SceneBuilder
         ArcPrimitive arc => new Rect2(arc.Center.X - arc.Radius, arc.Center.Y - arc.Radius, arc.Center.X + arc.Radius, arc.Center.Y + arc.Radius),
         CirclePrimitive circle => new Rect2(circle.Center.X - circle.Radius, circle.Center.Y - circle.Radius, circle.Center.X + circle.Radius, circle.Center.Y + circle.Radius),
         RectanglePrimitive rect => Rect2.FromCorners(rect.Corner1, rect.Corner2),
+        EllipsePrimitive ellipse => new Rect2(ellipse.Center.X - ellipse.RadiusX, ellipse.Center.Y - ellipse.RadiusY, ellipse.Center.X + ellipse.RadiusX, ellipse.Center.Y + ellipse.RadiusY),
+        PathPrimitive => new Rect2(0, 0, 0, 0),
         TextPrimitive text => TextBounds(text.Position, text.Text, text.HeightMm),
         _ => throw new NotSupportedException($"Unknown primitive type: {primitive.GetType()}"),
     };

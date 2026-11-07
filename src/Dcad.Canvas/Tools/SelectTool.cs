@@ -12,6 +12,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Extensions;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Tools;
@@ -403,9 +404,22 @@ public sealed class SelectTool : ITool
             EntityKind.Symbol when sheet.Symbols.TryGetValue(new SymbolInstanceId(owner.Id), out var symbol) => symbol.Position,
             EntityKind.Label when sheet.Labels.TryGetValue(new SignalLabelId(owner.Id), out var label) => label.Position,
             EntityKind.Text when sheet.Texts.TryGetValue(new TextNoteId(owner.Id), out var text) => text.Position,
+            EntityKind.SheetGraphic when sheet.Graphics.TryGetValue(new SheetGraphicId(owner.Id), out var g) => GraphicOrigin(g.Primitive),
             _ => _start,
         };
     }
+
+    private static Point2 GraphicOrigin(Primitive primitive) => primitive switch
+    {
+        LinePrimitive l => l.From,
+        PolylinePrimitive pl when pl.Points.Count > 0 => pl.Points[0],
+        ArcPrimitive a => a.Center,
+        CirclePrimitive c => c.Center,
+        RectanglePrimitive r => r.Corner1,
+        EllipsePrimitive e => e.Center,
+        TextPrimitive t => t.Position,
+        _ => Point2.Origin,
+    };
 
     private void ShowMove(ToolContext context, Point2 point)
     {

@@ -16,7 +16,7 @@ public sealed class IdTypesTests
             .OrderBy(t => t.Name, StringComparer.Ordinal));
 
     [Fact]
-    public void AllThirteenIdTypesAreCovered() => Assert.Equal(13, IdTypes.Count);
+    public void AllFourteenIdTypesAreCovered() => Assert.Equal(14, IdTypes.Count);
 
     [Theory]
     [MemberData(nameof(IdTypes))]

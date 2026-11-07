@@ -27,5 +27,7 @@ public sealed record Sheet
 
     public ValueDictionary<TextNoteId, TextNote> Texts { get; init; } = ValueDictionary<TextNoteId, TextNote>.Empty;
 
+    public ValueDictionary<SheetGraphicId, SheetGraphic> Graphics { get; init; } = ValueDictionary<SheetGraphicId, SheetGraphic>.Empty;
+
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }

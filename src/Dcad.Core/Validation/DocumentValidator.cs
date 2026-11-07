@@ -602,6 +602,7 @@ public static class DocumentValidator
                 Keys(sheet.WireGraphics, g => g.Id, $"{subject}:graphic");
                 Keys(sheet.Labels, l => l.Id, $"{subject}:label");
                 Keys(sheet.Texts, t => t.Id, $"{subject}:text");
+                Keys(sheet.Graphics, g => g.Id, $"{subject}:sheet-graphic");
 
                 foreach (var symbol in sheet.Symbols.Values)
                 {
@@ -618,6 +619,11 @@ public static class DocumentValidator
                     if (string.IsNullOrWhiteSpace(label.SignalName))
                     {
                         Add("LABEL_NAME_EMPTY", "Signal label is empty.", $"{subject}:label:{label.Id}");
+                    }
+
+                    if (!(label.HeightMm > 0))
+                    {
+                        Add("LABEL_HEIGHT_INVALID", "Signal label height must be positive.", $"{subject}:label:{label.Id}");
                     }
 
                     if (label.AttachedWireId is { } wire && !doc.Wires.ContainsKey(wire))
@@ -637,6 +643,11 @@ public static class DocumentValidator
                     {
                         Add("TEXT_HEIGHT_INVALID", "Text height must be positive.", $"{subject}:text:{text.Id}");
                     }
+                }
+
+                foreach (var graphic in sheet.Graphics.Values)
+                {
+                    CheckSheetGraphic(graphic, $"{subject}:sheet-graphic:{graphic.Id}");
                 }
             }
         }
@@ -722,6 +733,62 @@ public static class DocumentValidator
             if (ends.Count == 2 && ends[0] == ends[1])
             {
                 Add("GRAPHIC_SAME_END", "Both anchors are on the same wire end.", subject);
+            }
+        }
+
+        private void CheckSheetGraphic(SheetGraphic graphic, string subject)
+        {
+            if (graphic.Primitive is null)
+            {
+                Add("GRAPHIC_PRIMITIVE_MISSING", "Sheet graphic primitive is missing.", subject);
+                return;
+            }
+
+            switch (graphic.Primitive)
+            {
+                case CirclePrimitive circle:
+                    if (!(circle.Radius > 0))
+                    {
+                        Add("GRAPHIC_RADIUS_INVALID", "Circle radius must be positive.", subject);
+                    }
+                    break;
+                case EllipsePrimitive ellipse:
+                    if (!(ellipse.RadiusX > 0 && ellipse.RadiusY > 0))
+                    {
+                        Add("GRAPHIC_RADIUS_INVALID", "Ellipse radii must be positive.", subject);
+                    }
+                    break;
+                case TextPrimitive text:
+                    if (string.IsNullOrWhiteSpace(text.Text))
+                    {
+                        Add("TEXT_EMPTY", "Text is empty.", subject);
+                    }
+
+                    if (!(text.HeightMm > 0))
+                    {
+                        Add("TEXT_HEIGHT_INVALID", "Text height must be positive.", subject);
+                    }
+                    break;
+                case PathPrimitive path:
+                    if (string.IsNullOrWhiteSpace(path.Data))
+                    {
+                        Add("GRAPHIC_PATH_EMPTY", "Path data is empty.", subject);
+                    }
+                    break;
+                case PolylinePrimitive polyline:
+                    if (polyline.Points.Count < 2)
+                    {
+                        Add("GRAPHIC_POINTS_INVALID", "Polyline must have at least 2 points.", subject);
+                    }
+                    break;
+            }
+
+            if (graphic.Primitive.Style is { } style)
+            {
+                if (style.StrokeWidthMm is <= 0)
+                {
+                    Add("GRAPHIC_STROKE_WIDTH_INVALID", "Stroke width must be positive.", subject);
+                }
             }
         }
 

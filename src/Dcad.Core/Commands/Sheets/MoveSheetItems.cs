@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core.Collections;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 
 namespace Dcad.Core.Commands.Sheets;
@@ -31,6 +32,7 @@ public sealed record MoveSheetItems(SheetId SheetId, ValueList<EntityRef> Items,
                 EntityKind.Symbol => "symbol",
                 EntityKind.Label => "label",
                 EntityKind.Text => "text",
+                EntityKind.SheetGraphic => "graphic",
                 _ => "item",
             };
             return items.Count == 1 ? $"Move {noun}" : $"Move {items.Count} {noun}s";
@@ -87,6 +89,15 @@ public sealed record MoveSheetItems(SheetId SheetId, ValueList<EntityRef> Items,
 
                     moved = moved with { WireGraphics = moved.WireGraphics.Update(graphic, Moved) };
                     break;
+                case EntityKind.SheetGraphic:
+                    var sheetGraphic = new SheetGraphicId(item.Id);
+                    if (!moved.Graphics.ContainsKey(sheetGraphic))
+                    {
+                        return CommandErrors.NotFound("SheetGraphic", sheetGraphic);
+                    }
+
+                    moved = moved with { Graphics = moved.Graphics.Update(sheetGraphic, g => g with { Primitive = Moved(g.Primitive) }) };
+                    break;
                 default:
                     return CommandResult.Failure("MOVE_ITEM_UNSUPPORTED", $"A {item.Kind} cannot be moved on a sheet.", item.ToString());
             }
@@ -104,4 +115,22 @@ public sealed record MoveSheetItems(SheetId SheetId, ValueList<EntityRef> Items,
 
     private GraphicAnchor Moved(GraphicAnchor anchor) =>
         anchor is OffSheetAnchor offSheet ? offSheet with { Position = offSheet.Position + Delta } : anchor;
+
+    private Primitive Moved(Primitive primitive)
+    {
+        var moved = primitive switch
+        {
+            LinePrimitive l => (Primitive)new LinePrimitive(l.From + Delta, l.To + Delta),
+            PolylinePrimitive pl => new PolylinePrimitive(ValueList.From(pl.Points.Select(p => p + Delta)), pl.Closed),
+            ArcPrimitive a => new ArcPrimitive(a.Center + Delta, a.Radius, a.StartAngleDeg, a.SweepAngleDeg),
+            CirclePrimitive c => new CirclePrimitive(c.Center + Delta, c.Radius),
+            RectanglePrimitive r => new RectanglePrimitive(r.Corner1 + Delta, r.Corner2 + Delta),
+            EllipsePrimitive e => new EllipsePrimitive(e.Center + Delta, e.RadiusX, e.RadiusY),
+            TextPrimitive t => new TextPrimitive(t.Position + Delta, t.Text, t.HeightMm, t.HAlign, t.VAlign, t.Rotation),
+            PathPrimitive p => p,
+            _ => primitive,
+        };
+
+        return primitive.Style is not null ? moved with { Style = primitive.Style } : moved;
+    }
 }

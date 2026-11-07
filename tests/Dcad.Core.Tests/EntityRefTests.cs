@@ -56,6 +56,7 @@ public sealed class EntityRefTests
         Assert.Equal(EntityKind.Symbol, EntityRef.Of(new SymbolInstanceId(Id)).Kind);
         Assert.Equal(EntityKind.Label, EntityRef.Of(new SignalLabelId(Id)).Kind);
         Assert.Equal(EntityKind.Text, EntityRef.Of(new TextNoteId(Id)).Kind);
+        Assert.Equal(EntityKind.SheetGraphic, EntityRef.Of(new SheetGraphicId(Id)).Kind);
         Assert.Equal(EntityKind.WireGraphic, EntityRef.Of(new WireGraphicId(Id)).Kind);
     }
 }

@@ -4,6 +4,7 @@
 
 using System.Text.Json.Serialization;
 using Dcad.Core;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 
 namespace Dcad.IO.Project.Dto;
@@ -28,6 +29,8 @@ internal sealed class SheetFileDto : FileDto
     public List<LabelDto>? Labels { get; set; }
 
     public List<TextDto>? Texts { get; set; }
+
+    public List<GraphicDto>? Graphics { get; set; }
 
     public ExtDto? Ext { get; set; }
 }
@@ -101,6 +104,10 @@ internal sealed class LabelDto
 
     public Guid? Wire { get; set; }
 
+    public int? Rotation { get; set; }
+
+    public double? HeightMm { get; set; }
+
     public ExtDto? Ext { get; set; }
 }
 
@@ -113,4 +120,29 @@ internal sealed class TextDto
     public required PointDto Position { get; set; }
 
     public double? HeightMm { get; set; }
+
+    public int? Rotation { get; set; }
+
+    public HorizontalAlign? HAlign { get; set; }
+
+    public VerticalAlign? VAlign { get; set; }
+
+    public bool? Bold { get; set; }
+
+    public bool? Italic { get; set; }
+
+    public bool? Framed { get; set; }
+
+    public ExtDto? Ext { get; set; }
+}
+
+internal sealed class GraphicDto
+{
+    public required Guid Id { get; set; }
+
+    public required PrimitiveDto Primitive { get; set; }
+
+    public string? AssetHash { get; set; }
+
+    public ExtDto? Ext { get; set; }
 }

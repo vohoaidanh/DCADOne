@@ -639,6 +639,12 @@ public static class Renderer
             case RectanglePrimitive rect:
                 canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(place.ToWorld(rect.Corner1)), viewport.WorldToScreen(place.ToWorld(rect.Corner2))), paint);
                 break;
+            case EllipsePrimitive ellipse:
+                var center = ToSk(viewport.WorldToScreen(place.ToWorld(ellipse.Center)));
+                canvas.DrawOval(center.X, center.Y, (float)(ellipse.RadiusX * viewport.Zoom), (float)(ellipse.RadiusY * viewport.Zoom), paint);
+                break;
+            case PathPrimitive:
+                break;
             case TextPrimitive text:
                 DrawTextIfVisible(canvas, viewport, place.ToWorld(text.Position), text.Text, text.HeightMm, options, paints);
                 break;

@@ -4,5 +4,11 @@
 
 namespace Dcad.Core.Library;
 
-/// <summary>A text (baseline-left anchored). Coordinates in millimetres, symbol-local.</summary>
-public sealed record TextPrimitive(Point2 Position, string Text, double HeightMm) : Primitive;
+/// <summary>A text primitive. Coordinates in millimetres, symbol- or drawing-local.</summary>
+public sealed record TextPrimitive(
+    Point2 Position,
+    string Text,
+    double HeightMm,
+    HorizontalAlign HAlign = HorizontalAlign.Left,
+    VerticalAlign VAlign = VerticalAlign.Baseline,
+    Rotation Rotation = Rotation.R0) : Primitive;

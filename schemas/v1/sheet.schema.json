@@ -143,6 +143,16 @@
           "wire": {
             "$ref": "common.schema.json#/definitions/uuid"
           },
+          "rotation": {
+            "enum": [
+              90,
+              180,
+              270
+            ]
+          },
+          "heightMm": {
+            "type": "number"
+          },
           "ext": {
             "$ref": "common.schema.json#/definitions/ext"
           }
@@ -171,6 +181,63 @@
           },
           "heightMm": {
             "type": "number"
+          },
+          "rotation": {
+            "enum": [
+              90,
+              180,
+              270
+            ]
+          },
+          "hAlign": {
+            "enum": [
+              "center",
+              "right"
+            ]
+          },
+          "vAlign": {
+            "enum": [
+              "top",
+              "middle",
+              "bottom"
+            ]
+          },
+          "bold": {
+            "type": "boolean"
+          },
+          "italic": {
+            "type": "boolean"
+          },
+          "framed": {
+            "type": "boolean"
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
+          }
+        }
+      }
+    },
+    "graphics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "primitive"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/uuid"
+          },
+          "primitive": {
+            "$ref": "common.schema.json#/definitions/primitive"
+          },
+          "assetHash": {
+            "type": "string"
+          },
+          "ext": {
+            "$ref": "common.schema.json#/definitions/ext"
           }
         }
       }

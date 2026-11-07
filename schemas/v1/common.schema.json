@@ -133,6 +133,9 @@
             },
             "to": {
               "$ref": "#/definitions/point"
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
             }
           }
         },
@@ -157,6 +160,9 @@
             },
             "closed": {
               "type": "boolean"
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
             }
           }
         },
@@ -187,6 +193,9 @@
             },
             "sweepAngleDeg": {
               "type": "number"
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
             }
           }
         },
@@ -209,6 +218,9 @@
             },
             "radius": {
               "type": "number"
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
             }
           }
         },
@@ -231,6 +243,9 @@
             },
             "corner2": {
               "$ref": "#/definitions/point"
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
             }
           }
         },
@@ -257,6 +272,79 @@
             },
             "heightMm": {
               "type": "number"
+            },
+            "hAlign": {
+              "enum": [
+                "center",
+                "right"
+              ]
+            },
+            "vAlign": {
+              "enum": [
+                "top",
+                "middle",
+                "bottom"
+              ]
+            },
+            "rotation": {
+              "enum": [
+                90,
+                180,
+                270
+              ]
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "path"
+              ]
+            },
+            "data": {
+              "type": "string"
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "center",
+            "radiusX",
+            "radiusY"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "ellipse"
+              ]
+            },
+            "center": {
+              "$ref": "#/definitions/point"
+            },
+            "radiusX": {
+              "type": "number"
+            },
+            "radiusY": {
+              "type": "number"
+            },
+            "style": {
+              "$ref": "#/definitions/primitiveStyle"
             }
           }
         }
@@ -285,6 +373,33 @@
           "enum": [
             "center",
             "right"
+          ]
+        }
+      }
+    },
+    "colorRgb": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "primitiveStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stroke": {
+          "$ref": "#/definitions/colorRgb"
+        },
+        "strokeWidthMm": {
+          "type": "number"
+        },
+        "fill": {
+          "$ref": "#/definitions/colorRgb"
+        },
+        "dash": {
+          "enum": [
+            "solid",
+            "dash",
+            "dot",
+            "dashDot"
           ]
         }
       }

@@ -17,7 +17,7 @@ namespace Dcad.Canvas.Tools;
 public static class SheetMove
 {
     /// <summary>Whether this kind of item moves by itself. A wire does not: its shape follows its ends until it can be reshaped (U3.4).</summary>
-    public static bool IsMovable(EntityRef item) => item.Kind is EntityKind.Symbol or EntityKind.Label or EntityKind.Text or EntityKind.WireGraphic;
+    public static bool IsMovable(EntityRef item) => item.Kind is EntityKind.Symbol or EntityKind.Label or EntityKind.Text or EntityKind.SheetGraphic or EntityKind.WireGraphic;
 
     /// <summary>The items a move of <paramref name="selected"/> changes: what it holds that moves by itself, and the
     /// wire drawings whose every pin end is on a moved symbol, which keep their shape.</summary>
@@ -173,6 +173,7 @@ public static class SheetMove
         EntityKind.Symbol => sheet.Symbols.ContainsKey(new SymbolInstanceId(item.Id)),
         EntityKind.Label => sheet.Labels.ContainsKey(new SignalLabelId(item.Id)),
         EntityKind.Text => sheet.Texts.ContainsKey(new TextNoteId(item.Id)),
+        EntityKind.SheetGraphic => sheet.Graphics.ContainsKey(new SheetGraphicId(item.Id)),
         EntityKind.WireGraphic => sheet.WireGraphics.ContainsKey(new WireGraphicId(item.Id)),
         _ => false,
     };

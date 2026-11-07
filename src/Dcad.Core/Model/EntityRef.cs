@@ -32,6 +32,8 @@ public readonly record struct EntityRef(string Kind, Guid Id, string? Sub = null
 
     public static EntityRef Of(TextNoteId id) => new(EntityKind.Text, id.Value);
 
+    public static EntityRef Of(SheetGraphicId id) => new(EntityKind.SheetGraphic, id.Value);
+
     /// <exception cref="FormatException"><paramref name="text"/> is not <c>kind:id[:sub]</c>.</exception>
     public static EntityRef Parse(string text) =>
         TryParse(text, out var reference) ? reference : throw new FormatException($"'{text}' is not an entity reference.");

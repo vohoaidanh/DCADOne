@@ -6,7 +6,7 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Model;
 
-/// <summary>Names a signal on a sheet. Labels never create connections.</summary>
+/// <summary>Names a signal on a sheet. Labels never create connections (CORE-A5).</summary>
 public sealed record SignalLabel
 {
     public required SignalLabelId Id { get; init; }
@@ -16,6 +16,10 @@ public sealed record SignalLabel
     public Point2 Position { get; init; }
 
     public WireId? AttachedWireId { get; init; }
+
+    public Rotation Rotation { get; init; } = Rotation.R0;
+
+    public double HeightMm { get; init; } = 2.5;
 
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }
