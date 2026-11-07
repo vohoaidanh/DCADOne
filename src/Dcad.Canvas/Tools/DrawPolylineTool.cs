@@ -71,3 +71,4 @@ public sealed class DrawPolylineTool(Func<SheetGraphicId> nextId) : ITool
         context.State.ToolPreview = null;
     }
 }
+

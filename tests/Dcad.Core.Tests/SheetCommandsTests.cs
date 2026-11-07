@@ -407,4 +407,113 @@ public sealed class SheetCommandsTests
         Assert.Equal(new Point2(105, 90), c.Center);
         Assert.Equal(10, c.Radius);
     }
+
+    [Fact]
+    public void UpdateSheet_UpdatesMetadata_AndFailsOnMissing()
+    {
+        var doc = Build();
+        var original = doc.Sheets[S(1)];
+        var updated = original with
+        {
+            Title = "Updated Page Title",
+            TemplateId = SheetTemplateDefaults.A4LandscapeId,
+            Kind = SheetKind.Graphic,
+            TitleBlock = original.TitleBlock.SetItem("Customer", "Acme"),
+        };
+
+        doc = doc.Run(new UpdateSheet(updated));
+        Assert.Equal("Updated Page Title", doc.Sheets[S(1)].Title);
+        Assert.Equal(SheetTemplateDefaults.A4LandscapeId, doc.Sheets[S(1)].TemplateId);
+        Assert.Equal(SheetKind.Graphic, doc.Sheets[S(1)].Kind);
+        Assert.Equal("Acme", doc.Sheets[S(1)].TitleBlock["Customer"]);
+
+        doc.Fails(new UpdateSheet(original with { Id = S(99) }), "SHEET_NOT_FOUND");
+    }
+
+    [Fact]
+    public void RenumberSheets_ValidatesAndRenumbersAtomically()
+    {
+        var doc = Build().Run(new AddSheet(NewSheet(2, 2)));
+        Assert.Equal(1, doc.Sheets[S(1)].Number);
+        Assert.Equal(2, doc.Sheets[S(2)].Number);
+
+        // Swap numbers 1 and 2
+        var swapMap = ValueDictionary.Create(new Dictionary<SheetId, int>
+        {
+            [S(1)] = 20,
+            [S(2)] = 10,
+        });
+        doc = doc.Run(new RenumberSheets(swapMap));
+        Assert.Equal(20, doc.Sheets[S(1)].Number);
+        Assert.Equal(10, doc.Sheets[S(2)].Number);
+
+        // Fails if target number < 1
+        var invalidNum = ValueDictionary.Create(new Dictionary<SheetId, int> { [S(1)] = 0 });
+        doc.Fails(new RenumberSheets(invalidNum), "SHEET_NUMBER_INVALID");
+
+        // Fails if sheet not found
+        var notFound = ValueDictionary.Create(new Dictionary<SheetId, int> { [S(99)] = 5 });
+        doc.Fails(new RenumberSheets(notFound), "SHEET_NOT_FOUND");
+
+        // Fails if resulting numbers duplicate an existing sheet
+        var dupNum = ValueDictionary.Create(new Dictionary<SheetId, int> { [S(1)] = 10 }); // S(2) is already 10!
+        doc.Fails(new RenumberSheets(dupNum), "SHEET_NUMBER_DUPLICATE");
+    }
+
+    [Fact]
+    public void DuplicateSheet_ClonesAllItemsWithNewIdsAndRemapsAnchors()
+    {
+        var doc = Build();
+        var newSheetId = S(2);
+        doc = doc.Run(new DuplicateSheet(S(1), newSheetId, 2, "Duplicate of Sheet 1"));
+
+        Assert.Equal(2, doc.Sheets.Count);
+        var dup = doc.Sheets[newSheetId];
+        Assert.Equal(2, dup.Number);
+        Assert.Equal("Duplicate of Sheet 1", dup.Title);
+        Assert.Equal(doc.Sheets[S(1)].Symbols.Count, dup.Symbols.Count);
+        Assert.Equal(doc.Sheets[S(1)].WireGraphics.Count, dup.WireGraphics.Count);
+
+        // All symbol IDs on the duplicated sheet must be distinct from original
+        foreach (var symId in dup.Symbols.Keys)
+        {
+            Assert.DoesNotContain(symId, doc.Sheets[S(1)].Symbols.Keys);
+        }
+
+        // Remapped wire graphic pin anchors must point to the new symbol IDs
+        foreach (var wg in dup.WireGraphics.Values)
+        {
+            if (wg.Start is PinGraphicAnchor pinStart)
+            {
+                Assert.Contains(pinStart.Symbol, dup.Symbols.Keys);
+            }
+
+            if (wg.End is PinGraphicAnchor pinEnd)
+            {
+                Assert.Contains(pinEnd.Symbol, dup.Symbols.Keys);
+            }
+        }
+
+        // Fails on missing source
+        doc.Fails(new DuplicateSheet(S(99), S(3), 3), "SHEET_NOT_FOUND");
+        // Fails on duplicate sheet id
+        doc.Fails(new DuplicateSheet(S(1), S(1), 3), "SHEET_ALREADY_EXISTS");
+        // Fails on number < 1
+        doc.Fails(new DuplicateSheet(S(1), S(3), 0), "SHEET_NUMBER_INVALID");
+        // Fails on duplicate number
+        doc.Fails(new DuplicateSheet(S(1), S(3), 1), "SHEET_NUMBER_DUPLICATE");
+    }
+
+    [Fact]
+    public void SheetKind_Validation()
+    {
+        var doc = Build();
+        // Formboard requires harness
+        var fbSheet = NewSheet(2, 2) with { Kind = SheetKind.Formboard, HarnessId = null };
+        doc.Fails(new AddSheet(fbSheet), "FORMBOARD_HARNESS_REQUIRED");
+
+        // Nonexistent harness fails
+        var missingHarnessSheet = NewSheet(3, 3) with { HarnessId = new HarnessId(Guid.NewGuid()) };
+        doc.Fails(new AddSheet(missingHarnessSheet), "SHEET_HARNESS_MISSING");
+    }
 }

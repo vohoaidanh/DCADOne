@@ -128,3 +128,4 @@ public sealed class ShapeDrawingToolTests
         Assert.False(polyline.Closed);
     }
 }
+

@@ -13,6 +13,10 @@ public sealed record Sheet
 
     public required int Number { get; init; }
 
+    public SheetKind Kind { get; init; } = SheetKind.Schematic;
+
+    public HarnessId? HarnessId { get; init; }
+
     public string Title { get; init; } = string.Empty;
 
     public required string TemplateId { get; init; }

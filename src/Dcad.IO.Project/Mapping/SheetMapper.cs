@@ -19,6 +19,8 @@ internal static class SheetMapper
         FormatVersion = ProjectDocument.CurrentFormatVersion,
         Id = s.Id.Value,
         Number = s.Number,
+        Kind = s.Kind == SheetKind.Schematic ? null : s.Kind.ToString().ToLowerInvariant(),
+        Harness = s.HarnessId?.Value,
         Title = Map.Text(s.Title),
         Template = s.TemplateId,
         TitleBlock = Map.Strings(s.TitleBlock),
@@ -81,6 +83,8 @@ internal static class SheetMapper
     {
         Id = new SheetId(s.Id),
         Number = s.Number,
+        Kind = ParseKind(s.Kind),
+        HarnessId = s.Harness is { } hid ? new HarnessId(hid) : null,
         Title = s.Title ?? string.Empty,
         TemplateId = s.Template,
         TitleBlock = Map.Strings(s.TitleBlock),
@@ -166,5 +170,15 @@ internal static class SheetMapper
         PinAnchorDto p => new PinGraphicAnchor(new SymbolInstanceId(p.Symbol), new LocalPinRef(p.Port, p.Pin)),
         OffSheetAnchorDto o => new OffSheetAnchor(Map.Point(o.Position), o.Direction),
         _ => throw new NotSupportedException($"Unknown anchor {anchor.GetType().Name}."),
+    };
+
+    private static SheetKind ParseKind(string? kind) => kind?.ToLowerInvariant() switch
+    {
+        "overview" => SheetKind.Overview,
+        "cover" => SheetKind.Cover,
+        "contents" => SheetKind.Contents,
+        "graphic" => SheetKind.Graphic,
+        "formboard" => SheetKind.Formboard,
+        _ => SheetKind.Schematic,
     };
 }

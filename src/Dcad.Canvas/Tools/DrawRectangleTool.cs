@@ -63,3 +63,4 @@ public sealed class DrawRectangleTool(Func<SheetGraphicId> nextId) : ITool
         context.State.ToolPreview = null;
     }
 }
+

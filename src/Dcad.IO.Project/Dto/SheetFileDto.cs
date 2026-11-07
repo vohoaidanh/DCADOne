@@ -16,6 +16,10 @@ internal sealed class SheetFileDto : FileDto
 
     public required int Number { get; set; }
 
+    public string? Kind { get; set; }
+
+    public Guid? Harness { get; set; }
+
     public string? Title { get; set; }
 
     public required string Template { get; set; }

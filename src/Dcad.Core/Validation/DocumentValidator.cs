@@ -598,6 +598,16 @@ public static class DocumentValidator
                     Add("SHEET_TEMPLATE_MISSING", $"Sheet template '{sheet.TemplateId}' does not exist.", subject);
                 }
 
+                if (sheet.Kind == SheetKind.Formboard && sheet.HarnessId is null)
+                {
+                    Add("FORMBOARD_HARNESS_REQUIRED", "Formboard sheets require a harness.", subject);
+                }
+
+                if (sheet.HarnessId is not null && !HarnessExists(sheet.HarnessId))
+                {
+                    Add("SHEET_HARNESS_MISSING", $"Harness '{sheet.HarnessId}' does not exist.", subject);
+                }
+
                 Keys(sheet.Symbols, s => s.Id, $"{subject}:symbol");
                 Keys(sheet.WireGraphics, g => g.Id, $"{subject}:graphic");
                 Keys(sheet.Labels, l => l.Id, $"{subject}:label");

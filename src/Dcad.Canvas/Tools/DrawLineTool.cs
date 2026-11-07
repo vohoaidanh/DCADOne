@@ -63,3 +63,4 @@ public sealed class DrawLineTool(Func<SheetGraphicId> nextId) : ITool
         context.State.ToolPreview = null;
     }
 }
+

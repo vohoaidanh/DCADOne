@@ -83,3 +83,4 @@ public sealed class DrawEllipseTool(Func<SheetGraphicId> nextId) : ITool
         context.State.ToolPreview = null;
     }
 }
+
