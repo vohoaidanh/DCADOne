@@ -8,11 +8,12 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Engine.CrossReferences;
 
 namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>What the page says about the thing under the pointer after a moment (docs/ui CV-11).</summary>
-internal static class PageTooltip
+public static class PageTooltip
 {
     public static string OfPin(ProjectDocument document, CommandContext context, DeviceId deviceId, LocalPinRef pin)
     {
@@ -36,7 +37,15 @@ internal static class PageTooltip
         }
 
         var part = PartResolver.TryResolve(document, context.Parts, device.PartId, out var resolved) ? resolved.Mpn : device.PartId.Value;
-        return string.IsNullOrEmpty(device.Description) ? $"{device.Tag} · {part}" : $"{device.Tag} · {part} · {device.Description}";
+        var desc = string.IsNullOrEmpty(device.Description) ? string.Empty : $" · {device.Description}";
+        var zoneText = string.Empty;
+        if (document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template) || SheetTemplateDefaults.Shipped.TryGetValue(sheet.TemplateId, out template))
+        {
+            var zone = CrossReferenceBuilder.ComputeZone(template, instance.Position);
+            zoneText = $" · page {sheet.Number} · zone {zone}";
+        }
+
+        return $"{device.Tag} · {part}{desc}{zoneText}";
     }
 
     public static string? OfWire(ProjectDocument document, WireId id)

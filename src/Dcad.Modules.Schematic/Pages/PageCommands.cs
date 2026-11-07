@@ -337,6 +337,10 @@ public static class PageCommands
                         host.Report($"GOTOPAGE: sheet '{input}' not found.", MessageSeverity.Warning);
                     }
                 }) with { Aliases = ["GP", "G"] },
+            WithProject("NEWCOVER", pages => pages.CreateCoverPage()) with { Aliases = ["COVERPAGE"] },
+            WithProject("NEWCONTENTS", pages => pages.CreateContentsPage()) with { Aliases = ["CONTENTSPAGE"] },
+            WithProject("LOCATIONS", pages => _ = pages.ShowLocationsDialogAsync()) with { Aliases = ["LOC", "LOCATIONSMANAGER"] },
+            WithProject("COLORTABLE", pages => _ = pages.ShowWireColoursDialogAsync()) with { Aliases = ["COLOURTABLE", "COLORTBL", "COLORS"] },
         ];
         return all;
     }

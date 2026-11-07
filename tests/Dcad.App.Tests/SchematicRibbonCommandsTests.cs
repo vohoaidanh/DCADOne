@@ -496,4 +496,113 @@ public sealed class SchematicRibbonCommandsTests
         Assert.NotNull(item);
         Assert.Equal("PROJECTPROPERTIES", item.CommandName);
     }
+
+    [AvaloniaFact]
+    public void LocationsViewModel_AddAndRemove_Works()
+    {
+        var s = NewSetup();
+        var vm = new Dcad.Modules.Schematic.Pages.LocationsViewModel(s.Store);
+
+        // Add
+        vm.NewCode = "ENG";
+        vm.NewName = "Engine compartment";
+        vm.AddCommand.Execute(null);
+
+        Assert.Null(vm.ErrorMessage);
+        Assert.Contains(vm.Locations, l => l.Code == "ENG" && l.Name == "Engine compartment");
+        Assert.True(s.Store.Current.Locations.ContainsKey("ENG"));
+
+        // Duplicate rejection
+        vm.NewCode = "ENG";
+        vm.NewName = "Another";
+        vm.AddCommand.Execute(null);
+        Assert.NotNull(vm.ErrorMessage);
+
+        // Cannot remove location in use
+        s.Store.Execute(new Dcad.Core.Commands.Devices.UpdateDevice(s.Store.Current.Devices[s.E1] with { Location = "ENG" }));
+        var row = vm.Locations.First(l => l.Code == "ENG");
+        vm.RemoveCommand.Execute(row);
+        Assert.NotNull(vm.ErrorMessage);
+        Assert.Contains("E1", vm.ErrorMessage);
+        Assert.True(s.Store.Current.Locations.ContainsKey("ENG"));
+
+        // Disassociate device and remove successfully
+        s.Store.Execute(new Dcad.Core.Commands.Devices.UpdateDevice(s.Store.Current.Devices[s.E1] with { Location = null }));
+        vm.RemoveCommand.Execute(row);
+        Assert.Null(vm.ErrorMessage);
+        Assert.DoesNotContain(vm.Locations, l => l.Code == "ENG");
+        Assert.False(s.Store.Current.Locations.ContainsKey("ENG"));
+    }
+
+    [AvaloniaFact]
+    public void WireColoursViewModel_PresetsAndAdd_Works()
+    {
+        var s = NewSetup();
+        var vm = new Dcad.Modules.Schematic.Pages.WireColoursViewModel(s.Store);
+
+        // Apply IEC 60757 preset
+        vm.SelectedPreset = ColorPresets.Iec60757Name;
+        vm.ApplyPresetCommand.Execute(null);
+
+        Assert.Null(vm.ErrorMessage);
+        Assert.True(vm.Colours.Count >= 10);
+        Assert.Contains(vm.Colours, c => c.Code == "BK");
+        Assert.Contains(vm.Colours, c => c.Code == "BU");
+
+        // Add custom color
+        vm.NewCode = "CUSTOM_PURPLE";
+        vm.NewHex = "#9900FF";
+        vm.NewName = "Purple custom";
+        vm.AddCommand.Execute(null);
+
+        Assert.Null(vm.ErrorMessage);
+        Assert.Contains(vm.Colours, c => c.Code == "CUSTOM_PURPLE");
+        Assert.True(s.Store.Current.ColorTable.ContainsKey("CUSTOM_PURPLE"));
+
+        // Invalid hex rejected
+        vm.NewCode = "BAD";
+        vm.NewHex = "not-a-color";
+        vm.AddCommand.Execute(null);
+        Assert.NotNull(vm.ErrorMessage);
+    }
+
+    [AvaloniaFact]
+    public void Tooltip_OfSymbol_IncludesPageAndZone()
+    {
+        var s = NewSetup();
+        var sheet = s.Store.Current.Sheets[s.Sheet];
+        var tooltip = Dcad.Modules.Schematic.Pages.PageTooltip.OfSymbol(s.Store.Current, s.Store.Context, sheet, s.E1Symbol);
+
+        Assert.NotNull(tooltip);
+        Assert.Contains("E1", tooltip);
+        Assert.Contains("page 1", tooltip);
+        Assert.Contains("zone", tooltip);
+    }
+
+    [AvaloniaFact]
+    public void EmptyPageHint_ReflectsItemPresence()
+    {
+        var s = NewSetup();
+        var sheetWithSymbol = s.Store.Current.Sheets[s.Sheet];
+        var emptySheetId = SheetId.New();
+        s.Store.Execute(new AddSheet(new Sheet { Id = emptySheetId, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        var emptySheet = s.Store.Current.Sheets[emptySheetId];
+
+        var editorEmpty = new Dcad.Modules.Schematic.Pages.SheetEditorViewModel(s.Store, emptySheetId, new Dcad.Modules.Schematic.Pages.WireDefaults());
+        Assert.True(editorEmpty.ShowEmptyHint);
+
+        var editorWithSymbol = new Dcad.Modules.Schematic.Pages.SheetEditorViewModel(s.Store, s.Sheet, new Dcad.Modules.Schematic.Pages.WireDefaults());
+        Assert.False(editorWithSymbol.ShowEmptyHint);
+    }
+
+    [AvaloniaFact]
+    public void Ribbon_U3_7_ButtonsAreBoundCorrectly()
+    {
+        var s = NewSetup();
+        Assert.Equal("LOCATIONS", s.Shell.Ribbon.FindItem("SR-DEV-13")?.CommandName);
+        Assert.Equal("COLORTABLE", s.Shell.Ribbon.FindItem("SR-DEV-14")?.CommandName);
+        Assert.Equal("PAGEPROPERTIES", s.Shell.Ribbon.FindItem("SR-PAGE-10")?.CommandName);
+        Assert.Equal("NEWCOVER", s.Shell.Ribbon.FindItem("SR-PAGE-11")?.CommandName);
+        Assert.Equal("NEWCONTENTS", s.Shell.Ribbon.FindItem("SR-PAGE-12")?.CommandName);
+    }
 }

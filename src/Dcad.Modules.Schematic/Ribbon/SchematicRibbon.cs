@@ -78,6 +78,9 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-PAGE-06"] = "NEXTPAGE",
         ["SR-PAGE-07"] = "GOTOPAGE",
         ["SR-PAGE-08"] = "PAGEPROPERTIES",
+        ["SR-PAGE-10"] = "PAGEPROPERTIES",
+        ["SR-PAGE-11"] = "NEWCOVER",
+        ["SR-PAGE-12"] = "NEWCONTENTS",
 
         // Devices
         ["SR-DEV-01"] = "PROPERTIES",
@@ -85,6 +88,8 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-DEV-03"] = "CHANGEPART",
         ["SR-DEV-08"] = "DEVICES",
         ["SR-DEV-09"] = "WIRES",
+        ["SR-DEV-13"] = "LOCATIONS",
+        ["SR-DEV-14"] = "COLORTABLE",
         ["SR-DEV-15"] = "PROJECTPROPERTIES",
 
         // Check

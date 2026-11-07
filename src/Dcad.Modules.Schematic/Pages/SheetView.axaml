@@ -12,6 +12,21 @@
                              Template="{Binding Template}"
                              Sheet="{Binding Sheet}"
                              InteractionState="{Binding State}" />
+    <Border IsVisible="{Binding ShowEmptyHint}"
+            IsHitTestVisible="False"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Padding="16,8"
+            Background="{DynamicResource ShSurface2Brush}"
+            BorderBrush="{DynamicResource ShLineBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Opacity="0.7">
+      <TextBlock Text="Drag a device here from the Devices navigator, or press PD"
+                 FontSize="12"
+                 FontWeight="Medium"
+                 Foreground="{DynamicResource ShInk3Brush}" />
+    </Border>
     <ScrollBar x:Name="VerticalBar" Grid.Column="1" Orientation="Vertical" AllowAutoHide="False" />
     <ScrollBar x:Name="HorizontalBar" Grid.Row="1" Orientation="Horizontal" AllowAutoHide="False" />
   </Grid>

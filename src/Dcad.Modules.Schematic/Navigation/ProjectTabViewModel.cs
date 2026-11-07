@@ -108,6 +108,48 @@ public sealed partial class ProjectTabViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task NewPageAsync()
+    {
+        await SchematicPages.For(_host).ShowNewPageDialogAsync();
+    }
+
+    [RelayCommand]
+    private void DuplicateSelectedSheet(SheetItem? sheet)
+    {
+        var target = sheet ?? SelectedSheet;
+        if (target is not null)
+        {
+            SchematicPages.For(_host).DuplicatePage(target.Id);
+        }
+    }
+
+    [RelayCommand]
+    private void DeleteSelectedSheet(SheetItem? sheet)
+    {
+        var target = sheet ?? SelectedSheet;
+        if (target is not null)
+        {
+            SchematicPages.For(_host).DeletePage(target.Id);
+        }
+    }
+
+    [RelayCommand]
+    private void RenumberPages()
+    {
+        SchematicPages.For(_host).RenumberPages();
+    }
+
+    [RelayCommand]
+    private async Task PagePropertiesAsync(SheetItem? sheet)
+    {
+        var target = sheet ?? SelectedSheet;
+        if (target is not null)
+        {
+            await SchematicPages.For(_host).ShowPagePropertiesAsync(target.Id);
+        }
+    }
+
+    [RelayCommand]
     private void PlaceDevice(DeviceItem? device)
     {
         if (device is not null)

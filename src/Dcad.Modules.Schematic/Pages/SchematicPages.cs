@@ -212,6 +212,66 @@ public sealed class SchematicPages
         Open(sheet.Id);
     }
 
+    /// <summary>PG-14: Creates a Cover page and opens it.</summary>
+    public void CreateCoverPage()
+    {
+        if (_host.Store is not { } store)
+        {
+            _host.Report("NEWCOVER: no project open.", MessageSeverity.Warning);
+            return;
+        }
+
+        var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
+        var templateId = store.Current.Settings.DefaultSheetTemplateId;
+        var sheet = new Sheet
+        {
+            Id = SheetId.New(),
+            Number = number,
+            Title = "Cover",
+            Kind = SheetKind.Cover,
+            TemplateId = templateId,
+        };
+
+        var result = store.Execute(new AddSheet(sheet));
+        if (!result.Succeeded)
+        {
+            _host.Report($"NEWCOVER: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            return;
+        }
+
+        Open(sheet.Id);
+    }
+
+    /// <summary>PG-15: Creates a Contents page and opens it.</summary>
+    public void CreateContentsPage()
+    {
+        if (_host.Store is not { } store)
+        {
+            _host.Report("NEWCONTENTS: no project open.", MessageSeverity.Warning);
+            return;
+        }
+
+        var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
+        var templateId = store.Current.Settings.DefaultSheetTemplateId;
+        var sheet = new Sheet
+        {
+            Id = SheetId.New(),
+            Number = number,
+            Title = "Contents",
+            Kind = SheetKind.Contents,
+            TemplateId = templateId,
+        };
+
+        var result = store.Execute(new AddSheet(sheet));
+        if (!result.Succeeded)
+        {
+            _host.Report($"NEWCONTENTS: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            return;
+        }
+
+        Open(sheet.Id);
+    }
+
     /// <summary>PG-07: Duplicates a page (active page by default) with fresh item IDs and opens it.</summary>
     public void DuplicatePage(SheetId? sourceSheetId = null)
     {
@@ -374,6 +434,30 @@ public sealed class SchematicPages
 
         var viewModel = new ProjectPropertiesViewModel(store);
         await _host.ShowDialogAsync(new ProjectPropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
+    /// <summary>PR-04, SR-DEV-13: Shows the Locations manager dialog.</summary>
+    public async Task ShowLocationsDialogAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new LocationsViewModel(store);
+        await _host.ShowDialogAsync(new LocationsDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
+    /// <summary>PR-05, SR-DEV-14: Shows the Wire colours editor dialog.</summary>
+    public async Task ShowWireColoursDialogAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new WireColoursViewModel(store);
+        await _host.ShowDialogAsync(new WireColoursDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
     /// <summary>SR-DEV-03: Change part for the one selected device.</summary>

@@ -35,7 +35,7 @@ public static class CrossReferenceBuilder
     }
 
     /// <summary>Zone = column number (1-based) plus row letter (A at the top), per docs/06 section 3.</summary>
-    internal static string ComputeZone(SheetTemplate template, Point2 position)
+    public static string ComputeZone(SheetTemplate template, Point2 position)
     {
         var columnWidth = template.WidthMm / template.ZoneColumns;
         var rowHeight = template.HeightMm / template.ZoneRows;

@@ -103,7 +103,9 @@ public static class Renderer
         for (var i = 0; i < fields.Count; i++)
         {
             var y = height - (i + 0.7) * lineHeightMm;
-            var text = $"{fields[i]}: {sheet.TitleBlock[fields[i]]}";
+            var raw = sheet.TitleBlock[fields[i]];
+            var val = VariableResolver.Resolve(raw, document: null, sheet: sheet);
+            var text = $"{fields[i]}: {val}";
             var p = viewport.WorldToScreen(new Point2(left + 2, y));
             canvas.DrawText(text, (float)p.X, (float)p.Y, font, textPaint);
         }

@@ -82,6 +82,18 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private Sheet? _sheet;
 
+    partial void OnSheetChanged(Sheet? value)
+    {
+        OnPropertyChanged(nameof(ShowEmptyHint));
+    }
+
+    /// <summary>PG-18: Centered hint on an empty schematic page.</summary>
+    public bool ShowEmptyHint => Sheet is { } s
+        && s.Kind == SheetKind.Schematic
+        && s.Symbols.Count == 0
+        && s.WireGraphics.Count == 0
+        && s.Texts.Count == 0;
+
     [ObservableProperty]
     private SheetTemplate? _template;
 

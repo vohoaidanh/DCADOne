@@ -192,7 +192,7 @@ public sealed class CommandInputTests
         var palette = NewViewModel().Palette;
         palette.OpenCommand.Execute(null);
 
-        palette.Query = "cover"; // SR-PAGE-11, plan step U3.7
+        palette.Query = "pinout"; // SR-DEV-10, plan step M6
 
         Assert.Empty(palette.Results);
     }
