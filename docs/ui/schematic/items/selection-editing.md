@@ -208,11 +208,13 @@ of this part*.
 **Behaviour.** The Edit menu shows `Undo Move 3 symbols` / `Redo Add wire 1004`; an Undo history panel
 (PN-14) lists the steps.
 **Layer.** App. **Core.** none (`UndoDescription` exists).
+*Built in U3.5d:* the Undo and Redo buttons' tips add the step - `Undo (Ctrl+Z) - Move 3 symbols` (`ProjectSessionViewModel.UndoDescription` / `RedoDescription`, `MainWindowViewModel.UndoTooltip` / `RedoTooltip`); the History tab (SH-29) already lists the steps. The descriptions are the commands' English text.
 
 ### SE-18 Find and replace
 **Behaviour.** Ctrl+F: find a tag, wire number, text or signal across the project; results in a list;
 click = jump and select. Replace for texts and signal names (one undo step).
 **Ref.** Q (search/replace). **Layer.** App. **Core.** none.
+*Built in U3.5d:* Ctrl+F and the `FIND` command (ribbon Find / Replace) ask for a text and list what has it - a device's tag or description, a wire's number or signal name, a label, a text on a page - in the Output panel, one line each, at most 50; a device tag and `wire N` are links, so a click selects and reveals it (a label or text has no link yet). `REPLACE` asks what to find and what to put (not case sensitive) in texts, labels and wire signal names, as one undo step; a text or label that would be left empty is kept, a signal name left empty is cleared; tags and descriptions are not replaced. Not built: a results list of its own with the jump for every kind, the dialog (DL-*, U3.10).
 
 ### SE-19 Context menu: sheet and symbol
 **Behaviour.**
@@ -224,6 +226,7 @@ click = jump and select. Replace for texts and signal names (one undo step).
 **Layer.** App. **Core.** none.
 
 ### SE-20 Multi-item property edit
+*Built in U3.3 (SC-PROP-09):* the Properties header and the per-kind sections; nothing more is left for U3.5.
 **Behaviour.** The Properties panel already edits common fields of several items; add a *selection
 summary* header ("3 symbols, 2 wires") and per-kind sub-sections.
 **Layer.** App. **Core.** none.

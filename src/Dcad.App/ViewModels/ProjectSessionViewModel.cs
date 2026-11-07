@@ -212,6 +212,12 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
 
     public bool CanRedo => Store?.CanRedo ?? false;
 
+    /// <summary>What Undo would undo (SE-17: "Move 3 symbols"), or null.</summary>
+    public string? UndoDescription => Store?.UndoDescription;
+
+    /// <summary>What Redo would do again, or null.</summary>
+    public string? RedoDescription => Store?.RedoDescription;
+
     public void Undo(int steps = 1)
     {
         Store?.Undo(steps);
@@ -549,6 +555,8 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         OnPropertyChanged(nameof(ProjectName));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
+        OnPropertyChanged(nameof(UndoDescription));
+        OnPropertyChanged(nameof(RedoDescription));
     }
 
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
@@ -556,6 +564,8 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         IsDirty = !Equals(_savedBaseline, Store?.Current);
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
+        OnPropertyChanged(nameof(UndoDescription));
+        OnPropertyChanged(nameof(RedoDescription));
     }
 
     private void AddRecentProject(string folder)

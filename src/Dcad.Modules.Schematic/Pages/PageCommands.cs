@@ -204,6 +204,40 @@ public static class PageCommands
                     host.Report("RESETTEXTS: select symbols first.", MessageSeverity.Warning);
                 }
             }),
+            // SE-18: the matches go to the Output panel, where a device tag or "wire N" is a link that jumps to it.
+            WithProjectAsking("FIND", _ => "Find (a tag, wire number, text or signal):", FindInProject),
+            new PageCommand("REPLACE", [], host =>
+            {
+                string? find = null;
+                return new StepSession(
+                    () =>
+                    {
+                        if (host.Store is not null)
+                        {
+                            return "Replace in texts, labels and signal names. Find:";
+                        }
+
+                        host.Report("REPLACE: open or create a project first.", MessageSeverity.Warning);
+                        return null;
+                    },
+                    input =>
+                    {
+                        if (find is null)
+                        {
+                            find = input.Trim();
+                            if (find.Length > 0)
+                            {
+                                return $"Replace '{find}' with (nothing removes it):";
+                            }
+
+                            host.Report("REPLACE: cancelled.");
+                            return null;
+                        }
+
+                        ReplaceInProject(host, find, input.Trim());
+                        return null;
+                    });
+            }),
             OnPage("PINNUMBERS", [], (_, p) => p.TogglePinNumbers()),
             Immediate("HIGHLIGHTNET", [], WireNetEdits.HighlightNet),
             Immediate("APPLYTONET", [], WireNetEdits.ApplyToNet),
@@ -277,6 +311,38 @@ public static class PageCommands
             Pending("RENUMBER", ["RN"]),
         ];
         return all;
+    }
+
+    private static void FindInProject(IUiHost host, string query)
+    {
+        var lines = ProjectSearch.Find(host.Store!.Current, query);
+        host.Report($"FIND: {lines.Count} match(es) for '{query}'.");
+        foreach (var line in lines.Take(ProjectSearch.MaxLines))
+        {
+            host.Report(line);
+        }
+
+        if (lines.Count > ProjectSearch.MaxLines)
+        {
+            host.Report($"... and {lines.Count - ProjectSearch.MaxLines} more.");
+        }
+    }
+
+    private static void ReplaceInProject(IUiHost host, string find, string replacement)
+    {
+        if (ProjectSearch.Replace(host.Store!.Current, find, replacement) is not { } replaced)
+        {
+            host.Report($"REPLACE: no text, label or signal name has '{find}'.", MessageSeverity.Warning);
+            return;
+        }
+
+        if (host.Store.Execute(replaced.Command) is { Succeeded: false } result)
+        {
+            host.Report($"REPLACE: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            return;
+        }
+
+        host.Report($"REPLACE: {replaced.Count} change(s).");
     }
 
     private static void SelectLike(IUiHost host, string command, bool selected)

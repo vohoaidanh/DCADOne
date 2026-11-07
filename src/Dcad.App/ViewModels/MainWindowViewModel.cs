@@ -218,10 +218,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             {
                 UndoCommand.NotifyCanExecuteChanged();
             }
+            else if (e.PropertyName == nameof(ProjectSessionViewModel.UndoDescription))
+            {
+                OnPropertyChanged(nameof(UndoTooltip));
+            }
 
             if (e.PropertyName == nameof(ProjectSessionViewModel.CanRedo))
             {
                 RedoCommand.NotifyCanExecuteChanged();
+            }
+            else if (e.PropertyName == nameof(ProjectSessionViewModel.RedoDescription))
+            {
+                OnPropertyChanged(nameof(RedoTooltip));
             }
         };
 
@@ -1469,6 +1477,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private void Redo() => CommandLine.Invoke("REDO");
 
     public bool CanUndo => Session.CanUndo;
+
+    /// <summary>The Undo button's tip (SE-17): "Undo (Ctrl+Z) - Move 3 symbols" when there is a step to undo.</summary>
+    public string UndoTooltip => Session.UndoDescription is { } step ? $"{Strings.QatUndo} - {step}" : Strings.QatUndo;
+
+    /// <summary>The Redo button's tip (SE-17).</summary>
+    public string RedoTooltip => Session.RedoDescription is { } step ? $"{Strings.QatRedo} - {step}" : Strings.QatRedo;
 
     public bool CanRedo => Session.CanRedo;
 

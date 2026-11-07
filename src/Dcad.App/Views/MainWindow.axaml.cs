@@ -484,7 +484,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var command = e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", _ => null };
+        var command = e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", Key.F => "FIND", _ => null };
         if (command is not null)
         {
             vm.CommandLine.Invoke(command);

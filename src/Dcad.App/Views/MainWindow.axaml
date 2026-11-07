@@ -84,11 +84,11 @@
               <ctl:SymbolIcon Kind="save" Size="18" />
             </Button>
             <Button Classes="flat ontitle" Width="24" Height="24" Command="{Binding UndoCommand}"
-                    ToolTip.Tip="{x:Static loc:Strings.QatUndo}" WindowDecorationProperties.ElementRole="User">
+                    ToolTip.Tip="{Binding UndoTooltip}" WindowDecorationProperties.ElementRole="User">
               <ctl:SymbolIcon Kind="undo" Size="18" />
             </Button>
             <Button Classes="flat ontitle" Width="24" Height="24" Command="{Binding RedoCommand}"
-                    ToolTip.Tip="{x:Static loc:Strings.QatRedo}" WindowDecorationProperties.ElementRole="User">
+                    ToolTip.Tip="{Binding RedoTooltip}" WindowDecorationProperties.ElementRole="User">
               <ctl:SymbolIcon Kind="redo" Size="18" />
             </Button>
             <Button Classes="flat ontitle" Width="24" Height="24" IsEnabled="False"

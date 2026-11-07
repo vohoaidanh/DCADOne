@@ -34,6 +34,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-HOME-12"] = "ALIGN",
         ["SR-HOME-13"] = "DELETE",
         ["SR-HOME-14"] = "PROPERTIES",
+        ["SR-HOME-16"] = "FIND",
 
         // Insert
         ["SR-INS-01"] = "PLACEDEVICE",
