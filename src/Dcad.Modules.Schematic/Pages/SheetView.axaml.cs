@@ -67,6 +67,10 @@ public sealed partial class SheetView : UserControl
 
                 Host?.RunCommand("PROPERTIES");
             }
+            else if (Editor?.State.Selected.Count == 0)
+            {
+                Host?.RunCommand("PAGEPROPERTIES");
+            }
         };
         DragDrop.SetAllowDrop(Canvas, true);
         Canvas.AddHandler(DragDrop.DragOverEvent, (_, e) =>
