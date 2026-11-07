@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dcad.Modules.Schematic.Pages"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Pages.PagePropertiesDialog"
+        x:DataType="vm:PagePropertiesViewModel"
+        Title="Page Properties"
+        Width="580" Height="460"
+        MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
+                 IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="OK" Command="{Binding ApplyCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Content="Cancel" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+
+    <TabControl>
+      <!-- General Tab -->
+      <TabItem Header="General">
+        <ScrollViewer Margin="8">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Page number:" VerticalAlignment="Center" Margin="0,4" />
+              <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding Number}" Minimum="1" Maximum="9999" FormatString="0" Margin="0,4" />
+
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="Type:" VerticalAlignment="Center" Margin="0,4" />
+              <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" Margin="0,4" />
+
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="Description:" VerticalAlignment="Center" Margin="0,4" />
+              <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Description}" Margin="0,4" />
+
+              <TextBlock Grid.Row="3" Grid.Column="0" Text="Template:" VerticalAlignment="Center" Margin="0,4" />
+              <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailableTemplates}" SelectedItem="{Binding SelectedTemplateId}" HorizontalAlignment="Stretch" Margin="0,4" />
+
+              <TextBlock Grid.Row="4" Grid.Column="0" Text="Orientation:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+              <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Orientation}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+
+              <TextBlock Grid.Row="5" Grid.Column="0" Text="Dimensions:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+              <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Dimensions}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+
+              <TextBlock Grid.Row="6" Grid.Column="0" Text="Zone grid:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+              <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ZoneGrid}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Title Block Tab -->
+      <TabItem Header="Title block">
+        <ScrollViewer Margin="8">
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Drawn by:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding DrawnBy}" Margin="0,4" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Checked by:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CheckedBy}" Margin="0,4" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Date of issue:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding IssueDate}" Margin="0,4" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Revision:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Revision}" Margin="0,4" />
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Defaults Tab -->
+      <TabItem Header="Defaults">
+        <ScrollViewer Margin="8">
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto" Margin="0,4">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Wire CSA (mm²):" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding DefaultWireCsa}" Margin="0,4" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Wire colour:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding DefaultWireColor}" Margin="0,4" />
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Info Tab -->
+      <TabItem Header="Info">
+        <ScrollViewer Margin="8">
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Symbols placed:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SymbolCount}" VerticalAlignment="Center" Margin="0,4" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Wire drawings:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding WireCount}" VerticalAlignment="Center" Margin="0,4" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Total sheet items:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ItemCount}" VerticalAlignment="Center" Margin="0,4" FontWeight="SemiBold" />
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

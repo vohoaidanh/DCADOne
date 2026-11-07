@@ -41,8 +41,6 @@ public static class PageCommands
                 },
                 _ => null));
 
-        PageCommand Pending(string name, string[] aliases) => Immediate(name, aliases, host => host.Report($"{name}: not available yet."));
-
         PageCommand OnPage(string name, string[] aliases, Action<IUiHost, SheetEditorViewModel> execute) =>
             Immediate(name, aliases, host =>
             {
@@ -137,6 +135,9 @@ public static class PageCommands
                 SetNextNumber),
             Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
             WithProject("NEWSHEET", pages => pages.NewPage()),
+            WithProject("DUPSHEET", pages => pages.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
+            WithProject("DELETEPAGE", pages => pages.DeletePage()) with { Aliases = ["DELPAGE"] },
+            WithProject("PAGEPROPERTIES", pages => _ = pages.ShowPagePropertiesAsync()),
             WithProject("NEXTPAGE", pages => pages.Step(+1)) with { IsTransparent = true },
             WithProject("PREVPAGE", pages => pages.Step(-1)) with { IsTransparent = true },
             Immediate("DEVICES", [], host => host.OpenView(DevicesDocumentKind.KindId)),
@@ -312,7 +313,28 @@ public static class PageCommands
             OnPage("ELLIPSE", ["EL"], (_, p) => p.UseEllipse()),
             OnPage("POLYLINE", ["PL"], (_, p) => p.UsePolyline()),
             Asking("ZOOM", ["Z"], SchematicStrings.ZoomPrompt, Zoom) with { IsGlobal = true, IsTransparent = true },
-            Pending("RENUMBER", ["RN"]),
+            WithProjectAsking("RENUMBER",
+                _ => "Start number <1>:",
+                (host, input) =>
+                {
+                    var start = 1;
+                    if (!string.IsNullOrWhiteSpace(input) && (!int.TryParse(input, System.Globalization.CultureInfo.InvariantCulture, out start) || start < 1))
+                    {
+                        host.Report("RENUMBER: invalid start number.", MessageSeverity.Warning);
+                        return;
+                    }
+
+                    SchematicPages.For(host).RenumberPages(start);
+                }) with { Aliases = ["RN"] },
+            WithProjectAsking("GOTOPAGE",
+                _ => "Go to page (number or description):",
+                (host, input) =>
+                {
+                    if (!SchematicPages.For(host).GoToPage(input))
+                    {
+                        host.Report($"GOTOPAGE: sheet '{input}' not found.", MessageSeverity.Warning);
+                    }
+                }) with { Aliases = ["GP", "G"] },
         ];
         return all;
     }

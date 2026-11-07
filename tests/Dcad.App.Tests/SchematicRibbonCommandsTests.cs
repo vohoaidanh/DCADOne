@@ -299,4 +299,83 @@ public sealed class SchematicRibbonCommandsTests
         polylineItem.Command.Execute(null);
         Assert.Equal("POLYLINE", s.Shell.ActiveSheet?.ActiveToolName);
     }
+
+    [AvaloniaFact]
+    public void TheRibbonItemsForPages_U37_AreBoundAndExecute()
+    {
+        var s = NewSetup();
+        var dupItem = s.Shell.Ribbon.FindItem("SR-PAGE-02");
+        var delItem = s.Shell.Ribbon.FindItem("SR-PAGE-03");
+        var rnItem = s.Shell.Ribbon.FindItem("SR-PAGE-04");
+        var gotoItem = s.Shell.Ribbon.FindItem("SR-PAGE-07");
+        var propItem = s.Shell.Ribbon.FindItem("SR-PAGE-08");
+
+        Assert.NotNull(dupItem);
+        Assert.NotNull(delItem);
+        Assert.NotNull(rnItem);
+        Assert.NotNull(gotoItem);
+        Assert.NotNull(propItem);
+
+        Assert.Equal("DUPSHEET", dupItem.CommandName);
+        Assert.Equal("DELETEPAGE", delItem.CommandName);
+        Assert.Equal("RENUMBER", rnItem.CommandName);
+        Assert.Equal("GOTOPAGE", gotoItem.CommandName);
+        Assert.Equal("PAGEPROPERTIES", propItem.CommandName);
+
+        // 1. DUPSHEET creates second sheet
+        dupItem.Command.Execute(null);
+        Assert.Equal(2, s.Store.Current.Sheets.Count);
+
+        // 2. RENUMBER renumbers starting from 10
+        rnItem.Command.Execute(null);
+        Assert.Equal("RENUMBER", s.Shell.CommandLine.ActiveCommandName);
+        Type(s.Shell, "10");
+        var sheetNumbers = s.Store.Current.Sheets.Values.Select(sheet => sheet.Number).OrderBy(n => n).ToList();
+        Assert.Equal([10, 11], sheetNumbers);
+
+        // 3. GOTOPAGE navigates to sheet 10
+        gotoItem.Command.Execute(null);
+        Assert.Equal("GOTOPAGE", s.Shell.CommandLine.ActiveCommandName);
+        Type(s.Shell, "10");
+        Assert.Equal(10, s.Shell.ActiveSheet?.Sheet?.Number);
+
+        // 4. DELETEPAGE deletes the active sheet
+        delItem.Command.Execute(null);
+        Assert.Single(s.Store.Current.Sheets);
+        Assert.Equal(11, s.Store.Current.Sheets.Values.Single().Number);
+    }
+
+    [AvaloniaFact]
+    public void PagePropertiesViewModel_UpdatesSheetMetadata()
+    {
+        var s = NewSetup();
+        var vm = new Dcad.Modules.Schematic.Pages.PagePropertiesViewModel(s.Store, s.Sheet);
+
+        Assert.Equal(1, vm.Number);
+        Assert.Equal(SheetKind.Schematic, vm.SelectedKind);
+        Assert.NotEmpty(vm.AvailableTemplates);
+
+        vm.Number = 5;
+        vm.Description = "Power Supply Unit";
+        vm.SelectedKind = SheetKind.Graphic;
+        vm.DrawnBy = "Engineer A";
+        vm.CheckedBy = "Lead B";
+        vm.DefaultWireCsa = "1.5";
+        vm.DefaultWireColor = "RD";
+
+        var applied = false;
+        vm.Applied += (_, _) => applied = true;
+        vm.ApplyCommand.Execute(null);
+
+        Assert.True(applied);
+        Assert.Null(vm.Error);
+
+        var updated = s.Store.Current.Sheets[s.Sheet];
+        Assert.Equal(5, updated.Number);
+        Assert.Equal("Power Supply Unit", updated.Title);
+        Assert.Equal(SheetKind.Graphic, updated.Kind);
+        Assert.Equal("Engineer A", updated.TitleBlock["CreatedBy"]);
+        Assert.Equal("Lead B", updated.TitleBlock["CheckedBy"]);
+        Assert.Contains("csa=1.5;color=RD", updated.Ext["dcad.ui.wireDefaults"]);
+    }
 }

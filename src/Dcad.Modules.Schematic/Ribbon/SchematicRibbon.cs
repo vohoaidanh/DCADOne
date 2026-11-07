@@ -71,8 +71,13 @@ public sealed class SchematicRibbon : IRibbonContribution
 
         // Page (NEXTPAGE / PREVPAGE run beside a waiting command)
         ["SR-PAGE-01"] = "NEWSHEET",
+        ["SR-PAGE-02"] = "DUPSHEET",
+        ["SR-PAGE-03"] = "DELETEPAGE",
+        ["SR-PAGE-04"] = "RENUMBER",
         ["SR-PAGE-05"] = "PREVPAGE",
         ["SR-PAGE-06"] = "NEXTPAGE",
+        ["SR-PAGE-07"] = "GOTOPAGE",
+        ["SR-PAGE-08"] = "PAGEPROPERTIES",
 
         // Devices
         ["SR-DEV-01"] = "PROPERTIES",

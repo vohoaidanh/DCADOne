@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
@@ -209,6 +210,145 @@ public sealed class SchematicPages
         }
 
         Open(sheet.Id);
+    }
+
+    /// <summary>PG-07: Duplicates a page (active page by default) with fresh item IDs and opens it.</summary>
+    public void DuplicatePage(SheetId? sourceSheetId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var sourceId = sourceSheetId ?? Active?.SheetId;
+        if (sourceId is null || !store.Current.Sheets.TryGetValue(sourceId.Value, out var source))
+        {
+            _host.Report("DUPSHEET: open a sheet first.", MessageSeverity.Warning);
+            return;
+        }
+
+        var nextNumber = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
+        var newSheetId = SheetId.New();
+        var title = string.IsNullOrEmpty(source.Title) ? null : $"{source.Title} (Copy)";
+        var result = store.Execute(new DuplicateSheet(source.Id, newSheetId, nextNumber, title));
+        if (!result.Succeeded)
+        {
+            _host.Report($"DUPSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            return;
+        }
+
+        Open(newSheetId);
+    }
+
+    /// <summary>PG-08: Deletes a page (active page by default).</summary>
+    public void DeletePage(SheetId? sheetId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var targetId = sheetId ?? Active?.SheetId;
+        if (targetId is null || !store.Current.Sheets.TryGetValue(targetId.Value, out var target))
+        {
+            _host.Report("DELETEPAGE: open a sheet first.", MessageSeverity.Warning);
+            return;
+        }
+
+        if (store.Current.Sheets.Count <= 1)
+        {
+            _host.Report("DELETEPAGE: cannot delete the only sheet in the project.", MessageSeverity.Warning);
+            return;
+        }
+
+        var result = store.Execute(new DeleteSheet(target.Id));
+        if (!result.Succeeded)
+        {
+            _host.Report($"DELETEPAGE: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            return;
+        }
+
+        _host.CloseView(PageDocumentKind.KindId, KeyOf(target.Id));
+        Step(0);
+    }
+
+    /// <summary>PG-09: Renumbers pages 1..n starting from <paramref name="start"/> with step <paramref name="step"/>.</summary>
+    public void RenumberPages(int start = 1, int step = 1)
+    {
+        if (_host.Store is not { } store || store.Current.Sheets.Count == 0)
+        {
+            return;
+        }
+
+        var ordered = store.Current.Sheets.Values.OrderBy(s => s.Number).ToList();
+        var dict = new Dictionary<SheetId, int>();
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            dict[ordered[i].Id] = start + i * step;
+        }
+
+        var result = store.Execute(new RenumberSheets(ValueDictionary.Create(dict)));
+        if (!result.Succeeded)
+        {
+            _host.Report($"RENUMBER: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+        }
+    }
+
+    /// <summary>PG-10: Navigates to a page by number, zone reference, or description.</summary>
+    public bool GoToPage(string target)
+    {
+        if (_host.Store is not { } store || string.IsNullOrWhiteSpace(target))
+        {
+            return false;
+        }
+
+        var query = target.Trim();
+        // 1. Match by exact page number
+        if (int.TryParse(query, System.Globalization.CultureInfo.InvariantCulture, out var number))
+        {
+            if (store.Current.Sheets.Values.FirstOrDefault(s => s.Number == number) is { } matchNum)
+            {
+                return Open(matchNum.Id) is not null;
+            }
+        }
+
+        // 2. Match by page.zone (e.g. "2.3B" or "2/3B")
+        var dotIdx = query.IndexOfAny(['.', '/']);
+        if (dotIdx > 0 && int.TryParse(query.AsSpan(0, dotIdx), System.Globalization.CultureInfo.InvariantCulture, out var pNum))
+        {
+            if (store.Current.Sheets.Values.FirstOrDefault(s => s.Number == pNum) is { } matchP)
+            {
+                return Open(matchP.Id) is not null;
+            }
+        }
+
+        // 3. Match by description/title
+        var matchTitle = store.Current.Sheets.Values.FirstOrDefault(s => s.Title.Contains(query, StringComparison.OrdinalIgnoreCase));
+        if (matchTitle is not null)
+        {
+            return Open(matchTitle.Id) is not null;
+        }
+
+        return false;
+    }
+
+    /// <summary>PG-04, SR-PAGE-08: Shows the page properties dialog for the active or given page.</summary>
+    public async Task ShowPagePropertiesAsync(SheetId? sheetId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var targetId = sheetId ?? Active?.SheetId;
+        if (targetId is null || !store.Current.Sheets.ContainsKey(targetId.Value))
+        {
+            _host.Report("PAGEPROPERTIES: open a sheet first.", MessageSeverity.Warning);
+            return;
+        }
+
+        var viewModel = new PagePropertiesViewModel(store, targetId.Value);
+        await _host.ShowDialogAsync(new PagePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
     /// <summary>SR-DEV-03: Change part for the one selected device.</summary>
