@@ -417,6 +417,26 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     public void UseText(string text) => UseTool(new PlaceTextTool(text, TextNoteId.New), "TEXT", singleShot: true);
 
+    public void UseLine() => UseTool(new DrawLineTool(SheetGraphicId.New), "LINE", singleShot: true);
+
+    public void UseRectangle() => UseTool(new DrawRectangleTool(SheetGraphicId.New), "RECT", singleShot: true);
+
+    public void UseEllipse() => UseTool(new DrawEllipseTool(SheetGraphicId.New), "ELLIPSE", singleShot: true);
+
+    public void UsePolyline() => UseTool(new DrawPolylineTool(SheetGraphicId.New), "POLYLINE", singleShot: true);
+
+    public bool PolylineFinish()
+    {
+        if (_activeTool is DrawPolylineTool polyline)
+        {
+            var succeeded = polyline.Finish(NewContext());
+            UseSelect();
+            return succeeded;
+        }
+
+        return false;
+    }
+
     /// <summary>SPLICE: the next click on a drawn wire inserts a splice there, then SELECT resumes.</summary>
     public void UseSplice() => UseTool(new InsertSpliceTool(message => Message?.Invoke(this, new EditorMessage(message, MessageSeverity.Warning))), "SPLICE", singleShot: true);
 
@@ -443,6 +463,30 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (_activeTool is WireTool { IsRouting: true } routing)
         {
             routing.Cancel(NewContext());
+            return;
+        }
+
+        if (_activeTool is DrawLineTool lineTool && lineTool.IsDrawing)
+        {
+            lineTool.Cancel(NewContext());
+            return;
+        }
+
+        if (_activeTool is DrawRectangleTool rectTool && rectTool.IsDrawing)
+        {
+            rectTool.Cancel(NewContext());
+            return;
+        }
+
+        if (_activeTool is DrawEllipseTool ellipseTool && ellipseTool.IsDrawing)
+        {
+            ellipseTool.Cancel(NewContext());
+            return;
+        }
+
+        if (_activeTool is DrawPolylineTool polylineTool && polylineTool.IsDrawing)
+        {
+            polylineTool.Cancel(NewContext());
             return;
         }
 

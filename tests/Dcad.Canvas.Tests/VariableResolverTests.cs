@@ -1,0 +1,127 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Canvas.Rendering;
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Model;
+using static Dcad.Canvas.Tests.Fixture;
+
+namespace Dcad.Canvas.Tests;
+
+public sealed class VariableResolverTests
+{
+    private static ProjectDocument CreateTestDocument()
+    {
+        var doc = Empty()
+            .Run(new AddSheet(NewSheet(1, 1) with
+            {
+                Title = "Power Distribution",
+                TitleBlock = ValueDictionary.Create([
+                    new KeyValuePair<string, string>("Company", "Acme Motors"),
+                    new KeyValuePair<string, string>("Customer", "Global Fleet"),
+                    new KeyValuePair<string, string>("DrawnBy", "Jane Doe"),
+                    new KeyValuePair<string, string>("System", "HV Battery"),
+                ]),
+            }))
+            .Run(new AddSheet(NewSheet(2, 2) with
+            {
+                Title = "Lighting",
+            }));
+
+        var meta = doc.Meta with
+        {
+            Name = "Apollo Project",
+            Description = "Electric Hypercar",
+            Author = "Chief Engineer",
+            CreatedAt = new DateTimeOffset(2026, 11, 7, 10, 0, 0, TimeSpan.Zero),
+        };
+
+        var revisions = ValueList.Create<Revision>(
+        [
+            new Revision("A", new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero), "Author A", "Initial release"),
+            new Revision("B", new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero), "Author B", "Added relay circuit"),
+        ]);
+
+        return doc with
+        {
+            Meta = meta,
+            Revisions = revisions,
+        };
+    }
+
+    [Fact]
+    public void Resolve_ResolvesStandardProjectAndSheetVariables()
+    {
+        var doc = CreateTestDocument();
+        var sheet = doc.Sheets.Values.First(s => s.Number == 1);
+        var fixedDate = new DateTimeOffset(2026, 11, 7, 0, 0, 0, TimeSpan.Zero);
+
+        var text = "Project: {Project.Name} | Sheet {Sheet.Number} of {Sheet.Count} | Date: {Date}";
+        var resolved = VariableResolver.Resolve(text, doc, sheet, fixedDate);
+
+        Assert.Equal("Project: Apollo Project | Sheet 1 of 2 | Date: 2026-11-07", resolved);
+    }
+
+    [Fact]
+    public void Resolve_ResolvesSheetTitleBlockVariables()
+    {
+        var doc = CreateTestDocument();
+        var sheet = doc.Sheets.Values.First(s => s.Number == 1);
+
+        var text = "{Company} - {Customer} - Drawn by {DrawnBy}";
+        var resolved = VariableResolver.Resolve(text, doc, sheet);
+
+        Assert.Equal("Acme Motors - Global Fleet - Drawn by Jane Doe", resolved);
+    }
+
+    [Fact]
+    public void Resolve_ResolvesLatestRevisionInfo()
+    {
+        var doc = CreateTestDocument();
+        var sheet = doc.Sheets.Values.First(s => s.Number == 1);
+
+        var text = "Rev: {Rev.Index} ({Rev.Date}): {Rev.Description} by {Rev.Author}";
+        var resolved = VariableResolver.Resolve(text, doc, sheet);
+
+        Assert.Equal("Rev: B (2026-11-01): Added relay circuit by Author B", resolved);
+    }
+
+    [Fact]
+    public void Resolve_HandlesEscapedBraces()
+    {
+        var doc = CreateTestDocument();
+        var sheet = doc.Sheets.Values.First(s => s.Number == 1);
+
+        var text = "{{Literal text}} and {Project.Name}";
+        var resolved = VariableResolver.Resolve(text, doc, sheet);
+
+        Assert.Equal("{Literal text} and Apollo Project", resolved);
+    }
+
+    [Fact]
+    public void Resolve_MarksUnknownVariablesWithQuestionMark()
+    {
+        var doc = CreateTestDocument();
+        var sheet = doc.Sheets.Values.First(s => s.Number == 1);
+
+        var text = "Unknown: {NonExistent.Field}";
+        var resolved = VariableResolver.Resolve(text, doc, sheet);
+
+        Assert.Equal("Unknown: ?{NonExistent.Field}", resolved);
+    }
+
+    [Fact]
+    public void Resolve_CustomSheetFieldFromTitleBlock()
+    {
+        var doc = CreateTestDocument();
+        var sheet = doc.Sheets.Values.First(s => s.Number == 1);
+
+        var text = "Subsystem: {Sheet.Custom.System}";
+        var resolved = VariableResolver.Resolve(text, doc, sheet);
+
+        Assert.Equal("Subsystem: HV Battery", resolved);
+    }
+}

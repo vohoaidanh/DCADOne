@@ -192,7 +192,7 @@ public sealed class CommandInputTests
         var palette = NewViewModel().Palette;
         palette.OpenCommand.Execute(null);
 
-        palette.Query = "rectangle"; // SR-INS-12, plan step U3.6
+        palette.Query = "cover"; // SR-PAGE-11, plan step U3.7
 
         Assert.Empty(palette.Results);
     }

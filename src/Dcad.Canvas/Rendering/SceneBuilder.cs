@@ -61,12 +61,13 @@ public static class SceneBuilder
 
         foreach (var (_, text) in sheet.Texts)
         {
+            var resolvedText = VariableResolver.Resolve(text.Text, document, sheet);
             items.Add(new TextRenderItem
             {
                 Owner = EntityRef.Of(text.Id),
-                Bounds = TextBounds(text.Position, text.Text, text.HeightMm, text.Rotation, text.HAlign, text.VAlign),
+                Bounds = TextBounds(text.Position, resolvedText, text.HeightMm, text.Rotation, text.HAlign, text.VAlign),
                 Position = text.Position,
-                Text = text.Text,
+                Text = resolvedText,
                 HeightMm = text.HeightMm,
                 Rotation = text.Rotation,
                 HAlign = text.HAlign,

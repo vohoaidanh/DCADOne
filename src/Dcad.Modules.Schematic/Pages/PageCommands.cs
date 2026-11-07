@@ -307,6 +307,10 @@ public static class PageCommands
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()) with { Hotkey = "S" },
             Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
             Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)) with { Hotkey = "T" },
+            OnPage("LINE", ["LI"], (_, p) => p.UseLine()),
+            OnPage("RECTANGLE", ["RECT", "REC"], (_, p) => p.UseRectangle()),
+            OnPage("ELLIPSE", ["EL"], (_, p) => p.UseEllipse()),
+            OnPage("POLYLINE", ["PL"], (_, p) => p.UsePolyline()),
             Asking("ZOOM", ["Z"], SchematicStrings.ZoomPrompt, Zoom) with { IsGlobal = true, IsTransparent = true },
             Pending("RENUMBER", ["RN"]),
         ];

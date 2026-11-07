@@ -47,6 +47,10 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-08"] = "OFFSHEET",
         ["SR-INS-09"] = "LABEL",
         ["SR-INS-10"] = "TEXT",
+        ["SR-INS-11"] = "LINE",
+        ["SR-INS-12"] = "RECTANGLE",
+        ["SR-INS-13"] = "ELLIPSE",
+        ["SR-INS-14"] = "POLYLINE",
         ["SR-INS-16"] = "NEWSHEET",
 
         // Wiring

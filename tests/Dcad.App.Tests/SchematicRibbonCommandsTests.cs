@@ -267,4 +267,36 @@ public sealed class SchematicRibbonCommandsTests
 
         Assert.Equal("2.5 mm²", csa.Value);
     }
+
+    [AvaloniaFact]
+    public void TheRibbonItemsForShapes_U36_AllAreBoundAndArmTools()
+    {
+        var s = NewSetup();
+        var lineItem = s.Shell.Ribbon.FindItem("SR-INS-11");
+        var rectItem = s.Shell.Ribbon.FindItem("SR-INS-12");
+        var ellipseItem = s.Shell.Ribbon.FindItem("SR-INS-13");
+        var polylineItem = s.Shell.Ribbon.FindItem("SR-INS-14");
+
+        Assert.NotNull(lineItem);
+        Assert.NotNull(rectItem);
+        Assert.NotNull(ellipseItem);
+        Assert.NotNull(polylineItem);
+
+        Assert.Equal("LINE", lineItem.CommandName);
+        Assert.Equal("RECTANGLE", rectItem.CommandName);
+        Assert.Equal("ELLIPSE", ellipseItem.CommandName);
+        Assert.Equal("POLYLINE", polylineItem.CommandName);
+
+        lineItem.Command.Execute(null);
+        Assert.Equal("LINE", s.Shell.ActiveSheet?.ActiveToolName);
+
+        rectItem.Command.Execute(null);
+        Assert.Equal("RECT", s.Shell.ActiveSheet?.ActiveToolName);
+
+        ellipseItem.Command.Execute(null);
+        Assert.Equal("ELLIPSE", s.Shell.ActiveSheet?.ActiveToolName);
+
+        polylineItem.Command.Execute(null);
+        Assert.Equal("POLYLINE", s.Shell.ActiveSheet?.ActiveToolName);
+    }
 }

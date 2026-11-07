@@ -33,6 +33,11 @@ public sealed partial class SheetView : UserControl
         Canvas.CadPointerPressed += OnPressed;
         Canvas.DoubleTapped += (_, _) =>
         {
+            if (Editor?.PolylineFinish() == true)
+            {
+                return;
+            }
+
             if (Editor?.ActiveTool is SelectTool && Editor.State.Selected.Count > 0)
             {
                 if (Editor.SelectedTexts.Count == 1 && Editor.Sheet is { } sheet && sheet.Texts.TryGetValue(Editor.SelectedTexts[0], out var textNote))
@@ -88,6 +93,7 @@ public sealed partial class SheetView : UserControl
             Key.M => Editor?.PlacementMirror() == true,
             Key.Tab => Editor?.PlacementNextVariant() == true,
             Key.Back when Editor?.WireRemoveVia() == true => true,
+            Key.Enter when Editor?.PolylineFinish() == true => true,
             Key.Enter or Key.Back or Key.Delete => Editor?.ActiveTool is PlaceSymbolTool, // none while a symbol is in hand (symbols-devices.md section E)
             _ => false,
         };
