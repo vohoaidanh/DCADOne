@@ -28,6 +28,7 @@
       <ListBox.ContextMenu>
         <ContextMenu>
           <MenuItem Header="Place Symbol" Command="{Binding PlaceDeviceCommand}" CommandParameter="{Binding SelectedDevice}" />
+          <MenuItem Header="Show All Locations..." Command="{Binding ShowLocationsCommand}" CommandParameter="{Binding SelectedDevice}" />
         </ContextMenu>
       </ListBox.ContextMenu>
       <ListBox.ItemTemplate>

@@ -68,6 +68,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-WT-06"] = "SELECT",
         ["SR-WT-07"] = "SPLICE",
         ["SR-WT-08"] = "HIGHLIGHTNET",
+        ["SR-WT-09"] = "GOTOOTHEREND",
 
         // Page (NEXTPAGE / PREVPAGE run beside a waiting command)
         ["SR-PAGE-01"] = "NEWSHEET",
@@ -86,6 +87,8 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-DEV-01"] = "PROPERTIES",
         ["SR-DEV-02"] = "RENAMETAG",
         ["SR-DEV-03"] = "CHANGEPART",
+        ["SR-DEV-05"] = "SHOWLOCATIONS",
+        ["SR-DEV-07"] = "GOTORELATED",
         ["SR-DEV-08"] = "DEVICES",
         ["SR-DEV-09"] = "WIRES",
         ["SR-DEV-13"] = "LOCATIONS",

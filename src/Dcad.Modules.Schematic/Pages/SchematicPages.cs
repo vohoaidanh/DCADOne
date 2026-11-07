@@ -29,6 +29,8 @@ public sealed class SchematicPages
     private readonly IUiHost _host;
     private readonly Dictionary<SheetId, SheetEditorViewModel> _editors = [];
     private readonly Dictionary<SheetId, string> _closedViews = [];
+    private readonly Stack<NavigationLocation> _backStack = [];
+    private readonly Stack<NavigationLocation> _forwardStack = [];
     private double? _shownZoom;
     private SheetEditorViewModel? _active;
     private object? _shownToolOptions;
@@ -392,6 +394,221 @@ public sealed class SchematicPages
         return false;
     }
 
+    /// <summary>XR-06: Whether there is a previous location in navigation history.</summary>
+    public bool CanNavigateBack => _backStack.Count > 0;
+
+    /// <summary>XR-06: Whether there is a forward location in navigation history.</summary>
+    public bool CanNavigateForward => _forwardStack.Count > 0;
+
+    /// <summary>XR-06: Records the active page, center, zoom, and selected entity into back history.</summary>
+    public void RecordCurrentLocation()
+    {
+        if (Active is { } active)
+        {
+            var entity = active.State.Selected.Count == 1 ? (EntityRef?)active.State.Selected.First() : null;
+            _backStack.Push(new NavigationLocation(active.SheetId, active.State.Viewport.Center, active.State.Viewport.Zoom, entity));
+            _forwardStack.Clear();
+        }
+    }
+
+    /// <summary>XR-05, XR-06: Navigates to a sheet, centering at targetPosition and selecting targetEntity.</summary>
+    public bool NavigateTo(SheetId sheetId, Point2? targetPosition = null, EntityRef? targetEntity = null, bool recordHistory = true)
+    {
+        if (_host.Store is not { } store || !store.Current.Sheets.ContainsKey(sheetId))
+        {
+            return false;
+        }
+
+        if (recordHistory)
+        {
+            RecordCurrentLocation();
+        }
+
+        var editor = Open(sheetId);
+        if (editor is null)
+        {
+            return false;
+        }
+
+        if (targetPosition is { } pos)
+        {
+            editor.CenterAt(pos);
+        }
+
+        if (targetEntity is { } entity)
+        {
+            editor.Select(entity);
+        }
+
+        return true;
+    }
+
+    /// <summary>XR-06: Navigates back to the previous location in history.</summary>
+    public bool NavigateBack()
+    {
+        while (_backStack.Count > 0)
+        {
+            var target = _backStack.Pop();
+            if (_host.Store?.Current.Sheets.ContainsKey(target.SheetId) == true)
+            {
+                if (Active is { } current)
+                {
+                    var entity = current.State.Selected.Count == 1 ? (EntityRef?)current.State.Selected.First() : null;
+                    _forwardStack.Push(new NavigationLocation(current.SheetId, current.State.Viewport.Center, current.State.Viewport.Zoom, entity));
+                }
+
+                var editor = Open(target.SheetId);
+                if (editor is not null)
+                {
+                    editor.CenterAt(target.Center, target.Zoom);
+                    if (target.SelectedEntity is { } e)
+                    {
+                        editor.Select(e);
+                    }
+
+                    return true;
+                }
+            }
+        }
+
+        _host.Report("BACK: no previous location.", MessageSeverity.Info);
+        return false;
+    }
+
+    /// <summary>XR-06: Navigates forward to the next location in history.</summary>
+    public bool NavigateForward()
+    {
+        while (_forwardStack.Count > 0)
+        {
+            var target = _forwardStack.Pop();
+            if (_host.Store?.Current.Sheets.ContainsKey(target.SheetId) == true)
+            {
+                if (Active is { } current)
+                {
+                    var entity = current.State.Selected.Count == 1 ? (EntityRef?)current.State.Selected.First() : null;
+                    _backStack.Push(new NavigationLocation(current.SheetId, current.State.Viewport.Center, current.State.Viewport.Zoom, entity));
+                }
+
+                var editor = Open(target.SheetId);
+                if (editor is not null)
+                {
+                    editor.CenterAt(target.Center, target.Zoom);
+                    if (target.SelectedEntity is { } e)
+                    {
+                        editor.Select(e);
+                    }
+
+                    return true;
+                }
+            }
+        }
+
+        _host.Report("FORWARD: no forward location.", MessageSeverity.Info);
+        return false;
+    }
+
+    /// <summary>XR-05, SR-DEV-07: From a coil to its contacts and back, or cycling through a device's symbols.</summary>
+    public bool GoToRelated()
+    {
+        if (_host.Store is not { } store)
+        {
+            return false;
+        }
+
+        if (Active is { } active)
+        {
+            if (active.SelectedSymbols.Count == 1 && active.Sheet is { } sheet && sheet.Symbols.TryGetValue(active.SelectedSymbols[0], out var currentSymbol))
+            {
+                var allSymbols = store.Current.Sheets.Values
+                    .SelectMany(s => s.Symbols.Values.Select(sym => (Sheet: s, Symbol: sym)))
+                    .Where(p => p.Symbol.DeviceId == currentSymbol.DeviceId)
+                    .OrderBy(p => p.Sheet.Number)
+                    .ThenBy(p => p.Symbol.Position.X)
+                    .ToList();
+
+                if (allSymbols.Count <= 1)
+                {
+                    _host.Report("GOTORELATED: device has no other symbols.", MessageSeverity.Info);
+                    return false;
+                }
+
+                var currentIndex = allSymbols.FindIndex(p => p.Symbol.Id == currentSymbol.Id);
+                var next = allSymbols[(currentIndex + 1) % allSymbols.Count];
+                return NavigateTo(next.Sheet.Id, next.Symbol.Position, EntityRef.Of(next.Symbol.Id));
+            }
+
+            if (active.SelectedWires.Count == 1)
+            {
+                return GoToOtherEnd();
+            }
+        }
+
+        _host.Report("GOTORELATED: select a symbol or wire first.", MessageSeverity.Warning);
+        return false;
+    }
+
+    /// <summary>XR-05, SR-WT-09: Jumps to the other off-sheet end of the selected wire.</summary>
+    public bool GoToOtherEnd()
+    {
+        if (_host.Store is not { } store || Active is not { } active || active.SelectedWires.Count != 1 || active.Sheet is not { } activeSheet)
+        {
+            _host.Report("GOTOOTHEREND: select one off-sheet wire first.", MessageSeverity.Warning);
+            return false;
+        }
+
+        var wireId = active.SelectedWires[0];
+        var activeGraphic = activeSheet.WireGraphics.Values.FirstOrDefault(g => g.WireId == wireId);
+        if (activeGraphic is null || (activeGraphic.Start is not OffSheetAnchor && activeGraphic.End is not OffSheetAnchor))
+        {
+            _host.Report("GOTOOTHEREND: selected wire does not have an off-sheet break.", MessageSeverity.Warning);
+            return false;
+        }
+
+        foreach (var s in store.Current.Sheets.Values.OrderBy(s => s.Number))
+        {
+            foreach (var g in s.WireGraphics.Values)
+            {
+                if (g.WireId == wireId && (s.Id != activeSheet.Id || g.Id != activeGraphic.Id) && (g.Start is OffSheetAnchor || g.End is OffSheetAnchor))
+                {
+                    var targetPos = g.Start is OffSheetAnchor sOff ? sOff.Position : ((OffSheetAnchor)g.End).Position;
+                    return NavigateTo(s.Id, targetPos, EntityRef.Of(g.Id));
+                }
+            }
+        }
+
+        _host.Report("GOTOOTHEREND: wire has no counterpart on any other sheet.", MessageSeverity.Info);
+        return false;
+    }
+
+    /// <summary>XR-07, SR-DEV-05: Shows all symbol locations for a device across sheets and jumps on selection.</summary>
+    public async Task ShowAllLocationsAsync(DeviceId? deviceId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var devId = deviceId
+            ?? (Active?.SelectedSymbols.Count == 1 && Active.Sheet is { } activeSheet && activeSheet.Symbols.TryGetValue(Active.SelectedSymbols[0], out var sym) ? sym.DeviceId : (DeviceId?)null)
+            ?? (_host.Selection.Devices.Count == 1 ? _host.Selection.Devices.First() : (DeviceId?)null);
+
+        if (devId is null)
+        {
+            _host.Report("SHOWLOCATIONS: select a device or symbol first.", MessageSeverity.Warning);
+            return;
+        }
+
+        var viewModel = new DeviceLocationsViewModel(store, devId.Value, Active?.SheetId, Active?.SelectedSymbols.Count == 1 ? Active.SelectedSymbols[0] : null);
+        var dialog = new DeviceLocationsDialog { DataContext = viewModel };
+        viewModel.JumpRequested += (_, loc) =>
+        {
+            dialog.Close(true);
+            NavigateTo(loc.SheetId, loc.Position, EntityRef.Of(loc.SymbolId));
+        };
+
+        await _host.ShowDialogAsync(dialog).ConfigureAwait(true);
+    }
+
     /// <summary>PG-04, SR-PAGE-08: Shows the page properties dialog for the active or given page.</summary>
     public async Task ShowPagePropertiesAsync(SheetId? sheetId = null)
     {
@@ -673,6 +890,8 @@ public sealed class SchematicPages
         }
 
         _closedViews.Clear();
+        _backStack.Clear();
+        _forwardStack.Clear();
         PendingWire = null;
         WireDefaults.NextNumber = null; // a typed number belongs to the project it was typed for
 

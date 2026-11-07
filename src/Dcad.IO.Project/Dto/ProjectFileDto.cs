@@ -65,6 +65,8 @@ internal sealed class DrawingDto
 {
     public string? TagFormat { get; set; }
 
+    public string? CrossReferenceFormat { get; set; }
+
     public bool? ShowPinNumbers { get; set; }
 
     public bool? ShowWireNumbers { get; set; }

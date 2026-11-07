@@ -158,6 +158,16 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private async Task ShowLocationsAsync(DeviceItem? device)
+    {
+        var target = device ?? SelectedDevice;
+        if (target is not null)
+        {
+            await SchematicPages.For(_host).ShowAllLocationsAsync(target.Id).ConfigureAwait(true);
+        }
+    }
+
     private void Attach(DocumentStore? store)
     {
         if (_attachedStore is { } previous)

@@ -341,6 +341,11 @@ public static class PageCommands
             WithProject("NEWCONTENTS", pages => pages.CreateContentsPage()) with { Aliases = ["CONTENTSPAGE"] },
             WithProject("LOCATIONS", pages => _ = pages.ShowLocationsDialogAsync()) with { Aliases = ["LOC", "LOCATIONSMANAGER"] },
             WithProject("COLORTABLE", pages => _ = pages.ShowWireColoursDialogAsync()) with { Aliases = ["COLOURTABLE", "COLORTBL", "COLORS"] },
+            WithProject("NAVIGATEBACK", pages => pages.NavigateBack()) with { Aliases = ["BACK"] },
+            WithProject("NAVIGATEFORWARD", pages => pages.NavigateForward()) with { Aliases = ["FORWARD"] },
+            WithProject("SHOWLOCATIONS", pages => _ = pages.ShowAllLocationsAsync()) with { Aliases = ["ALLLOCATIONS"] },
+            WithProject("GOTORELATED", pages => pages.GoToRelated()) with { Aliases = ["RELATED"] },
+            WithProject("GOTOOTHEREND", pages => pages.GoToOtherEnd()) with { Aliases = ["OTHEREND"] },
         ];
         return all;
     }

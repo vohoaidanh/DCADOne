@@ -160,6 +160,11 @@ public static class DocumentValidator
                 Add("SETTINGS_TAG_FORMAT_INVALID", $"Tag format '{doc.Settings.Drawing.TagFormat}' is not one of the supported formats.", "project");
             }
 
+            if (!DrawingSettings.IsValidCrossReferenceFormat(doc.Settings.Drawing.CrossReferenceFormat))
+            {
+                Add("SETTINGS_XREF_FORMAT_INVALID", $"Cross-reference format '{doc.Settings.Drawing.CrossReferenceFormat}' is not one of the supported formats.", "project");
+            }
+
             foreach (var (category, defaults) in doc.Settings.Drawing.DefaultSymbols)
             {
                 foreach (var group in defaults.GroupBy(s => s.Role, StringComparer.Ordinal).Where(g => g.Count() > 1))

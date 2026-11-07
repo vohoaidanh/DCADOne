@@ -553,7 +553,8 @@ public static class Renderer
                 DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints);
                 break;
             case CrossReferenceRenderItem crossReference:
-                DrawTextIfVisible(canvas, viewport, crossReference.Position, crossReference.Text, crossReference.HeightMm, options, paints);
+                var xrefPaint = (crossReference.IsUnresolved || crossReference.Text == "?") ? paints.ErrorText : null;
+                DrawTextIfVisible(canvas, viewport, crossReference.Position, crossReference.Text, crossReference.HeightMm, options, paints, textPaint: xrefPaint);
                 break;
             case LabelRenderItem label:
                 DrawTextIfVisible(canvas, viewport, label.Position, label.Text, label.HeightMm, options, paints, rotation: label.Rotation);
@@ -719,18 +720,37 @@ public static class Renderer
         canvas.DrawPath(path, paint);
     }
 
+    /// <summary>XR-02: An off-sheet end drawn as an arrow flag (5 × 3 mm) pointing out of the page.</summary>
     private static void DrawOffSheetMarker(SKCanvas canvas, Viewport viewport, OffSheetMarkerRenderItem marker, SKPaint paint)
     {
-        const double armMm = 3;
-        var offset = marker.Direction switch
+        var (ux, uy, vx, vy) = marker.Direction switch
         {
-            Direction.Left => new Point2(-armMm, 0),
-            Direction.Right => new Point2(armMm, 0),
-            Direction.Up => new Point2(0, armMm),
-            Direction.Down => new Point2(0, -armMm),
-            _ => new Point2(armMm, 0),
+            Direction.Left => (-1.0, 0.0, 0.0, 1.0),
+            Direction.Right => (1.0, 0.0, 0.0, 1.0),
+            Direction.Up => (0.0, 1.0, -1.0, 0.0),
+            Direction.Down => (0.0, -1.0, 1.0, 0.0),
+            _ => (1.0, 0.0, 0.0, 1.0),
         };
-        canvas.DrawLine(ToSk(viewport.WorldToScreen(marker.Position)), ToSk(viewport.WorldToScreen(marker.Position + offset)), paint);
+
+        var p = marker.Position;
+        Point2[] pts =
+        [
+            new(p.X - vx * 1.5, p.Y - vy * 1.5),
+            new(p.X + ux * 3.5 - vx * 1.5, p.Y + uy * 3.5 - vy * 1.5),
+            new(p.X + ux * 5.0, p.Y + uy * 5.0),
+            new(p.X + ux * 3.5 + vx * 1.5, p.Y + uy * 3.5 + vy * 1.5),
+            new(p.X + vx * 1.5, p.Y + vy * 1.5),
+        ];
+
+        using var path = new SKPath();
+        path.MoveTo(ToSk(viewport.WorldToScreen(pts[0])));
+        for (var i = 1; i < pts.Length; i++)
+        {
+            path.LineTo(ToSk(viewport.WorldToScreen(pts[i])));
+        }
+        path.Close();
+
+        canvas.DrawPath(path, paint);
     }
 
     /// <summary>WR-17: a colour close to the paper's would vanish, so a wire with no other colour keeps the ordinary line.</summary>
@@ -877,7 +897,8 @@ public static class Renderer
         VerticalAlign vAlign = VerticalAlign.Baseline,
         bool bold = false,
         bool italic = false,
-        bool framed = false)
+        bool framed = false,
+        SKPaint? textPaint = null)
     {
         var screenHeight = (float)(heightMm * viewport.Zoom);
         if (screenHeight < options.MinTextPixelHeight || text.Length == 0)
@@ -913,7 +934,8 @@ public static class Renderer
             canvas.RotateDegrees(-(float)((int)rotation * 90));
         }
 
-        canvas.DrawText(text, ox, oy, paints.Font, paints.Text);
+        var paint = textPaint ?? paints.Text;
+        canvas.DrawText(text, ox, oy, paints.Font, paint);
 
         if (framed)
         {
@@ -921,7 +943,7 @@ public static class Renderer
             var frameRect = new SKRect(ox - pad, oy - screenHeight * 0.85f - pad, ox + screenWidth + pad, oy + screenHeight * 0.2f + pad);
             using var framePaint = new SKPaint
             {
-                Color = paints.Text.Color,
+                Color = paint.Color,
                 IsStroke = true,
                 StrokeWidth = paints.SymbolStroke.StrokeWidth,
                 IsAntialias = true,
@@ -969,6 +991,8 @@ public static class Renderer
         public SKPaint WireStroke { get; } = StrokePaint(options.Style.Wire, options.Style.WireWidthMm, viewport, options);
 
         public SKPaint Text { get; } = new() { Color = options.Style.Text, IsAntialias = true };
+
+        public SKPaint ErrorText { get; } = new() { Color = options.Style.Error, IsAntialias = true };
 
         public SKFont Font { get; } = new(DrawingFonts.Regular);
 
@@ -1020,6 +1044,7 @@ public static class Renderer
             PinStroke.Dispose();
             WireStroke.Dispose();
             Text.Dispose();
+            ErrorText.Dispose();
             Font.Dispose();
             Path.Dispose();
         }

@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text;
+using Dcad.Core.Model;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
@@ -55,6 +56,8 @@ public static class PageContextMenu
             if (page.SelectedSymbols.Count == 1)
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextPinsShown + "…", null, "PINS"));
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextShowAllLocations + "…", null, "SHOWLOCATIONS"));
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextGoToRelated, null, "GOTORELATED"));
             }
 
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetTexts, null, "RESETTEXTS"));
@@ -73,11 +76,14 @@ public static class PageContextMenu
 
         if (page.SelectedWires.Count > 0)
         {
-            // SC-CTX-03 (Go to other end comes with XR-05).
             entries.Add(new PageMenuEntry(SchematicStrings.ContextHighlightNet, null, "HIGHLIGHTNET"));
             if (page.SelectedWires.Count == 1)
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextInsertSplice, "SP", "SPLICE"));
+                if (page.Sheet?.WireGraphics.Values.Any(g => g.WireId == page.SelectedWires[0] && (g.Start is OffSheetAnchor || g.End is OffSheetAnchor)) == true)
+                {
+                    entries.Add(new PageMenuEntry(SchematicStrings.ContextGoToOtherEnd, null, "GOTOOTHEREND"));
+                }
             }
 
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetRouting, "Ctrl+K", "RESETROUTING"));

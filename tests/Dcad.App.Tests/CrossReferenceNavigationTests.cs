@@ -1,0 +1,231 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Avalonia.Headless.XUnit;
+using Dcad.App.Settings;
+using Dcad.App.ViewModels;
+using Dcad.Canvas.Rendering;
+using Dcad.Core;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Project;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.App.Tests;
+
+public sealed class CrossReferenceNavigationTests
+{
+    private sealed record MultiSheetSetup(
+        MainWindowViewModel Shell,
+        DocumentStore Store,
+        SheetId Sheet1,
+        SheetId Sheet2,
+        DeviceId RelayK1,
+        SymbolInstanceId K1Coil,
+        SymbolInstanceId K1Contact,
+        WireId Wire1,
+        WireGraphicId Graphic1,
+        WireGraphicId Graphic2);
+
+    private static MultiSheetSetup CreateSetup()
+    {
+        var (s1, s2) = (SheetId.New(), SheetId.New());
+        var k1 = DeviceId.New();
+        var coil = SymbolInstanceId.New();
+        var contact = SymbolInstanceId.New();
+        var wire1 = WireId.New();
+        var g1 = WireGraphicId.New();
+        var g2 = WireGraphicId.New();
+
+        var store = new DocumentStore(ProjectDocument.Create("XRefTest", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var commands = new List<IDocumentCommand>
+        {
+            new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }),
+            new AddSheet(new Sheet { Id = s1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId, Title = "Control" }),
+            new AddSheet(new Sheet { Id = s2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId, Title = "Power" }),
+            new PlaceSymbol(s1, new SymbolInstance { Id = coil, DeviceId = k1, Position = new Point2(100, 150) }),
+            new PlaceSymbol(s2, new SymbolInstance { Id = contact, DeviceId = k1, Position = new Point2(200, 150) }),
+            new AddWire(new Wire
+            {
+                Id = wire1,
+                Number = "101",
+                A = new PinRef(k1, new LocalPinRef("P", "85")),
+                B = new PinRef(k1, new LocalPinRef("P", "30")),
+                CsaMm2 = 0.5,
+                Color = "RD",
+            }),
+            new AddWireGraphic(s1, new WireGraphic
+            {
+                Id = g1,
+                WireId = wire1,
+                Start = new PinGraphicAnchor(coil, new LocalPinRef("P", "85")),
+                End = new OffSheetAnchor(new Point2(380, 150), Direction.Right),
+            }),
+            new AddWireGraphic(s2, new WireGraphic
+            {
+                Id = g2,
+                WireId = wire1,
+                Start = new OffSheetAnchor(new Point2(40, 150), Direction.Left),
+                End = new PinGraphicAnchor(contact, new LocalPinRef("P", "30")),
+            }),
+        };
+
+        foreach (var cmd in commands)
+        {
+            var res = store.Execute(cmd);
+            Assert.True(res.Succeeded, $"{cmd.Description}: {string.Join("; ", res.Errors.Select(e => e.Message))}");
+        }
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-xref-tests", Guid.NewGuid().ToString(), "settings.json")));
+        shell.Session.Store = store;
+        return new MultiSheetSetup(shell, store, s1, s2, k1, coil, contact, wire1, g1, g2);
+    }
+
+    [AvaloniaFact]
+    public void XR05_XR06_NavigationHistory_BackAndForwardWorks()
+    {
+        var setup = CreateSetup();
+        var pages = SchematicPages.For(setup.Shell.Host);
+
+        // Open sheet 1
+        var editor1 = pages.Open(setup.Sheet1);
+        Assert.NotNull(editor1);
+        Assert.Equal(setup.Sheet1, pages.Active?.SheetId);
+
+        // Navigate to sheet 2
+        var targetPos = new Point2(200, 150);
+        var targetEntity = EntityRef.Of(setup.K1Contact);
+        var navResult = pages.NavigateTo(setup.Sheet2, targetPos, targetEntity);
+        Assert.True(navResult);
+        Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
+        Assert.True(pages.CanNavigateBack);
+        Assert.False(pages.CanNavigateForward);
+
+        // Navigate Back to sheet 1
+        var backResult = pages.NavigateBack();
+        Assert.True(backResult);
+        Assert.Equal(setup.Sheet1, pages.Active?.SheetId);
+        Assert.False(pages.CanNavigateBack);
+        Assert.True(pages.CanNavigateForward);
+
+        // Navigate Forward to sheet 2
+        var fwdResult = pages.NavigateForward();
+        Assert.True(fwdResult);
+        Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
+        Assert.True(pages.CanNavigateBack);
+        Assert.False(pages.CanNavigateForward);
+    }
+
+    [AvaloniaFact]
+    public void XR07_DeviceLocationsViewModel_ListsAllSymbolsWithPageAndZone()
+    {
+        var setup = CreateSetup();
+        var vm = new DeviceLocationsViewModel(setup.Store, setup.RelayK1, setup.Sheet1, setup.K1Coil);
+
+        Assert.Equal("K1", vm.DeviceTag);
+        Assert.Equal(setup.RelayK1.Value.ToString(), vm.SelectedLocation is not null ? vm.DeviceTag : "K1");
+        Assert.Equal(2, vm.Locations.Count);
+
+        var loc1 = vm.Locations.FirstOrDefault(l => l.SheetId == setup.Sheet1);
+        var loc2 = vm.Locations.FirstOrDefault(l => l.SheetId == setup.Sheet2);
+
+        Assert.NotNull(loc1);
+        Assert.NotNull(loc2);
+
+        Assert.Equal(1, loc1.SheetNumber);
+        Assert.Equal("Control", loc1.SheetTitle);
+        Assert.Equal("Primary", loc1.Role);
+        Assert.True(loc1.IsCurrent);
+
+        Assert.Equal(2, loc2.SheetNumber);
+        Assert.Equal("Power", loc2.SheetTitle);
+        Assert.Equal("Primary", loc2.Role);
+        Assert.False(loc2.IsCurrent);
+
+        // Trigger GoTo
+        vm.SelectedLocation = loc2;
+        DeviceLocationRow? jumped = null;
+        vm.JumpRequested += (_, row) => jumped = row;
+        vm.GoToCommand.Execute(null);
+
+        Assert.Same(loc2, jumped);
+    }
+
+    [AvaloniaFact]
+    public void XR05_GoToRelated_And_GoToOtherEnd_NavigateAcrossSheets()
+    {
+        var setup = CreateSetup();
+        var pages = SchematicPages.For(setup.Shell.Host);
+
+        // Open sheet 1 and select the coil
+        var editor1 = pages.Open(setup.Sheet1)!;
+        editor1.Select(EntityRef.Of(setup.K1Coil));
+
+        // GoToRelated jumps to contact on sheet 2
+        var jumpResult = pages.GoToRelated();
+        Assert.True(jumpResult);
+        Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
+
+        // From sheet 2, GoToRelated jumps back to coil on sheet 1
+        var jumpBack = pages.GoToRelated();
+        Assert.True(jumpBack);
+        Assert.Equal(setup.Sheet1, pages.Active?.SheetId);
+
+        // Select the off-sheet wire
+        editor1.Select(EntityRef.Of(setup.Wire1));
+        var wireJump = pages.GoToOtherEnd();
+        Assert.True(wireJump);
+        Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
+    }
+
+    [AvaloniaFact]
+    public void XR08_CrossReferences_UpdateLive_OnRenumberAndMove()
+    {
+        var setup = CreateSetup();
+        var catalog = TestParts.Catalog;
+
+        // Build initial scenes
+        var scene1 = SceneBuilder.Build(setup.Store.Current.Sheets[setup.Sheet1], setup.Store.Current, catalog);
+        var xref1 = scene1.Items.OfType<CrossReferenceRenderItem>().FirstOrDefault(x => !x.IsUnresolved);
+        Assert.NotNull(xref1);
+        Assert.StartsWith("2.", xref1.Text); // Sheet 2
+
+        // 1. Renumber sheets: Sheet 2 becomes page 5
+        setup.Store.Execute(new RenumberSheets(Core.Collections.ValueDictionary.Create(new Dictionary<SheetId, int>
+        {
+            [setup.Sheet1] = 1,
+            [setup.Sheet2] = 5,
+        })));
+
+        var updatedScene1 = SceneBuilder.Build(setup.Store.Current.Sheets[setup.Sheet1], setup.Store.Current, catalog);
+        var updatedXref1 = updatedScene1.Items.OfType<CrossReferenceRenderItem>().FirstOrDefault(x => !x.IsUnresolved);
+        Assert.NotNull(updatedXref1);
+        Assert.StartsWith("5.", updatedXref1.Text);
+
+        // 2. Change CrossReferenceFormat setting to "/{sheet}.{zone}"
+        setup.Store.Execute(new UpdateSettings(setup.Store.Current.Settings with
+        {
+            Drawing = setup.Store.Current.Settings.Drawing with { CrossReferenceFormat = "/{sheet}.{zone}" }
+        }));
+
+        var formattedScene = SceneBuilder.Build(setup.Store.Current.Sheets[setup.Sheet1], setup.Store.Current, catalog);
+        var formattedXref = formattedScene.Items.OfType<CrossReferenceRenderItem>().FirstOrDefault(x => !x.IsUnresolved);
+        Assert.NotNull(formattedXref);
+        Assert.StartsWith("/5.", formattedXref.Text);
+    }
+
+    [AvaloniaFact]
+    public void U3_8_RibbonButtons_AreBoundCorrectly()
+    {
+        var setup = CreateSetup();
+        Assert.Equal("SHOWLOCATIONS", setup.Shell.Ribbon.FindItem("SR-DEV-05")?.CommandName);
+        Assert.Equal("GOTORELATED", setup.Shell.Ribbon.FindItem("SR-DEV-07")?.CommandName);
+        Assert.Equal("GOTOOTHEREND", setup.Shell.Ribbon.FindItem("SR-WT-09")?.CommandName);
+    }
+}

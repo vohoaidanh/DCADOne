@@ -60,7 +60,7 @@ public static class PageTooltip
         return $"{SchematicStrings.TooltipWire} {wire.Number}: {PinText(document, wire.A)} → {PinText(document, wire.B)} · {csa} mm² · {wire.Color}{signal}";
     }
 
-    /// <summary>An off-sheet arrow: where its wire goes on, then the wire.</summary>
+    /// <summary>An off-sheet arrow: where its wire goes on, then the wire (XR-04).</summary>
     public static string? OfWireDrawing(ProjectDocument document, Sheet sheet, Scene scene, WireGraphicId id)
     {
         if (!sheet.WireGraphics.TryGetValue(id, out var graphic))
@@ -68,9 +68,15 @@ public static class PageTooltip
             return null;
         }
 
-        var target = scene.ItemsOf(EntityRef.Of(id)).OfType<CrossReferenceRenderItem>().FirstOrDefault()?.Text;
+        var xref = scene.ItemsOf(EntityRef.Of(id)).OfType<CrossReferenceRenderItem>().FirstOrDefault();
         var wire = OfWire(document, graphic.WireId);
-        return target is null ? wire : $"→ {target}{Environment.NewLine}{wire}";
+        if (xref is not null && (xref.IsUnresolved || xref.Text == "?"))
+        {
+            var wireNumber = document.Wires.TryGetValue(graphic.WireId, out var w) ? w.Number : "?";
+            return $"Wire {wireNumber} is not drawn on any other page.{Environment.NewLine}{wire}";
+        }
+
+        return xref?.Text is null ? wire : $"→ {xref.Text}{Environment.NewLine}{wire}";
     }
 
     private static string DirectionText(PinDirection direction) => direction switch

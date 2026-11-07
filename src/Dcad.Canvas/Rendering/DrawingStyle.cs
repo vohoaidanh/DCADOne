@@ -28,6 +28,7 @@ public sealed record DrawingStyle
         GridMajorDot = new SKColor(0x96, 0x96, 0x96),
         Text = SKColors.Black,
         Snap = SKColors.OrangeRed,
+        Error = new SKColor(0xD1, 0x34, 0x38),
     };
 
     public static DrawingStyle Dark { get; } = new()
@@ -42,6 +43,7 @@ public sealed record DrawingStyle
         Hover = new SKColor(0x4C, 0xC2, 0xFF, 0x66),
         Crossing = new SKColor(0x4C, 0xC3, 0x8A),
         UnconnectedPin = new SKColor(0xFF, 0x6B, 0x6B),
+        Error = new SKColor(0xFF, 0x6B, 0x6B),
         GridDot = new SKColor(0x3A, 0x3A, 0x3A),
         GridMajorDot = new SKColor(0x5E, 0x5E, 0x5E),
         Text = new SKColor(0xE6, 0xE6, 0xE6),
@@ -81,6 +83,8 @@ public sealed record DrawingStyle
     public required SKColor Text { get; init; }
 
     public required SKColor Snap { get; init; }
+
+    public SKColor Error { get; init; } = new SKColor(0xD1, 0x34, 0x38);
 
     public double FrameWidthMm { get; init; } = 0.5;
 

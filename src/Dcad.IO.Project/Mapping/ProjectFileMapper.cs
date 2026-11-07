@@ -133,6 +133,7 @@ internal static class ProjectFileMapper
                 : new DrawingDto
                 {
                     TagFormat = s.Drawing.TagFormat == d.Drawing.TagFormat ? null : s.Drawing.TagFormat,
+                    CrossReferenceFormat = s.Drawing.CrossReferenceFormat == d.Drawing.CrossReferenceFormat ? null : s.Drawing.CrossReferenceFormat,
                     ShowPinNumbers = Map.Value(s.Drawing.ShowPinNumbers, d.Drawing.ShowPinNumbers),
                     ShowWireNumbers = Map.Value(s.Drawing.ShowWireNumbers, d.Drawing.ShowWireNumbers),
                     ShowWireColours = Map.Value(s.Drawing.ShowWireColours, d.Drawing.ShowWireColours),
@@ -184,6 +185,7 @@ internal static class ProjectFileMapper
                 ? new DrawingSettings
                 {
                     TagFormat = drawing.TagFormat ?? d.Drawing.TagFormat,
+                    CrossReferenceFormat = drawing.CrossReferenceFormat ?? d.Drawing.CrossReferenceFormat,
                     ShowPinNumbers = drawing.ShowPinNumbers ?? d.Drawing.ShowPinNumbers,
                     ShowWireNumbers = drawing.ShowWireNumbers ?? d.Drawing.ShowWireNumbers,
                     ShowWireColours = drawing.ShowWireColours ?? d.Drawing.ShowWireColours,

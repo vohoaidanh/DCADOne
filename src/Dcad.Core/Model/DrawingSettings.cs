@@ -17,8 +17,15 @@ public sealed record DrawingSettings
     public const string DashTag = "-{tag}";
     public const string LocationTag = "+{location}-{tag}";
 
+    public const string XrefSheetDotZone = "2.3B";
+    public const string XrefSheetSlashZone = "2/3B";
+    public const string XrefEplan = "/2.3";
+
     /// <summary>How a device tag is shown: <see cref="TagOnly"/>, <see cref="DashTag"/> or <see cref="LocationTag"/> (D-23).</summary>
     public string TagFormat { get; init; } = TagOnly;
+
+    /// <summary>How cross-references are formatted (XR-01): <see cref="XrefSheetDotZone"/>, <see cref="XrefSheetSlashZone"/>, or <see cref="XrefEplan"/>.</summary>
+    public string CrossReferenceFormat { get; init; } = XrefSheetDotZone;
 
     /// <summary>Pin numbers are drawn next to the stubs (SY-13).</summary>
     public bool ShowPinNumbers { get; init; } = true;
@@ -54,6 +61,9 @@ public sealed record DrawingSettings
 
     public static bool IsValidTagFormat(string format) => format is TagOnly or DashTag or LocationTag;
 
+    public static bool IsValidCrossReferenceFormat(string? format) =>
+        format is XrefSheetDotZone or XrefSheetSlashZone or XrefEplan;
+
     /// <summary>The tag as shown. A device with no location shows no location part.</summary>
     public string FormatTag(string tag, string? location) => TagFormat switch
     {
@@ -62,4 +72,23 @@ public sealed record DrawingSettings
         LocationTag => $"-{tag}",
         _ => tag,
     };
+
+    /// <summary>Formats a sheet zone location per <see cref="CrossReferenceFormat"/> (XR-01).</summary>
+    public string FormatCrossReference(int sheetNumber, string zone) => CrossReferenceFormat switch
+    {
+        XrefSheetSlashZone => $"{sheetNumber}/{zone}",
+        XrefEplan => $"/{sheetNumber}.{ColumnOf(zone)}",
+        _ => $"{sheetNumber}.{zone}",
+    };
+
+    private static string ColumnOf(string zone)
+    {
+        var len = 0;
+        while (len < zone.Length && char.IsDigit(zone[len]))
+        {
+            len++;
+        }
+
+        return len > 0 ? zone[..len] : zone;
+    }
 }

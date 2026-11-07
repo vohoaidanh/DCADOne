@@ -199,4 +199,16 @@ public sealed record CrossReferenceRenderItem : RenderItem
     public required string Text { get; init; }
 
     public required double HeightMm { get; init; }
+
+    /// <summary>True when an off-sheet reference has no counterpart (XR-04).</summary>
+    public bool IsUnresolved { get; init; }
+
+    /// <summary>Target sheet for jump navigation (XR-05).</summary>
+    public SheetId? TargetSheet { get; init; }
+
+    /// <summary>Target entity for selection after jump (XR-05).</summary>
+    public EntityRef? TargetEntity { get; init; }
+
+    /// <summary>Target position to center viewport on jump (XR-05).</summary>
+    public Point2? TargetPosition { get; init; }
 }

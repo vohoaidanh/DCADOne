@@ -1275,6 +1275,51 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return true;
     }
 
+    /// <summary>Centres the viewport at the specified world coordinates, optionally adjusting zoom.</summary>
+    public void CenterAt(Point2 point, double? zoom = null)
+    {
+        _fitOnFirstSize = false;
+        var current = State.Viewport;
+        State.Viewport = current with
+        {
+            Center = point,
+            Zoom = zoom is { } z ? Math.Clamp(z, Viewport.MinZoom, Viewport.MaxZoom) : current.Zoom,
+        };
+    }
+
+    /// <summary>Selects the specified entity on this sheet.</summary>
+    public void Select(EntityRef entity)
+    {
+        State.ReplaceSelection([entity]);
+    }
+
+    /// <summary>
+    /// XR-05: Returns the cross-reference render item near the given world point (either directly hit or associated with a hit off-sheet marker), or null.
+    /// </summary>
+    public CrossReferenceRenderItem? CrossReferenceAt(Point2 worldPoint)
+    {
+        var radius = Math.Max(1.0, 4.0 / State.Viewport.Zoom);
+        var probe = new Rect2(worldPoint.X - radius, worldPoint.Y - radius, worldPoint.X + radius, worldPoint.Y + radius);
+        foreach (var item in Scene.Index.Query(probe))
+        {
+            if (item is CrossReferenceRenderItem xref && xref.Bounds.Intersects(probe))
+            {
+                return xref;
+            }
+
+            if (item is OffSheetMarkerRenderItem marker && marker.Bounds.Intersects(probe))
+            {
+                var related = Scene.ItemsOf(marker.Owner).OfType<CrossReferenceRenderItem>().FirstOrDefault();
+                if (related is not null)
+                {
+                    return related;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Runs a command produced outside a pointer gesture (e.g. a typed command); reports a rejection.</summary>
     public bool Execute(IDocumentCommand command)
     {

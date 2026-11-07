@@ -4,7 +4,8 @@
 
 namespace Dcad.Core;
 
-/// <summary>A point in millimetres (world coordinates are Y-up).</summary>
+/// <summary>A point i
+/// n millimetres (world coordinates are Y-up).</summary>
 public readonly record struct Point2(double X, double Y)
 {
     public static Point2 Origin { get; } = new(0, 0);

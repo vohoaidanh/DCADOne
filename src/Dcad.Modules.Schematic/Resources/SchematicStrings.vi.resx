@@ -141,4 +141,7 @@
   <data name="ContextSignalName" xml:space="preserve"><value>Tên tín hiệu</value></data>
   <data name="ContextTwist" xml:space="preserve"><value>Xoắn đôi</value></data>
   <data name="ContextApplyToNet" xml:space="preserve"><value>Áp cho cả mạng</value></data>
+  <data name="ContextShowAllLocations" xml:space="preserve"><value>Mọi vị trí</value></data>
+  <data name="ContextGoToRelated" xml:space="preserve"><value>Tới phần liên quan</value></data>
+  <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Tới đầu kia của dây</value></data>
 </root>

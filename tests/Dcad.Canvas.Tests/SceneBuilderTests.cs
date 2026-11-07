@@ -378,4 +378,47 @@ public sealed class SceneBuilderTests
         Renderer.DrawBase(surface.Canvas, viewport, scene);
         Renderer.DrawOverlay(surface.Canvas, viewport, scene, new HashSet<EntityRef> { EntityRef.Of(textId), EntityRef.Of(graphicId) });
     }
+
+    [Fact]
+    public void XR_CrossReferences_FormatAndUnresolved_AreSupported()
+    {
+        // 1. DrawingSettings format methods
+        var settingsDot = new DrawingSettings { CrossReferenceFormat = DrawingSettings.XrefSheetDotZone };
+        Assert.Equal("2.3B", settingsDot.FormatCrossReference(2, "3B"));
+
+        var settingsSlash = new DrawingSettings { CrossReferenceFormat = DrawingSettings.XrefSheetSlashZone };
+        Assert.Equal("2/3B", settingsSlash.FormatCrossReference(2, "3B"));
+
+        var settingsEplan = new DrawingSettings { CrossReferenceFormat = DrawingSettings.XrefEplan };
+        Assert.Equal("/2.3", settingsEplan.FormatCrossReference(2, "3B"));
+
+        // 2. Unresolved off-sheet reference
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(20, 20) }))
+            .Run(new AddWire(NewWire(1, "1009", Pin(1, "X1", "1"), Pin(1, "X1", "2"))))
+            .Run(new AddWireGraphic(S(1), new WireGraphic
+            {
+                Id = Gr(1),
+                WireId = W(1),
+                Start = new PinGraphicAnchor(Sym(1), new("X1", "1")),
+                End = new OffSheetAnchor(new Point2(100, 20), Direction.Right),
+            }));
+
+        var crossRefs = Dcad.Engine.CrossReferences.CrossReferenceBuilder.Build(doc, TestParts.Catalog);
+        var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog, crossReferences: crossRefs);
+
+        var xrefItem = Assert.Single(scene.Items.OfType<CrossReferenceRenderItem>());
+        Assert.Equal("?", xrefItem.Text);
+        Assert.True(xrefItem.IsUnresolved);
+
+        // Verify marker is present and renders without throwing
+        var marker = Assert.Single(scene.Items.OfType<OffSheetMarkerRenderItem>());
+        Assert.Equal(Direction.Right, marker.Direction);
+
+        using var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(400, 300));
+        var viewport = new Viewport(new Point2(50, 20), 1.0, 400, 300);
+        Renderer.DrawBase(surface.Canvas, viewport, scene);
+    }
 }

@@ -261,6 +261,10 @@ public static class SchematicStrings
 
     public static string ContextProperties => Get(nameof(ContextProperties));
 
+    public static string ContextShowAllLocations => Get(nameof(ContextShowAllLocations));
+    public static string ContextGoToRelated => Get(nameof(ContextGoToRelated));
+    public static string ContextGoToOtherEnd => Get(nameof(ContextGoToOtherEnd));
+
     public static string ContextDelete => Get(nameof(ContextDelete));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;

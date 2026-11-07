@@ -90,7 +90,7 @@ public static class SceneBuilder
 
         if (crossReferences is not null)
         {
-            AddCrossReferences(sheet, crossReferences, items);
+            AddCrossReferences(sheet, document, crossReferences, items);
         }
 
         if (extraItems is not null)
@@ -104,8 +104,9 @@ public static class SceneBuilder
     private const double CrossReferenceHeightMm = DrawingStyle.CrossReferenceHeightMm;
 
     /// <summary>"sheet.zone" texts: beyond each off-sheet arrow (its target), and under each symbol of a device drawn more than once.</summary>
-    private static void AddCrossReferences(Sheet sheet, CrossReferenceSet crossReferences, List<RenderItem> items)
+    private static void AddCrossReferences(Sheet sheet, ProjectDocument document, CrossReferenceSet crossReferences, List<RenderItem> items)
     {
+        var drawing = document.Settings.Drawing;
         foreach (var reference in crossReferences.OffSheetReferences.Where(r => r.Sheet == sheet.Id))
         {
             if (!sheet.WireGraphics.TryGetValue(reference.Graphic, out var graphic)
@@ -114,9 +115,10 @@ public static class SceneBuilder
                 continue;
             }
 
-            var text = reference.Target?.ToString() ?? "?";
+            var isUnresolved = reference.Target is null;
+            var text = reference.Target is { } target ? drawing.FormatCrossReference(target.SheetNumber, target.Zone) : "?";
             var width = TextBounds(Point2.Origin, text, CrossReferenceHeightMm).Width;
-            const double gap = 4; // past the 3 mm arrow
+            const double gap = 6; // past the 5 mm arrow flag (XR-02)
             var position = anchor.Direction switch
             {
                 Direction.Left => new Point2(anchor.Position.X - gap - width, anchor.Position.Y - CrossReferenceHeightMm / 2),
@@ -124,7 +126,32 @@ public static class SceneBuilder
                 Direction.Down => new Point2(anchor.Position.X - width / 2, anchor.Position.Y - gap - CrossReferenceHeightMm),
                 _ => new Point2(anchor.Position.X + gap, anchor.Position.Y - CrossReferenceHeightMm / 2),
             };
-            items.Add(CrossReferenceText(EntityRef.Of(graphic.Id), position, text));
+
+            SheetId? targetSheet = null;
+            EntityRef? targetEntity = null;
+            Point2? targetPosition = null;
+            if (reference.Target is { } t)
+            {
+                if (document.Sheets.Values.FirstOrDefault(s => s.Number == t.SheetNumber) is { } targetS)
+                {
+                    targetSheet = targetS.Id;
+                    var matchG = targetS.WireGraphics.Values.FirstOrDefault(g => g.WireId == graphic.WireId && g.Id != graphic.Id);
+                    if (matchG is not null)
+                    {
+                        targetEntity = EntityRef.Of(matchG.Id);
+                        if (matchG.Start is OffSheetAnchor sAnchor)
+                        {
+                            targetPosition = sAnchor.Position;
+                        }
+                        else if (matchG.End is OffSheetAnchor eAnchor)
+                        {
+                            targetPosition = eAnchor.Position;
+                        }
+                    }
+                }
+            }
+
+            items.Add(CrossReferenceText(EntityRef.Of(graphic.Id), position, text, isUnresolved, targetSheet, targetEntity, targetPosition));
         }
 
         var drawings = items.OfType<SymbolRefRenderItem>().GroupBy(i => i.Owner).ToDictionary(g => g.Key, g => g.First());
@@ -133,27 +160,55 @@ public static class SceneBuilder
             var owner = EntityRef.Of(reference.SymbolInstance);
             var symbol = sheet.Symbols[reference.SymbolInstance];
             var hasContacts = reference.Contacts.Count > 0;
-            var firstLine = hasContacts ? reference.Contacts[0].ToString() : string.Join(", ", reference.Others);
+            var formattedOthers = reference.Others.Select(o => drawing.FormatCrossReference(o.SheetNumber, o.Zone)).ToList();
+            var firstLine = hasContacts ? reference.Contacts[0].ToString() : string.Join(", ", formattedOthers);
             var below = drawings.TryGetValue(owner, out var drawn)
                 ? AnchorOf(drawn.Symbol, hasContacts ? SymbolAnchorNames.Contacts : SymbolAnchorNames.CrossReference, symbol, firstLine, CrossReferenceHeightMm)
                   ?? new Point2(drawn.Bounds.MinX, drawn.Bounds.MinY - CrossReferenceHeightMm - 1)
                 : symbol.Position;
+
+            SheetId? targetSheet = null;
+            EntityRef? targetEntity = null;
+            Point2? targetPosition = null;
+            if (reference.Others.Count > 0)
+            {
+                var firstOther = reference.Others[0];
+                if (document.Sheets.Values.FirstOrDefault(s => s.Number == firstOther.SheetNumber) is { } otherSheet)
+                {
+                    targetSheet = otherSheet.Id;
+                    var otherSym = otherSheet.Symbols.Values.FirstOrDefault(s => s.DeviceId == symbol.DeviceId && s.Id != symbol.Id);
+                    if (otherSym is not null)
+                    {
+                        targetEntity = EntityRef.Of(otherSym.Id);
+                        targetPosition = otherSym.Position;
+                    }
+                }
+            }
+
             if (!hasContacts)
             {
-                items.Add(CrossReferenceText(owner, below, firstLine));
+                items.Add(CrossReferenceText(owner, below, firstLine, isUnresolved: false, targetSheet, targetEntity, targetPosition));
                 continue;
             }
 
             // SY-16: the contact image, one line per contact.
             foreach (var line in reference.Contacts)
             {
-                items.Add(CrossReferenceText(owner, below, line.ToString()));
+                var lineText = $"{line.Pins} → {drawing.FormatCrossReference(line.Location.SheetNumber, line.Location.Zone)}";
+                items.Add(CrossReferenceText(owner, below, lineText, isUnresolved: false, targetSheet, targetEntity, targetPosition));
                 below = new Point2(below.X, below.Y - CrossReferenceHeightMm - 0.5);
             }
         }
     }
 
-    private static CrossReferenceRenderItem CrossReferenceText(EntityRef owner, Point2 position, string text) =>
+    private static CrossReferenceRenderItem CrossReferenceText(
+        EntityRef owner,
+        Point2 position,
+        string text,
+        bool isUnresolved = false,
+        SheetId? targetSheet = null,
+        EntityRef? targetEntity = null,
+        Point2? targetPosition = null) =>
         new()
         {
             Owner = owner,
@@ -161,6 +216,10 @@ public static class SceneBuilder
             Position = position,
             Text = text,
             HeightMm = CrossReferenceHeightMm,
+            IsUnresolved = isUnresolved,
+            TargetSheet = targetSheet,
+            TargetEntity = targetEntity,
+            TargetPosition = targetPosition,
         };
 
     /// <summary>

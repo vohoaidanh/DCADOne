@@ -31,10 +31,18 @@ public sealed partial class SheetView : UserControl
     {
         InitializeComponent();
         Canvas.CadPointerPressed += OnPressed;
-        Canvas.DoubleTapped += (_, _) =>
+        Canvas.DoubleTapped += (_, e) =>
         {
             if (Editor?.PolylineFinish() == true)
             {
+                return;
+            }
+
+            var at = e.GetPosition(Canvas);
+            var world = Canvas.Viewport.ScreenToWorld(new Point2(at.X, at.Y));
+            if (Editor?.CrossReferenceAt(world) is { } xref && xref.TargetSheet is { } targetSheet && Host is not null)
+            {
+                SchematicPages.For(Host).NavigateTo(targetSheet, xref.TargetPosition, xref.TargetEntity);
                 return;
             }
 
@@ -345,6 +353,15 @@ public sealed partial class SheetView : UserControl
         switch (e.ChangedButton)
         {
             case MouseButton.Left:
+                if (Modifiers(e).HasFlag(ToolModifiers.Ctrl) && Host is not null)
+                {
+                    if (Editor?.CrossReferenceAt(e.WorldPoint) is { } xref && xref.TargetSheet is { } targetSheet)
+                    {
+                        SchematicPages.For(Host).NavigateTo(targetSheet, xref.TargetPosition, xref.TargetEntity);
+                        return;
+                    }
+                }
+
                 Editor?.PointerDown(e.WorldPoint, Modifiers(e));
                 ShowPointerStatus(e.WorldPoint);
                 break;

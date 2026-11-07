@@ -141,4 +141,7 @@
   <data name="ContextSignalName" xml:space="preserve"><value>Signal name</value></data>
   <data name="ContextTwist" xml:space="preserve"><value>Twisted pair</value></data>
   <data name="ContextApplyToNet" xml:space="preserve"><value>Apply to net</value></data>
+  <data name="ContextShowAllLocations" xml:space="preserve"><value>Show all locations</value></data>
+  <data name="ContextGoToRelated" xml:space="preserve"><value>Go to related</value></data>
+  <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Go to other end</value></data>
 </root>
