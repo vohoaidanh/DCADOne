@@ -1,0 +1,116 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/potentiometer",
+  "description": "Potentiometer / Variable Resistor",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 7.5,
+        "y": 5
+      },
+      "to": {
+        "x": 7.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -1.25
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 1.25
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 7.5,
+        "y": 2.5
+      },
+      "to": {
+        "x": 7.5,
+        "y": 1.25
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 6.5,
+          "y": 2.25
+        },
+        {
+          "x": 7.5,
+          "y": 1.25
+        },
+        {
+          "x": 8.5,
+          "y": 2.25
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    },
+    {
+      "id": "3",
+      "position": {
+        "x": 7.5,
+        "y": 5
+      },
+      "outward": "up"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 6.5
+      }
+    }
+  ],
+  "revision": 1
+}

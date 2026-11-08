@@ -1,0 +1,105 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/alternator",
+  "description": "Alternator / Charging Generator",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 7.5,
+        "y": 7.5
+      },
+      "to": {
+        "x": 7.5,
+        "y": 5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 7.5,
+        "y": 0
+      },
+      "radius": 5
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": -1.5
+      },
+      "text": "G",
+      "heightMm": 3.2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 6,
+        "y": -3
+      },
+      "to": {
+        "x": 9,
+        "y": -3
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "B+",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "D+",
+      "position": {
+        "x": 7.5,
+        "y": 7.5
+      },
+      "outward": "up"
+    },
+    {
+      "id": "W",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 7.5
+      }
+    }
+  ],
+  "revision": 1
+}

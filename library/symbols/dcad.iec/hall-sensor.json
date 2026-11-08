@@ -1,0 +1,97 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/hall-sensor",
+  "description": "Hall Effect Speed / Position Sensor",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": -2.5
+      },
+      "to": {
+        "x": 15,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": 2.5
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": -7.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": -3.5
+      },
+      "text": "HALL",
+      "heightMm": 2.2,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left"
+    },
+    {
+      "id": "3",
+      "position": {
+        "x": 15,
+        "y": -2.5
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 4
+      }
+    }
+  ],
+  "revision": 1
+}

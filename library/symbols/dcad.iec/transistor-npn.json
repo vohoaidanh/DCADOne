@@ -1,0 +1,135 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/transistor-npn",
+  "description": "BJT NPN Transistor",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 5
+      },
+      "to": {
+        "x": 10,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -5
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 3.5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -3.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 1.5
+      },
+      "to": {
+        "x": 10,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": -1.5
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 7,
+          "y": -1.8
+        },
+        {
+          "x": 9.5,
+          "y": -2.4
+        },
+        {
+          "x": 8,
+          "y": -3.2
+        }
+      ],
+      "closed": true
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 6,
+        "y": 0
+      },
+      "radius": 5.5
+    }
+  ],
+  "pins": [
+    {
+      "id": "B",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "C",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "outward": "up"
+    },
+    {
+      "id": "E",
+      "position": {
+        "x": 10,
+        "y": -5
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

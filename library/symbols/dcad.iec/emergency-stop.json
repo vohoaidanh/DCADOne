@@ -1,0 +1,100 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/emergency-stop",
+  "description": "Emergency Stop Push-button (E-Stop, Latching NC)",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 7.5,
+        "y": 0
+      },
+      "to": {
+        "x": 10,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 7.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": 0
+      },
+      "to": {
+        "x": 5,
+        "y": 5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1.5,
+        "y": 5
+      },
+      "to": {
+        "x": 8.5,
+        "y": 5
+      }
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 5,
+        "y": 5
+      },
+      "radius": 3.5,
+      "startAngleDeg": 0,
+      "sweepAngleDeg": 180
+    }
+  ],
+  "pins": [
+    {
+      "id": "11",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "12",
+      "position": {
+        "x": 10,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 9.5
+      }
+    }
+  ],
+  "revision": 1
+}

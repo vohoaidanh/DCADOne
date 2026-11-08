@@ -1,0 +1,182 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/mosfet-p",
+  "description": "P-Channel MOSFET",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 5
+      },
+      "to": {
+        "x": 10,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -5
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 3.5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -3.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": 3.5
+      },
+      "to": {
+        "x": 4.5,
+        "y": 1.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": 1
+      },
+      "to": {
+        "x": 4.5,
+        "y": -1
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": -1.5
+      },
+      "to": {
+        "x": 4.5,
+        "y": -3.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": 2.5
+      },
+      "to": {
+        "x": 10,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": -2.5
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": 0
+      },
+      "to": {
+        "x": 10,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 0
+      },
+      "to": {
+        "x": 10,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 6.5,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": -1
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "pins": [
+    {
+      "id": "G",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "S",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "outward": "up"
+    },
+    {
+      "id": "D",
+      "position": {
+        "x": 10,
+        "y": -5
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

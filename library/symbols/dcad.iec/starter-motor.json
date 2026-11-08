@@ -1,0 +1,126 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/starter-motor",
+  "description": "Starter Motor with Integrated Solenoid",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -17.5
+      },
+      "to": {
+        "x": 10,
+        "y": -15
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": 1.25
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": -3.75
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": -2.25
+      },
+      "text": "SOL",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -3.75
+      },
+      "to": {
+        "x": 10,
+        "y": -5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 10,
+        "y": -10
+      },
+      "radius": 5
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 10,
+        "y": -11.5
+      },
+      "text": "M",
+      "heightMm": 3.2,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "30",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "50",
+      "position": {
+        "x": 0,
+        "y": -2.5
+      },
+      "outward": "left"
+    },
+    {
+      "id": "31",
+      "position": {
+        "x": 10,
+        "y": -17.5
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 3
+      }
+    }
+  ],
+  "revision": 1
+}
