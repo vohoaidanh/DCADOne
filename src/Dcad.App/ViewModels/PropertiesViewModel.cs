@@ -88,6 +88,11 @@ public sealed partial class PropertiesViewModel : ObservableObject
     [ObservableProperty]
     private bool _isMixedSelection;
 
+    public bool CanChangePart => _selection.Current.Devices.Count == 1 || _selection.Current.Symbols.Count == 1;
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    public void ChangePart() => _host?.RunCommand("CHANGEPART");
+
     /// <summary>Live preview symbol for a single selected device or symbol (SH-09, PN-11).</summary>
     [ObservableProperty]
     private SymbolDef? _previewSymbol;
@@ -189,6 +194,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
         IsMixedSelection = false;
         PreviewSymbol = null;
         _spliceShown = null;
+        OnPropertyChanged(nameof(CanChangePart));
         if (_attachedStore is { } store)
         {
             var document = store.Current;
@@ -338,12 +344,77 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 (d, v) => PartId.TryParse(v.Trim(), out var part)
                     ? Update(d, x => x with { PartId = part })
                     : PropertyEdit.Invalid($"'{v}' is not a valid part id (expected 'manufacturer/mpn').")),
+            Field(Strings.DeviceColumnRating, d => Read(d, x => ReadRating(x, d)),
+                (d, v) => UpdateRating(d, ids, v)),
             Field(Strings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),
             Field(Strings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
                 (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations),
             Field(Strings.DeviceColumnParent, d => Read(d, x => x.ParentId is { } p && d.Devices.TryGetValue(p, out var parent) ? parent.Tag : string.Empty),
                 (d, v) => SetParent(d, ids, v)),
         ]);
+    }
+
+    private string ReadRating(Device dev, ProjectDocument doc)
+    {
+        if (_attachedStore is { } store && PartResolver.TryResolve(doc, store.Context.Parts, dev.PartId, out var part))
+        {
+            if (part.Attributes.TryGetValue("rating", out var r))
+            {
+                return r;
+            }
+
+            if (part.Attributes.TryGetValue("ratingA", out var ra))
+            {
+                return $"{ra}A";
+            }
+
+            if (part.Attributes.TryGetValue("resistance", out var res))
+            {
+                return res;
+            }
+
+            if (part.Attributes.TryGetValue("capacitance", out var cap))
+            {
+                return cap;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private PropertyEdit UpdateRating(ProjectDocument doc, List<DeviceId> devIds, string newRating)
+    {
+        if (_attachedStore is not { } store)
+        {
+            return PropertyEdit.Of([]);
+        }
+
+        var commands = new List<IDocumentCommand>();
+        foreach (var id in devIds)
+        {
+            if (!doc.Devices.TryGetValue(id, out var dev))
+            {
+                continue;
+            }
+
+            if (PartResolver.TryResolve(doc, store.Context.Parts, dev.PartId, out var part)
+                && (part.Manufacturer.Equals("Generic", StringComparison.OrdinalIgnoreCase) || part.Id.Manufacturer == "generic"))
+            {
+                var symbolMap = part.SymbolMaps.Count > 0 ? part.SymbolMaps[0] : null;
+                if (symbolMap is not null && SymbolResolver.TryResolveLibrary(doc, store.Context.Parts, symbolMap.Symbol, out var symbol))
+                {
+                    var newPart = Dcad.Core.Library.GenericPartFactory.CreateForSymbol(symbol, newRating);
+                    if (!doc.LocalParts.ContainsKey(newPart.Id) && !store.Context.Parts.TryGetPart(newPart.Id, out _))
+                    {
+                        commands.Add(new Dcad.Core.Commands.Parts.AddLocalPart(newPart));
+                    }
+
+                    commands.Add(new UpdateDevice(dev with { PartId = newPart.Id, Description = newPart.Description }));
+                }
+            }
+        }
+
+        return PropertyEdit.Of(commands);
     }
 
     private static PropertyEdit SetParent(ProjectDocument document, List<DeviceId> ids, string tagText)

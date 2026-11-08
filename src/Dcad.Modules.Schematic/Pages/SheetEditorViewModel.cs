@@ -75,7 +75,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
     private (ProjectDocument Document, PartId Part, int DynamicPins, string? Role, SymbolDef? Drawing)? _ghostDrawing;
-    private (DeviceId? Device, PartId? Part)? _dragged;
+    private (DeviceId? Device, PartId? Part, SymbolRef? Symbol)? _dragged;
     private DeviceId _deviceFromPart;
     private bool _isShown = true;
     private bool _sceneStale;
@@ -249,12 +249,78 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return true;
     }
 
-    /// <summary>SY-18, SY-19: a device or part dragged over the page: its placement preview follows; false = not something this project can place.</summary>
-    public bool DragOver(DeviceId? device, PartId? part, Point2 worldPoint)
+    /// <summary>
+    /// CR-07 (Step S2): Places a symbol directly from standard IEC or local library.
+    /// Resolves/generates an on-demand generic part with optional rating (e.g. 20A, 4.7k).
+    /// </summary>
+    public bool UsePlaceSymbol(SymbolRef symbolRef, string? rating = null)
     {
-        if (_dragged != (device, part) || _activeTool is not PlaceSymbolTool)
+        var document = _store.Current;
+        var parts = _store.Context.Parts;
+        if (!SymbolResolver.TryResolveLibrary(document, parts, symbolRef, out var librarySymbol))
         {
-            _dragged = StartPlacing(device, part) ? (device, part) : null;
+            return false;
+        }
+
+        var genericPart = GenericPartFactory.CreateForSymbol(librarySymbol, rating);
+        var partId = genericPart.Id;
+        var roles = genericPart.SymbolMaps.Select(m => m.Role).ToList();
+        if (roles.Count == 0)
+        {
+            roles = ["symbol"];
+        }
+
+        string NextTag() => DeviceTagSuggester.Suggest(genericPart.Category, _store.Current.Devices.Values.Select(d => d.Tag));
+        var tool = new PlaceSymbolTool(default, SymbolInstanceId.New, roles[0])
+        {
+            Variants = roles,
+            Drawing = role => DrawingOfSymbol(librarySymbol, genericPart, role),
+            Placing = (sheet, symbol) =>
+            {
+                var tag = NextTag();
+                var device = new Device
+                {
+                    Id = DeviceId.New(),
+                    Tag = tag,
+                    PartId = partId,
+                    Description = genericPart.Description,
+                };
+                _deviceFromPart = device.Id;
+                var commands = new List<IDocumentCommand>();
+                if (!_store.Current.LocalParts.ContainsKey(partId) && !_store.Context.Parts.TryGetPart(partId, out _))
+                {
+                    commands.Add(new Dcad.Core.Commands.Parts.AddLocalPart(genericPart));
+                }
+
+                commands.Add(new AddDevice(device));
+                commands.Add(new PlaceSymbol(sheet, symbol with { DeviceId = device.Id }));
+                return new Transaction($"Place {tag}", commands);
+            },
+        };
+        UseTool(tool, "PLACESYM", singleShot: false);
+        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.ToolOptionNewDevice.Replace("{0}", NextTag(), StringComparison.Ordinal), repeats: true);
+        ClaimPlacementKeys();
+        return true;
+    }
+
+    private SymbolDef DrawingOfSymbol(LibrarySymbol symbol, Part genericPart, string? role) =>
+        SymbolResolver.Find(_store.Current, _store.Context.Parts, genericPart, role ?? "symbol")
+        ?? new SymbolDef
+        {
+            Id = role ?? "symbol",
+            Graphics = symbol.Graphics,
+            PinAnchors = ValueList.From(symbol.Pins.Select(p => new SymbolPinAnchor(new LocalPinRef("P", p.Id), p.Position, p.Outward))),
+            Anchors = symbol.Anchors,
+        };
+
+    /// <summary>SY-18, SY-19, Step S2: a device, part or symbol dragged over the page: its placement preview follows; false = not something this project can place.</summary>
+    public bool DragOver(DeviceId? device, PartId? part, Point2 worldPoint) => DragOver(device, part, null, worldPoint);
+
+    public bool DragOver(DeviceId? device, PartId? part, SymbolRef? symbol, Point2 worldPoint)
+    {
+        if (_dragged != (device, part, symbol) || _activeTool is not PlaceSymbolTool)
+        {
+            _dragged = StartPlacing(device, part, symbol) ? (device, part, symbol) : null;
         }
 
         if (_dragged is null)
@@ -276,12 +342,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>SY-18, SY-19: a device or part dropped on the page is placed where it lands; a part then stays in hand.</summary>
-    public void Drop(DeviceId? device, PartId? part, Point2 worldPoint)
+    /// <summary>SY-18, SY-19, Step S2: a device, part or symbol dropped on the page is placed where it lands; a part or symbol then stays in hand.</summary>
+    public void Drop(DeviceId? device, PartId? part, Point2 worldPoint) => Drop(device, part, null, worldPoint);
+
+    public void Drop(DeviceId? device, PartId? part, SymbolRef? symbol, Point2 worldPoint)
     {
-        if (!DragOver(device, part, worldPoint))
+        if (!DragOver(device, part, symbol, worldPoint))
         {
-            if (device is not null || part is not null)
+            if (device is not null || part is not null || symbol is not null)
             {
                 Message?.Invoke(this, new EditorMessage(SchematicStrings.DroppedItemUnknown, MessageSeverity.Warning));
             }
@@ -294,7 +362,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         PointerUp(worldPoint);
     }
 
-    private bool StartPlacing(DeviceId? device, PartId? part)
+    private bool StartPlacing(DeviceId? device, PartId? part, SymbolRef? symbol = null)
     {
         if (device is { } deviceId)
         {
@@ -307,7 +375,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return true;
         }
 
-        return part is { } partId && UsePlacePart(partId);
+        if (part is { } partId)
+        {
+            return UsePlacePart(partId);
+        }
+
+        return symbol is { } symbolRef && UsePlaceSymbol(symbolRef);
     }
 
     /// <summary>The place keys (Space, R, M, Tab, Esc) belong to this page now, wherever the focus is: a tool started

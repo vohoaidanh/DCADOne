@@ -15,28 +15,39 @@ public static class PlacementDrag
 {
     private const string DevicePrefix = "dcad-device:";
     private const string PartPrefix = "dcad-part:";
+    private const string SymbolPrefix = "dcad-symbol:";
     private const double ThresholdPixels = 16;
 
     public static string TextOf(DeviceId device) => DevicePrefix + device.Value;
 
     public static string TextOf(PartId part) => PartPrefix + part.Value;
 
-    /// <summary>Reads a drag's text; both null when it is not one of ours.</summary>
-    public static (DeviceId? Device, PartId? Part) Read(string? text)
+    public static string TextOf(SymbolRef symbol) => SymbolPrefix + symbol.Value;
+
+    /// <summary>Reads a drag's text; all null when it is not one of ours.</summary>
+    public static (DeviceId? Device, PartId? Part, SymbolRef? Symbol) Read(string? text)
     {
         if (text is null)
         {
-            return (null, null);
+            return (null, null, null);
         }
 
         if (text.StartsWith(DevicePrefix, StringComparison.Ordinal) && Guid.TryParse(text[DevicePrefix.Length..], out var id))
         {
-            return (new DeviceId(id), null);
+            return (new DeviceId(id), null, null);
         }
 
-        return text.StartsWith(PartPrefix, StringComparison.Ordinal) && PartId.TryParse(text[PartPrefix.Length..], out var part)
-            ? (null, part)
-            : (null, null);
+        if (text.StartsWith(PartPrefix, StringComparison.Ordinal) && PartId.TryParse(text[PartPrefix.Length..], out var part))
+        {
+            return (null, part, null);
+        }
+
+        if (text.StartsWith(SymbolPrefix, StringComparison.Ordinal) && SymbolRef.TryParse(text[SymbolPrefix.Length..], out var symbol))
+        {
+            return (null, null, symbol);
+        }
+
+        return (null, null, null);
     }
 
     /// <summary>The row an event hit; null off the rows (a scrollbar, the empty area), whatever is selected.</summary>

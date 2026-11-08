@@ -396,11 +396,12 @@ public sealed class PartsTabTests
     {
         var id = DeviceId.New();
 
-        Assert.Equal((null, null), PlacementDrag.Read(null));
-        Assert.Equal((null, null), PlacementDrag.Read("hello"));
-        Assert.Equal((null, null), PlacementDrag.Read("dcad-device:nope"));
-        Assert.Equal((null, null), PlacementDrag.Read("dcad-part:NOT A PART"));
+        Assert.Equal((null, null, null), PlacementDrag.Read(null));
+        Assert.Equal((null, null, null), PlacementDrag.Read("hello"));
+        Assert.Equal((null, null, null), PlacementDrag.Read("dcad-device:nope"));
+        Assert.Equal((null, null, null), PlacementDrag.Read("dcad-part:NOT A PART"));
         Assert.Equal(id, PlacementDrag.Read($"dcad-device:{id.Value}").Device);
         Assert.Equal(PartId.Parse("a/b"), PlacementDrag.Read("dcad-part:a/b").Part);
+        Assert.Equal(SymbolRef.Parse("dcad.iec/fuse"), PlacementDrag.Read("dcad-symbol:dcad.iec/fuse").Symbol);
     }
 }

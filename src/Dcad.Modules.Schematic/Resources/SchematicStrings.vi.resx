@@ -160,4 +160,9 @@
   <data name="SignalsWiresCount" xml:space="preserve"><value>{0} dây</value></data>
   <data name="SignalsPinsCount" xml:space="preserve"><value>{0} chân</value></data>
   <data name="ContextShowInDesign" xml:space="preserve"><value>Hiện ở tab Thiết kế</value></data>
+  <data name="SymbolsTabTitle" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="SymbolsSearch" xml:space="preserve"><value>Tìm ký hiệu...</value></data>
+  <data name="SymbolsRating" xml:space="preserve"><value>Thông số / Trị số (vd: 20A, 4.7k)</value></data>
+  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện thương mại...</value></data>
+  <data name="DeviceColumnRating" xml:space="preserve"><value>Thông số / Trị số</value></data>
 </root>

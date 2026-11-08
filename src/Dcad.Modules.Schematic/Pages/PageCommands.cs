@@ -198,6 +198,7 @@ public static class PageCommands
                 }
             }),
             WithProject("FROMLIBRARY", pages => pages.ShowLibrary()) with { Hotkey = "P" },
+            WithProject("PLACESYM", pages => pages.ShowSymbols()) with { Hotkey = "Y" },
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
             ResetRoutingCommand(),
             OnPage("RESETTEXTS", [], (host, p) =>

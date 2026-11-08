@@ -217,6 +217,16 @@ public static class SchematicStrings
 
     public static string PartsTabTitle => Get(nameof(PartsTabTitle));
 
+    public static string SymbolsTabTitle => Get(nameof(SymbolsTabTitle));
+
+    public static string SymbolsSearch => Get(nameof(SymbolsSearch));
+
+    public static string SymbolsRating => Get(nameof(SymbolsRating));
+
+    public static string DeviceAssignCommercialPart => Get(nameof(DeviceAssignCommercialPart));
+
+    public static string DeviceColumnRating => Get(nameof(DeviceColumnRating));
+
     public static string PartsSearch => Get(nameof(PartsSearch));
 
     public static string PartsCompatibleOnly => Get(nameof(PartsCompatibleOnly));

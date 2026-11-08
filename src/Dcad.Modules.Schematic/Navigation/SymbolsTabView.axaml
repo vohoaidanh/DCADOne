@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nav="using:Dcad.Modules.Schematic.Navigation"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Navigation.SymbolsTabView"
+             x:DataType="nav:SymbolsTabViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="4" RowSpacing="4">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+      <TextBox Grid.Column="0" x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:SchematicStrings.SymbolsSearch}" />
+      <Button Grid.Column="1" Content="Place" Command="{Binding PlaceSymbolCommand}" CommandParameter="{Binding SelectedSymbol}"
+              ToolTip.Tip="Pick into hand to place on drawing (Space/R to rotate, Tab to cycle role)" />
+    </Grid>
+    <TextBox Grid.Row="1" x:Name="RatingBox" Text="{Binding Rating}" PlaceholderText="{x:Static loc:SchematicStrings.SymbolsRating}" />
+    <ComboBox Grid.Row="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+    <ListBox Grid.Row="3" Background="Transparent" x:Name="SymbolList" ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}">
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Place Symbol" Command="{Binding PlaceSymbolCommand}" CommandParameter="{Binding SelectedSymbol}" />
+          <MenuItem Header="New Device..." Command="{Binding NewDeviceCommand}" CommandParameter="{Binding SelectedSymbol}" />
+        </ContextMenu>
+      </ListBox.ContextMenu>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="nav:SymbolItem">
+          <StackPanel Margin="0,2">
+            <ToolTip.Tip>
+              <nav:SymbolPreview Symbol="{Binding Preview}" Width="240" Height="180" />
+            </ToolTip.Tip>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding PinSummary}" FontSize="10" Opacity="0.6" VerticalAlignment="Center" />
+            </Grid>
+            <TextBlock Text="{Binding Description}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</UserControl>
+

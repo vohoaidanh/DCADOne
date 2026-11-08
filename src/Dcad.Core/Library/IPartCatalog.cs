@@ -12,6 +12,9 @@ public interface IPartCatalog
     /// <summary>All parts the catalog offers (the Parts tab lists them).</summary>
     IEnumerable<Part> Parts { get; }
 
+    /// <summary>All symbols the catalog offers (the Symbols tab lists them).</summary>
+    IEnumerable<LibrarySymbol> Symbols { get; }
+
     bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part);
 
     bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol);

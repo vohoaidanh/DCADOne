@@ -160,4 +160,9 @@
   <data name="SignalsWiresCount" xml:space="preserve"><value>{0} wire(s)</value></data>
   <data name="SignalsPinsCount" xml:space="preserve"><value>{0} pin(s)</value></data>
   <data name="ContextShowInDesign" xml:space="preserve"><value>Show in Design tab</value></data>
+  <data name="SymbolsTabTitle" xml:space="preserve"><value>Symbols</value></data>
+  <data name="SymbolsSearch" xml:space="preserve"><value>Search symbols...</value></data>
+  <data name="SymbolsRating" xml:space="preserve"><value>Rating / Value (e.g. 20A, 4.7k)</value></data>
+  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Change Part / Assign Commercial Part...</value></data>
+  <data name="DeviceColumnRating" xml:space="preserve"><value>Rating / Value</value></data>
 </root>

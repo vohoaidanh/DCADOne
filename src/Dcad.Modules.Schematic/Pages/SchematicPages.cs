@@ -927,6 +927,15 @@ public sealed class SchematicPages
 
     public event EventHandler? LibraryRequested;
 
+    /// <summary>CR-07 (Step S2): the Symbols tab, with its search box ready for typing.</summary>
+    public void ShowSymbols()
+    {
+        _host.ShowNavigationTab(Navigation.SymbolsTab.TabId);
+        SymbolsRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    public event EventHandler? SymbolsRequested;
+
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>
     public void PlaceDevice(DeviceId deviceId)
     {
@@ -949,6 +958,18 @@ public sealed class SchematicPages
         }
 
         page.UsePlacePart(partId);
+    }
+
+    /// <summary>CR-07 (Step S2): Placing a symbol directly arms PLACESYM on the active page with parameterized generic part.</summary>
+    public void PlaceSymbol(SymbolRef symbolRef, string? rating = null)
+    {
+        if (Active is not { } page)
+        {
+            _host.Report("PLACESYM: open a sheet first.", MessageSeverity.Warning);
+            return;
+        }
+
+        page.UsePlaceSymbol(symbolRef, rating);
     }
 
     /// <summary>
