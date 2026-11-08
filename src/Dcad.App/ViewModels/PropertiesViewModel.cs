@@ -8,6 +8,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.App.Localization;
 using Dcad.App.Selection;
+using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
@@ -86,6 +87,10 @@ public sealed partial class PropertiesViewModel : ObservableObject
     /// <summary>They are of more than one kind.</summary>
     [ObservableProperty]
     private bool _isMixedSelection;
+
+    /// <summary>Live preview symbol for a single selected device or symbol (SH-09, PN-11).</summary>
+    [ObservableProperty]
+    private SymbolDef? _previewSymbol;
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -182,6 +187,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
         SelectionSummary = null;
         SelectionDetail = null;
         IsMixedSelection = false;
+        PreviewSymbol = null;
         _spliceShown = null;
         if (_attachedStore is { } store)
         {
@@ -194,6 +200,25 @@ public sealed partial class PropertiesViewModel : ObservableObject
             var texts = selection.Items.Where(i => i.Kind == EntityKind.Text).Select(i => new TextNoteId(i.Id)).ToList();
             var labels = selection.Items.Where(i => i.Kind == EntityKind.Label).Select(i => new SignalLabelId(i.Id)).ToList();
             var graphics = selection.Items.Where(i => i.Kind == EntityKind.SheetGraphic).Select(i => new SheetGraphicId(i.Id)).ToList();
+
+            if (symbols.Count == 1
+                && document.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(sym => sym.Id == symbols[0])).FirstOrDefault() is { } symMatch
+                && document.Devices.TryGetValue(symMatch.DeviceId, out var symDevice)
+                && PartResolver.TryResolve(document, store.Context.Parts, symDevice.PartId, out var symPart))
+            {
+                var roles = SymbolResolver.Roles(document, store.Context.Parts, symPart);
+                var role = !string.IsNullOrEmpty(symMatch.SymbolId) ? symMatch.SymbolId : (roles.Count > 0 ? roles[0] : string.Empty);
+                PreviewSymbol = SymbolResolver.Find(document, store.Context.Parts, symPart, role)
+                    ?? new DefaultSymbolGenerator().Generate(symPart, [.. PartPins.Enumerate(symPart, symDevice.DynamicPinCount)]);
+            }
+            else if (devices.Count == 1 && symbols.Count == 0 && document.Devices.TryGetValue(devices[0], out var dev)
+                && PartResolver.TryResolve(document, store.Context.Parts, dev.PartId, out var devPart))
+            {
+                var roles = SymbolResolver.Roles(document, store.Context.Parts, devPart);
+                var role = roles.Count > 0 ? roles[0] : string.Empty;
+                PreviewSymbol = SymbolResolver.Find(document, store.Context.Parts, devPart, role)
+                    ?? new DefaultSymbolGenerator().Generate(devPart, [.. PartPins.Enumerate(devPart, dev.DynamicPinCount)]);
+            }
 
             if (devices.Count > 0)
             {

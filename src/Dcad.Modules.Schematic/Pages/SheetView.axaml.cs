@@ -71,6 +71,17 @@ public sealed partial class SheetView : UserControl
 
                         return null;
                     });
+                    return;
+                }
+                else if (Editor.SelectedSymbols.Count == 1)
+                {
+                    Host?.RunCommand("DEVICEPROPERTIES");
+                    return;
+                }
+                else if (Editor.SelectedWires.Count == 1)
+                {
+                    Host?.RunCommand("WIREPROPERTIES");
+                    return;
                 }
 
                 Host?.RunCommand("PROPERTIES");

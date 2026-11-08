@@ -34,6 +34,9 @@ public sealed record AppSettings
     /// <summary>The grid is drawn on the paper (SR-VIEW-10); snapping to it is <see cref="GridEnabled"/>.</summary>
     public bool ShowGrid { get; init; } = true;
 
+    /// <summary>DRC issue markers shown on canvas items (SR-CHECK-03, SR-VIEW-11).</summary>
+    public bool ShowMarkers { get; init; } = true;
+
     /// <summary>Minutes between autosaves of unsaved changes to the project's .autosave/ folder; 0 turns autosave off (docs/07-ui-ux.md section 9).</summary>
     public int AutosaveMinutes { get; init; } = 5;
 

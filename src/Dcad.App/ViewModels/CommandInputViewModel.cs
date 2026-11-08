@@ -222,6 +222,7 @@ public sealed partial class CommandInputViewModel : ObservableObject
                 .Select(c => (Command: c, Rank: Rank(c, token)))
                 .Where(x => x.Rank < int.MaxValue)
                 .OrderBy(x => x.Rank)
+                .ThenBy(x => x.Command.Name.Length)
                 .ThenBy(x => x.Command.Name, StringComparer.Ordinal)
                 .Take(MaxSuggestions);
             foreach (var (command, _) in ranked)
@@ -242,11 +243,11 @@ public sealed partial class CommandInputViewModel : ObservableObject
             return 0;
         }
 
-        if (command.Aliases.Any(a => a.StartsWith(token, StringComparison.OrdinalIgnoreCase)))
+        if (command.Name.StartsWith(token, StringComparison.OrdinalIgnoreCase))
         {
             return 1;
         }
 
-        return command.Name.StartsWith(token, StringComparison.OrdinalIgnoreCase) ? 2 : int.MaxValue;
+        return command.Aliases.Any(a => a.StartsWith(token, StringComparison.OrdinalIgnoreCase)) ? 2 : int.MaxValue;
     }
 }

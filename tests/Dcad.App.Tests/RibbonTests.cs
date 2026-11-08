@@ -43,7 +43,7 @@ public sealed class RibbonTests
         var errors = RibbonValidation.Validate(
             vm.Plugins.Ribbons,
             (command, workspace) => vm.CommandLine.Registry.CanType(command, workspace),
-            state => state is "grid" or "snap" or "ortho" or "showgrid",
+            state => state is "grid" or "snap" or "ortho" or "showgrid" or "showmarkers",
             [CultureInfo.InvariantCulture, new CultureInfo("vi")]);
 
         Assert.Empty(errors);
@@ -103,11 +103,11 @@ public sealed class RibbonTests
     [AvaloniaFact]
     public void Ribbon_BoundItems_AreOnlyItemsOfTheStepsBuiltSoFar()
     {
-        // Up to U3.8 is being built: no item of a later step may be bound before that step delivers it.
+        // Up to U3.11 is being built: no item of a later step may be bound before that step delivers it.
         var ribbon = NewViewModel().Ribbon;
         var bound = ribbon.Tabs.Concat(ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items).Where(i => i.IsAvailable);
 
-        Assert.All(bound, i => Assert.True(i.Spec.AvailableIn!.StartsWith("U2.", StringComparison.Ordinal) || i.Spec.AvailableIn is "U3.1" or "U3.2" or "U3.3" or "U3.4" or "U3.5" or "U3.6" or "U3.7" or "U3.8", i.Spec.Id));
+        Assert.All(bound, i => Assert.True(i.Spec.AvailableIn!.StartsWith("U2.", StringComparison.Ordinal) || i.Spec.AvailableIn is "U3.1" or "U3.2" or "U3.3" or "U3.4" or "U3.5" or "U3.6" or "U3.7" or "U3.8" or "U3.9" or "U3.10" or "U3.11", i.Spec.Id));
     }
 
     [AvaloniaFact]

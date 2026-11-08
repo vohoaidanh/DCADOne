@@ -265,6 +265,23 @@ public static class SchematicStrings
     public static string ContextGoToRelated => Get(nameof(ContextGoToRelated));
     public static string ContextGoToOtherEnd => Get(nameof(ContextGoToOtherEnd));
 
+    public static string DesignTabTitle => Get(nameof(DesignTabTitle));
+    public static string DesignSubTabDevices => Get(nameof(DesignSubTabDevices));
+    public static string DesignSubTabSignals => Get(nameof(DesignSubTabSignals));
+    public static string DesignFilterAll => Get(nameof(DesignFilterAll));
+    public static string DesignFilterNotPlaced => Get(nameof(DesignFilterNotPlaced));
+    public static string DesignFilterOpenPins => Get(nameof(DesignFilterOpenPins));
+    public static string DesignFilterThisPage => Get(nameof(DesignFilterThisPage));
+    public static string DesignGroupCategory => Get(nameof(DesignGroupCategory));
+    public static string DesignGroupLocation => Get(nameof(DesignGroupLocation));
+    public static string DesignGroupNone => Get(nameof(DesignGroupNone));
+    public static string DesignNoLocation => Get(nameof(DesignNoLocation));
+    public static string DesignDuplicateDevice => Get(nameof(DesignDuplicateDevice));
+    public static string DesignSelectOnPage => Get(nameof(DesignSelectOnPage));
+    public static string SignalsWiresCount => Get(nameof(SignalsWiresCount));
+    public static string SignalsPinsCount => Get(nameof(SignalsPinsCount));
+    public static string ContextShowInDesign => Get(nameof(ContextShowInDesign));
+
     public static string ContextDelete => Get(nameof(ContextDelete));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;

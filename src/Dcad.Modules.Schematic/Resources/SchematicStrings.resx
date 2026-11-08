@@ -144,4 +144,20 @@
   <data name="ContextShowAllLocations" xml:space="preserve"><value>Show all locations</value></data>
   <data name="ContextGoToRelated" xml:space="preserve"><value>Go to related</value></data>
   <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Go to other end</value></data>
+  <data name="DesignTabTitle" xml:space="preserve"><value>Design</value></data>
+  <data name="DesignSubTabDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="DesignSubTabSignals" xml:space="preserve"><value>Signals</value></data>
+  <data name="DesignFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Not placed</value></data>
+  <data name="DesignFilterOpenPins" xml:space="preserve"><value>Open pins</value></data>
+  <data name="DesignFilterThisPage" xml:space="preserve"><value>This page</value></data>
+  <data name="DesignGroupCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="DesignGroupLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="DesignGroupNone" xml:space="preserve"><value>None</value></data>
+  <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
+  <data name="DesignDuplicateDevice" xml:space="preserve"><value>Duplicate device</value></data>
+  <data name="DesignSelectOnPage" xml:space="preserve"><value>Select on page</value></data>
+  <data name="SignalsWiresCount" xml:space="preserve"><value>{0} wire(s)</value></data>
+  <data name="SignalsPinsCount" xml:space="preserve"><value>{0} pin(s)</value></data>
+  <data name="ContextShowInDesign" xml:space="preserve"><value>Show in Design tab</value></data>
 </root>

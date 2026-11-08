@@ -70,6 +70,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private bool _fitOnFirstSize = true;
     private double _gridStepMm = DefaultGridStepMm;
     private bool _showGrid = true;
+    private bool _showMarkers = true;
     private Viewport? _pageFit;
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
@@ -1242,6 +1243,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 GridStepChanged?.Invoke(this, EventArgs.Empty);
             }
         }
+    }
+
+    /// <summary>Whether DRC issue markers are drawn (SR-CHECK-03, SR-VIEW-11).</summary>
+    public bool ShowMarkers
+    {
+        get => _showMarkers;
+        set => SetProperty(ref _showMarkers, value);
     }
 
     /// <summary>Whether the grid is drawn, whatever the snapping (SR-VIEW-10, CV-04).</summary>

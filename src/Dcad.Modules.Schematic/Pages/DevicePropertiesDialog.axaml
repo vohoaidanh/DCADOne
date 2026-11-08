@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pages="using:Dcad.Modules.Schematic.Pages"
+        x:Class="Dcad.Modules.Schematic.Pages.DevicePropertiesDialog"
+        x:DataType="pages:DevicePropertiesViewModel"
+        Title="Device Properties"
+        Width="520" Height="440"
+        WindowStartupLocation="CenterOwner"
+        CanResize="true">
+  <Grid RowDefinitions="*,Auto" Margin="12" RowSpacing="12">
+    <TabControl Grid.Row="0">
+      <!-- Tab 1: Device -->
+      <TabItem Header="Device">
+        <StackPanel Spacing="10" Margin="8">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Tag:" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Tag, Mode=TwoWay}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Description:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Description, Mode=TwoWay}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Location:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Location, Mode=TwoWay}" PlaceholderText="e.g. =CABIN" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Part:" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="3" Grid.Column="1" Spacing="2">
+              <TextBlock Text="{Binding PartId}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding PartDescription}" Opacity="0.7" FontSize="11" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </TabItem>
+
+      <!-- Tab 2: Connections -->
+      <TabItem Header="Connections">
+        <Grid RowDefinitions="*,Auto" Margin="8" RowSpacing="8">
+          <ListBox Grid.Row="0" ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:DevicePinConnectionRow">
+                <Grid ColumnDefinitions="60,80,60,60,*">
+                  <TextBlock Grid.Column="0" Text="{Binding Pin}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding WireNumber, StringFormat='Wire {0}'}" />
+                  <TextBlock Grid.Column="2" Text="{Binding WireCsa}" Opacity="0.8" />
+                  <TextBlock Grid.Column="3" Text="{Binding WireColor}" Opacity="0.8" />
+                  <TextBlock Grid.Column="4" Text="{Binding FarEnd, StringFormat='→ {0}'}" Opacity="0.9" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button Grid.Row="1" Content="Go to wire" Command="{Binding GoToWireCommand}" HorizontalAlignment="Right" />
+        </Grid>
+      </TabItem>
+
+      <!-- Tab 3: Symbols -->
+      <TabItem Header="Symbols">
+        <Grid RowDefinitions="*,Auto" Margin="8" RowSpacing="8">
+          <ListBox Grid.Row="0" ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:DeviceSymbolRow">
+                <TextBlock Text="{Binding Display}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button Grid.Row="1" Content="Go to symbol" Command="{Binding GoToSymbolCommand}" HorizontalAlignment="Right" />
+        </Grid>
+      </TabItem>
+    </TabControl>
+
+    <!-- Bottom Buttons -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="OK" IsDefault="True" Command="{Binding ApplyCommand}" Width="80" HorizontalContentAlignment="Center" />
+      <Button Content="Cancel" IsCancel="True" Click="OnCancel" Width="80" HorizontalContentAlignment="Center" />
+    </StackPanel>
+  </Grid>
+</Window>

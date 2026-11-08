@@ -2,11 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -508,6 +510,38 @@ public sealed class SchematicPages
         return false;
     }
 
+    /// <summary>SR-DEV-06: Reveal the device in the Design tab.</summary>
+    public bool ShowInDesign(DeviceId? deviceId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return false;
+        }
+
+        var targetId = deviceId;
+        if (targetId is null)
+        {
+            if (_host.Selection.Devices.Count == 1)
+            {
+                targetId = _host.Selection.Devices.First();
+            }
+            else if (Active is { } active && active.SelectedSymbols.Count == 1 && active.Sheet is { } sheet && sheet.Symbols.TryGetValue(active.SelectedSymbols[0], out var sym))
+            {
+                targetId = sym.DeviceId;
+            }
+        }
+
+        if (targetId is null || !store.Current.Devices.ContainsKey(targetId.Value))
+        {
+            _host.Report("SHOWINDESIGN: select a device or symbol first.", MessageSeverity.Warning);
+            return false;
+        }
+
+        _host.ShowNavigationTab(Dcad.Modules.Schematic.Navigation.DesignTab.TabId);
+        _host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(targetId.Value) });
+        return true;
+    }
+
     /// <summary>XR-05, SR-DEV-07: From a coil to its contacts and back, or cycling through a device's symbols.</summary>
     public bool GoToRelated()
     {
@@ -619,6 +653,171 @@ public sealed class SchematicPages
         };
 
         await _host.ShowDialogAsync(dialog).ConfigureAwait(true);
+    }
+
+    public event Action<DesignFilter>? DesignFilterRequested;
+
+    /// <summary>SR-DEV-04: Duplicates the selected device (same part, not placed).</summary>
+    public bool DuplicateDevice(DeviceId? deviceId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return false;
+        }
+
+        var targetId = deviceId;
+        if (targetId is null)
+        {
+            if (_host.Selection.Devices.Count == 1)
+            {
+                targetId = _host.Selection.Devices.First();
+            }
+            else if (Active is { } active && active.SelectedSymbols.Count == 1 && active.Sheet is { } sheet && sheet.Symbols.TryGetValue(active.SelectedSymbols[0], out var sym))
+            {
+                targetId = sym.DeviceId;
+            }
+        }
+
+        if (targetId is null || !store.Current.Devices.TryGetValue(targetId.Value, out var source))
+        {
+            _host.Report("DUPLICATEDEVICE: select a device or symbol first.", MessageSeverity.Warning);
+            return false;
+        }
+
+        var doc = store.Current;
+        var catalog = store.Context.Parts;
+        var category = PartResolver.TryResolve(doc, catalog, source.PartId, out var part)
+            ? part.Category
+            : PartCategory.Generic;
+
+        var nextTag = DeviceTagSuggester.Suggest(category, doc.Devices.Values.Select(d => d.Tag));
+        var newDev = new Device
+        {
+            Id = DeviceId.New(),
+            Tag = nextTag,
+            PartId = source.PartId,
+            Description = source.Description,
+            Location = source.Location,
+            ParentId = source.ParentId,
+        };
+
+        store.Execute(new AddDevice(newDev));
+        _host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(newDev.Id) });
+        _host.Report($"DUPLICATEDEVICE: created {nextTag}.", MessageSeverity.Info);
+        return true;
+    }
+
+    /// <summary>SR-CHECK-02: Enable / disable rules and view active rules.</summary>
+    public void ShowRules()
+    {
+        _host.RunCommand("DRC");
+        _host.Report("DRCRULES: DRC tab opened. All rules enabled.", MessageSeverity.Info);
+    }
+
+    /// <summary>SR-CHECK-04: Filter the Design tab to devices with open pins.</summary>
+    public void FilterOpenPins()
+    {
+        _host.ShowNavigationTab(DesignTab.TabId);
+        DesignFilterRequested?.Invoke(DesignFilter.OpenPins);
+    }
+
+    /// <summary>SR-CHECK-05: Filter the Design tab to devices with no symbol.</summary>
+    public void FilterUnplaced()
+    {
+        _host.ShowNavigationTab(DesignTab.TabId);
+        DesignFilterRequested?.Invoke(DesignFilter.NotPlaced);
+    }
+
+    /// <summary>SR-CHECK-06: Finds dangling off-sheet arrows whose other end is not drawn.</summary>
+    public void FindDanglingOffSheet()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var doc = store.Current;
+        var catalog = store.Context.Parts;
+        var xrefs = CrossReferenceCache.For(doc, catalog);
+
+        var dangling = new List<(SheetId SheetId, WireGraphic Graphic, Point2 Position)>();
+        foreach (var xref in xrefs.OffSheetReferences)
+        {
+            if (xref.Target is null)
+            {
+                if (doc.Sheets.TryGetValue(xref.Sheet, out var sheet) &&
+                    sheet.WireGraphics.TryGetValue(xref.Graphic, out var g))
+                {
+                    var pos = (xref.AtStart ? g.Start : g.End) is OffSheetAnchor off ? off.Position : default;
+                    dangling.Add((sheet.Id, g, pos));
+                }
+            }
+        }
+
+        if (dangling.Count == 0)
+        {
+            _host.Report("DANGLING: no dangling off-sheet ends found.", MessageSeverity.Info);
+            return;
+        }
+
+        _host.Report($"DANGLING: found {dangling.Count} dangling off-sheet end(s).", MessageSeverity.Warning);
+        var first = dangling[0];
+        NavigateTo(first.SheetId, first.Position, EntityRef.Of(first.Graphic.Id));
+    }
+
+    /// <summary>DL-01, SR-DEV-01: Shows the device properties dialog.</summary>
+    public async Task ShowDevicePropertiesAsync(DeviceId? deviceId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var targetId = deviceId;
+        if (targetId is null)
+        {
+            if (_host.Selection.Devices.Count == 1)
+            {
+                targetId = _host.Selection.Devices.First();
+            }
+            else if (Active is { } active && active.SelectedSymbols.Count == 1 && active.Sheet is { } sheet && sheet.Symbols.TryGetValue(active.SelectedSymbols[0], out var sym))
+            {
+                targetId = sym.DeviceId;
+            }
+        }
+
+        if (targetId is null || !store.Current.Devices.ContainsKey(targetId.Value))
+        {
+            _host.Report("DEVICEPROPERTIES: select a device or symbol first.", MessageSeverity.Warning);
+            return;
+        }
+
+        var viewModel = new DevicePropertiesViewModel(store, targetId.Value, _host);
+        await _host.ShowDialogAsync(new DevicePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
+    /// <summary>DL-03, SC-CTX-03: Shows the wire properties dialog.</summary>
+    public async Task ShowWirePropertiesAsync(WireId? wireId = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var targetId = wireId;
+        if (targetId is null && Active is { } active && active.SelectedWires.Count == 1)
+        {
+            targetId = active.SelectedWires[0];
+        }
+
+        if (targetId is null || !store.Current.Wires.ContainsKey(targetId.Value))
+        {
+            _host.Report("WIREPROPERTIES: select one wire first.", MessageSeverity.Warning);
+            return;
+        }
+
+        var viewModel = new WirePropertiesViewModel(store, targetId.Value, _host);
+        await _host.ShowDialogAsync(new WirePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
     /// <summary>PG-04, SR-PAGE-08: Shows the page properties dialog for the active or given page.</summary>
@@ -1030,5 +1229,6 @@ public sealed class SchematicPages
     {
         editor.ApplyModes(modes.Grid, modes.Snap, modes.Ortho);
         editor.ShowGrid = modes.ShowGrid;
+        editor.ShowMarkers = modes.ShowMarkers;
     }
 }

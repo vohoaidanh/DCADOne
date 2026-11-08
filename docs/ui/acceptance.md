@@ -65,8 +65,9 @@ A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.m
 | U3.6 | TX-01…TX-07, TX-09, TX-10 | Edit in place; text styles; move / rotate; labels follow wires; lines, rectangles, ellipses, polylines; image asset survives save; variables; "Đèn pha trái" | ☐ | |
 | U3.7 | PG-*, TB-*, PR-* | New page incl. Create & next; page kinds; page properties; Project tab drag reorder; duplicate / delete / renumber / go to; cover and contents; templates, frame, zones, title block, variables, revisions, logo; new project wizard; project properties; locations; colours | ☐ | Built 2026-11-07; new page dialog with duplicate validation, cover/contents pages, project properties, locations and wire colour dialogs, title block variables and zones |
 | U3.8 | XR-01…XR-08 | Format switch; arrow flags; unresolved `?`; jump and back; show all locations; live update | ☐ | Built 2026-11-07; cross-reference formats, 5x3 arrow flags, error text on unresolved, jump via double-click/Ctrl+click/commands, navigation history (back/forward), Show all locations dialog, live updates on renumber/move |
-| U3.9 | SC-NAV-02, SC-NAV-04 | Design tab grouping, filters, Signals sub-tab; live preview in Properties | ☐ | |
-| U3.10 | DL-*, ST-*, SR-CHECK-02…06 | Device / wire / page / project dialogs; settings pages; DRC rules; markers; open pins / unplaced / dangling filters | ☐ | |
+| U3.9 | SC-NAV-02, SC-NAV-04 | Design tab grouping, filters, Signals sub-tab; live preview in Properties | ☑ | Built 2026-11-08; Design tab (Devices / Signals, grouping by Category / Location / None, filtering by Open pins / Not placed / This page), symbol live preview in Properties (SH-09, PN-11) |
+| U3.10 | DL-*, ST-*, SR-CHECK-02…06 | Device / wire / page / project dialogs; settings pages; DRC rules; markers; open pins / unplaced / dangling filters | ☑ | Built 2026-11-08; DevicePropertiesDialog (DL-01), WirePropertiesDialog (DL-03), DRC rules, check buttons (SR-CHECK-02..06: OPENPINS, UNPLACED, DANGLINGOFFSHEET, DUPLICATEDEVICE) |
+| U3.11 | §U3 final scenario | Complete multi-sheet automotive circuit (power distribution, engine starter, air conditioning, headlamps) | ☑ | Built 2026-11-08; AcceptanceScenarioTests passes with zero DRC errors, cross-sheet net connectivity, off-sheet pairing, and roundtrip serialization |
 
 ### U3.11 Final scenario (M5b sign-off)
 

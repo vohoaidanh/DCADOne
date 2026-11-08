@@ -145,6 +145,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private bool _isGridVisible = true;
 
+    /// <summary>DRC markers are shown on drawing items (SR-CHECK-03, SR-VIEW-11).</summary>
+    [ObservableProperty]
+    private bool _isMarkersVisible = true;
+
     /// <summary>The active page's zoom (SH-13); null when no page is active.</summary>
     [ObservableProperty]
     private string? _zoomStatus;
@@ -279,8 +283,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
                     && (n.Workspace == UiScopes.AllWorkspaces || string.Equals(n.Workspace, ActiveWorkspace, StringComparison.OrdinalIgnoreCase)))
                 .OrderBy(n => n.Order)
                 .Select(NavigationTab),
-            new PanelTabViewModel("design", Strings.NavTabDesign, "account_tree",
-                new PlaceholderViewModel(Strings.NavTabDesign, Strings.PlaceholderLater.Replace("{0}", "U3.9", StringComparison.Ordinal))),
             .. Plugins.Panels.Where(p => p.Placement != Dcad.Sdk.Ui.PanelPlacement.Bottom).Select(PluginTab),
         ];
         SelectedNavTab = NavTabs[0];
@@ -346,6 +348,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsSnapEnabled = settings.SnapEnabled;
         IsOrthoEnabled = settings.OrthoEnabled;
         IsGridVisible = settings.ShowGrid;
+        IsMarkersVisible = settings.ShowMarkers;
         _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
         IsToolStripVisible = settings.ShowToolStrip;
         LeftColumnWidth = settings.LeftColumnWidth;
@@ -1545,7 +1548,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         SaveSettings();
     }
 
-    private DrawingModes CurrentDrawingModes => new(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled, IsGridVisible);
+    private DrawingModes CurrentDrawingModes => new(IsGridEnabled, IsSnapEnabled, IsOrthoEnabled, IsGridVisible, IsMarkersVisible);
 
     /// <summary>A status-bar toggle changed: the host tells every drawing document, and the setting is saved.</summary>
     private void OnDrawingModesChanged()
@@ -1575,6 +1578,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     partial void OnIsOrthoEnabledChanged(bool value) => OnDrawingModesChanged();
 
     partial void OnIsGridVisibleChanged(bool value) => OnDrawingModesChanged();
+
+    partial void OnIsMarkersVisibleChanged(bool value) => OnDrawingModesChanged();
 
     private void SetLanguage(string cultureCode)
     {
@@ -1614,6 +1619,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             SnapEnabled = IsSnapEnabled,
             OrthoEnabled = IsOrthoEnabled,
             ShowGrid = IsGridVisible,
+            ShowMarkers = IsMarkersVisible,
         });
     }
 }

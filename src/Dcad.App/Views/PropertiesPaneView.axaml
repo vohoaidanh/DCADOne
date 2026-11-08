@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Dcad.App.ViewModels"
              xmlns:loc="using:Dcad.App.Localization"
+             xmlns:nav="using:Dcad.Modules.Schematic.Navigation"
              x:Class="Dcad.App.Views.PropertiesPaneView"
              x:DataType="vm:PropertiesViewModel">
   <DockPanel Margin="4">
@@ -18,6 +19,11 @@
       <TextBlock Text="{Binding SelectionDetail}" Opacity="0.6" TextWrapping="Wrap"
                  IsVisible="{Binding SelectionDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>
+    <!-- Live symbol preview (SH-09, PN-11) -->
+    <Border DockPanel.Dock="Top" Height="100" Margin="0,0,0,8" Background="{DynamicResource ShSurface2Brush}" CornerRadius="4"
+            IsVisible="{Binding PreviewSymbol, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <nav:SymbolPreview Symbol="{Binding PreviewSymbol}" Margin="6" />
+    </Border>
     <TextBlock DockPanel.Dock="Top"
                Text="{x:Static loc:Strings.PropertiesNothingSelected}"
                IsVisible="{Binding IsEmpty}"

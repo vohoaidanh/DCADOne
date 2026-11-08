@@ -84,10 +84,12 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-PAGE-12"] = "NEWCONTENTS",
 
         // Devices
-        ["SR-DEV-01"] = "PROPERTIES",
+        ["SR-DEV-01"] = "DEVICEPROPERTIES",
         ["SR-DEV-02"] = "RENAMETAG",
         ["SR-DEV-03"] = "CHANGEPART",
+        ["SR-DEV-04"] = "DUPLICATEDEVICE",
         ["SR-DEV-05"] = "SHOWLOCATIONS",
+        ["SR-DEV-06"] = "SHOWINDESIGN",
         ["SR-DEV-07"] = "GOTORELATED",
         ["SR-DEV-08"] = "DEVICES",
         ["SR-DEV-09"] = "WIRES",
@@ -97,6 +99,10 @@ public sealed class SchematicRibbon : IRibbonContribution
 
         // Check
         ["SR-CHECK-01"] = "DRC",
+        ["SR-CHECK-02"] = "DRCRULES",
+        ["SR-CHECK-04"] = "OPENPINS",
+        ["SR-CHECK-05"] = "UNPLACED",
+        ["SR-CHECK-06"] = "DANGLINGOFFSHEET",
 
         // View
         ["SR-VIEW-01"] = "ZOOM P",
@@ -123,6 +129,8 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-HOME-18"] = "snap",
         ["SR-HOME-19"] = "ortho",
         ["SR-VIEW-10"] = "showgrid",
+        ["SR-CHECK-03"] = "showmarkers",
+        ["SR-VIEW-11"] = "showmarkers",
     };
 
     public IReadOnlyList<RibbonTabSpec> Tabs { get; } =

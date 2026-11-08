@@ -127,7 +127,7 @@ public sealed record DocumentRef(string Kind, string? Key);
 
 /// <summary>Drawing aids: <paramref name="Grid"/> snaps points to the grid (F7), <paramref name="Snap"/> to objects
 /// (F3), <paramref name="Ortho"/> constrains moves and vertices to horizontal / vertical (F8).</summary>
-public readonly record struct DrawingModes(bool Grid, bool Snap, bool Ortho, bool ShowGrid = true);
+public readonly record struct DrawingModes(bool Grid, bool Snap, bool Ortho, bool ShowGrid = true, bool ShowMarkers = true);
 
 /// <summary>The selection shared by every view, by entity id (docs/07-ui-ux.md section 3).</summary>
 public interface IUiSelection

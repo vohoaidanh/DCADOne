@@ -17,7 +17,7 @@ namespace Dcad.App.Ribbon;
 internal static class RibbonBindings
 {
     /// <summary>The toggle states a contributed item may name (as the status bar's drawing-aid fields).</summary>
-    public static IReadOnlySet<string> States { get; } = new HashSet<string>(StringComparer.Ordinal) { "grid", "snap", "ortho", "showgrid" };
+    public static IReadOnlySet<string> States { get; } = new HashSet<string>(StringComparer.Ordinal) { "grid", "snap", "ortho", "showgrid", "showmarkers" };
 
     public static Func<IRibbonContribution, RibbonItemSpec, RibbonAction?> For(MainWindowViewModel vm)
     {
@@ -32,6 +32,7 @@ internal static class RibbonBindings
         var states = new Dictionary<string, RibbonAction>(StringComparer.Ordinal)
         {
             ["showgrid"] = new RibbonAction.Toggle([nameof(vm.IsGridVisible)], () => vm.IsGridVisible, v => vm.IsGridVisible = v),
+            ["showmarkers"] = new RibbonAction.Toggle([nameof(vm.IsMarkersVisible)], () => vm.IsMarkersVisible, v => vm.IsMarkersVisible = v),
             ["grid"] = new RibbonAction.Toggle([nameof(vm.IsGridEnabled)], () => vm.IsGridEnabled, v => vm.IsGridEnabled = v),
             ["snap"] = new RibbonAction.Toggle([nameof(vm.IsSnapEnabled)], () => vm.IsSnapEnabled, v => vm.IsSnapEnabled = v),
             ["ortho"] = new RibbonAction.Toggle([nameof(vm.IsOrthoEnabled)], () => vm.IsOrthoEnabled, v => vm.IsOrthoEnabled = v),

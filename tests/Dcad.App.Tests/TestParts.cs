@@ -28,5 +28,14 @@ internal static class TestParts
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "30" }, new PinDef { Id = "85" }] }],
     };
 
-    public static InMemoryPartCatalog Catalog { get; } = new([Lamp, Relay]);
+    public static Part Fuse { get; } = new()
+    {
+        Id = PartId.Parse("littelfuse/mini-10a"),
+        Manufacturer = "Littelfuse",
+        Mpn = "mini-10a",
+        Category = PartCategory.Fuse,
+        Ports = [new PortDef { Id = "X1", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+    };
+
+    public static InMemoryPartCatalog Catalog { get; } = new([Lamp, Relay, Fuse]);
 }
