@@ -635,6 +635,88 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
+    public void RotateSelection_OffSheetArrow_RotatesThroughAllFourDirections()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerMove(new Point2(380, 100));
+        Assert.True(s.Editor.FinishWireOffSheet(new PinRef(s.Lamp2, "X1", "1")));
+
+        var graphic = Assert.Single(s.Store.Current.Sheets[Sheet1].WireGraphics.Values);
+        Assert.Equal(Direction.Right, Assert.IsType<OffSheetAnchor>(graphic.End).Direction);
+
+        // Select the wire graphic directly (as when clicking the arrow marker)
+        s.Editor.State.ReplaceSelection([EntityRef.Of(graphic.Id)]);
+
+        // 1. Right -> Up
+        Assert.True(s.Editor.RotateSelection());
+        var g1 = s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id];
+        Assert.Equal(Direction.Up, Assert.IsType<OffSheetAnchor>(g1.End).Direction);
+
+        // 2. Up -> Left
+        Assert.True(s.Editor.RotateSelection());
+        var g2 = s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id];
+        Assert.Equal(Direction.Left, Assert.IsType<OffSheetAnchor>(g2.End).Direction);
+
+        // 3. Left -> Down
+        Assert.True(s.Editor.RotateSelection());
+        var g3 = s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id];
+        Assert.Equal(Direction.Down, Assert.IsType<OffSheetAnchor>(g3.End).Direction);
+
+        // 4. Down -> Right
+        Assert.True(s.Editor.RotateSelection());
+        var g4 = s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id];
+        Assert.Equal(Direction.Right, Assert.IsType<OffSheetAnchor>(g4.End).Direction);
+    }
+
+    [Fact]
+    public void MirrorSelection_OffSheetArrow_FlipsLeftAndRight()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerMove(new Point2(380, 100));
+        Assert.True(s.Editor.FinishWireOffSheet(new PinRef(s.Lamp2, "X1", "1")));
+
+        var graphic = Assert.Single(s.Store.Current.Sheets[Sheet1].WireGraphics.Values);
+        Assert.Equal(Direction.Right, Assert.IsType<OffSheetAnchor>(graphic.End).Direction);
+
+        s.Editor.State.ReplaceSelection([EntityRef.Of(graphic.Id)]);
+
+        // Right -> Left
+        Assert.True(s.Editor.MirrorSelection());
+        var g1 = s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id];
+        Assert.Equal(Direction.Left, Assert.IsType<OffSheetAnchor>(g1.End).Direction);
+
+        // Left -> Right
+        Assert.True(s.Editor.MirrorSelection());
+        var g2 = s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id];
+        Assert.Equal(Direction.Right, Assert.IsType<OffSheetAnchor>(g2.End).Direction);
+    }
+
+    [Fact]
+    public void RotateSelection_WhenWireSelected_RotatesOffSheetArrow()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseWire();
+        s.Editor.PointerDown(PinPosition(s.Editor, s.Lamp1, "1"));
+        s.Editor.PointerMove(new Point2(380, 100));
+        Assert.True(s.Editor.FinishWireOffSheet(new PinRef(s.Lamp2, "X1", "1")));
+
+        var graphic = Assert.Single(s.Store.Current.Sheets[Sheet1].WireGraphics.Values);
+        // Select the wire (as when clicking the wire line)
+        s.Editor.State.ReplaceSelection([EntityRef.Of(graphic.WireId)]);
+
+        Assert.True(s.Editor.RotateSelection());
+        var g1 = s.Store.Current.Sheets[Sheet1].WireGraphics[graphic.Id];
+        Assert.Equal(Direction.Up, Assert.IsType<OffSheetAnchor>(g1.End).Direction);
+    }
+
+    [Fact]
     public void OffSheet_WithNoWireInProgress_IsReported()
     {
         var s = NewSetup();

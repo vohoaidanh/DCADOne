@@ -506,7 +506,7 @@ public static class SceneBuilder
             items.Add(new OffSheetMarkerRenderItem
             {
                 Owner = EntityRef.Of(graphic.Id),
-                Bounds = PointBounds(startOffSheet.Position),
+                Bounds = OffSheetMarkerBounds(startOffSheet.Position, startOffSheet.Direction),
                 Position = startOffSheet.Position,
                 Direction = startOffSheet.Direction,
             });
@@ -517,7 +517,7 @@ public static class SceneBuilder
             items.Add(new OffSheetMarkerRenderItem
             {
                 Owner = EntityRef.Of(graphic.Id),
-                Bounds = PointBounds(endOffSheet.Position),
+                Bounds = OffSheetMarkerBounds(endOffSheet.Position, endOffSheet.Direction),
                 Position = endOffSheet.Position,
                 Direction = endOffSheet.Direction,
             });
@@ -638,6 +638,27 @@ public static class SceneBuilder
         }
 
         return bounds;
+    }
+
+    private static Rect2 OffSheetMarkerBounds(Point2 p, Direction direction)
+    {
+        var (ux, uy, vx, vy) = direction switch
+        {
+            Direction.Left => (-1.0, 0.0, 0.0, 1.0),
+            Direction.Right => (1.0, 0.0, 0.0, 1.0),
+            Direction.Up => (0.0, 1.0, -1.0, 0.0),
+            Direction.Down => (0.0, -1.0, 1.0, 0.0),
+            _ => (1.0, 0.0, 0.0, 1.0),
+        };
+
+        Point2[] pts =
+        [
+            new(p.X - vx * 1.5, p.Y - vy * 1.5),
+            new(p.X + ux * 5.0, p.Y + uy * 5.0),
+            new(p.X + vx * 1.5, p.Y + vy * 1.5),
+        ];
+
+        return PointsBounds(pts);
     }
 
     internal static Rect2 TextBounds(

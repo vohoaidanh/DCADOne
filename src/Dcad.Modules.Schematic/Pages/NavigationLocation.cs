@@ -11,3 +11,4 @@ namespace Dcad.Modules.Schematic.Pages;
 /// XR-06: A recorded point in schematic navigation history: page, center, zoom, and selected entity.
 /// </summary>
 public sealed record NavigationLocation(SheetId SheetId, Point2 Center, double Zoom, EntityRef? SelectedEntity = null);
+

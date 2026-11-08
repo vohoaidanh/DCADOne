@@ -97,11 +97,22 @@ command line and accept typed coordinates (`100,50`, `@20,0`) where relevant.
 
 ## 6. Wiring across sheets
 
+Two workflows are supported for creating wires across sheets:
+
+### A. 4-Click Interactive Tool (`OffSheetWireTool`)
+1. Click the "Off-sheet wire" tool (or command `OFFSHEET` when idle).
+2. **Click 1:** Pick Pin A (start pin).
+3. **Click 2:** Move mouse and click to place departure arrow on the sheet. Arrow can be rotated (`Space`, `R`) or mirrored (`M`) during placement. As soon as Arrow 1 is placed, the wire from Pin A to Arrow 1 remains visible.
+4. **Click 3:** Move mouse (staying on current sheet, or switching to target sheet tab) and click to place arrival arrow. Arrow can also be rotated (`Space`, `R`) or mirrored (`M`).
+5. **Click 4:** Click Pin B (destination pin). The cross-sheet wire and both `WireGraphic`s are committed in a single atomic transaction. The command automatically finishes and exits to `Select` on all affected sheets.
+6. **Arrangement & Rotation:** Placed arrows can be selected, dragged & dropped to reposition, nudged via arrow keys, and rotated (`Space`, `R`, `ROTATE`) or mirrored (`MIRROR`) at any time.
+
+### B. Keyboard-First Pending Wire Flow (`WIRE` + `O` / `PICKPIN`)
 1. `WIRE` → pick pin A on sheet 1 → press `O` (or click "Off-sheet") → an off-sheet arrow is placed
    and the wire is **pending**.
 2. Switch to sheet 2 (tab or `Ctrl+PgDn`) → the WIRE tool continues → pick pin B → wire completes;
    sheet 2 gets its own WireGraphic starting with an off-sheet arrow. Cross-reference texts appear on both.
-3. Alternative: pick pin B from a searchable pin list (device tag / pin name) without switching sheets.
+3. Alternative: pick pin B from a searchable pin list (device tag / pin name) via `PICKPIN` (or `O` + `L`) without switching sheets.
 
 Ground symbols: placing `GP101` again on any sheet adds a new symbol instance with a new dynamic
 pin (see 04-domain-model.md §8), so each local ground symbol is a real wire end.

@@ -131,6 +131,7 @@ public sealed class SchematicPages
         });
         editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
+        editor.OffSheetWireEnded += (_, completed) => EndOffSheetWire(completed);
         editor.DevicePlaced += (_, device) => LastPlacedDevice = device;
         editor.PropertyChanged += (_, e) =>
         {
@@ -550,17 +551,28 @@ public sealed class SchematicPages
     /// <summary>XR-05, SR-WT-09: Jumps to the other off-sheet end of the selected wire.</summary>
     public bool GoToOtherEnd()
     {
-        if (_host.Store is not { } store || Active is not { } active || active.SelectedWires.Count != 1 || active.Sheet is not { } activeSheet)
+        if (_host.Store is not { } store || Active is not { } active || active.Sheet is not { } activeSheet)
         {
             _host.Report("GOTOOTHEREND: select one off-sheet wire first.", MessageSeverity.Warning);
             return false;
         }
 
-        var wireId = active.SelectedWires[0];
-        var activeGraphic = activeSheet.WireGraphics.Values.FirstOrDefault(g => g.WireId == wireId);
-        if (activeGraphic is null || (activeGraphic.Start is not OffSheetAnchor && activeGraphic.End is not OffSheetAnchor))
+        WireGraphic? activeGraphic = null;
+        WireId? wireId = null;
+        if (active.SelectedWireGraphics.Count == 1 && activeSheet.WireGraphics.TryGetValue(active.SelectedWireGraphics[0], out var gDirect))
         {
-            _host.Report("GOTOOTHEREND: selected wire does not have an off-sheet break.", MessageSeverity.Warning);
+            activeGraphic = gDirect;
+            wireId = gDirect.WireId;
+        }
+        else if (active.SelectedWires.Count == 1)
+        {
+            wireId = active.SelectedWires[0];
+            activeGraphic = activeSheet.WireGraphics.Values.FirstOrDefault(g => g.WireId == wireId);
+        }
+
+        if (wireId is null || activeGraphic is null || (activeGraphic.Start is not OffSheetAnchor && activeGraphic.End is not OffSheetAnchor))
+        {
+            _host.Report("GOTOOTHEREND: select one off-sheet wire first.", MessageSeverity.Warning);
             return false;
         }
 
@@ -827,6 +839,17 @@ public sealed class SchematicPages
             page.ContinuePendingWire(pending);
         }
 
+        if (previous?.ActiveTool is OffSheetWireTool { IsInProgress: true } inProgress && Active is { } newPage && !ReferenceEquals(previous, newPage))
+        {
+            if (inProgress.CurrentStage >= OffSheetWireTool.OffSheetStage.PlaceDestArrow)
+            {
+                previous.State.ToolPreviews = inProgress.SourcePreviews;
+                previous.State.ToolPreview = null;
+            }
+
+            newPage.UseOffSheetWire(inProgress);
+        }
+
         if (Active is { } now)
         {
             _host.SetGridStatus(now.GridStepMm);
@@ -984,6 +1007,14 @@ public sealed class SchematicPages
         }
 
         _host.Report(completed ? SchematicStrings.PendingWireCompleted : SchematicStrings.PendingWireCancelled);
+    }
+
+    private void EndOffSheetWire(bool completed)
+    {
+        foreach (var editor in _editors.Values)
+        {
+            editor.DropOffSheetWire();
+        }
     }
 
     private void ApplyModes()

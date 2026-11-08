@@ -147,6 +147,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>The pending off-sheet wire this sheet was continuing ended: true = completed here, false = cancelled (Esc, another tool).</summary>
     public event EventHandler<bool>? PendingWireEnded;
 
+    /// <summary>An off-sheet wire tool ended: true = completed, false = cancelled.</summary>
+    public event EventHandler<bool>? OffSheetWireEnded;
+
     public SheetId SheetId { get; }
 
     public InteractionState State { get; }
@@ -379,10 +382,25 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return true;
         }
 
+        if (_activeTool is OffSheetWireTool offSheetTool)
+        {
+            offSheetTool.Rotate(NewContext());
+            return true;
+        }
+
         return false;
     }
 
-    public bool PlacementMirror() => OnPlaceTool(t => t.Mirror(NewContext()));
+    public bool PlacementMirror()
+    {
+        if (_activeTool is OffSheetWireTool offSheetTool)
+        {
+            offSheetTool.Mirror(NewContext());
+            return true;
+        }
+
+        return OnPlaceTool(t => t.Mirror(NewContext()));
+    }
 
     public bool PlacementNextVariant() => OnPlaceTool(t => t.NextVariant(NewContext()));
 
@@ -426,6 +444,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void HideGhost() => (_activeTool as PlaceSymbolTool)?.Cancel(SceneFreeContext());
 
     public void UseLabel(string signalName) => UseTool(new PlaceLabelTool(signalName, SignalLabelId.New), "LABEL", singleShot: true);
+
+    public void UseOffSheetWire(OffSheetWireTool? existingTool = null)
+    {
+        var tool = existingTool ?? new OffSheetWireTool(
+            (a, b) => _wireDefaults.Create(_store.Current, _store.Context.Parts, a, b),
+            WireGraphicId.New,
+            statusReporter: msg => Message?.Invoke(this, new EditorMessage(msg, MessageSeverity.Info)));
+        UseTool(tool, "OFFSHEET", singleShot: true);
+    }
 
     public void UseText(string text) => UseTool(new PlaceTextTool(text, TextNoteId.New), "TEXT", singleShot: true);
 
@@ -475,6 +502,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (_activeTool is WireTool { IsRouting: true } routing)
         {
             routing.Cancel(NewContext());
+            return;
+        }
+
+        if (_activeTool is OffSheetWireTool { IsInProgress: true } offSheetInProgress)
+        {
+            offSheetInProgress.Cancel(NewContext());
+            OffSheetWireEnded?.Invoke(this, false);
+            UseSelect();
             return;
         }
 
@@ -771,6 +806,40 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             }
         }
 
+        var graphics = SelectedWireGraphics.ToHashSet();
+        var selectedWires = SelectedWires.ToHashSet();
+        foreach (var (gId, g) in sheet.WireGraphics)
+        {
+            if (selectedWires.Contains(g.WireId) && (g.Start is OffSheetAnchor || g.End is OffSheetAnchor))
+            {
+                graphics.Add(gId);
+            }
+        }
+
+        foreach (var gId in graphics)
+        {
+            if (sheet.WireGraphics.TryGetValue(gId, out var g))
+            {
+                var newStart = g.Start is OffSheetAnchor sAnchor
+                    ? sAnchor with { Direction = TurnDirection(sAnchor.Direction, by, mirror) }
+                    : g.Start;
+                var newEnd = g.End is OffSheetAnchor eAnchor
+                    ? eAnchor with { Direction = TurnDirection(eAnchor.Direction, by, mirror) }
+                    : g.End;
+
+                if (newStart != g.Start || newEnd != g.End)
+                {
+                    commands.Add(new UpdateWireGraphic(SheetId, g with
+                    {
+                        Start = newStart,
+                        End = newEnd,
+                        Routing = WireRouting.Auto,
+                        Vertices = [],
+                    }));
+                }
+            }
+        }
+
         if (commands.Count == 0)
         {
             return false;
@@ -801,6 +870,45 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return box is { } b ? new Point2(OnGrid((b.MinX + b.MaxX) / 2), OnGrid((b.MinY + b.MaxY) / 2)) : sheet.Symbols[symbols[0]].Position;
     }
 
+    private static Direction TurnDirection(Direction dir, Rotation by, bool mirror)
+    {
+        if (mirror)
+        {
+            return dir switch
+            {
+                Direction.Left => Direction.Right,
+                Direction.Right => Direction.Left,
+                _ => dir,
+            };
+        }
+
+        return by switch
+        {
+            Rotation.R90 => dir switch
+            {
+                Direction.Right => Direction.Up,
+                Direction.Up => Direction.Left,
+                Direction.Left => Direction.Down,
+                _ => Direction.Right,
+            },
+            Rotation.R180 => dir switch
+            {
+                Direction.Right => Direction.Left,
+                Direction.Left => Direction.Right,
+                Direction.Up => Direction.Down,
+                _ => Direction.Up,
+            },
+            Rotation.R270 => dir switch
+            {
+                Direction.Right => Direction.Down,
+                Direction.Down => Direction.Left,
+                Direction.Left => Direction.Up,
+                _ => Direction.Right,
+            },
+            _ => dir,
+        };
+    }
+
     /// <summary>The selected symbols. A hidden sheet's selection is pruned with its scene, so the scene is brought up to
     /// date first: a symbol deleted while the sheet was hidden is never returned.</summary>
     public IReadOnlyList<SymbolInstanceId> SelectedSymbols
@@ -819,6 +927,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             EnsureScene();
             return State.Selected.Where(o => o.Kind == EntityKind.Wire).Select(o => new WireId(o.Id)).ToList();
+        }
+    }
+
+    /// <summary>The selected wire drawings.</summary>
+    public IReadOnlyList<WireGraphicId> SelectedWireGraphics
+    {
+        get
+        {
+            EnsureScene();
+            return State.Selected.Where(o => o.Kind == EntityKind.WireGraphic).Select(o => new WireGraphicId(o.Id)).ToList();
         }
     }
 
@@ -861,10 +979,18 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public bool DeleteSelection(bool withDevices)
     {
         var symbols = SelectedSymbols;
-        var wires = SelectedWires;
+        var wires = SelectedWires.ToHashSet();
         if (Sheet is not { } sheet)
         {
             return false;
+        }
+
+        foreach (var gId in SelectedWireGraphics)
+        {
+            if (sheet.WireGraphics.TryGetValue(gId, out var g))
+            {
+                wires.Add(g.WireId);
+            }
         }
 
         var labels = State.Selected.Where(o => o.Kind == EntityKind.Label).Select(o => new SignalLabelId(o.Id)).Where(sheet.Labels.ContainsKey).ToList();
@@ -975,6 +1101,20 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             _activeTool = NewSelectTool();
             State.EmphasizeFreePins = false;
             ActiveToolName = "SELECT";
+            State.ToolPreview = null;
+        }
+    }
+
+    /// <summary>An off-sheet wire ended elsewhere: stop waiting for it here, silently.</summary>
+    public void DropOffSheetWire()
+    {
+        LeaveZoomWindow();
+        if (_activeTool is OffSheetWireTool)
+        {
+            _activeTool = NewSelectTool();
+            State.EmphasizeFreePins = false;
+            ActiveToolName = "SELECT";
+            State.ToolPreviews = null;
             State.ToolPreview = null;
         }
     }
@@ -1429,11 +1569,20 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private void UseTool(ITool tool, string name, bool singleShot)
     {
         LeaveZoomWindow();
-        _activeTool.Cancel(NewContext());
+        if (!ReferenceEquals(_activeTool, tool))
+        {
+            _activeTool.Cancel(NewContext());
+        }
+
         if (_activeTool is ContinueOffSheetWireTool { IsComplete: false })
         {
             _activeTool = tool; // before raising: a handler may ask this editor about its tool
             PendingWireEnded?.Invoke(this, false);
+        }
+
+        if (_activeTool is OffSheetWireTool { IsInProgress: true } && !ReferenceEquals(_activeTool, tool))
+        {
+            OffSheetWireEnded?.Invoke(this, false);
         }
 
         ApplyOrtho(tool);
@@ -1441,11 +1590,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         PlacementOptions = null;
         WireOptions = null;
         _activeTool = tool;
-        State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool;
+        State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool or OffSheetWireTool;
         _singleShot = singleShot;
         ActiveToolName = name;
-        State.ToolPreview = null;
-        State.Ghost = null;
+        if (!ReferenceEquals(_activeTool, tool))
+        {
+            State.ToolPreview = null;
+            State.Ghost = null;
+        }
     }
 
     private void ApplyOrtho(ITool tool)
@@ -1544,6 +1696,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             // A rejected wire ends the wait too: the tool has emitted its one transaction and takes no further click.
             UseWire();
             PendingWireEnded?.Invoke(this, allSucceeded);
+            return;
+        }
+
+        if (_activeTool is OffSheetWireTool { IsComplete: true })
+        {
+            UseSelect();
+            OffSheetWireEnded?.Invoke(this, allSucceeded);
             return;
         }
 

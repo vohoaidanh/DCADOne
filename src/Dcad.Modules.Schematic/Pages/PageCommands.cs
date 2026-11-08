@@ -524,32 +524,51 @@ public static class PageCommands
         page.FinishWireOffSheet(new PinRef(device.Id, input[(portDot + 1)..pinDot], input[(pinDot + 1)..]));
     }
 
-    // OFFSHEET (docs/07-ui-ux.md section 6): Enter = pending, finished on another page; L = pick the pin from a list; or
-    // the other end typed as TAG.PORT.PIN (e.g. "O SP1.P.1").
+    // OFFSHEET (docs/07-ui-ux.md section 6): starts the 4-click off-sheet wire tool when idle,
+    // or finishes the pending wire when a wire is already in progress.
     private static PageCommand OffSheetCommand() => new("OFFSHEET", ["O"], host =>
     {
         SheetEditorViewModel? page = null;
+        var p = Page(host, "OFFSHEET");
+        if (p is not null && p.RoutingStartPin is not null)
+        {
+            return new StepSession(
+                () => (page = Page(host, "OFFSHEET")) is null ? null : "Other end: Enter = continue on another sheet, [L]ist, or TAG.PORT.PIN <Enter>:",
+                input =>
+                {
+                    var text = input.Trim();
+                    var pages = SchematicPages.For(host);
+                    if (text.Length == 0)
+                    {
+                        pages.BeginPendingWire();
+                    }
+                    else if (text is "L" or "l")
+                    {
+                        _ = PickPinAsync(host, "OFFSHEET", pages, page!);
+                    }
+                    else
+                    {
+                        OffSheet(host, page!, text);
+                    }
+
+                    return null;
+                });
+        }
+
         return new StepSession(
-            () => (page = Page(host, "OFFSHEET")) is null ? null : "Other end: Enter = continue on another sheet, [L]ist, or TAG.PORT.PIN <Enter>:",
-            input =>
+            () =>
             {
-                var text = input.Trim();
-                var pages = SchematicPages.For(host);
-                if (text.Length == 0)
+                page = Page(host, "OFFSHEET");
+                if (page is null)
                 {
-                    pages.BeginPendingWire();
-                }
-                else if (text is "L" or "l")
-                {
-                    _ = PickPinAsync(host, "OFFSHEET", pages, page!);
-                }
-                else
-                {
-                    OffSheet(host, page!, text);
+                    return null;
                 }
 
+                page.UseOffSheetWire();
+                host.Report("OFFSHEET: Click start device pin (Pin A).", MessageSeverity.Info);
                 return null;
-            });
+            },
+            _ => null);
     });
 
     /// <summary>OFFSHEET + L / PICKPIN run on after their command step returned (the dialog is awaited), so the command

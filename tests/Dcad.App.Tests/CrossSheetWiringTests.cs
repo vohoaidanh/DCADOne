@@ -345,4 +345,46 @@ public sealed class CrossSheetWiringTests
         picker.AcceptCommand.Execute(null);
         Assert.Equal(new PinRef(e2, "X1", "2"), picker.Result);
     }
+
+    [AvaloniaFact]
+    public void OffSheetWireTool_FourClicksAcrossSheets_ShowsWireInstantlyOnSheet1_AndEndsToolOnBothSheets()
+    {
+        var s = NewSetup();
+        var sheet1 = s.Shell.OpenSheet(s.Sheet1)!;
+        sheet1.UseOffSheetWire();
+        Assert.Equal("OFFSHEET", sheet1.ActiveToolName);
+
+        // 1. Click start pin on Sheet 1
+        sheet1.PointerDown(PinAt(sheet1, s.E1, "1"));
+
+        // 2. Click to place departure arrow on Sheet 1
+        sheet1.PointerDown(new Point2(380, 100));
+
+        // Wire 1 and Arrow 1 should be immediately visible in ToolPreviews on Sheet 1
+        Assert.NotNull(sheet1.State.ToolPreviews);
+        Assert.Equal(3, sheet1.State.ToolPreviews.Count);
+
+        // 3. Switch to Sheet 2
+        var sheet2 = s.Shell.OpenSheet(s.Sheet2)!;
+        Assert.Equal("OFFSHEET", sheet2.ActiveToolName);
+        // Sheet 1 retains source preview
+        Assert.NotNull(sheet1.State.ToolPreviews);
+        Assert.Equal(2, sheet1.State.ToolPreviews.Count);
+
+        // Click to place arrival arrow on Sheet 2
+        sheet2.PointerDown(new Point2(20, 100));
+
+        // 4. Click destination pin on Sheet 2
+        sheet2.PointerDown(PinAt(sheet2, s.E2, "1"));
+
+        // Both sheets MUST immediately end the OFFSHEET tool and return to SELECT
+        Assert.Equal("SELECT", sheet2.ActiveToolName);
+        Assert.Equal("SELECT", sheet1.ActiveToolName);
+        Assert.Null(sheet1.State.ToolPreviews);
+        Assert.Null(sheet2.State.ToolPreviews);
+
+        // Real wire committed
+        var wire = Assert.Single(s.Store.Current.Wires.Values);
+        Assert.Equal((new PinRef(s.E1, "X1", "1"), new PinRef(s.E2, "X1", "1")), (wire.A, wire.B));
+    }
 }

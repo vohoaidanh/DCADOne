@@ -14,6 +14,7 @@ using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Engine.CrossReferences;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
@@ -129,7 +130,7 @@ public sealed class CrossReferenceNavigationTests
         var vm = new DeviceLocationsViewModel(setup.Store, setup.RelayK1, setup.Sheet1, setup.K1Coil);
 
         Assert.Equal("K1", vm.DeviceTag);
-        Assert.Equal(setup.RelayK1.Value.ToString(), vm.SelectedLocation is not null ? vm.DeviceTag : "K1");
+        Assert.NotNull(vm.SelectedLocation);
         Assert.Equal(2, vm.Locations.Count);
 
         var loc1 = vm.Locations.FirstOrDefault(l => l.SheetId == setup.Sheet1);
@@ -184,6 +185,13 @@ public sealed class CrossReferenceNavigationTests
         Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
     }
 
+    private static Scene BuildSceneWithXrefs(MultiSheetSetup setup, SheetId sheetId, IPartCatalog catalog)
+    {
+        var doc = setup.Store.Current;
+        var xrefs = CrossReferenceBuilder.Build(doc, catalog);
+        return SceneBuilder.Build(doc.Sheets[sheetId], doc, catalog, crossReferences: xrefs);
+    }
+
     [AvaloniaFact]
     public void XR08_CrossReferences_UpdateLive_OnRenumberAndMove()
     {
@@ -191,7 +199,7 @@ public sealed class CrossReferenceNavigationTests
         var catalog = TestParts.Catalog;
 
         // Build initial scenes
-        var scene1 = SceneBuilder.Build(setup.Store.Current.Sheets[setup.Sheet1], setup.Store.Current, catalog);
+        var scene1 = BuildSceneWithXrefs(setup, setup.Sheet1, catalog);
         var xref1 = scene1.Items.OfType<CrossReferenceRenderItem>().FirstOrDefault(x => !x.IsUnresolved);
         Assert.NotNull(xref1);
         Assert.StartsWith("2.", xref1.Text); // Sheet 2
@@ -203,18 +211,18 @@ public sealed class CrossReferenceNavigationTests
             [setup.Sheet2] = 5,
         })));
 
-        var updatedScene1 = SceneBuilder.Build(setup.Store.Current.Sheets[setup.Sheet1], setup.Store.Current, catalog);
+        var updatedScene1 = BuildSceneWithXrefs(setup, setup.Sheet1, catalog);
         var updatedXref1 = updatedScene1.Items.OfType<CrossReferenceRenderItem>().FirstOrDefault(x => !x.IsUnresolved);
         Assert.NotNull(updatedXref1);
         Assert.StartsWith("5.", updatedXref1.Text);
 
-        // 2. Change CrossReferenceFormat setting to "/{sheet}.{zone}"
+        // 2. Change CrossReferenceFormat setting to XrefEplan ("/{sheet}.{column}")
         setup.Store.Execute(new UpdateSettings(setup.Store.Current.Settings with
         {
-            Drawing = setup.Store.Current.Settings.Drawing with { CrossReferenceFormat = "/{sheet}.{zone}" }
+            Drawing = setup.Store.Current.Settings.Drawing with { CrossReferenceFormat = DrawingSettings.XrefEplan }
         }));
 
-        var formattedScene = SceneBuilder.Build(setup.Store.Current.Sheets[setup.Sheet1], setup.Store.Current, catalog);
+        var formattedScene = BuildSceneWithXrefs(setup, setup.Sheet1, catalog);
         var formattedXref = formattedScene.Items.OfType<CrossReferenceRenderItem>().FirstOrDefault(x => !x.IsUnresolved);
         Assert.NotNull(formattedXref);
         Assert.StartsWith("/5.", formattedXref.Text);

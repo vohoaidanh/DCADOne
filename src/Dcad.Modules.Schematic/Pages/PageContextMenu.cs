@@ -74,16 +74,25 @@ public static class PageContextMenu
             entries.Add(new PageMenuEntry(SchematicStrings.ContextDeleteDevice, "Shift+Del", "DELETEDEVICE"));
         }
 
+        var selectedGraphicIds = page.SelectedWireGraphics.ToHashSet();
+        var selectedWireIds = page.SelectedWires.ToHashSet();
+        var hasOffSheet = page.Sheet?.WireGraphics.Values.Any(g =>
+            (selectedWireIds.Contains(g.WireId) || selectedGraphicIds.Contains(g.Id))
+            && (g.Start is OffSheetAnchor || g.End is OffSheetAnchor)) == true;
+
+        if (hasOffSheet)
+        {
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextRotate, PageCommands.FirstAliases.GetValueOrDefault("ROTATE"), "ROTATE"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextGoToOtherEnd, null, "GOTOOTHEREND"));
+        }
+
         if (page.SelectedWires.Count > 0)
         {
             entries.Add(new PageMenuEntry(SchematicStrings.ContextHighlightNet, null, "HIGHLIGHTNET"));
             if (page.SelectedWires.Count == 1)
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextInsertSplice, "SP", "SPLICE"));
-                if (page.Sheet?.WireGraphics.Values.Any(g => g.WireId == page.SelectedWires[0] && (g.Start is OffSheetAnchor || g.End is OffSheetAnchor)) == true)
-                {
-                    entries.Add(new PageMenuEntry(SchematicStrings.ContextGoToOtherEnd, null, "GOTOOTHEREND"));
-                }
             }
 
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetRouting, "Ctrl+K", "RESETROUTING"));

@@ -51,6 +51,20 @@ wire and leaves the splice.
 runs. Given a wire being drawn, when Esc, then nothing is written and the tool still runs; a second Esc gives Select.
 **Tests.** `WireToolTests` (Canvas), `WireToolFlowTests` (App), `SelectAndMoveTests` (the drag from a pin).
 
+## Off-sheet wire tool (4-click workflow)
+
+**Purpose.** Interactively connect two pins across sheets (or on the same sheet) with explicit departure and arrival arrows (`OffSheetWireTool`).
+
+| Stage | Event | Action | Next stage | Preview |
+|---|---|---|---|---|
+| `PickStartPin` | Click pin A | Records Pin A, sets leaving direction | `PlaceSourceArrow` | Rubberband wire from Pin A to cursor with departure arrow |
+| `PlaceSourceArrow` | Click on sheet | Places departure arrow at point; Space/R rotates, M mirrors | `PlaceDestArrow` | Wire from Pin A to departure arrow remains visible; arrival arrow follows cursor |
+| `PlaceDestArrow` | Click on target sheet | Places arrival arrow at point; Space/R rotates, M mirrors | `PickEndPin` | Arrival arrow stays placed; rubberband wire follows cursor to Pin B |
+| `PickEndPin` | Click pin B | Emits `Transaction` with `AddWire` + 2 `AddWireGraphic`s; ends tool on all sheets | `Select` | Committed wires and cross-references on both sheets |
+| Any | `Esc` | Cancels tool, clears previews across all open sheets | `Select` | — |
+
+**Placed Arrow Manipulation.** Placed `OffSheetAnchor`s can be clicked/dragged to move, nudged with arrow keys, and turned with `Space`/`R`/`ROTATE` or `MIRROR`.
+
 ## Continue an off-sheet wire (G1)
 
 **Purpose.** Finish on another page a wire broken off-sheet (M5-T11). **Entry.** Activating another page with a pending wire.

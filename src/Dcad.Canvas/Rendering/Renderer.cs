@@ -322,7 +322,21 @@ public static class Renderer
             DrawGhostText(canvas, viewport, ghostText, options ?? RenderOptions.Default);
         }
 
-        if (frame.ToolPreview is { Count: > 0 } preview)
+        if (frame.ToolPreviews is { Count: > 0 } previews)
+        {
+            using var dash = SKPathEffect.CreateDash([4f, 4f], 0);
+            using var ghost = new SKPaint { Color = style.Ghost, StrokeWidth = 1.5f, IsStroke = true, IsAntialias = true, PathEffect = dash };
+            using var path = new SKPath();
+            foreach (var p in previews)
+            {
+                if (p.Count > 1)
+                {
+                    path.Reset();
+                    DrawPolyline(canvas, viewport, Placement.Identity, p, closed: false, ghost, path);
+                }
+            }
+        }
+        else if (frame.ToolPreview is { Count: > 0 } preview)
         {
             if (frame.ToolPreviewIsBox && preview.Count == 2)
             {

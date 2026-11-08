@@ -157,6 +157,19 @@ public sealed class InteractionState
         }
     }
 
+    private IReadOnlyList<IReadOnlyList<Point2>>? _toolPreviews;
+
+    /// <summary>Multiple world-space polylines of the active tool's preview geometry, or null.</summary>
+    public IReadOnlyList<IReadOnlyList<Point2>>? ToolPreviews
+    {
+        get => _toolPreviews;
+        set
+        {
+            _toolPreviews = value;
+            Changed?.Invoke();
+        }
+    }
+
     /// <summary>The preview is a selection rectangle between its two points, not a path through them.</summary>
     public bool ToolPreviewIsBox { get; private set; }
 
@@ -200,6 +213,17 @@ public sealed class InteractionState
             _selectionCopy = [.. Selected]; // a private copy nobody mutates; cheaper to build than a FrozenSet while dragging a selection box
         }
 
-        return new InteractionFrame(_selectionCopy, Snap, ToolPreview is { } preview ? [.. preview] : null, ToolPreviewIsBox, Hover, HoverPin, EmphasizeFreePins, Ghost, Moving, GhostText);
+        return new InteractionFrame(
+            _selectionCopy,
+            Snap,
+            ToolPreview is { } preview ? [.. preview] : null,
+            ToolPreviewIsBox,
+            Hover,
+            HoverPin,
+            EmphasizeFreePins,
+            Ghost,
+            Moving,
+            GhostText,
+            ToolPreviews is { } previews ? [.. previews] : null);
     }
 }
