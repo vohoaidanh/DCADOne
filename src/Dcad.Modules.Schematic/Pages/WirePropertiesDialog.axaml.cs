@@ -36,3 +36,4 @@ public sealed partial class WirePropertiesDialog : Window
 
     private void OnCancel(object? sender, RoutedEventArgs e) => Close();
 }
+

@@ -140,6 +140,22 @@ internal sealed class SheetTemplateDto
     public required int ZoneRows { get; set; }
 
     public List<string>? TitleBlockFields { get; set; }
+
+    public double? MarginLeftMm { get; set; }
+
+    public double? MarginTopMm { get; set; }
+
+    public double? MarginRightMm { get; set; }
+
+    public double? MarginBottomMm { get; set; }
+
+    public double? ZoneStripWidthMm { get; set; }
+
+    public double? TitleBlockWidthMm { get; set; }
+
+    public double? TitleBlockHeightMm { get; set; }
+
+    public bool? HasTitleBlock { get; set; }
 }
 
 internal sealed class OptionDto

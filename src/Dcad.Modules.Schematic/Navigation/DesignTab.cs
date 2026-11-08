@@ -24,3 +24,4 @@ public sealed class DesignTab : INavigationTabContribution
     /// <summary>Created once per host, when the tab is first shown.</summary>
     public object CreateContent(IUiHost host) => new DesignTabView { DataContext = new DesignTabViewModel(host) };
 }
+

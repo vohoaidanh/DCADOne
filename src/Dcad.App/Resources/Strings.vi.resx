@@ -132,6 +132,10 @@
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Số trang</value></data>
   <data name="PropertiesSheetTitle" xml:space="preserve"><value>Tiêu đề</value></data>
   <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Khung bản vẽ</value></data>
+  <data name="PropertiesSheetDrawnBy" xml:space="preserve"><value>Người vẽ</value></data>
+  <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Người kiểm tra</value></data>
+  <data name="PropertiesSheetDate" xml:space="preserve"><value>Ngày lập</value></data>
+  <data name="PropertiesSheetRevision" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="DrcRun" xml:space="preserve"><value>Chạy DRC</value></data>
   <data name="DrcSummary" xml:space="preserve"><value>{0} lỗi, {1} cảnh báo, {2} thông tin</value></data>
   <data name="DrcStale" xml:space="preserve"><value>Dự án đã thay đổi sau lần chạy này.</value></data>

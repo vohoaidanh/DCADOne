@@ -40,22 +40,31 @@ public static class SheetTemplateDefaults
     /// <summary>All shipped templates available to be added to projects (TB-01).</summary>
     public static ValueDictionary<string, SheetTemplate> Shipped { get; } = ValueDictionary.FromValues(
         [
-            Landscape(A4LandscapeId, "A4", 297, 210, 6, 4),
+            Landscape(A4LandscapeId, "A4", 297, 210, 6, 4, tbWidth: 180, tbHeight: 35),
             Landscape(A3LandscapeId, "A3", 420, 297, 8, 6),
             Landscape(A2LandscapeId, "A2", 594, 420, 12, 8),
             Landscape(A1LandscapeId, "A1", 841, 594, 16, 12),
-            Portrait(A4PortraitId, "A4", 210, 297, 6, 8),
-            Landscape(A3LandscapePlainId, "A3", 420, 297, 8, 6),
+            Portrait(A4PortraitId, "A4", 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
+            Landscape(A3LandscapePlainId, "A3", 420, 297, 8, 6, hasTitleBlock: false),
             // dcad/ aliases per TB-01
             Landscape(DcadA3LandscapeId, "A3", 420, 297, 10, 6),
-            Landscape(DcadA4LandscapeId, "A4", 297, 210, 8, 5),
-            Portrait(DcadA4PortraitId, "A4", 210, 297, 6, 8),
+            Landscape(DcadA4LandscapeId, "A4", 297, 210, 8, 5, tbWidth: 180, tbHeight: 35),
+            Portrait(DcadA4PortraitId, "A4", 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
             Landscape(DcadA2LandscapeId, "A2", 594, 420, 12, 8),
-            Landscape(DcadA3LandscapePlainId, "A3", 420, 297, 10, 6),
+            Landscape(DcadA3LandscapePlainId, "A3", 420, 297, 10, 6, hasTitleBlock: false),
         ],
         t => t.Id);
 
-    private static SheetTemplate Landscape(string id, string paper, double width, double height, int columns, int rows) =>
+    private static SheetTemplate Landscape(
+        string id,
+        string paper,
+        double width,
+        double height,
+        int columns,
+        int rows,
+        bool hasTitleBlock = true,
+        double tbWidth = 180,
+        double tbHeight = 40) =>
         new()
         {
             Id = id,
@@ -65,10 +74,22 @@ public static class SheetTemplateDefaults
             HeightMm = height,
             ZoneColumns = columns,
             ZoneRows = rows,
-            TitleBlockFields = Iso7200Fields,
+            TitleBlockFields = hasTitleBlock ? Iso7200Fields : [],
+            HasTitleBlock = hasTitleBlock,
+            TitleBlockWidthMm = tbWidth,
+            TitleBlockHeightMm = tbHeight,
         };
 
-    private static SheetTemplate Portrait(string id, string paper, double width, double height, int columns, int rows) =>
+    private static SheetTemplate Portrait(
+        string id,
+        string paper,
+        double width,
+        double height,
+        int columns,
+        int rows,
+        bool hasTitleBlock = true,
+        double tbWidth = 180,
+        double tbHeight = 40) =>
         new()
         {
             Id = id,
@@ -78,6 +99,9 @@ public static class SheetTemplateDefaults
             HeightMm = height,
             ZoneColumns = columns,
             ZoneRows = rows,
-            TitleBlockFields = Iso7200Fields,
+            TitleBlockFields = hasTitleBlock ? Iso7200Fields : [],
+            HasTitleBlock = hasTitleBlock,
+            TitleBlockWidthMm = tbWidth,
+            TitleBlockHeightMm = tbHeight,
         };
 }

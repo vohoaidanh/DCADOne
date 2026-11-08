@@ -468,4 +468,25 @@ public sealed class SelectionAndPropertiesTests
         Assert.Equal(0xFF0000u, graphic.Primitive.Style?.Stroke);
         Assert.Equal(0x0000FFu, graphic.Primitive.Style?.Fill);
     }
+
+    [Fact]
+    public void SheetPropertiesFields_EditsTitleAndTitleBlockFields()
+    {
+        var s = NewSetup();
+        s.Tree.SelectedSheet = s.Tree.Sheets.Single(x => x.Id == s.Editor1.SheetId);
+
+        Assert.Equal(string.Empty, s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle).Value);
+        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle).Value = "Main Power Circuit";
+        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetDrawnBy).Value = "Engineer X";
+        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetCheckedBy).Value = "Lead Y";
+        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetDate).Value = "2026-11-08";
+        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetRevision).Value = "B";
+
+        var sheet = s.Store.Current.Sheets[s.Editor1.SheetId];
+        Assert.Equal("Main Power Circuit", sheet.Title);
+        Assert.Equal("Engineer X", sheet.TitleBlock["CreatedBy"]);
+        Assert.Equal("Lead Y", sheet.TitleBlock["CheckedBy"]);
+        Assert.Equal("2026-11-08", sheet.TitleBlock["DateOfIssue"]);
+        Assert.Equal("B", sheet.TitleBlock["Revision"]);
+    }
 }

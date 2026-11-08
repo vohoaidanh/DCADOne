@@ -24,9 +24,17 @@ public static class Renderer
     private const double StripeDashMm = 3;
     private const float MinWireColourContrast = 0.15f;
 
-    /// <summary>The paper, the grid on it (when <see cref="RenderOptions.GridStepMm"/> is set), then the sheet border, zone
-    /// lines and a minimal title block over the grid, per the sheet's <see cref="SheetTemplate"/>.</summary>
-    public static void DrawFrame(SKCanvas canvas, Viewport viewport, SheetTemplate template, Sheet sheet, RenderOptions? options = null)
+    /// <summary>
+    /// The paper, the grid on it (when <see cref="RenderOptions.GridStepMm"/> is set), then the sheet borders, zone
+    /// headers with boundary tick marks, and an ISO 7200 title block, per the sheet's <see cref="SheetTemplate"/> (IEC 61082-1 / ISO 5457).
+    /// </summary>
+    public static void DrawFrame(
+        SKCanvas canvas,
+        Viewport viewport,
+        SheetTemplate template,
+        Sheet sheet,
+        RenderOptions? options = null,
+        ProjectDocument? document = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(template);
@@ -35,6 +43,7 @@ public static class Renderer
         var style = opts.Style;
         using var paperPaint = new SKPaint { Color = style.Paper, Style = SKPaintStyle.Fill };
         using var framePaint = StrokePaint(style.Frame, style.FrameWidthMm, viewport, opts);
+        using var innerBorderPaint = StrokePaint(style.Frame, 0.35, viewport, opts);
         using var gridPaint = StrokePaint(style.ZoneLine, style.ZoneLineWidthMm, viewport, opts);
         using var textPaint = new SKPaint { Color = style.Text, IsAntialias = true };
         using var font = new SKFont(DrawingFonts.Regular, 3f * (float)viewport.Zoom);
@@ -47,67 +56,328 @@ public static class Renderer
         DrawGrid(canvas, viewport, template, opts);
         canvas.DrawRect(paper, framePaint);
 
-        var columnWidth = template.WidthMm / template.ZoneColumns;
+        // Drawing borders (IEC 61082-1 / ISO 5457)
+        var xMin = template.MarginLeftMm;
+        var yMin = template.MarginBottomMm;
+        var xMax = template.WidthMm - template.MarginRightMm;
+        var yMax = template.HeightMm - template.MarginTopMm;
+
+        var drawLeft = template.DrawingLeftMm;
+        var drawBottom = template.DrawingBottomMm;
+        var drawRight = template.DrawingRightMm;
+        var drawTop = template.DrawingTopMm;
+
+        // Outer margin border (0.5 mm)
+        var outerBorderRect = SkRectFromCorners(
+            viewport.WorldToScreen(new Point2(xMin, yMin)),
+            viewport.WorldToScreen(new Point2(xMax, yMax)));
+        canvas.DrawRect(outerBorderRect, framePaint);
+
+        // Inner drawing border (0.35 mm)
+        var innerBorderRect = SkRectFromCorners(
+            viewport.WorldToScreen(new Point2(drawLeft, drawBottom)),
+            viewport.WorldToScreen(new Point2(drawRight, drawTop)));
+        canvas.DrawRect(innerBorderRect, innerBorderPaint);
+
+        // Zone boundary ticks in the margin strip (no lines cutting through the drawing area)
+        var columnWidth = template.ZoneColumns > 0 ? (drawRight - drawLeft) / template.ZoneColumns : 0;
         for (var c = 1; c < template.ZoneColumns; c++)
         {
-            var x = c * columnWidth;
-            canvas.DrawLine(ToSk(viewport.WorldToScreen(new Point2(x, 0))), ToSk(viewport.WorldToScreen(new Point2(x, template.HeightMm))), gridPaint);
+            var x = drawLeft + c * columnWidth;
+            // Bottom zone strip tick
+            canvas.DrawLine(
+                ToSk(viewport.WorldToScreen(new Point2(x, yMin))),
+                ToSk(viewport.WorldToScreen(new Point2(x, drawBottom))),
+                gridPaint);
+            // Top zone strip tick
+            canvas.DrawLine(
+                ToSk(viewport.WorldToScreen(new Point2(x, drawTop))),
+                ToSk(viewport.WorldToScreen(new Point2(x, yMax))),
+                gridPaint);
         }
 
-        var rowHeight = template.HeightMm / template.ZoneRows;
+        var rowHeight = template.ZoneRows > 0 ? (drawTop - drawBottom) / template.ZoneRows : 0;
         for (var r = 1; r < template.ZoneRows; r++)
         {
-            var y = r * rowHeight;
-            canvas.DrawLine(ToSk(viewport.WorldToScreen(new Point2(0, y))), ToSk(viewport.WorldToScreen(new Point2(template.WidthMm, y))), gridPaint);
+            var y = drawBottom + r * rowHeight;
+            // Left zone strip tick
+            canvas.DrawLine(
+                ToSk(viewport.WorldToScreen(new Point2(xMin, y))),
+                ToSk(viewport.WorldToScreen(new Point2(drawLeft, y))),
+                gridPaint);
+            // Right zone strip tick
+            canvas.DrawLine(
+                ToSk(viewport.WorldToScreen(new Point2(drawRight, y))),
+                ToSk(viewport.WorldToScreen(new Point2(xMax, y))),
+                gridPaint);
         }
 
-        if (showText)
+        // Zone header labels
+        if (showText && template.ZoneColumns > 0 && template.ZoneRows > 0)
         {
+            using var zoneFont = new SKFont(DrawingFonts.Regular, 2.2f * (float)viewport.Zoom);
+            var metrics = zoneFont.Metrics;
+            var textYOffset = (metrics.Ascent + metrics.Descent) / 2f;
+
+            // Columns (1..N) along bottom and top strips
             for (var c = 0; c < template.ZoneColumns; c++)
             {
                 var label = (c + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                var p = viewport.WorldToScreen(new Point2((c + 0.5) * columnWidth, rowHeight * 0.3));
-                canvas.DrawText(label, (float)p.X, (float)p.Y, font, textPaint);
+                var cx = drawLeft + (c + 0.5) * columnWidth;
+                var textWidth = zoneFont.MeasureText(label);
+
+                var pBottom = viewport.WorldToScreen(new Point2(cx, (yMin + drawBottom) / 2));
+                canvas.DrawText(label, (float)pBottom.X - textWidth / 2f, (float)pBottom.Y - textYOffset, zoneFont, textPaint);
+
+                var pTop = viewport.WorldToScreen(new Point2(cx, (drawTop + yMax) / 2));
+                canvas.DrawText(label, (float)pTop.X - textWidth / 2f, (float)pTop.Y - textYOffset, zoneFont, textPaint);
             }
 
+            // Rows (A..Z) top-to-bottom along left and right strips (IEC 61082)
             for (var r = 0; r < template.ZoneRows; r++)
             {
                 var label = ((char)('A' + r)).ToString();
-                var p = viewport.WorldToScreen(new Point2(columnWidth * 0.3, template.HeightMm - (r + 0.5) * rowHeight));
-                canvas.DrawText(label, (float)p.X, (float)p.Y, font, textPaint);
+                var cy = drawTop - (r + 0.5) * rowHeight;
+                var textWidth = zoneFont.MeasureText(label);
+
+                var pLeft = viewport.WorldToScreen(new Point2((xMin + drawLeft) / 2, cy));
+                canvas.DrawText(label, (float)pLeft.X - textWidth / 2f, (float)pLeft.Y - textYOffset, zoneFont, textPaint);
+
+                var pRight = viewport.WorldToScreen(new Point2((drawRight + xMax) / 2, cy));
+                canvas.DrawText(label, (float)pRight.X - textWidth / 2f, (float)pRight.Y - textYOffset, zoneFont, textPaint);
             }
         }
 
-        DrawTitleBlock(canvas, viewport, template, sheet, font, textPaint, gridPaint, showText);
+        if (template.HasTitleBlock)
+        {
+            DrawTitleBlock(canvas, viewport, template, sheet, document, opts, showText);
+        }
     }
 
-    private static void DrawTitleBlock(SKCanvas canvas, Viewport viewport, SheetTemplate template, Sheet sheet, SKFont font, SKPaint textPaint, SKPaint linePaint, bool showText)
+    private static void DrawTitleBlock(
+        SKCanvas canvas,
+        Viewport viewport,
+        SheetTemplate template,
+        Sheet sheet,
+        ProjectDocument? document,
+        RenderOptions opts,
+        bool showText)
     {
-        var fields = template.TitleBlockFields.Where(f => sheet.TitleBlock.ContainsKey(f)).ToList();
-        if (fields.Count == 0)
+        var tbBounds = template.TitleBlockBoundsMm;
+        if (tbBounds.Width <= 0 || tbBounds.Height <= 0)
         {
             return;
         }
 
-        const double lineHeightMm = 4;
-        var width = Math.Min(template.WidthMm * 0.3, 180);
-        var height = fields.Count * lineHeightMm + 2;
-        var left = template.WidthMm - width;
+        var style = opts.Style;
+        using var paperPaint = new SKPaint { Color = style.Paper, Style = SKPaintStyle.Fill };
+        using var outerLinePaint = StrokePaint(style.Frame, 0.50, viewport, opts);
+        using var midLinePaint = StrokePaint(style.Frame, 0.35, viewport, opts);
+        using var thinLinePaint = StrokePaint(style.ZoneLine, 0.25, viewport, opts);
+        using var textPaint = new SKPaint { Color = style.Text, IsAntialias = true };
+        using var captionPaint = new SKPaint { Color = new SKColor(0x7F, 0x8C, 0x8D), IsAntialias = true };
 
-        canvas.DrawRect(SkRectFromCorners(viewport.WorldToScreen(new Point2(left, 0)), viewport.WorldToScreen(new Point2(template.WidthMm, height))), linePaint);
+        var tbLeft = tbBounds.MinX;
+        var tbBottom = tbBounds.MinY;
+        var tbRight = tbBounds.MaxX;
+        var tbTop = tbBounds.MaxY;
+        var tbWidth = tbBounds.Width;
+        var tbHeight = tbBounds.Height;
+
+        var tbScreenRect = SkRectFromCorners(
+            viewport.WorldToScreen(new Point2(tbLeft, tbBottom)),
+            viewport.WorldToScreen(new Point2(tbRight, tbTop)));
+
+        canvas.DrawRect(tbScreenRect, paperPaint);
+        canvas.DrawRect(tbScreenRect, outerLinePaint);
+
+        // Scale factors relative to 180 × 40 mm standard
+        var sx = tbWidth / 180.0;
+        var sy = tbHeight / 40.0;
+
+        // Main column dividers
+        var xCol1 = tbLeft + 40.0 * sx;
+        var xCol2 = tbLeft + 125.0 * sx;
+
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xCol1, tbBottom))),
+            ToSk(viewport.WorldToScreen(new Point2(xCol1, tbTop))),
+            midLinePaint);
+
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xCol2, tbBottom))),
+            ToSk(viewport.WorldToScreen(new Point2(xCol2, tbTop))),
+            midLinePaint);
+
+        // Column 1: Branding & Revision
+        var yRev = tbBottom + 15.0 * sy;
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(tbLeft, yRev))),
+            ToSk(viewport.WorldToScreen(new Point2(xCol1, yRev))),
+            midLinePaint);
+
+        var xRev = tbLeft + 20.0 * sx;
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xRev, tbBottom))),
+            ToSk(viewport.WorldToScreen(new Point2(xRev, yRev))),
+            thinLinePaint);
+
+        // Column 2: Project & Sheet Information
+        var yProj = tbBottom + 28.0 * sy;
+        var yTitle = tbBottom + 13.0 * sy;
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xCol1, yProj))),
+            ToSk(viewport.WorldToScreen(new Point2(xCol2, yProj))),
+            midLinePaint);
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xCol1, yTitle))),
+            ToSk(viewport.WorldToScreen(new Point2(xCol2, yTitle))),
+            midLinePaint);
+
+        var xSign = xCol1 + 42.5 * sx;
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xSign, tbBottom))),
+            ToSk(viewport.WorldToScreen(new Point2(xSign, yTitle))),
+            thinLinePaint);
+
+        // Column 3: Doc & Sheet Pagination
+        var yDocNo = tbBottom + 28.0 * sy;
+        var yCust = tbBottom + 16.0 * sy;
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xCol2, yDocNo))),
+            ToSk(viewport.WorldToScreen(new Point2(tbRight, yDocNo))),
+            midLinePaint);
+        canvas.DrawLine(
+            ToSk(viewport.WorldToScreen(new Point2(xCol2, yCust))),
+            ToSk(viewport.WorldToScreen(new Point2(tbRight, yCust))),
+            midLinePaint);
+
         if (!showText)
         {
             return;
         }
 
-        for (var i = 0; i < fields.Count; i++)
+        // Resolving variables with priority
+        string Resolve(string fieldKey, string variableExpr, string? fallback = null)
         {
-            var y = height - (i + 0.7) * lineHeightMm;
-            var raw = sheet.TitleBlock[fields[i]];
-            var val = VariableResolver.Resolve(raw, document: null, sheet: sheet);
-            var text = $"{fields[i]}: {val}";
-            var p = viewport.WorldToScreen(new Point2(left + 2, y));
-            canvas.DrawText(text, (float)p.X, (float)p.Y, font, textPaint);
+            if (sheet.TitleBlock.TryGetValue(fieldKey, out var tbVal) && !string.IsNullOrWhiteSpace(tbVal))
+            {
+                return tbVal;
+            }
+
+            var resolved = VariableResolver.Resolve(variableExpr, document, sheet);
+            if (!string.IsNullOrEmpty(resolved) && !resolved.StartsWith("?{", StringComparison.Ordinal))
+            {
+                return resolved;
+            }
+
+            return fallback ?? string.Empty;
+        }
+
+        var company = Resolve("LegalOwner", "{Company}", "DCAD");
+        var revIx = Resolve("Revision", "{Rev.Index}", "—");
+        var revDate = Resolve("DateOfIssue", "{Rev.Date}", VariableResolver.Resolve("{Date}", document, sheet));
+        var projName = Resolve("ProjectName", "{Project.Name}", document?.Meta.Name ?? "PROJECT");
+        var sheetTitle = !string.IsNullOrWhiteSpace(sheet.Title) ? sheet.Title : Resolve("Title", "{Sheet.Title}", "Schematic");
+        var drawnBy = Resolve("CreatedBy", "{Sheet.DrawnBy}", document?.Meta.Author ?? string.Empty);
+        var checkedBy = Resolve("CheckedBy", "{Sheet.CheckedBy}", string.Empty);
+        var docNo = Resolve("DocumentNumber", "{Project.Number}", "001");
+        var customer = Resolve("Customer", "{Customer}", "AUTOMOTIVE");
+        var sheetNum = sheet.Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var sheetTotal = document?.Sheets.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "1";
+
+        using var capFont = new SKFont(DrawingFonts.Regular, Math.Max(1.0f, 1.6f * (float)viewport.Zoom));
+        using var valFont = new SKFont(DrawingFonts.Regular, Math.Max(1.4f, 2.6f * (float)viewport.Zoom));
+        using var boldFont = new SKFont(DrawingFonts.Regular, Math.Max(1.6f, 3.2f * (float)viewport.Zoom));
+
+        // Cell 1A: Company / Legal Owner
+        DrawCell(canvas, viewport, tbLeft, yRev, 40.0 * sx, 25.0 * sy, "LEGAL OWNER", company, boldFont, capFont, textPaint, captionPaint);
+
+        // Cell 1B: Revision Index
+        DrawCell(canvas, viewport, tbLeft, tbBottom, 20.0 * sx, 15.0 * sy, "REV", revIx, valFont, capFont, textPaint, captionPaint);
+
+        // Cell 1C: Revision / Issue Date
+        DrawCell(canvas, viewport, xRev, tbBottom, 20.0 * sx, 15.0 * sy, "DATE", revDate, valFont, capFont, textPaint, captionPaint);
+
+        // Cell 2A: Project Name
+        DrawCell(canvas, viewport, xCol1, yProj, 85.0 * sx, 12.0 * sy, "PROJECT", projName, boldFont, capFont, textPaint, captionPaint);
+
+        // Cell 2B: Sheet Title / Description
+        DrawCell(canvas, viewport, xCol1, yTitle, 85.0 * sx, 15.0 * sy, "TITLE / DESCRIPTION", sheetTitle, boldFont, capFont, textPaint, captionPaint);
+
+        // Cell 2C: Drawn by
+        DrawCell(canvas, viewport, xCol1, tbBottom, 42.5 * sx, 13.0 * sy, "DRAWN BY", drawnBy, valFont, capFont, textPaint, captionPaint);
+
+        // Cell 2D: Checked by
+        DrawCell(canvas, viewport, xSign, tbBottom, 42.5 * sx, 13.0 * sy, "CHECKED BY", checkedBy, valFont, capFont, textPaint, captionPaint);
+
+        // Cell 3A: Document / Project Number
+        DrawCell(canvas, viewport, xCol2, yDocNo, 55.0 * sx, 12.0 * sy, "DOC NO", docNo, boldFont, capFont, textPaint, captionPaint);
+
+        // Cell 3B: Customer
+        DrawCell(canvas, viewport, xCol2, yCust, 55.0 * sx, 12.0 * sy, "CUSTOMER", customer, valFont, capFont, textPaint, captionPaint);
+
+        // Cell 3C: Sheet Pagination
+        DrawCell(canvas, viewport, xCol2, tbBottom, 55.0 * sx, 16.0 * sy, "SHEET", $"Page {sheetNum} / {sheetTotal}", boldFont, capFont, textPaint, captionPaint);
+    }
+
+    private static void DrawCell(
+        SKCanvas canvas,
+        Viewport viewport,
+        double xMm,
+        double yMm,
+        double wMm,
+        double hMm,
+        string caption,
+        string value,
+        SKFont valFont,
+        SKFont capFont,
+        SKPaint valPaint,
+        SKPaint capPaint)
+    {
+        var pTopLeft = viewport.WorldToScreen(new Point2(xMm, yMm + hMm));
+        var pBottomRight = viewport.WorldToScreen(new Point2(xMm + wMm, yMm));
+
+        var left = (float)pTopLeft.X;
+        var top = (float)pTopLeft.Y;
+        var right = (float)pBottomRight.X;
+        var bottom = (float)pBottomRight.Y;
+        var width = right - left;
+
+        var padX = Math.Max(2f, 1.5f * (float)viewport.Zoom);
+        var padY = Math.Max(2f, 1.5f * (float)viewport.Zoom);
+
+        // Caption at top left
+        if (!string.IsNullOrEmpty(caption))
+        {
+            var capMetrics = capFont.Metrics;
+            var capY = top + padY - capMetrics.Ascent;
+            if (capY < bottom)
+            {
+                canvas.DrawText(caption, left + padX, capY, capFont, capPaint);
+            }
+        }
+
+        // Value text below caption
+        if (!string.IsNullOrEmpty(value))
+        {
+            var valMetrics = valFont.Metrics;
+            var valY = top + padY * 2.2f - valMetrics.Ascent;
+            if (valY <= bottom)
+            {
+                var maxValWidth = width - padX * 2f;
+                var textWidth = valFont.MeasureText(value);
+                if (textWidth > maxValWidth && maxValWidth > 10f)
+                {
+                    var scale = maxValWidth / textWidth;
+                    using var scaledFont = new SKFont(valFont.Typeface, valFont.Size * scale);
+                    canvas.DrawText(value, left + padX, valY, scaledFont, valPaint);
+                }
+                else
+                {
+                    canvas.DrawText(value, left + padX, valY, valFont, valPaint);
+                }
+            }
         }
     }
 

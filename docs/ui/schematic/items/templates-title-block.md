@@ -25,40 +25,57 @@ definitions live with `SheetTemplateDefaults`.
 **Check.** Create one page per template; each prints its frame and title block.
 
 ### TB-02 Frame geometry
-**Behaviour.** The frame has an outer trim line (paper edge, not printed), a drawing border with margins
-(default 10 mm left for binding, 5 mm others) and an inner border at 5 mm for the zone header strip.
-Line widths: border 0.5 mm, zone dividers 0.25 mm (VS-03).
+**Behaviour.** The frame conforms to IEC 61082-1 and ISO 5457:
+- Outer trim line: paper edge (not printed).
+- Margins: Left margin is **20 mm** (for filing, hole punching, or ring binding); top, right, and bottom margins are **5 mm**.
+- Outer border: drawn along the margin perimeter with line width **0.50 mm**.
+- Zone coordinate strip: a **5 mm** wide strip between the outer border and the inner border.
+- Inner border: line width **0.35 mm**, enclosing the active drawing canvas.
+- Zone dividers: **Tick marks only** (2.5 mm or 5 mm long inside the zone strip) at coordinate boundaries.
+  > [!IMPORTANT]
+  > Coordinate lines must **never** cross through the interior schematic drawing area. The drawing area remains clear for schematic components and wiring.
+
 **Ref.** both (IEC 61082 drawing sheets). **Layer.** Canvas. **Core.** ADR (margins in `SheetTemplate`).
 **Tests.** Snapshot image per template. **Check.** Compare the A3 frame to a printed EPLAN-style sheet.
 
 ### TB-03 Zone headers (columns and rows)
-**Behaviour.** Column numbers along the top and bottom strips, row letters along the left and right strips;
-the count and size come from the template (Q: number/width of columns, number/height of rows, headers
-on/off). Zone labels are used by cross-references (XR-01) and by the PG-13 tooltip.
+**Behaviour.**
+- **Columns (1..10 or 1..8):** Numbered from left to right along both the top and bottom zone strips. Font size 2.5 mm, centered horizontally and vertically in each zone cell.
+- **Rows (A..F or A..D):** Lettered from top to bottom (IEC/EPLAN default) along both the left and right zone strips. Font size 2.5 mm, centered.
+- The count and sizes come from the template (`ZoneColumns`, `ZoneRows`). Zone labels are utilized by cross-references (`XR-01`) and the symbol coordinate tooltip (`PG-13`, e.g. `K1 · page 2 · zone 3B`).
+
 **Ref.** Q (folio size), E (plot frame). **Layer.** Canvas. **Core.** ADR (header on/off flags).
 **Check.** A3: columns 1–10 top and bottom, rows A–F left and right.
 
 ### TB-04 Title block cell model
-**Behaviour.** A title block is a grid of **cells**: each cell has a rectangle, an optional caption (small
-grey text, e.g. "Drawn"), a content (a fixed text or a variable expression), font size, alignment
-(left/centre/right, top/middle/bottom), and whether the text may shrink to fit. Cells can be merged.
-A logo cell shows an image (TB-09).
-**Ref.** Q (title block cells, rows, columns). **Layer.** Canvas (render), App (editor later TB-11).
+**Behaviour.** A title block is a structured grid of **cells** located in the bottom-right corner of the inner drawing border:
+- Each cell has a bounding rectangle, an optional caption (small uppercase muted text, e.g. `PROJECT`, `TITLE`, `DRAWN BY`, `SHEET`), dynamic content (variable expression `{...}` or static text), font size, alignment (left/center/right, top/middle/bottom), and auto-shrink to fit on text overflow.
+- Cells can be merged across rows and columns.
+- A logo cell displays an image (TB-09) preserving aspect ratio, or falls back to `{Company}` text if no logo image is set.
+- Line widths: Title block outer border 0.50 mm, primary section dividers 0.35 mm, inner cell dividers 0.25 mm.
+
+**Ref.** Q (title block cells, rows, columns), ISO 7200. **Layer.** Canvas (render), App (editor later TB-11).
 **Core.** ADR (cells instead of only names).
 **Tests.** Render the cell layout; overflow shrink. **Check.** The full title block matches the sketch in TB-05.
 
 ### TB-05 Default title block layout (full)
-**Behaviour.** 180 × 40 mm, bottom right:
+**Behaviour.** Standard full title block is **180 × 40 mm** (IEC 61082 / ISO 7200 / EPLAN standard), docked to the bottom-right of the inner border:
 ```
-┌──────────────┬──────────────────────────────┬───────────┬──────────────┐
-│ [logo]       │ {Project.Name}                 │ Customer  │ Page         │
-│ {Company}    │ {Sheet.Description}            │ {Cust.}   │ {Sheet.Number}│
-├────┬─────────┼──────────────┬───────────────┼───────────┤ of {Count}   │
-│Rev │{Rev.Ix} │ Drawn {Sheet.DrawnBy} {Date} │ Project no│              │
-│Date│{Rev.Dt} │ Checked {Sheet.CheckedBy}    │ {Proj.No} │ Template A3  │
-└────┴─────────┴──────────────┴───────────────┴───────────┴──────────────┘
++---------------------------------------------------------------------------------------------------+
+|<--- 40 mm (Branding/Rev) --->|<------- 85 mm (Project & Sheet Info) ------->|<-- 55 mm (Doc/Page) -->|
++------------------------------+---------------------------------------------+-------------------------+
+| [Company Logo]               | Project: {Project.Name}                     | Doc No: {Project.Number}|
+|                              |                                             +-------------------------+
+| {Company}                    | Title:   {Sheet.Description}                | Customer: {Customer}    |
++--------------+---------------+----------------------+----------------------+-------------------------+
+| Rev: {Rev.Ix}| Date: {Rev.Dt}| Drawn:   {Sheet.DrawnBy}  Date: {Date}      | Sheet:  {Sheet.Number}  |
+| Status: Rel. | Type: {Sheet.Kind} | Checked: {Sheet.CheckedBy}                | of      {Sheet.Count}   |
++--------------+---------------+---------------------------------------------+ Format: A3 | Scale: 1:1 |
++---------------------------------------------------------------------------------------------------+
 ```
-Compact (A4): 120 × 30 mm with project, description, page x/y, date, revision.
+Compact (A4): 120 × 30 mm (or 180 × 30 mm) with project, description, page x/y, date, revision.
+Captions: font 1.6–1.8 mm, grey (`#7F8C8D`).
+Values: font 2.5–3.5 mm, primary color, bold for Title and Project Name.
 **Ref.** both. **Layer.** Canvas. **Core.** ADR (layout data).
 **Check.** Owner approves the layout from a snapshot; changes are applied before TB-06.
 
@@ -78,11 +95,18 @@ in Canvas, so the PDF exporter (M6) reuses it.
 **Tests.** Resolver unit tests for each variable, the missing-variable case and escaping `{{`.
 **Check.** Fill the project and page fields; every cell shows them.
 
-### TB-07 Editing title block values
-**Behaviour.** Double-click inside the title block opens Page properties ▸ Title block (PG-04). The page
-fields are edited there, the project fields in Project properties. The Properties panel shows the page's
-title-block values when nothing is selected on the page.
-**Layer.** App. **Core.** none (`Sheet.TitleBlock`). **Check.** Double-click the title block.
+### TB-07 Editing title block values and Sheet UX
+**Behaviour.**
+1. **Direct Canvas Interaction:**
+   - Clicking inside the Title Block highlights the title block boundary and focuses the sheet in the **Properties Panel** (right sidebar), displaying its title-block fields (Title/Description, Drawn by, Checked by, Date, Revision, Template) for immediate inline editing.
+   - Double-clicking inside the Title Block opens **Page properties ▸ Title block** tab (`PG-04`).
+   - Right-clicking inside the Title Block opens a context menu with options: *Edit Page Properties...*, *Edit Project Properties...*, *Switch Template...*, *Export Sheet...*.
+2. **Variable Hierarchy & Scope Separation:**
+   - **Project Scope:** Company, Project Name, Project Number, Customer, Vehicle model are managed once in `ProjectPropertiesDialog` and automatically update on every page's title block across the entire project.
+   - **Sheet Scope:** Title/Description, Drawn by, Checked by, Page Revision are managed per page via `PagePropertiesDialog` or `PropertiesPanel`.
+   - **System Computed:** Sheet number, sheet count, and release date are automatically derived by the CAD engine.
+
+**Layer.** App. **Core.** none (`Sheet.TitleBlock`). **Check.** Double-click the title block opens Page Properties; editing fields updates title block in real time.
 
 ### TB-08 Revision table
 **Behaviour.** An optional revision table area (template-defined, up to 5 rows) lists the latest

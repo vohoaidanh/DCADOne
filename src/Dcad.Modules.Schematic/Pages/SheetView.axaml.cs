@@ -46,6 +46,12 @@ public sealed partial class SheetView : UserControl
                 return;
             }
 
+            if (Editor?.Template is { HasTitleBlock: true } template && template.TitleBlockBoundsMm.Contains(world))
+            {
+                Host?.RunCommand("PAGEPROPERTIES");
+                return;
+            }
+
             if (Editor?.ActiveTool is SelectTool && Editor.State.Selected.Count > 0)
             {
                 if (Editor.SelectedTexts.Count == 1 && Editor.Sheet is { } sheet && sheet.Texts.TryGetValue(Editor.SelectedTexts[0], out var textNote))
@@ -371,6 +377,12 @@ public sealed partial class SheetView : UserControl
                         SchematicPages.For(Host).NavigateTo(targetSheet, xref.TargetPosition, xref.TargetEntity);
                         return;
                     }
+                }
+
+                if (Editor is { Template: { HasTitleBlock: true } tpl } editor && tpl.TitleBlockBoundsMm.Contains(e.WorldPoint))
+                {
+                    editor.ClearSelection();
+                    Host?.Selection.SelectEntities(new SelectionTarget { Sheet = editor.SheetId });
                 }
 
                 Editor?.PointerDown(e.WorldPoint, Modifiers(e));

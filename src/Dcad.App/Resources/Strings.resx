@@ -132,6 +132,10 @@
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Number</value></data>
   <data name="PropertiesSheetTitle" xml:space="preserve"><value>Title</value></data>
   <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Template</value></data>
+  <data name="PropertiesSheetDrawnBy" xml:space="preserve"><value>Drawn by</value></data>
+  <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Checked by</value></data>
+  <data name="PropertiesSheetDate" xml:space="preserve"><value>Date</value></data>
+  <data name="PropertiesSheetRevision" xml:space="preserve"><value>Revision</value></data>
   <data name="DrcRun" xml:space="preserve"><value>Run DRC</value></data>
   <data name="DrcSummary" xml:space="preserve"><value>{0} error(s), {1} warning(s), {2} info</value></data>
   <data name="DrcStale" xml:space="preserve"><value>The project changed since this run.</value></data>

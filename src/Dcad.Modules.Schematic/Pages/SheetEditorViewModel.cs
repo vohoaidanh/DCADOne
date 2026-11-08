@@ -172,6 +172,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     public void UseSelect() => UseTool(NewSelectTool(), "SELECT", singleShot: false);
 
+    /// <summary>Clears the current selection on this sheet and updates the shared selection (TB-07).</summary>
+    public void ClearSelection()
+    {
+        if (State.Selected.Count > 0)
+        {
+            State.Selected.Clear();
+            State.NotifyChanged();
+        }
+    }
+
     public void UseWire()
     {
         var tool = NewWireTool();

@@ -260,6 +260,14 @@ public static class Strings
 
     public static string PropertiesSheetTemplate => Get(nameof(PropertiesSheetTemplate));
 
+    public static string PropertiesSheetDrawnBy => Get(nameof(PropertiesSheetDrawnBy));
+
+    public static string PropertiesSheetCheckedBy => Get(nameof(PropertiesSheetCheckedBy));
+
+    public static string PropertiesSheetDate => Get(nameof(PropertiesSheetDate));
+
+    public static string PropertiesSheetRevision => Get(nameof(PropertiesSheetRevision));
+
     public static string DrcRun => Get(nameof(DrcRun));
 
     public static string DrcSummary => Get(nameof(DrcSummary));

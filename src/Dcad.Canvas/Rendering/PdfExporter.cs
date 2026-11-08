@@ -13,7 +13,7 @@ public static class PdfExporter
 {
     private const double PointsPerMm = 72.0 / 25.4;
 
-    public static void Export(Stream destination, SheetTemplate template, Sheet sheet, Scene scene, RenderOptions? options = null)
+    public static void Export(Stream destination, SheetTemplate template, Sheet sheet, Scene scene, RenderOptions? options = null, ProjectDocument? document = null)
     {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(template);
@@ -23,8 +23,8 @@ public static class PdfExporter
         var widthPt = (float)(template.WidthMm * PointsPerMm);
         var heightPt = (float)(template.HeightMm * PointsPerMm);
 
-        using var document = SKDocument.CreatePdf(destination);
-        using var canvas = document.BeginPage(widthPt, heightPt);
+        using var pdfDocument = SKDocument.CreatePdf(destination);
+        using var canvas = pdfDocument.BeginPage(widthPt, heightPt);
 
         var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), PointsPerMm, widthPt, heightPt);
 
@@ -39,10 +39,10 @@ public static class PdfExporter
             PinMarkerRadius = RenderOptions.Print.PinMarkerRadius,
             ShowFreePinMarkers = RenderOptions.Print.ShowFreePinMarkers,
         };
-        Renderer.DrawFrame(canvas, viewport, template, sheet, print);
+        Renderer.DrawFrame(canvas, viewport, template, sheet, print, document);
         Renderer.DrawBase(canvas, viewport, scene, print);
 
-        document.EndPage();
-        document.Close();
+        pdfDocument.EndPage();
+        pdfDocument.Close();
     }
 }

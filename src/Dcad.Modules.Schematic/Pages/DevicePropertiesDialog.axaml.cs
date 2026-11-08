@@ -36,3 +36,4 @@ public sealed partial class DevicePropertiesDialog : Window
 
     private void OnCancel(object? sender, RoutedEventArgs e) => Close();
 }
+

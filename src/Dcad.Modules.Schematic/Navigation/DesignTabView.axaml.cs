@@ -28,3 +28,4 @@ public sealed partial class DesignTabView : UserControl
 
     private DesignTabViewModel? Tab => DataContext as DesignTabViewModel;
 }
+

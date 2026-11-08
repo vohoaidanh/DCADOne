@@ -885,12 +885,40 @@ public sealed partial class PropertiesViewModel : ObservableObject
         IReadOnlyList<string> Read(ProjectDocument d, Func<Sheet, string> value) =>
             d.Sheets.TryGetValue(id, out var sheet) ? [value(sheet)] : [];
 
+        PropertyEdit UpdateTbField(ProjectDocument d, string fieldKey, string val)
+        {
+            if (!d.Sheets.TryGetValue(id, out var sheet))
+            {
+                return PropertyEdit.Of([]);
+            }
+
+            var current = sheet.TitleBlock.TryGetValue(fieldKey, out var cur) ? cur : string.Empty;
+            if (string.Equals(current, val.Trim(), StringComparison.Ordinal))
+            {
+                return PropertyEdit.Of([]);
+            }
+
+            var updatedSheet = sheet with
+            {
+                TitleBlock = sheet.TitleBlock.SetItem(fieldKey, val.Trim()),
+            };
+            return PropertyEdit.Of([new UpdateSheet(updatedSheet)]);
+        }
+
         return new PropertySection(Strings.PropertiesSheet,
         [
             Field(Strings.PropertiesSheetNumber, d => Read(d, s => s.Number.ToString(CultureInfo.InvariantCulture))),
             Field(Strings.PropertiesSheetTitle, d => Read(d, s => s.Title),
                 (d, v) => d.Sheets.TryGetValue(id, out var sheet) && sheet.Title != v.Trim() ? PropertyEdit.Of([new RenameSheet(id, v.Trim())]) : PropertyEdit.Of([])),
             Field(Strings.PropertiesSheetTemplate, d => Read(d, s => s.TemplateId)),
+            Field(Strings.PropertiesSheetDrawnBy, d => Read(d, s => s.TitleBlock.TryGetValue("CreatedBy", out var v) ? v : string.Empty),
+                (d, v) => UpdateTbField(d, "CreatedBy", v)),
+            Field(Strings.PropertiesSheetCheckedBy, d => Read(d, s => s.TitleBlock.TryGetValue("CheckedBy", out var v) ? v : string.Empty),
+                (d, v) => UpdateTbField(d, "CheckedBy", v)),
+            Field(Strings.PropertiesSheetDate, d => Read(d, s => s.TitleBlock.TryGetValue("DateOfIssue", out var v) ? v : string.Empty),
+                (d, v) => UpdateTbField(d, "DateOfIssue", v)),
+            Field(Strings.PropertiesSheetRevision, d => Read(d, s => s.TitleBlock.TryGetValue("Revision", out var v) ? v : string.Empty),
+                (d, v) => UpdateTbField(d, "Revision", v)),
         ]);
     }
 

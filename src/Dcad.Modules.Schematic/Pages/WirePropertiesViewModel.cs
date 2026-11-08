@@ -151,3 +151,4 @@ public sealed partial class WirePropertiesViewModel : ObservableObject
         Applied?.Invoke(this, EventArgs.Empty);
     }
 }
+
