@@ -205,3 +205,31 @@ Affected code/tests: `SheetEditorViewModel.DeleteSelection`, `PageCommands` DELE
                    `WireListViewModel.Delete`; RemoveSymbolWiresAndGridTests, SheetEditorViewModelTests.
 Rework estimate:   low.
 Decision (owner):  Approved 2026-11-07.
+
+### CR-07  Prioritize Schematic Solidification, Symbols & Outputs before Harness    Status: Approved
+Requested by / date: owner, 2026-11-08 ("sửa đổi kế hoạch triển khai, đưa M6, M9 (phần cho schematic) lên trước phần
+                   triển khai Harness, mục tiêu là làm vững chắc từng phần Schematic trước rôi mới tới Harness rồi
+                   mới tới layout. 2/ Chuẩn bị kế hoạch thêm các item còn thiếu cho Dcad.iec (từ 33 len 45 item)
+                   3/ Thay đổi flow vẽ schematic, có thể lấy linh kiện từ Symbol để vẽ rồi sau đó có thể gán sau...")
+Change:            1. Milestone resequencing: Phase M6 (Tables, Outputs, Reports: Excel/CSV BOM, Wire List, Multi-page PDF
+                      print/export) and Phase M9 (Schematic scope: Part Creator / Connector Wizard GUI, Library Manager)
+                      are moved to be executed immediately BEFORE Phase M7 (Harness).
+                   2. Symbol-First drafting flow: Add a dedicated `Symbols` tab in the left column. Users can pick directly
+                      from standard IEC symbols and place functional components without choosing a commercial manufacturer
+                      part upfront.
+                   3. Parameterized Generic Parts: When placing a generic symbol with a rating (e.g. 20A fuse, 4.7k resistor),
+                      dcad resolves/generates an on-demand local generic part in the project (`project/generic-fuse-20a`)
+                      preserving full invariant safety, DRC ratings checks, and schema validity without requiring manual JSON edits.
+                   4. Change Part / Assign Commercial Part: A clear action on the symbol / Properties panel lets engineers
+                      map commercial vendor parts (e.g. Littelfuse 0287020) at any later time via `ChangeDevicePart`.
+                   5. Expand IEC symbol library from 33 to 45 items (+12 automotive/industrial symbols: alternator, starter-motor,
+                      MOSFET N/P, BJT NPN/PNP, Zener diode, temperature sensor, pressure sensor, Hall sensor, potentiometer, E-stop).
+Reason:            A schematic tool cannot be considered production-ready without printable multi-page PDF output, Excel BOM
+                   reporting, symbol-first functional drafting, and in-app component creation. Solidifying Schematic completely
+                   provides a stable foundation for the downstream Harness workspace.
+Affected items:    PLAN §0, §3 (new steps S1–S4 before U4); 10-implementation-plan.md (M6 & M9 schematic scope prioritized);
+                   docs/16-drawing-standard.md; Symbols and Devices UI spec.
+Affected code/tests: `library/symbols/dcad.iec/`, `library/parts/generic/`, `Dcad.Modules.Schematic`, `Dcad.App`,
+                   `Dcad.Plugins.Excel`, `Dcad.Plugins.Pdf`, `PlaceSymbolTool`, `PropertiesViewModel`.
+Rework estimate:   medium.
+Decision (owner):  Approved 2026-11-08.

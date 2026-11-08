@@ -137,6 +137,23 @@ vertical slices U3.1…U3.11. Each step has a gate; accepted steps are frozen (c
 request in [ui/decisions.md](ui/decisions.md)). The user interface of M7 / M7b is step U4 of the same plan;
 the Layout (panel) workspace of M13 is U5.
 
+Per [CR-07](ui/decisions.md#4-change-requests), the **Schematic Solidification phase (Steps S1–S4)** pulls
+Phase M6 (Tables, Outputs, Reports: Excel/CSV BOM, Wire List, Multi-page PDF print/export) and Phase M9
+(Schematic scope: Part Creator / Connector Wizard GUI, Symbols Palette, on-demand Generic Parts) to run
+**immediately BEFORE M7 (Harness)**. The owner's gate rule: Schematic must be completely solid and production-ready
+end-to-end before Harness engineering begins.
+
+---
+
+## Schematic Solidification (Steps S1–S4, CR-07)
+
+| Step | Deliverables | Done when |
+|---|---|---|
+| **S1 IEC Symbols** | Expand `library/symbols/dcad.iec/` from 33 to 45 items (+12: alternator, starter-motor, mosfet-n, mosfet-p, transistor-npn, transistor-pnp, diode-zener, sensor-temperature, sensor-pressure, hall-sensor, potentiometer, emergency-stop) | `LibrarySymbolsTests` green for all 45 symbols; geometry on 2.5 mm grid, 5 mm pin pitch |
+| **S2 Symbol-First Flow** | Dedicated `Symbols` tab in left column; click symbol to place immediately with auto tag and default generic template; on-demand parameterized local generic parts (e.g. 20A fuse, 4.7k resistor); `Assign Commercial Part` workflow via Properties and context menu | User can sketch circuit from pure symbols without selecting catalog part upfront; Change Part maps commercial part later |
+| **S3 Part Creator GUI** | In-app Part Creator and Connector Wizard dialog (`NEWPART`); define part MPN, manufacturer, pin count/matrix, category and symbol mapping without editing raw JSON files | Creating a 12-pin connector or generic part saves valid part into project / library and arms it for placement |
+| **S4 Outputs & Reports (M6)** | (1) Wire-up `File ▸ Print` (`Ctrl+P`) and `Export PDF` dialog for multi-page vector drawings with IEC frame and ISO 7200 title block; (2) `Dcad.Plugins.Excel` export of BOM (Bill of Materials) and Wire List (From-To) to `.xlsx` and `.csv`; (3) Wire list grid bulk editing | Multi-page PDF generated with zero raster degradation; BOM and Wire List exported to Excel and validated against golden samples |
+
 ---
 
 ## M6 — Tables and outputs

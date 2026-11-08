@@ -5,12 +5,12 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 [10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
 **M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
 
-> **Current step: U3.5 — editing productivity (build done), then U3.6.** U2, U3.1, U3.2, U3.3, U3.4 and U3.5 wait for the owner's gate.
-> Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24; file format by [CR-04](decisions.md#4-change-requests) on 2026-11-03.
+> **Current step: S1 — IEC Symbol Expansion (33 → 45 items), then S2, S3, S4 before U4.** U3.11 acceptance done 2026-11-08.
+> Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24; file format by [CR-04](decisions.md#4-change-requests) on 2026-11-03; Schematic solidification priority by [CR-07](decisions.md#4-change-requests) on 2026-11-08.
 
-## 0. Revised order (CR-01)
+## 0. Revised order (CR-01, CR-07)
 
-**U2 (shell, M5 parity) → U3.1 … U3.11 → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
+**U2 (shell, M5 parity) → U3.1 … U3.11 → S1 … S4 (Schematic Solidification, M6/M9) → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
 item below is built test-first **inside** the step that needs it, as the first part of that step (model →
 command → validator → IO → UI). U0 decisions are confirmed at the gate of the step that needs them.
 No version has been released, so the format stays `formatVersion: 1` and changes in place, with no migrator
@@ -31,13 +31,17 @@ No version has been released, so the format stays `formatVersion: 1` and changes
 | U3.6 | CORE-A2 (TextNote), A4, A5, B4, B6; CMD-UPDTEXT, CMD-GRAPHIC, CMD-ASSET | D-38, Q-01 |
 | U3.7 | CORE-A3, A6, A7, A2 (SheetTemplate); CMD-UPDSHEET, CMD-META, CMD-DUPSHEET, CMD-TEMPLATE | D-37, Q-02, Q-03 |
 | U3.8 | CORE-D1 (cross-reference format) | — |
+| S1 | 12 new IEC symbols (alternator, starter, mosfet N/P, bjt NPN/PNP, zener, temp, pressure, hall, pot, estop) | CR-07 |
+| S2 | Symbol-first placement flow, dedicated `Symbols` tab, on-demand local generic parts with user-specified ratings (e.g. 20A fuse), `Assign Commercial Part` workflow | CR-07 |
+| S3 | Schematic Library Editor GUI: Part Creator & Connector Wizard dialog (`NEWPART`), in-project part creation | CR-07 |
+| S4 | Tables, Reports & Printing (M6): File ▸ Print (`Ctrl+P`) & Export PDF (multi-page vector), Excel/CSV BOM & Wire List via `Dcad.Plugins.Excel`, Wire list bulk edit | CR-07 |
 | U4.2 | CMD-INLINE | — |
 | U4.3 | CMD-SPLITSEG, CMD-NODE | — |
 | U4.4 | CMD-ROUTEVIA | — |
 | U4.5 | CORE-C5, A2 (CavityAssignment); CMD-CAVITY | — |
 | U4.6 | CORE-C1 (protection ids, migration), C6; CMD-PROT | — |
 | U4.8 | CORE-B2, C2, C3, C4, D2 | D-30 |
-| M9 | CORE-B7 | — |
+| M9 | CORE-B7 (full housing & formboard 3D/face library editor) | — |
 
 ADRs 0016–0018 (D-33) are written before the first step that implements their items (0016 before U2.1,
 0018 before U3.2, 0017 before U3.4). The U1.x rows in §3 below stay as the description of the work; their
@@ -256,4 +260,8 @@ from `harness.data.js`) is authoritative.
 | U3.9 (build done) | 2026-11-08: SC-NAV-02, SC-NAV-04, Design tab with Devices and Signals sub-tabs, grouping by Category / Location / None, filtering by open pins / unplaced / current sheet, search, symbol live preview in Properties (SH-09, PN-11) | | |
 | U3.10 (build done) | 2026-11-08: DL-01..08, ST-01..08, Device and Wire property dialogs with cross-references, connections and navigation, DRC check tab buttons (SR-CHECK-02..06: DRCRULES, showmarkers, OPENPINS, UNPLACED, DANGLINGOFFSHEET, DUPLICATEDEVICE) | | |
 | U3.11 (acceptance done) | 2026-11-08: AcceptanceScenarioTests: complete automotive multi-sheet electrical circuit with battery, starting circuit, air conditioning and headlamps, verifying zero DRC errors, cross-sheet net connectivity, off-sheet arrow pairing, and roundtrip serialization | | |
-| U4.1 (next) … U5.0 | Not started | | |
+| S1 (next) | IEC Symbol set expansion from 33 to 45 items (+12 automotive/industrial symbols: alternator, starter-motor, mosfet-n, mosfet-p, transistor-npn, transistor-pnp, diode-zener, sensor-temperature, sensor-pressure, hall-sensor, potentiometer, emergency-stop) | | |
+| S2 | Symbol-First drafting flow: dedicated `Symbols` tab in left column, on-demand local generic parts with user-specified ratings (e.g. 20A fuse, 4.7k resistor), `Assign Commercial Part` workflow via Properties & context menu | | |
+| S3 | Schematic Library Editor GUI (M9 schematic scope): Part Creator & Connector Wizard dialog (`NEWPART`), creating parts and pin configurations directly in the UI without editing JSON | | |
+| S4 | Tables, Reports & Printing (Phase M6): File ▸ Print (`Ctrl+P`) & Export PDF (multi-page vector documents), Excel/CSV BOM & Wire List report export via `Dcad.Plugins.Excel`, Wire list bulk editing | | |
+| U4.1 … U4.11 | Harness workspace and Formboard (starts only after S1–S4 are fully signed off) | | |

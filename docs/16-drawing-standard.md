@@ -20,10 +20,20 @@ IEC 60617 in spirit: the drawings are the project's own, CC-BY-SA 4.0 with the r
 
 | Symbol | Body |
 |---|---|
-| Two-pin passive | 10 × 5 mm |
+| Two-pin passive (resistor, capacitor, fuse) | 10 × 5 mm |
 | Relay coil | 10 × 5 mm |
 | Contact | 5 × 10 mm, top to bottom, drawn at rest |
 | Lamp | ⌀ 7.5 mm |
+| Alternator (charging generator) | ⌀ 15 mm circle with diodes and regulator pins |
+| Starter motor | ⌀ 12.5 mm motor with integrated solenoid |
+| MOSFET (N-channel / P-channel) | 10 × 10 mm |
+| BJT Transistor (NPN / PNP) | 10 × 10 mm |
+| Zener diode | 10 × 5 mm |
+| Temperature sensor (thermistor NTC) | 10 × 5 mm with temperature flag ($\vartheta$) |
+| Pressure sensor | 10 × 7.5 mm with pressure arrow ($P$) |
+| Hall / Speed sensor | 10 × 10 mm with Hall probe symbol |
+| Potentiometer | 10 × 7.5 mm with wiper arrow |
+| Emergency stop (E-stop) | 10 × 10 mm latching mushroom push-button |
 | ECU or controller box | generated: n × 5 mm high |
 
 ### Texts
