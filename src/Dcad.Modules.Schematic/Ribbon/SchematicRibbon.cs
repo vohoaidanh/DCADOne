@@ -103,6 +103,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-CHECK-04"] = "OPENPINS",
         ["SR-CHECK-05"] = "UNPLACED",
         ["SR-CHECK-06"] = "DANGLINGOFFSHEET",
+        ["SR-CHECK-11"] = "GENERICPARTS",
 
         // View
         ["SR-VIEW-01"] = "ZOOM P",

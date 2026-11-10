@@ -7,17 +7,20 @@
   <StackPanel Margin="8" Spacing="6">
     <StackPanel IsVisible="{Binding HasSymbol}">
     <StackPanel Spacing="6" DataContext="{Binding Symbol}" x:DataType="vm:PlaceSymbolOptionsViewModel">
-      <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ToolOptionDevice}" VerticalAlignment="Center" IsVisible="{Binding HasDeviceChoices}" />
         <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding DeviceChoices}" SelectedItem="{Binding SelectedDevice}"
                   IsVisible="{Binding HasDeviceChoices}" DropDownClosed="OnSymbolDropDownClosed" />
-        <TextBlock Grid.Row="1" Text="{x:Static loc:SchematicStrings.ToolOptionValue}" VerticalAlignment="Center" IsVisible="{Binding HasValue}" />
-        <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4" IsVisible="{Binding HasValue}">
+        <TextBlock Grid.Row="1" Text="{x:Static loc:SchematicStrings.ToolOptionPart}" VerticalAlignment="Center" IsVisible="{Binding HasPartChoices}" />
+        <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding PartChoices}" SelectedItem="{Binding SelectedPart}"
+                  IsVisible="{Binding HasPartChoices}" DropDownClosed="OnSymbolDropDownClosed" />
+        <TextBlock Grid.Row="2" Text="{x:Static loc:SchematicStrings.ToolOptionValue}" VerticalAlignment="Center" IsVisible="{Binding HasValue}" />
+        <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4" IsVisible="{Binding HasValue}">
           <ComboBox x:Name="ValueBox" HorizontalAlignment="Stretch" IsEditable="True" Text="{Binding ValueText}" ItemsSource="{Binding Presets}"
                     DropDownClosed="OnValueDropDownClosed" />
           <TextBlock Grid.Column="1" Text="{Binding Unit}" VerticalAlignment="Center" />
         </Grid>
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding ValueError}" Foreground="#C0392B" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding ValueError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding ValueError}" Foreground="#C0392B" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding ValueError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </Grid>
       <CheckBox Content="{x:Static loc:SchematicStrings.ToolOptionRemaining}" IsChecked="{Binding PlaceRemaining}" IsVisible="{Binding HasKit}" />
     </StackPanel>

@@ -241,6 +241,20 @@ public static class SchematicStrings
 
     public static string ValueInvalid => Get(nameof(ValueInvalid));
 
+    public static string DesignFilterNoRealPart => Get(nameof(DesignFilterNoRealPart));
+
+    public static string DeviceNoRealPart => Get(nameof(DeviceNoRealPart));
+
+    public static string ContextAssignPart => Get(nameof(ContextAssignPart));
+
+    public static string GenericPartsNone => Get(nameof(GenericPartsNone));
+
+    public static string GenericPartsSelected => Get(nameof(GenericPartsSelected));
+
+    public static string ToolOptionPart => Get(nameof(ToolOptionPart));
+
+    public static string ToolOptionGenericPart => Get(nameof(ToolOptionGenericPart));
+
     public static string PartsSearch => Get(nameof(PartsSearch));
 
     public static string PartsCompatibleOnly => Get(nameof(PartsCompatibleOnly));

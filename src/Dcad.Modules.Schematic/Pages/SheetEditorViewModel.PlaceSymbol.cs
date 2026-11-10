@@ -143,6 +143,7 @@ public sealed partial class SheetEditorViewModel
         }
 
         var placement = session.Placement;
+        var partChoices = PartChoicesOf(session);
         return new PlaceSymbolOptionsViewModel(
             SymbolDefaults,
             placement.TakesValue,
@@ -152,6 +153,8 @@ public sealed partial class SheetEditorViewModel
             choices,
             selected,
             hasKit: placement.Roles.Count > 1,
+            partChoices,
+            partChoices.FirstOrDefault(c => c.Part == session.ChosenPart) ?? partChoices[0],
             text => SetSymbolValue(session, text),
             choice =>
             {
@@ -161,7 +164,50 @@ public sealed partial class SheetEditorViewModel
                 session.Remaining.Clear();
                 ArmSymbolTool(session);
             },
+            choice => ChooseSymbolPart(session, choice),
             ClaimPlacementKeys);
+    }
+
+    /// <summary>The Part combo (SF-07): the generic part, then each part of the project or the library that draws the symbol, by MPN.</summary>
+    private List<PartChoice> PartChoicesOf(SymbolSession session)
+    {
+        var document = _store.Current;
+        var catalog = _store.Context.Parts;
+        var generic = SymbolPlacement.TryCreate(document, catalog, session.Symbol, null, out var bare, out _) ? bare.Template : session.Placement.Template;
+        var choices = new List<PartChoice> { new(null, SchematicStrings.ToolOptionGenericPart.Replace("{0}", generic.Description, StringComparison.Ordinal)) };
+        choices.AddRange(document.LocalParts.Values.Concat(catalog.Parts)
+            .DistinctBy(p => p.Id)
+            .Where(p => p.Id != generic.Id && p.DerivedFrom is null && !PartTemplates.IsGeneric(p with { Template = null }) && p.SymbolMaps.Any(m => m.Symbol == session.Symbol))
+            .OrderBy(p => p.Mpn, StringComparer.OrdinalIgnoreCase)
+            .Select(p => new PartChoice(p.Id, $"{p.Mpn} · {p.Manufacturer}")));
+        return choices;
+    }
+
+    /// <summary>A real part (or the generic one again) is put in hand in place of the template; the Tool tab is rebuilt for it.</summary>
+    private void ChooseSymbolPart(SymbolSession session, PartChoice choice)
+    {
+        var document = _store.Current;
+        var catalog = _store.Context.Parts;
+        SymbolPlacement? placement;
+        if (choice.Part is { } id && PartResolver.TryResolve(document, catalog, id, out var part))
+        {
+            placement = SymbolPlacement.ForPart(document, catalog, session.Symbol, part);
+            session.ChosenPart = placement is null ? null : id;
+        }
+        else
+        {
+            placement = SymbolPlacement.TryCreate(document, catalog, session.Symbol, session.ValueText, out var generic, out _) ? generic : null;
+            session.ChosenPart = null;
+        }
+
+        if (placement is null)
+        {
+            return;
+        }
+
+        session.Placement = placement;
+        session.EndDevice();
+        ArmSymbolTool(session);
     }
 
     /// <summary>The Device combo (SF-06): a new device, then each device that lacks a role this symbol draws.</summary>
@@ -284,6 +330,9 @@ public sealed partial class SheetEditorViewModel
         public required SymbolRef Symbol { get; init; }
 
         public required SymbolPlacement Placement { get; set; }
+
+        /// <summary>A real part chosen in the Tool tab's Part combo; null = the generic part of the symbol (SF-07).</summary>
+        public PartId? ChosenPart { get; set; }
 
         /// <summary>The value as typed and applied; empty = none.</summary>
         public string ValueText { get; set; } = string.Empty;

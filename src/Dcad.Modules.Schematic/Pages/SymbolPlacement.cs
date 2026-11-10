@@ -87,12 +87,28 @@ public sealed class SymbolPlacement
             return false;
         }
 
+        placement = new SymbolPlacement(symbol, librarySymbol, template, part, value, RolesOf(part, symbol));
+        return true;
+    }
+
+    /// <summary>A real part in place of the template (SF-07): what the Tool tab's Part combo chooses. Null when the symbol is unknown.</summary>
+    public static SymbolPlacement? ForPart(ProjectDocument document, IPartCatalog catalog, SymbolRef symbol, Part part)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(part);
+        return SymbolResolver.TryResolveLibrary(document, catalog, symbol, out var librarySymbol)
+            ? new SymbolPlacement(symbol, librarySymbol, part, part, string.Empty, RolesOf(part, symbol))
+            : null;
+    }
+
+    private static List<string> RolesOf(Part part, SymbolRef symbol)
+    {
         var maps = part.SymbolMaps;
         var own = maps.FirstOrDefault(m => m.Symbol == symbol)?.Role ?? (maps.Count > 0 ? maps[0].Role : "symbol");
         var roles = new List<string> { own };
         roles.AddRange(maps.Select(m => m.Role).Where(r => r != own));
-        placement = new SymbolPlacement(symbol, librarySymbol, template, part, value, roles);
-        return true;
+        return roles;
     }
 
     /// <summary>The commands a click needs before it adds the device: the part, when the project and the library lack it.</summary>

@@ -37,6 +37,8 @@
   <data name="SR_INS_02" xml:space="preserve"><value>New device</value></data>
   <data name="SR_INS_03" xml:space="preserve"><value>Place again</value></data>
   <data name="SR_INS_04" xml:space="preserve"><value>From library</value></data>
+  <data name="SR_INS_17" xml:space="preserve"><value>Symbols</value></data>
+  <data name="SR_INS_18" xml:space="preserve"><value>Quick insert</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Connectivity</value></data>
   <data name="SR_INS_05" xml:space="preserve"><value>Wire</value></data>
   <data name="SR_INS_06" xml:space="preserve"><value>Splice</value></data>
@@ -118,6 +120,7 @@
   <data name="RibbonGroup_devices_library" xml:space="preserve"><value>Library</value></data>
   <data name="SR_DEV_16" xml:space="preserve"><value>Update from library</value></data>
   <data name="SR_DEV_17" xml:space="preserve"><value>Promote to library</value></data>
+  <data name="SR_DEV_18" xml:space="preserve"><value>Renumber tags</value></data>
   <data name="RibbonTab_check" xml:space="preserve"><value>Check</value></data>
   <data name="RibbonGroup_check_drc" xml:space="preserve"><value>DRC</value></data>
   <data name="SR_CHECK_01" xml:space="preserve"><value>Run DRC</value></data>
@@ -132,6 +135,32 @@
   <data name="SR_CHECK_08" xml:space="preserve"><value>Wire list</value></data>
   <data name="SR_CHECK_09" xml:space="preserve"><value>BOM</value></data>
   <data name="SR_CHECK_10" xml:space="preserve"><value>Export Excel</value></data>
+  <data name="SR_CHECK_11" xml:space="preserve"><value>Generic parts</value></data>
+  <data name="RibbonTab_library" xml:space="preserve"><value>Library</value></data>
+  <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Library</value></data>
+  <data name="SR_LIB_01" xml:space="preserve"><value>Library Manager</value></data>
+  <data name="SR_LIB_05" xml:space="preserve"><value>Sources</value></data>
+  <data name="SR_LIB_06" xml:space="preserve"><value>Reload</value></data>
+  <data name="RibbonGroup_library_libnew" xml:space="preserve"><value>Create</value></data>
+  <data name="SR_LIB_02" xml:space="preserve"><value>New part</value></data>
+  <data name="SR_LIB_03" xml:space="preserve"><value>New symbol</value></data>
+  <data name="SR_LIB_04" xml:space="preserve"><value>Connector wizard</value></data>
+  <data name="SR_LIB_07" xml:space="preserve"><value>Edit part</value></data>
+  <data name="RibbonGroup_library_libproj" xml:space="preserve"><value>Project library</value></data>
+  <data name="SR_LIB_09" xml:space="preserve"><value>Update from library</value></data>
+  <data name="SR_LIB_10" xml:space="preserve"><value>Promote to library</value></data>
+  <data name="SR_LIB_08" xml:space="preserve"><value>Purge unused</value></data>
+  <data name="RibbonGroup_library_libx" xml:space="preserve"><value>Exchange</value></data>
+  <data name="SR_LIB_11" xml:space="preserve"><value>Export package</value></data>
+  <data name="SR_LIB_12" xml:space="preserve"><value>Import package</value></data>
+  <data name="RibbonTab_output" xml:space="preserve"><value>Output</value></data>
+  <data name="RibbonGroup_output_outdoc" xml:space="preserve"><value>Document</value></data>
+  <data name="SR_OUT_01" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="SR_OUT_02" xml:space="preserve"><value>Print</value></data>
+  <data name="RibbonGroup_output_outtab" xml:space="preserve"><value>Tables</value></data>
+  <data name="SR_OUT_03" xml:space="preserve"><value>Export tables</value></data>
+  <data name="SR_OUT_04" xml:space="preserve"><value>BOM</value></data>
+  <data name="SR_OUT_05" xml:space="preserve"><value>Renumber wires</value></data>
   <data name="RibbonTab_view" xml:space="preserve"><value>View</value></data>
   <data name="RibbonGroup_view_zoom" xml:space="preserve"><value>Zoom</value></data>
   <data name="SR_VIEW_01" xml:space="preserve"><value>Fit page</value></data>

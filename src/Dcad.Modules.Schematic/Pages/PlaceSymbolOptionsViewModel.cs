@@ -15,6 +15,12 @@ public sealed record DeviceChoice(DeviceId? Device, string Role, string Label)
     public override string ToString() => Label;
 }
 
+/// <summary>The Part combo of the Tool tab: the generic part of the symbol (null), or a real part that draws it (SF-07).</summary>
+public sealed record PartChoice(PartId? Part, string Label)
+{
+    public override string ToString() => Label;
+}
+
 /// <summary>SC-TOOL-04: what the Tool tab adds while a library symbol is in hand - the value, the device, the kit.</summary>
 public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
 {
@@ -36,6 +42,11 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
     [ObservableProperty]
     private bool _placeRemaining;
 
+    [ObservableProperty]
+    private PartChoice _selectedPart;
+
+    private readonly Action<PartChoice> _choosePart;
+
     public PlaceSymbolOptionsViewModel(
         SymbolDefaults defaults,
         bool takesValue,
@@ -45,10 +56,16 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
         IReadOnlyList<DeviceChoice> choices,
         DeviceChoice selected,
         bool hasKit,
+        IReadOnlyList<PartChoice> partChoices,
+        PartChoice selectedPart,
         Func<string, string?> setValue,
         Action<DeviceChoice> choose,
+        Action<PartChoice> choosePart,
         Action returnKeys)
     {
+        PartChoices = partChoices;
+        _selectedPart = selectedPart;
+        _choosePart = choosePart;
         _defaults = defaults;
         TakesValue = takesValue;
         Unit = unit ?? string.Empty;
@@ -75,6 +92,12 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
     public IReadOnlyList<string> Presets { get; }
 
     public IReadOnlyList<DeviceChoice> DeviceChoices { get; }
+
+    /// <summary>The generic part, then every part that draws the symbol (SF-07).</summary>
+    public IReadOnlyList<PartChoice> PartChoices { get; }
+
+    /// <summary>A new device can take a real part instead of the generic one; an existing device keeps its own.</summary>
+    public bool HasPartChoices => PartChoices.Count > 1 && SelectedDevice.IsNew;
 
     /// <summary>There is an existing device to choose; otherwise the Tool tab only names the new one.</summary>
     public bool HasDeviceChoices => DeviceChoices.Count > 1;
@@ -118,8 +141,11 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
     partial void OnSelectedDeviceChanged(DeviceChoice value)
     {
         OnPropertyChanged(nameof(HasValue));
+        OnPropertyChanged(nameof(HasPartChoices));
         _choose(value);
     }
+
+    partial void OnSelectedPartChanged(PartChoice value) => _choosePart(value);
 
     partial void OnPlaceRemainingChanged(bool value) => _defaults.PlaceRemaining = value;
 }

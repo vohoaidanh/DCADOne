@@ -66,6 +66,8 @@ internal static class SchematicRibbonLayout
                 new("SR-INS-02", null, "add_box", RibbonItemKind.Large, "SR_INS_02") { Shortcut = "ND", AvailableIn = "U2.5" },
                 new("SR-INS-03", null, "replay", RibbonItemKind.Small, "SR_INS_03") { AvailableIn = "U3.2" },
                 new("SR-INS-04", null, "local_library", RibbonItemKind.Small, "SR_INS_04") { Shortcut = "P", AvailableIn = "U3.2" },
+                new("SR-INS-17", null, "dashboard", RibbonItemKind.Small, "SR_INS_17") { Shortcut = "Y", AvailableIn = "S2" },
+                new("SR-INS-18", null, "search", RibbonItemKind.Small, "SR_INS_18") { Shortcut = "I", AvailableIn = "S7" },
             ]),
             new("insert.conn", "RibbonGroup_insert_conn", 20,
             [
@@ -124,8 +126,8 @@ internal static class SchematicRibbonLayout
             ]),
             new("wiring.numbering", "RibbonGroup_wiring_numbering", 60,
             [
-                new("SR-WIRE-17", null, "format_list_numbered", RibbonItemKind.Large, "SR_WIRE_17") { Shortcut = "RN", AvailableIn = "M6" },
-                new("SR-WIRE-18", null, "lock", RibbonItemKind.Small, "SR_WIRE_18") { AvailableIn = "M6" },
+                new("SR-WIRE-17", null, "format_list_numbered", RibbonItemKind.Large, "SR_WIRE_17") { Shortcut = "RN", AvailableIn = "S8" },
+                new("SR-WIRE-18", null, "lock", RibbonItemKind.Small, "SR_WIRE_18") { AvailableIn = "S8" },
             ]),
             ]),
         new("page", "RibbonTab_page", 40, SchematicModule.WorkspaceId,
@@ -187,8 +189,9 @@ internal static class SchematicRibbonLayout
             ]),
             new("devices.library", "RibbonGroup_devices_library", 50,
             [
-                new("SR-DEV-16", null, "sync", RibbonItemKind.Small, "SR_DEV_16") { AvailableIn = "M9" },
-                new("SR-DEV-17", null, "upload", RibbonItemKind.Small, "SR_DEV_17") { AvailableIn = "M9" },
+                new("SR-DEV-16", null, "sync", RibbonItemKind.Small, "SR_DEV_16") { AvailableIn = "S6" },
+                new("SR-DEV-17", null, "upload", RibbonItemKind.Small, "SR_DEV_17") { AvailableIn = "S6" },
+                new("SR-DEV-18", null, "format_list_numbered", RibbonItemKind.Small, "SR_DEV_18") { Shortcut = "RETAG", AvailableIn = "S7" },
             ]),
             ]),
         new("check", "RibbonTab_check", 60, SchematicModule.WorkspaceId,
@@ -207,13 +210,55 @@ internal static class SchematicRibbonLayout
             ]),
             new("check.reports", "RibbonGroup_check_reports", 30,
             [
-                new("SR-CHECK-07", null, "list", RibbonItemKind.Small, "SR_CHECK_07") { AvailableIn = "M6" },
-                new("SR-CHECK-08", null, "list", RibbonItemKind.Small, "SR_CHECK_08") { AvailableIn = "M6" },
-                new("SR-CHECK-09", null, "inventory_2", RibbonItemKind.Small, "SR_CHECK_09") { AvailableIn = "M6" },
-                new("SR-CHECK-10", null, "grid_on", RibbonItemKind.Small, "SR_CHECK_10") { AvailableIn = "M6" },
+                new("SR-CHECK-07", null, "list", RibbonItemKind.Small, "SR_CHECK_07") { AvailableIn = "S8" },
+                new("SR-CHECK-08", null, "list", RibbonItemKind.Small, "SR_CHECK_08") { AvailableIn = "S8" },
+                new("SR-CHECK-09", null, "inventory_2", RibbonItemKind.Small, "SR_CHECK_09") { AvailableIn = "S8" },
+                new("SR-CHECK-10", null, "grid_on", RibbonItemKind.Small, "SR_CHECK_10") { AvailableIn = "S8" },
+                new("SR-CHECK-11", null, "radio_button_unchecked", RibbonItemKind.Small, "SR_CHECK_11") { AvailableIn = "S2b" },
             ]),
             ]),
-        new("view", "RibbonTab_view", 70, SchematicModule.WorkspaceId,
+        new("library", "RibbonTab_library", 70, SchematicModule.WorkspaceId,
+            [
+            new("library.libmain", "RibbonGroup_library_libmain", 10,
+            [
+                new("SR-LIB-01", null, "local_library", RibbonItemKind.Large, "SR_LIB_01") { Shortcut = "Ctrl+Shift+L", AvailableIn = "S3" },
+                new("SR-LIB-05", null, "folder_open", RibbonItemKind.Small, "SR_LIB_05") { AvailableIn = "S3" },
+                new("SR-LIB-06", null, "sync", RibbonItemKind.Small, "SR_LIB_06") { AvailableIn = "S3" },
+            ]),
+            new("library.libnew", "RibbonGroup_library_libnew", 20,
+            [
+                new("SR-LIB-02", null, "add_box", RibbonItemKind.Large, "SR_LIB_02") { Shortcut = "NEWPART", AvailableIn = "S4" },
+                new("SR-LIB-03", null, "edit", RibbonItemKind.Large, "SR_LIB_03") { Shortcut = "NEWSYMBOL", AvailableIn = "S5" },
+                new("SR-LIB-04", null, "grid_4x4", RibbonItemKind.Small, "SR_LIB_04") { AvailableIn = "S4" },
+                new("SR-LIB-07", null, "edit_note", RibbonItemKind.Small, "SR_LIB_07") { AvailableIn = "S4" },
+            ]),
+            new("library.libproj", "RibbonGroup_library_libproj", 30,
+            [
+                new("SR-LIB-09", null, "sync_alt", RibbonItemKind.Large, "SR_LIB_09") { AvailableIn = "S6" },
+                new("SR-LIB-10", null, "upload", RibbonItemKind.Small, "SR_LIB_10") { AvailableIn = "S6" },
+                new("SR-LIB-08", null, "delete_forever", RibbonItemKind.Small, "SR_LIB_08") { AvailableIn = "S6" },
+            ]),
+            new("library.libx", "RibbonGroup_library_libx", 40,
+            [
+                new("SR-LIB-11", null, "open_in_new", RibbonItemKind.Small, "SR_LIB_11") { AvailableIn = "S6" },
+                new("SR-LIB-12", null, "download", RibbonItemKind.Small, "SR_LIB_12") { AvailableIn = "S6" },
+            ]),
+            ]),
+        new("output", "RibbonTab_output", 80, SchematicModule.WorkspaceId,
+            [
+            new("output.outdoc", "RibbonGroup_output_outdoc", 10,
+            [
+                new("SR-OUT-01", null, "article", RibbonItemKind.Large, "SR_OUT_01") { AvailableIn = "S8" },
+                new("SR-OUT-02", null, "print", RibbonItemKind.Large, "SR_OUT_02") { Shortcut = "Ctrl+P", AvailableIn = "S8" },
+            ]),
+            new("output.outtab", "RibbonGroup_output_outtab", 20,
+            [
+                new("SR-OUT-03", null, "table_view", RibbonItemKind.Large, "SR_OUT_03") { AvailableIn = "S8" },
+                new("SR-OUT-04", null, "inventory_2", RibbonItemKind.Small, "SR_OUT_04") { AvailableIn = "S8" },
+                new("SR-OUT-05", null, "format_list_numbered", RibbonItemKind.Small, "SR_OUT_05") { Shortcut = "RN", AvailableIn = "S8" },
+            ]),
+            ]),
+        new("view", "RibbonTab_view", 90, SchematicModule.WorkspaceId,
             [
             new("view.zoom", "RibbonGroup_view_zoom", 10,
             [

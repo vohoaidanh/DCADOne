@@ -30,6 +30,16 @@ public static partial class PartTemplates
     /// <summary>True when <paramref name="value"/> is a normalized value: a number with an optional p, n, u, m, k, M or G.</summary>
     public static bool IsValue(string? value) => value is not null && ValueRegex().IsMatch(value);
 
+    /// <summary>
+    /// True for a part that stands in for a real one (SF-07): a template, a part derived from one, or a symbol's plain part.
+    /// A device with such a part has "no real part assigned" yet.
+    /// </summary>
+    public static bool IsGeneric(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.Template is not null || part.DerivedFrom is not null || part.Provenance is { Source: "symbol" };
+    }
+
     /// <summary>The part symbol-first placing uses for <paramref name="symbol"/>, or null: the project's templates, then the catalog's (SF-03 step 1).</summary>
     public static Part? DefaultFor(SymbolRef symbol, ProjectDocument document, IPartCatalog catalog)
     {

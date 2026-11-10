@@ -229,6 +229,17 @@ public sealed class PartTemplatesTests
     }
 
     [Fact]
+    public void ATemplate_ADerivedPart_AndAPlainPart_AreGeneric_ACatalogPartIsNot()
+    {
+        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("acme.sym/valve"), Pins = [new("1", new Point2(0, 0), Direction.Left)] };
+
+        Assert.True(PartTemplates.IsGeneric(FuseTemplate));
+        Assert.True(PartTemplates.IsGeneric(PartTemplates.Derive(FuseTemplate, "20")));
+        Assert.True(PartTemplates.IsGeneric(PartTemplates.Plain(symbol)));
+        Assert.False(PartTemplates.IsGeneric(FuseTemplate with { Template = null }));
+    }
+
+    [Fact]
     public void Plain_WithoutACategory_IsGeneric() =>
         Assert.Equal(PartCategory.Generic, PartTemplates.Plain(Fuse with { Category = null, Names = ValueDictionary<string, string>.Empty }).Category);
 

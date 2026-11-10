@@ -730,6 +730,29 @@ public sealed class SchematicPages
         DesignFilterRequested?.Invoke(DesignFilter.NotPlaced);
     }
 
+    /// <summary>SR-CHECK-11 (SF-07): selects every device whose part stands in for a real one - a template, a derived part or a symbol's plain part.</summary>
+    public void SelectGenericParts()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var document = store.Current;
+        var generic = document.Devices.Values
+            .Where(d => PartResolver.TryResolve(document, store.Context.Parts, d.PartId, out var part) && PartTemplates.IsGeneric(part))
+            .Select(d => d.Id)
+            .ToImmutableHashSet();
+        if (generic.IsEmpty)
+        {
+            _host.Report(SchematicStrings.GenericPartsNone, MessageSeverity.Info);
+            return;
+        }
+
+        _host.Selection.SelectEntities(new SelectionTarget { Devices = generic });
+        _host.Report(SchematicStrings.GenericPartsSelected.Replace("{0}", generic.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal), MessageSeverity.Info);
+    }
+
     /// <summary>SR-CHECK-06: Finds dangling off-sheet arrows whose other end is not drawn.</summary>
     public void FindDanglingOffSheet()
     {

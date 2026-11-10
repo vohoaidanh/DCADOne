@@ -35,6 +35,25 @@ public enum DesignFilter
     NotPlaced,
     OpenPins,
     ThisPage,
+
+    /// <summary>Devices whose part is a template, a derived part or a symbol's plain part (SF-07).</summary>
+    NoRealPart,
+}
+
+/// <summary>The words of the Design tab's filter list.</summary>
+public static class DesignFilterText
+{
+    public static readonly Avalonia.Data.Converters.IValueConverter Converter =
+        new Avalonia.Data.Converters.FuncValueConverter<DesignFilter, string>(filter => Of(filter));
+
+    public static string Of(DesignFilter filter) => filter switch
+    {
+        DesignFilter.NotPlaced => SchematicStrings.DesignFilterNotPlaced,
+        DesignFilter.OpenPins => SchematicStrings.DesignFilterOpenPins,
+        DesignFilter.ThisPage => SchematicStrings.DesignFilterThisPage,
+        DesignFilter.NoRealPart => SchematicStrings.DesignFilterNoRealPart,
+        _ => SchematicStrings.DesignFilterAll,
+    };
 }
 
 public sealed record DesignSymbolNode(
@@ -69,7 +88,15 @@ public sealed partial class DesignDeviceNode : ObservableObject
     public required ObservableCollection<DesignSymbolNode> Symbols { get; init; }
     public required ObservableCollection<DesignPinNode> Pins { get; init; }
 
-    public string Label => string.IsNullOrEmpty(PartName) ? Tag : $"{Tag} ({PartName})";
+    /// <summary>The device's part stands in for a real one: a template, a derived part or a symbol's plain part (SF-07).</summary>
+    public bool IsGeneric { get; init; }
+
+    public string Label => (IsGeneric ? "◇ " : string.Empty) + (string.IsNullOrEmpty(PartName) ? Tag : $"{Tag} ({PartName})");
+
+    /// <summary>The status detail, and for a generic device that no real part is assigned.</summary>
+    public string? Tip => IsGeneric
+        ? string.IsNullOrEmpty(StatusDetail) ? SchematicStrings.DeviceNoRealPart : $"{StatusDetail} · {SchematicStrings.DeviceNoRealPart}"
+        : StatusDetail;
 
     [ObservableProperty]
     private bool _isExpanded;
@@ -131,7 +158,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         [DesignGrouping.Category, DesignGrouping.Location, DesignGrouping.None];
 
     public IReadOnlyList<DesignFilter> FilterOptions { get; } =
-        [DesignFilter.All, DesignFilter.NotPlaced, DesignFilter.OpenPins, DesignFilter.ThisPage];
+        [DesignFilter.All, DesignFilter.NotPlaced, DesignFilter.OpenPins, DesignFilter.ThisPage, DesignFilter.NoRealPart];
 
     public DesignTabViewModel(IUiHost host)
     {
@@ -290,6 +317,10 @@ public sealed partial class DesignTabViewModel : ObservableObject
             var placedOnPage = sheet.Symbols.Values.Select(s => s.DeviceId).ToHashSet();
             query = query.Where(d => placedOnPage.Contains(d.Id));
         }
+        else if (Filter == DesignFilter.NoRealPart)
+        {
+            query = query.Where(d => PartResolver.TryResolve(doc, catalog, d.PartId, out var generic) && PartTemplates.IsGeneric(generic));
+        }
 
         var filteredDevices = query.OrderBy(d => d.Tag, StringComparer.Ordinal).ToList();
 
@@ -340,6 +371,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
                 PartName = partName,
                 StatusGlyph = status.Glyph,
                 StatusDetail = status.Detail,
+                IsGeneric = part is not null && PartTemplates.IsGeneric(part),
                 Symbols = new ObservableCollection<DesignSymbolNode>(symbols),
                 Pins = new ObservableCollection<DesignPinNode>(pins),
             };

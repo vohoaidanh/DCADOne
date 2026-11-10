@@ -80,7 +80,7 @@ public sealed class RibbonTests
     {
         var ribbon = NewViewModel().Ribbon;
 
-        Assert.Equal(["home", "insert", "wiring", "page", "devices", "check", "view", "help"], ribbon.Tabs.Select(t => t.Id));
+        Assert.Equal(["home", "insert", "wiring", "page", "devices", "check", "library", "output", "view", "help"], ribbon.Tabs.Select(t => t.Id));
         var view = ribbon.Tabs.Single(t => t.Id == "view");
         Assert.Contains(view.Groups[^1].Items, i => i.Id.StartsWith("SH-VIEW-", StringComparison.Ordinal));
         Assert.DoesNotContain(view.Groups[0].Items, i => i.Id.StartsWith("SH-VIEW-", StringComparison.Ordinal));
@@ -103,11 +103,11 @@ public sealed class RibbonTests
     [AvaloniaFact]
     public void Ribbon_BoundItems_AreOnlyItemsOfTheStepsBuiltSoFar()
     {
-        // Up to U3.11 is being built: no item of a later step may be bound before that step delivers it.
+        // Up to U3.11 and S2b is being built: no item of a later step may be bound before that step delivers it.
         var ribbon = NewViewModel().Ribbon;
         var bound = ribbon.Tabs.Concat(ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items).Where(i => i.IsAvailable);
 
-        Assert.All(bound, i => Assert.True(i.Spec.AvailableIn!.StartsWith("U2.", StringComparison.Ordinal) || i.Spec.AvailableIn is "U3.1" or "U3.2" or "U3.3" or "U3.4" or "U3.5" or "U3.6" or "U3.7" or "U3.8" or "U3.9" or "U3.10" or "U3.11", i.Spec.Id));
+        Assert.All(bound, i => Assert.True(i.Spec.AvailableIn!.StartsWith("U2.", StringComparison.Ordinal) || i.Spec.AvailableIn is "U3.1" or "U3.2" or "U3.3" or "U3.4" or "U3.5" or "U3.6" or "U3.7" or "U3.8" or "U3.9" or "U3.10" or "U3.11" or "S2" or "S2b", i.Spec.Id));
     }
 
     [AvaloniaFact]

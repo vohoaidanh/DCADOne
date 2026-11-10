@@ -16,7 +16,13 @@
       <!-- Search & Filters -->
       <TextBox Grid.Row="0" Text="{Binding SearchText}" PlaceholderText="Search tag, part, description..." />
       <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="4">
-        <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding Filter}" />
+        <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding Filter}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="nav:DesignFilter">
+              <TextBlock Text="{Binding Converter={x:Static nav:DesignFilterText.Converter}}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding GroupingOptions}" SelectedItem="{Binding Grouping}" />
       </Grid>
 
@@ -44,7 +50,7 @@
                           </ContextMenu>
                         </Expander.ContextMenu>
                         <Expander.Header>
-                          <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding StatusDetail}">
+                          <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Tip}">
                             <TextBlock Text="{Binding StatusGlyph}" FontWeight="Bold" Width="14" />
                             <TextBlock Text="{Binding Label}" />
                           </StackPanel>

@@ -351,6 +351,7 @@ public static class PageCommands
             WithProject("OPENPINS", pages => pages.FilterOpenPins()) with { Aliases = ["CHECKOPENPINS"] },
             WithProject("DRCRULES", pages => pages.ShowRules()) with { Aliases = ["RULES"] },
             WithProject("UNPLACED", pages => pages.FilterUnplaced()) with { Aliases = ["CHECKUNPLACED"] },
+            WithProject("GENERICPARTS", pages => pages.SelectGenericParts()) with { Aliases = ["NOREALPART"] },
             WithProject("DANGLINGOFFSHEET", pages => pages.FindDanglingOffSheet()) with { Aliases = ["DANGLING"] },
             WithProject("DUPLICATEDEVICE", pages => pages.DuplicateDevice()) with { Aliases = ["DUPDEVICE"] },
             WithProject("GOTORELATED", pages => pages.GoToRelated()) with { Aliases = ["RELATED"] },

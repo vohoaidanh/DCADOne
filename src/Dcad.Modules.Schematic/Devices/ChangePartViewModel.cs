@@ -50,6 +50,10 @@ public sealed partial class ChangePartViewModel : ObservableObject
     [ObservableProperty]
     private Part? _selectedPart;
 
+    /// <summary>Only parts of the same category with at least as many pins (SF-07); on when the dialog opens.</summary>
+    [ObservableProperty]
+    private bool _compatibleOnly = true;
+
     [ObservableProperty]
     private string _droppedWires = string.Empty;
 
@@ -94,6 +98,12 @@ public sealed partial class ChangePartViewModel : ObservableObject
     public static string NoPin => SchematicStrings.ChangePartPinGoes;
 
     partial void OnSearchChanged(string value) => Filter();
+
+    partial void OnCompatibleOnlyChanged(bool value) => Filter();
+
+    /// <summary>The same category and at least as many pins as the device's part has now.</summary>
+    private bool IsCompatible(Part part) =>
+        part.Category == _oldPart.Category && PartPins.Enumerate(part, 0).Count() >= PartPins.Enumerate(_oldPart, _device.DynamicPinCount).Count();
 
     partial void OnSelectedPartChanged(Part? value)
     {
@@ -179,7 +189,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
     private void Filter()
     {
         var terms = Search.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var matching = _all.Where(p => terms.All(t => PartItem.Matches(p, t))).ToList();
+        var matching = _all.Where(p => (!CompatibleOnly || IsCompatible(p)) && terms.All(t => PartItem.Matches(p, t))).ToList();
         var ids = matching.Select(p => p.Id).ToHashSet();
         for (var i = Parts.Count - 1; i >= 0; i--)
         {

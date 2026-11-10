@@ -20,6 +20,12 @@ public static class SymbolTexts
     public const string SecondLineDescription = "description";
     public const string SecondLinePart = "part";
 
+    /// <summary>The value of a part made from a template: "20 A" (SF-04).</summary>
+    public const string SecondLineValue = "value";
+
+    /// <summary>Stored when the user turned off the line a device with a value would show by default.</summary>
+    public const string SecondLineNone = "none";
+
     /// <summary>The offset stored under <paramref name="key"/>; none when absent or unreadable, because Ext is any JSON a file may hold.</summary>
     public static Point2 OffsetOf(SymbolInstance symbol, string key)
     {
@@ -55,7 +61,18 @@ public static class SymbolTexts
         {
             SecondLineDescription => SecondLineDescription,
             SecondLinePart => SecondLinePart,
+            SecondLineValue => SecondLineValue,
             _ => null,
         } : null;
+    }
+
+    /// <summary>
+    /// The second line the symbol shows: the chosen one, nothing after an explicit <see cref="SecondLineNone"/>, and the value
+    /// when it chose nothing and its device's part has one (<paramref name="deviceHasValue"/>), as SF-04 asks.
+    /// </summary>
+    public static string? EffectiveSecondLine(SymbolInstance symbol, bool deviceHasValue)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return symbol.Ext.ContainsKey(SecondLineKey) ? SecondLineOf(symbol) : deviceHasValue ? SecondLineValue : null;
     }
 }

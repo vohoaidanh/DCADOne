@@ -10,6 +10,7 @@ public static class SymbolAnchorNames
     public const string Tag = "label.tag";
     public const string Description = "label.description";
     public const string Part = "label.part";
+    public const string Value = "label.value";
     public const string CrossReference = "xref";
     public const string Contacts = "contacts";
 }

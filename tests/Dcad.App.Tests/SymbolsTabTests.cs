@@ -342,6 +342,126 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
+    public void ThePartCombo_OffersTheGenericPart_ThenEveryPartThatMapsTheSymbol_AndPlacesTheChosenOne()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/battery"), "12");
+        var options = editor.PlacementOptions!.Symbol!;
+
+        Assert.True(options.HasPartChoices);
+        Assert.StartsWith("(generic)", options.PartChoices[0].Label, StringComparison.Ordinal);
+        var real = Assert.Single(options.PartChoices, c => c.Part?.Value == "generic/battery-12v-60ah");
+        Assert.Equal("battery-12v-60ah · Generic", real.Label);
+
+        options.SelectedPart = real;
+        options = editor.PlacementOptions!.Symbol!;
+        Assert.False(options.HasValue);
+        Click(editor, 50, 50);
+
+        Assert.Equal(PartId.Parse("generic/battery-12v-60ah"), Assert.Single(store.Current.Devices.Values).PartId);
+    }
+
+    [AvaloniaFact]
+    public void ThePartCombo_CanReturnToTheGenericPart()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/battery"), "12");
+        var options = editor.PlacementOptions!.Symbol!;
+        options.SelectedPart = options.PartChoices.Single(c => c.Part is not null);
+        options = editor.PlacementOptions!.Symbol!;
+
+        options.SelectedPart = options.PartChoices[0];
+        Click(editor, 50, 50);
+
+        Assert.Equal(PartId.Parse("generic/battery_12"), Assert.Single(store.Current.Devices.Values).PartId);
+    }
+
+    [AvaloniaFact]
+    public void AGenericDevice_IsMarked_AndSelectedByGENERICPARTS()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
+        Click(editor, 50, 50);
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/battery"), "12");
+        var options = editor.PlacementOptions!.Symbol!;
+        options.SelectedPart = options.PartChoices.Single(c => c.Part is not null);
+        Click(editor, 100, 50);
+        editor.Cancel();
+
+        SchematicPages.For(vm.Host).SelectGenericParts();
+
+        var generic = Assert.Single(vm.Host.Selection.Devices);
+        Assert.Equal("F1", store.Current.Devices[generic].Tag);
+    }
+
+    [AvaloniaFact]
+    public void TheDesignTab_FiltersToDevicesWithNoRealPart_AndMarksThem()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
+        Click(editor, 50, 50);
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/battery"), "12");
+        var options = editor.PlacementOptions!.Symbol!;
+        options.SelectedPart = options.PartChoices.Single(c => c.Part is not null);
+        Click(editor, 100, 50);
+        var design = new DesignTabViewModel(vm.Host);
+
+        design.Filter = DesignFilter.NoRealPart;
+
+        var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
+        Assert.True(node.IsGeneric);
+        Assert.StartsWith("◇ F1", node.Label, StringComparison.Ordinal);
+        Assert.Contains(Dcad.Modules.Schematic.SchematicStrings.DeviceNoRealPart, node.Tip, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void TheChangePartDialog_OpensFilteredToCompatibleParts()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
+        Click(editor, 50, 50);
+        var device = Assert.Single(store.Current.Devices.Values);
+        var offered = store.Current.LocalParts.Values.Concat(store.Context.Parts.Parts).DistinctBy(p => p.Id);
+
+        var dialog = new Dcad.Modules.Schematic.Devices.ChangePartViewModel(store, device.Id, offered);
+
+        Assert.True(dialog.CompatibleOnly);
+        Assert.NotEmpty(dialog.Parts);
+        Assert.All(dialog.Parts, p => Assert.Equal(PartCategory.Fuse, p.Category));
+        dialog.CompatibleOnly = false;
+        Assert.Contains(dialog.Parts, p => p.Category != PartCategory.Fuse);
+    }
+
+    [AvaloniaFact]
+    public void TheSecondLine_OfAValuedDevice_OffersTheValue_AndNoneIsRemembered()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
+        Click(editor, 50, 50);
+        var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
+        vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(symbols: [symbol.Id]), origin: null);
+
+        var field = vm.Properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Localization.Strings.PropertiesSymbolSecondLine);
+        Assert.Equal(Localization.Strings.PropertiesSecondLineValue, field.Value);
+        Assert.Contains(Localization.Strings.PropertiesSecondLineValue, field.Options!);
+
+        field.Value = Localization.Strings.PropertiesSecondLineNone;
+
+        Assert.Equal("\"none\"", store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Ext[SymbolTexts.SecondLineKey]);
+    }
+
+    [AvaloniaFact]
     public void DragAndDrop_Symbol_PlacesOnSheet()
     {
         var vm = NewViewModel();

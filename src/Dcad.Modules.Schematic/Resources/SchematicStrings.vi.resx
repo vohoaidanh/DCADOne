@@ -172,4 +172,11 @@
   <data name="ToolOptionValue" xml:space="preserve"><value>Giá trị</value></data>
   <data name="ToolOptionRemaining" xml:space="preserve"><value>Đặt tiếp các ký hiệu còn lại</value></data>
   <data name="ValueInvalid" xml:space="preserve"><value>'{0}' không phải giá trị. Dùng số, có thể kèm p, n, u, m, k, M hoặc G (4.7k).</value></data>
+  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>Chưa gán linh kiện</value></data>
+  <data name="DeviceNoRealPart" xml:space="preserve"><value>Chưa gán linh kiện thật</value></data>
+  <data name="ContextAssignPart" xml:space="preserve"><value>Gán linh kiện</value></data>
+  <data name="GenericPartsNone" xml:space="preserve"><value>GENERICPARTS: mọi thiết bị đều có linh kiện thật.</value></data>
+  <data name="GenericPartsSelected" xml:space="preserve"><value>GENERICPARTS: {0} thiết bị chưa có linh kiện thật; đã chọn chúng.</value></data>
+  <data name="ToolOptionPart" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="ToolOptionGenericPart" xml:space="preserve"><value>(chung) {0}</value></data>
 </root>

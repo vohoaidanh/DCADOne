@@ -37,6 +37,8 @@
   <data name="SR_INS_02" xml:space="preserve"><value>Thiết bị mới</value></data>
   <data name="SR_INS_03" xml:space="preserve"><value>Đặt lại</value></data>
   <data name="SR_INS_04" xml:space="preserve"><value>Từ thư viện</value></data>
+  <data name="SR_INS_17" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="SR_INS_18" xml:space="preserve"><value>Chèn nhanh</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Kết nối</value></data>
   <data name="SR_INS_05" xml:space="preserve"><value>Dây</value></data>
   <data name="SR_INS_06" xml:space="preserve"><value>Mối nối</value></data>
@@ -118,6 +120,7 @@
   <data name="RibbonGroup_devices_library" xml:space="preserve"><value>Thư viện</value></data>
   <data name="SR_DEV_16" xml:space="preserve"><value>Cập nhật từ thư viện</value></data>
   <data name="SR_DEV_17" xml:space="preserve"><value>Đưa lên thư viện</value></data>
+  <data name="SR_DEV_18" xml:space="preserve"><value>Đánh lại mã hiệu</value></data>
   <data name="RibbonTab_check" xml:space="preserve"><value>Kiểm tra</value></data>
   <data name="RibbonGroup_check_drc" xml:space="preserve"><value>DRC</value></data>
   <data name="SR_CHECK_01" xml:space="preserve"><value>Chạy DRC</value></data>
@@ -132,6 +135,32 @@
   <data name="SR_CHECK_08" xml:space="preserve"><value>Danh sách dây</value></data>
   <data name="SR_CHECK_09" xml:space="preserve"><value>Bảng vật tư</value></data>
   <data name="SR_CHECK_10" xml:space="preserve"><value>Xuất Excel</value></data>
+  <data name="SR_CHECK_11" xml:space="preserve"><value>Chưa gán linh kiện</value></data>
+  <data name="RibbonTab_library" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="SR_LIB_01" xml:space="preserve"><value>Quản lý thư viện</value></data>
+  <data name="SR_LIB_05" xml:space="preserve"><value>Nguồn thư viện</value></data>
+  <data name="SR_LIB_06" xml:space="preserve"><value>Nạp lại</value></data>
+  <data name="RibbonGroup_library_libnew" xml:space="preserve"><value>Tạo mới</value></data>
+  <data name="SR_LIB_02" xml:space="preserve"><value>Linh kiện mới</value></data>
+  <data name="SR_LIB_03" xml:space="preserve"><value>Ký hiệu mới</value></data>
+  <data name="SR_LIB_04" xml:space="preserve"><value>Tạo giắc nhanh</value></data>
+  <data name="SR_LIB_07" xml:space="preserve"><value>Sửa linh kiện</value></data>
+  <data name="RibbonGroup_library_libproj" xml:space="preserve"><value>Thư viện dự án</value></data>
+  <data name="SR_LIB_09" xml:space="preserve"><value>Cập nhật từ thư viện</value></data>
+  <data name="SR_LIB_10" xml:space="preserve"><value>Đưa lên thư viện</value></data>
+  <data name="SR_LIB_08" xml:space="preserve"><value>Dọn mục không dùng</value></data>
+  <data name="RibbonGroup_library_libx" xml:space="preserve"><value>Trao đổi</value></data>
+  <data name="SR_LIB_11" xml:space="preserve"><value>Xuất gói</value></data>
+  <data name="SR_LIB_12" xml:space="preserve"><value>Nhập gói</value></data>
+  <data name="RibbonTab_output" xml:space="preserve"><value>Xuất bản</value></data>
+  <data name="RibbonGroup_output_outdoc" xml:space="preserve"><value>Tài liệu</value></data>
+  <data name="SR_OUT_01" xml:space="preserve"><value>Xuất PDF</value></data>
+  <data name="SR_OUT_02" xml:space="preserve"><value>In</value></data>
+  <data name="RibbonGroup_output_outtab" xml:space="preserve"><value>Bảng</value></data>
+  <data name="SR_OUT_03" xml:space="preserve"><value>Xuất bảng</value></data>
+  <data name="SR_OUT_04" xml:space="preserve"><value>Bảng vật tư</value></data>
+  <data name="SR_OUT_05" xml:space="preserve"><value>Đánh lại số dây</value></data>
   <data name="RibbonTab_view" xml:space="preserve"><value>Xem</value></data>
   <data name="RibbonGroup_view_zoom" xml:space="preserve"><value>Thu phóng</value></data>
   <data name="SR_VIEW_01" xml:space="preserve"><value>Vừa trang</value></data>

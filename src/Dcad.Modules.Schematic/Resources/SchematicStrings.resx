@@ -172,4 +172,11 @@
   <data name="ToolOptionValue" xml:space="preserve"><value>Value</value></data>
   <data name="ToolOptionRemaining" xml:space="preserve"><value>Then place remaining symbols</value></data>
   <data name="ValueInvalid" xml:space="preserve"><value>'{0}' is not a value. Use a number, optionally with p, n, u, m, k, M or G (4.7k).</value></data>
+  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>No real part</value></data>
+  <data name="DeviceNoRealPart" xml:space="preserve"><value>No real part assigned</value></data>
+  <data name="ContextAssignPart" xml:space="preserve"><value>Assign part</value></data>
+  <data name="GenericPartsNone" xml:space="preserve"><value>GENERICPARTS: every device has a real part.</value></data>
+  <data name="GenericPartsSelected" xml:space="preserve"><value>GENERICPARTS: {0} device(s) have no real part; they are selected.</value></data>
+  <data name="ToolOptionPart" xml:space="preserve"><value>Part</value></data>
+  <data name="ToolOptionGenericPart" xml:space="preserve"><value>(generic) {0}</value></data>
 </root>

@@ -405,10 +405,11 @@ public static class SceneBuilder
     /// <summary>The second line the symbol chose (SY-14), or null when it chose none or there is nothing to show.</summary>
     private static (string Text, string AnchorName)? SecondLine(SymbolInstance symbol, Device device, Part part)
     {
-        var (text, anchorName) = SymbolTexts.SecondLineOf(symbol) switch
+        var (text, anchorName) = SymbolTexts.EffectiveSecondLine(symbol, part.DerivedFrom is not null) switch
         {
             SymbolTexts.SecondLineDescription => (device.Description, SymbolAnchorNames.Description),
             SymbolTexts.SecondLinePart => (part.Mpn, SymbolAnchorNames.Part),
+            SymbolTexts.SecondLineValue => (PartTemplates.DisplayValue(part), SymbolAnchorNames.Value),
             _ => (string.Empty, string.Empty),
         };
         return text.Length > 0 ? (text, anchorName) : null;

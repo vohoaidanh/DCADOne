@@ -66,7 +66,7 @@
   <data name="DeviceColumnDescription" xml:space="preserve"><value>Mô tả</value></data>
   <data name="DeviceColumnPart" xml:space="preserve"><value>Mã linh kiện</value></data>
   <data name="DeviceColumnValue" xml:space="preserve"><value>Giá trị</value></data>
-  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện thương mại...</value></data>
+  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện...</value></data>
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Thiết bị cha</value></data>
   <data name="NewDeviceTitle" xml:space="preserve"><value>Thiết bị mới</value></data>
@@ -129,6 +129,7 @@
   <data name="PropertiesSecondLineNone" xml:space="preserve"><value>Không</value></data>
   <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Mô tả</value></data>
   <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Số hiệu</value></data>
+  <data name="PropertiesSecondLineValue" xml:space="preserve"><value>Giá trị</value></data>
   <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Góc xoay (°)</value></data>
   <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Lật gương</value></data>
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Số trang</value></data>

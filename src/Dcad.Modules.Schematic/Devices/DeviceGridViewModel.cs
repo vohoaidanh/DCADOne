@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Sdk.Ui;
 
@@ -400,6 +401,12 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
                 row.StatusGlyph = status.Glyph;
                 row.StatusDetail = status.Detail;
             }
+
+            var generic = store.Current.Devices.TryGetValue(row.Id, out var device)
+                          && PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out var part)
+                          && PartTemplates.IsGeneric(part);
+            row.GenericMark = generic ? "◇" : string.Empty;
+            row.GenericTip = generic ? SchematicStrings.DeviceNoRealPart : null;
         }
     }
 

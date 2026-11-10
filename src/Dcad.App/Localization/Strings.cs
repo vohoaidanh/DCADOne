@@ -254,6 +254,8 @@ public static class Strings
 
     public static string PropertiesSecondLinePart => Get(nameof(PropertiesSecondLinePart));
 
+    public static string PropertiesSecondLineValue => Get(nameof(PropertiesSecondLineValue));
+
     public static string PropertiesSymbolRotation => Get(nameof(PropertiesSymbolRotation));
 
     public static string PropertiesSymbolMirrored => Get(nameof(PropertiesSymbolMirrored));

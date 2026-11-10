@@ -66,7 +66,7 @@
   <data name="DeviceColumnDescription" xml:space="preserve"><value>Description</value></data>
   <data name="DeviceColumnPart" xml:space="preserve"><value>Part</value></data>
   <data name="DeviceColumnValue" xml:space="preserve"><value>Value</value></data>
-  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Change Part / Assign Commercial Part...</value></data>
+  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Assign part...</value></data>
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Location</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Parent</value></data>
   <data name="NewDeviceTitle" xml:space="preserve"><value>New Device</value></data>
@@ -129,6 +129,7 @@
   <data name="PropertiesSecondLineNone" xml:space="preserve"><value>None</value></data>
   <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Description</value></data>
   <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Part number</value></data>
+  <data name="PropertiesSecondLineValue" xml:space="preserve"><value>Value</value></data>
   <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Rotation (°)</value></data>
   <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Mirrored</value></data>
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Number</value></data>

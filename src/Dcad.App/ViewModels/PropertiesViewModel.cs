@@ -764,21 +764,33 @@ public sealed partial class PropertiesViewModel : ObservableObject
         {
             SymbolTexts.SecondLineDescription => Strings.PropertiesSecondLineDescription,
             SymbolTexts.SecondLinePart => Strings.PropertiesSecondLinePart,
+            SymbolTexts.SecondLineValue => Strings.PropertiesSecondLineValue,
             _ => Strings.PropertiesSecondLineNone,
         };
+
+        // A device whose part is derived from a template shows its value unless the symbol chose another line (SF-04).
+        bool DeviceHasValue(ProjectDocument d, SymbolInstance s) =>
+            d.Devices.TryGetValue(s.DeviceId, out var device) && ValueOf(d, device) is { Part.DerivedFrom: not null };
+
         return Field(
             Strings.PropertiesSymbolSecondLine,
-            d => read(d, s => Label(SymbolTexts.SecondLineOf(s))),
+            d => read(d, s => Label(SymbolTexts.EffectiveSecondLine(s, DeviceHasValue(d, s)))),
             (d, v) => perSymbol(d, (_, s) =>
             {
                 var line = v == Strings.PropertiesSecondLineDescription ? SymbolTexts.SecondLineDescription
                     : v == Strings.PropertiesSecondLinePart ? SymbolTexts.SecondLinePart
+                    : v == Strings.PropertiesSecondLineValue ? SymbolTexts.SecondLineValue
                     : null;
-                return SymbolTexts.SecondLineOf(s) == line
-                    ? null
-                    : new SetExtensionData(EntityRef.Of(s.Id), SymbolTexts.SecondLineKey, line is null ? null : $"\"{line}\"");
+                var hasValue = DeviceHasValue(d, s);
+                if (SymbolTexts.EffectiveSecondLine(s, hasValue) == line)
+                {
+                    return null;
+                }
+
+                var stored = line ?? (hasValue ? SymbolTexts.SecondLineNone : null);
+                return new SetExtensionData(EntityRef.Of(s.Id), SymbolTexts.SecondLineKey, stored is null ? null : $"\"{stored}\"");
             }),
-            [Strings.PropertiesSecondLineNone, Strings.PropertiesSecondLineDescription, Strings.PropertiesSecondLinePart]);
+            [Strings.PropertiesSecondLineNone, Strings.PropertiesSecondLineDescription, Strings.PropertiesSecondLinePart, Strings.PropertiesSecondLineValue]);
     }
 
     // Texts (SC-PROP-07)

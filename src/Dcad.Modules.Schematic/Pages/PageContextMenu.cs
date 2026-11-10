@@ -55,6 +55,7 @@ public static class PageContextMenu
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
             if (page.SelectedSymbols.Count == 1)
             {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextAssignPart + "…", null, "CHANGEPART"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextPinsShown + "…", null, "PINS"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextShowAllLocations + "…", null, "SHOWLOCATIONS"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextGoToRelated, null, "GOTORELATED"));

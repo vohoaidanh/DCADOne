@@ -26,7 +26,8 @@
     </StackPanel>
     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
       <DockPanel>
-        <TextBox DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{x:Static loc:SchematicStrings.PartsSearch}" Margin="0,0,0,8" />
+        <TextBox DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{x:Static loc:SchematicStrings.PartsSearch}" Margin="0,0,0,4" />
+        <CheckBox DockPanel.Dock="Top" IsChecked="{Binding CompatibleOnly}" Content="{x:Static loc:SchematicStrings.PartsCompatibleOnly}" Margin="0,0,0,8" />
         <ListBox ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="lib:Part">

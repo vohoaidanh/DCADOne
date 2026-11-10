@@ -63,7 +63,8 @@ public sealed class ChangePartAndStatusTests
         return store;
     }
 
-    private static ChangePartViewModel Dialog(DocumentStore store) => new(store, K1, [Old, SameNames, SameIds, Other]);
+    // The dialog opens on compatible parts only (SF-07); these tests are about searching and mapping, so they see every part.
+    private static ChangePartViewModel Dialog(DocumentStore store) => new(store, K1, [Old, SameNames, SameIds, Other]) { CompatibleOnly = false };
 
     [Fact]
     public void TheList_LeavesOutTheCurrentPart() =>
@@ -194,7 +195,7 @@ public sealed class ChangePartAndStatusTests
     public void Search_LooksAtTheMpnItShows_AndTheManufacturer()
     {
         var part = Other with { Mpn = "ZZ9", Manufacturer = "Acme" };
-        var dialog = new ChangePartViewModel(NewStore(false), K1, [SameIds, part]);
+        var dialog = new ChangePartViewModel(NewStore(false), K1, [SameIds, part]) { CompatibleOnly = false };
 
         dialog.Search = "zz9";
         Assert.Equal(part.Id, Assert.Single(dialog.Parts).Id);

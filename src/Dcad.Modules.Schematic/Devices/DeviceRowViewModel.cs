@@ -52,6 +52,13 @@ public sealed partial class DeviceRowViewModel : ObservableObject
     [ObservableProperty]
     private string? _statusDetail;
 
+    /// <summary>"◇" when the device's part stands in for a real one (SF-07); empty otherwise.</summary>
+    [ObservableProperty]
+    private string _genericMark = string.Empty;
+
+    [ObservableProperty]
+    private string? _genericTip;
+
     /// <summary>Resets the row's displayed values from the model without re-triggering a commit.</summary>
     internal void LoadFrom(string tag, string description, string part, string location, string parent)
     {

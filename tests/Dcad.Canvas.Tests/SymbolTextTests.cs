@@ -95,6 +95,35 @@ public sealed class SymbolTextTests
         Assert.Empty(Texts(With(OneLamp(), SymbolTexts.SecondLineKey, "\"other\""), SymbolTextKind.SecondLine));
     }
 
+    private static ProjectDocument OneDerivedLamp()
+    {
+        var derived = TestParts.Lamp with
+        {
+            Id = PartId.Parse("test/lamp_55"),
+            Mpn = "lamp_55",
+            DerivedFrom = TestParts.Lamp.Id,
+            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("powerW", "55")]),
+        };
+        return Empty()
+            .Run(new Dcad.Core.Commands.Parts.AddLocalPart(derived))
+            .Run(new AddDevice(NewDevice(1, "E1", derived.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(50, 50) }));
+    }
+
+    [Fact]
+    public void TheSecondLine_OfADeviceWithAValue_ShowsTheValueUnlessTheSymbolChoseOtherwise()
+    {
+        Assert.Equal("55 W", Texts(OneDerivedLamp(), SymbolTextKind.SecondLine).Single().Text);
+        Assert.Equal("55 W", Texts(With(OneDerivedLamp(), SymbolTexts.SecondLineKey, "\"value\""), SymbolTextKind.SecondLine).Single().Text);
+        Assert.Empty(Texts(With(OneDerivedLamp(), SymbolTexts.SecondLineKey, "\"none\""), SymbolTextKind.SecondLine));
+        Assert.Equal("lamp_55", Texts(With(OneDerivedLamp(), SymbolTexts.SecondLineKey, "\"part\""), SymbolTextKind.SecondLine).Single().Text);
+    }
+
+    [Fact]
+    public void TheSecondLine_OfADeviceWithoutAValue_ShowsNothingForTheValueChoice() =>
+        Assert.Empty(Texts(With(OneLamp(), SymbolTexts.SecondLineKey, "\"value\""), SymbolTextKind.SecondLine));
+
     [Fact]
     public void TheSecondLine_WithoutAnAnchor_StaysClearOfTheDrawing()
     {
