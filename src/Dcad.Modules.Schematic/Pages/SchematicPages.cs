@@ -57,6 +57,9 @@ public sealed class SchematicPages
     /// <summary>New-wire defaults shared by every page ("last used" CSA / color, docs/07-ui-ux.md section 5).</summary>
     public WireDefaults WireDefaults { get; } = new();
 
+    /// <summary>The value and the kit choice symbol-first placing carries from one symbol to the next (SF-04, SF-06).</summary>
+    public SymbolDefaults SymbolDefaults { get; } = new();
+
     /// <summary>The device a click on any page placed last (SR-INS-03); it may have been deleted since.</summary>
     public DeviceId? LastPlacedDevice { get; private set; }
 
@@ -121,7 +124,7 @@ public sealed class SchematicPages
             return null;
         }
 
-        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection);
+        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection) { SymbolDefaults = SymbolDefaults };
         ApplyModes(editor, _host.DrawingModes);
         editor.GridStepChanged += (_, _) => OnActiveGridChanged(editor);
         editor.State.Changed += () => OnPageViewChanged(editor);
@@ -959,16 +962,16 @@ public sealed class SchematicPages
         page.UsePlacePart(partId);
     }
 
-    /// <summary>CR-07 (Step S2): Placing a symbol directly arms PLACESYM on the active page with parameterized generic part.</summary>
-    public void PlaceSymbol(SymbolRef symbolRef, string? rating = null)
+    /// <summary>Placing a symbol arms PLACESYM on the active page: its template part, with <paramref name="value"/> or the last one placed (SF-03).</summary>
+    public void PlaceSymbol(SymbolRef symbolRef, string? value = null)
     {
         if (Active is not { } page)
         {
-            _host.Report("PLACESYM: open a sheet first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.PlaceSymbolOpenPage, MessageSeverity.Warning);
             return;
         }
 
-        page.UsePlaceSymbol(symbolRef, rating);
+        page.UsePlaceSymbol(symbolRef, value);
     }
 
     /// <summary>

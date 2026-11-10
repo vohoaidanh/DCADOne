@@ -162,7 +162,14 @@
   <data name="ContextShowInDesign" xml:space="preserve"><value>Show in Design tab</value></data>
   <data name="SymbolsTabTitle" xml:space="preserve"><value>Symbols</value></data>
   <data name="SymbolsSearch" xml:space="preserve"><value>Search symbols...</value></data>
-  <data name="SymbolsRating" xml:space="preserve"><value>Rating / Value (e.g. 20A, 4.7k)</value></data>
-  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Change Part / Assign Commercial Part...</value></data>
-  <data name="DeviceColumnRating" xml:space="preserve"><value>Rating / Value</value></data>
+  <data name="SymbolsPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="SymbolsPlaceTip" xml:space="preserve"><value>Take the symbol in hand to place it on the page (Space or R to rotate, Tab for the next role)</value></data>
+  <data name="SymbolsNewDevice" xml:space="preserve"><value>New device...</value></data>
+  <data name="SymbolsPins" xml:space="preserve"><value>{0} pins</value></data>
+  <data name="SymbolsPin" xml:space="preserve"><value>1 pin</value></data>
+  <data name="SymbolsEmpty" xml:space="preserve"><value>No symbol matches.</value></data>
+  <data name="PlaceSymbolOpenPage" xml:space="preserve"><value>PLACESYM: open a page first.</value></data>
+  <data name="ToolOptionValue" xml:space="preserve"><value>Value</value></data>
+  <data name="ToolOptionRemaining" xml:space="preserve"><value>Then place remaining symbols</value></data>
+  <data name="ValueInvalid" xml:space="preserve"><value>'{0}' is not a value. Use a number, optionally with p, n, u, m, k, M or G (4.7k).</value></data>
 </root>

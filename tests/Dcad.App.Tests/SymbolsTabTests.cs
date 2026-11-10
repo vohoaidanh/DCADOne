@@ -150,58 +150,195 @@ public sealed class SymbolsTabTests
         Assert.DoesNotContain(tab.Symbols, s => s.Id == SymbolRef.Parse("my.ns/hidden"));
     }
 
+    private static void Click(SheetEditorViewModel editor, double x, double y)
+    {
+        editor.PointerMove(new Point2(x, y));
+        editor.PointerDown(new Point2(x, y));
+        editor.PointerUp(new Point2(x, y));
+    }
+
     [AvaloniaFact]
-    public void PlacingSymbol_WithoutRating_CreatesGenericPartAndPlacesDevice()
+    public void PlacingSymbol_WithoutAValue_PlacesTheTemplate()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
 
         Assert.True(editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse")));
-        editor.PointerMove(new Point2(50, 50));
-        editor.PointerDown(new Point2(50, 50));
-        editor.PointerUp(new Point2(50, 50));
+        Click(editor, 50, 50);
 
         var placed = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("F1", placed.Tag);
-        Assert.Equal(PartId.Parse("generic/fuse"), placed.PartId);
-        Assert.True(store.Current.LocalParts.ContainsKey(placed.PartId));
-
-        var sheet = store.Current.Sheets[editor.SheetId];
-        var symbol = Assert.Single(sheet.Symbols.Values);
+        Assert.Equal(PartId.Parse("generic/fuse-blade"), placed.PartId);
+        Assert.Equal("Blade fuse", placed.Description);
+        var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
         Assert.Equal(placed.Id, symbol.DeviceId);
     }
 
     [AvaloniaFact]
-    public void PlacingSymbol_WithRating_CreatesParameterizedGenericPart()
+    public void PlacingSymbol_WithAValue_PlacesTheDerivedPart_OnEveryClick()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
 
-        Assert.True(editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20A"));
-        editor.PointerMove(new Point2(50, 50));
-        editor.PointerDown(new Point2(50, 50));
-        editor.PointerUp(new Point2(50, 50));
+        Assert.True(editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20"));
+        Click(editor, 50, 50);
+        Click(editor, 100, 50);
 
-        var placed = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal("F1", placed.Tag);
-        Assert.Equal(PartId.Parse("generic/fuse-20a"), placed.PartId);
-        Assert.True(store.Current.LocalParts.TryGetValue(placed.PartId, out var part));
-        Assert.Equal("20A", part.Attributes["rating"]);
+        Assert.Equal(["F1", "F2"], store.Current.Devices.Values.Select(d => d.Tag).Order());
+        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_20"), d.PartId));
+        var part = store.Current.LocalParts[PartId.Parse("generic/fuse-blade_20")];
         Assert.Equal("20", part.Attributes["ratingA"]);
-        Assert.Equal("Fuse, blade (20A)", part.Description);
+        Assert.All(part.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
+        Assert.Equal(PartId.Parse("generic/fuse-blade"), part.DerivedFrom);
+        Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
 
-        // Next click with different rating
-        Assert.True(editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/resistor"), "4.7k"));
-        editor.PointerMove(new Point2(100, 100));
-        editor.PointerDown(new Point2(100, 100));
-        editor.PointerUp(new Point2(100, 100));
+        Assert.True(store.Undo());
+        Assert.Single(store.Current.Devices);
+    }
 
-        var resistor = store.Current.Devices.Values.Single(d => d.Tag == "A1");
-        Assert.Equal(PartId.Parse("generic/resistor-4.7k"), resistor.PartId);
-        Assert.True(store.Current.LocalParts.TryGetValue(resistor.PartId, out var rPart));
-        Assert.Equal("4.7k", rPart.Attributes["resistance"]);
+    [AvaloniaFact]
+    public void TheValueTypedInTheToolTab_IsUsed_AndABadOneChangesNothing()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"));
+        var options = editor.PlacementOptions!.Symbol!;
+
+        Assert.True(options.HasValue);
+        Assert.Equal("A", options.Unit);
+        options.ValueText = "15 A";
+        options.CommitValue();
+        Assert.Null(options.ValueError);
+        Click(editor, 50, 50);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), Assert.Single(store.Current.Devices.Values).PartId);
+
+        options = editor.PlacementOptions!.Symbol!;
+        options.ValueText = "4k7";
+        options.CommitValue();
+        Assert.Contains("'4k7'", options.ValueError, StringComparison.Ordinal);
+        Click(editor, 100, 50);
+        Assert.Equal(2, store.Current.Devices.Count);
+        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_15"), d.PartId));
+    }
+
+    [AvaloniaFact]
+    public void TheLastValuePlaced_IsOfferedAgain()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
+        Click(editor, 50, 50);
+        editor.Cancel();
+
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"));
+
+        Assert.Equal("20", editor.PlacementOptions!.Symbol!.ValueText);
+    }
+
+    [AvaloniaFact]
+    public void ASymbolNoTemplateClaims_PlacesItsPlainPart()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+
+        Assert.True(editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/ground-chassis")));
+        Click(editor, 50, 50);
+
+        var device = Assert.Single(store.Current.Devices.Values);
+        Assert.Equal(PartId.Parse("local/dcad.iec.ground-chassis"), device.PartId);
+        Assert.Single(store.Current.LocalParts[device.PartId].Ports.Single().Pins);
+    }
+
+    [AvaloniaFact]
+    public void ARelayCoil_IsFollowedByItsContact_InHand_UntilTheDeviceIsComplete()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        Click(editor, 50, 50);
+
+        var relay = Assert.Single(store.Current.Devices.Values);
+        Assert.Equal("K1", relay.Tag);
+        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), relay.PartId);
+        var next = Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
+        Assert.Equal(relay.Id, next.DeviceId);
+        Assert.Equal("contact", next.Variant);
+
+        Click(editor, 100, 50);
+
+        Assert.Single(store.Current.Devices);
+        Assert.Equal(["coil", "contact"], store.Current.Sheets[editor.SheetId].Symbols.Values.Select(s => s.SymbolId).Order());
+        var again = Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
+        Assert.Equal(default, again.DeviceId);
+        Assert.Equal("coil", again.Variant);
+
+        Assert.True(store.Undo());
+        Assert.Equal(["coil"], store.Current.Sheets[editor.SheetId].Symbols.Values.Select(s => s.SymbolId));
+        Assert.True(store.Undo());
+        Assert.Empty(store.Current.Devices);
+    }
+
+    [AvaloniaFact]
+    public void Esc_DuringAKit_GivesBackTheOriginalSymbol_AndASecondEscLeaves()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        Click(editor, 50, 50);
+
+        editor.Cancel();
+
+        var back = Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
+        Assert.Equal(default, back.DeviceId);
+        Assert.Equal("coil", back.Variant);
+
+        editor.Cancel();
+
+        Assert.IsNotType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
+    }
+
+    [AvaloniaFact]
+    public void WithoutThePlaceRemainingChoice_TheContactIsOfferedAsADeviceToComplete()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.SymbolDefaults.PlaceRemaining = false;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        Click(editor, 50, 50);
+        Assert.Equal(default, Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool).DeviceId);
+
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-changeover"));
+        var options = editor.PlacementOptions!.Symbol!;
+
+        Assert.Equal(2, options.DeviceChoices.Count);
+        Assert.Equal("K1 · contact", options.SelectedDevice.Label);
+        Click(editor, 100, 50);
+        Assert.Single(store.Current.Devices);
+        Assert.Equal(2, store.Current.Sheets[editor.SheetId].Symbols.Count);
+    }
+
+    [AvaloniaFact]
+    public void TheDeviceCombo_CanChooseANewDeviceInstead()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.SymbolDefaults.PlaceRemaining = false;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        Click(editor, 50, 50);
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-changeover"));
+
+        editor.PlacementOptions!.Symbol!.SelectedDevice = editor.PlacementOptions!.Symbol!.DeviceChoices[0];
+        Click(editor, 100, 50);
+
+        Assert.Equal(["K1", "K2"], store.Current.Devices.Values.Select(d => d.Tag).Order());
     }
 
     [AvaloniaFact]
@@ -226,61 +363,65 @@ public sealed class SymbolsTabTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
 
-        // 1. Place a generic fuse 20A
-        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20A");
-        editor.PointerDown(new Point2(50, 50));
-        editor.PointerUp(new Point2(50, 50));
-
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
+        Click(editor, 50, 50);
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal("F1", device.Tag);
-        Assert.Equal(PartId.Parse("generic/fuse-20a"), device.PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), device.PartId);
 
-        // 2. Change part to a commercial/bundled part generic/fuse-ato-10a
         var targetPart = PartId.Parse("generic/fuse-ato-10a");
         var pinMap = Dcad.Core.Collections.ValueDictionary.Create([
             new KeyValuePair<LocalPinRef, LocalPinRef>(new LocalPinRef("P", "1"), new LocalPinRef("P", "1")),
             new KeyValuePair<LocalPinRef, LocalPinRef>(new LocalPinRef("P", "2"), new LocalPinRef("P", "2")),
         ]);
 
-        var result = store.Execute(new ChangeDevicePart(device.Id, targetPart, pinMap));
-        Assert.True(result.Succeeded);
+        Assert.True(store.Execute(new ChangeDevicePart(device.Id, targetPart, pinMap)).Succeeded);
+        Assert.Equal(targetPart, store.Current.Devices[device.Id].PartId);
 
-        var updatedDevice = store.Current.Devices[device.Id];
-        Assert.Equal(targetPart, updatedDevice.PartId);
-
-        // 3. Undo restores generic part
         Assert.True(store.Undo());
-        Assert.Equal(PartId.Parse("generic/fuse-20a"), store.Current.Devices[device.Id].PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), store.Current.Devices[device.Id].PartId);
     }
 
     [AvaloniaFact]
-    public void PropertiesViewModel_DisplaysAndUpdatesRating()
+    public void PropertiesViewModel_ShowsAndEditsTheValue()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "15");
+        Click(editor, 50, 50);
+        Click(editor, 100, 50);
+        var f1 = store.Current.Devices.Values.Single(d => d.Tag == "F1");
+        vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [f1.Id]), origin: null);
 
-        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "15A");
-        editor.PointerDown(new Point2(50, 50));
-        editor.PointerUp(new Point2(50, 50));
+        var section = Assert.Single(vm.Properties.Sections);
+        var field = section.Fields.FirstOrDefault(f => f.Label == Localization.Strings.DeviceColumnValue);
+        Assert.NotNull(field);
+        Assert.Equal("15 A", field.Value);
 
-        var device = Assert.Single(store.Current.Devices.Values);
-        vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [device.Id]), origin: null);
+        field.Value = "25";
 
-        var props = vm.Properties;
-        Assert.True(props.CanChangePart);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_25"), store.Current.Devices[f1.Id].PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), store.Current.Devices.Values.Single(d => d.Tag == "F2").PartId);
+        Assert.Equal("25", store.Current.LocalParts[PartId.Parse("generic/fuse-blade_25")].Attributes["ratingA"]);
 
-        var devSection = Assert.Single(props.Sections);
-        var ratingField = devSection.Fields.FirstOrDefault(f => f.Label == Localization.Strings.DeviceColumnRating);
-        Assert.NotNull(ratingField);
-        Assert.Equal("15A", ratingField.Value);
+        Assert.True(store.Undo());
+        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), store.Current.Devices[f1.Id].PartId);
 
-        // Update rating to 25A
-        ratingField.Value = "25A";
+        field = vm.Properties.Sections.Single().Fields.First(f => f.Label == Localization.Strings.DeviceColumnValue);
+        field.Value = string.Empty;
+        Assert.Equal(PartId.Parse("generic/fuse-blade"), store.Current.Devices[f1.Id].PartId);
+    }
 
-        var updated = store.Current.Devices[device.Id];
-        Assert.Equal(PartId.Parse("generic/fuse-25a"), updated.PartId);
-        Assert.True(store.Current.LocalParts.TryGetValue(updated.PartId, out var part25));
-        Assert.Equal("25", part25.Attributes["ratingA"]);
+    [AvaloniaFact]
+    public void PropertiesViewModel_HasNoValueField_ForAPartThatTakesNone()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/motor"));
+        Click(editor, 50, 50);
+        vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [Assert.Single(store.Current.Devices.Values).Id]), origin: null);
+
+        Assert.DoesNotContain(vm.Properties.Sections.Single().Fields, f => f.Label == Localization.Strings.DeviceColumnValue);
     }
 }

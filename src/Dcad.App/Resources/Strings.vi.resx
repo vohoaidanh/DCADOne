@@ -65,7 +65,7 @@
   <data name="DeviceColumnTag" xml:space="preserve"><value>Tag</value></data>
   <data name="DeviceColumnDescription" xml:space="preserve"><value>Mô tả</value></data>
   <data name="DeviceColumnPart" xml:space="preserve"><value>Mã linh kiện</value></data>
-  <data name="DeviceColumnRating" xml:space="preserve"><value>Thông số / Trị số</value></data>
+  <data name="DeviceColumnValue" xml:space="preserve"><value>Giá trị</value></data>
   <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện thương mại...</value></data>
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Thiết bị cha</value></data>

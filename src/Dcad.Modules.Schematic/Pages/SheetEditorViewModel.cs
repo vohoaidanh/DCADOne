@@ -249,70 +249,6 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return true;
     }
 
-    /// <summary>
-    /// CR-07 (Step S2): Places a symbol directly from standard IEC or local library.
-    /// Resolves/generates an on-demand generic part with optional rating (e.g. 20A, 4.7k).
-    /// </summary>
-    public bool UsePlaceSymbol(SymbolRef symbolRef, string? rating = null)
-    {
-        var document = _store.Current;
-        var parts = _store.Context.Parts;
-        if (!SymbolResolver.TryResolveLibrary(document, parts, symbolRef, out var librarySymbol))
-        {
-            return false;
-        }
-
-        var genericPart = GenericPartFactory.CreateForSymbol(librarySymbol, rating);
-        var partId = genericPart.Id;
-        var roles = genericPart.SymbolMaps.Select(m => m.Role).ToList();
-        if (roles.Count == 0)
-        {
-            roles = ["symbol"];
-        }
-
-        string NextTag() => DeviceTagSuggester.Suggest(genericPart.Category, _store.Current.Devices.Values.Select(d => d.Tag));
-        var tool = new PlaceSymbolTool(default, SymbolInstanceId.New, roles[0])
-        {
-            Variants = roles,
-            Drawing = role => DrawingOfSymbol(librarySymbol, genericPart, role),
-            Placing = (sheet, symbol) =>
-            {
-                var tag = NextTag();
-                var device = new Device
-                {
-                    Id = DeviceId.New(),
-                    Tag = tag,
-                    PartId = partId,
-                    Description = genericPart.Description,
-                };
-                _deviceFromPart = device.Id;
-                var commands = new List<IDocumentCommand>();
-                if (!_store.Current.LocalParts.ContainsKey(partId) && !_store.Context.Parts.TryGetPart(partId, out _))
-                {
-                    commands.Add(new Dcad.Core.Commands.Parts.AddLocalPart(genericPart));
-                }
-
-                commands.Add(new AddDevice(device));
-                commands.Add(new PlaceSymbol(sheet, symbol with { DeviceId = device.Id }));
-                return new Transaction($"Place {tag}", commands);
-            },
-        };
-        UseTool(tool, "PLACESYM", singleShot: false);
-        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.ToolOptionNewDevice.Replace("{0}", NextTag(), StringComparison.Ordinal), repeats: true);
-        ClaimPlacementKeys();
-        return true;
-    }
-
-    private SymbolDef DrawingOfSymbol(LibrarySymbol symbol, Part genericPart, string? role) =>
-        SymbolResolver.Find(_store.Current, _store.Context.Parts, genericPart, role ?? "symbol")
-        ?? new SymbolDef
-        {
-            Id = role ?? "symbol",
-            Graphics = symbol.Graphics,
-            PinAnchors = ValueList.From(symbol.Pins.Select(p => new SymbolPinAnchor(new LocalPinRef("P", p.Id), p.Position, p.Outward))),
-            Anchors = symbol.Anchors,
-        };
-
     /// <summary>SY-18, SY-19, Step S2: a device, part or symbol dragged over the page: its placement preview follows; false = not something this project can place.</summary>
     public bool DragOver(DeviceId? device, PartId? part, Point2 worldPoint) => DragOver(device, part, null, worldPoint);
 
@@ -583,6 +519,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void Cancel()
     {
         DropPointQuestions();
+        if (LeaveSymbolDevice())
+        {
+            return;
+        }
+
         if (_activeTool is WireTool { IsRouting: true } routing)
         {
             routing.Cancel(NewContext());
@@ -1680,6 +1621,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         DropPointQuestions();
         PlacementOptions = null;
         WireOptions = null;
+        _symbolSession = null; // the symbol-first placing that follows sets its own after this
         _activeTool = tool;
         State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool or OffSheetWireTool;
         _singleShot = singleShot;
@@ -1811,6 +1753,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (allSucceeded && _activeTool is PlaceSymbolTool placed)
         {
             DevicePlaced?.Invoke(this, placed.Placing is null ? placed.DeviceId : _deviceFromPart);
+            AfterSymbolClick();
         }
 
         if (allSucceeded && _singleShot)

@@ -162,7 +162,14 @@
   <data name="ContextShowInDesign" xml:space="preserve"><value>Hiện ở tab Thiết kế</value></data>
   <data name="SymbolsTabTitle" xml:space="preserve"><value>Ký hiệu</value></data>
   <data name="SymbolsSearch" xml:space="preserve"><value>Tìm ký hiệu...</value></data>
-  <data name="SymbolsRating" xml:space="preserve"><value>Thông số / Trị số (vd: 20A, 4.7k)</value></data>
-  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện thương mại...</value></data>
-  <data name="DeviceColumnRating" xml:space="preserve"><value>Thông số / Trị số</value></data>
+  <data name="SymbolsPlace" xml:space="preserve"><value>Đặt</value></data>
+  <data name="SymbolsPlaceTip" xml:space="preserve"><value>Cầm ký hiệu để đặt lên trang (Space hoặc R để xoay, Tab đổi vai trò)</value></data>
+  <data name="SymbolsNewDevice" xml:space="preserve"><value>Thiết bị mới...</value></data>
+  <data name="SymbolsPins" xml:space="preserve"><value>{0} chân</value></data>
+  <data name="SymbolsPin" xml:space="preserve"><value>1 chân</value></data>
+  <data name="SymbolsEmpty" xml:space="preserve"><value>Không có ký hiệu phù hợp.</value></data>
+  <data name="PlaceSymbolOpenPage" xml:space="preserve"><value>PLACESYM: hãy mở một trang trước.</value></data>
+  <data name="ToolOptionValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="ToolOptionRemaining" xml:space="preserve"><value>Đặt tiếp các ký hiệu còn lại</value></data>
+  <data name="ValueInvalid" xml:space="preserve"><value>'{0}' không phải giá trị. Dùng số, có thể kèm p, n, u, m, k, M hoặc G (4.7k).</value></data>
 </root>

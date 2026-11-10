@@ -4,19 +4,18 @@
              xmlns:loc="using:Dcad.Modules.Schematic"
              x:Class="Dcad.Modules.Schematic.Navigation.SymbolsTabView"
              x:DataType="nav:SymbolsTabViewModel">
-  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="4" RowSpacing="4">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="4" RowSpacing="4">
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="4">
       <TextBox Grid.Column="0" x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:SchematicStrings.SymbolsSearch}" />
-      <Button Grid.Column="1" Content="Place" Command="{Binding PlaceSymbolCommand}" CommandParameter="{Binding SelectedSymbol}"
-              ToolTip.Tip="Pick into hand to place on drawing (Space/R to rotate, Tab to cycle role)" />
+      <Button Grid.Column="1" Content="{x:Static loc:SchematicStrings.SymbolsPlace}" Command="{Binding PlaceSymbolCommand}" CommandParameter="{Binding SelectedSymbol}"
+              ToolTip.Tip="{x:Static loc:SchematicStrings.SymbolsPlaceTip}" />
     </Grid>
-    <TextBox Grid.Row="1" x:Name="RatingBox" Text="{Binding Rating}" PlaceholderText="{x:Static loc:SchematicStrings.SymbolsRating}" />
-    <ComboBox Grid.Row="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
-    <ListBox Grid.Row="3" Background="Transparent" x:Name="SymbolList" ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}">
+    <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+    <ListBox Grid.Row="2" Background="Transparent" x:Name="SymbolList" ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}">
       <ListBox.ContextMenu>
         <ContextMenu>
-          <MenuItem Header="Place Symbol" Command="{Binding PlaceSymbolCommand}" CommandParameter="{Binding SelectedSymbol}" />
-          <MenuItem Header="New Device..." Command="{Binding NewDeviceCommand}" CommandParameter="{Binding SelectedSymbol}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.SymbolsPlace}" Command="{Binding PlaceSymbolCommand}" CommandParameter="{Binding SelectedSymbol}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.SymbolsNewDevice}" Command="{Binding NewDeviceCommand}" CommandParameter="{Binding SelectedSymbol}" />
         </ContextMenu>
       </ListBox.ContextMenu>
       <ListBox.ItemTemplate>
@@ -34,6 +33,7 @@
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
+    <TextBlock Grid.Row="2" Text="{x:Static loc:SchematicStrings.SymbolsEmpty}" IsVisible="{Binding IsEmpty}" Opacity="0.6"
+               HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,16,0,0" />
   </Grid>
 </UserControl>
-

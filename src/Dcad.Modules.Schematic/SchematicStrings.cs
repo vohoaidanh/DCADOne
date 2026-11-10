@@ -221,11 +221,25 @@ public static class SchematicStrings
 
     public static string SymbolsSearch => Get(nameof(SymbolsSearch));
 
-    public static string SymbolsRating => Get(nameof(SymbolsRating));
+    public static string SymbolsPlace => Get(nameof(SymbolsPlace));
 
-    public static string DeviceAssignCommercialPart => Get(nameof(DeviceAssignCommercialPart));
+    public static string SymbolsPlaceTip => Get(nameof(SymbolsPlaceTip));
 
-    public static string DeviceColumnRating => Get(nameof(DeviceColumnRating));
+    public static string SymbolsNewDevice => Get(nameof(SymbolsNewDevice));
+
+    public static string SymbolsPins => Get(nameof(SymbolsPins));
+
+    public static string SymbolsPin => Get(nameof(SymbolsPin));
+
+    public static string SymbolsEmpty => Get(nameof(SymbolsEmpty));
+
+    public static string PlaceSymbolOpenPage => Get(nameof(PlaceSymbolOpenPage));
+
+    public static string ToolOptionValue => Get(nameof(ToolOptionValue));
+
+    public static string ToolOptionRemaining => Get(nameof(ToolOptionRemaining));
+
+    public static string ValueInvalid => Get(nameof(ValueInvalid));
 
     public static string PartsSearch => Get(nameof(PartsSearch));
 

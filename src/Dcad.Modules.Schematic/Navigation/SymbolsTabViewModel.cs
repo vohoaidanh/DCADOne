@@ -29,7 +29,7 @@ public sealed record SymbolCategoryChoice(PartCategory? Value, string Label)
 public sealed partial class SymbolsTabViewModel : ObservableObject
 {
     private readonly IUiHost _host;
-    private readonly Action<SymbolRef, string?> _placeSymbol;
+    private readonly Action<SymbolRef> _placeSymbol;
     private readonly List<SymbolItem> _all = [];
     private DocumentStore? _attachedStore;
 
@@ -37,19 +37,16 @@ public sealed partial class SymbolsTabViewModel : ObservableObject
     private string _searchText = string.Empty;
 
     [ObservableProperty]
-    private string _rating = string.Empty;
-
-    [ObservableProperty]
     private SymbolCategoryChoice? _selectedCategory;
 
     [ObservableProperty]
     private SymbolItem? _selectedSymbol;
 
-    public SymbolsTabViewModel(IUiHost host, Action<SymbolRef, string?>? placeSymbol = null)
+    public SymbolsTabViewModel(IUiHost host, Action<SymbolRef>? placeSymbol = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
-        _placeSymbol = placeSymbol ?? ((id, rating) => SchematicPages.For(host).PlaceSymbol(id, rating));
+        _placeSymbol = placeSymbol ?? (id => SchematicPages.For(host).PlaceSymbol(id));
         host.StoreChanged += (_, _) => Attach(host.Store);
         Attach(host.Store);
     }
@@ -57,6 +54,9 @@ public sealed partial class SymbolsTabViewModel : ObservableObject
     public ObservableCollection<SymbolCategoryChoice> Categories { get; } = [];
 
     public ObservableCollection<SymbolItem> Symbols { get; } = [];
+
+    /// <summary>No symbol matches the search and the category.</summary>
+    public bool IsEmpty => Symbols.Count == 0;
 
     public void ReportProblem(string message) => _host.Report(message, MessageSeverity.Warning);
 
@@ -66,23 +66,24 @@ public sealed partial class SymbolsTabViewModel : ObservableObject
         var target = item ?? SelectedSymbol;
         if (target is not null)
         {
-            _placeSymbol(target.Id, string.IsNullOrWhiteSpace(Rating) ? null : Rating.Trim());
+            _placeSymbol(target.Id);
         }
     }
 
+    /// <summary>The New device dialog with the symbol's template part (its plain part when no template claims it).</summary>
     [RelayCommand]
     public void NewDevice(SymbolItem? item)
     {
         var target = item ?? SelectedSymbol;
-        if (target is not null && _attachedStore is { } store)
+        if (target is not null && _attachedStore is { } store
+            && SymbolPlacement.TryCreate(store.Current, store.Context.Parts, target.Id, null, out var placement, out _))
         {
-            var part = GenericPartFactory.CreateForSymbol(target.Symbol, string.IsNullOrWhiteSpace(Rating) ? null : Rating.Trim());
-            if (!store.Current.LocalParts.ContainsKey(part.Id) && !store.Context.Parts.TryGetPart(part.Id, out _))
+            foreach (var command in placement.SetupCommands(store.Current, store.Context.Parts))
             {
-                store.Execute(new AddLocalPart(part));
+                store.Execute(command);
             }
 
-            _host.NewDevice(part.Id);
+            _host.NewDevice(placement.Part.Id);
         }
     }
 
@@ -168,6 +169,7 @@ public sealed partial class SymbolsTabViewModel : ObservableObject
         }
 
         SelectedSymbol = Symbols.FirstOrDefault(s => s.Id == selected);
+        OnPropertyChanged(nameof(IsEmpty));
     }
 }
 

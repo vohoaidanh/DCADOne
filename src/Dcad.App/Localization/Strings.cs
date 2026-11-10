@@ -140,7 +140,7 @@ public static class Strings
 
     public static string DeviceColumnPart => Get(nameof(DeviceColumnPart));
 
-    public static string DeviceColumnRating => Get(nameof(DeviceColumnRating));
+    public static string DeviceColumnValue => Get(nameof(DeviceColumnValue));
 
     public static string DeviceAssignCommercialPart => Get(nameof(DeviceAssignCommercialPart));
 

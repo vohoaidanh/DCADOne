@@ -344,8 +344,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 (d, v) => PartId.TryParse(v.Trim(), out var part)
                     ? Update(d, x => x with { PartId = part })
                     : PropertyEdit.Invalid($"'{v}' is not a valid part id (expected 'manufacturer/mpn').")),
-            Field(Strings.DeviceColumnRating, d => Read(d, x => ReadRating(x, d)),
-                (d, v) => UpdateRating(d, ids, v)),
+            .. ValueFields(ids),
             Field(Strings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),
             Field(Strings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
                 (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations),
@@ -354,35 +353,49 @@ public sealed partial class PropertiesViewModel : ObservableObject
         ]);
     }
 
-    private string ReadRating(Device dev, ProjectDocument doc)
+    /// <summary>
+    /// SF-04: the device's part and the template its value belongs to - the part itself when it is a template with a value
+    /// attribute (the value is empty), or the template a derived part came from. Null: the device's part takes no value.
+    /// </summary>
+    private (Part Part, Part Template)? ValueOf(ProjectDocument document, Device device)
     {
-        if (_attachedStore is { } store && PartResolver.TryResolve(doc, store.Context.Parts, dev.PartId, out var part))
+        if (_attachedStore is not { } store || !PartResolver.TryResolve(document, store.Context.Parts, device.PartId, out var part))
         {
-            if (part.Attributes.TryGetValue("rating", out var r))
-            {
-                return r;
-            }
-
-            if (part.Attributes.TryGetValue("ratingA", out var ra))
-            {
-                return $"{ra}A";
-            }
-
-            if (part.Attributes.TryGetValue("resistance", out var res))
-            {
-                return res;
-            }
-
-            if (part.Attributes.TryGetValue("capacitance", out var cap))
-            {
-                return cap;
-            }
+            return null;
         }
 
-        return string.Empty;
+        if (part.Template?.ValueAttribute is not null)
+        {
+            return (part, part);
+        }
+
+        return part.DerivedFrom is { } from
+               && PartResolver.TryResolve(document, store.Context.Parts, from, out var template)
+               && template.Template?.ValueAttribute is not null
+            ? (part, template)
+            : null;
     }
 
-    private PropertyEdit UpdateRating(ProjectDocument doc, List<DeviceId> devIds, string newRating)
+    /// <summary>The Value field (SF-04): shown when some selected device's part takes a value; devices whose part takes none are skipped.</summary>
+    private IEnumerable<PropertyFieldViewModel> ValueFields(List<DeviceId> ids)
+    {
+        var current = _attachedStore!.Current;
+        if (!ids.Any(id => current.Devices.TryGetValue(id, out var device) && ValueOf(current, device) is not null))
+        {
+            yield break;
+        }
+
+        yield return Field(
+            Strings.DeviceColumnValue,
+            d => ids.Where(d.Devices.ContainsKey)
+                .Select(id => ValueOf(d, d.Devices[id]))
+                .OfType<(Part Part, Part Template)>()
+                .Select(v => PartTemplates.DisplayValue(v.Part, v.Template))
+                .ToList(),
+            (d, text) => UpdateValue(d, ids, text));
+    }
+
+    private PropertyEdit UpdateValue(ProjectDocument document, List<DeviceId> ids, string text)
     {
         if (_attachedStore is not { } store)
         {
@@ -390,28 +403,33 @@ public sealed partial class PropertiesViewModel : ObservableObject
         }
 
         var commands = new List<IDocumentCommand>();
-        foreach (var id in devIds)
+        var added = new HashSet<PartId>();
+        foreach (var id in ids)
         {
-            if (!doc.Devices.TryGetValue(id, out var dev))
+            if (!document.Devices.TryGetValue(id, out var device) || ValueOf(document, device) is not var (part, template))
             {
                 continue;
             }
 
-            if (PartResolver.TryResolve(doc, store.Context.Parts, dev.PartId, out var part)
-                && (part.Manufacturer.Equals("Generic", StringComparison.OrdinalIgnoreCase) || part.Id.Manufacturer == "generic"))
+            if (!PartTemplates.TryNormalizeValue(template, text, out var value, out var error))
             {
-                var symbolMap = part.SymbolMaps.Count > 0 ? part.SymbolMaps[0] : null;
-                if (symbolMap is not null && SymbolResolver.TryResolveLibrary(doc, store.Context.Parts, symbolMap.Symbol, out var symbol))
-                {
-                    var newPart = Dcad.Core.Library.GenericPartFactory.CreateForSymbol(symbol, newRating);
-                    if (!doc.LocalParts.ContainsKey(newPart.Id) && !store.Context.Parts.TryGetPart(newPart.Id, out _))
-                    {
-                        commands.Add(new Dcad.Core.Commands.Parts.AddLocalPart(newPart));
-                    }
-
-                    commands.Add(new UpdateDevice(dev with { PartId = newPart.Id, Description = newPart.Description }));
-                }
+                return PropertyEdit.Invalid(error.StartsWith('\'') ? Dcad.Modules.Schematic.SchematicStrings.ValueInvalid.Replace("{0}", text.Trim(), StringComparison.Ordinal) : error);
             }
+
+            var target = value.Length == 0 ? template : PartTemplates.Derive(template, value);
+            if (target.Id == part.Id)
+            {
+                continue;
+            }
+
+            if (!document.LocalParts.ContainsKey(target.Id) && !store.Context.Parts.TryGetPart(target.Id, out _) && added.Add(target.Id))
+            {
+                commands.Add(new Dcad.Core.Commands.Parts.AddLocalPart(target));
+            }
+
+            var identity = ValueDictionary.Create(part.Ports.Where(p => !p.IsDynamic).SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id)))
+                .Select(pin => new KeyValuePair<LocalPinRef, LocalPinRef>(pin, pin)));
+            commands.Add(new ChangeDevicePart(id, target.Id, identity));
         }
 
         return PropertyEdit.Of(commands);

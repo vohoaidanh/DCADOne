@@ -44,6 +44,14 @@ public sealed partial class PlaceToolOptionsViewModel : ObservableObject
 
     public string RepeatPlacement { get; }
 
+    /// <summary>The value, device and kit rows of a library symbol in hand (SC-TOOL-04); null for a device or a part.</summary>
+    public PlaceSymbolOptionsViewModel? Symbol { get; init; }
+
+    public bool HasSymbol => Symbol is not null;
+
+    /// <summary>The Device line names the device; the symbol's own Device combo replaces it when there is a choice.</summary>
+    public bool ShowDeviceText => Symbol is not { HasDeviceChoices: true };
+
     public IReadOnlyList<string> Variants => _tool.Variants;
 
     public bool HasVariants => _tool.Variants.Count > 1;

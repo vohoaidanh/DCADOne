@@ -35,7 +35,7 @@ public sealed class SymbolItem(LibrarySymbol symbol)
 
     public int PinCount => Symbol.Pins.Count;
 
-    public string PinSummary => PinCount == 1 ? "1 pin" : $"{PinCount} pins";
+    public string PinSummary => PinCount == 1 ? SchematicStrings.SymbolsPin : SchematicStrings.SymbolsPins.Replace("{0}", PinCount.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     /// <summary>What placing it draws: the symbol definition.</summary>
     public SymbolDef Preview => _preview.Value;
