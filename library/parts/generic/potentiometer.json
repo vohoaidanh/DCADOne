@@ -1,0 +1,80 @@
+{
+  "formatVersion": 1,
+  "id": "generic/potentiometer",
+  "manufacturer": "Generic",
+  "mpn": "potentiometer",
+  "description": "Potentiometer",
+  "category": "generic",
+  "tagPrefix": "R",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "solder",
+      "pins": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        },
+        {
+          "id": "3"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "3"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/potentiometer",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        },
+        {
+          "symbolPin": "3",
+          "port": "P",
+          "pin": "3"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/potentiometer"
+    ],
+    "valueAttribute": "resistance",
+    "unit": "Ω",
+    "presets": [
+      "1k",
+      "5k",
+      "10k"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

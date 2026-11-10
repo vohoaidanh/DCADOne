@@ -2,6 +2,15 @@
   "formatVersion": 1,
   "id": "dcad.iec/fuse",
   "description": "Fuse, blade",
+  "names": {
+    "en": "Fuse",
+    "vi": "Cầu chì"
+  },
+  "category": "fuse",
+  "keywords": [
+    "protection",
+    "bảo vệ"
+  ],
   "graphics": [
     {
       "kind": "line",

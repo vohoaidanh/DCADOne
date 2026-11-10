@@ -23,6 +23,8 @@ internal sealed class PartFileDto : FileDto
 
     public required PartCategory Category { get; set; }
 
+    public string? TagPrefix { get; set; }
+
     public SortedDictionary<string, string>? Attributes { get; set; }
 
     public List<PortDto>? Ports { get; set; }
@@ -34,6 +36,10 @@ internal sealed class PartFileDto : FileDto
     public List<SymbolDefDto>? Symbols { get; set; }
 
     public List<SymbolMapDto>? SymbolMaps { get; set; }
+
+    public PartTemplateDto? Template { get; set; }
+
+    public PartId? DerivedFrom { get; set; }
 
     public ProvenanceDto? Provenance { get; set; }
 
@@ -56,6 +62,20 @@ internal sealed class PartFileDto : FileDto
     public MechanicalDto? Mechanical { get; set; }
 
     public ExtDto? Ext { get; set; }
+}
+
+internal sealed class PartTemplateDto
+{
+    public List<SymbolRef>? DefaultFor { get; set; }
+
+    public string? ValueAttribute { get; set; }
+
+    public string? Unit { get; set; }
+
+    public List<string>? Presets { get; set; }
+
+    /// <summary>Written only when true.</summary>
+    public bool? PinRating { get; set; }
 }
 
 internal sealed class PortDto

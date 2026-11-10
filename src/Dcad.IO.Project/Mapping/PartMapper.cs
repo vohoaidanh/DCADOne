@@ -20,6 +20,7 @@ internal static class PartMapper
         Mpn = p.Mpn,
         Description = Map.Text(p.Description),
         Category = p.Category,
+        TagPrefix = p.TagPrefix,
         Attributes = Map.Strings(p.Attributes),
         Ports = Map.List(p.Ports, port => new PortDto
         {
@@ -47,6 +48,17 @@ internal static class PartMapper
                 m.PinMap.OrderBy(e => e.Key, StringComparer.Ordinal),
                 e => new SymbolMapPinDto { SymbolPin = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
         }),
+        Template = p.Template is { } template
+            ? new PartTemplateDto
+            {
+                DefaultFor = Map.List(template.DefaultFor, s => s),
+                ValueAttribute = template.ValueAttribute,
+                Unit = template.Unit,
+                Presets = Map.List(template.Presets, s => s),
+                PinRating = Map.Flag(template.PinRating),
+            }
+            : null,
+        DerivedFrom = p.DerivedFrom,
         Provenance = p.Provenance is { } v ? new ProvenanceDto { Source = v.Source, File = v.File, ImportedAt = v.ImportedAt, License = v.License } : null,
         Completeness = p.Completeness,
         Revision = p.Revision,
@@ -125,6 +137,7 @@ internal static class PartMapper
         Mpn = p.Mpn,
         Description = p.Description ?? string.Empty,
         Category = p.Category,
+        TagPrefix = p.TagPrefix,
         Attributes = Map.Strings(p.Attributes),
         Ports = Map.List(p.Ports, port => new PortDef
         {
@@ -152,6 +165,17 @@ internal static class PartMapper
                 (m.Pins ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.SymbolPin, new LocalPinRef(e.Port, e.Pin))),
                 "symbol pin"),
         }),
+        Template = p.Template is { } template
+            ? new PartTemplate
+            {
+                DefaultFor = Map.List(template.DefaultFor, s => s),
+                ValueAttribute = template.ValueAttribute,
+                Unit = template.Unit,
+                Presets = Map.List(template.Presets, s => s),
+                PinRating = template.PinRating ?? false,
+            }
+            : null,
+        DerivedFrom = p.DerivedFrom,
         Provenance = p.Provenance is { } v ? new Provenance(v.Source) { File = v.File, ImportedAt = v.ImportedAt, License = v.License } : null,
         Completeness = p.Completeness,
         Revision = p.Revision,

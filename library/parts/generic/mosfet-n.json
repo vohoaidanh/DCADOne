@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "id": "generic/mosfet-n",
+  "manufacturer": "Generic",
+  "mpn": "mosfet-n",
+  "description": "N-MOSFET",
+  "category": "generic",
+  "tagPrefix": "Q",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "solder",
+      "pins": [
+        {
+          "id": "G"
+        },
+        {
+          "id": "D"
+        },
+        {
+          "id": "S"
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/mosfet-n",
+      "pins": [
+        {
+          "symbolPin": "D",
+          "port": "P",
+          "pin": "D"
+        },
+        {
+          "symbolPin": "G",
+          "port": "P",
+          "pin": "G"
+        },
+        {
+          "symbolPin": "S",
+          "port": "P",
+          "pin": "S"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/mosfet-n"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -31,10 +31,25 @@ public static class DeviceTagSuggester
 
     public static string PrefixFor(PartCategory category) => Prefixes.GetValueOrDefault(category, "A");
 
-    public static string Suggest(PartCategory category, IEnumerable<string> existingTags)
+    /// <summary>The prefix of a part's devices: the part's own <see cref="Part.TagPrefix"/>, else its category's (SF-09).</summary>
+    public static string PrefixFor(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.TagPrefix ?? PrefixFor(part.Category);
+    }
+
+    public static string Suggest(Part part, IEnumerable<string> existingTags)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return Suggest(PrefixFor(part), existingTags);
+    }
+
+    public static string Suggest(PartCategory category, IEnumerable<string> existingTags) =>
+        Suggest(PrefixFor(category), existingTags);
+
+    private static string Suggest(string prefix, IEnumerable<string> existingTags)
     {
         ArgumentNullException.ThrowIfNull(existingTags);
-        var prefix = PrefixFor(category);
         var highest = 0;
         // Case-insensitive like DocumentValidator's DEVICE_TAG_DUPLICATE: "k1" already takes "K1".
         foreach (var raw in existingTags)

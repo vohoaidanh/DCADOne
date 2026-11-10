@@ -5,6 +5,7 @@
   "mpn": "can-terminator-120r",
   "description": "CAN bus terminator, 120 Ω, 2-way plug",
   "category": "generic",
+  "tagPrefix": "R",
   "attributes": {
     "resistanceOhm": "120"
   },
@@ -42,6 +43,29 @@
       "kind": "load"
     }
   ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/termination-resistor",
+      "pins": [
+        {
+          "symbolPin": "H",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "L",
+          "port": "X1",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/termination-resistor"
+    ]
+  },
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "id": "generic/switch-toggle",
+  "manufacturer": "Generic",
+  "mpn": "switch-toggle",
+  "description": "Toggle switch",
+  "category": "switch",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "contactNO"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/switch-toggle",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/switch-toggle"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

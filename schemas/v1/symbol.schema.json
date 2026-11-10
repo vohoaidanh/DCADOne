@@ -20,6 +20,58 @@
     "description": {
       "type": "string"
     },
+    "names": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Display names by language code; for listing and searching only."
+    },
+    "category": {
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "ecu",
+            "controller",
+            "relay",
+            "fuse",
+            "switch",
+            "lamp",
+            "motor",
+            "sensor",
+            "battery",
+            "actuator",
+            "connectorHousing",
+            "terminal",
+            "seal",
+            "wireType",
+            "cable",
+            "splice",
+            "groundPoint",
+            "inlineConnector",
+            "fuseRelayBox",
+            "generic"
+          ]
+        },
+        {
+          "pattern": "^[a-z][a-z0-9._-]*/[a-z][a-z0-9._-]*$"
+        }
+      ]
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "palette": {
+      "const": false,
+      "description": "Written only when false: the symbol is not listed in the Symbols tab."
+    },
     "graphics": {
       "type": "array",
       "items": {

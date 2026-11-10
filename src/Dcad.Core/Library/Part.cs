@@ -19,6 +19,15 @@ public sealed record Part
 
     public required PartCategory Category { get; init; }
 
+    /// <summary>Capital letters a new device of this part starts its tag with (<c>R</c> for R1, R2); null = the category's (SF-09).</summary>
+    public string? TagPrefix { get; init; }
+
+    /// <summary>Makes the part the starting point of symbol-first drawing for some symbols (SF-03); null = an ordinary part.</summary>
+    public PartTemplate? Template { get; init; }
+
+    /// <summary>The template this part was made from by <see cref="PartTemplates.Derive"/> (it may be absent from the project).</summary>
+    public PartId? DerivedFrom { get; init; }
+
     /// <summary>Category-specific attributes (rated current, voltage, power...).</summary>
     public ValueDictionary<string, string> Attributes { get; init; } = ValueDictionary<string, string>.Empty;
 

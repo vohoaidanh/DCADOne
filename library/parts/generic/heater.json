@@ -1,0 +1,72 @@
+{
+  "formatVersion": 1,
+  "id": "generic/heater",
+  "manufacturer": "Generic",
+  "mpn": "heater",
+  "description": "Heater",
+  "category": "actuator",
+  "tagPrefix": "E",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/heater",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/heater"
+    ],
+    "valueAttribute": "powerW",
+    "unit": "W",
+    "presets": [
+      "100",
+      "200",
+      "400"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

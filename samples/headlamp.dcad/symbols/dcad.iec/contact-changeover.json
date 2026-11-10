@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/contact-changeover",
   "description": "Contact, changeover",
+  "names": {
+    "en": "Changeover contact",
+    "vi": "Tiếp điểm chuyển mạch"
+  },
+  "category": "relay",
   "graphics": [
     {
       "kind": "line",

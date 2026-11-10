@@ -229,7 +229,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var roles = SymbolResolver.Roles(document, parts, part);
-        string NextTag() => DeviceTagSuggester.Suggest(part.Category, _store.Current.Devices.Values.Select(d => d.Tag));
+        string NextTag() => DeviceTagSuggester.Suggest(part, _store.Current.Devices.Values.Select(d => d.Tag));
         var dynamicPins = part.Ports.Any(p => p.IsDynamic) ? 1 : 0;
         var tool = new PlaceSymbolTool(default, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
         {

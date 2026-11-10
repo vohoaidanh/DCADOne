@@ -26,8 +26,12 @@ public sealed class LibraryStoreTests
         Assert.All(store.Parts, p =>
         {
             Assert.Equal("dcad.base", p.SourceLibrary);
-            Assert.Equal(Completeness.Complete, p.Completeness);
-            Assert.Equal(Completeness.Complete, PartValidator.Validate(p).Completeness);
+            var report = PartValidator.Validate(p);
+            Assert.Equal(report.Completeness, p.Completeness);
+
+            // A template with a connector port names no housing: it is partial for that reason alone (SF-08).
+            var onlyMatingMissing = p.Template is not null && report.Missing.All(m => m.StartsWith("mating part for port", StringComparison.Ordinal));
+            Assert.True(report.Completeness == Completeness.Complete || onlyMatingMissing, $"{p.Id} is {report.Completeness}: {string.Join(", ", report.Missing)}");
         });
     }
 

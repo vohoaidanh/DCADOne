@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Modules.Schematic.Devices;
 
@@ -10,6 +11,25 @@ namespace Dcad.App.Tests;
 /// <summary>M5-T6: the tag pre-filled in the new-device dialog.</summary>
 public sealed class DeviceTagSuggesterTests
 {
+    private static Part PartOf(string category, string? prefix = null) => new()
+    {
+        Id = PartId.Parse("test/p"),
+        Manufacturer = "Test",
+        Mpn = "p",
+        Category = PartCategory.Parse(category),
+        TagPrefix = prefix,
+    };
+
+    [Fact]
+    public void Suggest_ForAPart_UsesItsTagPrefix_ElseTheCategorys()
+    {
+        Assert.Equal("R1", DeviceTagSuggester.Suggest(PartOf("generic", "R"), []));
+        Assert.Equal("R3", DeviceTagSuggester.Suggest(PartOf("generic", "R"), ["R1", "R2", "A9"]));
+        Assert.Equal("F1", DeviceTagSuggester.Suggest(PartOf("fuse"), []));
+        Assert.Equal("Q1", DeviceTagSuggester.Suggest(PartOf("fuse", "Q"), ["F1"]));
+        Assert.Equal("A1", DeviceTagSuggester.Suggest(PartOf("generic"), []));
+    }
+
     [Theory]
     [InlineData("relay", "K1")]
     [InlineData("lamp", "E1")]

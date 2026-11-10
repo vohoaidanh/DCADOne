@@ -1,0 +1,102 @@
+{
+  "formatVersion": 1,
+  "id": "generic/switch-rotary",
+  "manufacturer": "Generic",
+  "mpn": "switch-rotary",
+  "description": "Rotary switch",
+  "category": "switch",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "C"
+        },
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        },
+        {
+          "id": "3"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "C"
+      },
+      "b": {
+        "port": "P",
+        "pin": "1"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "C"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "C"
+      },
+      "b": {
+        "port": "P",
+        "pin": "3"
+      },
+      "kind": "contactNO"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/switch-rotary",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        },
+        {
+          "symbolPin": "3",
+          "port": "P",
+          "pin": "3"
+        },
+        {
+          "symbolPin": "C",
+          "port": "P",
+          "pin": "C"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/switch-rotary"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

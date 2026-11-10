@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "id": "generic/alternator",
+  "manufacturer": "Generic",
+  "mpn": "alternator",
+  "description": "Alternator",
+  "category": "generic",
+  "tagPrefix": "G",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "B+"
+        },
+        {
+          "id": "D+"
+        },
+        {
+          "id": "W"
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/alternator",
+      "pins": [
+        {
+          "symbolPin": "B+",
+          "port": "P",
+          "pin": "B+"
+        },
+        {
+          "symbolPin": "D+",
+          "port": "P",
+          "pin": "D+"
+        },
+        {
+          "symbolPin": "W",
+          "port": "P",
+          "pin": "W"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/alternator"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

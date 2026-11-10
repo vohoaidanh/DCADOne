@@ -171,7 +171,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             _suggestingTag = true;
             try
             {
-                Tag = DeviceTagSuggester.Suggest(choice.Part.Category, _store.Current.Devices.Values.Select(d => d.Tag));
+                Tag = DeviceTagSuggester.Suggest(choice.Part, _store.Current.Devices.Values.Select(d => d.Tag));
             }
             finally
             {

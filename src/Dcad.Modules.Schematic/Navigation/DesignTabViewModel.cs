@@ -504,11 +504,10 @@ public sealed partial class DesignTabViewModel : ObservableObject
         }
 
         var catalog = store.Context.Parts;
-        var category = PartResolver.TryResolve(doc, catalog, source.PartId, out var part)
-            ? part.Category
-            : PartCategory.Generic;
-
-        var nextTag = DeviceTagSuggester.Suggest(category, doc.Devices.Values.Select(d => d.Tag));
+        var existingTags = doc.Devices.Values.Select(d => d.Tag);
+        var nextTag = PartResolver.TryResolve(doc, catalog, source.PartId, out var part)
+            ? DeviceTagSuggester.Suggest(part, existingTags)
+            : DeviceTagSuggester.Suggest(PartCategory.Generic, existingTags);
         var newDevice = new Device
         {
             Id = new DeviceId(Guid.NewGuid()),

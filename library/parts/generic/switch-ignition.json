@@ -1,0 +1,102 @@
+{
+  "formatVersion": 1,
+  "id": "generic/switch-ignition",
+  "manufacturer": "Generic",
+  "mpn": "switch-ignition",
+  "description": "Ignition switch",
+  "category": "switch",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "30"
+        },
+        {
+          "id": "ACC"
+        },
+        {
+          "id": "15"
+        },
+        {
+          "id": "50"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "ACC"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "15"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "50"
+      },
+      "kind": "contactNO"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/switch-ignition",
+      "pins": [
+        {
+          "symbolPin": "15",
+          "port": "P",
+          "pin": "15"
+        },
+        {
+          "symbolPin": "30",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "symbolPin": "50",
+          "port": "P",
+          "pin": "50"
+        },
+        {
+          "symbolPin": "ACC",
+          "port": "P",
+          "pin": "ACC"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/switch-ignition"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

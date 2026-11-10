@@ -1,0 +1,65 @@
+{
+  "formatVersion": 1,
+  "id": "generic/led",
+  "manufacturer": "Generic",
+  "mpn": "led",
+  "description": "LED",
+  "category": "lamp",
+  "tagPrefix": "P",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "solder",
+      "pins": [
+        {
+          "id": "A"
+        },
+        {
+          "id": "K"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "A"
+      },
+      "b": {
+        "port": "P",
+        "pin": "K"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/led",
+      "pins": [
+        {
+          "symbolPin": "A",
+          "port": "P",
+          "pin": "A"
+        },
+        {
+          "symbolPin": "K",
+          "port": "P",
+          "pin": "K"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/led"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

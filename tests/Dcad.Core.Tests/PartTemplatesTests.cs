@@ -1,0 +1,293 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Collections;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Parts;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+
+namespace Dcad.Core.Tests;
+
+/// <summary>CORE-F2 / SF-05: template parts, derived parts, plain parts, and the validator rules around them.</summary>
+public sealed class PartTemplatesTests
+{
+    private static readonly SymbolRef FuseSymbol = SymbolRef.Parse("dcad.iec/fuse");
+
+    private static readonly LibrarySymbol Fuse = new()
+    {
+        Id = FuseSymbol,
+        Description = "Fuse, blade",
+        Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Fuse")]),
+        Category = PartCategory.Fuse,
+        Pins = [new("1", new Point2(0, 0), Direction.Left), new("2", new Point2(15, 0), Direction.Right)],
+    };
+
+    private static Part FuseTemplate => new()
+    {
+        Id = PartId.Parse("generic/fuse-blade"),
+        Manufacturer = "Generic",
+        Mpn = "fuse-blade",
+        Description = "Blade fuse",
+        Category = PartCategory.Fuse,
+        TagPrefix = "F",
+        Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("kind", "blade")]),
+        Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Fuse)],
+        SymbolMaps = [IdentityMap("symbol", FuseSymbol, "1", "2")],
+        Template = new PartTemplate
+        {
+            DefaultFor = [FuseSymbol],
+            ValueAttribute = "ratingA",
+            Unit = "A",
+            Presets = ["5", "7.5", "10", "20"],
+            PinRating = true,
+        },
+        Completeness = Completeness.Complete,
+        Provenance = new Provenance("dcad") { License = "CC-BY-SA-4.0" },
+        Revision = 3,
+    };
+
+    private static SymbolMap IdentityMap(string role, SymbolRef symbol, params string[] pins) =>
+        new()
+        {
+            Role = role,
+            Symbol = symbol,
+            PinMap = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef("P", p)))),
+        };
+
+    private static Part Resistor => FuseTemplate with
+    {
+        Id = PartId.Parse("generic/resistor"),
+        Mpn = "resistor",
+        Description = "Resistor",
+        Category = PartCategory.Generic,
+        TagPrefix = "R",
+        Attributes = ValueDictionary<string, string>.Empty,
+        InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Load)],
+        Template = new PartTemplate { DefaultFor = [FuseSymbol], ValueAttribute = "resistance", Unit = "Ω", Presets = ["120", "4.7k"] },
+    };
+
+    [Fact]
+    public void Derive_AFuseAt20_FollowsTheTable()
+    {
+        var derived = PartTemplates.Derive(FuseTemplate, "20");
+
+        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), derived.Id);
+        Assert.Equal("Generic", derived.Manufacturer);
+        Assert.Equal("fuse-blade_20", derived.Mpn);
+        Assert.Equal("Blade fuse 20 A", derived.Description);
+        Assert.Equal(PartCategory.Fuse, derived.Category);
+        Assert.Equal("F", derived.TagPrefix);
+        Assert.Equal("20", derived.Attributes["ratingA"]);
+        Assert.Equal("blade", derived.Attributes["kind"]);
+        Assert.All(derived.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
+        Assert.Equal(FuseTemplate.InternalLinks, derived.InternalLinks);
+        Assert.Equal(FuseTemplate.SymbolMaps, derived.SymbolMaps);
+        Assert.Null(derived.Template);
+        Assert.Equal(FuseTemplate.Id, derived.DerivedFrom);
+        Assert.Equal("template", derived.Provenance!.Source);
+        Assert.Equal("CC-BY-SA-4.0", derived.Provenance.License);
+        Assert.Equal(3, derived.Revision);
+        Assert.Equal(Completeness.Complete, derived.Completeness);
+    }
+
+    [Theory]
+    [InlineData("4.7k", "generic/resistor_4.7k", "Resistor 4.7 kΩ")]
+    [InlineData("1M", "generic/resistor_1mega", "Resistor 1 MΩ")]
+    [InlineData("100n", "generic/resistor_100n", "Resistor 100 nΩ")]
+    [InlineData("2G", "generic/resistor_2giga", "Resistor 2 GΩ")]
+    [InlineData("10", "generic/resistor_10", "Resistor 10 Ω")]
+    public void Derive_BuildsTheIdAndTheDisplayValue(string value, string id, string description)
+    {
+        var derived = PartTemplates.Derive(Resistor, value);
+
+        Assert.Equal(PartId.Parse(id), derived.Id);
+        Assert.Equal(description, derived.Description);
+    }
+
+    [Fact]
+    public void Derive_WithoutPinRating_LeavesThePinsAlone()
+    {
+        var template = FuseTemplate with { Template = FuseTemplate.Template! with { PinRating = false } };
+
+        Assert.All(PartTemplates.Derive(template, "20").Ports.Single().Pins, p => Assert.Null(p.MaxCurrentA));
+    }
+
+    [Fact]
+    public void Derive_IsDeterministic() =>
+        Assert.Equal(PartTemplates.Derive(FuseTemplate, "20"), PartTemplates.Derive(FuseTemplate, "20"));
+
+    [Fact]
+    public void Derive_NeedsATemplateWithAValueAttribute_AndANormalizedValue()
+    {
+        Assert.Throws<ArgumentException>(() => PartTemplates.Derive(FuseTemplate with { Template = null }, "20"));
+        Assert.Throws<ArgumentException>(() => PartTemplates.Derive(FuseTemplate with { Template = new PartTemplate() }, "20"));
+        Assert.Throws<ArgumentException>(() => PartTemplates.Derive(FuseTemplate, "20 A"));
+    }
+
+    [Theory]
+    [InlineData("20", "20")]
+    [InlineData("  20 ", "20")]
+    [InlineData("20A", "20")]
+    [InlineData("20 a", "20")]
+    [InlineData("A20", "20")]
+    [InlineData("7.5", "7.5")]
+    [InlineData("", "")]
+    public void TryNormalizeValue_AcceptsANumber_AndStripsTheUnit(string text, string expected)
+    {
+        Assert.True(PartTemplates.TryNormalizeValue(FuseTemplate, text, out var value, out var error));
+        Assert.Equal(expected, value);
+        Assert.Equal(string.Empty, error);
+    }
+
+    [Theory]
+    [InlineData("4.7kΩ", "4.7k")]
+    [InlineData("4.7k", "4.7k")]
+    [InlineData("100 µ", "100u")]
+    [InlineData("100μ", "100u")]
+    [InlineData("1M", "1M")]
+    [InlineData("33m", "33m")]
+    public void TryNormalizeValue_KeepsThePrefix_AndWritesMicroAsU(string text, string expected)
+    {
+        Assert.True(PartTemplates.TryNormalizeValue(Resistor, text, out var value, out _));
+        Assert.Equal(expected, value);
+    }
+
+    [Theory]
+    [InlineData("4k7")]
+    [InlineData("abc")]
+    [InlineData("20 V")]
+    [InlineData("-5")]
+    [InlineData("1e3")]
+    [InlineData("1.")]
+    public void TryNormalizeValue_RejectsAnythingElse(string text)
+    {
+        Assert.False(PartTemplates.TryNormalizeValue(FuseTemplate, text, out var value, out var error));
+        Assert.Equal(string.Empty, value);
+        Assert.Contains(text.Trim(), error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryNormalizeValue_NeedsAValueAttribute() =>
+        Assert.False(PartTemplates.TryNormalizeValue(FuseTemplate with { Template = null }, "20", out _, out _));
+
+    [Fact]
+    public void DisplayValue_IsTheNumberWithItsUnit_OrEmpty()
+    {
+        Assert.Equal("20 A", PartTemplates.DisplayValue(PartTemplates.Derive(FuseTemplate, "20")));
+        Assert.Equal("4.7 kΩ", PartTemplates.DisplayValue(PartTemplates.Derive(Resistor, "4.7k")));
+        Assert.Equal(string.Empty, PartTemplates.DisplayValue(FuseTemplate));
+        Assert.Equal(string.Empty, PartTemplates.DisplayValue(FuseTemplate with { DerivedFrom = FuseTemplate.Id }));
+    }
+
+    [Fact]
+    public void ADerivedPart_PassesThePartValidator_AndCanBeAddedToAProject()
+    {
+        var derived = PartTemplates.Derive(FuseTemplate, "20");
+        Assert.Empty(PartValidator.Validate(derived).Errors);
+
+        var catalog = new InMemoryPartCatalog([], [Fuse]);
+        var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(catalog));
+        Assert.True(store.Execute(new AddLocalPart(derived)).Succeeded);
+        Assert.Contains(derived.Id, store.Current.LocalParts.Keys);
+    }
+
+    [Fact]
+    public void Plain_BuildsOnePartPerSymbol_ThatPassesTheValidator()
+    {
+        var symbol = new LibrarySymbol
+        {
+            Id = SymbolRef.Parse("acme.sym/valve"),
+            Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Valve")]),
+            Category = PartCategory.Actuator,
+            Pins = [new("1", new Point2(0, 0), Direction.Left), new("2", new Point2(5, 0), Direction.Right), new("3", new Point2(5, 5), Direction.Down)],
+        };
+
+        var plain = PartTemplates.Plain(symbol);
+
+        Assert.Equal(PartId.Parse("local/acme.sym.valve"), plain.Id);
+        Assert.Equal("Local", plain.Manufacturer);
+        Assert.Equal("valve", plain.Mpn);
+        Assert.Equal("Valve", plain.Description);
+        Assert.Equal(PartCategory.Actuator, plain.Category);
+        var port = Assert.Single(plain.Ports);
+        Assert.Equal("P", port.Id);
+        Assert.Equal(PortKind.Connector, port.Kind);
+        Assert.Equal(["1", "2", "3"], port.Pins.Select(p => p.Id));
+        Assert.Empty(plain.InternalLinks);
+        var map = Assert.Single(plain.SymbolMaps);
+        Assert.Equal("symbol", map.Role);
+        Assert.Equal(symbol.Id, map.Symbol);
+        Assert.Equal(new LocalPinRef("P", "3"), map.PinMap["3"]);
+        Assert.Equal("symbol", plain.Provenance!.Source);
+        Assert.Null(plain.Template);
+        Assert.Null(plain.DerivedFrom);
+        Assert.Empty(PartValidator.Validate(plain).Errors);
+        Assert.Empty(SymbolValidator.CheckMaps(plain, _ => symbol));
+    }
+
+    [Fact]
+    public void Plain_WithoutACategory_IsGeneric() =>
+        Assert.Equal(PartCategory.Generic, PartTemplates.Plain(Fuse with { Category = null, Names = ValueDictionary<string, string>.Empty }).Category);
+
+    [Fact]
+    public void DefaultFor_PrefersTheProjectsTemplate_ThenTheCatalog_AndTheLowerIdWins()
+    {
+        var other = FuseTemplate with { Id = PartId.Parse("acme/zz-fuse"), Mpn = "zz-fuse" };
+        var lower = FuseTemplate with { Id = PartId.Parse("acme/aa-fuse"), Mpn = "aa-fuse" };
+        var catalog = new InMemoryPartCatalog([other, lower, Resistor with { Template = null }], [Fuse]);
+        var empty = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(lower.Id, PartTemplates.DefaultFor(FuseSymbol, empty, catalog)!.Id);
+
+        var local = FuseTemplate with { Id = PartId.Parse("mine/fuse"), Mpn = "fuse" };
+        var document = empty with { LocalParts = ValueDictionary.Create([new KeyValuePair<PartId, Part>(local.Id, local)]) };
+        Assert.Equal(local.Id, PartTemplates.DefaultFor(FuseSymbol, document, catalog)!.Id);
+
+        Assert.Null(PartTemplates.DefaultFor(SymbolRef.Parse("dcad.iec/none"), empty, catalog));
+    }
+
+    [Theory]
+    [InlineData("f", "PART_TAG_PREFIX_INVALID")]
+    [InlineData("ABCD", "PART_TAG_PREFIX_INVALID")]
+    [InlineData("A1", "PART_TAG_PREFIX_INVALID")]
+    [InlineData("", "PART_TAG_PREFIX_INVALID")]
+    public void PartValidator_ChecksTheTagPrefix(string prefix, string code) =>
+        Assert.Contains(PartValidator.Validate(FuseTemplate with { TagPrefix = prefix }).Errors, e => e.Code == code);
+
+    [Theory]
+    [InlineData("F")]
+    [InlineData("GP")]
+    [InlineData("ABC")]
+    public void PartValidator_AcceptsOneToThreeCapitals(string prefix) =>
+        Assert.Empty(PartValidator.Validate(FuseTemplate with { TagPrefix = prefix }).Errors);
+
+    [Theory]
+    [InlineData("unmapped", "PART_TEMPLATE_SYMBOL_UNMAPPED")]
+    [InlineData("preset", "PART_TEMPLATE_PRESET_INVALID")]
+    [InlineData("unit", "PART_TEMPLATE_UNIT_WITHOUT_ATTRIBUTE")]
+    [InlineData("rating", "PART_TEMPLATE_PINRATING_UNIT")]
+    [InlineData("both", "PART_DERIVED_IS_TEMPLATE")]
+    public void PartValidator_ChecksTheTemplate(string kind, string code)
+    {
+        var part = kind switch
+        {
+            "unmapped" => FuseTemplate with { Template = FuseTemplate.Template! with { DefaultFor = [SymbolRef.Parse("dcad.iec/lamp")] } },
+            "preset" => FuseTemplate with { Template = FuseTemplate.Template! with { Presets = ["4k7"] } },
+            "unit" => FuseTemplate with { Template = new PartTemplate { DefaultFor = [FuseSymbol], Unit = "A" } },
+            "rating" => FuseTemplate with { Template = FuseTemplate.Template! with { Unit = "V" } },
+            _ => FuseTemplate with { DerivedFrom = PartId.Parse("generic/other") },
+        };
+
+        Assert.Contains(PartValidator.Validate(part).Errors, e => e.Code == code);
+    }
+
+    [Fact]
+    public void PartValidator_AcceptsTheTemplateAndADerivedPartWithoutErrors()
+    {
+        Assert.Empty(PartValidator.Validate(FuseTemplate).Errors);
+        Assert.Empty(PartValidator.Validate(Resistor).Errors);
+    }
+}

@@ -42,6 +42,7 @@ public static class PartValidator
         CheckPorts(part, subject, errors);
         CheckLinks(part, subject, errors);
         CheckSymbols(part, subject, errors);
+        CheckTemplate(part, subject, errors);
 
         var completeness = ComputeCompleteness(part, missing);
         if (completeness == Completeness.Complete && part.Completeness == Completeness.Verified)
@@ -146,6 +147,44 @@ public static class PartValidator
                     errors.Add(new("PART_SYMBOL_PIN_MISSING", $"Symbol '{symbol.Id}' anchors unknown pin '{anchor.Pin}'.", subject));
                 }
             }
+        }
+    }
+
+    private static void CheckTemplate(Part part, string subject, List<ValidationError> errors)
+    {
+        if (part.TagPrefix is { } prefix && !(prefix.Length is >= 1 and <= 3 && prefix.All(c => c is >= 'A' and <= 'Z')))
+        {
+            errors.Add(new("PART_TAG_PREFIX_INVALID", $"Tag prefix '{prefix}' must be one to three capital letters.", subject));
+        }
+
+        if (part.Template is not { } template)
+        {
+            return;
+        }
+
+        if (part.DerivedFrom is not null)
+        {
+            errors.Add(new("PART_DERIVED_IS_TEMPLATE", "A part cannot be both a template and derived from one.", subject));
+        }
+
+        foreach (var symbol in template.DefaultFor.Where(s => part.SymbolMaps.All(m => m.Symbol != s)))
+        {
+            errors.Add(new("PART_TEMPLATE_SYMBOL_UNMAPPED", $"Template default for '{symbol}', which no symbol map of the part names.", subject));
+        }
+
+        foreach (var preset in template.Presets.Where(p => !PartTemplates.IsValue(p)))
+        {
+            errors.Add(new("PART_TEMPLATE_PRESET_INVALID", $"Preset '{preset}' is not a value (a number with an optional p, n, u, m, k, M or G).", subject));
+        }
+
+        if (!string.IsNullOrEmpty(template.Unit) && string.IsNullOrEmpty(template.ValueAttribute))
+        {
+            errors.Add(new("PART_TEMPLATE_UNIT_WITHOUT_ATTRIBUTE", "The template has a unit but no value attribute.", subject));
+        }
+
+        if (template.PinRating && template.Unit != "A")
+        {
+            errors.Add(new("PART_TEMPLATE_PINRATING_UNIT", "Rating the pins needs a value in amperes (unit 'A').", subject));
         }
     }
 

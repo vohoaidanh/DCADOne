@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "id": "generic/starter-motor",
+  "manufacturer": "Generic",
+  "mpn": "starter-motor",
+  "description": "Starter motor",
+  "category": "motor",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "30"
+        },
+        {
+          "id": "50"
+        },
+        {
+          "id": "31"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "31"
+      },
+      "kind": "load"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "50"
+      },
+      "b": {
+        "port": "P",
+        "pin": "31"
+      },
+      "kind": "coil"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/starter-motor",
+      "pins": [
+        {
+          "symbolPin": "30",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "symbolPin": "31",
+          "port": "P",
+          "pin": "31"
+        },
+        {
+          "symbolPin": "50",
+          "port": "P",
+          "pin": "50"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/starter-motor"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

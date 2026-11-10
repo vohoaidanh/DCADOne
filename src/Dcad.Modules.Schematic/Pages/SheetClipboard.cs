@@ -114,8 +114,9 @@ public sealed record SheetClipboard(
             var devices = new Dictionary<DeviceId, DeviceId>();
             foreach (var original in Symbols.Select(s => s.Device).DistinctBy(d => d.Id))
             {
-                var category = PartResolver.TryResolve(document, catalog, original.PartId, out var part) ? part.Category : PartCategory.Generic;
-                var tag = DeviceTagSuggester.Suggest(category, tags);
+                var tag = PartResolver.TryResolve(document, catalog, original.PartId, out var part)
+                    ? DeviceTagSuggester.Suggest(part, tags)
+                    : DeviceTagSuggester.Suggest(PartCategory.Generic, tags);
                 tags.Add(tag);
                 devices[original.Id] = DeviceId.New();
                 commands.Add(new AddDevice(original with

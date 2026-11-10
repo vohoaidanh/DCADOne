@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "id": "generic/resistor",
+  "manufacturer": "Generic",
+  "mpn": "resistor",
+  "description": "Resistor",
+  "category": "generic",
+  "tagPrefix": "R",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "solder",
+      "pins": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/resistor",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/resistor"
+    ],
+    "valueAttribute": "resistance",
+    "unit": "Ω",
+    "presets": [
+      "120",
+      "330",
+      "1k",
+      "2.2k",
+      "4.7k",
+      "10k"
+    ]
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

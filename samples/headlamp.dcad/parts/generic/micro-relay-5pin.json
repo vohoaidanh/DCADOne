@@ -114,6 +114,12 @@
       ]
     }
   ],
+  "template": {
+    "defaultFor": [
+      "dcad.iec/relay-coil",
+      "dcad.iec/contact-changeover"
+    ]
+  },
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"
