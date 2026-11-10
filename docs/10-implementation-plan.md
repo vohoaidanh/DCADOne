@@ -145,16 +145,24 @@ end-to-end before Harness engineering begins.
 
 ---
 
-## Schematic Solidification (Steps S1–S4, CR-07)
+## Schematic Solidification (Steps S1–S9, CR-07, CR-08)
 
 | Step | Deliverables | Done when |
 |---|---|---|
-| **S1 IEC Symbols** | Expand `library/symbols/dcad.iec/` from 33 to 45 items (+12: alternator, starter-motor, mosfet-n, mosfet-p, transistor-npn, transistor-pnp, diode-zener, sensor-temperature, sensor-pressure, hall-sensor, potentiometer, emergency-stop) | `LibrarySymbolsTests` green for all 45 symbols; geometry on 2.5 mm grid, 5 mm pin pitch |
-| **S2 Symbol-First Flow** | Dedicated `Symbols` tab in left column; click symbol to place immediately with auto tag and default generic template; on-demand parameterized local generic parts (e.g. 20A fuse, 4.7k resistor); `Assign Commercial Part` workflow via Properties and context menu | User can sketch circuit from pure symbols without selecting catalog part upfront; Change Part maps commercial part later |
-| **S3 Part Creator GUI** | In-app Part Creator and Connector Wizard dialog (`NEWPART`); define part MPN, manufacturer, pin count/matrix, category and symbol mapping without editing raw JSON files | Creating a 12-pin connector or generic part saves valid part into project / library and arms it for placement |
-| **S4 Outputs & Reports (M6)** | (1) Wire-up `File ▸ Print` (`Ctrl+P`) and `Export PDF` dialog for multi-page vector drawings with IEC frame and ISO 7200 title block; (2) `Dcad.Plugins.Excel` export of BOM (Bill of Materials) and Wire List (From-To) to `.xlsx` and `.csv`; (3) Wire list grid bulk editing | Multi-page PDF generated with zero raster degradation; BOM and Wire List exported to Excel and validated against golden samples |
+| **S1 IEC Symbols** | 45 symbols in `library/symbols/dcad.iec/` | Built 2026-11-08 |
+| **S2 / S2b Symbol-first** | Symbols tab; template and derived parts replace the parts generated in code; value, kits, assign part | [ui/PLAN.md](ui/PLAN.md) section S |
+| **S3 Library foundation** | Library sources, library service, Library Manager, Parts tab v2 (M9-T5 without the SQLite index) | as above |
+| **S4 Part editor** | Part editor and connector wizard (M9-T1, M9-T2 for device parts) | as above |
+| **S5 Symbol editor** | Symbol editor (M9-T3) | as above |
+| **S6 Library upkeep** | Update from library, promote, purge, `.dcadlib` packages (M9-T6, M9-T7) | as above |
+| **S7 Productivity** | Quick insert, insert into a wire, auto-connect, renumber tags; the open ends of U3 | as above |
+| **S8 Outputs** | Multi-page PDF, print, device / wire / BOM tables to Excel and CSV, wire list bulk edit, wire numbering, CLI (M6-T1, T2, T3 export, T4, T5, T7) | as above |
+| **S9 Sign-off** | Final scenario of [ui/acceptance.md](ui/acceptance.md) | Owner sign-off; then U4 |
 
 ---
+
+The steps, their items and slices are specified only in [ui/PLAN.md](ui/PLAN.md) section S; the M6 and M9 tables below
+keep the tasks that are **not** in S: M6-T3 (import), T6, T8, T9 and M9-T4, T8.
 
 ## M6 — Tables and outputs
 

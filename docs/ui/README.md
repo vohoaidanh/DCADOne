@@ -30,7 +30,7 @@ docs/ui/
 ├─ acceptance.md        owner run sheet per step
 ├─ assets/              spec.css, spec.js — shared code of the HTML mockups (not app code)
 ├─ shell/               shell.html + shell.md          (SH-*)   workbench common to all workspaces
-├─ schematic/           schematic.html + schematic.md  (SR-*, SC-*) + items/ (PR, PG, TB, CV, SE, SY, WR, TX, XR, DL, ST, VS)
+├─ schematic/           schematic.html + schematic.md  (SR-*, SC-*) + items/ (PR, PG, TB, CV, SE, SY, WR, TX, XR, DL, ST, VS; SF, LB, PE, SD, DP, RP)
 └─ harness/             harness.html + formboard.html + harness.md (HR-*, HC-*, FB-*)
 ```
 
@@ -69,7 +69,8 @@ The status of every item lives in one place: the item table of its step in [PLAN
 
 **Definition of Ready.** An item may be set to `Ready` only when:
 
-1. its HTML mockup state and its MD description exist and agree (layout and behaviour);
+1. its HTML mockup state and its MD description exist and agree (layout and behaviour); for the items of the S
+   steps the wireframe and size table in the item file take the place of the HTML mockup (D-44);
 2. every control it adds has an ID, `en` + `vi` label, shortcut (or none), and exactly one plan step;
 3. an interactive tool or multi-step command has a **state transition table**, a rejection behaviour and
    Given / When / Then acceptance ([doc-conventions.md](../doc-conventions.md) §4.1);
@@ -93,13 +94,14 @@ English for all text in this folder (ADR 0009). Every user-visible label in the 
 | `SR-<TAB>-nn` | Schematic ribbon button / command | [schematic/schematic.md](schematic/schematic.md) |
 | `SC-<AREA>-nn` | Schematic left column, Properties, tool options, context menus, status fields | [schematic/schematic.md](schematic/schematic.md) |
 | `PR PG TB CV SE SY WR TX XR DL ST VS` | Schematic behaviour items | [schematic/items/](schematic/items/) |
+| `SF LB PE SD DP RP` | Schematic solidification (steps S2b…S8): symbol-first, libraries, part editor, symbol editor, productivity, outputs | [schematic/items/](schematic/items/) |
 | `HR-<TAB>-nn` | Harness ribbon button / command | [harness/harness.md](harness/harness.md) |
 | `HC-<AREA>-nn` | Harness documents, left column, Properties, behaviours | [harness/harness.md](harness/harness.md) |
 | `FB-nn` | Formboard drawing, connector tables, artwork, display profiles | [harness/harness.md](harness/harness.md) |
 | `REP-nn` | Representations, symbol library, module contracts | [representations.md](representations.md) |
 | `CORE-xn`, `CMD-xxx` | Model / format change, new core command | [core-changes.md](core-changes.md) |
 | `D-nn`, `CR-nn` | Decision, change request | [decisions.md](decisions.md) |
-| `Ux.y` | Plan step | [PLAN.md](PLAN.md) |
+| `Ux.y`, `Sn` | Plan step | [PLAN.md](PLAN.md) |
 
 Old IDs from `docs/m5b-schematic-ui/` that were replaced (item files in `schematic/items/` still mention
 some of them):

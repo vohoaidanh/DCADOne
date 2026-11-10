@@ -11,6 +11,10 @@ for automotive electrical schematics and wiring harness design.
 4. `docs/open-questions.md` — verification items (V1–V5) that belong to specific tasks.
 5. `docs/ui/README.md` — **UI specification** (HTML = layout, MD = behaviour) and `docs/ui/PLAN.md`, the only
    build order for UI work (steps U0…U5 with gates; frozen steps change only through a CR in `docs/ui/decisions.md`).
+6. **Current work (2026-11-10): Schematic solidification, steps S2b … S9** - `docs/ui/PLAN.md` section S (steps, items,
+   slices), CR-08 in `docs/ui/decisions.md`, ADR 0019, `docs/ui/core-changes.md` section F, and the item files
+   `docs/ui/schematic/items/{symbol-first,library,part-editor,symbol-editor,productivity,outputs}.md`. Next slice: S2b a.
+   Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
 
@@ -243,3 +247,4 @@ Wires (U3.4, ADR 0017): a `WireGraphic` is Auto, with its path computed by `Dcad
 Shortcuts (U3.4b, CR-05): a letter on a canvas runs its command at once - `ICommandContribution.Hotkey` (one letter per scope, resolved by `CommandRegistry.TryResolveHotkey` like an alias, run by `CommandLineViewModel.RunHotkey` from `MainWindow.OnWindowKeyDown`); `/` opens the command input; a command that waits for typed text owns the letters; `IUiHost.Ask(..., choiceKeys, ...)` + `CommandLineViewModel.AnswerChoice` answer a one-letter question with no Enter; `AppSettings.CadCommandTyping` (off) restores letters-open-the-input.
 Deleting (CR-06): DELETE / Del deletes for real - `SheetEditorViewModel.DeleteSelection` removes symbols with the wires drawn to them and runs `DeleteDevice` for a device whose last symbol goes; the Devices and Wires tables delete selected rows with Del (`DeviceGridViewModel.DeleteSelected`, `WireListViewModel.Delete`).
 Editing (U3.5): `TurnSymbols` (R, Space, M: a group about its bounding-box centre) and `AlignSymbols` (ALIGN) go through `SymbolWireFollow` for the Manual wires; `SheetClipboard` + `PasteTool` copy and paste (new devices, tags and wire numbers in one `Transaction`); `SymbolLock` (`dcad.ui.locked` in the symbol's Ext) keeps a symbol from moving; `ProjectSearch` is FIND / REPLACE; `PageContextMenu` lists the commands the selection allows.
+Plan (2026-11-10, CR-08, ADR 0019): S1 (45 IEC symbols) and S2 (Symbols tab, `GenericPartFactory`, PLACESYM = Y) are built; S2b replaces `GenericPartFactory` with template parts (`Part.Template`, `PartTemplates.Derive`) - do not extend the S2 code paths. Known open ends of built steps (unbound ribbon items, settings pages ST-02…ST-07) are listed in docs/ui/schematic/items/productivity.md (step S7).

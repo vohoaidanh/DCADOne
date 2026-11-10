@@ -77,3 +77,4 @@ background (not binding) · **Prop** proposal (not binding). Precedence and mean
 | Workspace modules | Schematic / Harness are built-in modules on Sdk contracts (workspace, ribbon data, document kinds, navigation tabs, representations, entity kinds); one `EntityRef` | [0016](adr/0016-workspace-modules-and-entity-identity.md) |
 | Symbol library | Shared library symbols with pin maps in parts, embedded in projects; open part categories | [0018](adr/0018-symbol-library-and-part-artwork.md) |
 | Wire routing | A wire drawing is Auto (path computed, no stored vertices) or Manual (the stored profile); the router lives in the Canvas | [0017](adr/0017-drawing-presentation-model.md) |
+| Libraries | Ordered library sources with a writable user library, one live catalog, editing on a working copy, template parts for symbol-first drawing | [0019](adr/0019-library-sources-editing-and-templates.md) |

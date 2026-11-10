@@ -18,7 +18,11 @@ status-bar fields.
 |---|---|---|---|---|
 | SC-DOC-01 | Schematic page | Trang sơ đồ | U2.5 | Canvas document (sheet view). Tab title "2 · Lights". |
 | SC-DOC-02 | Devices table | Bảng thiết bị | U2.5 | Grid (M5-T5); no tool strip. |
-| SC-DOC-03 | Wires table | Bảng dây | U2.5 | Grid (read-only until M6-T1). |
+| SC-DOC-03 | Wires table | Bảng dây | U2.5 | Grid; editable with fill and paste from S8 (RP-06). |
+| SC-DOC-04 | BOM table | Bảng vật tư | S8 | Read-only grid of the bill of materials (RP-04). |
+| SC-DOC-05 | Library Manager | Quản lý thư viện | S3 | Library module document, every workspace (LB-04). |
+| SC-DOC-06 | Part editor | Trình sửa linh kiện | S4 | Library module document, one tab per part (PE-01). |
+| SC-DOC-07 | Symbol editor | Trình sửa ký hiệu | S5 | Library module document, one tab per symbol (SD-01). |
 <!-- END GENERATED: docs -->
 
 ## 2. Left column
@@ -28,8 +32,9 @@ status-bar fields.
 |---|---|---|---|---|
 | SC-NAV-01 | Project | Dự án | U3.7 | Pages grouped by kind (Cover, Contents, Schematic, Overview, Graphic) with number, description, ● DRC flag; Tables (Devices, Wires; M6 tables greyed); Reports (M6). Double-click opens; drag reorders pages (one command); F2 edits the description; tree / list switch; filter. U2.5 keeps the M5 page list (parity) until U3.7. [PG-05] |
 | SC-NAV-02 | Design | Thiết kế | U3.9 | Sub-tabs Devices \| Signals. Devices grouped by category or location ▸ parent; status ✓ placed and connected · ⚠ open pins · ○ not placed (status icons come with SY-21 in U3.2); expand = symbols (page · zone) and pins; drag a device onto a page to place it (SY-18, U3.2). Signals = derived nets with names; click highlights the net. [PN-02, PN-03, PN-05] |
-| SC-NAV-03 | Parts | Linh kiện | U3.2 | Library by category, search (id, MPN, maker, description), "compatible only" filter; hover shows a large symbol preview; drag onto a page = new device + placement (one undo step); double-click = New device with this part. [PN-07, PN-08, SY-19] |
+| SC-NAV-03 | Parts | Linh kiện | U3.2 | Library by category, search (id, MPN, maker, description), "compatible only" filter; hover shows a large symbol preview; drag onto a page = new device + placement (one undo step); double-click = New device with this part. [PN-07, PN-08, SY-19, LB-10] |
 | SC-NAV-04 | Filters and grouping | Bộ lọc và nhóm | U3.9 | Filters: not placed, open pins, this page; grouping: category / location / none; remembered per project. [PN-06] |
+| SC-NAV-05 | Symbols | Ký hiệu | S2 | Every library symbol with thumbnail, localized name, search, category, favourites and recent; a click takes it in hand as a new device of its template part (value in the Tool tab); drag onto a page places it. Reworked in S2b. [SF-01] |
 <!-- END GENERATED: nav -->
 
 ## 3. Quick tool strip (schematic page)
@@ -78,6 +83,8 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-INS-02 | Devices | New device | Thiết bị mới | `ND` | large | U2.5 | New device dialog: tag, part, location (exists since M5-T6). | DL-02 |
 | SR-INS-03 | Devices | Place again | Đặt lại |  | small | U3.2 | Place another symbol of the last placed device / the next device of the same part. | SY-20 |
 | SR-INS-04 | Devices | From library | Từ thư viện | `P` | small | U3.2 | Open the Parts tab of the left column with search focused. | SY-19 |
+| SR-INS-17 | Devices | Symbols | Ký hiệu | `Y` | small | S2 | Open the Symbols tab with search focused; a symbol places a new device without choosing a part first. | SF-01 |
+| SR-INS-18 | Devices | Quick insert | Chèn nhanh | `I` | small | S7 | Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand. | DP-01 |
 | SR-INS-05 | Connectivity | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
 | SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
 | SR-INS-07 | Connectivity | Ground point | Điểm mass | `GND` | small | U2.5 | Place a ground point (new alias; behaviour of M5-T11). |  |
@@ -111,8 +118,8 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-WIRE-14 | Cable | Twisted pair | Xoắn đôi |  | small | U3.4 | Set the same TwistGroup on the selected wires. |  |
 | SR-WIRE-15 | Cable | Shield group | Nhóm chống nhiễu |  | small | U3.4 | Set ShieldGroup on the selected wires. |  |
 | SR-WIRE-16 | Cable | Cable marker | Ký hiệu cáp |  | small | M6 | Cable marker around the cores (Ext). |  |
-| SR-WIRE-17 | Numbering | Renumber | Đánh lại số | `RN` | large | M6 | Renumber unlocked wires by the project scheme. |  |
-| SR-WIRE-18 | Numbering | Lock numbers | Khoá số |  | small | M6 | Lock / unlock numbers of the selected wires. |  |
+| SR-WIRE-17 | Numbering | Renumber | Đánh lại số | `RN` | large | S8 | Renumber dialog: scope, start, step, order; locked numbers are kept. | RP-07 |
+| SR-WIRE-18 | Numbering | Lock numbers | Khoá số |  | small | S8 | Lock / unlock numbers of the selected wires. | RP-07 |
 
 #### Page · Trang
 
@@ -151,8 +158,9 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-DEV-13 | Project data | Locations | Vị trí lắp |  | small | U3.7 | Location manager. | PR-04 |
 | SR-DEV-14 | Project data | Colour table | Bảng màu dây |  | small | U3.7 | Wire colour codes. | PR-05 |
 | SR-DEV-15 | Project data | Project properties | Thuộc tính dự án |  | small | U3.7 | Company, customer, number, vehicle, revisions. | PR-02 |
-| SR-DEV-16 | Library | Update from library | Cập nhật từ thư viện |  | small | M9 | M9-T7. |  |
-| SR-DEV-17 | Library | Promote to library | Đưa lên thư viện |  | small | M9 | M9-T7. |  |
+| SR-DEV-16 | Library | Update from library | Cập nhật từ thư viện |  | small | S6 | Same command as Library ▸ Update from library. | LB-30 |
+| SR-DEV-17 | Library | Promote to library | Đưa lên thư viện |  | small | S6 | Same command as Library ▸ Promote to library. | LB-31 |
+| SR-DEV-18 | Library | Renumber tags | Đánh lại mã hiệu | `RETAG` | small | S7 | Renumber device tags by position: selected, page or project; one undo step. | DP-08 |
 
 #### Check · Kiểm tra
 
@@ -164,10 +172,38 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-CHECK-04 | Find problems | Open pins | Chân hở |  | small | U3.10 | Filter the Design tab to devices with open pins. |  |
 | SR-CHECK-05 | Find problems | Unplaced devices | Thiết bị chưa đặt |  | small | U3.10 | Filter to devices with no symbol. |  |
 | SR-CHECK-06 | Find problems | Dangling off-sheet | Đầu sang trang thiếu |  | small | U3.10 | Off-sheet ends whose other end is not drawn. |  |
-| SR-CHECK-07 | Reports | Device list | Danh sách thiết bị |  | small | M6 | M6-T2. |  |
-| SR-CHECK-08 | Reports | Wire list | Danh sách dây |  | small | M6 | M6-T2. |  |
-| SR-CHECK-09 | Reports | BOM | Bảng vật tư |  | small | M6 | M6-T2. |  |
-| SR-CHECK-10 | Reports | Export Excel | Xuất Excel |  | small | M6 | M6-T3. |  |
+| SR-CHECK-07 | Reports | Device list | Danh sách thiết bị |  | small | S8 | Opens the Devices table. | RP-04 |
+| SR-CHECK-08 | Reports | Wire list | Danh sách dây |  | small | S8 | Opens the Wires table. | RP-04 |
+| SR-CHECK-09 | Reports | BOM | Bảng vật tư |  | small | S8 | Opens the bill of materials table. | RP-04 |
+| SR-CHECK-10 | Reports | Export Excel | Xuất Excel |  | small | S8 | Same command as Output ▸ Export tables. | RP-05 |
+| SR-CHECK-11 | Reports | Generic parts | Chưa gán linh kiện |  | small | S2b | Select every device that has no real part assigned yet. | SF-07 |
+
+#### Library · Thư viện
+
+| ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
+|---|---|---|---|---|---|---|---|---|
+| SR-LIB-01 | Library | Library Manager | Quản lý thư viện | `Ctrl+Shift+L` | large | S3 | Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details. | LB-04 |
+| SR-LIB-05 | Library | Sources | Nguồn thư viện |  | small | S3 | Settings ▸ Libraries: add a folder, create a library, order, enable, lock. | LB-03 |
+| SR-LIB-06 | Library | Reload | Nạp lại |  | small | S3 | Read all library sources again. | LB-02 |
+| SR-LIB-02 | Create | New part | Linh kiện mới | `NEWPART` | large | S4 | New part from blank, a symbol or a copy; opens the part editor. | PE-01 |
+| SR-LIB-03 | Create | New symbol | Ký hiệu mới | `NEWSYMBOL` | large | S5 | New symbol; opens the symbol editor. | SD-01 |
+| SR-LIB-04 | Create | Connector wizard | Tạo giắc nhanh |  | small | S4 | Rows × columns, numbering order and pattern make an n-way connector part. | PE-10 |
+| SR-LIB-07 | Create | Edit part | Sửa linh kiện |  | small | S4 | Open the part of the selected device in the part editor. | PE-01 |
+| SR-LIB-09 | Project library | Update from library | Cập nhật từ thư viện |  | large | S6 | List the project parts and symbols whose library has a newer revision; show the differences; update the chosen ones in one step. | LB-30 |
+| SR-LIB-10 | Project library | Promote to library | Đưa lên thư viện |  | small | S6 | Copy parts and symbols made in the project to a library. | LB-31 |
+| SR-LIB-08 | Project library | Purge unused | Dọn mục không dùng |  | small | S6 | Remove project parts and symbols nothing uses. | LB-35 |
+| SR-LIB-11 | Exchange | Export package | Xuất gói |  | small | S6 | Write a library or the project library as a .dcadlib file. | LB-32 |
+| SR-LIB-12 | Exchange | Import package | Nhập gói |  | small | S6 | Check and install a .dcadlib file as a library source. | LB-33 |
+
+#### Output · Xuất bản
+
+| ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
+|---|---|---|---|---|---|---|---|---|
+| SR-OUT-01 | Document | Export PDF | Xuất PDF |  | large | S8 | Multi-page vector PDF: all pages, the current page or a range; colour or black and white. | RP-01 |
+| SR-OUT-02 | Document | Print | In | `Ctrl+P` | large | S8 | Make a PDF and open it in the system viewer for printing. | RP-02 |
+| SR-OUT-03 | Tables | Export tables | Xuất bảng |  | large | S8 | Device list, wire list and BOM to an Excel workbook or CSV files. | RP-05 |
+| SR-OUT-04 | Tables | BOM | Bảng vật tư |  | small | S8 | Open the bill of materials table. | RP-04 |
+| SR-OUT-05 | Tables | Renumber wires | Đánh lại số dây | `RN` | small | S8 | Same command as Wiring ▸ Renumber. | RP-07 |
 
 #### View · Xem
 
@@ -264,6 +300,7 @@ is delivered; fields that depend on a later milestone are shown read-only with t
 | Device | Tag | K1 |
 | Device | Description | Headlamp relay |
 | Device | Part | relay-5p-iso280 … |
+| Device | Value | — |
 | Device | Location | +engine_bay ▾ |
 | Device | Parent | A1 |
 | Symbol | Variant | coil ▾ |
@@ -399,6 +436,21 @@ in the on-canvas command input (SH-14).
 | Tool options | Dash | Solid ▾ |
 | Tool options | Fill | None ▾ |
 
+**SC-TOOL-04 — Place symbol · Đặt ký hiệu** (step S2b; header `Place symbol` / `F3 · Fuse`)
+
+| Section | Field | Example value |
+|---|---|---|
+| Tool options | Device | (new) F3 ▾ |
+| Tool options | Part | (generic) Fuse ▾ |
+| Tool options | Value | 20 ▾ A |
+| Tool options | Rotation | 0° ▾ |
+| Tool options | Then place remaining symbols | on |
+| Keys | V | edit the value |
+| Keys | Space / R | rotate |
+| Keys | M | mirror |
+| Keys | Tab | next role |
+| Keys | Esc | back, then leave |
+
 <!-- END GENERATED: tools -->
 
 ## 8. Context menus
@@ -418,7 +470,9 @@ item are the same command; an entry appears in the step of its command.
 | SC-CTX-07 | Several items · Nhiều đối tượng | U3.5 | Move (SR-HOME-09) · Rotate (SR-HOME-10) · Mirror (SR-HOME-11) · Align (SR-HOME-12) · Copy (SR-HOME-03) · Select same (SR-HOME-07) · Properties… · Delete |
 | SC-CTX-08 | Page (Project tab) · Trang (tab Dự án) | U3.7 | Open · New page after… · Duplicate (SR-PAGE-02) · Renumber pages (SR-PAGE-04) · Page properties (SR-PAGE-08) · Delete (SR-PAGE-03) |
 | SC-CTX-09 | Device (Design tab) · Thiết bị (tab Thiết kế) | U3.9 | Place · Show all locations (SR-DEV-05) · Select on page · Duplicate device (SR-DEV-04) · Device properties (SR-DEV-01) · Delete device |
-| SC-CTX-10 | Part (Parts tab) · Linh kiện (tab Linh kiện) | U3.2 | Place as new device · New device with this part… · Open in part editor (M9) |
+| SC-CTX-10 | Part (Parts tab) · Linh kiện (tab Linh kiện) | U3.2 | Place as new device · New device with this part… · Add to favourites · Edit part (S4) · Show in Library Manager (S3) |
+| SC-CTX-11 | Symbol (Symbols tab) · Ký hiệu (tab Ký hiệu) | S2b | Place · Add to favourites · Parts using this symbol… (S3) · Edit symbol (S5) · Duplicate to My library (S5) |
+| SC-CTX-12 | Row (Library Manager) · Dòng (Quản lý thư viện) | S3 | Place · New device with this part… · Edit / View · Duplicate… · Copy to library… · Add to favourites · Show file · Delete |
 <!-- END GENERATED: ctx -->
 
 ## 9. Status-bar fields (in addition to the shell fields)
@@ -515,7 +569,13 @@ wires on pins that disappear are listed and must be confirmed; never deleted sil
 | [project.md](items/project.md) | PR-01…PR-08 | U3.7 |
 | [cross-references.md](items/cross-references.md) | XR-01…XR-08 | U3.8 |
 | [dialogs.md](items/dialogs.md) | DL-01…DL-08 (DL-07 → SH-20) | U3.10 |
-| [settings.md](items/settings.md) | ST-01…ST-09 (ST-09 → SH-21) | U3.10 |
+| [settings.md](items/settings.md) | ST-01…ST-09 (ST-09 → SH-21); the pages are built in S7 (DP-G2) | U3.10 · S7 |
+| [symbol-first.md](items/symbol-first.md) | SF-01…SF-10 | S2b |
+| [library.md](items/library.md) | LB-01…LB-12 · LB-30…LB-36 | S3 · S6 |
+| [part-editor.md](items/part-editor.md) | PE-01…PE-10 | S4 |
+| [symbol-editor.md](items/symbol-editor.md) | SD-01…SD-11 | S5 |
+| [productivity.md](items/productivity.md) | DP-G1…DP-G4 · DP-01…DP-08, DP-12 | S7 |
+| [outputs.md](items/outputs.md) | RP-01…RP-09 | S8 |
 
 Where an item file disagrees with [decisions.md §3](../decisions.md#3-resolved-conflicts-between-documents) or
 [core-changes.md](../core-changes.md), those win.

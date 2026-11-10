@@ -36,7 +36,15 @@ Each part file carries `revision` (integer, +1 on every saved change) and `prove
 
 ## 3. Resolution and updates
 
-- Priority: **project > company > personal > community > bundled**. UI shows the source of each part.
+- Priority: **project > the user's library sources in their listed order > bundled > built-in parts**
+  (ADR 0019). Sources are folders listed in the app settings; the first start creates the writable *My library*
+  (`<Documents>/dcad/Library`, id `user.local`); a source added later is listed first, so a company library
+  outranks the personal one unless the user reorders. A source is read-only when the user locks it or its folder
+  cannot be written; the bundled library always is. UI shows the source of each part
+  ([ui/schematic/items/library.md](ui/schematic/items/library.md)).
+- A part may be a **template** for symbol-first drawing and yield derived parts per value
+  ([ui/schematic/items/symbol-first.md](ui/schematic/items/symbol-first.md)); a derived part in a project is
+  outdated when its template has a newer revision.
 - Same `PartId` with different content in two sources → warning.
 - The project copy records the source library id and `revision`. When the source has a newer revision,
   dcad shows "update available"; **Update from library** shows a diff (pins added/removed/renamed,
@@ -52,6 +60,7 @@ Each part file carries `revision` (integer, +1 on every saved change) and `prove
 
 ## 5. Search index
 
-A SQLite database in the user cache dir indexes all library sources (id, MPN, manufacturer,
+Until a measured library misses the search budget (10 000 parts filtered in under 50 ms, D-41), the catalog is
+filtered in memory and no index is built. Then: a SQLite database in the user cache dir indexes all library sources (id, MPN, manufacturer,
 category, description, attributes) for fast search. It is **never** the source of truth and is
 rebuilt automatically when files change (ADR 0011).

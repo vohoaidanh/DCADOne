@@ -58,7 +58,7 @@ Harness steps, **P2** small additive change included in v2 to avoid a v3. All ar
 | CORE-B4 | P1 | Line, Polyline, Arc, Circle, Rectangle, Text; no style; text cannot rotate / align | `Primitive + Style? { Stroke?: rgb, StrokeWidthMm?, Fill?: rgb, Dash? }`; `+ PathPrimitive(string Data)` (SVG path syntax, mm); `TextPrimitive + HAlign, VAlign, Rotation`. Text placeholders `{device.tag}` etc. are a convention (REP-06), not a field. | none | FB-04, TX-05, REP-06 |
 | CORE-B5 | P1 | `PartCategory` closed enum (20 values) | `readonly record struct PartCategory(string Value)` with static constants for the 20 values; plugins add namespaced values (`dcad.panel/din-rail`). Verify the JSON converter writes names: if so the file text is unchanged. | none if names were written | REP-13 |
 | CORE-B6 | P1 | no binary files in a project | `MyProject.dcad/assets/<sha256>.<ext>` + `ProjectDocument.Assets: { hash → { FileName, MediaType, License? } }`; only png / jpg / svg; size limit; read rules of 05 §3 | none | TB-09, TX-07, FB-04 |
-| CORE-B7 | P2 | `Part.Attributes` untyped | Library metadata `attribute-defs.json` (key, type, unit, required, per category); part data unchanged | none | Part editor (M9) |
+| CORE-B7 | P2 | `Part.Attributes` untyped | Library metadata `attribute-defs.json` (key, type, unit, required, per category); part data unchanged. Content and step: section F | none | Part editor (S4, PE-09) |
 
 ### C — Harness, topology, formboard (ADR 0017)
 
@@ -85,6 +85,23 @@ Harness steps, **P2** small additive change included in v2 to avoid a v3. All ar
 | CORE-E1 | P0 | `EntityRef(EntityKind, Guid)` with 6 kinds; App `SelectionSet` with typed sets (Devices, Wires, Symbols, Sheet); harness connectors keyed by (DeviceId, PortId); protections without id; DRC subjects as a third string format | `readonly record struct EntityRef(string Kind, Guid Id, string? Sub = null)` with kinds `device, wire, cable, harness, sheet, network, symbol, wire-graphic, label, text, sheet-graphic, node, segment, protection, harness-connector (Sub = port), cavity (Sub = "port/cavity")` and `ext:<pluginId>/<type>`. `ToString()` / `Parse()` is the DRC subject format. App `SelectionSet` = set of `EntityRef`; pruning through an entity-kind registry. Runtime only (never stored). | SH-24, SC-*, HC-*, REP-15 |
 | CORE-E2 | P0 | Sdk has command / view / panel / tool / settings / property-editor contributions | New contracts (Sdk, additive): `IWorkspaceContribution`, `IRibbonContribution`, `IDocumentKind`, `INavigationTabContribution`, `IRepresentationProvider`, `IEntityKindContribution`; `ICommandContribution` gains a workspace scope. | REP-10…REP-15 |
 
+### F — Library sources, templates, editing, outputs (ADR 0019, CR-08)
+
+Built in the S steps of [PLAN.md](PLAN.md), each directly in format 1 (CR-04). The documents to change in the same
+commit: [04-domain-model.md](../04-domain-model.md) §2, [05-file-format.md](../05-file-format.md) §7,
+[14-library-sharing.md](../14-library-sharing.md), `schemas/v1`.
+
+| ID | Step | Today | Change | Needed by |
+|---|---|---|---|---|
+| CORE-F1 | S2b | `LibrarySymbol { Id, Description, Graphics, Pins, Anchors, Revision, SourceLibrary }` | `+ Names: ValueDictionary<string, string>` (language code `^[a-z]{2}$` → name; JSON `names`), `+ Category: PartCategory?` (`category`), `+ Keywords: ValueList<string>` (`keywords`), `+ Palette: bool = true` (`palette`, written only when false). Empty values are not written. `SymbolValidator`: `SYMBOL_NAME_LANGUAGE_INVALID`, `SYMBOL_CATEGORY_INVALID`. | SF-01, SF-02, SD-07 |
+| CORE-F2 | S2b | parts for symbol-first are built in code (`GenericPartFactory`) | `Part + Template: PartTemplate?` (`template`), `PartTemplate { DefaultFor: ValueList<SymbolRef> (defaultFor), ValueAttribute: string? (valueAttribute), Unit: string? (unit), Presets: ValueList<string> (presets), PinRating: bool (pinRating) }`; `Part + DerivedFrom: PartId?` (`derivedFrom`). `PartValidator`: `PART_TEMPLATE_SYMBOL_UNMAPPED` (a `DefaultFor` symbol no `SymbolMap` of the part names), `PART_TEMPLATE_PRESET_INVALID` (a preset fails SF-04's syntax), `PART_TEMPLATE_UNIT_WITHOUT_ATTRIBUTE`, `PART_TEMPLATE_PINRATING_UNIT` (`PinRating` with a unit other than `A`), `PART_DERIVED_IS_TEMPLATE` (both set). `DerivedFrom` may name a part the project lacks. New static class `Dcad.Core.Library.PartTemplates` (SF-05). `GenericPartFactory` is deleted. | SF-03…SF-08 |
+| CORE-F3 | S2b | the tag prefix comes from the category only | `Part + TagPrefix: string?` (`tagPrefix`, `^[A-Z]{1,3}$`, else `PART_TAG_PREFIX_INVALID`) | SF-09, PE-04 |
+| CORE-F4 | S4 (parts), S5 (symbols), S6 (pin map) | only `AddLocalPart` | commands CMD-LOCALPART, CMD-LOCALSYM (§3.1); `Dcad.Core.Library.PartDiff.Compare(Part old, Part new)` (S6) | PE-02, SD-09, LB-30, LB-35 |
+| CORE-F5 | S3 | `BundledLibrary.Load` once at start; one read-only catalog | Sdk `Dcad.Sdk.Library.ILibraryService` (LB-02) and `IUiHost.Library`; App `Parts.LibraryService` with one live catalog object; `AppSettings + LibrarySources: [{ Path, Enabled, ReadOnly }]`, `FavoriteParts: [PartId]`, `FavoriteSymbols: [SymbolRef]`, `LibraryManager: { PartsShown, LeftWidth, DetailsWidth, DetailsOpen, ColumnWidths }`, `LastPartTarget`, `LastSymbolNamespace`, `PlaceRemainingSymbols`. No project data. | LB-01…LB-12 |
+| CORE-F6 | S4 (`HasOwnSearch` in S3) | Undo, Redo and Save act on the project only | Sdk `IEditHistory`, `ISaveableDocument` (PE-02): the shell routes Undo / Redo / Save to the active document that implements them and asks before closing a dirty one; `INavigationTabContribution + HasOwnSearch: bool = false` | PE-02, SD-01, LB-10 |
+| CORE-F7 | S8 | `PdfExporter.Export` writes one sheet; no report rows | `PdfExporter.Export(Stream, ProjectDocument, IReadOnlyList<SheetId>, PdfOptions)`; Engine `Dcad.Engine.Reports.ReportBuilder` / `ReportTable` (RP-03); Sdk `Dcad.Sdk.Reports.IReportRenderer`, `IPluginRegistry.ReportRenderers` (RP-05) | RP-01…RP-08 |
+| CORE-B7 | S4 (was M9) | `Part.Attributes` untyped | `attribute-defs.json` with the content of PE-09; the key `RatedCurrentA` becomes `ratedCurrentA` (D-45) | PE-09 |
+
 ## 3. New core commands
 
 Every UI action is a command (ADR 0005). Existing commands are listed in `src/Dcad.Core/Commands/`. New ones:
@@ -110,6 +127,24 @@ Every UI action is a command (ADR 0005). Existing commands are listed in `src/Dc
 | CMD-ROUTEVIA | `SetRouteVia(WireId, SegmentId[])`, `MoveNodes(TopologyId, {NodeId → Point})` | route via, scale to length, straighten | P1 |
 | CMD-INLINE | `InsertInlineConnector`, `SplitHarness`, `MergeHarnesses` | already planned in 06 §4 / M7 | P1 |
 | CMD-HISTORY | Not a command: `DocumentStore.Undo(n)`, `Redo(n)`, `UndoSteps`, `RedoSteps` (no model or format change; added at the U2 gate, slice g4, not in U1) | History tab, SH-29: list the steps, go to one as a single change | P0 |
+
+| CMD-LOCALPART | `AddLocalPart(Part)` (exists), `UpdateLocalPart(Part, PinMap?, DropWires)`, `RemoveLocalPart(PartId)` | part editor saving to the project, Update from library, purge (§3.1) | S4 / S6 |
+| CMD-LOCALSYM | `AddLocalSymbol(LibrarySymbol)`, `UpdateLocalSymbol(LibrarySymbol, RenamedPins?)`, `RemoveLocalSymbol(SymbolRef)` | symbol editor saving to the project (§3.1) | S5 |
+
+### 3.1 Local library commands (CMD-LOCALPART, CMD-LOCALSYM)
+
+All derive from `DocumentCommand`; the validator runs as for every command. Error codes are `CommandErrors`.
+
+| Command | Preconditions (rejected with) | Effect | Undo text |
+|---|---|---|---|
+| `UpdateLocalPart(Part part, ValueDictionary<LocalPinRef, LocalPinRef>? pinMap = null, bool dropWires = false)` | `LocalParts` has `part.Id` (`PART_NOT_FOUND`); `PartValidator` reports no error (`PART_INVALID`, the first error's text); every pin of the old part that a wire, cavity assignment, I/O assignment, bus member or shield of a device of this part uses and the new part lacks is a key of `pinMap` whose value is a pin of the new part, or `dropWires` is true (`PART_PIN_IN_USE`, naming up to 5 `tag.port.pin`) | `LocalParts[part.Id] = part`; every device of the part is re-pinned exactly as `ChangeDevicePart` does with the map `pinMap` ∪ identity on kept pins (wires, drawings, notes, I/O, bus members, shields, harness connectors and cavities); with `dropWires`, wires on dropped pins are deleted with their drawings; a placed symbol whose role the new part lacks is drawn by the generator (as `ChangeDevicePart`) | `Update part {id}` |
+| `RemoveLocalPart(PartId id)` | exists (`PART_NOT_FOUND`); no device has it (`PART_IN_USE`, naming up to 5 tags) | removed from `LocalParts` | `Remove part {id}` |
+| `AddLocalSymbol(LibrarySymbol symbol)` | not in `LocalSymbols` (`SYMBOL_EXISTS`); `SymbolValidator` reports no error (`SYMBOL_INVALID`) | added | `Add symbol {id}` |
+| `UpdateLocalSymbol(LibrarySymbol symbol, ValueDictionary<string, string>? renamedPins = null)` | exists (`SYMBOL_NOT_FOUND`); valid (`SYMBOL_INVALID`); after applying `renamedPins` to their keys, every `SymbolMap` of a local part that names the symbol names every pin of the new symbol and only those (`SYMBOL_PIN_MAPPED`, naming the part and the pin) | `LocalSymbols[id] = symbol`; the symbol-pin keys of those maps are renamed | `Update symbol {id}` |
+| `RemoveLocalSymbol(SymbolRef id)` | exists; no local part maps it (`SYMBOL_IN_USE`, naming up to 5 parts) | removed | `Remove symbol {id}` |
+
+Tests: one success test and one test per rejection for each (`LocalPartCommandsTests`, `LocalSymbolCommandsTests`),
+plus `UpdateLocalPart` against `ChangeDevicePart` on the same pin map (equal documents).
 
 ## 4. Format v2 sketch
 

@@ -5,12 +5,12 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 [10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
 **M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
 
-> **Current step: S1 — IEC Symbol Expansion (33 → 45 items), then S2, S3, S4 before U4.** U3.11 acceptance done 2026-11-08.
-> Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24; file format by [CR-04](decisions.md#4-change-requests) on 2026-11-03; Schematic solidification priority by [CR-07](decisions.md#4-change-requests) on 2026-11-08.
+> **Current step: S2b — Symbol-first made solid**, then S3 … S9 before U4 (§3, section S). S1 and S2 were built 2026-11-08; the plan was reviewed and re-written on 2026-11-10 ([CR-08](decisions.md#4-change-requests)).
+> Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24; file format by [CR-04](decisions.md#4-change-requests) on 2026-11-03; Schematic solidification priority by [CR-07](decisions.md#4-change-requests) on 2026-11-08, detailed by [CR-08](decisions.md#4-change-requests) on 2026-11-10.
 
-## 0. Revised order (CR-01, CR-07)
+## 0. Revised order (CR-01, CR-07, CR-08)
 
-**U2 (shell, M5 parity) → U3.1 … U3.11 → S1 … S4 (Schematic Solidification, M6/M9) → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
+**U2 (shell, M5 parity) → U3.1 … U3.11 → S1, S2, S2b, S3 … S9 (Schematic solidification: library tools, productivity, outputs; M6 / M9 schematic scope) → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
 item below is built test-first **inside** the step that needs it, as the first part of that step (model →
 command → validator → IO → UI). U0 decisions are confirmed at the gate of the step that needs them.
 No version has been released, so the format stays `formatVersion: 1` and changes in place, with no migrator
@@ -31,17 +31,22 @@ No version has been released, so the format stays `formatVersion: 1` and changes
 | U3.6 | CORE-A2 (TextNote), A4, A5, B4, B6; CMD-UPDTEXT, CMD-GRAPHIC, CMD-ASSET | D-38, Q-01 |
 | U3.7 | CORE-A3, A6, A7, A2 (SheetTemplate); CMD-UPDSHEET, CMD-META, CMD-DUPSHEET, CMD-TEMPLATE | D-37, Q-02, Q-03 |
 | U3.8 | CORE-D1 (cross-reference format) | — |
-| S1 | 12 new IEC symbols (alternator, starter, mosfet N/P, bjt NPN/PNP, zener, temp, pressure, hall, pot, estop) | CR-07 |
-| S2 | Symbol-first placement flow, dedicated `Symbols` tab, on-demand local generic parts with user-specified ratings (e.g. 20A fuse), `Assign Commercial Part` workflow | CR-07 |
-| S3 | Schematic Library Editor GUI: Part Creator & Connector Wizard dialog (`NEWPART`), in-project part creation | CR-07 |
-| S4 | Tables, Reports & Printing (M6): File ▸ Print (`Ctrl+P`) & Export PDF (multi-page vector), Excel/CSV BOM & Wire List via `Dcad.Plugins.Excel`, Wire list bulk edit | CR-07 |
+| S1 | 12 new IEC symbols (built) | CR-07 |
+| S2 | Symbols tab, generic parts built in code (built; reworked by S2b) | CR-07 |
+| S2b | CORE-F1 (symbol names, category, keywords), F2 (template and derived parts, `PartTemplates`), F3 (tag prefix) | D-43, D-44; ADR 0019 |
+| S3 | CORE-F5 (`ILibraryService`, library sources in the app settings) | D-40, D-41, D-42 |
+| S4 | CORE-F4 (`UpdateLocalPart`, `RemoveLocalPart`), F6 (`IEditHistory`, `ISaveableDocument`), B7 (attribute definitions) | D-45 |
+| S5 | CORE-F4 (`AddLocalSymbol`, `UpdateLocalSymbol`, `RemoveLocalSymbol`) | — |
+| S6 | CORE-F4 (`UpdateLocalPart` pin map, `PartDiff`) | — |
+| S7 | none (DP-12, if confirmed: `ProjectSettings.Drawing.GroundSymbol`) | D-47 |
+| S8 | CORE-F7 (multi-page `PdfExporter`, `ReportBuilder`, `IReportRenderer`) | D-46 |
 | U4.2 | CMD-INLINE | — |
 | U4.3 | CMD-SPLITSEG, CMD-NODE | — |
 | U4.4 | CMD-ROUTEVIA | — |
 | U4.5 | CORE-C5, A2 (CavityAssignment); CMD-CAVITY | — |
 | U4.6 | CORE-C1 (protection ids, migration), C6; CMD-PROT | — |
 | U4.8 | CORE-B2, C2, C3, C4, D2 | D-30 |
-| M9 | CORE-B7 (full housing & formboard 3D/face library editor) | — |
+| M9 | housing face editor (M9-T4, with U4.5), community index (M9-T8) | — |
 
 ADRs 0016–0018 (D-33) are written before the first step that implements their items (0016 before U2.1,
 0018 before U3.2, 0017 before U3.4). The U1.x rows in §3 below stay as the description of the work; their
@@ -171,7 +176,47 @@ context-menu entries and Properties fields whose *Step* column names it.
 | U3.11 | Acceptance scenario and sign-off | acceptance.md §U3 final scenario | Done |
 
 **Deferred (not v1 M5b):** WR-05, WR-21, WR-22, WR-24 (not supported), SE-15 (dropped), PG-11, PG-12, TB-11,
-CV-12, TX-08, SH-30, ST-08 rebinding. **Gate per step:** its acceptance rows are ✅; **U3.11 gate** = M5b done.
+CV-12, TX-08, SH-30, ST-08 rebinding. WR-13 and WR-21 are built in S7 (DP-G1, DP-05). **Gate per step:** its acceptance rows are ✅; **U3.11 gate** = M5b done.
+
+### S — Schematic solidification (CR-07, CR-08)
+
+**Goal.** Before any Harness work, the Schematic workspace is a tool a user can do a whole job in: draw fast from
+symbols, bring and make their own parts and symbols, keep libraries in order, print, and hand over lists.
+**Depends on:** U3.11. **Layout:** the wireframes in the item files are canonical (D-44); the ribbon is in
+[schematic.md §4](schematic/schematic.md#4-ribbon). **Architecture:** [ADR 0019](../adr/0019-library-sources-editing-and-templates.md).
+**Model changes:** [core-changes.md §F](core-changes.md#f--library-sources-templates-editing-outputs-adr-0019-cr-08).
+
+| Step | Goal | Items | Spec | Status |
+|---|---|---|---|---|
+| S1 | IEC symbol set 33 → 45 | — | [16 §1](../16-drawing-standard.md) | Built 2026-11-08 |
+| S2 | Symbols tab, generic parts built in code | none written | CR-07 | Built 2026-11-08; reworked by S2b |
+| S2b | Symbol-first made solid: symbol metadata, template and derived parts, value, kits, assign part | SF-01…SF-10; SC-NAV-05, SC-TOOL-04, SC-CTX-11, SR-INS-17, SR-CHECK-11 | [symbol-first.md](schematic/items/symbol-first.md) | Ready (CR-08 approved 2026-11-10) |
+| S3 | Library sources, library service, Library Manager, Parts tab v2 | LB-01…LB-12; ST-10; SR-LIB-01, 05, 06; SC-DOC-05; SC-CTX-10, 12 | [library.md §A–C](schematic/items/library.md) | Ready |
+| S4 | Part editor and connector wizard | PE-01…PE-10; SR-LIB-02, 04, 07; SC-DOC-06 | [part-editor.md](schematic/items/part-editor.md) | Ready |
+| S5 | Symbol editor | SD-01…SD-11; SR-LIB-03; SC-DOC-07 | [symbol-editor.md](schematic/items/symbol-editor.md) | Ready |
+| S6 | Library upkeep and exchange: update from library, promote, purge, `.dcadlib` | LB-30…LB-36; SR-LIB-08…12; SR-DEV-16, 17 | [library.md §D](schematic/items/library.md) | Ready |
+| S7 | Drawing productivity and the open ends of U3 | DP-G1…DP-G4; DP-01…DP-08; SR-INS-18, SR-DEV-18 (DP-12 Draft, decided at the S7 gate-in) | [productivity.md](schematic/items/productivity.md) | Ready |
+| S8 | Outputs: PDF, print, tables, Excel / CSV, wire numbering, CLI | RP-01…RP-09; SR-OUT-01…05; SR-CHECK-07…10; SR-WIRE-17, 18; SC-DOC-04; SH-FILE-09, 10 | [outputs.md](schematic/items/outputs.md) | Ready |
+| S9 | Acceptance scenario and sign-off | [acceptance.md §S9](acceptance.md) | — | Draft |
+
+**Slices.** A step is built in the slices below, in order; each slice ends green (related tests only, the full suite
+at the end of the step), reviewed (`/code-review`), committed (`feat(<area>): … [S3 LB-01]`, DCO), and noted in §4.
+
+| Step | Slices |
+|---|---|
+| S2b | **a** CORE-F1, bundled symbol metadata, the tab reads it (SF-01, SF-02) · **b** CORE-F2, F3, `PartTemplates`, bundled templates (SF-05, SF-08, SF-09) · **c** placing through templates, value in the Tool tab, kits, `GenericPartFactory` removed (SF-03, SF-04, SF-06, SF-10) · **d** Properties *Value*, second line *Value*, Assign part, the generic mark, `GENERICPARTS` (SF-04, SF-07) |
+| S3 | **a** `AppSettings.LibrarySources`, `LibraryService`, the live catalog, `IUiHost.Library` (LB-01, LB-02) · **b** project `Dcad.Modules.Library` (+ architecture rule, + test project), Settings ▸ Libraries (LB-03) · **c** Library Manager: list, filters, search, details, problems, benchmark (LB-04…LB-06, LB-08) · **d** actions and the copy dialog (LB-07, LB-09) · **e** Parts tab v2, part pickers, the Library ribbon tab (LB-10…LB-12) |
+| S4 | **a** `UpdateLocalPart`, `RemoveLocalPart`, `IEditHistory` / `ISaveableDocument` routing in the shell (PE-02) · **b** New part dialog, editor frame, General, Checks (PE-01, PE-03, PE-04, PE-08) · **c** Pins and Links (PE-05, PE-06) · **d** Symbols tab of the editor (PE-07; *New symbol…* is enabled in S5) · **e** attribute definitions, D-45 (PE-09) · **f** connector wizard (PE-10) |
+| S5 | **a** editor document, canvas, select and edit (SD-01, SD-02, SD-05) · **b** drawing tools (SD-03) · **c** pins and anchors (SD-04, SD-06) · **d** symbol section, checks, save with map rewrite, local symbol commands (SD-07…SD-09) · **e** SVG import (SD-10) |
+| S6 | **a** `PartDiff`, `UpdateLocalPart` with pin map and drop (LB-30 core) · **b** Update from library dialog, DATA005 fix button · **c** promote, where used, purge (LB-31, LB-34, LB-35) · **d** packages (LB-32, LB-33) |
+| S7 | **a** DP-G1 · **b** DP-G2 · **c** DP-G3 · **d** DP-G4 · **e** DP-01…DP-03 · **f** DP-04, DP-05 · **g** DP-06…DP-08 (DP-12 only if confirmed) |
+| S8 | **a** report rows (RP-03) · **b** PDF and print (RP-01, RP-02) · **c** Wires table bulk edit (RP-06) · **d** BOM table, export tables, renderer contract (RP-04, RP-05) · **e** wire numbering (RP-07) · **f** CLI (RP-08) · **g** ribbon and backstage (RP-09) |
+
+**Not in S:** housing faces and cavity geometry (M9-T4, U4.5), community index (M9-T8), vendor importers (M14),
+Excel import (M6-T3), release and revisions (M6-T6), ECU pinout / I/O grids (M6-T8), direct printing, a title-block
+editor (TB-11), keyboard rebinding (ST-08), obstacle avoidance (WR-05), parallel wires (WR-22).
+**Gate per step:** its rows of [acceptance.md §S](acceptance.md) are ✅; **S9 gate** = the Schematic workspace is
+signed off and U4 may start.
 
 ### U4 — Harness workspace (M7 / M7b user interface)
 
@@ -260,8 +305,9 @@ from `harness.data.js`) is authoritative.
 | U3.9 (build done) | 2026-11-08: SC-NAV-02, SC-NAV-04, Design tab with Devices and Signals sub-tabs, grouping by Category / Location / None, filtering by open pins / unplaced / current sheet, search, symbol live preview in Properties (SH-09, PN-11) | | |
 | U3.10 (build done) | 2026-11-08: DL-01..08, ST-01..08, Device and Wire property dialogs with cross-references, connections and navigation, DRC check tab buttons (SR-CHECK-02..06: DRCRULES, showmarkers, OPENPINS, UNPLACED, DANGLINGOFFSHEET, DUPLICATEDEVICE) | | |
 | U3.11 (acceptance done) | 2026-11-08: AcceptanceScenarioTests: complete automotive multi-sheet electrical circuit with battery, starting circuit, air conditioning and headlamps, verifying zero DRC errors, cross-sheet net connectivity, off-sheet arrow pairing, and roundtrip serialization | | |
-| S1 (next) | IEC Symbol set expansion from 33 to 45 items (+12 automotive/industrial symbols: alternator, starter-motor, mosfet-n, mosfet-p, transistor-npn, transistor-pnp, diode-zener, sensor-temperature, sensor-pressure, hall-sensor, potentiometer, emergency-stop) | | |
-| S2 | Symbol-First drafting flow: dedicated `Symbols` tab in left column, on-demand local generic parts with user-specified ratings (e.g. 20A fuse, 4.7k resistor), `Assign Commercial Part` workflow via Properties & context menu | | |
-| S3 | Schematic Library Editor GUI (M9 schematic scope): Part Creator & Connector Wizard dialog (`NEWPART`), creating parts and pin configurations directly in the UI without editing JSON | | |
-| S4 | Tables, Reports & Printing (Phase M6): File ▸ Print (`Ctrl+P`) & Export PDF (multi-page vector documents), Excel/CSV BOM & Wire List report export via `Dcad.Plugins.Excel`, Wire list bulk editing | | |
-| U4.1 … U4.11 | Harness workspace and Formboard (starts only after S1–S4 are fully signed off) | | |
+| S1 | Built 2026-11-08: the IEC symbol set went from 33 to 45 (alternator, starter-motor, mosfet-n, mosfet-p, transistor-npn, transistor-pnp, diode-zener, sensor-temperature, sensor-pressure, hall-sensor, potentiometer, emergency-stop) | | |
+| S2 | Built 2026-11-08 with no written items: Symbols tab, `GenericPartFactory`, a *Rating* field, `PLACESYM` (Y). Review 2026-11-10: the generated parts have no internal links or pin ratings, their category is guessed from the symbol's file name, their ids are written into the bundled `generic/` namespace, a relay coil gets no contact, four labels are English literals. Reworked by S2b | | |
+| Plan review | 2026-11-10 (CR-08, documents only): S3 and S4 of CR-07 re-written as S2b … S9 with item files (SF, LB, PE, SD, DP, RP), ADR 0019 (Proposed), core-changes §F, D-40…D-48. Audit of built steps: these ribbon items run nothing - SR-HOME-06, 08, 15; SR-INS-15; SR-WIRE-09, 15; SR-PAGE-09; SR-VIEW-09; SR-SYM-03, 04, 09, 10; SR-TXT-01…06; SR-WT-05 - and only the General settings page exists (ST-02…ST-07 are not built); both are S7 (DP-G1, DP-G2). The gates of U2, U3.1…U3.8 are still open in acceptance.md | | |
+| S2b | **Next, Ready.** Start with slice a (CORE-F1, SF-01, SF-02). How to work: read CR-08 and ADR 0019, then symbol-first.md and core-changes §F; build the slices of §3 S in order; after each slice run the related tests, `/code-review`, commit with DCO, and add a row here | | |
+| S3 … S9 | Not started (section S of §3) | | |
+| U4.1 … U4.11 | Harness workspace and Formboard (starts only after S9 is signed off) | | |

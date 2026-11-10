@@ -57,6 +57,20 @@ on them.
 | D-37 | `Sheet.Kind` includes `Overview`; the overview block generator is Deferred (after U3). | R-4 | CORE-A3 |
 | D-38 | Images and the original SVG of artwork are stored as project **assets** (`assets/<sha256>.<ext>`), not in `ext/`. | B6 | CORE-B6, TB-09, TX-07 |
 
+### 1.4 Library, symbol-first and outputs (Confirmed 2026-11-10 with CR-08; the owner left the choices to the agent: "làm theo hướng bạn cho là tốt nhất". A change needs a CR)
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-40 | Library sources are an ordered list of folders in the app settings; the first start creates the writable *My library* in `<Documents>/dcad/Library`; a source added later goes first. | S3 | ADR 0019, LB-01 |
+| D-41 | Library search is in memory (budget: 10 000 parts filtered in under 50 ms); the SQLite index of ADR 0011 is added only when a measured library misses the budget. | S3 | LB-05 |
+| D-42 | The Library Manager, the part editor and the symbol editor are documents of a new built-in module `Dcad.Modules.Library` (workspace `*`); their tools are a toolbar inside the document, not ribbon tabs. | S3 | ADR 0019 |
+| D-43 | Symbol-first parts come from **template parts** in the library (`Part.Template`), with a derived part per value (`generic/fuse-blade_20`); `GenericPartFactory` is removed and S2's `generic/<symbol>-<rating>` parts are not converted (CR-04). | S2b | SF-03…SF-08 |
+| D-44 | For the S steps the wireframes and size tables in the item files are the canonical layout; no HTML mockup is made for the dialogs and editors (the ribbon tabs are in `schematic.html` through `schematic.data.js`). Replaces Definition of Ready point 1 for these items. | S2b…S8 | README §3 |
+| D-45 | Attribute keys are lower camel case; `RatedCurrentA` (read by ELEC003) becomes `ratedCurrentA` in the rule, the bundled parts and the samples in one commit. | S4 | PE-09 |
+| D-46 | *Print* makes a PDF and opens it in the system viewer; printing straight to a printer driver is Deferred. | S8 | RP-02 |
+| D-47 | One-key shortcuts are matched on the physical key, so a Vietnamese input method cannot change them. | S7 | DP-G3 |
+| D-48 | Order S2b → S3 → S4 → S5 → S6 → S7 → S8 → S9. S8 (outputs) depends on none of S2b…S7 and may be pulled forward by the owner at any gate. | — | PLAN §3 |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -233,3 +247,34 @@ Affected code/tests: `library/symbols/dcad.iec/`, `library/parts/generic/`, `Dca
                    `Dcad.Plugins.Excel`, `Dcad.Plugins.Pdf`, `PlaceSymbolTool`, `PropertiesViewModel`.
 Rework estimate:   medium.
 Decision (owner):  Approved 2026-11-08.
+
+### CR-08  Schematic solidification re-planned: library tools, symbol-first rework, open ends    Status: Approved
+Requested by / date: owner, 2026-11-10 ("review lại kế hoạch … tập trung vào phần vẽ Schematic, chú ý trải nghiệm người
+                   dùng, quản lý thư viện công cụ chuyên nghiệp … tăng hiệu suất và linh hoạt trong quá trình vẽ, tạo linh
+                   kiện, add thư viện … không code chỉ điều chỉnh kế hoạch và chi tiết kỹ thuật để agent có thể thực thi sau
+                   này một cách chính xác mà không phải hỏi lại")
+Change:            1. CR-07's steps S3 (part creator, one line) and S4 (outputs, one line) are replaced by written steps:
+                      S2b symbol-first made solid, S3 library sources and Library Manager, S4 part editor and connector
+                      wizard, S5 symbol editor, S6 library upkeep and exchange (update, promote, packages), S7 drawing
+                      productivity and the open ends of U3, S8 outputs (was S4), S9 acceptance. Harness (U4) starts after S9.
+                   2. S2 was built with no written items. Its Symbols tab stays; its part generation in code
+                      (`GenericPartFactory`), the *Rating* box and the category guessed from a file name are replaced by
+                      template parts, derived parts and symbol metadata (ADR 0019, D-43).
+                   3. A user can add library folders, create and edit parts and symbols in the app, and keep a project in
+                      step with its libraries (M9-T1, T2, T3, T5, T6, T7 move into S3…S6; M9-T4 housing faces stays with
+                      U4.5, M9-T8 community index stays later).
+                   4. An audit of 2026-11-10 found 20 ribbon items and six settings pages (ST-02…ST-07) of steps marked
+                      built that run nothing; they and the *Left* notes of U3.2…U3.5 are items of S7 (DP-G1…DP-G4).
+                      Deferred items WR-13 (bends) and WR-21 (connect facing pins) are built in S7.
+                   5. New item files: items/symbol-first.md (SF), library.md (LB), part-editor.md (PE), symbol-editor.md
+                      (SD), productivity.md (DP), outputs.md (RP); core-changes.md section F; decisions D-40…D-48.
+Reason:            A schematic tool is judged by how fast a correct drawing is made and by whether the user can bring
+                   their own parts. The plan had one line for each of those.
+Affected items:    PLAN §0, §3, §4; SC-NAV-03, SC-NAV-05, SC-TOOL-04, SC-CTX-10…12, SC-DOC-04…07; ribbon tabs Library and
+                   Output (SR-LIB-*, SR-OUT-*), SR-INS-17, 18, SR-DEV-16…18, SR-CHECK-07…11, SR-WIRE-17, 18; CORE-B7,
+                   CORE-F1…F7; ST-01…ST-07, ST-10; 10-implementation-plan (M6, M9 mapping); 14-library-sharing §3.
+Affected code/tests: none by this CR (documents only). The steps name theirs.
+Rework estimate:   S2b reworks S2's part generation (about a third of commit 7dd161d); nothing else built changes.
+Decision (owner):  Approved 2026-11-10 ("Hãy làm theo hướng bạn cho là tốt nhất, xong mọi thứ nhớ update trong docs để
+                   agent có thể làm tiếp"). D-40…D-48 are confirmed; ADR 0019 is Accepted. DP-12 (ground symbol style)
+                   stays Draft until the S7 gate-in.

@@ -83,6 +83,41 @@ A step passes when every row is ✅ or ⏭. Then its items become `Done` (PLAN.m
 
 Owner sign-off: ☐  Date: ______  Notes: ______
 
+## S — Schematic solidification (wireframes in the item files; [PLAN.md §3 S](PLAN.md))
+
+Each step's Given / When / Then table is in its item file; the owner runs those rows and marks the step here.
+
+| Step | Items | Check (see the item file's acceptance table) | Result | Notes |
+|---|---|---|---|---|
+| S1 | — | Symbol sheet of the 45 symbols approved | ☐ | Built 2026-11-08 |
+| S2b | SF-01…SF-10 | [symbol-first.md §D](schematic/items/symbol-first.md): fuse with a value, value edit, relay kit, assign part, user symbol, Vietnamese | ☐ | |
+| S3 | LB-01…LB-12 | [library.md §E](schematic/items/library.md) rows S3: My library, new library and file drop, priority and shadowing, search speed, read-only | ☐ | |
+| S4 | PE-01…PE-10 | [part-editor.md §D](schematic/items/part-editor.md): new part from a symbol, place, editor undo, connector wizard, read-only | ☐ | |
+| S5 | SD-01…SD-11 | [symbol-editor.md SD-11](schematic/items/symbol-editor.md): new symbol, place it, pin grid snap, pin rename follows, duplicate a bundled symbol | ☐ | |
+| S6 | LB-30…LB-36 | [library.md §E](schematic/items/library.md) rows S6: update with a removed pin, promote, export / import | ☐ | |
+| S7 | DP-G1…G4, DP-01…DP-08 | [productivity.md §C](schematic/items/productivity.md): insert into a wire, auto-connect, renumber tags, Vietnamese messages, settings pages, every ribbon item works | ☐ | |
+| S8 | RP-01…RP-09 | [outputs.md](schematic/items/outputs.md) acceptance: print, PDF range B&W, tables to Excel, wires fill, renumber, CLI | ☐ | |
+
+### S9 Final scenario (Schematic sign-off; U4 starts after it)
+
+Run on a machine with no dcad settings (first start), UI in Vietnamese from step 2 on.
+
+1. Start: *My library* exists. Settings ▸ Libraries ▸ *New library…* "ACME" in a new folder.
+2. `NEWSYMBOL` "Solenoid valve" (two pins), draw the body, save to ACME.
+3. `NEWPART` from that symbol: maker ACME, number SV-12, a load link, power 20 W; save to ACME.
+4. `NEWCONNECTOR` 2 × 6 for an ECU connector part; save to ACME.
+5. New project. Page 1: `I` "fuse", value 20, place two; take *Relay coil*, place coil and contact; a lamp; the ACME valve
+   from the Parts tab; a switch. Wire them (W, drag from pin, chain mode once); place a third fuse **into** a wire.
+6. `RETAG` the page. Edit one tag and one value with F2.
+7. *Assign part…* a catalog fuse to F1; `GENERICPARTS` shows the devices still generic.
+8. In the part editor add a pin to SV-12 and save; in the project *Update from library…*; undo and redo it.
+9. Run DRC: no error.
+10. `Ctrl+P`: the PDF opens, all pages, Vietnamese captions. Export tables to Excel: device list, wire list, BOM are right.
+11. Export ACME as `.dcadlib`, remove the source, import the package: the project still opens and shows the same parts.
+12. Save, close, reopen: identical. Switch the UI to English: no Vietnamese text is left, and the reverse.
+
+Owner sign-off: ☐  Date: ______  Notes: ______
+
 ## U4 — Harness workspace (compare with [harness/harness.html](harness/harness.html), [harness/formboard.html](harness/formboard.html))
 
 | Step | Check | Result | Notes |
