@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/mosfet-p",
   "description": "P-Channel MOSFET",
+  "names": {
+    "en": "P-MOSFET",
+    "vi": "P-MOSFET"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

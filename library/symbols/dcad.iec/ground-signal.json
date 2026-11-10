@@ -2,6 +2,12 @@
   "formatVersion": 1,
   "id": "dcad.iec/ground-signal",
   "description": "Ground, signal or electronic",
+  "names": {
+    "en": "Signal ground",
+    "vi": "Mass tín hiệu"
+  },
+  "category": "groundPoint",
+  "palette": false,
   "graphics": [
     {
       "kind": "line",

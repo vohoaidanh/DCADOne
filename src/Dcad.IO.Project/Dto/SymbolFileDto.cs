@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Library;
 
 namespace Dcad.IO.Project.Dto;
 
@@ -12,6 +13,15 @@ internal sealed class SymbolFileDto : FileDto
     public required SymbolRef Id { get; set; }
 
     public string? Description { get; set; }
+
+    public SortedDictionary<string, string>? Names { get; set; }
+
+    public PartCategory? Category { get; set; }
+
+    public List<string>? Keywords { get; set; }
+
+    /// <summary>Written only when false.</summary>
+    public bool? Palette { get; set; }
 
     public List<PrimitiveDto>? Graphics { get; set; }
 

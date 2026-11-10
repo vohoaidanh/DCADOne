@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
@@ -24,11 +25,13 @@ public sealed class SymbolItem(LibrarySymbol symbol)
 
     public SymbolRef Id => Symbol.Id;
 
-    public string Name => Symbol.Id.Id;
+    /// <summary>The name in the UI language, else English, else the description, else the id's last part (SF-01).</summary>
+    public string Name => Symbol.DisplayName(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 
     public string Description => Symbol.Description;
 
-    public PartCategory Category => GenericPartFactory.InferCategory(Symbol.Id);
+    /// <summary>What the library says the symbol is; a symbol that says nothing is generic (CORE-F1).</summary>
+    public PartCategory Category => Symbol.Category ?? PartCategory.Generic;
 
     public int PinCount => Symbol.Pins.Count;
 
@@ -41,7 +44,11 @@ public sealed class SymbolItem(LibrarySymbol symbol)
     {
         ArgumentNullException.ThrowIfNull(term);
         return Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+               || Symbol.Names.Values.Any(n => n.Contains(term, StringComparison.OrdinalIgnoreCase))
+               || Symbol.Id.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
                || Description.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || Category.Value.Contains(term, StringComparison.OrdinalIgnoreCase);
+               || Category.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
+               || SchematicStrings.PartCategoryName(Category).Contains(term, StringComparison.OrdinalIgnoreCase)
+               || Symbol.Keywords.Any(k => k.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 }

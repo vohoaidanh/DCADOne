@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/push-button",
   "description": "Push button",
+  "names": {
+    "en": "Push button",
+    "vi": "Nút nhấn"
+  },
+  "category": "switch",
   "graphics": [
     {
       "kind": "line",

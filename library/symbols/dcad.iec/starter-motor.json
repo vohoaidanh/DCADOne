@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/starter-motor",
   "description": "Starter Motor with Integrated Solenoid",
+  "names": {
+    "en": "Starter motor",
+    "vi": "Máy khởi động"
+  },
+  "category": "motor",
   "graphics": [
     {
       "kind": "line",

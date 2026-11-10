@@ -2,6 +2,16 @@
   "formatVersion": 1,
   "id": "dcad.iec/lamp",
   "description": "Lamp",
+  "names": {
+    "en": "Lamp",
+    "vi": "Bóng đèn"
+  },
+  "category": "lamp",
+  "keywords": [
+    "bulb",
+    "light",
+    "đèn"
+  ],
   "graphics": [
     {
       "kind": "line",

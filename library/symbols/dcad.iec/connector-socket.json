@@ -2,6 +2,12 @@
   "formatVersion": 1,
   "id": "dcad.iec/connector-socket",
   "description": "Connector, socket half",
+  "names": {
+    "en": "Connector socket",
+    "vi": "Lỗ giắc"
+  },
+  "category": "inlineConnector",
+  "palette": false,
   "graphics": [
     {
       "kind": "line",

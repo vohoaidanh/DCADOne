@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/transistor-pnp",
   "description": "BJT PNP Transistor",
+  "names": {
+    "en": "PNP transistor",
+    "vi": "Transistor PNP"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

@@ -2,6 +2,15 @@
   "formatVersion": 1,
   "id": "dcad.iec/switch-toggle",
   "description": "Switch, toggle",
+  "names": {
+    "en": "Toggle switch",
+    "vi": "Công tắc gạt"
+  },
+  "category": "switch",
+  "keywords": [
+    "switch",
+    "công tắc"
+  ],
   "graphics": [
     {
       "kind": "line",

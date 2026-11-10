@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/contact-nc",
   "description": "Contact, normally closed",
+  "names": {
+    "en": "NC contact",
+    "vi": "Tiếp điểm thường đóng"
+  },
+  "category": "relay",
   "graphics": [
     {
       "kind": "line",

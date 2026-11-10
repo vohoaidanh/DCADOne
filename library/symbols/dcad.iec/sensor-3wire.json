@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/sensor-3wire",
   "description": "Sensor, three wires",
+  "names": {
+    "en": "Sensor, 3 wires",
+    "vi": "Cảm biến 3 dây"
+  },
+  "category": "sensor",
   "graphics": [
     {
       "kind": "line",

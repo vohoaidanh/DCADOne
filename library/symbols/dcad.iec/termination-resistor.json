@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/termination-resistor",
   "description": "Termination resistor",
+  "names": {
+    "en": "Termination resistor",
+    "vi": "Điện trở đầu cuối"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

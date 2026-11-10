@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/hall-sensor",
   "description": "Hall Effect Speed / Position Sensor",
+  "names": {
+    "en": "Hall sensor",
+    "vi": "Cảm biến Hall"
+  },
+  "category": "sensor",
   "graphics": [
     {
       "kind": "line",

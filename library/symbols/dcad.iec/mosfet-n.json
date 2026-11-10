@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/mosfet-n",
   "description": "N-Channel MOSFET",
+  "names": {
+    "en": "N-MOSFET",
+    "vi": "N-MOSFET"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

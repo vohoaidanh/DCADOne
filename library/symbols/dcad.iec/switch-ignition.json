@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/switch-ignition",
   "description": "Switch, ignition",
+  "names": {
+    "en": "Ignition switch",
+    "vi": "Khoá điện"
+  },
+  "category": "switch",
   "graphics": [
     {
       "kind": "line",

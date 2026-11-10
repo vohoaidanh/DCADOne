@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/fusible-link",
   "description": "Fusible link",
+  "names": {
+    "en": "Fusible link",
+    "vi": "Cầu chì dây"
+  },
+  "category": "fuse",
   "graphics": [
     {
       "kind": "line",

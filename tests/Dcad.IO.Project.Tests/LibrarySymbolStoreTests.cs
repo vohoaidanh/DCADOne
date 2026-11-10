@@ -123,6 +123,10 @@ public sealed class LibrarySymbolStoreTests
         {
             Id = SymbolRef.Parse("my.ns/coil"),
             Description = "Coil",
+            Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", "Coil"), new KeyValuePair<string, string>("vi", "Cuộn dây")]),
+            Category = PartCategory.Relay,
+            Keywords = ["relay", "rơ-le"],
+            Palette = false,
             Graphics = [new LinePrimitive(new Point2(0, 0), new Point2(5, 0))],
             Pins = [new("A1", new Point2(0, 0), Direction.Left)],
             Anchors = [new(SymbolAnchorNames.Tag, new Point2(0, -5), HorizontalAlign.Center)],

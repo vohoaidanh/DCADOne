@@ -49,7 +49,9 @@ public sealed class SymbolsTabTests
     {
         var tab = Tab(NewViewModel());
 
-        Assert.True(tab.Symbols.Count >= 45);
+        Assert.True(tab.Symbols.Count >= 38, "45 bundled symbols minus the 7 that are not in the palette");
+        Assert.DoesNotContain(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/ground-chassis"));
+        Assert.DoesNotContain(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/terminal"));
         Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/fuse"));
         Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/alternator"));
         Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/starter-motor"));
@@ -72,6 +74,80 @@ public sealed class SymbolsTabTests
         Assert.NotNull(fuseCategory);
         tab.SelectedCategory = fuseCategory;
         Assert.All(tab.Symbols, s => Assert.Equal(PartCategory.Fuse, s.Category));
+    }
+
+    [AvaloniaFact]
+    public void Search_FindsBySymbolNameInBothLanguages_AndByKeyword()
+    {
+        var tab = Tab(NewViewModel());
+
+        tab.SearchText = "cầu chì";
+        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/fuse"));
+        Assert.All(tab.Symbols, s => Assert.Equal(PartCategory.Fuse, s.Category));
+
+        tab.SearchText = "bulb";
+        Assert.Equal(SymbolRef.Parse("dcad.iec/lamp"), Assert.Single(tab.Symbols).Id);
+
+        tab.SearchText = "Fusible LINK";
+        Assert.Equal(SymbolRef.Parse("dcad.iec/fusible-link"), Assert.Single(tab.Symbols).Id);
+
+        tab.SearchText = "zzz";
+        Assert.Empty(tab.Symbols);
+    }
+
+    [AvaloniaFact]
+    public void TheCategory_ComesFromTheSymbol_NotFromItsId()
+    {
+        var tab = Tab(NewViewModel());
+
+        // "dcad.iec/resistor" has no 'fuse' in its id and is generic; "alternator" is generic, not guessed from the id.
+        Assert.Equal(PartCategory.Generic, tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/alternator")).Category);
+        Assert.Equal(PartCategory.Relay, tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
+    }
+
+    [AvaloniaFact]
+    public void TheRows_AreNamedInTheUiLanguage_AndSortedByThatName()
+    {
+        var previous = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("vi");
+            var tab = Tab(NewViewModel());
+
+            Assert.Equal("Cầu chì", tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/fuse")).Name);
+            var names = tab.Symbols.Select(s => s.Name).ToList();
+            Assert.Equal(names.Order(StringComparer.Create(new System.Globalization.CultureInfo("vi"), ignoreCase: false)), names);
+
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en");
+            Assert.Equal("Fuse", Tab(NewViewModel()).Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/fuse")).Name);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    [AvaloniaFact]
+    public void AProjectSymbol_WinsOverTheCatalogCopy_AndPaletteFalseHidesIt()
+    {
+        var vm = NewViewModel();
+        var fuse = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Description = "Project fuse" };
+        var hidden = new LibrarySymbol { Id = SymbolRef.Parse("my.ns/hidden"), Palette = false };
+        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
+        var document = vm.Session.Store!.Current with
+        {
+            LocalSymbols = Dcad.Core.Collections.ValueDictionary.Create([
+                new KeyValuePair<SymbolRef, LibrarySymbol>(fuse.Id, fuse),
+                new KeyValuePair<SymbolRef, LibrarySymbol>(hidden.Id, hidden),
+            ]),
+        };
+        vm.Session.Store = new DocumentStore(document, new CommandContext(library));
+
+        var tab = Tab(vm);
+
+        Assert.Single(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/fuse"));
+        Assert.Equal("Project fuse", tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/fuse")).Symbol.Description);
+        Assert.DoesNotContain(tab.Symbols, s => s.Id == SymbolRef.Parse("my.ns/hidden"));
     }
 
     [AvaloniaFact]

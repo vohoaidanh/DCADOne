@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/diode-zener",
   "description": "Zener Diode (Voltage Regulator / Transient Suppression)",
+  "names": {
+    "en": "Zener diode",
+    "vi": "Đi-ốt Zener"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

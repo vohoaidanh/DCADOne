@@ -2,6 +2,12 @@
   "formatVersion": 1,
   "id": "dcad.iec/ground-chassis",
   "description": "Ground, chassis or body",
+  "names": {
+    "en": "Chassis ground",
+    "vi": "Mass thân xe"
+  },
+  "category": "groundPoint",
+  "palette": false,
   "graphics": [
     {
       "kind": "line",

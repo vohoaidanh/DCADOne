@@ -2,6 +2,15 @@
   "formatVersion": 1,
   "id": "dcad.iec/capacitor",
   "description": "Capacitor",
+  "names": {
+    "en": "Capacitor",
+    "vi": "Tụ điện"
+  },
+  "category": "generic",
+  "keywords": [
+    "C",
+    "tụ"
+  ],
   "graphics": [
     {
       "kind": "line",

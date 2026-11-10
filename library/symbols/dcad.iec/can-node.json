@@ -2,6 +2,12 @@
   "formatVersion": 1,
   "id": "dcad.iec/can-node",
   "description": "CAN node marker",
+  "names": {
+    "en": "CAN node",
+    "vi": "Nút CAN"
+  },
+  "category": "controller",
+  "palette": false,
   "graphics": [
     {
       "kind": "line",

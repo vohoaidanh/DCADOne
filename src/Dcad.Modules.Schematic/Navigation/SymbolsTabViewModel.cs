@@ -123,13 +123,21 @@ public sealed partial class SymbolsTabViewModel : ObservableObject
             var catalogSymbols = store.Context.Parts.Symbols;
             var localSymbols = store.Current.LocalSymbols.Values;
 
-            foreach (var symbol in localSymbols.OrderBy(s => s.Id).Concat(catalogSymbols.OrderBy(s => s.Id)))
+            // The project's copy comes first so it wins over the catalog's; a symbol outside the palette is never listed.
+            foreach (var symbol in localSymbols.Concat(catalogSymbols))
             {
-                if (seen.Add(symbol.Id))
+                if (seen.Add(symbol.Id) && symbol.Palette)
                 {
                     _all.Add(new SymbolItem(symbol));
                 }
             }
+
+            var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false);
+            _all.Sort((a, b) =>
+            {
+                var byName = order.Compare(a.Name, b.Name);
+                return byName != 0 ? byName : a.Id.CompareTo(b.Id);
+            });
         }
 
         var chosen = SelectedCategory?.Value;

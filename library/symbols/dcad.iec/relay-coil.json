@@ -2,6 +2,16 @@
   "formatVersion": 1,
   "id": "dcad.iec/relay-coil",
   "description": "Relay coil",
+  "names": {
+    "en": "Relay coil",
+    "vi": "Cuộn rơ-le"
+  },
+  "category": "relay",
+  "keywords": [
+    "relay",
+    "rơ-le",
+    "rơle"
+  ],
   "graphics": [
     {
       "kind": "line",

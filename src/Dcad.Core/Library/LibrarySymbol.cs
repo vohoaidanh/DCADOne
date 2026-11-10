@@ -16,6 +16,18 @@ public sealed record LibrarySymbol
 
     public string Description { get; init; } = string.Empty;
 
+    /// <summary>Display names by language code (<c>en</c>, <c>vi</c>); for listing and searching only (CORE-F1).</summary>
+    public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
+
+    /// <summary>What kind of thing the symbol draws, for filtering a list; null = not stated (listed as generic).</summary>
+    public PartCategory? Category { get; init; }
+
+    /// <summary>Words a user may type that the name does not hold.</summary>
+    public ValueList<string> Keywords { get; init; } = [];
+
+    /// <summary>False keeps the symbol out of the Symbols tab (it is placed by a dedicated command).</summary>
+    public bool Palette { get; init; } = true;
+
     public ValueList<Primitive> Graphics { get; init; } = [];
 
     public ValueList<LibrarySymbolPin> Pins { get; init; } = [];
@@ -27,4 +39,21 @@ public sealed record LibrarySymbol
 
     /// <summary>Library the symbol was copied from (project-embedded copies only).</summary>
     public string? SourceLibrary { get; init; }
+
+    /// <summary>The name to list: the language's, else English, else the description, else the id's last part (SF-01).</summary>
+    public string DisplayName(string language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        if (Names.TryGetValue(language, out var name) && name.Length > 0)
+        {
+            return name;
+        }
+
+        if (Names.TryGetValue("en", out var english) && english.Length > 0)
+        {
+            return english;
+        }
+
+        return Description.Length > 0 ? Description : Id.Id;
+    }
 }

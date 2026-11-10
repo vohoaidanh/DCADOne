@@ -2,6 +2,12 @@
   "formatVersion": 1,
   "id": "dcad.iec/terminal",
   "description": "Terminal",
+  "names": {
+    "en": "Terminal",
+    "vi": "Đầu cốt"
+  },
+  "category": "terminal",
+  "palette": false,
   "graphics": [
     {
       "kind": "line",

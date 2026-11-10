@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/solenoid",
   "description": "Solenoid",
+  "names": {
+    "en": "Solenoid",
+    "vi": "Van điện từ"
+  },
+  "category": "actuator",
   "graphics": [
     {
       "kind": "line",

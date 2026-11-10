@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/emergency-stop",
   "description": "Emergency Stop Push-button (E-Stop, Latching NC)",
+  "names": {
+    "en": "Emergency stop",
+    "vi": "Nút dừng khẩn"
+  },
+  "category": "switch",
   "graphics": [
     {
       "kind": "line",

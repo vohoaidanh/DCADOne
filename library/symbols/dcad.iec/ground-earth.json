@@ -2,6 +2,12 @@
   "formatVersion": 1,
   "id": "dcad.iec/ground-earth",
   "description": "Ground, earth",
+  "names": {
+    "en": "Earth",
+    "vi": "Nối đất"
+  },
+  "category": "groundPoint",
+  "palette": false,
   "graphics": [
     {
       "kind": "line",

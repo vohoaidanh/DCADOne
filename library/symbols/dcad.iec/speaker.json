@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/speaker",
   "description": "Speaker",
+  "names": {
+    "en": "Speaker",
+    "vi": "Loa"
+  },
+  "category": "actuator",
   "graphics": [
     {
       "kind": "line",

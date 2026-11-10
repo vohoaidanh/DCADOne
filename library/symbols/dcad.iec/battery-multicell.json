@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/battery-multicell",
   "description": "Battery, several cells",
+  "names": {
+    "en": "Battery, several cells",
+    "vi": "Ắc quy nhiều ngăn"
+  },
+  "category": "battery",
   "graphics": [
     {
       "kind": "line",

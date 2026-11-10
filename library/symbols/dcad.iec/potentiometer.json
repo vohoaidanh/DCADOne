@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/potentiometer",
   "description": "Potentiometer / Variable Resistor",
+  "names": {
+    "en": "Potentiometer",
+    "vi": "Biến trở"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

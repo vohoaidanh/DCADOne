@@ -2,6 +2,12 @@
   "formatVersion": 1,
   "id": "dcad.iec/connector-pin",
   "description": "Connector, pin half",
+  "names": {
+    "en": "Connector pin",
+    "vi": "Chân giắc"
+  },
+  "category": "inlineConnector",
+  "palette": false,
   "graphics": [
     {
       "kind": "line",

@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/switch-rotary",
   "description": "Switch, rotary, three positions",
+  "names": {
+    "en": "Rotary switch",
+    "vi": "Công tắc xoay"
+  },
+  "category": "switch",
   "graphics": [
     {
       "kind": "line",

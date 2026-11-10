@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/circuit-breaker",
   "description": "Circuit breaker",
+  "names": {
+    "en": "Circuit breaker",
+    "vi": "Aptomat"
+  },
+  "category": "fuse",
   "graphics": [
     {
       "kind": "line",

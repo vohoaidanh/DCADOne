@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/transistor-npn",
   "description": "BJT NPN Transistor",
+  "names": {
+    "en": "NPN transistor",
+    "vi": "Transistor NPN"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

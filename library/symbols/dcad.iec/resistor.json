@@ -2,6 +2,14 @@
   "formatVersion": 1,
   "id": "dcad.iec/resistor",
   "description": "Resistor",
+  "names": {
+    "en": "Resistor",
+    "vi": "Điện trở"
+  },
+  "category": "generic",
+  "keywords": [
+    "R"
+  ],
   "graphics": [
     {
       "kind": "line",

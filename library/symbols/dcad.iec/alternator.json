@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/alternator",
   "description": "Alternator / Charging Generator",
+  "names": {
+    "en": "Alternator",
+    "vi": "Máy phát"
+  },
+  "category": "generic",
   "graphics": [
     {
       "kind": "line",

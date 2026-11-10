@@ -2,6 +2,15 @@
   "formatVersion": 1,
   "id": "dcad.iec/battery",
   "description": "Battery, single cell",
+  "names": {
+    "en": "Battery",
+    "vi": "Ắc quy"
+  },
+  "category": "battery",
+  "keywords": [
+    "accu",
+    "bình"
+  ],
   "graphics": [
     {
       "kind": "line",

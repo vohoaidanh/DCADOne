@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/contact-no",
   "description": "Contact, normally open",
+  "names": {
+    "en": "NO contact",
+    "vi": "Tiếp điểm thường mở"
+  },
+  "category": "relay",
   "graphics": [
     {
       "kind": "line",

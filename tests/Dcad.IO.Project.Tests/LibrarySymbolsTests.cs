@@ -72,6 +72,46 @@ public sealed class LibrarySymbolsTests
         Assert.NotEmpty(symbol.Description);
     }
 
+    [Theory]
+    [MemberData(nameof(SymbolIds))]
+    public void EverySymbol_HasAnEnglishAndAVietnameseName_AndACategory(string id)
+    {
+        var symbol = Symbol(id);
+        Assert.False(string.IsNullOrWhiteSpace(symbol.Names.GetValueOrDefault("en")), $"{id} has no English name");
+        Assert.False(string.IsNullOrWhiteSpace(symbol.Names.GetValueOrDefault("vi")), $"{id} has no Vietnamese name");
+        Assert.NotNull(symbol.Category);
+        Assert.Empty(SymbolValidator.Validate(symbol));
+    }
+
+    [Fact]
+    public void OnlyTheSymbolsPlacedByADedicatedCommand_AreLeftOutOfThePalette()
+    {
+        string[] hidden =
+        [
+            "dcad.iec/ground-chassis", "dcad.iec/ground-earth", "dcad.iec/ground-signal", "dcad.iec/connector-pin",
+            "dcad.iec/connector-socket", "dcad.iec/terminal", "dcad.iec/can-node",
+        ];
+
+        Assert.Equal(hidden.Order(), Library.Symbols.Where(s => !s.Palette).Select(s => s.Id.Value).Order());
+    }
+
+    [Theory]
+    [InlineData("dcad.iec/fuse", "Cầu chì", "fuse")]
+    [InlineData("dcad.iec/lamp", "Bóng đèn", "lamp")]
+    [InlineData("dcad.iec/relay-coil", "Cuộn rơ-le", "relay")]
+    [InlineData("dcad.iec/battery", "Ắc quy", "battery")]
+    [InlineData("dcad.iec/resistor", "Điện trở", "generic")]
+    public void TheNames_AndCategories_FollowTheTable(string id, string vi, string category)
+    {
+        var symbol = Symbol(id);
+        Assert.Equal(vi, symbol.Names["vi"]);
+        Assert.Equal(PartCategory.Parse(category), symbol.Category);
+    }
+
+    [Fact]
+    public void TheFuse_IsFoundByItsVietnameseKeyword() =>
+        Assert.Contains("bảo vệ", Symbol("dcad.iec/fuse").Keywords);
+
     [Fact]
     public void TheStandardDefaults_NameSymbolsTheLibraryHas_WithTwoPins()
     {

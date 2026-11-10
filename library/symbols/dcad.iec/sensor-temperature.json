@@ -2,6 +2,11 @@
   "formatVersion": 1,
   "id": "dcad.iec/sensor-temperature",
   "description": "Temperature Sensor (NTC Thermistor)",
+  "names": {
+    "en": "Temperature sensor",
+    "vi": "Cảm biến nhiệt độ"
+  },
+  "category": "sensor",
   "graphics": [
     {
       "kind": "line",

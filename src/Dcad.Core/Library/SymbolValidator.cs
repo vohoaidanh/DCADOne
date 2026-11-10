@@ -34,8 +34,20 @@ public static class SymbolValidator
             errors.Add(new("SYMBOL_ANCHOR_DUPLICATE", $"Symbol anchor '{group.Key}' is declared more than once.", subject));
         }
 
+        foreach (var language in symbol.Names.Keys.Where(k => !IsLanguageCode(k)))
+        {
+            errors.Add(new("SYMBOL_NAME_LANGUAGE_INVALID", $"'{language}' is not a language code (two lower-case letters, e.g. 'en').", subject));
+        }
+
+        if (symbol.Category is { Value.Length: 0 })
+        {
+            errors.Add(new("SYMBOL_CATEGORY_INVALID", "The symbol's category is empty.", subject));
+        }
+
         return errors;
     }
+
+    private static bool IsLanguageCode(string text) => text.Length == 2 && text.All(c => c is >= 'a' and <= 'z');
 
     /// <summary>Every map of <paramref name="part"/> must name a symbol <paramref name="find"/> knows, and exactly its pins.</summary>
     public static IEnumerable<ValidationError> CheckMaps(Part part, Func<SymbolRef, LibrarySymbol?> find)
