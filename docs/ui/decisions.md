@@ -78,6 +78,9 @@ on them.
 | D-49 | A part's roles are named by kind (`coil`, `contact`, `pole`, `fuse`); several of one kind are numbered from 1 (`contact-1` … `contact-4`). | S2c | MD-07 |
 | D-50 | Every symbol always belongs to a device; there is no symbol without a device. A symbol drawn first gets a provisional device (symbol-first, SF-06) and is moved to the real one by `JoinSymbolToDevice`. | S2c | MD-03, device-functions.md §A |
 | D-51 | The main piece of a device is its first role in part order; the other pieces point back to it, a coil main piece shows the contact image. | S2c | MD-05 |
+| D-53 | Part-driven drawing (ADR 0020): a role is drawn only by `Part.SymbolMaps` + a library symbol, else by the generator; `Part.Symbols` and category default symbols are removed. | S2c | ADR 0020 |
+| D-54 | The default part of a symbol is the first part in catalog priority whose `Part.DefaultFor` names it; a real part may be a default. | S2c | MD-11 |
+| D-55 | A part change matches placed pieces by kind and order and pins through symbol pins; a piece the new part lacks is split to a new device by default, never turned into a generated box. | S2c | MD-10 |
 | D-52 | The contact image lists every contact of the part, spare ones as `—` (project setting, default on); a piece drawn twice is a DRC warning (DATA006), not an error. | S2c | MD-04, MD-06 |
 
 ## 2. Open questions (answer at gate U0.1)
@@ -288,7 +291,7 @@ Decision (owner):  Approved 2026-11-10 ("Hãy làm theo hướng bạn cho là t
                    agent có thể làm tiếp"). D-40…D-48 are confirmed; ADR 0019 is Accepted. DP-12 (ground symbol style)
                    stays Draft until the S7 gate-in.
 
-### CR-09  Devices drawn in pieces before S3: functions, device tree, join, contact image v2    Status: Proposed
+### CR-09  Parts and symbols made part-driven, devices drawn in pieces, before S3    Status: Proposed
 Requested by / date: owner, 2026-11-13 ("viết thêm và ta sẽ tập trung vào phần này cho tất cả các part, device trước
                    khi qua phần tiếp theo"; asked whether to draw coils and contacts loose and define the device later)
 Change:            1. A new step **S2c** between S2b and S3 (D-48 becomes S2b → S2c → S3 …): items MD-01…MD-08 in
@@ -298,17 +301,27 @@ Change:            1. A new step **S2c** between S2b and S3 (D-48 becomes S2b �
                       (a piece drawn twice), bundled relays with 2 and 4 contacts and a role naming rule.
                    2. SY-16 (contact image) is replaced by MD-04; the Design tab filter *Unplaced* becomes *Not fully
                       placed*; a typed tag equal to another device's tag asks to join instead of failing.
-                   3. Decisions D-49…D-52 (§1.5), confirmed at the S2c gate-in.
+                   3. Decisions D-49…D-55 (§1.5), confirmed at the S2c gate-in.
+                   4. Added 2026-11-13 ("kế hoạch tổ chức lại phần part, symbol.. loại bỏ các phần dư thừa"): ADR 0020
+                      part-driven drawing - `Part.Symbols` and the category defaults (`DefaultSymbols`) are removed, a
+                      role is drawn by its symbol map or the generator; `defaultFor` moves to `Part` (a real part may be
+                      the default of a symbol); a part change matches pieces by function and pins through symbol pins
+                      (MD-10); the default part shows in the Symbols tab (MD-11); MD-09 (a generic device growing by
+                      itself) is withdrawn. CORE-F9; CORE-F2 amended. S2c begins with this cleanup (slice a).
 Reason:            A relay, a multi-pole switch, a fuse box, a connector or an ECU is drawn over many pages. The owner
                    asked for this to be solid for every part and device before library work starts. Today the user
                    cannot see free contacts, cannot join a symbol drawn first, and gets no warning for a piece drawn
                    twice.
-Affected items:    SY-16, SF-06 (unchanged behaviour, now reads MD-01), SF-07 (*Compatible* also counts pieces),
+Affected items:    ADR 0018 (resolution, defaults, D-30), ADR 0019 / CORE-F2 (`defaultFor`), REP-03, SF-03, SF-05,
+                   SY-16, SF-06 (unchanged behaviour, now reads MD-01), SF-07 (*Compatible* also counts pieces; role map),
                    SC-NAV-02 (Design tab), XR-03, SR-CHECK-05; CORE-F8; PLAN §0, §3 S; acceptance §S.
 Affected code/tests: Engine (new `Devices.DeviceFunctions`, `CrossReferenceBuilder`), Core (new command
-                   `JoinSymbolToDevice`), Canvas (contact image render item), DrcBasic (DATA006), Schematic module
+                   `JoinSymbolToDevice`; `Part.Symbols`, `DefaultSymbols`, `DefaultSymbol` removed; `Part.DefaultFor`;
+                   `ChangeDevicePart.RoleMap`), IO + schemas, Canvas (contact image render item), DrcBasic (DATA006), Schematic module
                    (Design tab, Properties tag, context menu, `JOIN`, `PD`), App (`ChangePartViewModel` filter),
-                   `library/parts/generic/` (4 templates). No format change (CR-04: none needed).
+                   `library/parts/generic/` (4 templates; maps for fuse-ato-10a / 15a and lamp-h7), samples regenerated.
+                   Format version stays 1 (CR-04): `symbols` in a part and `defaultSymbols` in a project are no longer
+                   written; `defaultFor` moves from `template` to the part. About 18 test methods rewritten.
 Rework estimate:   SY-16's table code in `CrossReferenceBuilder` / `SceneBuilder` is rewritten (about 60 lines); the
                    Design tab's *Unplaced* filter is renamed. Nothing else built changes.
 Decision (owner):

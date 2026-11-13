@@ -1,6 +1,6 @@
-> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **S2c** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md) · Decisions: [CR-09](../../decisions.md#4-change-requests), D-49…D-52
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **S2c** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md) · Decisions: [CR-09](../../decisions.md#4-change-requests), D-49…D-55, [ADR 0020](../../../adr/0020-part-driven-drawing-one-symbol-path.md)
 
-# 21 — Devices drawn in pieces: functions, the device tree, joining a symbol, the contact image
+# 21 — Devices drawn in pieces: functions, the device tree, joining a symbol, the contact image, changing the part
 
 **Goal.** One device (relay K1, a two-pole switch S2, fuse box F, connector X1, ECU A1) is drawn as several symbols on
 several pages. The user always sees which pieces of a device are drawn, where they are and which are still free; can
@@ -108,7 +108,9 @@ split device (connector, ECU): the target's free pins with the same pin ids.
    counterpart refuses the whole join (`JOIN_PIN_MISSING`, "K1 · contact-2 has no pin for 14").
 3. Pin notes and I/O assignments of the moved pins follow; text offsets in the symbol's Ext stay.
 4. The old device is deleted when it has no symbol left, no wire, no harness connector and no Ext data; otherwise it
-   stays (its other symbols keep it).
+   stays (its other symbols keep it). A moved pin that has a cavity assignment on the old device's harness connector
+   refuses the join (`JOIN_HARNESS_DATA`, "K4 · 13 is assigned in harness W1; remove it there first"): harness data is
+   never moved or dropped silently (ADR 0013, ADR 0020 §5).
 5. Refused with a message, nothing changed: no matching free piece (`JOIN_NO_FREE`, "K1 has no free contact"; with
    *Assign part…* offered when K1's part is generic, MD-07), the target is the symbol's own device, a locked symbol
    (`SymbolLock`).
@@ -160,10 +162,14 @@ from 1, `contact-1` … `contact-4`. Validator: no change (roles are already uni
 
 | Id | Roles | Pins |
 |---|---|---|
-| `generic/relay-2co` | coil, contact-1, contact-2 | A1-A2; 11-12-14, 21-22-24 |
-| `generic/relay-4co` | coil, contact-1 … contact-4 | A1-A2; 11-12-14 … 41-42-44 |
-| `generic/relay-2no` | coil, contact-1, contact-2 | A1-A2; 13-14, 23-24 |
+| `generic/relay-2co` | coil, contact-1, contact-2 | 85-86; 30-87a-87, 21-22-24 |
+| `generic/relay-4co` | coil, contact-1 … contact-4 | 85-86; 30-87a-87, 21-22-24, 31-32-34, 41-42-44 |
+| `generic/relay-2no` | coil, contact-1, contact-2 | 85-86; 30-87, 23-24 |
 | `generic/switch-2pole` | pole-1, pole-2 | 11-12, 21-22 |
+
+Pin ids: the coil and the first contact use DIN 72552 (85, 86, 30, 87, 87a), as automotive relays do; DIN 72552 has no
+numbers for further contacts, so they use the IEC 61810 form (21-22-24, 31-32-34). The owner may change them at the
+S2c gate-in; real parts keep their maker's numbers.
 
 `generic/micro-relay-5pin` keeps `coil` and `contact` (one changeover). Assign part (SF-07) filters *Compatible*
 with **at least as many pieces of each kind** as the device has placed (in addition to SF-07's pin rule), so a relay
@@ -175,13 +181,56 @@ The Tool tab *Device* combo (SF-06), `PD`, the device tree (MD-02), *Join to dev
 (SR-INS-18, S7) all read MD-01, so they agree. `PD K1` with no role takes the first free piece; when nothing is free it
 says `K1 is fully placed` / `K1 đã đặt hết` and takes the main piece (a deliberate repeat, DATA006 warns).
 
+### MD-09 (withdrawn 2026-11-13)
+*A generic device growing to a bigger template by itself* was proposed and dropped: it changes the part behind the
+user's back, against part-driven drawing (ADR 0020). When a device has no free piece, `JOIN_NO_FREE` and `PD` say so
+and offer *Assign part…* filtered to parts with enough pieces (MD-07).
+
+### MD-10 Change part by function (amends SF-07, `ChangeDevicePart`)
+**Today.** The dialog pre-fills the pin map by pin id, then by position; a placed role is kept only when the new part
+has a role of **the same name**, else the symbol becomes the generated box (`ChangeDevicePart.FollowSymbol`).
+**Role map.** Computed before the pin map, shown in the dialog above it:
+```
+Pieces          K1 now                      new part
+coil            85-86       (1.2A)     →    coil         85-86
+contact         30-87a-87   (3.4B)     →    contact-1    30-87a-87
+—                                           contact-2    21-22-24        spare
+```
+- Placed roles first, in part order: each takes a free role of the new part of the **same kind** (MD-01 contact kind;
+  a changeover can take NO or NC, the reverse is a warning ⚠ in the row), same symbol before a variant, by order.
+- A role row is a combo: the user may pick another free role of the new part, or `(split to new device)` /
+  `(tách sang thiết bị mới)`, or `(delete symbol)` / `(xoá ký hiệu)`. A placed role with no match defaults to
+  **split**: a new device with the old part and the next free tag (`DeviceTagSuggester`, e.g. `K2`) takes the symbol
+  and its wires, so nothing is lost.
+**Pin map.** For each matched role, pins are paired **through the symbol pins** of the two maps (old `14` → symbol pin
+`14` → new part pin of symbol pin `14`); pins not on any role are then paired by id, then left to the user. The rows
+from roles are read-only in the pin table (change the role row instead).
+**What follows.** Symbols get the new role id; wires, pin notes, I/O assignments and cavity assignments follow the pin
+map (existing `ChangeDevicePart` behaviour); split rows run `AddDevice` + `JoinSymbolToDevice` (CORE-F8) in the same
+`Transaction`, one undo step "Change part of K1".
+**Layer.** Core (`ChangeDevicePart` gains `RoleMap: ValueDictionary<string, string>`, CORE-F2 note; a role missing from the
+map keeps today's rule), App/Schematic (`ChangePartViewModel`). **Tests (first).** `ChangeDevicePartTests`: micro relay
+(`contact`) → relay-2co (`contact-1`): the contact symbol keeps its drawing, wire on 87 ends on new 87; a NC drawn
+onto a part with only NO → warning row; 3 contacts onto a 2CO → third split to a new device with its wires; undo.
+
+### MD-11 Default part of a symbol (ADR 0020 §3)
+- Taking a symbol from the Symbols tab places its **default part**: the first part in catalog priority whose
+  `defaultFor` names the symbol (bundled templates name theirs; a user or company library may name a real part).
+- The Symbols tab row shows the default part on its second line: `Relay coil` / `micro-relay-5pin · Generic ◇`; the Tool
+  tab *Part* combo (SF-07) starts on it, labelled by its description, not `(generic)`.
+- A symbol with no default part keeps SF-03's plain part (`local/<ns>.<id>`), so a user symbol can still be drawn.
+**Layer.** Core (`Part.DefaultFor`, `PartTemplates.DefaultFor` reads it), IO, Schematic module. **Tests.**
+`PartTemplatesTests`: a user library part with `defaultFor: relay-coil` before the bundled template wins; a real part
+default is not generic; `SymbolsTabTests`: the second line.
+
 ---
 
 ## C. Slices (PLAN S2c)
 
-**a** MD-01, MD-06 (Engine + DRC, test-first) · **b** MD-07 role names and bundled templates, the Assign-part filter ·
-**c** MD-04, MD-05 contact image v2 · **d** MD-02 device tree · **e** CORE-F8 `JoinSymbolToDevice` and MD-03 entries ·
-**f** MD-08 consistency, `PD` messages, acceptance run.
+**a** ADR 0020 cleanup: `Part.Symbols` and category defaults removed, `Part.DefaultFor`, bundled parts get maps (CORE-F9,
+MD-11 core) · **b** MD-01, MD-06 (Engine + DRC, test-first) · **c** MD-07 role names, bundled relays, the Assign-part
+piece filter · **d** MD-10 change part by function · **e** MD-04, MD-05 contact image v2 · **f** MD-02 device tree ·
+**g** CORE-F8 `JoinSymbolToDevice` and MD-03 entries · **h** MD-08, MD-11 UI, `PD` messages, acceptance run.
 
 ## D. Acceptance (S2c)
 
@@ -194,4 +243,7 @@ says `K1 is fully placed` / `K1 đã đặt hết` and takes the main piece (a d
 | contact-1 of K1 placed | `PD K1 contact-1`, click on page 6 | DRC DATA006 warns `K1 · contact-1 is drawn twice` with both locations |
 | K1 | rename to K2 | every piece on every page shows K2; wires unchanged |
 | K1 with 3 contacts placed | *Assign part…* | `generic/relay-2co` is not offered under *Compatible only* |
+| K1 = micro relay, coil and contact placed, wire 1009 on 87 | *Assign part…* → `generic/relay-2co` | role rows `coil → coil`, `contact → contact-1`, `contact-2 spare`; OK: the contact keeps its drawing, 1009 still on 87, the contact image shows `—` for contact-2 |
+| K1 with 3 contacts, *Compatible only* off | choose `generic/relay-2co` | the third contact row says *split*; OK: a new device (next free K tag) holds it with its wires; one undo restores K1 |
+| a user library part names `relay-coil` in `defaultFor` | take *Relay coil* from the Symbols tab | the row and the Tool tab show that part; the click places it |
 | UI language vi | the steps above | tree, questions, DRC text in Vietnamese |

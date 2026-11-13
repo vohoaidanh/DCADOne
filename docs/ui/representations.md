@@ -41,6 +41,10 @@ How each object appears in each view kind ("—" = not shown). This table is the
 ## 2. Symbol library and resolution
 
 ### REP-03 Resolution chain
+> **Changed by [ADR 0020](../adr/0020-part-driven-drawing-one-symbol-path.md) (Proposed, CR-09, built in S2c a):** for
+> `schematic` only steps 2 and 4 remain (no `Part.Symbols`, no category defaults); for the other view kinds step 1 is
+> `Part.Artwork[kind]` (with `Housing` / `Mechanical` until U4.8), then the generator.
+
 When a device is drawn in a view kind, the representation is taken from the first source that exists:
 
 1. the part's own representation for that view kind (`Part.Symbols` for `schematic`, `Part.Artwork[kind]`
