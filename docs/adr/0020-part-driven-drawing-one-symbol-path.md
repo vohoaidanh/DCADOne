@@ -1,6 +1,6 @@
 # ADR 0020 — Part-driven drawing: one symbol path, default parts, a drawing per view
 
-- Status: Proposed (2026-11-13, with [CR-09](../ui/decisions.md#4-change-requests)); amends ADR 0018 (resolution,
+- Status: Accepted (2026-11-13, with [CR-09](../ui/decisions.md#4-change-requests)); amends ADR 0018 (resolution,
   category defaults, D-30) and ADR 0019 (where `defaultFor` lives)
 
 ## Context

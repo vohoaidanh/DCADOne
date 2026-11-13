@@ -71,7 +71,7 @@ on them.
 | D-47 | One-key shortcuts are matched on the physical key, so a Vietnamese input method cannot change them. | S7 | DP-G3 |
 | D-48 | Order S2b → S3 → S4 → S5 → S6 → S7 → S8 → S9. S8 (outputs) depends on none of S2b…S7 and may be pulled forward by the owner at any gate. | — | PLAN §3 |
 
-### 1.5 Devices drawn in pieces (Proposed with CR-09 on 2026-11-13; confirmed at the S2c gate-in)
+### 1.5 Devices drawn in pieces (Confirmed 2026-11-13 with CR-09)
 
 | ID | Decision | Step | Where |
 |---|---|---|---|
@@ -298,7 +298,7 @@ Decision (owner):  Approved 2026-11-10 ("Hãy làm theo hướng bạn cho là t
                    agent có thể làm tiếp"). D-40…D-48 are confirmed; ADR 0019 is Accepted. DP-12 (ground symbol style)
                    stays Draft until the S7 gate-in.
 
-### CR-09  Parts and symbols made part-driven, devices drawn in pieces, before S3    Status: Proposed
+### CR-09  Parts and symbols made part-driven, devices drawn in pieces, before S3    Status: Approved
 Requested by / date: owner, 2026-11-13 ("viết thêm và ta sẽ tập trung vào phần này cho tất cả các part, device trước
                    khi qua phần tiếp theo"; asked whether to draw coils and contacts loose and define the device later)
 Change:            1. A new step **S2c** between S2b and S3 (D-48 becomes S2b → S2c → S3 …): items MD-01…MD-08 in
@@ -339,4 +339,7 @@ Affected code/tests: Engine (new `Devices.DeviceFunctions`, `CrossReferenceBuild
                    written; `defaultFor` moves from `template` to the part. About 18 test methods rewritten.
 Rework estimate:   SY-16's table code in `CrossReferenceBuilder` / `SceneBuilder` is rewritten (about 60 lines); the
                    Design tab's *Unplaced* filter is renamed. Nothing else built changes.
-Decision (owner):
+Decision (owner):  Approved 2026-11-13 ("ok, duyệt tất cả các đề xuất và kế hoạch của bạn"): ADR 0020 and ADR 0021
+                   Accepted, D-49…D-62 confirmed with the defaults proposed (DIN 72552 symbol pin names; relay
+                   contact 1 = 30-87a-87, further contacts IEC 21-22-24…; a piece the new part lacks is split). After
+                   S2c: bundled reference parts for vehicle and off-highway electrics and a trial drawing.

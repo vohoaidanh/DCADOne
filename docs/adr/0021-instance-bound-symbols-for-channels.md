@@ -1,6 +1,6 @@
 # ADR 0021 — Instance-bound symbols: I/O points and pin groups of ECUs, controllers and connectors
 
-- Status: Proposed (2026-11-13, with [CR-09](../ui/decisions.md#4-change-requests)); extends ADR 0018 and ADR 0020;
+- Status: Accepted (2026-11-13, with [CR-09](../ui/decisions.md#4-change-requests)); extends ADR 0018 and ADR 0020;
   builds on ADR 0015 (I/O channels)
 
 ## Context
