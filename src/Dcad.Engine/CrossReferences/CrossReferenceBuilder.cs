@@ -70,9 +70,29 @@ public static class CrossReferenceBuilder
         ProjectDocument document, IPartCatalog catalog, Dictionary<SymbolInstanceId, Loc> locations)
     {
         var result = new List<DeviceCrossReference>();
+        var functions = Devices.DeviceFunctions.All(document, catalog);
         foreach (var group in locations.Values.GroupBy(l => l.Device))
         {
             var instances = group.ToList();
+
+            // MD-04: a relay drawn by roles - the coil lists every contact of the part, spare ones too.
+            if (functions.TryGetValue(group.Key, out var pieces) && TryRoleImage(document, pieces, out var coils, out var contacts, out var lines))
+            {
+                if (instances.Count < 2 && lines.Count == 0)
+                {
+                    continue;
+                }
+
+                foreach (var instance in instances)
+                {
+                    var others = coils.Contains(instance.Symbol) ? contacts : contacts.Contains(instance.Symbol) ? coils : null;
+                    var reference = ToReference(instance, others is null ? OtherLocations(instances, instance) : LocationsOf(instances, others));
+                    result.Add(coils.Contains(instance.Symbol) ? reference with { Contacts = lines } : reference);
+                }
+
+                continue;
+            }
+
             if (instances.Count < 2)
             {
                 continue;
@@ -100,6 +120,28 @@ public static class CrossReferenceBuilder
         }
 
         return ValueList.From(result.OrderBy(r => r.Location.SheetNumber).ThenBy(r => r.SymbolInstance));
+    }
+
+    /// <summary>
+    /// A device whose coil is placed as a role: the coil and contact symbols and the contact image, one line per contact
+    /// role in part order - one per placement, or a spare line (D-52; hidden by the project setting).
+    /// </summary>
+    private static bool TryRoleImage(
+        ProjectDocument document,
+        IReadOnlyList<Devices.DeviceFunction> pieces,
+        out HashSet<SymbolInstanceId> coils,
+        out HashSet<SymbolInstanceId> contacts,
+        out ValueList<ContactImageLine> lines)
+    {
+        var coilPieces = pieces.Where(p => p.Role is not null && p.Kind == Devices.FunctionKind.Coil).ToList();
+        var contactPieces = pieces.Where(p => p.Role is not null && p.Kind is Devices.FunctionKind.NormallyOpen or Devices.FunctionKind.NormallyClosed or Devices.FunctionKind.Changeover).ToList();
+        coils = [.. coilPieces.SelectMany(p => p.Placements).Select(p => p.Symbol)];
+        contacts = [.. contactPieces.SelectMany(p => p.Placements).Select(p => p.Symbol)];
+        var spare = document.Settings.Drawing.ShowSpareContacts;
+        lines = ValueList.From(contactPieces.SelectMany(p => p.IsFree
+            ? spare ? [new ContactImageLine(p.PinText, null, p.Kind)] : []
+            : p.Placements.Select(at => new ContactImageLine(p.PinText, at.Location, p.Kind))));
+        return coils.Count > 0 && contactPieces.Count > 0;
     }
 
     /// <summary>True when the part has coil/contact internal links and partial symbols that each show only one role.</summary>

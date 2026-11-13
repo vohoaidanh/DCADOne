@@ -214,6 +214,31 @@ public sealed class SymbolTextTests
     }
 
     [Fact]
+    public void TheContactImage_ShowsTheKind_AndASpareContactAsADash()
+    {
+        // MD-04: "CO 30-87a-87 → 2.4C", a spare NO "NO 23-24 —".
+        var (part, catalog) = TestParts.WithAnchors(TestParts.Lamp, "s", new SymbolAnchor(SymbolAnchorNames.Contacts, new Point2(0, 20)));
+        var document = PlacedWithPart(part, catalog, mirrored: false, Rotation.R0);
+        var image = ContactImageOn(Sym(1));
+        var references = new CrossReferenceSet
+        {
+            DeviceReferences = [image.DeviceReferences[0] with
+            {
+                Contacts =
+                [
+                    new ContactImageLine("30-87a-87", new SheetZone(2, "4C"), Dcad.Engine.Devices.FunctionKind.Changeover),
+                    new ContactImageLine("23-24", null, Dcad.Engine.Devices.FunctionKind.NormallyOpen),
+                ],
+            }],
+            OffSheetReferences = [],
+        };
+
+        var texts = SceneBuilder.Build(document.Sheets[S(1)], document, catalog, crossReferences: references).Items.OfType<CrossReferenceRenderItem>().Select(t => t.Text).ToList();
+
+        Assert.Equal(["CO 30-87a-87 → 2.4C", "NO 23-24 —"], texts);
+    }
+
+    [Fact]
     public void DraggingTheTag_StoresTheOffset_AsOneCommand()
     {
         var document = OneLamp();

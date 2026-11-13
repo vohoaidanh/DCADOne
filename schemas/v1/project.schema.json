@@ -122,6 +122,9 @@
             },
             "showWireSpecs": {
               "type": "boolean"
+            },
+            "showSpareContacts": {
+              "type": "boolean"
             }
           }
         }

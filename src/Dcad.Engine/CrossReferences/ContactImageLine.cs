@@ -5,7 +5,13 @@
 namespace Dcad.Engine.CrossReferences;
 
 /// <summary>One line of the contact image under a relay coil (SY-16): <c>30-87 → 2.4C</c>.</summary>
-public sealed record ContactImageLine(string Pins, SheetZone Location)
+/// <summary>
+/// One line of the contact image under a relay coil (SY-16, MD-04): the contact's pins, where it is drawn, and its kind.
+/// A spare contact (in the part, drawn nowhere) has no location and reads <c>21-22 —</c>.
+/// </summary>
+public sealed record ContactImageLine(string Pins, SheetZone? Location, Devices.FunctionKind Kind = Devices.FunctionKind.Other)
 {
-    public override string ToString() => $"{Pins} → {Location}";
+    public bool IsSpare => Location is null;
+
+    public override string ToString() => Location is { } at ? $"{Pins} → {at}" : $"{Pins} —";
 }

@@ -155,13 +155,13 @@ public static class SceneBuilder
         }
 
         var drawings = items.OfType<SymbolRefRenderItem>().GroupBy(i => i.Owner).ToDictionary(g => g.Key, g => g.First());
-        foreach (var reference in crossReferences.DeviceReferences.Where(r => r.Others.Count > 0 && sheet.Symbols.ContainsKey(r.SymbolInstance)))
+        foreach (var reference in crossReferences.DeviceReferences.Where(r => (r.Others.Count > 0 || r.Contacts.Count > 0) && sheet.Symbols.ContainsKey(r.SymbolInstance)))
         {
             var owner = EntityRef.Of(reference.SymbolInstance);
             var symbol = sheet.Symbols[reference.SymbolInstance];
             var hasContacts = reference.Contacts.Count > 0;
             var formattedOthers = reference.Others.Select(o => drawing.FormatCrossReference(o.SheetNumber, o.Zone)).ToList();
-            var firstLine = hasContacts ? reference.Contacts[0].ToString() : string.Join(", ", formattedOthers);
+            var firstLine = hasContacts ? ContactLine(reference.Contacts[0], drawing) : string.Join(", ", formattedOthers);
             var below = drawings.TryGetValue(owner, out var drawn)
                 ? AnchorOf(drawn.Symbol, hasContacts ? SymbolAnchorNames.Contacts : SymbolAnchorNames.CrossReference, symbol, firstLine, CrossReferenceHeightMm)
                   ?? new Point2(drawn.Bounds.MinX, drawn.Bounds.MinY - CrossReferenceHeightMm - 1)
@@ -194,11 +194,23 @@ public static class SceneBuilder
             // SY-16: the contact image, one line per contact.
             foreach (var line in reference.Contacts)
             {
-                var lineText = $"{line.Pins} → {drawing.FormatCrossReference(line.Location.SheetNumber, line.Location.Zone)}";
-                items.Add(CrossReferenceText(owner, below, lineText, isUnresolved: false, targetSheet, targetEntity, targetPosition));
+                items.Add(CrossReferenceText(owner, below, ContactLine(line, drawing), isUnresolved: false, targetSheet, targetEntity, targetPosition));
                 below = new Point2(below.X, below.Y - CrossReferenceHeightMm - 0.5);
             }
         }
+    }
+
+    /// <summary>MD-04: <c>NO 13-14 → 3.4B</c>, a spare contact <c>NC 21-22 —</c>; the kind is NO, NC or CO (changeover).</summary>
+    private static string ContactLine(ContactImageLine line, DrawingSettings drawing)
+    {
+        var kind = line.Kind switch
+        {
+            Engine.Devices.FunctionKind.NormallyOpen => "NO ",
+            Engine.Devices.FunctionKind.NormallyClosed => "NC ",
+            Engine.Devices.FunctionKind.Changeover => "CO ",
+            _ => string.Empty,
+        };
+        return line.Location is { } at ? $"{kind}{line.Pins} → {drawing.FormatCrossReference(at.SheetNumber, at.Zone)}" : $"{kind}{line.Pins} —";
     }
 
     private static CrossReferenceRenderItem CrossReferenceText(

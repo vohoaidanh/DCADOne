@@ -53,6 +53,41 @@ public sealed class CrossReferenceBuilderTests
     }
 
     [Fact]
+    public void ACoilPlacedAlone_ListsItsSpareContact_UnlessTheProjectHidesSpares()
+    {
+        // MD-04, D-52: the contact image lists every contact of the part; a spare one has no location.
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = new(10, 280) }));
+
+        var coil = Assert.Single(CrossReferenceBuilder.Build(doc, Context.Parts).DeviceReferences);
+        var line = Assert.Single(coil.Contacts);
+        Assert.True(line.IsSpare);
+        Assert.Equal(Dcad.Engine.Devices.FunctionKind.Changeover, line.Kind);
+        Assert.Equal("30-87-87a —", line.ToString());
+
+        var hidden = doc with { Settings = doc.Settings with { Drawing = doc.Settings.Drawing with { ShowSpareContacts = false } } };
+        Assert.Empty(CrossReferenceBuilder.Build(hidden, Context.Parts).DeviceReferences);
+    }
+
+    [Fact]
+    public void ACoilAndItsContactAsRoles_ListTheContactWhereItIsDrawn()
+    {
+        var doc = Empty()
+            .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new AddSheet(NewSheet(2, 2)))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = new(10, 280) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(1), SymbolId = "contact", Position = new(400, 10) }));
+
+        var refs = CrossReferenceBuilder.Build(doc, Context.Parts).DeviceReferences;
+
+        Assert.Equal("30-87-87a → 2.8F", Assert.Single(refs.Single(r => r.SymbolInstance == Sym(1)).Contacts).ToString());
+        Assert.Equal([new SheetZone(1, "1A")], refs.Single(r => r.SymbolInstance == Sym(2)).Others);
+    }
+
+    [Fact]
     public void Build_RelayCoil_ListsItsContactsByPins_ContactsListNone()
     {
         var doc = Empty()
