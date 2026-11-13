@@ -46,11 +46,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/alternator"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/alternator"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

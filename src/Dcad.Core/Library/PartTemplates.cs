@@ -40,17 +40,17 @@ public static partial class PartTemplates
         return part.Template is not null || part.DerivedFrom is not null || part.Provenance is { Source: "symbol" };
     }
 
-    /// <summary>The part symbol-first placing uses for <paramref name="symbol"/>, or null: the project's templates, then the catalog's (SF-03 step 1).</summary>
+    /// <summary>The part placing <paramref name="symbol"/> alone uses, or null: the project's claim, then the catalog's (SF-03 step 1, MD-11).</summary>
     public static Part? DefaultFor(SymbolRef symbol, ProjectDocument document, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         return Claims(document.LocalParts.Values, symbol)
-               ?? Claims(catalog.Parts.Where(p => p.Template?.DefaultFor.Contains(symbol) == true).GroupBy(p => p.SourceLibrary).FirstOrDefault() ?? Enumerable.Empty<Part>(), symbol);
+               ?? Claims(catalog.Parts.Where(p => p.DefaultFor.Contains(symbol)).GroupBy(p => p.SourceLibrary).FirstOrDefault() ?? Enumerable.Empty<Part>(), symbol);
     }
 
     private static Part? Claims(IEnumerable<Part> parts, SymbolRef symbol) =>
-        parts.Where(p => p.Template?.DefaultFor.Contains(symbol) == true).OrderBy(p => p.Id).FirstOrDefault();
+        parts.Where(p => p.DefaultFor.Contains(symbol)).OrderBy(p => p.Id).FirstOrDefault();
 
     /// <summary>The plain part of a symbol no template claims: one connector port with one pin per symbol pin (SF-03 step 2).</summary>
     public static Part Plain(LibrarySymbol symbol)
@@ -159,6 +159,7 @@ public static partial class PartTemplates
             Attributes = ValueDictionary.Create(attributes),
             Ports = ports,
             Template = null,
+            DefaultFor = [], // a derived part is placed through its template, never claimed on its own
             DerivedFrom = template.Id,
             Provenance = new Provenance("template") { License = template.Provenance?.License },
             SourceLibrary = null,

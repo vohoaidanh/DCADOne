@@ -50,10 +50,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/lamp"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/lamp"
-    ],
     "valueAttribute": "powerW",
     "unit": "W",
     "presets": [

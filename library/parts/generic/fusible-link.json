@@ -50,10 +50,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/fusible-link"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/fusible-link"
-    ],
     "valueAttribute": "ratingA",
     "unit": "A",
     "presets": [

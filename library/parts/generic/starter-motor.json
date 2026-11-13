@@ -69,11 +69,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/starter-motor"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/starter-motor"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

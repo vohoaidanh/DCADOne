@@ -84,7 +84,7 @@ values are in SF-08's table. `LibrarySymbolsTests` adds: every bundled symbol ha
 ### SF-03 Resolution: symbol → part
 When a symbol is taken in hand, the part of the new device is the first that exists:
 
-1. the **template** that claims the symbol: the part `P` with `P.Template.DefaultFor` containing the `SymbolRef`,
+1. the part that claims the symbol: the part `P` with `P.DefaultFor` containing the `SymbolRef` (moved from the template by ADR 0020; a real part may claim too),
    searched in the project's local parts, then the catalog in source order (LB-01). Two templates of one source
    claiming one symbol is a library issue (reported at load, `LIB_TEMPLATE_CLASH`); the lower `PartId` wins;
 2. else the **plain part** of the symbol, `PartTemplates.Plain(symbol)`:
@@ -229,8 +229,8 @@ computes, licence CC-BY-SA-4.0. *Links* are `InternalLinks` (`a-b kind`).
 | hall-sensor | Hall sensor · Cảm biến Hall | sensor | hall-sensor | — | connector | — | — |
 | mosfet-n · mosfet-p | N-MOSFET · P-MOSFET (same in vi) | generic | mosfet-n · mosfet-p | Q | solder | — | — |
 | transistor-npn · transistor-pnp | NPN transistor · PNP transistor / Transistor NPN · PNP | generic | transistor-npn · transistor-pnp | Q | solder | — | — |
-| termination-resistor | Termination resistor · Điện trở đầu cuối | generic | *existing* `can-terminator-120r`: add `template.defaultFor` and, if it has none, a map to this symbol | R | as is | as is | — |
-| relay-coil, contact-changeover | Relay coil · Cuộn rơ-le; Changeover contact · Tiếp điểm chuyển mạch | relay | *existing* `micro-relay-5pin`: add `template.defaultFor: [relay-coil, contact-changeover]` | — (K) | as is | as is | — |
+| termination-resistor | Termination resistor · Điện trở đầu cuối | generic | *existing* `can-terminator-120r`: add `defaultFor` and, if it has none, a map to this symbol | R | as is | as is | — |
+| relay-coil, contact-changeover | Relay coil · Cuộn rơ-le; Changeover contact · Tiếp điểm chuyển mạch | relay | *existing* `micro-relay-5pin`: add `defaultFor: [relay-coil, contact-changeover]` | — (K) | as is | as is | — |
 | contact-no | NO contact · Tiếp điểm thường mở | relay | relay-spst-no: pins 30 85 86 87; maps `coil` → relay-coil (A1←86, A2←85), `contact` → contact-no (13←30, 14←87); `defaultFor: [contact-no]` | — | blade | 85-86 coil, 30-87 contactNO | — |
 | contact-nc | NC contact · Tiếp điểm thường đóng | relay | relay-spst-nc: pins 30 85 86 87a; `contact` → contact-nc (21←30, 22←87a); `defaultFor: [contact-nc]` | — | blade | 85-86 coil, 30-87a contactNC | — |
 | ground-chassis, ground-earth, ground-signal | Chassis ground · Mass thân xe; Earth · Nối đất; Signal ground · Mass tín hiệu | ground-point | none; `palette: false` (placed by GROUND; choosing the drawing is DP-12) | | | | |

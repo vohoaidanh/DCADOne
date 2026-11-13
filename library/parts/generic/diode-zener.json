@@ -51,10 +51,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/diode-zener"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/diode-zener"
-    ],
     "valueAttribute": "voltage",
     "unit": "V",
     "presets": [

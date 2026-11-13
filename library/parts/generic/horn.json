@@ -51,11 +51,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/horn"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/horn"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

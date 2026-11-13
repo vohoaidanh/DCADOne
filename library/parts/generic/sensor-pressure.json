@@ -45,11 +45,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/sensor-pressure"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/sensor-pressure"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

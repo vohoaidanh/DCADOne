@@ -50,11 +50,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/sensor-2wire"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/sensor-2wire"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

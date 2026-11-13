@@ -51,10 +51,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/resistor"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/resistor"
-    ],
     "valueAttribute": "resistance",
     "unit": "Ω",
     "presets": [

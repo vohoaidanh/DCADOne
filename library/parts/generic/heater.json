@@ -51,10 +51,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/heater"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/heater"
-    ],
     "valueAttribute": "powerW",
     "unit": "W",
     "presets": [

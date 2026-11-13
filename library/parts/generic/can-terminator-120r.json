@@ -61,11 +61,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/termination-resistor"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/termination-resistor"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

@@ -50,11 +50,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/push-button"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/push-button"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

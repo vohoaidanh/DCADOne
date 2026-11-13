@@ -50,11 +50,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/switch-toggle"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/switch-toggle"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

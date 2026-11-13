@@ -46,11 +46,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/mosfet-p"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/mosfet-p"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

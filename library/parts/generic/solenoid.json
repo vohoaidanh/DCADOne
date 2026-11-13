@@ -50,11 +50,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/solenoid"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/solenoid"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

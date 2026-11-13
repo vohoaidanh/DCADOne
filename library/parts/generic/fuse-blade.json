@@ -50,10 +50,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/fuse"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/fuse"
-    ],
     "valueAttribute": "ratingA",
     "unit": "A",
     "presets": [

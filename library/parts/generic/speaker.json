@@ -51,11 +51,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/speaker"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/speaker"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

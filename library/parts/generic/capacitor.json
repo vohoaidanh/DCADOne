@@ -38,10 +38,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/capacitor"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/capacitor"
-    ],
     "valueAttribute": "capacitance",
     "unit": "F",
     "presets": [

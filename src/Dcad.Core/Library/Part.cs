@@ -22,7 +22,13 @@ public sealed record Part
     /// <summary>Capital letters a new device of this part starts its tag with (<c>R</c> for R1, R2); null = the category's (SF-09).</summary>
     public string? TagPrefix { get; init; }
 
-    /// <summary>Makes the part the starting point of symbol-first drawing for some symbols (SF-03); null = an ordinary part.</summary>
+    /// <summary>
+    /// The symbols for which this part is what placing the symbol alone creates (ADR 0020 §3, MD-11). Any part may
+    /// claim a symbol, a template or a real one; the first in catalog priority wins.
+    /// </summary>
+    public ValueList<SymbolRef> DefaultFor { get; init; } = [];
+
+    /// <summary>Makes the part a template that takes a value and derives parts from it (SF-05); null = an ordinary part.</summary>
     public PartTemplate? Template { get; init; }
 
     /// <summary>The template this part was made from by <see cref="PartTemplates.Derive"/> (it may be absent from the project).</summary>

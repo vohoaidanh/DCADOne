@@ -37,10 +37,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/battery"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/battery"
-    ],
     "valueAttribute": "voltage",
     "unit": "V",
     "presets": [

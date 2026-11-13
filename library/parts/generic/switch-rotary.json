@@ -88,11 +88,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/switch-rotary"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/switch-rotary"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

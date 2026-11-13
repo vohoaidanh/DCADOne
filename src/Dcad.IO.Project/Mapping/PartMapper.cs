@@ -40,10 +40,10 @@ internal static class PartMapper
                 m.PinMap.OrderBy(e => e.Key, StringComparer.Ordinal),
                 e => new SymbolMapPinDto { SymbolPin = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
         }),
+        DefaultFor = Map.List(p.DefaultFor, s => s),
         Template = p.Template is { } template
             ? new PartTemplateDto
             {
-                DefaultFor = Map.List(template.DefaultFor, s => s),
                 ValueAttribute = template.ValueAttribute,
                 Unit = template.Unit,
                 Presets = Map.List(template.Presets, s => s),
@@ -149,10 +149,10 @@ internal static class PartMapper
                 (m.Pins ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.SymbolPin, new LocalPinRef(e.Port, e.Pin))),
                 "symbol pin"),
         }),
+        DefaultFor = Map.List(p.DefaultFor, s => s),
         Template = p.Template is { } template
             ? new PartTemplate
             {
-                DefaultFor = Map.List(template.DefaultFor, s => s),
                 ValueAttribute = template.ValueAttribute,
                 Unit = template.Unit,
                 Presets = Map.List(template.Presets, s => s),

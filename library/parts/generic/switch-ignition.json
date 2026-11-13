@@ -88,11 +88,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/switch-ignition"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/switch-ignition"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

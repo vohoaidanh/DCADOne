@@ -50,10 +50,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/circuit-breaker"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/circuit-breaker"
-    ],
     "valueAttribute": "ratingA",
     "unit": "A",
     "presets": [

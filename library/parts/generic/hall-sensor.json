@@ -45,11 +45,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/hall-sensor"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/hall-sensor"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

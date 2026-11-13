@@ -39,7 +39,7 @@ public sealed class LibraryTemplatesTests
     [Fact]
     public void NoTwoTemplates_ClaimOneSymbol()
     {
-        var claims = Templates.SelectMany(t => t.Template!.DefaultFor.Select(s => (Symbol: s, Part: t.Id)));
+        var claims = Templates.SelectMany(t => t.DefaultFor.Select(s => (Symbol: s, Part: t.Id)));
 
         Assert.All(claims.GroupBy(c => c.Symbol), g => Assert.True(g.Count() == 1, $"{g.Key} is claimed by {string.Join(", ", g.Select(c => c.Part))}"));
     }

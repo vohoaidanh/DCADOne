@@ -35,6 +35,9 @@ internal sealed class PartFileDto : FileDto
 
     public List<SymbolMapDto>? SymbolMaps { get; set; }
 
+    /// <summary>ADR 0020 §3: the symbols this part is the default of.</summary>
+    public List<SymbolRef>? DefaultFor { get; set; }
+
     public PartTemplateDto? Template { get; set; }
 
     public PartId? DerivedFrom { get; set; }
@@ -64,8 +67,6 @@ internal sealed class PartFileDto : FileDto
 
 internal sealed class PartTemplateDto
 {
-    public List<SymbolRef>? DefaultFor { get; set; }
-
     public string? ValueAttribute { get; set; }
 
     public string? Unit { get; set; }

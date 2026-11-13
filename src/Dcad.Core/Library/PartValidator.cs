@@ -136,6 +136,11 @@ public static class PartValidator
             errors.Add(new("PART_TAG_PREFIX_INVALID", $"Tag prefix '{prefix}' must be one to three capital letters.", subject));
         }
 
+        foreach (var symbol in part.DefaultFor.Where(s => part.SymbolMaps.All(m => m.Symbol != s)))
+        {
+            errors.Add(new("PART_DEFAULT_SYMBOL_UNMAPPED", $"Default for '{symbol}', which no symbol map of the part names.", subject));
+        }
+
         if (part.Template is not { } template)
         {
             return;
@@ -144,11 +149,6 @@ public static class PartValidator
         if (part.DerivedFrom is not null)
         {
             errors.Add(new("PART_DERIVED_IS_TEMPLATE", "A part cannot be both a template and derived from one.", subject));
-        }
-
-        foreach (var symbol in template.DefaultFor.Where(s => part.SymbolMaps.All(m => m.Symbol != s)))
-        {
-            errors.Add(new("PART_TEMPLATE_SYMBOL_UNMAPPED", $"Template default for '{symbol}', which no symbol map of the part names.", subject));
         }
 
         foreach (var preset in template.Presets.Where(p => !PartTemplates.IsValue(p)))

@@ -59,10 +59,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/potentiometer"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/potentiometer"
-    ],
     "valueAttribute": "resistance",
     "unit": "Ω",
     "presets": [

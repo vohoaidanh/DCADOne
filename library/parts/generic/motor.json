@@ -50,11 +50,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/motor"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/motor"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

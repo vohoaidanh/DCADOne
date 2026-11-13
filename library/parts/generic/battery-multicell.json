@@ -37,10 +37,10 @@
       ]
     }
   ],
+  "defaultFor": [
+    "dcad.iec/battery-multicell"
+  ],
   "template": {
-    "defaultFor": [
-      "dcad.iec/battery-multicell"
-    ],
     "valueAttribute": "voltage",
     "unit": "V",
     "presets": [

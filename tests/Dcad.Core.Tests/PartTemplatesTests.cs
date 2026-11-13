@@ -36,9 +36,9 @@ public sealed class PartTemplatesTests
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
         InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Fuse)],
         SymbolMaps = [IdentityMap("symbol", FuseSymbol, "1", "2")],
+        DefaultFor = [FuseSymbol],
         Template = new PartTemplate
         {
-            DefaultFor = [FuseSymbol],
             ValueAttribute = "ratingA",
             Unit = "A",
             Presets = ["5", "7.5", "10", "20"],
@@ -66,7 +66,8 @@ public sealed class PartTemplatesTests
         TagPrefix = "R",
         Attributes = ValueDictionary<string, string>.Empty,
         InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Load)],
-        Template = new PartTemplate { DefaultFor = [FuseSymbol], ValueAttribute = "resistance", Unit = "Ω", Presets = ["120", "4.7k"] },
+        DefaultFor = [FuseSymbol],
+        Template = new PartTemplate { ValueAttribute = "resistance", Unit = "Ω", Presets = ["120", "4.7k"] },
     };
 
     [Fact]
@@ -244,6 +245,20 @@ public sealed class PartTemplatesTests
         Assert.Equal(PartCategory.Generic, PartTemplates.Plain(Fuse with { Category = null, Names = ValueDictionary<string, string>.Empty }).Category);
 
     [Fact]
+    public void DefaultFor_MayBeARealPart_WhichStaysNotGeneric_AndADerivedPartClaimsNothing()
+    {
+        // ADR 0020 §3: a company's standard relay can be what the coil symbol places.
+        var real = FuseTemplate with { Id = PartId.Parse("acme/fuse-20"), Mpn = "fuse-20", Template = null };
+        var catalog = new InMemoryPartCatalog([real], [Fuse]);
+        var empty = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(real.Id, PartTemplates.DefaultFor(FuseSymbol, empty, catalog)!.Id);
+        Assert.False(PartTemplates.IsGeneric(real));
+        Assert.Empty(PartTemplates.Derive(FuseTemplate, "20").DefaultFor);
+        Assert.Empty(PartValidator.Validate(real).Errors);
+    }
+
+    [Fact]
     public void DefaultFor_PrefersTheProjectsTemplate_ThenTheCatalog_AndTheLowerIdWins()
     {
         var other = FuseTemplate with { Id = PartId.Parse("acme/zz-fuse"), Mpn = "zz-fuse" };
@@ -276,7 +291,7 @@ public sealed class PartTemplatesTests
         Assert.Empty(PartValidator.Validate(FuseTemplate with { TagPrefix = prefix }).Errors);
 
     [Theory]
-    [InlineData("unmapped", "PART_TEMPLATE_SYMBOL_UNMAPPED")]
+    [InlineData("unmapped", "PART_DEFAULT_SYMBOL_UNMAPPED")]
     [InlineData("preset", "PART_TEMPLATE_PRESET_INVALID")]
     [InlineData("unit", "PART_TEMPLATE_UNIT_WITHOUT_ATTRIBUTE")]
     [InlineData("rating", "PART_TEMPLATE_PINRATING_UNIT")]
@@ -285,9 +300,9 @@ public sealed class PartTemplatesTests
     {
         var part = kind switch
         {
-            "unmapped" => FuseTemplate with { Template = FuseTemplate.Template! with { DefaultFor = [SymbolRef.Parse("dcad.iec/lamp")] } },
+            "unmapped" => FuseTemplate with { DefaultFor = [SymbolRef.Parse("dcad.iec/lamp")] },
             "preset" => FuseTemplate with { Template = FuseTemplate.Template! with { Presets = ["4k7"] } },
-            "unit" => FuseTemplate with { Template = new PartTemplate { DefaultFor = [FuseSymbol], Unit = "A" } },
+            "unit" => FuseTemplate with { Template = new PartTemplate { Unit = "A" } },
             "rating" => FuseTemplate with { Template = FuseTemplate.Template! with { Unit = "V" } },
             _ => FuseTemplate with { DerivedFrom = PartId.Parse("generic/other") },
         };

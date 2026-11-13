@@ -46,11 +46,10 @@
       ]
     }
   ],
-  "template": {
-    "defaultFor": [
-      "dcad.iec/transistor-pnp"
-    ]
-  },
+  "defaultFor": [
+    "dcad.iec/transistor-pnp"
+  ],
+  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

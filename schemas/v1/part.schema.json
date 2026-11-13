@@ -273,17 +273,17 @@
         }
       }
     },
+    "defaultFor": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/definitions/symbolRef"
+      }
+    },
     "template": {
       "type": "object",
       "additionalProperties": false,
       "description": "Makes the part the starting point of symbol-first drawing (ADR 0019).",
       "properties": {
-        "defaultFor": {
-          "type": "array",
-          "items": {
-            "$ref": "common.schema.json#/definitions/symbolRef"
-          }
-        },
         "valueAttribute": {
           "type": "string"
         },

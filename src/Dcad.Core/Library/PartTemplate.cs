@@ -13,8 +13,6 @@ namespace Dcad.Core.Library;
 /// </summary>
 public sealed record PartTemplate
 {
-    /// <summary>The symbols for which this part is what placing the symbol alone creates.</summary>
-    public ValueList<SymbolRef> DefaultFor { get; init; } = [];
 
     /// <summary>The attribute that holds the value (<c>ratingA</c>, <c>resistance</c>); null = the template takes no value.</summary>
     public string? ValueAttribute { get; init; }
