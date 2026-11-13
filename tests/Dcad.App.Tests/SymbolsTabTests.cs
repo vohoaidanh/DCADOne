@@ -62,6 +62,18 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
+    public void ARow_NamesTheDefaultPart_ThePlacingWillMake()
+    {
+        // MD-11: the relay coil places the generic micro relay, a template part (◇).
+        var tab = Tab(NewViewModel());
+
+        var coil = tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/relay-coil"));
+
+        Assert.Equal("micro-relay-5pin · Generic ◇", coil.DefaultPart);
+        Assert.Equal(coil.DefaultPart, coil.SecondLine);
+    }
+
+    [AvaloniaFact]
     public void Search_And_CategoryFilter_NarrowSymbols()
     {
         var tab = Tab(NewViewModel());
@@ -351,7 +363,7 @@ public sealed class SymbolsTabTests
         var options = editor.PlacementOptions!.Symbol!;
 
         Assert.True(options.HasPartChoices);
-        Assert.StartsWith("(generic)", options.PartChoices[0].Label, StringComparison.Ordinal);
+        Assert.EndsWith("(default)", options.PartChoices[0].Label, StringComparison.Ordinal); // MD-11: the default part by its name
         var real = Assert.Single(options.PartChoices, c => c.Part?.Value == "generic/battery-12v-60ah");
         Assert.Equal("battery-12v-60ah · Generic", real.Label);
 

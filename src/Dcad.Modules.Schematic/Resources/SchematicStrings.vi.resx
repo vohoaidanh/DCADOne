@@ -172,6 +172,7 @@
   <data name="NoFreeChannel" xml:space="preserve"><value>{0} không còn kênh trống loại này.</value></data>
   <data name="PropertiesChannel" xml:space="preserve"><value>Kênh {0}</value></data>
   <data name="ChannelNone" xml:space="preserve"><value>(không)</value></data>
+  <data name="DeviceFullyPlaced" xml:space="preserve"><value>{0} đã đặt hết.</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(Chưa có vị trí)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Nhân bản thiết bị</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Chọn trên trang</value></data>
@@ -196,5 +197,5 @@
   <data name="GenericPartsNone" xml:space="preserve"><value>GENERICPARTS: mọi thiết bị đều có linh kiện thật.</value></data>
   <data name="GenericPartsSelected" xml:space="preserve"><value>GENERICPARTS: {0} thiết bị chưa có linh kiện thật; đã chọn chúng.</value></data>
   <data name="ToolOptionPart" xml:space="preserve"><value>Linh kiện</value></data>
-  <data name="ToolOptionGenericPart" xml:space="preserve"><value>(chung) {0}</value></data>
+  <data name="ToolOptionGenericPart" xml:space="preserve"><value>{0} (mặc định)</value></data>
 </root>

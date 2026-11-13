@@ -172,6 +172,7 @@
   <data name="NoFreeChannel" xml:space="preserve"><value>{0} has no free channel of that kind left.</value></data>
   <data name="PropertiesChannel" xml:space="preserve"><value>Channel {0}</value></data>
   <data name="ChannelNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="DeviceFullyPlaced" xml:space="preserve"><value>{0} is fully placed.</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Duplicate device</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Select on page</value></data>
@@ -196,5 +197,5 @@
   <data name="GenericPartsNone" xml:space="preserve"><value>GENERICPARTS: every device has a real part.</value></data>
   <data name="GenericPartsSelected" xml:space="preserve"><value>GENERICPARTS: {0} device(s) have no real part; they are selected.</value></data>
   <data name="ToolOptionPart" xml:space="preserve"><value>Part</value></data>
-  <data name="ToolOptionGenericPart" xml:space="preserve"><value>(generic) {0}</value></data>
+  <data name="ToolOptionGenericPart" xml:space="preserve"><value>{0} (default)</value></data>
 </root>

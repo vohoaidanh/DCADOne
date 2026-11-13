@@ -11,7 +11,7 @@ using Dcad.Core.Model;
 namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>One row of the Symbols tab, with its symbol preview (CR-07, Step S2).</summary>
-public sealed class SymbolItem(LibrarySymbol symbol)
+public sealed class SymbolItem(LibrarySymbol symbol, string? defaultPart = null)
 {
     private readonly Lazy<SymbolDef> _preview = new(() => new SymbolDef
     {
@@ -29,6 +29,12 @@ public sealed class SymbolItem(LibrarySymbol symbol)
     public string Name => Symbol.DisplayName(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 
     public string Description => Symbol.Description;
+
+    /// <summary>MD-11: what placing the symbol alone makes - <c>micro-relay-5pin · Generic ◇</c>; empty when no part claims it.</summary>
+    public string DefaultPart { get; } = defaultPart ?? string.Empty;
+
+    /// <summary>The second line of the row: the default part, else the description.</summary>
+    public string SecondLine => DefaultPart.Length > 0 ? DefaultPart : Description;
 
     /// <summary>What the library says the symbol is; a symbol that says nothing is generic (CORE-F1).</summary>
     public PartCategory Category => Symbol.Category ?? PartCategory.Generic;

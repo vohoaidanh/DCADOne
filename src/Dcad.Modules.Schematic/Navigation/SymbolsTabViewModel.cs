@@ -129,7 +129,9 @@ public sealed partial class SymbolsTabViewModel : ObservableObject
             {
                 if (seen.Add(symbol.Id) && symbol.Palette)
                 {
-                    _all.Add(new SymbolItem(symbol));
+                    var part = PartTemplates.DefaultFor(symbol.Id, store.Current, store.Context.Parts);
+                    var label = part is null ? null : $"{part.Mpn} · {part.Manufacturer}{(PartTemplates.IsGeneric(part) ? " ◇" : string.Empty)}";
+                    _all.Add(new SymbolItem(symbol, label));
                 }
             }
 

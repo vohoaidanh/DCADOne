@@ -211,6 +211,8 @@ public static class SchematicStrings
 
     public static string ChangePartPinGoes => Get(nameof(ChangePartPinGoes));
 
+    public static string DeviceFullyPlaced => Get(nameof(DeviceFullyPlaced));
+
     public static string ToolOptionChannel => Get(nameof(ToolOptionChannel));
 
     public static string ToolOptionFreeChannels => Get(nameof(ToolOptionFreeChannels));

@@ -28,7 +28,7 @@
               <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" />
               <TextBlock Grid.Column="1" Text="{Binding PinSummary}" FontSize="10" Opacity="0.6" VerticalAlignment="Center" />
             </Grid>
-            <TextBlock Text="{Binding Description}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding SecondLine}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Description}" />
           </StackPanel>
         </DataTemplate>
       </ListBox.ItemTemplate>

@@ -204,6 +204,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             : [];
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.SymbolId).ToHashSet();
         var role = symbolId ?? roles.FirstOrDefault(r => !placed.Contains(r)) ?? (roles.Count > 0 ? roles[0] : null);
+        if (symbolId is null && roles.Count > 0 && roles.All(placed.Contains) && device is not null)
+        {
+            // MD-08: every piece is drawn; the main one goes in hand again (a deliberate repeat, DATA006 warns).
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.DeviceFullyPlaced.Replace("{0}", device.Tag, StringComparison.Ordinal), MessageSeverity.Info));
+        }
         var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, role)
         {
             Variants = roles,
