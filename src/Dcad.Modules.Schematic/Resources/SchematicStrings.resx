@@ -162,6 +162,11 @@
   <data name="DesignFreePins" xml:space="preserve"><value>{0} pins free</value></data>
   <data name="DesignPinRange" xml:space="preserve"><value>pins {0}</value></data>
   <data name="DesignPieces" xml:space="preserve"><value>Pieces:</value></data>
+  <data name="JoinNoFree" xml:space="preserve"><value>{0} has no free piece this symbol can join.</value></data>
+  <data name="JoinQuestion" xml:space="preserve"><value>{0} exists. Join this symbol to {0}? [J]oin / [C]ancel</value></data>
+  <data name="JoinChoiceKeys" xml:space="preserve"><value>JC</value></data>
+  <data name="JoinPrompt" xml:space="preserve"><value>Join to device (tag):</value></data>
+  <data name="ContextJoinToDevice" xml:space="preserve"><value>Join to device</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Duplicate device</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Select on page</value></data>

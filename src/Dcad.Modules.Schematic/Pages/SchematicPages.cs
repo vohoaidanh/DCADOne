@@ -914,6 +914,51 @@ public sealed class SchematicPages
     }
 
     /// <summary>SR-DEV-03: Change part for the one selected device.</summary>
+    /// <summary>
+    /// MD-03: joins a placed symbol to <paramref name="target"/>'s free matching piece (one step); says why when it cannot.
+    /// </summary>
+    public bool JoinSymbol(SheetId sheet, SymbolInstanceId symbol, DeviceId target)
+    {
+        if (_host.Store is not { } store || !store.Current.Devices.TryGetValue(target, out var device))
+        {
+            return false;
+        }
+
+        if (Engine.Devices.PartMatch.ForJoin(store.Current, store.Context.Parts, sheet, symbol, target) is not { } match)
+        {
+            _host.Report(SchematicStrings.JoinNoFree.Replace("{0}", device.Tag, StringComparison.Ordinal), MessageSeverity.Warning);
+            return false;
+        }
+
+        var result = store.Execute(new JoinSymbolToDevice(sheet, symbol, target, match.Role, match.PinMap));
+        if (!result.Succeeded)
+        {
+            _host.Report($"JOIN: {string.Join(" ", result.Errors.Select(e => e.Message))}", MessageSeverity.Warning);
+        }
+
+        return result.Succeeded;
+    }
+
+    /// <summary>MD-03: the question asked when a symbol's device is renamed to the tag of another device.</summary>
+    public void AskJoin(SheetId sheet, SymbolInstanceId symbol, DeviceId target)
+    {
+        if (_host.Store?.Current.Devices.TryGetValue(target, out var device) != true)
+        {
+            return;
+        }
+
+        var keys = SchematicStrings.JoinChoiceKeys;
+        _host.Ask("JOIN", SchematicStrings.JoinQuestion.Replace("{0}", device!.Tag, StringComparison.Ordinal), keys, answer =>
+        {
+            if (answer.Trim().StartsWith(keys[0].ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                JoinSymbol(sheet, symbol, target);
+            }
+
+            return null;
+        });
+    }
+
     public async Task ChangePartAsync()
     {
         if (_host.Store is not { } store)

@@ -211,6 +211,16 @@ public static class SchematicStrings
 
     public static string ChangePartPinGoes => Get(nameof(ChangePartPinGoes));
 
+    public static string JoinNoFree => Get(nameof(JoinNoFree));
+
+    public static string JoinQuestion => Get(nameof(JoinQuestion));
+
+    public static string JoinChoiceKeys => Get(nameof(JoinChoiceKeys));
+
+    public static string JoinPrompt => Get(nameof(JoinPrompt));
+
+    public static string ContextJoinToDevice => Get(nameof(ContextJoinToDevice));
+
     public static string DesignFunctionFree => Get(nameof(DesignFunctionFree));
 
     public static string DesignFreeCount => Get(nameof(DesignFreeCount));

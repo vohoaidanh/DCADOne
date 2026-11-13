@@ -200,6 +200,7 @@ public static class PageCommands
             WithProject("FROMLIBRARY", pages => pages.ShowLibrary()) with { Hotkey = "P" },
             WithProject("PLACESYM", pages => pages.ShowSymbols()) with { Hotkey = "Y" },
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
+            JoinCommand(),
             ResetRoutingCommand(),
             OnPage("RESETTEXTS", [], (host, p) =>
             {
@@ -725,6 +726,47 @@ public static class PageCommands
     });
 
     // PINS (SR-SYM-06): which pins the one selected symbol draws (SetSymbolPins) - "PORT.PIN, ..." or * for all.
+    // MD-03: JOIN / JN - the selected symbol joins a free matching piece of the device whose tag is typed.
+    private static PageCommand JoinCommand() => new("JOIN", ["JN"], host =>
+    {
+        SheetEditorViewModel? page = null;
+        SymbolInstanceId symbol = default;
+        return new StepSession(
+            () =>
+            {
+                if ((page = Page(host, "JOIN")) is null)
+                {
+                    return null;
+                }
+
+                if (page.SelectedSymbols is not [var only])
+                {
+                    host.Report("JOIN: select one symbol first.", MessageSeverity.Warning);
+                    return null;
+                }
+
+                symbol = only;
+                return SchematicStrings.JoinPrompt;
+            },
+            input =>
+            {
+                var tag = input.Trim();
+                if (tag.Length == 0)
+                {
+                    return null;
+                }
+
+                if (host.Store?.Current.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag, tag, StringComparison.OrdinalIgnoreCase)) is not { } target)
+                {
+                    host.Report($"JOIN: no device '{tag}'.", MessageSeverity.Warning);
+                    return null;
+                }
+
+                SchematicPages.For(host).JoinSymbol(page!.SheetId, symbol, target.Id);
+                return null;
+            });
+    });
+
     private static PageCommand PinsShownCommand() => new("PINS", [], host =>
     {
         SheetEditorViewModel? page = null;

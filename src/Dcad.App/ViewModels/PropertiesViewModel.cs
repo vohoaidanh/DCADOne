@@ -323,6 +323,28 @@ public sealed partial class PropertiesViewModel : ObservableObject
 
     // Devices
 
+    /// <summary>
+    /// MD-03: typing another device's tag on a single selected symbol asks to join it to that device instead of failing
+    /// on a duplicate tag. True when the question was asked (the rename does not run).
+    /// </summary>
+    private bool JoinInstead(ProjectDocument document, DeviceId device, string tag)
+    {
+        if (_host is null || _selection.Current.Symbols.Count != 1
+            || document.Devices.Values.FirstOrDefault(d => d.Id != device && string.Equals(d.Tag, tag, StringComparison.Ordinal)) is not { } target)
+        {
+            return false;
+        }
+
+        var symbolId = _selection.Current.Symbols.First();
+        if (document.Sheets.Values.FirstOrDefault(s => s.Symbols.TryGetValue(symbolId, out var x) && x.DeviceId == device) is not { } sheet)
+        {
+            return false;
+        }
+
+        Dcad.Modules.Schematic.Pages.SchematicPages.For(_host).AskJoin(sheet.Id, symbolId, target.Id);
+        return true;
+    }
+
     private PropertySection DeviceSection(List<DeviceId> ids)
     {
         IReadOnlyList<string> Read(ProjectDocument d, Func<Device, string> value) =>
@@ -337,7 +359,9 @@ public sealed partial class PropertiesViewModel : ObservableObject
         [
             Field(Strings.DeviceColumnTag, d => Read(d, x => x.Tag),
                 ids.Count == 1
-                    ? (d, v) => !d.Devices.TryGetValue(ids[0], out var device) || v.Trim() == device.Tag ? PropertyEdit.Of([]) : PropertyEdit.Of([new RenameDeviceTag(ids[0], v)])
+                    ? (d, v) => !d.Devices.TryGetValue(ids[0], out var device) || v.Trim() == device.Tag ? PropertyEdit.Of([])
+                        : JoinInstead(d, ids[0], v.Trim()) ? PropertyEdit.Of([])
+                        : PropertyEdit.Of([new RenameDeviceTag(ids[0], v)])
                     : null),
             Field(Strings.DeviceColumnPart, d => Read(d, x => x.PartId.Value),
                 (d, v) => PartId.TryParse(v.Trim(), out var part)

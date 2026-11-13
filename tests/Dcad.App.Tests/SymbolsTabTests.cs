@@ -543,6 +543,33 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
+    public void AContactDrawnFirst_JoinsTheRelay_AndItsProvisionalDeviceGoes()
+    {
+        // MD-03, D-50: symbol first (an NO contact from the Symbols tab), device later (join K1, a 4CO relay).
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        var k1 = DeviceId.New();
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/relay-4co") })).Succeeded);
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = "coil", Position = new Point2(50, 100) })).Succeeded);
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
+        Click(editor, 150, 100);
+        editor.Cancel();
+        editor.Cancel();
+        var loose = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId != k1);
+        var provisional = loose.DeviceId;
+
+        Assert.True(SchematicPages.For(vm.Host).JoinSymbol(editor.SheetId, loose.Id, k1));
+
+        var joined = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
+        Assert.Equal(k1, joined.DeviceId);
+        Assert.Equal("contact-1", joined.SymbolId);
+        Assert.False(store.Current.Devices.ContainsKey(provisional));
+        Assert.True(store.Undo());
+        Assert.True(store.Current.Devices.ContainsKey(provisional));
+    }
+
+    [AvaloniaFact]
     public void TheSecondLine_OfAValuedDevice_OffersTheValue_AndNoneIsRemembered()
     {
         var vm = NewViewModel();

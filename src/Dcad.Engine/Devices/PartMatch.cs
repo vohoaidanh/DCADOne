@@ -109,6 +109,46 @@ public static class PartMatch
         return new PartMatchResult(ValueDictionary.Create(roleMap), ValueList.From(unmatched), ValueDictionary.Create(pinMap));
     }
 
+    /// <summary>
+    /// MD-03: the free role of <paramref name="target"/> a placed role symbol can join, and how its pins pair (same symbol
+    /// first, then the same kind, then a changeover for an NO or NC), or null when the target has no room.
+    /// </summary>
+    public static (string Role, ValueDictionary<LocalPinRef, LocalPinRef> PinMap)? ForJoin(ProjectDocument document, IPartCatalog catalog, SheetId sheetId, SymbolInstanceId symbolId, DeviceId target)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (!document.Sheets.TryGetValue(sheetId, out var sheet) || !sheet.Symbols.TryGetValue(symbolId, out var symbol) || symbol.SymbolId is not { } role
+            || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
+            || !PartResolver.TryResolve(document, catalog, oldDevice.PartId, out var oldPart)
+            || !PartResolver.TryResolve(document, catalog, targetDevice.PartId, out var targetPart)
+            || oldPart.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } oldMap)
+        {
+            return null;
+        }
+
+        var old = DeviceFunctions.Of(document, catalog, oldDevice.Id).FirstOrDefault(p => p.Role == role);
+        var free = DeviceFunctions.Of(document, catalog, target).Where(p => p.Role is not null && p.IsFree).ToList();
+        if (old is null)
+        {
+            return null;
+        }
+
+        SymbolRef MapOf(DeviceFunction piece) => targetPart.SymbolMaps.First(m => m.Role == piece.Role).Symbol;
+        var choice = free.FirstOrDefault(p => MapOf(p) == oldMap.Symbol)
+            ?? free.FirstOrDefault(p => p.Kind == old.Kind && old.Kind != FunctionKind.Other)
+            ?? (old.Kind is FunctionKind.NormallyOpen or FunctionKind.NormallyClosed ? free.FirstOrDefault(p => p.Kind == FunctionKind.Changeover) : null);
+        if (choice is null)
+        {
+            return null;
+        }
+
+        var newMap = targetPart.SymbolMaps.First(m => m.Role == choice.Role);
+        var pairs = newMap.Symbol == oldMap.Symbol
+            ? oldMap.PinMap.Where(e => newMap.PinMap.ContainsKey(e.Key)).Select(e => (e.Value, newMap.PinMap[e.Key]))
+            : ByFunction(old, PartPins.EffectiveInternalLinks(oldPart, oldDevice.DynamicPinCount).ToList(), choice, PartPins.EffectiveInternalLinks(targetPart, targetDevice.DynamicPinCount).ToList());
+        return (choice.Role!, ValueDictionary.Create(pairs.DistinctBy(p => p.Item1).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Item1, p.Item2))));
+    }
+
     /// <summary>Pairs two roles' pins by what each pin does: a contact's common, NO and NC ends; otherwise by drawing order.</summary>
     private static IEnumerable<(LocalPinRef, LocalPinRef)> ByFunction(DeviceFunction old, List<InternalLink> oldLinks, DeviceFunction @new, List<InternalLink> newLinks)
     {

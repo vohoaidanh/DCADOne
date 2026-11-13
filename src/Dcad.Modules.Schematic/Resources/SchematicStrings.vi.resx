@@ -162,6 +162,11 @@
   <data name="DesignFreePins" xml:space="preserve"><value>còn {0} chân trống</value></data>
   <data name="DesignPinRange" xml:space="preserve"><value>chân {0}</value></data>
   <data name="DesignPieces" xml:space="preserve"><value>Các phần:</value></data>
+  <data name="JoinNoFree" xml:space="preserve"><value>{0} không còn phần trống để gộp ký hiệu này.</value></data>
+  <data name="JoinQuestion" xml:space="preserve"><value>{0} đã có. Gộp ký hiệu này vào {0}? [G]ộp / [H]uỷ</value></data>
+  <data name="JoinChoiceKeys" xml:space="preserve"><value>GH</value></data>
+  <data name="JoinPrompt" xml:space="preserve"><value>Gộp vào thiết bị (tên):</value></data>
+  <data name="ContextJoinToDevice" xml:space="preserve"><value>Gộp vào thiết bị</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(Chưa có vị trí)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Nhân bản thiết bị</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Chọn trên trang</value></data>
