@@ -1,0 +1,160 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Engine.CrossReferences;
+
+namespace Dcad.Engine.Devices;
+
+/// <summary>What a piece of a device does, from the part's internal links between its pins (MD-01).</summary>
+public enum FunctionKind
+{
+    Other,
+    Coil,
+    NormallyOpen,
+    NormallyClosed,
+    Changeover,
+}
+
+/// <summary>Where one piece of a device is drawn.</summary>
+public sealed record FunctionPlacement(SymbolInstanceId Symbol, SheetId Sheet, SheetZone Location);
+
+/// <summary>
+/// One piece of a device (MD-01): a role its part declares (a function piece: coil, contact), or one pin no role covers
+/// (a channel piece: an ECU output, a connector pin). Free when no placed symbol draws it.
+/// </summary>
+public sealed record DeviceFunction
+{
+    /// <summary>The role, for a function piece; null for a pin piece.</summary>
+    public string? Role { get; init; }
+
+    /// <summary>The pin, for a pin piece; null for a function piece.</summary>
+    public LocalPinRef? Pin { get; init; }
+
+    public FunctionKind Kind { get; init; }
+
+    /// <summary>The part pins of the piece, in drawing order.</summary>
+    public required ValueList<LocalPinRef> Pins { get; init; }
+
+    /// <summary>The I/O kind of a pin piece's channel, if the part gives one.</summary>
+    public IoKind? IoKind { get; init; }
+
+    /// <summary>The maker's channel name of a pin piece (<c>HS_03</c>), else empty.</summary>
+    public string Channel { get; init; } = string.Empty;
+
+    /// <summary>Every placed symbol that draws the piece, by page and zone.</summary>
+    public ValueList<FunctionPlacement> Placements { get; init; } = [];
+
+    public bool IsFree => Placements.Count == 0;
+
+    /// <summary>The pins as written in a contact image or a tree (<c>30-87a-87</c>).</summary>
+    public string PinText => string.Join("-", Pins.Select(p => p.Pin));
+}
+
+/// <summary>
+/// The pieces of devices (MD-01), derived from the document, never stored. Role pieces follow the part's map order;
+/// pin pieces follow the part's pin order. Every placed symbol is read through <see cref="SymbolResolver"/>, so what
+/// is "placed" is exactly what is drawn (ADR 0021 §2).
+/// </summary>
+public static class DeviceFunctions
+{
+    public static IReadOnlyList<DeviceFunction> Of(ProjectDocument document, IPartCatalog catalog, DeviceId device) =>
+        All(document, catalog, device).GetValueOrDefault(device) ?? [];
+
+    public static IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> All(ProjectDocument document, IPartCatalog catalog) =>
+        All(document, catalog, null);
+
+    private static Dictionary<DeviceId, IReadOnlyList<DeviceFunction>> All(ProjectDocument document, IPartCatalog catalog, DeviceId? only)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var symbols = new SymbolLookup(document, catalog);
+        var placedBy = new Dictionary<DeviceId, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)>>();
+        foreach (var sheet in document.Sheets.Values)
+        {
+            document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template);
+            foreach (var symbol in sheet.Symbols.Values.Where(s => only is null || s.DeviceId == only))
+            {
+                var zone = new SheetZone(sheet.Number, template is null ? "?" : CrossReferenceBuilder.ComputeZone(template, symbol.Position));
+                if (!placedBy.TryGetValue(symbol.DeviceId, out var list))
+                {
+                    placedBy[symbol.DeviceId] = list = [];
+                }
+
+                list.Add((symbol, sheet.Id, zone));
+            }
+        }
+
+        var result = new Dictionary<DeviceId, IReadOnlyList<DeviceFunction>>();
+        foreach (var device in document.Devices.Values.Where(d => only is null || d.Id == only))
+        {
+            if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+            {
+                continue;
+            }
+
+            var placements = (placedBy.GetValueOrDefault(device.Id) ?? [])
+                .OrderBy(p => p.Zone.SheetNumber).ThenBy(p => p.Zone.Zone, StringComparer.Ordinal).ThenBy(p => p.Instance.Id.Value)
+                .ToList();
+            result[device.Id] = Pieces(part, device, placements, symbols);
+        }
+
+        return result;
+    }
+
+    private static List<DeviceFunction> Pieces(Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
+    {
+        var links = PartPins.EffectiveInternalLinks(part, device.DynamicPinCount).ToList();
+        var pieces = new List<DeviceFunction>();
+        var covered = new HashSet<LocalPinRef>();
+        foreach (var map in part.SymbolMaps.DistinctBy(m => m.Role))
+        {
+            var drawing = symbols.Find(part, map.Role);
+            var pins = drawing is not null ? drawing.PinAnchors.Select(a => a.Pin).Distinct().ToList() : map.PinMap.Values.Distinct().ToList();
+            covered.UnionWith(pins);
+            pieces.Add(new DeviceFunction
+            {
+                Role = map.Role,
+                Kind = KindOf(pins, links),
+                Pins = ValueList.From(pins),
+                Placements = ValueList.From(placed
+                    .Where(p => p.Instance.SymbolId == map.Role && drawing is not null)
+                    .Select(p => new FunctionPlacement(p.Instance.Id, p.Sheet, p.Zone))),
+            });
+        }
+
+        // Pins no role covers are pieces of their own, placed by the symbols that show them and draw no role.
+        var shown = placed
+            .Where(p => symbols.ForInstance(part, p.Instance) is null)
+            .Select(p => (p.Instance, p.Sheet, p.Zone, Pins: symbols.ShownPins(part, device, p.Instance).ToHashSet()))
+            .ToList();
+        foreach (var pin in PartPins.Enumerate(part, device.DynamicPinCount).Where(p => !covered.Contains(p)))
+        {
+            var channel = PartPins.FindPinDef(part, pin)?.Io;
+            pieces.Add(new DeviceFunction
+            {
+                Pin = pin,
+                Pins = [pin],
+                IoKind = channel?.Kind,
+                Channel = channel?.ChannelName ?? string.Empty,
+                Placements = ValueList.From(shown.Where(s => s.Pins.Contains(pin)).Select(s => new FunctionPlacement(s.Instance.Id, s.Sheet, s.Zone))),
+            });
+        }
+
+        return pieces;
+    }
+
+    private static FunctionKind KindOf(List<LocalPinRef> pins, List<InternalLink> links)
+    {
+        var inside = links.Where(l => pins.Contains(l.A) && pins.Contains(l.B)).Select(l => l.Kind).ToHashSet();
+        return inside.Contains(InternalLinkKind.Coil) ? FunctionKind.Coil
+            : inside.Contains(InternalLinkKind.ContactNO) && inside.Contains(InternalLinkKind.ContactNC) ? FunctionKind.Changeover
+            : inside.Contains(InternalLinkKind.ContactNO) ? FunctionKind.NormallyOpen
+            : inside.Contains(InternalLinkKind.ContactNC) ? FunctionKind.NormallyClosed
+            : FunctionKind.Other;
+    }
+}

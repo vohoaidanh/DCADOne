@@ -20,6 +20,7 @@ public static class BasicDrcRules
         new Data003WireColorUnknown(),
         new Data004DeviceLocationUnknown(),
         new Data005PartNewerRevision(),
+        new Data006PieceDrawnTwice(),
         new Elec001CsaBelowRecommended(),
         new Elec002SignalConflict(),
         new Elec003LoadExceedsRating(),
