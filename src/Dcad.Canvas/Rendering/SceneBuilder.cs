@@ -317,12 +317,9 @@ public static class SceneBuilder
             return;
         }
 
-        var pins = symbol.PinSubset.Count > 0
-            ? symbol.PinSubset
-            : ValueList.From(PartPins.Enumerate(part, device.DynamicPinCount));
-
-        var symbolDef = symbol.SymbolId is { } symbolId ? symbols.Find(part, symbolId) : null;
-        symbolDef ??= generator.Generate(part, pins);
+        // ADR 0021 §2: the resolver decides the drawing; null = the generator, over the pins the symbol shows.
+        var symbolDef = symbols.ForInstance(part, symbol)
+            ?? generator.Generate(part, ValueList.From(SymbolResolver.ShownPins(null, part, device, symbol)));
 
         var localBounds = LocalBounds(symbolDef);
         var worldBounds = TransformBounds(localBounds, symbol);

@@ -100,7 +100,7 @@ public sealed class LibraryStoreTests
     {
         using var temp = new TempFolder();
         var lib = Library(temp, "lib", "com.example.lib");
-        var good = BundledFuse();
+        var good = BundledFuse() with { SymbolMaps = [] }; // this library has no symbols; the test is about files
         Write(lib, "parts/generic/fuse-ato-10a.json", PartFile.Write(good));
         Write(lib, "parts/generic/fuse-ato-10b.json", PartFile.Write(good));
         Write(lib, "parts/generic/broken.json", "{"u8.ToArray());

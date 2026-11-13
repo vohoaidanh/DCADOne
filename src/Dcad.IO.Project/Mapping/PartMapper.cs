@@ -32,14 +32,6 @@ internal static class PartMapper
         }),
         InternalLinks = Map.List(p.InternalLinks, l => new InternalLinkDto { A = Map.Pin(l.A), B = Map.Pin(l.B), Kind = l.Kind }),
         DynamicLinks = Map.Value(p.DynamicLinks, DynamicLinkRule.None),
-        Symbols = Map.List(p.Symbols, s => new SymbolDefDto
-        {
-            Id = s.Id,
-            Graphics = Map.List(s.Graphics, Map.Primitive),
-            Pins = Map.List(s.PinAnchors, a => new SymbolPinDto { Port = a.Pin.Port, Pin = a.Pin.Pin, Position = Map.Point(a.Position), Outward = a.Outward }),
-            Anchors = SymbolMapper.Anchors(s.Anchors),
-            Partial = Map.Flag(s.IsPartial),
-        }),
         SymbolMaps = Map.List(p.SymbolMaps, m => new SymbolMapDto
         {
             Role = m.Role,
@@ -149,14 +141,6 @@ internal static class PartMapper
         }),
         InternalLinks = Map.List(p.InternalLinks, l => new InternalLink(Map.Pin(l.A), Map.Pin(l.B), l.Kind)),
         DynamicLinks = p.DynamicLinks ?? DynamicLinkRule.None,
-        Symbols = Map.List(p.Symbols, s => new SymbolDef
-        {
-            Id = s.Id,
-            Graphics = Map.List(s.Graphics, Map.Primitive),
-            PinAnchors = Map.List(s.Pins, a => new SymbolPinAnchor(new LocalPinRef(a.Port, a.Pin), Map.Point(a.Position), a.Outward)),
-            Anchors = SymbolMapper.Anchors(s.Anchors),
-            IsPartial = s.Partial ?? false,
-        }),
         SymbolMaps = Map.List(p.SymbolMaps, m => new SymbolMap
         {
             Role = m.Role,

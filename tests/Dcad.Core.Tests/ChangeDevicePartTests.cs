@@ -23,22 +23,32 @@ public sealed class ChangeDevicePartTests
     private static readonly LocalPinRef A = new("Q", "a");
     private static readonly LocalPinRef B = new("Q", "b");
 
-    private static readonly SymbolDef OldBody = new()
+    // ADR 0020: a part's drawings are library symbols reached through its maps.
+    private static readonly LibrarySymbol OldBody = new()
     {
-        Id = "body",
-        PinAnchors = [new(One, new Point2(0, 0), Direction.Left), new(Two, new Point2(5, 0), Direction.Right)],
+        Id = SymbolRef.Parse("x/old-body"),
+        Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left), new LibrarySymbolPin("2", new Point2(5, 0), Direction.Right)],
     };
 
-    private static readonly Part Old = Make("x/old", "P", ["1", "2", "3"]) with { Symbols = [OldBody] };
+    private static readonly LibrarySymbol NewBody = new()
+    {
+        Id = SymbolRef.Parse("x/new-body"),
+        Pins = [new LibrarySymbolPin("a", new Point2(0, 0), Direction.Left)],
+    };
+
+    private static readonly Part Old = Make("x/old", "P", ["1", "2", "3"]) with
+    {
+        SymbolMaps = [new SymbolMap { Role = "body", Symbol = OldBody.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", One), new("2", Two)]) }],
+    };
 
     private static readonly Part New = Make("x/new", "Q", ["a", "b"]) with
     {
-        Symbols = [new SymbolDef { Id = "body", PinAnchors = [new(A, new Point2(0, 0), Direction.Left)] }],
+        SymbolMaps = [new SymbolMap { Role = "body", Symbol = NewBody.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("a", A)]) }],
     };
 
     private static readonly Part Other = Make("x/other", "R", ["9"]);
 
-    private static readonly CommandContext Parts = new(new InMemoryPartCatalog([Old, New, Other]));
+    private static readonly CommandContext Parts = new(new InMemoryPartCatalog([Old, New, Other], [OldBody, NewBody]));
 
     private static readonly ValueDictionary<LocalPinRef, LocalPinRef> Keep =
         ValueDictionary.Create([new KeyValuePair<LocalPinRef, LocalPinRef>(One, A), new KeyValuePair<LocalPinRef, LocalPinRef>(Two, B)]);

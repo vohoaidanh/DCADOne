@@ -306,12 +306,14 @@ public sealed class ChangePartAndStatusTests
         public Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync() => Task.FromResult(UnsavedChangesChoice.Cancel);
     }
 
-    private static readonly Part Coil = Make("x/coil", "P", ("1", string.Empty)) with { Symbols = [new SymbolDef { Id = "coil" }] };
-    private static readonly Part Contact = Make("x/contact", "P", ("1", string.Empty)) with { Symbols = [new SymbolDef { Id = "contact" }, new SymbolDef { Id = "changeover" }] };
+    private static readonly (Part Part, LibrarySymbol[] Symbols) CoilDrawn = TestDrawings.WithRoles(Make("x/coil", "P", ("1", string.Empty)), "coil");
+    private static readonly (Part Part, LibrarySymbol[] Symbols) ContactDrawn = TestDrawings.WithRoles(Make("x/contact", "P", ("1", string.Empty)), "contact", "changeover");
+    private static readonly Part Coil = CoilDrawn.Part;
+    private static readonly Part Contact = ContactDrawn.Part;
 
     private static (DocumentStore Store, ProjectSessionViewModel Session, SelectionModel Selection, SheetId Sheet, SymbolInstanceId Symbol) SelectedSymbol()
     {
-        var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(new InMemoryPartCatalog([Coil, Contact])));
+        var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(new InMemoryPartCatalog([Coil, Contact], [.. CoilDrawn.Symbols, .. ContactDrawn.Symbols])));
         Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", PartId = Coil.Id })).Succeeded);
         var sheet = PlaceOnANewSheet(store, K1);
         var symbol = store.Current.Sheets[sheet].Symbols.Keys.Single();

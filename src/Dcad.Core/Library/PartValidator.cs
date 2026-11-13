@@ -110,11 +110,6 @@ public static class PartValidator
 
     private static void CheckSymbols(Part part, string subject, List<ValidationError> errors)
     {
-        foreach (var group in part.Symbols.GroupBy(s => s.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
-        {
-            errors.Add(new("PART_SYMBOL_DUPLICATE", $"Symbol '{group.Key}' is declared more than once.", subject));
-        }
-
         foreach (var group in part.SymbolMaps.GroupBy(m => m.Role, StringComparer.Ordinal).Where(g => g.Count() > 1))
         {
             errors.Add(new("PART_SYMBOL_DUPLICATE", $"Role '{group.Key}' is mapped more than once.", subject));
@@ -130,22 +125,6 @@ public static class PartValidator
             foreach (var pin in map.PinMap.Values.Distinct().Where(p => !IsKnownPin(part, p)))
             {
                 errors.Add(new("PART_SYMBOL_PIN_MISSING", $"Role '{map.Role}' maps unknown pin '{pin}'.", subject));
-            }
-        }
-
-        foreach (var symbol in part.Symbols)
-        {
-            foreach (var group in symbol.Anchors.GroupBy(a => a.Name, StringComparer.Ordinal).Where(g => g.Count() > 1))
-            {
-                errors.Add(new("PART_SYMBOL_ANCHOR_DUPLICATE", $"Symbol '{symbol.Id}' declares anchor '{group.Key}' more than once.", subject));
-            }
-
-            foreach (var anchor in symbol.PinAnchors)
-            {
-                if (!IsKnownPin(part, anchor.Pin))
-                {
-                    errors.Add(new("PART_SYMBOL_PIN_MISSING", $"Symbol '{symbol.Id}' anchors unknown pin '{anchor.Pin}'.", subject));
-                }
             }
         }
     }

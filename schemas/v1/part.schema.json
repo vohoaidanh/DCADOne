@@ -231,63 +231,6 @@
         "shortAcrossPortsByIndex"
       ]
     },
-    "symbols": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "graphics": {
-            "type": "array",
-            "items": {
-              "$ref": "common.schema.json#/definitions/primitive"
-            }
-          },
-          "pins": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "port",
-                "pin",
-                "position",
-                "outward"
-              ],
-              "properties": {
-                "port": {
-                  "type": "string"
-                },
-                "pin": {
-                  "type": "string"
-                },
-                "position": {
-                  "$ref": "common.schema.json#/definitions/point"
-                },
-                "outward": {
-                  "$ref": "common.schema.json#/definitions/direction"
-                }
-              }
-            }
-          },
-          "anchors": {
-            "type": "array",
-            "items": {
-              "$ref": "common.schema.json#/definitions/symbolAnchor"
-            }
-          },
-          "partial": {
-            "type": "boolean"
-          }
-        }
-      }
-    },
     "symbolMaps": {
       "type": "array",
       "items": {

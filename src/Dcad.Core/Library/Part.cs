@@ -37,10 +37,7 @@ public sealed record Part
 
     public DynamicLinkRule DynamicLinks { get; init; }
 
-    /// <summary>The part's own drawings; a role here wins over <see cref="SymbolMaps"/>.</summary>
-    public ValueList<SymbolDef> Symbols { get; init; } = [];
-
-    /// <summary>Roles drawn by library symbols (ADR 0018).</summary>
+    /// <summary>Roles drawn by library symbols (ADR 0018); a part with none is drawn by the generator (ADR 0020).</summary>
     public ValueList<SymbolMap> SymbolMaps { get; init; } = [];
 
     public Provenance? Provenance { get; init; }
@@ -69,7 +66,4 @@ public sealed record Part
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 
     public PortDef? FindPort(string portId) => Ports.FirstOrDefault(p => p.Id == portId);
-
-    /// <summary>The part's own symbol only; drawing a role goes through <see cref="Model.SymbolResolver"/>.</summary>
-    public SymbolDef? FindSymbol(string symbolId) => Symbols.FirstOrDefault(s => s.Id == symbolId);
 }

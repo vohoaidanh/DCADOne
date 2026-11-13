@@ -1,6 +1,7 @@
 # ADR 0018 — Symbol library and open part categories
 
-- Status: Accepted (2026-11-03; the owner left the content to the agent: "ARD 0018 sửa theo ý bạn")
+- Status: Accepted (2026-11-03; the owner left the content to the agent: "ARD 0018 sửa theo ý bạn"); amended by
+  [ADR 0020](0020-part-driven-drawing-one-symbol-path.md): no `Part.Symbols`, no category defaults, `defaultFor` on the part
 
 ## Context
 Each `Part` draws its own `Symbols`, so ten relays repeat the same coil and contact drawing, and a part with no

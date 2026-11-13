@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 
 namespace Dcad.Engine.Tests;
@@ -10,6 +11,24 @@ namespace Dcad.Engine.Tests;
 /// <summary>Small, fictional library used by the Engine tests.</summary>
 internal static class TestParts
 {
+    /// <summary>The relay's drawings, library symbols since ADR 0020; symbol pins are named after the relay's pins.</summary>
+    public static LibrarySymbol RelayCoil { get; } = new()
+    {
+        Id = SymbolRef.Parse("test/relay-coil"),
+        Pins = [new LibrarySymbolPin("85", new(0, 0), Direction.Left), new LibrarySymbolPin("86", new(10, 0), Direction.Right)],
+    };
+
+    public static LibrarySymbol RelayContact { get; } = new()
+    {
+        Id = SymbolRef.Parse("test/relay-contact"),
+        Pins =
+        [
+            new LibrarySymbolPin("30", new(0, 0), Direction.Left),
+            new LibrarySymbolPin("87", new(10, 0), Direction.Right),
+            new LibrarySymbolPin("87a", new(10, -5), Direction.Right),
+        ],
+    };
+
     public static Part Relay { get; } = new()
     {
         Id = PartId.Parse("test/relay"),
@@ -31,25 +50,10 @@ internal static class TestParts
             new InternalLink(new("P", "30"), new("P", "87"), InternalLinkKind.ContactNO),
             new InternalLink(new("P", "30"), new("P", "87a"), InternalLinkKind.ContactNC),
         ],
-        Symbols =
+        SymbolMaps =
         [
-            new SymbolDef
-            {
-                Id = "coil",
-                IsPartial = true,
-                PinAnchors = [new SymbolPinAnchor(new("P", "85"), new(0, 0), Direction.Left), new SymbolPinAnchor(new("P", "86"), new(10, 0), Direction.Right)],
-            },
-            new SymbolDef
-            {
-                Id = "contact",
-                IsPartial = true,
-                PinAnchors =
-                [
-                    new SymbolPinAnchor(new("P", "30"), new(0, 0), Direction.Left),
-                    new SymbolPinAnchor(new("P", "87"), new(10, 0), Direction.Right),
-                    new SymbolPinAnchor(new("P", "87a"), new(10, -5), Direction.Right),
-                ],
-            },
+            Map("coil", RelayCoil, "85", "86"),
+            Map("contact", RelayContact, "30", "87", "87a"),
         ],
     };
 
@@ -112,7 +116,14 @@ internal static class TestParts
         ],
     };
 
-    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu]);
+    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu], [RelayCoil, RelayContact]);
+
+    private static SymbolMap Map(string role, LibrarySymbol symbol, params string[] pins) => new()
+    {
+        Role = role,
+        Symbol = symbol.Id,
+        PinMap = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new("P", p)))),
+    };
 
     private static PinDef Pin(string id) => new() { Id = id };
 

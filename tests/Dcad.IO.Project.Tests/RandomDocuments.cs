@@ -278,9 +278,6 @@ internal sealed class RandomDocuments(int seed)
         ShowWireNumbers = Bool(),
         ShowWireColours = Bool(),
         ShowWireSpecs = Bool(),
-        DefaultSymbols = ValueDictionary.Create(Many(2, () => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(
-            PartCategory.BuiltIn[_r.Next(PartCategory.BuiltIn.Count)],
-            List(2, () => new DefaultSymbol(Key(), SymbolRefOf())))).DistinctBy(e => e.Key)),
     };
 
     private SymbolRef SymbolRefOf() => SymbolRef.Parse($"ns{_r.Next(3)}/s{_r.Next(30)}");
@@ -338,14 +335,6 @@ internal sealed class RandomDocuments(int seed)
         }),
         InternalLinks = List(2, () => new InternalLink(Local(), Local(), Pick<InternalLinkKind>())),
         DynamicLinks = Pick<DynamicLinkRule>(),
-        Symbols = List(2, () => new SymbolDef
-        {
-            Id = Key(),
-            Graphics = Primitives(),
-            PinAnchors = List(2, () => new SymbolPinAnchor(Local(), Point(), Pick<Direction>())),
-            Anchors = Anchors(),
-            IsPartial = Bool(),
-        }),
         SymbolMaps = List(2, () => new SymbolMap
         {
             Role = Key(),

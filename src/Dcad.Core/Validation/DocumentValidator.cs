@@ -165,14 +165,6 @@ public static class DocumentValidator
                 Add("SETTINGS_XREF_FORMAT_INVALID", $"Cross-reference format '{doc.Settings.Drawing.CrossReferenceFormat}' is not one of the supported formats.", "project");
             }
 
-            foreach (var (category, defaults) in doc.Settings.Drawing.DefaultSymbols)
-            {
-                foreach (var group in defaults.GroupBy(s => s.Role, StringComparer.Ordinal).Where(g => g.Count() > 1))
-                {
-                    Add("SETTINGS_DEFAULT_SYMBOL_DUPLICATE", $"Category '{category}' draws role '{group.Key}' more than once.", "project");
-                }
-            }
-
             if (!doc.SheetTemplates.ContainsKey(doc.Settings.DefaultSheetTemplateId))
             {
                 Add("SETTINGS_TEMPLATE_MISSING", $"Default sheet template '{doc.Settings.DefaultSheetTemplateId}' does not exist.", "project");
@@ -807,27 +799,10 @@ public static class DocumentValidator
             }
         }
 
-        private bool Shows(SymbolInstance symbol, LocalPinRef pin)
-        {
-            if (!doc.Devices.TryGetValue(symbol.DeviceId, out var device) || PartOf(device.Id) is not { } part)
-            {
-                return false;
-            }
-
-            if (symbol.SymbolId is { } symbolId)
-            {
-                if (_symbols.Find(part, symbolId) is not { } definition || !definition.PinAnchors.Any(a => a.Pin == pin))
-                {
-                    return false;
-                }
-            }
-            else if (!PartPins.Contains(part, pin, device.DynamicPinCount))
-            {
-                return false;
-            }
-
-            return symbol.PinSubset.Count == 0 || symbol.PinSubset.Contains(pin);
-        }
+        /// <summary>Whether the placed symbol shows the pin, as drawn (ADR 0021 §2).</summary>
+        private bool Shows(SymbolInstance symbol, LocalPinRef pin) =>
+            doc.Devices.TryGetValue(symbol.DeviceId, out var device) && PartOf(device.Id) is { } part
+            && _symbols.ShownPins(part, device, symbol).Contains(pin);
 
         private void CheckHarnesses()
         {

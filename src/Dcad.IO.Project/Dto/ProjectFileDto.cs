@@ -74,16 +74,6 @@ internal sealed class DrawingDto
     public bool? ShowWireColours { get; set; }
 
     public bool? ShowWireSpecs { get; set; }
-
-    /// <summary>Category → the roles it draws, in pin order.</summary>
-    public SortedDictionary<string, List<DefaultSymbolDto>>? DefaultSymbols { get; set; }
-}
-
-internal sealed class DefaultSymbolDto
-{
-    public required string Role { get; set; }
-
-    public required SymbolRef Symbol { get; set; }
 }
 
 internal sealed class WireNumberingDto

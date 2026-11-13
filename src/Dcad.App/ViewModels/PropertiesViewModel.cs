@@ -212,10 +212,9 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 && document.Devices.TryGetValue(symMatch.DeviceId, out var symDevice)
                 && PartResolver.TryResolve(document, store.Context.Parts, symDevice.PartId, out var symPart))
             {
-                var roles = SymbolResolver.Roles(document, store.Context.Parts, symPart);
-                var role = !string.IsNullOrEmpty(symMatch.SymbolId) ? symMatch.SymbolId : (roles.Count > 0 ? roles[0] : string.Empty);
-                PreviewSymbol = SymbolResolver.Find(document, store.Context.Parts, symPart, role)
-                    ?? new DefaultSymbolGenerator().Generate(symPart, [.. PartPins.Enumerate(symPart, symDevice.DynamicPinCount)]);
+                // The selected symbol as drawn (ADR 0021 §2), not the part's first role.
+                PreviewSymbol = SymbolResolver.ForInstance(document, store.Context.Parts, symPart, symMatch)
+                    ?? new DefaultSymbolGenerator().Generate(symPart, [.. SymbolResolver.ShownPins(null, symPart, symDevice, symMatch)]);
             }
             else if (devices.Count == 1 && symbols.Count == 0 && document.Devices.TryGetValue(devices[0], out var dev)
                 && PartResolver.TryResolve(document, store.Context.Parts, dev.PartId, out var devPart))

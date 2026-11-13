@@ -44,8 +44,7 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | `Attributes` | map string→string | | Category-specific (rated current, voltage, power…) |
 | `Ports` | list PortDef | | Physical interfaces of the device |
 | `InternalLinks` | list InternalLink | | Electrical paths inside the part |
-| `Symbols` | list SymbolDef | | The part's own drawings; a role here wins over `SymbolMaps`. Auto-generated if a role has neither |
-| `SymbolMaps` | list {Role, Symbol, PinMap} | | Roles drawn by shared library symbols, with symbol pin → part pin (ADR 0018). A part with neither takes `ProjectSettings.Drawing.DefaultSymbols` of its category |
+| `SymbolMaps` | list {Role, Symbol, PinMap} | | Roles drawn by shared library symbols, with symbol pin → part pin (ADR 0018). The only source of a schematic drawing: a part with no map is drawn by the generator (ADR 0020) |
 | `Provenance` | {source, file?, importedAt?, license?} | | |
 | `Completeness` | enum `Stub, Partial, Complete, Verified` | | Computed by a validator, stored as hint |
 | `Revision` | int | ✓ | +1 on every saved change (used for update detection, ADR 0012) |

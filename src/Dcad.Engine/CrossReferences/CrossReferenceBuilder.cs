@@ -59,7 +59,7 @@ public static class CrossReferenceBuilder
             foreach (var symbol in sheet.Symbols.Values)
             {
                 var zone = new SheetZone(sheet.Number, ComputeZone(template, symbol.Position));
-                result[symbol.Id] = new Loc(symbol.Id, symbol.DeviceId, symbol.SymbolId, symbol.PinSubset, zone);
+                result[symbol.Id] = new Loc(symbol, zone);
             }
         }
 
@@ -147,20 +147,8 @@ public static class CrossReferenceBuilder
         return ValueList.From(lines);
     }
 
-    private static HashSet<LocalPinRef> ShownPins(ProjectDocument document, IPartCatalog catalog, Part part, Device device, Loc instance)
-    {
-        if (instance.PinSubset.Count > 0)
-        {
-            return [.. instance.PinSubset];
-        }
-
-        if (instance.SymbolId is { } id && SymbolResolver.Find(document, catalog, part, id) is { } def)
-        {
-            return [.. def.PinAnchors.Select(a => a.Pin)];
-        }
-
-        return [.. PartPins.Enumerate(part, device.DynamicPinCount)];
-    }
+    private static HashSet<LocalPinRef> ShownPins(ProjectDocument document, IPartCatalog catalog, Part part, Device device, Loc instance) =>
+        [.. SymbolResolver.ShownPins(document, catalog, part, device, instance.Instance)];
 
     private static List<SheetZone> OtherLocations(List<Loc> instances, Loc self) =>
         instances.Where(i => i.Symbol != self.Symbol).Select(i => i.Location).OrderBy(z => z.SheetNumber).ThenBy(z => z.Zone, StringComparer.Ordinal).ToList();
@@ -256,5 +244,12 @@ public static class CrossReferenceBuilder
 
     private static IEnumerable<PinGraphicAnchor> DocumentPins(WireGraphic graphic) => new[] { graphic.Start, graphic.End }.OfType<PinGraphicAnchor>();
 
-    private sealed record Loc(SymbolInstanceId Symbol, DeviceId Device, string? SymbolId, ValueList<LocalPinRef> PinSubset, SheetZone Location);
+    private sealed record Loc(SymbolInstance Instance, SheetZone Location)
+    {
+        public SymbolInstanceId Symbol => Instance.Id;
+
+        public DeviceId Device => Instance.DeviceId;
+
+        public string? SymbolId => Instance.SymbolId;
+    }
 }

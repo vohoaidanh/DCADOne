@@ -154,13 +154,6 @@ internal static class ProjectFileMapper
                     ShowWireNumbers = Map.Value(s.Drawing.ShowWireNumbers, d.Drawing.ShowWireNumbers),
                     ShowWireColours = Map.Value(s.Drawing.ShowWireColours, d.Drawing.ShowWireColours),
                     ShowWireSpecs = Map.Value(s.Drawing.ShowWireSpecs, d.Drawing.ShowWireSpecs),
-                    DefaultSymbols = s.Drawing.DefaultSymbols == d.Drawing.DefaultSymbols
-                        ? null
-                        : new SortedDictionary<string, List<DefaultSymbolDto>>(
-                            s.Drawing.DefaultSymbols.ToDictionary(
-                                e => e.Key.Value,
-                                e => e.Value.Select(x => new DefaultSymbolDto { Role = x.Role, Symbol = x.Symbol }).ToList()),
-                            StringComparer.Ordinal),
                 },
         };
     }
@@ -206,13 +199,6 @@ internal static class ProjectFileMapper
                     ShowWireNumbers = drawing.ShowWireNumbers ?? d.Drawing.ShowWireNumbers,
                     ShowWireColours = drawing.ShowWireColours ?? d.Drawing.ShowWireColours,
                     ShowWireSpecs = drawing.ShowWireSpecs ?? d.Drawing.ShowWireSpecs,
-                    DefaultSymbols = drawing.DefaultSymbols is { } defaults
-                        ? Map.Dictionary(
-                            defaults.Select(e => new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(
-                                PartCategory.TryParse(e.Key, out var category) ? category : throw new InvalidDataException($"'{e.Key}' is not a valid part category."),
-                                Map.List(e.Value, x => new DefaultSymbol(x.Role, x.Symbol)))),
-                            "category")
-                        : d.Drawing.DefaultSymbols,
                 }
                 : d.Drawing,
         };

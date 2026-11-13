@@ -100,29 +100,6 @@ public sealed class LibrarySymbolSceneTests
     }
 
     [Fact]
-    public void BuildIncremental_RebuildsWhenACategoryDefaultSymbolGoes()
-    {
-        var plain = MappedPart with { SymbolMaps = [] };
-        var twoPins = Library with { Pins = [new("A", new Point2(-5, 0), Direction.Left), new("B", new Point2(5, 0), Direction.Right)] };
-        var (before, sheet) = Document("body");
-        var defaults = ValueDictionary.Create([new KeyValuePair<PartCategory, ValueList<DefaultSymbol>>(PartCategory.Lamp, [new DefaultSymbol("body", Lamp)])]);
-        before = before with
-        {
-            Settings = before.Settings with { Drawing = new DrawingSettings { DefaultSymbols = defaults } },
-            LocalSymbols = ValueDictionary.FromValues([twoPins], s => s.Id),
-            LocalParts = ValueDictionary.FromValues([plain], p => p.Id),
-        };
-        var catalog = new InMemoryPartCatalog([plain]);
-        var previous = new Dictionary<SheetId, Scene> { [sheet.Id] = SceneBuilder.Build(sheet, before, catalog) };
-        Assert.Equal(twoPins.Graphics, DrawnSymbol(previous[sheet.Id]).Graphics);
-
-        var after = before with { LocalSymbols = ValueDictionary<SymbolRef, LibrarySymbol>.Empty };
-        var result = SceneBuilder.BuildIncremental(after, ChangeSet.Compute(before, after), previous, catalog);
-
-        Assert.NotEqual(twoPins.Graphics, DrawnSymbol(result[sheet.Id]).Graphics);
-    }
-
-    [Fact]
     public void BuildIncremental_ReusesASheetThatDoesNotDrawTheChangedSymbol()
     {
         var (before, sheet) = Document("body");

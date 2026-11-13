@@ -168,14 +168,7 @@ public sealed class SymbolTextTests
     [Fact]
     public void ASymbolAnchor_PlacesTheTag_AndAligns()
     {
-        var part = TestParts.Lamp with
-        {
-            Symbols =
-            [
-                new SymbolDef { Id = "s", Anchors = [new SymbolAnchor(SymbolAnchorNames.Tag, new Point2(0, 10), HorizontalAlign.Right)] },
-            ],
-        };
-        var catalog = new InMemoryPartCatalog([part]);
+        var (part, catalog) = TestParts.WithAnchors(TestParts.Lamp, "s", new SymbolAnchor(SymbolAnchorNames.Tag, new Point2(0, 10), HorizontalAlign.Right));
         var context = new CommandContext(catalog);
         var document = Empty();
         foreach (var command in new IDocumentCommand[]
@@ -201,11 +194,7 @@ public sealed class SymbolTextTests
     [InlineData(true, Rotation.R180, true)]
     public void AnAnchoredTag_ReversesItsAlignment_OnADrawingTurnedEndForEnd(bool mirrored, Rotation rotation, bool runsRight)
     {
-        var part = TestParts.Lamp with
-        {
-            Symbols = [new SymbolDef { Id = "s", Anchors = [new SymbolAnchor(SymbolAnchorNames.Tag, new Point2(0, 10))] }],
-        };
-        var catalog = new InMemoryPartCatalog([part]);
+        var (part, catalog) = TestParts.WithAnchors(TestParts.Lamp, "s", new SymbolAnchor(SymbolAnchorNames.Tag, new Point2(0, 10)));
         var document = PlacedWithPart(part, catalog, mirrored, rotation);
 
         var tag = SceneBuilder.Build(document.Sheets[S(1)], document, catalog).Items.OfType<SymbolTextRenderItem>().Single(t => t.Kind == SymbolTextKind.Tag);
@@ -216,11 +205,7 @@ public sealed class SymbolTextTests
     [Fact]
     public void AContactImage_SitsAtItsAnchor()
     {
-        var part = TestParts.Lamp with
-        {
-            Symbols = [new SymbolDef { Id = "s", Anchors = [new SymbolAnchor(SymbolAnchorNames.Contacts, new Point2(0, 20))] }],
-        };
-        var catalog = new InMemoryPartCatalog([part]);
+        var (part, catalog) = TestParts.WithAnchors(TestParts.Lamp, "s", new SymbolAnchor(SymbolAnchorNames.Contacts, new Point2(0, 20)));
         var document = PlacedWithPart(part, catalog, mirrored: false, Rotation.R0);
 
         var line = SceneBuilder.Build(document.Sheets[S(1)], document, catalog, crossReferences: ContactImageOn(Sym(1))).Items.OfType<CrossReferenceRenderItem>().Single();

@@ -31,7 +31,7 @@ public sealed class SymbolResolverTests
         PinMap = Dict(("A1", new LocalPinRef("P", "86")), ("A2", new LocalPinRef("P", "85"))),
     };
 
-    private static Part MappedRelay => TestParts.Relay with { Id = PartId.Parse("x/relay"), Symbols = [], SymbolMaps = [CoilMap] };
+    private static Part MappedRelay => TestParts.Relay with { Id = PartId.Parse("x/relay"), SymbolMaps = [CoilMap] };
 
     private static InMemoryPartCatalog Catalog => new([MappedRelay], [Coil]);
 
@@ -82,12 +82,32 @@ public sealed class SymbolResolverTests
     }
 
     [Fact]
-    public void Find_PrefersThePartsOwnSymbol()
+    public void ForInstance_DrawsTheRole_OrLeavesItToTheGenerator()
     {
-        var own = new SymbolDef { Id = "coil" };
-        var part = MappedRelay with { Symbols = [own] };
+        var device = new Device { Id = DeviceId.New(), Tag = "K1", PartId = MappedRelay.Id };
+        var role = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, SymbolId = "coil" };
+        var unknownRole = role with { SymbolId = "nope" };
+        var generated = role with { SymbolId = null };
+        var document = Fixture.Empty();
 
-        Assert.Same(own, SymbolResolver.Find(Fixture.Empty(), Catalog, part, "coil"));
+        Assert.NotNull(SymbolResolver.ForInstance(document, Catalog, MappedRelay, role));
+        Assert.Null(SymbolResolver.ForInstance(document, Catalog, MappedRelay, unknownRole));
+        Assert.Null(SymbolResolver.ForInstance(document, Catalog, MappedRelay, generated));
+    }
+
+    [Fact]
+    public void ShownPins_AreTheRolesPins_ElseTheSubset_ElseEveryPin()
+    {
+        var device = new Device { Id = DeviceId.New(), Tag = "K1", PartId = MappedRelay.Id };
+        var role = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, SymbolId = "coil" };
+        var document = Fixture.Empty();
+        LocalPinRef p85 = new("P", "85"), p86 = new("P", "86"), p30 = new("P", "30");
+
+        Assert.Equal([p86, p85], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role));
+        Assert.Equal([p85], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { PinSubset = [p85, p30] }));
+        Assert.Equal([p30], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { SymbolId = null, PinSubset = [p30] }));
+        // A role that does not resolve is drawn by the generator, like no role: every pin.
+        Assert.Equal(5, SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { SymbolId = "nope" }).Count);
     }
 
     [Fact]
@@ -111,15 +131,14 @@ public sealed class SymbolResolverTests
     }
 
     [Fact]
-    public void Roles_ListsOwnThenMappedOnceAndSkipsWhatCannotBeDrawn()
+    public void Roles_ListsMappedRolesOnceAndSkipsWhatCannotBeDrawn()
     {
         var part = MappedRelay with
         {
-            Symbols = [new SymbolDef { Id = "contact" }, new SymbolDef { Id = "coil" }],
             SymbolMaps = [CoilMap, CoilMap with { Role = "extra" }, CoilMap with { Role = "extra" }, CoilMap with { Role = "lost", Symbol = SymbolRef.Parse("x/lost") }],
         };
 
-        Assert.Equal(["contact", "coil", "extra"], SymbolResolver.Roles(Fixture.Empty(), Catalog, part));
+        Assert.Equal(["coil", "extra"], SymbolResolver.Roles(Fixture.Empty(), Catalog, part));
     }
 
     [Fact]
@@ -195,14 +214,12 @@ public sealed class SymbolResolverTests
     [InlineData("twice", "PART_SYMBOL_MAP_PIN_TWICE")]
     [InlineData("unknown", "PART_SYMBOL_PIN_MISSING")]
     [InlineData("role", "PART_SYMBOL_DUPLICATE")]
-    [InlineData("anchor", "PART_SYMBOL_ANCHOR_DUPLICATE")]
     public void PartValidator_ChecksMapsAgainstThePart(string kind, string code)
     {
         var part = kind switch
         {
             "twice" => MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86")), ("A2", new LocalPinRef("P", "86"))) }] },
             "unknown" => MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "nope"))) }] },
-            "anchor" => MappedRelay with { Symbols = [new SymbolDef { Id = "own", Anchors = [Coil.Anchors[0], Coil.Anchors[0]] }] },
             _ => MappedRelay with { SymbolMaps = [CoilMap, CoilMap] },
         };
 

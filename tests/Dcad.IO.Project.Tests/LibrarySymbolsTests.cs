@@ -113,12 +113,15 @@ public sealed class LibrarySymbolsTests
         Assert.Contains("bảo vệ", Symbol("dcad.iec/fuse").Keywords);
 
     [Fact]
-    public void TheStandardDefaults_NameSymbolsTheLibraryHas_WithTwoPins()
+    public void EveryBundledDevicePart_IsDrawnThroughAMap_OrByTheGeneratorOnPurpose()
     {
-        foreach (var (_, roles) in DrawingSettings.StandardDefaultSymbols)
+        // ADR 0020: a map or the generator, nothing else. Parts drawn only by the generator are listed here on purpose.
+        string[] generated = ["generic/bcm-48", "generic/fuse-relay-box-small", "generic/switch-headlamp"];
+        PartCategory[] notDrawn = [PartCategory.WireType, PartCategory.Cable, PartCategory.ConnectorHousing, PartCategory.Seal, PartCategory.Terminal];
+        var document = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
+        foreach (var part in Library.Parts.Where(p => !notDrawn.Contains(p.Category) && !generated.Contains(p.Id.Value)))
         {
-            var symbol = Symbol(Assert.Single(roles).Symbol.Value);
-            Assert.Equal(2, symbol.Pins.Count);
+            Assert.True(SymbolResolver.Roles(document, Library, part).Count > 0, $"{part.Id} has no drawable role");
         }
     }
 
@@ -145,13 +148,6 @@ public sealed class LibrarySymbolsTests
 
         Assert.Equal(["POS", "NEG"], symbol.PinAnchors.Select(a => a.Pin.Port));
         Assert.Equal(new Point2(0, 0), symbol.PinAnchors[0].Position);
-    }
-
-    [Fact]
-    public void TheStandardDefaults_LeaveOutPolarisedParts()
-    {
-        // Pins taken in order can swap a battery's + and -, so a battery needs its own map like a relay.
-        Assert.False(DrawingSettings.StandardDefaultSymbols.ContainsKey(PartCategory.Battery));
     }
 
     private static bool IsStub(Point2 end, Point2 other, Point2 pin) =>

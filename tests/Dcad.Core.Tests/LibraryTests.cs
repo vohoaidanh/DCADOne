@@ -51,8 +51,7 @@ public sealed class LibraryTests
         Assert.True(PartPins.Contains(TestParts.Relay, new("P", "87a"), 0));
         Assert.Equal(PinFunction.Ground, PartPins.FindPinDef(TestParts.Lamp, new("X1", "2"))!.Function);
         Assert.Equal(3, PartPins.EffectiveInternalLinks(TestParts.Relay, 0).Count());
-        Assert.NotNull(TestParts.Relay.FindSymbol("coil"));
-        Assert.Null(TestParts.Relay.FindSymbol("none"));
+        Assert.Equal(["coil", "contact"], TestParts.Relay.SymbolMaps.Select(m => m.Role));
     }
 
     [Fact]
@@ -131,8 +130,8 @@ public sealed class LibraryTests
         { "io alt duplicates main", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.DigitalIn, AltKinds = [IoKind.DigitalIn] } }] }] }, "PART_IO_ALT_KIND_DUPLICATE" },
         { "link to unknown pin", TestParts.Relay with { InternalLinks = [new InternalLink(new("P", "30"), new("P", "99"), InternalLinkKind.Short)] }, "PART_LINK_PIN_MISSING" },
         { "self link", TestParts.Relay with { InternalLinks = [new InternalLink(new("P", "30"), new("P", "30"), InternalLinkKind.Short)] }, "PART_LINK_SELF" },
-        { "duplicate symbol", TestParts.Relay with { Symbols = [TestParts.Relay.Symbols[0], TestParts.Relay.Symbols[0]] }, "PART_SYMBOL_DUPLICATE" },
-        { "symbol anchors unknown pin", TestParts.Relay with { Symbols = [new SymbolDef { Id = "s", PinAnchors = [new SymbolPinAnchor(new("P", "99"), Point2.Origin, Direction.Left)] }] }, "PART_SYMBOL_PIN_MISSING" },
+        { "duplicate role", TestParts.Relay with { SymbolMaps = [TestParts.Relay.SymbolMaps[0], TestParts.Relay.SymbolMaps[0]] }, "PART_SYMBOL_DUPLICATE" },
+        { "map names an unknown pin", TestParts.Relay with { SymbolMaps = [TestParts.Map("coil", TestParts.RelayCoil, "85", "99")] }, "PART_SYMBOL_PIN_MISSING" },
     };
 
     [Theory]

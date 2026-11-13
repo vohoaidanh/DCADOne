@@ -49,6 +49,24 @@
       "kind": "load"
     }
   ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/lamp",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "X1",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

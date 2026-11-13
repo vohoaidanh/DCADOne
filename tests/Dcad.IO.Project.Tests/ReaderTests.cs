@@ -99,36 +99,20 @@ public sealed class ReaderTests
     }
 
     [Fact]
-    public void ANullDefaultSymbolList_IsReadAsEmpty()
-    {
-        const string json = "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"settings\":{\"drawing\":{\"defaultSymbols\":{\"relay\":null}}}}";
-
-        var document = ProjectFormat.Deserialize(Files.Minimal().With(ProjectLayout.ProjectFile, json)).Document;
-
-        Assert.Empty(document.Settings.Drawing.DefaultSymbols[PartCategory.Relay]);
-    }
-
-    [Fact]
-    public void ATagFormatAlone_KeepsTheStandardDefaultSymbols()
+    public void ATagFormatAlone_IsRead()
     {
         const string json = "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"settings\":{\"drawing\":{\"tagFormat\":\"-{tag}\"}}}";
 
         var document = ProjectFormat.Deserialize(Files.Minimal().With(ProjectLayout.ProjectFile, json)).Document;
 
         Assert.Equal(DrawingSettings.DashTag, document.Settings.Drawing.TagFormat);
-        Assert.Equal(DrawingSettings.StandardDefaultSymbols, document.Settings.Drawing.DefaultSymbols);
     }
 
     [Fact]
-    public void NoDefaultSymbols_StayNone_ThroughARoundTrip()
+    public void CategoryDefaultSymbols_AreNoLongerPartOfTheFormat()
     {
-        const string json = "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"settings\":{\"drawing\":{\"defaultSymbols\":{}}}}";
-
-        var document = ProjectFormat.Deserialize(Files.Minimal().With(ProjectLayout.ProjectFile, json)).Document;
-        var again = ProjectFormat.Deserialize(ProjectFormat.Serialize(document)).Document;
-
-        Assert.Empty(document.Settings.Drawing.DefaultSymbols);
-        Assert.Empty(again.Settings.Drawing.DefaultSymbols);
+        // ADR 0020 removed them; the reader disallows unknown keys, so an old file says so instead of drawing differently.
+        Fails(ProjectLayout.ProjectFile, "{\"formatVersion\":1,\"meta\":{\"name\":\"x\",\"createdAt\":\"2026-10-18T00:00:00Z\"},\"settings\":{\"drawing\":{\"defaultSymbols\":{}}}}");
     }
 
     [Fact]

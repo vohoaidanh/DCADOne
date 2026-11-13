@@ -122,28 +122,6 @@
             },
             "showWireSpecs": {
               "type": "boolean"
-            },
-            "defaultSymbols": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "role",
-                    "symbol"
-                  ],
-                  "properties": {
-                    "role": {
-                      "type": "string"
-                    },
-                    "symbol": {
-                      "$ref": "common.schema.json#/definitions/symbolRef"
-                    }
-                  }
-                }
-              }
             }
           }
         }

@@ -33,8 +33,6 @@ internal sealed class PartFileDto : FileDto
 
     public DynamicLinkRule? DynamicLinks { get; set; }
 
-    public List<SymbolDefDto>? Symbols { get; set; }
-
     public List<SymbolMapDto>? SymbolMaps { get; set; }
 
     public PartTemplateDto? Template { get; set; }
@@ -138,19 +136,6 @@ internal sealed class InternalLinkDto
     public required InternalLinkKind Kind { get; set; }
 }
 
-internal sealed class SymbolDefDto
-{
-    public required string Id { get; set; }
-
-    public List<PrimitiveDto>? Graphics { get; set; }
-
-    public List<SymbolPinDto>? Pins { get; set; }
-
-    public List<SymbolAnchorDto>? Anchors { get; set; }
-
-    public bool? Partial { get; set; }
-}
-
 internal sealed class SymbolAnchorDto
 {
     public required string Name { get; set; }
@@ -177,17 +162,6 @@ internal sealed class SymbolMapPinDto
     public required string Port { get; set; }
 
     public required string Pin { get; set; }
-}
-
-internal sealed class SymbolPinDto
-{
-    public required string Port { get; set; }
-
-    public required string Pin { get; set; }
-
-    public required PointDto Position { get; set; }
-
-    public required Direction Outward { get; set; }
 }
 
 internal sealed class ProvenanceDto

@@ -26,4 +26,15 @@ public sealed class SymbolLookup(ProjectDocument document, IPartCatalog catalog)
 
         return symbol;
     }
+
+    /// <summary><see cref="SymbolResolver.ForInstance"/>, remembered by part and role.</summary>
+    public SymbolDef? ForInstance(Part part, SymbolInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        return instance.SymbolId is { } role ? Find(part, role) : null;
+    }
+
+    /// <summary><see cref="SymbolResolver.ShownPins(ProjectDocument, IPartCatalog, Part, Device, SymbolInstance)"/> through this lookup.</summary>
+    public IReadOnlyList<LocalPinRef> ShownPins(Part part, Device device, SymbolInstance instance) =>
+        SymbolResolver.ShownPins(ForInstance(part, instance), part, device, instance);
 }

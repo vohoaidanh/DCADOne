@@ -27,78 +27,66 @@ public static class SymbolResolver
     public static SymbolDef? Find(ProjectDocument document, IPartCatalog catalog, Part part, string role)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (part.FindSymbol(role) is { } own)
-        {
-            return own;
-        }
-
-        return Maps(document, catalog, part).FirstOrDefault(m => m.Role == role) is { } map && TryResolveLibrary(document, catalog, map.Symbol, out var symbol)
+        return part.SymbolMaps.FirstOrDefault(m => m.Role == role) is { } map && TryResolveLibrary(document, catalog, map.Symbol, out var symbol)
             ? Apply(symbol, map, part)
             : null;
     }
 
-    /// <summary>The roles of a part that can be drawn, own symbols first, each once.</summary>
+    /// <summary>The roles of a part that can be drawn, in part order, each once.</summary>
     public static IReadOnlyList<string> Roles(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Symbols.Select(s => s.Id)
-            .Concat(Maps(document, catalog, part).Where(m => Find(document, catalog, part, m.Role) is not null).Select(m => m.Role))
+        return part.SymbolMaps.Where(m => Find(document, catalog, part, m.Role) is not null).Select(m => m.Role)
             .Distinct(StringComparer.Ordinal)
             .ToList();
     }
 
-    /// <summary>
-    /// The maps a part draws through: its own, or when it has no symbol at all the category defaults. These take the
-    /// part's pins in order, role after role, and apply only when the pin counts are equal.
-    /// </summary>
+    /// <summary>The maps a part draws through (ADR 0020: there is no other source; a part with none is generated).</summary>
     public static IReadOnlyList<SymbolMap> Maps(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
-        if (part.SymbolMaps.Count > 0)
-        {
-            return part.SymbolMaps;
-        }
-
-        if (part.Symbols.Count > 0 || !document.Settings.Drawing.DefaultSymbols.TryGetValue(part.Category, out var defaults))
-        {
-            return [];
-        }
-
-        var pins = PartPins.Enumerate(part, 0).ToList();
-        var maps = new List<SymbolMap>(defaults.Count);
-        var used = 0;
-        foreach (var entry in defaults)
-        {
-            if (!TryResolveLibrary(document, catalog, entry.Symbol, out var symbol) || used + symbol.Pins.Count > pins.Count)
-            {
-                return [];
-            }
-
-            var pinMap = symbol.Pins.Select((p, i) => new KeyValuePair<string, LocalPinRef>(p.Id, pins[used + i]));
-            maps.Add(new SymbolMap { Role = entry.Role, Symbol = entry.Symbol, PinMap = ValueDictionary.Create(pinMap) });
-            used += symbol.Pins.Count;
-        }
-
-        return used == pins.Count ? maps : [];
+        return part.SymbolMaps;
     }
 
-    /// <summary>
-    /// The library symbols the drawings of a part depend on, whether or not they resolve now: a change to one can change
-    /// what <see cref="Maps"/> gives even when what it gives afterwards no longer names that symbol.
-    /// </summary>
+    /// <summary>The library symbols the drawings of a part depend on, whether or not they resolve now.</summary>
     public static IEnumerable<SymbolRef> References(ProjectDocument document, Part part)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
-        if (part.SymbolMaps.Count > 0)
+        return part.SymbolMaps.Select(m => m.Symbol);
+    }
+
+    /// <summary>
+    /// The drawing of a placed symbol (ADR 0021 §2): its role's drawing, or null when the instance is drawn by the
+    /// generator (no role, or a role that does not resolve). This is the only place that decides it.
+    /// </summary>
+    public static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        return instance.SymbolId is { } role ? Find(document, catalog, part, role) : null;
+    }
+
+    /// <summary>
+    /// The pins a placed symbol shows, in drawing order: a resolved role's pins (within the pin subset when it has one),
+    /// else the pin subset, else every pin of the part.
+    /// </summary>
+    public static IReadOnlyList<LocalPinRef> ShownPins(ProjectDocument document, IPartCatalog catalog, Part part, Device device, SymbolInstance instance) =>
+        ShownPins(ForInstance(document, catalog, part, instance), part, device, instance);
+
+    /// <summary><see cref="ShownPins(ProjectDocument, IPartCatalog, Part, Device, SymbolInstance)"/> for a drawing already resolved.</summary>
+    public static IReadOnlyList<LocalPinRef> ShownPins(SymbolDef? drawing, Part part, Device device, SymbolInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(device);
+        ArgumentNullException.ThrowIfNull(instance);
+        if (drawing is not null)
         {
-            return part.SymbolMaps.Select(m => m.Symbol);
+            var pins = drawing.PinAnchors.Select(a => a.Pin).Distinct();
+            return (instance.PinSubset.Count > 0 ? pins.Where(instance.PinSubset.Contains) : pins).ToList();
         }
 
-        return part.Symbols.Count == 0 && document.Settings.Drawing.DefaultSymbols.TryGetValue(part.Category, out var defaults)
-            ? defaults.Select(d => d.Symbol)
-            : [];
+        return instance.PinSubset.Count > 0 ? instance.PinSubset : PartPins.Enumerate(part, device.DynamicPinCount).ToList();
     }
 
     /// <summary>The symbol in the part's own pin names; null when the map misses one of the symbol's pins.</summary>

@@ -313,17 +313,12 @@ public sealed class SheetEditorViewModelTests
     [Fact]
     public void WithNoRoleNamed_ThePlaceToolTakesTheFirstNotPlaced()
     {
-        var relay = TestParts.Relay with
-        {
-            Id = PartId.Parse("test/split-relay"),
-            Symbols =
-            [
-                new SymbolDef { Id = "coil", Graphics = [new LinePrimitive(new Point2(0, 0), new Point2(5, 0))] },
-                new SymbolDef { Id = "contact", Graphics = [new LinePrimitive(new Point2(0, 0), new Point2(0, 5))] },
-            ],
-        };
+        var (relay, drawings) = TestDrawings.WithRoles(
+            TestParts.Relay with { Id = PartId.Parse("test/split-relay") },
+            ("coil", [new LinePrimitive(new Point2(0, 0), new Point2(5, 0))]),
+            ("contact", [new LinePrimitive(new Point2(0, 0), new Point2(0, 5))]));
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
-        var store = new DocumentStore(document, new CommandContext(new InMemoryPartCatalog([relay])));
+        var store = new DocumentStore(document, new CommandContext(new InMemoryPartCatalog([relay], drawings)));
         var k1 = DeviceId.New();
         Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = relay.Id })).Succeeded);
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = Sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);

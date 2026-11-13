@@ -47,7 +47,8 @@ public sealed partial class PinPickerViewModel : ObservableObject
             }
 
             var symbols = document.Sheets.Values.OrderBy(s => s.Number)
-                .SelectMany(s => s.Symbols.Values.Where(x => x.DeviceId == device.Id).Select(x => (s.Number, Symbol: x)))
+                .SelectMany(s => s.Symbols.Values.Where(x => x.DeviceId == device.Id)
+                    .Select(x => (s.Number, Shown: SymbolResolver.ShownPins(document, catalog, part, device, x).ToHashSet())))
                 .ToList();
             foreach (var local in PartPins.Enumerate(part, device.DynamicPinCount))
             {
@@ -58,7 +59,7 @@ public sealed partial class PinPickerViewModel : ObservableObject
                 }
 
                 var name = PartPins.FindPinDef(part, local)?.Name ?? string.Empty;
-                var sheets = symbols.Where(x => Shows(document, catalog, part, x.Symbol, local)).Select(x => x.Number).Distinct().ToList();
+                var sheets = symbols.Where(x => x.Shown.Contains(local)).Select(x => x.Number).Distinct().ToList();
                 var choice = new PinChoice(
                     pin,
                     $"{device.Tag}.{local.Port}.{local.Pin}",
@@ -112,9 +113,4 @@ public sealed partial class PinPickerViewModel : ObservableObject
             SelectedPin = Pins.Count == 1 ? Pins[0] : null;
         }
     }
-
-    private static bool Shows(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol, LocalPinRef pin) =>
-        symbol.PinSubset.Count > 0
-            ? symbol.PinSubset.Contains(pin)
-            : symbol.SymbolId is not { } id || SymbolResolver.Find(document, catalog, part, id) is not { } definition || definition.PinAnchors.Any(a => a.Pin == pin);
 }
