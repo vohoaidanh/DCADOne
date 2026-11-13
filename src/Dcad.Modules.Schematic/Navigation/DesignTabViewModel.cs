@@ -501,7 +501,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         foreach (var free in pins.Where(p => p.IsFree).GroupBy(p => p.IoKind))
         {
             var list = free.Select(p => p.Pins[0]).ToList();
-            var kind = free.Key is { } io ? io.ToString() : Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Take(6).Select(p => p.Pin)) + (list.Count > 6 ? ", …" : string.Empty));
+            var kind = free.Key is { } io ? SchematicStrings.IoKindName(io) : Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Take(6).Select(p => p.Pin)) + (list.Count > 6 ? ", …" : string.Empty));
             yield return new DesignFunctionNode(device, $"{kind}  {Fill(SchematicStrings.DesignFreeCount, list.Count)}", true, null, list, null, null, Point2.Origin, free.Key);
         }
     }

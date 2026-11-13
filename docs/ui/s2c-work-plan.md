@@ -277,7 +277,7 @@ May be committed as j1 (Core + resolver), j2 (library + DRC), j3 (UI).
 | A bundled or sample part loses its drawing in slice a | `LibraryTests`: every bundled device part with a symbol-bearing category resolves a map or is listed as generator-drawn on purpose (`switch-headlamp`, `bcm-48`) |
 | Hidden optional pins leave a symbol lopsided | Canvas snapshots in slice c; the layout rule in 16-drawing-standard; owner looks at the alternator at the gate |
 | A part change moves wires to wrong pins | `PartMatchTests` pair by symbol pin, never by position, when both parts map the role |
-| Harness data dropped by join or split | `JOIN_HARNESS_DATA`; split keeps cavity assignments with the moved pins (test) |
+| Harness data dropped by join or split | `JOIN_HARNESS_DATA`, `CHANGE_PART_SPLIT_HARNESS`: both refuse rather than move cavity assignments (built 2026-11-14; moving them with the pins is left to U4, where the harness side can show it) |
 | Test rewrite in slice a is large | the `TestSymbols` helper first, then files one by one; the slice may be committed as a1 (Core + its tests) and a2 (IO, Canvas, App) |
 
 ## 5. Not in S2c (recorded, planned later)

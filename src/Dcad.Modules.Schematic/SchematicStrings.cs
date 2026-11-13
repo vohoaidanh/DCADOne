@@ -211,6 +211,17 @@ public static class SchematicStrings
 
     public static string ChangePartPinGoes => Get(nameof(ChangePartPinGoes));
 
+    public static string JoinSelectSymbol => Get(nameof(JoinSelectSymbol));
+
+    public static string JoinNoDevice => Get(nameof(JoinNoDevice));
+
+    public static string PinsBound => Get(nameof(PinsBound));
+
+    public static string OpenPageFirst => Get(nameof(OpenPageFirst));
+
+    /// <summary>The translated name of an I/O channel kind ("Low-side output" / "Đầu ra low-side").</summary>
+    public static string IoKindName(Dcad.Core.Library.IoKind kind) => Get("IoKind" + kind.ToString());
+
     public static string DeviceFullyPlaced => Get(nameof(DeviceFullyPlaced));
 
     public static string ToolOptionChannel => Get(nameof(ToolOptionChannel));

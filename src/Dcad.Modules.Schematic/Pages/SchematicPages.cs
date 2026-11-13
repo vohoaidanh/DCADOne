@@ -1037,7 +1037,7 @@ public sealed class SchematicPages
     {
         if (Active is not { } page)
         {
-            _host.Report("PLACEDEVICE: open a sheet first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.OpenPageFirst.Replace("{0}", "PLACEDEVICE", StringComparison.Ordinal), MessageSeverity.Warning);
             return;
         }
 
@@ -1049,7 +1049,7 @@ public sealed class SchematicPages
     {
         if (Active is not { } page)
         {
-            _host.Report("PLACEDEVICE: open a sheet first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.OpenPageFirst.Replace("{0}", "PLACEDEVICE", StringComparison.Ordinal), MessageSeverity.Warning);
             return;
         }
 
@@ -1061,7 +1061,7 @@ public sealed class SchematicPages
     {
         if (Active is not { } page)
         {
-            _host.Report("PLACEDEVICE: open a sheet first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.OpenPageFirst.Replace("{0}", "PLACEDEVICE", StringComparison.Ordinal), MessageSeverity.Warning);
             return;
         }
 

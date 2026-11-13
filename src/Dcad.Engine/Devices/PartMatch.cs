@@ -113,10 +113,16 @@ public static class PartMatch
     /// MD-03: the free role of <paramref name="target"/> a placed role symbol can join, and how its pins pair (same symbol
     /// first, then the same kind, then a changeover for an NO or NC), or null when the target has no room.
     /// </summary>
-    public static (string Role, ValueDictionary<LocalPinRef, LocalPinRef> PinMap)? ForJoin(ProjectDocument document, IPartCatalog catalog, SheetId sheetId, SymbolInstanceId symbolId, DeviceId target)
+    public static (string? Role, ValueDictionary<LocalPinRef, LocalPinRef> PinMap)? ForJoin(ProjectDocument document, IPartCatalog catalog, SheetId sheetId, SymbolInstanceId symbolId, DeviceId target)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
+        if (document.Sheets.TryGetValue(sheetId, out var generatedSheet) && generatedSheet.Symbols.TryGetValue(symbolId, out var generated)
+            && generated.SymbolId is null && generated.Library is null)
+        {
+            return ForGeneratedJoin(document, catalog, generated, target);
+        }
+
         if (!document.Sheets.TryGetValue(sheetId, out var sheet) || !sheet.Symbols.TryGetValue(symbolId, out var symbol) || symbol.SymbolId is not { } role
             || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
             || !PartResolver.TryResolve(document, catalog, oldDevice.PartId, out var oldPart)
@@ -147,6 +153,34 @@ public static class PartMatch
             ? oldMap.PinMap.Where(e => newMap.PinMap.ContainsKey(e.Key)).Select(e => (e.Value, newMap.PinMap[e.Key]))
             : ByFunction(old, PartPins.EffectiveInternalLinks(oldPart, oldDevice.DynamicPinCount).ToList(), choice, PartPins.EffectiveInternalLinks(targetPart, targetDevice.DynamicPinCount).ToList());
         return (choice.Role!, ValueDictionary.Create(pairs.DistinctBy(p => p.Item1).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Item1, p.Item2))));
+    }
+
+    /// <summary>
+    /// MD-03: a generated symbol (a connector's or ECU's pins) joins as the target's free pins with the same ids (same
+    /// port first, then the same pin id on any port); null when a pin it shows has no free counterpart.
+    /// </summary>
+    private static (string? Role, ValueDictionary<LocalPinRef, LocalPinRef> PinMap)? ForGeneratedJoin(ProjectDocument document, IPartCatalog catalog, SymbolInstance symbol, DeviceId target)
+    {
+        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !PartResolver.TryResolve(document, catalog, old.PartId, out var oldPart))
+        {
+            return null;
+        }
+
+        var free = DeviceFunctions.Of(document, catalog, target).Where(p => p.Role is null && p.IsFree).Select(p => p.Pins[0]).ToList();
+        var map = new List<KeyValuePair<LocalPinRef, LocalPinRef>>();
+        foreach (var pin in SymbolResolver.ShownPins(document, catalog, oldPart, old, symbol))
+        {
+            var match = free.Contains(pin) ? pin : free.FirstOrDefault(p => p.Pin == pin.Pin);
+            if (match == default)
+            {
+                return null;
+            }
+
+            free.Remove(match);
+            map.Add(new(pin, match));
+        }
+
+        return map.Count == 0 ? null : (null, ValueDictionary.Create(map));
     }
 
     /// <summary>MD-14: the device's free pins (on no role, drawn nowhere) whose channel supports <paramref name="kind"/>, in part order.</summary>
@@ -207,11 +241,18 @@ public static class PartMatch
     }
 
     /// <summary>Pairs two roles' pins by what each pin does: a contact's common, NO and NC ends; otherwise by drawing order.</summary>
-    private static IEnumerable<(LocalPinRef, LocalPinRef)> ByFunction(DeviceFunction old, List<InternalLink> oldLinks, DeviceFunction @new, List<InternalLink> newLinks)
+    private static List<(LocalPinRef, LocalPinRef)> ByFunction(DeviceFunction old, List<InternalLink> oldLinks, DeviceFunction @new, List<InternalLink> newLinks)
     {
         var a = Functions(old, oldLinks);
         var b = Functions(@new, newLinks);
-        return a.Where(e => b.ContainsKey(e.Key)).Select(e => (e.Value, b[e.Key]));
+        var pairs = a.Where(e => b.ContainsKey(e.Key)).Select(e => (e.Value, b[e.Key])).ToList();
+        if (pairs.Count == 0 && a.Keys.All(k => k.StartsWith("id:", StringComparison.Ordinal)) && old.Pins.Count == @new.Pins.Count)
+        {
+            // Two drawings of one function whose pins share no id (A1/A2 against 85/86): drawing order is all there is.
+            pairs = [.. old.Pins.Zip(@new.Pins)];
+        }
+
+        return pairs;
     }
 
     private static Dictionary<string, LocalPinRef> Functions(DeviceFunction piece, List<InternalLink> links)
@@ -222,9 +263,10 @@ public static class PartMatch
         var result = new Dictionary<string, LocalPinRef>(StringComparer.Ordinal);
         if (no is null && nc is null)
         {
-            for (var i = 0; i < piece.Pins.Count; i++)
+            // No contact links: a pin is known by its id (85 on both relays); drawing order is only the last resort.
+            foreach (var pin in piece.Pins)
             {
-                result[$"#{i}"] = piece.Pins[i];
+                result[$"id:{pin.Pin}"] = pin;
             }
 
             return result;

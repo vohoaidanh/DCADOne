@@ -273,7 +273,7 @@ public sealed partial class SheetEditorViewModel
                 {
                     choices.Add(new DeviceChoice(device.Id, string.Empty, SchematicStrings.ToolOptionFreeChannels
                         .Replace("{0}", device.Tag, StringComparison.Ordinal)
-                        .Replace("{1}", kind.ToString(), StringComparison.Ordinal)
+                        .Replace("{1}", SchematicStrings.IoKindName(kind), StringComparison.Ordinal)
                         .Replace("{2}", free.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal), Binds: true));
                 }
             }

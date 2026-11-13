@@ -546,7 +546,7 @@ public sealed class SymbolsTabTests
         var design = new DesignTabViewModel(vm.Host);
 
         var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
-        var lowSide = node.Functions.First(f => f.IsFree && f.Text.StartsWith("LowSideOut", StringComparison.Ordinal));
+        var lowSide = node.Functions.First(f => f.IsFree && f.IoKind == IoKind.LowSideOut);
         design.OpenFunctionCommand.Execute(lowSide);
         Click(editor, 150, 100);
 

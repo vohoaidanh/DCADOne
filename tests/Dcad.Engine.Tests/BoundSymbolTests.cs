@@ -179,4 +179,93 @@ public sealed class BoundSymbolTests
     [Fact]
     public void ABoundSymbol_HasNoVariants() =>
         Assert.Contains(new SetSymbolVariant(S(1), Sym(1), "body").Apply(PointOnA1(), Parts).Errors, e => e.Code == "SYMBOL_VARIANT_BOUND");
+
+    [Fact]
+    public void Rebinding_LeavesTheIoListAndNotes_OnTheirHardwarePins()
+    {
+        // Review fix: an I/O assignment and a note describe the channel, not the drawing; a rebind moves only wires.
+        var document = PointOnA1();
+        var horn = new IoAssignment { Pin = X1("1"), SignalName = "Horn", ConfiguredKind = IoKind.HighSideOut };
+        var door = new IoAssignment { Pin = X1("2"), SignalName = "Door", ConfiguredKind = IoKind.LowSideOut };
+        document = document with
+        {
+            Devices = document.Devices.Update(D(1), d => d with
+            {
+                IoAssignments = ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(X1("1"), horn), new(X1("2"), door)]),
+                PinNotes = ValueDictionary.Create([new KeyValuePair<LocalPinRef, string>(X1("1"), "fused 10 A")]),
+            }),
+        };
+
+        var after = Apply(document, new BindSymbolPins(S(1), Sym(1), D(1), Output.Id, Bind(("Q", "2"))));
+
+        Assert.Equal(Pin(1, "X1", "2"), after.Wires[W(1)].A);
+        Assert.Equal("Horn", after.Devices[D(1)].IoAssignments[X1("1")].SignalName);
+        Assert.Equal("Door", after.Devices[D(1)].IoAssignments[X1("2")].SignalName);
+        Assert.Equal("fused 10 A", after.Devices[D(1)].PinNotes[X1("1")]);
+    }
+
+    [Fact]
+    public void Joining_KeepsTheTargetsOwnNoteAndIoRow_AndAddsTheMovedNote()
+    {
+        var document = Apply(Empty(), new AddDevice(NewDevice(1, "A1", TestParts.Ecu.Id)));
+        document = Apply(document, new AddDevice(NewDevice(3, "A3", TestParts.Ecu.Id)));
+        document = Apply(document, new AddSheet(NewSheet(1, 1)));
+        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(3), Library = Output.Id, Binding = Bind(("Q", "1")), Position = new(100, 100) }));
+        document = document with
+        {
+            Devices = document.Devices
+                .Update(D(1), d => d with
+                {
+                    PinNotes = ValueDictionary.Create([new KeyValuePair<LocalPinRef, string>(X1("1"), "target note")]),
+                    IoAssignments = ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(X1("1"), new IoAssignment { Pin = X1("1"), SignalName = "Mine", ConfiguredKind = IoKind.HighSideOut })]),
+                })
+                .Update(D(3), d => d with
+                {
+                    PinNotes = ValueDictionary.Create([new KeyValuePair<LocalPinRef, string>(X1("1"), "moved note")]),
+                    IoAssignments = ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(X1("1"), new IoAssignment { Pin = X1("1"), SignalName = "Theirs", ConfiguredKind = IoKind.HighSideOut })]),
+                }),
+        };
+
+        var after = Apply(document, new BindSymbolPins(S(1), Sym(1), D(1), Output.Id, Bind(("Q", "1"))));
+
+        Assert.Equal("target note; moved note", after.Devices[D(1)].PinNotes[X1("1")]);
+        Assert.Equal("Mine", after.Devices[D(1)].IoAssignments[X1("1")].SignalName);
+    }
+
+    [Fact]
+    public void ABusMemberWhosePinsWouldEndOnTwoDevices_RefusesTheMove()
+    {
+        var document = Apply(Empty(), new AddDevice(NewDevice(1, "A1", TestParts.Ecu.Id)));
+        document = Apply(document, new AddDevice(NewDevice(3, "A3", TestParts.Ecu.Id)));
+        document = Apply(document, new AddSheet(NewSheet(1, 1)));
+        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(3), Library = Output.Id, Binding = Bind(("Q", "3")), Position = new(100, 100) }));
+        document = document with
+        {
+            Networks = ValueDictionary.FromValues([new BusNetwork { Id = Nw(1), Name = "CAN", Kind = BusKind.Can, Members = [new BusMember(D(3), X1("3"), X1("4"))] }], n => n.Id),
+        };
+
+        var result = new BindSymbolPins(S(1), Sym(1), D(1), Output.Id, Bind(("Q", "3"))).Apply(document, Parts);
+
+        Assert.Contains(result.Errors, e => e.Code == "BIND_BUS_MEMBER_SPLIT");
+    }
+
+    [Fact]
+    public void AGeneratedSymbol_JoinsTheTargetsFreePinsWithTheSameIds()
+    {
+        // MD-03: a connector's or ECU's pins drawn on a provisional device join the real one pin for pin.
+        var document = Apply(Empty(), new AddDevice(NewDevice(1, "A1", TestParts.Ecu.Id)));
+        document = Apply(document, new AddDevice(NewDevice(3, "A3", TestParts.Ecu.Id)));
+        document = Apply(document, new AddDevice(NewDevice(2, "E1", TestParts.Lamp.Id)));
+        document = Apply(document, new AddSheet(NewSheet(1, 1)));
+        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(3), PinSubset = [X1("5"), X1("6")], Position = new(100, 100) }));
+        document = Apply(document, new AddWire(NewWire(1, "1", Pin(3, "X1", "5"), Pin(2, "X1", "1"))));
+
+        var (role, map) = PartMatch.ForJoin(document, Catalog, S(1), Sym(1), D(1))!.Value;
+        var after = Apply(document, new JoinSymbolToDevice(S(1), Sym(1), D(1), role, map));
+
+        Assert.Null(role);
+        Assert.Equal(Pin(1, "X1", "5"), after.Wires[W(1)].A);
+        Assert.Equal([X1("5"), X1("6")], after.Sheets[S(1)].Symbols[Sym(1)].PinSubset);
+        Assert.False(after.Devices.ContainsKey(D(3)));
+    }
 }

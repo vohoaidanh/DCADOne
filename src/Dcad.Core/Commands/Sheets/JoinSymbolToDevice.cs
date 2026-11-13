@@ -19,7 +19,7 @@ public sealed record JoinSymbolToDevice(
     SheetId SheetId,
     SymbolInstanceId SymbolId,
     DeviceId Target,
-    string Role,
+    string? Role,
     ValueDictionary<LocalPinRef, LocalPinRef> PinMap) : DocumentCommand
 {
     public override string Description => "Join symbol to device";
@@ -55,13 +55,23 @@ public sealed record JoinSymbolToDevice(
             return CommandErrors.NotFound("Part", target.PartId);
         }
 
-        var placedOnTarget = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Any(s => s.DeviceId == Target && s.SymbolId == Role);
-        if (targetPart.SymbolMaps.All(m => m.Role != Role) || placedOnTarget)
+        SymbolInstance moved;
+        if (Role is { } role)
         {
-            return CommandResult.Failure("JOIN_NO_FREE", $"{target.Tag} has no free '{Role}'.", subject);
+            var placedOnTarget = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Any(s => s.DeviceId == Target && s.SymbolId == role);
+            if (targetPart.SymbolMaps.All(m => m.Role != role) || placedOnTarget)
+            {
+                return CommandResult.Failure("JOIN_NO_FREE", $"{target.Tag} has no free '{role}'.", subject);
+            }
+
+            moved = symbol with { DeviceId = Target, SymbolId = role, PinSubset = [], Library = null, Binding = ValueDictionary<string, LocalPinRef>.Empty };
+        }
+        else
+        {
+            // MD-03: a generated symbol (a connector's or an ECU's pins) joins as the target's pins the map names.
+            moved = symbol with { DeviceId = Target, SymbolId = null, PinSubset = ValueList.From(PinMap.Values.Distinct()), Library = null, Binding = ValueDictionary<string, LocalPinRef>.Empty };
         }
 
-        var moved = symbol with { DeviceId = Target, SymbolId = Role, PinSubset = [], Library = null, Binding = ValueDictionary<string, LocalPinRef>.Empty };
         return SymbolMove.Apply(document, context.Parts, SheetId, symbol, Target, PinMap, moved, "JOIN");
     }
 }

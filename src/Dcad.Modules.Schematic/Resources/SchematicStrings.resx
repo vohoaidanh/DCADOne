@@ -173,6 +173,28 @@
   <data name="PropertiesChannel" xml:space="preserve"><value>Channel {0}</value></data>
   <data name="ChannelNone" xml:space="preserve"><value>(none)</value></data>
   <data name="DeviceFullyPlaced" xml:space="preserve"><value>{0} is fully placed.</value></data>
+  <data name="IoKindDigitalIn" xml:space="preserve"><value>Digital input</value></data>
+  <data name="IoKindAnalogInVoltage" xml:space="preserve"><value>Analog input (V)</value></data>
+  <data name="IoKindAnalogInCurrent" xml:space="preserve"><value>Analog input (mA)</value></data>
+  <data name="IoKindAnalogInResistive" xml:space="preserve"><value>Resistive input</value></data>
+  <data name="IoKindFrequencyIn" xml:space="preserve"><value>Frequency input</value></data>
+  <data name="IoKindHighSideOut" xml:space="preserve"><value>High-side output</value></data>
+  <data name="IoKindLowSideOut" xml:space="preserve"><value>Low-side output</value></data>
+  <data name="IoKindHalfBridgeOut" xml:space="preserve"><value>Half-bridge output</value></data>
+  <data name="IoKindPwmOut" xml:space="preserve"><value>PWM output</value></data>
+  <data name="IoKindSensorSupply" xml:space="preserve"><value>Sensor supply</value></data>
+  <data name="IoKindSensorGround" xml:space="preserve"><value>Sensor ground</value></data>
+  <data name="IoKindPowerIn" xml:space="preserve"><value>Supply input</value></data>
+  <data name="IoKindGroundIn" xml:space="preserve"><value>Ground</value></data>
+  <data name="IoKindCan" xml:space="preserve"><value>CAN</value></data>
+  <data name="IoKindCanFd" xml:space="preserve"><value>CAN FD</value></data>
+  <data name="IoKindLin" xml:space="preserve"><value>LIN</value></data>
+  <data name="IoKindEthernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="IoKindOther" xml:space="preserve"><value>Other</value></data>
+  <data name="JoinSelectSymbol" xml:space="preserve"><value>JOIN: select one symbol first.</value></data>
+  <data name="JoinNoDevice" xml:space="preserve"><value>JOIN: there is no device {0}.</value></data>
+  <data name="PinsBound" xml:space="preserve"><value>PINS: a bound symbol shows the pins it is bound to; change its channels in Properties.</value></data>
+  <data name="OpenPageFirst" xml:space="preserve"><value>{0}: open a page first.</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Duplicate device</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Select on page</value></data>

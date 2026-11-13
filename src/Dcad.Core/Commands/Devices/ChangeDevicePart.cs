@@ -286,35 +286,23 @@ public sealed record ChangeDevicePart(
                 return CommandResult.Failure("CHANGE_PART_SPLIT_HARNESS", $"A pin of role '{role}' is assigned in a harness; remove it there first.", subject);
             }
 
-            PinRef Moved(PinRef pin) => pin.Device == deviceId && pins.Contains(pin.Local) ? pin with { Device = target.Id } : pin;
-            var moved = target with
+            // The role's pins keep their names on the new device (same part): an identity map.
+            var identity = pins.ToDictionary(p => p, p => p);
+            if (DocumentEdits.SplitsBusMember(document, deviceId, target.Id, identity))
             {
-                PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => pins.Contains(n.Key))),
-                IoAssignments = ValueDictionary.Create(device.IoAssignments.Where(a => pins.Contains(a.Key))),
-            };
-            device = device with
-            {
-                PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => !pins.Contains(n.Key))),
-                IoAssignments = ValueDictionary.Create(device.IoAssignments.Where(a => !pins.Contains(a.Key))),
-            };
+                return CommandResult.Failure("CHANGE_PART_BUS_MEMBER_SPLIT", $"A bus member of role '{role}' would be torn between two devices.", subject);
+            }
+
+            document = document with { Devices = document.Devices.Add(target.Id, DocumentEdits.SyncHarnessConnectors(target, oldPart)) };
+            document = DocumentEdits.MovePins(document, deviceId, target.Id, identity);
             document = document with
             {
-                Devices = document.Devices.SetItem(deviceId, device).Add(moved.Id, moved),
-                Wires = document.Wires.UpdateAll(w => w with { A = Moved(w.A), B = Moved(w.B) }),
-                Networks = document.Networks.UpdateAll(n => n with
-                {
-                    Members = ValueList.From(n.Members.Select(m => m.Device == deviceId && pins.Contains(m.High) ? m with { Device = target.Id } : m)),
-                }),
-                Cables = document.Cables.UpdateAll(c => c with
-                {
-                    ShieldA = c.ShieldA is { } a ? Moved(a) : null,
-                    ShieldB = c.ShieldB is { } b ? Moved(b) : null,
-                }),
                 Sheets = document.Sheets.UpdateAll(sheet => sheet with
                 {
                     Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == deviceId && s.SymbolId == role ? s with { DeviceId = target.Id } : s),
                 }),
             };
+            device = document.Devices[deviceId];
         }
 
         if (RemoveRoles.Count > 0)

@@ -42,56 +42,37 @@ internal static class SymbolMove
         }
 
         var shown = SymbolResolver.ShownPins(document, catalog, oldPart, old, symbol).ToHashSet();
-        var wired = document.Wires.Values.SelectMany(w => new[] { w.A, w.B }).Where(p => p.Device == old.Id && shown.Contains(p.Local)).Select(p => p.Local).ToHashSet();
-        foreach (var pin in wired.Where(p => !pinMap.ContainsKey(p)))
+        var wired = document.Wires.Values.SelectMany(w => new[] { w.A, w.B }).Where(p => p.Device == old.Id && shown.Contains(p.Local)).Select(p => p.Local);
+        if (wired.FirstOrDefault(p => !pinMap.ContainsKey(p)) is { Port: not null } unmapped)
         {
-            return CommandResult.Failure($"{codePrefix}_PIN_MISSING", $"{target.Tag} has no pin for {pin}.", subject);
+            return CommandResult.Failure($"{codePrefix}_PIN_MISSING", $"{target.Tag} has no pin for {unmapped}.", subject);
         }
 
-        foreach (var pin in pinMap.Values.Where(p => !PartPins.Contains(targetPart, p, target.DynamicPinCount)))
+        if (pinMap.Values.FirstOrDefault(p => !PartPins.Contains(targetPart, p, target.DynamicPinCount)) is { Port: not null } unknown)
         {
-            return CommandResult.Failure($"{codePrefix}_PIN_MISSING", $"{target.Tag} has no pin '{pin}'.", subject);
+            return CommandResult.Failure($"{codePrefix}_PIN_MISSING", $"{target.Tag} has no pin '{unknown}'.", subject);
         }
 
-        bool Takes(LocalPinRef pin) => shown.Contains(pin) && pinMap.ContainsKey(pin) && (old.Id != targetId || pinMap[pin] != pin);
-        if (old.HarnessConnectors.Values.Any(c => c.Cavities.Keys.Any(cavity => Takes(new LocalPinRef(c.PortId, cavity)))))
+        // What moves: the pins the symbol shows that the map sends somewhere else.
+        var moves = pinMap.Where(e => shown.Contains(e.Key) && (old.Id != targetId || e.Key != e.Value)).ToDictionary(e => e.Key, e => e.Value);
+        if (old.HarnessConnectors.Values.Any(c => c.Cavities.Keys.Any(cavity => moves.ContainsKey(new LocalPinRef(c.PortId, cavity)))))
         {
             return CommandResult.Failure($"{codePrefix}_HARNESS_DATA", $"A pin of {old.Tag} is assigned in a harness; remove it there first.", subject);
         }
 
-        PinRef Follow(PinRef pin) => pin.Device == old.Id && Takes(pin.Local) ? new PinRef(targetId, pinMap[pin.Local].Port, pinMap[pin.Local].Pin) : pin;
+        if (DocumentEdits.SplitsBusMember(document, old.Id, targetId, moves))
+        {
+            return CommandResult.Failure($"{codePrefix}_BUS_MEMBER_SPLIT", $"A bus member of {old.Tag} would be torn between two devices.", subject);
+        }
+
         GraphicAnchor FollowAnchor(GraphicAnchor anchor) =>
             anchor is PinGraphicAnchor at && at.Symbol == symbol.Id && pinMap.TryGetValue(at.Pin, out var to) ? at with { Pin = to } : anchor;
 
-        // Notes and I/O assignments go with their pins; on one device they are re-keyed in place.
-        var notes = old.PinNotes.Where(n => Takes(n.Key)).Select(n => new KeyValuePair<LocalPinRef, string>(pinMap[n.Key], n.Value)).ToList();
-        var io = old.IoAssignments.Where(a => Takes(a.Key)).Select(a => new KeyValuePair<LocalPinRef, IoAssignment>(pinMap[a.Key], a.Value with { Pin = pinMap[a.Key] })).ToList();
-        var left = old with
+        var result = DocumentEdits.MovePins(document, old.Id, targetId, moves);
+        var sheet = result.Sheets[sheetId];
+        result = result with
         {
-            PinNotes = ValueDictionary.Create(old.PinNotes.Where(n => !Takes(n.Key))),
-            IoAssignments = ValueDictionary.Create(old.IoAssignments.Where(a => !Takes(a.Key))),
-        };
-        var receiver = old.Id == targetId ? left : target;
-        receiver = receiver with { PinNotes = receiver.PinNotes.SetItems(notes), IoAssignments = receiver.IoAssignments.SetItems(io) };
-        var devices = old.Id == targetId ? document.Devices.SetItem(old.Id, receiver) : document.Devices.SetItem(old.Id, left).SetItem(targetId, receiver);
-
-        var sheet = document.Sheets[sheetId];
-        var result = document with
-        {
-            Devices = devices,
-            Wires = document.Wires.UpdateAll(w => w with { A = Follow(w.A), B = Follow(w.B) }),
-            Networks = document.Networks.UpdateAll(n => n with
-            {
-                Members = ValueList.From(n.Members.Select(m => m.Device == old.Id && Takes(m.High)
-                    ? new BusMember(targetId, pinMap[m.High], m.Low is { } low && Takes(low) ? pinMap[low] : null)
-                    : m)),
-            }),
-            Cables = document.Cables.UpdateAll(c => c with
-            {
-                ShieldA = c.ShieldA is { } a ? Follow(a) : null,
-                ShieldB = c.ShieldB is { } b ? Follow(b) : null,
-            }),
-            Sheets = document.Sheets.SetItem(sheetId, sheet with
+            Sheets = result.Sheets.SetItem(sheetId, sheet with
             {
                 Symbols = sheet.Symbols.SetItem(symbol.Id, moved),
                 WireGraphics = sheet.WireGraphics.UpdateAll(g => g with { Start = FollowAnchor(g.Start), End = FollowAnchor(g.End) }),

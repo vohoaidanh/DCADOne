@@ -205,7 +205,12 @@ contact         30-87a-87   (3.4B)     →    contact-1    30-87a-87
 **Pin map.** For each matched role, pins are paired **through the symbol pins** of the two maps (old `14` → symbol pin
 `14` → new part pin of symbol pin `14`); pins not on any role are then paired by id, then left to the user. The rows
 from roles are read-only in the pin table (change the role row instead). For pins on no role (ECUs, connectors), pairs
-are made by I/O channel: same kind and same channel name, then same kind in order; then by pin id.
+are made by I/O channel: same kind and same channel name; then the same pin; then the same pin id on another port; then
+same kind in order; then the same pin name (as built 2026-11-14: an exact pin match beats "same kind in order", so a
+like-for-like replacement keeps every wire where it was). Two roles of one function drawn by different symbols pair by
+contact function (common / NO / NC), else by pin id, and only when nothing else is known by drawing order.
+A split role whose pins are assigned in a harness, or whose bus member would end on two devices, refuses the change
+(the same rule as a join): the user frees it first.
 **What follows.** Symbols get the new role id; wires, pin notes, I/O assignments and cavity assignments follow the pin
 map (existing `ChangeDevicePart` behaviour); split rows run `AddDevice` + `JoinSymbolToDevice` (CORE-F8) in the same
 `Transaction`, one undo step "Change part of K1".

@@ -741,7 +741,7 @@ public static class PageCommands
 
                 if (page.SelectedSymbols is not [var only])
                 {
-                    host.Report("JOIN: select one symbol first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.JoinSelectSymbol, MessageSeverity.Warning);
                     return null;
                 }
 
@@ -758,7 +758,7 @@ public static class PageCommands
 
                 if (host.Store?.Current.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag, tag, StringComparison.OrdinalIgnoreCase)) is not { } target)
                 {
-                    host.Report($"JOIN: no device '{tag}'.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.JoinNoDevice.Replace("{0}", tag, StringComparison.Ordinal), MessageSeverity.Warning);
                     return null;
                 }
 
@@ -782,6 +782,12 @@ public static class PageCommands
                 if (page.SelectedSymbols is not [var only] || page.Sheet?.Symbols.GetValueOrDefault(only) is not { } instance)
                 {
                     host.Report("PINS: select one symbol first.", MessageSeverity.Warning);
+                    return null;
+                }
+
+                if (instance.Library is not null)
+                {
+                    host.Report(SchematicStrings.PinsBound, MessageSeverity.Warning);
                     return null;
                 }
 

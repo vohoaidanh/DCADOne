@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core.Library;
+using Dcad.Core.Collections;
 using Dcad.Core.Model;
 
 namespace Dcad.Core.Commands;
@@ -28,6 +29,79 @@ internal static class DocumentEdits
             }),
             Cables = document.Cables.UpdateAll(c => c with { Cores = c.Cores.RemoveWhere(core => wires.Contains(core.Value)) }),
         };
+    }
+
+    /// <summary>
+    /// Moves what is on some pins of device <paramref name="from"/> to device <paramref name="to"/> (pin p becomes
+    /// <c>map[p]</c>): wire ends, bus members, cable shields - and, between two devices, pin notes and I/O assignments.
+    /// On one device (a rebind of a drawing) notes and I/O assignments stay: they describe the hardware channel, not the
+    /// drawing. A receiver's own note or I/O assignment is never overwritten: notes are joined, its assignment is kept.
+    /// Shared by joining, binding and splitting so they cannot drift apart; callers refuse <see cref="SplitsBusMember"/> first.
+    /// </summary>
+    public static ProjectDocument MovePins(ProjectDocument document, DeviceId from, DeviceId to, IReadOnlyDictionary<LocalPinRef, LocalPinRef> map)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(map);
+        if (map.Count == 0)
+        {
+            return document;
+        }
+
+        PinRef Follow(PinRef pin) => pin.Device == from && map.TryGetValue(pin.Local, out var t) ? new PinRef(to, t.Port, t.Pin) : pin;
+        var devices = document.Devices;
+        if (from != to)
+        {
+            var source = document.Devices[from];
+            var receiver = document.Devices[to];
+            var notes = receiver.PinNotes;
+            foreach (var (pin, note) in source.PinNotes.Where(n => map.ContainsKey(n.Key)))
+            {
+                notes = notes.SetItem(map[pin], notes.TryGetValue(map[pin], out var own) && own.Length > 0 ? $"{own}; {note}" : note);
+            }
+
+            var io = receiver.IoAssignments;
+            foreach (var (pin, assignment) in source.IoAssignments.Where(a => map.ContainsKey(a.Key) && !receiver.IoAssignments.ContainsKey(map[a.Key])))
+            {
+                io = io.SetItem(map[pin], assignment with { Pin = map[pin] });
+            }
+
+            devices = devices
+                .SetItem(from, source with
+                {
+                    PinNotes = ValueDictionary.Create(source.PinNotes.Where(n => !map.ContainsKey(n.Key))),
+                    IoAssignments = ValueDictionary.Create(source.IoAssignments.Where(a => !map.ContainsKey(a.Key))),
+                })
+                .SetItem(to, receiver with { PinNotes = notes, IoAssignments = io });
+        }
+
+        return document with
+        {
+            Devices = devices,
+            Wires = document.Wires.UpdateAll(w => w with { A = Follow(w.A), B = Follow(w.B) }),
+            Networks = document.Networks.UpdateAll(n => n with
+            {
+                Members = ValueList.From(n.Members.Select(m => m.Device == from && map.TryGetValue(m.High, out var high)
+                    ? new BusMember(to, high, m.Low is { } low ? map.GetValueOrDefault(low, low) : null)
+                    : m)),
+            }),
+            Cables = document.Cables.UpdateAll(c => c with
+            {
+                ShieldA = c.ShieldA is { } a ? Follow(a) : null,
+                ShieldB = c.ShieldB is { } b ? Follow(b) : null,
+            }),
+        };
+    }
+
+    /// <summary>
+    /// True when moving <paramref name="map"/>'s pins to another device would tear a bus member apart: one of its pins
+    /// moves and the other stays (a member names one device).
+    /// </summary>
+    public static bool SplitsBusMember(ProjectDocument document, DeviceId from, DeviceId to, IReadOnlyDictionary<LocalPinRef, LocalPinRef> map)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(map);
+        return from != to && document.Networks.Values.SelectMany(n => n.Members)
+            .Any(m => m.Device == from && m.Low is { } low && map.ContainsKey(m.High) != map.ContainsKey(low));
     }
 
     /// <summary>Removes symbols and every wire drawing anchored to them.</summary>
