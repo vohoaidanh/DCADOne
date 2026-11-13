@@ -27,8 +27,9 @@ drawn in pieces on many pages and later in other views (Harness U4, Layout plugi
    Canvas, the Engine and the validator see; it is no longer stored in parts.
 2. **No category defaults.** `DrawingSettings.DefaultSymbols`, `StandardDefaultSymbols`, `DefaultSymbol`, its DTO,
    schema entry and `SETTINGS_DEFAULT_SYMBOL_DUPLICATE` are removed. The three bundled parts get `symbolMaps`; a part
-   with no map is drawn by the generator. Project files keep format version 1 (CR-04); a `defaultSymbols` key in a
-   file is read as unknown data and dropped (no release has written one outside tests and samples).
+   with no map is drawn by the generator. Project files keep format version 1 (CR-04); the reader disallows unknown
+   keys, so a part with `symbols` or a project with `defaultSymbols` no longer reads (no tracked file has them,
+   checked 2026-11-13).
 3. **Default part of a symbol.** `defaultFor` moves from `PartTemplate` to `Part` (`Part.DefaultFor: ValueList<SymbolRef>`).
    The default part of symbol S is the first part, in catalog priority (project, library sources in order, bundled),
    whose `defaultFor` names S and whose `symbolMaps` draw S. A real part may be a default (a company's standard relay);
@@ -40,6 +41,13 @@ drawn in pieces on many pages and later in other views (Harness U4, Layout plugi
 5. **The pin is the meeting point.** A symbol role maps symbol pins to part pins; a harness cavity is a part pin; a
    wire ends on a part pin. A part change matches roles by kind and order and pins **through the symbol pins** of the
    two parts' maps (MD-10), and moves cavity assignments with their pins, so all views follow one mapping.
+6. **Optional symbol pins.** A library symbol pin may be `optional`; a map must name every other pin. An optional pin
+   a part does not map is not drawn, with the primitives bound to it (`Primitive.Pin`: its stub, its label). Pins never
+   move when others are hidden, so wires drawn to them keep their place across part changes. Symbol pin ids name
+   functions (DIN 72552 where it has one); part pins keep the maker's names.
+7. **When a new symbol.** Only for a different picture or pin layout, never for a different pin count. Two symbols
+   for one kind of device (an alternator with all pins, one with two) use the same pin ids, so parts and part changes
+   match through them.
 
 ## Consequences
 + One place gives a part its schematic drawing; the part editor (S4), the symbol editor (S5) and the update from

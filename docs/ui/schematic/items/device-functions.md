@@ -204,7 +204,8 @@ contact         30-87a-87   (3.4B)     →    contact-1    30-87a-87
   and its wires, so nothing is lost.
 **Pin map.** For each matched role, pins are paired **through the symbol pins** of the two maps (old `14` → symbol pin
 `14` → new part pin of symbol pin `14`); pins not on any role are then paired by id, then left to the user. The rows
-from roles are read-only in the pin table (change the role row instead).
+from roles are read-only in the pin table (change the role row instead). For pins on no role (ECUs, connectors), pairs
+are made by I/O channel: same kind and same channel name, then same kind in order; then by pin id.
 **What follows.** Symbols get the new role id; wires, pin notes, I/O assignments and cavity assignments follow the pin
 map (existing `ChangeDevicePart` behaviour); split rows run `AddDevice` + `JoinSymbolToDevice` (CORE-F8) in the same
 `Transaction`, one undo step "Change part of K1".
@@ -223,14 +224,38 @@ onto a part with only NO → warning row; 3 contacts onto a 2CO → third split 
 `PartTemplatesTests`: a user library part with `defaultFor: relay-coil` before the bundled template wins; a real part
 default is not generic; `SymbolsTabTests`: the second line.
 
+### MD-12 Optional symbol pins (D-56)
+**Behaviour.** A library symbol pin may be `optional`. A part's map must name every pin that is not optional; an
+optional pin it does not name is **not drawn**: no anchor, no stub, no pin text. A graphic primitive belongs to a pin
+when it carries `pin` (its stub, a pin label); such a primitive is drawn only when that pin is. Pins never move when
+others are hidden (D-57): pin positions are part of the drawing, and wires drawn to them must not shift when the part
+changes.
+**Symbol pin ids are functions**, DIN 72552 where it has a name (`B+`, `B-`, `D+`, `DF`, `W`, `30`, `31`, `50`, `45`),
+else a short function name (`IG`, `S`, `LIN`); part pins keep the maker's names (`B`, `L`, `FR`), and the drawing shows
+the part's pin names (as today).
+**Validator.** `SYMBOL_ALL_PINS_OPTIONAL` (a symbol needs one pin that is not optional), `SYMBOL_PRIMITIVE_PIN_UNKNOWN`;
+`PART_SYMBOL_PIN_MISSING` counts non-optional pins only.
+**Tests.** see the work plan, slice c.
+
+### MD-13 Pin layout of shared symbols, the alternator (D-58)
+- A new symbol is made for a different **picture or pin layout**, never for a different pin count or pin names.
+- Layout rule for bundled symbols (16-drawing-standard §1): supply on top, ground at the bottom, control and signal pins
+  spread on both sides; an optional pin is never the only pin on a side.
+- `dcad.iec/alternator` (redrawn): circle with `G` and `~`; `B+` top (required); `B-` bottom; `IG`, `S`, `LIN` left;
+  `D+`, `W`, `DF` right (all optional). A Bosch-style part maps B+, D+, W; a Denso-style part maps `B`→B+, `IG`→IG,
+  `L`→D+, `S`→S; a LIN part maps B+, LIN. When a layout still looks wrong, a second symbol with the **same pin ids**
+  and another layout is added (e.g. `alternator-2pin`), so part changes still match through symbol pins.
+- `dcad.iec/starter-motor`: `30`, `50`, `31` required, `45` optional.
+- ECUs and connectors keep the generated box (no map) or a symbol of their own (`palette: false`), one per piece when
+  the ECU is drawn in pieces.
+
 ---
 
 ## C. Slices (PLAN S2c)
 
-**a** ADR 0020 cleanup: `Part.Symbols` and category defaults removed, `Part.DefaultFor`, bundled parts get maps (CORE-F9,
-MD-11 core) · **b** MD-01, MD-06 (Engine + DRC, test-first) · **c** MD-07 role names, bundled relays, the Assign-part
-piece filter · **d** MD-10 change part by function · **e** MD-04, MD-05 contact image v2 · **f** MD-02 device tree ·
-**g** CORE-F8 `JoinSymbolToDevice` and MD-03 entries · **h** MD-08, MD-11 UI, `PD` messages, acceptance run.
+The build order, file by file, is [s2c-work-plan.md](../../s2c-work-plan.md): **a** one symbol path · **b** default part
+of a symbol · **c** optional pins (MD-12, MD-13) · **d** MD-01, MD-06 · **e** MD-07 · **f** MD-10 · **g** MD-04, MD-05 ·
+**h** MD-02 · **i** MD-03 · **j** MD-08, MD-11, acceptance.
 
 ## D. Acceptance (S2c)
 
@@ -246,4 +271,8 @@ piece filter · **d** MD-10 change part by function · **e** MD-04, MD-05 contac
 | K1 = micro relay, coil and contact placed, wire 1009 on 87 | *Assign part…* → `generic/relay-2co` | role rows `coil → coil`, `contact → contact-1`, `contact-2 spare`; OK: the contact keeps its drawing, 1009 still on 87, the contact image shows `—` for contact-2 |
 | K1 with 3 contacts, *Compatible only* off | choose `generic/relay-2co` | the third contact row says *split*; OK: a new device (next free K tag) holds it with its wires; one undo restores K1 |
 | a user library part names `relay-coil` in `defaultFor` | take *Relay coil* from the Symbols tab | the row and the Tool tab show that part; the click places it |
+| parts mapping B+/D+/W, B/IG/L/S and B+/LIN to `dcad.iec/alternator` | place one of each | three alternators, the same circle, B+ on top in all three, only their mapped pins drawn, pin names as the maker's |
+| alternator G1 (B+/D+/W), wire on D+ | *Assign part…* → the Denso-style part | wire ends on `L`; W had no wire and goes; one undo |
+| `generic/bcm-48` A1 | draw X1:1–3 on page 1 and X2:1–2 on page 4 | the tree shows `43 pins free`; each frame shows the other's location; DATA006 when X1:1 is drawn again |
+| A1 = bcm-48 with wires on LS1 and AI1 | *Assign part…* → a 50-pin ECU with channels LS1 and AI1 on other pins | the pin rows pair by channel; wires end on the new pins |
 | UI language vi | the steps above | tree, questions, DRC text in Vietnamese |

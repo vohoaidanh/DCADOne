@@ -81,6 +81,9 @@ on them.
 | D-53 | Part-driven drawing (ADR 0020): a role is drawn only by `Part.SymbolMaps` + a library symbol, else by the generator; `Part.Symbols` and category default symbols are removed. | S2c | ADR 0020 |
 | D-54 | The default part of a symbol is the first part in catalog priority whose `Part.DefaultFor` names it; a real part may be a default. | S2c | MD-11 |
 | D-55 | A part change matches placed pieces by kind and order and pins through symbol pins; a piece the new part lacks is split to a new device by default, never turned into a generated box. | S2c | MD-10 |
+| D-56 | A library symbol pin may be optional; a map names every other pin; an unmapped optional pin and the graphics bound to it are not drawn. Symbol pin ids are functions (DIN 72552 where one exists), part pins the maker's names. | S2c | MD-12 |
+| D-57 | Pins of a symbol never move: hiding optional pins does not rearrange the others. | S2c | MD-12 |
+| D-58 | A new symbol is made only for a different picture or pin layout, never for a different pin count; symbols for one kind of device share pin ids. | S2c | MD-13 |
 | D-52 | The contact image lists every contact of the part, spare ones as `—` (project setting, default on); a piece drawn twice is a DRC warning (DATA006), not an error. | S2c | MD-04, MD-06 |
 
 ## 2. Open questions (answer at gate U0.1)
@@ -301,13 +304,16 @@ Change:            1. A new step **S2c** between S2b and S3 (D-48 becomes S2b �
                       (a piece drawn twice), bundled relays with 2 and 4 contacts and a role naming rule.
                    2. SY-16 (contact image) is replaced by MD-04; the Design tab filter *Unplaced* becomes *Not fully
                       placed*; a typed tag equal to another device's tag asks to join instead of failing.
-                   3. Decisions D-49…D-55 (§1.5), confirmed at the S2c gate-in.
+                   3. Decisions D-49…D-58 (§1.5), confirmed at the S2c gate-in.
                    4. Added 2026-11-13 ("kế hoạch tổ chức lại phần part, symbol.. loại bỏ các phần dư thừa"): ADR 0020
                       part-driven drawing - `Part.Symbols` and the category defaults (`DefaultSymbols`) are removed, a
                       role is drawn by its symbol map or the generator; `defaultFor` moves to `Part` (a real part may be
                       the default of a symbol); a part change matches pieces by function and pins through symbol pins
                       (MD-10); the default part shows in the Symbols tab (MD-11); MD-09 (a generic device growing by
                       itself) is withdrawn. CORE-F9; CORE-F2 amended. S2c begins with this cleanup (slice a).
+                   5. Added 2026-11-13: optional symbol pins and pin-bound graphics (MD-12), the pin layout rule and
+                      the redrawn alternator / starter symbols (MD-13), ECU part changes by I/O channel (MD-10). The
+                      build order is [s2c-work-plan.md](s2c-work-plan.md), slices a…j.
 Reason:            A relay, a multi-pole switch, a fuse box, a connector or an ECU is drawn over many pages. The owner
                    asked for this to be solid for every part and device before library work starts. Today the user
                    cannot see free contacts, cannot join a symbol drawn first, and gets no warning for a piece drawn
