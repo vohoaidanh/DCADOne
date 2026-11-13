@@ -10,7 +10,7 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 
 ## 0. Revised order (CR-01, CR-07, CR-08)
 
-**U2 (shell, M5 parity) → U3.1 … U3.11 → S1, S2, S2b, S3 … S9 (Schematic solidification: library tools, productivity, outputs; M6 / M9 schematic scope) → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
+**U2 (shell, M5 parity) → U3.1 … U3.11 → S1, S2, S2b, S2c, S3 … S9 (Schematic solidification: library tools, productivity, outputs; M6 / M9 schematic scope) → U4.1 … U4.11 → U5.** U1 no longer runs as a block: each CORE / CMD
 item below is built test-first **inside** the step that needs it, as the first part of that step (model →
 command → validator → IO → UI). U0 decisions are confirmed at the gate of the step that needs them.
 No version has been released, so the format stays `formatVersion: 1` and changes in place, with no migrator
@@ -34,6 +34,7 @@ No version has been released, so the format stays `formatVersion: 1` and changes
 | S1 | 12 new IEC symbols (built) | CR-07 |
 | S2 | Symbols tab, generic parts built in code (built; reworked by S2b) | CR-07 |
 | S2b | CORE-F1 (symbol names, category, keywords), F2 (template and derived parts, `PartTemplates`), F3 (tag prefix) | D-43, D-44; ADR 0019 |
+| S2c | CORE-F8 (`JoinSymbolToDevice`) | D-49…D-52; CR-09 |
 | S3 | CORE-F5 (`ILibraryService`, library sources in the app settings) | D-40, D-41, D-42 |
 | S4 | CORE-F4 (`UpdateLocalPart`, `RemoveLocalPart`), F6 (`IEditHistory`, `ISaveableDocument`), B7 (attribute definitions) | D-45 |
 | S5 | CORE-F4 (`AddLocalSymbol`, `UpdateLocalSymbol`, `RemoveLocalSymbol`) | — |
@@ -191,6 +192,7 @@ symbols, bring and make their own parts and symbols, keep libraries in order, pr
 | S1 | IEC symbol set 33 → 45 | — | [16 §1](../16-drawing-standard.md) | Built 2026-11-08 |
 | S2 | Symbols tab, generic parts built in code | none written | CR-07 | Built 2026-11-08; reworked by S2b |
 | S2b | Symbol-first made solid: symbol metadata, template and derived parts, value, kits, assign part | SF-01…SF-10; SC-NAV-05, SC-TOOL-04, SC-CTX-11, SR-INS-17, SR-CHECK-11 | [symbol-first.md](schematic/items/symbol-first.md) | Ready (CR-08 approved 2026-11-10) |
+| S2c | Devices drawn in pieces: functions of a device, device tree, join a symbol to a device, contact image v2, DATA006, relays with several contacts | MD-01…MD-08 | [device-functions.md](schematic/items/device-functions.md) | Proposed (CR-09, 2026-11-13) |
 | S3 | Library sources, library service, Library Manager, Parts tab v2 | LB-01…LB-12; ST-10; SR-LIB-01, 05, 06; SC-DOC-05; SC-CTX-10, 12 | [library.md §A–C](schematic/items/library.md) | Ready |
 | S4 | Part editor and connector wizard | PE-01…PE-10; SR-LIB-02, 04, 07; SC-DOC-06 | [part-editor.md](schematic/items/part-editor.md) | Ready |
 | S5 | Symbol editor | SD-01…SD-11; SR-LIB-03; SC-DOC-07 | [symbol-editor.md](schematic/items/symbol-editor.md) | Ready |
@@ -205,6 +207,7 @@ at the end of the step), reviewed (`/code-review`), committed (`feat(<area>): �
 | Step | Slices |
 |---|---|
 | S2b | **a** CORE-F1, bundled symbol metadata, the tab reads it (SF-01, SF-02) · **b** CORE-F2, F3, `PartTemplates`, bundled templates (SF-05, SF-08, SF-09) · **c** placing through templates, value in the Tool tab, kits, `GenericPartFactory` removed (SF-03, SF-04, SF-06, SF-10) · **d** Properties *Value*, second line *Value*, Assign part, the generic mark, `GENERICPARTS` (SF-04, SF-07) |
+| S2c | **a** `DeviceFunctions`, DATA006 (MD-01, MD-06) · **b** role names, bundled relays 2CO / 4CO / 2NO and a 2-pole switch, the *Compatible* piece count (MD-07) · **c** contact image v2, main piece (MD-04, MD-05) · **d** device tree in the Design tab (MD-02) · **e** CORE-F8 `JoinSymbolToDevice`, its entries: typed tag, context menu, `JOIN` (MD-03) · **f** `PD` and the other lists read MD-01, acceptance run (MD-08) |
 | S3 | **a** `AppSettings.LibrarySources`, `LibraryService`, the live catalog, `IUiHost.Library` (LB-01, LB-02) · **b** project `Dcad.Modules.Library` (+ architecture rule, + test project), Settings ▸ Libraries (LB-03) · **c** Library Manager: list, filters, search, details, problems, benchmark (LB-04…LB-06, LB-08) · **d** actions and the copy dialog (LB-07, LB-09) · **e** Parts tab v2, part pickers, the Library ribbon tab (LB-10…LB-12) |
 | S4 | **a** `UpdateLocalPart`, `RemoveLocalPart`, `IEditHistory` / `ISaveableDocument` routing in the shell (PE-02) · **b** New part dialog, editor frame, General, Checks (PE-01, PE-03, PE-04, PE-08) · **c** Pins and Links (PE-05, PE-06) · **d** Symbols tab of the editor (PE-07; *New symbol…* is enabled in S5) · **e** attribute definitions, D-45 (PE-09) · **f** connector wizard (PE-10) |
 | S5 | **a** editor document, canvas, select and edit (SD-01, SD-02, SD-05) · **b** drawing tools (SD-03) · **c** pins and anchors (SD-04, SD-06) · **d** symbol section, checks, save with map rewrite, local symbol commands (SD-07…SD-09) · **e** SVG import (SD-10) |

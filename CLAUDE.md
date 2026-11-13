@@ -13,7 +13,7 @@ for automotive electrical schematics and wiring harness design.
    build order for UI work (steps U0…U5 with gates; frozen steps change only through a CR in `docs/ui/decisions.md`).
 6. **Current work (2026-11-10): Schematic solidification, steps S2b … S9** - `docs/ui/PLAN.md` section S (steps, items,
    slices), CR-08 in `docs/ui/decisions.md`, ADR 0019, `docs/ui/core-changes.md` section F, and the item files
-   `docs/ui/schematic/items/{symbol-first,library,part-editor,symbol-editor,productivity,outputs}.md`. Next slice: S3 a (S2b built 2026-11-10, waits for the owner's gate).
+   `docs/ui/schematic/items/{symbol-first,library,part-editor,symbol-editor,productivity,outputs}.md`. Next: S2c (devices drawn in pieces, CR-09 Proposed 2026-11-13, `items/device-functions.md`) once the owner approves CR-09, then S3 a (S2b built 2026-11-10, waits for the owner's gate).
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

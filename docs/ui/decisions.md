@@ -71,6 +71,15 @@ on them.
 | D-47 | One-key shortcuts are matched on the physical key, so a Vietnamese input method cannot change them. | S7 | DP-G3 |
 | D-48 | Order S2b → S3 → S4 → S5 → S6 → S7 → S8 → S9. S8 (outputs) depends on none of S2b…S7 and may be pulled forward by the owner at any gate. | — | PLAN §3 |
 
+### 1.5 Devices drawn in pieces (Proposed with CR-09 on 2026-11-13; confirmed at the S2c gate-in)
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-49 | A part's roles are named by kind (`coil`, `contact`, `pole`, `fuse`); several of one kind are numbered from 1 (`contact-1` … `contact-4`). | S2c | MD-07 |
+| D-50 | Every symbol always belongs to a device; there is no symbol without a device. A symbol drawn first gets a provisional device (symbol-first, SF-06) and is moved to the real one by `JoinSymbolToDevice`. | S2c | MD-03, device-functions.md §A |
+| D-51 | The main piece of a device is its first role in part order; the other pieces point back to it, a coil main piece shows the contact image. | S2c | MD-05 |
+| D-52 | The contact image lists every contact of the part, spare ones as `—` (project setting, default on); a piece drawn twice is a DRC warning (DATA006), not an error. | S2c | MD-04, MD-06 |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -278,3 +287,28 @@ Rework estimate:   S2b reworks S2's part generation (about a third of commit 7dd
 Decision (owner):  Approved 2026-11-10 ("Hãy làm theo hướng bạn cho là tốt nhất, xong mọi thứ nhớ update trong docs để
                    agent có thể làm tiếp"). D-40…D-48 are confirmed; ADR 0019 is Accepted. DP-12 (ground symbol style)
                    stays Draft until the S7 gate-in.
+
+### CR-09  Devices drawn in pieces before S3: functions, device tree, join, contact image v2    Status: Proposed
+Requested by / date: owner, 2026-11-13 ("viết thêm và ta sẽ tập trung vào phần này cho tất cả các part, device trước
+                   khi qua phần tiếp theo"; asked whether to draw coils and contacts loose and define the device later)
+Change:            1. A new step **S2c** between S2b and S3 (D-48 becomes S2b → S2c → S3 …): items MD-01…MD-08 in
+                      [items/device-functions.md](schematic/items/device-functions.md) - the pieces of a device and which
+                      are free (Engine `DeviceFunctions`), a device tree in the Design tab, *Join to device* (a symbol
+                      placed first joins an existing device), the contact image v2 with spare contacts, DRC DATA006
+                      (a piece drawn twice), bundled relays with 2 and 4 contacts and a role naming rule.
+                   2. SY-16 (contact image) is replaced by MD-04; the Design tab filter *Unplaced* becomes *Not fully
+                      placed*; a typed tag equal to another device's tag asks to join instead of failing.
+                   3. Decisions D-49…D-52 (§1.5), confirmed at the S2c gate-in.
+Reason:            A relay, a multi-pole switch, a fuse box, a connector or an ECU is drawn over many pages. The owner
+                   asked for this to be solid for every part and device before library work starts. Today the user
+                   cannot see free contacts, cannot join a symbol drawn first, and gets no warning for a piece drawn
+                   twice.
+Affected items:    SY-16, SF-06 (unchanged behaviour, now reads MD-01), SF-07 (*Compatible* also counts pieces),
+                   SC-NAV-02 (Design tab), XR-03, SR-CHECK-05; CORE-F8; PLAN §0, §3 S; acceptance §S.
+Affected code/tests: Engine (new `Devices.DeviceFunctions`, `CrossReferenceBuilder`), Core (new command
+                   `JoinSymbolToDevice`), Canvas (contact image render item), DrcBasic (DATA006), Schematic module
+                   (Design tab, Properties tag, context menu, `JOIN`, `PD`), App (`ChangePartViewModel` filter),
+                   `library/parts/generic/` (4 templates). No format change (CR-04: none needed).
+Rework estimate:   SY-16's table code in `CrossReferenceBuilder` / `SceneBuilder` is rewritten (about 60 lines); the
+                   Design tab's *Unplaced* filter is renamed. Nothing else built changes.
+Decision (owner):

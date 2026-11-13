@@ -30,7 +30,7 @@ docs/ui/
 ├─ acceptance.md        owner run sheet per step
 ├─ assets/              spec.css, spec.js — shared code of the HTML mockups (not app code)
 ├─ shell/               shell.html + shell.md          (SH-*)   workbench common to all workspaces
-├─ schematic/           schematic.html + schematic.md  (SR-*, SC-*) + items/ (PR, PG, TB, CV, SE, SY, WR, TX, XR, DL, ST, VS; SF, LB, PE, SD, DP, RP)
+├─ schematic/           schematic.html + schematic.md  (SR-*, SC-*) + items/ (PR, PG, TB, CV, SE, SY, WR, TX, XR, DL, ST, VS; SF, MD, LB, PE, SD, DP, RP)
 └─ harness/             harness.html + formboard.html + harness.md (HR-*, HC-*, FB-*)
 ```
 
@@ -94,7 +94,7 @@ English for all text in this folder (ADR 0009). Every user-visible label in the 
 | `SR-<TAB>-nn` | Schematic ribbon button / command | [schematic/schematic.md](schematic/schematic.md) |
 | `SC-<AREA>-nn` | Schematic left column, Properties, tool options, context menus, status fields | [schematic/schematic.md](schematic/schematic.md) |
 | `PR PG TB CV SE SY WR TX XR DL ST VS` | Schematic behaviour items | [schematic/items/](schematic/items/) |
-| `SF LB PE SD DP RP` | Schematic solidification (steps S2b…S8): symbol-first, libraries, part editor, symbol editor, productivity, outputs | [schematic/items/](schematic/items/) |
+| `SF MD LB PE SD DP RP` | Schematic solidification (steps S2b…S8): symbol-first, devices drawn in pieces (`device-functions.md`), libraries, part editor, symbol editor, productivity, outputs | [schematic/items/](schematic/items/) |
 | `HR-<TAB>-nn` | Harness ribbon button / command | [harness/harness.md](harness/harness.md) |
 | `HC-<AREA>-nn` | Harness documents, left column, Properties, behaviours | [harness/harness.md](harness/harness.md) |
 | `FB-nn` | Formboard drawing, connector tables, artwork, display profiles | [harness/harness.md](harness/harness.md) |

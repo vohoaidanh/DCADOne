@@ -91,6 +91,7 @@ Each step's Given / When / Then table is in its item file; the owner runs those 
 |---|---|---|---|---|
 | S1 | — | Symbol sheet of the 45 symbols approved | ☐ | Built 2026-11-08 |
 | S2b | SF-01…SF-10 | [symbol-first.md §D](schematic/items/symbol-first.md): fuse with a value, value edit, relay kit, assign part, user symbol, Vietnamese | ☐ | |
+| S2c | MD-01…MD-08 | [device-functions.md §D](schematic/items/device-functions.md): free contacts in the tree, place a free contact, contact image with spares, join a contact drawn first, piece drawn twice, rename, Vietnamese | ☐ | |
 | S3 | LB-01…LB-12 | [library.md §E](schematic/items/library.md) rows S3: My library, new library and file drop, priority and shadowing, search speed, read-only | ☐ | |
 | S4 | PE-01…PE-10 | [part-editor.md §D](schematic/items/part-editor.md): new part from a symbol, place, editor undo, connector wizard, read-only | ☐ | |
 | S5 | SD-01…SD-11 | [symbol-editor.md SD-11](schematic/items/symbol-editor.md): new symbol, place it, pin grid snap, pin rename follows, duplicate a bundled symbol | ☐ | |

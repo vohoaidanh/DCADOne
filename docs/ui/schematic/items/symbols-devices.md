@@ -117,6 +117,7 @@ positions (above/below/left/right) before giving up.
 location: `30-87 → 2.4C` (the coil/contact cross-reference already computed in the Engine).
 **Ref.** E (contact image). **Layer.** Canvas (from the cross-reference set). **Core.** none.
 **Check.** Coil on page 1, contact on page 2: the coil shows the contact location.
+*Replaced by MD-04 (contact image v2, spare contacts) in S2c, CR-09.*
 
 ## D. Placing devices
 
