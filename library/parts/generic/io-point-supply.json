@@ -1,0 +1,59 @@
+{
+  "formatVersion": 1,
+  "id": "generic/io-point-supply",
+  "manufacturer": "Generic",
+  "mpn": "io-point-supply",
+  "description": "Controller sensor supply (provisional: bind it to a controller)",
+  "category": "controller",
+  "tagPrefix": "A",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "V",
+          "io": {
+            "kind": "sensorSupply",
+            "channel": "V"
+          }
+        },
+        {
+          "id": "G",
+          "io": {
+            "kind": "sensorGround",
+            "channel": "G"
+          }
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/io-supply",
+      "pins": [
+        {
+          "symbolPin": "G",
+          "port": "P",
+          "pin": "G"
+        },
+        {
+          "symbolPin": "V",
+          "port": "P",
+          "pin": "V"
+        }
+      ]
+    }
+  ],
+  "defaultFor": [
+    "dcad.iec/io-supply"
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

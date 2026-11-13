@@ -1,0 +1,234 @@
+{
+  "formatVersion": 1,
+  "id": "generic/safety-relay-2ch",
+  "manufacturer": "Generic",
+  "mpn": "safety-relay-2ch",
+  "description": "Safety relay, 2 channels, 2 safety NO, 1 auxiliary NC, 24 V",
+  "category": "relay",
+  "tagPrefix": "K",
+  "attributes": {
+    "coilVoltage": "24 V",
+    "contactRating": "6 A"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "A1"
+        },
+        {
+          "id": "A2"
+        },
+        {
+          "id": "S11"
+        },
+        {
+          "id": "S12"
+        },
+        {
+          "id": "S21"
+        },
+        {
+          "id": "S22"
+        },
+        {
+          "id": "S33"
+        },
+        {
+          "id": "S34"
+        },
+        {
+          "id": "13"
+        },
+        {
+          "id": "14"
+        },
+        {
+          "id": "23"
+        },
+        {
+          "id": "24"
+        },
+        {
+          "id": "41"
+        },
+        {
+          "id": "42"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "A1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "A2"
+      },
+      "kind": "coil"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "13"
+      },
+      "b": {
+        "port": "P",
+        "pin": "14"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "23"
+      },
+      "b": {
+        "port": "P",
+        "pin": "24"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "41"
+      },
+      "b": {
+        "port": "P",
+        "pin": "42"
+      },
+      "kind": "contactNC"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "supply",
+      "symbol": "dcad.iec/safety-supply",
+      "pins": [
+        {
+          "symbolPin": "A1",
+          "port": "P",
+          "pin": "A1"
+        },
+        {
+          "symbolPin": "A2",
+          "port": "P",
+          "pin": "A2"
+        }
+      ]
+    },
+    {
+      "role": "input-1",
+      "symbol": "dcad.iec/safety-input",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "S11"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "S12"
+        }
+      ]
+    },
+    {
+      "role": "input-2",
+      "symbol": "dcad.iec/safety-input",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "S21"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "S22"
+        }
+      ]
+    },
+    {
+      "role": "reset",
+      "symbol": "dcad.iec/safety-input",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "S33"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "S34"
+        }
+      ]
+    },
+    {
+      "role": "safe-1",
+      "symbol": "dcad.iec/contact-no",
+      "pins": [
+        {
+          "symbolPin": "13",
+          "port": "P",
+          "pin": "13"
+        },
+        {
+          "symbolPin": "14",
+          "port": "P",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "role": "safe-2",
+      "symbol": "dcad.iec/contact-no",
+      "pins": [
+        {
+          "symbolPin": "13",
+          "port": "P",
+          "pin": "23"
+        },
+        {
+          "symbolPin": "14",
+          "port": "P",
+          "pin": "24"
+        }
+      ]
+    },
+    {
+      "role": "aux",
+      "symbol": "dcad.iec/contact-nc",
+      "pins": [
+        {
+          "symbolPin": "21",
+          "port": "P",
+          "pin": "41"
+        },
+        {
+          "symbolPin": "22",
+          "port": "P",
+          "pin": "42"
+        }
+      ]
+    }
+  ],
+  "defaultFor": [
+    "dcad.iec/safety-input",
+    "dcad.iec/safety-supply"
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

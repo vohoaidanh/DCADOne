@@ -1,0 +1,98 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-power",
+  "description": "Supply of a controller: battery plus, optional ground",
+  "names": {
+    "en": "Controller supply",
+    "vi": "Nguồn bộ điều khiển"
+  },
+  "category": "controller",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "supply",
+    "nguồn",
+    "KL30"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 5,
+        "y": -7.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": -5.75
+      },
+      "text": "PWR",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "L+"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -10
+      },
+      "to": {
+        "x": 0,
+        "y": -7.5
+      },
+      "pin": "M"
+    }
+  ],
+  "pins": [
+    {
+      "id": "L+",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up",
+      "ioKind": "powerIn"
+    },
+    {
+      "id": "M",
+      "position": {
+        "x": 0,
+        "y": -10
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "groundIn"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 6,
+        "y": 0
+      }
+    }
+  ],
+  "revision": 1
+}

@@ -406,7 +406,10 @@ public static class SceneBuilder
 
         foreach (var anchor in symbolDef.PinAnchors)
         {
-            var number = anchor.Pin.Pin;
+            // MD-14: a bound I/O symbol says which channel it is - "12 HS_03".
+            var number = symbol.Library is not null && PartPins.FindPinDef(part, anchor.Pin)?.Io is { ChannelName.Length: > 0 } io && io.ChannelName != anchor.Pin.Pin
+                ? $"{anchor.Pin.Pin} {io.ChannelName}"
+                : anchor.Pin.Pin;
             Add(SymbolTextKind.PinNumber, PinNumberPosition(anchor, symbol, number), number, DrawingStyle.PinNumberHeightMm);
         }
     }

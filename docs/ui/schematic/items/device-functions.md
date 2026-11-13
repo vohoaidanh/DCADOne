@@ -274,9 +274,10 @@ switches) or in *channel pieces* chosen by the drawer (pins: ECUs, controllers, 
 Each I/O symbol shows, inside, the device tag, the channel name of each bound pin (`IoChannel.ChannelName`, else the
 part pin name) and, outside, the cross-reference to the device's main piece (MD-05). The text anchors are `label.tag`,
 `label.channel.<symbolPin>` (new anchor names, SymbolAnchorNames).
-**Templates for a provisional device** (`library/parts/generic/`, `defaultFor` the symbol): `io-point-out`,
-`io-point-in`, `io-point-ai`, `io-point-can` (one or two pins with the matching `IoChannel`, category `controller`,
-tag prefix `A`), so an I/O symbol placed with no device chosen is a valid device at once (D-50).
+**Templates for a provisional device** (`library/parts/generic/`, `defaultFor` the symbol): one per I/O symbol,
+`io-point-<symbol without io->` (`io-point-out-hs`, `io-point-in-di`, `io-point-block-8-hs`, …): one pin per symbol pin
+with the matching `IoChannel`, category `controller`, tag prefix `A`, so an I/O symbol placed with no device chosen is
+a valid device at once (D-50). Symbol category `controller` (a bare `io` is not a valid category).
 
 **Placing (Tool tab, SC-TOOL-04).** With an I/O symbol in hand:
 - *Device*: `(new) A3` (the provisional template) and every device whose part has **free pins of the symbol's
@@ -316,7 +317,8 @@ same for that pin.
 
 ### MD-15 Safety relay and other function-piece devices
 No special object: a safety relay is a part with roles (ADR 0020). Bundled example template
-`generic/safety-relay-2ch` (category `safetyRelay`, tag prefix `K`):
+`generic/safety-relay-2ch` (category `relay` - a bare `safetyRelay` is not a valid category name, a plugin would use
+`namespace/name`; tag prefix `K`; `defaultFor` safety-supply and safety-input):
 
 | Role | Symbol | Pins | Internal link |
 |---|---|---|---|

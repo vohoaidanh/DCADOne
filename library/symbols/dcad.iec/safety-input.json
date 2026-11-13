@@ -1,0 +1,91 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/safety-input",
+  "description": "Input circuit of a safety relay (S11-S12)",
+  "names": {
+    "en": "Safety relay input",
+    "vi": "Mạch vào rơ-le an toàn"
+  },
+  "category": "relay",
+  "keywords": [
+    "safety",
+    "an toàn",
+    "input",
+    "đầu vào"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -3.75,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 3.75,
+        "y": -12.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": -8.5
+      },
+      "text": "S",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "1"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -15
+      },
+      "to": {
+        "x": 0,
+        "y": -12.5
+      },
+      "pin": "2"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 5,
+        "y": 0
+      }
+    }
+  ],
+  "revision": 1
+}

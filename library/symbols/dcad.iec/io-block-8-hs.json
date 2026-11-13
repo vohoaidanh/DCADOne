@@ -1,0 +1,273 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-block-8-hs",
+  "description": "Block of eight high-side outputs of a controller",
+  "names": {
+    "en": "Output block, 8 high-side",
+    "vi": "Khối 8 đầu ra high-side"
+  },
+  "category": "controller",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "output",
+    "block",
+    "khối"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -2.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 37.5,
+        "y": -12.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 17.5,
+        "y": -8
+      },
+      "text": "8 × HS ▷",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "L+"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 35,
+        "y": 0
+      },
+      "to": {
+        "x": 35,
+        "y": -2.5
+      },
+      "pin": "M"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -15
+      },
+      "to": {
+        "x": 0,
+        "y": -12.5
+      },
+      "pin": "Q0"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": -15
+      },
+      "to": {
+        "x": 5,
+        "y": -12.5
+      },
+      "pin": "Q1"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -15
+      },
+      "to": {
+        "x": 10,
+        "y": -12.5
+      },
+      "pin": "Q2"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": -15
+      },
+      "to": {
+        "x": 15,
+        "y": -12.5
+      },
+      "pin": "Q3"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 20,
+        "y": -15
+      },
+      "to": {
+        "x": 20,
+        "y": -12.5
+      },
+      "pin": "Q4"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -15
+      },
+      "to": {
+        "x": 25,
+        "y": -12.5
+      },
+      "pin": "Q5"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 30,
+        "y": -15
+      },
+      "to": {
+        "x": 30,
+        "y": -12.5
+      },
+      "pin": "Q6"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 35,
+        "y": -15
+      },
+      "to": {
+        "x": 35,
+        "y": -12.5
+      },
+      "pin": "Q7"
+    }
+  ],
+  "pins": [
+    {
+      "id": "L+",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up",
+      "ioKind": "powerIn"
+    },
+    {
+      "id": "M",
+      "position": {
+        "x": 35,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "groundIn"
+    },
+    {
+      "id": "Q0",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "down",
+      "ioKind": "highSideOut"
+    },
+    {
+      "id": "Q1",
+      "position": {
+        "x": 5,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "highSideOut"
+    },
+    {
+      "id": "Q2",
+      "position": {
+        "x": 10,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "highSideOut"
+    },
+    {
+      "id": "Q3",
+      "position": {
+        "x": 15,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "highSideOut"
+    },
+    {
+      "id": "Q4",
+      "position": {
+        "x": 20,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "highSideOut"
+    },
+    {
+      "id": "Q5",
+      "position": {
+        "x": 25,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "highSideOut"
+    },
+    {
+      "id": "Q6",
+      "position": {
+        "x": 30,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "highSideOut"
+    },
+    {
+      "id": "Q7",
+      "position": {
+        "x": 35,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "highSideOut"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -2.5,
+        "y": 1.5
+      }
+    }
+  ],
+  "revision": 1
+}

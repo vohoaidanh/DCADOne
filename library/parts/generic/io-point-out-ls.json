@@ -1,0 +1,47 @@
+{
+  "formatVersion": 1,
+  "id": "generic/io-point-out-ls",
+  "manufacturer": "Generic",
+  "mpn": "io-point-out-ls",
+  "description": "Controller low-side output (provisional: bind it to a controller)",
+  "category": "controller",
+  "tagPrefix": "A",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "Q",
+          "io": {
+            "kind": "lowSideOut",
+            "channel": "Q"
+          }
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/io-out-ls",
+      "pins": [
+        {
+          "symbolPin": "Q",
+          "port": "P",
+          "pin": "Q"
+        }
+      ]
+    }
+  ],
+  "defaultFor": [
+    "dcad.iec/io-out-ls"
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

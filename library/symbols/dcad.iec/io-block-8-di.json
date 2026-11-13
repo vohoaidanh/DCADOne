@@ -1,0 +1,252 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-block-8-di",
+  "description": "Block of eight digital inputs of a controller",
+  "names": {
+    "en": "Input block, 8 digital",
+    "vi": "Khối 8 đầu vào số"
+  },
+  "category": "controller",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "input",
+    "block",
+    "khối"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -2.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 37.5,
+        "y": -12.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 17.5,
+        "y": -8
+      },
+      "text": "◁ 8 × DI",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "I0"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": 0
+      },
+      "to": {
+        "x": 5,
+        "y": -2.5
+      },
+      "pin": "I1"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 0
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      },
+      "pin": "I2"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": -2.5
+      },
+      "pin": "I3"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 20,
+        "y": 0
+      },
+      "to": {
+        "x": 20,
+        "y": -2.5
+      },
+      "pin": "I4"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": 0
+      },
+      "to": {
+        "x": 25,
+        "y": -2.5
+      },
+      "pin": "I5"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 30,
+        "y": 0
+      },
+      "to": {
+        "x": 30,
+        "y": -2.5
+      },
+      "pin": "I6"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 35,
+        "y": 0
+      },
+      "to": {
+        "x": 35,
+        "y": -2.5
+      },
+      "pin": "I7"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 35,
+        "y": -15
+      },
+      "to": {
+        "x": 35,
+        "y": -12.5
+      },
+      "pin": "M"
+    }
+  ],
+  "pins": [
+    {
+      "id": "I0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up",
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "I1",
+      "position": {
+        "x": 5,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "I2",
+      "position": {
+        "x": 10,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "I3",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "I4",
+      "position": {
+        "x": 20,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "I5",
+      "position": {
+        "x": 25,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "I6",
+      "position": {
+        "x": 30,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "I7",
+      "position": {
+        "x": 35,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "digitalIn"
+    },
+    {
+      "id": "M",
+      "position": {
+        "x": 35,
+        "y": -15
+      },
+      "outward": "down",
+      "optional": true,
+      "ioKind": "groundIn"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -2.5,
+        "y": 1.5
+      }
+    }
+  ],
+  "revision": 1
+}

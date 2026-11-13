@@ -239,6 +239,39 @@ public sealed class SymbolTextTests
     }
 
     [Fact]
+    public void ABoundIoSymbol_NamesItsChannel_BesideThePin()
+    {
+        // MD-14: an output point bound to pin 12 of an ECU whose channel is HS_03 reads "12 HS_03".
+        var output = new LibrarySymbol
+        {
+            Id = SymbolRef.Parse("test/io-out"),
+            Pins = [new LibrarySymbolPin("Q", Point2.Origin, Direction.Right, IoKind: IoKind.HighSideOut)],
+        };
+        var ecu = TestParts.Lamp with
+        {
+            Id = PartId.Parse("test/ecu"),
+            Category = PartCategory.Controller,
+            Ports = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "12", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "HS_03" } }] }],
+        };
+        var catalog = new InMemoryPartCatalog([ecu], [output]);
+        var context = new CommandContext(catalog);
+        var document = Empty();
+        foreach (var command in new IDocumentCommand[]
+        {
+            new AddDevice(NewDevice(1, "A1", ecu.Id)),
+            new AddSheet(NewSheet(1, 1)),
+            new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Library = output.Id, Binding = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", "12"))]), Position = new Point2(50, 50) }),
+        })
+        {
+            document = command.Apply(document, context).Document!;
+        }
+
+        var pins = SceneBuilder.Build(document.Sheets[S(1)], document, catalog).Items.OfType<SymbolTextRenderItem>().Where(t => t.Kind == SymbolTextKind.PinNumber);
+
+        Assert.Equal(["12 HS_03"], pins.Select(t => t.Text));
+    }
+
+    [Fact]
     public void DraggingTheTag_StoresTheOffset_AsOneCommand()
     {
         var document = OneLamp();

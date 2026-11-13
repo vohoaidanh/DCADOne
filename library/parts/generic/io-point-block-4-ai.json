@@ -1,0 +1,107 @@
+{
+  "formatVersion": 1,
+  "id": "generic/io-point-block-4-ai",
+  "manufacturer": "Generic",
+  "mpn": "io-point-block-4-ai",
+  "description": "Controller analog input block (provisional: bind it to a controller)",
+  "category": "controller",
+  "tagPrefix": "A",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "I0",
+          "io": {
+            "kind": "analogInVoltage",
+            "channel": "I0"
+          }
+        },
+        {
+          "id": "I1",
+          "io": {
+            "kind": "analogInVoltage",
+            "channel": "I1"
+          }
+        },
+        {
+          "id": "I2",
+          "io": {
+            "kind": "analogInVoltage",
+            "channel": "I2"
+          }
+        },
+        {
+          "id": "I3",
+          "io": {
+            "kind": "analogInVoltage",
+            "channel": "I3"
+          }
+        },
+        {
+          "id": "V",
+          "io": {
+            "kind": "sensorSupply",
+            "channel": "V"
+          }
+        },
+        {
+          "id": "G",
+          "io": {
+            "kind": "sensorGround",
+            "channel": "G"
+          }
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/io-block-4-ai",
+      "pins": [
+        {
+          "symbolPin": "G",
+          "port": "P",
+          "pin": "G"
+        },
+        {
+          "symbolPin": "I0",
+          "port": "P",
+          "pin": "I0"
+        },
+        {
+          "symbolPin": "I1",
+          "port": "P",
+          "pin": "I1"
+        },
+        {
+          "symbolPin": "I2",
+          "port": "P",
+          "pin": "I2"
+        },
+        {
+          "symbolPin": "I3",
+          "port": "P",
+          "pin": "I3"
+        },
+        {
+          "symbolPin": "V",
+          "port": "P",
+          "pin": "V"
+        }
+      ]
+    }
+  ],
+  "defaultFor": [
+    "dcad.iec/io-block-4-ai"
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-in-di",
+  "description": "Digital input of a controller (ADR 0021: bound to a channel)",
+  "names": {
+    "en": "Digital input",
+    "vi": "Đầu vào số"
+  },
+  "category": "controller",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "input",
+    "đầu vào"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 15,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 8.75,
+        "y": -0.75
+      },
+      "text": "◁ DI",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      },
+      "pin": "I"
+    }
+  ],
+  "pins": [
+    {
+      "id": "I",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left",
+      "ioKind": "digitalIn"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1
+}

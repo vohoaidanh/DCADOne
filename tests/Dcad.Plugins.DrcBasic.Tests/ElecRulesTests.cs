@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -232,4 +233,57 @@ public sealed class ElecRulesTests
         // The fuse protects downstream wire 2 (which is thick enough); upstream wire 1 is the supply side and not protected by F1.
         Assert.Empty(issues);
     }
+
+    private static readonly LibrarySymbol OutputPoint = new()
+    {
+        Id = Dcad.Core.SymbolRef.Parse("test/io-out"),
+        Pins = [new LibrarySymbolPin("Q", Dcad.Core.Point2.Origin, Dcad.Core.Direction.Right, IoKind: IoKind.HighSideOut)],
+    };
+
+    private static ProjectDocument OutputBoundTo(string pin, IoKind? configured = null)
+    {
+        var device = NewDevice(1, "A1", TestParts.Ecu.Id);
+        if (configured is { } kind)
+        {
+            device = device with
+            {
+                IoAssignments = ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(new("X1", pin), new IoAssignment { Pin = new("X1", pin), ConfiguredKind = kind })]),
+            };
+        }
+
+        var symbol = new SymbolInstance
+        {
+            Id = Sym(1),
+            DeviceId = D(1),
+            Library = OutputPoint.Id,
+            Binding = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", pin))]),
+        };
+        return Empty() with
+        {
+            Devices = ValueDictionary.FromValues([device], d => d.Id),
+            Sheets = ValueDictionary.FromValues([NewSheet(1, 1) with { Symbols = ValueDictionary.FromValues([symbol], s => s.Id) }], s => s.Id),
+            LocalSymbols = ValueDictionary.FromValues([OutputPoint], s => s.Id),
+        };
+    }
+
+    [Fact]
+    public void Elec006_AnOutputSymbolOnALowSideChannel_IsReported_AndOnAHighSideOneIsNot()
+    {
+        // ADR 0021 §4: X1:1 is a high-side output, X1:2 a low-side one; the symbol takes high-side.
+        Assert.Empty(Check(OutputBoundTo("1"), "ELEC006"));
+        var issue = Assert.Single(Check(OutputBoundTo("2"), "ELEC006"));
+        Assert.Equal(Dcad.Sdk.Drc.DrcSeverity.Warning, issue.Severity);
+        Assert.Contains("A1 · X1.2", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Elec006_TheConfiguredKind_CountsFirst()
+    {
+        Assert.Single(Check(OutputBoundTo("1", IoKind.DigitalIn), "ELEC006"));
+        Assert.Empty(Check(OutputBoundTo("2", IoKind.HighSideOut), "ELEC006"));
+    }
+
+    [Fact]
+    public void Elec006_APinWithNoChannel_IsNeverReported() =>
+        Assert.Empty(Check(OutputBoundTo("5"), "ELEC006"));
 }

@@ -1,0 +1,143 @@
+{
+  "formatVersion": 1,
+  "id": "generic/io-point-block-8-di",
+  "manufacturer": "Generic",
+  "mpn": "io-point-block-8-di",
+  "description": "Controller input block (provisional: bind it to a controller)",
+  "category": "controller",
+  "tagPrefix": "A",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "I0",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I0"
+          }
+        },
+        {
+          "id": "I1",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I1"
+          }
+        },
+        {
+          "id": "I2",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I2"
+          }
+        },
+        {
+          "id": "I3",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I3"
+          }
+        },
+        {
+          "id": "I4",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I4"
+          }
+        },
+        {
+          "id": "I5",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I5"
+          }
+        },
+        {
+          "id": "I6",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I6"
+          }
+        },
+        {
+          "id": "I7",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "I7"
+          }
+        },
+        {
+          "id": "M",
+          "io": {
+            "kind": "groundIn",
+            "channel": "M"
+          }
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/io-block-8-di",
+      "pins": [
+        {
+          "symbolPin": "I0",
+          "port": "P",
+          "pin": "I0"
+        },
+        {
+          "symbolPin": "I1",
+          "port": "P",
+          "pin": "I1"
+        },
+        {
+          "symbolPin": "I2",
+          "port": "P",
+          "pin": "I2"
+        },
+        {
+          "symbolPin": "I3",
+          "port": "P",
+          "pin": "I3"
+        },
+        {
+          "symbolPin": "I4",
+          "port": "P",
+          "pin": "I4"
+        },
+        {
+          "symbolPin": "I5",
+          "port": "P",
+          "pin": "I5"
+        },
+        {
+          "symbolPin": "I6",
+          "port": "P",
+          "pin": "I6"
+        },
+        {
+          "symbolPin": "I7",
+          "port": "P",
+          "pin": "I7"
+        },
+        {
+          "symbolPin": "M",
+          "port": "P",
+          "pin": "M"
+        }
+      ]
+    }
+  ],
+  "defaultFor": [
+    "dcad.iec/io-block-8-di"
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

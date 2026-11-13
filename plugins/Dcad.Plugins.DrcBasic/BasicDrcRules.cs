@@ -26,6 +26,7 @@ public static class BasicDrcRules
         new Elec003LoadExceedsRating(),
         new Elec004ChannelKindMismatch(),
         new Elec005CsaBelowFuseRating(),
+        new Elec006IoSymbolKindMismatch(),
         new Bus001CanTerminationCount(),
         new Bus002CanPairNotTwisted(),
         new Bus003NetworkMemberMissing(),

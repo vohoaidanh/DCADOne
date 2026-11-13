@@ -1,0 +1,97 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-supply",
+  "description": "Sensor supply of a controller, with its optional ground",
+  "names": {
+    "en": "Sensor supply",
+    "vi": "Nguồn cảm biến"
+  },
+  "category": "controller",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "supply",
+    "nguồn"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -15,
+        "y": -7.5
+      },
+      "corner2": {
+        "x": -2.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": -8.75,
+        "y": -3
+      },
+      "text": "+5V",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": -2.5,
+        "y": 0
+      },
+      "pin": "V"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": -2.5,
+        "y": -5
+      },
+      "pin": "G"
+    }
+  ],
+  "pins": [
+    {
+      "id": "V",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "right",
+      "ioKind": "sensorSupply"
+    },
+    {
+      "id": "G",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "right",
+      "optional": true,
+      "ioKind": "sensorGround"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -15,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1
+}

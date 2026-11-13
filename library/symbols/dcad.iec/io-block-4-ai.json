@@ -1,0 +1,187 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-block-4-ai",
+  "description": "Block of four analog inputs with sensor supply",
+  "names": {
+    "en": "Input block, 4 analog",
+    "vi": "Khối 4 đầu vào analog"
+  },
+  "category": "controller",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "input",
+    "block",
+    "khối",
+    "sensor"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -2.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 27.5,
+        "y": -12.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 12.5,
+        "y": -8
+      },
+      "text": "◁ 4 × AI",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "I0"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": 0
+      },
+      "to": {
+        "x": 5,
+        "y": -2.5
+      },
+      "pin": "I1"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 0
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      },
+      "pin": "I2"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": -2.5
+      },
+      "pin": "I3"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 20,
+        "y": 0
+      },
+      "to": {
+        "x": 20,
+        "y": -2.5
+      },
+      "pin": "V"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": 0
+      },
+      "to": {
+        "x": 25,
+        "y": -2.5
+      },
+      "pin": "G"
+    }
+  ],
+  "pins": [
+    {
+      "id": "I0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up",
+      "ioKind": "analogInVoltage"
+    },
+    {
+      "id": "I1",
+      "position": {
+        "x": 5,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "analogInVoltage"
+    },
+    {
+      "id": "I2",
+      "position": {
+        "x": 10,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "analogInVoltage"
+    },
+    {
+      "id": "I3",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "analogInVoltage"
+    },
+    {
+      "id": "V",
+      "position": {
+        "x": 20,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "sensorSupply"
+    },
+    {
+      "id": "G",
+      "position": {
+        "x": 25,
+        "y": 0
+      },
+      "outward": "up",
+      "optional": true,
+      "ioKind": "sensorGround"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -2.5,
+        "y": 1.5
+      }
+    }
+  ],
+  "revision": 1
+}

@@ -1,0 +1,155 @@
+{
+  "formatVersion": 1,
+  "id": "generic/io-point-block-8-hs",
+  "manufacturer": "Generic",
+  "mpn": "io-point-block-8-hs",
+  "description": "Controller output block (provisional: bind it to a controller)",
+  "category": "controller",
+  "tagPrefix": "A",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "L+",
+          "io": {
+            "kind": "powerIn",
+            "channel": "L+"
+          }
+        },
+        {
+          "id": "M",
+          "io": {
+            "kind": "groundIn",
+            "channel": "M"
+          }
+        },
+        {
+          "id": "Q0",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q0"
+          }
+        },
+        {
+          "id": "Q1",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q1"
+          }
+        },
+        {
+          "id": "Q2",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q2"
+          }
+        },
+        {
+          "id": "Q3",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q3"
+          }
+        },
+        {
+          "id": "Q4",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q4"
+          }
+        },
+        {
+          "id": "Q5",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q5"
+          }
+        },
+        {
+          "id": "Q6",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q6"
+          }
+        },
+        {
+          "id": "Q7",
+          "io": {
+            "kind": "highSideOut",
+            "channel": "Q7"
+          }
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/io-block-8-hs",
+      "pins": [
+        {
+          "symbolPin": "L+",
+          "port": "P",
+          "pin": "L+"
+        },
+        {
+          "symbolPin": "M",
+          "port": "P",
+          "pin": "M"
+        },
+        {
+          "symbolPin": "Q0",
+          "port": "P",
+          "pin": "Q0"
+        },
+        {
+          "symbolPin": "Q1",
+          "port": "P",
+          "pin": "Q1"
+        },
+        {
+          "symbolPin": "Q2",
+          "port": "P",
+          "pin": "Q2"
+        },
+        {
+          "symbolPin": "Q3",
+          "port": "P",
+          "pin": "Q3"
+        },
+        {
+          "symbolPin": "Q4",
+          "port": "P",
+          "pin": "Q4"
+        },
+        {
+          "symbolPin": "Q5",
+          "port": "P",
+          "pin": "Q5"
+        },
+        {
+          "symbolPin": "Q6",
+          "port": "P",
+          "pin": "Q6"
+        },
+        {
+          "symbolPin": "Q7",
+          "port": "P",
+          "pin": "Q7"
+        }
+      ]
+    }
+  ],
+  "defaultFor": [
+    "dcad.iec/io-block-8-hs"
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}
