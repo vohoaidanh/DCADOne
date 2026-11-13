@@ -1,4 +1,4 @@
-> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **S2c** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md) · Decisions: [CR-09](../../decisions.md#4-change-requests), D-49…D-55, [ADR 0020](../../../adr/0020-part-driven-drawing-one-symbol-path.md)
+> **Spec area of [docs/ui](../../README.md)** · Workspace: Schematic · Plan step: **S2c** ([PLAN.md](../../PLAN.md)) · Item status is tracked in [PLAN.md](../../PLAN.md) · Decisions: [CR-09](../../decisions.md#4-change-requests), D-49…D-62, [ADR 0020](../../../adr/0020-part-driven-drawing-one-symbol-path.md), [ADR 0021](../../../adr/0021-instance-bound-symbols-for-channels.md)
 
 # 21 — Devices drawn in pieces: functions, the device tree, joining a symbol, the contact image, changing the part
 
@@ -249,13 +249,95 @@ the part's pin names (as today).
 - ECUs and connectors keep the generated box (no map) or a symbol of their own (`palette: false`), one per piece when
   the ECU is drawn in pieces.
 
+### MD-14 I/O symbols bound to channels (ADR 0021)
+**Kinds of piece.** A device is drawn in *function pieces* declared by its part (roles: relays, safety relays,
+switches) or in *channel pieces* chosen by the drawer (pins: ECUs, controllers, connectors). A channel piece is a
+**bound** instance (a library symbol with the instance's own pin map) or a **generated** box (`PinSubset`).
+
+**Bundled I/O symbols** (`library/symbols/dcad.iec/`, symbol category `io`, names en + vi, palette on):
+
+| Id | Pins (`ioKind`; optional in *italics*) | Picture |
+|---|---|---|
+| `io-out-hs` | `Q` (highSideOut) | square 7.5 × 5 mm, `▷` and the channel text, pin on the right |
+| `io-out-ls` | `Q` (lowSideOut) | same, `▷` with a ground tick |
+| `io-out-pwm` | `Q` (pwmOut) | same, `⊓⊔` mark |
+| `io-out-hb` | `Q` (halfBridgeOut) | same, `⇅` mark |
+| `io-in-di` | `I` (digitalIn) | square, `◁`, pin on the left |
+| `io-in-ai` | `I` (analogInVoltage) | square, `◁` and `∿` |
+| `io-supply` | `V` (sensorSupply), *`G`* (sensorGround) | square, `+5V` text |
+| `io-power` | `L+` (powerIn), *`M`* (groundIn) | square, pins top and bottom |
+| `io-can` | `H` (can), `L` (can) | square, `CAN`, two pins on the right |
+| `io-block-8-hs` | `L+` (powerIn), *`M`*, `Q0` (highSideOut), *`Q1`…`Q7`* | box 40 × 15 mm, outputs along the bottom, supply on top |
+| `io-block-8-di` | `I0` (digitalIn), *`I1`…`I7`*, *`M`* | box, inputs along the top |
+| `io-block-4-ai` | `I0` (analogInVoltage), *`I1`…`I3`*, *`V`* (sensorSupply), *`G`* | box, inputs along the top |
+
+Each I/O symbol shows, inside, the device tag, the channel name of each bound pin (`IoChannel.ChannelName`, else the
+part pin name) and, outside, the cross-reference to the device's main piece (MD-05). The text anchors are `label.tag`,
+`label.channel.<symbolPin>` (new anchor names, SymbolAnchorNames).
+**Templates for a provisional device** (`library/parts/generic/`, `defaultFor` the symbol): `io-point-out`,
+`io-point-in`, `io-point-ai`, `io-point-can` (one or two pins with the matching `IoChannel`, category `controller`,
+tag prefix `A`), so an I/O symbol placed with no device chosen is a valid device at once (D-50).
+
+**Placing (Tool tab, SC-TOOL-04).** With an I/O symbol in hand:
+- *Device*: `(new) A3` (the provisional template) and every device whose part has **free pins of the symbol's
+  first required pin kind**, as `A1 · BCM · 12 HS free`; the last used is the default.
+- *Channel* (`Kênh`): the free pins of that kind of the chosen device, as `X1:12  HS_03`, in part order; the default is
+  the first free. For a block symbol, it is the *first* channel: the other kind-matching pins of the symbol take the
+  next free pins of their kind in part order; pins with no free channel stay unbound (optional) or block the click
+  with `A1 has no free highSideOut for Q0` / `A1 không còn kênh highSideOut trống cho Q0` (required).
+- A click with an existing device places a **bound** instance (`PlaceSymbol` with `Symbol` + `PinMap`, one step
+  `Place A1 · HS_03`); the channel moves to the next free one, so clicking down a page draws HS_03, HS_04, …
+- With `(new)`, a click places the provisional device's role instance; joining it later (below) binds it.
+
+**Defining later (Properties ▸ Symbol section).** For a bound instance, or any instance of a provisional I/O
+device: *Device* (combo of devices with free pins of the kind, plus the current one) and one *Channel* row per symbol
+pin (combo: the device's pins of a supporting kind, free first, used ones marked `• 3.2B`; `(none)` for optional pins).
+A change runs `BindSymbolPins` (ADR 0021 §7): one undo step, wire ends move by symbol pin; choosing another device is a
+join and follows MD-03 (the provisional device goes when empty). The context menu entry *Join to device…* (MD-03)
+offers, for an I/O symbol, devices with free pins of its kind, and binds to the first free channel.
+
+**Joining when the target has no role for the symbol.** MD-03's matching is extended: if the target has no free role
+for the symbol but has free pins of the symbol's pin kinds, the instance becomes **bound** to those pins (first free in
+part order) instead of `JOIN_NO_FREE`.
+
+**Device tree (MD-02).** A device with channel pieces lists free pins grouped by I/O kind:
+`A1 ▸ HS outputs: 12 free · DI inputs: 8 free · CAN: 1 free`; Enter on a group takes in hand the first bundled I/O
+symbol (category `io`, one required pin of that kind, by name) bound to its first free pin; on a single free pin, the
+same for that pin.
+
+**DRC.** ELEC006 (warning) *I/O symbol on a channel of another kind*: `A1 · X1:20 is digitalIn, drawn by io-out-hs
+(3.2B)` / `A1 · X1:20 là digitalIn, được vẽ bằng io-out-hs (3.2B)`; a pin with no `IoChannel` and a symbol pin with no
+`ioKind` are never reported. DATA006 counts bound pins (MD-06).
+
+**Strings.** `ToolOptionChannel` "Channel" / "Kênh"; `ToolOptionFreeChannels` "{0} · {1} {2} free" / "{0} · {1}: còn
+{2} {3}"; `PropertiesChannel` "Channel {0}" / "Kênh {0}"; `ChannelNone` "(none)" / "(không)"; `ChannelUsedAt` "• {0}";
+`NoFreeChannel` (above); `DesignFreeChannels` "{0}: {1} free" / "{0}: còn {1}"; I/O kind names per `IoKind` (en, vi).
+**Tests.** see the work plan, slice k.
+
+### MD-15 Safety relay and other function-piece devices
+No special object: a safety relay is a part with roles (ADR 0020). Bundled example template
+`generic/safety-relay-2ch` (category `safetyRelay`, tag prefix `K`):
+
+| Role | Symbol | Pins | Internal link |
+|---|---|---|---|
+| `supply` | `dcad.iec/safety-supply` (new: box with `A1`, `A2`) | A1, A2 | `coil` (so the contact image appears, MD-04) |
+| `input-1` | `dcad.iec/safety-input` (new: box with two pins) | S11, S12 | other |
+| `input-2` | `dcad.iec/safety-input` | S21, S22 | other |
+| `reset` | `dcad.iec/safety-input` | S33, S34 | other |
+| `safe-1` | `dcad.iec/contact-no` | 13, 14 | contactNO |
+| `safe-2` | `dcad.iec/contact-no` | 23, 24 | contactNO |
+| `aux` | `dcad.iec/contact-nc` | 41, 42 | contactNC |
+
+The contact image under `supply` lists 13-14, 23-24, 41-42 with their locations or `—`. The same pattern serves
+contactors, motor protection switches and multi-pole switches; adding one is a library file, not code.
+
 ---
 
 ## C. Slices (PLAN S2c)
 
 The build order, file by file, is [s2c-work-plan.md](../../s2c-work-plan.md): **a** one symbol path · **b** default part
 of a symbol · **c** optional pins (MD-12, MD-13) · **d** MD-01, MD-06 · **e** MD-07 · **f** MD-10 · **g** MD-04, MD-05 ·
-**h** MD-02 · **i** MD-03 · **j** MD-08, MD-11, acceptance.
+**h** MD-02 · **i** MD-03 · **j** MD-14, MD-15 (ADR 0021) · **k** MD-08, MD-11, acceptance.
 
 ## D. Acceptance (S2c)
 
@@ -275,4 +357,10 @@ of a symbol · **c** optional pins (MD-12, MD-13) · **d** MD-01, MD-06 · **e**
 | alternator G1 (B+/D+/W), wire on D+ | *Assign part…* → the Denso-style part | wire ends on `L`; W had no wire and goes; one undo |
 | `generic/bcm-48` A1 | draw X1:1–3 on page 1 and X2:1–2 on page 4 | the tree shows `43 pins free`; each frame shows the other's location; DATA006 when X1:1 is drawn again |
 | A1 = bcm-48 with wires on LS1 and AI1 | *Assign part…* → a 50-pin ECU with channels LS1 and AI1 on other pins | the pin rows pair by channel; wires end on the new pins |
+| A1 = bcm-48 | take *Low-side output* (`io-out-ls`), Device `A1`, click three times on page 6 | three bound symbols LS1, LS2, LS3 in one column of clicks; the tree shows the low-side outputs free count down by 3 |
+| one of them, wired to a lamp | Properties ▸ Channel = `X2:5 LS5` | the symbol shows LS5; the wire ends on X2:5; one undo |
+| page 7 | take *Input block 8*, Device `A1`, First channel `X1:3 IGN`, click | one block with I0…I7 bound to the next eight free digital inputs; unbound optional pins not drawn |
+| page 8 | take *High-side output* with Device `(new) A3`, click, wire it, then Properties ▸ Device = `A1` | the symbol is bound to A1's first free high-side channel, its wire moved there, A3 is gone |
+| an `io-out-hs` bound to a digital input (via the channel combo) | Run DRC | ELEC006 warning with the location |
+| `generic/safety-relay-2ch` K5 | place supply on page 1, safe-1 on page 3 | the contact image under the supply lists 13-14 → 3.x, 23-24 —, 41-42 — |
 | UI language vi | the steps above | tree, questions, DRC text in Vietnamese |

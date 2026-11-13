@@ -1,8 +1,8 @@
 # S2c work plan — parts, symbols and devices reorganised
 
 > Spec area of [docs/ui](README.md) · Step **S2c** of [PLAN.md](PLAN.md) · Decisions: [CR-09](decisions.md#4-change-requests),
-> D-49…D-58, [ADR 0020](../adr/0020-part-driven-drawing-one-symbol-path.md) · Items: [device-functions.md](schematic/items/device-functions.md)
-> (MD-01…MD-13). Written 2026-11-13 from a read of the code at commit b4b5fde; line numbers are from that commit.
+> D-49…D-62, [ADR 0020](../adr/0020-part-driven-drawing-one-symbol-path.md), [ADR 0021](../adr/0021-instance-bound-symbols-for-channels.md)
+> · Items: [device-functions.md](schematic/items/device-functions.md) (MD-01…MD-15). Written 2026-11-13 from a read of the code at commit b4b5fde; line numbers are from that commit.
 
 This file is the build order: what is removed, changed and added, file by file, with the tests that prove each slice.
 The behaviour of each item is in device-functions.md; this file does not repeat it.
@@ -26,7 +26,9 @@ Part (parts/<ns>/<id>.json)                       the DNA of one kind of device
 Device (devices.json)                             one physical device: tag, part, location, harness connectors
         ▲ deviceId                     ▲ PinRef(device, port, pin)
 SymbolInstance (sheets/*.json)          Wire (wires.json)
-  role, or none + pinSubset (generated box)
+  exactly one of: role (function piece, from the part's map)
+                  symbol + pins (bound: a library symbol with its own map, channel pieces, ADR 0021)
+                  none + pinSubset (generated box)
 ```
 
 **Rules that hold after S2c.**
@@ -36,6 +38,8 @@ SymbolInstance (sheets/*.json)          Wire (wires.json)
    does not map are not drawn; pins never move (D-56, D-57).
 4. A new symbol is made only for a different picture or pin layout, never for a different pin count (D-58).
 5. A part change matches pieces by function and pins through symbol pins (relays) or I/O channels (ECUs) (D-55).
+6. Function pieces come from the part (relay, safety relay, switch); channel pieces are chosen by the drawer and drawn
+   bound or generated (ECU, controller, connector) (D-59). One resolver decides every drawing (D-60).
 
 ---
 
@@ -52,6 +56,8 @@ SymbolInstance (sheets/*.json)          Wire (wires.json)
 | **Change** | `CrossReferenceBuilder` contact image lists spare contacts with their kind | Engine, Canvas |
 | **Change** | Design tab device nodes list free pieces; filter *Not fully placed* | Schematic module |
 | **Add** | Engine `DeviceFunctions`; DRC `Data006PieceDrawnTwice`; Core `JoinSymbolToDevice`; command `JOIN` | Engine, DrcBasic, Core, module |
+| **Add** | `SymbolInstance + Symbol + PinMap` (bound instances), `LibrarySymbolPin + IoKind`, `SymbolResolver.ForInstance` / `ShownPins` used by every call site, `BindSymbolPins`, DRC ELEC006, Channel combos in the Tool tab and Properties | Core, IO, Canvas, Engine, DrcBasic, App, module |
+| **Add** | 12 I/O symbols, 2 safety symbols, templates `io-point-*` and `safety-relay-2ch` | `library/` |
 | **Add** | symbols `alternator` (8 function pins) and `starter-motor` (45 optional) redrawn; templates relay-2co / 4co / 2no, switch-2pole; maps for fuse-ato-10a / 15a and lamp-h7 | `library/` |
 | **Docs** | 04-domain-model §2, 05-file-format, 16-drawing-standard (pin layout rule), ADR 0018 status line, REP-03 | docs |
 
@@ -64,7 +70,7 @@ the local `myTest*` folders, which are not tracked) has them (checked 2026-11-13
 ## 3. Slices
 
 Each slice: tests first for Core and Engine, related tests only, `dotnet format` clean, zero warnings, `/code-review`,
-commit `feat(<area>): … [S2c x, MD-..]` with `-s`, a row in PLAN §4. The full suite runs after slice j.
+commit `feat(<area>): … [S2c x, MD-..]` with `-s`, a row in PLAN §4. The full suite runs after slice k.
 
 ### Slice a — one symbol path (CORE-F9, D-53)
 
@@ -79,6 +85,9 @@ commit `feat(<area>): … [S2c x, MD-..]` with `-s`, a row in PLAN §4. The full
   `Model/DefaultSymbol.cs`.
 - `Validation/DocumentValidator.cs`: remove the `SETTINGS_DEFAULT_SYMBOL_DUPLICATE` block (lines 166–173).
 - `SymbolDef` stays (runtime form from the resolver and the generator).
+- **One resolver, early** (ADR 0021 §2, without the bound kind yet): add `SymbolResolver.ForInstance` and
+  `ShownPins` for role and generated instances and route the call sites listed in slice j1 through them now, so slices
+  d…i read pins one way and j1 only adds the bound kind. No behaviour change; existing tests prove it.
 
 **IO**
 - `Dto/PartFileDto.cs`: remove `Symbols` (line 36) and `SymbolDefDto` (line 141 on); `Mapping/PartMapper.cs` lines
@@ -197,7 +206,63 @@ App tests touched are green; the headlamp sample renders as before (golden PDF /
   device picker; `JOIN` / `JN` in `PageCommands`; ribbon item if the Devices tab has a slot (SR-DEV, generated layout).
 - Tests first: `JoinSymbolToDeviceTests` (MD-03 list); App: tag question, picker, command.
 
-### Slice j — lists agree, default part shown, acceptance (MD-08, MD-11 UI)
+### Slice j — instance-bound symbols, I/O symbols, safety relay (ADR 0021, MD-14, MD-15, D-59…D-62)
+
+May be committed as j1 (Core + resolver), j2 (library + DRC), j3 (UI).
+
+**j1 Core and the one resolver**
+- `Model/SymbolInstance.cs`: `+ Symbol: SymbolRef?`, `+ PinMap: ValueDictionary<string, LocalPinRef>`.
+- `Library/LibrarySymbolPin.cs`: `+ IoKind? IoKind` (after `Optional`).
+- `Model/SymbolResolver.cs`: `ForInstance(document, catalog, part, device, instance)` → `SymbolDef` (role → `Find`;
+  bound → `Apply` with the instance's map; generated → `null`, the Canvas generator draws it) and
+  `ShownPins(document, catalog, part, device, instance)` → `IReadOnlySet<LocalPinRef>`. `SymbolLookup` gets the same pair,
+  cached per instance id.
+- The call sites were routed through them in slice a; j1 adds the bound branch. The list, for review:
+  `Canvas/Rendering/SceneBuilder.cs:320`, `Core/Validation/DocumentValidator.cs:686` and `:819–829`,
+  `Engine/CrossReferences/CrossReferenceBuilder.cs:150` (`ShownPins` removed there),
+  `Core/Commands/Devices/ChangeDevicePart.cs:195–205` (`FollowSymbol`: bound maps follow `PinMap`; a bound pin the new
+  part lacks turns the instance into a generated one of the remaining pins), `Modules.Schematic/Pages/PinPickerViewModel.cs:117`,
+  `SheetEditorViewModel.cs:453`, `App/ViewModels/PropertiesViewModel.cs:217–225`, `Pages/GroundPlacement.cs:32–48`,
+  `Pages/PageCommands.cs:747`, `Pages/DeviceLocationsViewModel.cs:75`, `Navigation/PartItem.cs:45`,
+  `Pages/SymbolPlacement.cs:124`, Engine `DeviceFunctions` (slice d).
+- `DocumentValidator`: `SYMBOL_INSTANCE_MIXED`, `SYMBOL_INSTANCE_SYMBOL_MISSING`, `SYMBOL_INSTANCE_MAP_INCOMPLETE`,
+  `SYMBOL_INSTANCE_PIN_MISSING`, `SYMBOL_INSTANCE_PIN_TWICE`.
+- `Model/UsedParts.cs` (`Embed`, line 63): embeds symbols named by bound instances.
+- Commands: `PlaceSymbol` accepts a bound instance (validator does the checks); new
+  `Commands/Sheets/BindSymbolPins.cs` (device + map; wire ends move by symbol pin; another device = join through
+  `DocumentEdits.MovePins` of slice i, same refusals); `SetSymbolVariant` refuses a bound instance
+  (`SYMBOL_VARIANT_BOUND`) — a bound symbol is changed by binding, not by variant.
+- IO: `SheetMapper.cs:32` writes / reads `symbol` and `pins` (`[{ symbolPin, port, pin }]`, sorted by symbol pin);
+  symbol pin `ioKind`; `sheet.schema.json`, `symbol.schema.json`; 05-file-format §sheets.
+- Tests first: `SymbolResolverTests` (three kinds, `ShownPins` of each), `DocumentValidatorTests` (five codes),
+  `BindSymbolPinsTests` (move a channel with a wire; bind to another device = join; undo), `ChangeDevicePartTests`
+  (bound instance kept / turned generated), IO round-trip and a reader test that `symbol` with `symbolId` is rejected by
+  the validator, `UsedPartsTests` (embedding). Existing Canvas, Engine, App tests stay green with no edits (proves the
+  routing changed nothing for role and generated instances).
+
+**j2 Library and DRC**
+- Symbols: the twelve I/O symbols of MD-14 and `safety-supply`, `safety-input` (names en + vi, category `io` /
+  `safety`, keywords, anchors `label.tag`, `label.channel.<pin>`); `SymbolAnchorNames + Channel(pin)`.
+- Templates: `generic/io-point-out`, `io-point-in`, `io-point-ai`, `io-point-can` (with `defaultFor`),
+  `generic/safety-relay-2ch` (MD-15).
+- DRC: `plugins/Dcad.Plugins.DrcBasic/Elec006IoSymbolKindMismatch.cs`, registered in `BasicDrcRules.All`, strings
+  en + vi; reads the device's `IoAssignments` for configured kinds.
+- Canvas: the channel texts at `label.channel.<pin>` (channel name, else part pin name), like the tag text.
+- Tests: `LibrarySymbolsTests` / `LibraryTemplatesTests` rows; `Elec006Tests` (mismatch, configured alt kind, no channel
+  data = silent); Canvas snapshots of `io-out-hs` and `io-block-8-hs` with 3 bound outputs.
+
+**j3 UI**
+- `PlaceToolOptionsViewModel` / `PlaceToolOptionsView.axaml`: *Channel* combo (shown when the symbol in hand has a pin
+  with `ioKind`); `SheetEditorViewModel.PlaceSymbol.cs`: device choices with free channels of the kind, next free
+  channel after each click, block fill, the no-free-channel message.
+- `PropertiesViewModel`: *Device* and one *Channel* row per symbol pin for bound instances and provisional I/O devices,
+  running `BindSymbolPins`.
+- `DesignTabViewModel`: free channels grouped by kind (MD-14), Enter takes the I/O symbol bound to them.
+- MD-03's join binds an I/O symbol when the target has free pins of its kind.
+- Strings of MD-14 (Schematic resx en + vi), `IoKind` display names.
+- Tests: App rows of device-functions.md §D for MD-14; `SymbolsTabTests` (category `io` listed).
+
+### Slice k — lists agree, default part shown, acceptance (MD-08, MD-11 UI)
 
 - Module: Tool tab *Device* combo, `PD` (`PD K1` takes the first free piece, `K1 is fully placed`), Quick insert source
   read `DeviceFunctions`; Symbols tab row second line = default part; Tool tab *Part* combo starts on it.
@@ -219,7 +284,8 @@ App tests touched are green; the headlamp sample renders as before (golden PDF /
 
 | Item | Why later | When |
 |---|---|---|
-| I/O point symbols chosen by `ioKind` for ECUs (`LibrarySymbol + IoKind`, a pin drawn by any symbol of its kind) | needs ADR 0021; belongs with the ECU pinout grid and I/O list | with M6-T8, after S9 |
+| ECU pinout grid, I/O list view, Excel import / export of pinouts (ADR 0015) | tables over the same channel data; S2c gives the drawing side (ADR 0021) | M6-T8, after S9 |
+| Single-pin symbols for connector pins and terminal strips (bound instances) | same mechanism as MD-14, different library content | S7 or U4 |
 | *Create symbol from part* (layout from the pin list, by connector or I/O kind) | symbol editor feature | S5 (SD item to add at its gate-in) |
 | Symbols with the same pin ids swap for one another (simple ↔ detailed alternator) | needs a variant rule across symbols | after v1 |
 | Part artwork per view (`Part.Artwork`) | Harness | U4.8 (CORE-B2) |

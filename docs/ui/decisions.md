@@ -84,6 +84,10 @@ on them.
 | D-56 | A library symbol pin may be optional; a map names every other pin; an unmapped optional pin and the graphics bound to it are not drawn. Symbol pin ids are functions (DIN 72552 where one exists), part pins the maker's names. | S2c | MD-12 |
 | D-57 | Pins of a symbol never move: hiding optional pins does not rearrange the others. | S2c | MD-12 |
 | D-58 | A new symbol is made only for a different picture or pin layout, never for a different pin count; symbols for one kind of device share pin ids. | S2c | MD-13 |
+| D-59 | A device is drawn in function pieces declared by its part (roles: relay, safety relay, switch) or in channel pieces chosen by the drawer (pins: ECU, controller, connector); no device type gets a special object. | S2c | MD-14, MD-15 |
+| D-60 | A symbol instance is exactly one of: role, bound (library symbol + its own pin map), generated; one resolver (`SymbolResolver.ForInstance` / `ShownPins`) decides every drawing. | S2c | ADR 0021 |
+| D-61 | Symbol pins may declare the I/O kind they take; a bound pin on a channel of another kind is a DRC warning (ELEC006), not an error. | S2c | MD-14 |
+| D-62 | Placing an I/O symbol binds it to the chosen device's next free channel of its kind; with no device it gets a provisional `io-point-*` device and is bound later in Properties or by a join. | S2c | MD-14 |
 | D-52 | The contact image lists every contact of the part, spare ones as `—` (project setting, default on); a piece drawn twice is a DRC warning (DATA006), not an error. | S2c | MD-04, MD-06 |
 
 ## 2. Open questions (answer at gate U0.1)
@@ -304,7 +308,7 @@ Change:            1. A new step **S2c** between S2b and S3 (D-48 becomes S2b �
                       (a piece drawn twice), bundled relays with 2 and 4 contacts and a role naming rule.
                    2. SY-16 (contact image) is replaced by MD-04; the Design tab filter *Unplaced* becomes *Not fully
                       placed*; a typed tag equal to another device's tag asks to join instead of failing.
-                   3. Decisions D-49…D-58 (§1.5), confirmed at the S2c gate-in.
+                   3. Decisions D-49…D-62 (§1.5), confirmed at the S2c gate-in.
                    4. Added 2026-11-13 ("kế hoạch tổ chức lại phần part, symbol.. loại bỏ các phần dư thừa"): ADR 0020
                       part-driven drawing - `Part.Symbols` and the category defaults (`DefaultSymbols`) are removed, a
                       role is drawn by its symbol map or the generator; `defaultFor` moves to `Part` (a real part may be
@@ -313,7 +317,12 @@ Change:            1. A new step **S2c** between S2b and S3 (D-48 becomes S2b �
                       itself) is withdrawn. CORE-F9; CORE-F2 amended. S2c begins with this cleanup (slice a).
                    5. Added 2026-11-13: optional symbol pins and pin-bound graphics (MD-12), the pin layout rule and
                       the redrawn alternator / starter symbols (MD-13), ECU part changes by I/O channel (MD-10). The
-                      build order is [s2c-work-plan.md](s2c-work-plan.md), slices a…j.
+                      build order is [s2c-work-plan.md](s2c-work-plan.md), slices a…k.
+                   6. Added 2026-11-13 ("ok, đồng ý, viết chi tiết vào"): ADR 0021 instance-bound symbols - an I/O
+                      symbol or an I/O block taken from the library and bound to a device's channels (EPLAN-style PLC
+                      connection points and boxes), one resolver for every instance, `ioKind` on symbol pins, DRC
+                      ELEC006, bundled I/O symbols and a safety relay template (MD-14, MD-15). Slice j; the resolver
+                      routing moves into slice a.
 Reason:            A relay, a multi-pole switch, a fuse box, a connector or an ECU is drawn over many pages. The owner
                    asked for this to be solid for every part and device before library work starts. Today the user
                    cannot see free contacts, cannot join a symbol drawn first, and gets no warning for a piece drawn
