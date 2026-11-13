@@ -385,7 +385,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
                     var zone = templates.TryGetValue(s.Id, out var tmpl)
                         ? CrossReferenceBuilder.ComputeZone(tmpl, sym.Position)
                         : "?";
-                    var role = !string.IsNullOrEmpty(sym.SymbolId) ? sym.SymbolId : "Primary";
+                    var role = !string.IsNullOrEmpty(sym.SymbolId) ? sym.SymbolId : sym.Library is { } library ? library.Value : "Primary";
                     symbols.Add(new DesignSymbolNode(s.Id, sym.Id, sym.Position, s.Number, s.Title, zone, role));
                 }
             }

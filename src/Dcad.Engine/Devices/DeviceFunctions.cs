@@ -160,7 +160,7 @@ public static class DeviceFunctions
 
         // Pins no role covers are pieces of their own, placed by the symbols that show them and draw no role.
         var shown = placed
-            .Where(p => symbols.ForInstance(part, p.Instance) is null)
+            .Where(p => !(p.Instance.SymbolId is { } role && symbols.Find(part, role) is not null))
             .Select(p => (p.Instance, p.Sheet, p.Zone, Pins: symbols.ShownPins(part, device, p.Instance).ToHashSet()))
             .ToList();
         foreach (var pin in PartPins.Enumerate(part, device.DynamicPinCount).Where(p => !covered.Contains(p)))

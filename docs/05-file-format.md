@@ -148,7 +148,10 @@ terminal and seal.
 ```
 
 Sheet files contain symbol instances, wire graphics (vertices only; endpoints come from anchors),
-labels and texts, each sorted by id. A wire graphic with `vertices` keeps that manual path; one without them is routed
+labels and texts, each sorted by id. A symbol instance is exactly one of (ADR 0021): a role of its device's part
+(`symbol`, optionally with a pin subset `pins`), a bound library symbol (`library` plus `binding: [{ symbolPin, port,
+pin }]`, sorted by symbol pin: an I/O point or block drawn on chosen channels), or the generated box (neither; `pins` is
+then the pins it shows). A wire graphic with `vertices` keeps that manual path; one without them is routed
 automatically when it is drawn (WR-03), so a path that can be computed is never stored. `routing` is written only for
 the one case vertices cannot say: `"manual"` with no vertices, a straight wire the user reshaped.
 ```json
@@ -224,5 +227,6 @@ A symbol file holds `id`, `description`, `graphics`, `pins` (`id`, `position`, `
 ]
 ```
 
-Symbols resolve in the same priority order as parts. A map must name every pin of its symbol and only those, with
-pins the part has; a library part that breaks this, or names a symbol no library has, is skipped and reported.
+Symbols resolve in the same priority order as parts. A map must name every pin of its symbol that is not `optional`
+and no other, with pins the part has (ADR 0020); a symbol pin may give the I/O kind it takes when bound (`ioKind`,
+ADR 0021); a library part that breaks this, or names a symbol no library has, is skipped and reported.

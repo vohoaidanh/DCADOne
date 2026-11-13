@@ -96,6 +96,15 @@ public static class UsedParts
             }
         }
 
+        // ADR 0021 §5: a bound instance's symbol is embedded like a mapped one.
+        foreach (var id in document.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(s => s.Library).OfType<SymbolRef>().Distinct())
+        {
+            if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
+            {
+                symbols = symbols.Add(id, symbol);
+            }
+        }
+
         return ReferenceEquals(local, document.LocalParts) && ReferenceEquals(symbols, document.LocalSymbols)
             ? document
             : document with { LocalParts = local, LocalSymbols = symbols };

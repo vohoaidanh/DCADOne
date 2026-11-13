@@ -44,4 +44,7 @@ internal sealed class LibrarySymbolPinDto
 
     /// <summary>Written only when true (ADR 0020 §6).</summary>
     public bool? Optional { get; set; }
+
+    /// <summary>ADR 0021 §4: the channel kind the pin takes when bound.</summary>
+    public IoKind? IoKind { get; set; }
 }

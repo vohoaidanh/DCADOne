@@ -64,6 +64,13 @@ public static class SymbolResolver
     public static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
+        if (instance.Library is { } library)
+        {
+            return TryResolveLibrary(document, catalog, library, out var symbol)
+                ? Apply(symbol, new SymbolMap { Role = string.Empty, Symbol = library, PinMap = instance.Binding }, part)
+                : null;
+        }
+
         return instance.SymbolId is { } role ? Find(document, catalog, part, role) : null;
     }
 
@@ -84,6 +91,12 @@ public static class SymbolResolver
         {
             var pins = drawing.PinAnchors.Select(a => a.Pin).Distinct();
             return (instance.PinSubset.Count > 0 ? pins.Where(instance.PinSubset.Contains) : pins).ToList();
+        }
+
+        // A bound instance whose symbol is missing still shows the pins it is bound to.
+        if (instance.Library is not null)
+        {
+            return instance.Binding.Values.Distinct().ToList();
         }
 
         return instance.PinSubset.Count > 0 ? instance.PinSubset : PartPins.Enumerate(part, device.DynamicPinCount).ToList();

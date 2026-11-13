@@ -49,6 +49,12 @@ internal sealed class SymbolDto
 
     public List<LocalPinDto>? Pins { get; set; }
 
+    /// <summary>ADR 0021: the library symbol of a bound instance.</summary>
+    public SymbolRef? Library { get; set; }
+
+    /// <summary>ADR 0021: symbol pin → device pin of a bound instance, sorted by symbol pin.</summary>
+    public List<SymbolMapPinDto>? Binding { get; set; }
+
     public required PointDto Position { get; set; }
 
     /// <summary>Degrees counter-clockwise: 90, 180 or 270 (0 is omitted).</summary>

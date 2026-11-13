@@ -23,9 +23,15 @@ public sealed record SetSymbolVariant(SheetId SheetId, SymbolInstanceId SymbolId
             return CommandErrors.NotFound("Sheet", SheetId);
         }
 
-        if (!sheet.Symbols.ContainsKey(SymbolId))
+        if (!sheet.Symbols.TryGetValue(SymbolId, out var current))
         {
             return CommandErrors.NotFound("Symbol", SymbolId);
+        }
+
+        if (current.Library is not null)
+        {
+            // ADR 0021 §7: a bound symbol changes by binding, not by variant.
+            return CommandResult.Failure("SYMBOL_VARIANT_BOUND", "A bound symbol has no variants; bind it again instead.", $"symbol:{SymbolId}");
         }
 
         var symbols = sheet.Symbols.Update(SymbolId, s => s.SymbolId == Variant ? s : s with { SymbolId = Variant, PinSubset = ValueList<LocalPinRef>.Empty });

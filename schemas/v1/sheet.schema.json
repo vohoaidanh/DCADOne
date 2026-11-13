@@ -74,6 +74,32 @@
           },
           "ext": {
             "$ref": "common.schema.json#/definitions/ext"
+          },
+          "library": {
+            "$ref": "common.schema.json#/definitions/symbolRef"
+          },
+          "binding": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "symbolPin",
+                "port",
+                "pin"
+              ],
+              "properties": {
+                "symbolPin": {
+                  "type": "string"
+                },
+                "port": {
+                  "type": "string"
+                },
+                "pin": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }

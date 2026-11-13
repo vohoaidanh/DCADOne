@@ -9,4 +9,5 @@ namespace Dcad.Core.Library;
 /// A connection point of a library symbol. Its id names a function (DIN 72552 where one exists: B+, D+, 30, 87); an
 /// optional pin need not be mapped by a part, and is then not drawn (ADR 0020 §6, MD-12). Pins never move.
 /// </summary>
-public sealed record LibrarySymbolPin(string Id, Point2 Position, Direction Outward, bool Optional = false);
+/// <param name="IoKind">ADR 0021 §4: the channel kind the pin takes when the symbol is bound; null = any pin.</param>
+public sealed record LibrarySymbolPin(string Id, Point2 Position, Direction Outward, bool Optional = false, IoKind? IoKind = null);

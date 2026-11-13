@@ -30,6 +30,10 @@ internal static class SheetMapper
             Device = y.DeviceId.Value,
             Symbol = y.SymbolId,
             Pins = Map.List(y.PinSubset, Map.Pin),
+            Library = y.Library,
+            Binding = Map.List(
+                y.Binding.OrderBy(e => e.Key, StringComparer.Ordinal),
+                e => new SymbolMapPinDto { SymbolPin = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
             Position = Map.Point(y.Position),
             Rotation = Map.Value(Map.Degrees(y.Rotation), 0),
             Mirrored = Map.Flag(y.Mirrored),
@@ -95,6 +99,10 @@ internal static class SheetMapper
                 DeviceId = new DeviceId(y.Device),
                 SymbolId = y.Symbol,
                 PinSubset = Map.List(y.Pins, Map.Pin),
+                Library = y.Library,
+                Binding = Map.Dictionary(
+                    (y.Binding ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.SymbolPin, new LocalPinRef(e.Port, e.Pin))),
+                    "symbol pin"),
                 Position = Map.Point(y.Position),
                 Rotation = Map.Rotation(y.Rotation),
                 Mirrored = y.Mirrored ?? false,

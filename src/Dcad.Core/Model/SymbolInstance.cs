@@ -19,6 +19,15 @@ public sealed record SymbolInstance
     /// <summary>Pins shown by this instance; empty means all pins of the (auto or defined) symbol.</summary>
     public ValueList<LocalPinRef> PinSubset { get; init; } = [];
 
+    /// <summary>
+    /// ADR 0021: a library symbol drawn with this instance's own <see cref="Binding"/> (a bound instance: an I/O point,
+    /// an I/O block); null = a role (<see cref="SymbolId"/>) or the generated box. Exactly one of the three.
+    /// </summary>
+    public SymbolRef? Library { get; init; }
+
+    /// <summary>ADR 0021: symbol pin → device pin, for a bound instance.</summary>
+    public ValueDictionary<string, LocalPinRef> Binding { get; init; } = ValueDictionary<string, LocalPinRef>.Empty;
+
     public Point2 Position { get; init; }
 
     public Rotation Rotation { get; init; }

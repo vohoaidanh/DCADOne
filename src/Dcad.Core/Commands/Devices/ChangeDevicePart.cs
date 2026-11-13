@@ -224,6 +224,23 @@ public sealed record ChangeDevicePart(
     /// </summary>
     private SymbolInstance FollowSymbol(SymbolInstance symbol, ValueDictionary<WireGraphicId, WireGraphic> graphics, ProjectDocument document, IPartCatalog catalog, Part part)
     {
+        if (symbol.Library is not null)
+        {
+            // ADR 0021 §8: a bound symbol keeps its binding through the pin map; with a pin gone it becomes the generated
+            // box of the pins that remain.
+            if (symbol.Binding.Values.All(PinMap.ContainsKey))
+            {
+                return symbol with { Binding = ValueDictionary.Create(symbol.Binding.Select(e => new KeyValuePair<string, LocalPinRef>(e.Key, PinMap[e.Value]))) };
+            }
+
+            return symbol with
+            {
+                Library = null,
+                Binding = ValueDictionary<string, LocalPinRef>.Empty,
+                PinSubset = ValueList.From(symbol.Binding.Values.Where(PinMap.ContainsKey).Select(p => PinMap[p]).Distinct()),
+            };
+        }
+
         var drawnTo = graphics.Values.SelectMany(g => new[] { g.Start, g.End }).OfType<PinGraphicAnchor>().Where(a => a.Symbol == symbol.Id).Select(a => a.Pin).ToList();
         var role = symbol.SymbolId is { } old ? RoleMap.GetValueOrDefault(old, old) : null;
         var definition = role is not null ? SymbolResolver.Find(document, catalog, part, role) : null;

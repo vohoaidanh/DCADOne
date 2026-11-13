@@ -30,11 +30,12 @@ Fifteen call sites decide how an instance is drawn, each with its own `SymbolId`
    | Kind | Fields | Drawing | Pins shown |
    |---|---|---|---|
    | Role | `SymbolId = role` | the part's `SymbolMaps[role]` + its library symbol (ADR 0020) | the map's pins |
-   | Bound | `Symbol = SymbolRef`, `PinMap = { symbolPin → LocalPinRef }` | that library symbol with the instance's own map | the mapped pins |
+   | Bound | `Library = SymbolRef`, `Binding = { symbolPin → LocalPinRef }` | that library symbol with the instance's own map | the mapped pins |
    | Generated | neither (`PinSubset` optional) | `DefaultSymbolGenerator` | `PinSubset`, or all pins |
 
-   `SymbolInstance + Symbol: SymbolRef?` (JSON `symbol`) and `+ PinMap: ValueDictionary<string, LocalPinRef>` (JSON
-   `pins: [{ symbolPin, port, pin }]`, the same shape as a part's map), written only when set. Format version 1 (CR-04).
+   `SymbolInstance + Library: SymbolRef?` (JSON `library`) and `+ Binding: ValueDictionary<string, LocalPinRef>` (JSON
+   `binding: [{ symbolPin, port, pin }]`, the same shape as a part's map), written only when set; the sheet file's
+   `symbol` (the role) and `pins` (the pin subset) keep their meaning. Format version 1 (CR-04).
 2. **One resolver.** `SymbolResolver.ForInstance(document, catalog, part, device, instance)` returns the `SymbolDef` of
    any instance (role, bound or generated) and `ShownPins(...)` its pins. Every call site above goes through it;
    `SymbolLookup` caches it per document. No other code reads `SymbolId`, `Symbol`, `PinMap` or `PinSubset` to decide a

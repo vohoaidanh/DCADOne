@@ -672,6 +672,17 @@ public static class DocumentValidator
                 return;
             }
 
+            if (symbol.Library is { } library)
+            {
+                CheckBound(symbol, library, part, device, subject);
+                return;
+            }
+
+            if (symbol.Binding.Count > 0)
+            {
+                Add("SYMBOL_INSTANCE_MIXED", "A pin binding needs a library symbol.", subject);
+            }
+
             SymbolDef? definition = null;
             if (symbol.SymbolId is { } symbolId)
             {
@@ -692,6 +703,41 @@ public static class DocumentValidator
                 {
                     Add("SYMBOL_PIN_MISSING", $"Pin '{pin}' is not available on this symbol.", subject);
                 }
+            }
+        }
+
+        /// <summary>ADR 0021 §3: a bound instance - its symbol, its binding against the symbol and the device's pins.</summary>
+        private void CheckBound(SymbolInstance symbol, SymbolRef library, Part part, Device device, string subject)
+        {
+            if (symbol.SymbolId is not null || symbol.PinSubset.Count > 0)
+            {
+                Add("SYMBOL_INSTANCE_MIXED", "A bound symbol has no role and no pin subset.", subject);
+            }
+
+            if (!SymbolResolver.TryResolveLibrary(doc, catalog, library, out var drawing))
+            {
+                Add("SYMBOL_INSTANCE_SYMBOL_MISSING", $"Library symbol '{library}' is unknown.", subject);
+                return;
+            }
+
+            foreach (var pin in drawing.Pins.Where(p => !p.Optional && !symbol.Binding.ContainsKey(p.Id)))
+            {
+                Add("SYMBOL_INSTANCE_MAP_INCOMPLETE", $"Symbol pin '{pin.Id}' is not bound.", subject);
+            }
+
+            foreach (var key in symbol.Binding.Keys.Where(k => drawing.Pins.All(p => p.Id != k)))
+            {
+                Add("SYMBOL_INSTANCE_MAP_INCOMPLETE", $"Symbol '{library}' has no pin '{key}'.", subject);
+            }
+
+            foreach (var pin in symbol.Binding.Values.Distinct().Where(p => !PartPins.Contains(part, p, device.DynamicPinCount)))
+            {
+                Add("SYMBOL_INSTANCE_PIN_MISSING", $"The device has no pin '{pin}'.", subject);
+            }
+
+            foreach (var group in symbol.Binding.Values.GroupBy(p => p).Where(g => g.Count() > 1))
+            {
+                Add("SYMBOL_INSTANCE_PIN_TWICE", $"Pin '{group.Key}' is bound twice.", subject);
             }
         }
 
