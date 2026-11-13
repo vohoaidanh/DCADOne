@@ -211,6 +211,12 @@ public static class SchematicStrings
 
     public static string ChangePartPinGoes => Get(nameof(ChangePartPinGoes));
 
+    public static string ChangePartSplit => Get(nameof(ChangePartSplit));
+
+    public static string ChangePartDeleteSymbol => Get(nameof(ChangePartDeleteSymbol));
+
+    public static string ChangePartPieces => Get(nameof(ChangePartPieces));
+
     public static string ChangePartWiresGo => Get(nameof(ChangePartWiresGo));
 
     public static string ChangePartConfirm => Get(nameof(ChangePartConfirm));

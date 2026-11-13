@@ -22,6 +22,21 @@ public sealed record ChangeDevicePart(
 {
     public override string Description => "Change part";
 
+    /// <summary>
+    /// MD-10: the role a placed symbol of an old role draws on the new part (old role → new role). A role not named here
+    /// keeps its name; it stays drawn when the new part draws that role with the pins its wires are drawn to.
+    /// </summary>
+    public ValueDictionary<string, string> RoleMap { get; init; } = ValueDictionary<string, string>.Empty;
+
+    /// <summary>
+    /// MD-10: old roles the new part has no room for, each moved, with its symbols, the wires on its pins and their notes,
+    /// to a new device of the old part (D-55: nothing is lost). The device must be new and use the old part.
+    /// </summary>
+    public ValueDictionary<string, Device> Split { get; init; } = ValueDictionary<string, Device>.Empty;
+
+    /// <summary>MD-10: old roles whose placed symbols are deleted; wires on their pins go only as dropped pins do.</summary>
+    public ValueList<string> RemoveRoles { get; init; } = [];
+
     /// <summary>The wires of the device that have an end on a pin <paramref name="pinMap"/> does not keep.</summary>
     public static IReadOnlyList<WireId> WiresOnDroppedPins(ProjectDocument document, DeviceId deviceId, ValueDictionary<LocalPinRef, LocalPinRef> pinMap)
     {
@@ -45,6 +60,18 @@ public sealed record ChangeDevicePart(
         if (!PartResolver.TryResolve(document, context.Parts, PartId, out var part))
         {
             return CommandErrors.NotFound("Part", PartId);
+        }
+
+        if (Split.Count > 0 || RemoveRoles.Count > 0)
+        {
+            var separated = SeparateRoles(document, context, device, subject);
+            if (!separated.Succeeded)
+            {
+                return separated;
+            }
+
+            document = separated.Document;
+            device = document.Devices[DeviceId];
         }
 
         if (PinMap.Values.Distinct().Count() != PinMap.Count)
@@ -191,19 +218,99 @@ public sealed record ChangeDevicePart(
     private GraphicAnchor Follow(GraphicAnchor anchor, HashSet<SymbolInstanceId> ours) =>
         anchor is PinGraphicAnchor pin && ours.Contains(pin.Symbol) && PinMap.TryGetValue(pin.Pin, out var kept) ? pin with { Pin = kept } : anchor;
 
-    /// <summary>The role stays if the new part draws it with every pin a wire is drawn to; otherwise the generated symbol shows them all.</summary>
+    /// <summary>
+    /// The role (renamed through <see cref="RoleMap"/>) stays if the new part draws it with every pin a wire is drawn to;
+    /// otherwise the generated symbol shows them all.
+    /// </summary>
     private SymbolInstance FollowSymbol(SymbolInstance symbol, ValueDictionary<WireGraphicId, WireGraphic> graphics, ProjectDocument document, IPartCatalog catalog, Part part)
     {
         var drawnTo = graphics.Values.SelectMany(g => new[] { g.Start, g.End }).OfType<PinGraphicAnchor>().Where(a => a.Symbol == symbol.Id).Select(a => a.Pin).ToList();
-        var definition = symbol.SymbolId is { } role ? SymbolResolver.Find(document, catalog, part, role) : null;
+        var role = symbol.SymbolId is { } old ? RoleMap.GetValueOrDefault(old, old) : null;
+        var definition = role is not null ? SymbolResolver.Find(document, catalog, part, role) : null;
         var shown = definition is not null && drawnTo.All(pin => Draws(definition, pin)) ? definition : null;
         var subset = symbol.PinSubset.Where(PinMap.ContainsKey).Select(p => PinMap[p]).Where(p => shown is null || Draws(shown, p)).ToList();
         return symbol with
         {
-            SymbolId = shown is null ? null : symbol.SymbolId,
+            SymbolId = shown is null ? null : role,
             PinSubset = subset.Count > 0 && drawnTo.All(subset.Contains) ? ValueList.From(subset) : ValueList<LocalPinRef>.Empty,
         };
     }
 
     private static bool Draws(SymbolDef definition, LocalPinRef pin) => definition.PinAnchors.Any(a => a.Pin == pin);
+
+    /// <summary>
+    /// Moves the <see cref="Split"/> roles to their new devices and deletes the symbols of <see cref="RemoveRoles"/>,
+    /// before the part changes, so the rest of the change sees only what stays on the device.
+    /// </summary>
+    private CommandResult SeparateRoles(ProjectDocument document, CommandContext context, Device device, string subject)
+    {
+        if (!PartResolver.TryResolve(document, context.Parts, device.PartId, out var oldPart))
+        {
+            return CommandErrors.NotFound("Part", device.PartId);
+        }
+
+        var deviceId = device.Id;
+        foreach (var (role, target) in Split)
+        {
+            if (oldPart.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            {
+                return CommandResult.Failure("CHANGE_PART_ROLE_UNKNOWN", $"The part has no role '{role}'.", subject);
+            }
+
+            if (target.PartId != device.PartId || document.Devices.ContainsKey(target.Id))
+            {
+                return CommandResult.Failure("CHANGE_PART_SPLIT_INVALID", $"Role '{role}' must go to a new device of the old part.", subject);
+            }
+
+            var pins = map.PinMap.Values.ToHashSet();
+            if (device.HarnessConnectors.Values.Any(c => c.Cavities.Keys.Any(cavity => pins.Contains(new LocalPinRef(c.PortId, cavity)))))
+            {
+                // Harness data is never moved or dropped silently: the user frees the pin in the harness first.
+                return CommandResult.Failure("CHANGE_PART_SPLIT_HARNESS", $"A pin of role '{role}' is assigned in a harness; remove it there first.", subject);
+            }
+
+            PinRef Moved(PinRef pin) => pin.Device == deviceId && pins.Contains(pin.Local) ? pin with { Device = target.Id } : pin;
+            var moved = target with
+            {
+                PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => pins.Contains(n.Key))),
+                IoAssignments = ValueDictionary.Create(device.IoAssignments.Where(a => pins.Contains(a.Key))),
+            };
+            device = device with
+            {
+                PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => !pins.Contains(n.Key))),
+                IoAssignments = ValueDictionary.Create(device.IoAssignments.Where(a => !pins.Contains(a.Key))),
+            };
+            document = document with
+            {
+                Devices = document.Devices.SetItem(deviceId, device).Add(moved.Id, moved),
+                Wires = document.Wires.UpdateAll(w => w with { A = Moved(w.A), B = Moved(w.B) }),
+                Networks = document.Networks.UpdateAll(n => n with
+                {
+                    Members = ValueList.From(n.Members.Select(m => m.Device == deviceId && pins.Contains(m.High) ? m with { Device = target.Id } : m)),
+                }),
+                Cables = document.Cables.UpdateAll(c => c with
+                {
+                    ShieldA = c.ShieldA is { } a ? Moved(a) : null,
+                    ShieldB = c.ShieldB is { } b ? Moved(b) : null,
+                }),
+                Sheets = document.Sheets.UpdateAll(sheet => sheet with
+                {
+                    Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == deviceId && s.SymbolId == role ? s with { DeviceId = target.Id } : s),
+                }),
+            };
+        }
+
+        if (RemoveRoles.Count > 0)
+        {
+            var removed = RemoveRoles.ToHashSet(StringComparer.Ordinal);
+            document = document with
+            {
+                Sheets = document.Sheets.UpdateAll(sheet => DocumentEdits.RemoveSymbols(
+                    sheet,
+                    sheet.Symbols.Values.Where(s => s.DeviceId == deviceId && s.SymbolId is { } r && removed.Contains(r)).Select(s => s.Id).ToHashSet())),
+            };
+        }
+
+        return CommandResult.Success(document);
+    }
 }

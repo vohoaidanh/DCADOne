@@ -79,6 +79,9 @@
   <data name="ChangePartPinGoes" xml:space="preserve"><value>(goes)</value></data>
   <data name="ChangePartWiresGo" xml:space="preserve"><value>These wires are on pins that go:</value></data>
   <data name="ChangePartConfirm" xml:space="preserve"><value>Delete these wires</value></data>
+  <data name="ChangePartSplit" xml:space="preserve"><value>(split to a new device)</value></data>
+  <data name="ChangePartDeleteSymbol" xml:space="preserve"><value>(delete its symbols)</value></data>
+  <data name="ChangePartPieces" xml:space="preserve"><value>Placed pieces</value></data>
   <data name="ToolOptionDevice" xml:space="preserve"><value>Device</value></data>
   <data name="ToolOptionNewDevice" xml:space="preserve"><value>{0} (new)</value></data>
   <data name="ToolOptionVariant" xml:space="preserve"><value>Variant</value></data>

@@ -79,6 +79,9 @@
   <data name="ChangePartPinGoes" xml:space="preserve"><value>(bỏ)</value></data>
   <data name="ChangePartWiresGo" xml:space="preserve"><value>Các dây này nằm trên chân sẽ bị bỏ:</value></data>
   <data name="ChangePartConfirm" xml:space="preserve"><value>Xoá các dây này</value></data>
+  <data name="ChangePartSplit" xml:space="preserve"><value>(tách sang thiết bị mới)</value></data>
+  <data name="ChangePartDeleteSymbol" xml:space="preserve"><value>(xoá ký hiệu)</value></data>
+  <data name="ChangePartPieces" xml:space="preserve"><value>Các phần đã đặt</value></data>
   <data name="ToolOptionDevice" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="ToolOptionNewDevice" xml:space="preserve"><value>{0} (mới)</value></data>
   <data name="ToolOptionVariant" xml:space="preserve"><value>Biến thể</value></data>

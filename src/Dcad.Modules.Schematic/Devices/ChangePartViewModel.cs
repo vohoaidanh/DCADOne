@@ -32,6 +32,24 @@ public sealed partial class PinMapRow(LocalPinRef oldPin, string label, IReadOnl
 }
 
 /// <summary>
+/// MD-10: where a placed piece of the device goes on the new part: one of its roles, a new device of the old part
+/// (split), or nowhere (the symbol is deleted).
+/// </summary>
+public sealed partial class RoleMapRow(string oldRole, string label, IReadOnlyList<string> choices, Action changed) : ObservableObject
+{
+    [ObservableProperty]
+    private string? _selectedNew = string.Empty;
+
+    public string OldRole { get; } = oldRole;
+
+    public string Label { get; } = label;
+
+    public IReadOnlyList<string> Choices { get; } = choices;
+
+    partial void OnSelectedNewChanged(string? value) => changed();
+}
+
+/// <summary>
 /// Change part (docs/ui schematic.md section 10.4, CMD-CHGPART): pick a part, map old pins to new ones, auto-matched by id
 /// then by name. Wires on pins that go are listed and must be confirmed; they are never deleted silently.
 /// </summary>
@@ -46,6 +64,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
     private List<LocalPinRef> _newPins = [];
     private IReadOnlyList<WireId> _dropped = [];
     private bool _matching;
+    private HashSet<LocalPinRef> _leaving = [];
 
     [ObservableProperty]
     private string _search = string.Empty;
@@ -95,6 +114,17 @@ public sealed partial class ChangePartViewModel : ObservableObject
 
     public ObservableCollection<PinMapRow> Rows { get; } = [];
 
+    /// <summary>MD-10: one row per placed piece of the device (role), above the pin rows.</summary>
+    public ObservableCollection<RoleMapRow> RoleRows { get; } = [];
+
+    public bool HasRoleRows => RoleRows.Count > 0;
+
+    /// <summary>What a role row offers for "move it to a new device of the old part".</summary>
+    public static string SplitChoice => SchematicStrings.ChangePartSplit;
+
+    /// <summary>What a role row offers for "delete its symbols".</summary>
+    public static string DeleteChoice => SchematicStrings.ChangePartDeleteSymbol;
+
     /// <summary>Raised when the part was changed; the dialog closes.</summary>
     public event EventHandler? Applied;
 
@@ -135,14 +165,44 @@ public sealed partial class ChangePartViewModel : ObservableObject
         }
 
         _newPins = [.. PartPins.Enumerate(value, 0)];
-        var choices = _newPins.Select(p => p.ToString()).Prepend(NoPin).ToList();
-        var oldPins = PartPins.Enumerate(_oldPart, _device.DynamicPinCount).ToList();
-        var matches = Match(oldPins, value);
+        var suggestion = PartMatch.Suggest(_store.Current, _store.Context.Parts, _device.Id, value);
+        var newRoles = value.SymbolMaps.Select(m => m.Role).Distinct(StringComparer.Ordinal).ToList();
+        var roleChoices = newRoles.Append(SplitChoice).Append(DeleteChoice).ToList();
         _matching = true;
-        foreach (var old in oldPins)
+        RoleRows.Clear();
+        foreach (var piece in _pieces.Where(p => p.Role is not null && !p.IsFree))
+        {
+            var where = string.Join(", ", piece.Placements.Select(p => p.Location.ToString()));
+            var row = new RoleMapRow(piece.Role!, $"{piece.Role}  {piece.PinText}  ({where})", roleChoices, RebuildPins);
+            row.SelectedNew = suggestion.RoleMap.TryGetValue(piece.Role!, out var role) ? role : SplitChoice;
+            RoleRows.Add(row);
+        }
+
+        OnPropertyChanged(nameof(HasRoleRows));
+        _matching = false;
+        RebuildPins();
+    }
+
+    /// <summary>The pin rows, paired by function for the role choices made (MD-10); pins of a split role leave with it.</summary>
+    private void RebuildPins()
+    {
+        if (_matching || SelectedPart is not { } part)
+        {
+            return;
+        }
+
+        var forced = RoleRows.ToDictionary(r => r.OldRole, r => r.SelectedNew is { } c && c != SplitChoice && c != DeleteChoice ? c : null, StringComparer.Ordinal);
+        var suggestion = PartMatch.Suggest(_store.Current, _store.Context.Parts, _device.Id, part, forced);
+        _leaving = RoleRows.Where(r => r.SelectedNew == SplitChoice)
+            .SelectMany(r => _pieces.First(p => p.Role == r.OldRole).Pins)
+            .ToHashSet();
+        var choices = _newPins.Select(p => p.ToString()).Prepend(NoPin).ToList();
+        _matching = true;
+        Rows.Clear();
+        foreach (var old in PartPins.Enumerate(_oldPart, _device.DynamicPinCount).Where(p => !_leaving.Contains(p)))
         {
             var row = new PinMapRow(old, Describe(_oldPart, old), choices, UpdateDropped);
-            row.SelectedNew = matches.TryGetValue(old, out var pin) ? pin.ToString() : NoPin;
+            row.SelectedNew = suggestion.PinMap.TryGetValue(old, out var pin) ? pin.ToString() : NoPin;
             Rows.Add(row);
         }
 
@@ -158,7 +218,24 @@ public sealed partial class ChangePartViewModel : ObservableObject
             return;
         }
 
-        var result = _store.Execute(new ChangeDevicePart(_device.Id, part.Id, PinMap(), ConfirmDrop));
+        var tags = _store.Current.Devices.Values.Select(d => d.Tag).ToList();
+        var split = new List<KeyValuePair<string, Device>>();
+        foreach (var row in RoleRows.Where(r => r.SelectedNew == SplitChoice))
+        {
+            var tag = DeviceTagSuggester.Suggest(_oldPart, tags);
+            tags.Add(tag);
+            split.Add(new(row.OldRole, new Device { Id = DeviceId.New(), Tag = tag, PartId = _device.PartId, Location = _device.Location, Description = _device.Description }));
+        }
+
+        var command = new ChangeDevicePart(_device.Id, part.Id, PinMap(), ConfirmDrop)
+        {
+            RoleMap = ValueDictionary.Create(RoleRows
+                .Where(r => r.SelectedNew is { } c && c != SplitChoice && c != DeleteChoice)
+                .Select(r => new KeyValuePair<string, string>(r.OldRole, r.SelectedNew!))),
+            Split = ValueDictionary.Create(split),
+            RemoveRoles = ValueList.From(RoleRows.Where(r => r.SelectedNew == DeleteChoice).Select(r => r.OldRole)),
+        };
+        var result = _store.Execute(command);
         if (result.Succeeded)
         {
             Applied?.Invoke(this, EventArgs.Empty);
@@ -188,7 +265,10 @@ public sealed partial class ChangePartViewModel : ObservableObject
 
         var document = _store.Current;
         var map = PinMap();
-        var wires = SelectedPart is null ? [] : ChangeDevicePart.WiresOnDroppedPins(document, _device.Id, map);
+        // Wires on the pins of a split role move with it, so they are not dropped.
+        var wires = SelectedPart is null
+            ? []
+            : ChangeDevicePart.WiresOnDroppedPins(document, _device.Id, map).Where(id => DropsBesidesLeaving(document.Wires[id], map)).ToList();
         Error = null;
 
         // A confirmation covers the wires it was given for.
@@ -233,31 +313,10 @@ public sealed partial class ChangePartViewModel : ObservableObject
     private static string Describe(Part part, LocalPinRef pin) =>
         PartPins.FindPinDef(part, pin)?.Name is { Length: > 0 } name ? $"{pin}  ({name})" : pin.ToString();
 
-    /// <summary>
-    /// The same pin, then the same pin id on any port, then the same pin name; each new pin is taken once. A rule runs over
-    /// every old pin before the next, so a weaker match never takes the pin another old pin matches better.
-    /// </summary>
-    private Dictionary<LocalPinRef, LocalPinRef> Match(List<LocalPinRef> oldPins, Part part)
+    /// <summary>Whether a wire has an end on a pin of this device that neither stays (mapped) nor leaves with a split.</summary>
+    private bool DropsBesidesLeaving(Wire wire, ValueDictionary<LocalPinRef, LocalPinRef> map)
     {
-        var matches = new Dictionary<LocalPinRef, LocalPinRef>();
-        var taken = new HashSet<LocalPinRef>();
-        foreach (var rule in new Func<LocalPinRef, LocalPinRef, bool>[]
-                 {
-                     (old, p) => p == old,
-                     (old, p) => p.Pin == old.Pin,
-                     (old, p) => PartPins.FindPinDef(_oldPart, old)?.Name is { Length: > 0 } name && PartPins.FindPinDef(part, p)?.Name == name,
-                 })
-        {
-            foreach (var old in oldPins.Where(o => !matches.ContainsKey(o)))
-            {
-                foreach (var pin in _newPins.Where(p => !taken.Contains(p) && rule(old, p)).Take(1))
-                {
-                    taken.Add(pin);
-                    matches[old] = pin;
-                }
-            }
-        }
-
-        return matches;
+        bool Dropped(PinRef pin) => pin.Device == _device.Id && !_leaving.Contains(pin.Local) && !map.ContainsKey(pin.Local);
+        return Dropped(wire.A) || Dropped(wire.B);
     }
 }

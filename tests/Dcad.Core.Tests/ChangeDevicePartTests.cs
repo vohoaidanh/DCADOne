@@ -339,4 +339,63 @@ public sealed class ChangeDevicePartTests
 
         Assert.Contains(command.Apply(Wired(One), Parts).Errors, e => e.Code == code);
     }
+
+    [Theory]
+    [InlineData("unknown role", "CHANGE_PART_ROLE_UNKNOWN")]
+    [InlineData("other part", "CHANGE_PART_SPLIT_INVALID")]
+    [InlineData("existing device", "CHANGE_PART_SPLIT_INVALID")]
+    [InlineData("harness", "CHANGE_PART_SPLIT_HARNESS")]
+    public void ASplit_IsRefused_WhenItCannotKeepEverything(string kind, string code)
+    {
+        // MD-10: a split moves a role to a new device of the old part; harness data on its pins is never moved silently.
+        var before = Apply(Wired(One), new SetSymbolVariant(S(1), Sym(1), "body"));
+        if (kind == "harness")
+        {
+            before = before with
+            {
+                Devices = before.Devices.Update(D(1), d => d with
+                {
+                    HarnessConnectors = ValueDictionary.Create([new KeyValuePair<string, HarnessConnector>("P", new HarnessConnector { PortId = "P", Tag = "K1", Cavities = ValueDictionary.Create([new KeyValuePair<string, CavityAssignment>("1", new CavityAssignment { CavityId = "1" })]) })]),
+                }),
+            };
+        }
+
+        var target = kind switch
+        {
+            "other part" => NewDevice(5, "K5", Other.Id),
+            "existing device" => NewDevice(2, "K9", Old.Id),
+            _ => NewDevice(5, "K5", Old.Id),
+        };
+        var role = kind == "unknown role" ? "nope" : "body";
+
+        var result = new ChangeDevicePart(D(1), New.Id, Keep) { Split = ValueDictionary.Create([new KeyValuePair<string, Device>(role, target)]) }.Apply(before, Parts);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Errors, e => e.Code == code);
+    }
+
+    [Fact]
+    public void RemoveRoles_DeletesThoseSymbolsAndTheirDrawings_InTheSameStep()
+    {
+        var before = Apply(Wired(One), new SetSymbolVariant(S(1), Sym(1), "body"));
+
+        var after = Apply(before, new ChangeDevicePart(D(1), New.Id, Keep) { RemoveRoles = ["body"] });
+
+        Assert.False(after.Sheets[S(1)].Symbols.ContainsKey(Sym(1)));
+        Assert.Empty(after.Sheets[S(1)].WireGraphics);
+        Assert.Equal(new PinRef(D(1), "Q", "a"), after.Wires[W(1)].A); // the wire stays, only its drawing went with the symbol
+    }
+
+    [Fact]
+    public void RoleMap_RenamesTheRoleASymbolDraws()
+    {
+        var renamed = New with { SymbolMaps = [New.SymbolMaps[0] with { Role = "body-1" }] };
+        var context = new CommandContext(new InMemoryPartCatalog([Old, renamed, Other], [OldBody, NewBody]));
+        var before = Apply(Wired(One), new SetSymbolVariant(S(1), Sym(1), "body"));
+
+        var result = new ChangeDevicePart(D(1), renamed.Id, Keep) { RoleMap = ValueDictionary.Create([new KeyValuePair<string, string>("body", "body-1")]) }.Apply(before, context);
+
+        Assert.True(result.Succeeded, result.ToString());
+        Assert.Equal("body-1", result.Document.Sheets[S(1)].Symbols[Sym(1)].SymbolId);
+    }
 }

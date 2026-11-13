@@ -464,6 +464,37 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
+    public void AssignPart_MatchesPiecesByFunction_AndSplitsWhatHasNoRoom()
+    {
+        // MD-10: micro relay K1 (coil + changeover drawn) → relay-2co: contact → contact-1; → relay-2no: no changeover, split.
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        var k1 = DeviceId.New();
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/micro-relay-5pin") })).Succeeded);
+        var contact = SymbolInstanceId.New();
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = "coil", Position = new Point2(50, 100) })).Succeeded);
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = contact, DeviceId = k1, SymbolId = "contact", Position = new Point2(100, 100) })).Succeeded);
+        var offered = store.Context.Parts.Parts.Where(p => p.Category == PartCategory.Relay);
+
+        var dialog = new Dcad.Modules.Schematic.Devices.ChangePartViewModel(store, k1, offered) { CompatibleOnly = false };
+        dialog.SelectedPart = dialog.Parts.Single(p => p.Id.Value == "generic/relay-2co");
+        Assert.Equal(["coil", "contact-1"], dialog.RoleRows.Select(r => r.SelectedNew));
+        Assert.Equal("P.87", dialog.Rows.Single(r => r.OldPin.Pin == "87").SelectedNew);
+
+        dialog.SelectedPart = dialog.Parts.Single(p => p.Id.Value == "generic/relay-2no");
+        Assert.Equal(Dcad.Modules.Schematic.Devices.ChangePartViewModel.SplitChoice, dialog.RoleRows.Single(r => r.OldRole == "contact").SelectedNew);
+        Assert.DoesNotContain(dialog.Rows, r => r.OldPin.Pin == "87a"); // leaves with the split
+        dialog.ApplyCommand.Execute(null);
+
+        Assert.Null(dialog.Error);
+        var moved = store.Current.Sheets[editor.SheetId].Symbols[contact];
+        Assert.NotEqual(k1, moved.DeviceId);
+        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), store.Current.Devices[moved.DeviceId].PartId);
+        Assert.Equal(PartId.Parse("generic/relay-2no"), store.Current.Devices[k1].PartId);
+    }
+
+    [AvaloniaFact]
     public void TheSecondLine_OfAValuedDevice_OffersTheValue_AndNoneIsRemembered()
     {
         var vm = NewViewModel();

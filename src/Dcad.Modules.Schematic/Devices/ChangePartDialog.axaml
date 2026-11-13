@@ -40,6 +40,20 @@
         </ListBox>
       </DockPanel>
       <ScrollViewer Grid.Column="1">
+        <StackPanel Spacing="8">
+        <StackPanel Spacing="2" IsVisible="{Binding HasRoleRows}">
+          <TextBlock Text="{x:Static loc:SchematicStrings.ChangePartPieces}" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding RoleRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RoleMapRow">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,2">
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedNew}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
         <ItemsControl ItemsSource="{Binding Rows}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PinMapRow">
@@ -50,6 +64,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        </StackPanel>
       </ScrollViewer>
     </Grid>
   </DockPanel>
