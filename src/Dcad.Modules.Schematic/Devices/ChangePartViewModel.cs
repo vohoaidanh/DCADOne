@@ -11,6 +11,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Engine.Devices;
 using Dcad.Modules.Schematic.Navigation;
 
 namespace Dcad.Modules.Schematic.Devices;
@@ -40,6 +41,8 @@ public sealed partial class ChangePartViewModel : ObservableObject
     private readonly Device _device;
     private readonly Part _oldPart;
     private readonly List<Part> _all;
+    private readonly IReadOnlyList<DeviceFunction> _pieces;
+    private readonly Dictionary<PartId, bool> _compatible = [];
     private List<LocalPinRef> _newPins = [];
     private IReadOnlyList<WireId> _dropped = [];
     private bool _matching;
@@ -80,6 +83,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
         }
 
         _oldPart = oldPart;
+        _pieces = DeviceFunctions.Of(store.Current, store.Context.Parts, deviceId);
         _all = offered.Where(p => p.Id != _device.PartId).ToList();
         Filter();
     }
@@ -101,9 +105,22 @@ public sealed partial class ChangePartViewModel : ObservableObject
 
     partial void OnCompatibleOnlyChanged(bool value) => Filter();
 
-    /// <summary>The same category and at least as many pins as the device's part has now.</summary>
-    private bool IsCompatible(Part part) =>
-        part.Category == _oldPart.Category && PartPins.Enumerate(part, 0).Count() >= PartPins.Enumerate(_oldPart, _device.DynamicPinCount).Count();
+    /// <summary>
+    /// The same category, at least as many pins as the device's part has now, and room for every piece the device has
+    /// placed, kind by kind (MD-07: a relay with three contacts drawn is not offered a two-contact relay).
+    /// </summary>
+    private bool IsCompatible(Part part)
+    {
+        if (!_compatible.TryGetValue(part.Id, out var compatible))
+        {
+            compatible = part.Category == _oldPart.Category
+                && PartPins.Enumerate(part, 0).Count() >= PartPins.Enumerate(_oldPart, _device.DynamicPinCount).Count()
+                && DeviceFunctions.CanHold(_pieces, DeviceFunctions.RolesOf(_store.Current, _store.Context.Parts, part));
+            _compatible[part.Id] = compatible;
+        }
+
+        return compatible;
+    }
 
     partial void OnSelectedPartChanged(Part? value)
     {

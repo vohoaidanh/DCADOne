@@ -106,6 +106,37 @@ public static class DeviceFunctions
         return result;
     }
 
+    /// <summary>The role pieces a part declares, with no placements: what a device of this part could hold.</summary>
+    public static IReadOnlyList<DeviceFunction> RolesOf(ProjectDocument document, IPartCatalog catalog, Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var device = new Device { Id = DeviceId.New(), Tag = string.Empty, PartId = part.Id };
+        return Pieces(part, device, [], new SymbolLookup(document, catalog)).Where(p => p.Role is not null).ToList();
+    }
+
+    /// <summary>
+    /// Whether a part with <paramref name="roles"/> can hold the role pieces of <paramref name="pieces"/> that are
+    /// placed, kind by kind (MD-07): a changeover can stand in for a missing NO or NC (D-55), nothing else swaps.
+    /// </summary>
+    public static bool CanHold(IEnumerable<DeviceFunction> pieces, IEnumerable<DeviceFunction> roles)
+    {
+        ArgumentNullException.ThrowIfNull(pieces);
+        ArgumentNullException.ThrowIfNull(roles);
+        var need = pieces.Where(p => p.Role is not null && !p.IsFree).GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Count());
+        var have = roles.Where(p => p.Role is not null).GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Count());
+        int Need(FunctionKind kind) => need.GetValueOrDefault(kind);
+        int Have(FunctionKind kind) => have.GetValueOrDefault(kind);
+        if (Have(FunctionKind.Coil) < Need(FunctionKind.Coil) || Have(FunctionKind.Other) < Need(FunctionKind.Other) || Have(FunctionKind.Changeover) < Need(FunctionKind.Changeover))
+        {
+            return false;
+        }
+
+        var spareChangeovers = Have(FunctionKind.Changeover) - Need(FunctionKind.Changeover);
+        var missing = Math.Max(0, Need(FunctionKind.NormallyOpen) - Have(FunctionKind.NormallyOpen))
+            + Math.Max(0, Need(FunctionKind.NormallyClosed) - Have(FunctionKind.NormallyClosed));
+        return missing <= spareChangeovers;
+    }
+
     private static List<DeviceFunction> Pieces(Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
     {
         var links = PartPins.EffectiveInternalLinks(part, device.DynamicPinCount).ToList();

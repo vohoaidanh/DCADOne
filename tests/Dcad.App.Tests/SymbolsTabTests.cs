@@ -442,6 +442,28 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
+    public void CompatibleOnly_HidesARelayWithFewerContactsThanTheDeviceHasPlaced()
+    {
+        // MD-07: K1 is a 4CO relay with its coil and three contacts drawn; a 2CO relay cannot hold them.
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        var k1 = DeviceId.New();
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/relay-4co") })).Succeeded);
+        foreach (var (role, x) in new[] { ("coil", 50.0), ("contact-1", 100.0), ("contact-2", 150.0), ("contact-3", 200.0) })
+        {
+            Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = role, Position = new Point2(x, 100) })).Succeeded);
+        }
+
+        var offered = store.Context.Parts.Parts.Where(p => p.Category == PartCategory.Relay);
+        var dialog = new Dcad.Modules.Schematic.Devices.ChangePartViewModel(store, k1, offered);
+
+        Assert.DoesNotContain(dialog.Parts, p => p.Id.Value == "generic/relay-2co");
+        dialog.CompatibleOnly = false;
+        Assert.Contains(dialog.Parts, p => p.Id.Value == "generic/relay-2co");
+    }
+
+    [AvaloniaFact]
     public void TheSecondLine_OfAValuedDevice_OffersTheValue_AndNoneIsRemembered()
     {
         var vm = NewViewModel();

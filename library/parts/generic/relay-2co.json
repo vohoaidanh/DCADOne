@@ -1,0 +1,168 @@
+{
+  "formatVersion": 1,
+  "id": "generic/relay-2co",
+  "manufacturer": "Generic",
+  "mpn": "relay-2co",
+  "description": "Relay, 2 changeover contacts, 12 V coil",
+  "category": "relay",
+  "attributes": {
+    "coilVoltage": "12 V",
+    "contactRating": "10 A"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "85"
+        },
+        {
+          "id": "86"
+        },
+        {
+          "id": "30"
+        },
+        {
+          "id": "87a"
+        },
+        {
+          "id": "87"
+        },
+        {
+          "id": "21"
+        },
+        {
+          "id": "22"
+        },
+        {
+          "id": "24"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "85"
+      },
+      "b": {
+        "port": "P",
+        "pin": "86"
+      },
+      "kind": "coil"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "87"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "87a"
+      },
+      "kind": "contactNC"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "21"
+      },
+      "b": {
+        "port": "P",
+        "pin": "24"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "21"
+      },
+      "b": {
+        "port": "P",
+        "pin": "22"
+      },
+      "kind": "contactNC"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "coil",
+      "symbol": "dcad.iec/relay-coil",
+      "pins": [
+        {
+          "symbolPin": "A1",
+          "port": "P",
+          "pin": "86"
+        },
+        {
+          "symbolPin": "A2",
+          "port": "P",
+          "pin": "85"
+        }
+      ]
+    },
+    {
+      "role": "contact-1",
+      "symbol": "dcad.iec/contact-changeover",
+      "pins": [
+        {
+          "symbolPin": "11",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "symbolPin": "12",
+          "port": "P",
+          "pin": "87a"
+        },
+        {
+          "symbolPin": "14",
+          "port": "P",
+          "pin": "87"
+        }
+      ]
+    },
+    {
+      "role": "contact-2",
+      "symbol": "dcad.iec/contact-changeover",
+      "pins": [
+        {
+          "symbolPin": "11",
+          "port": "P",
+          "pin": "21"
+        },
+        {
+          "symbolPin": "12",
+          "port": "P",
+          "pin": "22"
+        },
+        {
+          "symbolPin": "14",
+          "port": "P",
+          "pin": "24"
+        }
+      ]
+    }
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

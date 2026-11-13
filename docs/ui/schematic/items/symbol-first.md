@@ -233,6 +233,7 @@ computes, licence CC-BY-SA-4.0. *Links* are `InternalLinks` (`a-b kind`).
 | relay-coil, contact-changeover | Relay coil · Cuộn rơ-le; Changeover contact · Tiếp điểm chuyển mạch | relay | *existing* `micro-relay-5pin`: add `defaultFor: [relay-coil, contact-changeover]` | — (K) | as is | as is | — |
 | contact-no | NO contact · Tiếp điểm thường mở | relay | relay-spst-no: pins 30 85 86 87; maps `coil` → relay-coil (A1←86, A2←85), `contact` → contact-no (13←30, 14←87); `defaultFor: [contact-no]` | — | blade | 85-86 coil, 30-87 contactNO | — |
 | contact-nc | NC contact · Tiếp điểm thường đóng | relay | relay-spst-nc: pins 30 85 86 87a; `contact` → contact-nc (21←30, 22←87a); `defaultFor: [contact-nc]` | — | blade | 85-86 coil, 30-87a contactNC | — |
+| (none: placed from the Parts tab or Assign part, MD-07) | — | relay / switch | `relay-2co`, `relay-4co`, `relay-2no` (coil 85-86; contact-1 30-87a-87 or 30-87, then IEC 21-22-24, 31-32-34, 41-42-44 / 23-24), `switch-2pole` (pole-1 11-12, pole-2 21-22); roles numbered by D-49; no `defaultFor` | — | blade | — | — |
 | ground-chassis, ground-earth, ground-signal | Chassis ground · Mass thân xe; Earth · Nối đất; Signal ground · Mass tín hiệu | ground-point | none; `palette: false` (placed by GROUND; choosing the drawing is DP-12) | | | | |
 | connector-pin, connector-socket, terminal, can-node | Connector pin · Chân giắc; Connector socket · Lỗ giắc; Terminal · Đầu cốt; CAN node · Nút CAN | inline-connector, inline-connector, terminal, controller | none; `palette: false` | | | | |
 

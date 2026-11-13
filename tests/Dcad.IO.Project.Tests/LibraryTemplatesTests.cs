@@ -123,4 +123,20 @@ public sealed class LibraryTemplatesTests
             Assert.Null(PartTemplates.DefaultFor(symbol.Id, Empty, Catalog));
         }
     }
+
+    [Theory]
+    [InlineData("generic/relay-2co", "coil contact-1 contact-2", "contactNO contactNC contactNO contactNC")]
+    [InlineData("generic/relay-4co", "coil contact-1 contact-2 contact-3 contact-4", "contactNO contactNC contactNO contactNC contactNO contactNC contactNO contactNC")]
+    [InlineData("generic/relay-2no", "coil contact-1 contact-2", "contactNO contactNO")]
+    [InlineData("generic/switch-2pole", "pole-1 pole-2", "contactNO contactNO")]
+    public void TheMultiPieceTemplates_HaveNumberedRoles_AndTheirContacts(string id, string roles, string contacts)
+    {
+        // MD-07, D-49: several pieces of one kind are numbered from 1; each contact role has its links.
+        Assert.True(Catalog.TryGetPart(PartId.Parse(id), out var part));
+
+        Assert.Equal(roles.Split(' '), part.SymbolMaps.Select(m => m.Role));
+        Assert.Equal(contacts.Split(' '), part.InternalLinks.Where(l => l.Kind != InternalLinkKind.Coil).Select(l => l.Kind == InternalLinkKind.ContactNO ? "contactNO" : "contactNC"));
+        Assert.Empty(PartValidator.Validate(part).Errors);
+        Assert.All(part.SymbolMaps, m => Assert.NotNull(SymbolResolver.Find(Empty, Catalog, part, m.Role)));
+    }
 }

@@ -96,4 +96,32 @@ public sealed class DeviceFunctionsTests
     [Fact]
     public void All_GivesEveryDevice() =>
         Assert.Equal([D(1)], DeviceFunctions.All(WithDevice(TestParts.Relay.Id), TestParts.Catalog).Keys);
+
+    private static DeviceFunction Role(FunctionKind kind, bool placed) => new()
+    {
+        Role = kind.ToString(),
+        Kind = kind,
+        Pins = [],
+        Placements = placed ? [new FunctionPlacement(Sym(1), S(1), new CrossReferences.SheetZone(1, "1A"))] : [],
+    };
+
+    [Theory]
+    [InlineData("coil co co co", "coil co co", false)]  // three contacts drawn, a two-contact relay
+    [InlineData("coil co co", "coil co co co co", true)]
+    [InlineData("coil no nc", "coil co co", true)]      // a changeover stands in for an NO or an NC
+    [InlineData("coil co", "coil no nc", false)]        // but an NO cannot stand in for a changeover
+    [InlineData("coil no no", "coil no co", true)]
+    [InlineData("coil no no no", "coil no co", false)]
+    public void CanHold_CountsPlacedPiecesKindByKind(string placed, string offered, bool expected)
+    {
+        static FunctionKind Kind(string k) => k switch { "coil" => FunctionKind.Coil, "no" => FunctionKind.NormallyOpen, "nc" => FunctionKind.NormallyClosed, _ => FunctionKind.Changeover };
+        var pieces = placed.Split(' ').Select(k => Role(Kind(k), placed: true)).Append(Role(FunctionKind.Changeover, placed: false));
+        var roles = offered.Split(' ').Select(k => Role(Kind(k), placed: false));
+
+        Assert.Equal(expected, DeviceFunctions.CanHold(pieces, roles));
+    }
+
+    [Fact]
+    public void RolesOf_GivesThePartsRolesWithTheirKinds() =>
+        Assert.Equal([FunctionKind.Coil, FunctionKind.Changeover], DeviceFunctions.RolesOf(Empty(), TestParts.Catalog, TestParts.Relay).Select(r => r.Kind));
 }
