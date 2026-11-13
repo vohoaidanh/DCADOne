@@ -7,7 +7,53 @@
     "vi": "Máy phát"
   },
   "category": "generic",
+  "keywords": [
+    "generator",
+    "charging",
+    "dynamo",
+    "máy phát",
+    "sạc"
+  ],
   "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -7.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 7.5,
+        "y": -17.5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -10
+      },
+      "radius": 5
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": -10
+      },
+      "text": "G",
+      "heightMm": 3.2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": -13.5
+      },
+      "text": "~",
+      "heightMm": 2.5,
+      "hAlign": "center"
+    },
     {
       "kind": "line",
       "from": {
@@ -15,60 +61,94 @@
         "y": 0
       },
       "to": {
-        "x": 2.5,
-        "y": 0
-      }
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "B+"
     },
     {
       "kind": "line",
       "from": {
-        "x": 15,
-        "y": 0
+        "x": 0,
+        "y": -20
       },
       "to": {
-        "x": 12.5,
-        "y": 0
-      }
+        "x": 0,
+        "y": -17.5
+      },
+      "pin": "B-"
     },
     {
       "kind": "line",
       "from": {
-        "x": 7.5,
-        "y": 7.5
+        "x": -10,
+        "y": -5
       },
       "to": {
-        "x": 7.5,
-        "y": 5
-      }
-    },
-    {
-      "kind": "circle",
-      "center": {
-        "x": 7.5,
-        "y": 0
+        "x": -7.5,
+        "y": -5
       },
-      "radius": 5
-    },
-    {
-      "kind": "text",
-      "position": {
-        "x": 7.5,
-        "y": -1.5
-      },
-      "text": "G",
-      "heightMm": 3.2,
-      "hAlign": "center"
+      "pin": "IG"
     },
     {
       "kind": "line",
       "from": {
-        "x": 6,
-        "y": -3
+        "x": -10,
+        "y": -10
       },
       "to": {
-        "x": 9,
-        "y": -3
-      }
+        "x": -7.5,
+        "y": -10
+      },
+      "pin": "S"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -10,
+        "y": -15
+      },
+      "to": {
+        "x": -7.5,
+        "y": -15
+      },
+      "pin": "LIN"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -5
+      },
+      "to": {
+        "x": 7.5,
+        "y": -5
+      },
+      "pin": "D+"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -10
+      },
+      "to": {
+        "x": 7.5,
+        "y": -10
+      },
+      "pin": "W"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -15
+      },
+      "to": {
+        "x": 7.5,
+        "y": -15
+      },
+      "pin": "DF"
     }
   ],
   "pins": [
@@ -78,33 +158,80 @@
         "x": 0,
         "y": 0
       },
-      "outward": "left"
+      "outward": "up"
+    },
+    {
+      "id": "B-",
+      "position": {
+        "x": 0,
+        "y": -20
+      },
+      "outward": "down",
+      "optional": true
+    },
+    {
+      "id": "IG",
+      "position": {
+        "x": -10,
+        "y": -5
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "S",
+      "position": {
+        "x": -10,
+        "y": -10
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "LIN",
+      "position": {
+        "x": -10,
+        "y": -15
+      },
+      "outward": "left",
+      "optional": true
     },
     {
       "id": "D+",
       "position": {
-        "x": 7.5,
-        "y": 7.5
+        "x": 10,
+        "y": -5
       },
-      "outward": "up"
+      "outward": "right",
+      "optional": true
     },
     {
       "id": "W",
       "position": {
-        "x": 15,
-        "y": 0
+        "x": 10,
+        "y": -10
       },
-      "outward": "right"
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "DF",
+      "position": {
+        "x": 10,
+        "y": -15
+      },
+      "outward": "right",
+      "optional": true
     }
   ],
   "anchors": [
     {
       "name": "label.tag",
       "point": {
-        "x": 0,
-        "y": 7.5
+        "x": 2.5,
+        "y": 1
       }
     }
   ],
-  "revision": 1
+  "revision": 2
 }

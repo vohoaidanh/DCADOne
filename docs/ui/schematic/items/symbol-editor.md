@@ -81,9 +81,14 @@ Esc during a shape discards it and stays in the tool; a second Esc returns to Se
   graphics' bounding box along the larger offset (left when there are no graphics). Click places the pin with the next
   free id (the highest numeric id + 1, else `1`) and, when *Draw the stub* (tool option, default on) is set, a line
   2.5 mm long from the connection point toward the body. The tool stays for the next pin.
-- **Pins grid** (right pane): Id (text, unique, required), X, Y (mm, multiples of 2.5), Direction (combo). Editing a
+- **Pins grid** (right pane): Id (text, unique, required), X, Y (mm, multiples of 2.5), Direction (combo), *Optional*
+  (check box, MD-12: a part may leave the pin out of its map; at least one pin stays required). Editing a
   cell is one undo step; the grid's row order is the pin order (the first row is the insertion pin), *Move up / down*.
 - Moving a pin (drag or grid) does not move its stub line: the stub is ordinary graphics; select both to move both.
+  A stub drawn by the pin tool is **bound** to its pin (`Primitive.Pin`, MD-12); *Bind to pin…* on a selected graphic
+  binds it by hand. Bound graphics are hidden with an optional pin the part does not map.
+- **Preview: optional pins hidden** (toggle in the Pins section): shows the symbol with every optional pin left out, so
+  the drawer sees whether the rest stays balanced (16-drawing-standard §1 layout rule).
 - *Set origin to the first pin* (toolbar of the Pins section): translates all graphics, pins and anchors so that the
   first pin is at (0, 0). Offered by the check of SD-08 too.
 - **Rename** a pin through the grid. On save, maps naming the old id are updated in the same save (SD-09).

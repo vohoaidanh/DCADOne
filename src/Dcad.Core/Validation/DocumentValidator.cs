@@ -790,6 +790,11 @@ public static class DocumentValidator
                     break;
             }
 
+            if (graphic.Primitive.Pin is not null)
+            {
+                Add("GRAPHIC_PIN_NOT_ALLOWED", "A drawing on a page cannot belong to a symbol pin.", subject);
+            }
+
             if (graphic.Primitive.Style is { } style)
             {
                 if (style.StrokeWidthMm is <= 0)

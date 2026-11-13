@@ -231,6 +231,8 @@ public sealed class SymbolResolverTests
     [InlineData("anchor", "SYMBOL_ANCHOR_DUPLICATE")]
     [InlineData("empty", "SYMBOL_PIN_ID_EMPTY")]
     [InlineData("id", "SYMBOL_ID_EMPTY")]
+    [InlineData("all optional", "SYMBOL_ALL_PINS_OPTIONAL")]
+    [InlineData("graphic pin", "SYMBOL_PRIMITIVE_PIN_UNKNOWN")]
     public void SymbolValidator_ChecksTheSymbol(string kind, string code)
     {
         var symbol = kind switch
@@ -238,10 +240,46 @@ public sealed class SymbolResolverTests
             "pin" => Coil with { Pins = [Coil.Pins[0], Coil.Pins[0]] },
             "anchor" => Coil with { Anchors = [Coil.Anchors[0], Coil.Anchors[0]] },
             "empty" => Coil with { Pins = [Coil.Pins[0] with { Id = string.Empty }] },
+            "all optional" => Coil with { Pins = ValueList.From(Coil.Pins.Select(p => p with { Optional = true })) },
+            "graphic pin" => Coil with { Graphics = [new LinePrimitive(Point2.Origin, new Point2(1, 0)) { Pin = "A9" }] },
             _ => Coil with { Id = default },
         };
 
         Assert.Contains(SymbolValidator.Validate(symbol), e => e.Code == code);
+    }
+
+    [Fact]
+    public void AnOptionalPinTheMapLeavesOut_IsNotDrawn_NorItsGraphics()
+    {
+        // ADR 0020 §6, MD-12: the alternator's W is optional; a part without W draws no W stub. Pins never move.
+        var stubA2 = new LinePrimitive(new Point2(5, 0), new Point2(7.5, 0)) { Pin = "A2" };
+        var body = new RectanglePrimitive(Point2.Origin, new Point2(5, 5));
+        var symbol = Coil with
+        {
+            Graphics = [body, stubA2],
+            Pins = [Coil.Pins[0], Coil.Pins[1] with { Optional = true }],
+        };
+        var part = MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86"))) }] };
+        var document = Fixture.Empty() with { LocalSymbols = Dict((CoilRef, symbol)) };
+
+        var drawn = SymbolResolver.Find(document, Catalog, part, "coil")!;
+
+        Assert.Equal([new LocalPinRef("P", "86")], drawn.PinAnchors.Select(a => a.Pin));
+        Assert.Equal(Coil.Pins[0].Position, drawn.PinAnchors[0].Position);
+        Assert.Equal([body], drawn.Graphics);
+        Assert.Empty(SymbolValidator.CheckMaps(part, s => s == CoilRef ? symbol : null));
+
+        var full = SymbolResolver.Find(document, Catalog, MappedRelay, "coil")!;
+        Assert.Equal([body, stubA2], full.Graphics);
+    }
+
+    [Fact]
+    public void ARequiredPinTheMapLeavesOut_StillCannotBeDrawn()
+    {
+        var part = MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86"))) }] };
+
+        Assert.Null(SymbolResolver.Find(Fixture.Empty(), Catalog, part, "coil"));
+        Assert.Contains(SymbolValidator.CheckMaps(part, s => s == CoilRef ? Coil : null), e => e.Code == "PART_SYMBOL_MAP_INCOMPLETE");
     }
 
     private static ValueDictionary<TKey, TValue> Dict<TKey, TValue>(params (TKey Key, TValue Value)[] items)

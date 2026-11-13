@@ -97,6 +97,9 @@
           },
           "outward": {
             "$ref": "common.schema.json#/definitions/direction"
+          },
+          "optional": {
+            "type": "boolean"
           }
         }
       }

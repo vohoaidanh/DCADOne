@@ -41,4 +41,7 @@ internal sealed class LibrarySymbolPinDto
     public required PointDto Position { get; set; }
 
     public required Direction Outward { get; set; }
+
+    /// <summary>Written only when true (ADR 0020 §6).</summary>
+    public bool? Optional { get; set; }
 }

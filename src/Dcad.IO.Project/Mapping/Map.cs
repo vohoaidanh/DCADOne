@@ -163,6 +163,7 @@ internal static class Map
             dto.Style = Style(style);
         }
 
+        dto.Pin = primitive.Pin;
         return dto;
     }
 
@@ -186,7 +187,7 @@ internal static class Map
             primitive = primitive with { Style = Style(style) };
         }
 
-        return primitive;
+        return dto.Pin is null ? primitive : primitive with { Pin = dto.Pin };
     }
 
     public static PrimitiveStyleDto? Style(PrimitiveStyle? style)

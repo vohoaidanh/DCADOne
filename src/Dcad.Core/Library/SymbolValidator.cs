@@ -39,6 +39,16 @@ public static class SymbolValidator
             errors.Add(new("SYMBOL_NAME_LANGUAGE_INVALID", $"'{language}' is not a language code (two lower-case letters, e.g. 'en').", subject));
         }
 
+        if (symbol.Pins.Count > 0 && symbol.Pins.All(p => p.Optional))
+        {
+            errors.Add(new("SYMBOL_ALL_PINS_OPTIONAL", "A symbol needs at least one pin that is not optional.", subject));
+        }
+
+        foreach (var pin in symbol.Graphics.Select(g => g.Pin).OfType<string>().Distinct(StringComparer.Ordinal).Where(p => symbol.Pins.All(x => x.Id != p)))
+        {
+            errors.Add(new("SYMBOL_PRIMITIVE_PIN_UNKNOWN", $"A graphic belongs to pin '{pin}', which the symbol does not have.", subject));
+        }
+
         if (symbol.Category is { Value.Length: 0 })
         {
             errors.Add(new("SYMBOL_CATEGORY_INVALID", "The symbol's category is empty.", subject));
@@ -49,7 +59,7 @@ public static class SymbolValidator
 
     private static bool IsLanguageCode(string text) => text.Length == 2 && text.All(c => c is >= 'a' and <= 'z');
 
-    /// <summary>Every map of <paramref name="part"/> must name a symbol <paramref name="find"/> knows, and exactly its pins.</summary>
+    /// <summary>Every map of <paramref name="part"/> must name a symbol <paramref name="find"/> knows, all its required pins and no others.</summary>
     public static IEnumerable<ValidationError> CheckMaps(Part part, Func<SymbolRef, LibrarySymbol?> find)
     {
         ArgumentNullException.ThrowIfNull(part);
@@ -63,7 +73,7 @@ public static class SymbolValidator
                 continue;
             }
 
-            foreach (var pin in symbol.Pins.Where(p => !map.PinMap.ContainsKey(p.Id)))
+            foreach (var pin in symbol.Pins.Where(p => !p.Optional && !map.PinMap.ContainsKey(p.Id)))
             {
                 yield return new("PART_SYMBOL_MAP_INCOMPLETE", $"Role '{map.Role}' does not map pin '{pin.Id}' of symbol '{map.Symbol}'.", subject);
             }

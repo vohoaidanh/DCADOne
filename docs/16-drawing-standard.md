@@ -24,7 +24,7 @@ IEC 60617 in spirit: the drawings are the project's own, CC-BY-SA 4.0 with the r
 | Relay coil | 10 × 5 mm |
 | Contact | 5 × 10 mm, top to bottom, drawn at rest |
 | Lamp | ⌀ 7.5 mm |
-| Alternator (charging generator) | ⌀ 15 mm circle with diodes and regulator pins |
+| Alternator (charging generator) | 15 × 15 mm box (integrated regulator) with a ⌀ 10 mm G~ circle; B+ top, B- bottom, IG/S/LIN left, D+/W/DF right (MD-13) |
 | Starter motor | ⌀ 12.5 mm motor with integrated solenoid |
 | MOSFET (N-channel / P-channel) | 10 × 10 mm |
 | BJT Transistor (NPN / PNP) | 10 × 10 mm |
@@ -36,6 +36,20 @@ IEC 60617 in spirit: the drawings are the project's own, CC-BY-SA 4.0 with the r
 | Emergency stop (E-stop) | 10 × 10 mm latching mushroom push-button |
 | ECU or controller box | generated: n × 5 mm high |
 
+### Pin ids and optional pins (ADR 0020, MD-12, MD-13)
+
+- A symbol pin id names a **function**, in DIN 72552 where it has one (`B+`, `B-`, `D+`, `DF`, `W`, `30`, `31`, `50`,
+  `45`, `85`, `86`, `87`), else a short function name (`IG`, `S`, `LIN`). The part's pins keep the maker's names (`B`,
+  `L`, `FR`); the part's map translates, and the drawing shows the part's pin names.
+- A pin may be **optional** (`"optional": true`): a part that has no such pin leaves it out of its map, and the pin,
+  its stub and its label are not drawn. Every graphic that belongs to one pin (its stub, its label) carries
+  `"pin": "<id>"` so that it goes with the pin. At least one pin is required.
+- **Pins never move**, whatever is hidden: positions are fixed so that wires keep their place across part changes.
+- **Layout rule** for a symbol with optional pins: supply on top, ground at the bottom, control and signal pins spread
+  over both sides; an optional pin is never the only pin on a side.
+- A new symbol is made for a different picture or pin layout, **never for a different pin count**. Two symbols for one
+  kind of device (an alternator with all pins, one with two) use the same pin ids.
+
 ### Texts
 
 - The tag goes at the upper left outside the body (anchor `label.tag`).
@@ -45,7 +59,7 @@ IEC 60617 in spirit: the drawings are the project's own, CC-BY-SA 4.0 with the r
 ### Adding a symbol
 
 Add `library/symbols/<namespace>/<id>.json` ([05-file-format.md](05-file-format.md) section 7). `LibrarySymbolsTests`
-checks the rules above for every symbol of the library. A part draws it through `symbolMaps`, naming every pin of the symbol.
+checks the rules above for every symbol of the library. A part draws it through `symbolMaps`, naming every pin of the symbol that is not optional.
 
 ---
 

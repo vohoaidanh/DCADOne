@@ -89,15 +89,25 @@ public static class SymbolResolver
         return instance.PinSubset.Count > 0 ? instance.PinSubset : PartPins.Enumerate(part, device.DynamicPinCount).ToList();
     }
 
-    /// <summary>The symbol in the part's own pin names; null when the map misses one of the symbol's pins.</summary>
+    /// <summary>
+    /// The symbol in the part's own pin names; null when the map misses a required pin. An optional pin the map leaves
+    /// out is not drawn, nor are the graphics bound to it (ADR 0020 §6).
+    /// </summary>
     private static SymbolDef? Apply(LibrarySymbol symbol, SymbolMap map, Part part)
     {
         var anchors = new List<SymbolPinAnchor>(symbol.Pins.Count);
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
         foreach (var pin in symbol.Pins)
         {
             if (!map.PinMap.TryGetValue(pin.Id, out var partPin))
             {
-                return null;
+                if (!pin.Optional)
+                {
+                    return null;
+                }
+
+                hidden.Add(pin.Id);
+                continue;
             }
 
             anchors.Add(new SymbolPinAnchor(partPin, pin.Position, pin.Outward));
@@ -106,7 +116,7 @@ public static class SymbolResolver
         return new SymbolDef
         {
             Id = map.Role,
-            Graphics = symbol.Graphics,
+            Graphics = hidden.Count == 0 ? symbol.Graphics : ValueList.From(symbol.Graphics.Where(g => g.Pin is not { } owner || !hidden.Contains(owner))),
             PinAnchors = ValueList.From(anchors),
             Anchors = symbol.Anchors,
 

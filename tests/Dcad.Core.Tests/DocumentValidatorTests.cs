@@ -82,6 +82,7 @@ public sealed class DocumentValidatorTests
         { "LABEL_HEIGHT_INVALID", d => Sheet1(d, s => s with { Labels = s.Labels.Add(Lbl(1), new SignalLabel { Id = Lbl(1), SignalName = "X", HeightMm = -1 }) }) },
         { "GRAPHIC_RADIUS_INVALID", d => Sheet1(d, s => s with { Graphics = s.Graphics.Add(ShGr(1), new SheetGraphic { Id = ShGr(1), Primitive = new CirclePrimitive(Point2.Origin, 0) }) }) },
         { "GRAPHIC_STROKE_WIDTH_INVALID", d => Sheet1(d, s => s with { Graphics = s.Graphics.Add(ShGr(1), new SheetGraphic { Id = ShGr(1), Primitive = new LinePrimitive(new Point2(0, 0), new Point2(10, 10)) { Style = new PrimitiveStyle { StrokeWidthMm = -0.5 } } }) }) },
+        { "GRAPHIC_PIN_NOT_ALLOWED", d => Sheet1(d, s => s with { Graphics = s.Graphics.Add(ShGr(1), new SheetGraphic { Id = ShGr(1), Primitive = new LinePrimitive(new Point2(0, 0), new Point2(10, 10)) { Pin = "1" } }) }) },
         { "HARNESS_TOPOLOGY_MISSING", d => d with { Topologies = d.Topologies.Remove(Tp(1)) } },
         { "HARNESS_TOPOLOGY_SHARED", d => d with { Harnesses = d.Harnesses.Add(H(2), new Harness { Id = H(2), Tag = "W2", TopologyId = Tp(1) }) } },
         { "TOPOLOGY_ORPHAN", d => d with { Topologies = d.Topologies.Add(Tp(2), new Topology { Id = Tp(2) }) } },

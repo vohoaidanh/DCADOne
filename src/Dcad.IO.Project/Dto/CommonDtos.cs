@@ -64,6 +64,9 @@ internal sealed class ExtDto : SortedDictionary<string, JsonElement>
 internal abstract class PrimitiveDto
 {
     public PrimitiveStyleDto? Style { get; set; }
+
+    /// <summary>The library symbol pin the primitive belongs to (ADR 0020 §6); written only when set.</summary>
+    public string? Pin { get; set; }
 }
 
 internal sealed class PrimitiveStyleDto

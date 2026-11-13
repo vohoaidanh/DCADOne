@@ -17,7 +17,8 @@
       "to": {
         "x": 2.5,
         "y": 0
-      }
+      },
+      "pin": "30"
     },
     {
       "kind": "line",
@@ -28,7 +29,8 @@
       "to": {
         "x": 2.5,
         "y": -2.5
-      }
+      },
+      "pin": "50"
     },
     {
       "kind": "line",
@@ -39,7 +41,8 @@
       "to": {
         "x": 10,
         "y": -15
-      }
+      },
+      "pin": "31"
     },
     {
       "kind": "rect",
@@ -90,6 +93,18 @@
       "text": "M",
       "heightMm": 3.2,
       "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": 0
+      },
+      "pin": "45"
     }
   ],
   "pins": [
@@ -116,6 +131,15 @@
         "y": -17.5
       },
       "outward": "down"
+    },
+    {
+      "id": "45",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right",
+      "optional": true
     }
   ],
   "anchors": [
@@ -127,5 +151,5 @@
       }
     }
   ],
-  "revision": 1
+  "revision": 2
 }

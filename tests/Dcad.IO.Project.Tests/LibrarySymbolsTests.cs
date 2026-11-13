@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.IO.Project.Library;
@@ -123,6 +124,49 @@ public sealed class LibrarySymbolsTests
         {
             Assert.True(SymbolResolver.Roles(document, Library, part).Count > 0, $"{part.Id} has no drawable role");
         }
+    }
+
+    [Theory]
+    [InlineData("bosch", "B+:B+ D+:D+ W:W")]
+    [InlineData("denso", "B+:B IG:IG D+:L S:S")]
+    [InlineData("lin", "B+:B+ LIN:LIN")]
+    public void TheAlternator_DrawsOnlyThePinsAPartMaps_WithBPlusAlwaysOnTop(string maker, string map)
+    {
+        // MD-13: one symbol for every alternator; optional pins a part does not map are not drawn, and pins never move.
+        var pairs = map.Split(' ').Select(e => e.Split(':')).ToList();
+        var part = new Part
+        {
+            Id = PartId.Parse($"test/alternator-{maker}"),
+            Manufacturer = maker,
+            Mpn = maker,
+            Category = PartCategory.Generic,
+            Ports = [new PortDef { Id = "P", Pins = [.. pairs.Select(e => new PinDef { Id = e[1] })] }],
+            SymbolMaps =
+            [
+                new SymbolMap
+                {
+                    Role = "symbol",
+                    Symbol = SymbolRef.Parse("dcad.iec/alternator"),
+                    PinMap = ValueDictionary.Create(pairs.Select(e => new KeyValuePair<string, LocalPinRef>(e[0], new("P", e[1])))),
+                },
+            ],
+        };
+        var document = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
+        var library = Symbol("dcad.iec/alternator");
+
+        var drawn = SymbolResolver.Find(document, Library, part, "symbol")!;
+
+        Assert.Equal(pairs.Select(e => e[1]).Order(), drawn.PinAnchors.Select(a => a.Pin.Pin).Order());
+        Assert.Equal(new Point2(0, 0), drawn.PinAnchors.Single(a => a.Pin.Pin == pairs[0][1]).Position);
+        foreach (var anchor in drawn.PinAnchors)
+        {
+            var symbolPin = pairs.Single(e => e[1] == anchor.Pin.Pin)[0];
+            Assert.Equal(library.Pins.Single(p => p.Id == symbolPin).Position, anchor.Position);
+        }
+
+        var hidden = library.Pins.Select(p => p.Id).Except(pairs.Select(e => e[0])).ToHashSet();
+        Assert.DoesNotContain(drawn.Graphics, g => g.Pin is { } owner && hidden.Contains(owner));
+        Assert.Empty(SymbolValidator.CheckMaps(part, s => Library.TryGetSymbol(s, out var found) ? found : null));
     }
 
     [Fact]
