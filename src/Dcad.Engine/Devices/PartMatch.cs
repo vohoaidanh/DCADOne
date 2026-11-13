@@ -149,6 +149,63 @@ public static class PartMatch
         return (choice.Role!, ValueDictionary.Create(pairs.DistinctBy(p => p.Item1).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Item1, p.Item2))));
     }
 
+    /// <summary>MD-14: the device's free pins (on no role, drawn nowhere) whose channel supports <paramref name="kind"/>, in part order.</summary>
+    public static IReadOnlyList<DeviceFunction> FreeChannels(ProjectDocument document, IPartCatalog catalog, DeviceId deviceId, IoKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (!document.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        {
+            return [];
+        }
+
+        return DeviceFunctions.Of(document, catalog, deviceId)
+            .Where(p => p.Role is null && p.IsFree && PartPins.FindPinDef(part, p.Pins[0])?.Io is { } io && io.Supports(kind))
+            .ToList();
+    }
+
+    /// <summary>
+    /// MD-14, D-62: binds each pin of <paramref name="symbol"/> to the device's next free channel of the pin's kind,
+    /// starting at <paramref name="from"/> (in part order, then from the start); a pin with no kind takes the next free pin
+    /// of any kind. Null when a required pin finds nothing; an optional pin that finds nothing stays unbound.
+    /// </summary>
+    public static ValueDictionary<string, LocalPinRef>? BindFree(ProjectDocument document, IPartCatalog catalog, DeviceId deviceId, LibrarySymbol symbol, LocalPinRef? from)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(symbol);
+        if (!document.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        {
+            return null;
+        }
+
+        var free = DeviceFunctions.Of(document, catalog, deviceId).Where(p => p.Role is null && p.IsFree).Select(p => p.Pins[0]).ToList();
+        if (from is { } start && free.IndexOf(start) is > 0 and var at)
+        {
+            free = [.. free.Skip(at), .. free.Take(at)];
+        }
+
+        var taken = new HashSet<LocalPinRef>();
+        var binding = new List<KeyValuePair<string, LocalPinRef>>();
+        foreach (var pin in symbol.Pins)
+        {
+            var match = free.FirstOrDefault(p => !taken.Contains(p)
+                && (pin.IoKind is not { } kind || PartPins.FindPinDef(part, p)?.Io is { } io && io.Supports(kind)));
+            if (match == default)
+            {
+                if (!pin.Optional)
+                {
+                    return null;
+                }
+
+                continue;
+            }
+
+            taken.Add(match);
+            binding.Add(new(pin.Id, match));
+        }
+
+        return ValueDictionary.Create(binding);
+    }
+
     /// <summary>Pairs two roles' pins by what each pin does: a contact's common, NO and NC ends; otherwise by drawing order.</summary>
     private static IEnumerable<(LocalPinRef, LocalPinRef)> ByFunction(DeviceFunction old, List<InternalLink> oldLinks, DeviceFunction @new, List<InternalLink> newLinks)
     {

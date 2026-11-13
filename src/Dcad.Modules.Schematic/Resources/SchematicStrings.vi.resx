@@ -167,6 +167,11 @@
   <data name="JoinChoiceKeys" xml:space="preserve"><value>GH</value></data>
   <data name="JoinPrompt" xml:space="preserve"><value>Gộp vào thiết bị (tên):</value></data>
   <data name="ContextJoinToDevice" xml:space="preserve"><value>Gộp vào thiết bị</value></data>
+  <data name="ToolOptionChannel" xml:space="preserve"><value>Kênh</value></data>
+  <data name="ToolOptionFreeChannels" xml:space="preserve"><value>{0} · {1}: còn {2}</value></data>
+  <data name="NoFreeChannel" xml:space="preserve"><value>{0} không còn kênh trống loại này.</value></data>
+  <data name="PropertiesChannel" xml:space="preserve"><value>Kênh {0}</value></data>
+  <data name="ChannelNone" xml:space="preserve"><value>(không)</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(Chưa có vị trí)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Nhân bản thiết bị</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Chọn trên trang</value></data>

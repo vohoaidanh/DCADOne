@@ -211,6 +211,16 @@ public static class SchematicStrings
 
     public static string ChangePartPinGoes => Get(nameof(ChangePartPinGoes));
 
+    public static string ToolOptionChannel => Get(nameof(ToolOptionChannel));
+
+    public static string ToolOptionFreeChannels => Get(nameof(ToolOptionFreeChannels));
+
+    public static string NoFreeChannel => Get(nameof(NoFreeChannel));
+
+    public static string PropertiesChannel => Get(nameof(PropertiesChannel));
+
+    public static string ChannelNone => Get(nameof(ChannelNone));
+
     public static string JoinNoFree => Get(nameof(JoinNoFree));
 
     public static string JoinQuestion => Get(nameof(JoinQuestion));

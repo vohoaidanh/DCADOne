@@ -924,19 +924,45 @@ public sealed class SchematicPages
             return false;
         }
 
-        if (Engine.Devices.PartMatch.ForJoin(store.Current, store.Context.Parts, sheet, symbol, target) is not { } match)
+        IDocumentCommand command;
+        if (Engine.Devices.PartMatch.ForJoin(store.Current, store.Context.Parts, sheet, symbol, target) is { } match)
+        {
+            command = new JoinSymbolToDevice(sheet, symbol, target, match.Role, match.PinMap);
+        }
+        else if (DrawnLibrary(store, sheet, symbol) is { } library && library.Pins.Any(p => p.IoKind is not null)
+                 && Engine.Devices.PartMatch.BindFree(store.Current, store.Context.Parts, target, library, null) is { } binding)
+        {
+            // MD-14: an I/O symbol joins a controller by binding to its next free channels of the right kind.
+            command = new BindSymbolPins(sheet, symbol, target, library.Id, binding);
+        }
+        else
         {
             _host.Report(SchematicStrings.JoinNoFree.Replace("{0}", device.Tag, StringComparison.Ordinal), MessageSeverity.Warning);
             return false;
         }
 
-        var result = store.Execute(new JoinSymbolToDevice(sheet, symbol, target, match.Role, match.PinMap));
+        var result = store.Execute(command);
         if (!result.Succeeded)
         {
             _host.Report($"JOIN: {string.Join(" ", result.Errors.Select(e => e.Message))}", MessageSeverity.Warning);
         }
 
         return result.Succeeded;
+    }
+
+    /// <summary>The library symbol a placed symbol draws: its own (bound) or its role's.</summary>
+    private static LibrarySymbol? DrawnLibrary(DocumentStore store, SheetId sheet, SymbolInstanceId id)
+    {
+        var document = store.Current;
+        if (!document.Sheets.TryGetValue(sheet, out var page) || !page.Symbols.TryGetValue(id, out var symbol))
+        {
+            return null;
+        }
+
+        var reference = symbol.Library
+            ?? (document.Devices.TryGetValue(symbol.DeviceId, out var device) && PartResolver.TryResolve(document, store.Context.Parts, device.PartId, out var part)
+                && part.SymbolMaps.FirstOrDefault(m => m.Role == symbol.SymbolId) is { } map ? map.Symbol : (SymbolRef?)null);
+        return reference is { } r && SymbolResolver.TryResolveLibrary(document, store.Context.Parts, r, out var found) ? found : null;
     }
 
     /// <summary>MD-03: the question asked when a symbol's device is renamed to the tag of another device.</summary>

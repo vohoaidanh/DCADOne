@@ -739,6 +739,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
         [
             Field(Strings.PropertiesSymbolDevice, d => Read(d, s => d.Devices.TryGetValue(s.DeviceId, out var device) ? device.Tag : "?")),
             VariantField(Find, Read, PerSymbol),
+            .. ChannelFields(ids),
             SecondLineField(Read, PerSymbol),
             Field("X", d => Read(d, s => Mm(s.Position.X)), (d, v) => Coordinate(d, v, x: true)),
             Field("Y", d => Read(d, s => Mm(s.Position.Y)), (d, v) => Coordinate(d, v, x: false)),
@@ -751,6 +752,57 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 (d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == Strings.PropertiesYes) ? new MirrorSymbols(sheet, [s.Id]) : null),
                 [Strings.PropertiesNo, Strings.PropertiesYes]),
         ]);
+    }
+
+    /// <summary>
+    /// MD-14: for one bound symbol, a Channel row per symbol pin - the device's pins its kind fits, free ones and the
+    /// current one. A change runs <see cref="BindSymbolPins"/>: wire ends move by symbol pin, one undo step.
+    /// </summary>
+    private IEnumerable<PropertyFieldViewModel> ChannelFields(List<SymbolInstanceId> ids)
+    {
+        if (ids.Count != 1 || _attachedStore is not { } store)
+        {
+            yield break;
+        }
+
+        var document = store.Current;
+        var catalog = store.Context.Parts;
+        var found = document.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(x => x.Id == ids[0]).Select(x => (Sheet: s.Id, Symbol: x))).FirstOrDefault();
+        if (found.Symbol is not { Library: { } library } symbol
+            || !SymbolResolver.TryResolveLibrary(document, catalog, library, out var drawing)
+            || !document.Devices.TryGetValue(symbol.DeviceId, out var device)
+            || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        {
+            yield break;
+        }
+
+        var free = Dcad.Engine.Devices.DeviceFunctions.Of(document, catalog, device.Id).Where(p => p.Role is null && p.IsFree).Select(p => p.Pins[0]).ToHashSet();
+        foreach (var pin in drawing.Pins)
+        {
+            var symbolPin = pin.Id;
+            string Label(LocalPinRef p) => PartPins.FindPinDef(part, p)?.Io is { ChannelName.Length: > 0 } io ? $"{p}  {io.ChannelName}" : p.ToString();
+            var options = PartPins.Enumerate(part, device.DynamicPinCount)
+                .Where(p => (free.Contains(p) || symbol.Binding.Values.Contains(p))
+                    && (pin.IoKind is not { } kind || PartPins.FindPinDef(part, p)?.Io is { } io && io.Supports(kind)))
+                .ToDictionary(Label, p => p, StringComparer.Ordinal);
+            var none = Dcad.Modules.Schematic.SchematicStrings.ChannelNone;
+            yield return Field(
+                Dcad.Modules.Schematic.SchematicStrings.PropertiesChannel.Replace("{0}", symbolPin, StringComparison.Ordinal),
+                d => [d.Sheets.TryGetValue(found.Sheet, out var s) && s.Symbols.TryGetValue(symbol.Id, out var now) && now.Binding.TryGetValue(symbolPin, out var at) ? Label(at) : none],
+                (d, v) =>
+                {
+                    if (!d.Sheets.TryGetValue(found.Sheet, out var s) || !s.Symbols.TryGetValue(symbol.Id, out var now))
+                    {
+                        return PropertyEdit.Of([]);
+                    }
+
+                    var binding = v == none
+                        ? now.Binding.Remove(symbolPin)
+                        : options.TryGetValue(v, out var target) ? now.Binding.SetItem(symbolPin, target) : now.Binding;
+                    return binding == now.Binding ? PropertyEdit.Of([]) : PropertyEdit.Of([new BindSymbolPins(found.Sheet, symbol.Id, now.DeviceId, library, binding)]);
+                },
+                pin.Optional ? [.. options.Keys, none] : [.. options.Keys]);
+        }
     }
 
     /// <summary>SY-22: the roles every selected symbol can draw; a symbol with none has only the generated one.</summary>

@@ -2,13 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Engine.Devices;
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Sdk.Ui;
 
@@ -93,7 +96,27 @@ public sealed partial class SheetEditorViewModel
     {
         PlaceSymbolTool tool;
         Func<string> deviceText;
-        if (session.Target is { } target)
+        if (session.Target is { } bindTo && session.Binds && LibrarySymbolOf(session.Symbol) is { } library)
+        {
+            tool = new PlaceSymbolTool(bindTo, SymbolInstanceId.New, null)
+            {
+                Drawing = _ => BoundDrawing(bindTo, library, session.Channel),
+                Placing = (sheet, symbol) =>
+                {
+                    _deviceFromPart = bindTo;
+                    session.NoteClick(bindTo, null);
+                    var binding = PartMatch.BindFree(_store.Current, _store.Context.Parts, bindTo, library, session.Channel);
+                    if (binding is null)
+                    {
+                        Message?.Invoke(this, new EditorMessage(SchematicStrings.NoFreeChannel.Replace("{0}", DeviceTag(bindTo), StringComparison.Ordinal), MessageSeverity.Warning));
+                    }
+
+                    return new PlaceSymbol(sheet, symbol with { SymbolId = null, Library = library.Id, Binding = binding ?? ValueDictionary<string, LocalPinRef>.Empty });
+                },
+            };
+            deviceText = () => DeviceTag(bindTo);
+        }
+        else if (session.Target is { } target)
         {
             var roles = session.Following ? [.. session.Remaining] : new List<string> { session.TargetRole ?? session.Placement.Role };
             tool = new PlaceSymbolTool(target, SymbolInstanceId.New, roles[0])
@@ -139,11 +162,12 @@ public sealed partial class SheetEditorViewModel
         else
         {
             choices = Choices(session);
-            selected = choices.FirstOrDefault(c => c.Device == session.Target && (c.IsNew || c.Role == session.TargetRole)) ?? choices[0];
+            selected = choices.FirstOrDefault(c => c.Device == session.Target && (c.IsNew || (c.Binds ? session.Binds : !session.Binds && c.Role == session.TargetRole))) ?? choices[0];
         }
 
         var placement = session.Placement;
         var partChoices = PartChoicesOf(session);
+        var channels = selected.Binds && selected.Device is { } bound ? ChannelChoicesOf(session, bound) : [];
         return new PlaceSymbolOptionsViewModel(
             SymbolDefaults,
             placement.TakesValue,
@@ -159,13 +183,22 @@ public sealed partial class SheetEditorViewModel
             choice =>
             {
                 session.Target = choice.Device;
-                session.TargetRole = choice.IsNew ? null : choice.Role;
+                session.TargetRole = choice.IsNew || choice.Binds ? null : choice.Role;
+                session.Binds = choice.Binds;
+                session.Channel = null;
                 session.Following = false;
                 session.Remaining.Clear();
                 ArmSymbolTool(session);
             },
             choice => ChooseSymbolPart(session, choice),
-            ClaimPlacementKeys);
+            ClaimPlacementKeys,
+            channels,
+            channels.FirstOrDefault(c => c.Pin == session.Channel) ?? channels.FirstOrDefault(),
+            channel =>
+            {
+                session.Channel = channel.Pin;
+                ArmSymbolTool(session);
+            });
     }
 
     /// <summary>The Part combo (SF-07): the generic part, then each part of the project or the library that draws the symbol, by MPN.</summary>
@@ -231,7 +264,70 @@ public sealed partial class SheetEditorViewModel
             }
         }
 
+        // MD-14: a symbol whose first required pin takes an I/O kind binds to any device with a free channel of that kind.
+        if (LibrarySymbolOf(session.Symbol) is { } library && library.Pins.FirstOrDefault(p => !p.Optional)?.IoKind is { } kind)
+        {
+            foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase))
+            {
+                if (PartMatch.FreeChannels(document, catalog, device.Id, kind).Count is var free and > 0)
+                {
+                    choices.Add(new DeviceChoice(device.Id, string.Empty, SchematicStrings.ToolOptionFreeChannels
+                        .Replace("{0}", device.Tag, StringComparison.Ordinal)
+                        .Replace("{1}", kind.ToString(), StringComparison.Ordinal)
+                        .Replace("{2}", free.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal), Binds: true));
+                }
+            }
+        }
+
         return choices;
+    }
+
+    /// <summary>MD-14: the device's free channels of the kind the symbol's first required pin takes.</summary>
+    private List<ChannelChoice> ChannelChoicesOf(SymbolSession session, DeviceId device)
+    {
+        if (LibrarySymbolOf(session.Symbol)?.Pins.FirstOrDefault(p => !p.Optional)?.IoKind is not { } kind)
+        {
+            return [];
+        }
+
+        return PartMatch.FreeChannels(_store.Current, _store.Context.Parts, device, kind)
+            .Select(p => new ChannelChoice(p.Pins[0], p.Channel.Length > 0 ? $"{p.Pins[0]}  {p.Channel}" : p.Pins[0].ToString()))
+            .ToList();
+    }
+
+    private LibrarySymbol? LibrarySymbolOf(SymbolRef symbol) =>
+        SymbolResolver.TryResolveLibrary(_store.Current, _store.Context.Parts, symbol, out var found) ? found : null;
+
+    private string DeviceTag(DeviceId device) => _store.Current.Devices.TryGetValue(device, out var shown) ? shown.Tag : string.Empty;
+
+    /// <summary>The ghost of a bound symbol: as it would be bound now; none when nothing is free.</summary>
+    private SymbolDef? BoundDrawing(DeviceId device, LibrarySymbol library, LocalPinRef? from)
+    {
+        var document = _store.Current;
+        var catalog = _store.Context.Parts;
+        if (!document.Devices.TryGetValue(device, out var target) || !PartResolver.TryResolve(document, catalog, target.PartId, out var part)
+            || PartMatch.BindFree(document, catalog, device, library, from) is not { } binding)
+        {
+            return null;
+        }
+
+        return SymbolResolver.ForInstance(document, catalog, part, new SymbolInstance { Id = default, DeviceId = device, Library = library.Id, Binding = binding });
+    }
+
+    /// <summary>MD-14: takes an I/O symbol in hand already bound to <paramref name="device"/>, from <paramref name="channel"/> on.</summary>
+    public bool UsePlaceSymbolOn(SymbolRef symbol, DeviceId device, LocalPinRef? channel)
+    {
+        if (!UsePlaceSymbol(symbol) || _symbolSession is not { } session)
+        {
+            return false;
+        }
+
+        session.Target = device;
+        session.TargetRole = null;
+        session.Binds = true;
+        session.Channel = channel;
+        ArmSymbolTool(session);
+        return true;
     }
 
     private string NextSymbolTag(SymbolSession session) =>
@@ -263,6 +359,18 @@ public sealed partial class SheetEditorViewModel
         {
             session.Remaining.Remove(session.LastRole ?? string.Empty);
             if (session.Remaining.Count == 0 || !SymbolDefaults.PlaceRemaining)
+            {
+                session.EndDevice();
+            }
+
+            ArmSymbolTool(session);
+            return;
+        }
+
+        if (session.Target is { } target && session.Binds)
+        {
+            // MD-14: stay on the device; the next click binds the next free channel of the kind (HS_03, HS_04, ...).
+            if (PartMatch.BindFree(_store.Current, _store.Context.Parts, target, LibrarySymbolOf(session.Symbol)!, session.Channel) is null)
             {
                 session.EndDevice();
             }
@@ -342,6 +450,11 @@ public sealed partial class SheetEditorViewModel
 
         public string? TargetRole { get; set; }
 
+        /// <summary>MD-14: the symbol is bound to free channels of <see cref="Target"/>, from <see cref="Channel"/> on.</summary>
+        public bool Binds { get; set; }
+
+        public LocalPinRef? Channel { get; set; }
+
         /// <summary>A kit under way: <see cref="Target"/> is the device just made and <see cref="Remaining"/> its roles still to place.</summary>
         public bool Following { get; set; }
 
@@ -366,6 +479,8 @@ public sealed partial class SheetEditorViewModel
         {
             Target = null;
             TargetRole = null;
+            Binds = false;
+            Channel = null;
             Following = false;
             Remaining.Clear();
         }

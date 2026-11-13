@@ -167,6 +167,11 @@
   <data name="JoinChoiceKeys" xml:space="preserve"><value>JC</value></data>
   <data name="JoinPrompt" xml:space="preserve"><value>Join to device (tag):</value></data>
   <data name="ContextJoinToDevice" xml:space="preserve"><value>Join to device</value></data>
+  <data name="ToolOptionChannel" xml:space="preserve"><value>Channel</value></data>
+  <data name="ToolOptionFreeChannels" xml:space="preserve"><value>{0} · {1}: {2} free</value></data>
+  <data name="NoFreeChannel" xml:space="preserve"><value>{0} has no free channel of that kind left.</value></data>
+  <data name="PropertiesChannel" xml:space="preserve"><value>Channel {0}</value></data>
+  <data name="ChannelNone" xml:space="preserve"><value>(none)</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Duplicate device</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Select on page</value></data>

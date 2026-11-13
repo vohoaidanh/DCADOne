@@ -8,7 +8,8 @@ using Dcad.Core;
 namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>The Device combo of the Tool tab: a new device, or an existing one that still lacks a symbol this one draws (SF-06).</summary>
-public sealed record DeviceChoice(DeviceId? Device, string Role, string Label)
+/// <param name="Binds">MD-14: the symbol is bound to free channels of the device instead of drawing one of its roles.</param>
+public sealed record DeviceChoice(DeviceId? Device, string Role, string Label, bool Binds = false)
 {
     public bool IsNew => Device is null;
 
@@ -17,6 +18,12 @@ public sealed record DeviceChoice(DeviceId? Device, string Role, string Label)
 
 /// <summary>The Part combo of the Tool tab: the generic part of the symbol (null), or a real part that draws it (SF-07).</summary>
 public sealed record PartChoice(PartId? Part, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>MD-14: a free channel of the chosen device, as <c>X1.12  HS_03</c>.</summary>
+public sealed record ChannelChoice(LocalPinRef Pin, string Label)
 {
     public override string ToString() => Label;
 }
@@ -46,6 +53,10 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
     private PartChoice _selectedPart;
 
     private readonly Action<PartChoice> _choosePart;
+    private readonly Action<ChannelChoice>? _chooseChannel;
+
+    [ObservableProperty]
+    private ChannelChoice? _selectedChannel;
 
     public PlaceSymbolOptionsViewModel(
         SymbolDefaults defaults,
@@ -61,8 +72,14 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
         Func<string, string?> setValue,
         Action<DeviceChoice> choose,
         Action<PartChoice> choosePart,
-        Action returnKeys)
+        Action returnKeys,
+        IReadOnlyList<ChannelChoice>? channels = null,
+        ChannelChoice? selectedChannel = null,
+        Action<ChannelChoice>? chooseChannel = null)
     {
+        ChannelChoices = channels ?? [];
+        _selectedChannel = selectedChannel;
+        _chooseChannel = chooseChannel;
         PartChoices = partChoices;
         _selectedPart = selectedPart;
         _choosePart = choosePart;
@@ -98,6 +115,11 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
 
     /// <summary>A new device can take a real part instead of the generic one; an existing device keeps its own.</summary>
     public bool HasPartChoices => PartChoices.Count > 1 && SelectedDevice.IsNew;
+
+    /// <summary>MD-14: the free channels of the chosen device the symbol binds to, first one first.</summary>
+    public IReadOnlyList<ChannelChoice> ChannelChoices { get; }
+
+    public bool HasChannels => ChannelChoices.Count > 0 && SelectedDevice.Binds;
 
     /// <summary>There is an existing device to choose; otherwise the Tool tab only names the new one.</summary>
     public bool HasDeviceChoices => DeviceChoices.Count > 1;
@@ -146,6 +168,14 @@ public sealed partial class PlaceSymbolOptionsViewModel : ObservableObject
     }
 
     partial void OnSelectedPartChanged(PartChoice value) => _choosePart(value);
+
+    partial void OnSelectedChannelChanged(ChannelChoice? value)
+    {
+        if (value is not null)
+        {
+            _chooseChannel?.Invoke(value);
+        }
+    }
 
     partial void OnPlaceRemainingChanged(bool value) => _defaults.PlaceRemaining = value;
 }

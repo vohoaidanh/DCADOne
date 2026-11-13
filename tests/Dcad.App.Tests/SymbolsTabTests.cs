@@ -522,9 +522,10 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
-    public void TheDeviceTree_GroupsFreeChannels_AndPlacesThemAsOneSymbol()
+    public void TheDeviceTree_GroupsFreeChannels_AndPlacesTheIoSymbolOfTheirKind()
     {
-        // MD-02: an ECU's free pins are listed by I/O kind; a group goes in hand as a symbol of those pins.
+        // MD-02, MD-14: an ECU's free pins are listed by I/O kind; a group goes in hand as the I/O symbol of that kind,
+        // bound to the group's first channel.
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
@@ -538,8 +539,8 @@ public sealed class SymbolsTabTests
         Click(editor, 150, 100);
 
         var placed = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1);
-        Assert.Equal(lowSide.Pins, placed.PinSubset);
-        Assert.Null(placed.SymbolId);
+        Assert.Equal(SymbolRef.Parse("dcad.iec/io-out-ls"), placed.Library);
+        Assert.Equal(lowSide.Pins[0], placed.Binding["Q"]);
     }
 
     [AvaloniaFact]
@@ -567,6 +568,73 @@ public sealed class SymbolsTabTests
         Assert.False(store.Current.Devices.ContainsKey(provisional));
         Assert.True(store.Undo());
         Assert.True(store.Current.Devices.ContainsKey(provisional));
+    }
+
+    private static (MainWindowViewModel Vm, SheetEditorViewModel Editor, Dcad.Core.Commands.DocumentStore Store, DeviceId A1) WithBcm()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        var a1 = DeviceId.New();
+        Assert.True(store.Execute(new AddDevice(new Device { Id = a1, Tag = "A1", PartId = PartId.Parse("generic/bcm-48") })).Succeeded);
+        return (vm, editor, store, a1);
+    }
+
+    [AvaloniaFact]
+    public void ALowSideOutput_PlacedOnTheEcu_BindsTheNextFreeChannel_ClickAfterClick()
+    {
+        // MD-14, D-62: Tool tab ▸ Device = A1; each click binds the next free low-side output: X2.1, X2.2, X2.3.
+        var (_, editor, store, a1) = WithBcm();
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/io-out-ls"));
+        var options = editor.PlacementOptions!.Symbol!;
+        var choice = Assert.Single(options.DeviceChoices, c => c.Device == a1);
+        Assert.True(choice.Binds);
+        options.SelectedDevice = choice;
+        Assert.True(editor.PlacementOptions!.Symbol!.HasChannels);
+
+        Click(editor, 100, 100);
+        Click(editor, 100, 120);
+        Click(editor, 100, 140);
+
+        var bound = store.Current.Sheets[editor.SheetId].Symbols.Values.Where(s => s.DeviceId == a1).OrderBy(s => s.Binding["Q"].Pin, StringComparer.Ordinal).ToList();
+        Assert.Equal(["1", "2", "3"], bound.Select(s => s.Binding["Q"].Pin));
+        Assert.All(bound, s => Assert.Equal(SymbolRef.Parse("dcad.iec/io-out-ls"), s.Library));
+        Assert.All(bound, s => Assert.Equal("X2", s.Binding["Q"].Port));
+    }
+
+    [AvaloniaFact]
+    public void AnOutputDrawnFirst_JoinsTheEcu_ByBindingAFreeChannel()
+    {
+        // MD-14: no device chosen - a provisional io-point device; joining A1 binds it to A1's first free low-side output.
+        var (vm, editor, store, a1) = WithBcm();
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/io-out-ls"));
+        Click(editor, 100, 100);
+        editor.Cancel();
+        var loose = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
+        var provisional = loose.DeviceId;
+
+        Assert.True(SchematicPages.For(vm.Host).JoinSymbol(editor.SheetId, loose.Id, a1));
+
+        var bound = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
+        Assert.Equal(a1, bound.DeviceId);
+        Assert.Equal(new LocalPinRef("X2", "1"), bound.Binding["Q"]);
+        Assert.False(store.Current.Devices.ContainsKey(provisional));
+    }
+
+    [AvaloniaFact]
+    public void AFreeChannelInTheTree_GoesInHand_AsTheIoSymbolOfItsKind()
+    {
+        var (vm, editor, store, a1) = WithBcm();
+        var design = new DesignTabViewModel(vm.Host);
+        var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
+        var digital = node.Functions.First(f => f.IsFree && f.IoKind == IoKind.DigitalIn);
+
+        design.OpenFunctionCommand.Execute(digital);
+        Click(editor, 100, 100);
+
+        var placed = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
+        Assert.Equal(SymbolRef.Parse("dcad.iec/io-in-di"), placed.Library);
+        Assert.Equal(digital.Pins[0], placed.Binding["I"]);
     }
 
     [AvaloniaFact]

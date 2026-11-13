@@ -81,7 +81,8 @@ public sealed record DesignFunctionNode(
     IReadOnlyList<LocalPinRef> Pins,
     SheetId? SheetId,
     SymbolInstanceId? Symbol,
-    Point2 Position)
+    Point2 Position,
+    IoKind? IoKind = null)
 {
     public string Label => Text;
 
@@ -501,8 +502,24 @@ public sealed partial class DesignTabViewModel : ObservableObject
         {
             var list = free.Select(p => p.Pins[0]).ToList();
             var kind = free.Key is { } io ? io.ToString() : Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Take(6).Select(p => p.Pin)) + (list.Count > 6 ? ", …" : string.Empty));
-            yield return new DesignFunctionNode(device, $"{kind}  {Fill(SchematicStrings.DesignFreeCount, list.Count)}", true, null, list, null, null, Point2.Origin);
+            yield return new DesignFunctionNode(device, $"{kind}  {Fill(SchematicStrings.DesignFreeCount, list.Count)}", true, null, list, null, null, Point2.Origin, free.Key);
         }
+    }
+
+    /// <summary>MD-14: the palette symbol with one required pin of this kind and the fewest pins (an I/O point before a block).</summary>
+    private SymbolRef? IoSymbolFor(IoKind kind)
+    {
+        if (_attachedStore is not { } store)
+        {
+            return null;
+        }
+
+        return store.Current.LocalSymbols.Values.Concat(store.Context.Parts.Symbols)
+            .DistinctBy(s => s.Id)
+            .Where(s => s.Palette && s.Pins.Count(p => !p.Optional) == 1 && s.Pins.First(p => !p.Optional).IoKind == kind)
+            .OrderBy(s => s.Pins.Count).ThenBy(s => s.Id.Value, StringComparer.Ordinal)
+            .Select(s => (SymbolRef?)s.Id)
+            .FirstOrDefault();
     }
 
     /// <summary>MD-02: a free piece goes in hand on the active page; a placed one is shown.</summary>
@@ -521,6 +538,11 @@ public sealed partial class DesignTabViewModel : ObservableObject
         else if (node.Role is { } role)
         {
             SchematicPages.For(_host).PlaceDevice(node.Device, role);
+        }
+        else if (node.IoKind is { } kind && IoSymbolFor(kind) is { } ioSymbol && SchematicPages.For(_host).Active is { } page)
+        {
+            // MD-14: a free channel goes in hand as the I/O symbol of its kind, bound to the device.
+            page.UsePlaceSymbolOn(ioSymbol, node.Device, node.Pins[0]);
         }
         else
         {
