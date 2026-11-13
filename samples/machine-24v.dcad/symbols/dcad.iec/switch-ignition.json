@@ -1,0 +1,181 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/switch-ignition",
+  "description": "Switch, ignition",
+  "names": {
+    "en": "Ignition switch",
+    "vi": "Khoá điện"
+  },
+  "category": "switch",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": -5,
+        "y": -10
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -5,
+        "y": -12.5
+      },
+      "to": {
+        "x": -5,
+        "y": -15
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -12.5
+      },
+      "to": {
+        "x": 0,
+        "y": -15
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": -12.5
+      },
+      "to": {
+        "x": 5,
+        "y": -15
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -2.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": -5,
+        "y": -12.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -12.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 5,
+        "y": -12.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 0,
+        "y": -2.5
+      },
+      "radius": 3.5,
+      "startAngleDeg": 200,
+      "sweepAngleDeg": 140
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": -7.5,
+        "y": -12
+      },
+      "text": "ACC",
+      "heightMm": 2
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": -1.5,
+        "y": -12
+      },
+      "text": "ON",
+      "heightMm": 2
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 4,
+        "y": -12
+      },
+      "text": "ST",
+      "heightMm": 2
+    }
+  ],
+  "pins": [
+    {
+      "id": "30",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "ACC",
+      "position": {
+        "x": -5,
+        "y": -15
+      },
+      "outward": "down"
+    },
+    {
+      "id": "15",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "down"
+    },
+    {
+      "id": "50",
+      "position": {
+        "x": 5,
+        "y": -15
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 3.75,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

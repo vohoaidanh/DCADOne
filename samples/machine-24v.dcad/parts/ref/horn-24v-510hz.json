@@ -1,0 +1,70 @@
+{
+  "formatVersion": 1,
+  "id": "ref/horn-24v-510hz",
+  "manufacturer": "Reference",
+  "mpn": "horn-24v-510hz",
+  "description": "Electric horn 24 V, 510 Hz, 115 dB",
+  "category": "actuator",
+  "tagPrefix": "H",
+  "attributes": {
+    "voltage": "24 V"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply",
+          "function": "power",
+          "maxCurrentA": 3
+        },
+        {
+          "id": "2",
+          "name": "Ground",
+          "function": "ground",
+          "maxCurrentA": 3
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/horn",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

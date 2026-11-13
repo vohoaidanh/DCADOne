@@ -13,6 +13,8 @@ internal static class Repo
 
     public static string HeadlampSample => Path.Combine(Root, "samples", "headlamp.dcad");
 
+    public static string MachineSample => Path.Combine(Root, "samples", "machine-24v.dcad");
+
     public static string Schemas => Path.Combine(Root, "schemas", "v1");
 
     public static bool UpdateGolden => Environment.GetEnvironmentVariable("DCAD_UPDATE_GOLDEN") == "1";

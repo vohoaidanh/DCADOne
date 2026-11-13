@@ -71,7 +71,9 @@ public static class CrossReferenceBuilder
     {
         var result = new List<DeviceCrossReference>();
         var functions = Devices.DeviceFunctions.All(document, catalog);
-        foreach (var group in locations.Values.GroupBy(l => l.Device))
+        // A bound I/O symbol (ADR 0021) is known by its channel, like an EPLAN PLC connection point: it neither lists the
+        // device's other symbols nor is listed by them, so a controller drawn as forty points carries no forty-entry lists.
+        foreach (var group in locations.Values.Where(l => l.Instance.Library is null).GroupBy(l => l.Device))
         {
             var instances = group.ToList();
 

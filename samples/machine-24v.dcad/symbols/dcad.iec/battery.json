@@ -1,0 +1,111 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/battery",
+  "description": "Battery, single cell",
+  "names": {
+    "en": "Battery",
+    "vi": "Ắc quy"
+  },
+  "category": "battery",
+  "keywords": [
+    "accu",
+    "bình"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 6,
+        "y": 3.75
+      },
+      "to": {
+        "x": 6,
+        "y": -3.75
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 9,
+        "y": 2
+      },
+      "to": {
+        "x": 9,
+        "y": -2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 6,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 9,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "-",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

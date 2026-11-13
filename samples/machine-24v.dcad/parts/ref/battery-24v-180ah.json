@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "id": "ref/battery-24v-180ah",
+  "manufacturer": "Reference",
+  "mpn": "battery-24v-180ah",
+  "description": "Machine battery pack, 24 V (2 x 12 V in series), 180 Ah",
+  "category": "battery",
+  "tagPrefix": "G",
+  "attributes": {
+    "capacityAh": "180",
+    "voltage": "24 V"
+  },
+  "ports": [
+    {
+      "id": "POS",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Positive",
+          "function": "power"
+        }
+      ]
+    },
+    {
+      "id": "NEG",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Negative",
+          "function": "ground"
+        }
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/battery",
+      "pins": [
+        {
+          "symbolPin": "+",
+          "port": "POS",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "-",
+          "port": "NEG",
+          "pin": "1"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

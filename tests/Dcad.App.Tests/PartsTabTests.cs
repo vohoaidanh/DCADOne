@@ -63,7 +63,7 @@ public sealed class PartsTabTests
     {
         var tab = Tab(NewViewModel());
 
-        tab.SearchText = "micro relay";
+        tab.SearchText = "micro relay 280";
         Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), Assert.Single(tab.Parts).Id);
 
         tab.SearchText = string.Empty;

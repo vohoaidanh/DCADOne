@@ -1,0 +1,65 @@
+{
+  "formatVersion": 1,
+  "id": "ref/fuse-maxi-60a",
+  "manufacturer": "Reference",
+  "mpn": "fuse-maxi-60a",
+  "description": "Maxi blade fuse ISO 8820-3, 60 A, 32 V",
+  "category": "fuse",
+  "tagPrefix": "F",
+  "attributes": {
+    "ratingA": "60"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 60
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 60
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "fuse"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/fuse",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

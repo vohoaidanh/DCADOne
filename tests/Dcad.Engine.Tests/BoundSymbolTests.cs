@@ -268,4 +268,17 @@ public sealed class BoundSymbolTests
         Assert.Equal([X1("5"), X1("6")], after.Sheets[S(1)].Symbols[Sym(1)].PinSubset);
         Assert.False(after.Devices.ContainsKey(D(3)));
     }
+
+    [Fact]
+    public void BoundSymbols_CarryNoCrossReferenceLists()
+    {
+        // A controller drawn as I/O points: no point lists the others (they are known by their channels).
+        var document = PointOnA1();
+        document = Apply(document, new AddSheet(NewSheet(2, 2)));
+        document = Apply(document, new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(1), Library = Output.Id, Binding = Bind(("Q", "2")), Position = new(100, 100) }));
+
+        var references = CrossReferences.CrossReferenceBuilder.Build(document, Catalog);
+
+        Assert.DoesNotContain(references.DeviceReferences, r => r.Device == D(1));
+    }
 }

@@ -1,0 +1,73 @@
+{
+  "formatVersion": 1,
+  "id": "ref/motor-fan-12v-200w",
+  "manufacturer": "Reference",
+  "mpn": "motor-fan-12v-200w",
+  "description": "Radiator fan motor 12 V, 200 W (17 A)",
+  "category": "motor",
+  "tagPrefix": "M",
+  "attributes": {
+    "powerW": "200",
+    "voltage": "12 V"
+  },
+  "ports": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply",
+          "function": "power",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "2",
+          "name": "Ground",
+          "function": "ground",
+          "maxCurrentA": 20
+        }
+      ],
+      "mating": [
+        "generic/housing-2way-f"
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "X1",
+        "pin": "1"
+      },
+      "b": {
+        "port": "X1",
+        "pin": "2"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/motor",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "X1",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

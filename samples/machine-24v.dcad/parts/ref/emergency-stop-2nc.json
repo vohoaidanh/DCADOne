@@ -1,0 +1,101 @@
+{
+  "formatVersion": 1,
+  "id": "ref/emergency-stop-2nc",
+  "manufacturer": "Reference",
+  "mpn": "emergency-stop-2nc",
+  "description": "Emergency stop push-button, latching, 2 NC contacts (safety channels 1 and 2)",
+  "category": "switch",
+  "tagPrefix": "S",
+  "ports": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "11",
+          "name": "Channel 1 in"
+        },
+        {
+          "id": "12",
+          "name": "Channel 1 out"
+        },
+        {
+          "id": "21",
+          "name": "Channel 2 in"
+        },
+        {
+          "id": "22",
+          "name": "Channel 2 out"
+        }
+      ],
+      "mating": [
+        "generic/housing-4way-f"
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "X1",
+        "pin": "11"
+      },
+      "b": {
+        "port": "X1",
+        "pin": "12"
+      },
+      "kind": "contactNC"
+    },
+    {
+      "a": {
+        "port": "X1",
+        "pin": "21"
+      },
+      "b": {
+        "port": "X1",
+        "pin": "22"
+      },
+      "kind": "contactNC"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "contact-1",
+      "symbol": "dcad.iec/emergency-stop",
+      "pins": [
+        {
+          "symbolPin": "11",
+          "port": "X1",
+          "pin": "11"
+        },
+        {
+          "symbolPin": "12",
+          "port": "X1",
+          "pin": "12"
+        }
+      ]
+    },
+    {
+      "role": "contact-2",
+      "symbol": "dcad.iec/emergency-stop",
+      "pins": [
+        {
+          "symbolPin": "11",
+          "port": "X1",
+          "pin": "21"
+        },
+        {
+          "symbolPin": "12",
+          "port": "X1",
+          "pin": "22"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

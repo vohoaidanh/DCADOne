@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/contact-no",
+  "description": "Contact, normally open",
+  "names": {
+    "en": "NO contact",
+    "vi": "Tiếp điểm thường mở"
+  },
+  "category": "relay",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": 2,
+        "y": -11
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -12.5
+      },
+      "to": {
+        "x": 0,
+        "y": -15
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "13",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "14",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 3.75,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

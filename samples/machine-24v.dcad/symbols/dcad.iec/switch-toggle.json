@@ -1,0 +1,94 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/switch-toggle",
+  "description": "Switch, toggle",
+  "names": {
+    "en": "Toggle switch",
+    "vi": "Công tắc gạt"
+  },
+  "category": "switch",
+  "keywords": [
+    "switch",
+    "công tắc"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 15,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 11.5,
+        "y": 3
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 2.5,
+        "y": 0
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 12.5,
+        "y": 0
+      },
+      "radius": 0.5
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

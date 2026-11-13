@@ -1,0 +1,526 @@
+{
+  "formatVersion": 1,
+  "id": "ref/controller-mobile-50",
+  "manufacturer": "Reference",
+  "mpn": "controller-mobile-50",
+  "description": "Mobile machine controller, 50 pins (32 + 18): 8 HS/PWM, 4 PWM, 4 LS, 2 HB, 6 AI, 2 FI, 16 DI, 2 CAN, LIN, 12/24 V",
+  "category": "controller",
+  "tagPrefix": "A",
+  "attributes": {
+    "voltage": "12/24 V"
+  },
+  "ports": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply +",
+          "function": "power",
+          "maxCurrentA": 15,
+          "io": {
+            "kind": "powerIn",
+            "channel": "VBAT1"
+          }
+        },
+        {
+          "id": "2",
+          "name": "Supply +",
+          "function": "power",
+          "maxCurrentA": 15,
+          "io": {
+            "kind": "powerIn",
+            "channel": "VBAT2"
+          }
+        },
+        {
+          "id": "3",
+          "name": "Ground",
+          "function": "ground",
+          "maxCurrentA": 15,
+          "io": {
+            "kind": "groundIn",
+            "channel": "GND1"
+          }
+        },
+        {
+          "id": "4",
+          "name": "Ground",
+          "function": "ground",
+          "maxCurrentA": 15,
+          "io": {
+            "kind": "groundIn",
+            "channel": "GND2"
+          }
+        },
+        {
+          "id": "5",
+          "name": "Wake-up (KL15)",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "KL15"
+          }
+        },
+        {
+          "id": "6",
+          "name": "High-side output 1",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS1"
+          }
+        },
+        {
+          "id": "7",
+          "name": "High-side output 2",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS2"
+          }
+        },
+        {
+          "id": "8",
+          "name": "High-side output 3",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS3"
+          }
+        },
+        {
+          "id": "9",
+          "name": "High-side output 4",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS4"
+          }
+        },
+        {
+          "id": "10",
+          "name": "High-side output 5",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS5"
+          }
+        },
+        {
+          "id": "11",
+          "name": "High-side output 6",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS6"
+          }
+        },
+        {
+          "id": "12",
+          "name": "High-side output 7",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS7"
+          }
+        },
+        {
+          "id": "13",
+          "name": "High-side output 8",
+          "io": {
+            "kind": "highSideOut",
+            "altKinds": [
+              "pwmOut"
+            ],
+            "maxCurrentA": 4,
+            "channel": "HS8"
+          }
+        },
+        {
+          "id": "14",
+          "name": "PWM output 1",
+          "io": {
+            "kind": "pwmOut",
+            "altKinds": [
+              "highSideOut"
+            ],
+            "maxCurrentA": 3,
+            "channel": "PWM1"
+          }
+        },
+        {
+          "id": "15",
+          "name": "PWM output 2",
+          "io": {
+            "kind": "pwmOut",
+            "altKinds": [
+              "highSideOut"
+            ],
+            "maxCurrentA": 3,
+            "channel": "PWM2"
+          }
+        },
+        {
+          "id": "16",
+          "name": "PWM output 3",
+          "io": {
+            "kind": "pwmOut",
+            "altKinds": [
+              "highSideOut"
+            ],
+            "maxCurrentA": 3,
+            "channel": "PWM3"
+          }
+        },
+        {
+          "id": "17",
+          "name": "PWM output 4",
+          "io": {
+            "kind": "pwmOut",
+            "altKinds": [
+              "highSideOut"
+            ],
+            "maxCurrentA": 3,
+            "channel": "PWM4"
+          }
+        },
+        {
+          "id": "18",
+          "name": "Low-side output 1",
+          "io": {
+            "kind": "lowSideOut",
+            "maxCurrentA": 1,
+            "channel": "LS1"
+          }
+        },
+        {
+          "id": "19",
+          "name": "Low-side output 2",
+          "io": {
+            "kind": "lowSideOut",
+            "maxCurrentA": 1,
+            "channel": "LS2"
+          }
+        },
+        {
+          "id": "20",
+          "name": "Low-side output 3",
+          "io": {
+            "kind": "lowSideOut",
+            "maxCurrentA": 1,
+            "channel": "LS3"
+          }
+        },
+        {
+          "id": "21",
+          "name": "Low-side output 4",
+          "io": {
+            "kind": "lowSideOut",
+            "maxCurrentA": 1,
+            "channel": "LS4"
+          }
+        },
+        {
+          "id": "22",
+          "name": "CAN 1 high",
+          "io": {
+            "kind": "can",
+            "channel": "CAN1_H"
+          }
+        },
+        {
+          "id": "23",
+          "name": "CAN 1 low",
+          "io": {
+            "kind": "can",
+            "channel": "CAN1_L"
+          }
+        },
+        {
+          "id": "24",
+          "name": "CAN 2 high",
+          "io": {
+            "kind": "can",
+            "channel": "CAN2_H"
+          }
+        },
+        {
+          "id": "25",
+          "name": "CAN 2 low",
+          "io": {
+            "kind": "can",
+            "channel": "CAN2_L"
+          }
+        },
+        {
+          "id": "26",
+          "name": "LIN",
+          "io": {
+            "kind": "lin",
+            "channel": "LIN1"
+          }
+        },
+        {
+          "id": "27",
+          "name": "Digital input 1",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI1"
+          }
+        },
+        {
+          "id": "28",
+          "name": "Digital input 2",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI2"
+          }
+        },
+        {
+          "id": "29",
+          "name": "Digital input 3",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI3"
+          }
+        },
+        {
+          "id": "30",
+          "name": "Digital input 4",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI4"
+          }
+        },
+        {
+          "id": "31",
+          "name": "Digital input 5",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI5"
+          }
+        },
+        {
+          "id": "32",
+          "name": "Digital input 6",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI6"
+          }
+        }
+      ],
+      "mating": [
+        "ref/housing-32way-f"
+      ]
+    },
+    {
+      "id": "X2",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Analog input 1",
+          "io": {
+            "kind": "analogInVoltage",
+            "altKinds": [
+              "analogInCurrent",
+              "digitalIn"
+            ],
+            "channel": "AI1"
+          }
+        },
+        {
+          "id": "2",
+          "name": "Analog input 2",
+          "io": {
+            "kind": "analogInVoltage",
+            "altKinds": [
+              "analogInCurrent",
+              "digitalIn"
+            ],
+            "channel": "AI2"
+          }
+        },
+        {
+          "id": "3",
+          "name": "Analog input 3",
+          "io": {
+            "kind": "analogInVoltage",
+            "altKinds": [
+              "analogInCurrent",
+              "digitalIn"
+            ],
+            "channel": "AI3"
+          }
+        },
+        {
+          "id": "4",
+          "name": "Analog input 4",
+          "io": {
+            "kind": "analogInVoltage",
+            "altKinds": [
+              "analogInCurrent",
+              "digitalIn"
+            ],
+            "channel": "AI4"
+          }
+        },
+        {
+          "id": "5",
+          "name": "Analog input 5",
+          "io": {
+            "kind": "analogInVoltage",
+            "altKinds": [
+              "analogInCurrent",
+              "digitalIn"
+            ],
+            "channel": "AI5"
+          }
+        },
+        {
+          "id": "6",
+          "name": "Analog input 6",
+          "io": {
+            "kind": "analogInVoltage",
+            "altKinds": [
+              "analogInCurrent",
+              "digitalIn"
+            ],
+            "channel": "AI6"
+          }
+        },
+        {
+          "id": "7",
+          "name": "Frequency input 1",
+          "io": {
+            "kind": "frequencyIn",
+            "channel": "FI1"
+          }
+        },
+        {
+          "id": "8",
+          "name": "Frequency input 2",
+          "io": {
+            "kind": "frequencyIn",
+            "channel": "FI2"
+          }
+        },
+        {
+          "id": "9",
+          "name": "Sensor supply 5 V",
+          "io": {
+            "kind": "sensorSupply",
+            "maxCurrentA": 0.2,
+            "channel": "SUP5V1"
+          }
+        },
+        {
+          "id": "10",
+          "name": "Sensor supply 5 V",
+          "io": {
+            "kind": "sensorSupply",
+            "maxCurrentA": 0.2,
+            "channel": "SUP5V2"
+          }
+        },
+        {
+          "id": "11",
+          "name": "Sensor ground",
+          "io": {
+            "kind": "sensorGround",
+            "channel": "SGND1"
+          }
+        },
+        {
+          "id": "12",
+          "name": "Sensor ground",
+          "io": {
+            "kind": "sensorGround",
+            "channel": "SGND2"
+          }
+        },
+        {
+          "id": "13",
+          "name": "Digital input 7",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI7"
+          }
+        },
+        {
+          "id": "14",
+          "name": "Digital input 8",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI8"
+          }
+        },
+        {
+          "id": "15",
+          "name": "Digital input 9",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI9"
+          }
+        },
+        {
+          "id": "16",
+          "name": "Digital input 10",
+          "io": {
+            "kind": "digitalIn",
+            "channel": "DI10"
+          }
+        },
+        {
+          "id": "17",
+          "name": "Half-bridge output 1",
+          "io": {
+            "kind": "halfBridgeOut",
+            "maxCurrentA": 5,
+            "channel": "HB1"
+          }
+        },
+        {
+          "id": "18",
+          "name": "Half-bridge output 2",
+          "io": {
+            "kind": "halfBridgeOut",
+            "maxCurrentA": 5,
+            "channel": "HB2"
+          }
+        }
+      ],
+      "mating": [
+        "ref/housing-18way-f"
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -383,7 +383,7 @@ public sealed class SymbolsTabTests
         var store = vm.Session.Store!;
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/battery"), "12");
         var options = editor.PlacementOptions!.Symbol!;
-        options.SelectedPart = options.PartChoices.Single(c => c.Part is not null);
+        options.SelectedPart = options.PartChoices.Single(c => c.Part?.Value == "generic/battery-12v-60ah");
         options = editor.PlacementOptions!.Symbol!;
 
         options.SelectedPart = options.PartChoices[0];
@@ -402,7 +402,7 @@ public sealed class SymbolsTabTests
         Click(editor, 50, 50);
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/battery"), "12");
         var options = editor.PlacementOptions!.Symbol!;
-        options.SelectedPart = options.PartChoices.Single(c => c.Part is not null);
+        options.SelectedPart = options.PartChoices.Single(c => c.Part?.Value == "generic/battery-12v-60ah");
         Click(editor, 100, 50);
         editor.Cancel();
 
@@ -421,7 +421,7 @@ public sealed class SymbolsTabTests
         Click(editor, 50, 50);
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/battery"), "12");
         var options = editor.PlacementOptions!.Symbol!;
-        options.SelectedPart = options.PartChoices.Single(c => c.Part is not null);
+        options.SelectedPart = options.PartChoices.Single(c => c.Part?.Value == "generic/battery-12v-60ah");
         Click(editor, 100, 50);
         var design = new DesignTabViewModel(vm.Host);
 

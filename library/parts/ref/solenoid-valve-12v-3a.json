@@ -1,0 +1,73 @@
+{
+  "formatVersion": 1,
+  "id": "ref/solenoid-valve-12v-3a",
+  "manufacturer": "Reference",
+  "mpn": "solenoid-valve-12v-3a",
+  "description": "Hydraulic solenoid valve coil 12 V, 3 A (36 W), DT-style plug",
+  "category": "actuator",
+  "tagPrefix": "Y",
+  "attributes": {
+    "ratedCurrentA": "3",
+    "voltage": "12 V"
+  },
+  "ports": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply",
+          "function": "power",
+          "maxCurrentA": 3
+        },
+        {
+          "id": "2",
+          "name": "Return",
+          "function": "ground",
+          "maxCurrentA": 3
+        }
+      ],
+      "mating": [
+        "generic/housing-2way-f"
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "X1",
+        "pin": "1"
+      },
+      "b": {
+        "port": "X1",
+        "pin": "2"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/solenoid",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "X1",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -1,0 +1,247 @@
+{
+  "formatVersion": 1,
+  "meta": {
+    "name": "Machine 24 V (trial drawing)",
+    "description": "Off-highway machine, 24 V: starting, controller, hydraulics, lights, safety.",
+    "author": "dcad contributors",
+    "createdAt": "2026-11-14T00:00:00Z"
+  },
+  "locations": [
+    {
+      "code": "battery_box",
+      "name": "Battery box"
+    },
+    {
+      "code": "cabin",
+      "name": "Cabin"
+    },
+    {
+      "code": "chassis",
+      "name": "Chassis"
+    },
+    {
+      "code": "dash",
+      "name": "Dashboard"
+    },
+    {
+      "code": "engine_bay",
+      "name": "Engine bay"
+    },
+    {
+      "code": "front_L",
+      "name": "Front left"
+    },
+    {
+      "code": "front_R",
+      "name": "Front right"
+    },
+    {
+      "code": "rear",
+      "name": "Rear"
+    },
+    {
+      "code": "roof",
+      "name": "Roof"
+    }
+  ],
+  "colorTable": [
+    {
+      "code": "BK",
+      "rgb": "#000000",
+      "names": {
+        "en": "Black",
+        "vi": "Đen"
+      }
+    },
+    {
+      "code": "BN",
+      "rgb": "#8B4513",
+      "names": {
+        "en": "Brown",
+        "vi": "Nâu"
+      }
+    },
+    {
+      "code": "BU",
+      "rgb": "#0050C8",
+      "names": {
+        "en": "Blue",
+        "vi": "Xanh dương"
+      }
+    },
+    {
+      "code": "GD",
+      "rgb": "#D4AF37",
+      "names": {
+        "en": "Gold",
+        "vi": "Vàng kim"
+      }
+    },
+    {
+      "code": "GN",
+      "rgb": "#008000",
+      "names": {
+        "en": "Green",
+        "vi": "Xanh lá"
+      }
+    },
+    {
+      "code": "GY",
+      "rgb": "#808080",
+      "names": {
+        "en": "Grey",
+        "vi": "Xám"
+      }
+    },
+    {
+      "code": "OG",
+      "rgb": "#FF8C00",
+      "names": {
+        "en": "Orange",
+        "vi": "Cam"
+      }
+    },
+    {
+      "code": "PK",
+      "rgb": "#FFA0C0",
+      "names": {
+        "en": "Pink",
+        "vi": "Hồng"
+      }
+    },
+    {
+      "code": "RD",
+      "rgb": "#E00000",
+      "names": {
+        "en": "Red",
+        "vi": "Đỏ"
+      }
+    },
+    {
+      "code": "SR",
+      "rgb": "#C0C0C0",
+      "names": {
+        "en": "Silver",
+        "vi": "Bạc"
+      }
+    },
+    {
+      "code": "TQ",
+      "rgb": "#40E0D0",
+      "names": {
+        "en": "Turquoise",
+        "vi": "Xanh ngọc"
+      }
+    },
+    {
+      "code": "VT",
+      "rgb": "#8A2BE2",
+      "names": {
+        "en": "Violet",
+        "vi": "Tím"
+      }
+    },
+    {
+      "code": "WH",
+      "rgb": "#FFFFFF",
+      "names": {
+        "en": "White",
+        "vi": "Trắng"
+      }
+    },
+    {
+      "code": "YE",
+      "rgb": "#FFD700",
+      "names": {
+        "en": "Yellow",
+        "vi": "Vàng"
+      }
+    }
+  ],
+  "sheetTemplates": [
+    {
+      "id": "A1-landscape",
+      "paper": "A1",
+      "widthMm": 841,
+      "heightMm": 594,
+      "zoneColumns": 16,
+      "zoneRows": 12,
+      "titleBlockFields": [
+        "LegalOwner",
+        "Title",
+        "DocumentNumber",
+        "Revision",
+        "SheetNumber",
+        "DateOfIssue",
+        "CreatedBy",
+        "CheckedBy",
+        "ApprovedBy",
+        "Language",
+        "DocumentType"
+      ]
+    },
+    {
+      "id": "A2-landscape",
+      "paper": "A2",
+      "widthMm": 594,
+      "heightMm": 420,
+      "zoneColumns": 12,
+      "zoneRows": 8,
+      "titleBlockFields": [
+        "LegalOwner",
+        "Title",
+        "DocumentNumber",
+        "Revision",
+        "SheetNumber",
+        "DateOfIssue",
+        "CreatedBy",
+        "CheckedBy",
+        "ApprovedBy",
+        "Language",
+        "DocumentType"
+      ]
+    },
+    {
+      "id": "A3-landscape",
+      "paper": "A3",
+      "widthMm": 420,
+      "heightMm": 297,
+      "zoneColumns": 8,
+      "zoneRows": 6,
+      "titleBlockFields": [
+        "LegalOwner",
+        "Title",
+        "DocumentNumber",
+        "Revision",
+        "SheetNumber",
+        "DateOfIssue",
+        "CreatedBy",
+        "CheckedBy",
+        "ApprovedBy",
+        "Language",
+        "DocumentType"
+      ]
+    },
+    {
+      "id": "A4-landscape",
+      "paper": "A4",
+      "widthMm": 297,
+      "heightMm": 210,
+      "zoneColumns": 6,
+      "zoneRows": 4,
+      "titleBlockFields": [
+        "LegalOwner",
+        "Title",
+        "DocumentNumber",
+        "Revision",
+        "SheetNumber",
+        "DateOfIssue",
+        "CreatedBy",
+        "CheckedBy",
+        "ApprovedBy",
+        "Language",
+        "DocumentType"
+      ]
+    }
+  ]
+}

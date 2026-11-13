@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "id": "ref/alternator-14v-150a-lin",
+  "manufacturer": "Reference",
+  "mpn": "alternator-14v-150a-lin",
+  "description": "Smart alternator 14 V 150 A, LIN-controlled regulator",
+  "category": "generic",
+  "tagPrefix": "G",
+  "attributes": {
+    "ratedCurrentA": "150",
+    "voltage": "14 V"
+  },
+  "ports": [
+    {
+      "id": "B",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "B+",
+          "name": "Charging output",
+          "function": "power",
+          "maxCurrentA": 150
+        }
+      ]
+    },
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "LIN",
+          "name": "LIN bus"
+        }
+      ],
+      "mating": [
+        "generic/housing-2way-f"
+      ]
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/alternator",
+      "pins": [
+        {
+          "symbolPin": "B+",
+          "port": "B",
+          "pin": "B+"
+        },
+        {
+          "symbolPin": "LIN",
+          "port": "X1",
+          "pin": "LIN"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

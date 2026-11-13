@@ -1,0 +1,309 @@
+{
+  "formatVersion": 1,
+  "devices": [
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000011",
+      "tag": "A1",
+      "part": "ref/controller-mobile-50",
+      "description": "Machine controller",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "A1.X1",
+          "housing": "ref/housing-32way-f"
+        },
+        {
+          "port": "X2",
+          "tag": "A1.X2",
+          "housing": "ref/housing-18way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000013",
+      "tag": "B1",
+      "part": "ref/sensor-pressure-0-5v",
+      "description": "Hydraulic pressure",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "B1.X1",
+          "housing": "ref/housing-3way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000016",
+      "tag": "E1",
+      "part": "ref/worklight-led-24v-30w",
+      "description": "Work light front",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "E1.X1",
+          "housing": "generic/housing-2way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000017",
+      "tag": "E2",
+      "part": "ref/worklight-led-24v-30w",
+      "description": "Work light rear",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "E2.X1",
+          "housing": "generic/housing-2way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000019",
+      "tag": "E3",
+      "part": "ref/beacon-led-24v",
+      "description": "Beacon",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "E3.X1",
+          "housing": "generic/housing-2way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000003",
+      "tag": "F1",
+      "part": "ref/fusible-link-mega-200a",
+      "description": "Main fuse",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "F1.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000008",
+      "tag": "F2",
+      "part": "ref/circuit-breaker-30a",
+      "description": "Controller supply",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "F2.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000009",
+      "tag": "F3",
+      "part": "generic/fuse-ato-10a",
+      "description": "Safety circuit",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "F3.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000010",
+      "tag": "F4",
+      "part": "ref/fuse-maxi-60a",
+      "description": "Lights and beacon",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "F4.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000001",
+      "tag": "G1",
+      "part": "ref/battery-24v-180ah",
+      "description": "Batteries 2 x 12 V",
+      "harnessConnectors": [
+        {
+          "port": "NEG",
+          "tag": "G1.NEG"
+        },
+        {
+          "port": "POS",
+          "tag": "G1.POS"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000004",
+      "tag": "G2",
+      "part": "ref/alternator-28v-80a-dplus",
+      "description": "Alternator",
+      "harnessConnectors": [
+        {
+          "port": "B",
+          "tag": "G2.B"
+        },
+        {
+          "port": "X1",
+          "tag": "G2.X1",
+          "housing": "generic/housing-2way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000023",
+      "tag": "GP1",
+      "part": "dcad/ground-point",
+      "description": "Chassis ground",
+      "dynamicPins": 12,
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "GP1.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000020",
+      "tag": "H1",
+      "part": "ref/horn-24v-510hz",
+      "description": "Horn",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "H1.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000007",
+      "tag": "K1",
+      "part": "ref/relay-micro-24v-co-10a",
+      "description": "Start relay",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "K1.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000018",
+      "tag": "K2",
+      "part": "ref/relay-mini-24v-no-30a",
+      "description": "Beacon relay",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "K2.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000022",
+      "tag": "K3",
+      "part": "generic/safety-relay-2ch",
+      "description": "Safety relay",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "K3.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000005",
+      "tag": "M1",
+      "part": "ref/starter-24v-5.5kw",
+      "description": "Starter",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "M1.P"
+        },
+        {
+          "port": "S",
+          "tag": "M1.S"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000002",
+      "tag": "S1",
+      "part": "ref/battery-switch-300a",
+      "description": "Battery main switch",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "S1.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000006",
+      "tag": "S2",
+      "part": "ref/switch-ignition-4pos",
+      "description": "Ignition switch",
+      "harnessConnectors": [
+        {
+          "port": "P",
+          "tag": "S2.P"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000012",
+      "tag": "S3",
+      "part": "ref/switch-rocker-spst-20a",
+      "description": "Work light switch",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "S3.X1",
+          "housing": "generic/housing-2way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000021",
+      "tag": "S4",
+      "part": "ref/emergency-stop-2nc",
+      "description": "Emergency stop",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "S4.X1",
+          "housing": "generic/housing-4way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000014",
+      "tag": "Y1",
+      "part": "ref/solenoid-valve-24v-1.5a",
+      "description": "Boom up",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "Y1.X1",
+          "housing": "generic/housing-2way-f"
+        }
+      ]
+    },
+    {
+      "id": "0192f7c5-0001-7000-8000-000000000015",
+      "tag": "Y2",
+      "part": "ref/solenoid-valve-24v-1.5a",
+      "description": "Boom down",
+      "harnessConnectors": [
+        {
+          "port": "X1",
+          "tag": "Y2.X1",
+          "housing": "generic/housing-2way-f"
+        }
+      ]
+    }
+  ]
+}

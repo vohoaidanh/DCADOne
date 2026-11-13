@@ -1,0 +1,106 @@
+{
+  "formatVersion": 1,
+  "id": "ref/lamp-h4-12v-60-55w",
+  "manufacturer": "Reference",
+  "mpn": "lamp-h4-12v-60-55w",
+  "description": "Headlamp bulb H4 (P43t), 12 V 60/55 W, high and low beam",
+  "category": "lamp",
+  "tagPrefix": "E",
+  "attributes": {
+    "powerW": "60/55",
+    "voltage": "12 V"
+  },
+  "ports": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "56a",
+          "name": "High beam",
+          "function": "power",
+          "maxCurrentA": 6
+        },
+        {
+          "id": "56b",
+          "name": "Low beam",
+          "function": "power",
+          "maxCurrentA": 5
+        },
+        {
+          "id": "31",
+          "name": "Ground",
+          "function": "ground",
+          "maxCurrentA": 10
+        }
+      ],
+      "mating": [
+        "ref/housing-3way-f"
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "X1",
+        "pin": "56a"
+      },
+      "b": {
+        "port": "X1",
+        "pin": "31"
+      },
+      "kind": "load"
+    },
+    {
+      "a": {
+        "port": "X1",
+        "pin": "56b"
+      },
+      "b": {
+        "port": "X1",
+        "pin": "31"
+      },
+      "kind": "load"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "high",
+      "symbol": "dcad.iec/lamp",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "X1",
+          "pin": "56a"
+        },
+        {
+          "symbolPin": "2",
+          "port": "X1",
+          "pin": "31"
+        }
+      ]
+    },
+    {
+      "role": "low",
+      "symbol": "dcad.iec/lamp",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "X1",
+          "pin": "56b"
+        },
+        {
+          "symbolPin": "2",
+          "port": "X1",
+          "pin": "31"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

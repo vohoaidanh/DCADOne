@@ -1,0 +1,65 @@
+{
+  "formatVersion": 1,
+  "id": "ref/fusible-link-mega-200a",
+  "manufacturer": "Reference",
+  "mpn": "fusible-link-mega-200a",
+  "description": "Mega fusible link, 200 A, 32 V (M8 studs), main feed",
+  "category": "fuse",
+  "tagPrefix": "F",
+  "attributes": {
+    "ratingA": "200"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 200
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 200
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "fuse"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/fusible-link",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

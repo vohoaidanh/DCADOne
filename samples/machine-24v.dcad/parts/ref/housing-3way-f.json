@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "ref/housing-3way-f",
+  "manufacturer": "Reference",
+  "mpn": "housing-3way-f",
+  "description": "3-way sealed housing, female, 2.8 mm terminals (sensor and lamp plugs)",
+  "category": "connectorHousing",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "sourceLibrary": "dcad.base",
+  "housing": {
+    "cavities": [
+      {
+        "id": "1",
+        "terminals": [
+          "generic/socket-2.8-0.5-1.0",
+          "generic/socket-2.8-1.5-2.5"
+        ]
+      },
+      {
+        "id": "2",
+        "terminals": [
+          "generic/socket-2.8-0.5-1.0",
+          "generic/socket-2.8-1.5-2.5"
+        ]
+      },
+      {
+        "id": "3",
+        "terminals": [
+          "generic/socket-2.8-0.5-1.0",
+          "generic/socket-2.8-1.5-2.5"
+        ]
+      }
+    ],
+    "gender": "female",
+    "sealed": true
+  }
+}

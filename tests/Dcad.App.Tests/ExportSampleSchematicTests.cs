@@ -101,6 +101,51 @@ public sealed class ExportSampleSchematicTests
         }
     }
 
+    /// <summary>
+    /// The S2c trial drawing (samples/machine-24v.dcad, reference parts): DRC finds no error, every relay coil shows its
+    /// contact image, and each page exports to PDF and PNG (kept in samples/output with DCAD_EXPORT_SAMPLES=1).
+    /// </summary>
+    [Fact]
+    public void Export_MachineSample_ChecksAndDraws_EveryPage()
+    {
+        var root = FindRepoRoot();
+        var outputDir = OutputDir(root);
+        var libraryStore = LibraryStore.Load([Path.Combine(root, "library")]);
+        var catalog = new InMemoryPartCatalog(libraryStore.Parts, libraryStore.Symbols);
+        var doc = ProjectStorage.Load(Path.Combine(root, "samples", "machine-24v.dcad")).Document;
+
+        var issues = Dcad.Sdk.Drc.DrcRunner.Run(new Dcad.Sdk.Drc.DrcContext(doc, Dcad.Engine.DerivedModel.For(doc, catalog), catalog), Dcad.Plugins.DrcBasic.BasicDrcRules.All);
+        Assert.DoesNotContain(issues, i => i.Severity == Dcad.Sdk.Drc.DrcSeverity.Error);
+        File.WriteAllLines(Path.Combine(outputDir, "machine-24v-drc.txt"), issues.Select(i => $"{i.Severity} {i.RuleId} {i.Message}"));
+
+        var references = Dcad.Engine.CrossReferences.CrossReferenceBuilder.Build(doc, catalog);
+        var coilImages = references.DeviceReferences.Where(r => r.Contacts.Count > 0).ToList();
+        Assert.Equal(3, coilImages.Count); // K1 (start), K2 (beacon), K3 (safety relay supply)
+
+        foreach (var sheet in doc.Sheets.Values.OrderBy(s => s.Number))
+        {
+            var template = SheetTemplateDefaults.All.TryGetValue(sheet.TemplateId, out var t) ? t : SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+            var scene = SceneBuilder.Build(sheet, doc, catalog, crossReferences: references);
+            using (var pdf = File.Create(Path.Combine(outputDir, $"machine-24v-sheet{sheet.Number}.pdf")))
+            {
+                PdfExporter.Export(pdf, template, sheet, scene);
+            }
+
+            const float scale = 4f;
+            using var bitmap = new SKBitmap((int)(template.WidthMm * scale), (int)(template.HeightMm * scale));
+            using var canvas = new SKCanvas(bitmap);
+            canvas.Clear(SKColors.White);
+            var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), scale, bitmap.Width, bitmap.Height);
+            Renderer.DrawFrame(canvas, viewport, template, sheet);
+            Renderer.DrawBase(canvas, viewport, scene);
+            canvas.Flush();
+            using var image = SKImage.FromBitmap(bitmap);
+            using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+            using var png = File.Create(Path.Combine(outputDir, $"machine-24v-sheet{sheet.Number}.png"));
+            data.SaveTo(png);
+        }
+    }
+
     /// <summary>SY-06: the sheet the owner approves the symbol set on, one cell per library symbol with its pins and its name.</summary>
     [Fact]
     public void Export_SymbolSheet_To_Png()

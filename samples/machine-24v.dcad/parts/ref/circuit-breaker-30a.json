@@ -1,0 +1,66 @@
+{
+  "formatVersion": 1,
+  "id": "ref/circuit-breaker-30a",
+  "manufacturer": "Reference",
+  "mpn": "circuit-breaker-30a",
+  "description": "Thermal circuit breaker SAE J553 type I (auto reset), 30 A, 24 V",
+  "category": "fuse",
+  "tagPrefix": "F",
+  "attributes": {
+    "ratingA": "30"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 30
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 30
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "fuse"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/circuit-breaker",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

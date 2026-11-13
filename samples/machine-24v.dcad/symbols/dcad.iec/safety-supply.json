@@ -1,0 +1,90 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/safety-supply",
+  "description": "Supply of a safety relay (A1, A2)",
+  "names": {
+    "en": "Safety relay supply",
+    "vi": "Nguồn rơ-le an toàn"
+  },
+  "category": "relay",
+  "keywords": [
+    "safety",
+    "an toàn"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 5,
+        "y": -12.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": -8.5
+      },
+      "text": "SR",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "A1"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -15
+      },
+      "to": {
+        "x": 0,
+        "y": -12.5
+      },
+      "pin": "A2"
+    }
+  ],
+  "pins": [
+    {
+      "id": "A1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "A2",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 6,
+        "y": 0
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

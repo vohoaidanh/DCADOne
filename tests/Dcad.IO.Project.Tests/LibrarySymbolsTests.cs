@@ -117,7 +117,7 @@ public sealed class LibrarySymbolsTests
     public void EveryBundledDevicePart_IsDrawnThroughAMap_OrByTheGeneratorOnPurpose()
     {
         // ADR 0020: a map or the generator, nothing else. Parts drawn only by the generator are listed here on purpose.
-        string[] generated = ["generic/bcm-48", "generic/fuse-relay-box-small", "generic/switch-headlamp"];
+        string[] generated = ["generic/bcm-48", "generic/fuse-relay-box-small", "generic/switch-headlamp", "ref/controller-mobile-50"];
         PartCategory[] notDrawn = [PartCategory.WireType, PartCategory.Cable, PartCategory.ConnectorHousing, PartCategory.Seal, PartCategory.Terminal];
         var document = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
         foreach (var part in Library.Parts.Where(p => !notDrawn.Contains(p.Category) && !generated.Contains(p.Id.Value)))

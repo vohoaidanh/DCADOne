@@ -1,0 +1,125 @@
+{
+  "formatVersion": 1,
+  "id": "ref/relay-micro-24v-co-10a",
+  "manufacturer": "Reference",
+  "mpn": "relay-micro-24v-co-10a",
+  "description": "Micro relay ISO 7588-1, 24 V, changeover 10/5 A",
+  "category": "relay",
+  "tagPrefix": "K",
+  "attributes": {
+    "coilVoltage": "24 V",
+    "contactRating": "10/5 A"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "30",
+          "name": "Common",
+          "maxCurrentA": 10
+        },
+        {
+          "id": "85",
+          "name": "Coil -"
+        },
+        {
+          "id": "86",
+          "name": "Coil +"
+        },
+        {
+          "id": "87",
+          "name": "Normally open",
+          "maxCurrentA": 10
+        },
+        {
+          "id": "87a",
+          "name": "Normally closed",
+          "maxCurrentA": 5
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "85"
+      },
+      "b": {
+        "port": "P",
+        "pin": "86"
+      },
+      "kind": "coil"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "87"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "87a"
+      },
+      "kind": "contactNC"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "coil",
+      "symbol": "dcad.iec/relay-coil",
+      "pins": [
+        {
+          "symbolPin": "A1",
+          "port": "P",
+          "pin": "86"
+        },
+        {
+          "symbolPin": "A2",
+          "port": "P",
+          "pin": "85"
+        }
+      ]
+    },
+    {
+      "role": "contact",
+      "symbol": "dcad.iec/contact-changeover",
+      "pins": [
+        {
+          "symbolPin": "11",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "symbolPin": "12",
+          "port": "P",
+          "pin": "87a"
+        },
+        {
+          "symbolPin": "14",
+          "port": "P",
+          "pin": "87"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}
