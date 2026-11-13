@@ -495,6 +495,54 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
+    public void TheDeviceTree_ListsFreePieces_AndAFreePieceGoesInHand()
+    {
+        // MD-02: a 4CO relay with its coil drawn shows four free contacts; clicking one, then the page, places it.
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        var k1 = DeviceId.New();
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/relay-4co") })).Succeeded);
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = "coil", Position = new Point2(50, 100) })).Succeeded);
+        var design = new DesignTabViewModel(vm.Host) { Filter = DesignFilter.NotPlaced };
+
+        var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
+        Assert.Equal(4, node.FreeCount);
+        Assert.Contains("ⓘ", node.Label, StringComparison.Ordinal);
+        Assert.Equal(5, node.Functions.Count);
+        Assert.False(node.Functions[0].IsFree);
+        var free = node.Functions.First(f => f.Role == "contact-2");
+        Assert.True(free.IsFree);
+
+        design.OpenFunctionCommand.Execute(free);
+        Click(editor, 150, 100);
+
+        Assert.Contains(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == k1 && s.SymbolId == "contact-2");
+        Assert.Equal(3, Assert.Single(design.Groups.SelectMany(g => g.Devices)).FreeCount);
+    }
+
+    [AvaloniaFact]
+    public void TheDeviceTree_GroupsFreeChannels_AndPlacesThemAsOneSymbol()
+    {
+        // MD-02: an ECU's free pins are listed by I/O kind; a group goes in hand as a symbol of those pins.
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        var a1 = DeviceId.New();
+        Assert.True(store.Execute(new AddDevice(new Device { Id = a1, Tag = "A1", PartId = PartId.Parse("generic/bcm-48") })).Succeeded);
+        var design = new DesignTabViewModel(vm.Host);
+
+        var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
+        var lowSide = node.Functions.First(f => f.IsFree && f.Text.StartsWith("LowSideOut", StringComparison.Ordinal));
+        design.OpenFunctionCommand.Execute(lowSide);
+        Click(editor, 150, 100);
+
+        var placed = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1);
+        Assert.Equal(lowSide.Pins, placed.PinSubset);
+        Assert.Null(placed.SymbolId);
+    }
+
+    [AvaloniaFact]
     public void TheSecondLine_OfAValuedDevice_OffersTheValue_AndNoneIsRemembered()
     {
         var vm = NewViewModel();

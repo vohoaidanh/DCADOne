@@ -56,6 +56,20 @@
                           </StackPanel>
                         </Expander.Header>
                         <StackPanel Spacing="4" Margin="14,2,0,2">
+                          <!-- MD-02: pieces, placed and free -->
+                          <TextBlock Text="{x:Static loc:SchematicStrings.DesignPieces}" FontSize="10.5" Opacity="0.6" IsVisible="{Binding Functions.Count}" />
+                          <ItemsControl ItemsSource="{Binding Functions}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="nav:DesignFunctionNode">
+                                <Button Background="Transparent" BorderThickness="0" Padding="2,1" HorizontalAlignment="Left"
+                                        Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).OpenFunctionCommand}"
+                                        CommandParameter="{Binding}">
+                                  <TextBlock Text="{Binding Label}" FontSize="11" Opacity="{Binding Opacity}" />
+                                </Button>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+
                           <!-- Symbols on sheets -->
                           <TextBlock Text="Symbols:" FontSize="10.5" Opacity="0.6" IsVisible="{Binding Symbols.Count}" />
                           <ItemsControl ItemsSource="{Binding Symbols}">

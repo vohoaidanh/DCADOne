@@ -151,12 +151,17 @@
   <data name="DesignSubTabDevices" xml:space="preserve"><value>Devices</value></data>
   <data name="DesignSubTabSignals" xml:space="preserve"><value>Signals</value></data>
   <data name="DesignFilterAll" xml:space="preserve"><value>All</value></data>
-  <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Not placed</value></data>
+  <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Not fully placed</value></data>
   <data name="DesignFilterOpenPins" xml:space="preserve"><value>Open pins</value></data>
   <data name="DesignFilterThisPage" xml:space="preserve"><value>This page</value></data>
   <data name="DesignGroupCategory" xml:space="preserve"><value>Category</value></data>
   <data name="DesignGroupLocation" xml:space="preserve"><value>Location</value></data>
   <data name="DesignGroupNone" xml:space="preserve"><value>None</value></data>
+  <data name="DesignFunctionFree" xml:space="preserve"><value>— free</value></data>
+  <data name="DesignFreeCount" xml:space="preserve"><value>{0} free</value></data>
+  <data name="DesignFreePins" xml:space="preserve"><value>{0} pins free</value></data>
+  <data name="DesignPinRange" xml:space="preserve"><value>pins {0}</value></data>
+  <data name="DesignPieces" xml:space="preserve"><value>Pieces:</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Duplicate device</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Select on page</value></data>

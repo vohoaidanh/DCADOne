@@ -151,12 +151,17 @@
   <data name="DesignSubTabDevices" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="DesignSubTabSignals" xml:space="preserve"><value>Tín hiệu</value></data>
   <data name="DesignFilterAll" xml:space="preserve"><value>Tất cả</value></data>
-  <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Chưa đặt</value></data>
+  <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Chưa đặt hết</value></data>
   <data name="DesignFilterOpenPins" xml:space="preserve"><value>Chân hở</value></data>
   <data name="DesignFilterThisPage" xml:space="preserve"><value>Trang này</value></data>
   <data name="DesignGroupCategory" xml:space="preserve"><value>Phân loại</value></data>
   <data name="DesignGroupLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="DesignGroupNone" xml:space="preserve"><value>Không nhóm</value></data>
+  <data name="DesignFunctionFree" xml:space="preserve"><value>— trống</value></data>
+  <data name="DesignFreeCount" xml:space="preserve"><value>còn {0} trống</value></data>
+  <data name="DesignFreePins" xml:space="preserve"><value>còn {0} chân trống</value></data>
+  <data name="DesignPinRange" xml:space="preserve"><value>chân {0}</value></data>
+  <data name="DesignPieces" xml:space="preserve"><value>Các phần:</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(Chưa có vị trí)</value></data>
   <data name="DesignDuplicateDevice" xml:space="preserve"><value>Nhân bản thiết bị</value></data>
   <data name="DesignSelectOnPage" xml:space="preserve"><value>Chọn trên trang</value></data>

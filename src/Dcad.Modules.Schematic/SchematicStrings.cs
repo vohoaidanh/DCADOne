@@ -211,6 +211,16 @@ public static class SchematicStrings
 
     public static string ChangePartPinGoes => Get(nameof(ChangePartPinGoes));
 
+    public static string DesignFunctionFree => Get(nameof(DesignFunctionFree));
+
+    public static string DesignFreeCount => Get(nameof(DesignFreeCount));
+
+    public static string DesignFreePins => Get(nameof(DesignFreePins));
+
+    public static string DesignPinRange => Get(nameof(DesignPinRange));
+
+    public static string DesignPieces => Get(nameof(DesignPieces));
+
     public static string ChangePartSplit => Get(nameof(ChangePartSplit));
 
     public static string ChangePartDeleteSymbol => Get(nameof(ChangePartDeleteSymbol));

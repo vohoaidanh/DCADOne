@@ -215,6 +215,32 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// MD-02: puts in hand a generated symbol of <paramref name="deviceId"/> showing only <paramref name="pins"/> (a channel
+    /// piece of an ECU, a connector's pins); one click places it.
+    /// </summary>
+    public void UsePlaceDevicePins(DeviceId deviceId, IReadOnlyList<LocalPinRef> pins)
+    {
+        ArgumentNullException.ThrowIfNull(pins);
+        var document = _store.Current;
+        if (pins.Count == 0 || !document.Devices.TryGetValue(deviceId, out var device)
+            || !PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part))
+        {
+            return;
+        }
+
+        var subset = ValueList.From(pins);
+        var drawing = new DefaultSymbolGenerator().Generate(part, subset);
+        var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, null)
+        {
+            Drawing = _ => drawing,
+            Placing = (sheet, symbol) => new PlaceSymbol(sheet, symbol with { PinSubset = subset }),
+        };
+        UseTool(tool, "PLACEDEVICE", singleShot: true);
+        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => _store.Current.Devices.TryGetValue(deviceId, out var shown) ? shown.Tag : string.Empty, repeats: false);
+        ClaimPlacementKeys();
+    }
+
+    /// <summary>
     /// SY-19, SY-20: each click makes a new device of the part with the next free tag and places it, one undo step per
     /// click, until Esc. The tag can be changed afterwards; nothing is written before a click. False when no part has the id:
     /// the running tool stays.

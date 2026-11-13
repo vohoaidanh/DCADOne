@@ -16,6 +16,7 @@ using Dcad.Core.Model;
 using Dcad.Engine;
 using Dcad.Engine.Connectivity;
 using Dcad.Engine.CrossReferences;
+using Dcad.Engine.Devices;
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
@@ -68,6 +69,25 @@ public sealed record DesignSymbolNode(
     public string Label => string.Format(CultureInfo.InvariantCulture, "Page {0} · [{1}] ({2})", SheetNumber, Zone, Role);
 }
 
+/// <summary>
+/// MD-02: one piece of a device in the tree - a role placed (one row per symbol) or free, or a group of pins (placed by
+/// one symbol, or free by I/O kind). Free rows put the piece in hand; placed rows jump to it.
+/// </summary>
+public sealed record DesignFunctionNode(
+    DeviceId Device,
+    string Text,
+    bool IsFree,
+    string? Role,
+    IReadOnlyList<LocalPinRef> Pins,
+    SheetId? SheetId,
+    SymbolInstanceId? Symbol,
+    Point2 Position)
+{
+    public string Label => Text;
+
+    public double Opacity => IsFree ? 0.6 : 1.0;
+}
+
 public sealed record DesignPinNode(
     string PinName,
     string? NetName,
@@ -88,10 +108,24 @@ public sealed partial class DesignDeviceNode : ObservableObject
     public required ObservableCollection<DesignSymbolNode> Symbols { get; init; }
     public required ObservableCollection<DesignPinNode> Pins { get; init; }
 
+    /// <summary>MD-02: the device's pieces, placed and free.</summary>
+    public ObservableCollection<DesignFunctionNode> Functions { get; init; } = [];
+
+    /// <summary>Free role pieces (contacts not drawn yet).</summary>
+    public int FreeCount { get; init; }
+
+    /// <summary>Free pins on no role (an ECU's unused channels).</summary>
+    public int FreePins { get; init; }
+
     /// <summary>The device's part stands in for a real one: a template, a derived part or a symbol's plain part (SF-07).</summary>
     public bool IsGeneric { get; init; }
 
-    public string Label => (IsGeneric ? "◇ " : string.Empty) + (string.IsNullOrEmpty(PartName) ? Tag : $"{Tag} ({PartName})");
+    public string Label => (IsGeneric ? "◇ " : string.Empty) + (string.IsNullOrEmpty(PartName) ? Tag : $"{Tag} ({PartName})") + FreeText;
+
+    /// <summary>MD-02: "  ⓘ 1 free", "  ⓘ 4 pins free".</summary>
+    public string FreeText => FreeCount > 0
+        ? "  ⓘ " + DesignTabViewModel.Fill(SchematicStrings.DesignFreeCount, FreeCount)
+        : FreePins > 0 ? "  ⓘ " + DesignTabViewModel.Fill(SchematicStrings.DesignFreePins, FreePins) : string.Empty;
 
     /// <summary>The status detail, and for a generic device that no real part is assigned.</summary>
     public string? Tip => IsGeneric
@@ -130,6 +164,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 {
     private readonly IUiHost _host;
     private DocumentStore? _attachedStore;
+    private IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> _functions = new Dictionary<DeviceId, IReadOnlyList<DeviceFunction>>();
     private bool _mirroring;
 
     [ObservableProperty]
@@ -281,6 +316,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var doc = store.Current;
         var catalog = store.Context.Parts;
         var statuses = DeviceStatus.Of(doc, catalog);
+        _functions = DeviceFunctions.All(doc, catalog);
 
         RebuildDevices(doc, catalog, statuses);
         RebuildSignals(doc, catalog);
@@ -306,7 +342,10 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         if (Filter == DesignFilter.NotPlaced)
         {
-            query = query.Where(d => statuses.TryGetValue(d.Id, out var s) && s.Glyph == "○");
+            // MD-02: not fully placed - drawn nowhere, or a role piece (a contact) still free. Free pins of a connector or
+            // an ECU do not count: those are often drawn in part on purpose.
+            query = query.Where(d => (statuses.TryGetValue(d.Id, out var s) && s.Glyph == "○")
+                || _functions.GetValueOrDefault(d.Id)?.Any(f => f.Role is not null && f.IsFree) == true);
         }
         else if (Filter == DesignFilter.OpenPins)
         {
@@ -364,10 +403,14 @@ public sealed partial class DesignTabViewModel : ObservableObject
                 }
             }
 
+            var pieces = _functions.GetValueOrDefault(dev.Id) ?? [];
             return new DesignDeviceNode
             {
                 Id = dev.Id,
                 Tag = dev.Tag,
+                Functions = new ObservableCollection<DesignFunctionNode>(FunctionNodes(doc, dev.Id, pieces)),
+                FreeCount = pieces.Count(f => f.Role is not null && f.IsFree),
+                FreePins = pieces.Count(f => f.Role is null && f.IsFree),
                 PartName = partName,
                 StatusGlyph = status.Glyph,
                 StatusDetail = status.Detail,
@@ -420,6 +463,68 @@ public sealed partial class DesignTabViewModel : ObservableObject
                 Title = SchematicStrings.DesignGroupNone,
                 Devices = new ObservableCollection<DesignDeviceNode>(filteredDevices.Select(BuildDeviceNode)),
             });
+        }
+    }
+
+    /// <summary>Fills the one placeholder of a translated string (the module's way; no CompositeFormat per string).</summary>
+    internal static string Fill(string format, object value) =>
+        format.Replace("{0}", Convert.ToString(value, CultureInfo.CurrentCulture), StringComparison.Ordinal);
+
+    /// <summary>MD-02: the tree rows of a device's pieces.</summary>
+    private static IEnumerable<DesignFunctionNode> FunctionNodes(ProjectDocument doc, DeviceId device, IReadOnlyList<DeviceFunction> pieces)
+    {
+        Point2 At(FunctionPlacement p) =>
+            doc.Sheets.TryGetValue(p.Sheet, out var sheet) && sheet.Symbols.TryGetValue(p.Symbol, out var symbol) ? symbol.Position : Point2.Origin;
+        foreach (var piece in pieces.Where(p => p.Role is not null))
+        {
+            if (piece.IsFree)
+            {
+                yield return new DesignFunctionNode(device, $"{piece.Role}  {piece.PinText}  {SchematicStrings.DesignFunctionFree}", true, piece.Role, piece.Pins, null, null, Point2.Origin);
+                continue;
+            }
+
+            foreach (var placement in piece.Placements)
+            {
+                yield return new DesignFunctionNode(device, $"{piece.Role}  {piece.PinText}  {placement.Location}", false, piece.Role, piece.Pins, placement.Sheet, placement.Symbol, At(placement));
+            }
+        }
+
+        var pins = pieces.Where(p => p.Role is null).ToList();
+        foreach (var bySymbol in pins.SelectMany(p => p.Placements.Select(at => (Piece: p, At: at))).GroupBy(x => x.At.Symbol))
+        {
+            var at = bySymbol.First().At;
+            var list = bySymbol.Select(x => x.Piece.Pins[0]).ToList();
+            yield return new DesignFunctionNode(device, $"{Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Select(p => p.Pin)))}  {at.Location}", false, null, list, at.Sheet, at.Symbol, At(at));
+        }
+
+        foreach (var free in pins.Where(p => p.IsFree).GroupBy(p => p.IoKind))
+        {
+            var list = free.Select(p => p.Pins[0]).ToList();
+            var kind = free.Key is { } io ? io.ToString() : Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Take(6).Select(p => p.Pin)) + (list.Count > 6 ? ", …" : string.Empty));
+            yield return new DesignFunctionNode(device, $"{kind}  {Fill(SchematicStrings.DesignFreeCount, list.Count)}", true, null, list, null, null, Point2.Origin);
+        }
+    }
+
+    /// <summary>MD-02: a free piece goes in hand on the active page; a placed one is shown.</summary>
+    [RelayCommand]
+    public void OpenFunction(DesignFunctionNode? node)
+    {
+        if (node is null)
+        {
+            return;
+        }
+
+        if (!node.IsFree && node.SheetId is { } sheet && node.Symbol is { } symbol)
+        {
+            SchematicPages.For(_host).NavigateTo(sheet, node.Position, EntityRef.Of(symbol));
+        }
+        else if (node.Role is { } role)
+        {
+            SchematicPages.For(_host).PlaceDevice(node.Device, role);
+        }
+        else
+        {
+            SchematicPages.For(_host).PlaceDevicePins(node.Device, node.Pins);
         }
     }
 

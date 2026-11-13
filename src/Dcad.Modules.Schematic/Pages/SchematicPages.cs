@@ -962,7 +962,7 @@ public sealed class SchematicPages
     public event EventHandler? SymbolsRequested;
 
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>
-    public void PlaceDevice(DeviceId deviceId)
+    public void PlaceDevice(DeviceId deviceId, string? role = null)
     {
         if (Active is not { } page)
         {
@@ -970,7 +970,19 @@ public sealed class SchematicPages
             return;
         }
 
-        page.UsePlaceDevice(deviceId);
+        page.UsePlaceDevice(deviceId, role);
+    }
+
+    /// <summary>MD-02: puts in hand a symbol of the device showing only these pins (a free channel piece).</summary>
+    public void PlaceDevicePins(DeviceId deviceId, IReadOnlyList<LocalPinRef> pins)
+    {
+        if (Active is not { } page)
+        {
+            _host.Report("PLACEDEVICE: open a sheet first.", MessageSeverity.Warning);
+            return;
+        }
+
+        page.UsePlaceDevicePins(deviceId, pins);
     }
 
     /// <summary>Placing a part from the Parts tab arms PLACEDEVICE on the active page (the next click places it).</summary>
