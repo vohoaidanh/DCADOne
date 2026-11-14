@@ -223,9 +223,9 @@ public sealed class WireNetAndPropertiesTests
 
         SelectWires(p, p.In);
 
-        Assert.Equal($"{Dcad.App.Localization.Strings.PropertiesWire} 5", p.Shell.Properties.SelectionSummary);
+        Assert.Equal($"{Dcad.Modules.Schematic.SchematicStrings.PropertiesWire} 5", p.Shell.Properties.SelectionSummary);
         Assert.Contains("E1.X1.2 → SP1.P.1", p.Shell.Properties.SelectionDetail, StringComparison.Ordinal);
-        Assert.Equal(Dcad.App.Localization.Strings.PropertiesRoutingAuto, Field(p, Dcad.App.Localization.Strings.PropertiesWireRouting).Value);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesRoutingAuto, Field(p, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireRouting).Value);
     }
 
     [AvaloniaFact]
@@ -235,14 +235,14 @@ public sealed class WireNetAndPropertiesTests
         SelectWires(p, p.In);
 
         Run(p, "WIRENO 77");
-        Assert.Equal($"{Dcad.App.Localization.Strings.PropertiesWire} 77", p.Shell.Properties.SelectionSummary);
+        Assert.Equal($"{Dcad.Modules.Schematic.SchematicStrings.PropertiesWire} 77", p.Shell.Properties.SelectionSummary);
 
-        Field(p, Dcad.App.Localization.Strings.PropertiesWireColor).Value = "BK";
+        Field(p, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireColor).Value = "BK";
         Assert.Contains("BK", p.Shell.Properties.SelectionDetail, StringComparison.Ordinal);
 
         p.Store.Undo();
         p.Store.Undo();
-        Assert.Equal($"{Dcad.App.Localization.Strings.PropertiesWire} 5", p.Shell.Properties.SelectionSummary);
+        Assert.Equal($"{Dcad.Modules.Schematic.SchematicStrings.PropertiesWire} 5", p.Shell.Properties.SelectionSummary);
         Assert.Contains("RD", p.Shell.Properties.SelectionDetail, StringComparison.Ordinal);
     }
 
@@ -252,11 +252,11 @@ public sealed class WireNetAndPropertiesTests
         var p = await NewProject();
         p.Store.Execute(new SetWireRouting(Page, [Drawing], WireRouting.Manual, [new Point2(100, 120)]));
         SelectWires(p, p.In);
-        var routing = Field(p, Dcad.App.Localization.Strings.PropertiesWireRouting);
-        Assert.Equal(Dcad.App.Localization.Strings.PropertiesRoutingManual, routing.Value);
-        Assert.Equal("2", Field(p, Dcad.App.Localization.Strings.PropertiesWireSegments).Value);
+        var routing = Field(p, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireRouting);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesRoutingManual, routing.Value);
+        Assert.Equal("2", Field(p, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireSegments).Value);
 
-        routing.Value = Dcad.App.Localization.Strings.PropertiesRoutingAuto;
+        routing.Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesRoutingAuto;
 
         Assert.Equal(WireRouting.Auto, p.Store.Current.Sheets[Page].WireGraphics[Drawing].Routing);
     }
@@ -270,7 +270,7 @@ public sealed class WireNetAndPropertiesTests
 
         Assert.Equal("SP1", p.Shell.Properties.SelectionSummary);
         Assert.Contains("2", p.Shell.Properties.SelectionDetail, StringComparison.Ordinal);
-        var lines = p.Shell.Properties.Sections.Single(s => s.Title == Dcad.App.Localization.Strings.PropertiesSpliceWires).Fields;
+        var lines = p.Shell.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesSpliceWires).Fields;
         Assert.Equal(["5 · 1.5 RD", "6 · 0.5 BK"], lines.Select(f => f.Value));
     }
 
@@ -282,7 +282,7 @@ public sealed class WireNetAndPropertiesTests
 
         Assert.True(p.Store.Execute(new AddWire(new Wire { Id = WireId.New(), Number = "7", A = new PinRef(p.Sp, "P", "3"), B = new PinRef(p.E2, "X1", "2"), CsaMm2 = 1, Color = "GN" })).Succeeded);
 
-        var lines = p.Shell.Properties.Sections.Single(s => s.Title == Dcad.App.Localization.Strings.PropertiesSpliceWires).Fields;
+        var lines = p.Shell.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesSpliceWires).Fields;
         Assert.Equal(["5 · 1.5 RD", "6 · 0.5 BK", "7 · 1 GN"], lines.Select(f => f.Value));
         Assert.Contains("3", p.Shell.Properties.SelectionDetail, StringComparison.Ordinal);
     }
@@ -327,7 +327,7 @@ public sealed class WireNetAndPropertiesTests
 
         p.Shell.Host.Selection.SelectEntities(new SelectionTarget { Entities = ImmutableHashSet.Create(EntityRef.Of(arrow)) });
 
-        Assert.Equal($"{Dcad.App.Localization.Strings.PropertiesPage} 2 · E3.X1.1", Field(p, Dcad.App.Localization.Strings.PropertiesOffSheetOther).Value);
+        Assert.Equal($"{Dcad.Modules.Schematic.SchematicStrings.PropertiesPage} 2 · E3.X1.1", Field(p, Dcad.Modules.Schematic.SchematicStrings.PropertiesOffSheetOther).Value);
     }
 
     [AvaloniaFact]
@@ -345,11 +345,11 @@ public sealed class WireNetAndPropertiesTests
 
         p.Shell.Host.Selection.SelectEntities(new SelectionTarget { Entities = ImmutableHashSet.Create(EntityRef.Of(arrow)) });
 
-        Assert.Equal("E2.X1.2", Field(p, Dcad.App.Localization.Strings.PropertiesOffSheetOther).Value);
-        var direction = Field(p, Dcad.App.Localization.Strings.PropertiesOffSheetDirection);
-        Assert.Equal(Dcad.App.Localization.Strings.PropertiesDirectionRight, direction.Value);
+        Assert.Equal("E2.X1.2", Field(p, Dcad.Modules.Schematic.SchematicStrings.PropertiesOffSheetOther).Value);
+        var direction = Field(p, Dcad.Modules.Schematic.SchematicStrings.PropertiesOffSheetDirection);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesDirectionRight, direction.Value);
 
-        direction.Value = Dcad.App.Localization.Strings.PropertiesDirectionUp;
+        direction.Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesDirectionUp;
 
         var after = p.Store.Current.Sheets[Page].WireGraphics[arrow];
         Assert.Equal(Direction.Up, Assert.IsType<OffSheetAnchor>(after.End).Direction);

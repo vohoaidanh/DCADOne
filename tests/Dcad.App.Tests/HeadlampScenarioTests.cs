@@ -37,17 +37,6 @@ public sealed class HeadlampScenarioTests
         public Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync() => Task.FromResult(UnsavedChangesChoice.Discard);
     }
 
-    private sealed class CapturingNewDeviceDialogs : INewDeviceDialogService
-    {
-        public NewDeviceViewModel? Last { get; private set; }
-
-        public Task ShowAsync(NewDeviceViewModel viewModel)
-        {
-            Last = viewModel;
-            return Task.CompletedTask;
-        }
-    }
-
     private static string RepoRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
@@ -65,17 +54,18 @@ public sealed class HeadlampScenarioTests
     public async Task TheHeadlampSample_CanBeBuiltFromScratchThroughTheUi()
     {
         var folder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
-        var dialogs = new CapturingNewDeviceDialogs();
+        var dialogs = new NewDeviceDialogs();
         var shell = new MainWindowViewModel(
-            new AppSettingsStore(Path.Combine(folder + ".settings", "settings.json")), new FakeProjectDialogService(folder), dialogs, BundledLibrary.Load());
+            new AppSettingsStore(Path.Combine(folder + ".settings", "settings.json")), new FakeProjectDialogService(folder), library: BundledLibrary.Load(), dialogs: dialogs);
         await shell.Session.NewProjectCommand.ExecuteAsync(null);
 
         // Devices, through the new-device dialog (part, tag, description, pin count).
         async Task NewDevice(string tag, string part, string description, int? pins = null)
         {
-            await shell.NewDeviceCommand.ExecuteAsync(null);
+            shell.CommandLine.Invoke($"NEWDEVICE {part}");
+            await Task.CompletedTask;
             var dialog = dialogs.Last!;
-            Assert.True(dialog.Picker.Select(PartId.Parse(part)), part);
+            Assert.Equal(PartId.Parse(part), dialog.Part?.Id);
             dialog.Tag = tag;
             dialog.Description = description;
             if (pins is { } count)

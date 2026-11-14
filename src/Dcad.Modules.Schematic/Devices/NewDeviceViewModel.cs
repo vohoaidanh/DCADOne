@@ -2,26 +2,27 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using System.ComponentModel;
-using System.Globalization;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Dcad.App.Localization;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
-using Dcad.Modules.Schematic.Devices;
 
-namespace Dcad.App.ViewModels;
+namespace Dcad.Modules.Schematic.Devices;
+
+/// <summary>An entry of the project's location pick-list; <see cref="Code"/> null means "no location".</summary>
+public sealed record LocationOption(string? Code, string Label)
+{
+    public override string ToString() => Label;
+}
 
 /// <summary>
-/// The NEWDEVICE dialog (M5-T6, docs/07-ui-ux.md section 4: "tag, part, location -> creates device
-/// (not placed)"). Pick a part (or a temporary generic part), accept or edit the suggested tag, then
-/// <see cref="CreateCommand"/> runs <see cref="AddDevice"/>, which creates a harness connector for every
-/// port of the part and embeds a library part into the project (one undo step).
+/// The New device dialog (M5-T6, D-74: the Schematic module's): a part - chosen in the Part selection dialog (DL-10)
+/// or a temporary generic part - then the suggested tag (kept once the user types one), location, description and,
+/// for a part with dynamic pins, the pin count. <see cref="CreateCommand"/> runs one <see cref="AddDevice"/>, which
+/// creates a harness connector for every port of the part and embeds a library part (one undo step).
 /// </summary>
 public sealed partial class NewDeviceViewModel : ObservableObject
 {
@@ -32,6 +33,12 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private bool _tagEditedByUser;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PartLabel), nameof(HasPart))]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    private Part? _part;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     private string _tag = string.Empty;
 
     [ObservableProperty]
@@ -41,6 +48,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private LocationOption? _selectedLocation;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     private decimal? _pinCount;
 
     [ObservableProperty]
@@ -49,15 +57,13 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
-    public NewDeviceViewModel(DocumentStore store, IEnumerable<Part> libraryParts)
+    public NewDeviceViewModel(DocumentStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
-        Picker = new PartPickerViewModel(store.Current.LocalParts.Values, libraryParts);
-        Picker.PropertyChanged += OnPickerPropertyChanged;
         Locations =
         [
-            new LocationOption(null, Strings.NewDeviceLocationNone),
+            new LocationOption(null, SchematicStrings.NewDeviceLocationNone),
             .. store.Current.Locations.Values.OrderBy(l => l.Name, StringComparer.CurrentCulture).Select(l => new LocationOption(l.Code, $"{l.Name} ({l.Code})")),
         ];
         SelectedLocation = Locations[0];
@@ -66,19 +72,48 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     /// <summary>Raised after the device was created; the dialog closes on it.</summary>
     public event EventHandler? Created;
 
-    public PartPickerViewModel Picker { get; }
+    /// <summary>Raised when the user asks to choose the part in the Part selection dialog; the dialog closes on it.</summary>
+    public event EventHandler? PartRequested;
 
     public IReadOnlyList<LocationOption> Locations { get; }
 
     public DeviceId? CreatedDeviceId { get; private set; }
 
-    [RelayCommand]
-    private void UseTemporaryTwoPinPart() => Picker.Select(BuiltInParts.Generic2Pin);
+    /// <summary>The user asked for the Part selection dialog (the dialog closed for it, the values are kept).</summary>
+    public bool WantsPart { get; private set; }
+
+    public bool HasPart => Part is not null;
+
+    public string PartLabel => Part is { } part
+        ? string.IsNullOrWhiteSpace(part.Description) ? part.Id.Value : $"{part.Id}  ·  {part.Description}"
+        : SchematicStrings.NewDeviceNoPart;
+
+    /// <summary>Takes the part with this id (the project's, a library's or a built-in one); false if there is none.</summary>
+    public bool Select(PartId id)
+    {
+        if (!PartResolver.TryResolve(_store.Current, _store.Context.Parts, id, out var part))
+        {
+            return false;
+        }
+
+        Part = part;
+        return true;
+    }
 
     [RelayCommand]
-    private void UseTemporaryDevice() => Picker.Select(BuiltInParts.GenericDevice);
+    private void ChoosePart()
+    {
+        WantsPart = true;
+        PartRequested?.Invoke(this, EventArgs.Empty);
+    }
 
-    private bool CanCreate() => Picker.SelectedPart is not null && !string.IsNullOrWhiteSpace(Tag) && InputError() is null;
+    [RelayCommand]
+    private void UseTemporaryTwoPinPart() => Select(BuiltInParts.Generic2Pin);
+
+    [RelayCommand]
+    private void UseTemporaryDevice() => Select(BuiltInParts.GenericDevice);
+
+    private bool CanCreate() => Part is not null && !string.IsNullOrWhiteSpace(Tag) && InputError() is null;
 
     /// <summary>What is wrong with the typed values (docs/ui SH-20: shown inline while typing, and Create stays disabled):
     /// a tag already used, or a pin count out of range; null when they are fine.</summary>
@@ -89,25 +124,18 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         // clearer message than the generic invariant error, and before Create rather than after.
         if (tag.Length > 0 && _store.Current.Devices.Values.Any(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase)))
         {
-            return string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.NewDeviceTagTaken), tag);
+            return SchematicStrings.Format(SchematicStrings.NewDeviceTagTaken, tag);
         }
 
         return NeedsPinCount && (PinCount is not { } count || count < 0 || count > MaxPinCount || count != decimal.Truncate(count))
-            ? string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Strings.NewDevicePinCountInvalid), MaxPinCount)
+            ? SchematicStrings.Format(SchematicStrings.NewDevicePinCountInvalid, MaxPinCount)
             : null;
-    }
-
-    /// <summary>Shows the typed values' problem at once and enables Create only when there is none.</summary>
-    private void Validate()
-    {
-        Error = InputError();
-        CreateCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand(CanExecute = nameof(CanCreate))]
     private void Create()
     {
-        if (Picker.SelectedPart is not { } choice)
+        if (Part is not { } part)
         {
             return;
         }
@@ -118,17 +146,14 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             return;
         }
 
-        var tag = Tag.Trim();
-        var pins = NeedsPinCount && PinCount is { } count ? (int)count : 0;
-
         var device = new Device
         {
             Id = DeviceId.New(),
-            Tag = tag,
-            PartId = choice.Part.Id,
+            Tag = Tag.Trim(),
+            PartId = part.Id,
             Description = Description.Trim(),
             Location = SelectedLocation?.Code,
-            DynamicPinCount = pins,
+            DynamicPinCount = NeedsPinCount && PinCount is { } count ? (int)count : 0,
         };
 
         var result = _store.Execute(new AddDevice(device));
@@ -151,27 +176,22 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             _tagEditedByUser = !string.IsNullOrWhiteSpace(value);
         }
 
-        Validate();
+        Error = InputError();
     }
 
-    partial void OnPinCountChanged(decimal? value) => Validate();
+    partial void OnPinCountChanged(decimal? value) => Error = InputError();
 
-    private void OnPickerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    partial void OnPartChanged(Part? value)
     {
-        if (e.PropertyName != nameof(PartPickerViewModel.SelectedPart))
-        {
-            return;
-        }
-
-        var choice = Picker.SelectedPart;
-        NeedsPinCount = choice?.HasDynamicPins == true;
-        PinCount = choice?.Part.Category == PartCategory.Generic ? 2 : 0;
-        if (choice is not null && !_tagEditedByUser)
+        WantsPart = false;
+        NeedsPinCount = value?.Ports.Any(p => p.IsDynamic) == true;
+        PinCount = value?.Category == PartCategory.Generic ? 2 : 0;
+        if (value is not null && !_tagEditedByUser)
         {
             _suggestingTag = true;
             try
             {
-                Tag = DeviceTagSuggester.Suggest(choice.Part, _store.Current.Devices.Values.Select(d => d.Tag));
+                Tag = DeviceTagSuggester.Suggest(value, _store.Current.Devices.Values.Select(d => d.Tag));
             }
             finally
             {
@@ -179,6 +199,6 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             }
         }
 
-        Validate();
+        Error = InputError();
     }
 }

@@ -25,7 +25,7 @@
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding Note}" Foreground="{DynamicResource ShInk3Brush}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
         <Button Grid.Column="1" Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" MinWidth="80" />
-        <Button Grid.Column="2" Content="{x:Static loc:SchematicStrings.SymbolsPlace}" Command="{Binding AcceptCommand}" IsDefault="True" MinWidth="80"
+        <Button Grid.Column="2" Content="{Binding AcceptLabel}" Command="{Binding AcceptCommand}" IsDefault="True" MinWidth="80"
                 Classes="accent" />
       </Grid>
     </Border>

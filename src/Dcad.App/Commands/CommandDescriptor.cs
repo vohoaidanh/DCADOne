@@ -13,7 +13,7 @@ namespace Dcad.App.Commands;
 /// previous run is still open to further input. Contributed commands come from
 /// <see cref="ICommandContribution.CreateSession"/>.
 /// </summary>
-/// <param name="Scope">The workspace the command belongs to (<see cref="CadCommands.SchematicScope"/>), or null for a
+/// <param name="Scope">The workspace the command belongs to (a workspace id, e.g. "schematic"), or null for a
 /// global command that every workspace can type (docs/ui SH-25).</param>
 /// <param name="IsTransparent">Runs beside a command waiting for input (<see cref="ICommandContribution.IsTransparent"/>).</param>
 /// <param name="Hotkey">The letter that runs the command at once on a drawing (<see cref="ICommandContribution.Hotkey"/>), or null.</param>

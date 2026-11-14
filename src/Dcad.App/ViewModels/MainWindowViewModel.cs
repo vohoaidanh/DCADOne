@@ -22,9 +22,6 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
-using Dcad.Modules.Library;
-using Dcad.Modules.Schematic;
-using Dcad.Modules.Schematic.Pages;
 using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Library;
 using Dcad.Sdk.Plugins;
@@ -53,7 +50,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>CR-05: letters on a drawing open the command input (CAD-style typing) instead of running their shortcut. Follows Settings at once.</summary>
     public bool CadCommandTyping { get; private set; }
-    private readonly INewDeviceDialogService _newDeviceDialogs;
     private readonly IDialogService _dialogs;
     private readonly UiHost _host;
     private readonly Dictionary<IDockable, DocumentRef> _openDocuments = [];
@@ -191,7 +187,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     public MainWindowViewModel(
         AppSettingsStore settingsStore,
         IProjectDialogService? projectDialogs = null,
-        INewDeviceDialogService? newDeviceDialogs = null,
         IPartCatalog? library = null,
         IEnumerable<IDcadPlugin>? plugins = null,
         IDialogService? dialogs = null,
@@ -201,13 +196,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         Library = libraryService ?? new FixedLibraryService(library ?? InMemoryPartCatalog.Empty);
         _settingsStore = settingsStore;
         _dialogs = dialogs ?? new AvaloniaDialogService(settingsStore);
-        _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService(settingsStore);
         Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(settingsStore), settingsStore, library: Library.Catalog);
         Session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
             {
-                NewDeviceCommand.NotifyCanExecuteChanged();
                 NewSheetCommand.NotifyCanExecuteChanged();
                 OnProjectChanged();
             }
@@ -263,18 +256,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
         _host = new UiHost(Session, Selection, CommandLine, this, Library, new Settings.AppModuleSettings(_settingsStore));
         CommandLine.Log.EntityClicked += (_, entity) => ShowEntity(entity);
-        Plugins = PluginRegistry.Build(
-        [
-            new SchematicModule(),
-            new BuiltInUiPlugin(_settingsStore),
-            new BasicDrcPlugin(),
-            new LibraryModule(),
-            .. plugins ?? [],
-        ]);
+        Plugins = PluginRegistry.Build([.. BundledModules.Create(_settingsStore), .. plugins ?? []]);
         Selection.PluginKinds = kind => Plugins.EntityKinds.FirstOrDefault(e => e.Kind == kind);
         CommandLine.RegisterContributions(Plugins.Commands, _host);
         AttachContributions();
-        Properties = new PropertiesViewModel(Session, Selection, SchematicPages.For(_host).WireDefaults, Plugins.PropertyEditors, _host);
+        Properties = new PropertiesViewModel(Session, Selection, _host, Plugins.PropertySections, Plugins.PropertyEditors);
         Drc = new DrcPanelViewModel(_host, Plugins.DrcRules);
         // Shell regions (docs/ui SH-08, SH-09, SH-12, SH-16): the left column's navigators, the right column's
         // Properties, the Output panel and the toast; the dock only holds the document tabs. Plugin panels become tabs
@@ -491,8 +477,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             SelectNavTab(tab);
         }
     }
-
-    void IShellViews.NewDevice(PartId? part) => _ = ShowNewDeviceAsync(part);
 
     void IShellViews.ShowSnapStatus(string? text) => SnapStatus = text;
 
@@ -1291,8 +1275,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         OpenView(type.Id, keys[next]);
     }
 
-    void IShellCommands.NewDevice() => NewDeviceCommand.Execute(null);
-
     void IShellCommands.ShowProperties() => ShowProperties();
 
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
@@ -1600,35 +1582,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     public bool CanRedo => Session.CanRedo;
 
     public bool HasOpenProject => Session.Store is not null;
-
-    /// <summary>NEWDEVICE (M5-T6): the menu item and the ND command line alias both land here.</summary>
-    [RelayCommand(CanExecute = nameof(HasOpenProject))]
-    private Task NewDeviceAsync() => ShowNewDeviceAsync(null);
-
-    // Its task can be discarded (IShellViews.NewDevice), so what goes wrong is said here: nobody else would see it.
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a dialog, reported on the Output line.")]
-    private async Task ShowNewDeviceAsync(PartId? part)
-    {
-        if (Session.Store is not { } store)
-        {
-            return;
-        }
-
-        try
-        {
-            var dialog = new NewDeviceViewModel(store, Session.Library.Parts);
-            if (part is { } id)
-            {
-                dialog.Picker.Select(id);
-            }
-
-            await _newDeviceDialogs.ShowAsync(dialog);
-        }
-        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
-        {
-            CommandLine.ReportFromApp($"NEWDEVICE: {ex.Message}", MessageSeverity.Error);
-        }
-    }
 
     partial void OnThemeChanged(AppTheme value)
     {

@@ -10,9 +10,6 @@ namespace Dcad.App.Commands;
 /// commands are the Schematic module's.</summary>
 public interface IShellCommands
 {
-    /// <summary>NEWDEVICE: the New device dialog.</summary>
-    void NewDevice();
-
     /// <summary>Runs DRC on the open project and shows the issue list; returns the summary line and how it reads in Output.</summary>
     (string Summary, MessageSeverity Severity) RunDrc();
 

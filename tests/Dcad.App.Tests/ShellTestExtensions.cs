@@ -69,6 +69,10 @@ internal static class ShellTestExtensions
     public static IUiHost Host(ProjectSessionViewModel session, SelectionModel? selection = null) =>
         new UiHost(session, selection ?? new SelectionModel(), new CommandLineViewModel(session), new NoShell());
 
+    /// <summary>The Properties column over <paramref name="host"/> with the Schematic module's sections (D-72).</summary>
+    public static PropertiesViewModel Properties(ProjectSessionViewModel session, SelectionModel selection, IUiHost host) =>
+        new(session, selection, host, [new Dcad.Modules.Schematic.Properties.SchematicPropertySections()]);
+
     /// <summary>No window: tabs open nowhere and nothing is drawn.</summary>
     private sealed class NoShell : IShellViews
     {
@@ -84,9 +88,6 @@ internal static class ShellTestExtensions
         {
         }
 
-        public void NewDevice(PartId? part)
-        {
-        }
 
         public void CloseView(string viewId, string? key)
         {
@@ -123,5 +124,32 @@ internal static class ShellTestExtensions
                 yield return child;
             }
         }
+    }
+}
+
+/// <summary>
+/// Stands in for the windows (D-74): records the New device dialog's view model each time the Schematic module shows it,
+/// lets <paramref name="answer"/> fill it in like a user, and lets <paramref name="other"/> answer any other dialog.
+/// </summary>
+internal sealed class NewDeviceDialogs(Action<Dcad.Modules.Schematic.Devices.NewDeviceViewModel>? answer = null, Action<object>? other = null)
+    : Dcad.App.Services.IDialogService
+{
+    public List<Dcad.Modules.Schematic.Devices.NewDeviceViewModel> Shown { get; } = [];
+
+    public Dcad.Modules.Schematic.Devices.NewDeviceViewModel? Last => Shown.Count == 0 ? null : Shown[^1];
+
+    public Task ShowAsync(object dialog)
+    {
+        if (dialog is Dcad.Modules.Schematic.Devices.NewDeviceDialog { DataContext: Dcad.Modules.Schematic.Devices.NewDeviceViewModel viewModel })
+        {
+            Shown.Add(viewModel);
+            answer?.Invoke(viewModel);
+        }
+        else
+        {
+            other?.Invoke(dialog);
+        }
+
+        return Task.CompletedTask;
     }
 }

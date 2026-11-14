@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Dcad.App.ViewModels"
              xmlns:loc="using:Dcad.App.Localization"
-             xmlns:cav="using:Dcad.Canvas.Avalonia"
              x:Class="Dcad.App.Views.PropertiesPaneView"
              x:DataType="vm:PropertiesViewModel">
   <DockPanel Margin="4">
@@ -19,18 +18,22 @@
       <TextBlock Text="{Binding SelectionDetail}" Opacity="0.6" TextWrapping="Wrap"
                  IsVisible="{Binding SelectionDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>
-    <!-- Live symbol preview (SH-09, PN-11) -->
+    <!-- A contribution's preview (SH-09, PN-11) and its actions (Change part…), D-72. -->
     <Border DockPanel.Dock="Top" Height="100" Margin="0,0,0,8" Background="{DynamicResource ShSurface2Brush}" CornerRadius="4"
-            IsVisible="{Binding PreviewSymbol, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <cav:SymbolPreview Symbol="{Binding PreviewSymbol}" Margin="6" />
+            IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <ContentControl Content="{Binding Preview}" Margin="6" />
     </Border>
-    <Button DockPanel.Dock="Top"
-            Content="{x:Static loc:Strings.DeviceAssignCommercialPart}"
-            Command="{Binding ChangePartCommand}"
-            IsVisible="{Binding CanChangePart}"
-            Margin="0,0,0,8"
-            HorizontalAlignment="Stretch"
-            HorizontalContentAlignment="Center" />
+    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Actions}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:PropertyActionViewModel">
+          <Button Content="{Binding Label}"
+                  Command="{Binding Run}"
+                  Margin="0,0,0,8"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
     <TextBlock DockPanel.Dock="Top"
                Text="{x:Static loc:Strings.PropertiesNothingSelected}"
                IsVisible="{Binding IsEmpty}"
@@ -39,7 +42,7 @@
       <StackPanel>
       <ItemsControl ItemsSource="{Binding Sections}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:PropertySection">
+          <DataTemplate x:DataType="vm:PropertySectionViewModel">
             <StackPanel Margin="0,0,0,8" Spacing="2">
               <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,2" />
               <ItemsControl ItemsSource="{Binding Fields}">

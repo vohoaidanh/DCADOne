@@ -1,0 +1,95 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Commands;
+using Dcad.Core.Model;
+
+namespace Dcad.Sdk.Ui;
+
+/// <summary>
+/// What a property edit becomes (D-73): the document commands for every selected entity - the shell runs them as one
+/// <see cref="Transaction"/>, so one undo step - or an error for an invalid value. A field never executes anything itself.
+/// </summary>
+public sealed record PropertyEdit(IReadOnlyList<IDocumentCommand> Commands, string? Error)
+{
+    /// <summary>Run by the shell after the commands succeeded: a side effect outside the document (a "last used" value).</summary>
+    public Action? Applied { get; init; }
+
+    /// <summary>Nothing to change (the value is already the document's).</summary>
+    public static PropertyEdit None { get; } = new([], null);
+
+    public static PropertyEdit Of(IEnumerable<IDocumentCommand> commands) => new([.. commands], null);
+
+    public static PropertyEdit Invalid(string error) => new([], error);
+}
+
+/// <summary>
+/// One row of a property section: a label, how to read the value of each selected entity from a snapshot (the shell
+/// shows the common value or <i>(varies)</i>), and how an edit becomes commands. No <see cref="Write"/> = read only;
+/// <see cref="Choices"/> not null = a drop-down, else a text box.
+/// </summary>
+public sealed class PropertyField(
+    string label,
+    Func<ProjectDocument, IReadOnlyList<string>> read,
+    Func<ProjectDocument, string, PropertyEdit>? write = null,
+    IReadOnlyList<string>? choices = null)
+{
+    public string Label { get; } = label;
+
+    public Func<ProjectDocument, IReadOnlyList<string>> Read { get; } = read ?? throw new ArgumentNullException(nameof(read));
+
+    public Func<ProjectDocument, string, PropertyEdit>? Write { get; } = write;
+
+    public IReadOnlyList<string>? Choices { get; } = choices;
+}
+
+/// <summary>A titled group of fields in the Properties column.</summary>
+public sealed record PropertySection(string Title, IReadOnlyList<PropertyField> Fields);
+
+/// <summary>A button over the sections that runs a command by name (Change part…).</summary>
+public sealed record PropertyAction(string Label, string Command);
+
+/// <summary>What one contribution shows for the selection (D-72). Everything is optional.</summary>
+public sealed class PropertyContent
+{
+    public IReadOnlyList<PropertySection> Sections { get; init; } = [];
+
+    /// <summary>The header line: "3 symbols, 2 wires", "Wire 14"; re-read on every document change.</summary>
+    public Func<ProjectDocument, string?>? Header { get; init; }
+
+    /// <summary>The line under the header ("K1.X1.87 → E1.X1.1 · 1.5 RD"); re-read on every document change.</summary>
+    public Func<ProjectDocument, string?>? Detail { get; init; }
+
+    /// <summary>The selection holds more than one kind of thing (the shell says so under the header).</summary>
+    public bool IsMixed { get; init; }
+
+    /// <summary>A preview shown over the sections (an Avalonia control in the app).</summary>
+    public object? Preview { get; init; }
+
+    public IReadOnlyList<PropertyAction> Actions { get; init; } = [];
+
+    /// <summary>A document change after which the sections themselves differ (a part change gives other choices); the
+    /// shell then asks again. Without it, a change only re-reads the values.</summary>
+    public Func<DocumentChangedEventArgs, bool>? RebuildWhen { get; init; }
+}
+
+/// <summary>What a property contribution is given: the host, the open project and the selection, already pruned to
+/// what exists in <see cref="DocumentStore.Current"/>.</summary>
+public sealed record PropertyContext(IUiHost Host, DocumentStore Store, IReadOnlySet<EntityRef> Selection);
+
+/// <summary>
+/// Property sections for a selection (D-72): the shell's Properties column is only the frame - layout, <i>(varies)</i>,
+/// errors, one transaction per edit - and asks every contribution, by <see cref="Order"/>, what to show. A module or a
+/// plugin adds its own sections this way, never by changing the shell.
+/// </summary>
+public interface IPropertySectionContribution
+{
+    string Id { get; }
+
+    /// <summary>Lower first.</summary>
+    int Order { get; }
+
+    /// <summary>Called whenever the selection changes; null (or empty content) = nothing for this selection.</summary>
+    PropertyContent? Create(PropertyContext context);
+}

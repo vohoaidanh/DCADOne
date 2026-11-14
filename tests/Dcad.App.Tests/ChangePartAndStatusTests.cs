@@ -329,13 +329,13 @@ public sealed class ChangePartAndStatusTests
     public void TheVariantField_OffersTheRolesOfTheNewPart_AfterAPartChange()
     {
         var (store, session, selection, _, _) = SelectedSymbol();
-        var properties = new PropertiesViewModel(session, selection);
-        PropertyFieldViewModel Variant() => properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Strings.PropertiesSymbolVariant);
+        var properties = ShellTestExtensions.Properties(session, selection, ShellTestExtensions.Host(session, selection));
+        PropertyFieldViewModel Variant() => properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolVariant);
         Assert.Contains("coil", Variant().Options!);
 
         Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { PartId = Contact.Id })).Succeeded);
 
-        Assert.Equal(["contact", "changeover", Strings.PropertiesVariantGenerated], Variant().Options);
+        Assert.Equal(["contact", "changeover", Dcad.Modules.Schematic.SchematicStrings.PropertiesVariantGenerated], Variant().Options);
     }
 
     [Fact]

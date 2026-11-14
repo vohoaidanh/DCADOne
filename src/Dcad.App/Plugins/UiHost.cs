@@ -29,8 +29,6 @@ public interface IShellViews
 
     void ShowToolOptions(Func<object>? content);
 
-    void NewDevice(PartId? part);
-
     /// <summary>Shows the current shared selection on a page; false when nothing selected is drawn anywhere.</summary>
     bool RevealSelection();
 
@@ -224,8 +222,6 @@ public sealed class UiHost : IUiHost, IUiSelection
     public void ShowToolOptions(Func<object>? content) => _shell.ShowToolOptions(content);
 
     public void ShowNavigationTab(string tabId) => _shell.ShowNavigationTab(tabId);
-
-    public void NewDevice(PartId? part) => _shell.NewDevice(part);
 
     public void CloseView(string viewId, string? key = null) => _shell.CloseView(viewId, key);
 

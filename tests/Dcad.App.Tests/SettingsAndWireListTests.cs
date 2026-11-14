@@ -153,10 +153,6 @@ public sealed class SettingsAndWireListTests
         {
         }
 
-        public void NewDevice(PartId? part)
-        {
-        }
-
         public void CloseView(string viewId, string? key = null)
         {
         }

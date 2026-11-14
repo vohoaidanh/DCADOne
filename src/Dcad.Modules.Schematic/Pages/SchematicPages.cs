@@ -1083,6 +1083,60 @@ public sealed class SchematicPages
             : null;
 
     /// <summary>Shows a selection dialog whose rows are read again whenever the libraries change while it is open (LB-12).</summary>
+    /// <summary>
+    /// NEWDEVICE (D-74): the New device dialog, with <paramref name="partText"/> (a part id) already chosen when given;
+    /// its Choose part… goes to the Part selection dialog (DL-10) and back, keeping what was typed. A bad id is said,
+    /// and the dialog opens without a part. What goes wrong is reported here: the caller discards the task.
+    /// </summary>
+    public async Task NewDeviceAsync(string? partText = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        try
+        {
+            var dialog = new NewDeviceViewModel(store);
+            if (!string.IsNullOrWhiteSpace(partText) && !(PartId.TryParse(partText.Trim(), out var id) && dialog.Select(id)))
+            {
+                _host.Report(SchematicStrings.Format(SchematicStrings.UnknownLibraryId, "NEWDEVICE", partText.Trim()), MessageSeverity.Warning);
+            }
+
+            while (true)
+            {
+                await _host.ShowDialogAsync(new NewDeviceDialog { DataContext = dialog }).ConfigureAwait(true);
+                if (!dialog.WantsPart)
+                {
+                    return;
+                }
+
+                var selection = new CatalogSelectionViewModel(
+                    SchematicStrings.NewDeviceChooseTitle,
+                    SchematicStrings.PartsSearch,
+                    SchematicStrings.NewDeviceChooseNote,
+                    CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library),
+                    _newDeviceChoice)
+                {
+                    AcceptLabel = SchematicStrings.CatalogChoose,
+                };
+                await ShowSelectionAsync(selection, s => CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library)).ConfigureAwait(true);
+                if (selection.Chosen is PartId chosen)
+                {
+                    dialog.Select(chosen);
+                }
+            }
+        }
+#pragma warning disable CA1031 // a fault barrier around two dialogs: reported on the Output line, never lost
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+#pragma warning restore CA1031
+        {
+            _host.Report($"NEWDEVICE: {ex.Message}", MessageSeverity.Error);
+        }
+    }
+
+    private readonly CatalogMemory _newDeviceChoice = new();
+
     private async Task ShowSelectionAsync(CatalogSelectionViewModel selection, Func<DocumentStore, IReadOnlyList<CatalogRow>> rows)
     {
         void OnLibraryChanged(object? sender, EventArgs e)

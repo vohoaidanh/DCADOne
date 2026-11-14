@@ -28,6 +28,9 @@ public interface IPluginRegistry
 
     ICollection<IPropertyEditorContribution> PropertyEditors { get; }
 
+    /// <summary>The sections of the Properties column (D-72), asked by order for every selection.</summary>
+    ICollection<IPropertySectionContribution> PropertySections { get; }
+
     ICollection<IToolContribution> Tools { get; }
 
     ICollection<IDrcRule> DrcRules { get; }
@@ -60,6 +63,8 @@ public sealed class PluginRegistry : IPluginRegistry
     public ICollection<ISettingsPage> SettingsPages { get; } = new List<ISettingsPage>();
 
     public ICollection<IPropertyEditorContribution> PropertyEditors { get; } = new List<IPropertyEditorContribution>();
+
+    public ICollection<IPropertySectionContribution> PropertySections { get; } = new List<IPropertySectionContribution>();
 
     public ICollection<IToolContribution> Tools { get; } = new List<IToolContribution>();
 
@@ -96,6 +101,7 @@ public sealed class PluginRegistry : IPluginRegistry
         RequireUnique("panel", registry.Panels.Select(p => p.Id));
         RequireUnique("settings page", registry.SettingsPages.Select(p => p.Id));
         RequireUnique("property editor", registry.PropertyEditors.Select(p => p.Id));
+        RequireUnique("property section", registry.PropertySections.Select(p => p.Id));
         RequireUnique("workspace", registry.Workspaces.Select(w => w.Id));
         RequireUnique("document kind", registry.DocumentKinds.Select(d => d.Id));
         RequireUnique("navigation tab", registry.NavigationTabs.Select(n => n.Id));

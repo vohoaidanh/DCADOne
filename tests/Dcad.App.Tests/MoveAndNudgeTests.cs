@@ -252,16 +252,16 @@ public sealed class MoveAndNudgeTests
         var symbols = new[] { SymbolInstanceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New() };
         var wires = new[] { WireId.New(), WireId.New() };
 
-        Assert.Equal("3 symbols, 2 wires", PropertiesViewModel.SummaryOf(SelectionSet.Of(wires: wires, symbols: symbols)));
-        Assert.Equal("3 symbols", PropertiesViewModel.SummaryOf(SelectionSet.Of(symbols: symbols)));
-        Assert.Equal("2 devices", PropertiesViewModel.SummaryOf(SelectionSet.Of(devices: [DeviceId.New(), DeviceId.New()])));
-        Assert.Equal("1 symbol, 1 wire", PropertiesViewModel.SummaryOf(SelectionSet.Of(devices: [DeviceId.New()], wires: [wires[0]], symbols: [symbols[0]])));
-        Assert.Null(PropertiesViewModel.SummaryOf(SelectionSet.Of(devices: [DeviceId.New()], symbols: [symbols[0]])));
-        Assert.Null(PropertiesViewModel.SummaryOf(SelectionSet.Empty));
+        Assert.Equal("3 symbols, 2 wires", Dcad.Modules.Schematic.Properties.SchematicPropertySections.SummaryOf(SelectionSet.Of(wires: wires, symbols: symbols).Items));
+        Assert.Equal("3 symbols", Dcad.Modules.Schematic.Properties.SchematicPropertySections.SummaryOf(SelectionSet.Of(symbols: symbols).Items));
+        Assert.Equal("2 devices", Dcad.Modules.Schematic.Properties.SchematicPropertySections.SummaryOf(SelectionSet.Of(devices: [DeviceId.New(), DeviceId.New()]).Items));
+        Assert.Equal("1 symbol, 1 wire", Dcad.Modules.Schematic.Properties.SchematicPropertySections.SummaryOf(SelectionSet.Of(devices: [DeviceId.New()], wires: [wires[0]], symbols: [symbols[0]]).Items));
+        Assert.Null(Dcad.Modules.Schematic.Properties.SchematicPropertySections.SummaryOf(SelectionSet.Of(devices: [DeviceId.New()], symbols: [symbols[0]]).Items));
+        Assert.Null(Dcad.Modules.Schematic.Properties.SchematicPropertySections.SummaryOf(SelectionSet.Empty.Items));
 
-        Assert.True(PropertiesViewModel.IsMixed(SelectionSet.Of(wires: wires, symbols: symbols)));
-        Assert.False(PropertiesViewModel.IsMixed(SelectionSet.Of(symbols: symbols)));
-        Assert.False(PropertiesViewModel.IsMixed(SelectionSet.Of(devices: [DeviceId.New()], symbols: [symbols[0]])));
+        Assert.True(Dcad.Modules.Schematic.Properties.SchematicPropertySections.IsMixed(SelectionSet.Of(wires: wires, symbols: symbols).Items));
+        Assert.False(Dcad.Modules.Schematic.Properties.SchematicPropertySections.IsMixed(SelectionSet.Of(symbols: symbols).Items));
+        Assert.False(Dcad.Modules.Schematic.Properties.SchematicPropertySections.IsMixed(SelectionSet.Of(devices: [DeviceId.New()], symbols: [symbols[0]]).Items));
     }
 
     private sealed class Clock : TimeProvider

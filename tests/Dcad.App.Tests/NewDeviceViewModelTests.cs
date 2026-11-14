@@ -2,12 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using Dcad.App.ViewModels;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 
 namespace Dcad.App.Tests;
 
@@ -28,9 +28,9 @@ public sealed class NewDeviceViewModelTests
         return new DocumentStore(document, context);
     }
 
-    private static NewDeviceViewModel NewDialog(DocumentStore store) => new(store, TestParts.Catalog.Parts);
+    private static NewDeviceViewModel NewDialog(DocumentStore store) => new(store);
 
-    private static void SelectPart(NewDeviceViewModel dialog, PartId id) => Assert.True(dialog.Picker.Select(id));
+    private static void SelectPart(NewDeviceViewModel dialog, PartId id) => Assert.True(dialog.Select(id));
 
     [Fact]
     public void Create_FromALibraryPart_AddsTheDeviceWithAHarnessConnectorPerPort_AndEmbedsThePart()

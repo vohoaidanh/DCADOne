@@ -662,11 +662,11 @@ public sealed class SymbolFirstTests
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(symbols: [symbol.Id]), origin: null);
 
-        var field = vm.Properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Localization.Strings.PropertiesSymbolSecondLine);
-        Assert.Equal(Localization.Strings.PropertiesSecondLineValue, field.Value);
-        Assert.Contains(Localization.Strings.PropertiesSecondLineValue, field.Options!);
+        var field = vm.Properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolSecondLine);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesSecondLineValue, field.Value);
+        Assert.Contains(Dcad.Modules.Schematic.SchematicStrings.PropertiesSecondLineValue, field.Options!);
 
-        field.Value = Localization.Strings.PropertiesSecondLineNone;
+        field.Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesSecondLineNone;
 
         Assert.Equal("\"none\"", store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Ext[SymbolTexts.SecondLineKey]);
     }
@@ -724,7 +724,7 @@ public sealed class SymbolFirstTests
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [f1.Id]), origin: null);
 
         var section = Assert.Single(vm.Properties.Sections);
-        var field = section.Fields.FirstOrDefault(f => f.Label == Localization.Strings.DeviceColumnValue);
+        var field = section.Fields.FirstOrDefault(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
         Assert.NotNull(field);
         Assert.Equal("15 A", field.Value);
 
@@ -737,7 +737,7 @@ public sealed class SymbolFirstTests
         Assert.True(store.Undo());
         Assert.Equal(PartId.Parse("generic/fuse-blade_15"), store.Current.Devices[f1.Id].PartId);
 
-        field = vm.Properties.Sections.Single().Fields.First(f => f.Label == Localization.Strings.DeviceColumnValue);
+        field = vm.Properties.Sections.Single().Fields.First(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
         field.Value = string.Empty;
         Assert.Equal(PartId.Parse("generic/fuse-blade"), store.Current.Devices[f1.Id].PartId);
     }
@@ -752,6 +752,6 @@ public sealed class SymbolFirstTests
         Click(editor, 50, 50);
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [Assert.Single(store.Current.Devices.Values).Id]), origin: null);
 
-        Assert.DoesNotContain(vm.Properties.Sections.Single().Fields, f => f.Label == Localization.Strings.DeviceColumnValue);
+        Assert.DoesNotContain(vm.Properties.Sections.Single().Fields, f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
     }
 }

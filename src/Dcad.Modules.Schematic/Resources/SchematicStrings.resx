@@ -348,4 +348,100 @@
   <data name="ChangePartChooseTitle" xml:space="preserve"><value>Change part of {0}</value></data>
   <data name="ChangePartChooseNote" xml:space="preserve"><value>Place takes it to the next step: pairing the pieces and pins of the old part with the new one.</value></data>
   <data name="ChangePartChooseAnother" xml:space="preserve"><value>Choose another part…</value></data>
+  <data name="DeviceColumnValue" xml:space="preserve"><value>Value</value></data>
+  <data name="PropertiesAlign" xml:space="preserve"><value>Align</value></data>
+  <data name="PropertiesBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="PropertiesCountArrow" xml:space="preserve"><value>{0} off-sheet arrow</value></data>
+  <data name="PropertiesCountArrows" xml:space="preserve"><value>{0} off-sheet arrows</value></data>
+  <data name="PropertiesCountDevice" xml:space="preserve"><value>{0} device</value></data>
+  <data name="PropertiesCountDevices" xml:space="preserve"><value>{0} devices</value></data>
+  <data name="PropertiesCountGraphic" xml:space="preserve"><value>{0} graphic</value></data>
+  <data name="PropertiesCountGraphics" xml:space="preserve"><value>{0} graphics</value></data>
+  <data name="PropertiesCountLabel" xml:space="preserve"><value>{0} label</value></data>
+  <data name="PropertiesCountLabels" xml:space="preserve"><value>{0} labels</value></data>
+  <data name="PropertiesCountSymbol" xml:space="preserve"><value>{0} symbol</value></data>
+  <data name="PropertiesCountSymbols" xml:space="preserve"><value>{0} symbols</value></data>
+  <data name="PropertiesCountText" xml:space="preserve"><value>{0} text</value></data>
+  <data name="PropertiesCountTexts" xml:space="preserve"><value>{0} texts</value></data>
+  <data name="PropertiesCountWire" xml:space="preserve"><value>{0} wire</value></data>
+  <data name="PropertiesCountWires" xml:space="preserve"><value>{0} wires</value></data>
+  <data name="PropertiesDash" xml:space="preserve"><value>Dash</value></data>
+  <data name="PropertiesDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="PropertiesDirectionDown" xml:space="preserve"><value>Down</value></data>
+  <data name="PropertiesDirectionLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="PropertiesDirectionRight" xml:space="preserve"><value>Right</value></data>
+  <data name="PropertiesDirectionUp" xml:space="preserve"><value>Up</value></data>
+  <data name="PropertiesFill" xml:space="preserve"><value>Fill</value></data>
+  <data name="PropertiesFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="PropertiesGraphic" xml:space="preserve"><value>Graphic</value></data>
+  <data name="PropertiesHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="PropertiesItalic" xml:space="preserve"><value>Italic</value></data>
+  <data name="PropertiesLabel" xml:space="preserve"><value>Signal label</value></data>
+  <data name="PropertiesLineWidth" xml:space="preserve"><value>Line width</value></data>
+  <data name="PropertiesNet" xml:space="preserve"><value>Net</value></data>
+  <data name="PropertiesNo" xml:space="preserve"><value>No</value></data>
+  <data name="PropertiesOffSheet" xml:space="preserve"><value>Off-sheet</value></data>
+  <data name="PropertiesOffSheetDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="PropertiesOffSheetOther" xml:space="preserve"><value>Other end</value></data>
+  <data name="PropertiesPage" xml:space="preserve"><value>page</value></data>
+  <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="PropertiesRoutingManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="PropertiesSecondLineNone" xml:space="preserve"><value>None</value></data>
+  <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Part number</value></data>
+  <data name="PropertiesSecondLineValue" xml:space="preserve"><value>Value</value></data>
+  <data name="PropertiesShapeKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="PropertiesSheet" xml:space="preserve"><value>Sheet</value></data>
+  <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Checked by</value></data>
+  <data name="PropertiesSheetDate" xml:space="preserve"><value>Date</value></data>
+  <data name="PropertiesSheetDrawnBy" xml:space="preserve"><value>Drawn by</value></data>
+  <data name="PropertiesSheetNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="PropertiesSheetRevision" xml:space="preserve"><value>Revision</value></data>
+  <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Template</value></data>
+  <data name="PropertiesSheetTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="PropertiesSpliceDetail" xml:space="preserve"><value>Splice · {0} wires</value></data>
+  <data name="PropertiesSpliceWires" xml:space="preserve"><value>Wires</value></data>
+  <data name="PropertiesStroke" xml:space="preserve"><value>Stroke</value></data>
+  <data name="PropertiesSymbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="PropertiesSymbolDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Mirrored</value></data>
+  <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Rotation (°)</value></data>
+  <data name="PropertiesSymbolSecondLine" xml:space="preserve"><value>Second line</value></data>
+  <data name="PropertiesSymbolVariant" xml:space="preserve"><value>Variant</value></data>
+  <data name="PropertiesText" xml:space="preserve"><value>Text</value></data>
+  <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(generated, all pins)</value></data>
+  <data name="PropertiesWire" xml:space="preserve"><value>Wire</value></data>
+  <data name="PropertiesWireColor" xml:space="preserve"><value>Color</value></data>
+  <data name="PropertiesWireCsa" xml:space="preserve"><value>CSA (mm²)</value></data>
+  <data name="PropertiesWireFrom" xml:space="preserve"><value>From</value></data>
+  <data name="PropertiesWireMarker" xml:space="preserve"><value>Marker text</value></data>
+  <data name="PropertiesWireNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="PropertiesWireNumberLocked" xml:space="preserve"><value>Number locked</value></data>
+  <data name="PropertiesWireRouting" xml:space="preserve"><value>Routing</value></data>
+  <data name="PropertiesWireSegments" xml:space="preserve"><value>Segments</value></data>
+  <data name="PropertiesWireShield" xml:space="preserve"><value>Shield group</value></data>
+  <data name="PropertiesWireSignal" xml:space="preserve"><value>Signal</value></data>
+  <data name="PropertiesWireTo" xml:space="preserve"><value>To</value></data>
+  <data name="PropertiesWireTwist" xml:space="preserve"><value>Twist group</value></data>
+  <data name="PropertiesWireType" xml:space="preserve"><value>Wire type</value></data>
+  <data name="PropertiesYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Assign part...</value></data>
+  <data name="NewDeviceTitle" xml:space="preserve"><value>New Device</value></data>
+  <data name="NewDeviceTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="NewDeviceLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="NewDeviceDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="NewDevicePinCount" xml:space="preserve"><value>Pin count</value></data>
+  <data name="NewDeviceCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="NewDeviceCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Temporary 2-pin part</value></data>
+  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Temporary part (choose pin count)</value></data>
+  <data name="NewDeviceTagTaken" xml:space="preserve"><value>Tag '{0}' is already used by another device.</value></data>
+  <data name="NewDevicePinCountInvalid" xml:space="preserve"><value>Pin count must be a whole number from 0 to {0}.</value></data>
+  <data name="NewDeviceLocationNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="NewDevicePart" xml:space="preserve"><value>Part</value></data>
+  <data name="NewDeviceNoPart" xml:space="preserve"><value>No part chosen yet</value></data>
+  <data name="NewDeviceChoosePart" xml:space="preserve"><value>Choose part…</value></data>
+  <data name="NewDeviceChooseTitle" xml:space="preserve"><value>New device: choose its part</value></data>
+  <data name="NewDeviceChooseNote" xml:space="preserve"><value>Choose takes the part back to the New device dialog: tag, location, description.</value></data>
+  <data name="CatalogChoose" xml:space="preserve"><value>Choose</value></data>
 </root>

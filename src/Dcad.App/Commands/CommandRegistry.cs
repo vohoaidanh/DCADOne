@@ -21,7 +21,7 @@ public sealed class CommandRegistry
     public IReadOnlyList<CommandDescriptor> Commands => _commands;
 
     /// <summary>The workspace whose commands resolve first (the active workspace, SH-04).</summary>
-    public string? ActiveScope { get; set; } = CadCommands.SchematicScope;
+    public string? ActiveScope { get; set; } = Plugins.BundledModules.StartWorkspace;
 
     /// <summary>The commands that can be typed now: those of the active scope and the global ones.</summary>
     public IEnumerable<CommandDescriptor> VisibleCommands =>

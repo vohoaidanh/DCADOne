@@ -39,7 +39,6 @@ public sealed class DialogsAndChecksTests
         public void OpenView(string viewId, string? key) { }
         public void ShowToolOptions(Func<object>? content) { }
         public void ShowNavigationTab(string tabId) { }
-        public void NewDevice(PartId? part) { }
         public void CloseView(string viewId, string? key) { }
         public bool RevealSelection() => false;
         public Task ShowDialogAsync(object dialog) => Task.CompletedTask;

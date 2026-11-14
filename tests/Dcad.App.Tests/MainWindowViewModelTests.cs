@@ -82,7 +82,7 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(SchematicModule.WorkspaceId, workspace.Id);
         Assert.Equal(SchematicStrings.WorkspaceTitle, workspace.Title);
         Assert.True(workspace.IsActive);
-        Assert.Equal(CadCommands.SchematicScope, viewModel.ActiveWorkspace);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicModule.WorkspaceId, viewModel.ActiveWorkspace);
         Assert.Contains(viewModel.Plugins.Workspaces, w => w.Id == SchematicModule.WorkspaceId);
     }
 
@@ -253,74 +253,68 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.RedoCommand.CanExecute(null));
     }
 
-    private sealed class FakeNewDeviceDialogService : INewDeviceDialogService
-    {
-        public List<NewDeviceViewModel> Shown { get; } = [];
-
-        public Task ShowAsync(NewDeviceViewModel viewModel)
-        {
-            Shown.Add(viewModel);
-            return Task.CompletedTask;
-        }
-    }
-
-    [Fact]
-    public async Task NewDevice_IsDisabledUntilAProjectIsOpen_ThenOpensTheDialogOnIt()
+    [AvaloniaFact] // the module's New device window needs the UI thread
+    public async Task NewDevice_WithoutAProject_IsSaid_ThenOpensTheModulesDialogOnIt()
     {
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
-        var newDeviceDialogs = new FakeNewDeviceDialogService();
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, newDeviceDialogs);
-        Assert.False(viewModel.NewDeviceCommand.CanExecute(null));
+        var windows = new NewDeviceDialogs();
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, dialogs: windows);
+
+        viewModel.CommandLine.Invoke("NEWDEVICE");
+        Assert.Empty(windows.Shown);
 
         await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
-        Assert.True(viewModel.NewDeviceCommand.CanExecute(null));
-        await viewModel.NewDeviceCommand.ExecuteAsync(null);
+        viewModel.CommandLine.Invoke("NEWDEVICE");
 
-        Assert.Single(newDeviceDialogs.Shown);
+        Assert.Single(windows.Shown);
     }
 
-    private sealed class BrokenNewDeviceDialogService : INewDeviceDialogService
+    private sealed class BrokenWindows : Dcad.App.Services.IDialogService
     {
-        public Task ShowAsync(NewDeviceViewModel viewModel) => throw new InvalidOperationException("no window");
+        public Task ShowAsync(object dialog) => throw new InvalidOperationException("no window");
     }
 
-    [Fact]
+    [AvaloniaFact] // the module's New device window needs the UI thread
     public async Task NewDevice_ADialogThatFails_IsReported_NotLost()
     {
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, new BrokenNewDeviceDialogService());
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, dialogs: new BrokenWindows());
         await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
 
-        await viewModel.NewDeviceCommand.ExecuteAsync(null);
+        viewModel.CommandLine.Invoke("NEWDEVICE");
 
         Assert.True(viewModel.CommandLine.Log.Lines[^1].IsError);
     }
 
-    [Fact]
-    public async Task NewDeviceAlias_OnTheCommandLine_OpensTheSameDialog()
+    [AvaloniaFact] // the module's New device window needs the UI thread
+    public async Task NewDeviceAlias_OnTheCommandLine_OpensTheSameDialog_AndIUiHostNewDevice_WithThePart()
     {
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
-        var newDeviceDialogs = new FakeNewDeviceDialogService();
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, newDeviceDialogs);
+        var windows = new NewDeviceDialogs();
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, library: TestParts.Catalog, dialogs: windows);
         await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
 
         viewModel.CommandLine.Invoke("ND");
+        viewModel.Host.NewDevice(TestParts.Relay.Id); // D-74: the Library Manager's New device
 
-        Assert.Single(newDeviceDialogs.Shown);
+        Assert.Equal(2, windows.Shown.Count);
+        Assert.Null(windows.Shown[0].Part);
+        Assert.Equal(TestParts.Relay.Id, windows.Shown[1].Part?.Id);
     }
 
     [AvaloniaFact] // the Devices tab's content is an Avalonia control (a module document since U2.5)
     public async Task CreatingADeviceInTheDialog_ShowsUpInTheDevicesGrid_WithALibraryPart()
     {
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
-        var newDeviceDialogs = new FakeNewDeviceDialogService();
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, newDeviceDialogs, TestParts.Catalog);
+        var windows = new NewDeviceDialogs(dialog =>
+        {
+            Assert.True(dialog.Select(TestParts.Relay.Id));
+            dialog.CreateCommand.Execute(null);
+        });
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, library: TestParts.Catalog, dialogs: windows);
         await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
-        await viewModel.NewDeviceCommand.ExecuteAsync(null);
-        var dialog = Assert.Single(newDeviceDialogs.Shown);
 
-        Assert.True(dialog.Picker.Select(TestParts.Relay.Id));
-        dialog.CreateCommand.Execute(null);
+        viewModel.CommandLine.Invoke("NEWDEVICE");
 
         var row = Assert.Single(viewModel.DeviceGrid().Rows);
         Assert.Equal("K1", row.Tag);
@@ -331,7 +325,7 @@ public sealed class MainWindowViewModelTests
     private static async Task<MainWindowViewModel> WithNewProject()
     {
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, new FakeNewDeviceDialogService(), TestParts.Catalog);
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, library: TestParts.Catalog);
         await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
         return viewModel;
     }
@@ -383,7 +377,7 @@ public sealed class MainWindowViewModelTests
         builder.NewSheetCommand.Execute(null);
         await builder.Session.SaveProjectCommand.ExecuteAsync(null);
 
-        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), new FakeProjectDialogService(), new FakeNewDeviceDialogService(), TestParts.Catalog);
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), new FakeProjectDialogService(), library: TestParts.Catalog);
         await viewModel.Session.OpenRecentCommand.ExecuteAsync(builder.Session.ProjectFolder!);
 
         Assert.Equal(1, viewModel.Session.Store!.Current.Sheets[viewModel.ActiveSheet!.SheetId].Number);

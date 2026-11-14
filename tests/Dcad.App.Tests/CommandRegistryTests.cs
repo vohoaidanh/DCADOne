@@ -153,6 +153,6 @@ public sealed class CommandRegistryTests
         Assert.Null(ScopeOf("UNDO"));
         Assert.Null(ScopeOf("DRC"));
         Assert.Null(ScopeOf("ZOOM")); // the module's, still global
-        Assert.Equal(CadCommands.SchematicScope, ScopeOf("WIRE"));
+        Assert.Equal(Dcad.Modules.Schematic.SchematicModule.WorkspaceId, ScopeOf("WIRE"));
     }
 }

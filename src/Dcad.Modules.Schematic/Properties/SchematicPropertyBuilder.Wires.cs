@@ -1,0 +1,157 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
+using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic.Properties;
+
+/// <summary>The Wire section, a splice's wires and an off-sheet arrow (SC-PROP-03 … SC-PROP-05).</summary>
+internal sealed partial class SchematicPropertyBuilder
+{
+    // Wires
+
+    /// <summary>SC-PROP-04: the wires of a splice, one line each.</summary>
+    private PropertySection SpliceSection(DeviceId splice)
+    {
+        var count = _store.Current.Wires.Values.Count(w => w.Touches(splice));
+        _spliceShown = (splice, count);
+        return new PropertySection(
+            SchematicStrings.PropertiesSpliceWires,
+            [.. Enumerable.Range(0, count).Select(i => Field(
+                SchematicStrings.PropertiesWire,
+                d => d.Wires.Values.Where(w => w.Touches(splice)).OrderBy(w => w.Number, StringComparer.Ordinal).Select(WireSpec).Skip(i).Take(1).ToList()))]);
+    }
+
+    /// <summary>SC-PROP-05: an off-sheet arrow: its wire, the other end, and the way it points.</summary>
+    private PropertySection? OffSheetSection(ProjectDocument document, WireGraphicId id)
+    {
+        var sheet = document.Sheets.Values.FirstOrDefault(s => s.WireGraphics.ContainsKey(id));
+        if (sheet is null || !document.Wires.ContainsKey(sheet.WireGraphics[id].WireId)
+            || (sheet.WireGraphics[id].Start is not OffSheetAnchor && sheet.WireGraphics[id].End is not OffSheetAnchor))
+        {
+            return null;
+        }
+
+        var sheetId = sheet.Id;
+        WireGraphic? Graphic(ProjectDocument d) => d.Sheets.TryGetValue(sheetId, out var s) && s.WireGraphics.TryGetValue(id, out var g) ? g : null;
+        static OffSheetAnchor? Arrow(WireGraphic g) => g.Start as OffSheetAnchor ?? g.End as OffSheetAnchor;
+
+        Direction[] directions = [Direction.Left, Direction.Right, Direction.Up, Direction.Down];
+        static string DirectionLabel(Direction direction) => direction switch
+        {
+            Direction.Left => SchematicStrings.PropertiesDirectionLeft,
+            Direction.Right => SchematicStrings.PropertiesDirectionRight,
+            Direction.Up => SchematicStrings.PropertiesDirectionUp,
+            Direction.Down => SchematicStrings.PropertiesDirectionDown,
+            _ => direction.ToString(),
+        };
+
+        string OtherEnd(ProjectDocument d)
+        {
+            if (Graphic(d) is not { } g || !d.Wires.TryGetValue(g.WireId, out var wire))
+            {
+                return string.Empty;
+            }
+
+            var here = (g.Start as PinGraphicAnchor ?? g.End as PinGraphicAnchor) is { } pin && d.Sheets[sheetId].Symbols.TryGetValue(pin.Symbol, out var symbol)
+                ? new PinRef(symbol.DeviceId, pin.Pin.Port, pin.Pin.Pin)
+                : wire.A;
+            var other = wire.A == here ? wire.B : wire.A;
+
+            // Where the canvas's cross-reference says it continues, also for a break with no drawing on the far page.
+            var page = CrossReferenceCache.For(d, _store.Context.Parts).OffSheetReferences.FirstOrDefault(r => r.Graphic == id)?.Target?.SheetNumber;
+            return page is { } number
+                ? string.Create(CultureInfo.InvariantCulture, $"{SchematicStrings.PropertiesPage} {number} · {PinText(d, other)}")
+                : PinText(d, other);
+        }
+
+        return new PropertySection(SchematicStrings.PropertiesOffSheet,
+        [
+            Field(SchematicStrings.PropertiesWireNumber, d => Graphic(d) is { } g && d.Wires.TryGetValue(g.WireId, out var w) ? [w.Number] : []),
+            Field(SchematicStrings.PropertiesOffSheetOther, d => [OtherEnd(d)]),
+            Field(SchematicStrings.PropertiesOffSheetDirection, d => Graphic(d) is { } g && Arrow(g) is { } a ? [DirectionLabel(a.Direction)] : [],
+                (d, v) => Graphic(d) is { } g && Arrow(g) is { } a && directions.Where(x => DirectionLabel(x) == v).Cast<Direction?>().FirstOrDefault() is { } direction
+                    ? PropertyEdit.Of([new UpdateWireGraphic(sheetId, g.Start is OffSheetAnchor
+                        ? g with { Start = a with { Direction = direction } }
+                        : g with { End = a with { Direction = direction } })])
+                    : PropertyEdit.Invalid($"'{v}' is not a direction."),
+                [.. directions.Select(DirectionLabel)]),
+        ]);
+    }
+
+    private static IEnumerable<WireGraphic> DrawingsOf(ProjectDocument document, WireId wire) =>
+        document.Sheets.Values.SelectMany(s => s.WireGraphics.Values).Where(g => g.WireId == wire);
+
+    /// <summary>Manual if any drawing of the wire is, since that is what a reset would change.</summary>
+    private static string RoutingOf(ProjectDocument document, WireId wire) =>
+        DrawingsOf(document, wire).Any(g => g.Routing == WireRouting.Manual) ? SchematicStrings.PropertiesRoutingManual : SchematicStrings.PropertiesRoutingAuto;
+
+    private static string SegmentsOf(ProjectDocument document, WireId wire) =>
+        DrawingsOf(document, wire).FirstOrDefault(g => g.Routing == WireRouting.Manual) is { } manual
+            ? (manual.Vertices.Count + 1).ToString(CultureInfo.InvariantCulture)
+            : "—";
+
+    /// <summary>Only Auto is a choice: going Manual happens by reshaping, because the router's path is not in the document.</summary>
+    private static PropertyEdit ResetRouting(ProjectDocument document, List<WireId> ids) =>
+        PropertyEdit.Of(document.Sheets.Values.SelectMany(sheet =>
+        {
+            var manual = sheet.WireGraphics.Values.Where(g => g.Routing == WireRouting.Manual && ids.Contains(g.WireId)).Select(g => g.Id).ToList();
+            return manual.Count == 0 ? [] : new IDocumentCommand[] { new SetWireRouting(sheet.Id, ValueList.From(manual), WireRouting.Auto) };
+        }));
+
+    private PropertySection WireSection(List<WireId> ids)
+    {
+        IReadOnlyList<string> Read(ProjectDocument d, Func<Wire, string> value) =>
+            ids.Where(d.Wires.ContainsKey).Select(id => value(d.Wires[id])).ToList();
+
+        PropertyEdit Update(ProjectDocument d, Func<Wire, Wire> change) =>
+            PropertyEdit.Of(ids.Where(d.Wires.ContainsKey).Select(id => d.Wires[id]).Select(old => (Old: old, New: change(old)))
+                .Where(p => p.New != p.Old).Select(p => (IDocumentCommand)new UpdateWire(p.New)));
+
+        static string Pin(ProjectDocument d, PinRef pin) =>
+            d.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";
+
+        return new PropertySection(Title(SchematicStrings.PropertiesWire, ids.Count),
+        [
+            Field(SchematicStrings.PropertiesWireNumber, d => Read(d, w => w.Number),
+                ids.Count == 1 ? (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid("a wire needs a number.") : Update(d, w => w with { Number = v.Trim() }) : null),
+            Field(SchematicStrings.PropertiesWireNumberLocked, d => Read(d, w => YesNo(w.NumberLocked)),
+                (d, v) => Update(d, w => w with { NumberLocked = v == SchematicStrings.PropertiesYes }), [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),
+            Field(SchematicStrings.PropertiesWireFrom, d => Read(d, w => Pin(d, w.A))),
+            Field(SchematicStrings.PropertiesWireTo, d => Read(d, w => Pin(d, w.B))),
+            Field(SchematicStrings.PropertiesWireCsa, d => Read(d, w => w.CsaMm2.ToString(CultureInfo.InvariantCulture)),
+                (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0
+                    ? Update(d, w => w with { CsaMm2 = csa }) with { Applied = () => SetLastCsa(csa) }
+                    : PropertyEdit.Invalid($"'{v}' is not a cross-section in mm² (e.g. 0.5).")),
+            Field(SchematicStrings.PropertiesWireColor, d => Read(d, w => w.Color),
+                (d, v) => string.IsNullOrWhiteSpace(v)
+                    ? PropertyEdit.Invalid("a wire needs a color.")
+                    : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() }) with { Applied = () => SetLastColor(v.Trim().ToUpperInvariant()) }),
+            Field(SchematicStrings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
+                (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(SchematicStrings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
+                (d, v) => Update(d, w => w with { MarkerText = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(SchematicStrings.PropertiesWireType, d => Read(d, w => w.WireTypePartId?.Value ?? string.Empty),
+                (d, v) => string.IsNullOrWhiteSpace(v) ? Update(d, w => w with { WireTypePartId = null })
+                    : PartId.TryParse(v.Trim(), out var type) ? Update(d, w => w with { WireTypePartId = type })
+                    : PropertyEdit.Invalid($"'{v}' is not a valid part id (expected 'manufacturer/mpn').")),
+            Field(SchematicStrings.PropertiesWireTwist, d => Read(d, w => w.TwistGroup ?? string.Empty),
+                (d, v) => Update(d, w => w with { TwistGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(SchematicStrings.PropertiesWireShield, d => Read(d, w => w.ShieldGroup ?? string.Empty),
+                (d, v) => Update(d, w => w with { ShieldGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+            Field(SchematicStrings.PropertiesWireRouting, d => Read(d, w => RoutingOf(d, w.Id)),
+                (d, v) => v == SchematicStrings.PropertiesRoutingAuto ? ResetRouting(d, ids) : PropertyEdit.None,
+                [SchematicStrings.PropertiesRoutingAuto, SchematicStrings.PropertiesRoutingManual]),
+            Field(SchematicStrings.PropertiesWireSegments, d => Read(d, w => SegmentsOf(d, w.Id))),
+        ]);
+    }
+}

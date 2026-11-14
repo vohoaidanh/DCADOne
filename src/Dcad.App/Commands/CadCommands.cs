@@ -5,20 +5,16 @@
 using System.Globalization;
 using Dcad.App.Localization;
 using Dcad.App.ViewModels;
-using Dcad.Modules.Schematic;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Commands;
 
 /// <summary>
 /// The shell's own typed commands (docs/07-ui-ux.md section 4): UNDO / REDO, DRC, PROPERTIES - global, every workspace
-/// has them - and NEWDEVICE (Schematic workspace, its dialog is the shell's until the device editor moves). The drawing
-/// commands are the Schematic module's (<c>Dcad.Modules.Schematic.Pages.PageCommands</c>).
+/// has them. NEWDEVICE and the drawing commands are the Schematic module's (its page commands).
 /// </summary>
 public static class CadCommands
 {
-    /// <summary>Scope of the Schematic workspace's typed commands (docs/ui SH-25).</summary>
-    public const string SchematicScope = SchematicModule.WorkspaceId;
 
     public static IReadOnlyList<CommandDescriptor> CreateAll(ProjectSessionViewModel session, Action<string, MessageSeverity> report, IShellCommands? shell = null)
     {
@@ -64,7 +60,6 @@ public static class CadCommands
 
         return
         [
-            Immediate("NEWDEVICE", ["ND"], () => WithProject("NEWDEVICE", () => shell!.NewDevice()), SchematicScope),
             Stepped("UNDO", session.Undo),
             Stepped("REDO", session.Redo),
             Immediate("DRC", [], () => WithProject("DRC", () =>

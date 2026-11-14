@@ -109,8 +109,8 @@ public sealed class SelectionAndPropertiesTests
             Assert.True(store.Execute(command).Succeeded, command.Description);
         }
 
-        var wireDefaults = new WireDefaults();
         var host = ShellTestExtensions.Host(session, selection);
+        var wireDefaults = SchematicPages.For(host).WireDefaults;
         return new Setup
         {
             WireDefaults = wireDefaults,
@@ -119,7 +119,7 @@ public sealed class SelectionAndPropertiesTests
             Tree = new DesignTabViewModel(host),
             Pages = new ProjectTabViewModel(host, _ => { }),
             Grid = new DeviceGridViewModel(host),
-            Properties = new PropertiesViewModel(session, selection, wireDefaults),
+            Properties = ShellTestExtensions.Properties(session, selection, host),
             Editor1 = new SheetEditorViewModel(store, sheet1, new WireDefaults(), host.Selection),
             Editor2 = new SheetEditorViewModel(store, sheet2, new WireDefaults(), host.Selection),
             E1 = e1,
@@ -187,7 +187,7 @@ public sealed class SelectionAndPropertiesTests
 
         Assert.Equal([s.Wire], s.Selection.Current.Wires);
         Assert.Empty(s.Editor2.State.Selected); // not drawn on sheet 2
-        Assert.Contains(s.Properties.Sections, p => p.Title == Strings.PropertiesWire);
+        Assert.Contains(s.Properties.Sections, p => p.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesWire);
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class SelectionAndPropertiesTests
         var s = NewSetup();
         s.Tree.SelectDevice(s.E1);
 
-        s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription).Value = "Front left";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesDevice, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnDescription).Value = "Front left";
 
         Assert.Equal("Front left", s.Tree.SelectedDevice?.Description);
     }
@@ -253,7 +253,7 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
         s.Tree.SelectDevice(s.E1);
-        var description = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription);
+        var description = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesDevice, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnDescription);
         Assert.Equal("Left", description.Value);
 
         description.Value = "Front left";
@@ -269,10 +269,10 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
         s.Grid.SelectRows(s.Grid.Rows);
-        var description = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription);
+        var description = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesDevice, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnDescription);
         Assert.True(description.IsMixed);
         Assert.Equal(string.Empty, description.Value);
-        Assert.True(s.Field(Strings.PropertiesDevice, Strings.DeviceColumnTag).IsReadOnly);
+        Assert.True(s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesDevice, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnTag).IsReadOnly);
 
         description.Value = "Headlamp";
 
@@ -287,7 +287,7 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
         s.Tree.SelectDevice(s.E1);
-        var tag = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnTag);
+        var tag = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesDevice, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnTag);
 
         tag.Value = "E2"; // taken
         Assert.NotNull(s.Properties.Error);
@@ -304,8 +304,8 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
         s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
-        Assert.Equal("E1.X1.1", s.Field(Strings.PropertiesWire, Strings.PropertiesWireFrom).Value);
-        var csa = s.Field(Strings.PropertiesWire, Strings.PropertiesWireCsa);
+        Assert.Equal("E1.X1.1", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireFrom).Value);
+        var csa = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireCsa);
 
         csa.Value = "abc";
         Assert.NotNull(s.Properties.Error);
@@ -313,7 +313,7 @@ public sealed class SelectionAndPropertiesTests
         Assert.Equal("0.5", csa.Value);
 
         csa.Value = "1.5";
-        s.Field(Strings.PropertiesWire, Strings.PropertiesWireColor).Value = "rd";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireColor).Value = "rd";
         Assert.Equal(1.5, s.Store.Current.Wires[s.Wire].CsaMm2);
         Assert.Equal("RD", s.Store.Current.Wires[s.Wire].Color);
 
@@ -327,9 +327,9 @@ public sealed class SelectionAndPropertiesTests
         var s = NewSetup();
         s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1), EntityRef.Of(s.E1SecondOnSheet1)]);
 
-        s.Field(Strings.PropertiesSymbol, Strings.PropertiesSymbolRotation).Value = "180";
-        s.Field(Strings.PropertiesSymbol, Strings.PropertiesSymbolMirrored).Value = Strings.PropertiesYes;
-        s.Field(Strings.PropertiesSymbol, "X").Value = "120";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolRotation).Value = "180";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolMirrored).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, "X").Value = "120";
 
         var symbols = s.Store.Current.Sheets[s.Editor1.SheetId].Symbols;
         foreach (var id in new[] { s.E1OnSheet1, s.E1SecondOnSheet1 })
@@ -349,7 +349,7 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
         s.Pages.SelectedSheet = s.Pages.Sheets.Single(x => x.Id == s.Editor2.SheetId);
-        var title = s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle);
+        var title = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle);
 
         title.Value = "Lamps";
 
@@ -384,17 +384,17 @@ public sealed class SelectionAndPropertiesTests
         }));
 
         s.Editor1.State.ReplaceSelection([EntityRef.Of(textId)]);
-        Assert.Equal("Original Note", s.Field(Strings.PropertiesText, Strings.PropertiesText).Value);
-        Assert.Equal("2.5", s.Field(Strings.PropertiesText, Strings.PropertiesHeight).Value);
-        Assert.Equal("0", s.Field(Strings.PropertiesText, Strings.PropertiesSymbolRotation).Value);
+        Assert.Equal("Original Note", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesText).Value);
+        Assert.Equal("2.5", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesHeight).Value);
+        Assert.Equal("0", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolRotation).Value);
 
         // Edit properties
-        s.Field(Strings.PropertiesText, Strings.PropertiesText).Value = "Updated Note";
-        s.Field(Strings.PropertiesText, Strings.PropertiesHeight).Value = "5.0";
-        s.Field(Strings.PropertiesText, Strings.PropertiesAlign).Value = "Center";
-        s.Field(Strings.PropertiesText, Strings.PropertiesBold).Value = Strings.PropertiesYes;
-        s.Field(Strings.PropertiesText, Strings.PropertiesFrame).Value = Strings.PropertiesYes;
-        s.Field(Strings.PropertiesText, "X").Value = "60";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesText).Value = "Updated Note";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesHeight).Value = "5.0";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesAlign).Value = "Center";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesBold).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesFrame).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, "X").Value = "60";
 
         var note = s.Store.Current.Sheets[s.Editor1.SheetId].Texts[textId];
         Assert.Equal("Updated Note", note.Text);
@@ -428,12 +428,12 @@ public sealed class SelectionAndPropertiesTests
         }));
 
         s.Editor1.State.ReplaceSelection([EntityRef.Of(labelId)]);
-        Assert.Equal("SIG_A", s.Field(Strings.PropertiesLabel, Strings.PropertiesSignal).Value);
-        Assert.Equal("1", s.Field(Strings.PropertiesLabel, Strings.PropertiesNet).Value);
+        Assert.Equal("SIG_A", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesLabel, Dcad.Modules.Schematic.SchematicStrings.PropertiesSignal).Value);
+        Assert.Equal("1", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesLabel, Dcad.Modules.Schematic.SchematicStrings.PropertiesNet).Value);
 
-        s.Field(Strings.PropertiesLabel, Strings.PropertiesSignal).Value = "SIG_B";
-        s.Field(Strings.PropertiesLabel, Strings.PropertiesHeight).Value = "3.5";
-        s.Field(Strings.PropertiesLabel, "Y").Value = "80";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesLabel, Dcad.Modules.Schematic.SchematicStrings.PropertiesSignal).Value = "SIG_B";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesLabel, Dcad.Modules.Schematic.SchematicStrings.PropertiesHeight).Value = "3.5";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesLabel, "Y").Value = "80";
 
         var label = s.Store.Current.Sheets[s.Editor1.SheetId].Labels[labelId];
         Assert.Equal("SIG_B", label.SignalName);
@@ -456,14 +456,14 @@ public sealed class SelectionAndPropertiesTests
         }));
 
         s.Editor1.State.ReplaceSelection([EntityRef.Of(graphicId)]);
-        Assert.Equal("Rectangle", s.Field(Strings.PropertiesGraphic, Strings.PropertiesShapeKind).Value);
-        Assert.Equal("0.25", s.Field(Strings.PropertiesGraphic, Strings.PropertiesLineWidth).Value);
-        Assert.Equal("Solid", s.Field(Strings.PropertiesGraphic, Strings.PropertiesDash).Value);
+        Assert.Equal("Rectangle", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesGraphic, Dcad.Modules.Schematic.SchematicStrings.PropertiesShapeKind).Value);
+        Assert.Equal("0.25", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesGraphic, Dcad.Modules.Schematic.SchematicStrings.PropertiesLineWidth).Value);
+        Assert.Equal("Solid", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesGraphic, Dcad.Modules.Schematic.SchematicStrings.PropertiesDash).Value);
 
-        s.Field(Strings.PropertiesGraphic, Strings.PropertiesLineWidth).Value = "0.70";
-        s.Field(Strings.PropertiesGraphic, Strings.PropertiesDash).Value = "Dash";
-        s.Field(Strings.PropertiesGraphic, Strings.PropertiesStroke).Value = "#FF0000";
-        s.Field(Strings.PropertiesGraphic, Strings.PropertiesFill).Value = "#0000FF";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesGraphic, Dcad.Modules.Schematic.SchematicStrings.PropertiesLineWidth).Value = "0.70";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesGraphic, Dcad.Modules.Schematic.SchematicStrings.PropertiesDash).Value = "Dash";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesGraphic, Dcad.Modules.Schematic.SchematicStrings.PropertiesStroke).Value = "#FF0000";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesGraphic, Dcad.Modules.Schematic.SchematicStrings.PropertiesFill).Value = "#0000FF";
 
         var graphic = s.Store.Current.Sheets[s.Editor1.SheetId].Graphics[graphicId];
         Assert.Equal(0.70, graphic.Primitive.Style?.StrokeWidthMm);
@@ -478,12 +478,12 @@ public sealed class SelectionAndPropertiesTests
         var s = NewSetup();
         s.Pages.SelectedSheet = s.Pages.Sheets.Single(x => x.Id == s.Editor1.SheetId);
 
-        Assert.Equal(string.Empty, s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle).Value);
-        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle).Value = "Main Power Circuit";
-        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetDrawnBy).Value = "Engineer X";
-        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetCheckedBy).Value = "Lead Y";
-        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetDate).Value = "2026-11-08";
-        s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetRevision).Value = "B";
+        Assert.Equal(string.Empty, s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle).Value);
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle).Value = "Main Power Circuit";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetDrawnBy).Value = "Engineer X";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetCheckedBy).Value = "Lead Y";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetDate).Value = "2026-11-08";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetRevision).Value = "B";
 
         var sheet = s.Store.Current.Sheets[s.Editor1.SheetId];
         Assert.Equal("Main Power Circuit", sheet.Title);

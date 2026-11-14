@@ -235,6 +235,8 @@ public static class PageCommands
                 }
             }) with { Hotkey = "Y" },
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
+            // D-74: New device is the module's (NEWDEVICE <part id> opens it with that part; IUiHost.NewDevice lands here).
+            WithProjectArguments("NEWDEVICE", (pages, id) => _ = pages.NewDeviceAsync(id)) with { Aliases = ["ND"] },
             JoinCommand(),
             ResetRoutingCommand(),
             OnPage("RESETTEXTS", [], (host, p) =>

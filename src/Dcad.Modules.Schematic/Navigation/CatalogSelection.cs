@@ -139,6 +139,9 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     public string? NarrowLabel { get; init; }
 
+    /// <summary>The accept button's text: Place for the ribbon's Part and Symbol, Choose where a part goes back to a dialog.</summary>
+    public string AcceptLabel { get; init; } = SchematicStrings.SymbolsPlace;
+
     public bool HasNarrow => _narrow is not null;
 
     public string SearchHint { get; }

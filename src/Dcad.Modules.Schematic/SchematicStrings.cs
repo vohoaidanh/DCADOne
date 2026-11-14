@@ -671,5 +671,201 @@ public static class SchematicStrings
 
     public static string ChangePartChooseAnother => Get(nameof(ChangePartChooseAnother));
 
+    // The Properties column's sections (D-72, moved from the App with CR-12).
+    public static string DeviceColumnValue => Get(nameof(DeviceColumnValue));
+
+    public static string PropertiesAlign => Get(nameof(PropertiesAlign));
+
+    public static string PropertiesBold => Get(nameof(PropertiesBold));
+
+    public static string PropertiesCountArrow => Get(nameof(PropertiesCountArrow));
+
+    public static string PropertiesCountArrows => Get(nameof(PropertiesCountArrows));
+
+    public static string PropertiesCountDevice => Get(nameof(PropertiesCountDevice));
+
+    public static string PropertiesCountDevices => Get(nameof(PropertiesCountDevices));
+
+    public static string PropertiesCountGraphic => Get(nameof(PropertiesCountGraphic));
+
+    public static string PropertiesCountGraphics => Get(nameof(PropertiesCountGraphics));
+
+    public static string PropertiesCountLabel => Get(nameof(PropertiesCountLabel));
+
+    public static string PropertiesCountLabels => Get(nameof(PropertiesCountLabels));
+
+    public static string PropertiesCountSymbol => Get(nameof(PropertiesCountSymbol));
+
+    public static string PropertiesCountSymbols => Get(nameof(PropertiesCountSymbols));
+
+    public static string PropertiesCountText => Get(nameof(PropertiesCountText));
+
+    public static string PropertiesCountTexts => Get(nameof(PropertiesCountTexts));
+
+    public static string PropertiesCountWire => Get(nameof(PropertiesCountWire));
+
+    public static string PropertiesCountWires => Get(nameof(PropertiesCountWires));
+
+    public static string PropertiesDash => Get(nameof(PropertiesDash));
+
+    public static string PropertiesDevice => Get(nameof(PropertiesDevice));
+
+    public static string PropertiesDirectionDown => Get(nameof(PropertiesDirectionDown));
+
+    public static string PropertiesDirectionLeft => Get(nameof(PropertiesDirectionLeft));
+
+    public static string PropertiesDirectionRight => Get(nameof(PropertiesDirectionRight));
+
+    public static string PropertiesDirectionUp => Get(nameof(PropertiesDirectionUp));
+
+    public static string PropertiesFill => Get(nameof(PropertiesFill));
+
+    public static string PropertiesFrame => Get(nameof(PropertiesFrame));
+
+    public static string PropertiesGraphic => Get(nameof(PropertiesGraphic));
+
+    public static string PropertiesHeight => Get(nameof(PropertiesHeight));
+
+    public static string PropertiesItalic => Get(nameof(PropertiesItalic));
+
+    public static string PropertiesLabel => Get(nameof(PropertiesLabel));
+
+    public static string PropertiesLineWidth => Get(nameof(PropertiesLineWidth));
+
+    public static string PropertiesNet => Get(nameof(PropertiesNet));
+
+    public static string PropertiesNo => Get(nameof(PropertiesNo));
+
+    public static string PropertiesOffSheet => Get(nameof(PropertiesOffSheet));
+
+    public static string PropertiesOffSheetDirection => Get(nameof(PropertiesOffSheetDirection));
+
+    public static string PropertiesOffSheetOther => Get(nameof(PropertiesOffSheetOther));
+
+    public static string PropertiesPage => Get(nameof(PropertiesPage));
+
+    public static string PropertiesRoutingAuto => Get(nameof(PropertiesRoutingAuto));
+
+    public static string PropertiesRoutingManual => Get(nameof(PropertiesRoutingManual));
+
+    public static string PropertiesSecondLineDescription => Get(nameof(PropertiesSecondLineDescription));
+
+    public static string PropertiesSecondLineNone => Get(nameof(PropertiesSecondLineNone));
+
+    public static string PropertiesSecondLinePart => Get(nameof(PropertiesSecondLinePart));
+
+    public static string PropertiesSecondLineValue => Get(nameof(PropertiesSecondLineValue));
+
+    public static string PropertiesShapeKind => Get(nameof(PropertiesShapeKind));
+
+    public static string PropertiesSheet => Get(nameof(PropertiesSheet));
+
+    public static string PropertiesSheetCheckedBy => Get(nameof(PropertiesSheetCheckedBy));
+
+    public static string PropertiesSheetDate => Get(nameof(PropertiesSheetDate));
+
+    public static string PropertiesSheetDrawnBy => Get(nameof(PropertiesSheetDrawnBy));
+
+    public static string PropertiesSheetNumber => Get(nameof(PropertiesSheetNumber));
+
+    public static string PropertiesSheetRevision => Get(nameof(PropertiesSheetRevision));
+
+    public static string PropertiesSheetTemplate => Get(nameof(PropertiesSheetTemplate));
+
+    public static string PropertiesSheetTitle => Get(nameof(PropertiesSheetTitle));
+
+    public static string PropertiesSignal => PropertiesWireSignal;
+
+    public static string PropertiesSpliceDetail => Get(nameof(PropertiesSpliceDetail));
+
+    public static string PropertiesSpliceWires => Get(nameof(PropertiesSpliceWires));
+
+    public static string PropertiesStroke => Get(nameof(PropertiesStroke));
+
+    public static string PropertiesSymbol => Get(nameof(PropertiesSymbol));
+
+    public static string PropertiesSymbolDevice => Get(nameof(PropertiesSymbolDevice));
+
+    public static string PropertiesSymbolMirrored => Get(nameof(PropertiesSymbolMirrored));
+
+    public static string PropertiesSymbolRotation => Get(nameof(PropertiesSymbolRotation));
+
+    public static string PropertiesSymbolSecondLine => Get(nameof(PropertiesSymbolSecondLine));
+
+    public static string PropertiesSymbolVariant => Get(nameof(PropertiesSymbolVariant));
+
+    public static string PropertiesText => Get(nameof(PropertiesText));
+
+    public static string PropertiesVariantGenerated => Get(nameof(PropertiesVariantGenerated));
+
+    public static string PropertiesWire => Get(nameof(PropertiesWire));
+
+    public static string PropertiesWireColor => Get(nameof(PropertiesWireColor));
+
+    public static string PropertiesWireCsa => Get(nameof(PropertiesWireCsa));
+
+    public static string PropertiesWireFrom => Get(nameof(PropertiesWireFrom));
+
+    public static string PropertiesWireMarker => Get(nameof(PropertiesWireMarker));
+
+    public static string PropertiesWireNumber => Get(nameof(PropertiesWireNumber));
+
+    public static string PropertiesWireNumberLocked => Get(nameof(PropertiesWireNumberLocked));
+
+    public static string PropertiesWireRouting => Get(nameof(PropertiesWireRouting));
+
+    public static string PropertiesWireSegments => Get(nameof(PropertiesWireSegments));
+
+    public static string PropertiesWireShield => Get(nameof(PropertiesWireShield));
+
+    public static string PropertiesWireSignal => Get(nameof(PropertiesWireSignal));
+
+    public static string PropertiesWireTo => Get(nameof(PropertiesWireTo));
+
+    public static string PropertiesWireTwist => Get(nameof(PropertiesWireTwist));
+
+    public static string PropertiesWireType => Get(nameof(PropertiesWireType));
+
+    public static string PropertiesYes => Get(nameof(PropertiesYes));
+
+    public static string DeviceAssignCommercialPart => Get(nameof(DeviceAssignCommercialPart));
+
+    // New device (D-74, moved from the App with CR-12).
+    public static string NewDeviceTitle => Get(nameof(NewDeviceTitle));
+
+    public static string NewDeviceTag => Get(nameof(NewDeviceTag));
+
+    public static string NewDeviceLocation => Get(nameof(NewDeviceLocation));
+
+    public static string NewDeviceDescription => Get(nameof(NewDeviceDescription));
+
+    public static string NewDevicePinCount => Get(nameof(NewDevicePinCount));
+
+    public static string NewDeviceCreate => Get(nameof(NewDeviceCreate));
+
+    public static string NewDeviceCancel => Get(nameof(NewDeviceCancel));
+
+    public static string NewDeviceTemporaryTwoPin => Get(nameof(NewDeviceTemporaryTwoPin));
+
+    public static string NewDeviceTemporaryDevice => Get(nameof(NewDeviceTemporaryDevice));
+
+    public static string NewDeviceTagTaken => Get(nameof(NewDeviceTagTaken));
+
+    public static string NewDevicePinCountInvalid => Get(nameof(NewDevicePinCountInvalid));
+
+    public static string NewDeviceLocationNone => Get(nameof(NewDeviceLocationNone));
+
+    public static string NewDevicePart => Get(nameof(NewDevicePart));
+
+    public static string NewDeviceNoPart => Get(nameof(NewDeviceNoPart));
+
+    public static string NewDeviceChoosePart => Get(nameof(NewDeviceChoosePart));
+
+    public static string NewDeviceChooseTitle => Get(nameof(NewDeviceChooseTitle));
+
+    public static string NewDeviceChooseNote => Get(nameof(NewDeviceChooseNote));
+
+    public static string CatalogChoose => Get(nameof(CatalogChoose));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

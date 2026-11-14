@@ -348,4 +348,100 @@
   <data name="ChangePartChooseTitle" xml:space="preserve"><value>Đổi linh kiện của {0}</value></data>
   <data name="ChangePartChooseNote" xml:space="preserve"><value>Đặt sẽ sang bước tiếp: ghép các phần và chân của linh kiện cũ với linh kiện mới.</value></data>
   <data name="ChangePartChooseAnother" xml:space="preserve"><value>Chọn linh kiện khác…</value></data>
+  <data name="DeviceColumnValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="PropertiesAlign" xml:space="preserve"><value>Căn lề</value></data>
+  <data name="PropertiesBold" xml:space="preserve"><value>Đậm</value></data>
+  <data name="PropertiesCountArrow" xml:space="preserve"><value>{0} mũi tên sang trang</value></data>
+  <data name="PropertiesCountArrows" xml:space="preserve"><value>{0} mũi tên sang trang</value></data>
+  <data name="PropertiesCountDevice" xml:space="preserve"><value>{0} thiết bị</value></data>
+  <data name="PropertiesCountDevices" xml:space="preserve"><value>{0} thiết bị</value></data>
+  <data name="PropertiesCountGraphic" xml:space="preserve"><value>{0} hình vẽ</value></data>
+  <data name="PropertiesCountGraphics" xml:space="preserve"><value>{0} hình vẽ</value></data>
+  <data name="PropertiesCountLabel" xml:space="preserve"><value>{0} nhãn</value></data>
+  <data name="PropertiesCountLabels" xml:space="preserve"><value>{0} nhãn</value></data>
+  <data name="PropertiesCountSymbol" xml:space="preserve"><value>{0} ký hiệu</value></data>
+  <data name="PropertiesCountSymbols" xml:space="preserve"><value>{0} ký hiệu</value></data>
+  <data name="PropertiesCountText" xml:space="preserve"><value>{0} chữ</value></data>
+  <data name="PropertiesCountTexts" xml:space="preserve"><value>{0} chữ</value></data>
+  <data name="PropertiesCountWire" xml:space="preserve"><value>{0} dây</value></data>
+  <data name="PropertiesCountWires" xml:space="preserve"><value>{0} dây</value></data>
+  <data name="PropertiesDash" xml:space="preserve"><value>Kiểu nét</value></data>
+  <data name="PropertiesDevice" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="PropertiesDirectionDown" xml:space="preserve"><value>Xuống</value></data>
+  <data name="PropertiesDirectionLeft" xml:space="preserve"><value>Trái</value></data>
+  <data name="PropertiesDirectionRight" xml:space="preserve"><value>Phải</value></data>
+  <data name="PropertiesDirectionUp" xml:space="preserve"><value>Lên</value></data>
+  <data name="PropertiesFill" xml:space="preserve"><value>Màu nền</value></data>
+  <data name="PropertiesFrame" xml:space="preserve"><value>Khung</value></data>
+  <data name="PropertiesGraphic" xml:space="preserve"><value>Hình vẽ</value></data>
+  <data name="PropertiesHeight" xml:space="preserve"><value>Cỡ chữ</value></data>
+  <data name="PropertiesItalic" xml:space="preserve"><value>Nghiêng</value></data>
+  <data name="PropertiesLabel" xml:space="preserve"><value>Nhãn tín hiệu</value></data>
+  <data name="PropertiesLineWidth" xml:space="preserve"><value>Độ dày nét</value></data>
+  <data name="PropertiesNet" xml:space="preserve"><value>Net</value></data>
+  <data name="PropertiesNo" xml:space="preserve"><value>Không</value></data>
+  <data name="PropertiesOffSheet" xml:space="preserve"><value>Sang trang</value></data>
+  <data name="PropertiesOffSheetDirection" xml:space="preserve"><value>Hướng</value></data>
+  <data name="PropertiesOffSheetOther" xml:space="preserve"><value>Đầu kia</value></data>
+  <data name="PropertiesPage" xml:space="preserve"><value>trang</value></data>
+  <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Tự động</value></data>
+  <data name="PropertiesRoutingManual" xml:space="preserve"><value>Thủ công</value></data>
+  <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="PropertiesSecondLineNone" xml:space="preserve"><value>Không</value></data>
+  <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Số hiệu</value></data>
+  <data name="PropertiesSecondLineValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="PropertiesShapeKind" xml:space="preserve"><value>Loại</value></data>
+  <data name="PropertiesSheet" xml:space="preserve"><value>Trang</value></data>
+  <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Người kiểm tra</value></data>
+  <data name="PropertiesSheetDate" xml:space="preserve"><value>Ngày lập</value></data>
+  <data name="PropertiesSheetDrawnBy" xml:space="preserve"><value>Người vẽ</value></data>
+  <data name="PropertiesSheetNumber" xml:space="preserve"><value>Số trang</value></data>
+  <data name="PropertiesSheetRevision" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Khung bản vẽ</value></data>
+  <data name="PropertiesSheetTitle" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="PropertiesSpliceDetail" xml:space="preserve"><value>Mối nối · {0} dây</value></data>
+  <data name="PropertiesSpliceWires" xml:space="preserve"><value>Các dây</value></data>
+  <data name="PropertiesStroke" xml:space="preserve"><value>Màu viền</value></data>
+  <data name="PropertiesSymbol" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="PropertiesSymbolDevice" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Lật gương</value></data>
+  <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Góc xoay (°)</value></data>
+  <data name="PropertiesSymbolSecondLine" xml:space="preserve"><value>Dòng thứ hai</value></data>
+  <data name="PropertiesSymbolVariant" xml:space="preserve"><value>Biến thể</value></data>
+  <data name="PropertiesText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(tự sinh, mọi chân)</value></data>
+  <data name="PropertiesWire" xml:space="preserve"><value>Dây</value></data>
+  <data name="PropertiesWireColor" xml:space="preserve"><value>Màu</value></data>
+  <data name="PropertiesWireCsa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
+  <data name="PropertiesWireFrom" xml:space="preserve"><value>Từ</value></data>
+  <data name="PropertiesWireMarker" xml:space="preserve"><value>Nhãn đánh dấu</value></data>
+  <data name="PropertiesWireNumber" xml:space="preserve"><value>Số dây</value></data>
+  <data name="PropertiesWireNumberLocked" xml:space="preserve"><value>Khóa số dây</value></data>
+  <data name="PropertiesWireRouting" xml:space="preserve"><value>Đường dây</value></data>
+  <data name="PropertiesWireSegments" xml:space="preserve"><value>Số đoạn</value></data>
+  <data name="PropertiesWireShield" xml:space="preserve"><value>Nhóm chống nhiễu</value></data>
+  <data name="PropertiesWireSignal" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="PropertiesWireTo" xml:space="preserve"><value>Đến</value></data>
+  <data name="PropertiesWireTwist" xml:space="preserve"><value>Nhóm xoắn</value></data>
+  <data name="PropertiesWireType" xml:space="preserve"><value>Loại dây</value></data>
+  <data name="PropertiesYes" xml:space="preserve"><value>Có</value></data>
+  <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện...</value></data>
+  <data name="NewDeviceTitle" xml:space="preserve"><value>Thiết bị mới</value></data>
+  <data name="NewDeviceTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="NewDeviceLocation" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="NewDeviceDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="NewDevicePinCount" xml:space="preserve"><value>Số chân</value></data>
+  <data name="NewDeviceCreate" xml:space="preserve"><value>Tạo</value></data>
+  <data name="NewDeviceCancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Part tạm 2 chân</value></data>
+  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Part tạm (chọn số chân)</value></data>
+  <data name="NewDeviceTagTaken" xml:space="preserve"><value>Tag '{0}' đã được thiết bị khác sử dụng.</value></data>
+  <data name="NewDevicePinCountInvalid" xml:space="preserve"><value>Số chân phải là số nguyên từ 0 đến {0}.</value></data>
+  <data name="NewDeviceLocationNone" xml:space="preserve"><value>(không)</value></data>
+  <data name="NewDevicePart" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="NewDeviceNoPart" xml:space="preserve"><value>Chưa chọn linh kiện</value></data>
+  <data name="NewDeviceChoosePart" xml:space="preserve"><value>Chọn linh kiện…</value></data>
+  <data name="NewDeviceChooseTitle" xml:space="preserve"><value>Thiết bị mới: chọn linh kiện</value></data>
+  <data name="NewDeviceChooseNote" xml:space="preserve"><value>Chọn để quay lại hộp Thiết bị mới với linh kiện này: tag, vị trí, mô tả.</value></data>
+  <data name="CatalogChoose" xml:space="preserve"><value>Chọn</value></data>
 </root>

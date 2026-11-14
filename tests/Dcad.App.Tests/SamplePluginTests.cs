@@ -46,6 +46,7 @@ public sealed class SamplePluginTests
             registry.Panels.Add(new HelloPanel());
             registry.SettingsPages.Add(new HelloSettings());
             registry.PropertyEditors.Add(new HelloEditor());
+            registry.PropertySections.Add(new HelloSection());
         }
     }
 
@@ -169,6 +170,102 @@ public sealed class SamplePluginTests
 
         public object CreateContent(IUiHost host) =>
             new TextBlock { Text = host.Store!.Current.Devices[host.Selection.Devices.Single()].Tag };
+    }
+
+    /// <summary>
+    /// D-72: a plugin's own Properties section for a single device - a note kept in the device's extension data. One
+    /// edit is two commands (the note and the description), so it proves the shell runs them as one undo step.
+    /// </summary>
+    private sealed class HelloSection : IPropertySectionContribution
+    {
+        public const string NoteKey = "test.hello.note";
+
+        public int Applied { get; private set; }
+
+        public string Id => "test.hello-section";
+
+        public int Order => 900;
+
+        public PropertyContent? Create(PropertyContext context)
+        {
+            var devices = context.Selection.Where(e => e.Kind == EntityKind.Device).Select(e => new DeviceId(e.Id)).ToList();
+            if (devices.Count != 1)
+            {
+                return null;
+            }
+
+            var id = devices[0];
+            return new PropertyContent
+            {
+                Sections =
+                [
+                    new PropertySection("Hello", [
+                        new PropertyField(
+                            "Note",
+                            d => d.Devices.TryGetValue(id, out var device) ? [device.Description] : [],
+                            (d, v) => PropertyEdit.Of([
+                                new UpdateDevice(d.Devices[id] with { Description = v }),
+                                new Dcad.Core.Commands.Extensions.SetExtensionData(EntityRef.Of(id), NoteKey, $"\"{v}\""),
+                            ]) with { Applied = () => Applied++ }),
+                    ]),
+                ],
+            };
+        }
+    }
+
+    private sealed class BrokenSection : IPropertySectionContribution
+    {
+        public string Id => "test.broken-section";
+
+        public int Order => 0;
+
+        public PropertyContent? Create(PropertyContext context) => throw new InvalidOperationException("section bug");
+    }
+
+    private sealed class SectionPlugin(IPropertySectionContribution section) : IDcadPlugin
+    {
+        public string Id => "test.section";
+
+        public void Register(IPluginRegistry registry) => registry.PropertySections.Add(section);
+    }
+
+    [AvaloniaFact]
+    public void APluginsPropertySection_ComesAfterTheModulesSections_AndOneEditIsOneUndoStep()
+    {
+        var (shell, e1) = NewShell();
+        var store = shell.Session.Store!;
+        var section = (HelloSection)shell.Plugins.PropertySections.Single(s => s.Id == "test.hello-section");
+
+        new DesignTabViewModel(shell.Host).SelectDevice(e1);
+
+        Assert.Equal("Hello", shell.Properties.Sections[^1].Title);
+        Assert.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PropertiesDevice, shell.Properties.Sections[0].Title, StringComparison.Ordinal);
+        var note = Assert.Single(shell.Properties.Sections[^1].Fields);
+        var before = store.Current;
+
+        note.Value = "checked";
+
+        Assert.Equal("checked", store.Current.Devices[e1].Description);
+        Assert.Equal(1, section.Applied);
+        Assert.True(store.Undo());
+        Assert.Equal(before, store.Current);
+        Assert.Equal(string.Empty, note.Value);
+    }
+
+    [AvaloniaFact]
+    public void APropertySectionThatThrows_IsSaid_AndTheOtherSectionsStillShow()
+    {
+        var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json"));
+        var shell = new MainWindowViewModel(settings, plugins: [new SectionPlugin(new BrokenSection())]);
+        var e1 = DeviceId.New();
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        Assert.True(store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        shell.Session.Store = store;
+
+        new DesignTabViewModel(shell.Host).SelectDevice(e1);
+
+        Assert.Contains("section bug", shell.Properties.Error, StringComparison.Ordinal);
+        Assert.Contains(shell.Properties.Sections, s => s.Title.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PropertiesDevice, StringComparison.Ordinal));
     }
 
     [AvaloniaFact]

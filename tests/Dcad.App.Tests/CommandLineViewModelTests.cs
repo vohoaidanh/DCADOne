@@ -30,11 +30,13 @@ public sealed class CommandLineViewModelTests
 
     private sealed class FakeHost : IShellCommands
     {
-        public int NewDeviceCount { get; private set; }
+        public int DrcCount { get; private set; }
 
-        public void NewDevice() => NewDeviceCount++;
-
-        public (string Summary, MessageSeverity Severity) RunDrc() => ("0 error(s), 0 warning(s), 0 info", MessageSeverity.Success);
+        public (string Summary, MessageSeverity Severity) RunDrc()
+        {
+            DrcCount++;
+            return ("0 error(s), 0 warning(s), 0 info", MessageSeverity.Success);
+        }
 
         public void ShowProperties()
         {
@@ -146,15 +148,19 @@ public sealed class CommandLineViewModelTests
     {
         var byAlias = NewCommandLine();
         var byName = NewCommandLine();
+        foreach (var line in new[] { byAlias, byName })
+        {
+            line.Registry.Register(new CommandDescriptor("TESTHELLO", ["TH"], () => new ScriptedSession(new Queue<string>(["Say hello:"]))));
+        }
 
-        byAlias.InputText = "ND";
+        byAlias.InputText = "TH";
         byAlias.SubmitCommand.Execute(null);
-        byName.InputText = "NEWDEVICE";
+        byName.InputText = "TESTHELLO";
         byName.SubmitCommand.Execute(null);
 
-        // Both echo the typed text first ("ND" vs "NEWDEVICE"), but the resolved command's own message is identical.
-        Assert.Contains("NEWDEVICE: open or create a project first.", byAlias.History);
-        Assert.Equal(byName.History[^1], byAlias.History[^1]);
+        // Both echo the typed text first ("TH" vs "TESTHELLO"), but the resolved command is the same one, waiting.
+        Assert.Equal("TESTHELLO", byAlias.ActiveCommandName);
+        Assert.Equal(byName.ActiveCommandName, byAlias.ActiveCommandName);
     }
 
     [Fact]
@@ -185,9 +191,9 @@ public sealed class CommandLineViewModelTests
     {
         var commandLine = NewCommandLine();
 
-        commandLine.Invoke("NEWDEVICE");
+        commandLine.Invoke("DRC");
 
-        Assert.Contains("NEWDEVICE: open or create a project first.", commandLine.History);
+        Assert.Contains("DRC: open or create a project first.", commandLine.History);
     }
 
     [Fact]
@@ -363,20 +369,21 @@ public sealed class CommandLineViewModelTests
     }
 
     [Fact]
-    public void NewDevice_WithNoProjectOpen_SaysSo_AndOpensNothing()
+    public void Drc_WithNoProjectOpen_SaysSo_AndRunsNothing()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var host = new FakeHost();
         var commandLine = new CommandLineViewModel(new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)), host);
 
-        commandLine.Invoke("ND");
+        commandLine.Invoke("DRC");
 
-        Assert.Equal(0, host.NewDeviceCount);
-        Assert.Contains("NEWDEVICE: open or create a project first.", commandLine.History);
+        Assert.Equal(0, host.DrcCount);
+        Assert.Contains("DRC: open or create a project first.", commandLine.History);
+        Assert.False(commandLine.Registry.TryResolve("NEWDEVICE", out _)); // D-74: the Schematic module's command, not the shell's
     }
 
     [Fact]
-    public void NewDevice_WithAProjectOpen_OpensTheDialog_ByNameOrAlias()
+    public void Drc_WithAProjectOpen_RunsTheRules_AndReportsTheSummary()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path))
@@ -386,9 +393,9 @@ public sealed class CommandLineViewModelTests
         var host = new FakeHost();
         var commandLine = new CommandLineViewModel(session, host);
 
-        commandLine.Invoke("ND");
-        commandLine.Invoke("NEWDEVICE");
+        commandLine.Invoke("DRC");
 
-        Assert.Equal(2, host.NewDeviceCount);
+        Assert.Equal(1, host.DrcCount);
+        Assert.Contains("DRC: 0 error(s), 0 warning(s), 0 info", commandLine.History);
     }
 }

@@ -236,6 +236,25 @@ public sealed partial class DependencyRulesTests
         }
     }
 
+    /// <summary>D-75: the shell names a module in its composition root only (<c>Plugins/BundledModules.cs</c>); everything
+    /// else reaches the modules through the Sdk, so Properties, New device and the rest stay the modules' own.</summary>
+    [Fact]
+    public void TheApp_NamesNoModuleOutsideItsCompositionRoot()
+    {
+        var app = Path.Combine(RepoLayout.Root, "src", "Dcad.App");
+        var root = Path.Combine(app, "Plugins", "BundledModules.cs");
+        Assert.True(File.Exists(root), root);
+        var offenders = Directory.EnumerateFiles(app, "*.*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".axaml", StringComparison.Ordinal))
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
+            .Where(f => File.ReadAllText(f).Contains("Dcad.Modules.", StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(app, f))
+            .ToList();
+        Assert.Empty(offenders);
+    }
+
     [GeneratedRegex(@"<ProjectReference[^>]*(Dcad\.Modules\.[A-Za-z.]+)\.csproj")]
     private static partial Regex ModuleReference();
 
