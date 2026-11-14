@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Dcad.Modules.Library/Dcad.Modules.Library.csproj" />
+  </ItemGroup>
+</Project>

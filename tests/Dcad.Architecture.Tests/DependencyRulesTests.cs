@@ -208,6 +208,22 @@ public sealed partial class DependencyRulesTests
         Assert.Equal(ModuleProjectReferences, ProjectRule("Dcad.Modules.Schematic"));
     }
 
+    /// <summary>D-70: a module works with another one only through the Sdk (a command by name, the shared selection),
+    /// never by referencing it.</summary>
+    [Fact]
+    public void Modules_NeverReferenceEachOther()
+    {
+        var modules = RepoLayout.SourceProjects.Where(p => IsModule(p.Name)).ToList();
+        Assert.Contains(modules, p => p.Name == "Dcad.Modules.Library");
+        foreach (var module in modules)
+        {
+            Assert.DoesNotContain(ModuleReference().Matches(File.ReadAllText(module.Path)).Select(m => m.Groups[1].Value), r => r != module.Name);
+        }
+    }
+
+    [GeneratedRegex(@"<ProjectReference[^>]*(Dcad\.Modules\.[A-Za-z.]+)\.csproj")]
+    private static partial Regex ModuleReference();
+
     [GeneratedRegex(@"<PackageReference[^>]*\s(?:Version|VersionOverride)=")]
     private static partial Regex LocalVersionAttribute();
 }

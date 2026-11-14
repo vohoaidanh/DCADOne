@@ -36,6 +36,9 @@ public interface IShellViews
 
     Task ShowDialogAsync(object dialog);
 
+    /// <summary>File ▸ Settings on one page (D-71); none by default (a shell without a window).</summary>
+    Task ShowSettingsAsync(string? pageId) => Task.CompletedTask;
+
     /// <summary>The status bar's cursor field (SH-13); null clears it.</summary>
     void ShowCursorStatus(string? text);
 
@@ -181,6 +184,8 @@ public sealed class UiHost : IUiHost, IUiSelection
     /// <summary>Behind a fault barrier: a module's async command step awaiting it has no command-line barrier around it
     /// any more, so a dialog that cannot be shown is reported here and ends like a cancelled one.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a contributed dialog.")]
+    public Task ShowSettingsAsync(string? pageId = null) => _shell.ShowSettingsAsync(pageId);
+
     public async Task ShowDialogAsync(object dialog)
     {
         try

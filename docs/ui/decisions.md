@@ -99,6 +99,16 @@ on them.
 | D-65 | **No quick tool strip**: every tool runs from the ribbon (and its one-key shortcut); the running tool is marked on the ribbon. Supersedes D-07; `IDocumentKind.ToolStrip` is removed. | S3 e | SH-11, SH-05 |
 | D-66 | Symbols and parts are **chosen in dialogs**, not in docked tabs: Insert ▸ *Symbol* (Y) opens the Symbol selection dialog, Insert ▸ *Part* (P) the Part selection dialog; both open on the last search with a *Recent* group (the last 8 used) on top, and Enter / double-click takes the item in hand. The Part selection dialog is also the part picker of New device, Assign part and Change part. The Parts and Symbols tabs are withdrawn. | S3 e | SC-NAV-03, SC-NAV-05, LB-10, LB-11, DL-09, DL-10 |
 
+### 1.7 Library Manager v2 and the Library module's structure (Confirmed 2026-11-14 with CR-11)
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-67 | The Library Manager is **one tree, one list, one tabbed details pane**: left *All libraries · This project · each library*, each with its categories and counts (replaces the two flat lists); middle the parts or symbols list; right the details with tabs *General · Pins · Functions · Attributes · Used in*. Layout: [library-manager-v2.html](schematic/library-manager-v2.html). | S3 c | LB-04…LB-06 |
+| D-68 | The simple fields of a part (MPN, maker, description, category, value, attributes) are **edited in place** in the details pane when the part is writable: a save bar, then `ILibraryService.SavePart` (a user library) or `UpdateLocalPart` (the project copy, one undo step). Pins, links and symbol maps stay in the part editor (S4). A read-only part shows *Duplicate to edit…*. | S3 d | LB-06, LB-07 |
+| D-69 | A document kind may ask for **the whole width** (`IDocumentKind.UsesWholeWidth`): while it is the active tab the left column collapses to its rail and the right column hides; they come back with another tab. The Library Manager asks for it. | S3 c | SH-08, SH-09, LB-04 |
+| D-70 | **The Library module is built in layers so its screens can change without touching its logic**: `Catalog` (plain C#: entries, the search query, the tree; no Avalonia, no view model base), `ViewModels` (one per region - tree, list, details, sources; they share one `LibraryBrowser` state object and never reference each other; a details tab is a section view model in a list; every action is one row of one action table that the toolbar, the context menu and the keys all read), `Views` (thin XAML, a data template per section). Modules never reference each other: work in another module goes through the Sdk (a command by name, e.g. `PLACEPART <id>`; `IUiHost.NewDevice`; the shared selection and `RevealSelection`). | S3 b | architecture tests |
+| D-71 | **Sdk additions** usable by any module or plugin: `IUiHost.ShowSettingsAsync(pageId)` opens Settings on a page; `IUiHost.Settings` (`IModuleSettings`) keeps small per-key values (JSON) in the shell's settings file, so a module persists its own state (favourites, pane sizes) without the App knowing it. `SymbolPreview` moves to `Dcad.Canvas.Avalonia` so every module draws the same preview. | S3 b, c | LB-05, LB-06 |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -390,3 +400,27 @@ Decision (owner):  Approved 2026-11-14 (the request above is the owner's own des
                    [schematic/workbench-v2.html](schematic/workbench-v2.html) approved ("Giao diện tạm thời ok"); it is the
                    layout reference for slices e1…e3. The Parts and Symbols tabs go in this slice too (not after e3), and
                    the Project tab loses its device list.
+
+### CR-11  Library Manager v2: one tree, tabbed details edited in place, a layered Library module    Status: Approved
+Requested by / date: owner, 2026-11-14 ("Việc quản lý thư viện này có cấu trúc, giao diện thế nào? Có rõ ràng và triết lý
+                   tương tự eplan ko?"; on the mockup: "Ok duyệt, tiến hành code. Chú ý hãy thiết kế sao cho sau này ta
+                   thay đổi giao diện sẽ linh hoạt và không phải bị ràng buộc chéo quá nhiều.")
+Change:            1. D-67…D-71 (§1.7).
+                   2. LB-04: the left pane is one tree (D-67); the manager uses the whole width (D-69); the Parts tab
+                      button is gone (CR-10). LB-05: the tree replaces *Sources* / *Categories*. LB-06: the details pane
+                      has tabs and edits in place (D-68). LB-10 stays withdrawn.
+                   3. `UpdateLocalPart` (CMD-LOCALPART) is pulled forward from S4 for the case D-68 needs - the pins,
+                      links and symbol maps unchanged; a part whose pins change is rejected (`PART_PINS_CHANGED`) until
+                      S4 / S6 add the pin map.
+                   4. `Dcad.Modules.Library` (S3 b) is structured as D-70; an architecture test keeps modules from
+                      referencing each other and keeps `Catalog` free of Avalonia.
+Reason:            Close to EPLAN's parts management (browse a tree, edit the part where you see it) while keeping
+                   files per part; the layering lets a later redesign replace views or move a pane without changing the
+                   catalog logic or the other module.
+Affected items:    library.md LB-04…LB-07; shell.md SH-08, SH-09 (whole-width documents); core-changes.md CMD-LOCALPART.
+Affected code/tests: new `src/Dcad.Modules.Library`, `tests/Dcad.Modules.Library.Tests`; Sdk `IUiHost`
+                   (`ShowSettingsAsync`, `Settings`), `IDocumentKind.UsesWholeWidth`, `IModuleSettings`; App `UiHost`,
+                   `AppSettings.Modules`, `MainWindowViewModel` (whole-width documents); Core `UpdateLocalPart`;
+                   `SymbolPreview` moved to Canvas.Avalonia; architecture tests.
+Rework estimate:   New module (about 2 000 lines with views and tests); small Sdk and shell additions; one Core command.
+Decision (owner):  Approved 2026-11-14 with the mockup [schematic/library-manager-v2.html](schematic/library-manager-v2.html).

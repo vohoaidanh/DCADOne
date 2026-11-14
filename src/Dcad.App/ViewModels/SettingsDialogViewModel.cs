@@ -28,7 +28,7 @@ public sealed partial class SettingsDialogViewModel : ObservableObject, IDisposa
     /// <param name="contentOrError">Creates a page's content behind the shell's fault barrier (an error placeholder
     /// when it throws).</param>
     /// <param name="report">Where a failed reset is reported (Output).</param>
-    public SettingsDialogViewModel(IEnumerable<ISettingsPage> pages, IUiHost host, Func<string, Func<object>, object> contentOrError, Action<string> report)
+    public SettingsDialogViewModel(IEnumerable<ISettingsPage> pages, IUiHost host, Func<string, Func<object>, object> contentOrError, Action<string> report, string? pageId = null)
     {
         ArgumentNullException.ThrowIfNull(pages);
         ArgumentNullException.ThrowIfNull(host);
@@ -38,7 +38,7 @@ public sealed partial class SettingsDialogViewModel : ObservableObject, IDisposa
         _contentOrError = contentOrError;
         _report = report;
         Pages = [.. pages.Select(p => new SettingsPageViewModel(p, TitleOf(p), CanReset(p)))];
-        SelectedPage = Pages.Count > 0 ? Pages[0] : null;
+        SelectedPage = Pages.FirstOrDefault(p => p.Id == pageId) ?? (Pages.Count > 0 ? Pages[0] : null);
     }
 
     public IReadOnlyList<SettingsPageViewModel> Pages { get; }
@@ -149,6 +149,8 @@ public sealed partial class SettingsPageViewModel(ISettingsPage page, string tit
     private object? _content;
 
     internal ISettingsPage Page { get; } = page;
+
+    public string Id => Page.Id;
 
     public string Title { get; } = title;
 

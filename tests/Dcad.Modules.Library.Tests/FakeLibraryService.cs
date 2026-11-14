@@ -1,0 +1,89 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Sdk.Library;
+
+namespace Dcad.Modules.Library.Tests;
+
+/// <summary>An in-memory library service: sources in a list (bundled last), the switches and moves the real one has.</summary>
+internal sealed class FakeLibraryService : ILibraryService
+{
+    private readonly List<LibrarySource> _sources = [];
+
+    public FakeLibraryService(params LibrarySource[] sources) => _sources.AddRange(sources);
+
+    public event EventHandler? Changed;
+
+    public IPartCatalog Catalog { get; set; } = InMemoryPartCatalog.Empty;
+
+    public IReadOnlyList<LibrarySource> Sources => _sources;
+
+    public IReadOnlyList<LibraryProblem> Problems { get; set; } = [];
+
+    public int Reloads { get; private set; }
+
+    public Func<string, LibraryResult>? OnAdd { get; set; }
+
+    public static LibrarySource User(string id, string name, bool readOnly = false, bool missing = false) =>
+        new(id, name, "/libs/" + id, "1.0", LibrarySourceKind.User, Enabled: true, readOnly, missing, 3, 1, 0);
+
+    public static LibrarySource Bundled() => new("dcad.base", "dcad base", "/app/library", "0.1.0", LibrarySourceKind.Bundled, true, true, false, 60, 45, 0);
+
+    public string? SourceOf(PartId id) => null;
+
+    public string? SourceOf(SymbolRef id) => null;
+
+    public IReadOnlyList<string> SourcesHaving(PartId id) => [];
+
+    public Task ReloadAsync()
+    {
+        Reloads++;
+        Raise();
+        return Task.CompletedTask;
+    }
+
+    public LibraryResult AddSource(string folder) => OnAdd?.Invoke(folder) ?? Done(() => _sources.Insert(0, User("user." + Path.GetFileName(folder), Path.GetFileName(folder))));
+
+    public LibraryResult CreateSource(string folder, string id, string name) =>
+        _sources.Any(s => s.Id == id) ? new LibraryResult(false, "taken") : Done(() => _sources.Insert(0, User(id, name) with { Path = folder }));
+
+    public LibraryResult RemoveSource(string sourceId) => Done(() => _sources.RemoveAll(s => s.Id == sourceId));
+
+    public LibraryResult MoveSource(string sourceId, int newIndex) => Done(() =>
+    {
+        var source = _sources.Single(s => s.Id == sourceId);
+        _sources.Remove(source);
+        _sources.Insert(newIndex, source);
+    });
+
+    public LibraryResult SetEnabled(string sourceId, bool enabled) => Change(sourceId, s => s with { Enabled = enabled });
+
+    public LibraryResult SetReadOnly(string sourceId, bool readOnly) => Change(sourceId, s => s with { ReadOnly = readOnly });
+
+    public LibraryResult SavePart(string sourceId, Part part) => new(false, "not here");
+
+    public LibraryResult DeletePart(string sourceId, PartId id) => new(false, "not here");
+
+    public LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol) => new(false, "not here");
+
+    public LibraryResult DeleteSymbol(string sourceId, SymbolRef id) => new(false, "not here");
+
+    public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
+
+    private LibraryResult Change(string id, Func<LibrarySource, LibrarySource> change) => Done(() =>
+    {
+        var i = _sources.FindIndex(s => s.Id == id);
+        _sources[i] = change(_sources[i]);
+    });
+
+    private LibraryResult Done(Action change)
+    {
+        change();
+        Raise();
+        return new LibraryResult(true, null);
+    }
+}

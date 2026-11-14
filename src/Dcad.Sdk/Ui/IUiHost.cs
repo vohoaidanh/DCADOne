@@ -90,6 +90,10 @@ public interface IUiHost
     /// and the task completes as if it was cancelled - it never throws into the caller.</summary>
     Task ShowDialogAsync(object dialog);
 
+    /// <summary>Opens File ▸ Settings on the page with this id (<see cref="ISettingsPage.Id"/>), or on its first page
+    /// when the id is null or unknown (D-71). Completes when the dialog closes; a host without one does nothing.</summary>
+    Task ShowSettingsAsync(string? pageId = null) => Task.CompletedTask;
+
     /// <summary>SH-09: while a tool runs, the Properties panel shows its options (null = none). A factory, because a control is
     /// made only when the panel shows it; the content is an Avalonia control in the app.</summary>
     void ShowToolOptions(Func<object>? content);

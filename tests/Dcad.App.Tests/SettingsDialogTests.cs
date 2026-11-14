@@ -72,16 +72,30 @@ public sealed class SettingsDialogTests
 
         using var dialog = shell.CreateSettingsDialog();
 
-        Assert.Equal(["General", "Plugin"], dialog.Pages.Select(p => p.Title));
+        Assert.Equal(["General", "Libraries", "Plugin"], dialog.Pages.Select(p => p.Title));
         Assert.Same(dialog.Pages[0], dialog.SelectedPage);
         Assert.NotNull(dialog.Pages[0].Content);
         Assert.Equal(0, plugin.Created);
 
-        dialog.SelectedPage = dialog.Pages[1];
+        dialog.SelectedPage = dialog.Pages[2];
         dialog.SelectedPage = dialog.Pages[0];
-        dialog.SelectedPage = dialog.Pages[1];
+        dialog.SelectedPage = dialog.Pages[2];
 
         Assert.Equal(1, plugin.Created); // shown twice, created once
+    }
+
+    [AvaloniaFact]
+    public void TheDialog_OpensOnThePageAskedFor_ElseOnTheFirst()
+    {
+        var shell = new MainWindowViewModel(NewStore(), plugins: [new PagesPlugin(new TestPage("Plugin"))]);
+
+        using (var onSources = shell.CreateSettingsDialog("library.sources"))
+        {
+            Assert.Equal("Libraries", onSources.SelectedPage?.Title);
+        }
+
+        using var unknown = shell.CreateSettingsDialog("no.such.page");
+        Assert.Equal("General", unknown.SelectedPage?.Title);
     }
 
     [AvaloniaFact]
@@ -180,10 +194,10 @@ public sealed class SettingsDialogTests
         {
             window.Show();
             var list = Assert.Single(window.GetVisualDescendants().OfType<ListBox>());
-            Assert.Equal(2, list.ItemCount);
+            Assert.Equal(3, list.ItemCount); // General, Libraries (the Library module), Plugin
             Assert.Contains(window.GetVisualDescendants().OfType<Views.GeneralSettingsView>(), _ => true);
 
-            list.SelectedIndex = 1;
+            list.SelectedIndex = 2;
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Plugin" && t.FindAncestorOfType<ListBox>() is null);

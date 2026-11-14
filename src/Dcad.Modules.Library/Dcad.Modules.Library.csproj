@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built-in Library module (CR-11, D-70): library sources, the Library Manager. Written only against the Sdk
+       contracts, like a plugin; never references Dcad.App or another module (architecture tests). Layers: Catalog
+       (plain C#, no Avalonia), ViewModels (one per region), Views (thin XAML). -->
+  <PropertyGroup>
+    <SatelliteResourceLanguages>vi</SatelliteResourceLanguages>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
+    <ProjectReference Include="../Dcad.Canvas/Dcad.Canvas.csproj" />
+    <ProjectReference Include="../Dcad.Canvas.Avalonia/Dcad.Canvas.Avalonia.csproj" />
+    <ProjectReference Include="../Dcad.Sdk/Dcad.Sdk.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dcad.Modules.Library.Tests" />
+  </ItemGroup>
+</Project>

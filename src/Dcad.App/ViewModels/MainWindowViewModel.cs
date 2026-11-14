@@ -22,6 +22,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Library;
 using Dcad.Modules.Schematic;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Plugins.DrcBasic;
@@ -267,6 +268,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             new SchematicModule(),
             new BuiltInUiPlugin(_settingsStore),
             new BasicDrcPlugin(),
+            new LibraryModule(),
             .. plugins ?? [],
         ]);
         Selection.PluginKinds = kind => Plugins.EntityKinds.FirstOrDefault(e => e.Kind == kind);
@@ -1175,7 +1177,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     public Task ShowDialogAsync(object dialog) => _dialogs.ShowAsync(dialog);
 
     /// <summary>A Settings dialog over every registered settings page (SH-21); dispose it when the dialog closes.</summary>
-    public SettingsDialogViewModel CreateSettingsDialog() => new(Plugins.SettingsPages, _host, ContentOrError, message => CommandLine.Report(message, MessageSeverity.Error));
+    public SettingsDialogViewModel CreateSettingsDialog(string? pageId = null) =>
+        new(Plugins.SettingsPages, _host, ContentOrError, message => CommandLine.Report(message, MessageSeverity.Error), pageId);
+
+    /// <summary>File ▸ Settings (SH-21), on one page when <paramref name="pageId"/> names one (D-71, LIBSOURCES).</summary>
+    public async Task ShowSettingsAsync(string? pageId = null)
+    {
+        using var settings = CreateSettingsDialog(pageId);
+        await ShowDialogAsync(new Views.SettingsDialog { DataContext = settings }).ConfigureAwait(true);
+    }
+
+    Task IShellViews.ShowSettingsAsync(string? pageId) => ShowSettingsAsync(pageId);
 
     /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
     public SelectionModel Selection { get; } = new();

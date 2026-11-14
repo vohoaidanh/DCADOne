@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcad Library Manager v2</title>
+<!-- dcad UI specification · CR-11 proposal (S3 b, c, d): Library Manager v2 - a tree of sources and categories on the
+     left, the parts or symbols list in the middle, a tabbed details pane on the right that edits the simple fields of a
+     writable part in place (the part editor, S4, stays for pins and symbols); Settings ▸ Libraries and the copy dialog.
+     Interactive mockup, sample data from library/ (dcad base) plus invented company and personal libraries.
+     Hash #sources opens Settings ▸ Libraries, #copy the Copy to library dialog, #problems the Problems panel. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<style>
+:root {
+  --title: #16243b; --title-ink: #e8eef8; --title-ink2: #9fb0c8;
+  --chrome: #eef1f5; --surface: #ffffff; --surface2: #f6f8fa; --line: #d6dce4; --line2: #e6eaef;
+  --ink: #1d2733; --ink2: #4a5a6c; --ink3: #7b8898;
+  --accent: #1f6feb; --accent-soft: #e3edfd; --accent-ink: #0d4fb8;
+  --ok: #1a8f4c; --warn: #c27a00; --err: #c8372d; --free: #8a94a3;
+  --font: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  --title: #0e1622; --title-ink: #e2e8f0; --title-ink2: #8696ab;
+  --chrome: #1b2330; --surface: #212a37; --surface2: #273140; --line: #354153; --line2: #2d3846;
+  --ink: #e3e8ef; --ink2: #b3bfcd; --ink3: #8592a3;
+  --accent: #4a8dff; --accent-soft: #1f3557; --accent-ink: #9cc2ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 12px/1.35 var(--font); color: var(--ink); background: #5d6878; }
+.ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 18px; line-height: 1;
+      display: inline-block; white-space: nowrap; vertical-align: middle; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+input, select, textarea { font: inherit; color: inherit; }
+
+.app { position: relative; display: grid; grid-template-rows: 32px auto 30px 1fr 24px; height: 100vh; min-height: 720px;
+       background: var(--chrome); overflow: hidden; }
+.titlebar { display: flex; align-items: center; gap: 10px; padding-left: 10px; background: var(--title); color: var(--title-ink); }
+.titlebar .logo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+.titlebar .doc { flex: 1; text-align: center; font-size: 11.5px; }
+.titlebar .theme { color: var(--title-ink2); padding: 0 12px; }
+
+/* Ribbon */
+.ribbon { background: var(--surface); border-bottom: 1px solid var(--line); }
+.rtabs { display: flex; gap: 2px; padding: 0 6px; height: 28px; align-items: flex-end; background: var(--chrome); }
+.rtabs button { padding: 5px 12px 6px; border-radius: 4px 4px 0 0; color: var(--ink2); }
+.rtabs button.file { background: var(--accent); color: #fff; font-weight: 600; margin-right: 4px; }
+.rtabs button.on { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom-color: var(--surface);
+                   margin-bottom: -1px; font-weight: 600; }
+.rbody { display: flex; height: 88px; padding: 4px 4px 0; }
+.rgroup { display: flex; flex-direction: column; border-right: 1px solid var(--line2); padding: 0 6px; }
+.rgroup .items { flex: 1; display: flex; gap: 2px; align-items: flex-start; }
+.rgroup .cap { text-align: center; color: var(--ink3); font-size: 10.5px; padding: 2px 0 3px; }
+.big { width: 62px; height: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px;
+       border-radius: 4px; text-align: center; font-size: 11px; line-height: 1.15; }
+.big .ms { font-size: 26px; color: var(--accent-ink); }
+.big:hover, .small:hover { background: var(--accent-soft); }
+.big.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.big.later, .small.later { opacity: .45; }
+.col { display: flex; flex-direction: column; gap: 1px; }
+.small { height: 21px; display: flex; align-items: center; gap: 5px; padding: 0 6px 0 3px; border-radius: 3px; font-size: 11.5px; white-space: nowrap; }
+.small .ms { font-size: 17px; color: var(--ink2); }
+
+/* Document tabs + the collapsed navigator rail */
+.doctabs { display: flex; align-items: flex-end; gap: 1px; padding-left: 34px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+.doctabs .dt { height: 27px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 5px 5px 0 0; color: var(--ink2); }
+.doctabs .dt.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 -2px 0 var(--accent) inset; }
+.doctabs .dt .ms { font-size: 15px; }
+.work { display: grid; grid-template-columns: 30px 1fr; min-height: 0; }
+.rail { background: var(--surface2); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
+.rail button { writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 3px; border-radius: 4px; color: var(--ink2); font-size: 11px; }
+.rail button:hover { background: var(--line2); }
+
+/* Library Manager */
+.lm { display: grid; grid-template-rows: 40px 1fr; min-height: 0; background: var(--surface); }
+.lmbar { display: flex; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--surface2); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.seg button { padding: 4px 12px; color: var(--ink2); }
+.seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+.searchbox { width: 340px; height: 26px; border: 1px solid var(--line); border-radius: 5px; display: flex; align-items: center; gap: 5px;
+             padding: 0 7px; background: var(--surface); }
+.searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.searchbox input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; }
+.searchbox .ms { font-size: 16px; color: var(--ink3); }
+.tb { height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 4px; color: var(--ink2); white-space: nowrap; }
+.tb:hover { background: var(--line2); color: var(--ink); }
+.tb .ms { font-size: 17px; }
+.tb.on { background: var(--accent-soft); color: var(--accent-ink); }
+.vsep { width: 1px; height: 20px; background: var(--line); margin: 0 2px; }
+.sp { flex: 1; }
+.lmmain { display: grid; grid-template-columns: 250px 1fr 340px; min-height: 0; }
+
+/* Tree */
+.treepane { border-right: 1px solid var(--line); overflow: auto; padding: 4px 0 12px; user-select: none; }
+.trow { height: 24px; display: flex; align-items: center; gap: 4px; padding-right: 8px; white-space: nowrap; position: relative; cursor: default; }
+.trow:hover { background: var(--surface2); }
+.trow.sel { background: var(--accent-soft); }
+.trow.sel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.trow .tw { width: 16px; text-align: center; color: var(--ink3); flex: none; }
+.trow .tw .ms { font-size: 16px; transition: transform .12s; }
+.trow .tw.open .ms { transform: rotate(90deg); }
+.trow .ic { font-size: 16px; color: var(--ink2); }
+.trow .name { overflow: hidden; text-overflow: ellipsis; }
+.trow .cnt { margin-left: auto; font: 10.5px var(--mono); color: var(--ink3); padding-left: 6px; }
+.trow.missing .name { color: var(--ink3); text-decoration: line-through; }
+.badge { min-width: 16px; height: 16px; padding: 0 3px; border-radius: 3px; border: 1px solid var(--accent); color: var(--accent-ink);
+         font-size: 9.5px; font-weight: 700; display: inline-grid; place-items: center; flex: none; }
+.lock { font-size: 13px !important; color: var(--ink3); }
+.tgrp { height: 22px; display: flex; align-items: center; padding: 6px 10px 0; color: var(--ink3); font-size: 10.5px; font-weight: 600;
+        text-transform: uppercase; letter-spacing: .04em; }
+
+/* List */
+.listpane { display: grid; grid-template-rows: auto 1fr 26px; min-height: 0; }
+.crumbs { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line2); color: var(--ink2); font-size: 11.5px; }
+.crumbs b { color: var(--ink); }
+.crumbs .chip { height: 20px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent-soft);
+                color: var(--accent-ink); font-size: 11px; display: inline-flex; align-items: center; gap: 3px; }
+.tablewrap { overflow: auto; min-height: 0; }
+table { width: 100%; border-collapse: collapse; }
+th { position: sticky; top: 0; background: var(--surface2); text-align: left; font-weight: 600; color: var(--ink2); font-size: 11px;
+     padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; }
+th:hover { color: var(--ink); }
+th .ms { font-size: 14px; }
+td { padding: 0 8px; height: 26px; border-bottom: 1px solid var(--line2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+tr.r:hover td { background: var(--surface2); }
+tr.r.sel td { background: var(--accent-soft); }
+tr.r.shadow td { color: var(--ink3); font-style: italic; }
+td.mono { font-family: var(--mono); font-size: 11.5px; }
+td.num { text-align: right; font-family: var(--mono); font-size: 11.5px; }
+.st { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.st.ok { background: var(--ok); }
+.st.part { border: 2px solid var(--warn); }
+.st.draft { border: 2px solid var(--free); }
+.st.tpl { border-radius: 2px; transform: rotate(45deg); border: 2px solid var(--accent); width: 9px; height: 9px; }
+.star { color: var(--ink3); font-size: 15px !important; }
+.star.on { color: #e3a008; font-variation-settings: 'FILL' 1; }
+.statusline { display: flex; align-items: center; gap: 12px; padding: 0 10px; border-top: 1px solid var(--line); background: var(--surface2); color: var(--ink2); font-size: 11px; }
+.statusline .warnlink { color: var(--warn); cursor: pointer; display: flex; align-items: center; gap: 3px; }
+.statusline .warnlink .ms { font-size: 15px; }
+.empty { padding: 40px; text-align: center; color: var(--ink3); }
+
+/* Details */
+.detail { border-left: 1px solid var(--line); display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; }
+.dhead { padding: 10px 12px 8px; display: grid; grid-template-columns: 88px 1fr; gap: 10px; border-bottom: 1px solid var(--line2); }
+.dhead .pv { width: 88px; height: 72px; border: 1px solid var(--line); border-radius: 5px; background: #fff; display: grid; place-items: center; }
+.dhead h3 { margin: 0; font: 600 14px var(--mono); }
+.dhead .sub { color: var(--ink2); margin-top: 2px; }
+.dhead .src { margin-top: 6px; display: flex; align-items: center; gap: 5px; color: var(--ink2); font-size: 11.5px; }
+.dtabs { display: flex; gap: 1px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.dtabs button { padding: 7px 9px; color: var(--ink2); border-bottom: 2px solid transparent; font-size: 11.5px; }
+.dtabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.dbody { overflow: auto; padding: 10px 12px; min-height: 0; }
+.banner { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 5px; background: var(--surface2);
+          border: 1px solid var(--line); color: var(--ink2); margin-bottom: 10px; font-size: 11.5px; }
+.banner .ms { font-size: 17px; color: var(--ink3); }
+.banner button { color: var(--accent-ink); font-weight: 600; }
+.field { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; margin-bottom: 6px; }
+.field label { color: var(--ink3); font-size: 11.5px; }
+.field input, .field select, .field textarea { height: 24px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; background: var(--surface); outline: 0; width: 100%; }
+.field textarea { height: 44px; padding: 4px 6px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field input[readonly], .field textarea[readonly] { background: var(--surface2); border-color: var(--line2); color: var(--ink2); }
+.dirty { border-color: var(--warn) !important; background: #fff8e8 !important; }
+.sect { margin: 12px 0 6px; color: var(--ink3); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.mini { width: 100%; border-collapse: collapse; }
+.mini td, .mini th { height: 22px; font-size: 11.5px; padding: 0 6px; position: static; }
+.mini th { background: none; border-bottom: 1px solid var(--line); cursor: default; }
+.fn { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 6px; border: 1px solid var(--line2); border-radius: 5px; margin-bottom: 6px; }
+.fn .pv { height: 52px; border: 1px solid var(--line); border-radius: 4px; background: #fff; display: grid; place-items: center; }
+.fn b { font-family: var(--mono); }
+.fn .s { color: var(--ink3); font-size: 11px; }
+.link { color: var(--accent-ink); cursor: pointer; text-decoration: underline dotted; }
+.savebar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); background: #fff8e8; color: #7a4d00; }
+:root[data-theme="dark"] .savebar { background: #3a2f17; color: #f0d29a; }
+.btn { height: 26px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn:hover { filter: brightness(.97); }
+.actions { display: flex; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+
+/* Menus, dialogs, panel */
+.menu { position: absolute; z-index: 30; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 8px 24px #0003;
+        padding: 4px 0; min-width: 210px; display: none; }
+.menu.open { display: block; }
+.menu button { width: 100%; text-align: left; padding: 5px 12px; display: flex; align-items: center; gap: 8px; }
+.menu button:hover { background: var(--accent-soft); }
+.menu button .k { margin-left: auto; font: 10.5px var(--mono); color: var(--ink3); }
+.menu hr { border: 0; border-top: 1px solid var(--line2); margin: 4px 0; }
+.scrim { position: absolute; inset: 0; background: #0f172a66; display: none; place-items: center; z-index: 40; }
+.scrim.open { display: grid; }
+.dlg { background: var(--surface); border-radius: 8px; box-shadow: 0 18px 50px #0006; display: grid; grid-template-rows: 40px 1fr 48px; overflow: hidden; }
+.dlg .dt2 { display: flex; align-items: center; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line2); font-weight: 600; font-size: 13px; }
+.dlg .db { padding: 12px 14px; overflow: auto; }
+.dlg .df { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-top: 1px solid var(--line2); background: var(--surface2); }
+.dlg .df .note { flex: 1; color: var(--ink3); font-size: 11px; }
+.settings { width: min(940px, 94vw); height: min(520px, 86vh); }
+.settings .db { display: grid; grid-template-columns: 170px 1fr; padding: 0; }
+.settings .pages { background: var(--surface2); border-right: 1px solid var(--line2); padding: 6px 0; }
+.settings .pages div { padding: 6px 14px; color: var(--ink2); }
+.settings .pages div.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.settings .page { padding: 12px 14px; overflow: auto; }
+.srcs td { height: 30px; cursor: default; }
+.srcs tr.sel td { background: var(--accent-soft); }
+.srcbtns { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.hint { color: var(--ink3); font-size: 11px; margin-top: 8px; }
+.copy { width: min(460px, 94vw); }
+.copy .field { grid-template-columns: 110px 1fr; }
+.err { color: var(--err); font-size: 11px; margin: -2px 0 6px 118px; }
+.problems { position: absolute; left: 30px; right: 0; bottom: 24px; height: 170px; background: var(--surface); border-top: 1px solid var(--line);
+            box-shadow: 0 -6px 18px #0002; display: none; grid-template-rows: 28px 1fr; z-index: 20; }
+.problems.open { display: grid; }
+.problems .ph { display: flex; align-items: center; gap: 8px; padding: 0 8px; background: var(--surface2); border-bottom: 1px solid var(--line); font-weight: 600; }
+.problems .ph .ms { font-size: 16px; }
+.statusbar { display: flex; align-items: center; gap: 14px; padding: 0 10px; background: var(--title); color: var(--title-ink2); font-size: 11px; }
+.toast { position: absolute; right: 16px; bottom: 36px; background: var(--title); color: var(--title-ink); padding: 8px 14px; border-radius: 6px;
+         box-shadow: 0 8px 24px #0004; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
+.toast.show { opacity: 1; }
+
+/* Notes */
+.notes { background: #f4f6f9; color: #1d2733; padding: 28px max(24px, calc(50% - 560px)); font-size: 13px; line-height: 1.55; }
+.notes h2 { font-size: 18px; margin: 0 0 8px; }
+.notes h3 { font-size: 14px; margin: 18px 0 6px; }
+.notes table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+.notes td, .notes th { border: 1px solid #d6dce4; padding: 4px 8px; text-align: left; vertical-align: top; position: static; background: none;
+                       white-space: normal; max-width: none; height: auto; font-size: 12.5px; cursor: default; }
+.notes code { font: 12px var(--mono); background: #e6eaef; padding: 0 3px; border-radius: 3px; }
+@media (max-width: 900px) {
+  .lmmain { grid-template-columns: 1fr; }
+  .treepane, .detail { display: none; }
+  .searchbox { width: 160px; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="titlebar">
+    <span class="logo"><span class="ms">bolt</span>dcad</span>
+    <span class="doc"><b>headlamp</b> — Library</span>
+    <button class="theme" id="themeBtn" title="Light / dark"><span class="ms">dark_mode</span></button>
+  </div>
+
+  <div class="ribbon">
+    <div class="rtabs">
+      <button class="file">File</button><button>Home</button><button>Insert</button><button>Wire</button><button>Devices</button>
+      <button>Check</button><button class="on">Library</button><button>Output</button><button>View</button>
+    </div>
+    <div class="rbody">
+      <div class="rgroup"><div class="items">
+        <button class="big on" title="Library Manager (Ctrl+Shift+L)"><span class="ms">local_library</span>Library<br>Manager</button>
+        <div class="col">
+          <button class="small" data-open="sources"><span class="ms">folder_open</span>Sources</button>
+          <button class="small" data-act="reload"><span class="ms">sync</span>Reload</button>
+        </div></div><div class="cap">Library</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="big later" data-later="S4"><span class="ms">add_box</span>New<br>part</button>
+        <button class="big later" data-later="S5"><span class="ms">edit</span>New<br>symbol</button>
+        <div class="col">
+          <button class="small later" data-later="S4"><span class="ms">grid_4x4</span>Connector wizard</button>
+          <button class="small later" data-later="S4"><span class="ms">edit_note</span>Edit part</button>
+        </div></div><div class="cap">Create</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="big later" data-later="S6"><span class="ms">sync_alt</span>Update from<br>library</button>
+        <div class="col">
+          <button class="small later" data-later="S6"><span class="ms">upload</span>Promote to library</button>
+          <button class="small later" data-later="S6"><span class="ms">delete_forever</span>Purge unused</button>
+        </div></div><div class="cap">Project library</div></div>
+      <div class="rgroup"><div class="items"><div class="col">
+          <button class="small later" data-later="S6"><span class="ms">open_in_new</span>Export package</button>
+          <button class="small later" data-later="S6"><span class="ms">download</span>Import package</button>
+        </div></div><div class="cap">Exchange</div></div>
+    </div>
+  </div>
+
+  <div class="doctabs">
+    <div class="dt"><span class="ms">description</span>1 Headlamps</div>
+    <div class="dt on"><span class="ms">local_library</span>Library</div>
+  </div>
+
+  <div class="work">
+    <div class="rail" title="Navigators slide out over the manager; they come back when a page tab is active">
+      <button>Project</button><button>Devices</button>
+    </div>
+
+    <div class="lm">
+      <div class="lmbar">
+        <div class="seg"><button class="on" data-kind="parts">Parts</button><button data-kind="symbols">Symbols</button></div>
+        <label class="searchbox"><span class="ms">search</span><input id="q" placeholder="Search…  e.g. relay 12v  ·  cat:fuse  ·  pins:>=5  ·  maker:acme"><kbd style="font:10px var(--mono);color:var(--ink3)">Ctrl+F</kbd></label>
+        <button class="tb" id="favBtn" title="Favourites only (Ctrl+D toggles a row's star)"><span class="ms">star</span></button>
+        <div class="vsep"></div>
+        <button class="tb" id="newBtn"><span class="ms">add</span>New<span class="ms" style="font-size:15px">expand_more</span></button>
+        <button class="tb" data-act="duplicate" title="Ctrl+Shift+D"><span class="ms">content_copy</span>Duplicate…</button>
+        <button class="tb" data-open="copy"><span class="ms">drive_file_move</span>Copy to library…</button>
+        <button class="tb" data-act="delete" title="Del"><span class="ms">delete</span>Delete</button>
+        <div class="sp"></div>
+        <button class="tb" data-act="place" title="Enter / double-click: in hand on the active page"><span class="ms">near_me</span>Place</button>
+        <div class="vsep"></div>
+        <button class="tb" data-open="sources"><span class="ms">folder_open</span>Sources…</button>
+        <button class="tb" data-act="reload" title="Reload"><span class="ms">sync</span></button>
+      </div>
+
+      <div class="lmmain">
+        <div class="treepane" id="tree"></div>
+        <div class="listpane">
+          <div class="crumbs" id="crumbs"></div>
+          <div class="tablewrap"><table id="list"></table><div class="empty" id="empty" hidden>No match. Clear the search or pick “All libraries”.</div></div>
+          <div class="statusline"><span id="count"></span><span class="warnlink" data-open="problems"><span class="ms">warning</span>3 problems</span><span class="sp"></span><span>Greyed rows are hidden by a library above them</span></div>
+        </div>
+        <div class="detail" id="detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar"><span>Ready</span><span class="sp"></span><span>Libraries: 4 · 1 284 parts · 118 symbols</span></div>
+
+  <div class="problems" id="problems">
+    <div class="ph"><span class="ms" style="color:var(--warn)">warning</span>Library problems<span class="sp"></span><button class="tb" data-close="problems"><span class="ms">close</span></button></div>
+    <div style="overflow:auto"><table>
+      <tr><th>Library</th><th>Code</th><th>Message</th><th>File</th></tr>
+      <tr class="r"><td>ACME vehicle</td><td class="mono">LIB_BAD_SYMBOL</td><td>Part acme/relay-xyz maps role “contact 2” to acme/relay-co2, which no library has.</td><td class="mono link">parts/acme/relay-xyz.json</td></tr>
+      <tr class="r"><td>ACME vehicle</td><td class="mono">LIB_PARSE</td><td>Unexpected end of JSON at line 41.</td><td class="mono link">parts/acme/ecu-bcm2.json</td></tr>
+      <tr class="r"><td>Old projects</td><td class="mono">LIB_MISSING</td><td>Folder not found.</td><td class="mono">D:\old\dcad-lib</td></tr>
+    </table></div>
+  </div>
+
+  <div class="menu" id="newMenu">
+    <button data-later="S4"><span class="ms">add_box</span>Part…<span class="k">Ctrl+N</span></button>
+    <button data-later="S5"><span class="ms">edit</span>Symbol…<span class="k">Ctrl+Shift+N</span></button>
+    <button data-later="S4"><span class="ms">grid_4x4</span>Connector (wizard)…</button>
+    <hr><button data-open="newlib"><span class="ms">create_new_folder</span>Library…</button>
+  </div>
+  <div class="menu" id="ctxMenu">
+    <button data-act="place"><span class="ms">near_me</span>Place<span class="k">Enter</span></button>
+    <button data-later="DL-02"><span class="ms">add_circle</span>New device with this part…</button>
+    <hr>
+    <button data-act="edit"><span class="ms">edit_note</span>Edit<span class="k">F2</span></button>
+    <button data-act="duplicate"><span class="ms">content_copy</span>Duplicate…<span class="k">Ctrl+Shift+D</span></button>
+    <button data-open="copy"><span class="ms">drive_file_move</span>Copy to library…</button>
+    <button data-act="fav"><span class="ms">star</span>Add to favourites<span class="k">Ctrl+D</span></button>
+    <hr>
+    <button data-act="file"><span class="ms">folder</span>Show file</button>
+    <button data-act="used"><span class="ms">account_tree</span>Where used</button>
+    <hr>
+    <button data-act="delete"><span class="ms">delete</span>Delete<span class="k">Del</span></button>
+  </div>
+
+  <!-- Settings ▸ Libraries -->
+  <div class="scrim" id="sources">
+    <div class="dlg settings">
+      <div class="dt2">Settings<span class="sp"></span><button class="tb" data-close="sources"><span class="ms">close</span></button></div>
+      <div class="db">
+        <div class="pages"><div>General</div><div>Drawing</div><div class="on">Libraries</div><div>Wires</div><div>Shortcuts</div></div>
+        <div class="page">
+          <div style="display:flex;align-items:center"><b style="font-size:13px">Libraries</b><span class="sp"></span><button class="tb">Reset this page</button></div>
+          <table class="srcs" style="margin-top:8px">
+            <thead><tr><th style="width:40px">On</th><th>Name</th><th>Folder</th><th style="text-align:right">Parts</th><th style="text-align:right">Symbols</th><th style="width:44px">Lock</th></tr></thead>
+            <tbody id="srcRows"></tbody>
+          </table>
+          <div class="srcbtns">
+            <button class="btn">Add folder…</button>
+            <button class="btn" data-open="newlib">New library…</button>
+            <button class="btn">Remove</button>
+            <button class="btn" data-mv="-1">▲</button><button class="btn" data-mv="1">▼</button>
+            <button class="btn">Open folder</button>
+            <button class="btn" data-act="reload">Reload</button>
+          </div>
+          <div class="hint">First in the list wins when two libraries hold the same part. The project's own copies always win; the bundled library is always last.
+            Changes apply at once. Select a row, then ▲ ▼.</div>
+        </div>
+      </div>
+      <div class="df"><span class="note">Also opened by Library ▸ Sources and the manager's Sources… button.</span><button class="btn pri" data-close="sources">Close</button></div>
+    </div>
+  </div>
+
+  <!-- New library -->
+  <div class="scrim" id="newlib">
+    <div class="dlg copy" style="height:250px">
+      <div class="dt2">New library<span class="sp"></span><button class="tb" data-close="newlib"><span class="ms">close</span></button></div>
+      <div class="db">
+        <div class="field"><label>Name</label><input value="Workshop parts"></div>
+        <div class="field"><label>Id</label><input value="user.workshop-parts" style="font-family:var(--mono)"></div>
+        <div class="field"><label>Folder</label><input value="C:\Users\me\Documents\dcad\workshop-parts"></div>
+      </div>
+      <div class="df"><span class="note">Added first in the list.</span><button class="btn" data-close="newlib">Cancel</button><button class="btn pri" data-close="newlib">Create</button></div>
+    </div>
+  </div>
+
+  <!-- Copy / duplicate -->
+  <div class="scrim" id="copy">
+    <div class="dlg copy" style="height:290px">
+      <div class="dt2"><span id="copyTitle">Copy to library</span><span class="sp"></span><button class="tb" data-close="copy"><span class="ms">close</span></button></div>
+      <div class="db">
+        <div class="field"><label>Part</label><input readonly id="copyWhat"></div>
+        <div class="field"><label>To</label><select id="copyTo"><option>My library</option><option>This project</option></select></div>
+        <div class="field" id="copyIdRow"><label>New id</label><input id="copyId" style="font-family:var(--mono)"></div>
+        <div class="err" id="copyErr" hidden></div>
+        <label style="display:flex;gap:6px;align-items:center;margin-left:118px"><input type="checkbox" checked> Also copy the symbols it uses</label>
+      </div>
+      <div class="df"><span class="note">Read-only libraries are not offered.</span><button class="btn" data-close="copy">Cancel</button><button class="btn pri" id="copyOk">Copy</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<section class="notes">
+  <h2>Library Manager v2: proposal CR-11 (S3 b, c, d)</h2>
+  <p>Built from <code>items/library.md</code> LB-03…LB-09 and changed in five places, closer to EPLAN's parts management. Try it: click the tree and the rows, type
+    <code>cat:relay</code> or <code>pins:&gt;=5</code>, edit a field of a part from <i>My library</i> or <i>This project</i> (the save bar appears), select one from
+    <i>dcad base</i> (read-only), right-click a row, and open <i>Sources…</i>.</p>
+  <table>
+    <tr><th>#</th><th>Change from the current spec</th><th>Why</th></tr>
+    <tr><td>1</td><td>The left pane is <b>one tree</b>: All libraries · This project · each library, each with its categories and counts. It replaces two flat lists (Sources, Categories).</td>
+      <td>Like EPLAN's part tree: one click says “ACME ▸ Relays”. With thousands of parts the user browses as well as searches.</td></tr>
+    <tr><td>2</td><td>The details pane has <b>tabs</b>: General · Pins · Functions · Attributes · Used in. For a writable part (a user library or the project), General and Attributes <b>edit in place</b>: a save bar, then one <code>SavePart</code> (or <code>UpdateLocalPart</code>, one undo step, for the project). Pins, functions and symbols open the part editor (S4).</td>
+      <td>EPLAN edits a part in the manager itself. Most edits are a description, a maker or an attribute. Opening an editor for those is one step too many.</td></tr>
+    <tr><td>3</td><td>A <b>read-only</b> part (the bundled library, a locked or read-only folder) shows a banner: <i>Duplicate to edit…</i> (LB-09).</td>
+      <td>Says why the fields are grey and what to do. The bundled library is never changed in place.</td></tr>
+    <tr><td>4</td><td>While the Library tab is active, the left <b>navigators collapse to a rail</b> and the right Properties column is hidden. They come back with a page tab.</td>
+      <td>The manager needs the width (tree + list + details). EPLAN opens a separate window; a tab keeps one window and the ribbon.</td></tr>
+    <tr><td>5</td><td>The spec's leftovers from CR-10 go: LB-04 no longer names a Parts tab button; LB-10 stays withdrawn (DL-10 is the picker).</td><td>Cleanup.</td></tr>
+  </table>
+  <h3>What stays as specified</h3>
+  <p>Sources and priority (LB-01: project › user libraries in list order › bundled › built-in), the service (LB-02), Settings ▸ Libraries (LB-03),
+    the columns, <code>key:value</code> search with a 50 ms budget for 10 000 parts, favourites, shadowed rows greyed (LB-05), the actions and keys (LB-07), problems (LB-08),
+    the copy and duplicate dialog (LB-09). The manager works with no project open; the project node and the project-only actions then disappear.</p>
+  <h3>Compared with EPLAN</h3>
+  <table>
+    <tr><th></th><th>EPLAN parts management</th><th>dcad (this proposal)</th></tr>
+    <tr><td>Storage</td><td>one database (Access / SQL Server)</td><td>library folders, one JSON file per part and symbol: diff, review and share with git or a network folder; <code>.dcadlib</code> packages (S6)</td></tr>
+    <tr><td>Tree</td><td>product groups (Electrical ▸ Component ▸ Relay…)</td><td>library ▸ category; a category is an open value, so a library can add its own</td></tr>
+    <tr><td>Functions of a part</td><td>function templates</td><td><code>SymbolMaps</code> roles (coil, contact 1…): the Functions tab, the pieces in the Devices tree</td></tr>
+    <tr><td>Project copy</td><td>project parts, master data synchronisation</td><td><i>This project</i> node; <i>Update from library</i> by revision (S6)</td></tr>
+    <tr><td>Macros</td><td>window / symbol macros</td><td>not planned for v1 (S2b kits place several devices; macros would need their own CR)</td></tr>
+  </table>
+</section>
+
+<script>
+const LIBS = [
+  { id:'project', name:'This project', badge:'P', path:'(headlamp.dcad)', ro:false, kind:'project' },
+  { id:'acme', name:'ACME vehicle', badge:'A', path:'\\\\srv\\eng\\dcad-lib', ro:true, kind:'user' },
+  { id:'my', name:'My library', badge:'M', path:'C:\\Users\\me\\Documents\\dcad\\Library', ro:false, kind:'user' },
+  { id:'old', name:'Old projects', badge:'O', path:'D:\\old\\dcad-lib', ro:false, kind:'user', missing:true },
+  { id:'base', name:'dcad base', badge:'', path:'(bundled)', ro:true, kind:'bundled' },
+];
+const CAT = { relay:'Relay', fuse:'Fuse', lamp:'Lamp', switch:'Switch', motor:'Motor', ecu:'ECU / controller', sensor:'Sensor', battery:'Battery', connector:'Connector housing' };
+let n = 0;
+const P = (src, id, mpn, maker, desc, cat, pins, st, rev, x = {}) => ({ key: ++n, src, id, mpn, maker, desc, cat, pins, st, rev,
+  fav: false, roles: x.roles || ['symbol'], attrs: x.attrs || [], used: x.used || [], shadow: !!x.shadow, value: x.value || '' });
+const PARTS = [
+  P('project','generic/micro-relay-5pin','micro-relay-5pin','Generic','Micro relay 5-pin (ISO 280)','relay',5,'ok',2,{ roles:['coil','contact'], used:['K1 (page 1)','K2 (page 1)'], attrs:[['Coil voltage','12','V'],['Contact rating','20','A']] }),
+  P('project','generic/lamp-h7-12v-55w','lamp-h7-12v-55w','Generic','Halogen lamp H7 12 V 55 W','lamp',2,'ok',1,{ used:['E1 (page 1)','E2 (page 1)'], attrs:[['Power','55','W']] }),
+  P('project','generic/fuse-ato-10a','fuse-ato-10a','Generic','Blade fuse ATO 10 A','fuse',2,'ok',1,{ used:['F1 (page 1)','F2 (page 1)'], value:'10 A', attrs:[['Rated current','10','A']] }),
+  P('project','headlamp/switch-lights','switch-lights','—','Light switch made for this project','switch',4,'part',1,{ used:['S1 (page 1)'] }),
+  P('acme','acme/relay-xyz','RX-12-5','ACME','Mini relay 12 V, change-over','relay',5,'part',3,{ roles:['coil','contact'], attrs:[['Coil voltage','12','V']] }),
+  P('acme','acme/bcm-48','BCM-48','ACME','Body control module, 48 pins','ecu',48,'ok',7,{ roles:['controller','in','out'] }),
+  P('acme','generic/fuse-ato-10a','fuse-ato-10a','ACME','Blade fuse ATO 10 A (ACME stock no. 4471)','fuse',2,'ok',2,{ value:'10 A', shadow:true }),
+  P('acme','acme/sensor-map','MAP-3B','ACME','Manifold pressure sensor 3 bar','sensor',3,'ok',2),
+  P('my','user/horn-twin','horn-twin','Bosch','Twin horn set 12 V','motor',2,'draft',1),
+  P('my','user/relay-40a','relay-40a','Hella','Power relay 40 A, normally open','relay',4,'ok',4,{ roles:['coil','contact'], attrs:[['Contact rating','40','A']] }),
+  P('my','user/led-strip','led-strip-12v','—','LED strip 12 V, cut to length','lamp',2,'part',1),
+  P('base','generic/micro-relay-5pin','micro-relay-5pin','Generic','Micro relay 5-pin (ISO 280)','relay',5,'ok',2,{ roles:['coil','contact'], shadow:true }),
+  P('base','generic/relay-2co','relay-2co','Generic','Relay, two change-over contacts','relay',8,'ok',1,{ roles:['coil','contact 1','contact 2'] }),
+  P('base','generic/relay-4co','relay-4co','Generic','Relay, four change-over contacts','relay',14,'ok',1,{ roles:['coil','contact 1','contact 2','contact 3','contact 4'] }),
+  P('base','generic/safety-relay-2ch','safety-relay-2ch','Generic','Safety relay, two channels','relay',12,'ok',1,{ roles:['logic','contact 1','contact 2'] }),
+  P('base','generic/fuse-ato-15a','fuse-ato-15a','Generic','Blade fuse ATO 15 A','fuse',2,'ok',1,{ value:'15 A' }),
+  P('base','generic/fuse-blade','fuse-blade','Generic','Blade fuse, rating set on the device','fuse',2,'tpl',1),
+  P('base','generic/fusible-link','fusible-link','Generic','Fusible link','fuse',2,'ok',1),
+  P('base','generic/lamp','lamp','Generic','Lamp, power set on the device','lamp',2,'tpl',1),
+  P('base','generic/led','led','Generic','LED','lamp',2,'ok',1),
+  P('base','generic/starter-motor','starter-motor','Generic','Starter motor','motor',3,'ok',1),
+  P('base','generic/alternator','alternator','Generic','Alternator','motor',4,'ok',1),
+  P('base','generic/switch-ignition','switch-ignition','Generic','Ignition switch','switch',6,'ok',1),
+  P('base','generic/switch-headlamp','switch-headlamp','Generic','Headlamp switch','switch',5,'ok',1),
+  P('base','generic/bcm-48','bcm-48','Generic','Body control module, 48 pins','ecu',48,'ok',1,{ roles:['controller','in','out'] }),
+  P('base','generic/sensor-temperature','sensor-temperature','Generic','Temperature sensor','sensor',2,'ok',1),
+  P('base','generic/battery-12v-60ah','battery-12v-60ah','Generic','Battery 12 V 60 Ah','battery',2,'ok',1),
+  P('base','generic/housing-12way-f','housing-12way-f','Generic','Housing 12-way, female','connector',12,'ok',1),
+];
+const SYMBOLS = [
+  ['dcad.iec/relay-coil','Relay coil','relay',2],['dcad.iec/contact-no','Contact, normally open','relay',2],['dcad.iec/contact-co','Contact, change-over','relay',3],
+  ['dcad.iec/fuse','Fuse','fuse',2],['dcad.iec/lamp','Lamp','lamp',2],['dcad.iec/motor','Motor','motor',2],['dcad.iec/starter-motor','Starter motor','motor',3],
+  ['dcad.iec/switch-no','Switch, normally open','switch',2],['dcad.iec/battery','Battery','battery',2],['acme/relay-co','ACME change-over contact','relay',3],
+].map(([id, name, cat, pins], i) => ({ key: 1000 + i, id, name, cat, pins, src: id.startsWith('acme') ? 'acme' : 'base', rev: 1, maker: '', desc: '', value: '' }));
+
+const state = { kind:'parts', node:{ lib:null, cat:null }, open:{ all:true, project:true, acme:false, my:false, base:false }, q:'', fav:false,
+  sel: PARTS[0].key, tab:'general', sort:'mpn', dirty:{}, srcSel:null };
+const $ = s => document.querySelector(s);
+const lib = id => LIBS.find(l => l.id === id);
+const rows = () => state.kind === 'parts' ? PARTS : SYMBOLS;
+const selected = () => rows().find(x => x.key === state.sel);
+const label = r => r.mpn ?? r.name;
+
+function matches(r, q) {
+  return q.split(/\s+/).filter(Boolean).every(t => {
+    const m = /^(\w+):(>=|<=|>|<)?(.+)$/.exec(t);
+    if (m) {
+      const [, k, op, v] = m; const lv = v.toLowerCase();
+      if (k === 'cat') return (CAT[r.cat] || r.cat).toLowerCase().includes(lv);
+      if (k === 'maker') return (r.maker || '').toLowerCase().includes(lv);
+      if (k === 'source') return lib(r.src).name.toLowerCase().includes(lv);
+      if (k === 'value') return (r.value || '').toLowerCase().includes(lv);
+      if (k === 'pins') { const x = +v; return op === '>=' ? r.pins >= x : op === '<=' ? r.pins <= x : op === '>' ? r.pins > x : op === '<' ? r.pins < x : r.pins === x; }
+      return false;
+    }
+    return [r.id, r.mpn, r.maker, r.desc, r.name, CAT[r.cat], r.value].join(' ').toLowerCase().includes(t.toLowerCase());
+  });
+}
+function visible() {
+  const { lib: l, cat } = state.node;
+  const k = state.sort === 'mpn' && state.kind === 'symbols' ? 'name' : state.sort;
+  return rows().filter(r => (l ? r.src === l : !r.shadow) && (!cat || r.cat === cat) && (!state.fav || r.fav) && matches(r, state.q))
+    .sort((a, b) => typeof a[k] === 'number' ? a[k] - b[k] : String(a[k] ?? '').localeCompare(String(b[k] ?? '')));
+}
+function hiddenBy(r) {
+  const order = LIBS.map(l => l.id);
+  const winner = PARTS.filter(p => p.id === r.id && !p.shadow).sort((a, b) => order.indexOf(a.src) - order.indexOf(b.src))[0];
+  return lib(winner ? winner.src : 'project').name;
+}
+
+function renderTree() {
+  const all = rows(); let h = '';
+  const node = (l, cat, inner, count, depth, extra = '') => {
+    const sel = state.node.lib === l && state.node.cat === cat ? ' sel' : '';
+    return `<div class="trow${sel}${extra}" data-lib="${l ?? ''}" data-cat="${cat ?? ''}" style="padding-left:${6 + depth * 16}px">${inner}<span class="cnt">${count}</span></div>`;
+  };
+  const cats = list => [...new Set(list.map(r => r.cat))].sort((a, b) => (CAT[a] || a).localeCompare(CAT[b] || b));
+  const tw = (key, has) => has ? `<span class="tw${state.open[key] ? ' open' : ''}" data-tw="${key}"><span class="ms">chevron_right</span></span>` : '<span class="tw"></span>';
+  const winners = all.filter(r => !r.shadow);
+  h += `<div class="tgrp">${state.kind === 'parts' ? 'Parts' : 'Symbols'}</div>`;
+  h += node(null, null, `${tw('all', true)}<span class="ms ic">select_all</span><span class="name"><b>All libraries</b></span>`, winners.length, 0);
+  if (state.open.all) for (const c of cats(winners)) h += node(null, c, `<span class="tw"></span><span class="name">${CAT[c]}</span>`, winners.filter(r => r.cat === c).length, 1);
+  for (const l of LIBS) {
+    if (state.kind === 'symbols' && l.id === 'project') continue;
+    const mine = all.filter(r => r.src === l.id);
+    const icon = l.kind === 'project' ? 'folder_special' : l.kind === 'bundled' ? 'inventory_2' : 'folder';
+    const inner = `${tw(l.id, mine.length > 0)}<span class="ms ic">${icon}</span>${l.badge ? `<span class="badge">${l.badge}</span>` : ''}<span class="name">${l.name}</span>${l.ro ? '<span class="ms lock" title="Read-only">lock</span>' : ''}`;
+    h += node(l.id, null, inner, l.missing ? '—' : mine.length, 0, l.missing ? ' missing" title="Folder not found' : '');
+    if (state.open[l.id]) for (const c of cats(mine)) h += node(l.id, c, `<span class="tw"></span><span class="name">${CAT[c]}</span>`, mine.filter(r => r.cat === c).length, 1);
+  }
+  $('#tree').innerHTML = h;
+}
+
+function renderCrumbs() {
+  const { lib: l, cat } = state.node;
+  let h = `<b>${l ? lib(l).name : 'All libraries'}</b>`;
+  if (cat) h += ` <span class="ms" style="font-size:14px">chevron_right</span> <b>${CAT[cat]}</b>`;
+  if (state.q) h += ` <span class="chip">“${state.q}” <span class="ms" style="font-size:13px;cursor:pointer" data-clearq>close</span></span>`;
+  if (state.fav) h += ` <span class="chip">★ favourites</span>`;
+  $('#crumbs').innerHTML = h;
+}
+
+const STATUS = { ok:'Complete', part:'Partial: some data missing', draft:'Draft', tpl:'Template (value set on the device)' };
+const dot = s => `<span class="st ${s}" title="${STATUS[s]}"></span>`;
+const libCell = r => `${lib(r.src).badge ? `<span class="badge">${lib(r.src).badge}</span> ` : ''}${lib(r.src).name}${lib(r.src).ro ? ' <span class="ms lock">lock</span>' : ''}`;
+function renderList() {
+  const v = visible();
+  const th = (k, l) => `<th data-sort="${k}">${l}${state.sort === k ? ' <span class="ms">arrow_drop_down</span>' : ''}</th>`;
+  if (state.kind === 'parts') {
+    $('#list').innerHTML = `<tr><th style="width:22px"></th><th style="width:22px"></th>${th('mpn', 'MPN')}${th('maker', 'Maker')}${th('desc', 'Description')}${th('cat', 'Category')}${th('pins', 'Pins')}${th('value', 'Value')}${th('src', 'Library')}${th('rev', 'Rev.')}</tr>` +
+      v.map(r => `<tr class="r${r.key === state.sel ? ' sel' : ''}${r.shadow ? ' shadow' : ''}" data-key="${r.key}" ${r.shadow ? `title="Hidden by “${hiddenBy(r)}”"` : ''}>
+        <td>${dot(r.st)}</td><td><span class="ms star${r.fav ? ' on' : ''}" data-star="${r.key}">star</span></td>
+        <td class="mono"><b>${r.mpn}</b></td><td>${r.maker}</td><td>${r.desc}</td><td>${CAT[r.cat]}</td><td class="num">${r.pins}</td><td>${r.value}</td><td>${libCell(r)}</td><td class="num">${r.rev}</td></tr>`).join('');
+  } else {
+    $('#list').innerHTML = `<tr><th style="width:44px"></th>${th('mpn', 'Name')}${th('id', 'Id')}${th('cat', 'Category')}${th('pins', 'Pins')}${th('src', 'Library')}${th('rev', 'Rev.')}</tr>` +
+      v.map(r => `<tr class="r${r.key === state.sel ? ' sel' : ''}" data-key="${r.key}"><td>${svg(r.cat, 34, 22)}</td><td><b>${r.name}</b></td><td class="mono">${r.id}</td>
+        <td>${CAT[r.cat]}</td><td class="num">${r.pins}</td><td>${libCell(r)}</td><td class="num">${r.rev}</td></tr>`).join('');
+  }
+  $('#empty').hidden = v.length > 0;
+  $('#count').textContent = `${v.length} ${state.kind}`;
+}
+
+function svg(kind, w = 80, h = 56) {
+  const s = 'stroke="#1d2733" stroke-width="1.6" fill="none"';
+  const contact = `<line x1="40" y1="2" x2="40" y2="18" ${s}/><line x1="40" y1="38" x2="40" y2="54" ${s}/><line x1="40" y1="38" x2="52" y2="18" ${s}/>`;
+  const g = {
+    coil: `<rect x="28" y="16" width="24" height="24" ${s}/><line x1="40" y1="2" x2="40" y2="16" ${s}/><line x1="40" y1="40" x2="40" y2="54" ${s}/><line x1="28" y1="40" x2="52" y2="16" ${s}/>`,
+    contact, relay: contact,
+    fuse: `<rect x="32" y="12" width="16" height="32" ${s}/><line x1="40" y1="2" x2="40" y2="54" ${s}/>`,
+    lamp: `<circle cx="40" cy="28" r="14" ${s}/><line x1="30" y1="18" x2="50" y2="38" ${s}/><line x1="50" y1="18" x2="30" y2="38" ${s}/>`,
+    motor: `<circle cx="40" cy="28" r="15" ${s}/><text x="40" y="33" font-size="14" text-anchor="middle" font-family="Inter" fill="#1d2733">M</text>`,
+    switch: `${contact}<line x1="46" y1="28" x2="62" y2="28" stroke="#1d2733" stroke-dasharray="2 2"/>`,
+    ecu: `<rect x="16" y="8" width="48" height="40" ${s}/><text x="40" y="32" font-size="10" text-anchor="middle" font-family="Inter" fill="#1d2733">ECU</text>`,
+    sensor: `<rect x="26" y="14" width="28" height="28" ${s}/><line x1="26" y1="42" x2="54" y2="14" ${s}/>`,
+    battery: `<line x1="28" y1="22" x2="52" y2="22" ${s}/><line x1="33" y1="32" x2="47" y2="32" stroke="#1d2733" stroke-width="3.5"/><line x1="40" y1="2" x2="40" y2="22" ${s}/><line x1="40" y1="32" x2="40" y2="54" ${s}/>`,
+    connector: `<rect x="22" y="10" width="36" height="36" rx="3" ${s}/><circle cx="32" cy="20" r="2.5" fill="#1d2733"/><circle cx="48" cy="20" r="2.5" fill="#1d2733"/><circle cx="32" cy="36" r="2.5" fill="#1d2733"/><circle cx="48" cy="36" r="2.5" fill="#1d2733"/>`,
+  };
+  return `<svg width="${w}" height="${h}" viewBox="0 0 80 56">${g[kind] || g.ecu}</svg>`;
+}
+const shape = (role, cat) => role === 'coil' ? 'coil' : role.startsWith('contact') ? 'contact' : role === 'symbol' ? cat : 'ecu';
+
+function renderDetail() {
+  const d = $('#detail'); const r = selected();
+  if (!r) { d.innerHTML = '<div class="empty">Select a part to see it.</div>'; return; }
+  const L = lib(r.src); const ro = L.ro;
+  if (state.kind === 'symbols') {
+    d.innerHTML = `<div class="dhead"><div class="pv">${svg(r.cat)}</div><div><h3>${r.name}</h3><div class="sub">${r.id}</div>
+      <div class="src">${L.name}${ro ? ' <span class="ms lock">lock</span>' : ''} · rev. ${r.rev}</div></div></div>
+      <div class="dtabs"><button class="on">General</button></div>
+      <div class="dbody"><div class="field"><label>Name (en)</label><input readonly value="${r.name}"></div><div class="field"><label>Category</label><input readonly value="${CAT[r.cat]}"></div>
+      <div class="field"><label>Pins</label><input readonly value="${r.pins}"></div><div class="sect">Used by</div><div class="link">${PARTS.filter(p => p.cat === r.cat && !p.shadow).slice(0, 3).map(p => p.mpn).join(', ')}</div>
+      <p class="hint">Symbols are edited in the symbol editor (S5).</p></div><div class="actions"><button class="btn pri" data-act="place">Place</button><button class="btn" data-act="duplicate">Duplicate…</button></div>`;
+    return;
+  }
+  const val = (k, v) => state.dirty[k] ?? v;
+  const cls = k => state.dirty[k] !== undefined ? 'dirty' : '';
+  const input = (k, l, v, o = {}) => `<div class="field"><label>${l}</label><input data-f="${k}" value="${val(k, v)}" ${ro || o.ro ? 'readonly' : ''} class="${cls(k)}" ${o.mono ? 'style="font-family:var(--mono)"' : ''}></div>`;
+  const tabs = [['general', 'General'], ['pins', 'Pins'], ['functions', `Functions <span style="color:var(--ink3)">${r.roles.length}</span>`], ['attrs', 'Attributes'], ['used', `Used in <span style="color:var(--ink3)">${r.used.length}</span>`]];
+  let body = '';
+  if (ro) body += `<div class="banner"><span class="ms">lock</span><div>${L.kind === 'bundled' ? 'The bundled library is read-only.' : `“${L.name}” is read-only.`}
+    <button data-open="copy" data-dup="1">Duplicate to edit…</button></div></div>`;
+  if (r.shadow) body += `<div class="banner"><span class="ms">visibility_off</span><div>Hidden by “${hiddenBy(r)}”, which has the same id and comes first.</div></div>`;
+  if (state.tab === 'general') {
+    body += input('mpn', 'MPN', r.mpn, { mono: true }) + input('maker', 'Maker', r.maker) +
+      `<div class="field"><label>Description</label><textarea data-f="desc" ${ro ? 'readonly' : ''} class="${cls('desc')}">${val('desc', r.desc)}</textarea></div>
+       <div class="field"><label>Category</label><select data-f="cat" ${ro ? 'disabled' : ''} class="${cls('cat')}">${Object.entries(CAT).map(([c, nm]) => `<option value="${c}" ${c === val('cat', r.cat) ? 'selected' : ''}>${nm}</option>`).join('')}</select></div>` +
+      input('value', 'Value', r.value) + input('id', 'Id', r.id, { ro: true, mono: true }) +
+      `<div class="field"><label>Status</label><div>${dot(r.st)} ${{ ok: 'Complete', part: 'Partial: <span class="link">2 things missing</span>', draft: 'Draft', tpl: 'Template' }[r.st]}</div></div>
+       <div class="field"><label>Revision</label><div>${r.rev}${r.src === 'project' ? ' · copied from dcad base' : ''}</div></div>
+       <div class="field"><label>Also in</label><div>${PARTS.filter(p => p.id === r.id && p.key !== r.key).map(p => lib(p.src).name).join(', ') || '—'}</div></div>`;
+  } else if (state.tab === 'pins') {
+    const relay = r.cat === 'relay' && r.pins === 5;
+    const ids = relay ? ['85', '86', '30', '87', '87a'] : null, names = ['coil +', 'coil −', 'common', 'normally open', 'normally closed'];
+    body += `<table class="mini"><tr><th>Pin</th><th>Name</th><th>Max A</th></tr>${Array.from({ length: Math.min(r.pins, 12) }, (_, i) =>
+      `<tr><td class="mono">P.${ids ? ids[i] : i + 1}</td><td>${ids ? names[i] : ''}</td><td class="mono">${r.cat === 'fuse' ? '10' : ''}</td></tr>`).join('')}</table>
+      ${r.pins > 12 ? `<div class="hint">… ${r.pins - 12} more</div>` : ''}<div class="hint">Pins and links are edited in the part editor (S4).</div>`;
+  } else if (state.tab === 'functions') {
+    body += `<div class="hint" style="margin:0 0 8px">What placing this part draws, piece by piece. Each piece is a row under the device in the Devices tree.</div>` +
+      r.roles.map(role => `<div class="fn"><div class="pv">${svg(shape(role, r.cat), 60, 44)}</div><div><b>${role}</b><div class="s">${role === 'symbol' ? 'dcad.iec/' + r.cat
+        : role === 'coil' ? 'dcad.iec/relay-coil · pins 85, 86' : role.startsWith('contact') ? 'dcad.iec/contact-co · pins 30, 87, 87a' : 'generated box'}</div></div></div>`).join('') +
+      `<div class="hint">Which symbol a function draws is changed in the part editor (S4).</div>`;
+  } else if (state.tab === 'attrs') {
+    body += `<table class="mini"><tr><th>Attribute</th><th>Value</th><th>Unit</th></tr>${(r.attrs.length ? r.attrs : [['—', '', '']]).map(([a, v, u], i) =>
+      `<tr><td>${a}</td><td><input data-f="attr${i}" value="${val('attr' + i, v)}" ${ro || a === '—' ? 'readonly' : ''} class="${cls('attr' + i)}" style="width:80px;height:22px;border:1px solid var(--line);border-radius:3px;padding:0 4px;background:var(--surface)"></td><td>${u}</td></tr>`).join('')}</table>
+      ${ro ? '' : '<button class="tb" style="margin-top:6px"><span class="ms">add</span>Add attribute</button>'}`;
+  } else {
+    body += r.used.length ? r.used.map(u => `<div style="padding:3px 0"><span class="link" data-act="reveal">${u}</span></div>`).join('') + '<div class="hint">A click selects the device and shows it on its page.</div>'
+      : `<div class="hint">${r.src === 'project' ? 'Nothing in the project uses it (Purge unused removes it, S6).' : 'Not used in this project.'}</div>`;
+  }
+  const changes = Object.keys(state.dirty).length;
+  d.innerHTML = `<div class="dhead"><div class="pv">${svg(shape(r.roles[0], r.cat))}</div><div><h3>${r.mpn}</h3><div class="sub">${r.maker} · ${CAT[r.cat]}</div>
+      <div class="src">${L.badge ? `<span class="badge">${L.badge}</span>` : ''}${L.name}${ro ? ' <span class="ms lock">lock</span>' : ''} · rev. ${r.rev}</div></div></div>
+    <div class="dtabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="dbody">${body}</div>
+    ${changes ? `<div class="savebar"><span class="ms" style="font-size:17px">edit</span><span style="flex:1">${changes} change(s)${r.src === 'project' ? ' to the project copy (one undo step)' : ` · saves to “${L.name}”`}</span><button class="btn" id="discard">Discard</button><button class="btn pri" id="save">Save</button></div>`
+      : `<div class="actions"><button class="btn pri" data-act="place">Place</button>${ro ? '' : '<button class="btn" data-act="edit">Part editor…</button>'}<button class="btn" data-act="duplicate">Duplicate…</button></div>`}`;
+}
+
+function renderSources() {
+  $('#srcRows').innerHTML = LIBS.filter(l => l.kind !== 'project').map(l => `<tr class="${l.id === state.srcSel ? 'sel' : ''}" data-src="${l.id}">
+    <td>${l.kind === 'bundled' ? '<span class="ms" style="font-size:17px;color:var(--ink3)" title="Always on">check_box</span>' : `<input type="checkbox" ${l.missing ? '' : 'checked'}>`}</td>
+    <td>${l.badge ? `<span class="badge">${l.badge}</span> ` : ''}${l.name}${l.missing ? ' <span style="color:var(--err);font-size:11px">Folder not found</span>' : ''}</td>
+    <td class="mono" style="font-size:11px">${l.path}</td><td class="num">${l.missing ? '—' : PARTS.filter(p => p.src === l.id).length}</td><td class="num">${l.missing ? '—' : SYMBOLS.filter(s => s.src === l.id).length}</td>
+    <td>${l.kind === 'bundled' ? '<span class="ms lock" title="Bundled: always read-only">lock</span>'
+      : `<button class="ms" data-lock="${l.id}" title="${l.ro ? 'Read-only: click to allow writing' : 'Click to make read-only'}" style="font-size:16px;color:${l.ro ? 'var(--ink)' : 'var(--line)'}">lock</button>`}</td></tr>`).join('');
+}
+
+function render() { renderTree(); renderCrumbs(); renderList(); renderDetail(); renderSources(); }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('show'), 2400); }
+function closeAll() { document.querySelectorAll('.scrim.open,.menu.open').forEach(e => e.classList.remove('open')); }
+function select(key) {
+  if (Object.keys(state.dirty).length && !confirm('Discard the unsaved changes?')) return false;
+  state.sel = key; state.dirty = {}; renderList(); renderDetail(); return true;
+}
+function open(id, dup) {
+  if (id === 'problems') { $('#problems').classList.add('open'); return; }
+  if (id === 'copy') {
+    const r = selected(); if (!r) return;
+    $('#copyTitle').textContent = dup ? 'Duplicate part' : 'Copy to library';
+    $('#copyWhat').value = `${r.id} (${lib(r.src).name})`;
+    $('#copyIdRow').style.display = dup ? '' : 'none';
+    $('#copyId').value = `${r.id.replace(/^(generic|acme)\//, 'user/')}-copy`;
+    $('#copyErr').hidden = true;
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!t.closest('.menu') && !t.closest('#newBtn')) document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open'));
+  const tw = t.closest('[data-tw]'); if (tw) { state.open[tw.dataset.tw] = !state.open[tw.dataset.tw]; renderTree(); return; }
+  const tr = t.closest('.trow'); if (tr) { state.node = { lib: tr.dataset.lib || null, cat: tr.dataset.cat || null }; renderTree(); renderCrumbs(); renderList(); return; }
+  const star = t.closest('[data-star]'); if (star) { const r = PARTS.find(p => p.key === +star.dataset.star); r.fav = !r.fav; renderList(); return; }
+  const th = t.closest('th[data-sort]'); if (th) { state.sort = th.dataset.sort; renderList(); return; }
+  const row = t.closest('#list tr.r[data-key]'); if (row) { select(+row.dataset.key); return; }
+  const tab = t.closest('[data-tab]'); if (tab) { state.tab = tab.dataset.tab; renderDetail(); return; }
+  if (t.closest('[data-clearq]')) { state.q = ''; $('#q').value = ''; renderCrumbs(); renderList(); return; }
+  const kind = t.closest('[data-kind]'); if (kind) {
+    if (Object.keys(state.dirty).length && !confirm('Discard the unsaved changes?')) return;
+    state.kind = kind.dataset.kind; document.querySelectorAll('[data-kind]').forEach(b => b.classList.toggle('on', b === kind));
+    state.node = { lib: null, cat: null }; state.sel = rows()[0].key; state.dirty = {}; render(); return; }
+  if (t.closest('#newBtn')) { const m = $('#newMenu'), b = t.closest('#newBtn').getBoundingClientRect(); m.style.left = b.left + 'px'; m.style.top = b.bottom + 2 + 'px'; m.classList.toggle('open'); return; }
+  if (t.closest('#favBtn')) { state.fav = !state.fav; t.closest('#favBtn').classList.toggle('on', state.fav); renderCrumbs(); renderList(); return; }
+  const op = t.closest('[data-open]'); if (op) { closeAll(); open(op.dataset.open, op.dataset.dup); return; }
+  const cl = t.closest('[data-close]'); if (cl) { document.getElementById(cl.dataset.close).classList.remove('open'); return; }
+  const lk = t.closest('[data-lock]'); if (lk) { const l = lib(lk.dataset.lock); l.ro = !l.ro; render(); return; }
+  const src = t.closest('tr[data-src]'); if (src) { state.srcSel = src.dataset.src; renderSources(); return; }
+  const mv = t.closest('[data-mv]'); if (mv) {
+    if (!state.srcSel) { toast('Select a library first.'); return; }
+    const i = LIBS.findIndex(l => l.id === state.srcSel), j = i + +mv.dataset.mv;
+    if (LIBS[i].kind === 'user' && LIBS[j] && LIBS[j].kind === 'user') { [LIBS[i], LIBS[j]] = [LIBS[j], LIBS[i]]; render(); }
+    else toast('The project always comes first and the bundled library last.');
+    return; }
+  const later = t.closest('[data-later]'); if (later) { closeAll(); toast(`Comes with ${later.dataset.later}.`); return; }
+  if (t.closest('#copyOk')) {
+    const r = selected(), to = $('#copyTo').value, dup = $('#copyIdRow').style.display !== 'none';
+    const id = dup ? $('#copyId').value : r.id;
+    if (PARTS.some(p => p.id === id && lib(p.src).name === to)) { $('#copyErr').textContent = `${id} already exists in “${to}”.`; $('#copyErr').hidden = false; return; }
+    closeAll(); toast(dup ? `${id} created in “${to}”; it opens for editing.` : `${r.id} copied to “${to}”.`); return;
+  }
+  if (t.closest('#save')) {
+    const r = selected();
+    Object.entries(state.dirty).forEach(([k, v]) => { if (k.startsWith('attr')) r.attrs[+k.slice(4)][1] = v; else r[k] = v; });
+    if (r.src !== 'project') r.rev++; state.dirty = {};
+    toast(r.src === 'project' ? 'Project part updated (Ctrl+Z undoes it).' : `Saved to “${lib(r.src).name}”, revision ${r.rev}.`); render(); return; }
+  if (t.closest('#discard')) { state.dirty = {}; renderDetail(); return; }
+  const act = t.closest('[data-act]'); if (act) {
+    closeAll(); const a = act.dataset.act, r = selected();
+    if (a === 'reload') toast('Libraries reloaded: 3 sources, 1 284 parts, 118 symbols, 3 problems.');
+    else if (a === 'duplicate') open('copy', 1);
+    else if (a === 'delete') toast(!r || lib(r.src).ro ? 'This library is read-only.' : r.used?.length ? `${label(r)} is used by ${r.used.length} device(s); it cannot be deleted.` : `Delete ${label(r)} from “${lib(r.src).name}”? The file goes to the recycle bin.`);
+    else if (a === 'place') toast(`${label(r)} is in hand on page 1 Headlamps.`);
+    else if (a === 'edit') toast('Opens the part editor (S4).');
+    else if (a === 'fav') { r.fav = !r.fav; renderList(); }
+    else if (a === 'used') { state.tab = 'used'; renderDetail(); }
+    else if (a === 'file') toast('Opens the file manager with the part file selected.');
+    else if (a === 'reveal') toast('Page 1 Headlamps opens with the device selected.');
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { state.q = e.target.value.trim(); renderCrumbs(); renderList(); return; }
+  const k = e.target.dataset && e.target.dataset.f; if (!k) return;
+  const first = Object.keys(state.dirty).length === 0;
+  state.dirty[k] = e.target.value; e.target.classList.add('dirty');
+  if (first) { const pos = e.target.selectionStart; renderDetail(); const el = document.querySelector(`[data-f="${k}"]`); el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
+});
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) { state.dirty[e.target.dataset.f] = e.target.value; renderDetail(); } });
+document.addEventListener('contextmenu', e => {
+  const row = e.target.closest('#list tr.r[data-key]'); if (!row) return;
+  e.preventDefault(); if (!select(+row.dataset.key)) return;
+  const m = $('#ctxMenu'); m.style.left = Math.min(e.clientX, innerWidth - 230) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - 300) + 'px'; m.classList.add('open');
+});
+document.addEventListener('dblclick', e => { if (e.target.closest('#list tr.r[data-key]')) toast(`${label(selected())} is in hand on page 1 Headlamps.`); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAll(); $('#problems').classList.remove('open'); }
+  if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); $('#q').focus(); }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.target.closest('textarea,select,.field input')) {
+    const v = visible(); const i = v.findIndex(r => r.key === state.sel);
+    const next = v[Math.max(0, Math.min(v.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+    if (next) { e.preventDefault(); select(next.key); }
+  }
+});
+$('#themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; };
+render();
+const hash = location.hash.slice(1);
+if (hash === 'copy') { state.sel = PARTS.find(p => p.src === 'base' && !p.shadow).key; render(); }
+if (hash) open(hash, hash === 'copy' ? 1 : undefined);
+</script>
+</body>
+</html>

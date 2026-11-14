@@ -25,6 +25,7 @@
     <ProjectReference Include="../Dcad.IO.Project/Dcad.IO.Project.csproj" />
     <ProjectReference Include="../Dcad.Sdk/Dcad.Sdk.csproj" />
     <ProjectReference Include="../Dcad.Modules.Schematic/Dcad.Modules.Schematic.csproj" />
+    <ProjectReference Include="../Dcad.Modules.Library/Dcad.Modules.Library.csproj" />
     <ProjectReference Include="../Dcad.Canvas/Dcad.Canvas.csproj" />
     <ProjectReference Include="../Dcad.Canvas.Avalonia/Dcad.Canvas.Avalonia.csproj" />
     <ProjectReference Include="../../plugins/Dcad.Plugins.DrcBasic/Dcad.Plugins.DrcBasic.csproj" />

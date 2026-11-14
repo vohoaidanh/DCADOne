@@ -112,7 +112,14 @@ First in the list wins when two libraries have the same part.
   Add folder… / Thêm thư mục…; New library… / Thư viện mới…; Remove / Bỏ; Open folder / Mở thư mục; Reload / Nạp lại;
   the hint line / `Thư viện đứng trước được ưu tiên khi hai thư viện có cùng linh kiện.`
 
-**Tests.** `LibrarySourcesPageTests` (view model): each button, the three messages, reset.
+**Built (S3 b, CR-11).** `Dcad.Modules.Library.Sources`: `SourcesViewModel` over `ILibraryService` (every change at
+once, the service's localized answer in `Message`, rows follow `Changed`), `SourceRowViewModel`, `SourcesView` (the
+folder picker and file manager behind `ISourcesShell`), `SourcesSettingsPage`. *Remove* and *New library…* are asked
+inside the page (a confirm bar, a form), not in another window. `LIBSOURCES` and Library ▸ Sources open Settings on this
+page (`IUiHost.ShowSettingsAsync`).
+
+**Tests.** `SourcesViewModelTests` (Library module tests, view model): order and the fixed bundled row, the switches,
+moves among the user sources, remove asks first, the service's refusal shown, the suggested id and folder, reset.
 
 ## B. Library Manager (S3)
 

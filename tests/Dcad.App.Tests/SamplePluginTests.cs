@@ -592,7 +592,7 @@ public sealed class SamplePluginTests
 
         using (var settings = shell.CreateSettingsDialog())
         {
-            Assert.Equal(["General", "Hello"], settings.Pages.Select(p => p.Title));
+            Assert.Equal(["General", "Libraries", "Hello"], settings.Pages.Select(p => p.Title));
         }
 
         Assert.Empty(shell.Properties.Editors);

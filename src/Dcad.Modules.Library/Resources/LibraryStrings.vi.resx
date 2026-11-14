@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="SourcesTitle" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="SourcesHint" xml:space="preserve"><value>Thư viện đứng trước được ưu tiên khi hai thư viện có cùng linh kiện. Bản sao trong dự án luôn được ưu tiên nhất; thư viện kèm theo luôn đứng cuối.</value></data>
+  <data name="ColumnOn" xml:space="preserve"><value>Bật</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Tên</value></data>
+  <data name="ColumnFolder" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="ColumnParts" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="ColumnSymbols" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="ColumnLock" xml:space="preserve"><value>Khoá</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Thêm thư mục…</value></data>
+  <data name="NewLibrary" xml:space="preserve"><value>Thư viện mới…</value></data>
+  <data name="Remove" xml:space="preserve"><value>Bỏ</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Lên trên</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Xuống dưới</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Mở thư mục</value></data>
+  <data name="Reload" xml:space="preserve"><value>Nạp lại</value></data>
+  <data name="Bundled" xml:space="preserve"><value>(kèm theo)</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Không thấy thư mục</value></data>
+  <data name="CannotWrite" xml:space="preserve"><value>Không ghi được vào thư mục này.</value></data>
+  <data name="LockOn" xml:space="preserve"><value>Chỉ đọc: bấm để cho phép ghi.</value></data>
+  <data name="LockOff" xml:space="preserve"><value>Bấm để đặt chỉ đọc.</value></data>
+  <data name="BundledFixed" xml:space="preserve"><value>Thư viện kèm theo luôn bật, chỉ đọc và đứng cuối.</value></data>
+  <data name="RemoveConfirm" xml:space="preserve"><value>Bỏ "{0}" khỏi danh sách? Các file vẫn còn trên đĩa.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="Create" xml:space="preserve"><value>Tạo</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Tên</value></data>
+  <data name="IdLabel" xml:space="preserve"><value>Mã</value></data>
+  <data name="FolderLabel" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="Browse" xml:space="preserve"><value>Chọn…</value></data>
+  <data name="PickFolderTitle" xml:space="preserve"><value>Chọn thư mục thư viện</value></data>
+  <data name="Added" xml:space="preserve"><value>Đã thêm "{0}".</value></data>
+  <data name="Created" xml:space="preserve"><value>Đã tạo "{0}".</value></data>
+  <data name="Removed" xml:space="preserve"><value>Đã bỏ "{0}" khỏi danh sách.</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Hãy đặt tên cho thư viện.</value></data>
+  <data name="FolderRequired" xml:space="preserve"><value>Hãy chọn thư mục cho thư viện.</value></data>
+  <data name="CannotMove" xml:space="preserve"><value>Dự án luôn đứng đầu và thư viện kèm theo luôn đứng cuối.</value></data>
+  <data name="Reloaded" xml:space="preserve"><value>Đã nạp lại thư viện.</value></data>
+</root>
