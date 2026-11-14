@@ -109,6 +109,15 @@ on them.
 | D-70 | **The Library module is built in layers so its screens can change without touching its logic**: `Catalog` (plain C#: entries, the search query, the tree; no Avalonia, no view model base), `ViewModels` (one per region - tree, list, details, sources; they share one `LibraryBrowser` state object and never reference each other; a details tab is a section view model in a list; every action is one row of one action table that the toolbar, the context menu and the keys all read), `Views` (thin XAML, a data template per section). Modules never reference each other: work in another module goes through the Sdk (a command by name, e.g. `PLACEPART <id>`; `IUiHost.NewDevice`; the shared selection and `RevealSelection`). | S3 b | architecture tests |
 | D-71 | **Sdk additions** usable by any module or plugin: `IUiHost.ShowSettingsAsync(pageId)` opens Settings on a page; `IUiHost.Settings` (`IModuleSettings`) keeps small per-key values (JSON) in the shell's settings file, so a module persists its own state (favourites, pane sizes) without the App knowing it. `SymbolPreview` moves to `Dcad.Canvas.Avalonia` so every module draws the same preview. | S3 b, c | LB-05, LB-06 |
 
+### 1.8 A shell that knows no module (Proposed 2026-11-14 with CR-12; owner to confirm)
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-72 | The Properties column is a **frame**: the shell lays out sections, shows *(varies)* for a mixed multi-selection, shows errors, and runs every edit of one section as **one `Transaction`** (one undo step). What the sections are and what their fields change comes from `IPropertySectionContribution`s (Sdk), ordered; the Schematic module contributes Device, Symbol, Wire and Page. A plugin or a later module (Harness, Layout) adds its own the same way. `IPropertyEditorContribution` stays for a free-form editor under the sections. | S3 f | SH-09, SC-PROPS-* |
+| D-73 | A field says what it is (text, choice, toggle, action) and how an edit becomes **document commands**; it never executes them itself, so the one-transaction rule and undo stay the shell's. A side effect outside the document (the wire defaults' last-used colour) is a field's own callback after the transaction succeeded. | S3 f | CORE commands |
+| D-74 | **New device is the Schematic module's dialog**, its part chosen in the Part selection dialog (DL-10, closes LB-11). `IUiHost.NewDevice(part)` stays and becomes `NEWDEVICE <part id>`, the module's command. | S3 f | DL-02, LB-11 |
+| D-75 | **`Dcad.App` uses no `Dcad.Modules.*` type outside its composition root** (the plugin list): an architecture test. The bundled modules are found through the Sdk only, like any plugin. | S3 f | architecture tests |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -424,3 +433,28 @@ Affected code/tests: new `src/Dcad.Modules.Library`, `tests/Dcad.Modules.Library
                    `SymbolPreview` moved to Canvas.Avalonia; architecture tests.
 Rework estimate:   New module (about 2 000 lines with views and tests); small Sdk and shell additions; one Core command.
 Decision (owner):  Approved 2026-11-14 with the mockup [schematic/library-manager-v2.html](schematic/library-manager-v2.html).
+
+### CR-12  A shell that knows no module: property sections and New device move into the Schematic module    Status: Proposed
+Requested by / date: agent, 2026-11-14 (review DP-G5; owner: "Ok làm như bạn đề xuất" to doing it before S4)
+Change:            1. D-72…D-75 (§1.8).
+                   2. Sdk: `IPropertySectionContribution { Id; Order; IPropertySection? Create(IUiHost, IUiSelection) }`,
+                      `IPropertySection { Title; Fields }`, `IPropertyField` (label, kind text / choice / toggle / action,
+                      value or *(varies)*, choices, `Edit(string) -> commands or an error`, optional after-success callback);
+                      `IPluginRegistry.PropertySections`. The shell's `PropertiesViewModel` keeps the frame only.
+                   3. Schematic module: Device, Symbol, Wire and Page sections move from the App (about 900 lines, behaviour
+                      unchanged: tags through `RenameDeviceTag`, single-device / single-wire fields, join-by-tag question,
+                      I/O channel rows, wire defaults); the New device dialog and its part picker move too, the picker
+                      replaced by DL-10.
+                   4. Architecture test D-75; `App` keeps referencing the module projects only to list them.
+                   5. Order of work: slice **S3 f** before S4 - f1 Sdk contract and the generic frame (a test plugin's
+                      section proves it), f2 the four Schematic sections, f3 New device in the module (LB-11 done), f4 the
+                      architecture rule and the clean-up of `CadCommands` / `MainWindowViewModel` references.
+Reason:            S4 (part editor) and S5 (symbol editor) add their own Properties; Harness and Layout must add theirs
+                   without touching the App. Today a second module cannot, and the App cannot be built without Schematic.
+Affected items:    shell.md SH-09; schematic.md SC-PROPS-*; dialogs.md DL-02; library.md LB-11; productivity.md DP-G5.
+Affected code/tests: Sdk `UiContributions`; App `PropertiesViewModel`, `PropertyFieldViewModel`, `NewDeviceViewModel`,
+                   `PartPickerViewModel`, `CadCommands`, `MainWindowViewModel`; Schematic module new `Properties/` and
+                   `Devices/NewDevice*`; tests `PropertiesViewModelTests`, `SelectionAndPropertiesTests`,
+                   `NewDeviceViewModelTests`, `SamplePluginTests`, architecture tests.
+Rework estimate:   About 1 400 lines moved, 250 new (Sdk + frame); no change to Core, Engine, IO or the file format.
+Decision (owner):  Pending.

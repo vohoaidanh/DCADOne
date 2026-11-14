@@ -110,7 +110,7 @@ New device dialog (`NewDeviceViewModel`) uses the module's `DeviceTagSuggester`.
 plugin could not add its own sections the same way, and the shell cannot be built without Schematic. **Change:** the
 device / symbol / wire / sheet sections move into the module behind a property-section contribution (an extension of
 `IPropertyEditorContribution` that owns a whole section, ordered, with the shell keeping only the frame, multi-select
-`(varies)` and the one-transaction rule); New device becomes the module's dialog. Needs a CR (Sdk contract) before work.
+`(varies)` and the one-transaction rule); New device becomes the module's dialog. Needs a CR (Sdk contract) before work. **Proposed as CR-12** (decisions.md §1.8, slice S3 f).
 **Test.** an architecture rule: `Dcad.App` references no `Dcad.Modules.*` type except in its composition root.
 
 ### DP-G6 A drawing that cannot be read is said, not skipped (review 2026-11-14)
