@@ -7,7 +7,7 @@
         CanResize="False"
         WindowStartupLocation="CenterOwner">
   <StackPanel Margin="16" Spacing="16">
-    <TextBlock Text="{x:Static loc:Strings.UnsavedChangesMessage}" TextWrapping="Wrap" />
+    <TextBlock x:Name="MessageText" Text="{x:Static loc:Strings.UnsavedChangesMessage}" TextWrapping="Wrap" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
       <Button Content="{x:Static loc:Strings.UnsavedChangesSave}" Click="OnSave" IsDefault="True" />
       <Button Content="{x:Static loc:Strings.UnsavedChangesDiscard}" Click="OnDiscard" />

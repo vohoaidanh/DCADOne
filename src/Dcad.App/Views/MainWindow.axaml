@@ -23,7 +23,7 @@
     <KeyBinding Gesture="F8" Command="{Binding ToggleOrthoCommand}" />
     <KeyBinding Gesture="Ctrl+N" Command="{Binding Session.NewProjectCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding Session.OpenProjectCommand}" />
-    <KeyBinding Gesture="Ctrl+S" Command="{Binding Session.SaveProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding Session.SaveProjectAsCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
@@ -79,7 +79,7 @@
         </StackPanel>
         <Border Grid.Column="1" Margin="10,0" Padding="6,0" BorderBrush="#1fffffff" BorderThickness="1,0" VerticalAlignment="Stretch">
           <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-            <Button Classes="flat ontitle" Width="24" Height="24" Command="{Binding Session.SaveProjectCommand}"
+            <Button Classes="flat ontitle" Width="24" Height="24" Command="{Binding SaveCommand}"
                     ToolTip.Tip="{x:Static loc:Strings.QatSave}" WindowDecorationProperties.ElementRole="User">
               <ctl:SymbolIcon Kind="save" Size="18" />
             </Button>

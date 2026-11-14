@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
+using Dcad.App.Localization;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
@@ -42,6 +43,17 @@ public sealed class AvaloniaProjectDialogService(AppSettingsStore settingsStore)
         }
 
         var dialog = new ConfirmDialog();
+        return await dialog.ShowDialog<UnsavedChangesChoice>(owner);
+    }
+
+    public async Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync(string documentName)
+    {
+        if (MainWindow is not { } owner)
+        {
+            return UnsavedChangesChoice.Cancel;
+        }
+
+        var dialog = new ConfirmDialog(Strings.UnsavedDocumentMessage.Replace("{0}", documentName, StringComparison.Ordinal));
         return await dialog.ShowDialog<UnsavedChangesChoice>(owner);
     }
 

@@ -164,6 +164,9 @@ public static class Strings
 
     public static string PropertiesMixed => Get(nameof(PropertiesMixed));
 
+    /// <summary>D-81: closing a dirty editor tab, the project or the app asks per document.</summary>
+    public static string UnsavedDocumentMessage => Get(nameof(UnsavedDocumentMessage));
+
     /// <summary>A contributed property section failed (D-72): said in the column, never thrown.</summary>
     public static string PropertiesContributionFailed => Get(nameof(PropertiesContributionFailed));
 

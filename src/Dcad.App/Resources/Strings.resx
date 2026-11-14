@@ -228,4 +228,5 @@
   <data name="CommandPaneHint" xml:space="preserve"><value>Command (e.g. W, UNDO)</value></data>
   <data name="LibraryReadFailed" xml:space="preserve"><value>The libraries could not be read: {0}</value></data>
   <data name="PropertiesContributionFailed" xml:space="preserve"><value>A property section failed: {0}</value></data>
+  <data name="UnsavedDocumentMessage" xml:space="preserve"><value>Save changes to {0}?</value></data>
 </root>

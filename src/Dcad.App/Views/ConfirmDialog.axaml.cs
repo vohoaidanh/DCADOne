@@ -13,6 +13,10 @@ public sealed partial class ConfirmDialog : Window
 {
     public ConfirmDialog() => InitializeComponent();
 
+    /// <summary>The prompt for one document (D-81) instead of the project's.</summary>
+    public ConfirmDialog(string message)
+        : this() => MessageText.Text = message;
+
     private void OnSave(object? sender, RoutedEventArgs e) => Close(UnsavedChangesChoice.Save);
 
     private void OnDiscard(object? sender, RoutedEventArgs e) => Close(UnsavedChangesChoice.Discard);

@@ -332,6 +332,9 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         });
     }
 
+    /// <summary>Asked before the project's own question: the shell's documents saved on their own (D-81).</summary>
+    public Func<Task<bool>>? ResolveOtherDocumentsAsync { get; set; }
+
     /// <summary>
     /// Call before discarding the open project (New, Open, closing the app): true means "proceed"
     /// (nothing was dirty, the user chose to discard, or the save succeeded); false means "cancel".
@@ -340,6 +343,12 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     /// </summary>
     public async Task<bool> ResolveUnsavedChangesAsync()
     {
+        // The editor tabs saved on their own (D-81) are asked first; Cancel on any of them keeps everything open.
+        if (ResolveOtherDocumentsAsync is { } others && !await others())
+        {
+            return false;
+        }
+
         await AfterAsync(_lastWrite);
         if (!IsDirty)
         {

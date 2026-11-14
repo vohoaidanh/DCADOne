@@ -61,6 +61,7 @@ internal sealed class DcadDockFactory : Factory
                 var shown = made as Control ?? new ContentControl { Content = made, DataContext = made };
                 created = (made, shown, TrackVisibility(shown) + TrackTitle(document, shown));
                 _createdContent[document] = created;
+                ContentCreated?.Invoke(this, document);
             }
 
             return created.Shown;
@@ -218,6 +219,23 @@ internal sealed class DcadDockFactory : Factory
 
         _shownViews.Remove(target);
         target.IsShown = false;
+    }
+
+    /// <summary>Raised when a tab's content is created (on its first show), so contracts it implements can be followed.</summary>
+    public event EventHandler<IDockable>? ContentCreated;
+
+    /// <summary>The tab's content, or its data context, as <typeparamref name="T"/> (an Sdk contract such as
+    /// <see cref="ISaveableDocument"/>); null before the content exists or when neither implements it.</summary>
+    public T? ContentOf<T>(IDockable document)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (!_createdContent.TryGetValue(document, out var created))
+        {
+            return null;
+        }
+
+        return created.Content as T ?? (created.Content as StyledElement)?.DataContext as T ?? created.Shown.DataContext as T;
     }
 
     /// <summary>

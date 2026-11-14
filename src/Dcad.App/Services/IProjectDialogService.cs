@@ -24,6 +24,9 @@ public interface IProjectDialogService
     /// <summary>Asks the user what to do about unsaved changes before discarding the current project.</summary>
     Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync();
 
+    /// <summary>The same question for one document saved on its own (an editor tab, D-81): "Save changes to {0}?".</summary>
+    Task<UnsavedChangesChoice> ConfirmUnsavedChangesAsync(string documentName) => ConfirmUnsavedChangesAsync();
+
     /// <summary>
     /// Asks whether New Project or Save As may replace the project <paramref name="projectName"/> that already lives in
     /// <paramref name="folder"/>. True only for an explicit Replace; the default (and Esc / Enter) keeps it.

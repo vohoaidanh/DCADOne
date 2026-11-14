@@ -228,4 +228,5 @@
   <data name="CommandPaneHint" xml:space="preserve"><value>Lệnh (vd. W, UNDO)</value></data>
   <data name="LibraryReadFailed" xml:space="preserve"><value>Không đọc được thư viện: {0}</value></data>
   <data name="PropertiesContributionFailed" xml:space="preserve"><value>Một phần thuộc tính bị lỗi: {0}</value></data>
+  <data name="UnsavedDocumentMessage" xml:space="preserve"><value>Lưu thay đổi của {0}?</value></data>
 </root>

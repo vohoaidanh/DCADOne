@@ -196,7 +196,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         Library = libraryService ?? new FixedLibraryService(library ?? InMemoryPartCatalog.Empty);
         _settingsStore = settingsStore;
         _dialogs = dialogs ?? new AvaloniaDialogService(settingsStore);
-        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(settingsStore), settingsStore, library: Library.Catalog);
+        _projectDialogs = projectDialogs ?? new AvaloniaProjectDialogService(settingsStore);
+        Session = new ProjectSessionViewModel(_projectDialogs, settingsStore, library: Library.Catalog) { ResolveOtherDocumentsAsync = ResolveUnsavedDocumentsAsync };
         Session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
@@ -328,6 +329,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
 
         _factory.DockableClosed += (_, e) => OnDocumentClosed(e.Dockable);
+        _factory.DockableClosing += OnDocumentClosing;
+        _factory.ContentCreated += (_, dockable) =>
+        {
+            if (_host.ActiveDocument is { } active && ReferenceEquals(OpenDocument(active), dockable))
+            {
+                FollowActiveEditing();
+            }
+        };
         _factory.ActiveDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
         _factory.FocusedDockableChanged += (_, e) => OnDocumentActivated(e.Dockable);
 
@@ -1565,21 +1574,150 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [RelayCommand]
     private void ToggleOrtho() => IsOrthoEnabled = !IsOrthoEnabled;
 
+    // D-81: Undo / Redo / Save act on the active tab when it keeps its own history or is saved on its own (a part
+    // editor), else on the project. The typed UNDO / REDO always mean the project's.
     [RelayCommand(CanExecute = nameof(CanUndo))]
-    private void Undo() => CommandLine.Invoke("UNDO");
+    private void Undo()
+    {
+        if (_activeHistory is { } history)
+        {
+            history.Undo();
+        }
+        else
+        {
+            CommandLine.Invoke("UNDO");
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
-    private void Redo() => CommandLine.Invoke("REDO");
+    private void Redo()
+    {
+        if (_activeHistory is { } history)
+        {
+            history.Redo();
+        }
+        else
+        {
+            CommandLine.Invoke("REDO");
+        }
+    }
 
-    public bool CanUndo => Session.CanUndo;
+    public bool CanUndo => _activeHistory?.CanUndo ?? Session.CanUndo;
 
     /// <summary>The Undo button's tip (SE-17): "Undo (Ctrl+Z) - Move 3 symbols" when there is a step to undo.</summary>
-    public string UndoTooltip => Session.UndoDescription is { } step ? $"{Strings.QatUndo} - {step}" : Strings.QatUndo;
+    public string UndoTooltip => (_activeHistory is { } h ? h.UndoDescription : Session.UndoDescription) is { } step ? $"{Strings.QatUndo} - {step}" : Strings.QatUndo;
 
     /// <summary>The Redo button's tip (SE-17).</summary>
-    public string RedoTooltip => Session.RedoDescription is { } step ? $"{Strings.QatRedo} - {step}" : Strings.QatRedo;
+    public string RedoTooltip => (_activeHistory is { } h ? h.RedoDescription : Session.RedoDescription) is { } step ? $"{Strings.QatRedo} - {step}" : Strings.QatRedo;
 
-    public bool CanRedo => Session.CanRedo;
+    public bool CanRedo => _activeHistory?.CanRedo ?? Session.CanRedo;
+
+    /// <summary>Ctrl+S, the title bar's Save and File ▸ Save: the active editor tab when it is saved on its own (D-81),
+    /// else the project.</summary>
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        if (_activeSaveable is { } document)
+        {
+            await document.SaveAsync().ConfigureAwait(true);
+        }
+        else
+        {
+            await Session.SaveProjectCommand.ExecuteAsync(null).ConfigureAwait(true);
+        }
+    }
+
+    private IEditHistory? _activeHistory;
+    private ISaveableDocument? _activeSaveable;
+    private readonly IProjectDialogService _projectDialogs;
+    private readonly HashSet<IDockable> _closeConfirmed = [];
+
+    /// <summary>Follows the editing contracts of the active tab's content (it may be created after the activation).</summary>
+    private void FollowActiveEditing()
+    {
+        var tab = _host.ActiveDocument is { } active ? OpenDocument(active) : null;
+        var history = tab is null ? null : _factory.ContentOf<IEditHistory>(tab);
+        if (!ReferenceEquals(history, _activeHistory))
+        {
+            if (_activeHistory is { } old)
+            {
+                old.HistoryChanged -= OnActiveHistoryChanged;
+            }
+
+            _activeHistory = history;
+            if (history is not null)
+            {
+                history.HistoryChanged += OnActiveHistoryChanged;
+            }
+
+            OnActiveHistoryChanged(this, EventArgs.Empty);
+        }
+
+        _activeSaveable = tab is null ? null : _factory.ContentOf<ISaveableDocument>(tab);
+    }
+
+    private void OnActiveHistoryChanged(object? sender, EventArgs e)
+    {
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        OnPropertyChanged(nameof(UndoTooltip));
+        OnPropertyChanged(nameof(RedoTooltip));
+    }
+
+    /// <summary>A dirty editor tab is not closed at once: the user is asked (Save / Don't save / Cancel) and the tab closes
+    /// after the answer (Dock's closing event has no async form, so this is the usual two-step pattern).</summary>
+    private void OnDocumentClosing(object? sender, Dock.Model.Core.Events.DockableClosingEventArgs e)
+    {
+        if (e.Dockable is not { } tab || _closeConfirmed.Remove(tab) || _factory.ContentOf<ISaveableDocument>(tab) is not { IsDirty: true } document)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        _ = ConfirmCloseAsync(tab, document);
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a prompt whose task is discarded; reported on the Output line.")]
+    private async Task ConfirmCloseAsync(IDockable tab, ISaveableDocument document)
+    {
+        try
+        {
+            if (await ResolveAsync(tab, document).ConfigureAwait(true))
+            {
+                _closeConfirmed.Add(tab);
+                _factory.CloseDockable(tab);
+            }
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            CommandLine.Report(ex.Message, MessageSeverity.Error);
+        }
+    }
+
+    /// <summary>Asks about one dirty document: true = it may go (saved, or its changes dropped).</summary>
+    private async Task<bool> ResolveAsync(IDockable tab, ISaveableDocument document) =>
+        await _projectDialogs.ConfirmUnsavedChangesAsync(tab.Title ?? string.Empty).ConfigureAwait(true) switch
+        {
+            UnsavedChangesChoice.Save => await document.SaveAsync().ConfigureAwait(true),
+            UnsavedChangesChoice.Discard => true,
+            _ => false,
+        };
+
+    /// <summary>Before the project or the app closes (D-81): every dirty editor tab is asked about, in tab order.</summary>
+    private async Task<bool> ResolveUnsavedDocumentsAsync()
+    {
+        foreach (var tab in _openDocuments.Keys.ToList())
+        {
+            if (_factory.ContentOf<ISaveableDocument>(tab) is { IsDirty: true } document && !await ResolveAsync(tab, document).ConfigureAwait(true))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public bool HasOpenProject => Session.Store is not null;
 
@@ -1627,6 +1765,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     {
         var kindChanged = _host.ActiveDocument?.Kind != document?.Kind;
         _host.ActiveDocument = document;
+        FollowActiveEditing();
         OnPropertyChanged(nameof(DocumentTitle));
         OnPropertyChanged(nameof(PageStatus));
         if (kindChanged)
