@@ -9,8 +9,8 @@ using Dcad.Core.Library;
 namespace Dcad.Core.Model;
 
 /// <summary>
-/// Finds what a role of a part draws (REP-03, ADR 0018): the part's own symbol, else its map onto a library symbol,
-/// else the category default; the generator is the caller's last step.
+/// Finds what a role of a part draws (REP-03, ADR 0018, ADR 0020): its map onto a library symbol - there is no inline
+/// part symbol and no category default; the generator is the caller's last step.
 /// Everything below sees only a <see cref="SymbolDef"/>; where the drawing came from stays here.
 /// </summary>
 public static class SymbolResolver
@@ -61,17 +61,50 @@ public static class SymbolResolver
     /// The drawing of a placed symbol (ADR 0021 §2): its role's drawing, or null when the instance is drawn by the
     /// generator (no role, or a role that does not resolve). This is the only place that decides it.
     /// </summary>
-    public static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
+    public static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance) =>
+        ForInstance(document, catalog, part, instance, (p, role) => Find(document, catalog, p, role));
+
+    /// <summary><see cref="ForInstance(ProjectDocument, IPartCatalog, Part, SymbolInstance)"/> with a role lookup that may remember (<see cref="SymbolLookup"/>).</summary>
+    internal static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance, Func<Part, string, SymbolDef?> findRole)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        if (instance.Library is { } library)
+        return instance.Kind switch
         {
-            return TryResolveLibrary(document, catalog, library, out var symbol)
-                ? Apply(symbol, new SymbolMap { Role = string.Empty, Symbol = library, PinMap = instance.Binding }, part)
-                : null;
+            SymbolInstanceKind.Bound => TryResolveLibrary(document, catalog, instance.Library!.Value, out var symbol)
+                ? Apply(symbol, new SymbolMap { Role = string.Empty, Symbol = instance.Library.Value, PinMap = instance.Binding }, part)
+                : null,
+            SymbolInstanceKind.Role => findRole(part, instance.SymbolId!),
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// The role an instance draws: its role when the part has it and it resolves, else null (a bound or generated
+    /// instance, or a role drawn by the generator because its map does not apply).
+    /// </summary>
+    public static string? DrawnRole(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        return instance.Role is { } role && Find(document, catalog, part, role) is not null ? role : null;
+    }
+
+    /// <summary>
+    /// The roles of <paramref name="device"/> some placed symbol draws (MD-01: a piece is placed when it is drawn).
+    /// The one definition of "placed" that joining and the device pieces share.
+    /// </summary>
+    public static IReadOnlySet<string> PlacedRoles(ProjectDocument document, IPartCatalog catalog, DeviceId device)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (!document.Devices.TryGetValue(device, out var owner) || !PartResolver.TryResolve(document, catalog, owner.PartId, out var part))
+        {
+            return new HashSet<string>(StringComparer.Ordinal);
         }
 
-        return instance.SymbolId is { } role ? Find(document, catalog, part, role) : null;
+        return document.Sheets.Values.SelectMany(s => s.Symbols.Values)
+            .Where(s => s.DeviceId == device)
+            .Select(s => DrawnRole(document, catalog, part, s))
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -94,7 +127,7 @@ public static class SymbolResolver
         }
 
         // A bound instance whose symbol is missing still shows the pins it is bound to.
-        if (instance.Library is not null)
+        if (instance.Kind == SymbolInstanceKind.Bound)
         {
             return instance.Binding.Values.Distinct().ToList();
         }

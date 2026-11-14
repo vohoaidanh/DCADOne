@@ -35,7 +35,8 @@ internal static class DocumentEdits
     /// Moves what is on some pins of device <paramref name="from"/> to device <paramref name="to"/> (pin p becomes
     /// <c>map[p]</c>): wire ends, bus members, cable shields - and, between two devices, pin notes and I/O assignments.
     /// On one device (a rebind of a drawing) notes and I/O assignments stay: they describe the hardware channel, not the
-    /// drawing. A receiver's own note or I/O assignment is never overwritten: notes are joined, its assignment is kept.
+    /// drawing. A receiver's own note or I/O assignment is never overwritten: notes are joined; an I/O assignment that
+    /// would land on a pin that already has one stays on the source pin, so nothing is lost silently.
     /// Shared by joining, binding and splitting so they cannot drift apart; callers refuse <see cref="SplitsBusMember"/> first.
     /// </summary>
     public static ProjectDocument MovePins(ProjectDocument document, DeviceId from, DeviceId to, IReadOnlyDictionary<LocalPinRef, LocalPinRef> map)
@@ -60,16 +61,18 @@ internal static class DocumentEdits
             }
 
             var io = receiver.IoAssignments;
-            foreach (var (pin, assignment) in source.IoAssignments.Where(a => map.ContainsKey(a.Key) && !receiver.IoAssignments.ContainsKey(map[a.Key])))
+            var movedIo = source.IoAssignments.Where(a => map.ContainsKey(a.Key) && !receiver.IoAssignments.ContainsKey(map[a.Key]))
+                .Select(a => a.Key).ToHashSet();
+            foreach (var pin in movedIo)
             {
-                io = io.SetItem(map[pin], assignment with { Pin = map[pin] });
+                io = io.SetItem(map[pin], source.IoAssignments[pin] with { Pin = map[pin] });
             }
 
             devices = devices
                 .SetItem(from, source with
                 {
                     PinNotes = ValueDictionary.Create(source.PinNotes.Where(n => !map.ContainsKey(n.Key))),
-                    IoAssignments = ValueDictionary.Create(source.IoAssignments.Where(a => !map.ContainsKey(a.Key))),
+                    IoAssignments = ValueDictionary.Create(source.IoAssignments.Where(a => !movedIo.Contains(a.Key))),
                 })
                 .SetItem(to, receiver with { PinNotes = notes, IoAssignments = io });
         }

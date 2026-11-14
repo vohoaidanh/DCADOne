@@ -71,6 +71,6 @@ public sealed record DeviceStatus(string Glyph, string? Detail)
             .ToList();
         return open.Count == 0
             ? new DeviceStatus(PlacedGlyph, null)
-            : new DeviceStatus(OpenGlyph, SchematicStrings.DeviceOpenPins.Replace("{0}", string.Join(", ", open), StringComparison.Ordinal));
+            : new DeviceStatus(OpenGlyph, SchematicStrings.Format(SchematicStrings.DeviceOpenPins, string.Join(", ", open)));
     }
 }

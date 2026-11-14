@@ -220,6 +220,36 @@ public static class SchematicStrings
     public static string OpenPageFirst => Get(nameof(OpenPageFirst));
 
     /// <summary>The translated name of an I/O channel kind ("Low-side output" / "Đầu ra low-side").</summary>
+    /// <summary>
+    /// Fills a translated template's numbered placeholders (<c>{0}</c>, <c>{1}</c>, ...) in any order a translator puts
+    /// them; numbers use the UI culture. The one way module messages are filled, so a template never shows a raw
+    /// placeholder at one call site and not another.
+    /// </summary>
+    public static string Format(string template, params object?[] values)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(values);
+        for (var i = 0; i < values.Length; i++)
+        {
+            var text = values[i] is IFormattable formattable ? formattable.ToString(null, CultureInfo.CurrentCulture) : values[i]?.ToString() ?? string.Empty;
+            template = template.Replace("{" + i.ToString(CultureInfo.InvariantCulture) + "}", text, StringComparison.Ordinal);
+        }
+
+        return template;
+    }
+
+    public static string JoinFailed => Get(nameof(JoinFailed));
+
+    public static string ReplaceFindPrompt => Get(nameof(ReplaceFindPrompt));
+
+    public static string ReplaceWithPrompt => Get(nameof(ReplaceWithPrompt));
+
+    public static string GroundPointPrompt => Get(nameof(GroundPointPrompt));
+
+    public static string NewTagPrompt => Get(nameof(NewTagPrompt));
+
+    public static string PinsShownPrompt => Get(nameof(PinsShownPrompt));
+
     public static string IoKindName(Dcad.Core.Library.IoKind kind) => Get("IoKind" + kind.ToString());
 
     public static string DeviceFullyPlaced => Get(nameof(DeviceFullyPlaced));

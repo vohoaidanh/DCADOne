@@ -750,7 +750,7 @@ public sealed class SchematicPages
         }
 
         _host.Selection.SelectEntities(new SelectionTarget { Devices = generic });
-        _host.Report(SchematicStrings.GenericPartsSelected.Replace("{0}", generic.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal), MessageSeverity.Info);
+        _host.Report(SchematicStrings.Format(SchematicStrings.GenericPartsSelected, generic.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)), MessageSeverity.Info);
     }
 
     /// <summary>SR-CHECK-06: Finds dangling off-sheet arrows whose other end is not drawn.</summary>
@@ -913,7 +913,6 @@ public sealed class SchematicPages
         await _host.ShowDialogAsync(new WireColoursDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
-    /// <summary>SR-DEV-03: Change part for the one selected device.</summary>
     /// <summary>
     /// MD-03: joins a placed symbol to <paramref name="target"/>'s free matching piece (one step); says why when it cannot.
     /// </summary>
@@ -929,7 +928,7 @@ public sealed class SchematicPages
         {
             command = new JoinSymbolToDevice(sheet, symbol, target, match.Role, match.PinMap);
         }
-        else if (DrawnLibrary(store, sheet, symbol) is { } library && library.Pins.Any(p => p.IoKind is not null)
+        else if (DrawnLibrary(store, sheet, symbol) is { } library && library.IoKind is not null
                  && Engine.Devices.PartMatch.BindFree(store.Current, store.Context.Parts, target, library, null) is { } binding)
         {
             // MD-14: an I/O symbol joins a controller by binding to its next free channels of the right kind.
@@ -937,14 +936,14 @@ public sealed class SchematicPages
         }
         else
         {
-            _host.Report(SchematicStrings.JoinNoFree.Replace("{0}", device.Tag, StringComparison.Ordinal), MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.JoinNoFree, device.Tag), MessageSeverity.Warning);
             return false;
         }
 
         var result = store.Execute(command);
         if (!result.Succeeded)
         {
-            _host.Report($"JOIN: {string.Join(" ", result.Errors.Select(e => e.Message))}", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.JoinFailed, string.Join(" ", result.Errors.Select(e => e.Message))), MessageSeverity.Warning);
         }
 
         return result.Succeeded;
@@ -965,6 +964,23 @@ public sealed class SchematicPages
         return reference is { } r && SymbolResolver.TryResolveLibrary(document, store.Context.Parts, r, out var found) ? found : null;
     }
 
+    /// <summary>
+    /// MD-03: typing another device's tag for a symbol of <paramref name="device"/> asks to join the symbol to that device
+    /// instead of failing on a duplicate tag. True when the question was asked (the rename then does not run).
+    /// </summary>
+    public bool AskJoinByTag(ProjectDocument document, DeviceId device, SymbolInstanceId symbol, string tag)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (document.Devices.Values.FirstOrDefault(d => d.Id != device && string.Equals(d.Tag, tag, StringComparison.Ordinal)) is not { } target
+            || document.Sheets.Values.FirstOrDefault(s => s.Symbols.TryGetValue(symbol, out var x) && x.DeviceId == device) is not { } sheet)
+        {
+            return false;
+        }
+
+        AskJoin(sheet.Id, symbol, target.Id);
+        return true;
+    }
+
     /// <summary>MD-03: the question asked when a symbol's device is renamed to the tag of another device.</summary>
     public void AskJoin(SheetId sheet, SymbolInstanceId symbol, DeviceId target)
     {
@@ -974,7 +990,7 @@ public sealed class SchematicPages
         }
 
         var keys = SchematicStrings.JoinChoiceKeys;
-        _host.Ask("JOIN", SchematicStrings.JoinQuestion.Replace("{0}", device!.Tag, StringComparison.Ordinal), keys, answer =>
+        _host.Ask("JOIN", SchematicStrings.Format(SchematicStrings.JoinQuestion, device!.Tag), keys, answer =>
         {
             if (answer.Trim().StartsWith(keys[0].ToString(), StringComparison.OrdinalIgnoreCase))
             {
@@ -985,6 +1001,7 @@ public sealed class SchematicPages
         });
     }
 
+    /// <summary>SR-DEV-03: Change part for the one selected device.</summary>
     public async Task ChangePartAsync()
     {
         if (_host.Store is not { } store)
@@ -1037,7 +1054,7 @@ public sealed class SchematicPages
     {
         if (Active is not { } page)
         {
-            _host.Report(SchematicStrings.OpenPageFirst.Replace("{0}", "PLACEDEVICE", StringComparison.Ordinal), MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PLACEDEVICE"), MessageSeverity.Warning);
             return;
         }
 
@@ -1049,7 +1066,7 @@ public sealed class SchematicPages
     {
         if (Active is not { } page)
         {
-            _host.Report(SchematicStrings.OpenPageFirst.Replace("{0}", "PLACEDEVICE", StringComparison.Ordinal), MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PLACEDEVICE"), MessageSeverity.Warning);
             return;
         }
 
@@ -1061,7 +1078,7 @@ public sealed class SchematicPages
     {
         if (Active is not { } page)
         {
-            _host.Report(SchematicStrings.OpenPageFirst.Replace("{0}", "PLACEDEVICE", StringComparison.Ordinal), MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PLACEDEVICE"), MessageSeverity.Warning);
             return;
         }
 

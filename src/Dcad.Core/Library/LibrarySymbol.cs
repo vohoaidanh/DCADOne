@@ -34,6 +34,12 @@ public sealed record LibrarySymbol
 
     public ValueList<SymbolAnchor> Anchors { get; init; } = [];
 
+    /// <summary>
+    /// MD-14: the I/O kind this symbol stands for - its first required pin's kind - or null when it is not an I/O
+    /// symbol. The one rule for "is an I/O symbol" (placing, joining, the device tree); derived, never stored.
+    /// </summary>
+    public IoKind? IoKind => Pins.FirstOrDefault(p => !p.Optional)?.IoKind;
+
     /// <summary>Incremented on every saved change (update detection, ADR 0012).</summary>
     public int Revision { get; init; } = 1;
 

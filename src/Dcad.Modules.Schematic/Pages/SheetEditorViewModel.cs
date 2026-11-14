@@ -207,7 +207,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         if (symbolId is null && roles.Count > 0 && roles.All(placed.Contains) && device is not null)
         {
             // MD-08: every piece is drawn; the main one goes in hand again (a deliberate repeat, DATA006 warns).
-            Message?.Invoke(this, new EditorMessage(SchematicStrings.DeviceFullyPlaced.Replace("{0}", device.Tag, StringComparison.Ordinal), MessageSeverity.Info));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Format(SchematicStrings.DeviceFullyPlaced, device.Tag), MessageSeverity.Info));
         }
         var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, role)
         {
@@ -275,7 +275,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             },
         };
         UseTool(tool, "PLACEDEVICE", singleShot: false);
-        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.ToolOptionNewDevice.Replace("{0}", NextTag(), StringComparison.Ordinal), repeats: true);
+        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextTag()), repeats: true);
         ClaimPlacementKeys();
         return true;
     }
@@ -1743,7 +1743,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 DropSecondWireQuestion();
                 _pendingReconnect = (moving, context.WiresWentAuto);
                 allSucceeded = false;
-                SecondWireQuestion.Invoke(this, SchematicStrings.ReconnectSecondWire.Replace("{0}", PinLabel(reconnect.Pin), StringComparison.Ordinal).Replace("{1}", taken.Number, StringComparison.Ordinal));
+                SecondWireQuestion.Invoke(this, SchematicStrings.Format(SchematicStrings.ReconnectSecondWire, PinLabel(reconnect.Pin), taken.Number));
                 continue;
             }
 
@@ -2022,7 +2022,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         if (wires > 0)
         {
-            Message?.Invoke(this, new EditorMessage(SchematicStrings.WiresWentAuto.Replace("{0}", wires.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal), MessageSeverity.Info));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Format(SchematicStrings.WiresWentAuto, wires.ToString(CultureInfo.InvariantCulture)), MessageSeverity.Info));
         }
     }
 
@@ -2079,7 +2079,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             UseSelect();
             var tag = e.Before.Devices.TryGetValue(placing.DeviceId, out var gone) ? gone.Tag : string.Empty;
-            Message?.Invoke(this, new EditorMessage(SchematicStrings.PlacedDeviceGone.Replace("{0}", tag, StringComparison.Ordinal), MessageSeverity.Warning));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Format(SchematicStrings.PlacedDeviceGone, tag), MessageSeverity.Warning));
         }
 
         if (e.Kind != DocumentChangeKind.Execute)

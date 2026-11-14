@@ -6,6 +6,19 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Model;
 
+/// <summary>What a placed symbol is (ADR 0021 §1): exactly one of the three.</summary>
+public enum SymbolInstanceKind
+{
+    /// <summary>The generated box of the part's pins (or of its <see cref="SymbolInstance.PinSubset"/>).</summary>
+    Generated,
+
+    /// <summary>A role of the device's part (<see cref="SymbolInstance.SymbolId"/>).</summary>
+    Role,
+
+    /// <summary>A library symbol bound pin by pin (<see cref="SymbolInstance.Library"/> + <see cref="SymbolInstance.Binding"/>).</summary>
+    Bound,
+}
+
 /// <summary>A symbol of a device placed on a sheet. A device can have many.</summary>
 public sealed record SymbolInstance
 {
@@ -27,6 +40,17 @@ public sealed record SymbolInstance
 
     /// <summary>ADR 0021: symbol pin → device pin, for a bound instance.</summary>
     public ValueDictionary<string, LocalPinRef> Binding { get; init; } = ValueDictionary<string, LocalPinRef>.Empty;
+
+    /// <summary>
+    /// What this instance is, from what it stores. Read this (or <see cref="Role"/>) instead of testing
+    /// <see cref="SymbolId"/> / <see cref="Library"/>; whether a role actually draws is <see cref="SymbolResolver"/>'s call.
+    /// </summary>
+    public SymbolInstanceKind Kind => Library is not null ? SymbolInstanceKind.Bound
+        : SymbolId is not null ? SymbolInstanceKind.Role
+        : SymbolInstanceKind.Generated;
+
+    /// <summary>The role of a role instance; null for a bound or generated one.</summary>
+    public string? Role => Kind == SymbolInstanceKind.Role ? SymbolId : null;
 
     public Point2 Position { get; init; }
 

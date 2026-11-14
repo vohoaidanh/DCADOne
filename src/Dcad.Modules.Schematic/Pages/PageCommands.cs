@@ -219,7 +219,7 @@ public static class PageCommands
                     {
                         if (host.Store is not null)
                         {
-                            return "Replace in texts, labels and signal names. Find:";
+                            return SchematicStrings.ReplaceFindPrompt;
                         }
 
                         host.Report("REPLACE: open or create a project first.", MessageSeverity.Warning);
@@ -232,7 +232,7 @@ public static class PageCommands
                             find = input.Trim();
                             if (find.Length > 0)
                             {
-                                return $"Replace '{find}' with (nothing removes it):";
+                                return SchematicStrings.Format(SchematicStrings.ReplaceWithPrompt, find);
                             }
 
                             host.Report("REPLACE: cancelled.");
@@ -653,7 +653,7 @@ public static class PageCommands
                     ? grounds[0].Tag.Trim()
                     : DeviceTagSuggester.Suggest(PartCategory.GroundPoint, store.Current.Devices.Values.Select(d => d.Tag));
 
-                return $"Ground point <{fallback}>:";
+                return SchematicStrings.Format(SchematicStrings.GroundPointPrompt, fallback);
             },
             input =>
             {
@@ -707,7 +707,7 @@ public static class PageCommands
                     return null;
                 }
 
-                return $"New tag for {device.Tag}:";
+                return SchematicStrings.Format(SchematicStrings.NewTagPrompt, device.Tag);
             },
             input =>
             {
@@ -758,7 +758,7 @@ public static class PageCommands
 
                 if (host.Store?.Current.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag, tag, StringComparison.OrdinalIgnoreCase)) is not { } target)
                 {
-                    host.Report(SchematicStrings.JoinNoDevice.Replace("{0}", tag, StringComparison.Ordinal), MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Format(SchematicStrings.JoinNoDevice, tag), MessageSeverity.Warning);
                     return null;
                 }
 
@@ -785,7 +785,7 @@ public static class PageCommands
                     return null;
                 }
 
-                if (instance.Library is not null)
+                if (instance.Kind == SymbolInstanceKind.Bound)
                 {
                     host.Report(SchematicStrings.PinsBound, MessageSeverity.Warning);
                     return null;
@@ -793,7 +793,7 @@ public static class PageCommands
 
                 symbol = only;
                 var current = instance.PinSubset.Count == 0 ? "*" : string.Join(", ", instance.PinSubset.Select(p => $"{p.Port}.{p.Pin}"));
-                return $"Pins shown (PORT.PIN, ... or * for all) <{current}>:";
+                return SchematicStrings.Format(SchematicStrings.PinsShownPrompt, current);
             },
             input =>
             {

@@ -58,8 +58,9 @@ public sealed record JoinSymbolToDevice(
         SymbolInstance moved;
         if (Role is { } role)
         {
-            var placedOnTarget = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Any(s => s.DeviceId == Target && s.SymbolId == role);
-            if (targetPart.SymbolMaps.All(m => m.Role != role) || placedOnTarget)
+            // Free = the target's part draws the role and no placed symbol draws it yet (the same "placed" as MD-01's pieces).
+            if (SymbolResolver.Find(document, context.Parts, targetPart, role) is null
+                || SymbolResolver.PlacedRoles(document, context.Parts, Target).Contains(role))
             {
                 return CommandResult.Failure("JOIN_NO_FREE", $"{target.Tag} has no free '{role}'.", subject);
             }

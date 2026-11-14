@@ -149,6 +149,77 @@ public sealed class PartMatchTests
     }
 
     [Fact]
+    public void ADeletedRole_KeepsItsPinsOnTheDevice_AndPairsThemById()
+    {
+        // The new relay has the contact pins but draws only its coil: the user deletes the contact symbol.
+        var coilOnly = Relay("test/relay-coil-only", ["85", "86", "30", "87"], [Link("85", "86", InternalLinkKind.Coil)], [Map("coil", TestParts.RelayCoil, ("85", "85"), ("86", "86"))]);
+        var document = Placed(TestParts.Relay.Id, "coil", "contact");
+
+        var split = PartMatch.Suggest(document, Catalog, D(1), coilOnly, new Dictionary<string, string?> { ["contact"] = null });
+        var deleted = PartMatch.Suggest(document, Catalog, D(1), coilOnly, new Dictionary<string, string?> { ["contact"] = null }, new HashSet<string> { "contact" });
+
+        Assert.Equal(["contact"], split.Unmatched);
+        Assert.False(split.PinMap.ContainsKey(P("30")));
+        Assert.Empty(deleted.Unmatched);
+        Assert.Equal(P("30"), deleted.PinMap[P("30")]);
+        Assert.Equal(P("87"), deleted.PinMap[P("87")]);
+    }
+
+    [Fact]
+    public void ANewPartWithADynamicPort_OffersTheDevicesPinCount()
+    {
+        var other = BuiltInParts.All.First(p => p.Id == BuiltInParts.GenericDevice) with { Id = PartId.Parse("test/generic-other") };
+        var document = Apply(Empty(), new AddDevice(NewDevice(1, "A1", BuiltInParts.GenericDevice, dynamicPins: 6)));
+
+        var match = PartMatch.Suggest(document, Catalog, D(1), other);
+
+        Assert.Equal(6, match.PinMap.Count);
+        Assert.Equal(P("6"), match.PinMap[P("6")]);
+    }
+
+    [Fact]
+    public void JoinAndPartChange_PairAContactTheSameWay()
+    {
+        // K1 (one changeover) and K2 (two changeovers on other pin names): the contact goes to contact-1 either way.
+        var document = Apply(Placed(TestParts.Relay.Id, "coil", "contact"), new AddDevice(NewDevice(2, "K2", TwoChangeover.Id)));
+
+        var join = PartMatch.ForJoin(document, Catalog, S(1), Sym(2), D(2));
+        var change = PartMatch.Suggest(document, Catalog, D(1), TwoChangeover);
+
+        Assert.NotNull(join);
+        Assert.Equal(change.RoleMap["contact"], join.Value.Role);
+        Assert.Equal(change.PinMap[P("87")], join.Value.PinMap[P("87")]);
+    }
+
+    [Fact]
+    public void ASplit_IsRefused_WhenAnotherSymbolHasAWireDrawnToTheRolesPin()
+    {
+        // K1 is drawn as coil + contact and once more as its generated box, with wire 1 drawn to 87 on the box.
+        var document = Apply(Placed(TestParts.Relay.Id, "coil", "contact"), new AddDevice(NewDevice(2, "E1", TestParts.Lamp.Id)));
+        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(9), DeviceId = D(1), Position = new Point2(300, 100) }));
+        document = Apply(document, new Core.Commands.Wires.AddWire(NewWire(1, "1", Pin(1, "P", "87"), Pin(2, "X1", "1"))));
+        document = Apply(document, new AddWireGraphic(S(1), new WireGraphic { Id = Gr(1), WireId = W(1), Start = new PinGraphicAnchor(Sym(9), P("87")), End = new OffSheetAnchor(new(400, 100), Direction.Right) }));
+        var match = PartMatch.Suggest(document, Catalog, D(1), TwoNormallyOpen);
+
+        var result = new ChangeDevicePart(D(1), TwoNormallyOpen.Id, match.PinMap)
+        {
+            RoleMap = match.RoleMap,
+            Split = ValueDictionary.Create([new KeyValuePair<string, Device>("contact", NewDevice(3, "K2", TestParts.Relay.Id))]),
+        }.Apply(document, Parts);
+
+        Assert.Contains(result.Errors, e => e.Code == "CHANGE_PART_SPLIT_DRAWN_ELSEWHERE");
+    }
+
+    [Fact]
+    public void ThePiecesOfASnapshot_AreWorkedOutOnce()
+    {
+        var document = Placed(TestParts.Relay.Id, "coil", "contact");
+
+        Assert.Same(DeviceFunctions.All(document, Catalog), DeviceFunctions.All(document, Catalog));
+        Assert.NotSame(DeviceFunctions.All(document, Catalog), DeviceFunctions.All(document, TestParts.Catalog));
+    }
+
+    [Fact]
     public void TheSuggestion_AppliedWithASplit_KeepsEveryWire()
     {
         var document = Apply(Placed(TestParts.Relay.Id, "coil", "contact"), new AddDevice(NewDevice(2, "E1", TestParts.Lamp.Id)));

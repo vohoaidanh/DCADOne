@@ -115,7 +115,7 @@ public static class PlacementDrag
         }
         catch (Exception e)
         {
-            report(SchematicStrings.PlacementDragFailed.Replace("{0}", e.Message, StringComparison.Ordinal));
+            report(SchematicStrings.Format(SchematicStrings.PlacementDragFailed, e.Message));
         }
     }
 }

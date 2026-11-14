@@ -28,15 +28,14 @@ public sealed class SymbolLookup(ProjectDocument document, IPartCatalog catalog)
     }
 
     /// <summary><see cref="SymbolResolver.ForInstance"/>, remembered by part and role.</summary>
-    public SymbolDef? ForInstance(Part part, SymbolInstance instance)
+    public SymbolDef? ForInstance(Part part, SymbolInstance instance) =>
+        SymbolResolver.ForInstance(document, catalog, part, instance, Find);
+
+    /// <summary><see cref="SymbolResolver.DrawnRole"/>, remembered by part and role.</summary>
+    public string? DrawnRole(Part part, SymbolInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        if (instance.Library is not null)
-        {
-            return SymbolResolver.ForInstance(document, catalog, part, instance);
-        }
-
-        return instance.SymbolId is { } role ? Find(part, role) : null;
+        return instance.Role is { } role && Find(part, role) is not null ? role : null;
     }
 
     /// <summary><see cref="SymbolResolver.ShownPins(ProjectDocument, IPartCatalog, Part, Device, SymbolInstance)"/> through this lookup.</summary>

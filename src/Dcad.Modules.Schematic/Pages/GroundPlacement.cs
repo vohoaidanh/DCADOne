@@ -45,7 +45,7 @@ public static class GroundPlacement
         var oldPins = ValueList.From(PartPins.Enumerate(part, device.DynamicPinCount));
         var newPin = PartPins.Enumerate(part, device.DynamicPinCount + 1).Except(oldPins).Single();
         var commands = new List<IDocumentCommand> { new UpdateDevice(device with { DynamicPinCount = device.DynamicPinCount + 1 }) };
-        commands.AddRange(existing.Where(x => x.Symbol.PinSubset.Count == 0 && x.Symbol.Library is null).Select(x => new SetSymbolPins(x.Sheet, x.Symbol.Id, oldPins)));
+        commands.AddRange(existing.Where(x => x.Symbol.PinSubset.Count == 0 && x.Symbol.Kind != SymbolInstanceKind.Bound).Select(x => new SetSymbolPins(x.Sheet, x.Symbol.Id, oldPins)));
         commands.Add(place with { Symbol = place.Symbol with { PinSubset = [newPin] } });
         return new Transaction($"Place {device.Tag} ({newPin.Port}.{newPin.Pin})", commands);
     }

@@ -220,4 +220,10 @@
   <data name="GenericPartsSelected" xml:space="preserve"><value>GENERICPARTS: {0} thiết bị chưa có linh kiện thật; đã chọn chúng.</value></data>
   <data name="ToolOptionPart" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="ToolOptionGenericPart" xml:space="preserve"><value>{0} (mặc định)</value></data>
+  <data name="JoinFailed" xml:space="preserve"><value>GỘP: {0}</value></data>
+  <data name="ReplaceFindPrompt" xml:space="preserve"><value>Thay thế trong chữ, nhãn và tên tín hiệu. Tìm:</value></data>
+  <data name="ReplaceWithPrompt" xml:space="preserve"><value>Thay '{0}' bằng (để trống là xoá):</value></data>
+  <data name="GroundPointPrompt" xml:space="preserve"><value>Điểm mát &lt;{0}&gt;:</value></data>
+  <data name="NewTagPrompt" xml:space="preserve"><value>Tên mới cho {0}:</value></data>
+  <data name="PinsShownPrompt" xml:space="preserve"><value>Chân hiển thị (PORT.PIN, ... hoặc * là tất cả) &lt;{0}&gt;:</value></data>
 </root>

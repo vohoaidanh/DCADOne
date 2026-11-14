@@ -144,7 +144,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
         if (!_compatible.TryGetValue(part.Id, out var compatible))
         {
             compatible = part.Category == _oldPart.Category
-                && PartPins.Enumerate(part, 0).Count() >= PartPins.Enumerate(_oldPart, _device.DynamicPinCount).Count()
+                && PartPins.Enumerate(part, _device.DynamicPinCount).Count() >= PartPins.Enumerate(_oldPart, _device.DynamicPinCount).Count()
                 && DeviceFunctions.CanHold(_pieces, DeviceFunctions.RolesOf(_store.Current, _store.Context.Parts, part));
             _compatible[part.Id] = compatible;
         }
@@ -164,7 +164,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
             return;
         }
 
-        _newPins = [.. PartPins.Enumerate(value, 0)];
+        _newPins = [.. PartPins.Enumerate(value, _device.DynamicPinCount)];
         var suggestion = PartMatch.Suggest(_store.Current, _store.Context.Parts, _device.Id, value);
         var newRoles = value.SymbolMaps.Select(m => m.Role).Distinct(StringComparer.Ordinal).ToList();
         var roleChoices = newRoles.Append(SplitChoice).Append(DeleteChoice).ToList();
@@ -192,7 +192,8 @@ public sealed partial class ChangePartViewModel : ObservableObject
         }
 
         var forced = RoleRows.ToDictionary(r => r.OldRole, r => r.SelectedNew is { } c && c != SplitChoice && c != DeleteChoice ? c : null, StringComparer.Ordinal);
-        var suggestion = PartMatch.Suggest(_store.Current, _store.Context.Parts, _device.Id, part, forced);
+        var deleted = RoleRows.Where(r => r.SelectedNew == DeleteChoice).Select(r => r.OldRole).ToHashSet(StringComparer.Ordinal);
+        var suggestion = PartMatch.Suggest(_store.Current, _store.Context.Parts, _device.Id, part, forced, deleted);
         _leaving = RoleRows.Where(r => r.SelectedNew == SplitChoice)
             .SelectMany(r => _pieces.First(p => p.Role == r.OldRole).Pins)
             .ToHashSet();

@@ -327,23 +327,9 @@ public sealed partial class PropertiesViewModel : ObservableObject
     /// MD-03: typing another device's tag on a single selected symbol asks to join it to that device instead of failing
     /// on a duplicate tag. True when the question was asked (the rename does not run).
     /// </summary>
-    private bool JoinInstead(ProjectDocument document, DeviceId device, string tag)
-    {
-        if (_host is null || _selection.Current.Symbols.Count != 1
-            || document.Devices.Values.FirstOrDefault(d => d.Id != device && string.Equals(d.Tag, tag, StringComparison.Ordinal)) is not { } target)
-        {
-            return false;
-        }
-
-        var symbolId = _selection.Current.Symbols.First();
-        if (document.Sheets.Values.FirstOrDefault(s => s.Symbols.TryGetValue(symbolId, out var x) && x.DeviceId == device) is not { } sheet)
-        {
-            return false;
-        }
-
-        Dcad.Modules.Schematic.Pages.SchematicPages.For(_host).AskJoin(sheet.Id, symbolId, target.Id);
-        return true;
-    }
+    private bool JoinInstead(ProjectDocument document, DeviceId device, string tag) =>
+        _host is not null && _selection.Current.Symbols.Count == 1
+        && SchematicPages.For(_host).AskJoinByTag(document, device, _selection.Current.Symbols.First(), tag);
 
     private PropertySection DeviceSection(List<DeviceId> ids)
     {
@@ -436,7 +422,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
 
             if (!PartTemplates.TryNormalizeValue(template, text, out var value, out var error))
             {
-                return PropertyEdit.Invalid(error.StartsWith('\'') ? Dcad.Modules.Schematic.SchematicStrings.ValueInvalid.Replace("{0}", text.Trim(), StringComparison.Ordinal) : error);
+                return PropertyEdit.Invalid(error.StartsWith('\'') ? Dcad.Modules.Schematic.SchematicStrings.Format(Dcad.Modules.Schematic.SchematicStrings.ValueInvalid, text.Trim()) : error);
             }
 
             var target = value.Length == 0 ? template : PartTemplates.Derive(template, value);
@@ -756,53 +742,20 @@ public sealed partial class PropertiesViewModel : ObservableObject
 
     /// <summary>
     /// MD-14: for one bound symbol, a Channel row per symbol pin - the device's pins its kind fits, free ones and the
-    /// current one. A change runs <see cref="BindSymbolPins"/>: wire ends move by symbol pin, one undo step.
+    /// current one, from <see cref="SymbolChannels"/>. A change runs BindSymbolPins: wire ends move by symbol pin, one undo step.
     /// </summary>
     private IEnumerable<PropertyFieldViewModel> ChannelFields(List<SymbolInstanceId> ids)
     {
         if (ids.Count != 1 || _attachedStore is not { } store)
         {
-            yield break;
+            return [];
         }
 
-        var document = store.Current;
-        var catalog = store.Context.Parts;
-        var found = document.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(x => x.Id == ids[0]).Select(x => (Sheet: s.Id, Symbol: x))).FirstOrDefault();
-        if (found.Symbol is not { Library: { } library } symbol
-            || !SymbolResolver.TryResolveLibrary(document, catalog, library, out var drawing)
-            || !document.Devices.TryGetValue(symbol.DeviceId, out var device)
-            || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
-        {
-            yield break;
-        }
-
-        var free = Dcad.Engine.Devices.DeviceFunctions.Of(document, catalog, device.Id).Where(p => p.Role is null && p.IsFree).Select(p => p.Pins[0]).ToHashSet();
-        foreach (var pin in drawing.Pins)
-        {
-            var symbolPin = pin.Id;
-            string Label(LocalPinRef p) => PartPins.FindPinDef(part, p)?.Io is { ChannelName.Length: > 0 } io ? $"{p}  {io.ChannelName}" : p.ToString();
-            var options = PartPins.Enumerate(part, device.DynamicPinCount)
-                .Where(p => (free.Contains(p) || symbol.Binding.Values.Contains(p))
-                    && (pin.IoKind is not { } kind || PartPins.FindPinDef(part, p)?.Io is { } io && io.Supports(kind)))
-                .ToDictionary(Label, p => p, StringComparer.Ordinal);
-            var none = Dcad.Modules.Schematic.SchematicStrings.ChannelNone;
-            yield return Field(
-                Dcad.Modules.Schematic.SchematicStrings.PropertiesChannel.Replace("{0}", symbolPin, StringComparison.Ordinal),
-                d => [d.Sheets.TryGetValue(found.Sheet, out var s) && s.Symbols.TryGetValue(symbol.Id, out var now) && now.Binding.TryGetValue(symbolPin, out var at) ? Label(at) : none],
-                (d, v) =>
-                {
-                    if (!d.Sheets.TryGetValue(found.Sheet, out var s) || !s.Symbols.TryGetValue(symbol.Id, out var now))
-                    {
-                        return PropertyEdit.Of([]);
-                    }
-
-                    var binding = v == none
-                        ? now.Binding.Remove(symbolPin)
-                        : options.TryGetValue(v, out var target) ? now.Binding.SetItem(symbolPin, target) : now.Binding;
-                    return binding == now.Binding ? PropertyEdit.Of([]) : PropertyEdit.Of([new BindSymbolPins(found.Sheet, symbol.Id, now.DeviceId, library, binding)]);
-                },
-                pin.Optional ? [.. options.Keys, none] : [.. options.Keys]);
-        }
+        return SymbolChannels.Of(store.Current, store.Context.Parts, ids[0]).Select(row => Field(
+            row.Label,
+            d => [row.Read(d)],
+            (d, v) => row.Write(d, v) is { } command ? PropertyEdit.Of([command]) : PropertyEdit.Of([]),
+            row.Choices));
     }
 
     /// <summary>SY-22: the roles every selected symbol can draw; a symbol with none has only the generated one.</summary>

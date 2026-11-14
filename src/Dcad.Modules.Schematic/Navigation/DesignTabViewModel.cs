@@ -469,7 +469,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
     /// <summary>Fills the one placeholder of a translated string (the module's way; no CompositeFormat per string).</summary>
     internal static string Fill(string format, object value) =>
-        format.Replace("{0}", Convert.ToString(value, CultureInfo.CurrentCulture), StringComparison.Ordinal);
+        SchematicStrings.Format(format, value);
 
     /// <summary>MD-02: the tree rows of a device's pieces.</summary>
     private static IEnumerable<DesignFunctionNode> FunctionNodes(ProjectDocument doc, DeviceId device, IReadOnlyList<DeviceFunction> pieces)
@@ -516,7 +516,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         return store.Current.LocalSymbols.Values.Concat(store.Context.Parts.Symbols)
             .DistinctBy(s => s.Id)
-            .Where(s => s.Palette && s.Pins.Count(p => !p.Optional) == 1 && s.Pins.First(p => !p.Optional).IoKind == kind)
+            .Where(s => s.Palette && s.IoKind == kind && s.Pins.Count(p => !p.Optional) == 1)
             .OrderBy(s => s.Pins.Count).ThenBy(s => s.Id.Value, StringComparer.Ordinal)
             .Select(s => (SymbolRef?)s.Id)
             .FirstOrDefault();

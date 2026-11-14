@@ -145,6 +145,27 @@ public sealed class JoinSymbolToDeviceTests
     }
 
     [Fact]
+    public void AnIoAssignmentThatFindsItsPinTaken_StaysOnTheSourcePin()
+    {
+        // K1's 30 already has an assignment; K4's on 1 cannot land there and must not be lost.
+        static IoAssignment Io(string pin, string signal) => new() { Pin = new("P", pin), SignalName = signal, ConfiguredKind = IoKind.DigitalIn };
+        var document = Apply(LooseContact(LooseChangeover), new AddSheet(NewSheet(2, 2)));
+        document = Apply(document, new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(5), DeviceId = D(4), PinSubset = [new("P", "3")], Position = new(50, 50) }));
+        document = document with
+        {
+            Devices = document.Devices
+                .Update(D(1), d => d with { IoAssignments = ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(new("P", "30"), Io("30", "K1-OWN"))]) })
+                .Update(D(4), d => d with { IoAssignments = ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(new("P", "1"), Io("1", "K4-MOVED"))]) }),
+        };
+        var (role, map) = PartMatch.ForJoin(document, Catalog, S(1), Sym(4), D(1))!.Value;
+
+        var after = Apply(document, new JoinSymbolToDevice(S(1), Sym(4), D(1), role, map));
+
+        Assert.Equal("K1-OWN", after.Devices[D(1)].IoAssignments[new("P", "30")].SignalName);
+        Assert.Equal("K4-MOVED", after.Devices[D(4)].IoAssignments[new("P", "1")].SignalName);
+    }
+
+    [Fact]
     public void AProvisionalDeviceWithAnotherSymbol_Stays()
     {
         var document = Apply(LooseContact(LooseChangeover), new AddSheet(NewSheet(2, 2)));

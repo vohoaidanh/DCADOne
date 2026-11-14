@@ -108,7 +108,7 @@ public sealed partial class SheetEditorViewModel
                     var binding = PartMatch.BindFree(_store.Current, _store.Context.Parts, bindTo, library, session.Channel);
                     if (binding is null)
                     {
-                        Message?.Invoke(this, new EditorMessage(SchematicStrings.NoFreeChannel.Replace("{0}", DeviceTag(bindTo), StringComparison.Ordinal), MessageSeverity.Warning));
+                        Message?.Invoke(this, new EditorMessage(SchematicStrings.Format(SchematicStrings.NoFreeChannel, DeviceTag(bindTo)), MessageSeverity.Warning));
                     }
 
                     return new PlaceSymbol(sheet, symbol with { SymbolId = null, Library = library.Id, Binding = binding ?? ValueDictionary<string, LocalPinRef>.Empty });
@@ -140,7 +140,7 @@ public sealed partial class SheetEditorViewModel
                 Drawing = role => SymbolDrawing(session, role),
                 Placing = (sheet, symbol) => PlaceNewDevice(session, sheet, symbol),
             };
-            deviceText = () => SchematicStrings.ToolOptionNewDevice.Replace("{0}", NextSymbolTag(session), StringComparison.Ordinal);
+            deviceText = () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextSymbolTag(session));
         }
 
         UseTool(tool, "PLACESYM", singleShot: false);
@@ -207,7 +207,7 @@ public sealed partial class SheetEditorViewModel
         var document = _store.Current;
         var catalog = _store.Context.Parts;
         var generic = SymbolPlacement.TryCreate(document, catalog, session.Symbol, null, out var bare, out _) ? bare.Template : session.Placement.Template;
-        var choices = new List<PartChoice> { new(null, SchematicStrings.ToolOptionGenericPart.Replace("{0}", generic.Description, StringComparison.Ordinal)) };
+        var choices = new List<PartChoice> { new(null, SchematicStrings.Format(SchematicStrings.ToolOptionGenericPart, generic.Description)) };
         choices.AddRange(document.LocalParts.Values.Concat(catalog.Parts)
             .DistinctBy(p => p.Id)
             .Where(p => p.Id != generic.Id && p.DerivedFrom is null && !PartTemplates.IsGeneric(p with { Template = null }) && p.SymbolMaps.Any(m => m.Symbol == session.Symbol))
@@ -248,7 +248,7 @@ public sealed partial class SheetEditorViewModel
     {
         var document = _store.Current;
         var catalog = _store.Context.Parts;
-        var choices = new List<DeviceChoice> { new(null, session.Placement.Role, SchematicStrings.ToolOptionNewDevice.Replace("{0}", NextSymbolTag(session), StringComparison.Ordinal)) };
+        var choices = new List<DeviceChoice> { new(null, session.Placement.Role, SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextSymbolTag(session))) };
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).GroupBy(s => s.DeviceId).ToDictionary(g => g.Key, g => g.Select(s => s.SymbolId).ToHashSet());
         foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase))
         {
@@ -265,16 +265,13 @@ public sealed partial class SheetEditorViewModel
         }
 
         // MD-14: a symbol whose first required pin takes an I/O kind binds to any device with a free channel of that kind.
-        if (LibrarySymbolOf(session.Symbol) is { } library && library.Pins.FirstOrDefault(p => !p.Optional)?.IoKind is { } kind)
+        if (LibrarySymbolOf(session.Symbol) is { } library && library.IoKind is { } kind)
         {
             foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase))
             {
                 if (PartMatch.FreeChannels(document, catalog, device.Id, kind).Count is var free and > 0)
                 {
-                    choices.Add(new DeviceChoice(device.Id, string.Empty, SchematicStrings.ToolOptionFreeChannels
-                        .Replace("{0}", device.Tag, StringComparison.Ordinal)
-                        .Replace("{1}", SchematicStrings.IoKindName(kind), StringComparison.Ordinal)
-                        .Replace("{2}", free.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal), Binds: true));
+                    choices.Add(new DeviceChoice(device.Id, string.Empty, SchematicStrings.Format(SchematicStrings.ToolOptionFreeChannels, device.Tag, SchematicStrings.IoKindName(kind), free.ToString(CultureInfo.InvariantCulture)), Binds: true));
                 }
             }
         }
@@ -285,7 +282,7 @@ public sealed partial class SheetEditorViewModel
     /// <summary>MD-14: the device's free channels of the kind the symbol's first required pin takes.</summary>
     private List<ChannelChoice> ChannelChoicesOf(SymbolSession session, DeviceId device)
     {
-        if (LibrarySymbolOf(session.Symbol)?.Pins.FirstOrDefault(p => !p.Optional)?.IoKind is not { } kind)
+        if (LibrarySymbolOf(session.Symbol)?.IoKind is not { } kind)
         {
             return [];
         }
@@ -301,18 +298,31 @@ public sealed partial class SheetEditorViewModel
     private string DeviceTag(DeviceId device) => _store.Current.Devices.TryGetValue(device, out var shown) ? shown.Tag : string.Empty;
 
     /// <summary>The ghost of a bound symbol: as it would be bound now; none when nothing is free.</summary>
+    /// <summary>
+    /// The ghost of a bound I/O symbol. It is asked on every pointer move, so it is worked out once per document
+    /// snapshot, device, symbol and start channel.
+    /// </summary>
     private SymbolDef? BoundDrawing(DeviceId device, LibrarySymbol library, LocalPinRef? from)
     {
         var document = _store.Current;
-        var catalog = _store.Context.Parts;
-        if (!document.Devices.TryGetValue(device, out var target) || !PartResolver.TryResolve(document, catalog, target.PartId, out var part)
-            || PartMatch.BindFree(document, catalog, device, library, from) is not { } binding)
+        var key = (device, library.Id, from);
+
+        // The snapshot is compared by reference: a document's own equality walks the whole model.
+        if (_boundGhost is { } cached && ReferenceEquals(cached.Document, document) && cached.Key == key)
         {
-            return null;
+            return cached.Drawing;
         }
 
-        return SymbolResolver.ForInstance(document, catalog, part, new SymbolInstance { Id = default, DeviceId = device, Library = library.Id, Binding = binding });
+        var catalog = _store.Context.Parts;
+        var drawing = document.Devices.TryGetValue(device, out var target) && PartResolver.TryResolve(document, catalog, target.PartId, out var part)
+            && PartMatch.BindFree(document, catalog, device, library, from) is { } binding
+            ? SymbolResolver.ForInstance(document, catalog, part, new SymbolInstance { Id = default, DeviceId = device, Library = library.Id, Binding = binding })
+            : null;
+        _boundGhost = (document, key, drawing);
+        return drawing;
     }
+
+    private (ProjectDocument Document, (DeviceId Device, SymbolRef Symbol, LocalPinRef? From) Key, SymbolDef? Drawing)? _boundGhost;
 
     /// <summary>MD-14: takes an I/O symbol in hand already bound to <paramref name="device"/>, from <paramref name="channel"/> on.</summary>
     public bool UsePlaceSymbolOn(SymbolRef symbol, DeviceId device, LocalPinRef? channel)
@@ -416,7 +426,7 @@ public sealed partial class SheetEditorViewModel
     private static string ValueProblem(Part template, string text, string error) =>
         PartTemplates.TryNormalizeValue(template, text, out _, out _)
             ? error
-            : SchematicStrings.ValueInvalid.Replace("{0}", text.Trim(), StringComparison.Ordinal);
+            : SchematicStrings.Format(SchematicStrings.ValueInvalid, text.Trim());
 
     /// <summary>What a role draws, kept while the document and the part stay: the tool asks on every pointer move.</summary>
     private SymbolDef? SymbolDrawing(SymbolSession session, string? role)

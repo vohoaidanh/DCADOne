@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Runtime.CompilerServices;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
@@ -58,26 +59,39 @@ public sealed record DeviceFunction
 /// <summary>
 /// The pieces of devices (MD-01), derived from the document, never stored. Role pieces follow the part's map order;
 /// pin pieces follow the part's pin order. Every placed symbol is read through <see cref="SymbolResolver"/>, so what
-/// is "placed" is exactly what is drawn (ADR 0021 §2).
+/// is "placed" is exactly what is drawn (ADR 0021 §2). Worked out once per document snapshot and catalog and shared
+/// by every reader (the cross-reference builder, the device tree, Properties, placing, part change, join).
 /// </summary>
 public static class DeviceFunctions
 {
+    private static readonly ConditionalWeakTable<ProjectDocument, Entry> Cache = new();
+
     public static IReadOnlyList<DeviceFunction> Of(ProjectDocument document, IPartCatalog catalog, DeviceId device) =>
-        All(document, catalog, device).GetValueOrDefault(device) ?? [];
+        All(document, catalog).GetValueOrDefault(device) ?? [];
 
-    public static IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> All(ProjectDocument document, IPartCatalog catalog) =>
-        All(document, catalog, null);
-
-    private static Dictionary<DeviceId, IReadOnlyList<DeviceFunction>> All(ProjectDocument document, IPartCatalog catalog, DeviceId? only)
+    public static IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> All(ProjectDocument document, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
+        var entry = Cache.GetValue(document, _ => new Entry());
+        if (Volatile.Read(ref entry.Result) is { } hit && ReferenceEquals(hit.Catalog, catalog))
+        {
+            return hit.Pieces;
+        }
+
+        var built = Build(document, catalog);
+        Volatile.Write(ref entry.Result, new Built(catalog, built));
+        return built;
+    }
+
+    private static Dictionary<DeviceId, IReadOnlyList<DeviceFunction>> Build(ProjectDocument document, IPartCatalog catalog)
+    {
         var symbols = new SymbolLookup(document, catalog);
         var placedBy = new Dictionary<DeviceId, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)>>();
         foreach (var sheet in document.Sheets.Values)
         {
             document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template);
-            foreach (var symbol in sheet.Symbols.Values.Where(s => only is null || s.DeviceId == only))
+            foreach (var symbol in sheet.Symbols.Values)
             {
                 var zone = new SheetZone(sheet.Number, template is null ? "?" : CrossReferenceBuilder.ComputeZone(template, symbol.Position));
                 if (!placedBy.TryGetValue(symbol.DeviceId, out var list))
@@ -90,7 +104,7 @@ public static class DeviceFunctions
         }
 
         var result = new Dictionary<DeviceId, IReadOnlyList<DeviceFunction>>();
-        foreach (var device in document.Devices.Values.Where(d => only is null || d.Id == only))
+        foreach (var device in document.Devices.Values)
         {
             if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
             {
@@ -153,14 +167,14 @@ public static class DeviceFunctions
                 Kind = KindOf(pins, links),
                 Pins = ValueList.From(pins),
                 Placements = ValueList.From(placed
-                    .Where(p => p.Instance.SymbolId == map.Role && drawing is not null)
+                    .Where(p => drawing is not null && p.Instance.Role == map.Role)
                     .Select(p => new FunctionPlacement(p.Instance.Id, p.Sheet, p.Zone))),
             });
         }
 
         // Pins no role covers are pieces of their own, placed by the symbols that show them and draw no role.
         var shown = placed
-            .Where(p => !(p.Instance.SymbolId is { } role && symbols.Find(part, role) is not null))
+            .Where(p => symbols.DrawnRole(part, p.Instance) is null)
             .Select(p => (p.Instance, p.Sheet, p.Zone, Pins: symbols.ShownPins(part, device, p.Instance).ToHashSet()))
             .ToList();
         foreach (var pin in PartPins.Enumerate(part, device.DynamicPinCount).Where(p => !covered.Contains(p)))
@@ -188,4 +202,11 @@ public static class DeviceFunctions
             : inside.Contains(InternalLinkKind.ContactNC) ? FunctionKind.NormallyClosed
             : FunctionKind.Other;
     }
+
+    private sealed class Entry
+    {
+        public Built? Result;
+    }
+
+    private sealed record Built(IPartCatalog Catalog, IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> Pieces);
 }
