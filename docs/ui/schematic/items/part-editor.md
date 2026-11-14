@@ -14,6 +14,10 @@ place it at once. No JSON is edited by hand.
 > `IPartEdit`s, the save pipeline), the screens are lists (sections, start choices, one action table), and the Library
 > Manager's in-place edit shares the session. D-79 adds the pin spreadsheet (paste, patterns, fill down, bulk rename),
 > the *Functions* section, the impact preview before saving (`PartDiff`) and the category property sets.
+> **Built 2026-11-14 (S4 a, b):** PE-01 (New part, EDITPART, read-only bar; the Library Manager's *Open in editor* F2 /
+> *New part…* Ctrl+N, SR-LIB-02), PE-02 (routing, save to a library or the project, the checks stop a save), PE-03 frame
+> (toolbar = the action table, right pane: preview by role, Checks), PE-04 without the Template fields (with PE-09 in S4 e),
+> PE-08 (validator codes localized for id / number / category / maker; others in English until their code gets a text).
 
 ### PE-01 Opening, new part
 Document kind `library.part` (workspace `*`, one tab per part and target). Tab title = the MPN, `●` before it while
