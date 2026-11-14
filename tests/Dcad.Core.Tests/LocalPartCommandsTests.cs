@@ -1,0 +1,77 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Collections;
+using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Parts;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using static Dcad.Core.Tests.Fixture;
+
+namespace Dcad.Core.Tests;
+
+/// <summary>CMD-LOCALPART (CR-11: the same-pins case of <c>UpdateLocalPart</c>, and <c>RemoveLocalPart</c>).</summary>
+public sealed class LocalPartCommandsTests
+{
+    private static ProjectDocument WithLocalLamp() => Empty().Run(new AddLocalPart(TestParts.Lamp));
+
+    [Fact]
+    public void UpdateLocalPart_ChangesTheSimpleFields_OfTheProjectsCopy()
+    {
+        var edited = TestParts.Lamp with
+        {
+            Description = "Halogen lamp, front",
+            Manufacturer = "Osram",
+            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55")]),
+        };
+
+        var document = WithLocalLamp().Run(new UpdateLocalPart(edited));
+
+        Assert.Equal(edited, document.LocalParts[TestParts.Lamp.Id]);
+        AssertValid(document);
+    }
+
+    [Fact]
+    public void UpdateLocalPart_NeedsThePartInTheProject()
+    {
+        Empty().Fails(new UpdateLocalPart(TestParts.Lamp), "PART_NOT_FOUND");
+    }
+
+    [Fact]
+    public void UpdateLocalPart_RefusesAnInvalidPart()
+    {
+        WithLocalLamp().Fails(new UpdateLocalPart(TestParts.Lamp with { Mpn = string.Empty }), "PART_INVALID");
+    }
+
+    [Fact]
+    public void UpdateLocalPart_RefusesChangedPinsOrSymbols_UntilThePinMapExists()
+    {
+        var morePins = TestParts.Lamp with
+        {
+            Ports = [.. TestParts.Lamp.Ports.Select(p => p with { Pins = [.. p.Pins, new PinDef { Id = "9" }] })],
+        };
+
+        WithLocalLamp().Fails(new UpdateLocalPart(morePins), "PART_PINS_CHANGED");
+        WithLocalLamp().Fails(new UpdateLocalPart(TestParts.Lamp with { SymbolMaps = [TestParts.Map("lamp", TestParts.RelayCoil)] }), "PART_PINS_CHANGED");
+    }
+
+    [Fact]
+    public void RemoveLocalPart_RemovesAnUnusedPart()
+    {
+        var document = WithLocalLamp().Run(new RemoveLocalPart(TestParts.Lamp.Id));
+
+        Assert.False(document.LocalParts.ContainsKey(TestParts.Lamp.Id));
+    }
+
+    [Fact]
+    public void RemoveLocalPart_RefusesAPartADeviceUses_NamingTheTags()
+    {
+        var document = WithLocalLamp().Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)));
+
+        var errors = document.Fails(new RemoveLocalPart(TestParts.Lamp.Id), "PART_IN_USE");
+
+        Assert.Contains("E1", errors[0].Message, StringComparison.Ordinal);
+        Empty().Fails(new RemoveLocalPart(TestParts.Lamp.Id), "PART_NOT_FOUND");
+    }
+}
