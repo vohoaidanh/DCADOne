@@ -1,5 +1,7 @@
 > **Spec area of [docs/ui](../../README.md)** · Workspace: every workspace (module `Dcad.Modules.Library`) · Plan step: **S5** ([PLAN.md](../../PLAN.md)) · Decisions: [CR-08](../../decisions.md#4-change-requests), [ADR 0018](../../../adr/0018-symbol-library-and-part-artwork.md), [ADR 0019](../../../adr/0019-library-sources-editing-and-templates.md) · Drawing rules: [16-drawing-standard.md §1](../../../16-drawing-standard.md) · Replaces M9-T3
 
+> **CR-14 (Proposed 2026-11-14):** this editor is re-planned as the component editor ([component-editor.md](component-editor.md), mapping in its §11). Until the owner decides, this file stays the spec; the items it replaces are listed there.
+
 # 18 — Symbol editor
 
 **Goal.** A user draws a new schematic symbol (or changes a copy of a bundled one) that follows the drawing standard

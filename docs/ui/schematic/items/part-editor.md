@@ -1,5 +1,7 @@
 > **Spec area of [docs/ui](../../README.md)** · Workspace: every workspace (module `Dcad.Modules.Library`) · Plan step: **S4** ([PLAN.md](../../PLAN.md)) · Decisions: [CR-08](../../decisions.md#4-change-requests), [ADR 0019](../../../adr/0019-library-sources-editing-and-templates.md) · Replaces M9-T1, M9-T2 (schematic scope)
 
+> **CR-14 (Proposed 2026-11-14):** this editor is re-planned as the component editor ([component-editor.md](component-editor.md), mapping in its §11). Until the owner decides, this file stays the spec; the items it replaces are listed there.
+
 # 17 — Part editor and connector wizard
 
 **Goal.** A user makes a correct part (a 5-pin relay, a 12-way connector, a 48-pin ECU) in the app in a few minutes:

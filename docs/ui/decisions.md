@@ -129,6 +129,20 @@ on them.
 | D-80 | **One session behind every way of editing a part.** The Library Manager's in-place edit (D-68) and the part editor use the same `PartEditSession`; *Open in the editor* hands the draft over unsaved, so moving a step from one screen to the other never rewrites it. | S4 | LB-07, PE-01 |
 | D-81 | **The shell knows editing only as two Sdk contracts**, `IEditHistory` and `ISaveableDocument` (PE-02, CORE-F6): Undo / Redo / Save and the "save changes?" question follow the active document that implements them; the symbol editor (S5) uses the same two. | S4 | PE-02, SD-01 |
 
+### 1.10 The component editor (Proposed 2026-11-14 with CR-14; references EPLAN Electric P8 and Siemens Capital, owner: "ta sẽ lấy 2 app đó làm tham chiếu từ nay về sau")
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-82 | **One editor for a part and its drawings.** The `library.part` document shows the part's functions drawn (centre), its data (Properties, right), its structure (left) and its pins, links and checks (below). Part and symbol files stay separate (ADR 0018 / 0020); the editor saves a part and the symbols it owns together. | S4 | CE-01, CE-02 |
+| D-83 | **Canvas first, everything clickable.** One selection inside the editor shared by the canvas, the tree, the tables and Properties; a connection point, a pin row and a tree node select the same pin. | S4 | CE-02, CE-03 |
+| D-84 | **Drawing tools on a contextual ribbon tab** (Draw, caption COMPONENT EDITOR; plus a Component tab), one key per tool, every finished shape one named undo step; read by one action table (D-78). Sdk growth: `RibbonTabSpec.DocumentKinds` (a contextual tab for an active document kind). | S4 | CE-10, CE-11 |
+| D-85 | **One pin concept for the user.** A connection point on the drawing is a part pin: the pin tool on an own drawing makes the symbol pin, the part pin and the identity map in one step; on a shared symbol the user clicks a point and names its part pin. The map grid is dropped from the screens; `SymbolMap` stays the file's truth. | S4 | CE-13 |
+| D-86 | **Shared drawings are not changed from a part by accident.** A function drawn by a read-only or shared symbol keeps the drawing tools off with a bar: *Edit a copy for this part* (copy into the part's target, remap, one step) or, for a writable shared symbol, *Edit the symbol* (the save preview lists the other parts). | S4 | §9 |
+| D-87 | **Property texts** (tag, description, part number, value, cross-reference, contact image) are placed with a tool and shown with sample values; they are the existing `SymbolAnchor`s, height and colour from the drawing standard. | S4 | CE-14 |
+| D-88 | **New component asks the type first** (relay, fuse, lamp, motor, switch, connector, ECU / module, splice, ground, blank, from a symbol, a copy); each type is one `IPartStart` (D-78) that fills functions, symbols, pins and links; the connector wizard (PE-10) and *Generate box drawing* are types' pages. | S4 | K-01…K-05 |
+| D-89 | **A symbol alone opens the same editor** (`library.symbol`, `EDITSYMBOL` / `NEWSYMBOL`) without the part's data; S5 is merged into S4. | S4 | K-07 |
+| D-90 | **The draft is a part and its symbols** (`ComponentDraft`); drawing tools are plain-C# gesture state machines that end in one named edit, so the editing stays apart from every screen (D-76) and each tool is tested without a window. | S4 | §10, §12 |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -496,3 +510,27 @@ Affected code/tests: Core `Part`, `LibrarySymbol`, `PartValidator`; IO part / sy
                    (index, tree, list, details); DL-10 rows; DRC basic; golden files of the library.
 Rework estimate:   About 600 lines and a golden-file update; best built in S6 with LB-30 (update from library).
 Decision (owner):  Pending.
+
+### CR-14  Component editor: draw a part and give it its data in one place (S4 re-planned, S5 merged)    Status: Proposed
+Requested by / date: owner, 2026-11-14 ("trình edit và vẽ quá khó thao tác và khó hiểu. hãy soạn lại kịch bản để chuẩn bị
+                   sửa, trình tạo edit vẽ phải có bộ tool công cụ vẽ hình, và gán thông tin đầy đủ, hãy tham khảo workflow
+                   của eplan và siemens capital. ta sẽ lấy 2 app đó làm tham chiếu từ nay về sau")
+Change:            1. D-82…D-90 (§1.10); spec [schematic/items/component-editor.md](schematic/items/component-editor.md),
+                      scenarios K-01…K-08, mockup [schematic/component-editor.html](schematic/component-editor.html).
+                   2. part-editor.md PE-03, PE-05…PE-07, PE-10 and symbol-editor.md SD-01…SD-10 are replaced as mapped in
+                      component-editor.md §11; PE-01, PE-02, PE-04, PE-08, PE-09 and SD-08, SD-09 keep their rules.
+                   3. S4 slices c…f become c…h (component-editor.md §13); S5 is merged into S4 and its row closed.
+                   4. Pulled forward: CORE-F4 local symbol commands (from S5), `PartDiff` (D-79, from S6). Sdk:
+                      `RibbonTabSpec.DocumentKinds`. No file-format change (CR-04).
+Reason:            The S4 b editor and the planned symbol editor split one component into a form, a drawing and a map
+                   grid; EPLAN and Capital put the drawing and its data side by side. The D-76…D-81 structure lets the
+                   screens change while the editing, the save pipeline and the shell routing stay.
+Affected items:    part-editor.md, symbol-editor.md (superseded parts), library.md LB-07 (F2 opens symbols too), dialogs.md
+                   DL-09 (picker for a function), schematic.md SH-06 (contextual tab by document kind), core-changes.md
+                   CORE-F4, PLAN.md S4 / S5.
+Affected code/tests: Library module `PartEditor/Editing` (draft type, symbol edits, tools), `PartEditor/Editor` and
+                   `Views` (new regions, New component); Sdk `RibbonTabSpec`; App ribbon host; Core local symbol
+                   commands, `PartDiff`; tests `PartEditSessionTests`, `PartEditorViewModelTests`, new tool tests.
+Rework estimate:   S4 b view code replaced (about 900 lines); editing layer extended (about 1 500 lines with tools);
+                   views about 1 500 lines; Core about 400 lines; the S5 estimate is absorbed.
+Decision (owner):  Pending (review the mockup).

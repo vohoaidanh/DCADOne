@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcad Component editor</title>
+<!-- dcad UI specification · CR-14 proposal (S4 re-planned): the component editor - a part and its drawings in one
+     document. Structure left, the drawing of one function in the centre with the Draw ribbon tab, Properties of the
+     selection right, Pins / Links / Checks below. Behaviour: schematic/items/component-editor.md.
+     Interactive mockup. Hash #editor (relay, pin 87a selected), #draw (a new symbol being drawn), #new (New component,
+     type first), #save (save preview of a renamed pin), #shared (a function drawn by a shared library symbol). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<style>
+:root {
+  --title: #16243b; --title-ink: #e8eef8; --title-ink2: #9fb0c8;
+  --chrome: #eef1f5; --surface: #ffffff; --surface2: #f6f8fa; --line: #d6dce4; --line2: #e6eaef;
+  --ink: #1d2733; --ink2: #4a5a6c; --ink3: #7b8898;
+  --accent: #1f6feb; --accent-soft: #e3edfd; --accent-ink: #0d4fb8;
+  --ok: #1a8f4c; --warn: #c27a00; --err: #c8372d; --ctx: #7a3fd1; --ctx-soft: #efe6fb;
+  --paper: #fbfcfd; --dot: #c9d1db; --dot2: #9aa6b4; --draw: #1d2733; --prop: #b0571a; --pin: #0d4fb8;
+  --font: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  --title: #0e1622; --title-ink: #e2e8f0; --title-ink2: #8696ab;
+  --chrome: #1b2330; --surface: #212a37; --surface2: #273140; --line: #354153; --line2: #2d3846;
+  --ink: #e3e8ef; --ink2: #b3bfcd; --ink3: #8592a3;
+  --accent: #4a8dff; --accent-soft: #1f3557; --accent-ink: #9cc2ff; --ctx: #b48cf2; --ctx-soft: #33284a;
+  --paper: #1a212c; --dot: #333f50; --dot2: #4f5d70; --draw: #dfe6ee; --prop: #f0a35e; --pin: #8db8ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 12px/1.35 var(--font); color: var(--ink); background: #5d6878; }
+.ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 18px; line-height: 1;
+      display: inline-block; white-space: nowrap; vertical-align: middle; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+input, select { font: inherit; color: inherit; }
+.mono { font-family: var(--mono); }
+
+.app { position: relative; display: grid; grid-template-rows: 32px auto 1fr 24px; height: 100vh; min-height: 760px;
+       background: var(--chrome); overflow: hidden; }
+.titlebar { display: flex; align-items: center; gap: 10px; padding-left: 10px; background: var(--title); color: var(--title-ink); }
+.titlebar .logo { font-weight: 700; font-size: 14px; }
+.titlebar .qa { display: flex; gap: 4px; color: var(--title-ink2); }
+.titlebar .doc { flex: 1; text-align: center; font-size: 11.5px; }
+.titlebar .theme { color: var(--title-ink2); padding: 0 12px; }
+
+/* Ribbon */
+.ribbon { background: var(--surface); border-bottom: 1px solid var(--line); }
+.rtabs { display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; height: 30px; border-bottom: 1px solid var(--line); }
+.rtab { padding: 6px 12px; border-radius: 4px 4px 0 0; color: var(--ink2); }
+.rtab.on { background: var(--surface2); color: var(--ink); font-weight: 600; box-shadow: inset 0 2px 0 var(--accent); }
+.ctxgroup { display: flex; flex-direction: column; margin-left: 10px; }
+.ctxcap { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--ctx); background: var(--ctx-soft);
+          padding: 1px 8px; border-radius: 3px 3px 0 0; text-align: center; }
+.ctxtabs { display: flex; gap: 2px; background: var(--ctx-soft); }
+.ctxtabs .rtab.on { box-shadow: inset 0 2px 0 var(--ctx); }
+.rbody { display: flex; gap: 0; padding: 4px 6px; height: 86px; background: var(--surface2); overflow-x: auto; }
+.rgroup { display: flex; flex-direction: column; padding: 0 6px; border-right: 1px solid var(--line2); }
+.rgroup .items { display: flex; gap: 2px; flex: 1; align-items: flex-start; }
+.rgroup .glabel { text-align: center; font-size: 10px; color: var(--ink3); }
+.rbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; padding: 4px 4px; border-radius: 4px; color: var(--ink); }
+.rbtn .ms { font-size: 22px; }
+.rbtn small { font-size: 10.5px; white-space: nowrap; }
+.rbtn kbd { font: 9px var(--mono); color: var(--ink3); }
+.rbtn:hover { background: var(--accent-soft); }
+.rbtn.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.rbtn[disabled] { opacity: .38; cursor: default; }
+.rstack { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+.rstack label { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ink2); }
+.rstack select { font-size: 10.5px; padding: 1px 2px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
+
+/* Document area */
+.docs { display: grid; grid-template-rows: 28px 1fr; min-height: 0; }
+.doctabs { display: flex; gap: 2px; padding: 0 6px; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.doctab { padding: 5px 12px; border-radius: 4px 4px 0 0; color: var(--ink2); background: var(--chrome); display: flex; gap: 6px; align-items: center; }
+.doctab.on { background: var(--surface); color: var(--ink); font-weight: 600; }
+.doctab .ms { font-size: 15px; }
+.editor { display: grid; grid-template-columns: 220px 1fr 320px; grid-template-rows: 1fr 190px; min-height: 0; background: var(--surface); }
+.pane-h { font-size: 10px; font-weight: 700; letter-spacing: .07em; color: var(--ink3); padding: 8px 10px 4px; }
+
+/* Structure */
+.structure { grid-row: 1; border-right: 1px solid var(--line); overflow: auto; }
+.tree { list-style: none; margin: 0; padding: 0 4px; }
+.tree li { padding: 3px 6px; border-radius: 4px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.tree li:hover { background: var(--surface2); }
+.tree li.on { background: var(--accent-soft); color: var(--accent-ink); }
+.tree li .ms { font-size: 16px; color: var(--ink3); }
+.tree li .sub { color: var(--ink3); font-size: 10.5px; margin-left: auto; }
+.tree .l1 { padding-left: 18px; } .tree .l2 { padding-left: 32px; }
+.badge { font-size: 10px; border-radius: 8px; padding: 0 6px; }
+.badge.warn { background: #fdf0d6; color: var(--warn); } .badge.err { background: #fbe1df; color: var(--err); }
+.badge.ok { background: #dcf3e5; color: var(--ok); }
+
+/* Canvas */
+.centre { grid-row: 1; display: grid; grid-template-rows: 30px 1fr 22px 70px; min-width: 0; min-height: 0; }
+.ftabs { display: flex; gap: 4px; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--line2); }
+.ftab { padding: 3px 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink2); display: flex; gap: 4px; align-items: center; }
+.ftab.on { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); font-weight: 600; }
+.ftab .ms { font-size: 14px; }
+.canvaswrap { position: relative; background: var(--paper); overflow: hidden; }
+.canvaswrap svg { width: 100%; height: 100%; display: block; }
+.bar { position: absolute; left: 12px; right: 12px; top: 10px; display: none; align-items: center; gap: 10px; padding: 7px 10px;
+       background: #fff6e0; color: #6b4a00; border: 1px solid #f0d48a; border-radius: 6px; font-size: 11.5px; }
+:root[data-theme="dark"] .bar { background: #3a3220; color: #f3d99a; border-color: #6b5a2c; }
+.bar .ms { font-size: 18px; }
+.bar button { padding: 3px 10px; border-radius: 4px; border: 1px solid currentColor; }
+.bar button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.bar .sp { flex: 1; }
+.prompt { display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 11px; color: var(--ink2);
+          background: var(--surface2); border-top: 1px solid var(--line2); }
+.prompt b { color: var(--accent-ink); }
+.prompt .xy { margin-left: auto; font-family: var(--mono); color: var(--ink3); }
+.placed { display: flex; gap: 6px; align-items: center; padding: 4px 10px; border-top: 1px solid var(--line2); overflow-x: auto; }
+.placed .lbl { font-size: 10px; color: var(--ink3); width: 54px; }
+.thumb { width: 56px; height: 56px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); flex: none; position: relative; }
+.thumb span { position: absolute; bottom: 1px; right: 3px; font-size: 9px; color: var(--ink3); }
+.thumb svg { width: 100%; height: 100%; }
+
+/* Properties */
+.props { grid-row: 1 / span 2; grid-column: 3; border-left: 1px solid var(--line); overflow: auto; }
+.psec { border-bottom: 1px solid var(--line2); padding-bottom: 6px; }
+.psec h4 { margin: 0; padding: 8px 10px 4px; font-size: 11px; display: flex; align-items: center; gap: 5px; }
+.psec h4 .ms { font-size: 15px; color: var(--ink3); }
+.prow { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 6px; padding: 2px 10px; }
+.prow label { color: var(--ink2); font-size: 11px; }
+.prow input, .prow select { width: 100%; padding: 3px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); font-size: 11.5px; }
+.prow .ro { color: var(--ink3); font-size: 11.5px; padding: 3px 0; }
+.prow .hint { grid-column: 2; font-size: 10px; color: var(--ink3); }
+.pactions { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 10px; }
+.pactions button { padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; background: var(--surface2); }
+.header { padding: 10px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line2); }
+.header .ms { font-size: 26px; color: var(--accent); }
+.header b { display: block; font-size: 13px; } .header span { color: var(--ink3); font-size: 11px; }
+
+/* Bottom tables */
+.bottom { grid-row: 2; grid-column: 1 / span 2; border-top: 1px solid var(--line); display: grid; grid-template-rows: 28px 1fr; min-height: 0; }
+.btabs { display: flex; gap: 2px; padding: 0 8px; align-items: flex-end; background: var(--surface2); border-bottom: 1px solid var(--line2); }
+.btab { padding: 4px 10px; color: var(--ink2); border-radius: 4px 4px 0 0; }
+.btab.on { background: var(--surface); color: var(--ink); font-weight: 600; }
+.btools { margin-left: auto; display: flex; gap: 2px; padding-bottom: 3px; }
+.btools button { padding: 2px 6px; border-radius: 3px; color: var(--ink2); font-size: 11px; display: flex; gap: 3px; align-items: center; }
+.btools button:hover { background: var(--accent-soft); }
+.btools .ms { font-size: 15px; }
+.tablewrap { overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+th { position: sticky; top: 0; background: var(--surface2); text-align: left; font-weight: 600; color: var(--ink2); padding: 4px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 3px 8px; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+tr.on td { background: var(--accent-soft); }
+tr:hover td { background: var(--surface2); }
+td.link { color: var(--accent-ink); text-decoration: underline dotted; cursor: pointer; }
+td.q { color: var(--err); font-weight: 700; }
+
+.status { display: flex; align-items: center; gap: 12px; padding: 0 10px; background: var(--title); color: var(--title-ink2); font-size: 11px; }
+.status .tg { padding: 1px 6px; border-radius: 3px; font-family: var(--mono); font-size: 10px; }
+.status .tg.on { background: #2b4e86; color: #fff; }
+.status .sp { flex: 1; }
+
+/* Dialogs */
+.scrim { position: absolute; inset: 0; background: rgba(15,22,33,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
+.scrim.on { display: flex; }
+.dlg { background: var(--surface); border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 760px; max-width: calc(100vw - 32px); }
+.dlg h3 { margin: 0; padding: 12px 16px; font-size: 14px; border-bottom: 1px solid var(--line2); }
+.dlg .body { padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.dlg .foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line2); }
+.dlg .foot button { padding: 5px 14px; border-radius: 4px; border: 1px solid var(--line); }
+.dlg .foot .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.type { border: 1px solid var(--line); border-radius: 6px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.type .ms { font-size: 26px; color: var(--ink2); }
+.type small { color: var(--ink3); font-size: 10px; }
+.type.on { border-color: var(--accent); background: var(--accent-soft); }
+.type.on .ms { color: var(--accent); }
+.step { font-size: 10px; font-weight: 700; letter-spacing: .07em; color: var(--ink3); margin: 0 0 6px; }
+.frow { display: grid; grid-template-columns: 96px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; }
+.frow label { color: var(--ink2); }
+.frow input, .frow select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
+.frow .live { font-family: var(--mono); color: var(--ok); }
+.radio { display: flex; flex-direction: column; gap: 3px; }
+.preview-list { list-style: none; margin: 0; padding: 0; }
+.preview-list li { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line2); }
+.preview-list .ms { font-size: 18px; }
+.single { grid-template-columns: 1fr !important; }
+
+.legend { position: absolute; right: 12px; bottom: 30px; font-size: 10.5px; color: var(--ink3); background: var(--surface); border: 1px solid var(--line2); padding: 4px 8px; border-radius: 4px; }
+.screens { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 4px; z-index: 20;
+           background: rgba(22,36,59,.92); padding: 4px; border-radius: 6px; }
+.screens a { color: #cfe0ff; text-decoration: none; padding: 3px 9px; border-radius: 4px; font-size: 11px; }
+.screens a.on { background: #2b4e86; color: #fff; }
+
+@media (max-width: 900px) {
+  .editor { grid-template-columns: 1fr; grid-template-rows: auto 420px auto 220px; }
+  .structure, .centre, .props, .bottom { grid-row: auto; grid-column: auto; }
+  .props { border-left: 0; border-top: 1px solid var(--line); }
+  .dlg .body { grid-template-columns: 1fr; }
+  .app { height: auto; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="titlebar">
+    <span class="logo">dcad</span>
+    <span class="qa"><span class="ms">save</span><span class="ms">undo</span><span class="ms">redo</span></span>
+    <span class="doc" id="doctitle">machine-24v — Component editor · 4RA 933 332 ●</span>
+    <button class="theme" id="theme" title="Theme"><span class="ms">dark_mode</span></button>
+  </div>
+
+  <div class="ribbon">
+    <div class="rtabs">
+      <span class="rtab">File</span><span class="rtab">Home</span><span class="rtab">Insert</span><span class="rtab">Library</span><span class="rtab">View</span>
+      <div class="ctxgroup">
+        <div class="ctxcap">COMPONENT EDITOR</div>
+        <div class="ctxtabs"><button class="rtab" data-rt="component">Component</button><button class="rtab on" data-rt="draw">Draw</button></div>
+      </div>
+    </div>
+    <div class="rbody" id="rb-draw">
+      <div class="rgroup"><div class="items">
+        <button class="rbtn on" data-tool="select"><span class="ms">arrow_selector_tool</span><small>Select</small><kbd>Esc</kbd></button>
+      </div><div class="glabel">Select</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn" data-tool="line"><span class="ms">horizontal_rule</span><small>Line</small><kbd>L</kbd></button>
+        <button class="rbtn" data-tool="polyline"><span class="ms">polyline</span><small>Polyline</small><kbd>P</kbd></button>
+        <button class="rbtn" data-tool="rect"><span class="ms">rectangle</span><small>Rectangle</small><kbd>B</kbd></button>
+        <button class="rbtn" data-tool="circle"><span class="ms">circle</span><small>Circle</small><kbd>C</kbd></button>
+        <button class="rbtn" data-tool="ellipse"><span class="ms">radio_button_unchecked</span><small>Ellipse</small><kbd>E</kbd></button>
+        <button class="rbtn" data-tool="arc"><span class="ms">line_curve</span><small>Arc</small><kbd>A</kbd></button>
+        <button class="rbtn" data-tool="text"><span class="ms">title</span><small>Text</small><kbd>T</kbd></button>
+      </div><div class="glabel">Shapes</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn" data-tool="pin"><span class="ms">radio_button_partial</span><small>Pin</small><kbd>N</kbd></button>
+        <button class="rbtn" data-tool="pinrow"><span class="ms">more_horiz</span><small>Pin row</small><kbd>⇧N</kbd></button>
+        <button class="rbtn" data-tool="prop"><span class="ms">sell</span><small>Property text</small><kbd>K</kbd></button>
+        <button class="rbtn" data-tool="link"><span class="ms">link</span><small>Link</small><kbd>I</kbd></button>
+      </div><div class="glabel">Connection</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn"><span class="ms">open_with</span><small>Move</small><kbd>G</kbd></button>
+        <button class="rbtn"><span class="ms">rotate_left</span><small>Rotate</small><kbd>R</kbd></button>
+        <button class="rbtn"><span class="ms">flip</span><small>Mirror</small><kbd>M</kbd></button>
+        <button class="rbtn"><span class="ms">align_horizontal_center</span><small>Align</small><kbd>▾</kbd></button>
+        <button class="rbtn"><span class="ms">delete</span><small>Delete</small><kbd>Del</kbd></button>
+      </div><div class="glabel">Modify</div></div>
+      <div class="rgroup"><div class="rstack">
+        <label>Width <select><option>0.25 mm</option><option selected>0.35 mm</option><option>0.5 mm</option></select></label>
+        <label>Dash <select><option>Solid</option><option>Dashed</option><option>Dash-dot</option></select></label>
+        <label>Fill <select><option>None</option><option>Solid</option></select></label>
+      </div><div class="glabel">Style</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn"><span class="ms">shapes</span><small>From symbol…</small></button>
+        <button class="rbtn"><span class="ms">upload_file</span><small>Import SVG…</small></button>
+      </div><div class="glabel">Insert</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn"><span class="ms">fit_screen</span><small>Fit</small><kbd>Ctrl+9</kbd></button>
+        <button class="rbtn"><span class="ms">visibility_off</span><small>Optional pins</small></button>
+      </div><div class="glabel">View</div></div>
+    </div>
+    <div class="rbody" id="rb-component" style="display:none">
+      <div class="rgroup"><div class="items">
+        <button class="rbtn"><span class="ms">save</span><small>Save</small><kbd>Ctrl+S</kbd></button>
+        <button class="rbtn"><span class="ms">save_as</span><small>Save as…</small></button>
+        <button class="rbtn"><span class="ms">place_item</span><small>Place</small></button>
+      </div><div class="glabel">Component</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn"><span class="ms">library_add</span><small>From library…</small></button>
+        <button class="rbtn"><span class="ms">draw</span><small>Draw new</small></button>
+        <button class="rbtn"><span class="ms">auto_fix</span><small>Auto-map</small></button>
+      </div><div class="glabel">Functions</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn"><span class="ms">content_paste</span><small>Paste pins</small></button>
+        <button class="rbtn"><span class="ms">format_list_numbered</span><small>Add pins…</small></button>
+        <button class="rbtn"><span class="ms">find_replace</span><small>Rename…</small></button>
+        <button class="rbtn"><span class="ms">grid_view</span><small>Box drawing</small></button>
+      </div><div class="glabel">Pins</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="rbtn"><span class="ms">fact_check</span><small>Check</small></button>
+      </div><div class="glabel">Check</div></div>
+    </div>
+  </div>
+
+  <div class="docs">
+    <div class="doctabs">
+      <span class="doctab"><span class="ms">description</span>Page 1</span>
+      <span class="doctab"><span class="ms">local_library</span>Library</span>
+      <span class="doctab on" id="tabtitle"><span class="ms">memory</span>4RA 933 332 ●</span>
+    </div>
+    <div class="editor">
+      <aside class="structure">
+        <div class="pane-h">STRUCTURE</div>
+        <ul class="tree" id="tree"></ul>
+      </aside>
+
+      <section class="centre">
+        <div class="ftabs" id="ftabs"></div>
+        <div class="canvaswrap">
+          <svg id="canvas" viewBox="-260 -160 520 320" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="bar" id="bar"></div>
+          <div class="legend"><span style="color:var(--pin)">●</span> part pin · <span style="color:var(--ink3)">grey</span> symbol pin · <span style="color:var(--prop)">-K1</span> property text</div>
+        </div>
+        <div class="prompt" id="prompt"></div>
+        <div class="placed" id="placed"><span class="lbl">As placed</span></div>
+      </section>
+
+      <aside class="props" id="props"></aside>
+
+      <section class="bottom">
+        <div class="btabs">
+          <button class="btab on">Pins <span class="badge ok" id="pincount">5</span></button>
+          <button class="btab">Links <span class="badge ok">3</span></button>
+          <button class="btab">Checks <span class="badge warn" id="checkcount">⚠ 1</span></button>
+          <div class="btools">
+            <button><span class="ms">add</span>Add pin</button>
+            <button><span class="ms">format_list_numbered</span>Add pins…</button>
+            <button><span class="ms">content_paste</span>Paste</button>
+            <button><span class="ms">arrow_downward</span>Fill down</button>
+            <button><span class="ms">find_replace</span>Rename…</button>
+          </div>
+        </div>
+        <div class="tablewrap"><table id="pins"></table></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="status">
+    <span>Component editor · My library</span><span class="sp"></span>
+    <span class="tg on">GRID</span><span class="tg on">SNAP</span><span class="tg">ORTHO</span><span class="mono">2.5 mm</span>
+  </div>
+
+  <!-- New component: type first -->
+  <div class="scrim" id="dlg-new"><div class="dlg">
+    <h3>New component</h3>
+    <div class="body">
+      <div>
+        <p class="step">1 · TYPE</p>
+        <div class="types" id="types"></div>
+      </div>
+      <div>
+        <p class="step">2 · RELAY</p>
+        <div class="frow"><label>Contacts</label><div class="radio"><label><input type="radio" name="c" checked> Changeover 30 / 87 / 87a</label><label><input type="radio" name="c"> Make 30 / 87</label></div></div>
+        <div class="frow"><label>Coil</label><span class="mono">85 / 86</span></div>
+        <p class="step" style="margin-top:14px">3 · IDENTITY</p>
+        <div class="frow"><label>Maker</label><input value="Hella"></div>
+        <div class="frow"><label>Part number</label><input value="4RA 933 332"></div>
+        <div class="frow"><label>Id</label><span class="live">hella/4ra-933-332</span></div>
+        <div class="frow"><label>Save in</label><select><option>My library</option><option>ACME company library</option><option>This project</option></select></div>
+        <p style="color:var(--ink3);font-size:11px;margin:10px 0 0">Creates: functions <b>coil</b> (dcad.iec/relay-coil) and <b>contact</b> (dcad.iec/contact-changeover), pins 30 85 86 87 87a, links 85–86, 30–87, 30–87a. Nothing is saved until you save in the editor.</p>
+      </div>
+    </div>
+    <div class="foot"><button onclick="go('editor')">Cancel</button><button class="primary" onclick="go('editor')">Create</button></div>
+  </div></div>
+
+  <!-- Save preview -->
+  <div class="scrim" id="dlg-save"><div class="dlg" style="width:520px">
+    <h3>Save 4RA 933 332 to "My library"?</h3>
+    <div class="body single">
+      <ul class="preview-list">
+        <li><span class="ms" style="color:var(--accent)">edit</span><div><b>Pin 87a renamed to 87b</b><br><span style="color:var(--ink3)">Links and the contact function's map follow.</span></div></li>
+        <li><span class="ms" style="color:var(--warn)">developer_board</span><div><b>2 devices in this project use this part</b><br><span style="color:var(--ink3)">K3, K7 — they take revision 4 when you update them from the library.</span></div></li>
+        <li><span class="ms" style="color:var(--warn)">cable</span><div><b>1 wire moves to 87b</b><br><span style="color:var(--ink3)">Wire 112 on K3.87a.</span></div></li>
+      </ul>
+    </div>
+    <div class="foot"><button onclick="go('editor')">Cancel</button><button class="primary" onclick="go('editor')">Save</button></div>
+  </div></div>
+
+  <nav class="screens" id="screens">
+    <a href="#editor">Relay · pin selected</a><a href="#draw">Drawing a symbol</a><a href="#shared">Shared symbol</a><a href="#new">New component</a><a href="#save">Save preview</a>
+  </nav>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+
+const state = { screen: 'editor', fn: 'contact', pin: '87a', tool: 'select' };
+
+const relay = {
+  name: '4RA 933 332', id: 'hella/4ra-933-332',
+  functions: {
+    coil: { symbol: 'dcad.iec/relay-coil', shared: 'read-only, used by 6 parts' },
+    contact: { symbol: 'dcad.iec/contact-changeover', shared: 'read-only, used by 9 parts' },
+  },
+  pins: [
+    ['P', '30', 'COM', 'Power', '40', '4', 'contact', '11'],
+    ['P', '87', 'NO', 'Signal', '40', '4', 'contact', '14'],
+    ['P', '87a', 'NC', 'Signal', '30', '2.5', 'contact', '12'],
+    ['P', '85', 'Coil −', 'Ground', '0.2', '0.5', 'coil', 'A2'],
+    ['P', '86', 'Coil +', 'Signal', '0.2', '0.5', 'coil', 'A1'],
+  ],
+};
+const valve = {
+  name: 'SV-12', id: 'acme/sv-12',
+  functions: { symbol: { symbol: 'acme.sym/sv-12', shared: null } },
+  pins: [['P', '1', '', 'Signal', '', '', 'symbol', '1']],
+};
+const lamp = {
+  name: 'H4 60/55 W', id: 'osram/64193',
+  functions: { lamp: { symbol: 'dcad.iec/lamp', shared: 'read-only, used by 9 parts' } },
+  pins: [['P', '1', '+', 'Power', '5', '1.5', 'lamp', '1'], ['P', '2', '−', 'Ground', '5', '1.5', 'lamp', '2']],
+};
+
+function comp() { return state.screen === 'draw' ? valve : state.screen === 'shared' ? lamp : relay; }
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// 1 mm = 10 px. Dots every 2.5 mm, stronger every 5 mm (the pin pitch).
+function grid(svg) {
+  const defs = el('defs', {}, svg);
+  const p = el('pattern', { id: 'g', width: 50, height: 50, patternUnits: 'userSpaceOnUse' }, defs);
+  el('circle', { cx: 0, cy: 0, r: 1.4, fill: 'var(--dot2)' }, p);
+  el('circle', { cx: 25, cy: 0, r: 1, fill: 'var(--dot)' }, p);
+  el('circle', { cx: 0, cy: 25, r: 1, fill: 'var(--dot)' }, p);
+  el('circle', { cx: 25, cy: 25, r: 1, fill: 'var(--dot)' }, p);
+  el('rect', { x: -400, y: -300, width: 800, height: 600, fill: 'url(#g)' }, svg);
+  el('path', { d: 'M-8 0H8M0 -8V8', stroke: 'var(--accent)', 'stroke-width': 1, opacity: .7 }, svg);
+}
+
+const line = (g, d, extra = {}) => el('path', Object.assign({ d, fill: 'none', stroke: 'var(--draw)', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, extra), g);
+
+function pinPoint(g, x, y, partPin, symPin, lx, ly, selected) {
+  const grp = el('g', { style: 'cursor:pointer' }, g);
+  if (selected) el('circle', { cx: x, cy: y, r: 13, fill: 'var(--accent-soft)', stroke: 'var(--accent)', 'stroke-width': 1.5 }, grp);
+  el('circle', { cx: x, cy: y, r: 5, fill: 'var(--paper)', stroke: 'var(--pin)', 'stroke-width': 2 }, grp);
+  el('text', { x: x + lx, y: y + ly, 'font-size': 15, 'font-weight': 700, fill: 'var(--pin)', 'font-family': 'Inter' }, grp, partPin);
+  if (symPin && symPin !== partPin) el('text', { x: x + lx, y: y + ly + 14, 'font-size': 11, fill: 'var(--ink3)', 'font-family': 'JetBrains Mono' }, grp, symPin);
+  grp.addEventListener('click', ev => { ev.stopPropagation(); state.pin = partPin; render(); });
+}
+
+function propText(g, x, y, text, faint) {
+  el('path', { d: `M${x - 4} ${y}h8M${x} ${y - 4}v8`, stroke: 'var(--prop)', 'stroke-width': 1 }, g);
+  el('text', { x: x + 6, y: y - 4, 'font-size': 17, 'font-weight': 600, fill: 'var(--prop)', opacity: faint ? .45 : 1, 'font-family': 'Inter' }, g, text);
+}
+
+function drawCoil(g, sel) {
+  line(g, 'M-50 -25h100v50h-100z');
+  line(g, 'M0 -75v50M0 25v50');
+  pinPoint(g, 0, -75, '86', 'A1', 12, 5, sel === '86');
+  pinPoint(g, 0, 75, '85', 'A2', 12, 5, sel === '85');
+  propText(g, -150, -10, '-K1');
+}
+function drawContact(g, sel) {
+  line(g, 'M0 75v-50');
+  line(g, 'M0 25L-28 -30');
+  line(g, 'M-25 -75v40h12');
+  line(g, 'M25 -75v45');
+  pinPoint(g, 0, 75, '30', '11', 12, 5, sel === '30');
+  pinPoint(g, -25, -75, '87a', '12', -46, 5, sel === '87a');
+  pinPoint(g, 25, -75, '87', '14', 12, 5, sel === '87');
+  propText(g, -150, -10, '-K1', true);
+}
+function drawValve(g) {
+  line(g, 'M-50 -25h100v50h-100z');
+  line(g, 'M-50 25L50 -25');
+  line(g, 'M-100 0h50');
+  pinPoint(g, -100, 0, '1', null, -6, -14, false);
+  // the ghost of pin 2 follows the pointer, with its stub
+  line(g, 'M100 0h-50', { stroke: 'var(--accent)', 'stroke-dasharray': '6 5' });
+  el('circle', { cx: 100, cy: 0, r: 5, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-dasharray': '3 3' }, g);
+  el('text', { x: 94, y: -14, 'font-size': 15, 'font-weight': 700, fill: 'var(--accent)', 'font-family': 'Inter' }, g, '2');
+  el('path', { d: 'M100 -18v36M82 0h36', stroke: 'var(--accent)', 'stroke-width': 1 }, g);
+  el('rect', { x: 108, y: 10, width: 108, height: 22, rx: 3, fill: 'var(--surface)', stroke: 'var(--line)' }, g);
+  el('text', { x: 114, y: 25, 'font-size': 11, fill: 'var(--ink2)', 'font-family': 'JetBrains Mono' }, g, 'pin 2 · → right');
+  propText(g, -50, -60, '-Y1');
+}
+function drawLamp(g) {
+  el('circle', { cx: 0, cy: 0, r: 30, fill: 'none', stroke: 'var(--draw)', 'stroke-width': 3.5 }, g);
+  line(g, 'M-21 -21L21 21M-21 21L21 -21');
+  line(g, 'M0 -75v45M0 30v45');
+  pinPoint(g, 0, -75, '1', null, 12, 5, false);
+  pinPoint(g, 0, 75, '2', null, 12, 5, false);
+  propText(g, -150, -10, '-E1');
+}
+
+function renderCanvas() {
+  const svg = document.getElementById('canvas');
+  svg.innerHTML = '';
+  grid(svg);
+  const g = el('g', {}, svg);
+  if (state.screen === 'draw') drawValve(g);
+  else if (state.screen === 'shared') drawLamp(g);
+  else if (state.fn === 'coil') drawCoil(g, state.pin);
+  else drawContact(g, state.pin);
+  svg.onclick = () => { state.pin = null; render(); };
+}
+
+function thumbShape(g) {
+  const w = { 'stroke-width': 5 };
+  if (state.screen === 'draw') line(g, 'M-50 -25h100v50h-100zM-50 25L50 -25M-100 0h50M100 0h-50', w);
+  else if (state.screen === 'shared') { el('circle', { cx: 0, cy: 0, r: 30, fill: 'none', stroke: 'var(--draw)', 'stroke-width': 5 }, g); line(g, 'M-21 -21L21 21M-21 21L21 -21M0 -75v45M0 30v45', w); }
+  else if (state.fn === 'coil') line(g, 'M-50 -25h100v50h-100zM0 -75v50M0 25v50', w);
+  else line(g, 'M0 75v-50M0 25L-28 -30M-25 -75v40h12M25 -75v45', w);
+}
+
+function renderThumbs() {
+  const host = document.getElementById('placed');
+  host.querySelectorAll('.thumb').forEach(t => t.remove());
+  ['0°', '90°', '180°', '270°', 'M 0°', 'M 90°', 'M 180°', 'M 270°'].forEach((label, i) => {
+    const t = document.createElement('div'); t.className = 'thumb';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '-110 -110 220 220');
+    const g = el('g', { transform: `scale(${i >= 4 ? -1 : 1},1) rotate(${(i % 4) * -90})` }, svg);
+    thumbShape(g);
+    t.appendChild(svg);
+    const s = document.createElement('span'); s.textContent = label; t.appendChild(s);
+    host.appendChild(t);
+  });
+}
+
+function renderTree() {
+  const c = comp(); const tree = document.getElementById('tree'); tree.innerHTML = '';
+  const add = (cls, icon, text, sub, on, click) => {
+    const li = document.createElement('li'); li.className = cls + (on ? ' on' : '');
+    li.innerHTML = `<span class="ms">${icon}</span><span>${text}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`;
+    if (click) li.onclick = click; tree.appendChild(li);
+  };
+  add('', 'memory', `<b>${c.name}</b>`, '', !state.pin && state.screen === 'editor', () => { state.pin = null; render(); });
+  add('l1', 'account_tree', 'Functions', '', false);
+  for (const [role, f] of Object.entries(c.functions))
+    add('l2', f.shared ? 'lock' : 'draw', role, f.symbol.split('/')[1], role === state.fn && state.screen !== 'editor', () => { state.fn = role; state.pin = null; render(); });
+  add('l2', 'add', '<span style="color:var(--accent-ink)">Add function</span>', '', false);
+  add('l1', 'settings_input_component', 'Ports', '', false);
+  add('l2', 'radio_button_partial', 'P', `${c.pins.length} pins`, false);
+  add('l1', 'link', 'Links', state.screen === 'editor' ? '3' : '0', false);
+  add('l1', 'tune', 'Attributes', '', false);
+  add('l1', 'fact_check', 'Checks', state.screen === 'draw' ? '<span class="badge err">✖ 1</span>' : '<span class="badge warn">⚠ 1</span>', false);
+}
+
+function renderFtabs() {
+  const c = comp(); const host = document.getElementById('ftabs'); host.innerHTML = '';
+  for (const [role, f] of Object.entries(c.functions)) {
+    const b = document.createElement('button'); b.className = 'ftab' + (role === state.fn ? ' on' : '');
+    b.innerHTML = `<span class="ms">${f.shared ? 'lock' : 'draw'}</span>${role}`;
+    b.onclick = () => { state.fn = role; state.pin = null; render(); };
+    host.appendChild(b);
+  }
+  const plus = document.createElement('button'); plus.className = 'ftab'; plus.innerHTML = '<span class="ms">add</span>Function'; host.appendChild(plus);
+}
+
+function renderPins() {
+  const c = comp(); const t = document.getElementById('pins');
+  t.innerHTML = '<tr><th>Port</th><th>Pin</th><th>Name</th><th>Function</th><th>Max A</th><th>CSA mm²</th><th>Drawn in</th><th>Symbol pin</th><th>Optional</th></tr>';
+  for (const r of c.pins) {
+    const tr = document.createElement('tr'); if (r[1] === state.pin) tr.className = 'on';
+    tr.innerHTML = r.slice(0, 6).map(v => `<td>${v}</td>`).join('') + `<td class="link">${r[6]}</td><td class="mono">${r[7]}</td><td>☐</td>`;
+    tr.onclick = () => { state.fn = r[6]; state.pin = r[1]; render(); };
+    t.appendChild(tr);
+  }
+  document.getElementById('pincount').textContent = c.pins.length;
+}
+
+function row(label, value, kind) {
+  if (kind === 'ro') return `<div class="prow"><label>${label}</label><span class="ro">${value}</span></div>`;
+  if (Array.isArray(kind)) return `<div class="prow"><label>${label}</label><select>${kind.map(o => `<option${o === value ? ' selected' : ''}>${o}</option>`).join('')}</select></div>`;
+  return `<div class="prow"><label>${label}</label><input value="${value}"></div>`;
+}
+
+function renderProps() {
+  const p = document.getElementById('props'); const c = comp();
+  let html = '<div class="pane-h">PROPERTIES</div>';
+  if (state.screen === 'draw') {
+    html += `<div class="header"><span class="ms">radio_button_partial</span><div><b>Pin tool</b><span>Next pin: 2 · port P · stub 2.5 mm</span></div></div>
+      <div class="psec"><h4><span class="ms">tune</span>Tool options</h4>${row('Next designation', '2')}${row('Port', 'P', ['P', 'X1'])}${row('Draw the stub', 'Yes', ['Yes', 'No'])}${row('Outward', 'Right', ['Left', 'Up', 'Right', 'Down'])}<div class="prow"><span></span><span class="hint">Space turns the pin while placing.</span></div></div>
+      <div class="psec"><h4><span class="ms">draw</span>Function symbol</h4>${row('Drawn by', 'acme.sym/sv-12 · new, own drawing', 'ro')}${row('Saved with', 'the part, to My library', 'ro')}</div>`;
+  } else if (state.screen === 'shared') {
+    html += `<div class="header"><span class="ms">lock</span><div><b>Function lamp</b><span>Drawn by dcad.iec/lamp</span></div></div>
+      <div class="psec"><h4><span class="ms">account_tree</span>Function</h4>${row('Role', 'lamp')}${row('Drawn by', 'dcad.iec/lamp · dcad base (read-only)', 'ro')}${row('Used by', '9 parts', 'ro')}
+      <div class="pactions"><button>Choose another symbol…</button><button>Edit a copy for this part</button><button>Auto-map</button></div></div>`;
+  } else if (state.pin) {
+    const r = c.pins.find(x => x[1] === state.pin);
+    html += `<div class="header"><span class="ms">radio_button_partial</span><div><b>Pin ${r[1]}</b><span>Port P · drawn in ${r[6]} (symbol pin ${r[7]})</span></div></div>
+      <div class="psec"><h4><span class="ms">radio_button_partial</span>Connection point</h4>
+        ${row('Part pin', r[1])}<div class="prow"><span></span><span class="hint">Renaming follows into links and maps (one step).</span></div>
+        ${row('Port', 'P', ['P'])}${row('Name', r[2])}${row('Function', r[3], ['Signal', 'Power', 'Ground', 'CAN H', 'CAN L', 'LIN', 'Shield', 'Not connected', 'Other'])}
+        ${row('Max current', r[4] + ' A')}${row('Recommended CSA', r[5] + ' mm²')}${row('Optional', 'No', ['No', 'Yes'])}
+        ${row('Symbol pin', r[7] + ' (' + c.functions[r[6]].symbol + ')', 'ro')}</div>
+      <div class="psec"><h4><span class="ms">account_tree</span>Function ${r[6]}</h4>${row('Drawn by', c.functions[r[6]].symbol, 'ro')}${row('Library', c.functions[r[6]].shared, 'ro')}
+        <div class="pactions"><button>Choose another symbol…</button><button>Edit a copy for this part</button><button>Auto-map</button></div></div>`;
+  } else {
+    html += `<div class="header"><span class="ms">memory</span><div><b>${c.name}</b><span>${c.id} · My library · revision 3</span></div></div>
+      <div class="psec"><h4><span class="ms">badge</span>Identity</h4>${row('Maker', 'Hella')}${row('Part number', c.name)}${row('Id', c.id + '  (Save as… to change)', 'ro')}${row('Description', 'Mini relay 12 V 40 A changeover')}${row('Category', 'Relay', ['Relay', 'Fuse', 'Lamp', 'Motor', 'Switch', 'Connector', 'ECU / module'])}${row('Tag prefix', 'K')}</div>
+      <div class="psec"><h4><span class="ms">tune</span>Attributes · Relay</h4>${row('Coil voltage', '12 V')}${row('Contact rating', '')}<div class="prow"><span></span><span class="hint" style="color:var(--warn)">⚠ Contact rating is empty (needed for Complete)</span></div></div>
+      <div class="psec"><h4><span class="ms">verified</span>Data</h4>${row('Licence', 'Proprietary', ['Proprietary', 'CC-BY-SA-4.0', 'CC0-1.0'])}${row('Verified', 'No', ['No', 'Yes'])}</div>`;
+  }
+  p.innerHTML = html;
+}
+
+function renderBar() {
+  const bar = document.getElementById('bar');
+  if (state.screen === 'shared') {
+    bar.style.display = 'flex';
+    bar.innerHTML = '<span class="ms">lock</span><span>This drawing is the library symbol <b>dcad.iec/lamp</b> (read-only, used by 9 parts).</span><span class="sp"></span><button class="primary">Edit a copy for this part</button>';
+  } else bar.style.display = 'none';
+}
+
+const prompts = {
+  select: '<b>Select</b> · click a shape or a connection point · drag a window · Esc selects the function',
+  line: '<b>Line</b> · click the start point · Shift = 45° · type a length + Enter',
+  polyline: '<b>Polyline</b> · click points · Enter ends · C closes · Backspace removes a point',
+  rect: '<b>Rectangle</b> · click a corner, then the opposite corner',
+  circle: '<b>Circle</b> · click the centre, then a point on it (or type the radius)',
+  ellipse: '<b>Ellipse</b> · click the centre, the X radius, the Y radius',
+  arc: '<b>Arc</b> · click start, end, then a point on the arc',
+  text: '<b>Text</b> · click and type a fixed text (device data goes in a property text, K)',
+  pin: '<b>Pin</b> · click to place pin 2 · Space turns it · Esc ends',
+  pinrow: '<b>Pin row</b> · count 8, pitch 5 mm, pattern {n} · click the first point',
+  prop: '<b>Property text</b> · Tag ▾ · click where the tag goes',
+  link: '<b>Link</b> · click a connection point, then another',
+};
+function renderPrompt() {
+  const locked = state.screen === 'shared';
+  const text = locked ? '<b>Read-only drawing</b> · edit a copy for this part to draw' : prompts[state.tool];
+  const xy = state.screen === 'draw' ? 'X 10.0  Y 0.0' : 'X 2.5  Y −7.5';
+  document.getElementById('prompt').innerHTML = `<span>${text}</span><span class="xy">${xy}</span>`;
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === state.tool));
+  document.querySelectorAll('#rb-draw [data-tool]').forEach(b => { if (b.dataset.tool !== 'select') b.disabled = locked; });
+}
+
+function renderTypes() {
+  const types = [['toggle_on', 'Relay', 'coil + contacts'], ['bolt', 'Fuse', 'two pins, rating'], ['lightbulb', 'Lamp', 'two-pin load'],
+    ['settings', 'Motor', 'two-pin load'], ['toggle_off', 'Switch', 'contacts'], ['cable', 'Connector', 'rows × columns'],
+    ['memory', 'ECU / module', 'paste a pin list'], ['call_split', 'Splice', 'one dynamic port'], ['vertical_align_bottom', 'Ground', 'one pin'],
+    ['draft', 'Blank', 'draw it yourself'], ['category', 'From a symbol', 'pins from the symbol'], ['content_copy', 'Copy of a part', 'all but the id']];
+  const host = document.getElementById('types');
+  host.innerHTML = types.map((t, i) => `<button class="type${i === 0 ? ' on' : ''}"><span class="ms">${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></button>`).join('');
+  host.querySelectorAll('.type').forEach(b => b.addEventListener('click', () => host.querySelectorAll('.type').forEach(x => x.classList.toggle('on', x === b))));
+}
+
+function render() {
+  const c = comp();
+  if (state.screen === 'draw') state.fn = 'symbol';
+  if (state.screen === 'shared') state.fn = 'lamp';
+  if (state.screen === 'draw' || state.screen === 'shared') state.pin = null;
+  document.getElementById('tabtitle').innerHTML = `<span class="ms">memory</span>${c.name} ●`;
+  document.getElementById('doctitle').textContent = `machine-24v — Component editor · ${c.name} ●`;
+  const cc = document.getElementById('checkcount');
+  cc.textContent = state.screen === 'draw' ? '✖ 1' : '⚠ 1';
+  cc.className = 'badge ' + (state.screen === 'draw' ? 'err' : 'warn');
+  renderTree(); renderFtabs(); renderCanvas(); renderThumbs(); renderPins(); renderProps(); renderBar(); renderPrompt();
+  document.getElementById('dlg-new').classList.toggle('on', state.screen === 'new');
+  document.getElementById('dlg-save').classList.toggle('on', state.screen === 'save');
+  document.querySelectorAll('#screens a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + state.screen));
+}
+
+function go(screen) { location.hash = screen; }
+function fromHash() {
+  const h = (location.hash || '#editor').slice(1);
+  state.screen = ['editor', 'draw', 'shared', 'new', 'save'].includes(h) ? h : 'editor';
+  state.tool = state.screen === 'draw' ? 'pin' : 'select';
+  if (state.screen === 'editor' || state.screen === 'save' || state.screen === 'new') { state.fn = 'contact'; state.pin = '87a'; }
+  render();
+}
+
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { if (!b.disabled) { state.tool = b.dataset.tool; renderPrompt(); } }));
+document.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-rt]').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('rb-draw').style.display = b.dataset.rt === 'draw' ? 'flex' : 'none';
+  document.getElementById('rb-component').style.display = b.dataset.rt === 'component' ? 'flex' : 'none';
+}));
+const keys = { Escape: 'select', l: 'line', p: 'polyline', b: 'rect', c: 'circle', e: 'ellipse', a: 'arc', t: 'text', n: 'pin', k: 'prop', i: 'link' };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || state.screen === 'shared') return;
+  const t = e.shiftKey && e.key.toLowerCase() === 'n' ? 'pinrow' : keys[e.key] || keys[e.key.toLowerCase()];
+  if (t) { state.tool = t; renderPrompt(); }
+});
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; render();
+};
+window.addEventListener('hashchange', fromHash);
+renderTypes(); fromHash();
+</script>
+</body>
+</html>
