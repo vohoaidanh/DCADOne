@@ -75,8 +75,10 @@ public sealed class UiHost : IUiHost, IUiSelection
         SelectionModel selection,
         CommandLineViewModel commandLine,
         IShellViews shell,
-        ILibraryService? library = null)
+        ILibraryService? library = null,
+        IModuleSettings? settings = null)
     {
+        Settings = settings ?? new InMemoryModuleSettings();
         Library = library ?? new FixedLibraryService(session.Library);
         _session = session;
         _selection = selection;
@@ -119,6 +121,8 @@ public sealed class UiHost : IUiHost, IUiSelection
     public IUiSelection Selection => this;
 
     public ILibraryService Library { get; }
+
+    public IModuleSettings Settings { get; }
 
     public IReadOnlySet<EntityRef> Entities => _selection.Current.Items;
 

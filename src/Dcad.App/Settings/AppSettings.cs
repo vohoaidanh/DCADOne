@@ -94,6 +94,11 @@ public sealed record AppSettings
     /// <summary>The last size and position of each resizable dialog, by dialog type (docs/ui SH-20).</summary>
     public IReadOnlyDictionary<string, DialogBounds> Dialogs { get; init; } = NoDialogs;
 
+    /// <summary>What modules and plugins keep between runs (D-71, <c>IUiHost.Settings</c>), by their own keys.</summary>
+    public IReadOnlyDictionary<string, string> Modules { get; init; } = NoModules;
+
+    internal static IReadOnlyDictionary<string, string> NoModules { get; } = System.Collections.Immutable.ImmutableDictionary.Create<string, string>(StringComparer.Ordinal);
+
     /// <summary>The one empty <see cref="Dialogs"/>, shared so default settings stay equal to each other.</summary>
     internal static IReadOnlyDictionary<string, DialogBounds> NoDialogs { get; } = System.Collections.Immutable.ImmutableDictionary.Create<string, DialogBounds>(StringComparer.Ordinal);
 }

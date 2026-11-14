@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
@@ -111,6 +112,49 @@ public sealed class ShellScreenshotTests
 
     /// <summary>U3.2: a page placed through the module, the same way the user does: relay coil and contact, a lamp and a wire,
     /// then a symbol in hand with the Tool tab, then the Parts tab.</summary>
+    /// <summary>S3 c (D-67, D-69): the Library Manager over the sample, taking the whole width; a symbol selected too.</summary>
+    [AvaloniaFact]
+    public void TheLibraryManager_IsCaptured()
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "S3")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "headlamp.dcad");
+        CopyFolder(Path.Combine(root, "samples", "headlamp.dcad"), project);
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var window = new MainWindow { DataContext = shell, Width = 1600, Height = 900 };
+        try
+        {
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            Dispatcher.UIThread.RunJobs();
+            shell.CommandLine.Invoke("LIBRARY");
+            Dispatcher.UIThread.RunJobs();
+            var view = Assert.Single(window.GetVisualDescendants().OfType<Dcad.Modules.Library.Browser.LibraryManagerView>());
+            var vm = Assert.IsType<Dcad.Modules.Library.Browser.LibraryManagerViewModel>(view.DataContext);
+            vm.State.SearchText = "relay";
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-manager-parts.png"));
+
+            vm.Details.SelectedSection = vm.Details.Sections.FirstOrDefault(s => s.Id == "functions");
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-manager-functions.png"));
+
+            vm.State.SearchText = string.Empty;
+            vm.IsSymbols = true;
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-manager-symbols.png"));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void ThePlacing_IsCaptured()
     {

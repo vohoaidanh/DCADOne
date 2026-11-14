@@ -30,6 +30,11 @@ public interface IUiHost
     /// </summary>
     ILibraryService Library { get; }
 
+    /// <summary>Small values a module keeps between runs (D-71); a host without a settings file keeps them in memory.</summary>
+    IModuleSettings Settings => NoSettings;
+
+    private static IModuleSettings NoSettings { get; } = new InMemoryModuleSettings();
+
     /// <summary>Feedback shown in the command line history.</summary>
     void Report(string message);
 

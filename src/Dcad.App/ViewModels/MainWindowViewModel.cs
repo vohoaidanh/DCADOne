@@ -261,7 +261,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         History = new HistoryViewModel(Session, CommandLine.Invoke);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
-        _host = new UiHost(Session, Selection, CommandLine, this, Library);
+        _host = new UiHost(Session, Selection, CommandLine, this, Library, new Settings.AppModuleSettings(_settingsStore));
         CommandLine.Log.EntityClicked += (_, entity) => ShowEntity(entity);
         Plugins = PluginRegistry.Build(
         [
@@ -325,7 +325,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _documentTypes =
         [
             .. Plugins.DocumentKinds.Select(k => new DocumentType(
-                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.StatusFields, k.ListDocuments, k.StatusText)),
+                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.StatusFields, k.ListDocuments, k.StatusText, k.UsesWholeWidth)),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -980,10 +980,32 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     {
         var type = _host.ActiveDocument is { } document ? _documentTypes.FirstOrDefault(t => t.Id == document.Kind) : null;
         _statusFields = type?.StatusFields ?? [];
+        ApplyWholeWidth(type?.UsesWholeWidth == true);
         OnPropertyChanged(nameof(ShowsGridField));
         OnPropertyChanged(nameof(ShowsSnapField));
         OnPropertyChanged(nameof(ShowsOrthoField));
         UpdateActiveTool();
+    }
+
+    /// <summary>The two columns as they were before a whole-width document became active (D-69); null otherwise. What is
+    /// saved is this, so the columns the user chose survive the Library Manager.</summary>
+    private (bool Left, bool Right)? _beforeWholeWidth;
+
+    /// <summary>D-69: a whole-width document collapses both columns while it is active; leaving it gives them back.</summary>
+    private void ApplyWholeWidth(bool wholeWidth)
+    {
+        if (wholeWidth && _beforeWholeWidth is null && !IsFocusMode)
+        {
+            _beforeWholeWidth = (IsProjectPaneVisible, IsPropertiesPaneVisible);
+            IsProjectPaneVisible = false;
+            IsPropertiesPaneVisible = false;
+        }
+        else if (!wholeWidth && _beforeWholeWidth is { } before)
+        {
+            _beforeWholeWidth = null;
+            IsProjectPaneVisible = before.Left;
+            IsPropertiesPaneVisible = before.Right;
+        }
     }
 
     /// <summary>The running tool is pressed on the ribbon (SH-05; D-65: there is no tool strip).</summary>
@@ -1164,7 +1186,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         Func<IUiHost, string?, object> Create,
         IReadOnlyList<string> StatusFields,
         Func<ProjectDocument, IReadOnlyList<DocumentEntry>> ListDocuments,
-        Func<ProjectDocument, string?, string?> StatusText);
+        Func<ProjectDocument, string?, string?> StatusText,
+        bool UsesWholeWidth = false);
 
     [RelayCommand]
     private void OpenViewFromMenu(string viewId) => OpenView(viewId);
@@ -1665,12 +1688,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         {
             Theme = Theme,
             Language = Language,
-            ShowProjectPane = _beforeFocusMode?.LeftColumn ?? IsProjectPaneVisible,
+            ShowProjectPane = _beforeFocusMode?.LeftColumn ?? _beforeWholeWidth?.Left ?? IsProjectPaneVisible,
             RibbonCollapsed = _beforeFocusMode?.RibbonCollapsed ?? Ribbon.IsCollapsed,
             LeftColumnWidth = LeftColumnWidth,
             RightColumnWidth = RightColumnWidth,
             ActiveNavigationTab = SelectedNavTab?.Id,
-            ShowPropertiesPane = _beforeFocusMode?.Properties ?? IsPropertiesPaneVisible,
+            ShowPropertiesPane = _beforeFocusMode?.Properties ?? _beforeWholeWidth?.Right ?? IsPropertiesPaneVisible,
             OutputOpen = _beforeFocusMode?.Output ?? Output.StaysOpen,
             OutputPinned = Output.IsPinned,
             GridEnabled = IsGridEnabled,

@@ -40,4 +40,70 @@
   <data name="FolderRequired" xml:space="preserve"><value>Hãy chọn thư mục cho thư viện.</value></data>
   <data name="CannotMove" xml:space="preserve"><value>Dự án luôn đứng đầu và thư viện kèm theo luôn đứng cuối.</value></data>
   <data name="Reloaded" xml:space="preserve"><value>Đã nạp lại thư viện.</value></data>
+  <data name="ManagerTitle" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="KindParts" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="KindSymbols" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Tìm…  vd. relay 12v · cat:fuse · pins:&gt;=5 · maker:acme</value></data>
+  <data name="FavouritesOnly" xml:space="preserve"><value>Chỉ mục yêu thích</value></data>
+  <data name="ToggleFavourite" xml:space="preserve"><value>Thêm vào / bỏ khỏi yêu thích</value></data>
+  <data name="AllLibraries" xml:space="preserve"><value>Tất cả thư viện</value></data>
+  <data name="ThisProject" xml:space="preserve"><value>Dự án này</value></data>
+  <data name="BuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
+  <data name="ColumnMpn" xml:space="preserve"><value>MPN</value></data>
+  <data name="ColumnSymbolName" xml:space="preserve"><value>Tên</value></data>
+  <data name="ColumnMaker" xml:space="preserve"><value>Hãng</value></data>
+  <data name="ColumnDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="ColumnCategory" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="ColumnPinCount" xml:space="preserve"><value>Chân</value></data>
+  <data name="ColumnValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="ColumnLibrary" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="ColumnRevision" xml:space="preserve"><value>Rev.</value></data>
+  <data name="CountParts" xml:space="preserve"><value>{0} linh kiện</value></data>
+  <data name="CountSymbols" xml:space="preserve"><value>{0} ký hiệu</value></data>
+  <data name="ProblemsCount" xml:space="preserve"><value>{0} lỗi</value></data>
+  <data name="ShadowNote" xml:space="preserve"><value>Dòng xám bị một thư viện đứng trên che</value></data>
+  <data name="HiddenBy" xml:space="preserve"><value>Bị "{0}" che: thư viện đó có cùng mã và đứng trước.</value></data>
+  <data name="ReadOnlyBundled" xml:space="preserve"><value>Thư viện kèm theo chỉ đọc.</value></data>
+  <data name="ReadOnlySource" xml:space="preserve"><value>"{0}" chỉ đọc.</value></data>
+  <data name="ReadOnlyBuiltIn" xml:space="preserve"><value>Linh kiện có sẵn chỉ đọc.</value></data>
+  <data name="TabGeneral" xml:space="preserve"><value>Chung</value></data>
+  <data name="TabPins" xml:space="preserve"><value>Chân</value></data>
+  <data name="TabFunctions" xml:space="preserve"><value>Chức năng</value></data>
+  <data name="TabAttributes" xml:space="preserve"><value>Thuộc tính</value></data>
+  <data name="TabUsedIn" xml:space="preserve"><value>Dùng ở đâu</value></data>
+  <data name="TabUsedBy" xml:space="preserve"><value>Được dùng bởi</value></data>
+  <data name="FieldMpn" xml:space="preserve"><value>MPN</value></data>
+  <data name="FieldMaker" xml:space="preserve"><value>Hãng</value></data>
+  <data name="FieldDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="FieldCategory" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="FieldValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="FieldId" xml:space="preserve"><value>Mã</value></data>
+  <data name="FieldStatus" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="FieldRevision" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="FieldAlsoIn" xml:space="preserve"><value>Cũng có trong</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Tên</value></data>
+  <data name="FieldKeywords" xml:space="preserve"><value>Từ khoá</value></data>
+  <data name="FieldPins" xml:space="preserve"><value>Chân</value></data>
+  <data name="FieldLibrary" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="StatusComplete" xml:space="preserve"><value>Đầy đủ</value></data>
+  <data name="StatusPartial" xml:space="preserve"><value>Thiếu một phần dữ liệu</value></data>
+  <data name="StatusDraft" xml:space="preserve"><value>Nháp</value></data>
+  <data name="StatusTemplate" xml:space="preserve"><value>Mẫu (giá trị đặt trên thiết bị)</value></data>
+  <data name="PinColumn" xml:space="preserve"><value>Chân</value></data>
+  <data name="PinNameColumn" xml:space="preserve"><value>Tên</value></data>
+  <data name="PinMaxColumn" xml:space="preserve"><value>Tối đa A</value></data>
+  <data name="FunctionsHint" xml:space="preserve"><value>Những gì linh kiện vẽ ra khi đặt, từng phần; mỗi phần là một dòng dưới thiết bị trong cây Thiết bị.</value></data>
+  <data name="GeneratedBox" xml:space="preserve"><value>khung tự sinh</value></data>
+  <data name="NoAttributes" xml:space="preserve"><value>Không có thuộc tính.</value></data>
+  <data name="NotUsed" xml:space="preserve"><value>Không dùng trong dự án này.</value></data>
+  <data name="NoProject" xml:space="preserve"><value>Mở một dự án để xem nơi dùng.</value></data>
+  <data name="UsedInHint" xml:space="preserve"><value>Bấm để chọn thiết bị và hiện nó trên trang.</value></data>
+  <data name="OnPages" xml:space="preserve"><value>trang {0}</value></data>
+  <data name="NotPlaced" xml:space="preserve"><value>chưa đặt</value></data>
+  <data name="NoPart" xml:space="preserve"><value>Chưa linh kiện nào trong thư viện dùng nó.</value></data>
+  <data name="NothingSelected" xml:space="preserve"><value>Chọn một linh kiện để xem.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Không có kết quả. Xoá ô tìm hoặc chọn “Tất cả thư viện”.</value></data>
+  <data name="SourcesButton" xml:space="preserve"><value>Nguồn…</value></data>
+  <data name="ProblemsTitle" xml:space="preserve"><value>Lỗi thư viện</value></data>
+  <data name="Close" xml:space="preserve"><value>Đóng</value></data>
 </root>

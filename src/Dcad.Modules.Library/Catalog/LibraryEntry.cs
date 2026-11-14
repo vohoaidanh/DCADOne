@@ -1,0 +1,83 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Library;
+
+namespace Dcad.Modules.Library.Catalog;
+
+public enum EntryKind
+{
+    Part,
+    Symbol,
+}
+
+/// <summary>LB-05's status icon: ● complete or verified, ◐ partial, ○ draft, ◇ template.</summary>
+public enum EntryStatus
+{
+    Complete,
+    Partial,
+    Draft,
+    Template,
+}
+
+public enum SourceRole
+{
+    Project,
+    User,
+    Bundled,
+    BuiltIn,
+}
+
+/// <summary>A node of the tree's second level: the project, a library source, the built-in parts (LB-01 order).</summary>
+public sealed record LibrarySourceInfo(string Id, string Name, string Badge, SourceRole Role, bool IsReadOnly, bool IsMissing);
+
+/// <summary>
+/// One row of the Library Manager: a part or a symbol as one source holds it (LB-05: one row per id per source). A copy
+/// that a source above it hides has <see cref="HiddenBy"/> set and shows the content that wins. Plain data (D-70).
+/// </summary>
+public sealed record LibraryEntry
+{
+    public required EntryKind Kind { get; init; }
+
+    public required string Id { get; init; }
+
+    public required string SourceId { get; init; }
+
+    /// <summary>MPN of a part, name of a symbol in the UI language.</summary>
+    public required string Title { get; init; }
+
+    public string Maker { get; init; } = string.Empty;
+
+    public string Description { get; init; } = string.Empty;
+
+    public PartCategory? Category { get; init; }
+
+    public int Pins { get; init; }
+
+    public string Value { get; init; } = string.Empty;
+
+    public int Revision { get; init; }
+
+    public EntryStatus Status { get; init; }
+
+    /// <summary>The source whose copy of this id wins, when it is not this one.</summary>
+    public string? HiddenBy { get; init; }
+
+    public Part? Part { get; init; }
+
+    public LibrarySymbol? Symbol { get; init; }
+
+    public bool IsShadowed => HiddenBy is not null;
+
+    /// <summary>This copy: kind, id and source.</summary>
+    public string Key => string.Concat(KindPrefix, Id, "|", SourceId);
+
+    /// <summary>The item whatever its copy (favourites).</summary>
+    public string ItemKey => string.Concat(KindPrefix, Id);
+
+    /// <summary>Lower-case text every plain search term is looked for in.</summary>
+    internal string Text { get; init; } = string.Empty;
+
+    private string KindPrefix => Kind == EntryKind.Part ? "part|" : "symbol|";
+}

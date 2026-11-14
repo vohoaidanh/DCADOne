@@ -356,12 +356,8 @@ public static class Strings
     public static string PartSourceBuiltIn => Get(nameof(PartSourceBuiltIn));
 
     /// <summary>Display name of a part category (falls back to its value for one without a translation, such as a plugin's).</summary>
-    public static string PartCategoryName(PartCategory category)
-    {
-        var value = category.Value;
-        var key = value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..];
-        return Resources.GetString("PartCategory" + key, CultureInfo.CurrentUICulture) ?? value;
-    }
+    /// <summary>The category's UI name: the Sdk's one copy (<see cref="Dcad.Sdk.Library.CategoryNames"/>).</summary>
+    public static string PartCategoryName(PartCategory category) => Dcad.Sdk.Library.CategoryNames.Of(category);
 
     /// <summary>Left column navigation tab (SH-08).</summary>
     public static string NavTabDesign => Get(nameof(NavTabDesign));

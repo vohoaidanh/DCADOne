@@ -153,6 +153,15 @@ and the Parts tab's toolbar button. Works with no project open (project-only act
 Left pane 200 px (resizable 150–400), details pane 300 px (resizable 240–500, collapsible with its header button);
 sizes and the Parts / Symbols switch are kept in `AppSettings.LibraryManager`.
 
+**Built (S3 c, CR-11).** `Dcad.Modules.Library`: `LibraryManagerDocumentKind` (`library.manager`, every workspace,
+`UsesWholeWidth`), `LIBRARY` / `LIB` and Library ▸ Library Manager. Layers (D-70): `Catalog` (`LibraryIndex`,
+`LibraryQuery`, `LibraryTree`, `Previews`; an architecture test keeps it free of Avalonia), `Browser` (one
+`LibraryBrowserState`; tree, list and details view models never reference each other; a details tab is a
+`DetailSection` built by `DetailSections`, shown by a data template). The tree is *All libraries · This project ·
+each library · Built-in* (D-67). Pane widths and favourites are kept with `IUiHost.Settings`. Problems (LB-08) show
+in a strip at the bottom of the manager rather than an Output tab. Shadowed copies show the winning copy's content
+(the service keeps only the winner); the details say which library hides them.
+
 ### LB-05 List: columns, filters, search
 - **Parts** columns (ProDataGrid, virtualized, sortable by a header click, widths kept): status icon (●
   complete or verified, ◐ partial, ○ draft, per `PartValidator`; ◇ for a template), MPN, Maker, Description,

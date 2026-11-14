@@ -118,6 +118,9 @@ public sealed class AppSettingsStore
             Dialogs = (settings.Dialogs ?? defaults.Dialogs)
                 .Where(d => d.Value is { Width: > 0 and < 100_000, Height: > 0 and < 100_000 })
                 .ToDictionary(d => d.Key, d => d.Value, StringComparer.Ordinal) is { Count: > 0 } dialogs ? dialogs : AppSettings.NoDialogs,
+            Modules = (settings.Modules ?? defaults.Modules)
+                .Where(m => !string.IsNullOrWhiteSpace(m.Key) && m.Value is not null)
+                .ToDictionary(m => m.Key, m => m.Value, StringComparer.Ordinal) is { Count: > 0 } modules ? modules : AppSettings.NoModules,
         };
     }
 

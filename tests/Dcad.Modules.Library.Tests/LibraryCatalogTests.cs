@@ -1,0 +1,99 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Diagnostics;
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Modules.Library.Catalog;
+
+namespace Dcad.Modules.Library.Tests;
+
+/// <summary>D-67, LB-01, LB-05: the index, the search and the tree - plain C#, no view.</summary>
+public sealed class LibraryCatalogTests
+{
+    private static LibraryIndex Index(ProjectDocument? project = null) => LibraryIndex.Build(Samples.Service(), project);
+
+    [Fact]
+    public void TheIndex_ListsEveryCopy_AndMarksTheHiddenOnes()
+    {
+        var index = Index();
+
+        var fuse = index.Parts.Where(p => p.Id == "generic/fuse-10a").ToList();
+        Assert.Equal(["acme", "dcad.base"], fuse.Select(p => p.SourceId));
+        Assert.Null(fuse[0].HiddenBy);
+        Assert.Equal("acme", fuse[1].HiddenBy);
+        Assert.Contains(index.Parts, p => p.SourceId == LibraryIndex.BuiltInId && p.Id == BuiltInParts.Generic2Pin.Value);
+        Assert.DoesNotContain(index.Sources, s => s.Id == LibraryIndex.ProjectId); // no project open
+    }
+
+    [Fact]
+    public void TheProjectsCopy_WinsOverTheLibrarys()
+    {
+        var lamp = Samples.Part("generic/lamp-h7", "lamp-h7", "Generic", PartCategory.Lamp, 2, "Project copy");
+        var project = ProjectDocument.Create("p", DateTimeOffset.UnixEpoch) with
+        {
+            LocalParts = ValueDictionary.Create([new KeyValuePair<PartId, Part>(lamp.Id, lamp)]),
+        };
+
+        var index = Index(project);
+
+        Assert.Equal("P", index.Sources[0].Badge);
+        var copies = index.Parts.Where(p => p.Id == "generic/lamp-h7").ToList();
+        Assert.Equal(LibraryIndex.ProjectId, copies.Single(p => !p.IsShadowed).SourceId);
+        Assert.Equal(LibraryIndex.ProjectId, copies.Single(p => p.SourceId == "dcad.base").HiddenBy);
+    }
+
+    [Fact]
+    public void Search_EveryTermMustMatch_AndKeysMatchOneField()
+    {
+        var index = Index();
+        string[] Find(string text) => [.. index.Parts.Where(p => !p.IsShadowed && LibraryQuery.Parse(text).Matches(p, index)).Select(p => p.Id)];
+
+        Assert.Equal(["acme/relay-xyz"], Find("relay 12"));
+        Assert.Equal(["acme/relay-xyz"], Find("cat:relay"));
+        Assert.Contains("generic/fuse-10a", Find("maker:generic"));
+        Assert.Equal(["acme/relay-xyz"], Find("pins:>=5 source:acme"));
+        Assert.Equal(["user/horn"], Find("source:my"));
+        Assert.Empty(Find("pins:abc"));
+        Assert.Equal(index.Parts.Count(p => !p.IsShadowed), Find("  ").Length);
+    }
+
+    [Fact]
+    public void TheTree_HasAllThenEachSource_WithItsCategories()
+    {
+        var index = Index();
+
+        var tree = LibraryTree.Build(index, EntryKind.Part);
+
+        Assert.Equal(LibraryStrings.AllLibraries, tree[0].Label);
+        Assert.Equal(index.Parts.Count(p => !p.IsShadowed), tree[0].Count);
+        Assert.Equal(["ACME vehicle", "My library", "dcad base", LibraryStrings.BuiltIn], tree.Skip(1).Select(n => n.Label));
+        var acme = tree[1];
+        Assert.Equal(2, acme.Count);
+        Assert.Equal(2, acme.Children.Count); // fuse, relay
+        Assert.Equal(2, tree.Single(n => n.Scope.SourceId == "dcad.base").Count); // the lamp and the hidden fuse
+    }
+
+    [Fact]
+    public void Search_TenThousandParts_WithinTheBudget()
+    {
+        var parts = Enumerable.Range(0, 10_000).Select(i => Samples.Part(
+            $"bench/part-{i}", $"P{i}", i % 3 == 0 ? "ACME" : "Generic", i % 2 == 0 ? PartCategory.Relay : PartCategory.Fuse, 2 + (i % 12),
+            $"Part number {i} 12 V"));
+        var service = new FakeLibraryService(FakeLibraryService.Bundled()) { Catalog = new InMemoryPartCatalog(parts) };
+        var index = LibraryIndex.Build(service, null);
+        var query = LibraryQuery.Parse("relay 12 maker:acme pins:>=5");
+        var best = TimeSpan.MaxValue;
+        for (var run = 0; run < 5; run++)
+        {
+            var clock = Stopwatch.StartNew();
+            _ = index.Parts.Count(p => query.Matches(p, index));
+            best = clock.Elapsed < best ? clock.Elapsed : best;
+        }
+
+        Assert.True(best < TimeSpan.FromMilliseconds(50), $"best of 5: {best.TotalMilliseconds} ms (LB-05 budget 50 ms)");
+    }
+}

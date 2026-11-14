@@ -33,11 +33,14 @@ internal sealed class FakeLibraryService : ILibraryService
 
     public static LibrarySource Bundled() => new("dcad.base", "dcad base", "/app/library", "0.1.0", LibrarySourceKind.Bundled, true, true, false, 60, 45, 0);
 
-    public string? SourceOf(PartId id) => null;
+    /// <summary>Which source wins each id, and which hold it (shadowed copies too).</summary>
+    public Dictionary<PartId, string[]> Holders { get; } = [];
 
-    public string? SourceOf(SymbolRef id) => null;
+    public string? SourceOf(PartId id) => Holders.TryGetValue(id, out var holders) ? holders[0] : null;
 
-    public IReadOnlyList<string> SourcesHaving(PartId id) => [];
+    public string? SourceOf(SymbolRef id) => Catalog.TryGetSymbol(id, out var symbol) ? symbol.SourceLibrary : null;
+
+    public IReadOnlyList<string> SourcesHaving(PartId id) => Holders.TryGetValue(id, out var holders) ? holders : [];
 
     public Task ReloadAsync()
     {

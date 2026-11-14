@@ -57,6 +57,23 @@ public sealed class ActiveDocumentTests
     private static void Activate(IDockable tab) => ((IDock)tab.Owner!).Factory!.SetActiveDockable(tab);
 
     [AvaloniaFact]
+    public void TheLibraryManager_TakesTheWholeWidth_AndGivesTheColumnsBack()
+    {
+        var s = NewSetup();
+        Assert.True(s.Shell.IsProjectPaneVisible);
+        Assert.True(s.Shell.IsPropertiesPaneVisible);
+
+        s.Shell.OpenView("library.manager"); // D-69
+        Assert.Equal(new DocumentRef("library.manager", null), s.Shell.Host.ActiveDocument);
+        Assert.False(s.Shell.IsProjectPaneVisible);
+        Assert.False(s.Shell.IsPropertiesPaneVisible);
+
+        Activate(Tab(s.Shell, "View:schematic.page:" + s.Sheet1));
+        Assert.True(s.Shell.IsProjectPaneVisible);
+        Assert.True(s.Shell.IsPropertiesPaneVisible);
+    }
+
+    [AvaloniaFact]
     public void ATableTab_IsTheActiveDocument_AndLeavesNoActiveSheetBehindIt()
     {
         var s = NewSetup();

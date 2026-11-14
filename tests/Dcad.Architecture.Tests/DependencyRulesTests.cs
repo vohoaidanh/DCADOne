@@ -221,6 +221,21 @@ public sealed partial class DependencyRulesTests
         }
     }
 
+    /// <summary>D-70: the Library module's <c>Catalog</c> layer is plain C# - no Avalonia, no view model base - so a new
+    /// screen can be put on it without touching it.</summary>
+    [Fact]
+    public void TheLibraryCatalog_IsPlainCSharp()
+    {
+        var folder = Path.Combine(RepoLayout.Root, "src", "Dcad.Modules.Library", "Catalog");
+        var files = Directory.GetFiles(folder, "*.cs");
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            var text = File.ReadAllText(file);
+            Assert.False(text.Contains("using Avalonia", StringComparison.Ordinal) || text.Contains("CommunityToolkit", StringComparison.Ordinal), file);
+        }
+    }
+
     [GeneratedRegex(@"<ProjectReference[^>]*(Dcad\.Modules\.[A-Za-z.]+)\.csproj")]
     private static partial Regex ModuleReference();
 

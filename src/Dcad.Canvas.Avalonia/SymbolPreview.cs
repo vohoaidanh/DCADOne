@@ -8,17 +8,27 @@ using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Dcad.Core.Library;
 
-namespace Dcad.Modules.Schematic.Navigation;
+namespace Dcad.Canvas.Avalonia;
 
-/// <summary>A symbol drawn large for the Parts tab's hover (SC-NAV-03), fitted to the control. Lines only, in the text colour.</summary>
+/// <summary>A library symbol drawn fitted to the control (previews of the selection dialogs and the Library Manager, D-71).
+/// Lines only, in the text colour.</summary>
 public sealed class SymbolPreview : Control
 {
     private const double ArcStepDeg = 10;
-    private const double Padding = 8;
+    private const double DefaultInset = 8;
 
     public static readonly StyledProperty<SymbolDef?> SymbolProperty = AvaloniaProperty.Register<SymbolPreview, SymbolDef?>(nameof(Symbol));
 
-    static SymbolPreview() => AffectsRender<SymbolPreview>(SymbolProperty);
+    /// <summary>The empty margin kept around the drawing; a thumbnail of a list row needs a small one.</summary>
+    public static readonly StyledProperty<double> InsetProperty = AvaloniaProperty.Register<SymbolPreview, double>(nameof(Inset), DefaultInset);
+
+    static SymbolPreview() => AffectsRender<SymbolPreview>(SymbolProperty, InsetProperty);
+
+    public double Inset
+    {
+        get => GetValue(InsetProperty);
+        set => SetValue(InsetProperty, value);
+    }
 
     public SymbolDef? Symbol
     {
@@ -46,12 +56,16 @@ public sealed class SymbolPreview : Control
         var maxX = points.Max(p => p.X);
         var minY = points.Min(p => p.Y);
         var maxY = points.Max(p => p.Y);
-        if (FitScale(Bounds.Size, maxX - minX, maxY - minY) is not { } scale)
+        var inset = Inset;
+        if (FitScale(Bounds.Size, maxX - minX, maxY - minY, inset) is not { } scale)
         {
             return;
         }
 
-        Point Place(Point p) => new(Padding + ((p.X - minX) * scale), Padding + ((maxY - p.Y) * scale));
+        // Centred in the room left inside the inset.
+        var left = inset + ((Bounds.Width - (2 * inset) - ((maxX - minX) * scale)) / 2);
+        var top = inset + ((Bounds.Height - (2 * inset) - ((maxY - minY) * scale)) / 2);
+        Point Place(Point p) => new(left + ((p.X - minX) * scale), top + ((maxY - p.Y) * scale));
         var pen = new Pen(TextElement.GetForeground(this) ?? Brushes.Black, 1.5);
         foreach (var (from, to) in lines)
         {
@@ -60,9 +74,12 @@ public sealed class SymbolPreview : Control
     }
 
     /// <summary>How much a drawing of this span is scaled to fit inside the padding; null when the control has no room for it.</summary>
-    public static double? FitScale(Size size, double spanX, double spanY)
+    public static double? FitScale(Size size, double spanX, double spanY) => FitScale(size, spanX, spanY, DefaultInset);
+
+    /// <summary>As <see cref="FitScale(Size, double, double)"/>, inside an inset of <paramref name="inset"/>.</summary>
+    public static double? FitScale(Size size, double spanX, double spanY, double inset)
     {
-        var (width, height) = (size.Width - (2 * Padding), size.Height - (2 * Padding));
+        var (width, height) = (size.Width - (2 * inset), size.Height - (2 * inset));
         return width > 0 && height > 0 ? Math.Min(width / Math.Max(spanX, 1), height / Math.Max(spanY, 1)) : null;
     }
 

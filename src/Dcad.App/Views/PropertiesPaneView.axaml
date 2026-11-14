@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Dcad.App.ViewModels"
              xmlns:loc="using:Dcad.App.Localization"
-             xmlns:nav="using:Dcad.Modules.Schematic.Navigation"
+             xmlns:cav="using:Dcad.Canvas.Avalonia"
              x:Class="Dcad.App.Views.PropertiesPaneView"
              x:DataType="vm:PropertiesViewModel">
   <DockPanel Margin="4">
@@ -22,7 +22,7 @@
     <!-- Live symbol preview (SH-09, PN-11) -->
     <Border DockPanel.Dock="Top" Height="100" Margin="0,0,0,8" Background="{DynamicResource ShSurface2Brush}" CornerRadius="4"
             IsVisible="{Binding PreviewSymbol, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <nav:SymbolPreview Symbol="{Binding PreviewSymbol}" Margin="6" />
+      <cav:SymbolPreview Symbol="{Binding PreviewSymbol}" Margin="6" />
     </Border>
     <Button DockPanel.Dock="Top"
             Content="{x:Static loc:Strings.DeviceAssignCommercialPart}"

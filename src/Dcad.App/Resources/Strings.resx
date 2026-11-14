@@ -91,21 +91,6 @@
   <data name="PartSourceProject" xml:space="preserve"><value>Project</value></data>
   <data name="PartSourceLibrary" xml:space="preserve"><value>Library</value></data>
   <data name="PartSourceBuiltIn" xml:space="preserve"><value>Built-in</value></data>
-  <data name="PartCategoryEcu" xml:space="preserve"><value>ECU</value></data>
-  <data name="PartCategoryController" xml:space="preserve"><value>Controller</value></data>
-  <data name="PartCategoryRelay" xml:space="preserve"><value>Relay</value></data>
-  <data name="PartCategoryFuse" xml:space="preserve"><value>Fuse</value></data>
-  <data name="PartCategorySwitch" xml:space="preserve"><value>Switch</value></data>
-  <data name="PartCategoryLamp" xml:space="preserve"><value>Lamp</value></data>
-  <data name="PartCategoryMotor" xml:space="preserve"><value>Motor</value></data>
-  <data name="PartCategorySensor" xml:space="preserve"><value>Sensor</value></data>
-  <data name="PartCategoryBattery" xml:space="preserve"><value>Battery</value></data>
-  <data name="PartCategoryActuator" xml:space="preserve"><value>Actuator</value></data>
-  <data name="PartCategorySplice" xml:space="preserve"><value>Splice</value></data>
-  <data name="PartCategoryGroundPoint" xml:space="preserve"><value>Ground point</value></data>
-  <data name="PartCategoryInlineConnector" xml:space="preserve"><value>Inline connector</value></data>
-  <data name="PartCategoryFuseRelayBox" xml:space="preserve"><value>Fuse/relay box</value></data>
-  <data name="PartCategoryGeneric" xml:space="preserve"><value>Generic</value></data>
   <data name="PropertiesNothingSelected" xml:space="preserve"><value>Nothing selected.</value></data>
   <data name="PropertiesMixed" xml:space="preserve"><value>(varies)</value></data>
   <data name="PropertiesYes" xml:space="preserve"><value>Yes</value></data>

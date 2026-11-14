@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using Dcad.App.Parts;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
+using Dcad.Canvas.Avalonia;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;

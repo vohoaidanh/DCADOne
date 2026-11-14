@@ -40,4 +40,70 @@
   <data name="FolderRequired" xml:space="preserve"><value>Choose a folder for the library.</value></data>
   <data name="CannotMove" xml:space="preserve"><value>The project always comes first and the bundled library last.</value></data>
   <data name="Reloaded" xml:space="preserve"><value>Libraries reloaded.</value></data>
+  <data name="ManagerTitle" xml:space="preserve"><value>Library</value></data>
+  <data name="KindParts" xml:space="preserve"><value>Parts</value></data>
+  <data name="KindSymbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Search…  e.g. relay 12v · cat:fuse · pins:&gt;=5 · maker:acme</value></data>
+  <data name="FavouritesOnly" xml:space="preserve"><value>Favourites only</value></data>
+  <data name="ToggleFavourite" xml:space="preserve"><value>Add to / remove from favourites</value></data>
+  <data name="AllLibraries" xml:space="preserve"><value>All libraries</value></data>
+  <data name="ThisProject" xml:space="preserve"><value>This project</value></data>
+  <data name="BuiltIn" xml:space="preserve"><value>Built-in</value></data>
+  <data name="ColumnMpn" xml:space="preserve"><value>MPN</value></data>
+  <data name="ColumnSymbolName" xml:space="preserve"><value>Name</value></data>
+  <data name="ColumnMaker" xml:space="preserve"><value>Maker</value></data>
+  <data name="ColumnDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="ColumnCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="ColumnPinCount" xml:space="preserve"><value>Pins</value></data>
+  <data name="ColumnValue" xml:space="preserve"><value>Value</value></data>
+  <data name="ColumnLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="ColumnRevision" xml:space="preserve"><value>Rev.</value></data>
+  <data name="CountParts" xml:space="preserve"><value>{0} parts</value></data>
+  <data name="CountSymbols" xml:space="preserve"><value>{0} symbols</value></data>
+  <data name="ProblemsCount" xml:space="preserve"><value>{0} problems</value></data>
+  <data name="ShadowNote" xml:space="preserve"><value>Greyed rows are hidden by a library above them</value></data>
+  <data name="HiddenBy" xml:space="preserve"><value>Hidden by "{0}", which has the same id and comes first.</value></data>
+  <data name="ReadOnlyBundled" xml:space="preserve"><value>The bundled library is read-only.</value></data>
+  <data name="ReadOnlySource" xml:space="preserve"><value>"{0}" is read-only.</value></data>
+  <data name="ReadOnlyBuiltIn" xml:space="preserve"><value>Built-in parts are read-only.</value></data>
+  <data name="TabGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="TabPins" xml:space="preserve"><value>Pins</value></data>
+  <data name="TabFunctions" xml:space="preserve"><value>Functions</value></data>
+  <data name="TabAttributes" xml:space="preserve"><value>Attributes</value></data>
+  <data name="TabUsedIn" xml:space="preserve"><value>Used in</value></data>
+  <data name="TabUsedBy" xml:space="preserve"><value>Used by</value></data>
+  <data name="FieldMpn" xml:space="preserve"><value>MPN</value></data>
+  <data name="FieldMaker" xml:space="preserve"><value>Maker</value></data>
+  <data name="FieldDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="FieldCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="FieldValue" xml:space="preserve"><value>Value</value></data>
+  <data name="FieldId" xml:space="preserve"><value>Id</value></data>
+  <data name="FieldStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="FieldRevision" xml:space="preserve"><value>Revision</value></data>
+  <data name="FieldAlsoIn" xml:space="preserve"><value>Also in</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Name</value></data>
+  <data name="FieldKeywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="FieldPins" xml:space="preserve"><value>Pins</value></data>
+  <data name="FieldLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="StatusComplete" xml:space="preserve"><value>Complete</value></data>
+  <data name="StatusPartial" xml:space="preserve"><value>Partial: some data missing</value></data>
+  <data name="StatusDraft" xml:space="preserve"><value>Draft</value></data>
+  <data name="StatusTemplate" xml:space="preserve"><value>Template (value set on the device)</value></data>
+  <data name="PinColumn" xml:space="preserve"><value>Pin</value></data>
+  <data name="PinNameColumn" xml:space="preserve"><value>Name</value></data>
+  <data name="PinMaxColumn" xml:space="preserve"><value>Max A</value></data>
+  <data name="FunctionsHint" xml:space="preserve"><value>What placing this part draws, piece by piece; each piece is a row under the device in the Devices tree.</value></data>
+  <data name="GeneratedBox" xml:space="preserve"><value>generated box</value></data>
+  <data name="NoAttributes" xml:space="preserve"><value>No attributes.</value></data>
+  <data name="NotUsed" xml:space="preserve"><value>Not used in this project.</value></data>
+  <data name="NoProject" xml:space="preserve"><value>Open a project to see where it is used.</value></data>
+  <data name="UsedInHint" xml:space="preserve"><value>A click selects the device and shows it on its page.</value></data>
+  <data name="OnPages" xml:space="preserve"><value>page {0}</value></data>
+  <data name="NotPlaced" xml:space="preserve"><value>not placed</value></data>
+  <data name="NoPart" xml:space="preserve"><value>No part of the libraries uses it.</value></data>
+  <data name="NothingSelected" xml:space="preserve"><value>Select a part to see it.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No match. Clear the search or pick “All libraries”.</value></data>
+  <data name="SourcesButton" xml:space="preserve"><value>Sources…</value></data>
+  <data name="ProblemsTitle" xml:space="preserve"><value>Library problems</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
 </root>

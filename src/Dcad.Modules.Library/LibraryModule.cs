@@ -20,6 +20,8 @@ public sealed class LibraryModule : IDcadPlugin
     {
         ArgumentNullException.ThrowIfNull(registry);
         registry.SettingsPages.Add(new SourcesSettingsPage());
+        registry.DocumentKinds.Add(new LibraryManagerDocumentKind());
+        registry.Commands.Add(new LibraryCommand("LIBRARY", ["LIB"], host => host.OpenView(LibraryManagerDocumentKind.KindId)));
         registry.Commands.Add(new LibraryCommand("LIBSOURCES", [], host => _ = host.ShowSettingsAsync(SourcesSettingsPage.PageId)));
     }
 }

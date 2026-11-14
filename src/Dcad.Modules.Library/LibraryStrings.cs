@@ -85,6 +85,138 @@ public static class LibraryStrings
 
     public static string Reloaded => Get(nameof(Reloaded));
 
+    public static string ManagerTitle => Get(nameof(ManagerTitle));
+
+    public static string KindParts => Get(nameof(KindParts));
+
+    public static string KindSymbols => Get(nameof(KindSymbols));
+
+    public static string SearchHint => Get(nameof(SearchHint));
+
+    public static string FavouritesOnly => Get(nameof(FavouritesOnly));
+
+    public static string ToggleFavourite => Get(nameof(ToggleFavourite));
+
+    public static string AllLibraries => Get(nameof(AllLibraries));
+
+    public static string ThisProject => Get(nameof(ThisProject));
+
+    public static string BuiltIn => Get(nameof(BuiltIn));
+
+    public static string ColumnMpn => Get(nameof(ColumnMpn));
+
+    public static string ColumnSymbolName => Get(nameof(ColumnSymbolName));
+
+    public static string ColumnMaker => Get(nameof(ColumnMaker));
+
+    public static string ColumnDescription => Get(nameof(ColumnDescription));
+
+    public static string ColumnCategory => Get(nameof(ColumnCategory));
+
+    public static string ColumnPinCount => Get(nameof(ColumnPinCount));
+
+    public static string ColumnValue => Get(nameof(ColumnValue));
+
+    public static string ColumnLibrary => Get(nameof(ColumnLibrary));
+
+    public static string ColumnRevision => Get(nameof(ColumnRevision));
+
+    public static string CountParts => Get(nameof(CountParts));
+
+    public static string CountSymbols => Get(nameof(CountSymbols));
+
+    public static string ProblemsCount => Get(nameof(ProblemsCount));
+
+    public static string ShadowNote => Get(nameof(ShadowNote));
+
+    public static string HiddenBy => Get(nameof(HiddenBy));
+
+    public static string ReadOnlyBundled => Get(nameof(ReadOnlyBundled));
+
+    public static string ReadOnlySource => Get(nameof(ReadOnlySource));
+
+    public static string ReadOnlyBuiltIn => Get(nameof(ReadOnlyBuiltIn));
+
+    public static string TabGeneral => Get(nameof(TabGeneral));
+
+    public static string TabPins => Get(nameof(TabPins));
+
+    public static string TabFunctions => Get(nameof(TabFunctions));
+
+    public static string TabAttributes => Get(nameof(TabAttributes));
+
+    public static string TabUsedIn => Get(nameof(TabUsedIn));
+
+    public static string TabUsedBy => Get(nameof(TabUsedBy));
+
+    public static string FieldMpn => Get(nameof(FieldMpn));
+
+    public static string FieldMaker => Get(nameof(FieldMaker));
+
+    public static string FieldDescription => Get(nameof(FieldDescription));
+
+    public static string FieldCategory => Get(nameof(FieldCategory));
+
+    public static string FieldValue => Get(nameof(FieldValue));
+
+    public static string FieldId => Get(nameof(FieldId));
+
+    public static string FieldStatus => Get(nameof(FieldStatus));
+
+    public static string FieldRevision => Get(nameof(FieldRevision));
+
+    public static string FieldAlsoIn => Get(nameof(FieldAlsoIn));
+
+    public static string FieldName => Get(nameof(FieldName));
+
+    public static string FieldKeywords => Get(nameof(FieldKeywords));
+
+    public static string FieldPins => Get(nameof(FieldPins));
+
+    public static string FieldLibrary => Get(nameof(FieldLibrary));
+
+    public static string StatusComplete => Get(nameof(StatusComplete));
+
+    public static string StatusPartial => Get(nameof(StatusPartial));
+
+    public static string StatusDraft => Get(nameof(StatusDraft));
+
+    public static string StatusTemplate => Get(nameof(StatusTemplate));
+
+    public static string PinColumn => Get(nameof(PinColumn));
+
+    public static string PinNameColumn => Get(nameof(PinNameColumn));
+
+    public static string PinMaxColumn => Get(nameof(PinMaxColumn));
+
+    public static string FunctionsHint => Get(nameof(FunctionsHint));
+
+    public static string GeneratedBox => Get(nameof(GeneratedBox));
+
+    public static string NoAttributes => Get(nameof(NoAttributes));
+
+    public static string NotUsed => Get(nameof(NotUsed));
+
+    public static string NoProject => Get(nameof(NoProject));
+
+    public static string UsedInHint => Get(nameof(UsedInHint));
+
+    public static string OnPages => Get(nameof(OnPages));
+
+    public static string NotPlaced => Get(nameof(NotPlaced));
+
+    public static string NoPart => Get(nameof(NoPart));
+
+    public static string NothingSelected => Get(nameof(NothingSelected));
+
+    public static string NoMatch => Get(nameof(NoMatch));
+
+    public static string SourcesButton => Get(nameof(SourcesButton));
+
+    public static string ProblemsTitle => Get(nameof(ProblemsTitle));
+
+    public static string Close => Get(nameof(Close));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

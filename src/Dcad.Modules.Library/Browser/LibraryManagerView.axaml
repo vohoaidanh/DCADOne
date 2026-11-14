@@ -1,0 +1,344 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="using:Dcad.Modules.Library.Browser"
+             xmlns:d="using:Dcad.Modules.Library.Browser.Details"
+             xmlns:lib="using:Dcad.Sdk.Library"
+             xmlns:loc="using:Dcad.Modules.Library"
+             xmlns:cav="using:Dcad.Canvas.Avalonia"
+             x:Class="Dcad.Modules.Library.Browser.LibraryManagerView"
+             x:DataType="b:LibraryManagerViewModel">
+  <!-- LB-04 / D-67, layout reference docs/ui/schematic/library-manager-v2.html: tree | list | tabbed details. Thin: every
+       decision is in the view models; a details tab is a data template chosen by its section type (D-70). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+      <Setter Property="FontSize" Value="11.5" />
+    </Style>
+    <Style Selector="Button.head">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0,2" />
+      <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Padding" Value="3,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.thumb">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="Ellipse.status">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Height" Value="10" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Ellipse.status.ok">
+      <Setter Property="Fill" Value="#1A8F4C" />
+      <Setter Property="Stroke" Value="#1A8F4C" />
+    </Style>
+    <Style Selector="Ellipse.status.partial">
+      <Setter Property="Stroke" Value="#C27A00" />
+    </Style>
+    <Style Selector="Ellipse.status.draft">
+      <Setter Property="Stroke" Value="#8A94A3" />
+    </Style>
+    <Style Selector="Ellipse.status.template">
+      <Setter Property="Stroke" Value="#1F6FEB" />
+    </Style>
+    <Style Selector="TextBlock.shadow">
+      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="TreeViewItem" x:DataType="b:TreeNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="d:GeneralSection">
+      <ItemsControl ItemsSource="{Binding Fields}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="d:DetailField">
+            <Grid ColumnDefinitions="96,*" Margin="0,3">
+              <TextBlock Classes="label" Text="{Binding Label}" />
+              <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+    <DataTemplate x:DataType="d:PinsSection">
+      <StackPanel>
+        <Grid ColumnDefinitions="90,*,60" Margin="0,0,0,4">
+          <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.PinColumn}" />
+          <TextBlock Grid.Column="1" Classes="label" Text="{x:Static loc:LibraryStrings.PinNameColumn}" />
+          <TextBlock Grid.Column="2" Classes="label" Text="{x:Static loc:LibraryStrings.PinMaxColumn}" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="d:PinRow">
+              <Grid ColumnDefinitions="90,*,60" Margin="0,2">
+                <TextBlock Text="{Binding Pin}" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding MaxCurrent}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="d:FunctionsSection">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="dim" Text="{x:Static d:FunctionsSection.Hint}" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="d:FunctionRow">
+              <Border BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="1" CornerRadius="5" Padding="6" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="64,*" ColumnSpacing="10">
+                  <Border Classes="thumb" Height="52">
+                    <cav:SymbolPreview Symbol="{Binding Preview}" TextElement.Foreground="#1D2733" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Role}" FontWeight="SemiBold" />
+                    <TextBlock Classes="dim" Text="{Binding Symbol}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="d:AttributesSection">
+      <StackPanel>
+        <TextBlock Classes="dim" Text="{x:Static loc:LibraryStrings.NoAttributes}" IsVisible="{Binding IsEmpty}" />
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="d:AttributeRow">
+              <Grid ColumnDefinitions="120,*" Margin="0,3">
+                <TextBlock Classes="label" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="d:UsedInSection">
+      <StackPanel Spacing="2">
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="d:UsageRow">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="link" Content="{Binding Tag}" FontWeight="SemiBold"
+                        Command="{Binding $parent[ItemsControl].((d:UsedInSection)DataContext).ShowCommand}" CommandParameter="{Binding}" />
+                <TextBlock Classes="dim" Text="{Binding Where}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="dim" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,6,0,0" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="d:UsedBySection">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="dim" Text="{x:Static loc:LibraryStrings.NoPart}" IsVisible="{Binding IsEmpty}" />
+        <ItemsControl ItemsSource="{Binding Links}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="d:EntryLink">
+              <Button Classes="link" Content="{Binding Title}"
+                      Command="{Binding $parent[ItemsControl].((d:UsedBySection)DataContext).OpenCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <DockPanel>
+    <!-- Toolbar (LB-04). -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1"
+            Padding="8,5">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+          <Button Content="{x:Static loc:LibraryStrings.SourcesButton}" Command="{Binding OpenSourcesCommand}" />
+          <Button Content="⟳" ToolTip.Tip="{x:Static loc:LibraryStrings.Reload}" Command="{Binding ReloadCommand}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <ToggleButton Content="{x:Static loc:LibraryStrings.KindParts}" IsChecked="{Binding IsParts}" />
+          <ToggleButton Content="{x:Static loc:LibraryStrings.KindSymbols}" IsChecked="{Binding IsSymbols}" />
+          <TextBox Width="340" Text="{Binding State.SearchText}" PlaceholderText="{x:Static loc:LibraryStrings.SearchHint}" />
+          <ToggleButton Content="★" ToolTip.Tip="{x:Static loc:LibraryStrings.FavouritesOnly}" IsChecked="{Binding State.FavouritesOnly}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Problems (LB-08): a strip at the bottom of the manager. -->
+    <Border DockPanel.Dock="Bottom" IsVisible="{Binding IsProblemsOpen}" Height="170" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource ShChromeBrush}" Padding="8,4">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{x:Static loc:LibraryStrings.Close}" Command="{Binding ToggleProblemsCommand}" Padding="6,1" />
+            <TextBlock Text="{x:Static loc:LibraryStrings.ProblemsTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+        <ListBox ItemsSource="{Binding Problems}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="lib:LibraryProblem">
+              <Grid ColumnDefinitions="140,150,*,220" ColumnSpacing="8">
+                <TextBlock Text="{Binding SourceId}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Code}" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" />
+                <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="3" Text="{Binding File}" Classes="dim" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Grid x:Name="Panes" ColumnDefinitions="250,4,*,4,340">
+      <!-- Tree (D-67). -->
+      <TreeView ItemsSource="{Binding Tree.Nodes}" SelectedItem="{Binding Tree.SelectedNode}" Background="{DynamicResource ShChromeBrush}">
+        <TreeView.ItemTemplate>
+          <TreeDataTemplate x:DataType="b:TreeNodeViewModel" ItemsSource="{Binding Children}">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="5" MinHeight="22">
+              <TextBlock Text="{Binding Icon}" Classes="dim" VerticalAlignment="Center" IsVisible="{Binding IsSource}" />
+              <Border Grid.Column="1" Classes="badge" IsVisible="{Binding HasBadge}">
+                <TextBlock Text="{Binding Badge}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource ShAccentBrush}" />
+              </Border>
+              <TextBlock Grid.Column="2" Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                         FontWeight="{Binding IsAll, Converter={x:Static b:LibraryManagerView.Bold}}"
+                         Opacity="{Binding IsMissing, Converter={x:Static b:LibraryManagerView.Faint}}" />
+              <TextBlock Grid.Column="3" Text="🔒" FontSize="10" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center" Opacity="0.6" />
+              <TextBlock Grid.Column="4" Text="{Binding Count}" Classes="dim" VerticalAlignment="Center" />
+            </Grid>
+          </TreeDataTemplate>
+        </TreeView.ItemTemplate>
+      </TreeView>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
+
+      <!-- List (LB-05). -->
+      <DockPanel Grid.Column="2">
+        <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1">
+          <TextBlock Text="{Binding List.ScopeText}" FontWeight="SemiBold" />
+        </Border>
+        <Border DockPanel.Dock="Bottom" Padding="10,3" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <TextBlock Text="{Binding List.CountText}" Classes="dim" VerticalAlignment="Center" />
+            <Button Classes="link" Content="{Binding ProblemsText}" IsVisible="{Binding HasProblems}" Command="{Binding ToggleProblemsCommand}"
+                    Foreground="#C27A00" FontSize="11" />
+            <TextBlock Text="{x:Static loc:LibraryStrings.ShadowNote}" Classes="dim" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="40,22,22,150,100,*,110,44,70,130,40" Margin="6,2,18,2">
+          <Button Grid.Column="3" Classes="head" Content="{Binding List.TitleHeader}" Command="{Binding List.SortCommand}" CommandParameter="title" />
+          <Button Grid.Column="4" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnMaker}" Command="{Binding List.SortCommand}" CommandParameter="maker" />
+          <Button Grid.Column="5" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnDescription}" Command="{Binding List.SortCommand}" CommandParameter="description" />
+          <Button Grid.Column="6" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnCategory}" Command="{Binding List.SortCommand}" CommandParameter="category" />
+          <Button Grid.Column="7" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnPinCount}" Command="{Binding List.SortCommand}" CommandParameter="pins" />
+          <Button Grid.Column="8" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnValue}" Command="{Binding List.SortCommand}" CommandParameter="value" />
+          <Button Grid.Column="9" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnLibrary}" Command="{Binding List.SortCommand}" CommandParameter="source" />
+          <Button Grid.Column="10" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnRevision}" Command="{Binding List.SortCommand}" CommandParameter="revision" />
+        </Grid>
+        <Panel>
+          <ListBox ItemsSource="{Binding List.RowsShown}" SelectedItem="{Binding List.SelectedRow}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="b:EntryRowViewModel">
+                <Grid ColumnDefinitions="40,22,22,150,100,*,110,44,70,130,40" Height="26" ToolTip.Tip="{Binding ShadowTip}">
+                  <Border Classes="thumb" Width="34" Height="22">
+                    <cav:SymbolPreview Symbol="{Binding Thumbnail}" Inset="2" TextElement.Foreground="#1D2733" />
+                  </Border>
+                  <Ellipse Grid.Column="1" Classes="status" Classes.ok="{Binding IsComplete}" Classes.partial="{Binding IsPartial}"
+                           Classes.draft="{Binding IsDraft}" Classes.template="{Binding IsTemplate}" ToolTip.Tip="{Binding StatusText}" />
+                  <Button Grid.Column="2" Classes="link" Content="{Binding IsFavourite, Converter={x:Static b:LibraryManagerView.Star}}"
+                          ToolTip.Tip="{x:Static loc:LibraryStrings.ToggleFavourite}"
+                          Command="{Binding $parent[ListBox].((b:LibraryManagerViewModel)DataContext).List.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                             Classes.shadow="{Binding IsShadowed}" />
+                  <TextBlock Grid.Column="4" Text="{Binding Maker}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Classes.shadow="{Binding IsShadowed}" />
+                  <TextBlock Grid.Column="5" Text="{Binding Description}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Classes.shadow="{Binding IsShadowed}" />
+                  <TextBlock Grid.Column="6" Text="{Binding CategoryName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Classes.shadow="{Binding IsShadowed}" />
+                  <TextBlock Grid.Column="7" Text="{Binding Pins}" HorizontalAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="8" Text="{Binding Value}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Border Classes="badge" IsVisible="{Binding HasBadge}">
+                      <TextBlock Text="{Binding Badge}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource ShAccentBrush}" />
+                    </Border>
+                    <TextBlock Text="{Binding SourceName}" TextTrimming="CharacterEllipsis" Classes.shadow="{Binding IsShadowed}" />
+                    <TextBlock Text="🔒" FontSize="10" IsVisible="{Binding IsReadOnly}" Opacity="0.6" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="10" Text="{Binding Revision}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="{x:Static loc:LibraryStrings.NoMatch}" IsVisible="{Binding List.IsEmpty}" Classes="dim" HorizontalAlignment="Center" Margin="0,40,0,0" />
+        </Panel>
+      </DockPanel>
+      <GridSplitter Grid.Column="3" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
+
+      <!-- Details (LB-06, D-67). -->
+      <Panel Grid.Column="4">
+        <TextBlock Text="{x:Static loc:LibraryStrings.NothingSelected}" IsVisible="{Binding !Details.HasEntry}" Classes="dim" HorizontalAlignment="Center" Margin="0,40,0,0" />
+        <DockPanel IsVisible="{Binding Details.HasEntry}">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="88,*" ColumnSpacing="10" Margin="12,10,12,8">
+            <Border Classes="thumb" Width="88" Height="72">
+              <cav:SymbolPreview Symbol="{Binding Details.Preview}" Margin="4" TextElement.Foreground="#1D2733" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Text="{Binding Details.Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Details.Subtitle}" Foreground="{DynamicResource ShInk2Brush}" TextTrimming="CharacterEllipsis" />
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,4,0,0">
+                <Border Classes="badge" IsVisible="{Binding Details.HasBadge}">
+                  <TextBlock Text="{Binding Details.Badge}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource ShAccentBrush}" />
+                </Border>
+                <TextBlock Text="{Binding Details.SourceName}" Classes="dim" />
+                <TextBlock Text="🔒" FontSize="10" IsVisible="{Binding Details.IsReadOnly}" Opacity="0.6" />
+                <TextBlock Text="{Binding Details.RevisionText}" Classes="dim" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <Border DockPanel.Dock="Top" IsVisible="{Binding Details.HasBanner}" Margin="12,0,12,8" Padding="8,6" CornerRadius="5"
+                  Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="1">
+            <TextBlock Text="{Binding Details.Banner}" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
+          </Border>
+          <TabStrip DockPanel.Dock="Top" ItemsSource="{Binding Details.Sections}" SelectedItem="{Binding Details.SelectedSection}" Margin="8,0">
+            <TabStrip.ItemTemplate>
+              <DataTemplate x:DataType="d:DetailSection">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="{Binding Title}" FontSize="11.5" />
+                  <TextBlock Text="{Binding Count}" Classes="dim" />
+                </StackPanel>
+              </DataTemplate>
+            </TabStrip.ItemTemplate>
+          </TabStrip>
+          <ScrollViewer Padding="12,8">
+            <ContentControl Content="{Binding Details.SelectedSection}" />
+          </ScrollViewer>
+        </DockPanel>
+      </Panel>
+    </Grid>
+  </DockPanel>
+</UserControl>

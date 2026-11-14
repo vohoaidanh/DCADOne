@@ -105,6 +105,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-CHECK-05"] = "UNPLACED",
         ["SR-CHECK-06"] = "DANGLINGOFFSHEET",
         ["SR-CHECK-11"] = "GENERICPARTS",
+        ["SR-LIB-01"] = "LIBRARY",
         ["SR-LIB-05"] = "LIBSOURCES",
         ["SR-LIB-06"] = "LIBRELOAD",
 

@@ -95,6 +95,10 @@ public interface IDocumentKind
     /// <summary>Shows the shared selection in a document of this kind (<see cref="IUiHost.RevealSelection"/>): opens it
     /// and zooms to the selection; false when this kind draws none of it. The active document's kind is asked first.</summary>
     bool Reveal(IUiHost host) => false;
+
+    /// <summary>D-69: while a document of this kind is the active tab it gets the whole width - the left column collapses
+    /// to its rail and the right column hides; both come back with another tab (the Library Manager).</summary>
+    bool UsesWholeWidth => false;
 }
 
 /// <summary>
