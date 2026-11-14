@@ -109,7 +109,7 @@ on them.
 | D-70 | **The Library module is built in layers so its screens can change without touching its logic**: `Catalog` (plain C#: entries, the search query, the tree; no Avalonia, no view model base), `ViewModels` (one per region - tree, list, details, sources; they share one `LibraryBrowser` state object and never reference each other; a details tab is a section view model in a list; every action is one row of one action table that the toolbar, the context menu and the keys all read), `Views` (thin XAML, a data template per section). Modules never reference each other: work in another module goes through the Sdk (a command by name, e.g. `PLACEPART <id>`; `IUiHost.NewDevice`; the shared selection and `RevealSelection`). | S3 b | architecture tests |
 | D-71 | **Sdk additions** usable by any module or plugin: `IUiHost.ShowSettingsAsync(pageId)` opens Settings on a page; `IUiHost.Settings` (`IModuleSettings`) keeps small per-key values (JSON) in the shell's settings file, so a module persists its own state (favourites, pane sizes) without the App knowing it. `SymbolPreview` moves to `Dcad.Canvas.Avalonia` so every module draws the same preview. | S3 b, c | LB-05, LB-06 |
 
-### 1.8 A shell that knows no module (Proposed 2026-11-14 with CR-12; owner to confirm)
+### 1.8 A shell that knows no module (Approved 2026-11-14 with CR-12; built as S3 f)
 
 | ID | Decision | Step | Where |
 |---|---|---|---|
@@ -434,7 +434,7 @@ Affected code/tests: new `src/Dcad.Modules.Library`, `tests/Dcad.Modules.Library
 Rework estimate:   New module (about 2 000 lines with views and tests); small Sdk and shell additions; one Core command.
 Decision (owner):  Approved 2026-11-14 with the mockup [schematic/library-manager-v2.html](schematic/library-manager-v2.html).
 
-### CR-12  A shell that knows no module: property sections and New device move into the Schematic module    Status: Proposed
+### CR-12  A shell that knows no module: property sections and New device move into the Schematic module    Status: Approved
 Requested by / date: agent, 2026-11-14 (review DP-G5; owner: "Ok làm như bạn đề xuất" to doing it before S4)
 Change:            1. D-72…D-75 (§1.8).
                    2. Sdk: `IPropertySectionContribution { Id; Order; IPropertySection? Create(IUiHost, IUiSelection) }`,
@@ -457,4 +457,12 @@ Affected code/tests: Sdk `UiContributions`; App `PropertiesViewModel`, `Property
                    `Devices/NewDevice*`; tests `PropertiesViewModelTests`, `SelectionAndPropertiesTests`,
                    `NewDeviceViewModelTests`, `SamplePluginTests`, architecture tests.
 Rework estimate:   About 1 400 lines moved, 250 new (Sdk + frame); no change to Core, Engine, IO or the file format.
-Decision (owner):  Pending.
+Decision (owner):  Approved 2026-11-14 ("Duyệt CR-12", with the S3 acceptance). Built the same day as S3 f, with these
+                   choices inside the CR: (1) one contribution `schematic.properties` gives the four sections (one
+                   builder, one file per section: the header and "the page only when nothing else is selected" need
+                   the whole selection); (2) a field is text or choice - Yes / No are choices and Change part is a
+                   `PropertyAction`, so no toggle / action kinds were needed; (3) the header, its detail line, the
+                   preview and the actions are part of `PropertyContent`, re-read on every document change; (4) the
+                   New device dialog opens first and its *Choose part…* goes to DL-10 and back (the temporary parts
+                   have dynamic pins and are not DL-10 rows); (5) the composition root is
+                   `Dcad.App/Plugins/BundledModules.cs`, also the start workspace.

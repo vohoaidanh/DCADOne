@@ -267,11 +267,13 @@ gets `HasOwnSearch`, default false).
 
 **Built (2026-11-14) for Change part / Assign part:** CHANGEPART opens DL-10 titled *Change part of {tag}*, with a
 *Compatible only* box (on: the parts the device fits, SF-07, MD-07) and its own remembered search; the Change part
-dialog then only pairs pieces and pins (*Choose another part…* goes back). The New device dialog's picker moves to DL-10
-with DP-G5 (New device becomes the Schematic module's).
+dialog then only pairs pieces and pins (*Choose another part…* goes back).
 
-The New device dialog's part picker (`PartPickerViewModel`) and the Change part dialog use the same filter engine as
-LB-05 (terms and `key:value`), list the source column, and show favourites first when the search box is empty.
+**Built (2026-11-14, CR-12 D-74) for New device:** the dialog is the Schematic module's; its *Choose part…* opens DL-10
+titled *New device: choose its part* (accept button *Choose*, its own remembered search) and comes back with the values
+typed so far; *Temporary 2-pin part* / *Temporary device* stay in the dialog (dynamic pins: not DL-10 rows).
+`NEWDEVICE <part id>` (the Library Manager's *New device*) opens it with the part chosen. The old picker is gone, so
+every part is chosen in DL-10, with the filter engine of LB-05.
 
 ### LB-12 Library tab of the ribbon
 See the generated catalogue in [schematic.md §4](../schematic.md#4-ribbon) (tab *Library*, SR-LIB-01…SR-LIB-12).

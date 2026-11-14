@@ -13,7 +13,7 @@ for automotive electrical schematics and wiring harness design.
    build order for UI work (steps U0…U5 with gates; frozen steps change only through a CR in `docs/ui/decisions.md`).
 6. **Current work (2026-11-10): Schematic solidification, steps S2b … S9** - `docs/ui/PLAN.md` section S (steps, items,
    slices), CR-08 in `docs/ui/decisions.md`, ADR 0019, `docs/ui/core-changes.md` section F, and the item files
-   `docs/ui/schematic/items/{symbol-first,library,part-editor,symbol-editor,productivity,outputs}.md`. S2c built 2026-11-14 (part-driven parts and symbols, ADR 0020; instance-bound I/O symbols, ADR 0021; devices drawn in pieces, `items/device-functions.md`; waits for the owner's gate). Reference parts `library/parts/ref/` and the trial drawing `samples/machine-24v.dcad` (24 V machine, 4 pages) done 2026-11-14. S2c gate passed 2026-11-14 (Done). S3 a built 2026-11-14: `Dcad.Sdk.Library.ILibraryService` / `IUiHost.Library`, App `Parts.LibraryService` (user sources from `AppSettings.LibrarySources`, then bundled, one `LivePartCatalog`; key derived-data caches on `IPartCatalog.Revision`, never on the catalog object). CR-10 (2026-11-14, owner): workbench v2 - navigators left (Project, Devices), Properties a right column, no tool strip (every tool on the ribbon), parts and symbols chosen in dialogs (DL-09, DL-10); S3 order a → e → b → c → d. S3 e1 built 2026-11-14 (shell regions; `IDocumentKind.ToolStrip` and `IWorkspaceContribution.NavigationShare` removed; plugin panels placed Right are right-column tabs). S3 e2/e3 built 2026-11-14 (mockup `docs/ui/schematic/workbench-v2.html` approved): left = Project (pages) + Devices (`Navigation.DesignTab*`: device ▸ pieces, a free piece dragged as `Pages.PlacementPayload`); Insert ▸ Symbol (PLACESYM, Y) and Insert ▸ Part (PLACEPART, P) open one selection dialog (`Navigation.CatalogSelectionViewModel`, rows from `CatalogRows`). S3 e4 built 2026-11-14: `LIBRELOAD` (SR-LIB-06); views over the catalog follow `ILibraryService.Changed`. CR-11 (2026-11-14): Library Manager v2 and a layered Library module (D-67…D-71: `Catalog` plain C#, one view model per region over a shared state, one action table; modules never reference each other - cross-module work by command name / Sdk). S3 b built 2026-11-14: `Dcad.Modules.Library` with Settings ▸ Libraries (`Sources.*`, page `library.sources`, `LIBSOURCES`), `IUiHost.ShowSettingsAsync`. S3 c built 2026-11-14: Library Manager (`library.manager`, `LIBRARY`; `Catalog` / `Browser` layers), `IUiHost.Settings` (`IModuleSettings`), `IDocumentKind.UsesWholeWidth`, `Dcad.Sdk.Library.CategoryNames` (use it, never a module's own copy), `Dcad.Canvas.Avalonia.SymbolPreview`. S3 d built 2026-11-14: Library Manager actions (one `LibraryAction` table), copy / duplicate, edit in place (Core `UpdateLocalPart` same-pins case, `RemoveLocalPart`); another module places by name: `PLACEPART <part id>` / `PLACESYM <symbol id>`. Next: S3 acceptance, then S4.
+   `docs/ui/schematic/items/{symbol-first,library,part-editor,symbol-editor,productivity,outputs}.md`. S2c built 2026-11-14 (part-driven parts and symbols, ADR 0020; instance-bound I/O symbols, ADR 0021; devices drawn in pieces, `items/device-functions.md`; waits for the owner's gate). Reference parts `library/parts/ref/` and the trial drawing `samples/machine-24v.dcad` (24 V machine, 4 pages) done 2026-11-14. S2c gate passed 2026-11-14 (Done). S3 a built 2026-11-14: `Dcad.Sdk.Library.ILibraryService` / `IUiHost.Library`, App `Parts.LibraryService` (user sources from `AppSettings.LibrarySources`, then bundled, one `LivePartCatalog`; key derived-data caches on `IPartCatalog.Revision`, never on the catalog object). CR-10 (2026-11-14, owner): workbench v2 - navigators left (Project, Devices), Properties a right column, no tool strip (every tool on the ribbon), parts and symbols chosen in dialogs (DL-09, DL-10); S3 order a → e → b → c → d. S3 e1 built 2026-11-14 (shell regions; `IDocumentKind.ToolStrip` and `IWorkspaceContribution.NavigationShare` removed; plugin panels placed Right are right-column tabs). S3 e2/e3 built 2026-11-14 (mockup `docs/ui/schematic/workbench-v2.html` approved): left = Project (pages) + Devices (`Navigation.DesignTab*`: device ▸ pieces, a free piece dragged as `Pages.PlacementPayload`); Insert ▸ Symbol (PLACESYM, Y) and Insert ▸ Part (PLACEPART, P) open one selection dialog (`Navigation.CatalogSelectionViewModel`, rows from `CatalogRows`). S3 e4 built 2026-11-14: `LIBRELOAD` (SR-LIB-06); views over the catalog follow `ILibraryService.Changed`. CR-11 (2026-11-14): Library Manager v2 and a layered Library module (D-67…D-71: `Catalog` plain C#, one view model per region over a shared state, one action table; modules never reference each other - cross-module work by command name / Sdk). S3 b built 2026-11-14: `Dcad.Modules.Library` with Settings ▸ Libraries (`Sources.*`, page `library.sources`, `LIBSOURCES`), `IUiHost.ShowSettingsAsync`. S3 c built 2026-11-14: Library Manager (`library.manager`, `LIBRARY`; `Catalog` / `Browser` layers), `IUiHost.Settings` (`IModuleSettings`), `IDocumentKind.UsesWholeWidth`, `Dcad.Sdk.Library.CategoryNames` (use it, never a module's own copy), `Dcad.Canvas.Avalonia.SymbolPreview`. S3 d built 2026-11-14: Library Manager actions (one `LibraryAction` table), copy / duplicate, edit in place (Core `UpdateLocalPart` same-pins case, `RemoveLocalPart`); another module places by name: `PLACEPART <part id>` / `PLACESYM <symbol id>`. S3 accepted 2026-11-14. S3 f built 2026-11-14 (CR-12, D-72…D-75): the Properties column is a frame over Sdk `IPropertySectionContribution`s (`Dcad.Sdk.Ui.PropertySections`; the Schematic module's are `Properties.SchematicPropertySections`); New device is the module's (`Devices.NewDeviceViewModel` / `NewDeviceDialog`, `NEWDEVICE [<part id>]`, part from DL-10; `IUiHost.NewDevice` runs that command); `Dcad.App/Plugins/BundledModules.cs` is the only App file that names a module (architecture test). Next: S4.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
@@ -125,17 +125,14 @@ New device (M5-T6): `Parts.BundledLibrary` loads the repo's `library/` (copied n
 by Dcad.App.csproj) into an `InMemoryPartCatalog`, which `ProjectSessionViewModel.Library` passes to
 every `CommandContext` - so `AddDevice`/`UpdateDevice` embed library parts into the project
 (`PartResolver` still checks `LocalParts` first and `BuiltInParts` last). User/company library
-sources are M9-T5, not here. `ViewModels.PartPickerViewModel` lists project parts, then library, then
-built-in parts (one entry per id, same priority as `PartResolver`), excludes non-device categories
-(housing/terminal/seal/wire type/cable), and filters by free text (all terms must match id/MPN/
-manufacturer/description/category) and category. "Temporary part" means the built-in
+sources are M9-T5, not here. (Since CR-12 the New device dialog is the Schematic module's and its part is chosen in the Part selection dialog,
+DL-10; the old `PartPickerViewModel` is gone.) "Temporary part" means the built-in
 `dcad/generic-2pin` / `dcad/generic-device` (+ pin count = `Device.DynamicPinCount`), per
-docs/04-domain-model.md section 6 - no new part type. `ViewModels.NewDeviceViewModel` pre-fills the tag
+docs/04-domain-model.md section 6 - no new part type. `Dcad.Modules.Schematic.Devices.NewDeviceViewModel` pre-fills the tag
 from `Dcad.Modules.Schematic.Devices.DeviceTagSuggester` (IEC 81346 prefix by category + next free number; a user-typed tag
 is never overwritten), offers the project's `Locations`, and runs one `AddDevice` (harness connectors
-per port). Opened by Device > New Device... and the `NEWDEVICE`/`ND` command (both via
-`MainWindowViewModel.NewDeviceCommand`, enabled only with a project open) through
-`Services.INewDeviceDialogService` (`Views.NewDeviceDialog`).
+per port). Opened by Insert ▸ New device (SR-INS-02) and the module's `NEWDEVICE`/`ND` command (`SchematicPages.NewDeviceAsync`,
+`Devices.NewDeviceDialog` through `IUiHost.ShowDialogAsync`).
 Schematic editing (M5-T7; since U2.5 the Schematic module's): `Dcad.Modules.Schematic.Pages.SheetEditorViewModel`
 (one per open page tab, `Pages.SheetView`) wraps the Canvas tools over the open `DocumentStore` - each tool command is
 one undo step, rejected commands are reported on the command line, never thrown. Pages are the document kind
@@ -143,7 +140,7 @@ one undo step, rejected commands are reported on the command line, never thrown.
 (one per host, attached through `IHostAttachable`) keeps the editors of the open page tabs, the active page, the
 pending off-sheet wire, NEWSHEET / NEXTPAGE / PREVPAGE, reveal and the pin picker; `Pages.PageCommands` are the drawing
 commands (scope schematic, ZOOM global); `Pages.PageContextMenu` the right-click menu (SH-28). The App's own commands
-(`Commands.CadCommands` over `IShellCommands`) are UNDO, REDO, DRC, PROPERTIES and NEWDEVICE;
+(`Commands.CadCommands` over `IShellCommands`) are UNDO, REDO, DRC and PROPERTIES;
 the Schematic module's Project tab (`Navigation.ProjectTab`, an `INavigationTabContribution` the workspace lists; `ProjectTabViewModel`/`ProjectTabView`, over `IUiHost`) lists sheets (double-click opens) and devices (double-click places). Commands: SELECT, WIRE, OFFSHEET/O (ends the drawn wire off-sheet at
 the pointer, other end typed as TAG.PORT.PIN), PD (`PD K1 coil` picks a symbol), MOVE, ROTATE, MIRROR
 (`Core.Commands.Sheets.MirrorSymbols`), DELETE (asks whether to delete the devices too), SPLICE/SP
@@ -163,9 +160,10 @@ cleared when the project changes; a canvas dropping deleted owners from its own 
 republish (that would overwrite another view's selection). Device grid tag edits/pastes run
 `RenameDeviceTag` (connector tags follow), like the Properties panel; Properties CSA/color edits update
 `WireDefaults`' last-used values; DELETE also removes selected labels and texts.
-Properties (M5-T8): `ViewModels.PropertiesViewModel` builds one `PropertySection` per selected kind
-(device, symbol, wire; sheet only when nothing else is selected) of `PropertyFieldViewModel`s (text or
-choice). Multi-select shows a common value or "(varies)" (a mixed field left empty changes nothing);
+Properties (M5-T8; since CR-12 the shell's `ViewModels.PropertiesViewModel` is only the frame and the sections come from
+`IPropertySectionContribution`s - the Schematic module's builder makes one section per selected kind
+(device, symbol, wire; sheet only when nothing else is selected) of `PropertyField`s (text or
+choice)). Multi-select shows a common value or "(varies)" (a mixed field left empty changes nothing);
 every edit is ONE `Transaction` over all selected entities (one undo step); invalid values/rejected
 commands show `Error` and the fields re-read the document. Tag edits use `RenameDeviceTag` (single
 device only), wire number is single-wire only.
