@@ -134,4 +134,18 @@
   <data name="Discarded" xml:space="preserve"><value>Unsaved changes to {0} were discarded.</value></data>
   <data name="DuplicateToEdit" xml:space="preserve"><value>Duplicate to edit…</value></data>
   <data name="ReloadFailed" xml:space="preserve"><value>The libraries could not be read: {0}</value></data>
+  <data name="CheckCategoryEmpty" xml:space="preserve"><value>The part has no category.</value></data>
+  <data name="CheckIdEmpty" xml:space="preserve"><value>The part has no id.</value></data>
+  <data name="CheckMakerEmpty" xml:space="preserve"><value>The maker is empty.</value></data>
+  <data name="CheckMpnEmpty" xml:space="preserve"><value>The part number is empty.</value></data>
+  <data name="CheckMissing" xml:space="preserve"><value>Missing for Complete: {0}</value></data>
+  <data name="FieldLicense" xml:space="preserve"><value>Licence</value></data>
+  <data name="FieldPartNumber" xml:space="preserve"><value>Part number</value></data>
+  <data name="FieldTagPrefix" xml:space="preserve"><value>Tag prefix</value></data>
+  <data name="FieldVerified" xml:space="preserve"><value>Verified</value></data>
+  <data name="ReadOnlyLibrary" xml:space="preserve"><value>This part is in a read-only library.</value></data>
+  <data name="SetField" xml:space="preserve"><value>Set {0} to {1}</value></data>
+  <data name="StartBlank" xml:space="preserve"><value>Blank</value></data>
+  <data name="StartCopy" xml:space="preserve"><value>A copy of a part</value></data>
+  <data name="StartFromSymbol" xml:space="preserve"><value>A symbol</value></data>
 </root>

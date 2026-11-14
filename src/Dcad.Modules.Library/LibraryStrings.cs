@@ -273,6 +273,34 @@ public static class LibraryStrings
 
     public static string ReloadFailed => Get(nameof(ReloadFailed));
 
+    public static string CheckCategoryEmpty => Get(nameof(CheckCategoryEmpty));
+
+    public static string CheckIdEmpty => Get(nameof(CheckIdEmpty));
+
+    public static string CheckMakerEmpty => Get(nameof(CheckMakerEmpty));
+
+    public static string CheckMpnEmpty => Get(nameof(CheckMpnEmpty));
+
+    public static string CheckMissing => Get(nameof(CheckMissing));
+
+    public static string FieldLicense => Get(nameof(FieldLicense));
+
+    public static string FieldPartNumber => Get(nameof(FieldPartNumber));
+
+    public static string FieldTagPrefix => Get(nameof(FieldTagPrefix));
+
+    public static string FieldVerified => Get(nameof(FieldVerified));
+
+    public static string ReadOnlyLibrary => Get(nameof(ReadOnlyLibrary));
+
+    public static string SetField => Get(nameof(SetField));
+
+    public static string StartBlank => Get(nameof(StartBlank));
+
+    public static string StartCopy => Get(nameof(StartCopy));
+
+    public static string StartFromSymbol => Get(nameof(StartFromSymbol));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

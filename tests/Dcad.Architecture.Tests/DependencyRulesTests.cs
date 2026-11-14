@@ -223,10 +223,12 @@ public sealed partial class DependencyRulesTests
 
     /// <summary>D-70: the Library module's <c>Catalog</c> layer is plain C# - no Avalonia, no view model base - so a new
     /// screen can be put on it without touching it.</summary>
-    [Fact]
-    public void TheLibraryCatalog_IsPlainCSharp()
+    [Theory]
+    [InlineData("Catalog")]
+    [InlineData("PartEditor/Editing")] // D-76: the part editing, apart from every screen
+    public void TheLibraryCatalog_AndThePartEditing_ArePlainCSharp(string layer)
     {
-        var folder = Path.Combine(RepoLayout.Root, "src", "Dcad.Modules.Library", "Catalog");
+        var folder = Path.Combine([RepoLayout.Root, "src", "Dcad.Modules.Library", .. layer.Split('/')]);
         var files = Directory.GetFiles(folder, "*.cs");
         Assert.NotEmpty(files);
         foreach (var file in files)

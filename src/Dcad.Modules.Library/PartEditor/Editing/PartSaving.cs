@@ -1,0 +1,106 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Parts;
+using Dcad.Core.Library;
+using Dcad.Sdk.Library;
+
+namespace Dcad.Modules.Library.PartEditor.Editing;
+
+/// <summary>What a target did with a save; <see cref="Saved"/> is the part as stored (its revision), when it knows it.</summary>
+public sealed record PartSaveOutcome(bool Succeeded, string? Error, Part? Saved = null);
+
+/// <summary>Where a part is saved (D-77): a library or the project.</summary>
+public interface IPartSaveTarget
+{
+    /// <summary>Shown in the editor ("My library", "This project").</summary>
+    string Name { get; }
+
+    bool IsReadOnly { get; }
+
+    /// <param name="previous">The part as it was before (null for a new part).</param>
+    PartSaveOutcome Save(Part part, Part? previous);
+}
+
+/// <summary>The outcome of <see cref="PartEditSession.SaveAsync"/>; a stop with an empty message was the user's Cancel.</summary>
+public sealed record PartSaveResult(bool Succeeded, string? Message, Part? Part)
+{
+    public static PartSaveResult Continue { get; } = new(true, null, null);
+
+    public static PartSaveResult Stopped(string message) => new(false, message, null);
+
+    public static PartSaveResult Saved(Part part) => new(true, null, part);
+}
+
+/// <summary>What the steps of a save see: the draft, the part before (null when new), where it goes.</summary>
+public sealed record PartSaveContext(Part Draft, Part? Previous, IPartSaveTarget Target);
+
+/// <summary>A step run before the target (D-77): the checks, the impact preview, the pin pairing, later a review. It
+/// continues (<see cref="PartSaveResult.Continue"/>) or stops the save.</summary>
+public interface IPartSaveStep
+{
+    Task<PartSaveResult> RunAsync(PartSaveContext context, PartEditSession session);
+}
+
+/// <summary>PE-02: a draft with an error is not saved; the first error is what is said.</summary>
+public sealed class ChecksStep : IPartSaveStep
+{
+    public Task<PartSaveResult> RunAsync(PartSaveContext context, PartEditSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var error = session.Checks.FirstOrDefault(c => c.Severity == PartCheckSeverity.Error);
+        return Task.FromResult(error is null ? PartSaveResult.Continue : PartSaveResult.Stopped(error.Message));
+    }
+}
+
+/// <summary>A library source (LB-02): the service writes the file and reloads; the revision goes up by one when the
+/// content changed, as the service does.</summary>
+public sealed class LibraryPartTarget(ILibraryService library, string sourceId) : IPartSaveTarget
+{
+    public string SourceId { get; } = sourceId;
+
+    public string Name => Source?.Name ?? SourceId;
+
+    public bool IsReadOnly => Source is not { ReadOnly: false, Kind: not LibrarySourceKind.Bundled, Missing: false };
+
+    private LibrarySource? Source => library.Sources.FirstOrDefault(s => s.Id == SourceId);
+
+    public PartSaveOutcome Save(Part part, Part? previous)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var result = library.SavePart(SourceId, part);
+        if (!result.Succeeded)
+        {
+            return new PartSaveOutcome(false, result.Error);
+        }
+
+        var changed = previous is null || !(previous with { Revision = 0 }).Equals(part with { Revision = 0 });
+        return new PartSaveOutcome(true, null, previous is not null && changed ? part with { Revision = previous.Revision + 1 } : part);
+    }
+}
+
+/// <summary>The open project's own parts (CMD-LOCALPART): a new part is added, a changed one updated - one undo step of
+/// the project each. The project is read when saving, so a target outlives a project being closed and reopened.</summary>
+public sealed class ProjectPartTarget(Func<DocumentStore?> store) : IPartSaveTarget
+{
+    public string Name => LibraryStrings.ThisProject;
+
+    public bool IsReadOnly => false;
+
+    public PartSaveOutcome Save(Part part, Part? previous)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        if (store() is not { } open)
+        {
+            return new PartSaveOutcome(false, LibraryStrings.NoProject);
+        }
+
+        IDocumentCommand command = open.Current.LocalParts.ContainsKey(part.Id) ? new UpdateLocalPart(part) : new AddLocalPart(part);
+        var result = open.Execute(command);
+        return result.Succeeded
+            ? new PartSaveOutcome(true, null, open.Current.LocalParts.TryGetValue(part.Id, out var stored) ? stored : part)
+            : new PartSaveOutcome(false, string.Join("; ", result.Errors.Select(e => e.Message)));
+    }
+}

@@ -134,4 +134,18 @@
   <data name="Discarded" xml:space="preserve"><value>Đã bỏ các thay đổi chưa lưu của {0}.</value></data>
   <data name="DuplicateToEdit" xml:space="preserve"><value>Nhân bản để sửa…</value></data>
   <data name="ReloadFailed" xml:space="preserve"><value>Không đọc được thư viện: {0}</value></data>
+  <data name="CheckCategoryEmpty" xml:space="preserve"><value>Linh kiện chưa có nhóm.</value></data>
+  <data name="CheckIdEmpty" xml:space="preserve"><value>Linh kiện chưa có mã định danh.</value></data>
+  <data name="CheckMakerEmpty" xml:space="preserve"><value>Chưa nhập hãng.</value></data>
+  <data name="CheckMpnEmpty" xml:space="preserve"><value>Chưa nhập mã linh kiện.</value></data>
+  <data name="CheckMissing" xml:space="preserve"><value>Thiếu để đạt Đầy đủ: {0}</value></data>
+  <data name="FieldLicense" xml:space="preserve"><value>Giấy phép</value></data>
+  <data name="FieldPartNumber" xml:space="preserve"><value>Mã linh kiện</value></data>
+  <data name="FieldTagPrefix" xml:space="preserve"><value>Tiền tố mã hiệu</value></data>
+  <data name="FieldVerified" xml:space="preserve"><value>Đã kiểm</value></data>
+  <data name="ReadOnlyLibrary" xml:space="preserve"><value>Linh kiện này thuộc thư viện chỉ đọc.</value></data>
+  <data name="SetField" xml:space="preserve"><value>Đặt {0} = {1}</value></data>
+  <data name="StartBlank" xml:space="preserve"><value>Trống</value></data>
+  <data name="StartCopy" xml:space="preserve"><value>Bản sao của linh kiện</value></data>
+  <data name="StartFromSymbol" xml:space="preserve"><value>Từ ký hiệu</value></data>
 </root>
