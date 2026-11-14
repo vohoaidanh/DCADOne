@@ -900,9 +900,6 @@ public static class PageCommands
         public ICommandSession CreateSession(IUiHost host) => Start(host);
     }
 
-    /// <summary>A command asking one question and acting on the answer: <paramref name="start"/> returns the prompt (null
-    /// when the command already finished or cannot run), <paramref name="answer"/> handles each reply and returns a
-    /// follow-up prompt or null. Arguments typed after the name ("PD K1") answer the first prompt straight away.</summary>
     /// <summary>Runs once with the text typed after the command's name (empty when none) and ends.</summary>
     private sealed class ArgumentSession(Action<string> run) : ICommandSession
     {
@@ -916,6 +913,9 @@ public static class PageCommands
         public string? HandleInput(string input) => null;
     }
 
+    /// <summary>A command asking one question and acting on the answer: <paramref name="start"/> returns the prompt (null
+    /// when the command already finished or cannot run), <paramref name="answer"/> handles each reply and returns a
+    /// follow-up prompt or null. Arguments typed after the name ("PD K1") answer the first prompt straight away.</summary>
     private sealed class StepSession(Func<string?> start, Func<string, string?> answer) : ICommandSession
     {
         public string? Start(string arguments)

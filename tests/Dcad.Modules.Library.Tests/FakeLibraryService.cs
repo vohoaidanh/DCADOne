@@ -49,9 +49,17 @@ internal sealed class FakeLibraryService : ILibraryService
 
     public IReadOnlyList<string> SourcesHaving(PartId id) => Holders.TryGetValue(id, out var holders) ? holders : [];
 
+    /// <summary>What a reload does instead of succeeding (a source that cannot be read).</summary>
+    public Func<Task>? OnReload { get; set; }
+
     public Task ReloadAsync()
     {
         Reloads++;
+        if (OnReload is { } reload)
+        {
+            return reload();
+        }
+
         Raise();
         return Task.CompletedTask;
     }

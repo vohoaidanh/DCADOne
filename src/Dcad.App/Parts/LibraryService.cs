@@ -44,6 +44,11 @@ public sealed class LibraryService : ILibraryService, IDisposable
     private bool _pending;
     private ITimer? _quiet;
     private bool _disposed;
+    private int _deferred;
+    private bool _reloadDeferred;
+
+    /// <summary>Files this service just wrote or deleted, until when: the watcher's echo of them is not another reload.</summary>
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _ownChanges = new(PathComparer);
 
     /// <param name="settings">Where the source list is read and kept.</param>
     /// <param name="bundledRoot">The shipped library; <see cref="BundledLibrary.DefaultRoot"/> by default.</param>
@@ -64,7 +69,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
         _deleteFile = deleteFile ?? DeleteToRecycleBin;
         _ui = SynchronizationContext.Current;
         _entries = [.. settings.Load().LibrarySources ?? FirstStart(defaultUserRoot ?? DefaultUserRoot)];
-        Apply(Build([.. _entries]), raise: false);
+        Apply(SafeBuild([.. _entries]), raise: false);
     }
 
     public event EventHandler? Changed;
@@ -330,20 +335,110 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
     private async Task RunReloads()
     {
-        while (true)
+        try
         {
-            var entries = SnapshotEntries();
-            var loaded = await Task.Run(() => Build(entries)).ConfigureAwait(false);
-            await OnUi(() => Apply(loaded, raise: true)).ConfigureAwait(false);
+            while (true)
+            {
+                var entries = SnapshotEntries();
+                var loaded = await Task.Run(() => SafeBuild(entries)).ConfigureAwait(false);
+                await OnUi(() => Apply(loaded, raise: true)).ConfigureAwait(false);
+                lock (_gate)
+                {
+                    if (!_pending || _disposed)
+                    {
+                        _running = null;
+                        return;
+                    }
+
+                    _pending = false;
+                }
+            }
+        }
+        catch
+        {
+            // Never leave a faulted run behind: the next reload starts afresh instead of returning this one forever.
             lock (_gate)
             {
-                if (!_pending || _disposed)
-                {
-                    _running = null;
-                    return;
-                }
-
+                _running = null;
                 _pending = false;
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// <see cref="Build"/>, but a file another program holds or a folder that cannot be read keeps what was loaded and
+    /// says so as a problem (<c>LIB_READ_FAILED</c>) instead of failing the reload.
+    /// </summary>
+    private Loaded SafeBuild(List<LibrarySourceSetting> entries)
+    {
+        try
+        {
+            return Build(entries);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            var kept = _loaded;
+            return kept with
+            {
+                Problems = [.. kept.Problems.Where(p => p.Code != "LIB_READ_FAILED"), new LibraryProblem(string.Empty, "LIB_READ_FAILED", Fill(Strings.LibraryReadFailed, ex.Message), null)],
+            };
+        }
+    }
+
+    /// <summary>After a write or delete: reload now, or once when the deferral ends.</summary>
+    private void ReloadAfterChange(string path)
+    {
+        _ownChanges[Path.GetFullPath(path)] = _time.GetUtcNow() + TimeSpan.FromSeconds(2);
+        lock (_gate)
+        {
+            if (_deferred > 0)
+            {
+                _reloadDeferred = true;
+                return;
+            }
+        }
+
+        Apply(SafeBuild(SnapshotEntries()), raise: true);
+    }
+
+    public IDisposable DeferReload()
+    {
+        lock (_gate)
+        {
+            _deferred++;
+        }
+
+        return new Deferral(this);
+    }
+
+    private void EndDeferral()
+    {
+        bool reload;
+        lock (_gate)
+        {
+            _deferred--;
+            reload = _deferred == 0 && _reloadDeferred;
+            _reloadDeferred &= !reload;
+        }
+
+        if (reload)
+        {
+            Apply(SafeBuild(SnapshotEntries()), raise: true);
+        }
+    }
+
+    private sealed class Deferral(LibraryService service) : IDisposable
+    {
+        private bool _done;
+
+        public void Dispose()
+        {
+            if (!_done)
+            {
+                _done = true;
+                service.EndDeferral();
             }
         }
     }
@@ -471,7 +566,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
         }
 
         _settings.TryUpdate(s => s with { LibrarySources = entries });
-        Apply(Build(entries), raise: true);
+        Apply(SafeBuild(entries), raise: true);
         return LibraryResult.Ok;
     }
 
@@ -513,7 +608,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
             return LibraryResult.Fail(Fill(Strings.LibraryWriteFailed, ex.Message));
         }
 
-        Apply(Build(SnapshotEntries()), raise: true);
+        ReloadAfterChange(path);
         return LibraryResult.Ok;
     }
 
@@ -533,7 +628,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
             return LibraryResult.Fail(Fill(Strings.LibraryWriteFailed, ex.Message));
         }
 
-        Apply(Build(SnapshotEntries()), raise: true);
+        ReloadAfterChange(path);
         return LibraryResult.Ok;
     }
 
@@ -568,10 +663,10 @@ public sealed class LibraryService : ILibraryService, IDisposable
                     IncludeSubdirectories = true,
                     NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
                 };
-                watcher.Changed += (_, _) => Poke();
-                watcher.Created += (_, _) => Poke();
-                watcher.Deleted += (_, _) => Poke();
-                watcher.Renamed += (_, _) => Poke();
+                watcher.Changed += (_, e) => Poke(e.FullPath);
+                watcher.Created += (_, e) => Poke(e.FullPath);
+                watcher.Deleted += (_, e) => Poke(e.FullPath);
+                watcher.Renamed += (_, e) => Poke(e.FullPath);
                 watcher.Error += (_, e) => WatchFailed(root, e.GetException().Message);
                 watcher.EnableRaisingEvents = true;
                 _watchers.Add(watcher);
@@ -604,9 +699,20 @@ public sealed class LibraryService : ILibraryService, IDisposable
         }
     }
 
-    /// <summary>An outside change: reload after <see cref="QuietTime"/> without another one.</summary>
-    private void Poke()
+    /// <summary>An outside change: reload after <see cref="QuietTime"/> without another one. The echo of a file this service
+    /// wrote itself a moment ago is not one (it was reloaded already).</summary>
+    private void Poke(string? path = null)
     {
+        if (path is not null && _ownChanges.TryGetValue(path, out var until))
+        {
+            if (_time.GetUtcNow() <= until)
+            {
+                return;
+            }
+
+            _ownChanges.TryRemove(path, out _);
+        }
+
         lock (_gate)
         {
             if (_disposed)

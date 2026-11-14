@@ -74,6 +74,10 @@ Rules:
   be empty or absent. Writes `library.json` (`formatVersion 1`, id, name, version `0.1.0`, author = the OS user name,
   license `Proprietary`).
 - Two sources with one library id: the second is not loaded, problem `LIB_DUPLICATE_ID`.
+- A file another program holds or a folder that cannot be read keeps what was loaded and adds the problem
+  `LIB_READ_FAILED` (`The libraries could not be read: {0}` / `Không đọc được thư viện: {0}`); a failed reload never
+  blocks the next one. `DeferReload()` (Sdk) groups several writes (a part and its symbols) into one reload, and the
+  watcher's echo of the service's own writes is not another reload (code review 2026-11-14).
 - A source whose folder is gone stays in the list as `Missing` (greyed, "Folder not found" / "Không thấy thư mục").
 
 **Tests.** `LibraryServiceTests` (App.Tests, temp folders): priority and shadowing, add / remove / move, save bumps the

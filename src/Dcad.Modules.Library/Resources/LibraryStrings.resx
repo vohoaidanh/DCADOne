@@ -133,4 +133,5 @@
   <data name="Saved" xml:space="preserve"><value>{0} saved.</value></data>
   <data name="Discarded" xml:space="preserve"><value>Unsaved changes to {0} were discarded.</value></data>
   <data name="DuplicateToEdit" xml:space="preserve"><value>Duplicate to edit…</value></data>
+  <data name="ReloadFailed" xml:space="preserve"><value>The libraries could not be read: {0}</value></data>
 </root>

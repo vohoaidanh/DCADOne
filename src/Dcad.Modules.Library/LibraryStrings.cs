@@ -271,6 +271,8 @@ public static class LibraryStrings
 
     public static string DuplicateToEdit => Get(nameof(DuplicateToEdit));
 
+    public static string ReloadFailed => Get(nameof(ReloadFailed));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

@@ -93,4 +93,20 @@ public interface ILibraryService
     LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol);
 
     LibraryResult DeleteSymbol(string sourceId, SymbolRef id);
+
+    /// <summary>
+    /// Several saves or deletes in a row (a part and the symbols it maps): until the returned object is disposed they do
+    /// not each reload the libraries; the dispose reloads once. Nothing to defer by default.
+    /// </summary>
+    IDisposable DeferReload() => NoDeferral.Instance;
+}
+
+/// <summary>The <see cref="ILibraryService.DeferReload"/> of a service that reloads nothing.</summary>
+public sealed class NoDeferral : IDisposable
+{
+    public static NoDeferral Instance { get; } = new();
+
+    public void Dispose()
+    {
+    }
 }

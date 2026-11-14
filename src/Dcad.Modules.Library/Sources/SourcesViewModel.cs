@@ -240,7 +240,17 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ReloadAsync()
     {
-        await _library.ReloadAsync().ConfigureAwait(true);
+        try
+        {
+            await _library.ReloadAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Refresh();
+            Show(LibraryStrings.Format(LibraryStrings.ReloadFailed, ex.Message), error: true);
+            return;
+        }
+
         Refresh();
         Show(LibraryStrings.Reloaded, error: false);
     }

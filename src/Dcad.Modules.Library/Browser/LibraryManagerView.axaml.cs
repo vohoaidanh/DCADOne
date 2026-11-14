@@ -26,8 +26,6 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
 
     public static readonly IValueConverter EditBorder = new FuncValueConverter<bool, Thickness>(edit => edit ? new Thickness(1) : new Thickness(0));
 
-    public static readonly IValueConverter EditBackground = new FuncValueConverter<bool, IBrush>(edit => edit ? Brushes.White : Brushes.Transparent);
-
     public LibraryManagerView()
     {
         InitializeComponent();
@@ -52,7 +50,37 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || e.Source is TextBox || DataContext is not LibraryManagerViewModel vm || vm.HasCopy)
+        if (e.Handled || DataContext is not LibraryManagerViewModel vm)
+        {
+            return;
+        }
+
+        // A question or the copy panel is open: Enter answers it, Esc cancels it, and no other action runs meanwhile.
+        if (vm.HasPendingDelete || vm.HasCopy)
+        {
+            if (e.Key == Key.Escape)
+            {
+                if (vm.HasCopy)
+                {
+                    vm.Copy!.CancelCommand.Execute(null);
+                }
+                else
+                {
+                    vm.CancelDeleteCommand.Execute(null);
+                }
+
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter && vm.HasPendingDelete && !vm.HasCopy)
+            {
+                vm.ConfirmDeleteCommand.Execute(null);
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (e.Source is TextBox)
         {
             return;
         }

@@ -309,4 +309,5 @@
   <data name="LibraryWatchFailed" xml:space="preserve"><value>Không còn theo dõi được thay đổi của thư mục này: {0}</value></data>
   <data name="LibraryMyLibrary" xml:space="preserve"><value>Thư viện của tôi</value></data>
   <data name="CommandPaneHint" xml:space="preserve"><value>Lệnh (vd. W, UNDO)</value></data>
+  <data name="LibraryReadFailed" xml:space="preserve"><value>Không đọc được thư viện: {0}</value></data>
 </root>

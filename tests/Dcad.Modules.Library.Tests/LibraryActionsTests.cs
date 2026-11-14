@@ -139,6 +139,38 @@ public sealed class LibraryActionsTests
     }
 
     [Fact]
+    public async Task AReloadThatCannotRead_IsSaid_NotThrown()
+    {
+        var (vm, _, service) = New();
+        service.OnReload = () => Task.FromException(new IOException("locked by another program"));
+
+        await vm.ReloadCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsError);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.ReloadFailed, "locked by another program"), vm.Message);
+
+        using var sources = new Dcad.Modules.Library.Sources.SourcesViewModel(service);
+        await sources.ReloadCommand.ExecuteAsync(null);
+        Assert.True(sources.IsError);
+    }
+
+    [Fact]
+    public void ConfirmingADelete_AfterTheProjectClosed_IsAnError_NotADelete()
+    {
+        var (vm, host, service) = New();
+        var lamp = service.Catalog.Parts.Single(p => p.Id.Value == "generic/lamp-h7");
+        host.Store = Store(service, lamp);
+        Select(vm, "generic/lamp-h7", LibraryIndex.ProjectId);
+        Action(vm, "delete").Run();
+
+        host.Store = null;
+        vm.ConfirmDeleteCommand.Execute(null);
+
+        Assert.True(vm.IsError);
+        Assert.Equal(LibraryStrings.NoProject, vm.Message);
+    }
+
+    [Fact]
     public void Duplicate_ToAWritableLibrary_WithANewId()
     {
         var (vm, _, service) = New();

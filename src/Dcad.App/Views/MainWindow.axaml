@@ -183,7 +183,7 @@
     <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
 
       <!-- Collapsed left column: a 30 px icon strip. -->
-      <Border Grid.Column="0" Width="30" IsVisible="{Binding !IsProjectPaneVisible}" Background="{DynamicResource ShSurfaceBrush}"
+      <Border Grid.Column="0" Width="30" IsVisible="{Binding !IsLeftDocked}" Background="{DynamicResource ShSurfaceBrush}"
               BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,1,0" Padding="0,8,0,0">
         <ItemsControl ItemsSource="{Binding NavTabs}">
           <ItemsControl.ItemTemplate>
@@ -300,7 +300,7 @@
       </Panel>
 
       <!-- Collapsed right column: a 30 px strip (CR-10). -->
-      <Border Grid.Column="2" Width="30" IsVisible="{Binding !IsPropertiesPaneVisible}" Background="{DynamicResource ShSurfaceBrush}"
+      <Border Grid.Column="2" Width="30" IsVisible="{Binding !IsRightDocked}" Background="{DynamicResource ShSurfaceBrush}"
               BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1,0,0,0" Padding="0,8,0,0">
         <StackPanel>
           <Button Classes="flat" Width="26" Height="26" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,0,6"

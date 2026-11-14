@@ -70,7 +70,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>The left column (SH-08; Ctrl+B): the workspace's navigators, docked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsLeftColumn))]
+    [NotifyPropertyChangedFor(nameof(ShowsLeftColumn), nameof(IsLeftDocked))]
     private bool _isProjectPaneVisible = true;
 
     /// <summary>SH-08: the collapsed left column is shown over the drawing, until the drawing is clicked or it is pinned.
@@ -82,7 +82,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>The right column (Properties, SH-09, CR-10) docked; false = collapsed to its strip.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsRightColumn))]
+    [NotifyPropertyChangedFor(nameof(ShowsRightColumn), nameof(IsRightDocked))]
     private bool _isPropertiesPaneVisible = true;
 
     /// <summary>The collapsed right column shown over the drawing, until the drawing is clicked or it is pinned. A
@@ -507,6 +507,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [RelayCommand]
     private void ShowProperties()
     {
+        HoldForWholeWidth(left: _wholeWidthHoldsLeft, right: false);
         IsPropertiesPaneVisible = true;
         IsHistoryTabSelected = false;
         SelectedRightTab = null;
@@ -591,11 +592,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private void ShowRightTab(PanelTabViewModel tab)
     {
         SelectedRightTab = tab;
-        IsRightColumnSlidOut = !IsPropertiesPaneVisible;
+        IsRightColumnSlidOut = !IsRightDocked;
     }
 
     /// <summary>Whether the right column is on screen, docked or over the drawing.</summary>
-    public bool ShowsRightColumn => IsPropertiesPaneVisible || IsRightColumnSlidOut;
+    public bool ShowsRightColumn => IsRightDocked || IsRightColumnSlidOut;
+
+    /// <summary>The right column takes its place beside the documents: shown, and not held back by a whole-width document
+    /// (D-69).</summary>
+    public bool IsRightDocked => IsPropertiesPaneVisible && !_wholeWidthHoldsRight;
 
     /// <summary>The body grid column the right column starts in: its own, or the documents' while it lies over them.</summary>
     public int RightColumnStart => IsRightColumnSlidOut ? 1 : 2;
@@ -607,7 +612,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private void SlideOutProperties()
     {
         SelectedRightTab = null;
-        IsRightColumnSlidOut = !IsPropertiesPaneVisible;
+        IsRightColumnSlidOut = !IsRightDocked;
     }
 
     /// <summary>The pin of a slid-out right column: it stays docked, also after a focus mode it was pinned in.</summary>
@@ -619,6 +624,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             _beforeFocusMode = before with { Properties = true };
         }
 
+        HoldForWholeWidth(left: _wholeWidthHoldsLeft, right: false);
         IsPropertiesPaneVisible = true;
     }
 
@@ -629,6 +635,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         if (IsRightColumnSlidOut)
         {
             IsRightColumnSlidOut = false;
+        }
+        else if (_wholeWidthHoldsRight && IsPropertiesPaneVisible)
+        {
+            HoldForWholeWidth(left: _wholeWidthHoldsLeft, right: false); // shown again beside the whole-width document
         }
         else
         {
@@ -688,7 +698,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     }
 
     /// <summary>Whether the left column is on screen, docked or over the drawing.</summary>
-    public bool ShowsLeftColumn => IsProjectPaneVisible || IsLeftColumnSlidOut;
+    public bool ShowsLeftColumn => IsLeftDocked || IsLeftColumnSlidOut;
+
+    /// <summary>The left column takes its place beside the documents: shown, and not held back by a whole-width document
+    /// (D-69).</summary>
+    public bool IsLeftDocked => IsProjectPaneVisible && !_wholeWidthHoldsLeft;
 
     /// <summary>The body grid columns the left column takes: its own, or also the documents' while it lies over them.</summary>
     public int LeftColumnSpan => IsLeftColumnSlidOut ? 2 : 1;
@@ -699,7 +713,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private void ShowNavTab(PanelTabViewModel tab)
     {
         SelectedNavTab = tab;
-        IsLeftColumnSlidOut = !IsProjectPaneVisible;
+        IsLeftColumnSlidOut = !IsLeftDocked;
     }
 
     /// <summary>The pin of a slid-out left column: it stays, docked (SH-08), also after a focus mode it was pinned in.</summary>
@@ -711,6 +725,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             _beforeFocusMode = before with { LeftColumn = true };
         }
 
+        HoldForWholeWidth(left: false, right: _wholeWidthHoldsRight);
         IsProjectPaneVisible = true;
     }
 
@@ -731,6 +746,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         if (IsLeftColumnSlidOut)
         {
             IsLeftColumnSlidOut = false;
+        }
+        else if (_wholeWidthHoldsLeft && IsProjectPaneVisible)
+        {
+            HoldForWholeWidth(left: false, right: _wholeWidthHoldsRight); // shown again beside the whole-width document
         }
         else
         {
@@ -987,25 +1006,35 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         UpdateActiveTool();
     }
 
-    /// <summary>The two columns as they were before a whole-width document became active (D-69); null otherwise. What is
-    /// saved is this, so the columns the user chose survive the Library Manager.</summary>
-    private (bool Left, bool Right)? _beforeWholeWidth;
+    private bool _wholeWidthActive;
+    private bool _wholeWidthHoldsLeft;
+    private bool _wholeWidthHoldsRight;
 
-    /// <summary>D-69: a whole-width document collapses both columns while it is active; leaving it gives them back.</summary>
+    /// <summary>
+    /// D-69: while a whole-width document is active both columns are held back to their strips. The hold sits on top of
+    /// the columns' own state and never changes it: what the user chose (what is saved, what focus mode keeps) stays as
+    /// it was. Docking a column while the document is active (pin, Ctrl+B, Ctrl+E) lifts its hold.
+    /// </summary>
     private void ApplyWholeWidth(bool wholeWidth)
     {
-        if (wholeWidth && _beforeWholeWidth is null && !IsFocusMode)
+        if (wholeWidth != _wholeWidthActive)
         {
-            _beforeWholeWidth = (IsProjectPaneVisible, IsPropertiesPaneVisible);
-            IsProjectPaneVisible = false;
-            IsPropertiesPaneVisible = false;
+            _wholeWidthActive = wholeWidth;
+            HoldForWholeWidth(wholeWidth, wholeWidth);
         }
-        else if (!wholeWidth && _beforeWholeWidth is { } before)
-        {
-            _beforeWholeWidth = null;
-            IsProjectPaneVisible = before.Left;
-            IsPropertiesPaneVisible = before.Right;
-        }
+    }
+
+    private void HoldForWholeWidth(bool left, bool right)
+    {
+        _wholeWidthHoldsLeft = left;
+        _wholeWidthHoldsRight = right;
+        IsLeftColumnSlidOut = false;
+        IsRightColumnSlidOut = false;
+        OnPropertyChanged(nameof(IsLeftDocked));
+        OnPropertyChanged(nameof(IsRightDocked));
+        OnPropertyChanged(nameof(ShowsLeftColumn));
+        OnPropertyChanged(nameof(ShowsRightColumn));
+        UpdateHistoryShown();
     }
 
     /// <summary>The running tool is pressed on the ribbon (SH-05; D-65: there is no tool strip).</summary>
@@ -1688,12 +1717,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         {
             Theme = Theme,
             Language = Language,
-            ShowProjectPane = _beforeFocusMode?.LeftColumn ?? _beforeWholeWidth?.Left ?? IsProjectPaneVisible,
+            ShowProjectPane = _beforeFocusMode?.LeftColumn ?? IsProjectPaneVisible,
             RibbonCollapsed = _beforeFocusMode?.RibbonCollapsed ?? Ribbon.IsCollapsed,
             LeftColumnWidth = LeftColumnWidth,
             RightColumnWidth = RightColumnWidth,
             ActiveNavigationTab = SelectedNavTab?.Id,
-            ShowPropertiesPane = _beforeFocusMode?.Properties ?? _beforeWholeWidth?.Right ?? IsPropertiesPaneVisible,
+            ShowPropertiesPane = _beforeFocusMode?.Properties ?? IsPropertiesPaneVisible,
             OutputOpen = _beforeFocusMode?.Output ?? Output.StaysOpen,
             OutputPinned = Output.IsPinned,
             GridEnabled = IsGridEnabled,

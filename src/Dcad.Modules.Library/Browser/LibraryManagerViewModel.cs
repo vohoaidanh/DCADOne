@@ -188,8 +188,19 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     [RelayCommand]
     private void ToggleProblems() => IsProblemsOpen = !IsProblemsOpen;
 
+    /// <summary>A source that cannot be read is said here, as LIBRELOAD says it - never thrown out of the button.</summary>
     [RelayCommand]
-    private Task ReloadAsync() => _host.Library.ReloadAsync();
+    private async Task ReloadAsync()
+    {
+        try
+        {
+            await _host.Library.ReloadAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Show(LibraryStrings.Format(LibraryStrings.ReloadFailed, ex.Message), error: true);
+        }
+    }
 
     [RelayCommand]
     private Task OpenSourcesAsync() => _host.ShowSettingsAsync(SourcesSettingsPage.PageId);
@@ -206,7 +217,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         string? error;
         if (entry.SourceId == LibraryIndex.ProjectId)
         {
-            error = _store is null ? null : Errors(_store.Execute(new RemoveLocalPart(part.Id)));
+            error = _store is null ? LibraryStrings.NoProject : Errors(_store.Execute(new RemoveLocalPart(part.Id)));
         }
         else
         {
@@ -284,6 +295,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             return _store is null ? LibraryStrings.NoProject : Errors(_store.Execute(new AddLocalPart(part)));
         }
 
+        using var once = _host.Library.DeferReload(); // the part and its symbols: one reload, not one per file
         var saved = _host.Library.SavePart(target.Id, part);
         if (!saved.Succeeded)
         {

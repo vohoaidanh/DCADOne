@@ -12,7 +12,7 @@
       <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
     </Style>
     <Style Selector="TextBlock.error">
-      <Setter Property="Foreground" Value="#C8372D" />
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
     </Style>
   </UserControl.Styles>
   <DockPanel Margin="12">
@@ -78,7 +78,7 @@
             <CheckBox IsChecked="{Binding IsEnabled}" IsEnabled="{Binding IsUser}" ToolTip.Tip="{Binding LockTip}" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{x:Static loc:LibraryStrings.FolderNotFound}" IsVisible="{Binding IsMissing}" Foreground="#C8372D" FontSize="11" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:LibraryStrings.FolderNotFound}" IsVisible="{Binding IsMissing}" Foreground="{DynamicResource ShErrBrush}" FontSize="11" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Grid.Column="2" Text="{Binding Folder}" ToolTip.Tip="{Binding Folder}" TextTrimming="CharacterEllipsis" FontSize="11"
                        Foreground="{DynamicResource ShInk2Brush}" VerticalAlignment="Center" />

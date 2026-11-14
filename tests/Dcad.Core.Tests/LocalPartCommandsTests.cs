@@ -74,4 +74,13 @@ public sealed class LocalPartCommandsTests
         Assert.Contains("E1", errors[0].Message, StringComparison.Ordinal);
         Empty().Fails(new RemoveLocalPart(TestParts.Lamp.Id), "PART_NOT_FOUND");
     }
+
+    [Fact]
+    public void RemoveLocalPart_RefusesAPartTheHarnessUses_NotOnlyDevices()
+    {
+        var document = Empty().Run(new AddLocalPart(TestParts.Housing2)).Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)));
+        Assert.Contains(TestParts.Housing2.Id, UsedParts.Referenced(document));
+
+        document.Fails(new RemoveLocalPart(TestParts.Housing2.Id), "PART_IN_USE");
+    }
 }

@@ -133,4 +133,5 @@
   <data name="Saved" xml:space="preserve"><value>Đã lưu {0}.</value></data>
   <data name="Discarded" xml:space="preserve"><value>Đã bỏ các thay đổi chưa lưu của {0}.</value></data>
   <data name="DuplicateToEdit" xml:space="preserve"><value>Nhân bản để sửa…</value></data>
+  <data name="ReloadFailed" xml:space="preserve"><value>Không đọc được thư viện: {0}</value></data>
 </root>

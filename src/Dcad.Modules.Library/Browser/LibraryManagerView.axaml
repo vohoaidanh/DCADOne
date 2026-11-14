@@ -21,7 +21,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.error">
-      <Setter Property="Foreground" Value="#C8372D" />
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
     </Style>
     <Style Selector="Button.head">
       <Setter Property="Background" Value="Transparent" />
@@ -47,7 +47,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.thumb">
-      <Setter Property="Background" Value="White" />
+      <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
@@ -66,24 +66,27 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Ellipse.status.ok">
-      <Setter Property="Fill" Value="#1A8F4C" />
-      <Setter Property="Stroke" Value="#1A8F4C" />
+      <Setter Property="Fill" Value="{DynamicResource ShOkBrush}" />
+      <Setter Property="Stroke" Value="{DynamicResource ShOkBrush}" />
     </Style>
     <Style Selector="Ellipse.status.partial">
-      <Setter Property="Stroke" Value="#C27A00" />
+      <Setter Property="Stroke" Value="{DynamicResource ShWarnBrush}" />
     </Style>
     <Style Selector="Ellipse.status.draft">
-      <Setter Property="Stroke" Value="#8A94A3" />
+      <Setter Property="Stroke" Value="{DynamicResource ShInk3Brush}" />
     </Style>
     <Style Selector="Ellipse.status.template">
-      <Setter Property="Stroke" Value="#1F6FEB" />
+      <Setter Property="Stroke" Value="{DynamicResource ShAccentBrush}" />
     </Style>
     <Style Selector="TextBlock.shadow">
       <Setter Property="FontStyle" Value="Italic" />
       <Setter Property="Opacity" Value="0.55" />
     </Style>
     <Style Selector="TextBox.dirty">
-      <Setter Property="BorderBrush" Value="#C27A00" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShWarnBrush}" />
+    </Style>
+    <Style Selector="TextBox.fixed">
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="TreeViewItem" x:DataType="b:TreeNodeViewModel">
       <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
@@ -96,7 +99,7 @@
         <TextBlock Classes="label" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
         <TextBox Grid.Column="1" Text="{Binding Value}" IsReadOnly="{Binding IsReadOnly}" IsVisible="{Binding IsText}" Classes.dirty="{Binding IsDirty}"
                  TextWrapping="Wrap" MinHeight="24" Padding="5,2" BorderThickness="{Binding IsEditable, Converter={x:Static b:LibraryManagerView.EditBorder}}"
-                 Background="{Binding IsEditable, Converter={x:Static b:LibraryManagerView.EditBackground}}" />
+                 Classes.fixed="{Binding IsReadOnly}" />
         <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" IsVisible="{Binding IsChoice}"
                   HorizontalAlignment="Stretch">
           <ComboBox.ItemTemplate>
@@ -139,7 +142,7 @@
               <Border BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="1" CornerRadius="5" Padding="6" Margin="0,0,0,6">
                 <Grid ColumnDefinitions="64,*" ColumnSpacing="10">
                   <Border Classes="thumb" Height="52">
-                    <cav:SymbolPreview Symbol="{Binding Preview}" Inset="4" TextElement.Foreground="#1D2733" />
+                    <cav:SymbolPreview Symbol="{Binding Preview}" Inset="4" TextElement.Foreground="{DynamicResource ShInkBrush}" />
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="{Binding Role}" FontWeight="SemiBold" />
@@ -322,7 +325,7 @@
             <StackPanel Orientation="Horizontal" Spacing="14">
               <TextBlock Text="{Binding List.CountText}" Classes="dim" VerticalAlignment="Center" />
               <Button Classes="link" Content="{Binding ProblemsText}" IsVisible="{Binding HasProblems}" Command="{Binding ToggleProblemsCommand}"
-                      Foreground="#C27A00" FontSize="11" />
+                      Foreground="{DynamicResource ShWarnBrush}" FontSize="11" />
               <TextBlock Text="{x:Static loc:LibraryStrings.ShadowNote}" Classes="dim" VerticalAlignment="Center" />
             </StackPanel>
           </Border>
@@ -353,7 +356,7 @@
                 <DataTemplate x:DataType="b:EntryRowViewModel">
                   <Grid ColumnDefinitions="40,22,22,150,100,*,110,44,70,130,40" Height="26" ToolTip.Tip="{Binding ShadowTip}">
                     <Border Classes="thumb" Width="34" Height="22">
-                      <cav:SymbolPreview Symbol="{Binding Thumbnail}" Inset="2" TextElement.Foreground="#1D2733" />
+                      <cav:SymbolPreview Symbol="{Binding Thumbnail}" Inset="2" TextElement.Foreground="{DynamicResource ShInkBrush}" />
                     </Border>
                     <Ellipse Grid.Column="1" Classes="status" Classes.ok="{Binding IsComplete}" Classes.partial="{Binding IsPartial}"
                              Classes.draft="{Binding IsDraft}" Classes.template="{Binding IsTemplate}" ToolTip.Tip="{Binding StatusText}" />
@@ -390,7 +393,7 @@
           <DockPanel IsVisible="{Binding Details.HasEntry}">
             <Grid DockPanel.Dock="Top" ColumnDefinitions="88,*" ColumnSpacing="10" Margin="12,10,12,8">
               <Border Classes="thumb" Width="88" Height="72">
-                <cav:SymbolPreview Symbol="{Binding Details.Preview}" Inset="6" TextElement.Foreground="#1D2733" />
+                <cav:SymbolPreview Symbol="{Binding Details.Preview}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
               </Border>
               <StackPanel Grid.Column="1" Spacing="2">
                 <TextBlock Text="{Binding Details.Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
@@ -416,14 +419,14 @@
               <TextBlock Text="{Binding Details.Notice}" TextWrapping="Wrap" FontSize="11.5" />
             </Border>
             <!-- D-68: the save bar. -->
-            <Border DockPanel.Dock="Bottom" IsVisible="{Binding Details.IsDirty}" Background="#FFF8E8" BorderBrush="#E8C98A" BorderThickness="0,1,0,0" Padding="12,8">
+            <Border DockPanel.Dock="Bottom" IsVisible="{Binding Details.IsDirty}" Background="{DynamicResource ShAccentSoftBrush}" BorderBrush="{DynamicResource ShWarnBrush}" BorderThickness="0,2,0,0" Padding="12,8">
               <StackPanel Spacing="4">
                 <DockPanel>
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
                     <Button Content="{x:Static loc:LibraryStrings.Discard}" Command="{Binding Details.DiscardCommand}" />
                     <Button Content="{x:Static loc:LibraryStrings.Save}" Command="{Binding Details.SaveCommand}" Classes="accent" />
                   </StackPanel>
-                  <TextBlock Text="{Binding Details.ChangeText}" Foreground="#7A4D00" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Details.ChangeText}" Foreground="{DynamicResource ShInkBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </DockPanel>
                 <TextBlock Text="{Binding Details.SaveError}" IsVisible="{Binding Details.HasSaveError}" Classes="error" TextWrapping="Wrap" FontSize="11.5" />
               </StackPanel>

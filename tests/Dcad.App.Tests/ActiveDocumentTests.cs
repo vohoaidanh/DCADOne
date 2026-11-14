@@ -65,12 +65,20 @@ public sealed class ActiveDocumentTests
 
         s.Shell.OpenView("library.manager"); // D-69
         Assert.Equal(new DocumentRef("library.manager", null), s.Shell.Host.ActiveDocument);
-        Assert.False(s.Shell.IsProjectPaneVisible);
-        Assert.False(s.Shell.IsPropertiesPaneVisible);
+        Assert.False(s.Shell.IsLeftDocked);
+        Assert.False(s.Shell.IsRightDocked);
+        Assert.True(s.Shell.IsProjectPaneVisible); // the user's own choice is kept (and saved) as it was
 
+        s.Shell.ToggleFocusModeCommand.Execute(null); // focus mode inside the manager, then a page, then out of it
         Activate(Tab(s.Shell, "View:schematic.page:" + s.Sheet1));
-        Assert.True(s.Shell.IsProjectPaneVisible);
-        Assert.True(s.Shell.IsPropertiesPaneVisible);
+        s.Shell.ToggleFocusModeCommand.Execute(null);
+        Assert.True(s.Shell.IsLeftDocked);
+        Assert.True(s.Shell.IsRightDocked);
+
+        s.Shell.OpenView("library.manager");
+        s.Shell.ToggleRightColumnCommand.Execute(null); // Properties docked again beside the manager
+        Assert.True(s.Shell.IsRightDocked);
+        Assert.False(s.Shell.IsLeftDocked);
     }
 
     [AvaloniaFact]

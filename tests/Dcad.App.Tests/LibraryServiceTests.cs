@@ -178,6 +178,26 @@ public sealed class LibraryServiceTests : IDisposable
     }
 
     [Fact]
+    public void SavesInADeferral_ReloadOnce_WhenItEnds()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        var changes = 0;
+        service.Changed += (_, _) => changes++;
+
+        using (service.DeferReload())
+        {
+            Assert.True(service.SavePart("user.me", Battery("acme/bat-1", "a")).Succeeded);
+            Assert.True(service.SavePart("user.me", Battery("acme/bat-2", "b")).Succeeded);
+            Assert.Equal(0, changes);
+        }
+
+        Assert.Equal(1, changes);
+        Assert.True(service.Catalog.TryGetPart(PartId.Parse("acme/bat-1"), out _));
+        Assert.True(service.Catalog.TryGetPart(PartId.Parse("acme/bat-2"), out _));
+    }
+
+    [Fact]
     public void AReadOnlySource_RefusesEveryWrite()
     {
         var root = NewLibrary("company", "acme.parts");

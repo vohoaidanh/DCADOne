@@ -651,6 +651,8 @@ public static class Strings
 
     public static string LibraryWriteFailed => Get(nameof(LibraryWriteFailed));
 
+    public static string LibraryReadFailed => Get(nameof(LibraryReadFailed));
+
     public static string LibraryWatchFailed => Get(nameof(LibraryWatchFailed));
 
     public static string LibraryMyLibrary => Get(nameof(LibraryMyLibrary));

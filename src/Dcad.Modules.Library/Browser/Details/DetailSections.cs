@@ -205,6 +205,8 @@ public static class DetailSections
         PartGeneral, Pins, Functions, Attributes, UsedIn, SymbolGeneral, UsedBy,
     ];
 
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProjectDocument, Dictionary<DeviceId, List<int>>> PagesCache = new();
+
     private static ProjectDocument EmptyDocument { get; } = ProjectDocument.Create("library", DateTimeOffset.UnixEpoch);
 
     public static IReadOnlyList<DetailSection> For(LibraryEntry entry, DetailContext context)
@@ -336,10 +338,11 @@ public static class DetailSections
             return new UsedInSection([], LibraryStrings.NoProject, context.ShowDevices);
         }
 
+        var pagesOf = PagesOfDevices(project);
         var rows = new List<UsageRow>();
         foreach (var device in project.Devices.Values.Where(d => d.PartId == part.Id).OrderBy(d => d.Tag, StringComparer.Ordinal))
         {
-            var pages = project.Sheets.Values.Where(s => s.Symbols.Values.Any(y => y.DeviceId == device.Id)).Select(s => s.Number).Order().ToList();
+            var pages = pagesOf.TryGetValue(device.Id, out var drawn) ? drawn : [];
             var where = pages.Count == 0 ? LibraryStrings.NotPlaced
                 : LibraryStrings.Format(LibraryStrings.OnPages, string.Join(", ", pages.Select(p => p.ToString(CultureInfo.CurrentCulture))));
             rows.Add(new UsageRow(device.Tag, where, [device.Id]));
@@ -367,6 +370,28 @@ public static class DetailSections
             .. context.Index.Parts.Where(p => !p.IsShadowed && p.Part!.SymbolMaps.Any(m => m.Symbol.Value == entry.Id))
                 .Select(p => new EntryLink(p.Title, p)),
         ], context.Select);
+
+    /// <summary>The pages each device is drawn on, read once per snapshot (one pass over the symbols), not once per device
+    /// per selection.</summary>
+    private static Dictionary<DeviceId, List<int>> PagesOfDevices(ProjectDocument project) =>
+        PagesCache.GetValue(project, document =>
+        {
+            var map = new Dictionary<DeviceId, SortedSet<int>>();
+            foreach (var sheet in document.Sheets.Values)
+            {
+                foreach (var symbol in sheet.Symbols.Values)
+                {
+                    if (!map.TryGetValue(symbol.DeviceId, out var pages))
+                    {
+                        map[symbol.DeviceId] = pages = [];
+                    }
+
+                    pages.Add(sheet.Number);
+                }
+            }
+
+            return map.ToDictionary(p => p.Key, p => p.Value.ToList());
+        });
 
     private static string AlsoIn(LibraryEntry entry, LibraryIndex index)
     {

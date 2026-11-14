@@ -6,8 +6,8 @@ using Dcad.Core.Model;
 
 namespace Dcad.Core.Commands.Parts;
 
-/// <summary>Removes a part from the project's own parts (CMD-LOCALPART); refused while a device uses it, naming up to five
-/// of their tags.</summary>
+/// <summary>Removes a part from the project's own parts (CMD-LOCALPART); refused while anything in the project uses it -
+/// a device (naming up to five tags), a housing, terminal, seal, wire type or cable.</summary>
 public sealed record RemoveLocalPart(PartId Id) : DocumentCommand
 {
     public override string Description => $"Remove part {Id}";
@@ -26,6 +26,13 @@ public sealed record RemoveLocalPart(PartId Id) : DocumentCommand
         {
             var tags = string.Join(", ", users.Take(5)) + (users.Count > 5 ? ", …" : string.Empty);
             return CommandResult.Failure("PART_IN_USE", $"{Id} is used by {users.Count} device(s): {tags}.", $"part:{Id}");
+        }
+
+        // Housings, terminals, seals, wire types and cables use parts too; removing one of those would only see it embedded
+        // again (UsedParts.Embed runs after every command) or leave the reference dangling.
+        if (UsedParts.Referenced(document).Contains(Id))
+        {
+            return CommandResult.Failure("PART_IN_USE", $"{Id} is used by the project's harness parts, wires or cables.", $"part:{Id}");
         }
 
         return CommandResult.Success(document with { LocalParts = document.LocalParts.Remove(Id) });
