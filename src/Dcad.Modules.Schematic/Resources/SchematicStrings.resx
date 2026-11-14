@@ -345,4 +345,7 @@
   <data name="LibraryReloaded" xml:space="preserve"><value>Libraries reloaded: {0} source(s), {1} part(s), {2} symbol(s), {3} problem(s).</value></data>
   <data name="LibraryReloadFailed" xml:space="preserve"><value>LIBRELOAD: the libraries could not be read: {0}</value></data>
   <data name="UnknownLibraryId" xml:space="preserve"><value>{0}: "{1}" is not a part or symbol id of the libraries.</value></data>
+  <data name="ChangePartChooseTitle" xml:space="preserve"><value>Change part of {0}</value></data>
+  <data name="ChangePartChooseNote" xml:space="preserve"><value>Place takes it to the next step: pairing the pieces and pins of the old part with the new one.</value></data>
+  <data name="ChangePartChooseAnother" xml:space="preserve"><value>Choose another part…</value></data>
 </root>

@@ -345,4 +345,7 @@
   <data name="LibraryReloaded" xml:space="preserve"><value>Đã nạp lại thư viện: {0} nguồn, {1} linh kiện, {2} ký hiệu, {3} lỗi.</value></data>
   <data name="LibraryReloadFailed" xml:space="preserve"><value>LIBRELOAD: không đọc được thư viện: {0}</value></data>
   <data name="UnknownLibraryId" xml:space="preserve"><value>{0}: "{1}" không phải mã linh kiện hay ký hiệu trong thư viện.</value></data>
+  <data name="ChangePartChooseTitle" xml:space="preserve"><value>Đổi linh kiện của {0}</value></data>
+  <data name="ChangePartChooseNote" xml:space="preserve"><value>Đặt sẽ sang bước tiếp: ghép các phần và chân của linh kiện cũ với linh kiện mới.</value></data>
+  <data name="ChangePartChooseAnother" xml:space="preserve"><value>Chọn linh kiện khác…</value></data>
 </root>

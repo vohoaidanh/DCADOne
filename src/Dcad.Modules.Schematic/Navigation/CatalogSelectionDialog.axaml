@@ -32,7 +32,10 @@
 
     <!-- Search. -->
     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1" Padding="12,8">
-      <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{Binding SearchHint}" />
+      <DockPanel>
+        <CheckBox DockPanel.Dock="Right" IsVisible="{Binding HasNarrow}" IsChecked="{Binding NarrowOn}" Content="{Binding NarrowLabel}" Margin="10,0,0,0" />
+        <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{Binding SearchHint}" />
+      </DockPanel>
     </Border>
 
     <Grid ColumnDefinitions="190,*,280">

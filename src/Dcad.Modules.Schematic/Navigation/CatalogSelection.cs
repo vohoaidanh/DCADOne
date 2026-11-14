@@ -100,6 +100,12 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
     private CatalogRow? _selectedRow;
 
+    /// <summary>The narrowing filter is on (when the caller gave one).</summary>
+    [ObservableProperty]
+    private bool _narrowOn = true;
+
+    private Func<CatalogRow, bool>? _narrow;
+
     public CatalogSelectionViewModel(string title, string searchHint, string note, IEnumerable<CatalogRow> rows, CatalogMemory? memory = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
@@ -115,6 +121,25 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     }
 
     public string Title { get; }
+
+    /// <summary>
+    /// An optional filter the caller adds with its own check box (LB-11: Change part offers parts the device fits,
+    /// SF-07, MD-07); off shows every row. Null = no check box.
+    /// </summary>
+    public Func<CatalogRow, bool>? Narrow
+    {
+        get => _narrow;
+        set
+        {
+            _narrow = value;
+            OnPropertyChanged(nameof(HasNarrow));
+            ApplyFilter(SelectedRow?.Key);
+        }
+    }
+
+    public string? NarrowLabel { get; init; }
+
+    public bool HasNarrow => _narrow is not null;
 
     public string SearchHint { get; }
 
@@ -189,6 +214,8 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value) => ApplyFilter(SelectedRow?.Key);
 
+    partial void OnNarrowOnChanged(bool value) => ApplyFilter(SelectedRow?.Key);
+
     partial void OnSelectedCategoryChanged(CatalogCategory? value) => ApplyFilter(SelectedRow?.Key);
 
     /// <summary>A search looks in every category; without one the chosen category narrows the rows. The row selected
@@ -200,7 +227,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         Rows.Clear();
         foreach (var row in _all)
         {
-            if ((category is null || row.Category == category) && terms.All(row.Matches))
+            if ((category is null || row.Category == category) && terms.All(row.Matches) && (!NarrowOn || _narrow is null || _narrow(row)))
             {
                 Rows.Add(row);
             }

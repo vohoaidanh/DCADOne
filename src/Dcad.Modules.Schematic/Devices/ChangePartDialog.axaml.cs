@@ -20,12 +20,14 @@ public sealed partial class ChangePartDialog : Window
             if (_viewModel is not null)
             {
                 _viewModel.Applied -= OnApplied;
+                _viewModel.AnotherPartRequested -= OnApplied;
             }
 
             _viewModel = DataContext as ChangePartViewModel;
             if (_viewModel is not null)
             {
                 _viewModel.Applied += OnApplied;
+                _viewModel.AnotherPartRequested += OnApplied;
             }
         };
     }

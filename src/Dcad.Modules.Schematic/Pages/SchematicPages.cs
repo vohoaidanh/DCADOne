@@ -1029,13 +1029,41 @@ public sealed class SchematicPages
             return;
         }
 
-        var offered = store.Current.LocalParts.Values.Concat(store.Context.Parts.Parts).Concat(BuiltInParts.All)
-            .Where(p => p.Category.IsDevice && !p.Ports.Any(x => x.IsDynamic))
-            .DistinctBy(p => p.Id)
-            .OrderBy(p => p.Id);
-        var viewModel = new ChangePartViewModel(store, deviceId, offered);
-        await _host.ShowDialogAsync(new ChangePartDialog { DataContext = viewModel }).ConfigureAwait(true);
+        // LB-11 (D-66): the part is chosen in the Part selection dialog, narrowed to the parts this device fits (SF-07,
+        // MD-07); the Change part dialog then pairs the pieces and pins, and can go back for another part.
+        var mapping = new ChangePartViewModel(store, deviceId, []) { ShowsList = false, CompatibleOnly = false };
+        while (true)
+        {
+            var current = store.Current;
+            var selection = new CatalogSelectionViewModel(
+                SchematicStrings.Format(SchematicStrings.ChangePartChooseTitle, device.Tag),
+                SchematicStrings.PartsSearch,
+                SchematicStrings.ChangePartChooseNote,
+                OtherParts(store),
+                _changeChoice)
+            {
+                NarrowLabel = SchematicStrings.PartsCompatibleOnly,
+                Narrow = row => row.Key is PartId id && PartResolver.TryResolve(current, store.Context.Parts, id, out var part) && mapping.IsCompatible(part),
+            };
+            await ShowSelectionAsync(selection, OtherParts).ConfigureAwait(true);
+            if (selection.Chosen is not PartId chosen || !PartResolver.TryResolve(store.Current, store.Context.Parts, chosen, out var newPart))
+            {
+                return;
+            }
+
+            mapping.SelectedPart = newPart;
+            await _host.ShowDialogAsync(new ChangePartDialog { DataContext = mapping }).ConfigureAwait(true);
+            if (!mapping.WantsAnotherPart)
+            {
+                return;
+            }
+        }
+
+        IReadOnlyList<CatalogRow> OtherParts(DocumentStore s) =>
+            [.. CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library).Where(r => !Equals(r.Key, device.PartId))];
     }
+
+    private readonly CatalogMemory _changeChoice = new();
 
     private readonly CatalogMemory _partChoice = new();
     private readonly CatalogMemory _symbolChoice = new();

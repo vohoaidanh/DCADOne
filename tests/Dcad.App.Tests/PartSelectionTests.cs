@@ -379,6 +379,53 @@ public sealed class PartSelectionTests
         public Dcad.Sdk.Library.LibraryResult DeleteSymbol(string sourceId, SymbolRef id) => _inner.DeleteSymbol(sourceId, id);
     }
 
+    [AvaloniaFact]
+    public void CHANGEPART_ChoosesInThePartSelectionDialog_NarrowedToFittingParts_ThenPairsThePins()
+    {
+        var target = PartId.Parse("generic/relay-2co");
+        var dialogs = new ChangePartDialogs(target);
+        var vm = NewViewModel(dialogs);
+        var store = vm.Session.Store!;
+        var k1 = DeviceId.New();
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/micro-relay-5pin") })).Succeeded);
+        vm.Host.Selection.SelectEntities([k1], []);
+
+        vm.CommandLine.Invoke("CHANGEPART");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(dialogs.SawNarrow);
+        Assert.False(dialogs.OfferedALamp); // a lamp cannot hold a relay's pieces: narrowed away
+        Assert.Equal(target, store.Current.Devices[k1].PartId);
+    }
+
+    /// <summary>LB-11: the Part selection dialog first (the fitting parts only, then the target), then the pin pairing (OK).</summary>
+    private sealed class ChangePartDialogs(PartId target) : Dcad.App.Services.IDialogService
+    {
+        public bool SawNarrow { get; private set; }
+
+        public bool OfferedALamp { get; private set; }
+
+        public Task ShowAsync(object dialog)
+        {
+            if (dialog is CatalogSelectionDialog { DataContext: CatalogSelectionViewModel selection })
+            {
+                SawNarrow = selection.HasNarrow && selection.NarrowOn;
+                OfferedALamp = selection.Rows.Any(r => r.Category == PartCategory.Lamp);
+                selection.SearchText = string.Empty;
+                selection.SelectedRow = selection.Rows.Single(r => Id(r) == target);
+                selection.AcceptCommand.Execute(null);
+            }
+            else if (dialog is Dcad.Modules.Schematic.Devices.ChangePartDialog { DataContext: Dcad.Modules.Schematic.Devices.ChangePartViewModel mapping })
+            {
+                Assert.False(mapping.ShowsList);
+                mapping.ConfirmDrop = true;
+                mapping.ApplyCommand.Execute(null);
+            }
+
+            return Task.CompletedTask;
+        }
+    }
+
     /// <summary>Answers the selection dialog like a user: picks a row, then Place (or Cancel).</summary>
     private sealed class ChoosingDialogs(Action<CatalogSelectionViewModel> pick, bool accept = true) : Dcad.App.Services.IDialogService
     {

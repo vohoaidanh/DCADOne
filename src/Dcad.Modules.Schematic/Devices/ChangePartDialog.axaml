@@ -20,12 +20,13 @@
       <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
                  IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="{x:Static loc:SchematicStrings.ChangePartChooseAnother}" Command="{Binding ChooseAnotherCommand}" IsVisible="{Binding !ShowsList}" />
         <Button Content="{x:Static loc:SchematicStrings.PinPickerOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
         <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" />
       </StackPanel>
     </StackPanel>
     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-      <DockPanel>
+      <DockPanel IsVisible="{Binding ShowsList}">
         <TextBox DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{x:Static loc:SchematicStrings.PartsSearch}" Margin="0,0,0,4" />
         <CheckBox DockPanel.Dock="Top" IsChecked="{Binding CompatibleOnly}" Content="{x:Static loc:SchematicStrings.PartsCompatibleOnly}" Margin="0,0,0,8" />
         <ListBox ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}">
@@ -39,7 +40,7 @@
           </ListBox.ItemTemplate>
         </ListBox>
       </DockPanel>
-      <ScrollViewer Grid.Column="1">
+      <ScrollViewer Grid.Column="{Binding MapColumn}" Grid.ColumnSpan="{Binding MapSpan}">
         <StackPanel Spacing="8">
         <StackPanel Spacing="2" IsVisible="{Binding HasRoleRows}">
           <TextBlock Text="{x:Static loc:SchematicStrings.ChangePartPieces}" FontWeight="SemiBold" />

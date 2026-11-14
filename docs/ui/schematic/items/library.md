@@ -265,6 +265,11 @@ gets `HasOwnSearch`, default false).
 ### LB-11 Where a new device's part comes from
 > **CR-10:** the shared picker is the Part selection dialog DL-10.
 
+**Built (2026-11-14) for Change part / Assign part:** CHANGEPART opens DL-10 titled *Change part of {tag}*, with a
+*Compatible only* box (on: the parts the device fits, SF-07, MD-07) and its own remembered search; the Change part
+dialog then only pairs pieces and pins (*Choose another part…* goes back). The New device dialog's picker moves to DL-10
+with DP-G5 (New device becomes the Schematic module's).
+
 The New device dialog's part picker (`PartPickerViewModel`) and the Change part dialog use the same filter engine as
 LB-05 (terms and `key:value`), list the source column, and show favourites first when the search box is empty.
 

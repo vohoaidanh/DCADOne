@@ -665,5 +665,11 @@ public static class SchematicStrings
 
     public static string UnknownLibraryId => Get(nameof(UnknownLibraryId));
 
+    public static string ChangePartChooseTitle => Get(nameof(ChangePartChooseTitle));
+
+    public static string ChangePartChooseNote => Get(nameof(ChangePartChooseNote));
+
+    public static string ChangePartChooseAnother => Get(nameof(ChangePartChooseAnother));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

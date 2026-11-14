@@ -107,8 +107,34 @@ public sealed partial class ChangePartViewModel : ObservableObject
         Filter();
     }
 
-    /// <summary>The device's tag and part, for the title line.</summary>
-    public string DeviceLabel => $"{_device.Tag}  ·  {_device.PartId}";
+    /// <summary>The device's tag and part, for the title line; with the part chosen in DL-10, old → new.</summary>
+    public string DeviceLabel => !ShowsList && SelectedPart is { } part
+        ? $"{_device.Tag}  ·  {_device.PartId}  →  {part.Id}"
+        : $"{_device.Tag}  ·  {_device.PartId}";
+
+    /// <summary>
+    /// LB-11: false when the part was chosen in the Part selection dialog (DL-10) - the dialog then only pairs the pieces
+    /// and pins, and offers to choose another part. True keeps the dialog's own list (tests drive it that way).
+    /// </summary>
+    public bool ShowsList { get; init; } = true;
+
+    /// <summary>The map column of the dialog: beside the list, or across both columns without it.</summary>
+    public int MapColumn => ShowsList ? 1 : 0;
+
+    public int MapSpan => ShowsList ? 1 : 2;
+
+    /// <summary>The user asked to go back to the Part selection dialog.</summary>
+    public bool WantsAnotherPart { get; private set; }
+
+    /// <summary>Raised when the user asks to choose another part; the dialog closes.</summary>
+    public event EventHandler? AnotherPartRequested;
+
+    [RelayCommand]
+    private void ChooseAnother()
+    {
+        WantsAnotherPart = true;
+        AnotherPartRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     public ObservableCollection<Part> Parts { get; } = [];
 
@@ -139,7 +165,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
     /// The same category, at least as many pins as the device's part has now, and room for every piece the device has
     /// placed, kind by kind (MD-07: a relay with three contacts drawn is not offered a two-contact relay).
     /// </summary>
-    private bool IsCompatible(Part part)
+    public bool IsCompatible(Part part)
     {
         if (!_compatible.TryGetValue(part.Id, out var compatible))
         {
@@ -154,6 +180,8 @@ public sealed partial class ChangePartViewModel : ObservableObject
 
     partial void OnSelectedPartChanged(Part? value)
     {
+        WantsAnotherPart = false;
+        OnPropertyChanged(nameof(DeviceLabel));
         ApplyCommand.NotifyCanExecuteChanged();
         Rows.Clear();
         ConfirmDrop = false;
