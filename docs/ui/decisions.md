@@ -129,7 +129,7 @@ on them.
 | D-80 | **One session behind every way of editing a part.** The Library Manager's in-place edit (D-68) and the part editor use the same `PartEditSession`; *Open in the editor* hands the draft over unsaved, so moving a step from one screen to the other never rewrites it. | S4 | LB-07, PE-01 |
 | D-81 | **The shell knows editing only as two Sdk contracts**, `IEditHistory` and `ISaveableDocument` (PE-02, CORE-F6): Undo / Redo / Save and the "save changes?" question follow the active document that implements them; the symbol editor (S5) uses the same two. | S4 | PE-02, SD-01 |
 
-### 1.10 The component editor (Proposed 2026-11-14 with CR-14; references EPLAN Electric P8 and Siemens Capital, owner: "ta sẽ lấy 2 app đó làm tham chiếu từ nay về sau")
+### 1.10 The component editor (Confirmed 2026-11-14 with CR-14; references EPLAN Electric P8 and Siemens Capital, owner: "ta sẽ lấy 2 app đó làm tham chiếu từ nay về sau")
 
 | ID | Decision | Step | Where |
 |---|---|---|---|
@@ -511,7 +511,7 @@ Affected code/tests: Core `Part`, `LibrarySymbol`, `PartValidator`; IO part / sy
 Rework estimate:   About 600 lines and a golden-file update; best built in S6 with LB-30 (update from library).
 Decision (owner):  Pending.
 
-### CR-14  Component editor: draw a part and give it its data in one place (S4 re-planned, S5 merged)    Status: Proposed
+### CR-14  Component editor: draw a part and give it its data in one place (S4 re-planned, S5 merged)    Status: Approved
 Requested by / date: owner, 2026-11-14 ("trình edit và vẽ quá khó thao tác và khó hiểu. hãy soạn lại kịch bản để chuẩn bị
                    sửa, trình tạo edit vẽ phải có bộ tool công cụ vẽ hình, và gán thông tin đầy đủ, hãy tham khảo workflow
                    của eplan và siemens capital. ta sẽ lấy 2 app đó làm tham chiếu từ nay về sau")
@@ -533,4 +533,7 @@ Affected code/tests: Library module `PartEditor/Editing` (draft type, symbol edi
                    commands, `PartDiff`; tests `PartEditSessionTests`, `PartEditorViewModelTests`, new tool tests.
 Rework estimate:   S4 b view code replaced (about 900 lines); editing layer extended (about 1 500 lines with tools);
                    views about 1 500 lines; Core about 400 lines; the S5 estimate is absorbed.
-Decision (owner):  Pending (review the mockup).
+Decision (owner):  Approved 2026-11-14 ("ok, code", after the mockup). Built from S4 c on; S4 c note: the canvas is the
+                   page canvas (`CadCanvasControl` over a `Scene` of the function's primitives, connection points and property
+                   texts), and `UpdateLocalPart` now changes the pins of a project part no device uses (else `PART_PINS_CHANGED`
+                   until S6).

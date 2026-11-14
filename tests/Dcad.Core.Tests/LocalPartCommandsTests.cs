@@ -44,16 +44,39 @@ public sealed class LocalPartCommandsTests
         WithLocalLamp().Fails(new UpdateLocalPart(TestParts.Lamp with { Mpn = string.Empty }), "PART_INVALID");
     }
 
-    [Fact]
-    public void UpdateLocalPart_RefusesChangedPinsOrSymbols_UntilThePinMapExists()
+    private static Part LampWithPin9 => TestParts.Lamp with
     {
-        var morePins = TestParts.Lamp with
-        {
-            Ports = [.. TestParts.Lamp.Ports.Select(p => p with { Pins = [.. p.Pins, new PinDef { Id = "9" }] })],
-        };
+        Ports = [.. TestParts.Lamp.Ports.Select(p => p with { Pins = [.. p.Pins, new PinDef { Id = "9" }] })],
+    };
 
-        WithLocalLamp().Fails(new UpdateLocalPart(morePins), "PART_PINS_CHANGED");
-        WithLocalLamp().Fails(new UpdateLocalPart(TestParts.Lamp with { SymbolMaps = [TestParts.Map("lamp", TestParts.RelayCoil)] }), "PART_PINS_CHANGED");
+    [Fact]
+    public void UpdateLocalPart_RefusesChangedPinsOrSymbols_OfAPartADeviceUses_UntilThePinMapExists()
+    {
+        var used = WithLocalLamp().Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)));
+
+        used.Fails(new UpdateLocalPart(LampWithPin9), "PART_PINS_CHANGED");
+        used.Fails(new UpdateLocalPart(TestParts.Lamp with { SymbolMaps = [TestParts.Map("lamp", TestParts.RelayCoil)] }), "PART_PINS_CHANGED");
+    }
+
+    [Fact]
+    public void UpdateLocalPart_ChangesThePins_OfAPartNothingUses()
+    {
+        var document = WithLocalLamp().Run(new UpdateLocalPart(LampWithPin9));
+
+        Assert.Equal(LampWithPin9, document.LocalParts[TestParts.Lamp.Id]);
+    }
+
+    [Fact]
+    public void AddLocalSymbol_AddsOrReplaces_TheProjectsCopy_AndRefusesAnInvalidSymbol()
+    {
+        var symbol = TestParts.RelayCoil with { Id = SymbolRef.Parse("user.sym/coil-copy") };
+        var document = Empty().Run(new AddLocalSymbol(symbol));
+        Assert.Equal(symbol, document.LocalSymbols[symbol.Id]);
+
+        var changed = symbol with { Description = "changed" };
+        Assert.Equal(changed, document.Run(new AddLocalSymbol(changed)).LocalSymbols[symbol.Id]);
+
+        Empty().Fails(new AddLocalSymbol(symbol with { Pins = [symbol.Pins[0], symbol.Pins[0]] }), "SYMBOL_INVALID");
     }
 
     [Fact]

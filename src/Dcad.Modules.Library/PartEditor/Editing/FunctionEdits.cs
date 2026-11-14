@@ -1,0 +1,141 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
+
+namespace Dcad.Modules.Library.PartEditor.Editing;
+
+/// <summary>
+/// The named edits of a component's functions (D-82…D-86): each is one undo step and changes the part's maps and the
+/// symbols it owns together. The screens (the structure tree, the function's Properties, a New component type) only
+/// make these.
+/// </summary>
+public static class FunctionEdits
+{
+    /// <summary>The id of a symbol a part draws itself (CE §9): <c>&lt;namespace&gt;/&lt;part slug&gt;[.&lt;role&gt;]</c>.</summary>
+    public static SymbolRef OwnSymbolId(Part part, string role, string ns = "user.sym")
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var slug = PartStarts.Slug(part.Mpn).Replace('+', '-');
+        var name = slug.Length == 0 ? "symbol" : slug;
+        return SymbolRef.Parse($"{ns}/{name}{(role is "symbol" ? string.Empty : "." + role)}");
+    }
+
+    /// <summary>Draw a new one (K-02): an empty own symbol and a role that uses it, no pins mapped yet.</summary>
+    public static IPartEdit DrawNew(string role, SymbolRef id, string name) =>
+        new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepAddFunction, role), d =>
+        {
+            var symbol = new LibrarySymbol
+            {
+                Id = id,
+                Category = d.Part.Category,
+                Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", name)]),
+            };
+            return WithMap(d.WithSymbol(symbol), new SymbolMap { Role = role, Symbol = id });
+        });
+
+    /// <summary>From a library symbol (DL-09) or *Choose another symbol*: the role draws with it, auto-mapped.</summary>
+    public static IPartEdit UseSymbol(string role, LibrarySymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepUseSymbol, role, symbol.Id.Value), d =>
+            WithMap(d, new SymbolMap { Role = role, Symbol = symbol.Id, PinMap = AutoMapped(d.Part, symbol, existing: null) }));
+    }
+
+    /// <summary>*Edit a copy for this part* (D-86, K-03): the shared or read-only drawing copied under the part's own id,
+    /// the map kept, in one step.</summary>
+    public static IPartEdit CopyForThisPart(ComponentFunction function, SymbolRef copyId)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepCopySymbol, function.SymbolId.Value), d =>
+        {
+            if (function.Symbol is not { } shared)
+            {
+                return d;
+            }
+
+            var copy = shared with { Id = copyId, Revision = 1, SourceLibrary = null, Palette = false };
+            var map = function.Map with { Symbol = copyId };
+            return WithMap(d.WithSymbol(copy), map);
+        });
+    }
+
+    /// <summary>The role goes; an own symbol no other role uses goes with it.</summary>
+    public static IPartEdit Remove(string role) =>
+        new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepRemoveFunction, role), d =>
+        {
+            if (d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            {
+                return d;
+            }
+
+            var part = d.Part with { SymbolMaps = [.. d.Part.SymbolMaps.Where(m => m.Role != role)] };
+            var next = d.WithPart(part);
+            return part.SymbolMaps.Any(m => m.Symbol == map.Symbol) ? next : next.WithoutSymbol(map.Symbol);
+        });
+
+    public static IPartEdit Rename(string role, string newRole) =>
+        new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepRenameFunction, role, newRole), d =>
+            d.Part.SymbolMaps.Any(m => m.Role == newRole)
+                ? d
+                : d.WithPart(d.Part with { SymbolMaps = [.. d.Part.SymbolMaps.Select(m => m.Role == role ? m with { Role = newRole } : m)] }));
+
+    /// <summary>*Auto-map* (PE-07): the symbol pins left out of the map take the part pin of the same id, then the part
+    /// pins no symbol pin of this role draws yet, in order.</summary>
+    public static IPartEdit AutoMap(string role, LibrarySymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepAutoMap, role), d =>
+            d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is { } map
+                ? WithMap(d, map with { PinMap = AutoMapped(d.Part, symbol, map.PinMap) })
+                : d);
+    }
+
+    /// <summary>A change of a symbol the part owns (a drawing tool's step). The first change of a writable library symbol
+    /// only this part uses takes it into the draft under its own id, so the save writes it back.</summary>
+    public static IPartEdit ChangeSymbol(string description, LibrarySymbol basis, Func<LibrarySymbol, LibrarySymbol> change)
+    {
+        ArgumentNullException.ThrowIfNull(basis);
+        ArgumentNullException.ThrowIfNull(change);
+        return new ComponentEdit(description, d => d.WithSymbol(change(d.Symbols.TryGetValue(basis.Id, out var own) ? own : basis)));
+    }
+
+    /// <summary>The draft with <paramref name="map"/> for its role: replaced in place, else added last.</summary>
+    internal static ComponentDraft WithMap(ComponentDraft draft, SymbolMap map)
+    {
+        var maps = draft.Part.SymbolMaps;
+        var index = maps.ToList().FindIndex(m => m.Role == map.Role);
+        ValueList<SymbolMap> next = index < 0 ? [.. maps, map] : [.. maps.Select((m, i) => i == index ? map : m)];
+        return draft.WithPart(draft.Part with { SymbolMaps = next });
+    }
+
+    internal static ValueDictionary<string, LocalPinRef> AutoMapped(Part part, LibrarySymbol symbol, ValueDictionary<string, LocalPinRef>? existing)
+    {
+        var map = (existing ?? ValueDictionary<string, LocalPinRef>.Empty).Where(kv => symbol.Pins.Any(p => p.Id == kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+        var partPins = part.Ports.SelectMany(port => port.Pins.Select(pin => new LocalPinRef(port.Id, pin.Id))).ToList();
+        foreach (var pin in symbol.Pins.Where(p => !map.ContainsKey(p.Id)))
+        {
+            var same = partPins.FindIndex(p => p.Pin == pin.Id && !map.ContainsValue(p));
+            if (same >= 0)
+            {
+                map[pin.Id] = partPins[same];
+            }
+        }
+
+        var free = new Queue<LocalPinRef>(partPins.Where(p => !map.ContainsValue(p)));
+        foreach (var pin in symbol.Pins.Where(p => !map.ContainsKey(p.Id)))
+        {
+            if (free.Count == 0)
+            {
+                break;
+            }
+
+            map[pin.Id] = free.Dequeue();
+        }
+
+        return ValueDictionary.Create(map);
+    }
+}

@@ -1,0 +1,100 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.Modules.Library.PartEditor.Editing;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Library.PartEditor.Editor;
+
+/// <summary>What the editor's one selection holds (D-83): the canvas, the tree, the tables and Properties read it.</summary>
+public enum SelectionKind
+{
+    Component,
+    Function,
+    Pin,
+}
+
+/// <summary>The editor's selection: the component, a function (role) or a part pin (with the function it was picked in).</summary>
+public sealed record EditorSelection(SelectionKind Kind, string? Role = null, LocalPinRef? Pin = null)
+{
+    public static EditorSelection Component { get; } = new(SelectionKind.Component);
+
+    public static EditorSelection Function(string role) => new(SelectionKind.Function, role);
+
+    public static EditorSelection OfPin(LocalPinRef pin, string? role) => new(SelectionKind.Pin, role, pin);
+}
+
+public enum StructureKind
+{
+    Component,
+    FunctionsHeader,
+    Function,
+    PortsHeader,
+    Port,
+    Links,
+    Checks,
+}
+
+/// <summary>A row of the Structure tree (CE-02); indented by <see cref="Level"/>.</summary>
+public sealed record StructureNode(StructureKind Kind, string Label, string Detail, string Icon, int Level, string? Key = null)
+{
+    public double Indent => 6 + (Level * 14);
+}
+
+/// <summary>A function tab above the canvas; a lock when its drawing cannot be drawn on here (D-86).</summary>
+public sealed partial class FunctionTab(string role, bool locked) : ObservableObject
+{
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public string Role { get; } = role;
+
+    public bool IsLocked { get; } = locked;
+
+    public string Icon => IsLocked ? "🔒" : "✎";
+}
+
+/// <summary>A row of the Pins table (§5): the part pin and where it is drawn.</summary>
+public sealed record PinRow(string Port, string Pin, string Name, string Function, string MaxCurrent, string Csa, string DrawnIn, string SymbolPin, bool NotDrawn)
+{
+    public LocalPinRef Ref => new(Port, Pin);
+}
+
+/// <summary>A row of the Links table (§6).</summary>
+public sealed record LinkRow(string From, string To, string Kind);
+
+/// <summary>
+/// The symbol lookup of the editing (<see cref="ISymbolLookup"/>) over the host: the project's symbols first, then the
+/// libraries. A symbol is writable only where the part is saved and only when it is not a copy of a library one (an
+/// embedded copy in the project is the library's drawing, D-86).
+/// </summary>
+public sealed class HostSymbolLookup(IUiHost host, IPartSaveTarget target) : ISymbolLookup
+{
+    public LibrarySymbol? Find(SymbolRef id)
+    {
+        if (host.Store?.Current.LocalSymbols.TryGetValue(id, out var local) == true)
+        {
+            return local;
+        }
+
+        return host.Library.Catalog.TryGetSymbol(id, out var symbol) ? symbol : null;
+    }
+
+    public bool IsWritable(SymbolRef id) => target switch
+    {
+        { IsReadOnly: true } => false,
+        ProjectPartTarget => host.Store?.Current.LocalSymbols.TryGetValue(id, out var local) == true && local.SourceLibrary is null,
+        LibraryPartTarget library => host.Library.SourceOf(id) == library.SourceId,
+        _ => false,
+    };
+
+    public IReadOnlyList<PartId> UsedBy(SymbolRef id, PartId part)
+    {
+        var project = host.Store?.Current.LocalParts.Values ?? [];
+        return [.. project.Concat(host.Library.Catalog.Parts).Where(p => p.Id != part && p.SymbolMaps.Any(m => m.Symbol == id)).Select(p => p.Id).Distinct().Order()];
+    }
+}

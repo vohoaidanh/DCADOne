@@ -6,34 +6,35 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.Canvas;
+using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
+using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
-using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.PartEditor.Editor;
 
-/// <summary>A line of the Checks pane (PE-08); a click opens the section that shows its field.</summary>
+/// <summary>A line of the Checks pane (PE-08); a click selects what it names.</summary>
 public sealed record CheckRow(PartCheckSeverity Severity, string Message, string? Field)
 {
     public bool IsError => Severity == PartCheckSeverity.Error;
 }
 
 /// <summary>
-/// The part editor tab (PE-01…PE-03): a frame over one <see cref="PartEditSession"/> - the sections of
-/// <see cref="PartEditorSections.All"/>, the Checks pane, the preview, and the actions of
-/// <see cref="PartEditorActions.All"/>. It keeps its own history and is saved on its own (D-81), so the shell's
-/// Ctrl+Z / Ctrl+Y / Ctrl+S act on it while it is active. Nothing here edits the part except through the session.
+/// The component editor tab (CE-01, CE-02; D-82, D-83): a frame over one <see cref="PartEditSession"/>. Left the
+/// structure (the component, its functions, ports, links, checks); centre the drawing of the selected function on the
+/// page canvas; right the Properties sections of the selection (<see cref="PartEditorSections.All"/>); below the Pins,
+/// Links and Checks tables. One selection is shared by all of them. It keeps its own history and is saved on its own
+/// (D-81). Nothing here changes the part except through the session's named edits.
 /// </summary>
 public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory, ISaveableDocument, IDocumentTitle, IDisposable
 {
     private readonly IUiHost _host;
-    private readonly Func<IPartSaveTarget, Core.PartId, bool> _isTaken;
-
-    [ObservableProperty]
-    private PartEditorSection? _selectedSection;
+    private readonly Func<IPartSaveTarget, PartId, bool> _isTaken;
+    private readonly ISymbolLookup _lookup;
 
     [ObservableProperty]
     private string? _message;
@@ -42,22 +43,35 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     private bool _isError;
 
     [ObservableProperty]
-    private string? _selectedRole;
+    private Scene _scene = new([]);
 
     [ObservableProperty]
-    private SymbolDef? _preview;
+    private string? _barText;
 
-    public PartEditorViewModel(IUiHost host, PartEditSession session, Func<IPartSaveTarget, Core.PartId, bool>? isTaken = null)
+    [ObservableProperty]
+    private StructureNode? _selectedNode;
+
+    [ObservableProperty]
+    private PinRow? _selectedPinRow;
+
+    /// <summary>What the canvas waits for (CE-11), shown under it.</summary>
+    [ObservableProperty]
+    private string _prompt = LibraryStrings.PromptSelect;
+
+    private bool _syncing;
+
+    public PartEditorViewModel(IUiHost host, PartEditSession session, Func<IPartSaveTarget, PartId, bool>? isTaken = null, ISymbolLookup? lookup = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(session);
         _host = host;
         Session = session;
         _isTaken = isTaken ?? ((_, _) => false);
-        var context = new PartEditorContext(session, host.Library);
+        _lookup = lookup ?? new HostSymbolLookup(host, session.Target);
+        var context = new PartEditorContext(session, host.Library) { Lookup = _lookup };
         Sections = [.. PartEditorSections.All.Select(make => make(context))];
-        _selectedSection = Sections.Count > 0 ? Sections[0] : null;
         Actions = PartEditorActions.All(this);
+        Interaction = new InteractionState(new Viewport(Point2.Origin, Viewport.FullSizeZoom * 4, 800, 600));
         Session.Changed += OnSessionChanged;
         Refresh();
     }
@@ -68,22 +82,56 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     public event EventHandler? TitleChanged;
 
-    /// <summary>A check was clicked: the view focuses the field with this key in the selected section.</summary>
+    /// <summary>A check was clicked: the view focuses the field with this key in the Properties pane.</summary>
     public event EventHandler<string>? FocusRequested;
+
+    /// <summary>The drawing shown changed to another function: the view fits it (CE-03).</summary>
+    public event EventHandler? FitRequested;
 
     public PartEditSession Session { get; }
 
+    /// <summary>Every Properties section, in list order; <see cref="VisibleSections"/> are those of the selection.</summary>
     public IReadOnlyList<PartEditorSection> Sections { get; }
+
+    public ObservableCollection<PartEditorSection> VisibleSections { get; } = [];
 
     public IReadOnlyList<PartEditorAction> Actions { get; }
 
     public ObservableCollection<CheckRow> Checks { get; } = [];
 
-    public ObservableCollection<string> Roles { get; } = [];
+    public ObservableCollection<StructureNode> Structure { get; } = [];
 
-    public bool HasRoles => Roles.Count > 1;
+    public ObservableCollection<FunctionTab> FunctionTabs { get; } = [];
+
+    public ObservableCollection<PinRow> Pins { get; } = [];
+
+    public ObservableCollection<LinkRow> Links { get; } = [];
+
+    /// <summary>The bar's buttons (CE-02): draw a first function, edit a copy of a shared drawing.</summary>
+    public ObservableCollection<SectionAction> BarActions { get; } = [];
+
+    /// <summary>The canvas's selection, hover and tool previews (the page canvas's own interaction layer).</summary>
+    public InteractionState Interaction { get; }
+
+    /// <summary>The functions of the draft, as last read.</summary>
+    public IReadOnlyList<ComponentFunction> Functions { get; private set; } = [];
+
+    /// <summary>The one selection of the editor (D-83).</summary>
+    public EditorSelection Selection { get; private set; } = EditorSelection.Component;
+
+    /// <summary>The function whose drawing is on the canvas, or null when the part has none.</summary>
+    public ComponentFunction? CurrentFunction { get; private set; }
+
+    public bool HasBar => !string.IsNullOrEmpty(BarText);
 
     public bool IsReadOnly => Session.IsReadOnly;
+
+
+    public string PinsTabTitle => $"{LibraryStrings.TabPins} {Pins.Count}";
+
+    public string LinksTabTitle => $"{LibraryStrings.TabLinks} {Links.Count}";
+
+    public string ChecksTabTitle => Checks.Count == 0 ? LibraryStrings.TabChecks : $"{LibraryStrings.TabChecks} {(Checks.Any(c => c.IsError) ? "✖" : "⚠")} {Checks.Count}";
 
     /// <summary>PE-03: "acme/f-20 · My library · revision 3".</summary>
     public string Header => string.Join("  ·  ", Session.Draft.Id.Value, Session.Target.Name,
@@ -108,8 +156,8 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     public void Redo() => Session.Redo();
 
-    /// <summary>PE-02: the checks, a new part's id not taken in its target, then the target. Said in the editor and as a
-    /// toast; false when it did not save.</summary>
+    /// <summary>PE-02: the checks, a new part's id not taken in its target, then the target with the part's own symbols.
+    /// Said in the editor and as a toast; false when it did not save.</summary>
     public async Task<bool> SaveAsync()
     {
         var result = await Session.SaveAsync([new ChecksStep(), new IdFreeStep(_isTaken)]).ConfigureAwait(true);
@@ -125,6 +173,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
         var saved = result.Part ?? Session.Draft;
         var text = LibraryStrings.Format(LibraryStrings.EditorSaved, saved.Mpn, saved.Revision, Session.Target.Name);
+        if (result.SymbolCount > 0)
+        {
+            text += " " + LibraryStrings.Format(LibraryStrings.SavedSymbols, result.SymbolCount);
+        }
+
         Show(text, error: false);
         _host.Report(text, MessageSeverity.Success);
         return true;
@@ -138,6 +191,59 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft.</summary>
     public Task SaveAsAsync() => PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft);
 
+    /// <summary>Selects the component, a function or a pin (the tree, the tables and the canvas all come here).</summary>
+    public void Select(EditorSelection selection)
+    {
+        ArgumentNullException.ThrowIfNull(selection);
+        var role = selection.Role;
+        if (selection.Kind == SelectionKind.Pin && role is null && selection.Pin is { } pin)
+        {
+            // A pin picked in the table: shown in the first function that draws it.
+            role = Functions.FirstOrDefault(f => f.SymbolPinOf(pin) is not null)?.Role;
+            selection = selection with { Role = role };
+        }
+
+        var functionChanged = role is not null && role != CurrentFunction?.Role;
+        Selection = selection;
+        if (functionChanged)
+        {
+            ShowFunction(role);
+        }
+
+        ApplySelection();
+        if (functionChanged)
+        {
+            FitRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>A click on the canvas (select tool): a connection point selects its part pin, else the function.</summary>
+    public void CanvasClicked(Point2 at, double tolerance)
+    {
+        if (CurrentFunction is not { } function)
+        {
+            return;
+        }
+
+        var hit = ComponentScene.HitTest(Scene, at, tolerance);
+        if (hit is { } item && ComponentItems.PinOf(item) is { } symbolPin && function.PartPinOf(symbolPin) is { } partPin)
+        {
+            Select(EditorSelection.OfPin(partPin, function.Role));
+            return;
+        }
+
+        Select(EditorSelection.Function(function.Role));
+    }
+
+    [RelayCommand]
+    private void SelectFunctionTab(FunctionTab? tab)
+    {
+        if (tab is not null)
+        {
+            Select(EditorSelection.Function(tab.Role));
+        }
+    }
+
     [RelayCommand]
     private void GoToCheck(CheckRow row)
     {
@@ -146,9 +252,17 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             return;
         }
 
-        if (Sections.FirstOrDefault(s => s.Shows(field)) is { } section)
+        if (field == "symbols" && Functions.Count > 0)
         {
-            SelectedSection = section;
+            Select(EditorSelection.Function(Functions[0].Role));
+        }
+        else if (field == "pins" && Pins.Count > 0)
+        {
+            Select(EditorSelection.OfPin(Pins[0].Ref, null));
+        }
+        else
+        {
+            Select(EditorSelection.Component);
         }
 
         FocusRequested?.Invoke(this, field);
@@ -156,14 +270,40 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     public void Dispose() => Session.Changed -= OnSessionChanged;
 
+    partial void OnBarTextChanged(string? value) => OnPropertyChanged(nameof(HasBar));
+
+    partial void OnSelectedNodeChanged(StructureNode? value)
+    {
+        if (_syncing || value is null)
+        {
+            return;
+        }
+
+        switch (value.Kind)
+        {
+            case StructureKind.Function when value.Key is { } role:
+                Select(EditorSelection.Function(role));
+                break;
+            case StructureKind.Component:
+                Select(EditorSelection.Component);
+                break;
+        }
+    }
+
+    partial void OnSelectedPinRowChanged(PinRow? value)
+    {
+        if (!_syncing && value is not null)
+        {
+            Select(EditorSelection.OfPin(value.Ref, null));
+        }
+    }
+
     private void Show(string text, bool error)
     {
         Message = text;
         IsError = error;
         OnPropertyChanged(nameof(HasMessage));
     }
-
-    partial void OnSelectedRoleChanged(string? value) => UpdatePreview();
 
     private void OnSessionChanged(object? sender, EventArgs e)
     {
@@ -176,35 +316,21 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     private void Refresh()
     {
         var part = Session.Draft;
-        foreach (var section in Sections)
+        var hadFunction = CurrentFunction?.Role;
+        Functions = ComponentFunctions.Of(Session.State, _lookup);
+        if (Selection.Role is { } role && Functions.All(f => f.Role != role))
         {
-            section.Refresh(part, !Session.IsReadOnly);
+            Selection = EditorSelection.Component;
         }
 
-        Checks.Clear();
-        foreach (var check in Session.Checks)
+        if (Selection.Kind == SelectionKind.Pin && Selection.Pin is { } pin && !part.Ports.Any(p => p.Id == pin.Port && p.Pins.Any(x => x.Id == pin.Pin)))
         {
-            Checks.Add(new CheckRow(check.Severity, check.Message, check.Field));
+            Selection = EditorSelection.Component;
         }
 
-        var roles = part.SymbolMaps.Select(m => m.Role).Distinct(StringComparer.Ordinal).ToList();
-        if (!roles.SequenceEqual(Roles))
-        {
-            Roles.Clear();
-            foreach (var role in roles)
-            {
-                Roles.Add(role);
-            }
-
-            OnPropertyChanged(nameof(HasRoles));
-        }
-
-        if (SelectedRole is null || !Roles.Contains(SelectedRole))
-        {
-            SelectedRole = Roles.FirstOrDefault();
-        }
-
-        UpdatePreview();
+        ShowFunction(Selection.Role ?? CurrentFunction?.Role);
+        RefreshTables(part);
+        ApplySelection();
         foreach (var action in Actions)
         {
             action.Refresh();
@@ -214,15 +340,176 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanPlace));
+        if (hadFunction != CurrentFunction?.Role)
+        {
+            FitRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
-    /// <summary>PE-03: the chosen role as drawn (the project's or the libraries' symbol), else the generated box.</summary>
-    private void UpdatePreview()
+    /// <summary>Puts the function's drawing on the canvas (the first one when <paramref name="role"/> is gone or null).</summary>
+    private void ShowFunction(string? role)
+    {
+        CurrentFunction = Functions.FirstOrDefault(f => f.Role == role) ?? (Functions.Count > 0 ? Functions[0] : null);
+        Scene = ComponentScene.Build(CurrentFunction, Session.Draft);
+        var tabs = Functions.Select(f => (f.Role, Locked: !f.CanDraw)).ToList();
+        if (!tabs.SequenceEqual(FunctionTabs.Select(t => (t.Role, Locked: t.IsLocked))))
+        {
+            FunctionTabs.Clear();
+            foreach (var (tabRole, locked) in tabs)
+            {
+                FunctionTabs.Add(new FunctionTab(tabRole, locked));
+            }
+        }
+
+        foreach (var tab in FunctionTabs)
+        {
+            tab.IsSelected = tab.Role == CurrentFunction?.Role;
+        }
+
+        UpdateBar();
+    }
+
+    /// <summary>CE-02 / D-86: what the canvas says over a drawing it cannot draw on, or over nothing.</summary>
+    private void UpdateBar()
+    {
+        BarActions.Clear();
+        var editable = !Session.IsReadOnly;
+        switch (CurrentFunction)
+        {
+            case null:
+                BarText = LibraryStrings.BarNoFunction;
+                if (editable)
+                {
+                    BarActions.Add(new SectionAction(LibraryStrings.ActionDrawNewFunction, new RelayCommand(DrawFirstFunction)));
+                }
+
+                break;
+            case { Source: DrawingSource.Missing } f:
+                BarText = LibraryStrings.Format(LibraryStrings.BarMissingSymbol, f.SymbolId.Value);
+                break;
+            case { CanDraw: false } f:
+                BarText = LibraryStrings.Format(f.Source == DrawingSource.ReadOnly ? LibraryStrings.BarReadOnlySymbol : LibraryStrings.BarSharedSymbol,
+                    f.SymbolId.Value, f.UsedBy.Count);
+                if (editable)
+                {
+                    BarActions.Add(new SectionAction(LibraryStrings.ActionCopyForPart,
+                        new RelayCommand(() => Session.Apply(FunctionEdits.CopyForThisPart(f, FunctionEdits.OwnSymbolId(Session.Draft, f.Role))))));
+                }
+
+                break;
+            case { Symbol: { Graphics.Count: 0, Pins.Count: 0 } }:
+                BarText = LibraryStrings.BarNoDrawing;
+                break;
+            default:
+                BarText = null;
+                break;
+        }
+    }
+
+    private void DrawFirstFunction()
     {
         var part = Session.Draft;
-        var document = _host.Store?.Current ?? ProjectDocument.Create("preview", DateTimeOffset.UnixEpoch);
-        Preview = SelectedRole is { } role
-            ? SymbolResolver.Find(document, _host.Library.Catalog, part, role) ?? Previews.Generated(part)
-            : Previews.Generated(part);
+        Session.Apply(FunctionEdits.DrawNew("symbol", FunctionEdits.OwnSymbolId(part, "symbol"), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description));
     }
+
+    private void RefreshTables(Part part)
+    {
+        Checks.Clear();
+        foreach (var check in Session.Checks)
+        {
+            Checks.Add(new CheckRow(check.Severity, check.Message, check.Field));
+        }
+
+        Pins.Clear();
+        foreach (var port in part.Ports)
+        {
+            foreach (var pin in port.Pins)
+            {
+                var at = new LocalPinRef(port.Id, pin.Id);
+                var drawn = Functions.FirstOrDefault(f => f.SymbolPinOf(at) is not null);
+                Pins.Add(new PinRow(port.Id, pin.Id, pin.Name, PinSection.PinFunctionName(pin.Function),
+                    pin.MaxCurrentA?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                    pin.RecommendedCsaMm2?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                    drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(at) ?? "–", drawn is null && Functions.Count > 0));
+            }
+        }
+
+        Links.Clear();
+        foreach (var link in part.InternalLinks)
+        {
+            Links.Add(new LinkRow($"{link.A.Port}.{link.A.Pin}", $"{link.B.Port}.{link.B.Pin}", LinkKindName(link.Kind)));
+        }
+
+        Structure.Clear();
+        Structure.Add(new StructureNode(StructureKind.Component, string.IsNullOrWhiteSpace(part.Mpn) ? part.Id.Value : part.Mpn, part.Id.Value, "▣", 0));
+        Structure.Add(new StructureNode(StructureKind.FunctionsHeader, LibraryStrings.StructureFunctions, Functions.Count.ToString(CultureInfo.InvariantCulture), "▾", 1));
+        foreach (var function in Functions)
+        {
+            Structure.Add(new StructureNode(StructureKind.Function, function.Role, function.SymbolId.Id, function.CanDraw ? "✎" : "🔒", 2, function.Role));
+        }
+
+        Structure.Add(new StructureNode(StructureKind.PortsHeader, LibraryStrings.StructurePorts, part.Ports.Count.ToString(CultureInfo.InvariantCulture), "▾", 1));
+        foreach (var port in part.Ports)
+        {
+            Structure.Add(new StructureNode(StructureKind.Port, port.Id, LibraryStrings.Format(LibraryStrings.PinCountDetail, port.Pins.Count), "◎", 2, port.Id));
+        }
+
+        Structure.Add(new StructureNode(StructureKind.Links, LibraryStrings.StructureLinks, Links.Count.ToString(CultureInfo.InvariantCulture), "⇄", 1));
+        Structure.Add(new StructureNode(StructureKind.Checks, LibraryStrings.StructureChecks, Checks.Count.ToString(CultureInfo.InvariantCulture), Checks.Any(c => c.IsError) ? "✖" : Checks.Count > 0 ? "⚠" : "✓", 1));
+        OnPropertyChanged(nameof(PinsTabTitle));
+        OnPropertyChanged(nameof(LinksTabTitle));
+        OnPropertyChanged(nameof(ChecksTabTitle));
+    }
+
+    /// <summary>Shows the selection everywhere: Properties sections, the tree, the pin table and the canvas.</summary>
+    private void ApplySelection()
+    {
+        var part = Session.Draft;
+        var editable = !Session.IsReadOnly;
+        VisibleSections.Clear();
+        foreach (var section in Sections)
+        {
+            section.ShowSelection(Selection, Functions);
+            section.Refresh(part, editable);
+            if (section.AppliesTo(Selection))
+            {
+                VisibleSections.Add(section);
+            }
+        }
+
+        _syncing = true;
+        try
+        {
+            SelectedNode = Selection.Kind switch
+            {
+                SelectionKind.Component => Structure.FirstOrDefault(n => n.Kind == StructureKind.Component),
+                SelectionKind.Function => Structure.FirstOrDefault(n => n.Kind == StructureKind.Function && n.Key == Selection.Role),
+                _ => null,
+            };
+            SelectedPinRow = Selection.Pin is { } pin ? Pins.FirstOrDefault(r => r.Ref == pin) : null;
+        }
+        finally
+        {
+            _syncing = false;
+        }
+
+        var owners = new List<EntityRef>();
+        if (Selection.Pin is { } selectedPin && CurrentFunction?.SymbolPinOf(selectedPin) is { } symbolPin)
+        {
+            owners.Add(ComponentItems.Pin(symbolPin));
+        }
+
+        Interaction.ReplaceSelection(owners);
+    }
+
+    private static string LinkKindName(InternalLinkKind kind) => kind switch
+    {
+        InternalLinkKind.Short => LibraryStrings.LinkShort,
+        InternalLinkKind.Fuse => LibraryStrings.LinkFuse,
+        InternalLinkKind.Coil => LibraryStrings.LinkCoil,
+        InternalLinkKind.ContactNO => LibraryStrings.LinkContactNO,
+        InternalLinkKind.ContactNC => LibraryStrings.LinkContactNC,
+        InternalLinkKind.Load => LibraryStrings.LinkLoad,
+        _ => LibraryStrings.LinkOther,
+    };
 }

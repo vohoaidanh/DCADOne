@@ -11,7 +11,8 @@ namespace Dcad.Core.Commands.Parts;
 /// Replaces the project's copy of a part (CMD-LOCALPART). CR-11 pulls forward the case the Library Manager needs: the
 /// simple fields change (MPN, maker, description, category, value, attributes) while the ports, pins, internal links
 /// and symbol maps stay as they are, so no device needs re-pinning. A part whose pins, links or maps changed is
-/// refused (<c>PART_PINS_CHANGED</c>) until S4 / S6 add the pin map.
+/// refused (<c>PART_PINS_CHANGED</c>) while the project uses it, until S6 adds the pin map; a part nothing uses changes
+/// freely (CR-14).
 /// </summary>
 public sealed record UpdateLocalPart(Part Part) : DocumentCommand
 {
@@ -32,8 +33,9 @@ public sealed record UpdateLocalPart(Part Part) : DocumentCommand
             return CommandResult.Failure("PART_INVALID", errors[0].Message, subject);
         }
 
-        if (old.Ports != Part.Ports || old.InternalLinks != Part.InternalLinks || old.DynamicLinks != Part.DynamicLinks
-            || old.SymbolMaps != Part.SymbolMaps)
+        // CR-14: a part nothing in the project uses yet may change its pins freely (no device to re-pin).
+        if ((old.Ports != Part.Ports || old.InternalLinks != Part.InternalLinks || old.DynamicLinks != Part.DynamicLinks
+            || old.SymbolMaps != Part.SymbolMaps) && UsedParts.Referenced(document).Contains(Part.Id))
         {
             return CommandResult.Failure(
                 "PART_PINS_CHANGED",

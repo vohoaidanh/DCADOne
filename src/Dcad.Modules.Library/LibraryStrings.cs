@@ -347,6 +347,152 @@ public static class LibraryStrings
 
     public static string ActionNewPart => Get(nameof(ActionNewPart));
 
+    public static string SavePartStep => Get(nameof(SavePartStep));
+
+    public static string StepAddFunction => Get(nameof(StepAddFunction));
+
+    public static string StepUseSymbol => Get(nameof(StepUseSymbol));
+
+    public static string StepCopySymbol => Get(nameof(StepCopySymbol));
+
+    public static string StepRemoveFunction => Get(nameof(StepRemoveFunction));
+
+    public static string StepRenameFunction => Get(nameof(StepRenameFunction));
+
+    public static string StepAutoMap => Get(nameof(StepAutoMap));
+
+    public static string PaneStructure => Get(nameof(PaneStructure));
+
+    public static string PaneProperties => Get(nameof(PaneProperties));
+
+    public static string StructureFunctions => Get(nameof(StructureFunctions));
+
+    public static string StructurePorts => Get(nameof(StructurePorts));
+
+    public static string StructureLinks => Get(nameof(StructureLinks));
+
+    public static string StructureChecks => Get(nameof(StructureChecks));
+
+    public static string TabLinks => Get(nameof(TabLinks));
+
+    public static string TabChecks => Get(nameof(TabChecks));
+
+    public static string PinCountDetail => Get(nameof(PinCountDetail));
+
+    public static string ColPort => Get(nameof(ColPort));
+
+    public static string ColFunction => Get(nameof(ColFunction));
+
+    public static string ColCsa => Get(nameof(ColCsa));
+
+    public static string ColDrawnIn => Get(nameof(ColDrawnIn));
+
+    public static string ColSymbolPin => Get(nameof(ColSymbolPin));
+
+    public static string NotDrawn => Get(nameof(NotDrawn));
+
+    public static string ColLinkFrom => Get(nameof(ColLinkFrom));
+
+    public static string ColLinkTo => Get(nameof(ColLinkTo));
+
+    public static string ColLinkKind => Get(nameof(ColLinkKind));
+
+    public static string SectionFunction => Get(nameof(SectionFunction));
+
+    public static string SectionPin => Get(nameof(SectionPin));
+
+    public static string FieldRole => Get(nameof(FieldRole));
+
+    public static string FieldDrawnBy => Get(nameof(FieldDrawnBy));
+
+    public static string FieldDrawing => Get(nameof(FieldDrawing));
+
+    public static string FieldUsedBy => Get(nameof(FieldUsedBy));
+
+    public static string UsedByParts => Get(nameof(UsedByParts));
+
+    public static string SourceOwn => Get(nameof(SourceOwn));
+
+    public static string SourceShared => Get(nameof(SourceShared));
+
+    public static string SourceReadOnly => Get(nameof(SourceReadOnly));
+
+    public static string SourceMissing => Get(nameof(SourceMissing));
+
+    public static string ActionCopyForPart => Get(nameof(ActionCopyForPart));
+
+    public static string ActionAutoMap => Get(nameof(ActionAutoMap));
+
+    public static string ActionRemoveFunction => Get(nameof(ActionRemoveFunction));
+
+    public static string ActionDrawIt => Get(nameof(ActionDrawIt));
+
+    public static string ActionDrawNewFunction => Get(nameof(ActionDrawNewFunction));
+
+    public static string BarReadOnlySymbol => Get(nameof(BarReadOnlySymbol));
+
+    public static string BarSharedSymbol => Get(nameof(BarSharedSymbol));
+
+    public static string BarNoDrawing => Get(nameof(BarNoDrawing));
+
+    public static string BarNoFunction => Get(nameof(BarNoFunction));
+
+    public static string BarMissingSymbol => Get(nameof(BarMissingSymbol));
+
+    public static string FieldPartPin => Get(nameof(FieldPartPin));
+
+    public static string FieldPinName => Get(nameof(FieldPinName));
+
+    public static string FieldPinFunction => Get(nameof(FieldPinFunction));
+
+    public static string FieldMaxCurrent => Get(nameof(FieldMaxCurrent));
+
+    public static string FieldCsa => Get(nameof(FieldCsa));
+
+    public static string FieldSymbolPin => Get(nameof(FieldSymbolPin));
+
+    public static string FieldPort => Get(nameof(FieldPort));
+
+    public static string PinFnSignal => Get(nameof(PinFnSignal));
+
+    public static string PinFnPower => Get(nameof(PinFnPower));
+
+    public static string PinFnGround => Get(nameof(PinFnGround));
+
+    public static string PinFnCanH => Get(nameof(PinFnCanH));
+
+    public static string PinFnCanL => Get(nameof(PinFnCanL));
+
+    public static string PinFnLinBus => Get(nameof(PinFnLinBus));
+
+    public static string PinFnShield => Get(nameof(PinFnShield));
+
+    public static string PinFnNotConnected => Get(nameof(PinFnNotConnected));
+
+    public static string PinFnOther => Get(nameof(PinFnOther));
+
+    public static string StepPinField => Get(nameof(StepPinField));
+
+    public static string InvalidNumber => Get(nameof(InvalidNumber));
+
+    public static string PromptSelect => Get(nameof(PromptSelect));
+
+    public static string LinkShort => Get(nameof(LinkShort));
+
+    public static string LinkFuse => Get(nameof(LinkFuse));
+
+    public static string LinkCoil => Get(nameof(LinkCoil));
+
+    public static string LinkContactNO => Get(nameof(LinkContactNO));
+
+    public static string LinkContactNC => Get(nameof(LinkContactNC));
+
+    public static string LinkLoad => Get(nameof(LinkLoad));
+
+    public static string LinkOther => Get(nameof(LinkOther));
+
+    public static string SavedSymbols => Get(nameof(SavedSymbols));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

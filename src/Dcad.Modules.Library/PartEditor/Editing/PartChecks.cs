@@ -26,6 +26,23 @@ public interface IPartCheckSource
 /// missing for Complete as warnings, then every extra source's.</summary>
 public static class PartChecks
 {
+    /// <summary>The checks of a whole draft: the part's, then each symbol it owns (the bundled library's rules,
+    /// <see cref="SymbolValidator"/>), then its maps against those symbols.</summary>
+    public static IReadOnlyList<PartCheck> Of(ComponentDraft draft, IEnumerable<IPartCheckSource>? sources = null)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        var checks = new List<PartCheck>(Of(draft.Part, sources));
+        foreach (var symbol in draft.Symbols.Values)
+        {
+            checks.AddRange(SymbolValidator.Validate(symbol).Select(e => new PartCheck(PartCheckSeverity.Error, e.Code, e.Message, "symbols")));
+        }
+
+        var owned = draft.Part with { SymbolMaps = [.. draft.Part.SymbolMaps.Where(m => draft.Symbols.ContainsKey(m.Symbol))] };
+        checks.AddRange(SymbolValidator.CheckMaps(owned, id => draft.Symbols.GetValueOrDefault(id))
+            .Select(e => new PartCheck(PartCheckSeverity.Error, e.Code, e.Message, "symbols")));
+        return [.. checks.OrderByDescending(c => c.Severity)];
+    }
+
     public static IReadOnlyList<PartCheck> Of(Part part, IEnumerable<IPartCheckSource>? sources = null)
     {
         ArgumentNullException.ThrowIfNull(part);

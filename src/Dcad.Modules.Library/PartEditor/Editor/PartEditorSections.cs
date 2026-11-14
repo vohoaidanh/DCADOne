@@ -3,7 +3,10 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Sdk.Library;
@@ -143,10 +146,25 @@ public abstract class PartEditorSection : ObservableObject
 
     /// <summary>True when this section shows the field a check names (PE-08: a click on the check opens it).</summary>
     public virtual bool Shows(string field) => false;
+
+    /// <summary>CE §7: the Properties pane shows the sections of the selection; the component's by default.</summary>
+    public virtual bool AppliesTo(EditorSelection selection) => selection?.Kind == SelectionKind.Component;
+
+    /// <summary>The selection changed (or the draft did): a section of a function or a pin reads which one.</summary>
+    public virtual void ShowSelection(EditorSelection selection, IReadOnlyList<ComponentFunction> functions)
+    {
+    }
 }
 
+/// <summary>A button of a section (CE §7: *Edit a copy for this part*, *Auto-map*…).</summary>
+public sealed record SectionAction(string Label, ICommand Command);
+
 /// <summary>What a section is made from: the session to edit and the services it may read.</summary>
-public sealed record PartEditorContext(PartEditSession Session, ILibraryService Library);
+public sealed record PartEditorContext(PartEditSession Session, ILibraryService Library)
+{
+    /// <summary>Where a function's symbol comes from and who else uses it (D-86).</summary>
+    public ISymbolLookup? Lookup { get; init; }
+}
 
 /// <summary>PE-04 General: maker, part number, id, description, category, tag prefix, licence, verified.</summary>
 public sealed class GeneralSection : PartEditorSection
@@ -205,12 +223,233 @@ public sealed class GeneralSection : PartEditorSection
     public override bool Shows(string field) => Fields.Any(f => f.Key == field);
 }
 
-/// <summary>The factory list of the editor's tabs (D-78): adding, removing or reordering a tab touches this list only.
-/// Pins, Links, Functions, Symbols and Attributes join it in S4 c…e.</summary>
+/// <summary>CE §7, a function: its role, what draws it, who else uses that drawing, and its actions (D-86).</summary>
+public sealed class FunctionSection : PartEditorSection
+{
+    public const string SectionId = "function";
+
+    private readonly PartEditSession _session;
+    private readonly List<RelayCommand> _commands = [];
+    private ComponentFunction? _function;
+    private string _title = string.Empty;
+
+    public FunctionSection(PartEditorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _session = context.Session;
+        Role = new EditorField("role", LibraryStrings.FieldRole, FieldKind.Text, _ => _function?.Role ?? string.Empty, RenameTo, Apply);
+        Fields =
+        [
+            Role,
+            new("drawnBy", LibraryStrings.FieldDrawnBy, FieldKind.ReadOnly, _ => _function?.SymbolId.Value ?? string.Empty, null, Apply),
+            new("drawing", LibraryStrings.FieldDrawing, FieldKind.ReadOnly, _ => SourceText(_function), null, Apply),
+            new("usedBy", LibraryStrings.FieldUsedBy, FieldKind.ReadOnly,
+                _ => _function is { UsedBy.Count: > 0 } f ? LibraryStrings.Format(LibraryStrings.UsedByParts, f.UsedBy.Count) : "–", null, Apply),
+        ];
+        Actions =
+        [
+            Action(LibraryStrings.ActionCopyForPart, CopyForPart, () => _function is { CanDraw: false, Symbol: not null }),
+            Action(LibraryStrings.ActionAutoMap, AutoMap, () => _function?.Symbol is not null),
+            Action(LibraryStrings.ActionRemoveFunction, Remove, () => _function is not null),
+        ];
+    }
+
+    public override string Id => SectionId;
+
+    public override string Title => _title;
+
+    public EditorField Role { get; }
+
+    public IReadOnlyList<EditorField> Fields { get; }
+
+    public IReadOnlyList<SectionAction> Actions { get; }
+
+    public override bool AppliesTo(EditorSelection selection) => selection?.Kind == SelectionKind.Function;
+
+    public override void ShowSelection(EditorSelection selection, IReadOnlyList<ComponentFunction> functions)
+    {
+        ArgumentNullException.ThrowIfNull(functions);
+        _function = selection?.Role is { } role ? functions.FirstOrDefault(f => f.Role == role) : null;
+        _title = LibraryStrings.Format(LibraryStrings.SectionFunction, _function?.Role ?? string.Empty);
+        OnPropertyChanged(nameof(Title));
+    }
+
+    public override void Refresh(Part part, bool editable)
+    {
+        foreach (var field in Fields)
+        {
+            field.Refresh(part, editable);
+        }
+
+        foreach (var command in _commands)
+        {
+            command.NotifyCanExecuteChanged();
+        }
+    }
+
+    public override bool Shows(string field) => field == "symbols";
+
+    /// <summary>Role names (PE-07): lower-case letters, digits and '-'.</summary>
+    public static bool IsRoleName(string role) =>
+        !string.IsNullOrEmpty(role) && role.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-');
+
+    internal static string SourceText(ComponentFunction? function) => function?.Source switch
+    {
+        DrawingSource.Own => LibraryStrings.SourceOwn,
+        DrawingSource.Shared => LibraryStrings.SourceShared,
+        DrawingSource.ReadOnly => LibraryStrings.SourceReadOnly,
+        DrawingSource.Missing => LibraryStrings.SourceMissing,
+        _ => string.Empty,
+    };
+
+    private void Apply(IPartEdit edit) => _session.Apply(edit);
+
+    private SectionAction Action(string label, Action run, Func<bool> can)
+    {
+        var command = new RelayCommand(run, () => !_session.IsReadOnly && can());
+        _commands.Add(command);
+        return new SectionAction(label, command);
+    }
+
+    private IPartEdit? RenameTo(string value) =>
+        _function is { } f && IsRoleName(value.Trim()) && value.Trim() != f.Role ? FunctionEdits.Rename(f.Role, value.Trim()) : null;
+
+    private void CopyForPart()
+    {
+        if (_function is { } f)
+        {
+            Apply(FunctionEdits.CopyForThisPart(f, FunctionEdits.OwnSymbolId(_session.Draft, f.Role)));
+        }
+    }
+
+    private void AutoMap()
+    {
+        if (_function is { Symbol: { } symbol } f)
+        {
+            Apply(FunctionEdits.AutoMap(f.Role, symbol));
+        }
+    }
+
+    private void Remove()
+    {
+        if (_function is { } f)
+        {
+            Apply(FunctionEdits.Remove(f.Role));
+        }
+    }
+}
+
+/// <summary>CE §7, a connection point: the part pin it is and that pin's data; renaming comes with the pin table (S4 e).</summary>
+public sealed class PinSection : PartEditorSection
+{
+    public const string SectionId = "pin";
+
+    private LocalPinRef? _pin;
+    private string? _symbolPin;
+    private string _title = string.Empty;
+
+    public PinSection(PartEditorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var session = context.Session;
+        void Apply(IPartEdit edit) => session.Apply(edit);
+        IReadOnlyList<FieldChoice> functions = [.. Enum.GetValues<PinFunction>().Select(f => new FieldChoice(f.ToString(), PinFunctionName(f)))];
+        Fields =
+        [
+            new("partPin", LibraryStrings.FieldPartPin, FieldKind.ReadOnly, _ => _pin?.Pin ?? "?", null, Apply),
+            new("port", LibraryStrings.FieldPort, FieldKind.ReadOnly, _ => _pin?.Port ?? string.Empty, null, Apply),
+            new("pinName", LibraryStrings.FieldPinName, FieldKind.Text, p => PinOf(p)?.Name ?? string.Empty,
+                v => Edit(LibraryStrings.FieldPinName, v, x => x with { Name = v.Trim() }), Apply),
+            new("pinFunction", LibraryStrings.FieldPinFunction, FieldKind.Choice, p => (PinOf(p)?.Function ?? PinFunction.Signal).ToString(),
+                v => Enum.TryParse<PinFunction>(v, out var f) ? Edit(LibraryStrings.FieldPinFunction, PinFunctionName(f), x => x with { Function = f }) : null, Apply, functions),
+            new("maxCurrent", LibraryStrings.FieldMaxCurrent, FieldKind.Text, p => Number(PinOf(p)?.MaxCurrentA),
+                v => ParseNumber(v, out var n) ? Edit(LibraryStrings.FieldMaxCurrent, v, x => x with { MaxCurrentA = n }) : null, Apply),
+            new("csa", LibraryStrings.FieldCsa, FieldKind.Text, p => Number(PinOf(p)?.RecommendedCsaMm2),
+                v => ParseNumber(v, out var n) ? Edit(LibraryStrings.FieldCsa, v, x => x with { RecommendedCsaMm2 = n }) : null, Apply),
+            new("symbolPin", LibraryStrings.FieldSymbolPin, FieldKind.ReadOnly, _ => _symbolPin ?? "–", null, Apply),
+        ];
+    }
+
+    public override string Id => SectionId;
+
+    public override string Title => _title;
+
+    public IReadOnlyList<EditorField> Fields { get; }
+
+    public LocalPinRef? Pin => _pin;
+
+    public static string PinFunctionName(PinFunction function) => function switch
+    {
+        PinFunction.Signal => LibraryStrings.PinFnSignal,
+        PinFunction.Power => LibraryStrings.PinFnPower,
+        PinFunction.Ground => LibraryStrings.PinFnGround,
+        PinFunction.CanH => LibraryStrings.PinFnCanH,
+        PinFunction.CanL => LibraryStrings.PinFnCanL,
+        PinFunction.LinBus => LibraryStrings.PinFnLinBus,
+        PinFunction.Shield => LibraryStrings.PinFnShield,
+        PinFunction.NotConnected => LibraryStrings.PinFnNotConnected,
+        _ => LibraryStrings.PinFnOther,
+    };
+
+    public override bool AppliesTo(EditorSelection selection) => selection?.Kind == SelectionKind.Pin;
+
+    public override void ShowSelection(EditorSelection selection, IReadOnlyList<ComponentFunction> functions)
+    {
+        ArgumentNullException.ThrowIfNull(functions);
+        _pin = selection?.Pin;
+        var function = selection?.Role is { } role ? functions.FirstOrDefault(f => f.Role == role) : null;
+        _symbolPin = _pin is { } pin ? function?.SymbolPinOf(pin) : null;
+        _title = LibraryStrings.Format(LibraryStrings.SectionPin, _pin?.Pin ?? "?");
+        OnPropertyChanged(nameof(Title));
+    }
+
+    public override void Refresh(Part part, bool editable)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        foreach (var field in Fields)
+        {
+            field.Refresh(part, editable && PinOf(part) is not null);
+        }
+    }
+
+    public override bool Shows(string field) => field == "pins";
+
+    /// <summary>Empty = none; otherwise a number ≥ 0 (a comma is read as the decimal point).</summary>
+    internal static bool ParseNumber(string text, out double? value)
+    {
+        value = null;
+        var trimmed = text.Trim().Replace(',', '.');
+        if (trimmed.Length == 0)
+        {
+            return true;
+        }
+
+        if (double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && n >= 0)
+        {
+            value = n;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static string Number(double? value) => value?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+
+    private IPartEdit? Edit(string field, string value, Func<PinDef, PinDef> change) =>
+        _pin is { } pin ? PartEdits.PinField(pin, field, value, change) : null;
+
+    private PinDef? PinOf(Part part) =>
+        _pin is { } pin ? part.Ports.FirstOrDefault(p => p.Id == pin.Port)?.Pins.FirstOrDefault(x => x.Id == pin.Pin) : null;
+}
+
+/// <summary>The factory list of the editor's Properties sections (D-78): adding, removing or reordering one touches this
+/// list only. Each says which selection it applies to (CE §7).</summary>
 public static class PartEditorSections
 {
     public static IReadOnlyList<Func<PartEditorContext, PartEditorSection>> All { get; } =
     [
         context => new GeneralSection(context),
+        context => new FunctionSection(context),
+        context => new PinSection(context),
     ];
 }

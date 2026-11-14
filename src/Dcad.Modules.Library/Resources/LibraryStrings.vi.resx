@@ -171,4 +171,77 @@
   <data name="SectionGeneral" xml:space="preserve"><value>Chung</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Mở trong trình sửa</value></data>
   <data name="ActionNewPart" xml:space="preserve"><value>Linh kiện mới…</value></data>
+  <data name="SavePartStep" xml:space="preserve"><value>Lưu linh kiện {0}</value></data>
+  <data name="StepAddFunction" xml:space="preserve"><value>Thêm chức năng {0}</value></data>
+  <data name="StepUseSymbol" xml:space="preserve"><value>Vẽ {0} bằng {1}</value></data>
+  <data name="StepCopySymbol" xml:space="preserve"><value>Sao chép {0} cho linh kiện này</value></data>
+  <data name="StepRemoveFunction" xml:space="preserve"><value>Gỡ chức năng {0}</value></data>
+  <data name="StepRenameFunction" xml:space="preserve"><value>Đổi tên chức năng {0} thành {1}</value></data>
+  <data name="StepAutoMap" xml:space="preserve"><value>Tự ghép chân {0}</value></data>
+  <data name="PaneStructure" xml:space="preserve"><value>CẤU TRÚC</value></data>
+  <data name="PaneProperties" xml:space="preserve"><value>THUỘC TÍNH</value></data>
+  <data name="StructureFunctions" xml:space="preserve"><value>Chức năng</value></data>
+  <data name="StructurePorts" xml:space="preserve"><value>Cổng</value></data>
+  <data name="StructureLinks" xml:space="preserve"><value>Liên kết</value></data>
+  <data name="StructureChecks" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="TabLinks" xml:space="preserve"><value>Liên kết</value></data>
+  <data name="TabChecks" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="PinCountDetail" xml:space="preserve"><value>{0} chân</value></data>
+  <data name="ColPort" xml:space="preserve"><value>Cổng</value></data>
+  <data name="ColFunction" xml:space="preserve"><value>Chức năng</value></data>
+  <data name="ColCsa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
+  <data name="ColDrawnIn" xml:space="preserve"><value>Vẽ ở</value></data>
+  <data name="ColSymbolPin" xml:space="preserve"><value>Chân ký hiệu</value></data>
+  <data name="NotDrawn" xml:space="preserve"><value>chưa vẽ</value></data>
+  <data name="ColLinkFrom" xml:space="preserve"><value>Chân A</value></data>
+  <data name="ColLinkTo" xml:space="preserve"><value>Chân B</value></data>
+  <data name="ColLinkKind" xml:space="preserve"><value>Loại</value></data>
+  <data name="SectionFunction" xml:space="preserve"><value>Chức năng {0}</value></data>
+  <data name="SectionPin" xml:space="preserve"><value>Chân {0}</value></data>
+  <data name="FieldRole" xml:space="preserve"><value>Vai trò</value></data>
+  <data name="FieldDrawnBy" xml:space="preserve"><value>Vẽ bằng</value></data>
+  <data name="FieldDrawing" xml:space="preserve"><value>Hình vẽ</value></data>
+  <data name="FieldUsedBy" xml:space="preserve"><value>Dùng bởi</value></data>
+  <data name="UsedByParts" xml:space="preserve"><value>{0} linh kiện khác</value></data>
+  <data name="SourceOwn" xml:space="preserve"><value>hình vẽ riêng của linh kiện</value></data>
+  <data name="SourceShared" xml:space="preserve"><value>ký hiệu thư viện dùng chung</value></data>
+  <data name="SourceReadOnly" xml:space="preserve"><value>ký hiệu thư viện chỉ đọc</value></data>
+  <data name="SourceMissing" xml:space="preserve"><value>thiếu ký hiệu</value></data>
+  <data name="ActionCopyForPart" xml:space="preserve"><value>Sửa bản sao cho linh kiện này</value></data>
+  <data name="ActionAutoMap" xml:space="preserve"><value>Tự ghép chân</value></data>
+  <data name="ActionRemoveFunction" xml:space="preserve"><value>Gỡ chức năng</value></data>
+  <data name="ActionDrawIt" xml:space="preserve"><value>Vẽ ngay</value></data>
+  <data name="ActionDrawNewFunction" xml:space="preserve"><value>Vẽ chức năng mới</value></data>
+  <data name="BarReadOnlySymbol" xml:space="preserve"><value>Hình này là ký hiệu thư viện {0} (chỉ đọc, {1} linh kiện khác đang dùng).</value></data>
+  <data name="BarSharedSymbol" xml:space="preserve"><value>Hình này là ký hiệu thư viện {0}, {1} linh kiện khác đang dùng.</value></data>
+  <data name="BarNoDrawing" xml:space="preserve"><value>Chức năng này chưa có hình vẽ.</value></data>
+  <data name="BarNoFunction" xml:space="preserve"><value>Linh kiện chưa có chức năng nào: hãy vẽ một chức năng.</value></data>
+  <data name="BarMissingSymbol" xml:space="preserve"><value>Ký hiệu {0} của chức năng này không có trong thư viện nào.</value></data>
+  <data name="FieldPartPin" xml:space="preserve"><value>Chân linh kiện</value></data>
+  <data name="FieldPinName" xml:space="preserve"><value>Tên</value></data>
+  <data name="FieldPinFunction" xml:space="preserve"><value>Chức năng</value></data>
+  <data name="FieldMaxCurrent" xml:space="preserve"><value>Dòng tối đa (A)</value></data>
+  <data name="FieldCsa" xml:space="preserve"><value>Tiết diện đề nghị (mm²)</value></data>
+  <data name="FieldSymbolPin" xml:space="preserve"><value>Chân ký hiệu</value></data>
+  <data name="FieldPort" xml:space="preserve"><value>Cổng</value></data>
+  <data name="PinFnSignal" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="PinFnPower" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="PinFnGround" xml:space="preserve"><value>Mass</value></data>
+  <data name="PinFnCanH" xml:space="preserve"><value>CAN H</value></data>
+  <data name="PinFnCanL" xml:space="preserve"><value>CAN L</value></data>
+  <data name="PinFnLinBus" xml:space="preserve"><value>LIN</value></data>
+  <data name="PinFnShield" xml:space="preserve"><value>Chống nhiễu</value></data>
+  <data name="PinFnNotConnected" xml:space="preserve"><value>Không nối</value></data>
+  <data name="PinFnOther" xml:space="preserve"><value>Khác</value></data>
+  <data name="StepPinField" xml:space="preserve"><value>Đặt {0} của chân {1} thành {2}</value></data>
+  <data name="InvalidNumber" xml:space="preserve"><value>Hãy gõ một số, ví dụ 2.5.</value></data>
+  <data name="PromptSelect" xml:space="preserve"><value>Chọn · bấm vào điểm nối hoặc hình · cây cấu trúc chọn linh kiện và các chức năng</value></data>
+  <data name="LinkShort" xml:space="preserve"><value>nối tắt</value></data>
+  <data name="LinkFuse" xml:space="preserve"><value>cầu chì</value></data>
+  <data name="LinkCoil" xml:space="preserve"><value>cuộn dây</value></data>
+  <data name="LinkContactNO" xml:space="preserve"><value>tiếp điểm thường mở</value></data>
+  <data name="LinkContactNC" xml:space="preserve"><value>tiếp điểm thường đóng</value></data>
+  <data name="LinkLoad" xml:space="preserve"><value>tải</value></data>
+  <data name="LinkOther" xml:space="preserve"><value>khác</value></data>
+  <data name="SavedSymbols" xml:space="preserve"><value>Kèm {0} ký hiệu.</value></data>
 </root>

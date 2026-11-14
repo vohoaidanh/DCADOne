@@ -171,4 +171,77 @@
   <data name="SectionGeneral" xml:space="preserve"><value>General</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Open in editor</value></data>
   <data name="ActionNewPart" xml:space="preserve"><value>New part…</value></data>
+  <data name="SavePartStep" xml:space="preserve"><value>Save part {0}</value></data>
+  <data name="StepAddFunction" xml:space="preserve"><value>Add function {0}</value></data>
+  <data name="StepUseSymbol" xml:space="preserve"><value>Draw {0} with {1}</value></data>
+  <data name="StepCopySymbol" xml:space="preserve"><value>Copy {0} for this part</value></data>
+  <data name="StepRemoveFunction" xml:space="preserve"><value>Remove function {0}</value></data>
+  <data name="StepRenameFunction" xml:space="preserve"><value>Rename function {0} to {1}</value></data>
+  <data name="StepAutoMap" xml:space="preserve"><value>Auto-map {0}</value></data>
+  <data name="PaneStructure" xml:space="preserve"><value>STRUCTURE</value></data>
+  <data name="PaneProperties" xml:space="preserve"><value>PROPERTIES</value></data>
+  <data name="StructureFunctions" xml:space="preserve"><value>Functions</value></data>
+  <data name="StructurePorts" xml:space="preserve"><value>Ports</value></data>
+  <data name="StructureLinks" xml:space="preserve"><value>Links</value></data>
+  <data name="StructureChecks" xml:space="preserve"><value>Checks</value></data>
+  <data name="TabLinks" xml:space="preserve"><value>Links</value></data>
+  <data name="TabChecks" xml:space="preserve"><value>Checks</value></data>
+  <data name="PinCountDetail" xml:space="preserve"><value>{0} pins</value></data>
+  <data name="ColPort" xml:space="preserve"><value>Port</value></data>
+  <data name="ColFunction" xml:space="preserve"><value>Function</value></data>
+  <data name="ColCsa" xml:space="preserve"><value>CSA (mm²)</value></data>
+  <data name="ColDrawnIn" xml:space="preserve"><value>Drawn in</value></data>
+  <data name="ColSymbolPin" xml:space="preserve"><value>Symbol pin</value></data>
+  <data name="NotDrawn" xml:space="preserve"><value>not drawn</value></data>
+  <data name="ColLinkFrom" xml:space="preserve"><value>Pin A</value></data>
+  <data name="ColLinkTo" xml:space="preserve"><value>Pin B</value></data>
+  <data name="ColLinkKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="SectionFunction" xml:space="preserve"><value>Function {0}</value></data>
+  <data name="SectionPin" xml:space="preserve"><value>Pin {0}</value></data>
+  <data name="FieldRole" xml:space="preserve"><value>Role</value></data>
+  <data name="FieldDrawnBy" xml:space="preserve"><value>Drawn by</value></data>
+  <data name="FieldDrawing" xml:space="preserve"><value>Drawing</value></data>
+  <data name="FieldUsedBy" xml:space="preserve"><value>Used by</value></data>
+  <data name="UsedByParts" xml:space="preserve"><value>{0} other parts</value></data>
+  <data name="SourceOwn" xml:space="preserve"><value>own drawing of this part</value></data>
+  <data name="SourceShared" xml:space="preserve"><value>shared library symbol</value></data>
+  <data name="SourceReadOnly" xml:space="preserve"><value>read-only library symbol</value></data>
+  <data name="SourceMissing" xml:space="preserve"><value>missing symbol</value></data>
+  <data name="ActionCopyForPart" xml:space="preserve"><value>Edit a copy for this part</value></data>
+  <data name="ActionAutoMap" xml:space="preserve"><value>Auto-map</value></data>
+  <data name="ActionRemoveFunction" xml:space="preserve"><value>Remove function</value></data>
+  <data name="ActionDrawIt" xml:space="preserve"><value>Draw it</value></data>
+  <data name="ActionDrawNewFunction" xml:space="preserve"><value>Draw a new function</value></data>
+  <data name="BarReadOnlySymbol" xml:space="preserve"><value>This drawing is the library symbol {0} (read-only, used by {1} other parts).</value></data>
+  <data name="BarSharedSymbol" xml:space="preserve"><value>This drawing is the library symbol {0}, used by {1} other parts.</value></data>
+  <data name="BarNoDrawing" xml:space="preserve"><value>This function has no drawing yet.</value></data>
+  <data name="BarNoFunction" xml:space="preserve"><value>This part has no function yet: draw one.</value></data>
+  <data name="BarMissingSymbol" xml:space="preserve"><value>The symbol {0} of this function is in no library.</value></data>
+  <data name="FieldPartPin" xml:space="preserve"><value>Part pin</value></data>
+  <data name="FieldPinName" xml:space="preserve"><value>Name</value></data>
+  <data name="FieldPinFunction" xml:space="preserve"><value>Function</value></data>
+  <data name="FieldMaxCurrent" xml:space="preserve"><value>Max current (A)</value></data>
+  <data name="FieldCsa" xml:space="preserve"><value>Recommended CSA (mm²)</value></data>
+  <data name="FieldSymbolPin" xml:space="preserve"><value>Symbol pin</value></data>
+  <data name="FieldPort" xml:space="preserve"><value>Port</value></data>
+  <data name="PinFnSignal" xml:space="preserve"><value>Signal</value></data>
+  <data name="PinFnPower" xml:space="preserve"><value>Power</value></data>
+  <data name="PinFnGround" xml:space="preserve"><value>Ground</value></data>
+  <data name="PinFnCanH" xml:space="preserve"><value>CAN H</value></data>
+  <data name="PinFnCanL" xml:space="preserve"><value>CAN L</value></data>
+  <data name="PinFnLinBus" xml:space="preserve"><value>LIN</value></data>
+  <data name="PinFnShield" xml:space="preserve"><value>Shield</value></data>
+  <data name="PinFnNotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="PinFnOther" xml:space="preserve"><value>Other</value></data>
+  <data name="StepPinField" xml:space="preserve"><value>Set {0} of pin {1} to {2}</value></data>
+  <data name="InvalidNumber" xml:space="preserve"><value>Type a number, e.g. 2.5.</value></data>
+  <data name="PromptSelect" xml:space="preserve"><value>Select · click a connection point or a shape · the tree selects the component and its functions</value></data>
+  <data name="LinkShort" xml:space="preserve"><value>short</value></data>
+  <data name="LinkFuse" xml:space="preserve"><value>fuse</value></data>
+  <data name="LinkCoil" xml:space="preserve"><value>coil</value></data>
+  <data name="LinkContactNO" xml:space="preserve"><value>contact NO</value></data>
+  <data name="LinkContactNC" xml:space="preserve"><value>contact NC</value></data>
+  <data name="LinkLoad" xml:space="preserve"><value>load</value></data>
+  <data name="LinkOther" xml:space="preserve"><value>other</value></data>
+  <data name="SavedSymbols" xml:space="preserve"><value>Symbols saved with it: {0}.</value></data>
 </root>

@@ -83,7 +83,8 @@ public sealed class PartEditorViewModelTests
 
         editor.GoToCheckCommand.Execute(check);
 
-        Assert.Equal(GeneralSection.SectionId, editor.SelectedSection?.Id);
+        Assert.Equal(EditorSelection.Component, editor.Selection);
+        Assert.Contains(editor.VisibleSections, s => s is GeneralSection);
         Assert.Equal("mpn", focused);
     }
 

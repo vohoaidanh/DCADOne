@@ -2,11 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
              xmlns:loc="using:Dcad.Modules.Library"
-             xmlns:cav="using:Dcad.Canvas.Avalonia"
+             xmlns:canvas="using:Dcad.Canvas.Avalonia"
              x:Class="Dcad.Modules.Library.PartEditor.Views.PartEditorView"
              x:DataType="e:PartEditorViewModel">
-  <!-- PE-03. Only layout: every decision is in the view models (D-76, D-78). A tab is a data template chosen by its
-       section type; the toolbar is the one action table. -->
+  <!-- CE-02 (mockup schematic/component-editor.html). Only layout: every decision is in the view models (D-76, D-78,
+       D-83). Structure left, the function's drawing in the centre on the page canvas, Properties of the selection right,
+       Pins / Links / Checks below. -->
   <UserControl.Styles>
     <Style Selector="TextBlock.dim">
       <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
@@ -17,39 +18,79 @@
     <Style Selector="TextBlock.warn">
       <Setter Property="Foreground" Value="{DynamicResource ShWarnBrush}" />
     </Style>
-    <Style Selector="Border.pane">
-      <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
+    <Style Selector="TextBlock.paneHeader">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+      <Setter Property="Margin" Value="10,8,10,4" />
+    </Style>
+    <Style Selector="TextBlock.head">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+    </Style>
+    <Style Selector="ToggleButton.fn">
+      <Setter Property="Padding" Value="10,2" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="MinHeight" Value="24" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem">
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="MinHeight" Value="22" />
     </Style>
   </UserControl.Styles>
 
   <UserControl.DataTemplates>
-    <!-- PE-04 General: one row per field; text commits on focus loss or Enter. -->
+    <!-- One field row of a Properties section: text commits on Enter or focus loss. -->
+    <DataTemplate DataType="e:EditorField">
+      <Grid ColumnDefinitions="118,*" Margin="10,2">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="11.5" Classes="dim" TextTrimming="CharacterEllipsis" />
+        <TextBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsText}" IsEnabled="{Binding IsEnabled}" MinHeight="26" Padding="6,2"
+                 Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Placeholder}" />
+        <ComboBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsChoice}" IsEnabled="{Binding IsEnabled}" MinHeight="26"
+                  HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" />
+        <CheckBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsToggle}" IsEnabled="{Binding IsEnabled}"
+                  IsChecked="{Binding IsOn, Mode=TwoWay}" />
+        <TextBlock Grid.Column="1" IsVisible="{Binding IsReadOnly}" Text="{Binding Value}" VerticalAlignment="Center"
+                   FontFamily="Consolas, Menlo, monospace" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </DataTemplate>
+
     <DataTemplate DataType="e:GeneralSection">
-      <ScrollViewer>
-        <ItemsControl ItemsSource="{Binding Fields}" Margin="12" MaxWidth="560" HorizontalAlignment="Left">
+      <StackPanel Margin="0,0,0,8">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="e:FunctionSection">
+      <StackPanel Margin="0,0,0,8">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+        <ItemsControl ItemsSource="{Binding Fields}" />
+        <ItemsControl ItemsSource="{Binding Actions}" Margin="10,6,10,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="e:EditorField">
-              <Grid ColumnDefinitions="150,*" Margin="0,3">
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                <TextBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsText}" IsEnabled="{Binding IsEnabled}"
-                         Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Placeholder}" />
-                <ComboBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsChoice}" IsEnabled="{Binding IsEnabled}"
-                          HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" />
-                <CheckBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsToggle}" IsEnabled="{Binding IsEnabled}"
-                          IsChecked="{Binding IsOn, Mode=TwoWay}" />
-                <TextBlock Grid.Column="1" IsVisible="{Binding IsReadOnly}" Text="{Binding Value}" VerticalAlignment="Center"
-                           FontFamily="Consolas, Menlo, monospace" Classes="dim" />
-              </Grid>
+            <DataTemplate DataType="e:SectionAction">
+              <Button Content="{Binding Label}" Command="{Binding Command}" Margin="0,0,4,4" Padding="8,2" FontSize="11.5" />
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </ScrollViewer>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="e:PinSection">
+      <StackPanel Margin="0,0,0,8">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </StackPanel>
     </DataTemplate>
   </UserControl.DataTemplates>
 
   <DockPanel>
-    <!-- Toolbar (PE-03): the action table; the part's id, target and revision. -->
+    <!-- Toolbar: the action table (D-78); the part's id, target and revision. The Draw ribbon tab comes in S4 d. -->
     <Border DockPanel.Dock="Top" Height="40" Padding="8,0" Background="{DynamicResource ShChromeBrush}"
             BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1">
       <DockPanel>
@@ -81,30 +122,148 @@
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" IsVisible="{Binding HasMessage}" Margin="10,4"
                Classes.error="{Binding IsError}" TextWrapping="Wrap" />
 
-    <Grid ColumnDefinitions="*,4,320">
-      <TabControl x:Name="Tabs" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}">
-        <TabControl.ItemTemplate>
-          <DataTemplate DataType="e:PartEditorSection">
-            <TextBlock Text="{Binding Title}" />
-          </DataTemplate>
-        </TabControl.ItemTemplate>
-      </TabControl>
-      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
+    <Grid ColumnDefinitions="220,4,*,4,320" RowDefinitions="*,4,190">
+      <!-- Structure (CE-02) -->
+      <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource ShSurfaceBrush}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:LibraryStrings.PaneStructure}" Classes="paneHeader" />
+          <ListBox ItemsSource="{Binding Structure}" SelectedItem="{Binding SelectedNode, Mode=TwoWay}" Background="Transparent" Classes="rows">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="e:StructureNode">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Width="{Binding Indent}" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Classes="dim" FontSize="10.5" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="90" />
+                  <TextBlock DockPanel.Dock="Left" Text="{Binding Icon}" Classes="dim" Width="16" />
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
 
-      <!-- Right pane: preview with its role, then the checks (PE-03, PE-08). -->
-      <Border Grid.Column="2" Classes="pane" BorderThickness="1,0,0,0">
-        <DockPanel Margin="10">
-          <StackPanel DockPanel.Dock="Top" Spacing="6">
+      <!-- Centre: function tabs, the drawing, the prompt line (CE-02, CE-03) -->
+      <DockPanel Grid.Row="0" Grid.Column="2">
+        <Border DockPanel.Dock="Top" Height="32" Padding="8,0" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1">
+          <ItemsControl ItemsSource="{Binding FunctionTabs}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="e:FunctionTab">
+                <ToggleButton Classes="fn" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                              Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).SelectFunctionTabCommand}"
+                              CommandParameter="{Binding}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{Binding Icon}" />
+                    <TextBlock Text="{Binding Role}" />
+                  </StackPanel>
+                </ToggleButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Height="24" Padding="10,0" Background="{DynamicResource ShChromeBrush}"
+                BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" x:Name="PointerText" Classes="dim" FontFamily="Consolas, Menlo, monospace" FontSize="11" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Prompt}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Border>
+        <Grid>
+          <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" GridStepMm="2.5" Scene="{Binding Scene}" InteractionState="{Binding Interaction}" />
+          <!-- D-86: what the canvas says over a drawing it cannot draw on, or over nothing. -->
+          <Border IsVisible="{Binding HasBar}" VerticalAlignment="Top" Margin="12,10" Padding="10,6" CornerRadius="6"
+                  Background="{DynamicResource ShAccentSoftBrush}" BorderBrush="{DynamicResource ShWarnBrush}" BorderThickness="1">
             <DockPanel>
-              <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" IsVisible="{Binding HasRoles}" MinWidth="110" />
-              <TextBlock Text="{x:Static loc:LibraryStrings.EditorPreview}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding BarActions}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="e:SectionAction">
+                    <Button Content="{Binding Label}" Command="{Binding Command}" Padding="10,3" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding BarText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
             </DockPanel>
-            <Border Height="180" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="1" CornerRadius="5" Padding="6">
-              <cav:SymbolPreview Symbol="{Binding Preview}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
-            </Border>
-            <TextBlock Text="{x:Static loc:LibraryStrings.EditorChecks}" FontWeight="SemiBold" Margin="0,8,0,0" />
-          </StackPanel>
-          <ListBox ItemsSource="{Binding Checks}" x:Name="ChecksList" Background="Transparent">
+          </Border>
+        </Grid>
+      </DockPanel>
+      <GridSplitter Grid.Row="0" Grid.RowSpan="3" Grid.Column="3" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
+
+      <!-- Properties of the selection (CE §7) -->
+      <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="4" Background="{DynamicResource ShSurfaceBrush}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:LibraryStrings.PaneProperties}" Classes="paneHeader" />
+          <ScrollViewer x:Name="PropertiesPane">
+            <ItemsControl ItemsSource="{Binding VisibleSections}" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" ResizeDirection="Rows" Background="{DynamicResource ShLine2Brush}" />
+
+      <!-- Pins / Links / Checks (§5, §6, §8) -->
+      <TabControl Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Padding="0" x:Name="BottomTabs">
+        <TabItem Header="{Binding PinsTabTitle}" FontSize="12">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="60,70,1.4*,1*,70,80,1*,90" Margin="8,4">
+              <TextBlock Grid.Column="0" Text="{x:Static loc:LibraryStrings.ColPort}" Classes="head" />
+              <TextBlock Grid.Column="1" Text="{x:Static loc:LibraryStrings.PinColumn}" Classes="head" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:LibraryStrings.PinNameColumn}" Classes="head" />
+              <TextBlock Grid.Column="3" Text="{x:Static loc:LibraryStrings.ColFunction}" Classes="head" />
+              <TextBlock Grid.Column="4" Text="{x:Static loc:LibraryStrings.PinMaxColumn}" Classes="head" />
+              <TextBlock Grid.Column="5" Text="{x:Static loc:LibraryStrings.ColCsa}" Classes="head" />
+              <TextBlock Grid.Column="6" Text="{x:Static loc:LibraryStrings.ColDrawnIn}" Classes="head" />
+              <TextBlock Grid.Column="7" Text="{x:Static loc:LibraryStrings.ColSymbolPin}" Classes="head" />
+            </Grid>
+            <ListBox ItemsSource="{Binding Pins}" SelectedItem="{Binding SelectedPinRow, Mode=TwoWay}" Classes="rows" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="e:PinRow">
+                  <Grid ColumnDefinitions="60,70,1.4*,1*,70,80,1*,90">
+                    <TextBlock Grid.Column="0" Text="{Binding Port}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Pin}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="3" Text="{Binding Function}" />
+                    <TextBlock Grid.Column="4" Text="{Binding MaxCurrent}" />
+                    <TextBlock Grid.Column="5" Text="{Binding Csa}" />
+                    <TextBlock Grid.Column="6" Text="{Binding DrawnIn}" Classes.warn="{Binding NotDrawn}" />
+                    <TextBlock Grid.Column="7" Text="{Binding SymbolPin}" FontFamily="Consolas, Menlo, monospace" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="{Binding LinksTabTitle}" FontSize="12">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="120,120,*" Margin="8,4">
+              <TextBlock Grid.Column="0" Text="{x:Static loc:LibraryStrings.ColLinkFrom}" Classes="head" />
+              <TextBlock Grid.Column="1" Text="{x:Static loc:LibraryStrings.ColLinkTo}" Classes="head" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:LibraryStrings.ColLinkKind}" Classes="head" />
+            </Grid>
+            <ListBox ItemsSource="{Binding Links}" Classes="rows" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="e:LinkRow">
+                  <Grid ColumnDefinitions="120,120,*">
+                    <TextBlock Grid.Column="0" Text="{Binding From}" />
+                    <TextBlock Grid.Column="1" Text="{Binding To}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Kind}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="{Binding ChecksTabTitle}" FontSize="12">
+          <ListBox ItemsSource="{Binding Checks}" x:Name="ChecksList" Classes="rows" Background="Transparent">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="e:CheckRow">
                 <DockPanel>
@@ -115,8 +274,8 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-        </DockPanel>
-      </Border>
+        </TabItem>
+      </TabControl>
     </Grid>
   </DockPanel>
 </UserControl>

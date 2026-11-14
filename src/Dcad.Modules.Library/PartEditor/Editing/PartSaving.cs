@@ -22,12 +22,16 @@ public interface IPartSaveTarget
     bool IsReadOnly { get; }
 
     /// <param name="previous">The part as it was before (null for a new part).</param>
-    PartSaveOutcome Save(Part part, Part? previous);
+    /// <param name="symbols">The symbols the part draws itself that are new or changed (D-82): saved first, with it.</param>
+    PartSaveOutcome Save(Part part, Part? previous, IReadOnlyList<LibrarySymbol> symbols);
 }
 
 /// <summary>The outcome of <see cref="PartEditSession.SaveAsync"/>; a stop with an empty message was the user's Cancel.</summary>
 public sealed record PartSaveResult(bool Succeeded, string? Message, Part? Part)
 {
+    /// <summary>How many symbols were saved with the part.</summary>
+    public int SymbolCount { get; init; }
+
     public static PartSaveResult Continue { get; } = new(true, null, null);
 
     public static PartSaveResult Stopped(string message) => new(false, message, null);
@@ -36,7 +40,11 @@ public sealed record PartSaveResult(bool Succeeded, string? Message, Part? Part)
 }
 
 /// <summary>What the steps of a save see: the draft, the part before (null when new), where it goes.</summary>
-public sealed record PartSaveContext(Part Draft, Part? Previous, IPartSaveTarget Target);
+public sealed record PartSaveContext(Part Draft, Part? Previous, IPartSaveTarget Target)
+{
+    /// <summary>The new or changed symbols saved with the part (the save preview names them).</summary>
+    public IReadOnlyList<LibrarySymbol> Symbols { get; init; } = [];
+}
 
 /// <summary>A step run before the target (D-77): the checks, the impact preview, the pin pairing, later a review. It
 /// continues (<see cref="PartSaveResult.Continue"/>) or stops the save.</summary>
@@ -80,9 +88,20 @@ public sealed class LibraryPartTarget(ILibraryService library, string sourceId) 
 
     private LibrarySource? Source => library.Sources.FirstOrDefault(s => s.Id == SourceId);
 
-    public PartSaveOutcome Save(Part part, Part? previous)
+    public PartSaveOutcome Save(Part part, Part? previous, IReadOnlyList<LibrarySymbol> symbols)
     {
         ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(symbols);
+        using var reload = library.DeferReload(); // the part and its symbols reload the libraries once
+        foreach (var symbol in symbols)
+        {
+            var saved = library.SaveSymbol(SourceId, symbol);
+            if (!saved.Succeeded)
+            {
+                return new PartSaveOutcome(false, saved.Error);
+            }
+        }
+
         var result = library.SavePart(SourceId, part);
         if (!result.Succeeded)
         {
@@ -102,15 +121,22 @@ public sealed class ProjectPartTarget(Func<DocumentStore?> store) : IPartSaveTar
 
     public bool IsReadOnly => false;
 
-    public PartSaveOutcome Save(Part part, Part? previous)
+    public PartSaveOutcome Save(Part part, Part? previous, IReadOnlyList<LibrarySymbol> symbols)
     {
         ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(symbols);
         if (store() is not { } open)
         {
             return new PartSaveOutcome(false, LibraryStrings.NoProject);
         }
 
         IDocumentCommand command = open.Current.LocalParts.ContainsKey(part.Id) ? new UpdateLocalPart(part) : new AddLocalPart(part);
+        if (symbols.Count > 0)
+        {
+            // One undo step of the project: the symbols first, then the part that maps them (D-82).
+            command = new Transaction(LibraryStrings.Format(LibraryStrings.SavePartStep, part.Mpn), [.. symbols.Select(s => (IDocumentCommand)new AddLocalSymbol(s)), command]);
+        }
+
         var result = open.Execute(command);
         return result.Succeeded
             ? new PartSaveOutcome(true, null, open.Current.LocalParts.TryGetValue(part.Id, out var stored) ? stored : part)
@@ -125,5 +151,5 @@ public sealed class ReadOnlyPartTarget(string name) : IPartSaveTarget
 
     public bool IsReadOnly => true;
 
-    public PartSaveOutcome Save(Part part, Part? previous) => new(false, LibraryStrings.ReadOnlyLibrary);
+    public PartSaveOutcome Save(Part part, Part? previous, IReadOnlyList<LibrarySymbol> symbols) => new(false, LibraryStrings.ReadOnlyLibrary);
 }

@@ -16,16 +16,21 @@ public interface IPartEdit
 {
     string Description { get; }
 
-    /// <summary>The draft after the change; the same instance when there is nothing to change.</summary>
-    Part Apply(Part part);
+    /// <summary>The draft after the change; an equal draft when there is nothing to change.</summary>
+    ComponentDraft Apply(ComponentDraft draft);
 }
 
-/// <summary>An edit from a description and a function (the named edits of <see cref="PartEdits"/> are made this way).</summary>
+/// <summary>An edit of the part alone (the named edits of <see cref="PartEdits"/> are made this way); the draft's
+/// symbols stay as they are.</summary>
 public sealed class PartEdit(string description, Func<Part, Part> apply) : IPartEdit
 {
     public string Description { get; } = description;
 
-    public Part Apply(Part part) => apply(part);
+    public ComponentDraft Apply(ComponentDraft draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        return draft.WithPart(apply(draft.Part));
+    }
 }
 
 /// <summary>The named edits of the General fields (PE-04); the pin, link and symbol edits join them in S4 c / d.</summary>
@@ -65,6 +70,16 @@ public static class PartEdits
 
     public static IPartEdit Verified(bool on) =>
         new PartEdit(Describe(LibraryStrings.FieldVerified, on ? "✓" : "–"), p => p with { Completeness = on ? Completeness.Verified : PartValidator.Validate(p with { Completeness = Completeness.Stub }).Completeness });
+
+    /// <summary>A field of one pin (name, function, current, CSA): one step "Set Name of pin 30 to COM".</summary>
+    public static IPartEdit PinField(LocalPinRef pin, string field, string value, Func<PinDef, PinDef> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepPinField, field, pin.Pin, value), p => p with
+        {
+            Ports = [.. p.Ports.Select(port => port.Id != pin.Port ? port : port with { Pins = [.. port.Pins.Select(x => x.Id == pin.Pin ? change(x) : x)] })],
+        });
+    }
 
     private static string Describe(string field, string value) => LibraryStrings.Format(LibraryStrings.SetField, field, value);
 }
