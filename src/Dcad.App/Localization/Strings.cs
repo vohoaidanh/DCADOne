@@ -632,5 +632,35 @@ public static class Strings
 
     public static string HostDialogFailed => Get(nameof(HostDialogFailed));
 
+    public static string LibraryReadOnly => Get(nameof(LibraryReadOnly));
+
+    public static string LibraryFolderMissing => Get(nameof(LibraryFolderMissing));
+
+    public static string LibraryNoManifest => Get(nameof(LibraryNoManifest));
+
+    public static string LibraryAlreadyListed => Get(nameof(LibraryAlreadyListed));
+
+    public static string LibraryIdInvalid => Get(nameof(LibraryIdInvalid));
+
+    public static string LibraryIdTaken => Get(nameof(LibraryIdTaken));
+
+    public static string LibraryFolderNotEmpty => Get(nameof(LibraryFolderNotEmpty));
+
+    public static string LibrarySourceUnknown => Get(nameof(LibrarySourceUnknown));
+
+    public static string LibraryBundledFixed => Get(nameof(LibraryBundledFixed));
+
+    public static string LibrarySymbolMissing => Get(nameof(LibrarySymbolMissing));
+
+    public static string LibrarySymbolInUse => Get(nameof(LibrarySymbolInUse));
+
+    public static string LibraryItemMissing => Get(nameof(LibraryItemMissing));
+
+    public static string LibraryWriteFailed => Get(nameof(LibraryWriteFailed));
+
+    public static string LibraryWatchFailed => Get(nameof(LibraryWatchFailed));
+
+    public static string LibraryMyLibrary => Get(nameof(LibraryMyLibrary));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

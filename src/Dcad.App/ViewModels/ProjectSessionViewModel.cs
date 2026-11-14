@@ -57,7 +57,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         IProjectDialogService dialogs,
         AppSettingsStore settingsStore,
         TimeProvider? timeProvider = null,
-        InMemoryPartCatalog? library = null)
+        IPartCatalog? library = null)
     {
         _dialogs = dialogs;
         _settingsStore = settingsStore;
@@ -198,8 +198,12 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         }
     }
 
-    /// <summary>The part library commands resolve against (project copies and built-in parts are always resolved first/last by <see cref="PartResolver"/>).</summary>
-    public InMemoryPartCatalog Library { get; }
+    /// <summary>
+    /// The part library commands resolve against (project copies and built-in parts are always resolved first/last by
+    /// <see cref="PartResolver"/>): the library service's live catalog in the app (LB-02), one object whose content is
+    /// swapped on reload.
+    /// </summary>
+    public IPartCatalog Library { get; }
 
     /// <summary>The open project's display name, or a placeholder when none is open.</summary>
     public string ProjectName => Store?.Current.Meta.Name ?? "(no project)";

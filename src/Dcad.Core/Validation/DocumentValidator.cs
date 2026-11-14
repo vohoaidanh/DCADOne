@@ -24,13 +24,14 @@ public static class DocumentValidator
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
-        if (Cache.TryGetValue(document, out var entry) && ReferenceEquals(entry.Catalog, catalog))
+        if (Cache.TryGetValue(document, out var entry) && ReferenceEquals(entry.Catalog, catalog.Revision))
         {
             return entry.Errors;
         }
 
+        var revision = catalog.Revision;
         var errors = new Checker(document, catalog).Run();
-        Cache.AddOrUpdate(document, new CacheEntry(catalog, errors));
+        Cache.AddOrUpdate(document, new CacheEntry(revision, errors));
         return errors;
     }
 
@@ -47,7 +48,7 @@ public static class DocumentValidator
         return afterErrors.Where(e => !existing.Contains((e.Code, e.Subject))).ToList();
     }
 
-    private sealed record CacheEntry(IPartCatalog Catalog, IReadOnlyList<ValidationError> Errors);
+    private sealed record CacheEntry(object Catalog, IReadOnlyList<ValidationError> Errors);
 
     private sealed class Checker(ProjectDocument doc, IPartCatalog catalog)
     {

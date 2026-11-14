@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Sdk.Ui;
 
@@ -22,6 +23,12 @@ public interface IUiHost
     event EventHandler? StoreChanged;
 
     IUiSelection Selection { get; }
+
+    /// <summary>
+    /// The app's libraries (LB-02): the live catalog every project's commands read, the sources and their changes.
+    /// <c>Store.Context.Parts</c> is the same catalog.
+    /// </summary>
+    ILibraryService Library { get; }
 
     /// <summary>Feedback shown in the command line history.</summary>
     void Report(string message);

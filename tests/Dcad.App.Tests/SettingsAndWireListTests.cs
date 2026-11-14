@@ -117,6 +117,8 @@ public sealed class SettingsAndWireListTests
     {
         public event EventHandler? StoreChanged;
 
+        public Dcad.Sdk.Library.ILibraryService Library { get; } = new Dcad.App.Parts.FixedLibraryService(Dcad.Core.Library.InMemoryPartCatalog.Empty);
+
         public event EventHandler? ActiveCommandChanged
         {
             add { }

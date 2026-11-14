@@ -1,0 +1,304 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.App.Localization;
+using Dcad.App.Parts;
+using Dcad.App.Settings;
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.IO.Project;
+using Dcad.IO.Project.Library;
+using Dcad.Sdk.Library;
+
+namespace Dcad.App.Tests;
+
+/// <summary>LB-01, LB-02: library sources in priority order, one live catalog, saving and deleting, the folder watch.</summary>
+public sealed class LibraryServiceTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dcad-library-tests", Guid.NewGuid().ToString("N"));
+    private readonly List<LibraryService> _services = [];
+
+    public void Dispose()
+    {
+        foreach (var service in _services)
+        {
+            service.Dispose();
+        }
+
+        try
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+            // A watcher may still hold the folder for a moment; the temp folder is cleaned by the OS.
+        }
+    }
+
+    private static string RepoLibrary
+    {
+        get
+        {
+            var dir = AppContext.BaseDirectory;
+            while (dir is not null && !File.Exists(Path.Combine(dir, "global.json")))
+            {
+                dir = Path.GetDirectoryName(dir);
+            }
+
+            return Path.Combine(dir ?? throw new InvalidOperationException("Could not find repository root."), "library");
+        }
+    }
+
+    /// <summary>A bundled part (drawn by a bundled symbol) under another id, with its own description.</summary>
+    private static Part Battery(string id, string description) =>
+        BundledLibrary.Load(RepoLibrary).Parts.First(p => p.Id == PartId.Parse("generic/battery")) with
+        {
+            Id = PartId.Parse(id),
+            Mpn = id.Split('/')[1],
+            Description = description,
+            DefaultFor = [], // a copy places no symbol by default; its maps may name another symbol
+            SourceLibrary = null,
+        };
+
+    private AppSettingsStore Settings(IReadOnlyList<LibrarySourceSetting>? sources)
+    {
+        var store = new AppSettingsStore(Path.Combine(_folder, "settings", Guid.NewGuid().ToString("N") + ".json"));
+        if (sources is not null)
+        {
+            store.Save(new AppSettings { LibrarySources = sources });
+        }
+
+        return store;
+    }
+
+    private string NewLibrary(string name, string id)
+    {
+        var root = Path.Combine(_folder, name);
+        LibraryFolder.Create(root, id, name, "test");
+        return root;
+    }
+
+    private LibraryService Service(AppSettingsStore settings, string? defaultUserRoot = null)
+    {
+        var service = new LibraryService(settings, RepoLibrary, defaultUserRoot ?? Path.Combine(_folder, "my"), deleteFile: File.Delete);
+        _services.Add(service);
+        return service;
+    }
+
+    private static void WritePart(string root, Part part)
+    {
+        var path = Path.Combine(root, ProjectLayout.PartPath(part.Id).Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, PartFile.Write(part));
+    }
+
+    [Fact]
+    public void TheFirstStart_MakesMyLibrary_BeforeTheBundledOne()
+    {
+        var settings = Settings(null);
+
+        var service = Service(settings);
+
+        Assert.Equal(LibraryService.DefaultUserId, service.Sources[0].Id);
+        Assert.Equal(LibrarySourceKind.User, service.Sources[0].Kind);
+        Assert.False(service.Sources[0].ReadOnly);
+        Assert.Equal((LibrarySourceKind.Bundled, true), (service.Sources[^1].Kind, service.Sources[^1].ReadOnly));
+        Assert.True(service.Catalog.TryGetPart(PartId.Parse("generic/battery"), out _));
+        Assert.Single(settings.Load().LibrarySources!);
+    }
+
+    [Fact]
+    public void TheFirstSource_WinsAndShadowsTheOthers()
+    {
+        var company = NewLibrary("company", "acme.parts");
+        var personal = NewLibrary("personal", "user.me");
+        WritePart(company, Battery("acme/bat-1", "company copy"));
+        WritePart(personal, Battery("acme/bat-1", "personal copy"));
+
+        var service = Service(Settings([new(company), new(personal)]));
+
+        Assert.True(service.Catalog.TryGetPart(PartId.Parse("acme/bat-1"), out var part));
+        Assert.Equal("company copy", part.Description);
+        Assert.Equal("acme.parts", service.SourceOf(part.Id));
+        Assert.Equal(["acme.parts", "user.me"], service.SourcesHaving(part.Id));
+        Assert.Contains(service.Problems, p => p.Code == "PART_SHADOWED" && p.SourceId == "user.me");
+    }
+
+    [Fact]
+    public void Add_Move_Remove_ChangeThePriority_AndNeverDeleteFiles()
+    {
+        var personal = NewLibrary("personal", "user.me");
+        var company = NewLibrary("company", "acme.parts");
+        WritePart(company, Battery("acme/bat-1", "company copy"));
+        WritePart(personal, Battery("acme/bat-1", "personal copy"));
+        var settings = Settings([new(personal)]);
+        var service = Service(settings);
+        var catalog = service.Catalog;
+        var changes = 0;
+        service.Changed += (_, _) => changes++;
+
+        Assert.True(service.AddSource(company).Succeeded);
+        Assert.Equal("acme.parts", service.Sources[0].Id); // added first
+        Assert.Equal("acme.parts", service.SourceOf(PartId.Parse("acme/bat-1")));
+
+        Assert.True(service.MoveSource("user.me", 0).Succeeded);
+        Assert.Equal("user.me", service.SourceOf(PartId.Parse("acme/bat-1")));
+
+        Assert.True(service.RemoveSource("acme.parts").Succeeded);
+        Assert.DoesNotContain(service.Sources, s => s.Id == "acme.parts");
+        Assert.True(File.Exists(Path.Combine(company, ProjectLayout.LibraryManifestFile)));
+        Assert.Same(catalog, service.Catalog);
+        Assert.Equal(3, changes);
+        Assert.Equal([personal], settings.Load().LibrarySources!.Select(s => s.Path));
+        Assert.False(service.AddSource(Path.Combine(_folder, "nothing-here")).Succeeded);
+        Assert.False(service.RemoveSource(service.Sources[^1].Id).Succeeded); // the bundled library stays
+    }
+
+    [Fact]
+    public void SavePart_BumpsTheRevision_OnlyWhenTheContentChanges()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        var catalog = service.Catalog;
+        var id = PartId.Parse("acme/bat-1");
+
+        Assert.True(service.SavePart("user.me", Battery(id.ToString(), "first") with { Revision = 7 }).Succeeded);
+        Assert.True(catalog.TryGetPart(id, out var first));
+        Assert.True(service.SavePart("user.me", Battery(id.ToString(), "first")).Succeeded);
+        Assert.True(catalog.TryGetPart(id, out var same));
+        Assert.True(service.SavePart("user.me", Battery(id.ToString(), "second")).Succeeded);
+        Assert.True(catalog.TryGetPart(id, out var second));
+
+        Assert.Equal(1, first.Revision);
+        Assert.Equal(1, same.Revision);
+        Assert.Equal((2, "second"), (second.Revision, second.Description));
+        Assert.Same(catalog, service.Catalog);
+        Assert.Equal("user.me", service.SourceOf(id));
+    }
+
+    [Fact]
+    public void AReadOnlySource_RefusesEveryWrite()
+    {
+        var root = NewLibrary("company", "acme.parts");
+        var service = Service(Settings([new(root, ReadOnly: true)]));
+
+        var result = service.SavePart("acme.parts", Battery("acme/bat-1", "x"));
+
+        Assert.True(service.Sources[0].ReadOnly);
+        Assert.Equal(LibraryResult.Fail(Strings.LibraryReadOnly), result);
+        Assert.False(service.SavePart(service.Sources[^1].Id, Battery("acme/bat-1", "x")).Succeeded); // bundled
+    }
+
+    [Fact]
+    public void AnInvalidPartOrAMissingSymbol_IsRefused()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        var part = Battery("acme/bat-1", "x");
+
+        Assert.False(service.SavePart("user.me", part with { Mpn = string.Empty }).Succeeded);
+        var unknown = part with { SymbolMaps = [part.SymbolMaps[0] with { Symbol = SymbolRef.Parse("user.me/nothing") }] };
+        Assert.Equal(LibraryResult.Fail(Strings.LibrarySymbolMissing.Replace("{0}", "user.me/nothing", StringComparison.Ordinal)), service.SavePart("user.me", unknown));
+    }
+
+    [Fact]
+    public void ASymbolMappedByAPartOfItsLibrary_CannotBeDeleted()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        Assert.True(service.Catalog.TryGetSymbol(SymbolRef.Parse("dcad.iec/battery"), out var bundled));
+        var symbol = bundled with { Id = SymbolRef.Parse("user.me/battery"), SourceLibrary = null };
+        Assert.True(service.SaveSymbol("user.me", symbol).Succeeded);
+        var part = Battery("acme/bat-1", "x");
+        part = part with { SymbolMaps = [part.SymbolMaps[0] with { Symbol = symbol.Id }] };
+        Assert.True(service.SavePart("user.me", part).Succeeded);
+
+        var refused = service.DeleteSymbol("user.me", symbol.Id);
+
+        Assert.False(refused.Succeeded);
+        Assert.Contains("acme/bat-1", refused.Error, StringComparison.Ordinal);
+        Assert.True(service.DeletePart("user.me", part.Id).Succeeded);
+        Assert.True(service.DeleteSymbol("user.me", symbol.Id).Succeeded);
+        Assert.False(service.Catalog.TryGetSymbol(symbol.Id, out _));
+    }
+
+    [Fact]
+    public void TwoSourcesWithOneId_LoadOnlyTheFirst()
+    {
+        var first = NewLibrary("first", "user.same");
+        var second = NewLibrary("second", "user.same");
+        WritePart(second, Battery("acme/bat-2", "only in the second"));
+
+        var service = Service(Settings([new(first), new(second)]));
+
+        Assert.Contains(service.Problems, p => p.Code == "LIB_DUPLICATE_ID");
+        Assert.False(service.Catalog.TryGetPart(PartId.Parse("acme/bat-2"), out _));
+        Assert.Equal("user.same", service.Sources[0].Id);
+        Assert.NotEqual("user.same", service.Sources[1].Id);
+        Assert.True(service.RemoveSource(service.Sources[1].Id).Succeeded);
+    }
+
+    [Fact]
+    public void AMissingFolder_StaysListed_AsMissing()
+    {
+        var gone = Path.Combine(_folder, "gone");
+
+        var service = Service(Settings([new(gone)]));
+
+        Assert.True(service.Sources[0].Missing);
+        Assert.Equal(Strings.LibraryFolderMissing, service.Sources[0].Name);
+        Assert.False(service.SavePart(service.Sources[0].Id, Battery("acme/bat-1", "x")).Succeeded);
+    }
+
+    [Fact]
+    public void CreateSource_ChecksTheIdAndTheFolder()
+    {
+        var service = Service(Settings([]));
+        var busy = Path.Combine(_folder, "busy");
+        Directory.CreateDirectory(busy);
+        File.WriteAllText(Path.Combine(busy, "note.txt"), "x");
+
+        Assert.False(service.CreateSource(Path.Combine(_folder, "a"), "Not Valid", "A").Succeeded);
+        Assert.False(service.CreateSource(busy, "user.busy", "Busy").Succeeded);
+        Assert.False(service.CreateSource(Path.Combine(_folder, "b"), "dcad.base", "B").Succeeded); // the bundled id
+        Assert.True(service.CreateSource(Path.Combine(_folder, "c"), "user.new", "New").Succeeded);
+        Assert.Equal(("user.new", "New", "0.1.0"), (service.Sources[0].Id, service.Sources[0].Name, service.Sources[0].Version));
+    }
+
+    [Fact]
+    public async Task AnOutsideWrite_IsSeen_AfterTheQuietTime()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        var id = PartId.Parse("acme/bat-9");
+
+        WritePart(root, Battery(id.ToString(), "dropped in"));
+
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!service.Catalog.TryGetPart(id, out _) && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(service.Catalog.TryGetPart(id, out _));
+    }
+
+    [Fact]
+    public async Task Reloads_AskedWhileOneRuns_AreMerged()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        var changes = 0;
+        service.Changed += (_, _) => Interlocked.Increment(ref changes);
+
+        var a = service.ReloadAsync();
+        var b = service.ReloadAsync();
+        var c = service.ReloadAsync();
+        await Task.WhenAll(a, b, c);
+
+        Assert.Same(a, b);
+        Assert.Same(b, c);
+        Assert.InRange(changes, 1, 2);
+    }
+}

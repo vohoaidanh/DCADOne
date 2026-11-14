@@ -22,15 +22,16 @@ public static class CrossReferenceCache
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
-        if (Cache.TryGetValue(document, out var entry) && ReferenceEquals(entry.Catalog, catalog))
+        if (Cache.TryGetValue(document, out var entry) && ReferenceEquals(entry.Catalog, catalog.Revision))
         {
             return entry.References;
         }
 
+        var revision = catalog.Revision;
         var references = CrossReferenceBuilder.Build(document, catalog);
-        Cache.AddOrUpdate(document, new Entry(catalog, references));
+        Cache.AddOrUpdate(document, new Entry(revision, references));
         return references;
     }
 
-    private sealed record Entry(IPartCatalog Catalog, CrossReferenceSet References);
+    private sealed record Entry(object Catalog, CrossReferenceSet References);
 }

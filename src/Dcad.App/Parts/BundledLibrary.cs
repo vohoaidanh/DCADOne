@@ -9,9 +9,9 @@ namespace Dcad.App.Parts;
 
 /// <summary>
 /// The library shipped with dcad (the repository's <c>library/</c> folder, copied next to the
-/// executable by Dcad.App.csproj). User/company library sources are M9-T5's Library Manager; until
-/// then this is the only library the app loads. Built-in parts (<see cref="BuiltInParts"/>) live in
-/// code and are always resolvable, so they are not part of this catalog.
+/// executable by Dcad.App.csproj). The app loads it as the last source of <see cref="LibraryService"/>
+/// (LB-01); <see cref="Load"/> reads it alone, for tests and tools. Built-in parts
+/// (<see cref="BuiltInParts"/>) live in code and are always resolvable, so they are not part of it.
 /// </summary>
 public static class BundledLibrary
 {

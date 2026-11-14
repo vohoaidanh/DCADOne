@@ -7,11 +7,13 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Text;
 using Dcad.App.Localization;
+using Dcad.App.Parts;
 using Dcad.App.Selection;
 using Dcad.App.ViewModels;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Plugins;
@@ -69,8 +71,10 @@ public sealed class UiHost : IUiHost, IUiSelection
         ProjectSessionViewModel session,
         SelectionModel selection,
         CommandLineViewModel commandLine,
-        IShellViews shell)
+        IShellViews shell,
+        ILibraryService? library = null)
     {
+        Library = library ?? new FixedLibraryService(session.Library);
         _session = session;
         _selection = selection;
         _commandLine = commandLine;
@@ -110,6 +114,8 @@ public sealed class UiHost : IUiHost, IUiSelection
     public DocumentStore? Store => _session.Store;
 
     public IUiSelection Selection => this;
+
+    public ILibraryService Library { get; }
 
     public IReadOnlySet<EntityRef> Entities => _selection.Current.Items;
 

@@ -309,4 +309,19 @@
   <data name="PropertiesDirectionUp" xml:space="preserve"><value>Lên</value></data>
   <data name="PropertiesDirectionDown" xml:space="preserve"><value>Xuống</value></data>
   <data name="PropertiesPage" xml:space="preserve"><value>trang</value></data>
+  <data name="LibraryReadOnly" xml:space="preserve"><value>Thư viện này chỉ đọc.</value></data>
+  <data name="LibraryFolderMissing" xml:space="preserve"><value>Không thấy thư mục</value></data>
+  <data name="LibraryNoManifest" xml:space="preserve"><value>Thư mục này không có library.json; đây không phải thư viện dcad.</value></data>
+  <data name="LibraryAlreadyListed" xml:space="preserve"><value>Thư mục này đã có trong danh sách.</value></data>
+  <data name="LibraryIdInvalid" xml:space="preserve"><value>'{0}' không phải id thư viện hợp lệ (chữ thường nối bằng dấu chấm, ví dụ user.parts).</value></data>
+  <data name="LibraryIdTaken" xml:space="preserve"><value>Đã có thư viện với id {0}.</value></data>
+  <data name="LibraryFolderNotEmpty" xml:space="preserve"><value>Thư mục phải trống hoặc chưa tồn tại.</value></data>
+  <data name="LibrarySourceUnknown" xml:space="preserve"><value>Không có nguồn thư viện {0}.</value></data>
+  <data name="LibraryBundledFixed" xml:space="preserve"><value>Không thể thay đổi thư viện đi kèm.</value></data>
+  <data name="LibrarySymbolMissing" xml:space="preserve"><value>Ký hiệu {0} không có trong thư viện nào.</value></data>
+  <data name="LibrarySymbolInUse" xml:space="preserve"><value>{0} đang được {1} linh kiện trong thư viện này dùng: {2}</value></data>
+  <data name="LibraryItemMissing" xml:space="preserve"><value>{0} không có trong thư viện này.</value></data>
+  <data name="LibraryWriteFailed" xml:space="preserve"><value>Không ghi được thư viện: {0}</value></data>
+  <data name="LibraryWatchFailed" xml:space="preserve"><value>Không còn theo dõi được thay đổi của thư mục này: {0}</value></data>
+  <data name="LibraryMyLibrary" xml:space="preserve"><value>Thư viện của tôi</value></data>
 </root>

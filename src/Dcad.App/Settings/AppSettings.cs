@@ -50,6 +50,12 @@ public sealed record AppSettings
     /// <summary>Opened project folders, most recent first, capped at <see cref="ProjectSessionViewModel.MaxRecentProjects"/>.</summary>
     public IReadOnlyList<string> RecentProjects { get; init; } = [];
 
+    /// <summary>
+    /// LB-01: the user's library sources, highest priority first (the bundled library is always last and not listed).
+    /// Null until the first start has made <i>My library</i>.
+    /// </summary>
+    public IReadOnlyList<LibrarySourceSetting>? LibrarySources { get; init; }
+
     /// <summary>Ribbon collapsed to its tab row (SH-05, Ctrl+F1), kept across restarts (SH-18).</summary>
     public bool RibbonCollapsed { get; init; }
 
@@ -98,3 +104,6 @@ public sealed record OpenDocument(string Kind, string? Key, string? View = null)
 
 /// <summary>A dialog's last position (screen pixels) and client size (logical pixels).</summary>
 public sealed record DialogBounds(int X, int Y, double Width, double Height);
+
+/// <summary>LB-01: one user library source - its folder and the user's switches.</summary>
+public sealed record LibrarySourceSetting(string Path, bool Enabled = true, bool ReadOnly = false);

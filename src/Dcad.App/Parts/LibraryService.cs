@@ -1,0 +1,628 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Collections.Concurrent;
+using System.Globalization;
+using Dcad.App.Localization;
+using Dcad.App.Settings;
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.IO.Project;
+using Dcad.IO.Project.Library;
+using Dcad.Sdk.Library;
+
+namespace Dcad.App.Parts;
+
+/// <summary>
+/// The app's libraries (LB-01, LB-02, CORE-F5): the user sources of <see cref="AppSettings.LibrarySources"/> in priority
+/// order, then the bundled library, loaded into one <see cref="LivePartCatalog"/> that every project's commands read.
+/// <see cref="ReloadAsync"/> reads the files on a background thread and swaps the catalog's content on the UI thread
+/// (the thread the service was made on); a change to a source (add, save, delete...) loads at once on the calling
+/// thread. Every enabled source folder is watched; an outside change reloads after <see cref="QuietTime"/> of quiet.
+/// </summary>
+public sealed class LibraryService : ILibraryService, IDisposable
+{
+    public const string DefaultUserId = "user.local";
+
+    public static readonly TimeSpan QuietTime = TimeSpan.FromMilliseconds(500);
+
+    private static readonly StringComparer PathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+    private readonly AppSettingsStore _settings;
+    private readonly string _bundledRoot;
+    private readonly TimeProvider _time;
+    private readonly Action<string> _deleteFile;
+    private readonly SynchronizationContext? _ui;
+    private readonly LivePartCatalog _catalog = new(InMemoryPartCatalog.Empty);
+    private readonly Lock _gate = new();
+    private readonly ConcurrentDictionary<string, LibraryProblem> _watchProblems = new(StringComparer.Ordinal);
+    private readonly List<FileSystemWatcher> _watchers = [];
+    private readonly List<LibrarySourceSetting> _entries;
+    private Loaded _loaded = Loaded.Nothing;
+    private Task? _running;
+    private bool _pending;
+    private ITimer? _quiet;
+    private bool _disposed;
+
+    /// <param name="settings">Where the source list is read and kept.</param>
+    /// <param name="bundledRoot">The shipped library; <see cref="BundledLibrary.DefaultRoot"/> by default.</param>
+    /// <param name="defaultUserRoot">Where <i>My library</i> is made at the first start; <see cref="DefaultUserRoot"/> by default.</param>
+    /// <param name="time">The clock of the quiet-time timer.</param>
+    /// <param name="deleteFile">How a part or symbol file is deleted; to the OS recycle bin where there is one, by default.</param>
+    public LibraryService(
+        AppSettingsStore settings,
+        string? bundledRoot = null,
+        string? defaultUserRoot = null,
+        TimeProvider? time = null,
+        Action<string>? deleteFile = null)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        _settings = settings;
+        _bundledRoot = Path.GetFullPath(bundledRoot ?? BundledLibrary.DefaultRoot);
+        _time = time ?? TimeProvider.System;
+        _deleteFile = deleteFile ?? DeleteToRecycleBin;
+        _ui = SynchronizationContext.Current;
+        _entries = [.. settings.Load().LibrarySources ?? FirstStart(defaultUserRoot ?? DefaultUserRoot)];
+        Apply(Build([.. _entries]), raise: false);
+    }
+
+    public event EventHandler? Changed;
+
+    /// <summary>The default personal library (LB-01): <c>Documents/dcad/Library</c>, id <see cref="DefaultUserId"/>.</summary>
+    public static string DefaultUserRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "dcad", "Library");
+
+    public IPartCatalog Catalog => _catalog;
+
+    public IReadOnlyList<LibrarySource> Sources => _loaded.Sources;
+
+    public IReadOnlyList<LibraryProblem> Problems => _loaded.Problems;
+
+    public string? SourceOf(PartId id) => _catalog.TryGetPart(id, out var part) ? part.SourceLibrary : null;
+
+    public string? SourceOf(SymbolRef id) => _catalog.TryGetSymbol(id, out var symbol) ? symbol.SourceLibrary : null;
+
+    public IReadOnlyList<string> SourcesHaving(PartId id) => _loaded.Store?.PartHolders.GetValueOrDefault(id) ?? [];
+
+    /// <summary>Calls made while a reload runs are merged into one more run; the task ends when that one is applied.</summary>
+    public Task ReloadAsync()
+    {
+        lock (_gate)
+        {
+            if (_running is not null)
+            {
+                _pending = true;
+                return _running;
+            }
+
+            _running = RunReloads();
+            return _running;
+        }
+    }
+
+    public LibraryResult AddSource(string folder)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(folder);
+        var root = Path.GetFullPath(folder);
+        if (SnapshotEntries().Exists(e => PathComparer.Equals(Path.GetFullPath(e.Path), root)) || PathComparer.Equals(root, _bundledRoot))
+        {
+            return LibraryResult.Fail(Strings.LibraryAlreadyListed);
+        }
+
+        if (!LibraryFolder.IsLibrary(root))
+        {
+            return LibraryResult.Fail(Strings.LibraryNoManifest);
+        }
+
+        // A source added later outranks the ones already there (a company library over the personal one, 14 §3).
+        return ChangeEntries(entries => entries.Insert(0, new LibrarySourceSetting(root)));
+    }
+
+    public LibraryResult CreateSource(string folder, string id, string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(folder);
+        ArgumentNullException.ThrowIfNull(name);
+        var root = Path.GetFullPath(folder);
+        if (!LibraryFolder.IsValidId(id))
+        {
+            return LibraryResult.Fail(Fill(Strings.LibraryIdInvalid, id));
+        }
+
+        if (Sources.Any(s => s.Id == id))
+        {
+            return LibraryResult.Fail(Fill(Strings.LibraryIdTaken, id));
+        }
+
+        if (Directory.Exists(root) && Directory.EnumerateFileSystemEntries(root).Any())
+        {
+            return LibraryResult.Fail(Strings.LibraryFolderNotEmpty);
+        }
+
+        try
+        {
+            LibraryFolder.Create(root, id, name, Environment.UserName);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return LibraryResult.Fail(Fill(Strings.LibraryWriteFailed, ex.Message));
+        }
+
+        return ChangeEntries(entries => entries.Insert(0, new LibrarySourceSetting(root)));
+    }
+
+    public LibraryResult RemoveSource(string sourceId) =>
+        WithUserSource(sourceId, index => ChangeEntries(entries => entries.RemoveAt(index)));
+
+    public LibraryResult MoveSource(string sourceId, int newIndex) =>
+        WithUserSource(sourceId, index => ChangeEntries(entries =>
+        {
+            var entry = entries[index];
+            entries.RemoveAt(index);
+            entries.Insert(Math.Clamp(newIndex, 0, entries.Count), entry);
+        }));
+
+    public LibraryResult SetEnabled(string sourceId, bool enabled) =>
+        WithUserSource(sourceId, index => ChangeEntries(entries => entries[index] = entries[index] with { Enabled = enabled }));
+
+    public LibraryResult SetReadOnly(string sourceId, bool isReadOnly) =>
+        WithUserSource(sourceId, index => ChangeEntries(entries => entries[index] = entries[index] with { ReadOnly = isReadOnly }));
+
+    public LibraryResult SavePart(string sourceId, Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return WithWritableSource(sourceId, source =>
+        {
+            if (PartValidator.Validate(part).Errors is [var error, ..])
+            {
+                return LibraryResult.Fail(error.Message);
+            }
+
+            var holders = _loaded.Store?.SymbolHolders;
+            if (part.SymbolMaps.FirstOrDefault(m => !_catalog.TryGetSymbol(m.Symbol, out _) && holders?.GetValueOrDefault(m.Symbol)?.Contains(source.Id) != true) is { } unknown)
+            {
+                return LibraryResult.Fail(Fill(Strings.LibrarySymbolMissing, unknown.Symbol.ToString()));
+            }
+
+            var relative = ProjectLayout.PartPath(part.Id);
+            var path = FileOf(source, relative);
+            var content = part with { SourceLibrary = null };
+            if (File.Exists(path))
+            {
+                var stored = TryRead(() => PartFile.Read(File.ReadAllBytes(path), relative));
+                if (stored is not null && stored with { Revision = 0 } == content with { Revision = 0 })
+                {
+                    return LibraryResult.Ok;
+                }
+
+                content = content with { Revision = stored is null ? 1 : stored.Revision + 1 };
+            }
+            else
+            {
+                content = content with { Revision = 1 };
+            }
+
+            return Write(path, PartFile.Write(content));
+        });
+    }
+
+    public LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return WithWritableSource(sourceId, source =>
+        {
+            if (SymbolValidator.Validate(symbol) is [var error, ..])
+            {
+                return LibraryResult.Fail(error.Message);
+            }
+
+            var relative = ProjectLayout.SymbolPath(symbol.Id);
+            var path = FileOf(source, relative);
+            var content = symbol with { SourceLibrary = null };
+            if (File.Exists(path))
+            {
+                var stored = TryRead(() => SymbolFile.Read(File.ReadAllBytes(path), relative));
+                if (stored is not null && stored with { Revision = 0 } == content with { Revision = 0 })
+                {
+                    return LibraryResult.Ok;
+                }
+
+                content = content with { Revision = stored is null ? 1 : stored.Revision + 1 };
+            }
+            else
+            {
+                content = content with { Revision = 1 };
+            }
+
+            return Write(path, SymbolFile.Write(content));
+        });
+    }
+
+    public LibraryResult DeletePart(string sourceId, PartId id) =>
+        WithWritableSource(sourceId, source => Delete(FileOf(source, ProjectLayout.PartPath(id)), id.ToString()));
+
+    public LibraryResult DeleteSymbol(string sourceId, SymbolRef id) =>
+        WithWritableSource(sourceId, source =>
+        {
+            var users = PartsOfSourceMapping(source, id);
+            if (users.Count > 0)
+            {
+                var list = string.Join(", ", users.Take(5)) + (users.Count > 5 ? ", …" : string.Empty);
+                return LibraryResult.Fail(Fill(Strings.LibrarySymbolInUse, id.ToString(), users.Count.ToString(CultureInfo.CurrentCulture), list));
+            }
+
+            return Delete(FileOf(source, ProjectLayout.SymbolPath(id)), id.ToString());
+        });
+
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _disposed = true;
+            _quiet?.Dispose();
+            _quiet = null;
+        }
+
+        StopWatching();
+    }
+
+    private static bool IsUnder(string path, string root) =>
+        PathComparer.Equals(path, root)
+        || path.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    private static string FileOf(LibrarySource source, string relative) =>
+        Path.Combine(source.Path, relative.Replace('/', Path.DirectorySeparatorChar));
+
+    private static T? TryRead<T>(Func<T> read)
+        where T : class
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception ex) when (ex is ProjectFormatException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private static void DeleteToRecycleBin(string path)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+        }
+        else
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static string Fill(string template, params string[] values)
+    {
+        for (var i = 0; i < values.Length; i++)
+        {
+            template = template.Replace("{" + i.ToString(CultureInfo.InvariantCulture) + "}", values[i], StringComparison.Ordinal);
+        }
+
+        return template;
+    }
+
+    /// <summary>The first start (LB-01): <i>My library</i> at <paramref name="root"/>, made empty when the folder has nothing yet.</summary>
+    private List<LibrarySourceSetting> FirstStart(string root)
+    {
+        var full = Path.GetFullPath(root);
+        try
+        {
+            if (!LibraryFolder.IsLibrary(full) && (!Directory.Exists(full) || !Directory.EnumerateFileSystemEntries(full).Any()))
+            {
+                LibraryFolder.Create(full, DefaultUserId, Strings.LibraryMyLibrary, Environment.UserName);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The source stays listed and shows as missing or broken; the user can point it elsewhere.
+        }
+
+        List<LibrarySourceSetting> entries = [new(full)];
+        _settings.TryUpdate(s => s with { LibrarySources = entries });
+        return entries;
+    }
+
+    private async Task RunReloads()
+    {
+        while (true)
+        {
+            var entries = SnapshotEntries();
+            var loaded = await Task.Run(() => Build(entries)).ConfigureAwait(false);
+            await OnUi(() => Apply(loaded, raise: true)).ConfigureAwait(false);
+            lock (_gate)
+            {
+                if (!_pending || _disposed)
+                {
+                    _running = null;
+                    return;
+                }
+
+                _pending = false;
+            }
+        }
+    }
+
+    private List<LibrarySourceSetting> SnapshotEntries()
+    {
+        lock (_gate)
+        {
+            return [.. _entries];
+        }
+    }
+
+    private Task OnUi(Action action)
+    {
+        if (_ui is null || SynchronizationContext.Current == _ui)
+        {
+            action();
+            return Task.CompletedTask;
+        }
+
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ui.Post(
+            _ =>
+            {
+                try
+                {
+                    action();
+                    done.SetResult();
+                }
+                catch (Exception ex)
+                {
+                    done.SetException(ex);
+                }
+            },
+            null);
+        return done.Task;
+    }
+
+    /// <summary>Reads every source; changes no state of the service (it runs on a background thread).</summary>
+    private Loaded Build(List<LibrarySourceSetting> entries)
+    {
+        var sources = new List<Found>();
+        foreach (var entry in entries)
+        {
+            var root = Path.GetFullPath(entry.Path);
+            var missing = !Directory.Exists(root);
+            sources.Add(new Found(entry, root, missing ? null : LibraryStore.ReadInfo(root), missing));
+        }
+
+        var bundledMissing = !Directory.Exists(_bundledRoot);
+        sources.Add(new Found(null, _bundledRoot, bundledMissing ? null : LibraryStore.ReadInfo(_bundledRoot), bundledMissing));
+        var roots = sources.Where(s => !s.Missing && (s.Entry?.Enabled ?? true)).Select(s => s.Root).ToList();
+        var store = LibraryStore.Load(roots);
+        var loadedIds = store.Libraries.ToDictionary(l => Path.GetFullPath(l.Root), l => l.Id, PathComparer);
+
+        // A source's id is its library id. One whose id another loaded source holds is not loaded (LIB_DUPLICATE_ID) and
+        // gets an id of its own, so it can still be removed, moved or switched off.
+        string IdOf(Found s) =>
+            loadedIds.TryGetValue(s.Root, out var id) ? id
+            : s.Info is { } info && !loadedIds.ContainsValue(info.Id) ? info.Id
+            : $"{s.Info?.Id ?? "folder"}@{s.Root}";
+        var ids = sources.Select(IdOf).ToList();
+
+        var problems = new List<LibraryProblem>();
+        foreach (var issue in store.Issues)
+        {
+            var at = issue.File is { } file ? sources.FindIndex(s => IsUnder(Path.GetFullPath(file), s.Root)) : -1;
+            problems.Add(new LibraryProblem(at >= 0 ? ids[at] : string.Empty, issue.Code == "LIBRARY_DUPLICATE" ? "LIB_DUPLICATE_ID" : issue.Code, issue.Message, issue.File));
+        }
+
+        problems.AddRange(_watchProblems.Values);
+        var list = new List<LibrarySource>();
+        for (var i = 0; i < sources.Count; i++)
+        {
+            var (entry, root, info, missing) = sources[i];
+            var id = ids[i];
+            var bundled = entry is null;
+            var readOnly = bundled || entry!.ReadOnly || (!missing && !LibraryFolder.CanWrite(root));
+            list.Add(new LibrarySource(
+                id,
+                missing ? Strings.LibraryFolderMissing : info?.Name ?? Path.GetFileName(root),
+                root,
+                info?.Version,
+                bundled ? LibrarySourceKind.Bundled : LibrarySourceKind.User,
+                entry?.Enabled ?? true,
+                readOnly,
+                missing,
+                store.PartHolders.Count(h => h.Value.Contains(id)),
+                store.SymbolHolders.Count(h => h.Value.Contains(id)),
+                problems.Count(p => p.SourceId == id)));
+        }
+
+        return new Loaded(store, list, problems, roots);
+    }
+
+    private void Apply(Loaded loaded, bool raise)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var watched = _loaded.Roots;
+        _loaded = loaded;
+        _catalog.Swap(loaded.Store ?? (IPartCatalog)InMemoryPartCatalog.Empty);
+        if (!watched.SequenceEqual(loaded.Roots, PathComparer))
+        {
+            Watch(loaded.Roots);
+        }
+
+        if (raise)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>A change of the source list: kept in the settings, then loaded at once.</summary>
+    private LibraryResult ChangeEntries(Action<List<LibrarySourceSetting>> change)
+    {
+        List<LibrarySourceSetting> entries;
+        lock (_gate)
+        {
+            change(_entries);
+            entries = [.. _entries];
+        }
+
+        _settings.TryUpdate(s => s with { LibrarySources = entries });
+        Apply(Build(entries), raise: true);
+        return LibraryResult.Ok;
+    }
+
+    /// <summary>Runs <paramref name="action"/> with the entry index of a user source (user sources come first in <see cref="Sources"/>, in entry order).</summary>
+    private LibraryResult WithUserSource(string sourceId, Func<int, LibraryResult> action)
+    {
+        var at = Sources.ToList().FindIndex(s => s.Id == sourceId);
+        if (at < 0)
+        {
+            return LibraryResult.Fail(Fill(Strings.LibrarySourceUnknown, sourceId));
+        }
+
+        return Sources[at].Kind == LibrarySourceKind.Bundled ? LibraryResult.Fail(Strings.LibraryBundledFixed) : action(at);
+    }
+
+    private LibraryResult WithWritableSource(string sourceId, Func<LibrarySource, LibraryResult> action)
+    {
+        if (Sources.FirstOrDefault(s => s.Id == sourceId) is not { } source)
+        {
+            return LibraryResult.Fail(Fill(Strings.LibrarySourceUnknown, sourceId));
+        }
+
+        if (source.Missing)
+        {
+            return LibraryResult.Fail(Strings.LibraryFolderMissing);
+        }
+
+        return source.ReadOnly ? LibraryResult.Fail(Strings.LibraryReadOnly) : action(source);
+    }
+
+    private LibraryResult Write(string path, byte[] bytes)
+    {
+        try
+        {
+            LibraryFolder.WriteAtomically(path, bytes);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return LibraryResult.Fail(Fill(Strings.LibraryWriteFailed, ex.Message));
+        }
+
+        Apply(Build(SnapshotEntries()), raise: true);
+        return LibraryResult.Ok;
+    }
+
+    private LibraryResult Delete(string path, string what)
+    {
+        if (!File.Exists(path))
+        {
+            return LibraryResult.Fail(Fill(Strings.LibraryItemMissing, what));
+        }
+
+        try
+        {
+            _deleteFile(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            return LibraryResult.Fail(Fill(Strings.LibraryWriteFailed, ex.Message));
+        }
+
+        Apply(Build(SnapshotEntries()), raise: true);
+        return LibraryResult.Ok;
+    }
+
+    /// <summary>The parts of this source's own files (not the copies another source wins with) that map <paramref name="symbol"/>.</summary>
+    private List<string> PartsOfSourceMapping(LibrarySource source, SymbolRef symbol)
+    {
+        var users = new List<string>();
+        foreach (var (id, holders) in _loaded.Store?.PartHolders ?? new Dictionary<PartId, IReadOnlyList<string>>())
+        {
+            var relative = ProjectLayout.PartPath(id);
+            var path = FileOf(source, relative);
+            if (holders.Contains(source.Id) && File.Exists(path)
+                && TryRead(() => PartFile.Read(File.ReadAllBytes(path), relative)) is { } part && part.SymbolMaps.Any(m => m.Symbol == symbol))
+            {
+                users.Add(id.ToString());
+            }
+        }
+
+        users.Sort(StringComparer.Ordinal);
+        return users;
+    }
+
+    private void Watch(IReadOnlyList<string> roots)
+    {
+        StopWatching();
+        foreach (var root in roots)
+        {
+            try
+            {
+                var watcher = new FileSystemWatcher(root, "*.json")
+                {
+                    IncludeSubdirectories = true,
+                    NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
+                };
+                watcher.Changed += (_, _) => Poke();
+                watcher.Created += (_, _) => Poke();
+                watcher.Deleted += (_, _) => Poke();
+                watcher.Renamed += (_, _) => Poke();
+                watcher.Error += (_, e) => WatchFailed(root, e.GetException().Message);
+                watcher.EnableRaisingEvents = true;
+                _watchers.Add(watcher);
+            }
+            catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException or PlatformNotSupportedException)
+            {
+                WatchFailed(root, ex.Message);
+            }
+        }
+    }
+
+    private void StopWatching()
+    {
+        foreach (var watcher in _watchers)
+        {
+            watcher.EnableRaisingEvents = false;
+            watcher.Dispose();
+        }
+
+        _watchers.Clear();
+    }
+
+    /// <summary>A watcher error is reported once per source; the source still loads (LB-02).</summary>
+    private void WatchFailed(string root, string message)
+    {
+        var id = _loaded.Sources.FirstOrDefault(s => PathComparer.Equals(s.Path, root))?.Id ?? root;
+        if (_watchProblems.TryAdd(id, new LibraryProblem(id, "LIB_WATCH_FAILED", Fill(Strings.LibraryWatchFailed, message), root)))
+        {
+            Poke();
+        }
+    }
+
+    /// <summary>An outside change: reload after <see cref="QuietTime"/> without another one.</summary>
+    private void Poke()
+    {
+        lock (_gate)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _quiet ??= _time.CreateTimer(_ => _ = ReloadAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            _quiet.Change(QuietTime, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    private sealed record Found(LibrarySourceSetting? Entry, string Root, LibraryInfo? Info, bool Missing);
+
+    private sealed record Loaded(LibraryStore? Store, IReadOnlyList<LibrarySource> Sources, IReadOnlyList<LibraryProblem> Problems, IReadOnlyList<string> Roots)
+    {
+        public static Loaded Nothing { get; } = new(null, [], [], []);
+    }
+}

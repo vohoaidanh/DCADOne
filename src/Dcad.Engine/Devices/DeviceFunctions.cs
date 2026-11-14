@@ -74,13 +74,14 @@ public static class DeviceFunctions
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         var entry = Cache.GetValue(document, _ => new Entry());
-        if (Volatile.Read(ref entry.Result) is { } hit && ReferenceEquals(hit.Catalog, catalog))
+        if (Volatile.Read(ref entry.Result) is { } hit && ReferenceEquals(hit.Catalog, catalog.Revision))
         {
             return hit.Pieces;
         }
 
+        var revision = catalog.Revision;
         var built = Build(document, catalog);
-        Volatile.Write(ref entry.Result, new Built(catalog, built));
+        Volatile.Write(ref entry.Result, new Built(revision, built));
         return built;
     }
 
@@ -208,5 +209,5 @@ public static class DeviceFunctions
         public Built? Result;
     }
 
-    private sealed record Built(IPartCatalog Catalog, IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> Pieces);
+    private sealed record Built(object Catalog, IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> Pieces);
 }

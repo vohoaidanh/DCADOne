@@ -104,6 +104,7 @@ public sealed class AppSettingsStore
             AutosaveMinutes = settings.AutosaveMinutes is >= 0 and <= GeneralSettingsViewModel.MaxAutosaveMinutes ? settings.AutosaveMinutes : defaults.AutosaveMinutes,
             UndoLimit = settings.UndoLimit is >= 1 and <= GeneralSettingsViewModel.MaxUndoLimit ? settings.UndoLimit : defaults.UndoLimit,
             RecentProjects = settings.RecentProjects is null ? defaults.RecentProjects : [.. settings.RecentProjects.Where(p => !string.IsNullOrWhiteSpace(p))],
+            LibrarySources = settings.LibrarySources is null ? null : [.. settings.LibrarySources.Where(l => l is { Path.Length: > 0 }).DistinctBy(l => l.Path, StringComparer.OrdinalIgnoreCase)],
             LeftColumnWidth = settings.LeftColumnWidth is >= AppSettings.MinLeftColumnWidth and <= AppSettings.MaxLeftColumnWidth ? settings.LeftColumnWidth : defaults.LeftColumnWidth,
             NavigationShare = settings.NavigationShare is >= 0.1 and <= 0.9 ? settings.NavigationShare : null,
             MainWindow = settings.MainWindow is { Width: > 0 and < 100_000, Height: > 0 and < 100_000 } bounds ? bounds : null,

@@ -25,6 +25,7 @@ using Dcad.Core.Model;
 using Dcad.Modules.Schematic;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Plugins.DrcBasic;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Plugins;
 using Dcad.Sdk.Ui;
 using Dock.Model.Controls;
@@ -174,8 +175,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     private readonly IReadOnlyList<DocumentType> _documentTypes;
 
+    /// <summary>The app's libraries (LB-02): sources, the live catalog every project reads, their changes.</summary>
+    public ILibraryService Library { get; }
+
     public MainWindowViewModel()
-        : this(new AppSettingsStore(), library: BundledLibrary.Load())
+        : this(new AppSettingsStore())
+    {
+    }
+
+    private MainWindowViewModel(AppSettingsStore settingsStore)
+        : this(settingsStore, libraryService: new LibraryService(settingsStore))
     {
     }
 
@@ -183,14 +192,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         AppSettingsStore settingsStore,
         IProjectDialogService? projectDialogs = null,
         INewDeviceDialogService? newDeviceDialogs = null,
-        InMemoryPartCatalog? library = null,
+        IPartCatalog? library = null,
         IEnumerable<IDcadPlugin>? plugins = null,
-        IDialogService? dialogs = null)
+        IDialogService? dialogs = null,
+        ILibraryService? libraryService = null)
     {
+        // The app's libraries (LB-02); a shell made with one catalog (tests) gets a fixed, read-only service over it.
+        Library = libraryService ?? new FixedLibraryService(library ?? InMemoryPartCatalog.Empty);
         _settingsStore = settingsStore;
         _dialogs = dialogs ?? new AvaloniaDialogService(settingsStore);
         _newDeviceDialogs = newDeviceDialogs ?? new AvaloniaNewDeviceDialogService(settingsStore);
-        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(settingsStore), settingsStore, library: library);
+        Session = new ProjectSessionViewModel(projectDialogs ?? new AvaloniaProjectDialogService(settingsStore), settingsStore, library: Library.Catalog);
         Session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ProjectSessionViewModel.Store))
@@ -249,7 +261,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         History = new HistoryViewModel(Session, CommandLine.Invoke);
 
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
-        _host = new UiHost(Session, Selection, CommandLine, this);
+        _host = new UiHost(Session, Selection, CommandLine, this, Library);
         CommandLine.Log.EntityClicked += (_, entity) => ShowEntity(entity);
         Plugins = PluginRegistry.Build(
         [

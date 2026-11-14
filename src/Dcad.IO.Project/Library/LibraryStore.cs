@@ -25,13 +25,21 @@ public sealed class LibraryStore : IPartCatalog
     private readonly Dictionary<PartId, Part> _parts;
     private readonly Dictionary<SymbolRef, LibrarySymbol> _symbols;
 
-    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryInfo> libraries, List<LibraryIssue> issues)
+    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders)
     {
         _parts = parts;
         _symbols = symbols;
         Libraries = libraries;
         Issues = issues;
+        PartHolders = holders.Parts.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
+        SymbolHolders = holders.Symbols.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
     }
+
+    /// <summary>Every library (by id, in priority order) that holds a valid copy of a part - the used one and the shadowed ones.</summary>
+    public IReadOnlyDictionary<PartId, IReadOnlyList<string>> PartHolders { get; }
+
+    /// <summary>Every library (by id, in priority order) that holds a valid copy of a symbol.</summary>
+    public IReadOnlyDictionary<SymbolRef, IReadOnlyList<string>> SymbolHolders { get; }
 
     public IReadOnlyList<LibraryInfo> Libraries { get; }
 
@@ -72,17 +80,25 @@ public sealed class LibraryStore : IPartCatalog
 
         // Symbols first: a part may use a symbol of any library, and a part whose map cannot be applied is skipped
         // like any invalid part, so a lower library's copy can take its place.
+        var holders = new Holders();
         foreach (var library in libraries)
         {
-            LoadSymbols(library, symbols, issues, migrations);
+            LoadSymbols(library, symbols, issues, migrations, holders);
         }
 
         foreach (var library in libraries)
         {
-            LoadParts(library, parts, symbols, issues, migrations);
+            LoadParts(library, parts, symbols, issues, migrations, holders);
         }
 
-        return new LibraryStore(parts, symbols, libraries, issues);
+        return new LibraryStore(parts, symbols, libraries, issues, holders);
+    }
+
+    /// <summary>The <c>library.json</c> of one folder without loading its parts; null when it is missing or invalid.</summary>
+    public static LibraryInfo? ReadInfo(string root, MigrationRunner? migrations = null)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        return ReadManifest(root, [], migrations ?? MigrationRunner.Default);
     }
 
     public bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part) => _parts.TryGetValue(id, out part);
@@ -118,7 +134,7 @@ public sealed class LibraryStore : IPartCatalog
         return null;
     }
 
-    private static void LoadParts(LibraryInfo library, Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryIssue> issues, MigrationRunner migrations)
+    private static void LoadParts(LibraryInfo library, Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryIssue> issues, MigrationRunner migrations, Holders holders)
     {
         var partsRoot = Path.Combine(library.Root, ProjectLayout.PartsFolder);
         if (!Directory.Exists(partsRoot))
@@ -143,6 +159,8 @@ public sealed class LibraryStore : IPartCatalog
                 continue;
             }
 
+            Holders.Add(holders.Parts, part.Id, library.Id);
+
             if (!parts.TryAdd(part.Id, part) && parts[part.Id] with { SourceLibrary = null } != part with { SourceLibrary = null })
             {
                 issues.Add(new(
@@ -153,7 +171,7 @@ public sealed class LibraryStore : IPartCatalog
         }
     }
 
-    private static void LoadSymbols(LibraryInfo library, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryIssue> issues, MigrationRunner migrations)
+    private static void LoadSymbols(LibraryInfo library, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryIssue> issues, MigrationRunner migrations, Holders holders)
     {
         var symbolsRoot = Path.Combine(library.Root, ProjectLayout.SymbolsFolder);
         if (!Directory.Exists(symbolsRoot))
@@ -177,6 +195,8 @@ public sealed class LibraryStore : IPartCatalog
                 issues.Add(new("SYMBOL_DUPLICATE", $"Symbol '{symbol.Id}' is defined twice in library '{library.Id}'; the first file wins.", file));
                 continue;
             }
+
+            Holders.Add(holders.Symbols, symbol.Id, library.Id);
 
             if (!symbols.TryAdd(symbol.Id, symbol) && symbols[symbol.Id] with { SourceLibrary = null } != symbol with { SourceLibrary = null })
             {
@@ -266,5 +286,23 @@ public sealed class LibraryStore : IPartCatalog
         }
 
         return part;
+    }
+
+    private sealed class Holders
+    {
+        public Dictionary<PartId, List<string>> Parts { get; } = [];
+
+        public Dictionary<SymbolRef, List<string>> Symbols { get; } = [];
+
+        public static void Add<TKey>(Dictionary<TKey, List<string>> map, TKey id, string library)
+            where TKey : notnull
+        {
+            if (!map.TryGetValue(id, out var list))
+            {
+                map[id] = list = [];
+            }
+
+            list.Add(library);
+        }
     }
 }

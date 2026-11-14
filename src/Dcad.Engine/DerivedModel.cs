@@ -53,13 +53,15 @@ public sealed class DerivedModel
     {
         private readonly Lock _lock = new();
         private readonly List<Entry> _entries = [];
-        private (IPartCatalog Catalog, CrossReferenceSet CrossReferences)? _crossReferences;
+        private (object Catalog, CrossReferenceSet CrossReferences)? _crossReferences;
 
         public DerivedModel Get(ProjectDocument document, IPartCatalog catalog, IReadOnlySet<string>? enabledOptions)
         {
             lock (_lock)
             {
-                var index = _entries.FindIndex(e => ReferenceEquals(e.Catalog, catalog) && SetsEqual(e.EnabledOptions, enabledOptions));
+                // The revision is read once, before building: a content swap meanwhile leaves this entry stale, not wrong.
+                var revision = catalog.Revision;
+                var index = _entries.FindIndex(e => ReferenceEquals(e.Catalog, revision) && SetsEqual(e.EnabledOptions, enabledOptions));
                 if (index >= 0)
                 {
                     var hit = _entries[index];
@@ -68,16 +70,16 @@ public sealed class DerivedModel
                     return hit.Model;
                 }
 
-                if (_crossReferences is not { } shared || !ReferenceEquals(shared.Catalog, catalog))
+                if (_crossReferences is not { } shared || !ReferenceEquals(shared.Catalog, revision))
                 {
-                    shared = (catalog, CrossReferenceBuilder.Build(document, catalog));
+                    shared = (revision, CrossReferenceBuilder.Build(document, catalog));
                     _crossReferences = shared;
                 }
 
                 // Option codes are ordinal keys (ProjectDocument.Options), so the copy compares them ordinally too.
                 var options = enabledOptions?.ToFrozenSet(StringComparer.Ordinal);
                 var model = new DerivedModel(NetBuilder.Build(document, catalog, options), shared.CrossReferences);
-                _entries.Insert(0, new Entry(catalog, options, model));
+                _entries.Insert(0, new Entry(revision, options, model));
                 if (_entries.Count > ConfigurationsPerDocument)
                 {
                     _entries.RemoveAt(_entries.Count - 1);
@@ -90,6 +92,6 @@ public sealed class DerivedModel
         private static bool SetsEqual(IReadOnlySet<string>? cached, IReadOnlySet<string>? requested) =>
             cached is null ? requested is null : requested is not null && cached.SetEquals(requested);
 
-        private sealed record Entry(IPartCatalog Catalog, IReadOnlySet<string>? EnabledOptions, DerivedModel Model);
+        private sealed record Entry(object Catalog, IReadOnlySet<string>? EnabledOptions, DerivedModel Model);
     }
 }

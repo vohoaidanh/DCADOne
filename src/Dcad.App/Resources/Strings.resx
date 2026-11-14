@@ -309,4 +309,19 @@
   <data name="PropertiesDirectionUp" xml:space="preserve"><value>Up</value></data>
   <data name="PropertiesDirectionDown" xml:space="preserve"><value>Down</value></data>
   <data name="PropertiesPage" xml:space="preserve"><value>page</value></data>
+  <data name="LibraryReadOnly" xml:space="preserve"><value>This library is read-only.</value></data>
+  <data name="LibraryFolderMissing" xml:space="preserve"><value>Folder not found</value></data>
+  <data name="LibraryNoManifest" xml:space="preserve"><value>This folder has no library.json; it is not a dcad library.</value></data>
+  <data name="LibraryAlreadyListed" xml:space="preserve"><value>This folder is already in the list.</value></data>
+  <data name="LibraryIdInvalid" xml:space="preserve"><value>'{0}' is not a valid library id (lower-case words joined by dots, e.g. user.parts).</value></data>
+  <data name="LibraryIdTaken" xml:space="preserve"><value>A library with the id {0} is already loaded.</value></data>
+  <data name="LibraryFolderNotEmpty" xml:space="preserve"><value>The folder must be empty or not exist yet.</value></data>
+  <data name="LibrarySourceUnknown" xml:space="preserve"><value>No library source {0}.</value></data>
+  <data name="LibraryBundledFixed" xml:space="preserve"><value>The bundled library cannot be changed.</value></data>
+  <data name="LibrarySymbolMissing" xml:space="preserve"><value>The symbol {0} is in no library.</value></data>
+  <data name="LibrarySymbolInUse" xml:space="preserve"><value>{0} is used by {1} part(s) of this library: {2}</value></data>
+  <data name="LibraryItemMissing" xml:space="preserve"><value>{0} is not in this library.</value></data>
+  <data name="LibraryWriteFailed" xml:space="preserve"><value>The library could not be written: {0}</value></data>
+  <data name="LibraryWatchFailed" xml:space="preserve"><value>Changes to this folder are no longer seen: {0}</value></data>
+  <data name="LibraryMyLibrary" xml:space="preserve"><value>My library</value></data>
 </root>

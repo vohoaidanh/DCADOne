@@ -18,4 +18,11 @@ public interface IPartCatalog
     bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part);
 
     bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol);
+
+    /// <summary>
+    /// An object that is replaced whenever the content changes. Caches of derived data compare it by reference, never
+    /// the catalog itself: a live catalog (<see cref="LivePartCatalog"/>) stays one object while its content is swapped.
+    /// A catalog that never changes is its own revision.
+    /// </summary>
+    object Revision => this;
 }
