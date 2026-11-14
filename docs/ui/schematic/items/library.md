@@ -212,6 +212,11 @@ Toolbar, context menu (SC-CTX-12) and keys. "Writable" = the row's source is not
 | Update from library… · Cập nhật từ thư viện… | — | "In this project" selected; S6 | LB-30 |
 | Promote to library… · Đưa lên thư viện… | — | project rows; S6 | LB-31 |
 
+**Built (S3 d, CR-11).** One action table (`Browser.LibraryAction`, D-70) feeds the toolbar, the row's context menu and the
+keys. Place runs the Schematic module's `PLACEPART <id>` / `PLACESYM <id>` by name (the page last worked on comes back);
+the delete question and the copy dialog (LB-09) are shown inside the manager. Not yet: Edit / View (the part editor,
+S4), Show file (the service does not say a part's file), symbols' copy / delete (S5), favourites first in DL-10.
+
 Delete confirmation: `Delete {0} from "{1}"? The file goes to the recycle bin.` /
 `Xoá {0} khỏi "{1}"? File được đưa vào thùng rác.`; several: `Delete {n} items from "{1}"? …`.
 

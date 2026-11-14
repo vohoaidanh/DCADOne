@@ -35,6 +35,7 @@ public sealed class SchematicPages
     private readonly Stack<NavigationLocation> _forwardStack = [];
     private double? _shownZoom;
     private SheetEditorViewModel? _active;
+    private SheetId? _lastPage;
     private object? _shownToolOptions;
     private DocumentStore? _store; // the project the editors and the pending wire belong to
 
@@ -1150,6 +1151,37 @@ public sealed class SchematicPages
         page.UsePlacePart(partId);
     }
 
+    /// <summary>
+    /// <c>PLACEPART &lt;id&gt;</c> / <c>PLACESYM &lt;id&gt;</c>, how another module places by name (D-70: the Library Manager's
+    /// Place): the page last worked on comes back to the front when another tab (the manager) is active, then the part
+    /// or symbol is in hand there. Says why when the id is unknown or the project has no page.
+    /// </summary>
+    public void PlaceById(string command, string text, bool symbol)
+    {
+        if (Active is null)
+        {
+            var page = _lastPage is { } last && _host.Store?.Current.Sheets.ContainsKey(last) == true ? last
+                : _host.Store?.Current.Sheets.Values.OrderBy(s => s.Number).Select(s => (SheetId?)s.Id).FirstOrDefault();
+            if (page is { } sheet)
+            {
+                Open(sheet);
+            }
+        }
+
+        if (symbol && SymbolRef.TryParse(text, out var symbolRef))
+        {
+            PlaceSymbol(symbolRef);
+        }
+        else if (!symbol && PartId.TryParse(text, out var partId))
+        {
+            PlacePart(partId);
+        }
+        else
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.UnknownLibraryId, command, text), MessageSeverity.Warning);
+        }
+    }
+
     /// <summary>Placing a symbol arms PLACESYM on the active page: its template part, with <paramref name="value"/> or the last one placed (SF-03).</summary>
     public void PlaceSymbol(SymbolRef symbolRef, string? value = null)
     {
@@ -1244,6 +1276,7 @@ public sealed class SchematicPages
         _active = _host.ActiveDocument is { Kind: PageDocumentKind.KindId } document && TryParseKey(document.Key, out var sheetId)
             ? EditorOf(sheetId)
             : null;
+        _lastPage = _active?.SheetId ?? _lastPage;
         if (PendingWire is { } pending && Active is { } page && !ReferenceEquals(previous, page) && page.SheetId != pending.Sheet)
         {
             page.ContinuePendingWire(pending);

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Core.Commands.Parts;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.Browser.Details;
@@ -19,7 +20,9 @@ namespace Dcad.Modules.Library.Browser;
 /// <summary>
 /// The Library Manager (LB-04, D-67): builds the regions over one <see cref="LibraryBrowserState"/> and is the only part
 /// that talks to the host - the index follows the libraries and the project's own parts, a hidden tab catches up when
-/// shown, and the ways out (show devices, settings) go through the Sdk.
+/// shown, and every way out goes through the Sdk: the library service (save, delete, copy), the project's store
+/// (UpdateLocalPart, RemoveLocalPart, AddLocalPart - one undo step each), another module by command name (PLACEPART,
+/// PLACESYM), New device, the shared selection.
 /// </summary>
 public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibilityAware, IDisposable
 {
@@ -37,6 +40,21 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     [ObservableProperty]
     private bool _isProblemsOpen;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DeleteQuestion), nameof(HasPendingDelete))]
+    private LibraryEntry? _pendingDelete;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCopy))]
+    private CopyViewModel? _copy;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    private string? _message;
+
+    [ObservableProperty]
+    private bool _isError;
+
     public LibraryManagerViewModel(IUiHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -44,8 +62,29 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         State = new LibraryBrowserState(new Favourites(host.Settings));
         Tree = new LibraryTreeViewModel(State);
         List = new LibraryListViewModel(State, Preview);
-        Details = new EntryDetailsViewModel(State, Context, Preview);
+        Details = new EntryDetailsViewModel(State, Context, Preview, Save);
         Panes = host.Settings.Get(PanesKey, new PaneWidths(250, 340));
+        Actions =
+        [
+            Action("place", LibraryStrings.ActionPlace, "Enter", CanPlace, Place),
+            Action("newdevice", LibraryStrings.ActionNewDevice, null, e => _store is not null && e is { IsShadowed: false, Part.Category.IsDevice: true },
+                e => _host.NewDevice(PartId.Parse(e.Id)), inToolbar: false),
+            Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
+                e => OpenCopy(e, duplicate: true)),
+            Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,
+                e => OpenCopy(e, duplicate: false)),
+            Action("delete", LibraryStrings.ActionDelete, "Delete", CanDelete, e => PendingDelete = e),
+            Action("favourite", LibraryStrings.ToggleFavourite, "Ctrl+D", _ => true, State.Favourites.Toggle, inToolbar: false),
+            Action("usedin", LibraryStrings.ActionUsedIn, null, e => e.Part is not null,
+                _ => Details.SelectedSection = Details.Sections.FirstOrDefault(s => s.Id == "used"), inToolbar: false),
+        ];
+        State.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(LibraryBrowserState.Selected) or nameof(LibraryBrowserState.Index))
+            {
+                RefreshActions();
+            }
+        };
         _host.Library.Changed += OnLibraryChanged;
         _host.StoreChanged += OnStoreChanged;
         Attach(_host.Store);
@@ -59,6 +98,17 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     public LibraryListViewModel List { get; }
 
     public EntryDetailsViewModel Details { get; }
+
+    /// <summary>D-70: the one action table (LB-07).</summary>
+    public IReadOnlyList<LibraryAction> Actions { get; }
+
+    public IReadOnlyList<LibraryAction> ToolbarActions => [.. Actions.Where(a => a.InToolbar)];
+
+    public IReadOnlyList<LibraryAction> MenuActions => [.. Actions.Where(a => a.InMenu)];
+
+    public LibraryAction PlaceAction => Actions[0];
+
+    public LibraryAction DuplicateAction => Actions.Single(a => a.Id == "duplicate");
 
     /// <summary>The widths of the tree and the details (LB-04), kept in the module's settings.</summary>
     public PaneWidths Panes { get; private set; }
@@ -80,6 +130,16 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     public bool HasProblems => Problems.Count > 0;
 
     public string ProblemsText => LibraryStrings.Format(LibraryStrings.ProblemsCount, Problems.Count);
+
+    public bool HasPendingDelete => PendingDelete is not null;
+
+    public string DeleteQuestion => PendingDelete is not { } entry ? string.Empty
+        : entry.SourceId == LibraryIndex.ProjectId ? LibraryStrings.Format(LibraryStrings.DeleteConfirmProject, entry.Title)
+        : LibraryStrings.Format(LibraryStrings.DeleteConfirm, entry.Title, State.Index.SourceName(entry.SourceId));
+
+    public bool HasCopy => Copy is not null;
+
+    public bool HasMessage => Message is not null;
 
     /// <summary>The host says whether the tab is on screen; a hidden tab rebuilds once when shown again.</summary>
     public bool IsShown
@@ -134,6 +194,142 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     [RelayCommand]
     private Task OpenSourcesAsync() => _host.ShowSettingsAsync(SourcesSettingsPage.PageId);
 
+    [RelayCommand]
+    private void ConfirmDelete()
+    {
+        if (PendingDelete is not { Part: { } part } entry)
+        {
+            return;
+        }
+
+        PendingDelete = null;
+        string? error;
+        if (entry.SourceId == LibraryIndex.ProjectId)
+        {
+            error = _store is null ? null : Errors(_store.Execute(new RemoveLocalPart(part.Id)));
+        }
+        else
+        {
+            var result = _host.Library.DeletePart(entry.SourceId, part.Id);
+            error = result.Succeeded ? null : result.Error;
+        }
+
+        Show(error ?? LibraryStrings.Format(LibraryStrings.Deleted, entry.Title), error is not null);
+    }
+
+    [RelayCommand]
+    private void CancelDelete() => PendingDelete = null;
+
+    [RelayCommand]
+    private void DismissMessage() => Message = null;
+
+    private LibraryAction Action(string id, string label, string? gesture, Func<LibraryEntry, bool> canRun, Action<LibraryEntry> run,
+        bool inToolbar = true, bool inMenu = true) =>
+        new(id, label, gesture, () => State.Selected, canRun, run, inToolbar, inMenu);
+
+    private void RefreshActions()
+    {
+        foreach (var action in Actions)
+        {
+            action.Refresh();
+        }
+    }
+
+    private bool CanPlace(LibraryEntry entry) =>
+        _store is not null && !entry.IsShadowed
+        && (entry.Part is { } part ? part.Category.IsDevice && !part.Ports.Any(p => p.IsDynamic) : entry.Symbol is { Palette: true });
+
+    /// <summary>Through the Schematic module's command by name (D-70), which brings the page back and puts it in hand.</summary>
+    private void Place(LibraryEntry entry) => _host.RunCommand((entry.Kind == EntryKind.Part ? "PLACEPART " : "PLACESYM ") + entry.Id);
+
+    private bool CanDelete(LibraryEntry entry) => entry.Part is not null && DetailSections.CanEdit(entry, State.Index);
+
+    private List<CopyTarget> CopyTargets(LibraryEntry entry, bool duplicate)
+    {
+        var targets = State.Index.Sources
+            .Where(s => s is { Role: SourceRole.User, IsReadOnly: false, IsMissing: false })
+            .Select(s => new CopyTarget(s.Id, s.Name, IsProject: false))
+            .ToList();
+        if (_store is not null)
+        {
+            targets.Add(new CopyTarget(LibraryIndex.ProjectId, LibraryStrings.ThisProject, IsProject: true));
+        }
+
+        return duplicate ? targets : [.. targets.Where(t => t.Id != entry.SourceId)];
+    }
+
+    private void OpenCopy(LibraryEntry entry, bool duplicate) =>
+        Copy = new CopyViewModel(
+            entry,
+            duplicate,
+            State.Index.SourceName(entry.SourceId),
+            CopyTargets(entry, duplicate),
+            (target, id) => State.Index.Parts.Any(p => p.Id == id && p.SourceId == target.Id),
+            CopyTo,
+            done =>
+            {
+                Copy = null;
+                if (done is not null)
+                {
+                    Show(done, error: false);
+                }
+            });
+
+    /// <summary>LB-09: to a library with <c>SavePart</c> (and the symbols it maps that the target lacks), to the project with
+    /// <c>AddLocalPart</c> (one undo step). Null when done, else what went wrong.</summary>
+    private string? CopyTo(CopyTarget target, Part part, bool symbols)
+    {
+        if (target.IsProject)
+        {
+            return _store is null ? LibraryStrings.NoProject : Errors(_store.Execute(new AddLocalPart(part)));
+        }
+
+        var saved = _host.Library.SavePart(target.Id, part);
+        if (!saved.Succeeded)
+        {
+            return saved.Error;
+        }
+
+        if (symbols)
+        {
+            foreach (var map in part.SymbolMaps)
+            {
+                if (_host.Library.SourceOf(map.Symbol) != target.Id && _host.Library.Catalog.TryGetSymbol(map.Symbol, out var symbol))
+                {
+                    var copied = _host.Library.SaveSymbol(target.Id, symbol);
+                    if (!copied.Succeeded)
+                    {
+                        return copied.Error;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>D-68: the project's copy through <c>UpdateLocalPart</c> (one undo step), a library's through
+    /// <c>SavePart</c>. Null when saved, else what went wrong.</summary>
+    private string? Save(LibraryEntry entry, Part part)
+    {
+        if (entry.SourceId == LibraryIndex.ProjectId)
+        {
+            return _store is null ? LibraryStrings.NoProject : Errors(_store.Execute(new UpdateLocalPart(part)));
+        }
+
+        var result = _host.Library.SavePart(entry.SourceId, part);
+        return result.Succeeded ? null : result.Error;
+    }
+
+    private static string? Errors(CommandResult result) =>
+        result.Succeeded ? null : string.Join("; ", result.Errors.Select(e => e.Message));
+
+    private void Show(string message, bool error)
+    {
+        Message = message;
+        IsError = error;
+    }
+
     private void SetKind(EntryKind kind)
     {
         if (State.Kind == kind)
@@ -186,6 +382,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     {
         Attach(_host.Store);
         Refresh();
+        RefreshActions();
     }
 
     private void OnLibraryChanged(object? sender, EventArgs e) => Refresh();
@@ -199,7 +396,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         {
             Refresh();
         }
-        else if (_isShown && Details.SelectedSection is UsedInSection)
+        else if (_isShown && Details.SelectedSection is UsedInSection && !Details.IsDirty)
         {
             Details.Refresh();
         }

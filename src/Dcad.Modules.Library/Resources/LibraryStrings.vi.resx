@@ -106,4 +106,31 @@
   <data name="SourcesButton" xml:space="preserve"><value>Nguồn…</value></data>
   <data name="ProblemsTitle" xml:space="preserve"><value>Lỗi thư viện</value></data>
   <data name="Close" xml:space="preserve"><value>Đóng</value></data>
+  <data name="ActionPlace" xml:space="preserve"><value>Đặt</value></data>
+  <data name="ActionNewDevice" xml:space="preserve"><value>Thiết bị mới với linh kiện này…</value></data>
+  <data name="ActionDuplicate" xml:space="preserve"><value>Nhân bản…</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Chép vào thư viện…</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="ActionUsedIn" xml:space="preserve"><value>Dùng ở đâu</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Xoá {0} khỏi "{1}"? File được đưa vào thùng rác.</value></data>
+  <data name="DeleteConfirmProject" xml:space="preserve"><value>Bỏ {0} khỏi dự án?</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Đã xoá {0}.</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Chép vào thư viện</value></data>
+  <data name="DuplicateTitle" xml:space="preserve"><value>Nhân bản linh kiện</value></data>
+  <data name="CopyTo" xml:space="preserve"><value>Tới</value></data>
+  <data name="NewId" xml:space="preserve"><value>Mã mới</value></data>
+  <data name="CopySymbols" xml:space="preserve"><value>Chép cả các ký hiệu nó dùng</value></data>
+  <data name="CopyButton" xml:space="preserve"><value>Chép</value></data>
+  <data name="AlreadyIn" xml:space="preserve"><value>{0} đã có trong "{1}".</value></data>
+  <data name="BadId" xml:space="preserve"><value>"{0}" không phải mã linh kiện (hãng/tên).</value></data>
+  <data name="Copied" xml:space="preserve"><value>Đã chép {0} vào "{1}".</value></data>
+  <data name="NoTarget" xml:space="preserve"><value>Không có thư viện nào ghi được: thêm hoặc mở khoá một thư viện trong Nguồn…</value></data>
+  <data name="Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Discard" xml:space="preserve"><value>Bỏ</value></data>
+  <data name="ChangesTo" xml:space="preserve"><value>{0} thay đổi</value></data>
+  <data name="SavesToProject" xml:space="preserve"><value>bản sao trong dự án, một bước hoàn tác</value></data>
+  <data name="SavesTo" xml:space="preserve"><value>lưu vào "{0}"</value></data>
+  <data name="Saved" xml:space="preserve"><value>Đã lưu {0}.</value></data>
+  <data name="Discarded" xml:space="preserve"><value>Đã bỏ các thay đổi chưa lưu của {0}.</value></data>
+  <data name="DuplicateToEdit" xml:space="preserve"><value>Nhân bản để sửa…</value></data>
 </root>

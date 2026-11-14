@@ -217,6 +217,60 @@ public static class LibraryStrings
 
     public static string Close => Get(nameof(Close));
 
+    public static string ActionPlace => Get(nameof(ActionPlace));
+
+    public static string ActionNewDevice => Get(nameof(ActionNewDevice));
+
+    public static string ActionDuplicate => Get(nameof(ActionDuplicate));
+
+    public static string ActionCopy => Get(nameof(ActionCopy));
+
+    public static string ActionDelete => Get(nameof(ActionDelete));
+
+    public static string ActionUsedIn => Get(nameof(ActionUsedIn));
+
+    public static string DeleteConfirm => Get(nameof(DeleteConfirm));
+
+    public static string DeleteConfirmProject => Get(nameof(DeleteConfirmProject));
+
+    public static string Deleted => Get(nameof(Deleted));
+
+    public static string CopyTitle => Get(nameof(CopyTitle));
+
+    public static string DuplicateTitle => Get(nameof(DuplicateTitle));
+
+    public static string CopyTo => Get(nameof(CopyTo));
+
+    public static string NewId => Get(nameof(NewId));
+
+    public static string CopySymbols => Get(nameof(CopySymbols));
+
+    public static string CopyButton => Get(nameof(CopyButton));
+
+    public static string AlreadyIn => Get(nameof(AlreadyIn));
+
+    public static string BadId => Get(nameof(BadId));
+
+    public static string Copied => Get(nameof(Copied));
+
+    public static string NoTarget => Get(nameof(NoTarget));
+
+    public static string Save => Get(nameof(Save));
+
+    public static string Discard => Get(nameof(Discard));
+
+    public static string ChangesTo => Get(nameof(ChangesTo));
+
+    public static string SavesToProject => Get(nameof(SavesToProject));
+
+    public static string SavesTo => Get(nameof(SavesTo));
+
+    public static string Saved => Get(nameof(Saved));
+
+    public static string Discarded => Get(nameof(Discarded));
+
+    public static string DuplicateToEdit => Get(nameof(DuplicateToEdit));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

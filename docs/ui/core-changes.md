@@ -131,7 +131,7 @@ Every UI action is a command (ADR 0005). Existing commands are listed in `src/Dc
 | CMD-INLINE | `InsertInlineConnector`, `SplitHarness`, `MergeHarnesses` | already planned in 06 §4 / M7 | P1 |
 | CMD-HISTORY | Not a command: `DocumentStore.Undo(n)`, `Redo(n)`, `UndoSteps`, `RedoSteps` (no model or format change; added at the U2 gate, slice g4, not in U1) | History tab, SH-29: list the steps, go to one as a single change | P0 |
 
-| CMD-LOCALPART | `AddLocalPart(Part)` (exists), `UpdateLocalPart(Part, PinMap?, DropWires)`, `RemoveLocalPart(PartId)` | part editor saving to the project, Update from library, purge (§3.1) | S4 / S6 |
+| CMD-LOCALPART | `AddLocalPart(Part)` (exists), `UpdateLocalPart(Part, PinMap?, DropWires)`, `RemoveLocalPart(PartId)` | part editor saving to the project, Update from library, purge (§3.1) | S4 / S6 (CR-11: `RemoveLocalPart` and `UpdateLocalPart` without the pin map - same pins, links and maps, else `PART_PINS_CHANGED` - built in S3 d) |
 | CMD-LOCALSYM | `AddLocalSymbol(LibrarySymbol)`, `UpdateLocalSymbol(LibrarySymbol, RenamedPins?)`, `RemoveLocalSymbol(SymbolRef)` | symbol editor saving to the project (§3.1) | S5 |
 
 ### 3.1 Local library commands (CMD-LOCALPART, CMD-LOCALSYM)

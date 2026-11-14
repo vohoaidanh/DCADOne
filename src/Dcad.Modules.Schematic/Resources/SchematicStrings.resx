@@ -344,4 +344,5 @@
   <data name="DuplicateDeviceDone" xml:space="preserve"><value>DUPLICATEDEVICE: created {0}.</value></data>
   <data name="LibraryReloaded" xml:space="preserve"><value>Libraries reloaded: {0} source(s), {1} part(s), {2} symbol(s), {3} problem(s).</value></data>
   <data name="LibraryReloadFailed" xml:space="preserve"><value>LIBRELOAD: the libraries could not be read: {0}</value></data>
+  <data name="UnknownLibraryId" xml:space="preserve"><value>{0}: "{1}" is not a part or symbol id of the libraries.</value></data>
 </root>

@@ -84,6 +84,21 @@ public static class PageCommands
                 }
             });
 
+        // A command that needs an open project and takes what was typed after its name at once (no prompt): PLACEPART
+        // <part id> is how another module places by name (D-70).
+        PageCommand WithProjectArguments(string name, Action<SchematicPages, string> action) =>
+            new(name, [], host => new ArgumentSession(arguments =>
+            {
+                if (host.Store is null)
+                {
+                    host.Report($"{name}: open or create a project first.", MessageSeverity.Warning);
+                }
+                else
+                {
+                    action(SchematicPages.For(host), arguments.Trim());
+                }
+            }));
+
         // A command that needs an open project (not a page) and asks one question; a null prompt ends it (it has said
         // why), and an empty answer keeps the value unless the command takes it as an answer (SIGNALNAME clears).
         PageCommand WithProjectAsking(string name, Func<IUiHost, string?> prompt, Action<IUiHost, string> answer, bool emptyIsAnswer = false) =>
@@ -197,8 +212,28 @@ public static class PageCommands
                     host.Report("PLACEAGAIN: place a device first.", MessageSeverity.Warning);
                 }
             }),
-            WithProject("PLACEPART", pages => _ = pages.ChoosePartAsync()) with { Hotkey = "P" },
-            WithProject("PLACESYM", pages => _ = pages.ChooseSymbolAsync()) with { Hotkey = "Y" },
+            WithProjectArguments("PLACEPART", (pages, id) =>
+            {
+                if (id.Length == 0)
+                {
+                    _ = pages.ChoosePartAsync();
+                }
+                else
+                {
+                    pages.PlaceById("PLACEPART", id, symbol: false);
+                }
+            }) with { Hotkey = "P" },
+            WithProjectArguments("PLACESYM", (pages, id) =>
+            {
+                if (id.Length == 0)
+                {
+                    _ = pages.ChooseSymbolAsync();
+                }
+                else
+                {
+                    pages.PlaceById("PLACESYM", id, symbol: true);
+                }
+            }) with { Hotkey = "Y" },
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
             JoinCommand(),
             ResetRoutingCommand(),
@@ -868,6 +903,19 @@ public static class PageCommands
     /// <summary>A command asking one question and acting on the answer: <paramref name="start"/> returns the prompt (null
     /// when the command already finished or cannot run), <paramref name="answer"/> handles each reply and returns a
     /// follow-up prompt or null. Arguments typed after the name ("PD K1") answer the first prompt straight away.</summary>
+    /// <summary>Runs once with the text typed after the command's name (empty when none) and ends.</summary>
+    private sealed class ArgumentSession(Action<string> run) : ICommandSession
+    {
+        public string? Start(string arguments)
+        {
+            ArgumentNullException.ThrowIfNull(arguments);
+            run(arguments);
+            return null;
+        }
+
+        public string? HandleInput(string input) => null;
+    }
+
     private sealed class StepSession(Func<string?> start, Func<string, string?> answer) : ICommandSession
     {
         public string? Start(string arguments)

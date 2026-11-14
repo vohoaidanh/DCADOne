@@ -663,5 +663,7 @@ public static class SchematicStrings
 
     public static string LibraryReloadFailed => Get(nameof(LibraryReloadFailed));
 
+    public static string UnknownLibraryId => Get(nameof(UnknownLibraryId));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

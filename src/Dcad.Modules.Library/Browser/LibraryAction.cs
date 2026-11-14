@@ -1,0 +1,60 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using CommunityToolkit.Mvvm.Input;
+using Dcad.Modules.Library.Catalog;
+
+namespace Dcad.Modules.Library.Browser;
+
+/// <summary>
+/// One action of the Library Manager (LB-07). D-70: the toolbar, the row's context menu and the keys all read the one
+/// action table of <see cref="LibraryManagerViewModel.Actions"/>, so moving an action between them is a flag, not code.
+/// </summary>
+public sealed class LibraryAction
+{
+    private readonly Func<LibraryEntry?> _selected;
+    private readonly Func<LibraryEntry, bool> _canRun;
+    private readonly Action<LibraryEntry> _run;
+
+    public LibraryAction(string id, string label, string? gesture, Func<LibraryEntry?> selected, Func<LibraryEntry, bool> canRun, Action<LibraryEntry> run,
+        bool inToolbar = true, bool inMenu = true)
+    {
+        Id = id;
+        Label = label;
+        Gesture = gesture;
+        _selected = selected;
+        _canRun = canRun;
+        _run = run;
+        InToolbar = inToolbar;
+        InMenu = inMenu;
+        Command = new RelayCommand(Run, CanRun);
+    }
+
+    public string Id { get; }
+
+    public string Label { get; }
+
+    /// <summary>The key that runs it (Avalonia's key gesture text), or null.</summary>
+    public string? Gesture { get; }
+
+    public string Tip => Gesture is null ? Label : $"{Label} ({Gesture})";
+
+    public bool InToolbar { get; }
+
+    public bool InMenu { get; }
+
+    public IRelayCommand Command { get; }
+
+    public bool CanRun() => _selected() is { } entry && _canRun(entry);
+
+    public void Run()
+    {
+        if (_selected() is { } entry && _canRun(entry))
+        {
+            _run(entry);
+        }
+    }
+
+    internal void Refresh() => Command.NotifyCanExecuteChanged();
+}

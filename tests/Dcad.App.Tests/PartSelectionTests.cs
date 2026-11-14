@@ -246,6 +246,20 @@ public sealed class PartSelectionTests
     }
 
     [AvaloniaFact]
+    public void PLACEPART_WithAnId_PutsThatPartInHand_AsTheLibraryManagersPlaceDoes()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+
+        vm.CommandLine.Invoke("PLACEPART generic/lamp-h7-12v-55w");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("PLACEDEVICE", editor.ActiveToolName);
+
+        vm.CommandLine.Invoke("PLACEPART nonsense");
+        Assert.Contains(vm.CommandLine.History, line => line.Contains("is not a part or symbol id", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
     public void ACancelledDialog_PlacesNothing()
     {
         var vm = NewViewModel(new ChoosingDialogs(_ => { }, accept: false));

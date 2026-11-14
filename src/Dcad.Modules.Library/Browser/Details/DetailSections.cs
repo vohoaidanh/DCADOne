@@ -33,15 +33,77 @@ public abstract class DetailSection : ObservableObject
     public virtual string Count => string.Empty;
 }
 
-public sealed record DetailField(string Label, string Value);
+/// <summary>A tab whose fields can be edited in place (D-68).</summary>
+public interface IEditableSection
+{
+    IReadOnlyList<EditField> Fields { get; }
+}
 
-public sealed class GeneralSection(IReadOnlyList<DetailField> fields) : DetailSection
+public sealed record CategoryChoice(string Value, string Label);
+
+/// <summary>One field of a tab: read-only, or edited in place (D-68) with what it was before, so the save bar knows what
+/// changed. A category field is a choice.</summary>
+public sealed partial class EditField : ObservableObject
+{
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty), nameof(SelectedChoice))]
+    private string _value;
+
+    public EditField(string key, string label, string value, bool isEditable, IReadOnlyList<CategoryChoice>? choices = null)
+    {
+        Key = key;
+        Label = label;
+        _value = value;
+        Original = value;
+        IsEditable = isEditable;
+        Choices = choices;
+    }
+
+    public event EventHandler? Edited;
+
+    public string Key { get; }
+
+    public string Label { get; }
+
+    public string Original { get; private set; }
+
+    public bool IsEditable { get; }
+
+    public bool IsReadOnly => !IsEditable;
+
+    public IReadOnlyList<CategoryChoice>? Choices { get; }
+
+    public bool IsChoice => Choices is not null && IsEditable;
+
+    public bool IsText => !IsChoice;
+
+    public CategoryChoice? SelectedChoice
+    {
+        get => Choices?.FirstOrDefault(c => c.Value == Value);
+        set
+        {
+            if (value is not null)
+            {
+                Value = value.Value;
+            }
+        }
+    }
+
+    public bool IsDirty => IsEditable && Value != Original;
+
+    /// <summary>The value is saved: it is what the field was.</summary>
+    public void Accept() => Original = Value;
+
+    partial void OnValueChanged(string value) => Edited?.Invoke(this, EventArgs.Empty);
+}
+
+public sealed class GeneralSection(IReadOnlyList<EditField> fields) : DetailSection, IEditableSection
 {
     public override string Id => "general";
 
     public override string Title => LibraryStrings.TabGeneral;
 
-    public IReadOnlyList<DetailField> Fields { get; } = fields;
+    public IReadOnlyList<EditField> Fields { get; } = fields;
 }
 
 public sealed record PinRow(string Pin, string Name, string MaxCurrent);
@@ -70,17 +132,15 @@ public sealed class FunctionsSection(IReadOnlyList<FunctionRow> rows) : DetailSe
     public IReadOnlyList<FunctionRow> Rows { get; } = rows;
 }
 
-public sealed record AttributeRow(string Name, string Value);
-
-public sealed class AttributesSection(IReadOnlyList<AttributeRow> rows) : DetailSection
+public sealed class AttributesSection(IReadOnlyList<EditField> fields) : DetailSection, IEditableSection
 {
     public override string Id => "attributes";
 
     public override string Title => LibraryStrings.TabAttributes;
 
-    public IReadOnlyList<AttributeRow> Rows { get; } = rows;
+    public IReadOnlyList<EditField> Fields { get; } = fields;
 
-    public bool IsEmpty => Rows.Count == 0;
+    public bool IsEmpty => Fields.Count == 0;
 }
 
 public sealed record UsageRow(string Tag, string Where, IReadOnlyCollection<DeviceId> Devices);
@@ -134,6 +194,12 @@ public sealed partial class UsedBySection(IReadOnlyList<EntryLink> links, Action
 /// </summary>
 public static class DetailSections
 {
+    public const string Mpn = "mpn";
+    public const string Maker = "maker";
+    public const string Description = "description";
+    public const string Category = "category";
+    public const string AttributePrefix = "attr:";
+
     private static readonly Func<LibraryEntry, DetailContext, DetailSection?>[] Factories =
     [
         PartGeneral, Pins, Functions, Attributes, UsedIn, SymbolGeneral, UsedBy,
@@ -148,20 +214,78 @@ public static class DetailSections
         return [.. Factories.Select(f => f(entry, context)).OfType<DetailSection>()];
     }
 
-    private static GeneralSection? PartGeneral(LibraryEntry entry, DetailContext context) =>
-        entry.Part is not { } part ? null : new GeneralSection(
+    /// <summary>D-68: a part shown as it is held (not hidden) by the project or a user library that can be written.</summary>
+    public static bool CanEdit(LibraryEntry entry, LibraryIndex index)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(index);
+        return entry.Part is not null && !entry.IsShadowed
+            && index.Source(entry.SourceId) is { Role: SourceRole.Project or SourceRole.User, IsReadOnly: false, IsMissing: false };
+    }
+
+    /// <summary>The part with the edited fields of these sections applied.</summary>
+    public static Part Apply(Part part, IEnumerable<EditField> fields)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(fields);
+        var attributes = part.Attributes.ToDictionary(a => a.Key, a => a.Value, StringComparer.Ordinal);
+        foreach (var field in fields.Where(f => f.IsDirty))
+        {
+            switch (field.Key)
+            {
+                case Mpn:
+                    part = part with { Mpn = field.Value.Trim() };
+                    break;
+                case Maker:
+                    part = part with { Manufacturer = field.Value.Trim() };
+                    break;
+                case Description:
+                    part = part with { Description = field.Value.Trim() };
+                    break;
+                case Category:
+                    part = part with { Category = PartCategory.Parse(field.Value) };
+                    break;
+                default:
+                    if (field.Key.StartsWith(AttributePrefix, StringComparison.Ordinal))
+                    {
+                        attributes[field.Key[AttributePrefix.Length..]] = field.Value.Trim();
+                    }
+
+                    break;
+            }
+        }
+
+        return part with { Attributes = Dcad.Core.Collections.ValueDictionary.Create(attributes) };
+    }
+
+    private static GeneralSection? PartGeneral(LibraryEntry entry, DetailContext context)
+    {
+        if (entry.Part is not { } part)
+        {
+            return null;
+        }
+
+        var edit = CanEdit(entry, context.Index);
+        var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
+        IReadOnlyList<CategoryChoice> categories =
         [
-            new(LibraryStrings.FieldMpn, part.Mpn),
-            new(LibraryStrings.FieldMaker, Dash(part.Manufacturer)),
-            new(LibraryStrings.FieldDescription, Dash(part.Description)),
-            new(LibraryStrings.FieldCategory, CategoryNames.Of(part.Category)),
-            new(LibraryStrings.FieldValue, Dash(entry.Value)),
-            new(LibraryStrings.FieldId, part.Id.Value),
-            new(LibraryStrings.FieldStatus, StatusTexts.Of(entry.Status)),
-            new(LibraryStrings.FieldRevision, part.Revision.ToString(CultureInfo.CurrentCulture)),
-            new(LibraryStrings.FieldLibrary, context.Index.SourceName(entry.SourceId)),
-            new(LibraryStrings.FieldAlsoIn, AlsoIn(entry, context.Index)),
+            .. context.Index.Parts.Select(p => p.Category).OfType<PartCategory>().Append(part.Category).Distinct()
+                .Select(c => new CategoryChoice(c.Value, CategoryNames.Of(c))).OrderBy(c => c.Label, order),
+        ];
+        return new GeneralSection(
+        [
+            new(Mpn, LibraryStrings.FieldMpn, part.Mpn, edit),
+            new(Maker, LibraryStrings.FieldMaker, part.Manufacturer, edit),
+            new(Description, LibraryStrings.FieldDescription, part.Description, edit),
+            new(Category, LibraryStrings.FieldCategory, edit ? part.Category.Value : CategoryNames.Of(part.Category), edit, edit ? categories : null),
+            new("value", LibraryStrings.FieldValue, Dash(entry.Value), isEditable: false),
+            new("id", LibraryStrings.FieldId, part.Id.Value, isEditable: false),
+            new("status", LibraryStrings.FieldStatus, StatusTexts.Of(entry.Status), isEditable: false),
+            new("revision", LibraryStrings.FieldRevision, part.Revision.ToString(CultureInfo.CurrentCulture), isEditable: false),
+            new("library", LibraryStrings.FieldLibrary, context.Index.SourceName(entry.SourceId), isEditable: false),
+            new("alsoin", LibraryStrings.FieldAlsoIn, AlsoIn(entry, context.Index), isEditable: false),
         ]);
+    }
 
     private static PinsSection? Pins(LibraryEntry entry, DetailContext context) =>
         entry.Part is not { } part ? null : new PinsSection(
@@ -186,11 +310,19 @@ public static class DetailSections
             : [.. maps.Select(m => new FunctionRow(m.Role, m.Symbol.Value, SymbolResolver.Find(document, context.Catalog, part, m.Role)))]);
     }
 
-    private static AttributesSection? Attributes(LibraryEntry entry, DetailContext context) =>
-        entry.Part is not { } part ? null : new AttributesSection(
+    private static AttributesSection? Attributes(LibraryEntry entry, DetailContext context)
+    {
+        if (entry.Part is not { } part)
+        {
+            return null;
+        }
+
+        var edit = CanEdit(entry, context.Index);
+        return new AttributesSection(
         [
-            .. part.Attributes.OrderBy(a => a.Key, StringComparer.Ordinal).Select(a => new AttributeRow(a.Key, a.Value)),
+            .. part.Attributes.OrderBy(a => a.Key, StringComparer.Ordinal).Select(a => new EditField(AttributePrefix + a.Key, a.Key, a.Value, edit)),
         ]);
+    }
 
     private static UsedInSection? UsedIn(LibraryEntry entry, DetailContext context)
     {
@@ -219,14 +351,14 @@ public static class DetailSections
     private static GeneralSection? SymbolGeneral(LibraryEntry entry, DetailContext context) =>
         entry.Symbol is not { } symbol ? null : new GeneralSection(
         [
-            new(LibraryStrings.FieldName, entry.Title),
-            new(LibraryStrings.FieldId, symbol.Id.Value),
-            new(LibraryStrings.FieldDescription, Dash(symbol.Description)),
-            new(LibraryStrings.FieldCategory, symbol.Category is { } c ? CategoryNames.Of(c) : "—"),
-            new(LibraryStrings.FieldPins, symbol.Pins.Count.ToString(CultureInfo.CurrentCulture)),
-            new(LibraryStrings.FieldKeywords, symbol.Keywords.Count == 0 ? "—" : string.Join(", ", symbol.Keywords)),
-            new(LibraryStrings.FieldRevision, symbol.Revision.ToString(CultureInfo.CurrentCulture)),
-            new(LibraryStrings.FieldLibrary, context.Index.SourceName(entry.SourceId)),
+            new("name", LibraryStrings.FieldName, entry.Title, isEditable: false),
+            new("id", LibraryStrings.FieldId, symbol.Id.Value, isEditable: false),
+            new(Description, LibraryStrings.FieldDescription, Dash(symbol.Description), isEditable: false),
+            new(Category, LibraryStrings.FieldCategory, symbol.Category is { } c ? CategoryNames.Of(c) : "—", isEditable: false),
+            new("pins", LibraryStrings.FieldPins, symbol.Pins.Count.ToString(CultureInfo.CurrentCulture), isEditable: false),
+            new("keywords", LibraryStrings.FieldKeywords, symbol.Keywords.Count == 0 ? "—" : string.Join(", ", symbol.Keywords), isEditable: false),
+            new("revision", LibraryStrings.FieldRevision, symbol.Revision.ToString(CultureInfo.CurrentCulture), isEditable: false),
+            new("library", LibraryStrings.FieldLibrary, context.Index.SourceName(entry.SourceId), isEditable: false),
         ]);
 
     private static UsedBySection? UsedBy(LibraryEntry entry, DetailContext context) =>

@@ -5,6 +5,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Sdk.Library;
@@ -13,18 +14,29 @@ namespace Dcad.Modules.Library.Browser.Details;
 
 /// <summary>
 /// The details pane (LB-06, D-67): a header for <see cref="LibraryBrowserState.Selected"/> and its tabs
-/// (<see cref="DetailSections"/>). The tab shown stays the same kind of tab when another row is selected.
+/// (<see cref="DetailSections"/>). The tab shown stays the same kind of tab when another row is selected. D-68: the
+/// simple fields of a writable part are edited in place; the save bar saves them through the manager, and edits left
+/// unsaved when another row is selected are said, not lost silently.
 /// </summary>
 public sealed partial class EntryDetailsViewModel : ObservableObject
 {
     private readonly LibraryBrowserState _state;
     private readonly Func<DetailContext> _context;
     private readonly Func<LibraryEntry, SymbolDef?> _preview;
+    private readonly Func<LibraryEntry, Part, string?> _save;
+    private readonly List<EditField> _fields = [];
 
     [ObservableProperty]
     private DetailSection? _selectedSection;
 
-    public EntryDetailsViewModel(LibraryBrowserState state, Func<DetailContext> context, Func<LibraryEntry, SymbolDef?> preview)
+    [ObservableProperty]
+    private string? _saveError;
+
+    [ObservableProperty]
+    private string? _notice;
+
+    public EntryDetailsViewModel(LibraryBrowserState state, Func<DetailContext> context, Func<LibraryEntry, SymbolDef?> preview,
+        Func<LibraryEntry, Part, string?>? save = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(context);
@@ -32,6 +44,7 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
         _state = state;
         _context = context;
         _preview = preview;
+        _save = save ?? ((_, _) => null);
         _state.PropertyChanged += OnStateChanged;
         Show(_state.Selected);
     }
@@ -64,8 +77,67 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
 
     public bool HasBanner => Banner is not null;
 
+    /// <summary>A part copy that cannot be written: the banner offers Duplicate to edit.</summary>
+    public bool OffersDuplicate => Entry?.Part is not null && !CanEdit;
+
+    public bool HasNotice => Notice is not null;
+
+    /// <summary>D-68: the selected part is shown as a writable copy holds it.</summary>
+    public bool CanEdit { get; private set; }
+
+    public bool IsDirty => _fields.Any(f => f.IsDirty);
+
+    public string ChangeText => Entry is null ? string.Empty
+        : LibraryStrings.Format(LibraryStrings.ChangesTo, _fields.Count(f => f.IsDirty)) + " · " + (Entry.SourceId == LibraryIndex.ProjectId
+            ? LibraryStrings.SavesToProject
+            : LibraryStrings.Format(LibraryStrings.SavesTo, SourceName));
+
     /// <summary>Shows the selected entry again (where-used follows the drawing).</summary>
     public void Refresh() => Show(_state.Selected);
+
+    partial void OnSaveErrorChanged(string? value) => OnPropertyChanged(nameof(HasSaveError));
+
+    partial void OnNoticeChanged(string? value) => OnPropertyChanged(nameof(HasNotice));
+
+    public bool HasSaveError => SaveError is not null;
+
+    [RelayCommand]
+    private void Save()
+    {
+        if (Entry is not { Part: { } part } entry || !IsDirty)
+        {
+            return;
+        }
+
+        var title = Title;
+        var fields = _fields.ToList();
+        var error = _save(entry, DetailSections.Apply(part, fields));
+        if (error is not null)
+        {
+            SaveError = error;
+            return;
+        }
+
+        foreach (var field in fields)
+        {
+            field.Accept();
+        }
+
+        SaveError = null;
+        Notice = LibraryStrings.Format(LibraryStrings.Saved, title);
+        OnEdited(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void Discard()
+    {
+        foreach (var field in _fields)
+        {
+            field.Value = field.Original;
+        }
+
+        SaveError = null;
+    }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -77,7 +149,17 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
 
     private void Show(LibraryEntry? entry)
     {
+        var sameItem = entry is not null && Entry is not null && entry.Key == Entry.Key;
+        Notice = !sameItem && IsDirty && Entry is not null ? LibraryStrings.Format(LibraryStrings.Discarded, Entry.Title)
+            : sameItem ? Notice
+            : null;
         var keep = SelectedSection?.Id;
+        foreach (var field in _fields)
+        {
+            field.Edited -= OnEdited;
+        }
+
+        _fields.Clear();
         Entry = entry;
         Sections.Clear();
         if (entry is not null)
@@ -85,13 +167,31 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
             foreach (var section in DetailSections.For(entry, _context()))
             {
                 Sections.Add(section);
+                if (section is IEditableSection editable)
+                {
+                    _fields.AddRange(editable.Fields.Where(f => f.IsEditable));
+                }
             }
         }
 
+        foreach (var field in _fields)
+        {
+            field.Edited += OnEdited;
+        }
+
+        CanEdit = entry is not null && DetailSections.CanEdit(entry, _state.Index);
         Preview = entry is null ? null : _preview(entry);
         Banner = entry is null ? null : BannerFor(entry);
+        SaveError = null;
         SelectedSection = Sections.FirstOrDefault(s => s.Id == keep) ?? Sections.FirstOrDefault();
         OnPropertyChanged(string.Empty);
+    }
+
+    private void OnEdited(object? sender, EventArgs e)
+    {
+        SaveError = null;
+        OnPropertyChanged(nameof(IsDirty));
+        OnPropertyChanged(nameof(ChangeText));
     }
 
     private string? BannerFor(LibraryEntry entry)

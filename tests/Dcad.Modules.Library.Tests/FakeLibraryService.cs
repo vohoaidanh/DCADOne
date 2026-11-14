@@ -9,7 +9,8 @@ using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Library.Tests;
 
-/// <summary>An in-memory library service: sources in a list (bundled last), the switches and moves the real one has.</summary>
+/// <summary>An in-memory library service: sources in a list (bundled last), the switches and moves the real one has, and
+/// what was saved or deleted.</summary>
 internal sealed class FakeLibraryService : ILibraryService
 {
     private readonly List<LibrarySource> _sources = [];
@@ -28,13 +29,19 @@ internal sealed class FakeLibraryService : ILibraryService
 
     public Func<string, LibraryResult>? OnAdd { get; set; }
 
+    /// <summary>Which source wins each id, and which hold it (shadowed copies too).</summary>
+    public Dictionary<PartId, string[]> Holders { get; } = [];
+
+    public List<(string Source, Part Part)> SavedParts { get; } = [];
+
+    public List<(string Source, SymbolRef Symbol)> SavedSymbols { get; } = [];
+
+    public List<(string Source, PartId Part)> DeletedParts { get; } = [];
+
     public static LibrarySource User(string id, string name, bool readOnly = false, bool missing = false) =>
         new(id, name, "/libs/" + id, "1.0", LibrarySourceKind.User, Enabled: true, readOnly, missing, 3, 1, 0);
 
     public static LibrarySource Bundled() => new("dcad.base", "dcad base", "/app/library", "0.1.0", LibrarySourceKind.Bundled, true, true, false, 60, 45, 0);
-
-    /// <summary>Which source wins each id, and which hold it (shadowed copies too).</summary>
-    public Dictionary<PartId, string[]> Holders { get; } = [];
 
     public string? SourceOf(PartId id) => Holders.TryGetValue(id, out var holders) ? holders[0] : null;
 
@@ -67,11 +74,28 @@ internal sealed class FakeLibraryService : ILibraryService
 
     public LibraryResult SetReadOnly(string sourceId, bool readOnly) => Change(sourceId, s => s with { ReadOnly = readOnly });
 
-    public LibraryResult SavePart(string sourceId, Part part) => new(false, "not here");
+    public LibraryResult SavePart(string sourceId, Part part)
+    {
+        if (_sources.FirstOrDefault(s => s.Id == sourceId) is not { ReadOnly: false })
+        {
+            return new LibraryResult(false, "This library is read-only.");
+        }
 
-    public LibraryResult DeletePart(string sourceId, PartId id) => new(false, "not here");
+        SavedParts.Add((sourceId, part));
+        return new LibraryResult(true, null);
+    }
 
-    public LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol) => new(false, "not here");
+    public LibraryResult DeletePart(string sourceId, PartId id)
+    {
+        DeletedParts.Add((sourceId, id));
+        return new LibraryResult(true, null);
+    }
+
+    public LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol)
+    {
+        SavedSymbols.Add((sourceId, symbol.Id));
+        return new LibraryResult(true, null);
+    }
 
     public LibraryResult DeleteSymbol(string sourceId, SymbolRef id) => new(false, "not here");
 

@@ -106,4 +106,31 @@
   <data name="SourcesButton" xml:space="preserve"><value>Sources…</value></data>
   <data name="ProblemsTitle" xml:space="preserve"><value>Library problems</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ActionPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="ActionNewDevice" xml:space="preserve"><value>New device with this part…</value></data>
+  <data name="ActionDuplicate" xml:space="preserve"><value>Duplicate…</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Copy to library…</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ActionUsedIn" xml:space="preserve"><value>Where used</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Delete {0} from "{1}"? The file goes to the recycle bin.</value></data>
+  <data name="DeleteConfirmProject" xml:space="preserve"><value>Remove {0} from the project?</value></data>
+  <data name="Deleted" xml:space="preserve"><value>{0} deleted.</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Copy to library</value></data>
+  <data name="DuplicateTitle" xml:space="preserve"><value>Duplicate part</value></data>
+  <data name="CopyTo" xml:space="preserve"><value>To</value></data>
+  <data name="NewId" xml:space="preserve"><value>New id</value></data>
+  <data name="CopySymbols" xml:space="preserve"><value>Also copy the symbols it uses</value></data>
+  <data name="CopyButton" xml:space="preserve"><value>Copy</value></data>
+  <data name="AlreadyIn" xml:space="preserve"><value>{0} already exists in "{1}".</value></data>
+  <data name="BadId" xml:space="preserve"><value>"{0}" is not a part id (maker/name).</value></data>
+  <data name="Copied" xml:space="preserve"><value>{0} copied to "{1}".</value></data>
+  <data name="NoTarget" xml:space="preserve"><value>No library can be written: add one or unlock one in Sources…</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="ChangesTo" xml:space="preserve"><value>{0} change(s)</value></data>
+  <data name="SavesToProject" xml:space="preserve"><value>the project's copy, one undo step</value></data>
+  <data name="SavesTo" xml:space="preserve"><value>saves to "{0}"</value></data>
+  <data name="Saved" xml:space="preserve"><value>{0} saved.</value></data>
+  <data name="Discarded" xml:space="preserve"><value>Unsaved changes to {0} were discarded.</value></data>
+  <data name="DuplicateToEdit" xml:space="preserve"><value>Duplicate to edit…</value></data>
 </root>
