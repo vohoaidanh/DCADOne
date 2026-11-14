@@ -86,7 +86,7 @@ public sealed class CatalogMemory
 /// </summary>
 public sealed partial class CatalogSelectionViewModel : ObservableObject
 {
-    private readonly IReadOnlyList<CatalogRow> _all;
+    private IReadOnlyList<CatalogRow> _all;
     private readonly CatalogMemory _memory;
 
     [ObservableProperty]
@@ -109,13 +109,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         _all = [.. rows];
         _memory = memory ?? new CatalogMemory();
         _searchText = _memory.Search;
-        var culture = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false);
-        Categories.Add(new CatalogCategory(null, SchematicStrings.PartCategoryAll, _all.Count));
-        foreach (var group in _all.GroupBy(r => r.Category).OrderBy(g => SchematicStrings.PartCategoryName(g.Key), culture))
-        {
-            Categories.Add(new CatalogCategory(group.Key, SchematicStrings.PartCategoryName(group.Key), group.Count()));
-        }
-
+        FillCategories();
         _selectedCategory = Categories.FirstOrDefault(c => c.Value == _memory.Category) ?? Categories[0];
         ApplyFilter(_memory.Last);
     }
@@ -150,6 +144,32 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
         var index = SelectedRow is { } row ? Rows.IndexOf(row) : -1;
         SelectedRow = Rows[Math.Clamp(index + step, 0, Rows.Count - 1)];
+    }
+
+    /// <summary>
+    /// LB-12: the libraries changed while the dialog is open - the rows are read again; the search, the category (when it
+    /// still has rows, else All) and the selected row (when it still shows) stay.
+    /// </summary>
+    public void Replace(IEnumerable<CatalogRow> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        var keep = SelectedRow?.Key;
+        var category = SelectedCategory?.Value;
+        _all = [.. rows];
+        Categories.Clear();
+        FillCategories();
+        SelectedCategory = Categories.FirstOrDefault(c => c.Value == category) ?? Categories[0];
+        ApplyFilter(keep);
+    }
+
+    private void FillCategories()
+    {
+        var culture = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false);
+        Categories.Add(new CatalogCategory(null, SchematicStrings.PartCategoryAll, _all.Count));
+        foreach (var group in _all.GroupBy(r => r.Category).OrderBy(g => SchematicStrings.PartCategoryName(g.Key), culture))
+        {
+            Categories.Add(new CatalogCategory(group.Key, SchematicStrings.PartCategoryName(group.Key), group.Count()));
+        }
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]

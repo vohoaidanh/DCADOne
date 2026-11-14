@@ -245,6 +245,10 @@ LB-05 (terms and `key:value`), list the source column, and show favourites first
 
 ### LB-12 Library tab of the ribbon
 See the generated catalogue in [schematic.md §4](../schematic.md#4-ribbon) (tab *Library*, SR-LIB-01…SR-LIB-12).
+Every view built from the catalog follows `ILibraryService.Changed`: an open selection dialog (DL-09, DL-10) reads its
+rows again and keeps its search, its category (else *All*) and its selected row (else the first); the Devices
+navigator rebuilds. *Reload* (SR-LIB-06) is the command `LIBRELOAD` (global) and reports
+`Libraries reloaded: {0} source(s), {1} part(s), {2} symbol(s), {3} problem(s).` (a warning when problems > 0).
 
 ## D. Upkeep and exchange (S6)
 

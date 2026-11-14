@@ -663,5 +663,9 @@ public static class SchematicStrings
 
     public static string DuplicateDeviceDone => Get(nameof(DuplicateDeviceDone));
 
+    public static string LibraryReloaded => Get(nameof(LibraryReloaded));
+
+    public static string LibraryReloadFailed => Get(nameof(LibraryReloadFailed));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

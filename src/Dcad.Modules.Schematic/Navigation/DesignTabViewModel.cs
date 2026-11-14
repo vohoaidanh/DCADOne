@@ -238,6 +238,9 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         SchematicPages.For(host).DesignFilterRequested += filter => SetFilter(filter);
 
+        // LB-12: a part's description, its pieces and the generic mark can come from the catalog.
+        host.Library.Changed += (_, _) => Rebuild();
+
         host.ActiveDocumentChanged += (_, _) =>
         {
             if (Filter == DesignFilter.ThisPage)

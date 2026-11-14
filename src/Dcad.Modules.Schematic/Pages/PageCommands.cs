@@ -352,6 +352,7 @@ public static class PageCommands
             WithProject("OPENPINS", pages => pages.FilterOpenPins()) with { Aliases = ["CHECKOPENPINS"] },
             WithProject("DRCRULES", pages => pages.ShowRules()) with { Aliases = ["RULES"] },
             WithProject("UNPLACED", pages => pages.FilterUnplaced()) with { Aliases = ["CHECKUNPLACED"] },
+            Immediate("LIBRELOAD", ["RELOADLIB"], host => _ = ReloadLibrariesAsync(host)) with { IsGlobal = true },
             WithProject("GENERICPARTS", pages => pages.SelectGenericParts()) with { Aliases = ["NOREALPART"] },
             WithProject("DANGLINGOFFSHEET", pages => pages.FindDanglingOffSheet()) with { Aliases = ["DANGLING"] },
             WithProject("DUPLICATEDEVICE", pages => pages.DuplicateDevice()) with { Aliases = ["DUPDEVICE"] },
@@ -877,5 +878,26 @@ public static class PageCommands
         }
 
         public string? HandleInput(string input) => answer(input);
+    }
+
+    /// <summary>LIBRELOAD (SR-LIB-06, LB-02): reads every library source again and says what is loaded. The command
+    /// discards this task, so a failure is said here.</summary>
+    private static async Task ReloadLibrariesAsync(IUiHost host)
+    {
+        try
+        {
+            await host.Library.ReloadAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            host.Report(SchematicStrings.Format(SchematicStrings.LibraryReloadFailed, ex.Message), MessageSeverity.Error);
+            return;
+        }
+
+        var sources = host.Library.Sources.Where(s => s.Enabled && !s.Missing).ToList();
+        var problems = host.Library.Problems.Count;
+        host.Report(
+            SchematicStrings.Format(SchematicStrings.LibraryReloaded, sources.Count, sources.Sum(s => s.PartCount), sources.Sum(s => s.SymbolCount), problems),
+            problems > 0 ? MessageSeverity.Warning : MessageSeverity.Success);
     }
 }

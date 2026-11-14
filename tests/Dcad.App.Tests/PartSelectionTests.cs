@@ -27,13 +27,13 @@ public sealed class PartSelectionTests
 
     private static PartId Id(CatalogRow row) => (PartId)row.Key;
 
-    private static MainWindowViewModel NewViewModel(Dcad.App.Services.IDialogService? dialogs = null)
+    private static MainWindowViewModel NewViewModel(Dcad.App.Services.IDialogService? dialogs = null, Dcad.Sdk.Library.ILibraryService? libraries = null)
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
         var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(library));
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
-        var vm = new MainWindowViewModel(new AppSettingsStore(path), dialogs: dialogs);
+        var vm = new MainWindowViewModel(new AppSettingsStore(path), dialogs: dialogs, libraryService: libraries);
         vm.Session.Store = store;
         return vm;
     }
@@ -254,6 +254,114 @@ public sealed class PartSelectionTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("SELECT", editor.ActiveToolName);
+    }
+
+    [AvaloniaFact]
+    public void LIBRELOAD_ReadsTheLibrariesAgain_AndSaysWhatIsLoaded()
+    {
+        var libraries = new CountingLibraries();
+        var vm = NewViewModel(libraries: libraries);
+
+        vm.CommandLine.Invoke("LIBRELOAD");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(1, libraries.Reloads);
+        Assert.Contains(vm.CommandLine.History, line => line.Contains("Libraries reloaded: 0 source(s)", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void TheOpenDialog_ReadsItsRowsAgain_WhenTheLibrariesChange_AndKeepsTheSearchAndPick()
+    {
+        var libraries = new CountingLibraries();
+        CatalogRow? before = null;
+        CatalogRow? after = null;
+        var dialogs = new ChoosingDialogs(selection =>
+        {
+            selection.SearchText = "relay";
+            selection.SelectedRow = selection.Rows[^1];
+            before = selection.SelectedRow;
+            libraries.RaiseChanged();
+            after = selection.SelectedRow;
+            Assert.Equal("relay", selection.SearchText);
+        }, accept: false);
+        var vm = NewViewModel(dialogs, libraries);
+
+        vm.CommandLine.Invoke("PLACEPART");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.NotNull(before);
+        Assert.NotSame(before, after);
+        Assert.Equal(before!.Key, after!.Key);
+    }
+
+    [AvaloniaFact]
+    public void Replace_FallsBackToAll_WhenTheCategoryIsGone_AndToTheFirstRow_WhenThePickIsGone()
+    {
+        var tab = Tab(NewViewModel());
+        tab.SelectedCategory = tab.Categories.Single(c => c.Value == PartCategory.Lamp);
+        tab.SelectedRow = tab.Rows[0];
+        var others = tab.Categories.Where(c => c.Value is { } v && v != PartCategory.Lamp).Select(c => c.Value).ToHashSet();
+        var all = SchematicPages.For(NewViewModel().Host).NewPartSelection()!;
+        all.SearchText = string.Empty;
+        all.SelectedCategory = all.Categories[0];
+        var kept = all.Rows.Where(r => others.Contains(r.Category)).ToList();
+
+        tab.Replace(kept);
+
+        Assert.Null(tab.SelectedCategory?.Value);
+        Assert.Equal(kept.Count, tab.Rows.Count);
+        Assert.Same(tab.Rows[0], tab.SelectedRow);
+    }
+
+    /// <summary>A library service whose reloads are counted and whose Changed the test raises.</summary>
+    private sealed class CountingLibraries : Dcad.Sdk.Library.ILibraryService
+    {
+        private readonly FixedLibraryService _inner = new(InMemoryPartCatalog.Empty);
+
+        public event EventHandler? Changed;
+
+        public int Reloads { get; private set; }
+
+        public void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+        public IPartCatalog Catalog => _inner.Catalog;
+
+        public IReadOnlyList<Dcad.Sdk.Library.LibrarySource> Sources => _inner.Sources;
+
+        public IReadOnlyList<Dcad.Sdk.Library.LibraryProblem> Problems => _inner.Problems;
+
+        public string? SourceOf(PartId id) => _inner.SourceOf(id);
+
+        public string? SourceOf(SymbolRef id) => _inner.SourceOf(id);
+
+        public IReadOnlyList<string> SourcesHaving(PartId id) => _inner.SourcesHaving(id);
+
+        public Task ReloadAsync()
+        {
+            Reloads++;
+            RaiseChanged();
+            return Task.CompletedTask;
+        }
+
+        public Dcad.Sdk.Library.LibraryResult AddSource(string folder) => _inner.AddSource(folder);
+
+        public Dcad.Sdk.Library.LibraryResult CreateSource(string folder, string id, string name) => _inner.CreateSource(folder, id, name);
+
+        public Dcad.Sdk.Library.LibraryResult RemoveSource(string sourceId) => _inner.RemoveSource(sourceId);
+
+        public Dcad.Sdk.Library.LibraryResult MoveSource(string sourceId, int newIndex) => _inner.MoveSource(sourceId, newIndex);
+
+        public Dcad.Sdk.Library.LibraryResult SetEnabled(string sourceId, bool enabled) => _inner.SetEnabled(sourceId, enabled);
+
+        public Dcad.Sdk.Library.LibraryResult SetReadOnly(string sourceId, bool readOnly) => _inner.SetReadOnly(sourceId, readOnly);
+
+        public Dcad.Sdk.Library.LibraryResult SavePart(string sourceId, Part part) => _inner.SavePart(sourceId, part);
+
+        public Dcad.Sdk.Library.LibraryResult DeletePart(string sourceId, PartId id) => _inner.DeletePart(sourceId, id);
+
+        public Dcad.Sdk.Library.LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol) => _inner.SaveSymbol(sourceId, symbol);
+
+        public Dcad.Sdk.Library.LibraryResult DeleteSymbol(string sourceId, SymbolRef id) => _inner.DeleteSymbol(sourceId, id);
     }
 
     /// <summary>Answers the selection dialog like a user: picks a row, then Place (or Cancel).</summary>

@@ -357,4 +357,6 @@
   <data name="ErrWireCsa" xml:space="preserve"><value>'{0}' không phải tiết diện hợp lệ (mm²).</value></data>
   <data name="ErrWireColourEmpty" xml:space="preserve"><value>Màu dây không được để trống.</value></data>
   <data name="DuplicateDeviceDone" xml:space="preserve"><value>DUPLICATEDEVICE: đã tạo {0}.</value></data>
+  <data name="LibraryReloaded" xml:space="preserve"><value>Đã nạp lại thư viện: {0} nguồn, {1} linh kiện, {2} ký hiệu, {3} lỗi.</value></data>
+  <data name="LibraryReloadFailed" xml:space="preserve"><value>LIBRELOAD: không đọc được thư viện: {0}</value></data>
 </root>

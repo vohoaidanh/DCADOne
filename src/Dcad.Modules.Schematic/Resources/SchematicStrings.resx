@@ -357,4 +357,6 @@
   <data name="ErrWireCsa" xml:space="preserve"><value>'{0}' is not a valid CSA in mm².</value></data>
   <data name="ErrWireColourEmpty" xml:space="preserve"><value>Wire colour cannot be empty.</value></data>
   <data name="DuplicateDeviceDone" xml:space="preserve"><value>DUPLICATEDEVICE: created {0}.</value></data>
+  <data name="LibraryReloaded" xml:space="preserve"><value>Libraries reloaded: {0} source(s), {1} part(s), {2} symbol(s), {3} problem(s).</value></data>
+  <data name="LibraryReloadFailed" xml:space="preserve"><value>LIBRELOAD: the libraries could not be read: {0}</value></data>
 </root>

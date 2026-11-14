@@ -1053,6 +1053,28 @@ public sealed class SchematicPages
                 CatalogRows.Symbols(store.Current, store.Context.Parts), _symbolChoice)
             : null;
 
+    /// <summary>Shows a selection dialog whose rows are read again whenever the libraries change while it is open (LB-12).</summary>
+    private async Task ShowSelectionAsync(CatalogSelectionViewModel selection, Func<DocumentStore, IReadOnlyList<CatalogRow>> rows)
+    {
+        void OnLibraryChanged(object? sender, EventArgs e)
+        {
+            if (_host.Store is { } store)
+            {
+                selection.Replace(rows(store));
+            }
+        }
+
+        _host.Library.Changed += OnLibraryChanged;
+        try
+        {
+            await _host.ShowDialogAsync(new CatalogSelectionDialog { DataContext = selection }).ConfigureAwait(true);
+        }
+        finally
+        {
+            _host.Library.Changed -= OnLibraryChanged;
+        }
+    }
+
     /// <summary>PLACEPART (P, CR-10): choose a part, then it is in hand on the active page - each click a new device, which
     /// appears in the Devices navigator with its other pieces free.</summary>
     public async Task ChoosePartAsync()
@@ -1065,7 +1087,7 @@ public sealed class SchematicPages
 
         if (NewPartSelection() is { } selection)
         {
-            await _host.ShowDialogAsync(new CatalogSelectionDialog { DataContext = selection }).ConfigureAwait(true);
+            await ShowSelectionAsync(selection, store => CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library)).ConfigureAwait(true);
             if (selection.Chosen is PartId part)
             {
                 PlacePart(part);
@@ -1084,7 +1106,7 @@ public sealed class SchematicPages
 
         if (NewSymbolSelection() is { } selection)
         {
-            await _host.ShowDialogAsync(new CatalogSelectionDialog { DataContext = selection }).ConfigureAwait(true);
+            await ShowSelectionAsync(selection, store => CatalogRows.Symbols(store.Current, store.Context.Parts)).ConfigureAwait(true);
             if (selection.Chosen is SymbolRef symbol)
             {
                 PlaceSymbol(symbol);
