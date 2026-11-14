@@ -118,6 +118,17 @@ on them.
 | D-74 | **New device is the Schematic module's dialog**, its part chosen in the Part selection dialog (DL-10, closes LB-11). `IUiHost.NewDevice(part)` stays and becomes `NEWDEVICE <part id>`, the module's command. | S3 f | DL-02, LB-11 |
 | D-75 | **`Dcad.App` uses no `Dcad.Modules.*` type outside its composition root** (the plugin list): an architecture test. The bundled modules are found through the Sdk only, like any plugin. | S3 f | architecture tests |
 
+### 1.9 The part editor's structure (Confirmed 2026-11-14 for S4; the owner: "thực hiện theo ý bạn đề xuất. Giao diện phải độc lập")
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-76 | **Editing is plain C#, apart from every screen.** `Dcad.Modules.Library/PartEditor/Editing` (no Avalonia, no view model base; an architecture test like the Catalog's) holds `PartEditSession`: the `Part` draft (immutable), its baseline, an undo / redo stack of **named edits** (`IPartEdit`: `Description`, `Part Apply(Part)`; a paste or a pattern of pins is one edit), the live checks, the save. A tab, a wizard, a grid or the Library Manager's in-place edit only make edits; nothing else changes the draft, so a workflow is changed by changing a screen, never the editing. | S4 | PE-02 |
+| D-77 | **Saving is a pipeline of steps over a target.** `IPartSaveTarget` (a library: `ILibraryService.SavePart`; the project: `AddLocalPart` / `UpdateLocalPart`) and `IPartSaveStep`s run before it, in order, each able to stop the save: the checks (PE-08), the **impact preview** (D-79), the pin pairing of LB-30 when used pins change. A later step (review, approval) is one more step, not an editor change. | S4 | PE-02, LB-30 |
+| D-78 | **The editor's screens are lists.** Tabs are `PartEditorSection`s from one factory list, each a view model with its own data template (as D-69 and D-72); the start choices of New part (blank, from a symbol, a copy, the connector wizard) are `IPartStart`s; the toolbar, the menus and the keys read one `PartEditorAction` table (as D-68). Adding, removing or reordering one touches the list only. A section another module adds (Harness: cavities) waits for a CR that puts the contract in the Sdk. | S4 | PE-03, PE-10 |
+| D-79 | **Professional editing** (owner 2026-11-14, from EPLAN / Capital practice): pins as a spreadsheet - paste rows from a datasheet, generate by pattern (`1..24`, `A{n}`, `X1.{n}`), fill down, rename in bulk, each one edit (PE-05); a **Functions** section showing each role with its pins and symbol, over the same edits as Pins / Links / Symbols; an **impact preview** before saving a changed part (`Core.Library.PartDiff.Compare`, pulled forward from S6: pins renamed or removed, links and maps changed, devices and wires of the open project that use them); **category property sets** - `attribute-defs.json` (PE-09) says per category what is required and its unit, and the checks read it, so a new category needs data, not code. | S4 | PE-05, PE-07, PE-08, PE-09, CORE-F4 |
+| D-80 | **One session behind every way of editing a part.** The Library Manager's in-place edit (D-68) and the part editor use the same `PartEditSession`; *Open in the editor* hands the draft over unsaved, so moving a step from one screen to the other never rewrites it. | S4 | LB-07, PE-01 |
+| D-81 | **The shell knows editing only as two Sdk contracts**, `IEditHistory` and `ISaveableDocument` (PE-02, CORE-F6): Undo / Redo / Save and the "save changes?" question follow the active document that implements them; the symbol editor (S5) uses the same two. | S4 | PE-02, SD-01 |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -466,3 +477,22 @@ Decision (owner):  Approved 2026-11-14 ("Duyệt CR-12", with the S3 acceptance)
                    New device dialog opens first and its *Choose part…* goes to DL-10 and back (the temporary parts
                    have dynamic pins and are not DL-10 rows); (5) the composition root is
                    `Dcad.App/Plugins/BundledModules.cs`, also the start workspace.
+
+### CR-13  Part lifecycle states and part families    Status: Proposed
+Requested by / date: agent, 2026-11-14 (owner asked for improvements from EPLAN / Capital practice; items 6 and 7 of the proposal)
+Change:            1. **Lifecycle**: a part (and a library symbol) gets `Status`: `draft` | `released` | `obsolete`
+                      (absent = `released`, so every file today stays valid; formatVersion stays 1, CR-04). Rules are
+                      data in the library source settings, not code: a draft part is placed with a warning (DRC
+                      DATA0xx), an obsolete one is not offered by DL-10 unless *Show obsolete* is on and is flagged in
+                      the project; the part editor shows the state and *Release* / *Make obsolete*.
+                   2. **Families**: the parts derived from one template (`DerivedFrom`) are a family; the Library
+                      Manager shows a family row with its members, and the part editor edits the shared fields once
+                      (pins, links, symbols, category attributes) with a member table for the values that differ.
+Reason:            The workflow (who may place what, when a part is final) becomes a library setting instead of a
+                   code change; families stop the same edit being made on twelve fuses one by one.
+Affected items:    library.md LB-04…LB-09, LB-30; part-editor.md PE-01, PE-04; dialogs.md DL-10; 05-file-format.md
+                   (part and symbol `status`); DRC rules.
+Affected code/tests: Core `Part`, `LibrarySymbol`, `PartValidator`; IO part / symbol readers and writers; Library module
+                   (index, tree, list, details); DL-10 rows; DRC basic; golden files of the library.
+Rework estimate:   About 600 lines and a golden-file update; best built in S6 with LB-30 (update from library).
+Decision (owner):  Pending.

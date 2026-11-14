@@ -10,6 +10,11 @@ place it at once. No JSON is edited by hand.
 
 ## A. The editor document
 
+> **Structure (D-76…D-81, 2026-11-14):** the editing is plain C# (`PartEditor/Editing`: `PartEditSession`, named
+> `IPartEdit`s, the save pipeline), the screens are lists (sections, start choices, one action table), and the Library
+> Manager's in-place edit shares the session. D-79 adds the pin spreadsheet (paste, patterns, fill down, bulk rename),
+> the *Functions* section, the impact preview before saving (`PartDiff`) and the category property sets.
+
 ### PE-01 Opening, new part
 Document kind `library.part` (workspace `*`, one tab per part and target). Tab title = the MPN, `●` before it while
 there are unsaved changes; tooltip = id and target. Opened by `EDITPART <id>` (the first source holding it, project
