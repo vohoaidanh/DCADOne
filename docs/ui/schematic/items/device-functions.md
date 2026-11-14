@@ -348,6 +348,8 @@ of a symbol · **c** optional pins (MD-12, MD-13) · **d** MD-01, MD-06 · **e**
 
 ## D. Acceptance (S2c)
 
+**Owner's gate 2026-11-14: every row passed ✅** (acceptance.md section S). The items MD-01…MD-15 are Done and frozen.
+
 | Given | When | Then |
 |---|---|---|
 | page 1, a `generic/relay-4co` coil K1 placed | open the Design tab | K1 shows `4 free`; contacts listed with pins and `— free` |
