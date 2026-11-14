@@ -24,6 +24,9 @@ What stays, what changes:
 ## A. Symbols tab
 
 ### SF-01 Symbols tab (SC-NAV-05)
+> **CR-10 (2026-11-14):** the Symbols tab is withdrawn; its rows, search, favourites and recent live on in the
+> Symbol selection dialog [DL-09](dialogs.md#dl-09-symbol-selection-dialog-cr-10-step-s3-e2).
+
 **Layout** (left column tab, after Parts; 300 px wide by default, all rows stretch):
 
 ```

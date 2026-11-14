@@ -84,7 +84,7 @@ public sealed partial class MainWindow : Window
         DocumentArea.AddHandler(PointerPressedEvent, OnDocumentAreaPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         DocumentArea.AddHandler(PointerReleasedEvent, OnDocumentAreaReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
 
-        // SH-08 / SH-18: the left column's width and its tabs / Properties split, saved when a drag ends.
+        // SH-08 / SH-09 / SH-18: the columns' widths, saved when a drag ends.
         LeftColumnResizer.DragDelta += (_, e) =>
         {
             if (ViewModel is { } vm)
@@ -93,7 +93,14 @@ public sealed partial class MainWindow : Window
             }
         };
         LeftColumnResizer.DragCompleted += (_, _) => ViewModel?.SaveLayout();
-        NavigationSplitter.DragCompleted += (_, _) => OnNavigationSplitterMoved();
+        RightColumnResizer.DragDelta += (_, e) =>
+        {
+            if (ViewModel is { } vm)
+            {
+                vm.RightColumnWidth = Math.Clamp(vm.RightColumnWidth - e.Vector.X, AppSettings.MinRightColumnWidth, AppSettings.MaxRightColumnWidth);
+            }
+        };
+        RightColumnResizer.DragCompleted += (_, _) => ViewModel?.SaveLayout();
 
         // The last normal bounds, so a window closed maximized still reopens at its normal size. Read once the change is
         // over: Windows moves a window being maximized or minimized before the window's state says so.
@@ -107,7 +114,7 @@ public sealed partial class MainWindow : Window
     // The last of normal / maximized: a window closed minimized or full screen reopens as it would have come back.
     private bool _maximized;
 
-    /// <summary>SH-08: any click on the documents sends a slid-out left column away; on the drawing it does only that -
+    /// <summary>SH-08: any click on the documents sends a slid-out column away; on the drawing it does only that -
     /// the drawing never sees it, or a running tool would place something where the user only meant to dismiss the column
     /// (a tab or a table still gets its click). SH-12: any other click on the drawing collapses an Output panel that opened
     /// by itself and is not pinned.</summary>
@@ -120,9 +127,9 @@ public sealed partial class MainWindow : Window
         }
 
         var onDrawing = e.Source is Visual source && source.FindAncestorOfType<CadCanvasControl>(includeSelf: true) is not null;
-        if (vm.IsLeftColumnSlidOut)
+        if (vm.IsAColumnSlidOut)
         {
-            vm.HideSlidOutLeftColumn();
+            vm.HideSlidOutColumns();
             if (onDrawing)
             {
                 _swallowRelease = true;
@@ -175,31 +182,6 @@ public sealed partial class MainWindow : Window
         if (vm.WindowPlacement.Maximized)
         {
             WindowState = WindowState.Maximized;
-        }
-    }
-
-    /// <summary>The tabs / Properties split follows the view model (a saved share, Reset layout).</summary>
-    private void ApplyNavigationShare(double share)
-    {
-        if (LeftColumnGrid.RowDefinitions is [var tabs, _, var properties])
-        {
-            tabs.Height = new GridLength(share, GridUnitType.Star);
-            properties.Height = new GridLength(1 - share, GridUnitType.Star);
-        }
-    }
-
-    private void OnNavigationSplitterMoved()
-    {
-        if (ViewModel is not { } vm || LeftColumnGrid.RowDefinitions is not [var tabs, _, var properties])
-        {
-            return;
-        }
-
-        var total = tabs.ActualHeight + properties.ActualHeight;
-        if (total > 0)
-        {
-            vm.NavigationShare = Math.Clamp(tabs.ActualHeight / total, 0.1, 0.9);
-            vm.SaveLayout();
         }
     }
 
@@ -277,7 +259,6 @@ public sealed partial class MainWindow : Window
         {
             _shell.PropertyChanged += OnShellChanged;
             ApplyPlacement(_shell);
-            ApplyNavigationShare(_shell.NavigationShare);
         }
     }
 
@@ -338,19 +319,13 @@ public sealed partial class MainWindow : Window
     {
         // SH-08 / SH-14: a slid-out column that goes away (Ctrl+B, its pin) leaves no focus on what the user was clicking
         // in it, so letters typed next must reach the canvas.
-        if (e.PropertyName == nameof(MainWindowViewModel.IsLeftColumnSlidOut))
+        if (e.PropertyName is nameof(MainWindowViewModel.IsLeftColumnSlidOut) or nameof(MainWindowViewModel.IsRightColumnSlidOut))
         {
-            if (sender is MainWindowViewModel { IsLeftColumnSlidOut: false } && FocusedCanvas() is null)
+            if (sender is MainWindowViewModel { IsAColumnSlidOut: false } && FocusedCanvas() is null)
             {
                 FocusCanvas();
             }
 
-            return;
-        }
-
-        if (e.PropertyName == nameof(MainWindowViewModel.NavigationShare) && sender is MainWindowViewModel { NavigationShare: var share })
-        {
-            ApplyNavigationShare(share);
             return;
         }
 

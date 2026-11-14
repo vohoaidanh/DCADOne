@@ -106,7 +106,7 @@ public sealed class AppSettingsStore
             RecentProjects = settings.RecentProjects is null ? defaults.RecentProjects : [.. settings.RecentProjects.Where(p => !string.IsNullOrWhiteSpace(p))],
             LibrarySources = settings.LibrarySources is null ? null : [.. settings.LibrarySources.Where(l => l is { Path.Length: > 0 }).DistinctBy(l => l.Path, StringComparer.OrdinalIgnoreCase)],
             LeftColumnWidth = settings.LeftColumnWidth is >= AppSettings.MinLeftColumnWidth and <= AppSettings.MaxLeftColumnWidth ? settings.LeftColumnWidth : defaults.LeftColumnWidth,
-            NavigationShare = settings.NavigationShare is >= 0.1 and <= 0.9 ? settings.NavigationShare : null,
+            RightColumnWidth = settings.RightColumnWidth is >= AppSettings.MinRightColumnWidth and <= AppSettings.MaxRightColumnWidth ? settings.RightColumnWidth : defaults.RightColumnWidth,
             MainWindow = settings.MainWindow is { Width: > 0 and < 100_000, Height: > 0 and < 100_000 } bounds ? bounds : null,
             ProjectTabs = (settings.ProjectTabs ?? defaults.ProjectTabs)
                 .Where(p => p.Value is { Documents: not null } && !string.IsNullOrWhiteSpace(p.Key))

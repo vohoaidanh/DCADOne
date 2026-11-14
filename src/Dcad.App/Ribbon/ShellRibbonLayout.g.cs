@@ -26,9 +26,8 @@ internal static class ShellRibbonLayout
         new("view.panels", "RibbonGroup_view_panels", 1010,
         [
             new("SH-VIEW-01", null, "left_panel_open", RibbonItemKind.Toggle, "SH_VIEW_01") { Shortcut = "Ctrl+B", AvailableIn = "U2.3" },
-            new("SH-VIEW-02", null, "tune", RibbonItemKind.Small, "SH_VIEW_02") { Shortcut = "Ctrl+E", AvailableIn = "U2.3" },
+            new("SH-VIEW-02", null, "tune", RibbonItemKind.Toggle, "SH_VIEW_02") { Shortcut = "Ctrl+E", AvailableIn = "S3" },
             new("SH-VIEW-03", null, "terminal", RibbonItemKind.Toggle, "SH_VIEW_03") { Shortcut = "Ctrl+J", AvailableIn = "U2.3" },
-            new("SH-VIEW-04", null, "view_sidebar", RibbonItemKind.Toggle, "SH_VIEW_04") { AvailableIn = "U2.3" },
         ]),
         new("view.window", "RibbonGroup_view_window", 1020,
         [

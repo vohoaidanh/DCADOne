@@ -190,10 +190,10 @@ public sealed class SamplePluginTests
         var shell = new MainWindowViewModel(settings, plugins: [new NavigationPlugin()]);
 
         // A plugin cannot add to the Schematic workspace's own list; its Schematic-only tab still shows, by Order.
-        Assert.Equal(["schematic.project", "test.nav", "test.nav.schematic"], shell.NavTabs.Take(3).Select(t => t.Id));
-        var placeholder = Assert.IsType<PlaceholderViewModel>(shell.NavTabs[1].Content);
+        Assert.Equal(["schematic.project", "schematic.design", "test.nav", "test.nav.schematic"], shell.NavTabs.Take(4).Select(t => t.Id));
+        var placeholder = Assert.IsType<PlaceholderViewModel>(shell.NavTabs[2].Content);
         Assert.Contains("tab exploded", placeholder.Text, StringComparison.Ordinal);
-        Assert.Equal("Schematic only", Assert.IsType<TextBlock>(shell.NavTabs[2].Content).Text);
+        Assert.Equal("Schematic only", Assert.IsType<TextBlock>(shell.NavTabs[3].Content).Text);
     }
 
     [AvaloniaFact]
@@ -568,12 +568,17 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
-    public void ThePluginsPanel_BecomesALeftColumnTab()
+    public void ThePluginsRightPanel_BecomesATabOfTheRightColumn()
     {
-        // docs/ui SH-26: a Left / Right panel is a navigation tab of the left column; Bottom is an Output tab.
+        // docs/ui SH-26, CR-10: a Left panel is a tab of the left column, a Right one of the right column (beside
+        // Properties); Bottom is an Output tab.
         var (shell, _) = NewShell();
 
-        var panel = Assert.Single(shell.NavTabs, t => t.Id == "Panel:test.hello-panel");
+        Assert.DoesNotContain(shell.NavTabs, t => t.Id == "Panel:test.hello-panel");
+        var panel = Assert.Single(shell.RightTabs, t => t.Id == "Panel:test.hello-panel");
+        shell.ShowRightTabCommand.Execute(panel);
+        Assert.Same(panel, shell.SelectedRightTab);
+        Assert.False(shell.ShowsPropertiesContent);
         Assert.Equal("Hello panel", panel.Label);
         Assert.Equal("Hello panel content", Assert.IsType<TextBlock>(panel.Content).Text);
     }

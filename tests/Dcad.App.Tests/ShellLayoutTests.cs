@@ -87,7 +87,6 @@ public sealed class ShellLayoutTests
         var shell = NewShell();
         shell.IsProjectPaneVisible = false;
         shell.IsPropertiesPaneVisible = false;
-        shell.IsToolStripVisible = false;
         shell.Output.IsOpen = true;
         shell.Ribbon.IsCollapsed = true;
         shell.IsFullScreen = true;
@@ -96,7 +95,6 @@ public sealed class ShellLayoutTests
 
         Assert.True(shell.IsProjectPaneVisible);
         Assert.True(shell.IsPropertiesPaneVisible);
-        Assert.True(shell.IsToolStripVisible);
         Assert.False(shell.Output.IsOpen);
         Assert.False(shell.Ribbon.IsCollapsed);
         Assert.False(shell.IsFullScreen);
@@ -104,16 +102,63 @@ public sealed class ShellLayoutTests
     }
 
     [AvaloniaFact]
-    public void TheViewTabsWindowItems_AreAvailable_AndQuickToolsHidesTheStrip()
+    public void TheViewTabsItems_AreAvailable_AndPropertiesCollapsesTheRightColumn()
     {
         var shell = WithAProject();
-        Assert.All(["SH-VIEW-04", "SH-VIEW-05", "SH-VIEW-06", "SH-VIEW-07"], id => Assert.True(shell.Ribbon.FindItem(id)!.IsAvailable, id));
-        Assert.True(shell.ShowsToolStrip); // a page has quick tools
+        Assert.All(["SH-VIEW-02", "SH-VIEW-05", "SH-VIEW-06", "SH-VIEW-07"], id => Assert.True(shell.Ribbon.FindItem(id)!.IsAvailable, id));
+        Assert.Null(shell.Ribbon.FindItem("SH-VIEW-04")); // no quick tool strip (CR-10, D-65)
+        Assert.True(shell.ShowsRightColumn);
 
-        shell.Ribbon.FindItem("SH-VIEW-04")!.IsChecked = false;
+        shell.Ribbon.FindItem("SH-VIEW-02")!.IsChecked = false;
 
-        Assert.False(shell.ShowsToolStrip);
-        Assert.True(shell.HasToolStrip);
+        Assert.False(shell.IsPropertiesPaneVisible);
+        Assert.False(shell.ShowsRightColumn);
+    }
+
+    [AvaloniaFact]
+    public void TheCollapsedRightColumn_SlidesOutOverTheDrawing_AndAClickOnTheDrawingSendsItAway()
+    {
+        var shell = NewShell();
+        shell.IsPropertiesPaneVisible = false;
+
+        shell.SlideOutPropertiesCommand.Execute(null);
+        Assert.True(shell.IsRightColumnSlidOut);
+        Assert.True(shell.ShowsRightColumn);
+        Assert.Equal((1, 2), (shell.RightColumnStart, shell.RightColumnSpan)); // over the documents' column too
+
+        shell.HideSlidOutColumns();
+        Assert.False(shell.ShowsRightColumn);
+
+        shell.SlideOutPropertiesCommand.Execute(null);
+        shell.PinRightColumnCommand.Execute(null);
+        Assert.True(shell.IsPropertiesPaneVisible);
+        Assert.False(shell.IsRightColumnSlidOut);
+        Assert.Equal((2, 1), (shell.RightColumnStart, shell.RightColumnSpan));
+    }
+
+    [AvaloniaFact]
+    public void FocusMode_HidesBothColumns_AndRestoresThem()
+    {
+        var shell = NewShell();
+
+        shell.ToggleFocusModeCommand.Execute(null);
+        Assert.False(shell.IsProjectPaneVisible || shell.IsPropertiesPaneVisible);
+
+        shell.ToggleFocusModeCommand.Execute(null);
+        Assert.True(shell.IsProjectPaneVisible && shell.IsPropertiesPaneVisible);
+    }
+
+    [AvaloniaFact]
+    public void CtrlE_DocksTheRightColumn_WithTheSelectionsProperties()
+    {
+        var shell = NewShell();
+        shell.IsPropertiesPaneVisible = false;
+        shell.ShowHistoryTabCommand.Execute(null);
+
+        shell.ShowPropertiesCommand.Execute(null);
+
+        Assert.True(shell.IsPropertiesPaneVisible);
+        Assert.True(shell.ShowsPropsTab);
     }
 
     [AvaloniaFact]
@@ -202,9 +247,9 @@ public sealed class ShellLayoutTests
         var settings = new AppSettingsStore(NewSettingsPath());
         var first = new MainWindowViewModel(settings);
         first.Ribbon.IsCollapsed = true;
-        first.IsToolStripVisible = false;
+        first.IsPropertiesPaneVisible = false;
         first.LeftColumnWidth = 420;
-        first.NavigationShare = 0.3;
+        first.RightColumnWidth = 360;
         first.SelectNavTabAtCommand.Execute("2");
         first.SaveLayout();
         first.SaveOnClose(new DialogBounds(40, 50, 1200, 800), maximized: true);
@@ -212,9 +257,9 @@ public sealed class ShellLayoutTests
         var second = new MainWindowViewModel(settings);
 
         Assert.True(second.Ribbon.IsCollapsed);
-        Assert.False(second.IsToolStripVisible);
+        Assert.False(second.IsPropertiesPaneVisible);
         Assert.Equal(420, second.LeftColumnWidth);
-        Assert.Equal(0.3, second.NavigationShare);
+        Assert.Equal(360, second.RightColumnWidth);
         Assert.Same(second.NavTabs[1], second.SelectedNavTab);
         Assert.Equal((new DialogBounds(40, 50, 1200, 800), true), second.WindowPlacement);
     }
@@ -231,16 +276,16 @@ public sealed class ShellLayoutTests
     }
 
     [AvaloniaFact]
-    public void ResetLayout_AlsoResetsTheColumnWidthAndSplit()
+    public void ResetLayout_AlsoResetsTheColumnWidths()
     {
         var shell = NewShell();
-        shell.LeftColumnWidth = 500;
-        shell.NavigationShare = 0.2;
+        shell.LeftColumnWidth = 450;
+        shell.RightColumnWidth = 450;
 
         shell.ResetLayoutCommand.Execute(null);
 
         Assert.Equal(AppSettings.DefaultLeftColumnWidth, shell.LeftColumnWidth);
-        Assert.Equal(0.6, shell.NavigationShare); // the Schematic workspace's share
+        Assert.Equal(AppSettings.DefaultRightColumnWidth, shell.RightColumnWidth);
     }
 
     [AvaloniaFact]
@@ -313,17 +358,6 @@ public sealed class ShellLayoutTests
     }
 
     [AvaloniaFact]
-    public void TheDefaultSplit_IsNotStoredAsTheUsersOwn()
-    {
-        var settings = new AppSettingsStore(NewSettingsPath());
-        var shell = new MainWindowViewModel(settings);
-
-        shell.SaveLayout();
-
-        Assert.Null(settings.Load().NavigationShare);
-    }
-
-    [AvaloniaFact]
     public void ASettingsFileThatCannotBeWritten_DoesNotFailTheAction()
     {
         var path = NewSettingsPath();
@@ -331,7 +365,7 @@ public sealed class ShellLayoutTests
         var (folder, _, _) = SavedProject();
         var shell = new MainWindowViewModel(new AppSettingsStore(path));
 
-        shell.IsToolStripVisible = false;
+        shell.IsPropertiesPaneVisible = false;
         shell.Session.OpenRecentCommand.Execute(folder);
         shell.SaveOnClose(null, maximized: false);
 
@@ -466,8 +500,8 @@ public sealed class ShellLayoutTests
         try
         {
             window.Show();
-            shell.ToggleLeftColumnCommand.Execute(null);
-            shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
+            shell.ToggleRightColumnCommand.Execute(null);
+            shell.SlideOutPropertiesCommand.Execute(null);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             var title = window.GetVisualDescendants().OfType<PropertiesPaneView>().Single()
                 .GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && !t.IsReadOnly);
@@ -478,7 +512,7 @@ public sealed class ShellLayoutTests
             window.MouseUp(new Avalonia.Point(900, 400), Avalonia.Input.MouseButton.Left);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
-            Assert.False(shell.IsLeftColumnSlidOut);
+            Assert.False(shell.IsRightColumnSlidOut);
             Assert.Equal("Lights", shell.Session.Store.Current.Sheets[sheet.Id].Title);
         }
         finally

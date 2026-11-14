@@ -125,22 +125,16 @@ public sealed class ActiveDocumentTests
     }
 
     [AvaloniaFact]
-    public void TheToolStripAndDrawingAids_FollowTheActiveDocumentsKind()
+    public void TheDrawingAids_FollowTheActiveDocumentsKind()
     {
         var s = NewSetup();
-        Assert.Equal(["SELECT", "WIRE", "PLACEDEVICE", "SPLICE", "OFFSHEET", "GROUND", "LABEL", "TEXT", null, "ZOOM E"], s.Shell.ToolStrip.Select(t => t.CommandName));
-        Assert.All(s.Shell.ToolStrip.Where(t => !t.IsSeparator), t => Assert.NotEqual("terminal", t.Icon)); // icons from the ribbon
-        Assert.True(s.Shell.HasToolStrip);
         Assert.True(s.Shell.ShowsGridField && s.Shell.ShowsSnapField && s.Shell.ShowsOrthoField);
-        var pageStrip = s.Shell.ToolStrip;
 
-        s.Shell.OpenView(WiresDocumentKind.KindId); // a table: no drawing tools, no drawing aids (SH-11, SH-13)
-        Assert.Empty(s.Shell.ToolStrip);
-        Assert.False(s.Shell.HasToolStrip);
+        s.Shell.OpenView(WiresDocumentKind.KindId); // a table: no drawing aids (SH-13)
         Assert.False(s.Shell.ShowsGridField || s.Shell.ShowsSnapField || s.Shell.ShowsOrthoField);
 
         s.Shell.OpenSheet(s.Sheet2);
-        Assert.Same(pageStrip, s.Shell.ToolStrip); // built once per kind
+        Assert.True(s.Shell.ShowsGridField);
     }
 
     [AvaloniaFact]
@@ -228,8 +222,6 @@ public sealed class ActiveDocumentTests
 
         public bool IsPerItem => true;
 
-        public IReadOnlyList<string> ToolStrip => [];
-
         public IReadOnlyList<string> StatusFields => [];
 
         public IReadOnlyList<DocumentEntry> ListDocuments(ProjectDocument document) =>
@@ -256,8 +248,6 @@ public sealed class ActiveDocumentTests
         public IReadOnlyList<string> DocumentKinds => [DeviceSheetKind.KindId];
 
         public IReadOnlyList<string> NavigationTabs => [];
-
-        public double NavigationShare => 0.5;
     }
 
     private sealed class KindPlugin(IDocumentKind kind) : Dcad.Sdk.Plugins.IDcadPlugin

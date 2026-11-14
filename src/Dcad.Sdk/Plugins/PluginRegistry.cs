@@ -141,12 +141,6 @@ public sealed class PluginRegistry : IPluginRegistry
                 throw new InvalidOperationException(
                     $"Workspace '{workspace.Id}' lists the navigation tab '{foreignTab}' of workspace '{navigationTabs[foreignTab].Workspace}'.");
             }
-
-            if (workspace.NavigationShare is not (>= 0 and <= 1))
-            {
-                throw new InvalidOperationException(
-                    $"Workspace '{workspace.Id}' has the navigation share {workspace.NavigationShare}; it must be between 0 and 1.");
-            }
         }
 
         bool Known(string workspace) =>

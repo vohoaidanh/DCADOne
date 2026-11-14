@@ -34,8 +34,8 @@ ribbon: [
    { id:'SR-INS-01', en:'Place device', vi:'Đặt thiết bị', icon:'memory', size:'L', key:'PD', step:'U2.5', spec:'SY-17', does:'Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2).' },
    { id:'SR-INS-02', en:'New device', vi:'Thiết bị mới', icon:'add_box', size:'L', key:'ND', step:'U2.5', spec:'DL-02', does:'New device dialog: tag, part, location (exists since M5-T6).' },
    { id:'SR-INS-03', en:'Place again', vi:'Đặt lại', icon:'replay', size:'S', step:'U3.2', spec:'SY-20', does:'Place another symbol of the last placed device / the next device of the same part.' },
-   { id:'SR-INS-04', en:'From library', vi:'Từ thư viện', icon:'local_library', size:'S', key:'P', step:'U3.2', spec:'SY-19', does:'Open the Parts tab of the left column with search focused.' },
-   { id:'SR-INS-17', en:'Symbols', vi:'Ký hiệu', icon:'dashboard', size:'S', key:'Y', step:'S2', spec:'SF-01', does:'Open the Symbols tab with search focused; a symbol places a new device without choosing a part first.' },
+   { id:'SR-INS-04', en:'Part', vi:'Linh kiện', icon:'local_library', size:'L', key:'P', step:'S3', spec:'DL-10', does:'Part selection dialog (CR-10): search, categories, preview; OK takes the part in hand as a new device.' },
+   { id:'SR-INS-17', en:'Symbol', vi:'Ký hiệu', icon:'dashboard', size:'L', key:'Y', step:'S3', spec:'DL-09', does:'Symbol selection dialog (CR-10): search, categories, preview; OK takes the symbol in hand as a new device of its default part.' },
    { id:'SR-INS-18', en:'Quick insert', vi:'Chèn nhanh', icon:'search', size:'S', key:'I', step:'S7', spec:'DP-01', does:'Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand.' } ]},
   { id:'conn', en:'Connectivity', vi:'Kết nối', items:[
    { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'timeline', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
@@ -213,13 +213,13 @@ ctxTabs: [
    { id:'SR-TXT-05', en:'Bold', vi:'Đậm', icon:'format_bold', size:'T', step:'U3.6', spec:'TX-02', does:'Bold text.' },
    { id:'SR-TXT-06', en:'Frame', vi:'Khung', icon:'crop_square', size:'T', step:'U3.6', spec:'TX-02', does:'Frame around the text.' } ]} ]}
 ],
-toolStrip: ['SR-HOME-05','SR-INS-05','SR-INS-01','SR-INS-06','SR-INS-08','SR-INS-07','SR-INS-09','SR-INS-10','-','SR-INS-11','SR-INS-12','-','SR-VIEW-01'],
+toolStrip: [], // withdrawn by CR-10 (D-65): every tool is on the ribbon
 nav: [
  { id:'SC-NAV-01', en:'Project', vi:'Dự án', step:'U3.7', spec:'PG-05', does:'Pages grouped by kind (Cover, Contents, Schematic, Overview, Graphic) with number, description, ● DRC flag; Tables (Devices, Wires; M6 tables greyed); Reports (M6). Double-click opens; drag reorders pages (one command); F2 edits the description; tree / list switch; filter. U2.5 keeps the M5 page list (parity) until U3.7.' },
- { id:'SC-NAV-02', en:'Design', vi:'Thiết kế', step:'U3.9', spec:'PN-02, PN-03, PN-05', does:'Sub-tabs Devices | Signals. Devices grouped by category or location ▸ parent; status ✓ placed and connected · ⚠ open pins · ○ not placed (status icons come with SY-21 in U3.2); expand = symbols (page · zone) and pins; drag a device onto a page to place it (SY-18, U3.2). Signals = derived nets with names; click highlights the net.' },
- { id:'SC-NAV-03', en:'Parts', vi:'Linh kiện', step:'U3.2', spec:'PN-07, PN-08, SY-19, LB-10', does:'Library by category, search (id, MPN, maker, description), "compatible only" filter; hover shows a large symbol preview; drag onto a page = new device + placement (one undo step); double-click = New device with this part.' },
+ { id:'SC-NAV-02', en:'Devices', vi:'Thiết bị', step:'U3.9', spec:'PN-02, PN-03, PN-05, MD-02', does:'The device tree (renamed from Design by CR-10): device ▸ pieces / contacts ▸ pins. Sub-tabs Devices | Signals. Devices grouped by category or location ▸ parent; status ✓ placed and connected · ⚠ open pins · ○ not placed (status icons come with SY-21 in U3.2); expand = symbols (page · zone) and pins; drag a device onto a page to place it (SY-18, U3.2). Signals = derived nets with names; click highlights the net.' },
+ { id:'SC-NAV-03', en:'Parts (withdrawn, CR-10)', vi:'Linh kiện', step:'—', spec:'DL-10', does:'Withdrawn: the Part selection dialog DL-10 replaces it. Was: Library by category, search (id, MPN, maker, description), "compatible only" filter; hover shows a large symbol preview; drag onto a page = new device + placement (one undo step); double-click = New device with this part.' },
  { id:'SC-NAV-04', en:'Filters and grouping', vi:'Bộ lọc và nhóm', step:'U3.9', spec:'PN-06', does:'Filters: not placed, open pins, this page; grouping: category / location / none; remembered per project.' },
- { id:'SC-NAV-05', en:'Symbols', vi:'Ký hiệu', step:'S2', spec:'SF-01', does:'Every library symbol with thumbnail, localized name, search, category, favourites and recent; a click takes it in hand as a new device of its template part (value in the Tool tab); drag onto a page places it. Reworked in S2b.' }
+ { id:'SC-NAV-05', en:'Symbols (withdrawn, CR-10)', vi:'Ký hiệu', step:'—', spec:'DL-09', does:'Withdrawn: the Symbol selection dialog DL-09 replaces it. Was: Every library symbol with thumbnail, localized name, search, category, favourites and recent; a click takes it in hand as a new device of its template part (value in the Tool tab); drag onto a page places it. Reworked in S2b.' }
 ],
 props: [
  { id:'SC-PROP-01', en:'Page (nothing selected)', vi:'Trang (không chọn gì)', step:'U3.7', icon:'description', t:'Page 2 · Lights', s:'Schematic page · A3 landscape',

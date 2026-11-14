@@ -145,15 +145,6 @@ public sealed class ModuleContractsTests
     }
 
     [Fact]
-    public void Build_RejectsANavigationShareOutsideZeroToOne()
-    {
-        var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
-            [new Module(r => r.Workspaces.Add(new Workspace("harness", [], []) { NavigationShare = 1.5 }))]));
-
-        Assert.Contains("navigation share", error.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void Build_RejectsAnEntityKindWithoutTheExtPrefix()
     {
         var error = Assert.Throws<InvalidOperationException>(() => PluginRegistry.Build(
@@ -307,8 +298,6 @@ public sealed class ModuleContractsTests
         public string Icon => "schema";
 
         public int Order => 0;
-
-        public double NavigationShare { get; init; } = 0.6;
     }
 
     private sealed record DocumentKind(string Id, string Workspace) : IDocumentKind
@@ -318,8 +307,6 @@ public sealed class ModuleContractsTests
         public string Icon => "description";
 
         public bool IsPerItem => true;
-
-        public IReadOnlyList<string> ToolStrip => ["SELECT", "WIRE"];
 
         public IReadOnlyList<string> StatusFields => ["coordinates", "grid"];
 

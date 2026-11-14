@@ -15,8 +15,10 @@ public sealed record AppSettings
 
     public string Language { get; init; } = "en";
 
+    /// <summary>The left column (navigators, SH-08) docked rather than collapsed to its icon strip.</summary>
     public bool ShowProjectPane { get; init; } = true;
 
+    /// <summary>The right column (Properties, SH-09, CR-10) docked rather than collapsed to its strip.</summary>
     public bool ShowPropertiesPane { get; init; } = true;
 
     /// <summary>Output panel open (about 140 px) instead of its one-line collapsed state (docs/ui SH-12, default collapsed).</summary>
@@ -59,15 +61,11 @@ public sealed record AppSettings
     /// <summary>Ribbon collapsed to its tab row (SH-05, Ctrl+F1), kept across restarts (SH-18).</summary>
     public bool RibbonCollapsed { get; init; }
 
-    /// <summary>View ▸ Quick tools (SH-VIEW-04).</summary>
-    public bool ShowToolStrip { get; init; } = true;
-
     /// <summary>Width of the left column in logical pixels (SH-08).</summary>
     public double LeftColumnWidth { get; init; } = DefaultLeftColumnWidth;
 
-    /// <summary>Share of the left column's height given to the navigation tabs (the rest is Properties); null = the
-    /// active workspace's default.</summary>
-    public double? NavigationShare { get; init; }
+    /// <summary>Width of the right column (Properties) in logical pixels (SH-09, CR-10).</summary>
+    public double RightColumnWidth { get; init; } = DefaultRightColumnWidth;
 
     /// <summary>Id of the left column's selected tab, or null for the first.</summary>
     public string? ActiveNavigationTab { get; init; }
@@ -80,10 +78,15 @@ public sealed record AppSettings
     /// <summary>The document tabs open in each recent project and the one in front, by project folder (SH-18).</summary>
     public IReadOnlyDictionary<string, ProjectTabSet> ProjectTabs { get; init; } = NoProjectTabs;
 
-    public const double DefaultLeftColumnWidth = 300;
+    public const double DefaultLeftColumnWidth = 260;
 
     public const double MinLeftColumnWidth = 200;
-    public const double MaxLeftColumnWidth = 600;
+    public const double MaxLeftColumnWidth = 480;
+
+    public const double DefaultRightColumnWidth = 300;
+
+    public const double MinRightColumnWidth = 240;
+    public const double MaxRightColumnWidth = 480;
 
     internal static IReadOnlyDictionary<string, ProjectTabSet> NoProjectTabs { get; } =
         System.Collections.Immutable.ImmutableDictionary.Create<string, ProjectTabSet>(StringComparer.OrdinalIgnoreCase);

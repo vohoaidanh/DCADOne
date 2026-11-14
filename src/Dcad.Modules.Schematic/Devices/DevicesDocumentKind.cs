@@ -7,8 +7,7 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Devices;
 
-/// <summary>The Devices table document (SC-DOC-02, REP-13): one per project, open when the app starts, a grid with no
-/// tool strip.</summary>
+/// <summary>The Devices table document (SC-DOC-02, REP-13): one per project, open when the app starts, a grid.</summary>
 public sealed class DevicesDocumentKind : IDocumentKind
 {
     public const string KindId = "schematic.devices";
@@ -24,8 +23,6 @@ public sealed class DevicesDocumentKind : IDocumentKind
     public bool IsPerItem => false;
 
     public bool OpenOnStart => true;
-
-    public IReadOnlyList<string> ToolStrip => [];
 
     public IReadOnlyList<string> StatusFields => [];
 

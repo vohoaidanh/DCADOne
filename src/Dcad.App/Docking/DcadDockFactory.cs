@@ -15,8 +15,8 @@ namespace Dcad.App.Docking;
 
 /// <summary>
 /// The document area of the main window (SH-10): one tab strip of documents - sheets, the Devices grid, any
-/// document kind's tab - added with <see cref="AddViewDocument"/>. The left column, Output panel, tool strip and
-/// status bar are fixed shell regions (docs/ui/shell, D-09 / SH-12), not dock panes.
+/// document kind's tab - added with <see cref="AddViewDocument"/>. The left and right columns, Output panel and
+/// status bar are fixed shell regions (docs/ui/shell, D-63, D-64 / SH-12), not dock panes.
 /// </summary>
 internal sealed class DcadDockFactory : Factory
 {

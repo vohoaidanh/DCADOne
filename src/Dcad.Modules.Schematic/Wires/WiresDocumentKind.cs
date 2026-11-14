@@ -7,7 +7,7 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Wires;
 
-/// <summary>The Wires table document (SC-DOC-03, REP-13): one per project, a grid with no tool strip.</summary>
+/// <summary>The Wires table document (SC-DOC-03, REP-13): one per project, a grid.</summary>
 public sealed class WiresDocumentKind : IDocumentKind
 {
     public const string KindId = "schematic.wires";
@@ -21,8 +21,6 @@ public sealed class WiresDocumentKind : IDocumentKind
     public string Icon => "table_view";
 
     public bool IsPerItem => false;
-
-    public IReadOnlyList<string> ToolStrip => [];
 
     public IReadOnlyList<string> StatusFields => [];
 

@@ -147,7 +147,7 @@
   <data name="ContextShowAllLocations" xml:space="preserve"><value>Mọi vị trí</value></data>
   <data name="ContextGoToRelated" xml:space="preserve"><value>Tới phần liên quan</value></data>
   <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Tới đầu kia của dây</value></data>
-  <data name="DesignTabTitle" xml:space="preserve"><value>Thiết kế</value></data>
+  <data name="DesignTabTitle" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="DesignSubTabDevices" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="DesignSubTabSignals" xml:space="preserve"><value>Tín hiệu</value></data>
   <data name="DesignFilterAll" xml:space="preserve"><value>Tất cả</value></data>

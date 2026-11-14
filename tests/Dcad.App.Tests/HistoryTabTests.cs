@@ -161,16 +161,18 @@ public sealed class HistoryTabTests
         Assert.True(shell.History.IsShown);
         Assert.Equal(5, shell.History.Steps.Count);
 
-        shell.IsProjectPaneVisible = false;
-        Assert.False(shell.History.IsShown);
-
-        shell.ShowNavTabCommand.Execute(shell.NavTabs[0]); // the collapsed column slides out
+        shell.IsProjectPaneVisible = false; // the left column holds no Properties (CR-10)
         Assert.True(shell.History.IsShown);
 
-        shell.HideSlidOutLeftColumn();
+        shell.IsPropertiesPaneVisible = false;
+        shell.SlideOutPropertiesCommand.Execute(null); // the collapsed right column slides out
+        shell.ShowHistoryTabCommand.Execute(null);
+        Assert.True(shell.History.IsShown);
+
+        shell.HideSlidOutColumns();
         Assert.False(shell.History.IsShown);
 
-        shell.IsProjectPaneVisible = true;
+        shell.IsPropertiesPaneVisible = true;
         Assert.True(shell.History.IsShown);
     }
 

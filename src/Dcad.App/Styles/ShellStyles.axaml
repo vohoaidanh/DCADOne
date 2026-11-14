@@ -1,5 +1,5 @@
 <!-- Shell control styles after docs/ui/assets/spec.css (SH-22): flat buttons with a soft accent hover, the ribbon,
-     panel headers, tool strip, Output tabs and status bar. Colours come from ShellTheme.axaml. -->
+     panel headers, Output tabs and status bar. Colours come from ShellTheme.axaml. -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="using:Dcad.App.Controls">
@@ -193,22 +193,6 @@
     <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-
-  <!-- Quick tool strip (SH-11): 30 x 28 tools, active tool filled with the accent. -->
-  <Style Selector="Button.tool">
-    <Setter Property="Width" Value="30" />
-    <Setter Property="Height" Value="28" />
-    <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Button.tool.on">
-    <Setter Property="Background" Value="{DynamicResource ShAccentBrush}" />
-    <Setter Property="Foreground" Value="White" />
-  </Style>
-  <Style Selector="Button.tool.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource ShAccentBrush}" />
-    <Setter Property="Foreground" Value="White" />
   </Style>
 
   <!-- List rows of the command input (SH-14) and the palette (SH-15); the selected row is accent-soft. -->

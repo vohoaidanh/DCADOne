@@ -40,7 +40,6 @@ namespace Dcad.App.ViewModels;
 /// </summary>
 public sealed partial class MainWindowViewModel : ObservableObject, IShellCommands, IShellViews
 {
-    private const string ToolStripSeparator = "-";
     private const string GridField = "grid";
     private const string SnapField = "snap";
     private const string OrthoField = "ortho";
@@ -57,8 +56,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private readonly IDialogService _dialogs;
     private readonly UiHost _host;
     private readonly Dictionary<IDockable, DocumentRef> _openDocuments = [];
-    private readonly Dictionary<string, IReadOnlyList<ToolStripItemViewModel>> _toolStrips = [];
-    private IReadOnlyList<ToolStripItemViewModel> _toolStrip = [];
     private IReadOnlyList<string> _statusFields = [];
 
     private Dictionary<string, RibbonItemViewModel> _ribbonItemsByCommand = [];
@@ -70,7 +67,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private string _title = "dcad";
 
-    /// <summary>The left column (SH-08; Ctrl+B): navigation tabs over Properties.</summary>
+    /// <summary>The left column (SH-08; Ctrl+B): the workspace's navigators, docked.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsLeftColumn))]
     private bool _isProjectPaneVisible = true;
@@ -82,38 +79,40 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [NotifyPropertyChangedFor(nameof(LeftColumnSpan))]
     private bool _isLeftColumnSlidOut;
 
-    /// <summary>The Properties part of the left column (SH-09).</summary>
+    /// <summary>The right column (Properties, SH-09, CR-10) docked; false = collapsed to its strip.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsRightColumn))]
     private bool _isPropertiesPaneVisible = true;
+
+    /// <summary>The collapsed right column shown over the drawing, until the drawing is clicked or it is pinned. A
+    /// moment's state, never saved.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsRightColumn))]
+    [NotifyPropertyChangedFor(nameof(RightColumnStart))]
+    [NotifyPropertyChangedFor(nameof(RightColumnSpan))]
+    private bool _isRightColumnSlidOut;
 
     /// <summary>The Properties panel shows its History tab rather than the selection's properties (SH-29). Not saved.</summary>
     [ObservableProperty]
     private bool _isHistoryTabSelected;
 
-    /// <summary>View ▸ Quick tools (SH-VIEW-04): the quick tool strip is shown when the active document has one.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsToolStrip))]
-    private bool _isToolStripVisible = true;
-
     /// <summary>F11 (SH-18, SH-VIEW-06): the window covers the screen; the window applies it.</summary>
     [ObservableProperty]
     private bool _isFullScreen;
 
-    /// <summary>Ctrl+Shift+F (SH-18, SH-VIEW-05): ribbon collapsed, left column and Output hidden; off restores them.</summary>
+    /// <summary>Ctrl+Shift+F (SH-18, SH-VIEW-05): ribbon collapsed, both columns and Output hidden; off restores them.</summary>
     [ObservableProperty]
     private bool _isFocusMode;
 
-    private (bool RibbonCollapsed, bool LeftColumn, bool Output)? _beforeFocusMode;
+    private (bool RibbonCollapsed, bool LeftColumn, bool Properties, bool Output)? _beforeFocusMode;
 
     /// <summary>Width of the left column (SH-08); the window saves it once a resize ends (<see cref="SaveLayout"/>).</summary>
     [ObservableProperty]
     private double _leftColumnWidth = AppSettings.DefaultLeftColumnWidth;
 
-    /// <summary>Share of the left column's height for the navigation tabs, the rest for Properties (SH-08).</summary>
+    /// <summary>Width of the right column (SH-09, CR-10); saved once a resize ends.</summary>
     [ObservableProperty]
-    private double _navigationShare = DefaultNavigationShare;
-
-    private const double DefaultNavigationShare = 0.45;
+    private double _rightColumnWidth = AppSettings.DefaultRightColumnWidth;
 
     // The project folder the open document tabs belong to, and the store whose saved tabs were restored (SH-18).
     private string? _layoutFolder;
@@ -275,14 +274,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         AttachContributions();
         Properties = new PropertiesViewModel(Session, Selection, SchematicPages.For(_host).WireDefaults, Plugins.PropertyEditors, _host);
         Drc = new DrcPanelViewModel(_host, Plugins.DrcRules);
-        // Shell regions (docs/ui SH-08, SH-11, SH-12, SH-16): the left column tabs, the Output panel, the toast and
-        // the quick tool strip; the dock only holds the document tabs. Plugin panels become left-column tabs
-        // (Left / Right placement) or Output tabs (Bottom).
+        // Shell regions (docs/ui SH-08, SH-09, SH-12, SH-16): the left column's navigators, the right column's
+        // Properties, the Output panel and the toast; the dock only holds the document tabs. Plugin panels become tabs
+        // of the left column (Left), of the right column (Right) or of Output (Bottom).
         PanelTabViewModel PluginTab(Dcad.Sdk.Ui.IPanelContribution p) =>
             new(DcadDockFactory.PanelPrefix + p.Id, p.Title, "widgets", () => ContentOrError(p.Title, () => p.CreateContent(_host)));
         // The active workspace's navigation tabs (REP-14, in its order; the content is created when first shown, behind
         // the contribution fault barrier), then the other tabs of that workspace or of every workspace by Order (a plugin
-        // cannot add to a module's list), then the tabs of later steps, then plugin panels.
+        // cannot add to a module's list), then plugin panels placed Left; panels placed Right are tabs of the right
+        // column (CR-10, D-64).
         var workspaceTabs = Plugins.Workspaces.FirstOrDefault(w => string.Equals(w.Id, ActiveWorkspace, StringComparison.OrdinalIgnoreCase))?.NavigationTabs ?? [];
         var navigation = Plugins.NavigationTabs.ToDictionary(n => n.Id, StringComparer.Ordinal);
         PanelTabViewModel NavigationTab(INavigationTabContribution n) =>
@@ -295,8 +295,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
                     && (n.Workspace == UiScopes.AllWorkspaces || string.Equals(n.Workspace, ActiveWorkspace, StringComparison.OrdinalIgnoreCase)))
                 .OrderBy(n => n.Order)
                 .Select(NavigationTab),
-            .. Plugins.Panels.Where(p => p.Placement != Dcad.Sdk.Ui.PanelPlacement.Bottom).Select(PluginTab),
+            .. Plugins.Panels.Where(p => p.Placement == Dcad.Sdk.Ui.PanelPlacement.Left).Select(PluginTab),
         ];
+        RightTabs = [.. Plugins.Panels.Where(p => p.Placement == Dcad.Sdk.Ui.PanelPlacement.Right).Select(PluginTab)];
         SelectedNavTab = NavTabs[0];
         Output = new OutputViewModel(CommandLine, Drc, [.. Plugins.Panels.Where(p => p.Placement == Dcad.Sdk.Ui.PanelPlacement.Bottom).Select(PluginTab)]);
         Output.PropertyChanged += (_, e) =>
@@ -322,7 +323,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _documentTypes =
         [
             .. Plugins.DocumentKinds.Select(k => new DocumentType(
-                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.ToolStrip, k.StatusFields, k.ListDocuments, k.StatusText)),
+                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.StatusFields, k.ListDocuments, k.StatusText)),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -362,9 +363,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsGridVisible = settings.ShowGrid;
         IsMarkersVisible = settings.ShowMarkers;
         _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
-        IsToolStripVisible = settings.ShowToolStrip;
         LeftColumnWidth = settings.LeftColumnWidth;
-        NavigationShare = settings.NavigationShare ?? WorkspaceNavigationShare;
+        RightColumnWidth = settings.RightColumnWidth;
         if (NavTabs.FirstOrDefault(t => t.Id == settings.ActiveNavigationTab) is { } savedTab)
         {
             SelectedNavTab = savedTab;
@@ -383,7 +383,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         ReportRibbonErrors();
         Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
         _ribbonItemsByCommand = RibbonItemsByCommand();
-        UpdateDocumentChrome(); // the tool strip is built from the ribbon's items
+        UpdateDocumentChrome(); // the running tool is marked on the ribbon, which exists only now
         CommandInput = new CommandInputViewModel(CommandLine, name => _ribbonItemsByCommand.GetValueOrDefault(name)?.Label);
         Palette = new CommandPaletteViewModel(
             Ribbon,
@@ -501,34 +501,47 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private static string GridStatusText(double stepMm) =>
         Strings.StatusGridSize.Replace("{0}", stepMm.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
-    /// <summary>Ctrl+E (SH-17): show the Properties of the selection (left column and its Properties part).</summary>
+    /// <summary>Ctrl+E (SH-17): show the Properties of the selection, docking the right column.</summary>
     [RelayCommand]
     private void ShowProperties()
     {
-        IsProjectPaneVisible = true;
         IsPropertiesPaneVisible = true;
         IsHistoryTabSelected = false;
+        SelectedRightTab = null;
     }
 
     /// <summary>The Props tab of the Properties panel (SH-09).</summary>
     [RelayCommand]
-    private void ShowPropsTab() => IsHistoryTabSelected = false;
+    private void ShowPropsTab()
+    {
+        IsHistoryTabSelected = false;
+        SelectedRightTab = null;
+    }
 
     /// <summary>The History tab of the Properties panel (SH-29).</summary>
     [RelayCommand]
-    private void ShowHistoryTab() => IsHistoryTabSelected = true;
+    private void ShowHistoryTab()
+    {
+        IsHistoryTabSelected = true;
+        SelectedRightTab = null;
+    }
 
-    partial void OnIsHistoryTabSelectedChanged(bool value) => UpdateHistoryShown();
+    partial void OnIsHistoryTabSelectedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowsPropsTab));
+        OnPropertyChanged(nameof(ShowsHistoryTab));
+        UpdateHistoryShown();
+    }
 
-    partial void OnIsLeftColumnSlidOutChanged(bool value) => UpdateHistoryShown();
+    partial void OnIsRightColumnSlidOutChanged(bool value) => UpdateHistoryShown();
 
-    /// <summary>The History rows are only kept up to date on screen: the tab, in the Properties part, in a shown column.</summary>
-    private void UpdateHistoryShown() => History.IsShown = IsHistoryTabSelected && IsPropertiesPaneVisible && ShowsLeftColumn;
+    /// <summary>The History rows are only kept up to date on screen: the tab, in a shown right column.</summary>
+    private void UpdateHistoryShown() => History.IsShown = IsHistoryTabSelected && SelectedRightTab is null && ShowsRightColumn;
 
     /// <summary>The command palette (SH-15).</summary>
     public CommandPaletteViewModel Palette { get; }
 
-    /// <summary>Navigation tabs of the left column (SH-08): Project · Design · Parts, then plugin panels.</summary>
+    /// <summary>Navigation tabs of the left column (SH-08): the workspace's navigators, then plugin panels placed Left.</summary>
     public IReadOnlyList<PanelTabViewModel> NavTabs { get; }
 
     /// <summary>The Output panel (SH-12) with the command line, DRC, find results and command history tabs.</summary>
@@ -537,25 +550,89 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     /// <summary>The toast over the drawing (SH-16).</summary>
     public ToastViewModel Toast { get; } = new();
 
-    /// <summary>The quick tool strip at the right of the drawing (SH-11): the tools of the active document's kind;
-    /// empty (and hidden) for a table, a plugin view without tools, or no document.</summary>
-    public IReadOnlyList<ToolStripItemViewModel> ToolStrip
+    /// <summary>Plugin panels placed Right (SH-26, CR-10): tabs of the right column beside Props and History.</summary>
+    public IReadOnlyList<PanelTabViewModel> RightTabs { get; }
+
+    /// <summary>The right column's plugin tab in front, or null for Properties / History.</summary>
+    [ObservableProperty]
+    private PanelTabViewModel? _selectedRightTab;
+
+    partial void OnSelectedRightTabChanged(PanelTabViewModel? oldValue, PanelTabViewModel? newValue)
     {
-        get => _toolStrip;
-        private set
+        if (oldValue is not null)
         {
-            if (SetProperty(ref _toolStrip, value))
-            {
-                OnPropertyChanged(nameof(HasToolStrip));
-                OnPropertyChanged(nameof(ShowsToolStrip));
-            }
+            oldValue.IsSelected = false;
         }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+        }
+
+        OnPropertyChanged(nameof(ShowsPropertiesContent));
+        OnPropertyChanged(nameof(ShowsPropsTab));
+        OnPropertyChanged(nameof(ShowsHistoryTab));
+        UpdateHistoryShown();
     }
 
-    public bool HasToolStrip => ToolStrip.Count > 0;
+    /// <summary>The right column shows Properties or History, not a plugin tab.</summary>
+    public bool ShowsPropertiesContent => SelectedRightTab is null;
 
-    /// <summary>The quick tool strip is on screen: the active document has tools and View ▸ Quick tools is on.</summary>
-    public bool ShowsToolStrip => HasToolStrip && IsToolStripVisible;
+    /// <summary>The Props (or Tool) tab of the right column is in front.</summary>
+    public bool ShowsPropsTab => SelectedRightTab is null && !IsHistoryTabSelected;
+
+    /// <summary>The History tab of the right column is in front.</summary>
+    public bool ShowsHistoryTab => SelectedRightTab is null && IsHistoryTabSelected;
+
+    /// <summary>A plugin tab of the right column clicked: in front, the column shown (slid out when collapsed).</summary>
+    [RelayCommand]
+    private void ShowRightTab(PanelTabViewModel tab)
+    {
+        SelectedRightTab = tab;
+        IsRightColumnSlidOut = !IsPropertiesPaneVisible;
+    }
+
+    /// <summary>Whether the right column is on screen, docked or over the drawing.</summary>
+    public bool ShowsRightColumn => IsPropertiesPaneVisible || IsRightColumnSlidOut;
+
+    /// <summary>The body grid column the right column starts in: its own, or the documents' while it lies over them.</summary>
+    public int RightColumnStart => IsRightColumnSlidOut ? 1 : 2;
+
+    public int RightColumnSpan => IsRightColumnSlidOut ? 2 : 1;
+
+    /// <summary>The collapsed right column's strip clicked: Properties slides out over the drawing.</summary>
+    [RelayCommand]
+    private void SlideOutProperties()
+    {
+        SelectedRightTab = null;
+        IsRightColumnSlidOut = !IsPropertiesPaneVisible;
+    }
+
+    /// <summary>The pin of a slid-out right column: it stays docked, also after a focus mode it was pinned in.</summary>
+    [RelayCommand]
+    private void PinRightColumn()
+    {
+        if (_beforeFocusMode is { } before)
+        {
+            _beforeFocusMode = before with { Properties = true };
+        }
+
+        IsPropertiesPaneVisible = true;
+    }
+
+    /// <summary>The right column's collapse button and View ▸ Properties (SH-VIEW-02); a slid-out one just goes away.</summary>
+    [RelayCommand]
+    private void ToggleRightColumn()
+    {
+        if (IsRightColumnSlidOut)
+        {
+            IsRightColumnSlidOut = false;
+        }
+        else
+        {
+            IsPropertiesPaneVisible = !IsPropertiesPaneVisible;
+        }
+    }
 
     /// <summary>Status bar (SH-13): the drawing aids are shown while the active document's kind lists them.</summary>
     public bool ShowsGridField => _statusFields.Contains(GridField, StringComparer.OrdinalIgnoreCase);
@@ -635,8 +712,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsProjectPaneVisible = true;
     }
 
-    /// <summary>The drawing was clicked: a slid-out left column goes away (a pinned one is docked, not slid out).</summary>
-    public void HideSlidOutLeftColumn() => IsLeftColumnSlidOut = false;
+    /// <summary>The drawing was clicked: a slid-out column goes away (a pinned one is docked, not slid out).</summary>
+    public void HideSlidOutColumns()
+    {
+        IsLeftColumnSlidOut = false;
+        IsRightColumnSlidOut = false;
+    }
+
+    /// <summary>A column lies over the drawing.</summary>
+    public bool IsAColumnSlidOut => IsLeftColumnSlidOut || IsRightColumnSlidOut;
 
     /// <summary>Ctrl+B (SH-08): collapses or expands the column; a slid-out one just goes away.</summary>
     [RelayCommand]
@@ -701,8 +785,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
     }
 
-    /// <summary>View ▸ Reset layout (SH-18): the regions as SH-01 defines them - left column with Properties, Output
-    /// collapsed, ribbon expanded, quick tools shown, not in focus mode or full screen.</summary>
+    /// <summary>View ▸ Reset layout (SH-18): the regions as SH-01 defines them - navigators left, Properties right,
+    /// Output collapsed, ribbon expanded, not in focus mode or full screen.</summary>
     [RelayCommand]
     private void ResetLayout() => SaveSettingsOnce(() =>
     {
@@ -710,11 +794,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsFocusMode = false;
         IsFullScreen = false;
         LeftColumnWidth = AppSettings.DefaultLeftColumnWidth;
-        NavigationShare = WorkspaceNavigationShare;
+        RightColumnWidth = AppSettings.DefaultRightColumnWidth;
         IsProjectPaneVisible = true;
         IsPropertiesPaneVisible = true;
         IsHistoryTabSelected = false;
-        IsToolStripVisible = true;
+        SelectedRightTab = null;
         Output.IsOpen = false;
         Output.IsPinned = false;
         Ribbon.IsCollapsed = false;
@@ -727,15 +811,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private void ToggleFullScreen() => IsFullScreen = !IsFullScreen;
 
     /// <summary>Focus mode is not stored: while it is on, the settings keep the layout it will restore (so quitting in
-    /// focus mode does not start the next session with the left column and Output hidden).</summary>
+    /// focus mode does not start the next session with both columns and Output hidden).</summary>
     partial void OnIsFocusModeChanged(bool value) => SaveSettingsOnce(() =>
     {
-        IsLeftColumnSlidOut = false;
+        HideSlidOutColumns();
         if (value)
         {
-            _beforeFocusMode = (Ribbon.IsCollapsed, IsProjectPaneVisible, Output.StaysOpen);
+            _beforeFocusMode = (Ribbon.IsCollapsed, IsProjectPaneVisible, IsPropertiesPaneVisible, Output.StaysOpen);
             Ribbon.IsCollapsed = true;
             IsProjectPaneVisible = false;
+            IsPropertiesPaneVisible = false;
             Output.IsOpen = false;
         }
         else if (_beforeFocusMode is { } before)
@@ -743,6 +828,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             _beforeFocusMode = null;
             Ribbon.IsCollapsed = before.RibbonCollapsed;
             IsProjectPaneVisible = before.LeftColumn;
+            IsPropertiesPaneVisible = before.Properties;
             Output.IsOpen = before.Output;
         }
     });
@@ -785,17 +871,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         SaveSettings();
     }
 
-    partial void OnIsToolStripVisibleChanged(bool value) => SaveSettings();
-
     /// <summary>The window's last normal bounds and whether it was maximized, as saved (SH-18).</summary>
     public (DialogBounds? Bounds, bool Maximized) WindowPlacement { get; private set; }
 
-    /// <summary>The active workspace's default split of the left column (IWorkspaceContribution.NavigationShare).</summary>
-    private double WorkspaceNavigationShare =>
-        Plugins.Workspaces.FirstOrDefault(w => string.Equals(w.Id, ActiveWorkspace, StringComparison.OrdinalIgnoreCase))?.NavigationShare
-            is { } share and >= 0.1 and <= 0.9 ? share : DefaultNavigationShare;
-
-    /// <summary>Saves the left column's size once the user finished resizing it (not on every pixel of the drag).</summary>
+    /// <summary>Saves a column's width once the user finished resizing it (not on every pixel of the drag).</summary>
     public void SaveLayout() => SaveSettings();
 
     /// <summary>The window closes: its bounds and the open project's tabs are kept for the next start (SH-18).</summary>
@@ -894,8 +973,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     partial void OnLanguageChanged(string value) => OnPropertyChanged(nameof(LanguageCode));
 
-    /// <summary>The tool strip and status fields of the active document's kind (SH-11, SH-13); a kind's strip is built
-    /// once, so its items keep their pressed state across tab switches.</summary>
+    /// <summary>The status fields of the active document's kind (SH-13) and the running tool on the ribbon.</summary>
     private void UpdateDocumentChrome()
     {
         var type = _host.ActiveDocument is { } document ? _documentTypes.FirstOrDefault(t => t.Id == document.Kind) : null;
@@ -903,54 +981,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         OnPropertyChanged(nameof(ShowsGridField));
         OnPropertyChanged(nameof(ShowsSnapField));
         OnPropertyChanged(nameof(ShowsOrthoField));
-        if (Ribbon is null)
-        {
-            return; // still constructing: the constructor builds the strip once the ribbon exists
-        }
-
-        if (type is null)
-        {
-            ToolStrip = [];
-        }
-        else if (_toolStrips.TryGetValue(type.Id, out var items))
-        {
-            ToolStrip = items;
-        }
-        else
-        {
-            ToolStrip = _toolStrips[type.Id] = BuildToolStrip(type.ToolStrip);
-        }
-
         UpdateActiveTool();
     }
 
-    /// <summary>Tool strip items for typed command lines ("WIRE", "ZOOM E"; "-" = separator), with the icon and label
-    /// of the ribbon item running the same command, else a generic icon and the command name.</summary>
-    private List<ToolStripItemViewModel> BuildToolStrip(IReadOnlyList<string> commands) =>
-        [.. commands.Select(command =>
-        {
-            if (command == ToolStripSeparator)
-            {
-                return new ToolStripItemViewModel(string.Empty, string.Empty, null, null);
-            }
-
-            var name = command.Split(' ')[0];
-            var ribbon = _ribbonItemsByCommand.GetValueOrDefault(name);
-            return new ToolStripItemViewModel(ribbon?.Icon ?? "terminal", ribbon?.Label ?? name, new RelayCommand(() => CommandLine.Invoke(command)), command);
-        })];
-
-    /// <summary>The running tool is shown on the tool strip (SH-11) and pressed on the ribbon (SH-05); command names
-    /// match case-insensitively, as on the ribbon (a module may list "wire").</summary>
-    private void UpdateActiveTool()
-    {
-        var running = CommandLine.ActiveCommandName ?? "SELECT";
-        foreach (var item in ToolStrip)
-        {
-            item.IsActive = item.CommandName is { } name && string.Equals(name.Split(' ')[0], running, StringComparison.OrdinalIgnoreCase);
-        }
-
-        Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName);
-    }
+    /// <summary>The running tool is pressed on the ribbon (SH-05; D-65: there is no tool strip).</summary>
+    private void UpdateActiveTool() => Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName);
 
     /// <summary>The start-up checks of the contributed ribbon (REP-12): a broken item (a command that cannot be typed in
     /// its workspace, an unknown state, a missing label) is reported on the command line, not fatal - its button just
@@ -969,7 +1004,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     }
 
     /// <summary>The first ribbon item running each typed command (WIRE → the Insert tab's Wire), for the command
-    /// input's suggestions and the tool strip's icons and labels; built once, the ribbon does not change.</summary>
+    /// input's suggestions; built once, the ribbon does not change.</summary>
     private Dictionary<string, RibbonItemViewModel> RibbonItemsByCommand()
     {
         var items = new Dictionary<string, RibbonItemViewModel>(StringComparer.OrdinalIgnoreCase);
@@ -1125,7 +1160,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         bool IsPerItem,
         bool OpenOnStart,
         Func<IUiHost, string?, object> Create,
-        IReadOnlyList<string> ToolStrip,
         IReadOnlyList<string> StatusFields,
         Func<ProjectDocument, IReadOnlyList<DocumentEntry>> ListDocuments,
         Func<ProjectDocument, string?, string?> StatusText);
@@ -1556,6 +1590,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     partial void OnIsPropertiesPaneVisibleChanged(bool value)
     {
+        IsRightColumnSlidOut = false; // docked or collapsed: either way no longer lying over the drawing
         UpdateHistoryShown();
         SaveSettings();
     }
@@ -1570,7 +1605,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     }
 
     /// <summary>The one place the active document changes: the host tells modules, and the shell's own title, status
-    /// and tool strip follow directly (not through a host event, whose fault barrier would hide a shell bug).</summary>
+    /// and ribbon follow directly (not through a host event, whose fault barrier would hide a shell bug).</summary>
     private void SetActiveDocument(DocumentRef? document)
     {
         var kindChanged = _host.ActiveDocument?.Kind != document?.Kind;
@@ -1620,11 +1655,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             Language = Language,
             ShowProjectPane = _beforeFocusMode?.LeftColumn ?? IsProjectPaneVisible,
             RibbonCollapsed = _beforeFocusMode?.RibbonCollapsed ?? Ribbon.IsCollapsed,
-            ShowToolStrip = IsToolStripVisible,
             LeftColumnWidth = LeftColumnWidth,
-            NavigationShare = NavigationShare == WorkspaceNavigationShare ? null : NavigationShare, // null follows the workspace
+            RightColumnWidth = RightColumnWidth,
             ActiveNavigationTab = SelectedNavTab?.Id,
-            ShowPropertiesPane = IsPropertiesPaneVisible,
+            ShowPropertiesPane = _beforeFocusMode?.Properties ?? IsPropertiesPaneVisible,
             OutputOpen = _beforeFocusMode?.Output ?? Output.StaysOpen,
             OutputPinned = Output.IsPinned,
             GridEnabled = IsGridEnabled,

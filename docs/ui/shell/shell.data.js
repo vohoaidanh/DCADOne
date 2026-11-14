@@ -4,9 +4,8 @@ window.SHELL = {
 viewGroups: [
  { id:'panels', en:'Panels', vi:'Bảng', items:[
   { id:'SH-VIEW-01', en:'Left column', vi:'Cột trái', icon:'left_panel_open', size:'T', key:'Ctrl+B', step:'U2.3', does:'Collapse / expand the left column (SH-08).' },
-  { id:'SH-VIEW-02', en:'Properties', vi:'Thuộc tính', icon:'tune', size:'S', key:'Ctrl+E', step:'U2.3', does:'Focus the Properties panel (SH-09).' },
-  { id:'SH-VIEW-03', en:'Output', vi:'Kết quả', icon:'terminal', size:'T', key:'Ctrl+J', step:'U2.3', does:'Open / collapse the Output panel (SH-12).' },
-  { id:'SH-VIEW-04', en:'Quick tools', vi:'Công cụ nhanh', icon:'view_sidebar', size:'T', step:'U2.3', does:'Show / hide the tool strip (SH-11).' } ]},
+  { id:'SH-VIEW-02', en:'Properties', vi:'Thuộc tính', icon:'tune', size:'T', key:'Ctrl+E', step:'S3', does:'Collapse / expand the right column (Properties, SH-09, CR-10); Ctrl+E shows and focuses it.' },
+  { id:'SH-VIEW-03', en:'Output', vi:'Kết quả', icon:'terminal', size:'T', key:'Ctrl+J', step:'U2.3', does:'Open / collapse the Output panel (SH-12).' } ]},
  { id:'window', en:'Window', vi:'Cửa sổ', items:[
   { id:'SH-VIEW-05', en:'Focus mode', vi:'Chế độ tập trung', icon:'fullscreen', size:'T', key:'Ctrl+Shift+F', step:'U2.3', does:'Collapse ribbon, hide left column and Output (SH-18).' },
   { id:'SH-VIEW-06', en:'Full screen', vi:'Toàn màn hình', icon:'open_in_full', size:'T', key:'F11', step:'U2.3', does:'Full screen.' },

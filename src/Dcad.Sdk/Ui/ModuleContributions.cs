@@ -35,10 +35,6 @@ public interface IWorkspaceContribution
 
     /// <summary>Ids of the <see cref="INavigationTabContribution"/>s shown in the left column, in order.</summary>
     IReadOnlyList<string> NavigationTabs { get; }
-
-    /// <summary>Default share of the left column's height given to the navigation tabs (the rest is
-    /// Properties), between 0 and 1.</summary>
-    double NavigationShare { get; }
 }
 
 /// <summary>
@@ -67,10 +63,6 @@ public interface IDocumentKind
     /// <summary>Opened when the app starts (a single-instance kind, e.g. the Devices table), or, for a per-item kind,
     /// its first listed document whenever a project opens (the first page).</summary>
     bool OpenOnStart => false;
-
-    /// <summary>The quick tool strip while this kind of document is active (SH-11): typed command lines in order
-    /// ("WIRE", "ZOOM E"), "-" for a separator. Empty = no tool strip (a table).</summary>
-    IReadOnlyList<string> ToolStrip => [];
 
     /// <summary>Status-bar fields shown while this kind of document is active (SH-13): "grid", "snap", "ortho" (the
     /// drawing aids); fields the shell does not know yet are ignored.</summary>

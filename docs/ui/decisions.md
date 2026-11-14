@@ -90,6 +90,15 @@ on them.
 | D-62 | Placing an I/O symbol binds it to the chosen device's next free channel of its kind; with no device it gets a provisional `io-point-*` device and is bound later in Properties or by a join. | S2c | MD-14 |
 | D-52 | The contact image lists every contact of the part, spare ones as `—` (project setting, default on); a piece drawn twice is a DRC warning (DATA006), not an error. | S2c | MD-04, MD-06 |
 
+### 1.6 Workbench v2: navigators left, Properties right, tools on the ribbon (Confirmed 2026-11-14 with CR-10)
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-63 | The left column holds only the workspace's **navigators**, full height. Schematic: *Project* (project, pages, tables, reports) and *Devices* (device ▸ pieces / contacts ▸ pins, sub-tab Signals). Supersedes D-09. | S3 e | SH-08, SC-NAV-01, SC-NAV-02 |
+| D-64 | **Properties is a right column** (Props / Tool / Display / History), 300 px, collapsible like the left one. Plugin panels with `Placement = Right` become its tabs, `Left` the left column's. | S3 e | SH-09, SH-26 |
+| D-65 | **No quick tool strip**: every tool runs from the ribbon (and its one-key shortcut); the running tool is marked on the ribbon. Supersedes D-07; `IDocumentKind.ToolStrip` is removed. | S3 e | SH-11, SH-05 |
+| D-66 | Symbols and parts are **chosen in dialogs**, not in docked tabs: Insert ▸ *Symbol* (Y) opens the Symbol selection dialog, Insert ▸ *Part* (P) the Part selection dialog; both open on the last search with a *Recent* group (the last 8 used) on top, and Enter / double-click takes the item in hand. The Part selection dialog is also the part picker of New device, Assign part and Change part. The Parts and Symbols tabs are withdrawn. | S3 e | SC-NAV-03, SC-NAV-05, LB-10, LB-11, DL-09, DL-10 |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -343,3 +352,38 @@ Decision (owner):  Approved 2026-11-13 ("ok, duyệt tất cả các đề xuấ
                    Accepted, D-49…D-62 confirmed with the defaults proposed (DIN 72552 symbol pin names; relay
                    contact 1 = 30-87a-87, further contacts IEC 21-22-24…; a piece the new part lacks is split). After
                    S2c: bundled reference parts for vehicle and off-highway electrics and a trial drawing.
+
+### CR-10  Workbench v2: two navigators left, Properties right, tools on the ribbon, parts and symbols in dialogs    Status: Approved
+Requested by / date: owner, 2026-11-14 ("tôi muốn mọi thao tác thật đơn giản và thuận lợi cho người dùng … chỉ để tab
+                   project tree quản lý project, bản vẽ, trang, và tab device tree để chọn quản lý các device, tiếp
+                   điểm … bên phải thì có properties, các công cụ thì dùng trực tiếp trên ribbon menu. Add part cũng
+                   vậy (tương tự như eplan)")
+Change:            1. D-63…D-66 (§1.6). D-07 (tool strip) and D-09 (one left column with Properties) are superseded.
+                   2. Left column: navigators only, full height (Ctrl+1 Project, Ctrl+2 Devices). The Design tab is
+                      renamed *Devices* (vi *Thiết bị*); its content (MD-02 device tree, Signals) is unchanged.
+                   3. Right column: Properties with its tabs; width 240…480 px, collapse to a 30 px strip (View ▸ Properties;
+                      Ctrl+E shows and focuses it), slide in over the drawing, pin; remembered like the left column.
+                   4. The 38 px tool strip and `IDocumentKind.ToolStrip` are removed; the ribbon marks the running tool.
+                   5. The Parts tab (SC-NAV-03) and the Symbols tab (SC-NAV-05) are withdrawn. Their content becomes
+                      the Symbol selection dialog (DL-09) and the Part selection dialog (DL-10, was LB-10 *Parts tab
+                      v2*); LB-11's shared part picker is DL-10. SR-INS-04 *From library* becomes *Part* (P) and
+                      SR-INS-17 *Symbols* becomes *Symbol* (Y), both large buttons; *Place again* (SR-INS-03) repeats the last one.
+                   6. S3's slice order becomes a → e → b → c → d (owner 2026-11-14, "ok, theo bạn đề xuất"); slice e
+                      is cut into e1 (shell regions), e2 (Symbol selection dialog), e3 (Part selection dialog and
+                      the pickers), e4 (Library ribbon tab, refresh on `ILibraryService.Changed`).
+Reason:            The drawing gets the whole middle and the right edge; a user coming from EPLAN finds the same
+                   places: navigators left, properties right, everything else on the ribbon, a part chosen in a
+                   dialog with a preview.
+Affected items:    shell.md SH-01, SH-05, SH-08, SH-09, SH-11, SH-17, SH-18, SH-26, SH-27; schematic.md SC-NAV-02,
+                   SC-NAV-03, SC-NAV-05, SR-INS-04, SR-INS-17, the tool strip list; dialogs.md DL-02 (part picker),
+                   new DL-09, DL-10; library.md LB-10, LB-11; symbol-first.md SF-01; acceptance rows naming the Parts
+                   or Symbols tab.
+Affected code/tests: App `MainWindow` regions, `MainWindowViewModel` (right column state, nav tabs, tool strip
+                   removed), `AppSettings` (right column width / collapsed; tool strip setting dropped),
+                   `ToolStripItemViewModel` removed; Sdk `IDocumentKind.ToolStrip` removed; Schematic module: Parts
+                   and Symbols tab contributions removed, their view models reused by the dialogs; tests
+                   `ShellLayoutTests`, `PartsTabTests`, `SymbolsTabTests`, `ActiveDocumentTests`,
+                   `ModuleContractsTests`, screenshots.
+Rework estimate:   About 650 lines of the two tabs move into two dialogs; the tool strip (host, settings, three
+                   document kinds) is deleted. Nothing in Core, Engine or IO changes.
+Decision (owner):  Approved 2026-11-14 (the request above is the owner's own design).

@@ -36,7 +36,7 @@
   <data name="SR_INS_01" xml:space="preserve"><value>Đặt thiết bị</value></data>
   <data name="SR_INS_02" xml:space="preserve"><value>Thiết bị mới</value></data>
   <data name="SR_INS_03" xml:space="preserve"><value>Đặt lại</value></data>
-  <data name="SR_INS_04" xml:space="preserve"><value>Từ thư viện</value></data>
+  <data name="SR_INS_04" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="SR_INS_17" xml:space="preserve"><value>Ký hiệu</value></data>
   <data name="SR_INS_18" xml:space="preserve"><value>Chèn nhanh</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Kết nối</value></data>

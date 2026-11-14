@@ -9,7 +9,6 @@
   <data name="SH_VIEW_01" xml:space="preserve"><value>Left column</value></data>
   <data name="SH_VIEW_02" xml:space="preserve"><value>Properties</value></data>
   <data name="SH_VIEW_03" xml:space="preserve"><value>Output</value></data>
-  <data name="SH_VIEW_04" xml:space="preserve"><value>Quick tools</value></data>
   <data name="RibbonGroup_view_window" xml:space="preserve"><value>Window</value></data>
   <data name="SH_VIEW_05" xml:space="preserve"><value>Focus mode</value></data>
   <data name="SH_VIEW_06" xml:space="preserve"><value>Full screen</value></data>

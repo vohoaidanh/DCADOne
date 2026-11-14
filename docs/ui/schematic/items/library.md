@@ -221,6 +221,9 @@ keeps the original's licence and gets `Source = "copy"`, `File` = the original i
 ## C. Parts tab (S3)
 
 ### LB-10 Parts tab v2 (SC-NAV-03)
+> **CR-10 (2026-11-14):** the Parts tab is withdrawn; this content is the Part selection dialog
+> [DL-10](dialogs.md#dl-10-part-selection-dialog-cr-10-step-s3-e3). The row model, badge and menu below still apply.
+
 Same row model as the Symbols tab (SF-01): search box, ★ toggle, category combo, a *Recent* group (last 8 parts placed,
 this project, this session), rows 40 px: 32 px thumbnail of the first role, MPN (semi-bold), status icon, ★, second
 line `maker · description` (11 px). New in v2:
@@ -235,6 +238,8 @@ The shell's own Filter box above the tab is hidden for the Parts and Symbols tab
 gets `HasOwnSearch`, default false).
 
 ### LB-11 Where a new device's part comes from
+> **CR-10:** the shared picker is the Part selection dialog DL-10.
+
 The New device dialog's part picker (`PartPickerViewModel`) and the Change part dialog use the same filter engine as
 LB-05 (terms and `key:value`), list the source column, and show favourites first when the search box is empty.
 

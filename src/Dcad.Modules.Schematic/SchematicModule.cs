@@ -55,8 +55,7 @@ public sealed class SchematicModule : IDcadPlugin
 
         public IReadOnlyList<string> DocumentKinds => [PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId];
 
-        public IReadOnlyList<string> NavigationTabs => [ProjectTab.TabId];
-
-        public double NavigationShare => 0.6;
+        /// <summary>The navigators of the left column (CR-10, D-63): Project, then the device tree.</summary>
+        public IReadOnlyList<string> NavigationTabs => [ProjectTab.TabId, DesignTab.TabId];
     }
 }

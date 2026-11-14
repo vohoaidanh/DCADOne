@@ -20,15 +20,15 @@ Each item: **Behaviour** · **Labels** (en / vi, become `.resx` entries) · **La
 │ Ribbon tabs 28 px: [File] Home Insert … View Help │ contextual tabs (purple)            ⌃  │
 ├──────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Ribbon body 86 px: groups of Large (54×64) and Small (3 rows × 21 px) buttons, captions     │
-├──────────────┬───────────────────────────────────────────────────────────────────────┬───────┤
-│ Left column  │ Document tabs 28 px                                                   │ Tool  │
-│ 300 px       ├───────────────────────────────────────────────────────────────────────┤ strip │
-│ nav tabs     │                                                                       │ 38 px │
-│ (45 %)       │ Drawing / document area                                               │       │
-│──────────────│                                                                       │       │
-│ Properties   │                                                                       │       │
-│ (55 %)       │                                                                       │       │
-├──────────────┴───────────────────────────────────────────────────────────────────────┴───────┤
+├─────────────┬──────────────────────────────────────────────────────────────────┬─────────────┤
+│ Left column │ Document tabs 28 px                                              │ Right column│
+│ 260 px      ├──────────────────────────────────────────────────────────────────┤ 300 px      │
+│ navigators: │                                                                  │ Properties  │
+│ Project ·   │ Drawing / document area                                          │ Props · Tool│
+│ Devices     │                                                                  │ Display ·   │
+│ (full       │                                                                  │ History     │
+│ height)     │                                                                  │             │
+├─────────────┴──────────────────────────────────────────────────────────────────┴─────────────┤
 │ Output: tab strip 26 px (collapsed) · body 140 px when open                                  │
 ├──────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Status bar 24 px                                                                             │
@@ -40,17 +40,17 @@ Each item: **Behaviour** · **Labels** (en / vi, become `.resx` entries) · **La
 | Title bar | 32 px | — | — |
 | Ribbon tabs | 28 px | — | — |
 | Ribbon body | 86 px | 0 px when collapsed (SH-05) | collapsed state |
-| Left column | 300 px | 240–480 px; 30 px icon strip when collapsed | width, split, active tab |
-| Left split (nav / Properties) | 45 / 55 % | 20–80 %; Properties shrinks to its header when nothing is selected | split |
+| Left column (navigators) | 260 px | 200–480 px; 30 px icon strip when collapsed | width, collapsed, active tab |
+| Right column (Properties) | 300 px | 240–480 px; 30 px strip when collapsed | width, collapsed, active tab |
 | Document tabs | 28 px | — | open documents (SH-18) |
-| Tool strip | 38 px | hidden for grid documents; View ▸ Quick tools off | visibility |
 | Output | 26 px collapsed / 140 px open | 80 px – 50 % of the window | open state, height, tab |
 | Status bar | 24 px | — | — |
 
-At 1920 × 1080 with Output collapsed the drawing area is about **1 580 × 850 px** (82 % of the width).
+At 1920 × 1080 with Output collapsed the drawing area is about **1 360 × 850 px** (71 % of the width), and the whole
+width less the left column when Properties is collapsed (CR-10).
 **Layer** App (`MainWindow`, dock layout factory rebuilt). **Tests** layout factory test: regions present with
-ids `shell.title`, `shell.ribbon`, `shell.left`, `shell.left.nav`, `shell.left.props`, `shell.docs`,
-`shell.toolstrip`, `shell.output`, `shell.status`. **Check** drawing area ≥ 80 % of the width at 1920 px.
+ids `shell.title`, `shell.ribbon`, `shell.left`, `shell.left.nav`, `shell.right.props`, `shell.docs`,
+`shell.output`, `shell.status` (CR-10: no `shell.toolstrip`). **Check** drawing area ≥ 70 % of the width at 1920 px.
 
 ### SH-02 Title bar
 *Replaces LY-02, WS-10.* **Step U2.3.**
@@ -130,9 +130,9 @@ blue navigation column and a content pane; Esc returns.
 | ID | Tab ▸ Group ▸ Item | en | vi | Key | Step |
 |---|---|---|---|---|---|
 | SH-VIEW-01 | View ▸ Panels | Left column | Cột trái | Ctrl+B | U2.3 |
-| SH-VIEW-02 | View ▸ Panels | Properties | Thuộc tính | Ctrl+E (focus) | U2.3 |
+| SH-VIEW-02 | View ▸ Panels | Properties (right column) | Thuộc tính | Ctrl+E (show and focus) | S3 |
 | SH-VIEW-03 | View ▸ Panels | Output | Kết quả | Ctrl+J | U2.3 |
-| SH-VIEW-04 | View ▸ Panels | Quick tools | Công cụ nhanh | — | U2.3 |
+| SH-VIEW-04 | View ▸ Panels | ~~Quick tools~~ (withdrawn, CR-10) | — | — | — |
 | SH-VIEW-05 | View ▸ Window | Focus mode | Chế độ tập trung | Ctrl+Shift+F | U2.3 |
 | SH-VIEW-06 | View ▸ Window | Full screen | Toàn màn hình | F11 | U2.3 |
 | SH-VIEW-07 | View ▸ Window | Reset layout | Đặt lại bố cục | — | U2.3 |
@@ -145,24 +145,27 @@ blue navigation column and a content pane; Esc returns.
 | SH-HELP-04 | Help ▸ Help | About dcad | Giới thiệu dcad | — | U2.4 |
 | SH-HELP-05 | Help ▸ Help | Welcome page | Trang chào mừng | — | U2.5 |
 
-## 3. Left column, documents, tool strip
+## 3. Left column, Properties, documents
 
 ### SH-08 Left column
-*Replaces LY-06, LY-07, LY-08 (sidebar part).* **Step U2.3.** One column on the left (D-09):
-- **Top: navigation tabs** contributed by the active workspace (REP-14), e.g. `Project · Design · Parts` or
-  `Project · Harness · Parts`. Tab strip 30 px; each tab has a filter box and a tree / list. Ctrl+1/2/3 select
-  tab 1/2/3. A tab may have sub-tabs (Design: Devices | Signals).
-- **Bottom: Properties** (SH-09). A splitter between them (default 45 / 55 %).
+*Replaces LY-06, LY-07, LY-08 (sidebar part).* **Step U2.3**, reworked by **CR-10 (S3 e1)**. One column on the left
+holding only the active workspace's **navigators** (D-63), full height:
+- **Navigation tabs** contributed by the workspace (REP-14). Schematic: `Project · Devices` (SC-NAV-01, SC-NAV-02);
+  Harness: `Project · Harness`. Tab strip 30 px; each tab has a filter box and a tree / list. Ctrl+1 / Ctrl+2 select
+  tab 1 / 2. A tab may have sub-tabs (Devices: Devices | Signals).
+- **No Properties here** (it is the right column, SH-09). Parts and symbols are chosen in dialogs (DL-09, DL-10).
 - **Collapse**: `⟨` button in the tab strip or Ctrl+B → a 30 px strip with the tab icons; clicking an icon
   slides the column in **over** the drawing; clicking the drawing hides it unless pinned (📌).
-- Plugin panels with `Placement = Left` or `Right` (old contract) become tabs here; `Bottom` panels become
-  Output tabs (SH-26).
+- Plugin panels with `Placement = Left` become tabs here, `Right` tabs of the right column, `Bottom` Output tabs
+  (SH-26).
 
-**Tests** collapse / expand / pin state machine; split persistence. **Check** Ctrl+B, open Properties from the
-strip, click the drawing: it slides away.
+**Tests** collapse / expand / pin state machine; width persistence. **Check** Ctrl+B, click the drawing: it slides
+away.
 
 ### SH-09 Properties panel
-*Replaces PN-09, PN-10, PN-11, LY-07.* **Step U2.3** (framework), fields in the workspace steps.
+*Replaces PN-09, PN-10, PN-11, LY-07.* **Step U2.3** (framework), fields in the workspace steps. Since **CR-10
+(S3 e1)** the panel is the **right column** (D-64): full height, 300 px (240–480), `⟩` or View ▸ Properties
+collapses it to a 30 px strip (click = slide in over the drawing, 📌 pins it); Ctrl+E shows and focuses it.
 - **Header**: icon, title (`Wire 14`), subtitle (`K1.X1.87 → E1.X1.1 · 1.5 RD/YE`); for several items:
   `3 symbols, 2 wires` (SE-20).
 - **Tabs**: `Props` (or `Tool` while a tool runs) · `Display` · `History` (SH-29).
@@ -170,8 +173,7 @@ strip, click the drawing: it slides away.
   colours as swatch drop-downs.
 - **Multi-selection**: common value or `(varies)`; an untouched `(varies)` field changes nothing; one edit on
   several items = one `Transaction` (exists since M5-T8).
-- **Nothing selected**: the active document's own properties (page, harness…) in a compact form; the panel
-  shrinks to its content so the tree above gets the height.
+- **Nothing selected**: the active document's own properties (page, harness…).
 - **Tool options mode**: while a tool runs, the panel shows that tool's options (SC-TOOL-*, HC tools) and the
   `Tool` tab is active; Esc back to Select returns to the selection's properties.
 - **Display tab**: the display toggles of the active document (pin numbers, wire numbers, colours,
@@ -186,10 +188,9 @@ others, Close all, Properties…, Show in Project tab. Drag to reorder; tear off
 (Dock.Avalonia). Overflow `▾` lists all open documents. Ctrl+Tab / Ctrl+Shift+Tab cycle in tab order;
 Ctrl+F4 closes.
 
-### SH-11 Quick tool strip
-*Replaces LY-05.* **Step U2.3** (host); tools per document kind in workspace steps. 38 px vertical strip at the
-right edge with the tools of the active document kind (REP-11), separators between groups; the running tool
-is filled with the accent colour; tooltip `Wire — W`. Hidden for grid documents (the area goes to the grid).
+### SH-11 Quick tool strip (Withdrawn, CR-10)
+*Replaces LY-05.* Built in U2.3; removed by CR-10 (D-65): every tool runs from the ribbon (SH-05) and its one-key
+shortcut, and the ribbon button of the running tool is shown pressed. `IDocumentKind.ToolStrip` is gone.
 
 ### SH-12 Output panel
 *Replaces LY-10, PN-12.* **Step U2.3.** Docked at the bottom (D-06).
@@ -254,7 +255,7 @@ searchable. Rebinding is Deferred.
 | Project | Ctrl+N new · Ctrl+O open · Ctrl+S save · Ctrl+Shift+S save as · Ctrl+W close · Ctrl+P print (M6) · Ctrl+, settings |
 | Edit | Ctrl+Z / Ctrl+Y undo / redo · Ctrl+X / C / V / D · Del · Shift+Del · Ctrl+A · Ctrl+Shift+A · Ctrl+I · Ctrl+E properties · Ctrl+F find |
 | View | Ctrl+9 fit page · Ctrl+8 fit content · Ctrl+7 selection · Ctrl+0 100 % · F3 object snap · F7 grid snap · F8 ortho · F11 full screen |
-| Layout | Ctrl+F1 ribbon · Ctrl+B left column · Ctrl+J Output · Ctrl+1/2/3 navigation tabs · Ctrl+Shift+F focus mode · Ctrl+Shift+1/2/3 workspace · Ctrl+Tab next document |
+| Layout | Ctrl+F1 ribbon · Ctrl+B left column · Ctrl+J Output · Ctrl+1/2 navigation tabs · Ctrl+Shift+F focus mode · Ctrl+Shift+1/2/3 workspace · Ctrl+Tab next document |
 | Commands | letters = one-key shortcuts (W R M P S T L) · `/` command input · Enter repeat · Esc cancel · Ctrl+Shift+P palette · F9 DRC · Alt+← / Alt+→ back / forward (XR-06) · F1 help |
 
 ### SH-25 Command registry scopes
@@ -274,10 +275,10 @@ not greyed. Every entry is a registered command (same id as the ribbon).
 
 ### SH-18 Layout persistence, reset, focus mode
 *Replaces LY-16, WS-06, WS-11.* **Step U2.3.** Stored in `AppSettings` (atomic write, existing store): window
-bounds, ribbon collapsed, left column width / split / collapsed / active tab, Output state, tool-strip
-visibility, open documents per project and the active one, view (zoom / centre) per page (CV-14). View ▸ Reset
-layout restores the defaults of SH-01. Focus mode (Ctrl+Shift+F) collapses the ribbon and hides the left
-column and Output; again restores. F11 = full screen.
+bounds, ribbon collapsed, left column width / collapsed / active tab, right column width / collapsed / tab, Output state,
+open documents per project and the active one, view (zoom / centre) per page (CV-14). View ▸ Reset
+layout restores the defaults of SH-01. Focus mode (Ctrl+Shift+F) collapses the ribbon and hides both
+columns and Output; again restores. F11 = full screen.
 
 ### SH-19 Welcome page
 *Replaces WS-09.* **Step U2.5.** Shown with no project: New project, Open, recent projects (click to open), link to
@@ -322,8 +323,8 @@ built-in groups. `SamplePluginTests` covers each.
 | Window | Behaviour |
 |---|---|
 | ≥ 1920 × 1080 | as SH-01 |
-| 1366 × 768 | left column 260 px; ribbon groups overflow from the right; status bar drops selection and snap fields |
-| < 1280 px | left column starts collapsed (icon strip); ribbon shows group buttons only; document tabs show numbers only |
+| 1366 × 768 | left column 220 px, right column 260 px; ribbon groups overflow from the right; status bar drops selection and snap fields |
+| < 1280 px | both columns start collapsed (strips); ribbon shows group buttons only; document tabs show numbers only |
 | 150–200 % scaling | logical sizes as above (SH-23) |
 | two monitors | documents and the left column can be torn off into floating windows; layout remembered |
 

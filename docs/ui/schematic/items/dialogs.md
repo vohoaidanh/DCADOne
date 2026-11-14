@@ -52,3 +52,70 @@ inline next to the field (red), OK disabled while invalid, localized (en/vi).
 **Behaviour.** Ctrl+E with several items of one kind selected opens the dialog in multi-edit mode: fields that
 differ show "(varies)"; only edited fields are applied.
 **Layer.** App. **Core.** none.
+
+### DL-09 Symbol selection dialog (CR-10, step S3 e2)
+Replaces the Symbols tab (SF-01 keeps the row model, search, favourites and recent rules; only the host changes).
+Opened by Insert ▸ *Symbol* (SR-INS-17) and `Y` / `PLACESYM`; modeless-looking but modal, resizable (DL-07,
+SH-20: remembers size, position, the last category and search text).
+
+```
+┌ Symbol selection ─────────────────────────────────────────────────────────────── ✕ ┐
+│ [🔍 Search symbols…                                   ] [★ Favourites]            │
+├───────────────────┬───────────────────────────────────────┬──────────────────────┤
+│ Recent            │ ┌──┐ Fuse                 2 pins   ★ │  ┌────────────────┐  │
+│ All               │ └──┘ dcad.iec/fuse                    │  │    preview     │  │
+│ ▸ Fuses           │ ┌──┐ Fuse holder          2 pins   ☆ │  │   240 × 180    │  │
+│ ▸ Relays          │ └──┘ dcad.iec/fuse-holder             │  │  with pin ids  │  │
+│ ▸ Switches        │ …                                     │  └────────────────┘  │
+│ ▸ Lamps           │                                       │  Fuse                │
+│ …                 │                                       │  dcad.iec/fuse       │
+│ (categories,      │                                       │  Default part:       │
+│  180 px)          │                                       │  generic/fuse        │
+├───────────────────┴───────────────────────────────────────┴──────────────────────┤
+│                                                        [ Place ]   [ Cancel ]    │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Behaviour.**
+- Left: *Recent* (the last 8 placed in this project this session; selected when the search box is empty and the list
+  is not empty), *All*, then one entry per category (SF-01's category rule), sorted by localized name. Default 720 ×
+  480 px, minimum 560 × 360.
+- Middle: SF-01's rows for the chosen category filtered by the search (all terms must match); ★ toggles a favourite.
+- Right: the preview of the selected row, its name, id, pin count and default part (MD-11).
+- The search box has the focus on open with its text selected; Up / Down move in the list from the search box.
+- *Place*, Enter or a double-click: the dialog closes and the symbol is in hand on the active page (SF-03, symbol-first
+  placing); *Place* is disabled with no row. No page open: the command reports `PLACESYM: open a page first.` and the
+  dialog does not open.
+- Esc / *Cancel*: nothing happens.
+- Context menu of a row: as SF-01 (Place · favourites · Parts using this symbol… · Edit symbol · Duplicate).
+
+**Strings.** `SymbolDialogTitle` "Symbol selection" / "Chọn ký hiệu"; `SelectionPlace` "Place" / "Đặt"; plus SF-01's.
+**Layer.** Schematic module (`Navigation.SymbolPickerDialog` over `SymbolsTabViewModel`'s list logic, renamed
+`SymbolListViewModel`). **Tests.** the SF-01 tests, plus: Place on a row closes with that symbol; Cancel returns
+nothing; the category entries and Recent.
+
+### DL-10 Part selection dialog (CR-10, step S3 e3)
+Replaces the Parts tab (SC-NAV-03, LB-10 *Parts tab v2*) and is the one part picker of the app (LB-11): Insert ▸
+*Part* (SR-INS-04, `P`), New device (DL-02, its *Part…* button), Assign part (SF-07) and Change part (MD-10) open it.
+Same frame as DL-09 (categories · list · preview + details, search, ★, *Recent*).
+
+**Behaviour.**
+- Rows: LB-10's row model: thumbnail of the first role, MPN (semi-bold), status icon, ★, second line
+  `maker · description`, the **source badge** (`P` project, the first letter of a user source's name, nothing for the
+  bundled library; tooltip = the source's name). Templates are listed (◇).
+- Search: LB-05's filter engine (terms and `key:value`). Categories: the part categories; non-device categories
+  (housing, terminal, seal, wire type, cable) only when the caller asks for them.
+- Right: preview of each role (MD-04 pieces), id, MPN, maker, description, pins, the source and, when shadowed, the
+  other sources holding it (`ILibraryService.SourcesHaving`).
+- *Compatible only* checkbox, shown only when the caller gives a device: as many pins as that device / matches by
+  function (MD-10's `PartMatch` for Change part).
+- OK button text by caller: *Place* (Insert ▸ Part: the part is in hand, each click a new device, SY-19 rules);
+  *Select* (New device, Assign part, Change part: the dialog returns the part id).
+- Toolbar button *Library Manager…* (enabled from S3 c) opens it with the same search text.
+
+**Strings.** `PartDialogTitle` "Part selection" / "Chọn linh kiện"; `SelectionSelect` "Select" / "Chọn";
+`PartDialogCompatible` "Compatible only" / "Chỉ loại phù hợp".
+**Layer.** Schematic module (`Navigation.PartPickerDialog` over the Parts tab's list logic, renamed
+`PartListViewModel`); the App's `PartPickerViewModel` (New device) uses the same dialog through a module service.
+**Tests.** `PartsTabTests` move to the dialog; source badge; compatible filter; Select returns the id; the New device
+dialog takes the picked part.

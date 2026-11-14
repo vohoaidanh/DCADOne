@@ -61,14 +61,13 @@ public sealed class HelpAndContextMenuTests
     public void F9_RunsDrc_AndCtrlE_ShowsTheProperties()
     {
         var vm = NewViewModel();
-        vm.IsProjectPaneVisible = false;
+        vm.IsPropertiesPaneVisible = false;
 
         vm.RunDrcCommand.Execute(null);
         vm.ShowPropertiesCommand.Execute(null);
 
         Assert.Contains("DRC", vm.CommandLine.History);
-        Assert.True(vm.IsProjectPaneVisible);
-        Assert.True(vm.IsPropertiesPaneVisible);
+        Assert.True(vm.IsPropertiesPaneVisible); // the right column (CR-10)
     }
 
     [AvaloniaFact]

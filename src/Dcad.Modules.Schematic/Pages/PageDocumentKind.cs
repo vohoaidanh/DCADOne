@@ -11,7 +11,7 @@ namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
 /// The schematic page document (SC-DOC-01, REP-13): one tab per sheet, keyed by the sheet id; the first page opens with
-/// the project; drawing tools on the tool strip and the drawing aids in the status bar. Its editors live in
+/// the project; drawing tools on the ribbon and the drawing aids in the status bar. Its editors live in
 /// <see cref="SchematicPages"/>, attached to the host before any project opens.
 /// </summary>
 public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
@@ -31,10 +31,6 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
     public bool IsPerItem => true;
 
     public bool OpenOnStart => true;
-
-    /// <summary>The quick tools of docs/ui schematic.md (SC-TOOL default strip) that exist so far; Line / Rectangle arrive
-    /// with U3.6.</summary>
-    public IReadOnlyList<string> ToolStrip => ["SELECT", "WIRE", "PLACEDEVICE", "SPLICE", "OFFSHEET", "GROUND", "LABEL", "TEXT", "-", "ZOOM E"];
 
     public IReadOnlyList<string> StatusFields => ["grid", "snap", "ortho"];
 

@@ -31,16 +31,16 @@ status-bar fields.
 | ID | en | vi | Step | Description |
 |---|---|---|---|---|
 | SC-NAV-01 | Project | Dự án | U3.7 | Pages grouped by kind (Cover, Contents, Schematic, Overview, Graphic) with number, description, ● DRC flag; Tables (Devices, Wires; M6 tables greyed); Reports (M6). Double-click opens; drag reorders pages (one command); F2 edits the description; tree / list switch; filter. U2.5 keeps the M5 page list (parity) until U3.7. [PG-05] |
-| SC-NAV-02 | Design | Thiết kế | U3.9 | Sub-tabs Devices \| Signals. Devices grouped by category or location ▸ parent; status ✓ placed and connected · ⚠ open pins · ○ not placed (status icons come with SY-21 in U3.2); expand = symbols (page · zone) and pins; drag a device onto a page to place it (SY-18, U3.2). Signals = derived nets with names; click highlights the net. [PN-02, PN-03, PN-05] |
-| SC-NAV-03 | Parts | Linh kiện | U3.2 | Library by category, search (id, MPN, maker, description), "compatible only" filter; hover shows a large symbol preview; drag onto a page = new device + placement (one undo step); double-click = New device with this part. [PN-07, PN-08, SY-19, LB-10] |
+| SC-NAV-02 | Devices | Thiết bị | U3.9 | The device tree (renamed from Design by CR-10): device ▸ pieces / contacts ▸ pins. Sub-tabs Devices \| Signals. Devices grouped by category or location ▸ parent; status ✓ placed and connected · ⚠ open pins · ○ not placed (status icons come with SY-21 in U3.2); expand = symbols (page · zone) and pins; drag a device onto a page to place it (SY-18, U3.2). Signals = derived nets with names; click highlights the net. [PN-02, PN-03, PN-05, MD-02] |
+| SC-NAV-03 | Parts (withdrawn, CR-10) | Linh kiện | — | Withdrawn: the Part selection dialog DL-10 replaces it. Was: Library by category, search (id, MPN, maker, description), "compatible only" filter; hover shows a large symbol preview; drag onto a page = new device + placement (one undo step); double-click = New device with this part. [DL-10] |
 | SC-NAV-04 | Filters and grouping | Bộ lọc và nhóm | U3.9 | Filters: not placed, open pins, this page; grouping: category / location / none; remembered per project. [PN-06] |
-| SC-NAV-05 | Symbols | Ký hiệu | S2 | Every library symbol with thumbnail, localized name, search, category, favourites and recent; a click takes it in hand as a new device of its template part (value in the Tool tab); drag onto a page places it. Reworked in S2b. [SF-01] |
+| SC-NAV-05 | Symbols (withdrawn, CR-10) | Ký hiệu | — | Withdrawn: the Symbol selection dialog DL-09 replaces it. Was: Every library symbol with thumbnail, localized name, search, category, favourites and recent; a click takes it in hand as a new device of its template part (value in the Tool tab); drag onto a page places it. Reworked in S2b. [DL-09] |
 <!-- END GENERATED: nav -->
 
 ## 3. Quick tool strip (schematic page)
 
 <!-- BEGIN GENERATED: toolstrip -->
-- **default**: Select (SR-HOME-05) · Wire (SR-INS-05) · Place device (SR-INS-01) · Splice (SR-INS-06) · Off-sheet end (SR-INS-08) · Ground point (SR-INS-07) · Signal label (SR-INS-09) · Text (SR-INS-10) · │ · Line (SR-INS-11) · Rectangle (SR-INS-12) · │ · Fit page (SR-VIEW-01)
+- **default**: 
 <!-- END GENERATED: toolstrip -->
 
 ## 4. Ribbon
@@ -82,8 +82,8 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-INS-01 | Devices | Place device | Đặt thiết bị | `PD` | large | U2.5 | Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2). | SY-17 |
 | SR-INS-02 | Devices | New device | Thiết bị mới | `ND` | large | U2.5 | New device dialog: tag, part, location (exists since M5-T6). | DL-02 |
 | SR-INS-03 | Devices | Place again | Đặt lại |  | small | U3.2 | Place another symbol of the last placed device / the next device of the same part. | SY-20 |
-| SR-INS-04 | Devices | From library | Từ thư viện | `P` | small | U3.2 | Open the Parts tab of the left column with search focused. | SY-19 |
-| SR-INS-17 | Devices | Symbols | Ký hiệu | `Y` | small | S2 | Open the Symbols tab with search focused; a symbol places a new device without choosing a part first. | SF-01 |
+| SR-INS-04 | Devices | Part | Linh kiện | `P` | large | S3 | Part selection dialog (CR-10): search, categories, preview; OK takes the part in hand as a new device. | DL-10 |
+| SR-INS-17 | Devices | Symbol | Ký hiệu | `Y` | large | S3 | Symbol selection dialog (CR-10): search, categories, preview; OK takes the symbol in hand as a new device of its default part. | DL-09 |
 | SR-INS-18 | Devices | Quick insert | Chèn nhanh | `I` | small | S7 | Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand. | DP-01 |
 | SR-INS-05 | Connectivity | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
 | SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |

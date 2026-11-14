@@ -147,7 +147,7 @@
   <data name="ContextShowAllLocations" xml:space="preserve"><value>Show all locations</value></data>
   <data name="ContextGoToRelated" xml:space="preserve"><value>Go to related</value></data>
   <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Go to other end</value></data>
-  <data name="DesignTabTitle" xml:space="preserve"><value>Design</value></data>
+  <data name="DesignTabTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="DesignSubTabDevices" xml:space="preserve"><value>Devices</value></data>
   <data name="DesignSubTabSignals" xml:space="preserve"><value>Signals</value></data>
   <data name="DesignFilterAll" xml:space="preserve"><value>All</value></data>
