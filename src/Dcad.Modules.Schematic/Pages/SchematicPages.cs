@@ -1082,7 +1082,6 @@ public sealed class SchematicPages
                 CatalogRows.Symbols(store.Current, store.Context.Parts), _symbolChoice)
             : null;
 
-    /// <summary>Shows a selection dialog whose rows are read again whenever the libraries change while it is open (LB-12).</summary>
     /// <summary>
     /// NEWDEVICE (D-74): the New device dialog, with <paramref name="partText"/> (a part id) already chosen when given;
     /// its Choose part… goes to the Part selection dialog (DL-10) and back, keeping what was typed. A bad id is said,
@@ -1115,12 +1114,13 @@ public sealed class SchematicPages
                     SchematicStrings.NewDeviceChooseTitle,
                     SchematicStrings.PartsSearch,
                     SchematicStrings.NewDeviceChooseNote,
-                    CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library),
+                    CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library, withDynamicPins: true),
                     _newDeviceChoice)
                 {
                     AcceptLabel = SchematicStrings.CatalogChoose,
                 };
-                await ShowSelectionAsync(selection, s => CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library)).ConfigureAwait(true);
+                await ShowSelectionAsync(selection, s => CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library, withDynamicPins: true)).ConfigureAwait(true);
+                dialog.PartRequestAnswered(); // Cancel, or the same part again, must not send the user back here
                 if (selection.Chosen is PartId chosen)
                 {
                     dialog.Select(chosen);
@@ -1137,6 +1137,7 @@ public sealed class SchematicPages
 
     private readonly CatalogMemory _newDeviceChoice = new();
 
+    /// <summary>Shows a selection dialog whose rows are read again whenever the libraries change while it is open (LB-12).</summary>
     private async Task ShowSelectionAsync(CatalogSelectionViewModel selection, Func<DocumentStore, IReadOnlyList<CatalogRow>> rows)
     {
         void OnLibraryChanged(object? sender, EventArgs e)

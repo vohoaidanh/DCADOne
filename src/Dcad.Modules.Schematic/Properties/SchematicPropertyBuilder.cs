@@ -117,13 +117,41 @@ internal sealed partial class SchematicPropertyBuilder
         };
     }
 
-    // A symbol's variant choices come from its device's part, and a splice has a line per wire, so a part change or a
-    // splice's wires changing rebuilds the sections.
+    // The sections themselves depend on more than the values: a device's part gives the Value field, the preview and a
+    // symbol's variant choices; a symbol's variant or binding gives its preview and Channel rows; a splice has a line per
+    // wire. Any of those changing rebuilds the sections.
     private bool NeedsRebuild(DocumentChangedEventArgs e)
     {
         var spliceChanged = _spliceShown is { } shown && !e.Changes.Wires.IsEmpty && e.After.Wires.Values.Count(w => w.Touches(shown.Splice)) != shown.Lines;
-        return spliceChanged
-            || (_symbols.Count > 0 && e.Changes.Devices.Modified.Any(id => e.Before.Devices[id].PartId != e.After.Devices[id].PartId));
+        var partChanged = e.Changes.Devices.Modified.Any(id => e.Before.Devices[id].PartId != e.After.Devices[id].PartId
+            && (_selection.Devices.Contains(id) || _symbols.Count > 0));
+        return spliceChanged || partChanged || _symbols.Any(id => DrawnDifferently(e.Before, e.After, id));
+    }
+
+    private bool DrawnDifferently(ProjectDocument before, ProjectDocument after, SymbolInstanceId id)
+    {
+        var (was, now) = (SymbolIn(before, id), SymbolIn(after, id));
+        return was is not null && now is not null
+            && (was.SymbolId != now.SymbolId || was.Library != now.Library || !was.Binding.Equals(now.Binding) || !was.PinSubset.Equals(now.PinSubset));
+    }
+
+    /// <summary>The page each selected symbol is on, found once: symbols never move between pages, so a field reads its
+    /// symbol with one lookup instead of a scan of every page on every document change.</summary>
+    private readonly Dictionary<SymbolInstanceId, SheetId> _symbolPages = [];
+
+    private SymbolInstance? SymbolIn(ProjectDocument document, SymbolInstanceId id)
+    {
+        if (!_symbolPages.TryGetValue(id, out var page))
+        {
+            if (document.Sheets.Values.FirstOrDefault(s => s.Symbols.ContainsKey(id)) is not { } sheet)
+            {
+                return null;
+            }
+
+            _symbolPages[id] = page = sheet.Id;
+        }
+
+        return document.Sheets.TryGetValue(page, out var on) && on.Symbols.TryGetValue(id, out var symbol) ? symbol : null;
     }
 
     /// <summary>Live preview symbol for a single selected device or symbol (SH-09, PN-11).</summary>
@@ -252,31 +280,27 @@ internal sealed partial class SchematicPropertyBuilder
             return SchematicStrings.PropertiesSpliceDetail.Replace("{0}", count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         }
 
-        var labels = selection.Items.Where(i => i.Kind == EntityKind.Label).Select(i => new SignalLabelId(i.Id)).ToList();
-        if (labels.Count == 1)
+        // A label, graphic or text alone: a selection with anything else beside it has the summary header and no detail.
+        if (selection.Items.Count != 1)
         {
-            var label = document.Sheets.Values.SelectMany(s => s.Labels.Values).FirstOrDefault(l => l.Id == labels[0]);
-            if (label?.AttachedWireId is { } wid && document.Wires.TryGetValue(wid, out var w))
-            {
-                return $"on wire {w.Number}";
-            }
-
-            return "Detached";
+            return null;
         }
 
-        var graphics = selection.Items.Where(i => i.Kind == EntityKind.SheetGraphic).Select(i => new SheetGraphicId(i.Id)).ToList();
-        if (graphics.Count == 1)
+        var only = selection.Items.First();
+        if (only.Kind == EntityKind.Label)
         {
-            return SchematicStrings.PropertiesGraphic;
+            var label = document.Sheets.Values.SelectMany(s => s.Labels.Values).FirstOrDefault(l => l.Id == new SignalLabelId(only.Id));
+            return label?.AttachedWireId is { } wid && document.Wires.TryGetValue(wid, out var w)
+                ? SchematicStrings.Format(SchematicStrings.PropLabelOnWire, w.Number)
+                : SchematicStrings.PropLabelDetached;
         }
 
-        var texts = selection.Items.Where(i => i.Kind == EntityKind.Text).Select(i => new TextNoteId(i.Id)).ToList();
-        if (texts.Count == 1)
+        return only.Kind switch
         {
-            return SchematicStrings.PropertiesText;
-        }
-
-        return null;
+            EntityKind.SheetGraphic => SchematicStrings.PropertiesGraphic,
+            EntityKind.Text => SchematicStrings.PropertiesText,
+            _ => null,
+        };
     }
 
     private void SetLastCsa(double csa) => SchematicPages.For(_host).WireDefaults.LastCsaMm2 = csa;

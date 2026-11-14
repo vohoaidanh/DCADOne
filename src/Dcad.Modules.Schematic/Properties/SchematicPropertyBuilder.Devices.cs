@@ -47,7 +47,7 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.DeviceColumnPart, d => Read(d, x => x.PartId.Value),
                 (d, v) => PartId.TryParse(v.Trim(), out var part)
                     ? Update(d, x => x with { PartId = part })
-                    : PropertyEdit.Invalid($"'{v}' is not a valid part id (expected 'manufacturer/mpn').")),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v))),
             .. ValueFields(ids),
             Field(SchematicStrings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),
             Field(SchematicStrings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
@@ -142,12 +142,12 @@ internal sealed partial class SchematicPropertyBuilder
             var trimmed = tagText.Trim();
             if (document.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag, trimmed, StringComparison.OrdinalIgnoreCase)) is not { } found)
             {
-                return PropertyEdit.Invalid($"No device with tag '{trimmed}'.");
+                return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropNoDeviceWithTag, trimmed));
             }
 
             if (ids.Contains(found.Id))
             {
-                return PropertyEdit.Invalid("A device cannot be its own parent.");
+                return PropertyEdit.Invalid(SchematicStrings.PropOwnParent);
             }
 
             parent = found.Id;

@@ -444,4 +444,35 @@
   <data name="NewDeviceChooseTitle" xml:space="preserve"><value>Thiết bị mới: chọn linh kiện</value></data>
   <data name="NewDeviceChooseNote" xml:space="preserve"><value>Chọn để quay lại hộp Thiết bị mới với linh kiện này: tag, vị trí, mô tả.</value></data>
   <data name="CatalogChoose" xml:space="preserve"><value>Chọn</value></data>
+  <data name="PropInvalidPartId" xml:space="preserve"><value>'{0}' không phải mã linh kiện hợp lệ (dạng 'hãng/mã').</value></data>
+  <data name="PropNoDeviceWithTag" xml:space="preserve"><value>Không có thiết bị nào mang tag '{0}'.</value></data>
+  <data name="PropOwnParent" xml:space="preserve"><value>Một thiết bị không thể là cha của chính nó.</value></data>
+  <data name="PropInvalidCoordinate" xml:space="preserve"><value>'{0}' không phải toạ độ (mm).</value></data>
+  <data name="PropInvalidHeight" xml:space="preserve"><value>'{0}' không phải chiều cao (mm).</value></data>
+  <data name="PropInvalidWidth" xml:space="preserve"><value>'{0}' không phải độ rộng (mm).</value></data>
+  <data name="PropInvalidChoice" xml:space="preserve"><value>'{0}' không nằm trong các lựa chọn.</value></data>
+  <data name="PropInvalidRotation" xml:space="preserve"><value>'{0}' không phải 0, 90, 180 hay 270.</value></data>
+  <data name="PropSignalEmpty" xml:space="preserve"><value>Tên tín hiệu không được để trống.</value></data>
+  <data name="PropInvalidColor" xml:space="preserve"><value>'{0}' không phải mã màu hex (ví dụ #FF0000).</value></data>
+  <data name="PropWireNeedsNumber" xml:space="preserve"><value>Dây phải có số.</value></data>
+  <data name="PropWireNeedsColor" xml:space="preserve"><value>Dây phải có màu.</value></data>
+  <data name="PropInvalidCsa" xml:space="preserve"><value>'{0}' không phải tiết diện mm² (ví dụ 0.5).</value></data>
+  <data name="PropLabelOnWire" xml:space="preserve"><value>Trên dây {0}</value></data>
+  <data name="PropLabelDetached" xml:space="preserve"><value>Không gắn vào dây</value></data>
+  <data name="PropNone" xml:space="preserve"><value>Không</value></data>
+  <data name="PropAlignLeft" xml:space="preserve"><value>Trái</value></data>
+  <data name="PropAlignCenter" xml:space="preserve"><value>Giữa</value></data>
+  <data name="PropAlignRight" xml:space="preserve"><value>Phải</value></data>
+  <data name="PropDashSolid" xml:space="preserve"><value>Liền</value></data>
+  <data name="PropDashDash" xml:space="preserve"><value>Gạch</value></data>
+  <data name="PropDashDot" xml:space="preserve"><value>Chấm</value></data>
+  <data name="PropDashDashDot" xml:space="preserve"><value>Gạch-chấm</value></data>
+  <data name="PropShapeRectangle" xml:space="preserve"><value>Hình chữ nhật</value></data>
+  <data name="PropShapeCircle" xml:space="preserve"><value>Hình tròn</value></data>
+  <data name="PropShapeEllipse" xml:space="preserve"><value>Elip</value></data>
+  <data name="PropShapeLine" xml:space="preserve"><value>Đường thẳng</value></data>
+  <data name="PropShapePolyline" xml:space="preserve"><value>Đường gấp khúc</value></data>
+  <data name="PropShapeArc" xml:space="preserve"><value>Cung</value></data>
+  <data name="PropShapePath" xml:space="preserve"><value>Đường tự do</value></data>
+  <data name="PropShapeText" xml:space="preserve"><value>Chữ</value></data>
 </root>

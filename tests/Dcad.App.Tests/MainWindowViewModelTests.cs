@@ -302,6 +302,40 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(TestParts.Relay.Id, windows.Shown[1].Part?.Id);
     }
 
+    [AvaloniaFact]
+    public async Task NewDevice_ChoosePart_ThenCancel_ComesBackOnce_AndOffersPartsWithDynamicPins()
+    {
+        // Review of CR-12: a cancelled (or unchanged) part choice must not send the user round again, and DL-10 must offer
+        // the parts New device asks a pin count for (a ground point has a dynamic port).
+        var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
+        var offeredGround = false;
+        var asked = 0;
+        var windows = new NewDeviceDialogs(
+            dialog =>
+            {
+                if (asked++ == 0)
+                {
+                    dialog.ChoosePartCommand.Execute(null);
+                }
+            },
+            other =>
+            {
+                if (other is Dcad.Modules.Schematic.Navigation.CatalogSelectionDialog { DataContext: Dcad.Modules.Schematic.Navigation.CatalogSelectionViewModel selection })
+                {
+                    offeredGround = selection.Rows.Any(r => Equals(r.Key, Dcad.Core.Library.BuiltInParts.GroundPoint));
+                    Assert.Equal(SchematicStrings.CatalogChoose, selection.AcceptLabel); // and nothing is chosen: Cancel
+                }
+            });
+        var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()), dialogs, library: TestParts.Catalog, dialogs: windows);
+        await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
+
+        viewModel.CommandLine.Invoke("NEWDEVICE");
+
+        Assert.True(offeredGround);
+        Assert.Equal(2, windows.Shown.Count); // the dialog, the part choice cancelled, the dialog again - then it ends
+        Assert.False(windows.Last!.WantsPart);
+    }
+
     [AvaloniaFact] // the Devices tab's content is an Avalonia control (a module document since U2.5)
     public async Task CreatingADeviceInTheDialog_ShowsUpInTheDevicesGrid_WithALibraryPart()
     {

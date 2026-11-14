@@ -22,7 +22,7 @@ internal sealed partial class SchematicPropertyBuilder
     private PropertySection SymbolSection(List<SymbolInstanceId> ids)
     {
         List<(SheetId Sheet, SymbolInstance Symbol)> Find(ProjectDocument d) =>
-            d.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(x => ids.Contains(x.Id)).Select(x => (s.Id, x))).ToList();
+            [.. ids.Select(id => (Id: id, Symbol: SymbolIn(d, id))).Where(x => x.Symbol is not null).Select(x => (_symbolPages[x.Id], x.Symbol!))];
 
         IReadOnlyList<string> Read(ProjectDocument d, Func<SymbolInstance, string> value) => Find(d).Select(x => value(x.Symbol)).ToList();
 
@@ -33,7 +33,7 @@ internal sealed partial class SchematicPropertyBuilder
         {
             if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var target))
             {
-                return PropertyEdit.Invalid($"'{v}' is not a coordinate in mm.");
+                return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCoordinate, v));
             }
 
             return PerSymbol(d, (sheet, s) =>
@@ -54,7 +54,7 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesSymbolRotation, d => Read(d, s => s.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
                 (d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
                     ? PerSymbol(d, (sheet, s) => (target - (int)s.Rotation + 4) % 4 is var by and > 0 ? new RotateSymbols(sheet, [s.Id], (Rotation)by) : null)
-                    : PropertyEdit.Invalid($"'{v}' is not 0, 90, 180 or 270."),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidRotation, v)),
                 Rotations),
             Field(SchematicStrings.PropertiesSymbolMirrored, d => Read(d, s => YesNo(s.Mirrored)),
                 (d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == SchematicStrings.PropertiesYes) ? new MirrorSymbols(sheet, [s.Id]) : null),

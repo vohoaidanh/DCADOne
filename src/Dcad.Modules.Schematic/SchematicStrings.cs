@@ -867,5 +867,68 @@ public static class SchematicStrings
 
     public static string CatalogChoose => Get(nameof(CatalogChoose));
 
+    // Properties: values and messages (review of CR-12).
+    public static string PropInvalidPartId => Get(nameof(PropInvalidPartId));
+
+    public static string PropNoDeviceWithTag => Get(nameof(PropNoDeviceWithTag));
+
+    public static string PropOwnParent => Get(nameof(PropOwnParent));
+
+    public static string PropInvalidCoordinate => Get(nameof(PropInvalidCoordinate));
+
+    public static string PropInvalidHeight => Get(nameof(PropInvalidHeight));
+
+    public static string PropInvalidWidth => Get(nameof(PropInvalidWidth));
+
+    public static string PropInvalidChoice => Get(nameof(PropInvalidChoice));
+
+    public static string PropInvalidRotation => Get(nameof(PropInvalidRotation));
+
+    public static string PropSignalEmpty => Get(nameof(PropSignalEmpty));
+
+    public static string PropInvalidColor => Get(nameof(PropInvalidColor));
+
+    public static string PropWireNeedsNumber => Get(nameof(PropWireNeedsNumber));
+
+    public static string PropWireNeedsColor => Get(nameof(PropWireNeedsColor));
+
+    public static string PropInvalidCsa => Get(nameof(PropInvalidCsa));
+
+    public static string PropLabelOnWire => Get(nameof(PropLabelOnWire));
+
+    public static string PropLabelDetached => Get(nameof(PropLabelDetached));
+
+    public static string PropNone => Get(nameof(PropNone));
+
+    public static string PropAlignLeft => Get(nameof(PropAlignLeft));
+
+    public static string PropAlignCenter => Get(nameof(PropAlignCenter));
+
+    public static string PropAlignRight => Get(nameof(PropAlignRight));
+
+    public static string PropDashSolid => Get(nameof(PropDashSolid));
+
+    public static string PropDashDash => Get(nameof(PropDashDash));
+
+    public static string PropDashDot => Get(nameof(PropDashDot));
+
+    public static string PropDashDashDot => Get(nameof(PropDashDashDot));
+
+    public static string PropShapeRectangle => Get(nameof(PropShapeRectangle));
+
+    public static string PropShapeCircle => Get(nameof(PropShapeCircle));
+
+    public static string PropShapeEllipse => Get(nameof(PropShapeEllipse));
+
+    public static string PropShapeLine => Get(nameof(PropShapeLine));
+
+    public static string PropShapePolyline => Get(nameof(PropShapePolyline));
+
+    public static string PropShapeArc => Get(nameof(PropShapeArc));
+
+    public static string PropShapePath => Get(nameof(PropShapePath));
+
+    public static string PropShapeText => Get(nameof(PropShapeText));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -31,6 +31,8 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private readonly DocumentStore _store;
     private bool _suggestingTag;
     private bool _tagEditedByUser;
+    private bool _settingPinCount;
+    private bool _pinCountEditedByUser;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PartLabel), nameof(HasPart))]
@@ -99,6 +101,10 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         Part = part;
         return true;
     }
+
+    /// <summary>The Part selection dialog was answered (a part, the same part, or Cancel): the dialog shows again and
+    /// closes normally after that.</summary>
+    public void PartRequestAnswered() => WantsPart = false;
 
     [RelayCommand]
     private void ChoosePart()
@@ -179,13 +185,36 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         Error = InputError();
     }
 
-    partial void OnPinCountChanged(decimal? value) => Error = InputError();
+    partial void OnPinCountChanged(decimal? value)
+    {
+        if (!_settingPinCount)
+        {
+            _pinCountEditedByUser = true;
+        }
+
+        Error = InputError();
+    }
 
     partial void OnPartChanged(Part? value)
     {
         WantsPart = false;
+        var needed = NeedsPinCount;
         NeedsPinCount = value?.Ports.Any(p => p.IsDynamic) == true;
-        PinCount = value?.Category == PartCategory.Generic ? 2 : 0;
+
+        // A pin count the user typed stays while the new part takes one too, like a typed tag.
+        if (!(needed && NeedsPinCount && _pinCountEditedByUser))
+        {
+            _settingPinCount = true;
+            try
+            {
+                PinCount = value?.Category == PartCategory.Generic ? 2 : 0;
+                _pinCountEditedByUser = false;
+            }
+            finally
+            {
+                _settingPinCount = false;
+            }
+        }
         if (value is not null && !_tagEditedByUser)
         {
             _suggestingTag = true;

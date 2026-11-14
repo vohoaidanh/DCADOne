@@ -19,7 +19,18 @@ internal sealed partial class SchematicPropertyBuilder
     // Texts (SC-PROP-07)
 
     private static readonly string[] TextHeights = ["1.8", "2.5", "3.5", "5.0", "7.0"];
-    private static readonly string[] Alignments = ["Left", "Center", "Right"];
+    // The choices are shown in the UI language and mapped back to the value (a label is never parsed as an enum name).
+    private static (HorizontalAlign Value, string Label)[] Alignments =>
+        [(HorizontalAlign.Left, SchematicStrings.PropAlignLeft), (HorizontalAlign.Center, SchematicStrings.PropAlignCenter), (HorizontalAlign.Right, SchematicStrings.PropAlignRight)];
+
+    private static (DashStyle Value, string Label)[] DashStyles =>
+        [(DashStyle.Solid, SchematicStrings.PropDashSolid), (DashStyle.Dash, SchematicStrings.PropDashDash), (DashStyle.Dot, SchematicStrings.PropDashDot), (DashStyle.DashDot, SchematicStrings.PropDashDashDot)];
+
+    private static string LabelOf<T>((T Value, string Label)[] choices, T value)
+        where T : struct, Enum => choices.Where(c => EqualityComparer<T>.Default.Equals(c.Value, value)).Select(c => c.Label).FirstOrDefault() ?? value.ToString();
+
+    private static T? ValueOf<T>((T Value, string Label)[] choices, string label)
+        where T : struct, Enum => choices.Where(c => string.Equals(c.Label, label.Trim(), StringComparison.OrdinalIgnoreCase)).Select(c => (T?)c.Value).FirstOrDefault();
 
     private static PropertySection TextSection(List<TextNoteId> ids)
     {
@@ -35,7 +46,7 @@ internal sealed partial class SchematicPropertyBuilder
         {
             if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var target))
             {
-                return PropertyEdit.Invalid($"'{v}' is not a coordinate in mm.");
+                return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCoordinate, v));
             }
 
             return PerText(d, (sheet, t) =>
@@ -52,17 +63,17 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesHeight, d => Read(d, t => Mm(t.HeightMm)),
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var h) && h > 0
                     ? PerText(d, (sheet, t) => Math.Abs(t.HeightMm - h) < 1e-6 ? null : new UpdateText(sheet, t with { HeightMm = h }))
-                    : PropertyEdit.Invalid($"'{v}' is not a height in mm."),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidHeight, v)),
                 TextHeights),
-            Field(SchematicStrings.PropertiesAlign, d => Read(d, t => t.HAlign.ToString()),
-                (d, v) => Enum.TryParse<HorizontalAlign>(v, true, out var a)
+            Field(SchematicStrings.PropertiesAlign, d => Read(d, t => LabelOf(Alignments, t.HAlign)),
+                (d, v) => ValueOf(Alignments, v) is { } a
                     ? PerText(d, (sheet, t) => t.HAlign == a ? null : new UpdateText(sheet, t with { HAlign = a }))
-                    : PropertyEdit.Invalid($"'{v}' is not a valid alignment."),
-                Alignments),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidChoice, v)),
+                [.. Alignments.Select(c => c.Label)]),
             Field(SchematicStrings.PropertiesSymbolRotation, d => Read(d, t => t.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
                 (d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
                     ? PerText(d, (sheet, t) => (int)t.Rotation == target ? null : new UpdateText(sheet, t with { Rotation = (Rotation)target }))
-                    : PropertyEdit.Invalid($"'{v}' is not 0, 90, 180 or 270."),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidRotation, v)),
                 Rotations),
             Field(SchematicStrings.PropertiesBold, d => Read(d, t => YesNo(t.Bold)),
                 (d, v) => PerText(d, (sheet, t) => t.Bold == (v == SchematicStrings.PropertiesYes) ? null : new UpdateText(sheet, t with { Bold = v == SchematicStrings.PropertiesYes })),
@@ -96,7 +107,7 @@ internal sealed partial class SchematicPropertyBuilder
         {
             if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var target))
             {
-                return PropertyEdit.Invalid($"'{v}' is not a coordinate in mm.");
+                return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCoordinate, v));
             }
 
             return PerLabel(d, (sheet, l) =>
@@ -110,17 +121,17 @@ internal sealed partial class SchematicPropertyBuilder
         [
             Field(SchematicStrings.PropertiesSignal, d => Read(d, l => l.SignalName),
                 (d, v) => string.IsNullOrWhiteSpace(v)
-                    ? PropertyEdit.Invalid("A signal name cannot be empty.")
+                    ? PropertyEdit.Invalid(SchematicStrings.PropSignalEmpty)
                     : PerLabel(d, (sheet, l) => l.SignalName == v.Trim() ? null : new UpdateLabel(sheet, l with { SignalName = v.Trim() }))),
             Field(SchematicStrings.PropertiesHeight, d => Read(d, l => Mm(l.HeightMm)),
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var h) && h > 0
                     ? PerLabel(d, (sheet, l) => Math.Abs(l.HeightMm - h) < 1e-6 ? null : new UpdateLabel(sheet, l with { HeightMm = h }))
-                    : PropertyEdit.Invalid($"'{v}' is not a height in mm."),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidHeight, v)),
                 LabelHeights),
             Field(SchematicStrings.PropertiesSymbolRotation, d => Read(d, l => l.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
                 (d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
                     ? PerLabel(d, (sheet, l) => (int)l.Rotation == target ? null : new UpdateLabel(sheet, l with { Rotation = (Rotation)target }))
-                    : PropertyEdit.Invalid($"'{v}' is not 0, 90, 180 or 270."),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidRotation, v)),
                 Rotations),
             Field(SchematicStrings.PropertiesNet, d => Read(d, l => l.AttachedWireId is { } wid && d.Wires.TryGetValue(wid, out var w) ? (w.SignalName ?? w.Number) : "—")),
             Field("X", d => Read(d, l => Mm(l.Position.X)), (d, v) => Coordinate(d, v, isX: true)),
@@ -131,7 +142,6 @@ internal sealed partial class SchematicPropertyBuilder
     // Sheet Graphics (SC-PROP-08)
 
     private static readonly string[] LineWidths = ["0.25", "0.35", "0.50", "0.70", "1.00"];
-    private static readonly string[] DashStyles = ["Solid", "Dash", "Dot", "DashDot"];
 
     private static PropertySection GraphicSection(List<SheetGraphicId> ids)
     {
@@ -149,16 +159,16 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesLineWidth, d => Read(d, g => Mm(g.Primitive.Style?.StrokeWidthMm ?? 0.25)),
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var w) && w > 0
                     ? PerGraphic(d, (sheet, g) => new UpdateSheetGraphic(sheet, g with { Primitive = g.Primitive with { Style = (g.Primitive.Style ?? new PrimitiveStyle()) with { StrokeWidthMm = w } } }))
-                    : PropertyEdit.Invalid($"'{v}' is not a width in mm."),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidWidth, v)),
                 LineWidths),
-            Field(SchematicStrings.PropertiesDash, d => Read(d, g => (g.Primitive.Style?.Dash ?? DashStyle.Solid).ToString()),
-                (d, v) => Enum.TryParse<DashStyle>(v, true, out var ds)
+            Field(SchematicStrings.PropertiesDash, d => Read(d, g => LabelOf(DashStyles, g.Primitive.Style?.Dash ?? DashStyle.Solid)),
+                (d, v) => ValueOf(DashStyles, v) is { } ds
                     ? PerGraphic(d, (sheet, g) => new UpdateSheetGraphic(sheet, g with { Primitive = g.Primitive with { Style = (g.Primitive.Style ?? new PrimitiveStyle()) with { Dash = ds == DashStyle.Solid ? null : ds } } }))
-                    : PropertyEdit.Invalid($"'{v}' is not a valid dash style."),
-                DashStyles),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidChoice, v)),
+                [.. DashStyles.Select(c => c.Label)]),
             Field(SchematicStrings.PropertiesStroke, d => Read(d, g => g.Primitive.Style?.Stroke is { } s ? $"#{s:X6}" : string.Empty),
                 (d, v) => ParseColorEdit(d, v, (g, color) => g with { Primitive = g.Primitive with { Style = (g.Primitive.Style ?? new PrimitiveStyle()) with { Stroke = color } } }, PerGraphic, allowNone: false)),
-            Field(SchematicStrings.PropertiesFill, d => Read(d, g => g.Primitive.Style?.Fill is { } f ? $"#{f:X6}" : "None"),
+            Field(SchematicStrings.PropertiesFill, d => Read(d, g => g.Primitive.Style?.Fill is { } f ? $"#{f:X6}" : SchematicStrings.PropNone),
                 (d, v) => ParseColorEdit(d, v, (g, color) => g with { Primitive = g.Primitive with { Style = (g.Primitive.Style ?? new PrimitiveStyle()) with { Fill = color } } }, PerGraphic, allowNone: true)),
         ]);
     }
@@ -171,7 +181,8 @@ internal sealed partial class SchematicPropertyBuilder
         bool allowNone)
     {
         var trimmed = input.Trim();
-        if (allowNone && (trimmed.Equals("None", StringComparison.OrdinalIgnoreCase) || trimmed.Length == 0))
+        if (allowNone && (trimmed.Equals(SchematicStrings.PropNone, StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("None", StringComparison.OrdinalIgnoreCase) || trimmed.Length == 0))
         {
             return perGraphic(d, (sheet, g) => new UpdateSheetGraphic(sheet, updater(g, null)));
         }
@@ -186,19 +197,19 @@ internal sealed partial class SchematicPropertyBuilder
             return perGraphic(d, (sheet, g) => new UpdateSheetGraphic(sheet, updater(g, rgb)));
         }
 
-        return PropertyEdit.Invalid($"'{input}' is not a valid hex color (e.g. #FF0000).");
+        return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidColor, input));
     }
 
     private static string PrimitiveName(Primitive p) => p switch
     {
-        RectanglePrimitive => "Rectangle",
-        CirclePrimitive => "Circle",
-        EllipsePrimitive => "Ellipse",
-        LinePrimitive => "Line",
-        PolylinePrimitive => "Polyline",
-        ArcPrimitive => "Arc",
-        PathPrimitive => "Path",
-        TextPrimitive => "Text",
+        RectanglePrimitive => SchematicStrings.PropShapeRectangle,
+        CirclePrimitive => SchematicStrings.PropShapeCircle,
+        EllipsePrimitive => SchematicStrings.PropShapeEllipse,
+        LinePrimitive => SchematicStrings.PropShapeLine,
+        PolylinePrimitive => SchematicStrings.PropShapePolyline,
+        ArcPrimitive => SchematicStrings.PropShapeArc,
+        PathPrimitive => SchematicStrings.PropShapePath,
+        TextPrimitive => SchematicStrings.PropShapeText,
         _ => p.GetType().Name,
     };
 

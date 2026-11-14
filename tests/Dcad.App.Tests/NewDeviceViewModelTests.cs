@@ -186,6 +186,19 @@ public sealed class NewDeviceViewModelTests
     }
 
     [Fact]
+    public void ATypedPinCount_IsKept_WhenAnotherPartWithDynamicPinsIsChosen()
+    {
+        var dialog = NewDialog(NewStore());
+        dialog.UseTemporaryDeviceCommand.Execute(null);
+        dialog.PinCount = 12;
+
+        Assert.True(dialog.Select(BuiltInParts.Splice));
+
+        Assert.True(dialog.NeedsPinCount);
+        Assert.Equal(12, dialog.PinCount);
+    }
+
+    [Fact]
     public void TemporaryTwoPinPart_CreatesAGenericTwoPinDevice_WithoutAPinCount()
     {
         var store = NewStore();

@@ -325,6 +325,26 @@ public sealed class ChangePartAndStatusTests
         return (store, session, selection, sheet, symbol);
     }
 
+    [Avalonia.Headless.XUnit.AvaloniaFact] // the preview is a control
+    public void ThePreview_FollowsAPartChangeOfASelectedDevice_AndAVariantChange()
+    {
+        var (store, session, selection, sheet, symbol) = SelectedSymbol();
+        var properties = ShellTestExtensions.Properties(session, selection, ShellTestExtensions.Host(session, selection));
+
+        // A device selected alone (no symbol): its part change rebuilds the sections (Value field, preview).
+        selection.Select(SelectionSet.Of(devices: [K1]), origin: null);
+        var first = properties.Preview;
+        Assert.NotNull(first);
+        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { PartId = Contact.Id })).Succeeded);
+        Assert.NotSame(first, properties.Preview);
+
+        // A symbol drawn as another role: its preview (and Channel rows) are built again.
+        selection.Select(SelectionSet.Of(devices: [K1], symbols: [symbol]), origin: null);
+        var second = properties.Preview;
+        Assert.True(store.Execute(new Dcad.Core.Commands.Sheets.SetSymbolVariant(sheet, symbol, "changeover")).Succeeded);
+        Assert.NotSame(second, properties.Preview);
+    }
+
     [Fact]
     public void TheVariantField_OffersTheRolesOfTheNewPart_AfterAPartChange()
     {

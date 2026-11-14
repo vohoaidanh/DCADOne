@@ -83,7 +83,7 @@ internal sealed partial class SchematicPropertyBuilder
                     ? PropertyEdit.Of([new UpdateWireGraphic(sheetId, g.Start is OffSheetAnchor
                         ? g with { Start = a with { Direction = direction } }
                         : g with { End = a with { Direction = direction } })])
-                    : PropertyEdit.Invalid($"'{v}' is not a direction."),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidChoice, v)),
                 [.. directions.Select(DirectionLabel)]),
         ]);
     }
@@ -123,7 +123,7 @@ internal sealed partial class SchematicPropertyBuilder
         return new PropertySection(Title(SchematicStrings.PropertiesWire, ids.Count),
         [
             Field(SchematicStrings.PropertiesWireNumber, d => Read(d, w => w.Number),
-                ids.Count == 1 ? (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid("a wire needs a number.") : Update(d, w => w with { Number = v.Trim() }) : null),
+                ids.Count == 1 ? (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsNumber) : Update(d, w => w with { Number = v.Trim() }) : null),
             Field(SchematicStrings.PropertiesWireNumberLocked, d => Read(d, w => YesNo(w.NumberLocked)),
                 (d, v) => Update(d, w => w with { NumberLocked = v == SchematicStrings.PropertiesYes }), [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),
             Field(SchematicStrings.PropertiesWireFrom, d => Read(d, w => Pin(d, w.A))),
@@ -131,10 +131,10 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesWireCsa, d => Read(d, w => w.CsaMm2.ToString(CultureInfo.InvariantCulture)),
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0
                     ? Update(d, w => w with { CsaMm2 = csa }) with { Applied = () => SetLastCsa(csa) }
-                    : PropertyEdit.Invalid($"'{v}' is not a cross-section in mm² (e.g. 0.5).")),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCsa, v))),
             Field(SchematicStrings.PropertiesWireColor, d => Read(d, w => w.Color),
                 (d, v) => string.IsNullOrWhiteSpace(v)
-                    ? PropertyEdit.Invalid("a wire needs a color.")
+                    ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsColor)
                     : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() }) with { Applied = () => SetLastColor(v.Trim().ToUpperInvariant()) }),
             Field(SchematicStrings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
                 (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
@@ -143,7 +143,7 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesWireType, d => Read(d, w => w.WireTypePartId?.Value ?? string.Empty),
                 (d, v) => string.IsNullOrWhiteSpace(v) ? Update(d, w => w with { WireTypePartId = null })
                     : PartId.TryParse(v.Trim(), out var type) ? Update(d, w => w with { WireTypePartId = type })
-                    : PropertyEdit.Invalid($"'{v}' is not a valid part id (expected 'manufacturer/mpn').")),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v))),
             Field(SchematicStrings.PropertiesWireTwist, d => Read(d, w => w.TwistGroup ?? string.Empty),
                 (d, v) => Update(d, w => w with { TwistGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
             Field(SchematicStrings.PropertiesWireShield, d => Read(d, w => w.ShieldGroup ?? string.Empty),

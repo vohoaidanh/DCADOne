@@ -61,7 +61,9 @@ public static class CatalogRows
     /// one row per id in <see cref="PartResolver"/>'s priority. Non-device categories and parts with a dynamic port (they
     /// need a pin count, which New device asks for) are left out. <paramref name="library"/> names the source of each.
     /// </summary>
-    public static IReadOnlyList<CatalogRow> Parts(ProjectDocument document, IPartCatalog catalog, ILibraryService? library = null)
+    /// <param name="withDynamicPins">Also the parts with a dynamic port (ground points, splices, generic devices): New
+    /// device asks for their pin count; placing on a page does not, so the ribbon's Part leaves them out.</param>
+    public static IReadOnlyList<CatalogRow> Parts(ProjectDocument document, IPartCatalog catalog, ILibraryService? library = null, bool withDynamicPins = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -71,7 +73,7 @@ public static class CatalogRows
                      .Concat(catalog.Parts.OrderBy(p => p.Id))
                      .Concat(BuiltInParts.All.OrderBy(p => p.Id)))
         {
-            if (!part.Category.IsDevice || part.Ports.Any(p => p.IsDynamic) || !seen.Add(part.Id))
+            if (!part.Category.IsDevice || (!withDynamicPins && part.Ports.Any(p => p.IsDynamic)) || !seen.Add(part.Id))
             {
                 continue;
             }
