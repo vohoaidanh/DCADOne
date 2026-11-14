@@ -41,6 +41,20 @@ public enum DesignFilter
     NoRealPart,
 }
 
+/// <summary>The words of the Devices navigator's grouping list.</summary>
+public static class DesignGroupingText
+{
+    public static readonly Avalonia.Data.Converters.IValueConverter Converter =
+        new Avalonia.Data.Converters.FuncValueConverter<DesignGrouping, string>(grouping => Of(grouping));
+
+    public static string Of(DesignGrouping grouping) => grouping switch
+    {
+        DesignGrouping.Location => SchematicStrings.DesignGroupingLocation,
+        DesignGrouping.None => SchematicStrings.DesignGroupingNone,
+        _ => SchematicStrings.DesignGroupingCategory,
+    };
+}
+
 /// <summary>The words of the Design tab's filter list.</summary>
 public static class DesignFilterText
 {
@@ -57,25 +71,15 @@ public static class DesignFilterText
     };
 }
 
-public sealed record DesignSymbolNode(
-    SheetId SheetId,
-    SymbolInstanceId SymbolId,
-    Point2 Position,
-    int SheetNumber,
-    string SheetTitle,
-    string Zone,
-    string Role)
-{
-    public string Label => string.Format(CultureInfo.InvariantCulture, "Page {0} · [{1}] ({2})", SheetNumber, Zone, Role);
-}
-
 /// <summary>
 /// MD-02: one piece of a device in the tree - a role placed (one row per symbol) or free, or a group of pins (placed by
 /// one symbol, or free by I/O kind). Free rows put the piece in hand; placed rows jump to it.
 /// </summary>
 public sealed record DesignFunctionNode(
     DeviceId Device,
-    string Text,
+    string Name,
+    string PinText,
+    string? Location,
     bool IsFree,
     string? Role,
     IReadOnlyList<LocalPinRef> Pins,
@@ -84,30 +88,37 @@ public sealed record DesignFunctionNode(
     Point2 Position,
     IoKind? IoKind = null)
 {
-    public string Label => Text;
+    /// <summary>Where the piece is drawn (<c>1/D4</c>), or that it is free.</summary>
+    public string Where => Location ?? SchematicStrings.DesignFunctionFree;
 
-    public double Opacity => IsFree ? 0.6 : 1.0;
+    /// <summary>A free role piece (a contact not drawn yet) is dragged onto a page (CR-10).</summary>
+    public bool CanDrag => IsFree && Role is not null;
 }
 
-public sealed record DesignPinNode(
-    string PinName,
-    string? NetName,
-    bool IsWired)
+/// <summary>How much of a device is drawn: every piece, some, or none (the dot of its row, CR-10).</summary>
+public enum DevicePlacement
 {
-    public string Label => IsWired
-        ? string.Format(CultureInfo.InvariantCulture, "{0} → {1}", PinName, NetName ?? "wired")
-        : string.Format(CultureInfo.InvariantCulture, "{0} (open)", PinName);
+    Full,
+    Partial,
+    None,
 }
 
 public sealed partial class DesignDeviceNode : ObservableObject
 {
     public required DeviceId Id { get; init; }
+
     public required string Tag { get; init; }
-    public required string PartName { get; init; }
-    public required string StatusGlyph { get; init; }
+
+    /// <summary>The device's own description (empty when it has none).</summary>
+    public string Description { get; init; } = string.Empty;
+
+    /// <summary>The part's maker and number, or its id when the part is unknown.</summary>
+    public required string PartText { get; init; }
+
+    /// <summary>SY-21: placed and wired, open pins, or drawn nowhere.</summary>
+    public required DeviceStatusKind Status { get; init; }
+
     public string? StatusDetail { get; init; }
-    public required ObservableCollection<DesignSymbolNode> Symbols { get; init; }
-    public required ObservableCollection<DesignPinNode> Pins { get; init; }
 
     /// <summary>MD-02: the device's pieces, placed and free.</summary>
     public ObservableCollection<DesignFunctionNode> Functions { get; init; } = [];
@@ -121,26 +132,45 @@ public sealed partial class DesignDeviceNode : ObservableObject
     /// <summary>The device's part stands in for a real one: a template, a derived part or a symbol's plain part (SF-07).</summary>
     public bool IsGeneric { get; init; }
 
-    public string Label => (IsGeneric ? "◇ " : string.Empty) + (string.IsNullOrEmpty(PartName) ? Tag : $"{Tag} ({PartName})") + FreeText;
+    /// <summary>The row's dot: every piece drawn, some, or none.</summary>
+    public DevicePlacement Placement => Status == DeviceStatusKind.NotPlaced ? DevicePlacement.None
+        : FreeCount > 0 ? DevicePlacement.Partial : DevicePlacement.Full;
 
-    /// <summary>MD-02: "  ⓘ 1 free", "  ⓘ 4 pins free".</summary>
+    public bool IsFullyPlaced => Placement == DevicePlacement.Full;
+
+    public bool IsPartlyPlaced => Placement == DevicePlacement.Partial;
+
+    public bool IsNotPlaced => Placement == DevicePlacement.None;
+
+    public bool HasOpenPins => Status == DeviceStatusKind.OpenPins;
+
+    public bool HasPieces => Functions.Count > 0;
+
+    /// <summary>MD-02: "1 free", "4 pins free"; empty when nothing is free.</summary>
     public string FreeText => FreeCount > 0
-        ? "  ⓘ " + DesignTabViewModel.Fill(SchematicStrings.DesignFreeCount, FreeCount)
-        : FreePins > 0 ? "  ⓘ " + DesignTabViewModel.Fill(SchematicStrings.DesignFreePins, FreePins) : string.Empty;
+        ? DesignTabViewModel.Fill(SchematicStrings.DesignFreeCount, FreeCount)
+        : FreePins == 1 ? SchematicStrings.DesignFreePin
+        : FreePins > 1 ? DesignTabViewModel.Fill(SchematicStrings.DesignFreePins, FreePins) : string.Empty;
 
-    /// <summary>The status detail, and for a generic device that no real part is assigned.</summary>
-    public string? Tip => IsGeneric
-        ? string.IsNullOrEmpty(StatusDetail) ? SchematicStrings.DeviceNoRealPart : $"{StatusDetail} · {SchematicStrings.DeviceNoRealPart}"
-        : StatusDetail;
+    /// <summary>The part, the status detail, and for a generic device that no real part is assigned.</summary>
+    public string Tip => string.Join(" · ", new[] { PartText, StatusDetail, IsGeneric ? SchematicStrings.DeviceNoRealPart : null }
+        .Where(t => !string.IsNullOrEmpty(t)));
 
     [ObservableProperty]
     private bool _isExpanded;
+
+    /// <summary>The device is the tree's selection (one device at a time).</summary>
+    [ObservableProperty]
+    private bool _isSelected;
 }
 
 public sealed partial class DesignGroupNode : ObservableObject
 {
     public required string Title { get; init; }
+
     public required ObservableCollection<DesignDeviceNode> Devices { get; init; }
+
+    public int Count => Devices.Count;
 
     [ObservableProperty]
     private bool _isExpanded = true;
@@ -154,12 +184,13 @@ public sealed record DesignSignalNode(
     IReadOnlyList<string> Members,
     IReadOnlyList<WireId> WireIds)
 {
-    public string Summary => string.Format(CultureInfo.InvariantCulture, "{0} ({1} wires, {2} pins)", SignalName, WireCount, PinCount);
+    public string Summary => SchematicStrings.Format(SchematicStrings.DesignSignalSummary, SignalName, WireCount, PinCount);
     public string PinListText => string.Join(", ", Members);
 }
 
 /// <summary>
-/// The Design tab view model (SC-NAV-02, SC-NAV-04): hierarchical devices and derived signals.
+/// The Devices navigator (SC-NAV-02, SC-NAV-04, CR-10): every device as a tree - device ▸ its pieces - grouped, filtered,
+/// and the derived signals. A free piece is put in hand or dragged onto a page.
 /// </summary>
 public sealed partial class DesignTabViewModel : ObservableObject
 {
@@ -168,8 +199,9 @@ public sealed partial class DesignTabViewModel : ObservableObject
     private IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> _functions = new Dictionary<DeviceId, IReadOnlyList<DeviceFunction>>();
     private bool _mirroring;
 
+    /// <summary>The Signals list is shown instead of the devices (the *Signals* chip).</summary>
     [ObservableProperty]
-    private int _selectedSubTabIndex;
+    private bool _showsSignals;
 
     [ObservableProperty]
     private DesignGrouping _grouping = DesignGrouping.Category;
@@ -228,12 +260,12 @@ public sealed partial class DesignTabViewModel : ObservableObject
     public void SetFilter(DesignFilter filter)
     {
         Filter = filter;
-        SelectedSubTabIndex = 0;
+        ShowsSignals = false;
     }
 
     public void SelectDevice(DeviceId id)
     {
-        SelectedSubTabIndex = 0;
+        ShowsSignals = false;
         foreach (var group in Groups)
         {
             if (group.Devices.FirstOrDefault(d => d.Id == id) is { } match)
@@ -252,8 +284,11 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value) => Rebuild();
 
-    partial void OnSelectedDeviceChanged(DesignDeviceNode? value)
+    partial void OnSelectedDeviceChanged(DesignDeviceNode? oldValue, DesignDeviceNode? newValue)
     {
+        oldValue?.IsSelected = false;
+        newValue?.IsSelected = true;
+        var value = newValue;
         if (_mirroring || value is null)
         {
             return;
@@ -306,11 +341,12 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
     public void Rebuild()
     {
-        Groups.Clear();
         Signals.Clear();
 
         if (_attachedStore is not { } store)
         {
+            Groups.Clear();
+            SelectedDevice = null;
             return;
         }
 
@@ -319,8 +355,27 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var statuses = DeviceStatus.Of(doc, catalog);
         _functions = DeviceFunctions.All(doc, catalog);
 
+        var selected = SelectedDevice?.Id;
+        var expanded = Groups.SelectMany(g => g.Devices).Where(d => d.IsExpanded).Select(d => d.Id).ToHashSet();
+        Groups.Clear();
         RebuildDevices(doc, catalog, statuses);
         RebuildSignals(doc, catalog);
+
+        // A rebuild makes new rows: the selection and the open devices follow by id, without publishing anything.
+        foreach (var node in Groups.SelectMany(g => g.Devices).Where(d => expanded.Contains(d.Id)))
+        {
+            node.IsExpanded = true;
+        }
+
+        _mirroring = true;
+        try
+        {
+            SelectedDevice = selected is { } id ? Groups.SelectMany(g => g.Devices).FirstOrDefault(d => d.Id == id) : null;
+        }
+        finally
+        {
+            _mirroring = false;
+        }
     }
 
     private void RebuildDevices(
@@ -345,12 +400,12 @@ public sealed partial class DesignTabViewModel : ObservableObject
         {
             // MD-02: not fully placed - drawn nowhere, or a role piece (a contact) still free. Free pins of a connector or
             // an ECU do not count: those are often drawn in part on purpose.
-            query = query.Where(d => (statuses.TryGetValue(d.Id, out var s) && s.Glyph == "○")
+            query = query.Where(d => (statuses.TryGetValue(d.Id, out var s) && s.Kind == DeviceStatusKind.NotPlaced)
                 || _functions.GetValueOrDefault(d.Id)?.Any(f => f.Role is not null && f.IsFree) == true);
         }
         else if (Filter == DesignFilter.OpenPins)
         {
-            query = query.Where(d => statuses.TryGetValue(d.Id, out var s) && s.Glyph == "⚠");
+            query = query.Where(d => statuses.TryGetValue(d.Id, out var s) && s.Kind == DeviceStatusKind.OpenPins);
         }
         else if (Filter == DesignFilter.ThisPage && activeSheetId is { } pageId && doc.Sheets.TryGetValue(pageId, out var sheet))
         {
@@ -364,60 +419,23 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         var filteredDevices = query.OrderBy(d => d.Tag, StringComparer.Ordinal).ToList();
 
-        var templates = doc.Sheets.Values
-            .Where(s => doc.SheetTemplates.ContainsKey(s.TemplateId))
-            .ToDictionary(s => s.Id, s => doc.SheetTemplates[s.TemplateId]);
-
-        var nets = DerivedModel.For(doc, catalog).Nets;
-
         DesignDeviceNode BuildDeviceNode(Device dev)
         {
-            var status = statuses.TryGetValue(dev.Id, out var st) ? st : new DeviceStatus("○", null);
-            var partName = PartResolver.TryResolve(doc, catalog, dev.PartId, out var part)
-                ? (part.Description ?? part.Id.Value)
-                : dev.PartId.Value;
-
-            // Symbols
-            var symbols = new List<DesignSymbolNode>();
-            foreach (var s in doc.Sheets.Values.OrderBy(sh => sh.Number))
-            {
-                foreach (var sym in s.Symbols.Values.Where(sym => sym.DeviceId == dev.Id))
-                {
-                    var zone = templates.TryGetValue(s.Id, out var tmpl)
-                        ? CrossReferenceBuilder.ComputeZone(tmpl, sym.Position)
-                        : "?";
-                    var role = !string.IsNullOrEmpty(sym.SymbolId) ? sym.SymbolId : sym.Library is { } library ? library.Value : "Primary";
-                    symbols.Add(new DesignSymbolNode(s.Id, sym.Id, sym.Position, s.Number, s.Title, zone, role));
-                }
-            }
-
-            // Pins
-            var pins = new List<DesignPinNode>();
-            if (part is not null)
-            {
-                foreach (var p in PartPins.Enumerate(part, dev.DynamicPinCount))
-                {
-                    var pinRef = new PinRef(dev.Id, p.Port, p.Pin);
-                    var net = nets.TryGetByPin(pinRef);
-                    var isWired = net is not null;
-                    pins.Add(new DesignPinNode(p.ToString(), net?.SignalName, isWired));
-                }
-            }
-
+            var status = statuses.TryGetValue(dev.Id, out var st) ? st : new DeviceStatus(DeviceStatusKind.NotPlaced, null);
+            var known = PartResolver.TryResolve(doc, catalog, dev.PartId, out var part);
             var pieces = _functions.GetValueOrDefault(dev.Id) ?? [];
             return new DesignDeviceNode
             {
                 Id = dev.Id,
                 Tag = dev.Tag,
+                Description = dev.Description ?? string.Empty,
+                PartText = known ? string.Join(" ", new[] { part!.Manufacturer, part.Mpn }.Where(t => !string.IsNullOrWhiteSpace(t))) : dev.PartId.Value,
                 Functions = new ObservableCollection<DesignFunctionNode>(FunctionNodes(doc, dev.Id, pieces)),
                 FreeCount = pieces.Count(f => f.Role is not null && f.IsFree),
                 FreePins = pieces.Count(f => f.Role is null && f.IsFree),
-                PartName = partName,
-                StatusGlyph = status.Glyph,
+                Status = status.Kind,
                 StatusDetail = status.Detail,
-                IsGeneric = part is not null && PartTemplates.IsGeneric(part),
-                Symbols = new ObservableCollection<DesignSymbolNode>(symbols),
-                Pins = new ObservableCollection<DesignPinNode>(pins),
+                IsGeneric = known && PartTemplates.IsGeneric(part!),
             };
         }
 
@@ -430,7 +448,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
                     return SchematicStrings.PartCategoryName(p.Category);
                 }
 
-                return "Other";
+                return SchematicStrings.DesignGroupOther;
             }).OrderBy(g => g.Key, StringComparer.Ordinal);
 
             foreach (var g in groups)
@@ -480,13 +498,13 @@ public sealed partial class DesignTabViewModel : ObservableObject
         {
             if (piece.IsFree)
             {
-                yield return new DesignFunctionNode(device, $"{piece.Role}  {piece.PinText}  {SchematicStrings.DesignFunctionFree}", true, piece.Role, piece.Pins, null, null, Point2.Origin);
+                yield return new DesignFunctionNode(device, piece.Role!, piece.PinText, null, true, piece.Role, piece.Pins, null, null, Point2.Origin);
                 continue;
             }
 
             foreach (var placement in piece.Placements)
             {
-                yield return new DesignFunctionNode(device, $"{piece.Role}  {piece.PinText}  {placement.Location}", false, piece.Role, piece.Pins, placement.Sheet, placement.Symbol, At(placement));
+                yield return new DesignFunctionNode(device, piece.Role!, piece.PinText, placement.Location.ToString(), false, piece.Role, piece.Pins, placement.Sheet, placement.Symbol, At(placement));
             }
         }
 
@@ -495,14 +513,14 @@ public sealed partial class DesignTabViewModel : ObservableObject
         {
             var at = bySymbol.First().At;
             var list = bySymbol.Select(x => x.Piece.Pins[0]).ToList();
-            yield return new DesignFunctionNode(device, $"{Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Select(p => p.Pin)))}  {at.Location}", false, null, list, at.Sheet, at.Symbol, At(at));
+            yield return new DesignFunctionNode(device, Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Select(p => p.Pin))), string.Empty, at.Location.ToString(), false, null, list, at.Sheet, at.Symbol, At(at));
         }
 
         foreach (var free in pins.Where(p => p.IsFree).GroupBy(p => p.IoKind))
         {
             var list = free.Select(p => p.Pins[0]).ToList();
             var kind = free.Key is { } io ? SchematicStrings.IoKindName(io) : Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Take(6).Select(p => p.Pin)) + (list.Count > 6 ? ", …" : string.Empty));
-            yield return new DesignFunctionNode(device, $"{kind}  {Fill(SchematicStrings.DesignFreeCount, list.Count)}", true, null, list, null, null, Point2.Origin, free.Key);
+            yield return new DesignFunctionNode(device, kind, Fill(SchematicStrings.DesignFreeCount, list.Count), null, true, null, list, null, null, Point2.Origin, free.Key);
         }
     }
 
@@ -631,19 +649,10 @@ public sealed partial class DesignTabViewModel : ObservableObject
             }
         }
 
-        // Otherwise jump to first available symbol
-        if (target.Symbols.FirstOrDefault() is { } firstSym)
+        // Otherwise the first piece drawn anywhere.
+        if (target.Functions.FirstOrDefault(f => f.SheetId is not null && f.Symbol is not null) is { SheetId: { } firstSheet, Symbol: { } firstSymbol } first)
         {
-            SchematicPages.For(_host).NavigateTo(firstSym.SheetId, firstSym.Position, EntityRef.Of(firstSym.SymbolId));
-        }
-    }
-
-    [RelayCommand]
-    public void NavigateToSymbol(DesignSymbolNode? symbol)
-    {
-        if (symbol is not null)
-        {
-            SchematicPages.For(_host).NavigateTo(symbol.SheetId, symbol.Position, EntityRef.Of(symbol.SymbolId));
+            SchematicPages.For(_host).NavigateTo(firstSheet, first.Position, EntityRef.Of(firstSymbol));
         }
     }
 
@@ -677,8 +686,10 @@ public sealed partial class DesignTabViewModel : ObservableObject
             ParentId = source.ParentId,
         };
 
-        store.Execute(new AddDevice(newDevice));
-        SelectDevice(newDevice.Id);
+        if (Report(store.Execute(new AddDevice(newDevice))))
+        {
+            SelectDevice(newDevice.Id);
+        }
     }
 
     [RelayCommand]
@@ -690,7 +701,18 @@ public sealed partial class DesignTabViewModel : ObservableObject
             return;
         }
 
-        store.Execute(new DeleteDevice(target.Id));
+        Report(store.Execute(new DeleteDevice(target.Id)));
+    }
+
+    /// <summary>A rejected command is said, never dropped silently.</summary>
+    private bool Report(CommandResult result)
+    {
+        if (!result.Succeeded)
+        {
+            _host.Report(string.Join("; ", result.Errors.Select(e => e.Message)), MessageSeverity.Error);
+        }
+
+        return result.Succeeded;
     }
 
     [RelayCommand]

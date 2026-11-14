@@ -4,115 +4,205 @@
              xmlns:loc="using:Dcad.Modules.Schematic"
              x:Class="Dcad.Modules.Schematic.Navigation.DesignTabView"
              x:DataType="nav:DesignTabViewModel">
-  <Grid RowDefinitions="Auto,*" Margin="4" RowSpacing="4">
-    <!-- Sub-tabs: Devices | Signals -->
-    <TabStrip Grid.Row="0" SelectedIndex="{Binding SelectedSubTabIndex}">
-      <TabStripItem Content="{x:Static loc:SchematicStrings.DesignSubTabDevices}" />
-      <TabStripItem Content="{x:Static loc:SchematicStrings.DesignSubTabSignals}" />
-    </TabStrip>
+  <!-- The Devices navigator (SC-NAV-02, CR-10, docs/ui/schematic/workbench-v2.html): filter box and grouping, filter chips,
+       then device ▸ pieces. A free piece is italic and is dragged onto a page or clicked into hand; a placed one shows
+       where it is drawn and jumps there. -->
+  <UserControl.Styles>
+    <Style Selector="ListBox.chips">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.chips ListBoxItem">
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="ListBox.chips ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    </Style>
+    <Style Selector="ListBox.chips ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Height" Value="24" />
+    </Style>
+    <Style Selector="Border.row:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
+    </Style>
+    <Style Selector="Border.row.sel">
+      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    </Style>
+    <Style Selector="Border.piece">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Padding" Value="38,0,8,0" />
+    </Style>
+    <Style Selector="Border.piece:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
+    </Style>
+    <Style Selector="Border.piece.free">
+      <Setter Property="Cursor" Value="SizeAll" />
+    </Style>
+    <Style Selector="Border.piece.free TextBlock.name">
+      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+    </Style>
+    <Style Selector="ToggleButton.chev">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="22" />
+    </Style>
+    <Style Selector="ToggleButton.chev /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.chev Path">
+      <Setter Property="RenderTransform" Value="rotate(0deg)" />
+    </Style>
+    <Style Selector="ToggleButton.chev:checked Path">
+      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="Consolas, Menlo, monospace" />
+    </Style>
+  </UserControl.Styles>
 
-    <!-- Sub-tab 0: Devices -->
-    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*" RowSpacing="4" IsVisible="{Binding !SelectedSubTabIndex}">
-      <!-- Search & Filters -->
-      <TextBox Grid.Row="0" Text="{Binding SearchText}" PlaceholderText="Search tag, part, description..." />
-      <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="4">
-        <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding Filter}">
-          <ComboBox.ItemTemplate>
+  <DockPanel>
+    <!-- Filter box and grouping. -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="6,6,6,6">
+      <TextBox Text="{Binding SearchText}" PlaceholderText="{x:Static loc:SchematicStrings.DevicesFilterHint}" />
+      <ComboBox Grid.Column="1" ItemsSource="{Binding GroupingOptions}" SelectedItem="{Binding Grouping}" MinWidth="96"
+                ToolTip.Tip="{x:Static loc:SchematicStrings.DevicesGroupBy}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="nav:DesignGrouping">
+            <TextBlock Text="{Binding Converter={x:Static nav:DesignGroupingText.Converter}}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+
+    <!-- Filter chips; Signals swaps the devices for the derived nets. -->
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1" Padding="6,0,6,2">
+      <WrapPanel>
+        <ListBox Classes="chips" ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding Filter}" IsEnabled="{Binding !ShowsSignals}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
             <DataTemplate x:DataType="nav:DesignFilter">
               <TextBlock Text="{Binding Converter={x:Static nav:DesignFilterText.Converter}}" />
             </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding GroupingOptions}" SelectedItem="{Binding Grouping}" />
-      </Grid>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ToggleButton Classes="chip" IsChecked="{Binding ShowsSignals}" Content="{x:Static loc:SchematicStrings.DevicesSignals}" />
+      </WrapPanel>
+    </Border>
 
-      <!-- Devices Tree / Groups -->
-      <ScrollViewer Grid.Row="2">
-        <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}">
+    <Panel>
+      <!-- Devices: group ▸ device ▸ pieces. -->
+      <ScrollViewer IsVisible="{Binding !ShowsSignals}" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}" Margin="0,4,0,8">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="nav:DesignGroupNode">
-              <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Margin="0,2" Padding="2">
-                <Expander.Header>
-                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
-                </Expander.Header>
-                <ListBox ItemsSource="{Binding Devices}" Background="Transparent" Padding="0">
-                  <ListBox.ItemTemplate>
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto" Margin="8,4,8,2">
+                  <TextBlock Text="{Binding Title}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource ShInk3Brush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Devices}">
+                  <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="nav:DesignDeviceNode">
-                      <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Margin="0,1" Padding="2">
-                        <Expander.ContextMenu>
-                          <ContextMenu>
-                            <MenuItem Header="Place Symbol" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).PlaceDeviceCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="Select on Page" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).SelectOnPageCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="Show All Locations..." Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).ShowLocationsCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="Duplicate Device" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DuplicateDeviceCommand}" CommandParameter="{Binding}" />
-                            <Separator />
-                            <MenuItem Header="Delete Device" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DeleteDeviceCommand}" CommandParameter="{Binding}" />
-                          </ContextMenu>
-                        </Expander.ContextMenu>
-                        <Expander.Header>
-                          <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Tip}">
-                            <TextBlock Text="{Binding StatusGlyph}" FontWeight="Bold" Width="14" />
-                            <TextBlock Text="{Binding Label}" />
-                          </StackPanel>
-                        </Expander.Header>
-                        <StackPanel Spacing="4" Margin="14,2,0,2">
-                          <!-- MD-02: pieces, placed and free -->
-                          <TextBlock Text="{x:Static loc:SchematicStrings.DesignPieces}" FontSize="10.5" Opacity="0.6" IsVisible="{Binding Functions.Count}" />
-                          <ItemsControl ItemsSource="{Binding Functions}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="nav:DesignFunctionNode">
-                                <Button Background="Transparent" BorderThickness="0" Padding="2,1" HorizontalAlignment="Left"
-                                        Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).OpenFunctionCommand}"
-                                        CommandParameter="{Binding}">
-                                  <TextBlock Text="{Binding Label}" FontSize="11" Opacity="{Binding Opacity}" />
-                                </Button>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-
-                          <!-- Symbols on sheets -->
-                          <TextBlock Text="Symbols:" FontSize="10.5" Opacity="0.6" IsVisible="{Binding Symbols.Count}" />
-                          <ItemsControl ItemsSource="{Binding Symbols}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="nav:DesignSymbolNode">
-                                <Button Background="Transparent" BorderThickness="0" Padding="2,1"
-                                        Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).NavigateToSymbolCommand}"
-                                        CommandParameter="{Binding}"
-                                        HorizontalAlignment="Left">
-                                  <TextBlock Text="{Binding Label}" TextDecorations="Underline" Foreground="{DynamicResource ShAccentBrush}" FontSize="11" />
-                                </Button>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-
-                          <!-- Pins -->
-                          <TextBlock Text="Pins:" FontSize="10.5" Opacity="0.6" IsVisible="{Binding Pins.Count}" />
-                          <ItemsControl ItemsSource="{Binding Pins}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="nav:DesignPinNode">
-                                <TextBlock Text="{Binding Label}" FontSize="10.5" Opacity="0.8" Margin="4,0" />
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                        </StackPanel>
-                      </Expander>
+                      <StackPanel>
+                        <Border Classes="row" Classes.sel="{Binding IsSelected}" ToolTip.Tip="{Binding Tip}" Padding="2,0,8,0">
+                          <Border.ContextMenu>
+                            <ContextMenu>
+                              <MenuItem Header="{x:Static loc:SchematicStrings.DevicesPlace}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).PlaceDeviceCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{x:Static loc:SchematicStrings.DevicesSelectOnPage}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).SelectOnPageCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{x:Static loc:SchematicStrings.DevicesShowLocations}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).ShowLocationsCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{x:Static loc:SchematicStrings.DevicesDuplicate}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DuplicateDeviceCommand}" CommandParameter="{Binding}" />
+                              <Separator />
+                              <MenuItem Header="{x:Static loc:SchematicStrings.DevicesDelete}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DeleteDeviceCommand}" CommandParameter="{Binding}" />
+                            </ContextMenu>
+                          </Border.ContextMenu>
+                          <Grid ColumnDefinitions="18,16,Auto,*,Auto" VerticalAlignment="Center">
+                            <ToggleButton Classes="chev" IsChecked="{Binding IsExpanded}" IsVisible="{Binding HasPieces}" Focusable="False">
+                              <Path Data="M 0,0 L 4,4 L 0,8" Stroke="{DynamicResource ShInk3Brush}" StrokeThickness="1.4" Width="5" Height="9"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="50%,50%" />
+                            </ToggleButton>
+                            <!-- The dot: every piece drawn (filled), some (ring with a centre), none (ring). -->
+                            <Panel Grid.Column="1" Width="11" Height="11" VerticalAlignment="Center">
+                              <Ellipse Fill="{DynamicResource ShOkBrush}" IsVisible="{Binding IsFullyPlaced}" />
+                              <Ellipse Stroke="{DynamicResource ShWarnBrush}" StrokeThickness="1.5" IsVisible="{Binding IsPartlyPlaced}" />
+                              <Ellipse Fill="{DynamicResource ShWarnBrush}" Width="5" Height="5" IsVisible="{Binding IsPartlyPlaced}" />
+                              <Ellipse Stroke="{DynamicResource ShInk3Brush}" StrokeThickness="1.5" IsVisible="{Binding IsNotPlaced}" />
+                            </Panel>
+                            <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Tag}" FontWeight="SemiBold" Margin="4,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{Binding Description}" Foreground="{DynamicResource ShInk2Brush}" Margin="8,0,0,0"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <TextBlock Text="⚠" Foreground="{DynamicResource ShWarnBrush}" IsVisible="{Binding HasOpenPins}" FontSize="11" />
+                              <TextBlock Text="◇" Foreground="{DynamicResource ShInk3Brush}" IsVisible="{Binding IsGeneric}" FontSize="11" />
+                              <TextBlock Text="{Binding FreeText}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Functions}" IsVisible="{Binding IsExpanded}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="nav:DesignFunctionNode">
+                              <Border Classes="piece" Classes.free="{Binding IsFree}">
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" VerticalAlignment="Center">
+                                  <TextBlock Classes="name" Text="{Binding Name}" FontSize="11.5" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding PinText}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}"
+                                             Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Where}" FontSize="10.5" Margin="6,0,0,0" VerticalAlignment="Center"
+                                             Foreground="{DynamicResource ShAccentBrush}" IsVisible="{Binding !IsFree}" />
+                                  <TextBlock Grid.Column="3" Text="{Binding Where}" FontSize="10.5" Margin="6,0,0,0" VerticalAlignment="Center"
+                                             Foreground="{DynamicResource ShInk3Brush}" IsVisible="{Binding IsFree}" />
+                                  <TextBlock Grid.Column="4" Text="⠿" Foreground="{DynamicResource ShInk3Brush}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                             IsVisible="{Binding CanDrag}" ToolTip.Tip="{x:Static loc:SchematicStrings.DevicesDragTip}" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
                     </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-              </Expander>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-    </Grid>
 
-    <!-- Sub-tab 1: Signals -->
-    <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="4" IsVisible="{Binding SelectedSubTabIndex}">
-      <TextBox Grid.Row="0" Text="{Binding SearchText}" PlaceholderText="Search signal, member pin..." />
-      <ListBox Grid.Row="1" Background="Transparent" x:Name="SignalList" ItemsSource="{Binding Signals}" SelectedItem="{Binding SelectedSignal}">
+      <!-- Signals: the derived nets; double-click highlights one. -->
+      <ListBox IsVisible="{Binding ShowsSignals}" Background="Transparent" x:Name="SignalList" ItemsSource="{Binding Signals}" SelectedItem="{Binding SelectedSignal}">
         <ListBox.ContextMenu>
           <ContextMenu>
-            <MenuItem Header="Highlight Net" Command="{Binding HighlightSignalCommand}" CommandParameter="{Binding SelectedSignal}" />
+            <MenuItem Header="{x:Static loc:SchematicStrings.DevicesHighlightNet}" Command="{Binding HighlightSignalCommand}" CommandParameter="{Binding SelectedSignal}" />
           </ContextMenu>
         </ListBox.ContextMenu>
         <ListBox.ItemTemplate>
@@ -124,7 +214,6 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-    </Grid>
-  </Grid>
+    </Panel>
+  </DockPanel>
 </UserControl>
-

@@ -37,55 +37,43 @@ public sealed class ProjectTabViewModelTests
     }
 
     [Fact]
-    public void ListsSheetsByNumber_AndDevicesByTag_AndFollowsTheDocument()
+    public void ListsSheetsByNumber_AndFollowsTheDocument_WithNoDevices()
     {
         var session = NewSession(out var store);
-        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { }, _ => { });
+        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { });
         Assert.Empty(tree.Sheets);
 
         store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 2, Title = "Lamps", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
         store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
-        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "K1", PartId = TestParts.Relay.Id }));
-        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }));
 
         Assert.Equal(["1", "2  Lamps"], tree.Sheets.Select(s => s.Label));
-        Assert.Equal(["E1  Left", "K1"], tree.Devices.Select(d => d.Label));
     }
 
     [Fact]
-    public void ARenamedDevice_IsReSorted_AndAnEditOfNoShownFieldLeavesTheListAlone()
+    public void AnEditOfNoShownField_LeavesTheListAlone()
     {
         var session = NewSession(out var store);
-        var k1 = DeviceId.New();
-        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }));
-        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }));
-        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { }, _ => { });
-        var changes = 0;
-        tree.Devices.CollectionChanged += (_, _) => changes++;
-
         store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
-        Assert.Equal(0, changes);
+        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { });
+        var changes = 0;
+        tree.Sheets.CollectionChanged += (_, _) => changes++;
 
-        store.Execute(new RenameDeviceTag(k1, "A1"));
-        Assert.Equal(["A1", "E1"], tree.Devices.Select(d => d.Label));
+        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }));
+
+        Assert.Equal(0, changes);
     }
 
     [Fact]
-    public void OpenSheetAndPlaceDevice_AreHandedToTheShell()
+    public void OpenSheet_IsHandedToTheShell()
     {
         var session = NewSession(out var store);
         var sheetId = SheetId.New();
-        var deviceId = DeviceId.New();
         store.Execute(new AddSheet(new Sheet { Id = sheetId, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
-        store.Execute(new AddDevice(new Device { Id = deviceId, Tag = "E1", PartId = TestParts.Lamp.Id }));
         SheetId? opened = null;
-        DeviceId? placed = null;
-        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), id => opened = id, id => placed = id);
+        var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), id => opened = id);
 
         tree.OpenSheetCommand.Execute(tree.Sheets.Single());
-        tree.PlaceDeviceCommand.Execute(tree.Devices.Single());
 
         Assert.Equal(sheetId, opened);
-        Assert.Equal(deviceId, placed);
     }
 }

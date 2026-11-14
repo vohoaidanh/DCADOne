@@ -51,8 +51,6 @@ public static class SchematicStrings
 
     public static string ProjectSheetsHeader => Get(nameof(ProjectSheetsHeader));
 
-    public static string ProjectDevicesHeader => Get(nameof(ProjectDevicesHeader));
-
     /// <summary>Schematic pages (SC-DOC-01): tab, status bar, cross-sheet wiring, pin picker, context menu (SH-28).</summary>
     public static string PageTitle => Get(nameof(PageTitle));
 
@@ -400,6 +398,84 @@ public static class SchematicStrings
     public static string ContextShowInDesign => Get(nameof(ContextShowInDesign));
 
     public static string ContextDelete => Get(nameof(ContextDelete));
+
+    public static string DevicesFilterHint => Get(nameof(DevicesFilterHint));
+
+    public static string DevicesGroupBy => Get(nameof(DevicesGroupBy));
+
+    public static string DevicesSignals => Get(nameof(DevicesSignals));
+
+    public static string DesignGroupOther => Get(nameof(DesignGroupOther));
+
+    public static string DesignSignalSummary => Get(nameof(DesignSignalSummary));
+
+    public static string DevicesPlace => Get(nameof(DevicesPlace));
+
+    public static string DevicesSelectOnPage => Get(nameof(DevicesSelectOnPage));
+
+    public static string DevicesShowLocations => Get(nameof(DevicesShowLocations));
+
+    public static string DevicesDuplicate => Get(nameof(DevicesDuplicate));
+
+    public static string DevicesDelete => Get(nameof(DevicesDelete));
+
+    public static string DevicesHighlightNet => Get(nameof(DevicesHighlightNet));
+
+    public static string DevicesDragTip => Get(nameof(DevicesDragTip));
+
+    public static string DesignGroupingCategory => Get(nameof(DesignGroupingCategory));
+
+    public static string DesignGroupingLocation => Get(nameof(DesignGroupingLocation));
+
+    public static string DesignGroupingNone => Get(nameof(DesignGroupingNone));
+
+    public static string ProjectOpenPage => Get(nameof(ProjectOpenPage));
+
+    public static string ProjectNewPage => Get(nameof(ProjectNewPage));
+
+    public static string ProjectDuplicatePage => Get(nameof(ProjectDuplicatePage));
+
+    public static string ProjectDeletePage => Get(nameof(ProjectDeletePage));
+
+    public static string ProjectRenumberPages => Get(nameof(ProjectRenumberPages));
+
+    public static string ProjectPageProperties => Get(nameof(ProjectPageProperties));
+
+    public static string SymbolDialogTitle => Get(nameof(SymbolDialogTitle));
+
+    public static string PartDialogTitle => Get(nameof(PartDialogTitle));
+
+    public static string SymbolDialogNote => Get(nameof(SymbolDialogNote));
+
+    public static string PartDialogNote => Get(nameof(PartDialogNote));
+
+    public static string SelectionEmpty => Get(nameof(SelectionEmpty));
+
+    public static string FactId => Get(nameof(FactId));
+
+    public static string FactPins => Get(nameof(FactPins));
+
+    public static string FactCategory => Get(nameof(FactCategory));
+
+    public static string FactDefaultPart => Get(nameof(FactDefaultPart));
+
+    public static string FactPartNo => Get(nameof(FactPartNo));
+
+    public static string FactMaker => Get(nameof(FactMaker));
+
+    public static string FactDescription => Get(nameof(FactDescription));
+
+    public static string FactPieces => Get(nameof(FactPieces));
+
+    public static string FactSource => Get(nameof(FactSource));
+
+    public static string SourceProject => Get(nameof(SourceProject));
+
+    public static string SourceBuiltIn => Get(nameof(SourceBuiltIn));
+
+    public static string PiecesCount => Get(nameof(PiecesCount));
+
+    public static string DesignFreePin => Get(nameof(DesignFreePin));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

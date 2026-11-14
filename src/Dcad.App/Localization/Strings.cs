@@ -366,9 +366,6 @@ public static class Strings
     /// <summary>Left column navigation tab (SH-08).</summary>
     public static string NavTabDesign => Get(nameof(NavTabDesign));
 
-    /// <summary>Filter box of a navigation tab.</summary>
-    public static string NavFilter => Get(nameof(NavFilter));
-
     public static string NavCollapse => Get(nameof(NavCollapse));
 
     public static string NavPin => Get(nameof(NavPin));

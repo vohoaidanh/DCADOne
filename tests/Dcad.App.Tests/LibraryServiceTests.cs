@@ -275,7 +275,9 @@ public sealed class LibraryServiceTests : IDisposable
 
         WritePart(root, Battery(id.ToString(), "dropped in"));
 
-        var deadline = DateTime.UtcNow.AddSeconds(5);
+        // Generous: the file watcher and the thread pool are slow while the whole suite runs in parallel; the loop ends
+        // as soon as the part is seen.
+        var deadline = DateTime.UtcNow.AddSeconds(20);
         while (!service.Catalog.TryGetPart(id, out _) && DateTime.UtcNow < deadline)
         {
             await Task.Delay(50, TestContext.Current.CancellationToken);

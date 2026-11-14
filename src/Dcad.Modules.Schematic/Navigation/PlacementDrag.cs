@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Dcad.Core;
+using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.Modules.Schematic.Navigation;
 
@@ -18,36 +19,45 @@ public static class PlacementDrag
     private const string SymbolPrefix = "dcad-symbol:";
     private const double ThresholdPixels = 16;
 
-    public static string TextOf(DeviceId device) => DevicePrefix + device.Value;
+    private const char RoleSeparator = '|';
+
+    /// <summary>A device, or one role piece of it (MD-02: a free contact dragged from the Devices tree).</summary>
+    public static string TextOf(DeviceId device, string? role = null) =>
+        DevicePrefix + device.Value + (role is null ? string.Empty : RoleSeparator + role);
 
     public static string TextOf(PartId part) => PartPrefix + part.Value;
 
     public static string TextOf(SymbolRef symbol) => SymbolPrefix + symbol.Value;
 
-    /// <summary>Reads a drag's text; all null when it is not one of ours.</summary>
-    public static (DeviceId? Device, PartId? Part, SymbolRef? Symbol) Read(string? text)
+    /// <summary>Reads a drag's text; <see cref="PlacementPayload.None"/> when it is not one of ours.</summary>
+    public static PlacementPayload Read(string? text)
     {
         if (text is null)
         {
-            return (null, null, null);
+            return PlacementPayload.None;
         }
 
-        if (text.StartsWith(DevicePrefix, StringComparison.Ordinal) && Guid.TryParse(text[DevicePrefix.Length..], out var id))
+        if (text.StartsWith(DevicePrefix, StringComparison.Ordinal))
         {
-            return (new DeviceId(id), null, null);
+            var rest = text[DevicePrefix.Length..];
+            var cut = rest.IndexOf(RoleSeparator, StringComparison.Ordinal);
+            var role = cut < 0 ? null : rest[(cut + 1)..];
+            return Guid.TryParse(cut < 0 ? rest : rest[..cut], out var id) && role is not { Length: 0 }
+                ? new PlacementPayload(Device: new DeviceId(id), Role: role)
+                : PlacementPayload.None;
         }
 
         if (text.StartsWith(PartPrefix, StringComparison.Ordinal) && PartId.TryParse(text[PartPrefix.Length..], out var part))
         {
-            return (null, part, null);
+            return new PlacementPayload(Part: part);
         }
 
         if (text.StartsWith(SymbolPrefix, StringComparison.Ordinal) && SymbolRef.TryParse(text[SymbolPrefix.Length..], out var symbol))
         {
-            return (null, null, symbol);
+            return new PlacementPayload(Symbol: symbol);
         }
 
-        return (null, null, null);
+        return PlacementPayload.None;
     }
 
     /// <summary>The row an event hit; null off the rows (a scrollbar, the empty area), whatever is selected.</summary>
@@ -58,8 +68,9 @@ public static class PlacementDrag
         return (e.Source as StyledElement)?.DataContext as T;
     }
 
-    /// <summary>A left press on a row of <paramref name="list"/> that moves starts a drag of that row; a failure goes to <paramref name="report"/>.</summary>
-    public static void Attach<T>(Control list, Func<T, string> textOf, Action<string> report)
+    /// <summary>A left press on a row of <paramref name="list"/> that moves starts a drag of that row (a row whose text is
+    /// null is not dragged); a failure goes to <paramref name="report"/>.</summary>
+    public static void Attach<T>(Control list, Func<T, string?> textOf, Action<string> report)
         where T : class
     {
         ArgumentNullException.ThrowIfNull(list);
@@ -97,7 +108,10 @@ public static class PlacementDrag
                 if (Math.Abs(now.X - from.X) + Math.Abs(now.Y - from.Y) >= ThresholdPixels)
                 {
                     pressed = null;
-                    _ = StartAsync(press, textOf(row), report);
+                    if (textOf(row) is { } text)
+                    {
+                        _ = StartAsync(press, text, report);
+                    }
                 }
             },
             RoutingStrategies.Tunnel);

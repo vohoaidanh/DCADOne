@@ -24,25 +24,19 @@ public sealed partial class ProjectTabViewModel : ObservableObject
 {
     private readonly IUiHost _host;
     private readonly Action<SheetId> _openSheet;
-    private readonly Action<DeviceId> _placeDevice;
     private DocumentStore? _attachedStore;
     private bool _mirroring;
 
     [ObservableProperty]
     private SheetItem? _selectedSheet;
 
-    [ObservableProperty]
-    private DeviceItem? _selectedDevice;
-
     /// <param name="host">The host whose project and selection the tab shows.</param>
     /// <param name="openSheet">Opens a page (default: the module's pages).</param>
-    /// <param name="placeDevice">Arms PLACEDEVICE for a device (default: on the module's active page).</param>
-    public ProjectTabViewModel(IUiHost host, Action<SheetId>? openSheet = null, Action<DeviceId>? placeDevice = null)
+    public ProjectTabViewModel(IUiHost host, Action<SheetId>? openSheet = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
         _openSheet = openSheet ?? (id => SchematicPages.For(host).Open(id));
-        _placeDevice = placeDevice ?? (id => SchematicPages.For(host).PlaceDevice(id));
         host.StoreChanged += (_, _) => Attach(host.Store);
         Attach(host.Store);
         host.Selection.Changed += (_, _) =>
@@ -65,24 +59,12 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         _host.Selection.SelectEntities(new SelectionTarget { Sheet = value.Id }, origin: this);
     }
 
-    partial void OnSelectedDeviceChanged(DeviceItem? value)
-    {
-        if (_mirroring || value is null)
-        {
-            return;
-        }
-
-        Mirror(ImmutableHashSet.Create(value.Id), null);
-        _host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(value.Id) }, origin: this);
-    }
-
-    /// <summary>Shows a selection in the two lists: its only device, and its sheet when no device is picked.</summary>
+    /// <summary>Shows a selection: its page when no device is picked (devices are the Devices navigator's, CR-10).</summary>
     private void Mirror(IReadOnlySet<DeviceId> devices, SheetId? sheet)
     {
         _mirroring = true;
         try
         {
-            SelectedDevice = devices.Count == 1 ? Devices.FirstOrDefault(d => d.Id == devices.First()) : null;
             SelectedSheet = devices.Count == 0 && sheet is { } page ? Sheets.FirstOrDefault(s => s.Id == page) : null;
         }
         finally
@@ -92,8 +74,6 @@ public sealed partial class ProjectTabViewModel : ObservableObject
     }
 
     public ObservableCollection<SheetItem> Sheets { get; } = [];
-
-    public ObservableCollection<DeviceItem> Devices { get; } = [];
 
     /// <summary>Something the tab's view could not do, for the messages panel.</summary>
     public void ReportProblem(string message) => _host.Report(message, MessageSeverity.Warning);
@@ -149,25 +129,6 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void PlaceDevice(DeviceItem? device)
-    {
-        if (device is not null)
-        {
-            _placeDevice(device.Id);
-        }
-    }
-
-    [RelayCommand]
-    private async Task ShowLocationsAsync(DeviceItem? device)
-    {
-        var target = device ?? SelectedDevice;
-        if (target is not null)
-        {
-            await SchematicPages.For(_host).ShowAllLocationsAsync(target.Id).ConfigureAwait(true);
-        }
-    }
-
     private void Attach(DocumentStore? store)
     {
         if (_attachedStore is { } previous)
@@ -184,46 +145,28 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         Refresh();
     }
 
-    /// <summary>The lists show a sheet's number and title and a device's tag, description and status (SY-21), so an edit
-    /// that changes none of them leaves the lists alone.</summary>
-    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e) =>
-        Refresh(
-            sheets: Lists(e.Changes.Sheets, id => e.Before.Sheets[id] is var b && e.After.Sheets[id] is var a
-                && (b.Number != a.Number || b.Title != a.Title)),
-            devices: DeviceStatus.MayChange(e) || Lists(e.Changes.Devices, id => e.Before.Devices[id] is var b && e.After.Devices[id] is var a
-                && (b.Tag != a.Tag || b.Description != a.Description)));
+    /// <summary>The list shows a sheet's number and title, so an edit that changes neither leaves it alone.</summary>
+    private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        if (Lists(e.Changes.Sheets, id => e.Before.Sheets[id] is var b && e.After.Sheets[id] is var a && (b.Number != a.Number || b.Title != a.Title)))
+        {
+            Refresh();
+        }
+    }
 
     /// <summary>Whether a change to one collection reaches its list: an entity added or removed, or a shown field modified.</summary>
     private static bool Lists<TId>(EntityChanges<TId> changes, Func<TId, bool> shownFieldChanged)
         where TId : notnull =>
         changes.Added.Count > 0 || changes.Removed.Count > 0 || changes.Modified.Any(shownFieldChanged);
 
-    private void Refresh(bool sheets = true, bool devices = true)
+    private void Refresh()
     {
-        if (!sheets && !devices)
-        {
-            return;
-        }
-
         var document = _attachedStore?.Current;
-        if (sheets)
-        {
-            Replace(Sheets, document?.Sheets.Values
-                .OrderBy(s => s.Number)
-                .Select(s => new SheetItem(s.Id, string.IsNullOrWhiteSpace(s.Title) ? $"{s.Number}" : $"{s.Number}  {s.Title}")) ?? []);
-        }
+        Replace(Sheets, document?.Sheets.Values
+            .OrderBy(s => s.Number)
+            .Select(s => new SheetItem(s.Id, string.IsNullOrWhiteSpace(s.Title) ? $"{s.Number}" : $"{s.Number}  {s.Title}")) ?? []);
 
-        if (devices)
-        {
-            var statuses = document is null || _attachedStore is null
-                ? new Dictionary<DeviceId, DeviceStatus>()
-                : DeviceStatus.Of(document, _attachedStore.Context.Parts);
-            Replace(Devices, document?.Devices.Values
-                .OrderBy(d => d.Tag, StringComparer.Ordinal)
-                .Select(d => new DeviceItem(d.Id, string.IsNullOrWhiteSpace(d.Description) ? d.Tag : $"{d.Tag}  {d.Description}", statuses[d.Id].Glyph, statuses[d.Id].Detail)) ?? []);
-        }
-
-        // Replacing the items drops the list boxes' selection; show the shared one again.
+        // Replacing the items drops the list box's selection; show the shared one again.
         Mirror(_host.Selection.Devices, _host.Selection.Sheet);
     }
 

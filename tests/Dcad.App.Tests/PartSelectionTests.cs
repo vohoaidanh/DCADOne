@@ -20,18 +20,20 @@ using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
 
-/// <summary>SC-NAV-03, SY-18, SY-19, SY-20: placing from the library.</summary>
-public sealed class PartsTabTests
+/// <summary>DL-10, SY-18, SY-19, SY-20, CR-10: choosing a part in the Part selection dialog and placing it.</summary>
+public sealed class PartSelectionTests
 {
-    private static PartsTabViewModel Tab(MainWindowViewModel vm) => new(vm.Host);
+    private static CatalogSelectionViewModel Tab(MainWindowViewModel vm) => SchematicPages.For(vm.Host).NewPartSelection()!;
 
-    private static MainWindowViewModel NewViewModel()
+    private static PartId Id(CatalogRow row) => (PartId)row.Key;
+
+    private static MainWindowViewModel NewViewModel(Dcad.App.Services.IDialogService? dialogs = null)
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
         var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(library));
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
-        var vm = new MainWindowViewModel(new AppSettingsStore(path));
+        var vm = new MainWindowViewModel(new AppSettingsStore(path), dialogs: dialogs);
         vm.Session.Store = store;
         return vm;
     }
@@ -48,14 +50,14 @@ public sealed class PartsTabTests
     }
 
     [AvaloniaFact]
-    public void TheTab_ListsDeviceParts_WithoutHousingsOrDynamicParts()
+    public void TheDialog_ListsDeviceParts_WithoutHousingsOrDynamicParts()
     {
         var tab = Tab(NewViewModel());
 
-        Assert.Contains(tab.Parts, p => p.Id == PartId.Parse("generic/micro-relay-5pin"));
-        Assert.Contains(tab.Parts, p => p.Id == PartId.Parse("dcad/generic-2pin"));
-        Assert.DoesNotContain(tab.Parts, p => p.Part.Category == PartCategory.ConnectorHousing);
-        Assert.DoesNotContain(tab.Parts, p => p.Part.Ports.Any(x => x.IsDynamic));
+        Assert.Contains(tab.Rows, p => Id(p) == PartId.Parse("generic/micro-relay-5pin"));
+        Assert.Contains(tab.Rows, p => Id(p) == PartId.Parse("dcad/generic-2pin"));
+        Assert.DoesNotContain(tab.Rows, p => p.Category == PartCategory.ConnectorHousing);
+        Assert.DoesNotContain(tab.Rows, p => Id(p) == BuiltInParts.GroundPoint); // a dynamic port: New device asks its pin count
     }
 
     [AvaloniaFact]
@@ -64,11 +66,11 @@ public sealed class PartsTabTests
         var tab = Tab(NewViewModel());
 
         tab.SearchText = "micro relay 280";
-        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), Assert.Single(tab.Parts).Id);
+        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = string.Empty;
         tab.SelectedCategory = tab.Categories.Single(c => c.Value == PartCategory.Lamp);
-        Assert.All(tab.Parts, p => Assert.Equal(PartCategory.Lamp, p.Part.Category));
+        Assert.All(tab.Rows, p => Assert.Equal(PartCategory.Lamp, p.Category));
     }
 
     [AvaloniaFact]
@@ -83,7 +85,7 @@ public sealed class PartsTabTests
     [AvaloniaFact]
     public void EveryRow_HasAPreview()
     {
-        Assert.All(Tab(NewViewModel()).Parts, p => Assert.NotNull(p.Preview));
+        Assert.All(Tab(NewViewModel()).Rows, p => Assert.NotNull(p.Thumbnail));
     }
 
     [AvaloniaFact]
@@ -119,7 +121,7 @@ public sealed class PartsTabTests
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
 
-        editor.Drop(null, PartId.Parse("generic/lamp-h7-12v-55w"), new Point2(50, 50));
+        editor.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
 
         var symbol = vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Single();
         Assert.Equal(new Point2(50, 50), symbol.Position);
@@ -131,11 +133,11 @@ public sealed class PartsTabTests
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
-        editor.Drop(null, PartId.Parse("generic/lamp-h7-12v-55w"), new Point2(50, 50));
+        editor.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
         editor.Cancel();
         var device = vm.Session.Store!.Current.Devices.Keys.Single();
 
-        editor.Drop(device, null, new Point2(100, 50));
+        editor.Drop(new PlacementPayload(Device: device), new Point2(100, 50));
 
         Assert.Equal(2, vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Count());
         Assert.Equal("SELECT", editor.ActiveToolName);
@@ -151,8 +153,8 @@ public sealed class PartsTabTests
         var before = vm.Session.Store!.Current;
         editor.UseWire();
 
-        editor.Drop(null, PartId.Parse("nosuch/part"), new Point2(50, 50));
-        editor.Drop(DeviceId.New(), null, new Point2(50, 50));
+        editor.Drop(new PlacementPayload(Part: PartId.Parse("nosuch/part")), new Point2(50, 50));
+        editor.Drop(new PlacementPayload(Device: DeviceId.New()), new Point2(50, 50));
 
         Assert.Same(before, vm.Session.Store!.Current);
         Assert.Equal("WIRE", editor.ActiveToolName);
@@ -167,13 +169,13 @@ public sealed class PartsTabTests
         var before = vm.Session.Store!.Current;
         var lamp = PartId.Parse("generic/lamp-h7-12v-55w");
 
-        Assert.True(editor.DragOver(null, lamp, new Point2(50, 50)));
+        Assert.True(editor.DragOver(new PlacementPayload(Part: lamp), new Point2(50, 50)));
         Assert.NotNull(editor.State.Ghost);
-        Assert.True(editor.DragOver(null, lamp, new Point2(60, 50)));
+        Assert.True(editor.DragOver(new PlacementPayload(Part: lamp), new Point2(60, 50)));
         Assert.Equal(new Point2(60, 50), editor.State.Ghost!.Position);
-        Assert.False(editor.DragOver(null, PartId.Parse("nosuch/part"), new Point2(60, 50)));
+        Assert.False(editor.DragOver(new PlacementPayload(Part: PartId.Parse("nosuch/part")), new Point2(60, 50)));
 
-        Assert.True(editor.DragOver(null, lamp, new Point2(60, 50)));
+        Assert.True(editor.DragOver(new PlacementPayload(Part: lamp), new Point2(60, 50)));
         editor.DragLeft();
 
         Assert.Null(editor.State.Ghost);
@@ -187,59 +189,87 @@ public sealed class PartsTabTests
         var vm = NewViewModel();
         var pages = SchematicPages.For(vm.Host);
 
-        pages.Active!.Drop(null, PartId.Parse("generic/lamp-h7-12v-55w"), new Point2(50, 50));
+        pages.Active!.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
 
         Assert.Equal(vm.Session.Store!.Current.Devices.Keys.Single(), pages.LastPlacedDevice);
     }
 
     [AvaloniaFact]
-    public void TheSelectedPart_SurvivesAReload()
+    public void TheDialog_RemembersTheSearchAndTheLastPick()
     {
         var vm = NewViewModel();
-        var tab = Tab(vm);
         var lamp = PartId.Parse("generic/lamp-h7-12v-55w");
-        tab.SelectedPart = tab.Parts.Single(p => p.Id == lamp);
+        var first = Tab(vm);
+        first.SearchText = "lamp";
+        first.SelectedRow = first.Rows.Single(r => Id(r) == lamp);
+        first.AcceptCommand.Execute(null);
+        Assert.Equal(lamp, first.Chosen);
 
-        SchematicPages.For(vm.Host).Active!.Drop(null, lamp, new Point2(50, 50)); // embeds the part: the rows are rebuilt
+        var second = Tab(vm);
 
-        Assert.Equal(lamp, tab.SelectedPart?.Id);
+        Assert.Equal("lamp", second.SearchText);
+        Assert.Equal(lamp, Id(second.SelectedRow!));
+        Assert.Null(second.Chosen);
     }
 
     [AvaloniaFact]
-    public void FromLibrary_FocusesTheSearchBox_AfterTheCommandBoxLetGo()
+    public void ARowFromTheProject_CarriesTheProjectBadge()
     {
         var vm = NewViewModel();
-        var pages = SchematicPages.For(vm.Host);
-        var view = new PartsTabView(pages) { DataContext = Tab(vm) };
-        var commandBox = new TextBox();
-        var window = new Window { Content = new StackPanel { Children = { commandBox, view } } };
-        window.Show();
+        SchematicPages.For(vm.Host).Active!.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50)); // embeds it
 
-        pages.ShowLibrary();
-        commandBox.Focus(); // a typed command closes its box after running
+        var row = Tab(vm).Rows.Single(r => Id(r) == PartId.Parse("generic/lamp-h7-12v-55w"));
+
+        Assert.Equal("P", row.Badge);
+        Assert.Contains(row.Facts, f => f.Value == row.BadgeTip);
+    }
+
+    [AvaloniaFact]
+    public void PLACEPART_PlacesThePartChosenInTheDialog_AsANewDeviceInTheTree()
+    {
+        var lamp = PartId.Parse("generic/lamp-h7-12v-55w");
+        var dialogs = new ChoosingDialogs(selection => selection.SelectedRow = selection.Rows.Single(r => Id(r) == lamp));
+        var vm = NewViewModel(dialogs);
+        var editor = SchematicPages.For(vm.Host).Active!;
+
+        vm.CommandLine.Invoke("PLACEPART");
+        Dispatcher.UIThread.RunJobs();
+        editor.PointerMove(new Point2(50, 50));
+        editor.PointerDown(new Point2(50, 50));
+        editor.PointerUp(new Point2(50, 50));
+
+        var device = Assert.Single(vm.Session.Store!.Current.Devices.Values);
+        Assert.Equal(lamp, device.PartId);
+        var tree = new DesignTabViewModel(vm.Host);
+        Assert.Contains(tree.Groups.SelectMany(g => g.Devices), d => d.Id == device.Id);
+    }
+
+    [AvaloniaFact]
+    public void ACancelledDialog_PlacesNothing()
+    {
+        var vm = NewViewModel(new ChoosingDialogs(_ => { }, accept: false));
+        var editor = SchematicPages.For(vm.Host).Active!;
+
+        vm.CommandLine.Invoke("PLACEPART");
         Dispatcher.UIThread.RunJobs();
 
-        Assert.True(view.FindControl<TextBox>("SearchBox")!.IsFocused);
+        Assert.Equal("SELECT", editor.ActiveToolName);
     }
 
-    [AvaloniaFact]
-    public void AViewOffScreen_IsNotHeldByThePages()
+    /// <summary>Answers the selection dialog like a user: picks a row, then Place (or Cancel).</summary>
+    private sealed class ChoosingDialogs(Action<CatalogSelectionViewModel> pick, bool accept = true) : Dcad.App.Services.IDialogService
     {
-        var vm = NewViewModel();
-        var pages = SchematicPages.For(vm.Host);
-        var view = new PartsTabView(pages) { DataContext = Tab(vm) };
-        var window = new Window { Content = view };
-        static int Listeners(SchematicPages p) =>
-            (typeof(SchematicPages).GetField(nameof(SchematicPages.LibraryRequested), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .GetValue(p) as Delegate)?.GetInvocationList().Length ?? 0;
-        var before = Listeners(pages);
+        public Task ShowAsync(object dialog)
+        {
+            var selection = Assert.IsType<CatalogSelectionViewModel>(Assert.IsType<CatalogSelectionDialog>(dialog).DataContext);
+            pick(selection);
+            if (accept)
+            {
+                selection.AcceptCommand.Execute(null);
+            }
 
-        window.Show();
-        Assert.Equal(before + 1, Listeners(pages));
-
-        window.Content = null;
-        Assert.Equal(before, Listeners(pages));
-        window.Close();
+            return Task.CompletedTask;
+        }
     }
 
     [Fact]
@@ -254,12 +284,12 @@ public sealed class PartsTabTests
     public void ARow_IsTheOneTheEventHit_NotTheSelection()
     {
         var tab = Tab(NewViewModel());
-        tab.SelectedPart = tab.Parts[0];
-        var onARow = new Border { DataContext = tab.Parts[1] };
+        tab.SelectedRow = tab.Rows[0];
+        var onARow = new Border { DataContext = tab.Rows[1] };
         var onTheScrollbar = new Border { DataContext = tab };
 
-        Assert.Same(tab.Parts[1], PlacementDrag.RowAt<PartItem>(new RoutedEventArgs { Source = onARow }));
-        Assert.Null(PlacementDrag.RowAt<PartItem>(new RoutedEventArgs { Source = onTheScrollbar }));
+        Assert.Same(tab.Rows[1], PlacementDrag.RowAt<CatalogRow>(new RoutedEventArgs { Source = onARow }));
+        Assert.Null(PlacementDrag.RowAt<CatalogRow>(new RoutedEventArgs { Source = onTheScrollbar }));
     }
 
     [AvaloniaFact]
@@ -396,11 +426,13 @@ public sealed class PartsTabTests
     {
         var id = DeviceId.New();
 
-        Assert.Equal((null, null, null), PlacementDrag.Read(null));
-        Assert.Equal((null, null, null), PlacementDrag.Read("hello"));
-        Assert.Equal((null, null, null), PlacementDrag.Read("dcad-device:nope"));
-        Assert.Equal((null, null, null), PlacementDrag.Read("dcad-part:NOT A PART"));
-        Assert.Equal(id, PlacementDrag.Read($"dcad-device:{id.Value}").Device);
+        Assert.Same(PlacementPayload.None, PlacementDrag.Read(null));
+        Assert.Same(PlacementPayload.None, PlacementDrag.Read("hello"));
+        Assert.Same(PlacementPayload.None, PlacementDrag.Read("dcad-device:nope"));
+        Assert.Same(PlacementPayload.None, PlacementDrag.Read("dcad-part:NOT A PART"));
+        Assert.Same(PlacementPayload.None, PlacementDrag.Read($"dcad-device:{id.Value}|"));
+        Assert.Equal(new PlacementPayload(Device: id), PlacementDrag.Read($"dcad-device:{id.Value}"));
+        Assert.Equal(new PlacementPayload(Device: id, Role: "contact-1"), PlacementDrag.Read(PlacementDrag.TextOf(id, "contact-1")));
         Assert.Equal(PartId.Parse("a/b"), PlacementDrag.Read("dcad-part:a/b").Part);
         Assert.Equal(SymbolRef.Parse("dcad.iec/fuse"), PlacementDrag.Read("dcad-symbol:dcad.iec/fuse").Symbol);
     }

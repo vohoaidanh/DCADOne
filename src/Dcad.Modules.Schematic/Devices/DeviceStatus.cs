@@ -9,15 +9,28 @@ using Dcad.Core.Model;
 
 namespace Dcad.Modules.Schematic.Devices;
 
+/// <summary>What a device's status says (SY-21): drawn and every pin wired, drawn with open pins (or an unknown part),
+/// or drawn nowhere.</summary>
+public enum DeviceStatusKind
+{
+    Placed,
+    OpenPins,
+    NotPlaced,
+}
+
 /// <summary>
 /// SY-21: whether a device is placed and fully connected, derived from the document. A pin marked not connected in its
 /// part never counts as open.
 /// </summary>
-public sealed record DeviceStatus(string Glyph, string? Detail)
+public sealed record DeviceStatus(DeviceStatusKind Kind, string? Detail)
 {
-    private const string PlacedGlyph = "✓";
-    private const string OpenGlyph = "⚠";
-    private const string NotPlacedGlyph = "○";
+    /// <summary>The status as one character for a grid cell: ✓ placed and wired, ⚠ open pins, ○ not placed.</summary>
+    public string Glyph => Kind switch
+    {
+        DeviceStatusKind.Placed => "✓",
+        DeviceStatusKind.OpenPins => "⚠",
+        _ => "○",
+    };
 
     /// <summary>The status of every device, in one pass over the wires and symbols.</summary>
     public static Dictionary<DeviceId, DeviceStatus> Of(ProjectDocument document, IPartCatalog catalog)
@@ -56,12 +69,12 @@ public sealed record DeviceStatus(string Glyph, string? Detail)
     {
         if (!placed)
         {
-            return new DeviceStatus(NotPlacedGlyph, SchematicStrings.DeviceNotPlaced);
+            return new DeviceStatus(DeviceStatusKind.NotPlaced, SchematicStrings.DeviceNotPlaced);
         }
 
         if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
         {
-            return new DeviceStatus(OpenGlyph, SchematicStrings.DevicePartUnknown);
+            return new DeviceStatus(DeviceStatusKind.OpenPins, SchematicStrings.DevicePartUnknown);
         }
 
         // A pin id is unique only within its port.
@@ -70,7 +83,7 @@ public sealed record DeviceStatus(string Glyph, string? Detail)
             .Select(p => part.Ports.Count > 1 ? p.ToString() : p.Pin)
             .ToList();
         return open.Count == 0
-            ? new DeviceStatus(PlacedGlyph, null)
-            : new DeviceStatus(OpenGlyph, SchematicStrings.Format(SchematicStrings.DeviceOpenPins, string.Join(", ", open)));
+            ? new DeviceStatus(DeviceStatusKind.Placed, null)
+            : new DeviceStatus(DeviceStatusKind.OpenPins, SchematicStrings.Format(SchematicStrings.DeviceOpenPins, string.Join(", ", open)));
     }
 }

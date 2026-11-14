@@ -13,23 +13,6 @@ public sealed partial class ProjectTabView : UserControl
     {
         InitializeComponent();
         SheetList.DoubleTapped += (_, e) => Tree?.OpenSheetCommand.Execute(PlacementDrag.RowAt<SheetItem>(e));
-        DeviceList.DoubleTapped += (_, e) => Tree?.PlaceDeviceCommand.Execute(PlacementDrag.RowAt<DeviceItem>(e));
-        DeviceList.KeyDown += (_, e) =>
-        {
-            if (e.Key is Avalonia.Input.Key.Enter && Tree?.SelectedDevice is { } device)
-            {
-                Tree.PlaceDeviceCommand.Execute(device);
-                e.Handled = true;
-            }
-        };
-        DeviceList.Tapped += (_, e) =>
-        {
-            if (PlacementDrag.RowAt<DeviceItem>(e) is { } device && device.StatusGlyph == "○")
-            {
-                Tree?.PlaceDeviceCommand.Execute(device);
-            }
-        };
-        PlacementDrag.Attach<DeviceItem>(DeviceList, d => PlacementDrag.TextOf(d.Id), m => Tree?.ReportProblem(m));
     }
 
     private ProjectTabViewModel? Tree => DataContext as ProjectTabViewModel;

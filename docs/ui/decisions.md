@@ -94,7 +94,7 @@ on them.
 
 | ID | Decision | Step | Where |
 |---|---|---|---|
-| D-63 | The left column holds only the workspace's **navigators**, full height. Schematic: *Project* (project, pages, tables, reports) and *Devices* (device ▸ pieces / contacts ▸ pins, sub-tab Signals). Supersedes D-09. | S3 e | SH-08, SC-NAV-01, SC-NAV-02 |
+| D-63 | The left column holds only the workspace's **navigators**, full height. Schematic: *Project* (project, pages, tables, reports; no device list) and *Devices* (device ▸ pieces: coil, contacts, poles, I/O channels, pins; grouped by category by default, a free piece is dragged onto a page; Signals as a filter). Layout: [workbench-v2.html](schematic/workbench-v2.html). Supersedes D-09. | S3 e | SH-08, SC-NAV-01, SC-NAV-02 |
 | D-64 | **Properties is a right column** (Props / Tool / Display / History), 300 px, collapsible like the left one. Plugin panels with `Placement = Right` become its tabs, `Left` the left column's. | S3 e | SH-09, SH-26 |
 | D-65 | **No quick tool strip**: every tool runs from the ribbon (and its one-key shortcut); the running tool is marked on the ribbon. Supersedes D-07; `IDocumentKind.ToolStrip` is removed. | S3 e | SH-11, SH-05 |
 | D-66 | Symbols and parts are **chosen in dialogs**, not in docked tabs: Insert ▸ *Symbol* (Y) opens the Symbol selection dialog, Insert ▸ *Part* (P) the Part selection dialog; both open on the last search with a *Recent* group (the last 8 used) on top, and Enter / double-click takes the item in hand. The Part selection dialog is also the part picker of New device, Assign part and Change part. The Parts and Symbols tabs are withdrawn. | S3 e | SC-NAV-03, SC-NAV-05, LB-10, LB-11, DL-09, DL-10 |
@@ -386,4 +386,7 @@ Affected code/tests: App `MainWindow` regions, `MainWindowViewModel` (right colu
                    `ModuleContractsTests`, screenshots.
 Rework estimate:   About 650 lines of the two tabs move into two dialogs; the tool strip (host, settings, three
                    document kinds) is deleted. Nothing in Core, Engine or IO changes.
-Decision (owner):  Approved 2026-11-14 (the request above is the owner's own design).
+Decision (owner):  Approved 2026-11-14 (the request above is the owner's own design). 2026-11-14: the interactive mockup
+                   [schematic/workbench-v2.html](schematic/workbench-v2.html) approved ("Giao diện tạm thời ok"); it is the
+                   layout reference for slices e1…e3. The Parts and Symbols tabs go in this slice too (not after e3), and
+                   the Project tab loses its device list.

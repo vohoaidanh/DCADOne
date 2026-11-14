@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcad Workbench v2</title>
+<!-- dcad UI specification · CR-10 proposal: navigators left (Project · Devices), Properties right, tools on the ribbon,
+     parts and symbols inserted from the ribbon through selection dialogs, devices filled in by placing. Interactive mockup,
+     sample data from samples/headlamp.dcad. Canonical for layout once the owner approves it. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<style>
+:root {
+  --title: #16243b; --title-ink: #e8eef8; --title-ink2: #9fb0c8;
+  --chrome: #eef1f5; --surface: #ffffff; --surface2: #f6f8fa; --line: #d6dce4; --line2: #e6eaef;
+  --ink: #1d2733; --ink2: #4a5a6c; --ink3: #7b8898;
+  --accent: #1f6feb; --accent-soft: #e3edfd; --accent-ink: #0d4fb8;
+  --ok: #1a8f4c; --warn: #c27a00; --err: #c8372d; --free: #8a94a3;
+  --paper: #ffffff; --paper-bg: #c9ced6; --wire: #2747b8; --sym: #1d2733; --grid: #e2e6ec;
+  --sel: #ff8a00;
+  --font: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  --title: #0e1622; --title-ink: #e2e8f0; --title-ink2: #8696ab;
+  --chrome: #1b2330; --surface: #212a37; --surface2: #273140; --line: #354153; --line2: #2d3846;
+  --ink: #e3e8ef; --ink2: #b3bfcd; --ink3: #8592a3;
+  --accent: #4a8dff; --accent-soft: #1f3557; --accent-ink: #9cc2ff;
+  --paper: #ffffff; --paper-bg: #121821;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 12px/1.35 var(--font); color: var(--ink); background: #5d6878; }
+.ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 18px; line-height: 1;
+      letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; direction: ltr;
+      -webkit-font-smoothing: antialiased; vertical-align: middle; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+input, select { font: inherit; color: inherit; }
+
+/* App frame */
+.app { position: relative; display: grid; grid-template-rows: 32px auto 1fr 26px 24px; height: 100vh; min-height: 700px;
+       background: var(--chrome); overflow: hidden; }
+
+/* Title bar */
+.titlebar { display: flex; align-items: center; gap: 10px; padding: 0 0 0 10px; background: var(--title); color: var(--title-ink); }
+.titlebar .logo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+.titlebar .qat { display: flex; gap: 2px; padding: 0 8px; border-left: 1px solid #ffffff1f; border-right: 1px solid #ffffff1f; }
+.titlebar .qat .ms { color: var(--title-ink2); font-size: 18px; padding: 3px; }
+.ws { display: flex; background: #ffffff14; border-radius: 5px; padding: 2px; }
+.ws button { padding: 3px 12px; border-radius: 4px; color: var(--title-ink2); }
+.ws button.on { background: #e8eef8; color: var(--title); font-weight: 600; }
+.titlebar .doc { flex: 1; text-align: center; font-size: 11.5px; color: var(--title-ink); }
+.titlebar .doc b { font-weight: 600; }
+.search { width: 230px; height: 22px; border-radius: 4px; background: #ffffff14; color: var(--title-ink2); display: flex;
+          align-items: center; gap: 6px; padding: 0 8px; margin-right: 6px; font-size: 11px; }
+.winbtn { width: 44px; text-align: center; color: var(--title-ink2); }
+
+/* Ribbon */
+.ribbon { background: var(--surface); border-bottom: 1px solid var(--line); }
+.rtabs { display: flex; gap: 2px; padding: 0 6px; height: 28px; align-items: flex-end; background: var(--chrome); }
+.rtabs button { padding: 5px 12px 6px; border-radius: 4px 4px 0 0; color: var(--ink2); }
+.rtabs button.file { background: var(--accent); color: #fff; font-weight: 600; margin-right: 4px; border-radius: 4px 4px 0 0; }
+.rtabs button.on { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom-color: var(--surface);
+                   margin-bottom: -1px; font-weight: 600; }
+.rbody { display: flex; height: 88px; padding: 4px 4px 0; }
+.rgroup { display: flex; flex-direction: column; border-right: 1px solid var(--line2); padding: 0 6px; }
+.rgroup .items { flex: 1; display: flex; gap: 2px; align-items: flex-start; }
+.rgroup .cap { text-align: center; color: var(--ink3); font-size: 10.5px; padding: 2px 0 3px; }
+.big { width: 56px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+       gap: 4px; padding-top: 6px; border-radius: 4px; text-align: center; font-size: 11px; line-height: 1.15; }
+.big .ms { font-size: 26px; color: var(--accent-ink); }
+.big:hover, .small:hover { background: var(--accent-soft); }
+.big.on, .small.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.col { display: flex; flex-direction: column; gap: 1px; }
+.small { height: 21px; display: flex; align-items: center; gap: 5px; padding: 0 6px 0 3px; border-radius: 3px; font-size: 11.5px; white-space: nowrap; }
+.small .ms { font-size: 17px; color: var(--ink2); }
+.small kbd, .big kbd { font: 9.5px var(--mono); color: var(--ink3); }
+
+/* Body */
+.body { display: grid; grid-template-columns: 270px 1fr 310px; min-height: 0; }
+.col-left, .col-right { background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+.col-left { border-right: 1px solid var(--line); }
+.col-right { border-left: 1px solid var(--line); }
+.ph { height: 30px; display: flex; align-items: center; gap: 2px; padding: 0 4px 0 6px; border-bottom: 1px solid var(--line);
+      background: var(--surface2); flex: none; }
+.ph .tab { padding: 4px 10px; border-radius: 4px; color: var(--ink2); display: flex; align-items: center; gap: 5px; }
+.ph .tab .ms { font-size: 16px; }
+.ph .tab.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+.ph .sp { flex: 1; }
+.iconbtn { width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--ink3); }
+.iconbtn:hover { background: var(--line2); color: var(--ink); }
+.iconbtn .ms { font-size: 17px; }
+.navtools { display: flex; align-items: center; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line2); flex: none; }
+.filter { flex: 1; height: 24px; border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center; gap: 4px;
+          padding: 0 6px; background: var(--surface); }
+.filter input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; font-size: 11.5px; }
+.filter .ms { font-size: 15px; color: var(--ink3); }
+.chips { display: flex; gap: 4px; padding: 0 6px 6px; border-bottom: 1px solid var(--line2); flex: none; flex-wrap: wrap; }
+.chip { height: 20px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink2); font-size: 11px;
+        display: flex; align-items: center; gap: 3px; }
+.chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.scroll { flex: 1; overflow: auto; min-height: 0; }
+
+/* Trees */
+.tree { padding: 4px 0 10px; user-select: none; }
+.row { height: 24px; display: flex; align-items: center; gap: 4px; padding-right: 8px; cursor: default; white-space: nowrap; position: relative; }
+.row:hover { background: var(--surface2); }
+.row.sel { background: var(--accent-soft); }
+.row.sel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.row.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { background: #ffe9a8; } 100% { background: transparent; } }
+.row .tw { width: 16px; text-align: center; color: var(--ink3); flex: none; }
+.row .tw .ms { font-size: 16px; transition: transform .12s; }
+.row .tw.open .ms { transform: rotate(90deg); }
+.row .ic { font-size: 16px; color: var(--ink2); flex: none; }
+.row .tag { font-weight: 600; font-family: var(--mono); font-size: 11.5px; }
+.row .desc { color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
+.row .meta { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--ink3); padding-left: 6px; }
+.row .meta.link { color: var(--accent-ink); text-decoration: underline dotted; cursor: pointer; }
+.grp { height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px; color: var(--ink3); font-size: 10.5px;
+       font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.grp .ms { font-size: 15px; }
+.grp .n { margin-left: auto; font-weight: 500; }
+.st { width: 12px; height: 12px; flex: none; border-radius: 50%; }
+.st.full { background: var(--ok); }
+.st.part { background: conic-gradient(var(--warn) 0 50%, transparent 50% 100%); box-shadow: inset 0 0 0 1.5px var(--warn); }
+.st.none { box-shadow: inset 0 0 0 1.5px var(--free); }
+.piece .pins { font-family: var(--mono); font-size: 10.5px; color: var(--ink3); }
+.piece.free { color: var(--ink2); cursor: grab; }
+.piece.free .pname { font-style: italic; }
+.piece .grip { color: var(--ink3); font-size: 15px; margin-left: auto; }
+.piece.free:hover .grip { color: var(--accent); }
+.mini { flex: none; }
+.mini * { stroke: var(--ink2); fill: none; stroke-width: 1.3; }
+.mini .symfill { fill: var(--ink2); stroke: none; }
+.new-badge { font-size: 9.5px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+
+/* Documents */
+.docs { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.dtabs { height: 28px; display: flex; align-items: flex-end; gap: 1px; padding: 0 4px; background: var(--chrome); border-bottom: 1px solid var(--line); flex: none; }
+.dtab { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 10px; border-radius: 4px 4px 0 0; color: var(--ink2); }
+.dtab .ms { font-size: 15px; }
+.dtab.on { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom-color: var(--surface); margin-bottom: -1px; }
+.dtab .x { font-size: 14px; color: var(--ink3); }
+.canvaswrap { flex: 1; position: relative; background: var(--paper-bg); overflow: hidden; min-height: 0; }
+.canvaswrap.placing { cursor: crosshair; }
+.canvaswrap.dragover { box-shadow: inset 0 0 0 2px var(--accent); }
+svg.page { position: absolute; inset: 0; width: 100%; height: 100%; }
+.page .frame { fill: var(--paper); stroke: #333; stroke-width: 1.2; }
+.page .frame2 { fill: none; stroke: #333; stroke-width: .6; }
+.page .zone { font: 7px var(--mono); fill: #555; }
+.page .gridl { stroke: var(--grid); stroke-width: .35; }
+.sym { stroke: #1d2733; fill: none; stroke-width: 1.4; }
+.symfill { fill: #1d2733; stroke: none; }
+.wire { stroke: var(--wire); stroke-width: 1.4; fill: none; }
+.lbl { font: 600 9px var(--mono); fill: #1d2733; }
+.pinl { font: 7px var(--mono); fill: #666; }
+.xref { font: 7px var(--mono); fill: #0d4fb8; }
+.dev { cursor: pointer; }
+.dev:hover .sym { stroke: var(--accent); }
+.dev.selected .sym { stroke: var(--sel); stroke-width: 2; }
+.dev.selected .lbl { fill: var(--sel); }
+.ghost { opacity: .55; pointer-events: none; }
+.ghost .sym { stroke: var(--accent); }
+.tb { font: 7px var(--mono); fill: #444; }
+.tbb { font: 600 9px var(--font); fill: #222; }
+.hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--surface); color: var(--ink);
+        border: 1px solid var(--accent); border-radius: 6px; padding: 6px 12px; box-shadow: 0 4px 14px #0003; font-size: 12px;
+        display: none; gap: 8px; align-items: center; z-index: 5; white-space: nowrap; }
+.hint.show { display: flex; }
+.hint kbd { font: 10px var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; background: var(--surface2); }
+.toast { position: absolute; left: 12px; bottom: 12px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--ok);
+         border-radius: 4px; padding: 6px 10px; display: none; align-items: center; gap: 6px; box-shadow: 0 3px 10px #0002; z-index: 5; max-width: 70%; }
+.toast.show { display: flex; }
+.toast .ms { color: var(--ok); font-size: 16px; }
+.zoombox { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line);
+           border-radius: 5px; padding: 2px; z-index: 4; }
+
+/* Properties */
+.phead { padding: 10px 12px 8px; border-bottom: 1px solid var(--line2); display: flex; gap: 10px; align-items: flex-start; flex: none; }
+.phead .big-ic { width: 34px; height: 34px; border-radius: 6px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent-ink); flex: none; }
+.phead .big-ic .ms { font-size: 20px; }
+.phead .t1 { font-weight: 600; font-size: 13px; }
+.phead .t2 { color: var(--ink2); font-size: 11px; margin-top: 2px; }
+.sect { border-bottom: 1px solid var(--line2); }
+.sect > .sh { height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-weight: 600; color: var(--ink2); font-size: 11px;
+              text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+.sect > .sh .ms { font-size: 16px; color: var(--ink3); transition: transform .12s; }
+.sect.closed > .sb { display: none; }
+.sect.closed > .sh .ms { transform: rotate(-90deg); }
+.sb { padding: 2px 10px 8px; }
+.f { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 6px; min-height: 26px; }
+.f label { color: var(--ink2); font-size: 11.5px; }
+.f .v { height: 22px; border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; display: flex; align-items: center; background: var(--surface);
+        overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.f .v.ro { background: var(--surface2); color: var(--ink2); border-color: var(--line2); }
+.f .v.mono { font-family: var(--mono); font-size: 11px; }
+.f .v .ms { margin-left: auto; font-size: 15px; color: var(--ink3); }
+.linkbtn { color: var(--accent-ink); display: inline-flex; align-items: center; gap: 4px; padding: 3px 0; font-size: 11.5px; }
+.linkbtn .ms { font-size: 15px; }
+.plist .pr { display: flex; align-items: center; gap: 6px; height: 24px; }
+.plist .pr .meta { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--ink3); }
+.plist .pr .meta.link { color: var(--accent-ink); }
+.empty { padding: 16px 12px; color: var(--ink3); }
+
+/* Output, status */
+.output { display: flex; align-items: center; gap: 2px; padding: 0 6px; background: var(--surface2); border-top: 1px solid var(--line); }
+.output button { padding: 3px 10px; border-radius: 3px; color: var(--ink2); font-size: 11.5px; }
+.output button.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.output .last { margin-left: auto; color: var(--ink3); font-size: 11px; }
+.status { display: flex; align-items: center; background: var(--chrome); border-top: 1px solid var(--line); font-size: 11px; color: var(--ink2); }
+.status .sf { padding: 0 10px; border-right: 1px solid var(--line); height: 100%; display: flex; align-items: center; gap: 5px; }
+.status .sf.r { border-right: 0; border-left: 1px solid var(--line); }
+.status .on { color: var(--accent-ink); font-weight: 600; }
+.status .mono { font-family: var(--mono); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+
+/* Dialogs */
+.scrim { position: absolute; inset: 0; background: #0b142066; display: none; align-items: center; justify-content: center; z-index: 50; }
+.scrim.show { display: flex; }
+.dlg { width: min(920px, 94vw); height: min(580px, 86vh); background: var(--surface); border-radius: 8px; box-shadow: 0 18px 50px #0006;
+       display: grid; grid-template-rows: 40px 44px 1fr 52px; overflow: hidden; }
+.dlg .dt { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line2); font-weight: 600; font-size: 13px; }
+.dlg .dt .sp { flex: 1; }
+.dlg .tools { display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--line2); }
+.dlg .tools .filter { height: 28px; }
+.dlg .tools .filter input { font-size: 12.5px; }
+.tgl { height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center; gap: 4px; color: var(--ink2); }
+.tgl.on { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.tgl .ms { font-size: 16px; }
+.dlg .main { display: grid; grid-template-columns: 190px 1fr 270px; min-height: 0; }
+.cats { border-right: 1px solid var(--line2); overflow: auto; padding: 6px 0; background: var(--surface2); }
+.cat { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 10px; color: var(--ink2); cursor: pointer; }
+.cat .ms { font-size: 16px; }
+.cat .n { margin-left: auto; font-size: 10.5px; color: var(--ink3); }
+.cat:hover { background: var(--line2); }
+.cat.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.cat.sepb { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.list { overflow: auto; }
+.item { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--line2); cursor: pointer; }
+.item:hover { background: var(--surface2); }
+.item.on { background: var(--accent-soft); }
+.thumb { width: 40px; height: 32px; border: 1px solid var(--line2); border-radius: 4px; background: #fff; display: grid; place-items: center; }
+.thumb svg * { stroke: #333; } .thumb svg .symfill { fill: #333; stroke: none; }
+.item .l1 { font-weight: 600; }
+.item .l2 { color: var(--ink2); font-size: 11px; margin-top: 1px; }
+.item .rt { display: flex; align-items: center; gap: 6px; color: var(--ink3); font-size: 11px; }
+.badge { font: 600 9.5px var(--font); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; color: var(--ink2); }
+.badge.p { border-color: var(--accent); color: var(--accent-ink); }
+.star { color: var(--ink3); font-size: 17px !important; cursor: pointer; }
+.star.on { color: #e3a008; font-variation-settings: 'FILL' 1; }
+.preview { border-left: 1px solid var(--line2); padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.pv { min-height: 140px; border: 1px solid var(--line2); border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: center;
+      gap: 12px; padding: 8px; flex-wrap: wrap; }
+.pv svg * { stroke: #222; } .pv svg .symfill { fill: #222; stroke: none; }
+.pv .pc { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #555; }
+.kv { display: grid; grid-template-columns: 82px 1fr; gap: 4px 8px; font-size: 11.5px; margin: 0; }
+.kv dt { color: var(--ink3); }
+.kv dd { margin: 0; }
+.kv dd.mono { font-family: var(--mono); font-size: 11px; }
+.dlg .foot { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-top: 1px solid var(--line2); background: var(--surface2); }
+.dlg .foot .note { color: var(--ink3); font-size: 11px; flex: 1; }
+.btn { height: 30px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); font-weight: 500; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Spec notes under the mockup */
+.notes { background: #f4f6f9; color: #1d2733; padding: 28px max(24px, calc(50% - 560px)); font-size: 13px; line-height: 1.55; }
+.notes h2 { font-size: 18px; margin: 0 0 4px; }
+.notes .lead { color: #4a5a6c; margin: 0 0 18px; }
+.notes ol { padding-left: 20px; margin: 0; display: grid; gap: 10px; }
+.notes b { color: #0d4fb8; }
+.notes code { font: 12px var(--mono); background: #e6eaef; padding: 0 4px; border-radius: 3px; }
+.notes table { border-collapse: collapse; margin-top: 18px; width: 100%; font-size: 12.5px; }
+.notes th, .notes td { border: 1px solid #d6dce4; padding: 6px 8px; text-align: left; vertical-align: top; }
+.notes th { background: #e9edf2; }
+.ctrlbar { position: absolute; right: 12px; top: 40px; z-index: 60; }
+.ctrlbar button { background: #16243bcc; color: #fff; border-radius: 4px; padding: 3px 8px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Title bar (SH-02). -->
+  <div class="titlebar">
+    <div class="logo"><span class="ms" style="color:var(--title-ink2)">cable</span>dcad</div>
+    <div class="qat"><span class="ms">save</span><span class="ms">undo</span><span class="ms">redo</span><span class="ms">expand_more</span></div>
+    <div class="ws"><button class="on">Schematic</button><button>Harness</button><button style="opacity:.5">Layout</button></div>
+    <div class="doc"><b>Headlamp circuit</b> — 1 Supply and relay</div>
+    <div class="search"><span class="ms" style="font-size:15px">search</span>Search commands (Ctrl+Shift+P)</div>
+    <span class="winbtn ms">remove</span><span class="winbtn ms">crop_square</span><span class="winbtn ms">close</span>
+  </div>
+
+  <!-- Ribbon (SH-05): every tool lives here (D-65). Insert in front: Part and Symbol open the selection dialogs (D-66). -->
+  <div class="ribbon">
+    <div class="rtabs">
+      <button class="file">File</button>
+      <button data-tab="home">Home</button>
+      <button data-tab="insert" class="on">Insert</button>
+      <button data-tab="wiring">Wiring</button>
+      <button data-tab="page">Page</button>
+      <button data-tab="devices">Devices</button>
+      <button data-tab="check">Check</button>
+      <button data-tab="library">Library</button>
+      <button data-tab="output">Output</button>
+      <button data-tab="view">View</button>
+      <button data-tab="help">Help</button>
+    </div>
+    <div class="rbody" id="rb-insert">
+      <div class="rgroup"><div class="items">
+        <button class="big" id="btnPart" title="Insert a part from the library (P)"><span class="ms">memory</span>Part<kbd>P</kbd></button>
+        <button class="big" id="btnSymbol" title="Insert a symbol; its default part comes with it (Y)"><span class="ms">category</span>Symbol<kbd>Y</kbd></button>
+        <div class="col">
+          <button class="small"><span class="ms">add_box</span>New device…<kbd>ND</kbd></button>
+          <button class="small" id="btnAgain"><span class="ms">replay</span>Place again</button>
+          <button class="small"><span class="ms">search</span>Quick insert<kbd>I</kbd></button>
+        </div>
+      </div><div class="cap">Devices</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="big"><span class="ms">polyline</span>Wire<kbd>W</kbd></button>
+        <div class="col">
+          <button class="small"><span class="ms">join</span>Splice<kbd>S</kbd></button>
+          <button class="small"><span class="ms">vertical_align_bottom</span>Ground point</button>
+          <button class="small"><span class="ms">logout</span>Off-sheet end<kbd>O</kbd></button>
+        </div>
+        <div class="col">
+          <button class="small"><span class="ms">label</span>Signal label<kbd>L</kbd></button>
+        </div>
+      </div><div class="cap">Connectivity</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="big"><span class="ms">title</span>Text<kbd>T</kbd></button>
+        <div class="col">
+          <button class="small"><span class="ms">horizontal_rule</span>Line</button>
+          <button class="small"><span class="ms">rectangle</span>Rectangle</button>
+          <button class="small"><span class="ms">image</span>Image</button>
+        </div>
+      </div><div class="cap">Annotation</div></div>
+      <div class="rgroup" style="border:0"><div class="items">
+        <button class="big"><span class="ms">note_add</span>New page<kbd>Ctrl+T</kbd></button>
+      </div><div class="cap">Page</div></div>
+    </div>
+    <div class="rbody" id="rb-home" style="display:none">
+      <div class="rgroup"><div class="items">
+        <button class="big"><span class="ms">content_paste</span>Paste</button>
+        <div class="col"><button class="small"><span class="ms">content_cut</span>Cut</button><button class="small"><span class="ms">content_copy</span>Copy</button><button class="small"><span class="ms">control_point_duplicate</span>Duplicate</button></div>
+      </div><div class="cap">Clipboard</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="big on"><span class="ms">arrow_selector_tool</span>Select</button>
+        <div class="col"><button class="small"><span class="ms">select_all</span>Select all</button><button class="small"><span class="ms">join_inner</span>Select same</button><button class="small"><span class="ms">filter_alt</span>Selection filter</button></div>
+      </div><div class="cap">Select</div></div>
+      <div class="rgroup"><div class="items">
+        <button class="big"><span class="ms">open_with</span>Move</button>
+        <div class="col"><button class="small"><span class="ms">rotate_right</span>Rotate</button><button class="small"><span class="ms">flip</span>Mirror</button><button class="small"><span class="ms">align_horizontal_left</span>Align</button></div>
+        <div class="col"><button class="small"><span class="ms">delete</span>Delete</button></div>
+      </div><div class="cap">Modify</div></div>
+      <div class="rgroup" style="border:0"><div class="items">
+        <div class="col"><button class="small on"><span class="ms">grid_on</span>Grid snap</button><button class="small on"><span class="ms">my_location</span>Object snap</button><button class="small"><span class="ms">straighten</span>Ortho</button></div>
+      </div><div class="cap">Snap</div></div>
+    </div>
+    <div class="rbody" id="rb-other" style="display:none; align-items:center; justify-content:center; color:var(--ink3)">
+      (tab unchanged by this proposal)
+    </div>
+  </div>
+
+  <!-- Body: navigators | documents | Properties (D-63, D-64). -->
+  <div class="body">
+
+    <!-- Left column: two navigators only. -->
+    <aside class="col-left">
+      <div class="ph">
+        <button class="tab" data-nav="project"><span class="ms">folder_open</span>Project</button>
+        <button class="tab on" data-nav="devices"><span class="ms">account_tree</span>Devices</button>
+        <span class="sp"></span>
+        <button class="iconbtn" title="Collapse (Ctrl+B)"><span class="ms">left_panel_close</span></button>
+      </div>
+
+      <!-- Project navigator (SC-NAV-01): project, pages, tables, reports - no devices. -->
+      <div id="nav-project" style="display:none; flex:1; min-height:0; flex-direction:column">
+        <div class="navtools">
+          <div class="filter"><span class="ms">filter_alt</span><input placeholder="Filter pages…"></div>
+          <button class="iconbtn" title="New page (Ctrl+T)"><span class="ms">note_add</span></button>
+        </div>
+        <div class="scroll"><div class="tree" id="projTree"></div></div>
+      </div>
+
+      <!-- Devices navigator (SC-NAV-02, MD-02): device ▸ pieces; a free piece is dragged onto a page. -->
+      <div id="nav-devices" style="display:flex; flex:1; min-height:0; flex-direction:column">
+        <div class="navtools">
+          <div class="filter"><span class="ms">filter_alt</span><input id="devFilter" placeholder="Filter: tag, description, part…"></div>
+          <button class="iconbtn" title="Group by: category / location / none"><span class="ms">segment</span></button>
+          <button class="iconbtn" title="Expand all / collapse all" id="btnExpandAll"><span class="ms">unfold_more</span></button>
+        </div>
+        <div class="chips">
+          <button class="chip on" data-f="all">All</button>
+          <button class="chip" data-f="free">Not fully placed</button>
+          <button class="chip" data-f="page">This page</button>
+          <button class="chip" data-f="signals" title="Derived nets">Signals</button>
+        </div>
+        <div class="scroll"><div class="tree" id="devTree"></div></div>
+      </div>
+    </aside>
+
+    <!-- Documents. -->
+    <section class="docs">
+      <div class="dtabs">
+        <div class="dtab"><span class="ms">table</span>Devices<span class="ms x">close</span></div>
+        <div class="dtab on"><span class="ms">description</span>1 · Supply and relay<span class="ms x">close</span></div>
+        <div class="dtab"><span class="ms">description</span>2 · Headlamps<span class="ms x">close</span></div>
+      </div>
+      <div class="canvaswrap" id="canvas">
+        <div class="hint" id="hint"></div>
+        <div class="toast" id="toast"><span class="ms">check_circle</span><span id="toastText"></span></div>
+        <div class="zoombox"><button class="iconbtn"><span class="ms">zoom_out</span></button><button class="iconbtn"><span class="ms">fit_screen</span></button><button class="iconbtn"><span class="ms">zoom_in</span></button></div>
+        <svg class="page" id="page" viewBox="0 0 620 440" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <pattern id="g" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" class="gridl" fill="none"/></pattern>
+          </defs>
+          <rect x="10" y="10" width="600" height="420" class="frame"/>
+          <rect x="22" y="22" width="576" height="396" fill="url(#g)" class="frame2"/>
+          <g id="zones"></g>
+          <g id="wires"></g>
+          <g id="symbols"></g>
+          <g id="ghost" class="ghost"></g>
+          <g transform="translate(418,370)">
+            <rect width="180" height="48" class="frame2" fill="#fff"/>
+            <line x1="0" y1="16" x2="180" y2="16" class="frame2"/><line x1="0" y1="32" x2="180" y2="32" class="frame2"/>
+            <line x1="110" y1="0" x2="110" y2="48" class="frame2"/>
+            <text x="4" y="11" class="tbb">Headlamp circuit</text><text x="114" y="11" class="tb">dcad · sample</text>
+            <text x="4" y="27" class="tb">Supply and relay</text><text x="114" y="27" class="tb">Page 1 / 2</text>
+            <text x="4" y="43" class="tb">Drawn 2026-11-14</text><text x="114" y="43" class="tb">AUTOMOTIVE</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Right column: Properties (SH-09). -->
+    <aside class="col-right">
+      <div class="ph">
+        <button class="tab on"><span class="ms">tune</span>Properties</button>
+        <button class="tab">Display</button>
+        <button class="tab">History</button>
+        <span class="sp"></span>
+        <button class="iconbtn" title="Collapse"><span class="ms">chevron_right</span></button>
+      </div>
+      <div class="scroll" id="props"></div>
+    </aside>
+  </div>
+
+  <!-- Output (SH-12), collapsed. -->
+  <div class="output">
+    <button class="on">Output</button><button>DRC</button><button>Find results</button><button>Command history</button>
+    <span class="last" id="lastMsg">Opened Headlamp circuit · 11 devices · 14 wires</span>
+    <span class="ms" style="color:var(--ink3);font-size:16px">expand_less</span>
+  </div>
+
+  <!-- Status bar (SH-13). -->
+  <div class="status">
+    <span class="sf"><span class="dot"></span>Ready</span>
+    <span class="sf mono" id="cursor">X 0.0  Y 0.0</span>
+    <span class="sf">Grid 2.5 mm</span>
+    <span class="sf"><span class="on">GRID</span>&nbsp;<span class="on">SNAP</span>&nbsp;ORTHO</span>
+    <span class="sf" id="selStatus">1 selected</span>
+    <span class="sf">Page 1/2</span>
+    <span style="flex:1"></span>
+    <span class="sf r">45 %</span><span class="sf r" style="color:var(--warn)">DRC 2</span><span class="sf r">EN</span>
+  </div>
+
+  <!-- Part selection dialog (DL-10). -->
+  <div class="scrim" id="dlgPart"><div class="dlg" role="dialog" aria-label="Part selection">
+    <div class="dt"><span class="ms" style="color:var(--accent-ink)">memory</span>Part selection<span class="sp"></span><button class="iconbtn" data-close><span class="ms">close</span></button></div>
+    <div class="tools">
+      <div class="filter" style="flex:1"><span class="ms">search</span><input id="partSearch" placeholder="Search part number, maker, description…  (relay 5 pin, maker:bosch)"></div>
+      <button class="tgl" id="favPart"><span class="ms">star</span>Favourites</button>
+      <button class="tgl"><span class="ms">local_library</span>Library Manager…</button>
+    </div>
+    <div class="main">
+      <div class="cats" id="partCats"></div>
+      <div class="list" id="partList"></div>
+      <div class="preview" id="partPreview"></div>
+    </div>
+    <div class="foot"><span class="note">Enter or double-click places · the first piece goes on the page, the others wait in Devices</span>
+      <button class="btn" data-close>Cancel</button><button class="btn primary" id="partPlace">Place</button></div>
+  </div></div>
+
+  <!-- Symbol selection dialog (DL-09). -->
+  <div class="scrim" id="dlgSym"><div class="dlg" role="dialog" aria-label="Symbol selection">
+    <div class="dt"><span class="ms" style="color:var(--accent-ink)">category</span>Symbol selection<span class="sp"></span><button class="iconbtn" data-close><span class="ms">close</span></button></div>
+    <div class="tools">
+      <div class="filter" style="flex:1"><span class="ms">search</span><input id="symSearch" placeholder="Search symbols… (fuse, cầu chì, relay, đèn)"></div>
+      <button class="tgl"><span class="ms">star</span>Favourites</button>
+    </div>
+    <div class="main">
+      <div class="cats" id="symCats"></div>
+      <div class="list" id="symList"></div>
+      <div class="preview" id="symPreview"></div>
+    </div>
+    <div class="foot"><span class="note">Enter or double-click places · a new device of the symbol's default part; assign the real part later</span>
+      <button class="btn" data-close>Cancel</button><button class="btn primary" id="symPlace">Place</button></div>
+  </div></div>
+
+  <div class="ctrlbar"><button id="themeBtn">Dark / light</button></div>
+</div>
+
+<section class="notes">
+  <h2>Workbench v2 — proposal (CR-10)</h2>
+  <p class="lead">Interactive mockup with the headlamp sample. Try it: in <b>Devices</b> expand <b>K1</b> and drag its free contact
+  onto the page; press <b>Insert ▸ Part</b> (or P), pick a relay, <b>Place</b>, click the page — the new device appears in Devices
+  with its contact waiting to be dragged.</p>
+  <ol>
+    <li><b>Left column = two navigators</b>, full height (D-63). <b>Project</b>: the project, its pages, tables and reports only.
+      <b>Devices</b>: every device as a tree, grouped by category — device ▸ its pieces (coil, contacts, poles, I/O channels,
+      connector pins). No Parts or Symbols tab.</li>
+    <li><b>Status at a glance</b>: green dot = every piece placed, half = some, ring = none. A placed piece shows where
+      (<code>1/E4</code>, click = go there); a free piece is <i>italic</i> with a grip: <b>drag it onto a page</b> to place it
+      (one undo step). Chips: <i>Not fully placed</i>, <i>This page</i>, <i>Signals</i> (derived nets).</li>
+    <li><b>Insert ▸ Part (P)</b> opens <b>Part selection</b> (DL-10): categories · list with source badge and star · preview of
+      every piece and the part's data. <b>Place</b> puts the device's first piece in hand; each click places a new device; it
+      appears in Devices at once with its other pieces free. EPLAN's “insert device from parts management”.</li>
+    <li><b>Insert ▸ Symbol (Y)</b> opens <b>Symbol selection</b> (DL-09), the same frame for symbols. A placed symbol is a new
+      device of the symbol's default part (generic, value typed); Change part picks the real part later.</li>
+    <li><b>Right column = Properties</b> of what is selected in the tree or on the page: device (tag, description, location),
+      part (<i>Change part…</i>), its pieces and where they are; a selected piece shows its symbol. The Tool tab replaces it
+      while a tool runs.</li>
+    <li><b>Every tool on the ribbon</b>; no tool strip (D-65). One-letter shortcuts stay (W, P, Y, T…); the running tool's
+      button is shown pressed. <i>Place again</i> repeats the last part or symbol.</li>
+  </ol>
+  <table>
+    <tr><th>Was</th><th>Becomes</th></tr>
+    <tr><td>Left tabs Project · Devices · Symbols · Parts</td><td>Project · Devices</td></tr>
+    <tr><td>Project tab lists sheets and devices</td><td>Project lists pages, tables, reports; devices only in Devices</td></tr>
+    <tr><td>Symbols tab (click = in hand)</td><td>Insert ▸ Symbol → Symbol selection dialog</td></tr>
+    <tr><td>Parts tab (drag / double-click)</td><td>Insert ▸ Part → Part selection dialog; also the picker of New device, Assign part, Change part</td></tr>
+    <tr><td>Design tab (devices, symbols, pins)</td><td>Devices navigator: the same tree, free pieces draggable, filters as chips</td></tr>
+  </table>
+</section>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const div = c => { const e = document.createElement('div'); e.className = c; return e; };
+const span = (c, txt) => { const e = document.createElement('span'); e.className = c; if (txt != null) e.textContent = txt; return e; };
+const icon = (n, c) => span('ms ' + (c || ''), n);
+
+// ---- Sample data (samples/headlamp.dcad, extended) ----
+const catIcons = { Distribution: 'grid_view', Lamps: 'lightbulb', Protection: 'power', Fuses: 'power', Power: 'battery_full', Ground: 'vertical_align_bottom',
+  Relays: 'settings_input_component', Switches: 'toggle_on', Splices: 'join', Connectors: 'settings_ethernet', Controllers: 'developer_board', Motors: 'settings' };
+const devices = [
+  { tag: 'A1', desc: 'Front fuse and relay box', cat: 'Distribution', part: 'generic/fuse-box-8', maker: 'dcad', pieces: [{ name: 'Housing', kind: 'box', pins: '', at: null }] },
+  { tag: 'E1', desc: 'Headlamp left', cat: 'Lamps', part: '64210', maker: 'Osram', partDesc: 'H7 12 V 55 W', pieces: [{ name: 'Lamp', kind: 'lamp', pins: '1 2', at: '2/C2' }] },
+  { tag: 'E2', desc: 'Headlamp right', cat: 'Lamps', part: '64210', maker: 'Osram', partDesc: 'H7 12 V 55 W', pieces: [{ name: 'Lamp', kind: 'lamp', pins: '1 2', at: '2/C5' }] },
+  { tag: 'F1', desc: 'Headlamp fuse', cat: 'Protection', part: '0287010.PXCN', maker: 'Littelfuse', partDesc: 'ATO fuse 10 A', pieces: [{ name: 'Fuse', kind: 'fuse', pins: '1 2', at: '1/B2', x: 150, y: 100 }] },
+  { tag: 'G1', desc: 'Battery', cat: 'Power', part: 'generic/battery-12v', maker: 'dcad', partDesc: 'Battery 12 V', pieces: [{ name: 'Battery', kind: 'battery', pins: '+ −', at: '1/B1', x: 60, y: 130 }] },
+  { tag: 'GP1', desc: 'Body ground front', cat: 'Ground', part: 'generic/ground-point', maker: 'dcad', pieces: [{ name: 'Ground', kind: 'ground', pins: '1', at: '1/E4', x: 300, y: 300 }] },
+  { tag: 'K1', desc: 'Headlamp relay', cat: 'Relays', part: '0 332 019 150', maker: 'Bosch', partDesc: 'Relay 12 V 30 A, changeover',
+    pieces: [{ name: 'Coil', kind: 'coil', pins: '85 86', at: '1/D4', x: 300, y: 230 }, { name: 'Contact 1 · changeover', kind: 'contact', pins: '30 87 87a', at: null }] },
+  { tag: 'S1', desc: 'Headlamp switch', cat: 'Switches', part: '6EH 007 832', maker: 'Hella', partDesc: 'Rotary light switch, 2 poles, lamp',
+    pieces: [{ name: 'Pole 1', kind: 'switch', pins: '1 2', at: '1/D6', x: 430, y: 230 }, { name: 'Pole 2', kind: 'switch', pins: '3 4', at: null }, { name: 'Illumination', kind: 'lamp', pins: 'L+ L−', at: null }] },
+  { tag: 'SP1', desc: 'Headlamp splice', cat: 'Splices', part: 'generic/splice', maker: 'dcad', pieces: [{ name: 'Splice', kind: 'splice', pins: '1', at: '2/D3' }] },
+  { tag: 'X10', desc: 'Inline front / dash', cat: 'Connectors', part: '1-967616-1', maker: 'TE Connectivity', partDesc: 'Inline connector 6 way',
+    pieces: [1, 2, 3, 4, 5, 6].map(n => ({ name: 'Pin ' + n, kind: 'pin', pins: String(n), at: n <= 2 ? '2/D7' : null })) },
+  { tag: 'A10', desc: 'Body control module', cat: 'Controllers', part: 'generic/ecu-24ch', maker: 'dcad', partDesc: 'Controller 24 I/O',
+    pieces: [{ name: 'Supply', kind: 'box', pins: 'X1:1 X1:2', at: null }, { name: 'DO 1 · high side', kind: 'io', pins: 'X1:12', at: null }, { name: 'DI 1 · switch input', kind: 'io', pins: 'X1:3', at: null }] },
+];
+const parts = [
+  { mpn: '0 332 019 150', maker: 'Bosch', desc: 'Relay 12 V 30 A, changeover, 5 pins', cat: 'Relays', src: 'B', prefix: 'K', fav: true,
+    pieces: [{ name: 'Coil', kind: 'coil', pins: '85 86' }, { name: 'Contact 1 · changeover', kind: 'contact', pins: '30 87 87a' }] },
+  { mpn: '0 332 209 150', maker: 'Bosch', desc: 'Relay 12 V 30 A, make, 4 pins', cat: 'Relays', src: 'B', prefix: 'K',
+    pieces: [{ name: 'Coil', kind: 'coil', pins: '85 86' }, { name: 'Contact 1 · make', kind: 'switch', pins: '30 87' }] },
+  { mpn: 'AR-24-2C', maker: 'Acme', desc: 'Relay 24 V, 2 changeover contacts', cat: 'Relays', src: 'C', srcName: 'Company library', prefix: 'K',
+    pieces: [{ name: 'Coil', kind: 'coil', pins: 'A1 A2' }, { name: 'Contact 1', kind: 'contact', pins: '11 12 14' }, { name: 'Contact 2', kind: 'contact', pins: '21 22 24' }] },
+  { mpn: '0287010.PXCN', maker: 'Littelfuse', desc: 'ATO blade fuse 10 A', cat: 'Fuses', src: 'B', prefix: 'F', fav: true, pieces: [{ name: 'Fuse', kind: 'fuse', pins: '1 2' }] },
+  { mpn: '0287015.PXCN', maker: 'Littelfuse', desc: 'ATO blade fuse 15 A', cat: 'Fuses', src: 'B', prefix: 'F', pieces: [{ name: 'Fuse', kind: 'fuse', pins: '1 2' }] },
+  { mpn: '64210', maker: 'Osram', desc: 'Halogen lamp H7 12 V 55 W', cat: 'Lamps', src: 'P', prefix: 'E', pieces: [{ name: 'Lamp', kind: 'lamp', pins: '1 2' }] },
+  { mpn: '6EH 007 832', maker: 'Hella', desc: 'Rotary light switch, 2 poles, illumination', cat: 'Switches', src: 'B', prefix: 'S',
+    pieces: [{ name: 'Pole 1', kind: 'switch', pins: '1 2' }, { name: 'Pole 2', kind: 'switch', pins: '3 4' }, { name: 'Illumination', kind: 'lamp', pins: 'L+ L−' }] },
+  { mpn: '1-967616-1', maker: 'TE Connectivity', desc: 'Inline connector 6 way, MQS', cat: 'Connectors', src: 'B', prefix: 'X',
+    pieces: [1, 2, 3, 4, 5, 6].map(n => ({ name: 'Pin ' + n, kind: 'pin', pins: String(n) })) },
+  { mpn: '0 001 109 015', maker: 'Bosch', desc: 'Starter motor 12 V 1.4 kW', cat: 'Motors', src: 'B', prefix: 'M', pieces: [{ name: 'Motor', kind: 'motor', pins: '30 31 50' }] },
+];
+const symbols = [
+  { id: 'dcad.iec/fuse', name: 'Fuse', cat: 'Protection', kind: 'fuse', pins: 2, def: 'generic/fuse (value)', prefix: 'F', fav: true, vi: 'cầu chì' },
+  { id: 'dcad.iec/relay-coil', name: 'Relay coil', cat: 'Relays', kind: 'coil', pins: 2, def: 'generic/relay-5p', prefix: 'K', vi: 'cuộn rơ le' },
+  { id: 'dcad.iec/contact-changeover', name: 'Changeover contact', cat: 'Relays', kind: 'contact', pins: 3, def: 'generic/relay-5p', prefix: 'K', vi: 'tiếp điểm chuyển mạch rơ le' },
+  { id: 'dcad.iec/contact-no', name: 'Make contact (NO)', cat: 'Relays', kind: 'switch', pins: 2, def: 'generic/relay-4p', prefix: 'K', vi: 'tiếp điểm thường mở' },
+  { id: 'dcad.iec/lamp', name: 'Lamp', cat: 'Lamps', kind: 'lamp', pins: 2, def: 'generic/lamp (value)', prefix: 'E', fav: true, vi: 'đèn bóng' },
+  { id: 'dcad.iec/battery', name: 'Battery', cat: 'Power', kind: 'battery', pins: 2, def: 'generic/battery-12v', prefix: 'G', vi: 'ắc quy' },
+  { id: 'dcad.iec/switch', name: 'Switch', cat: 'Switches', kind: 'switch', pins: 2, def: 'generic/switch', prefix: 'S', vi: 'công tắc' },
+  { id: 'dcad.iec/motor', name: 'Motor', cat: 'Motors', kind: 'motor', pins: 2, def: 'generic/motor', prefix: 'M', vi: 'động cơ' },
+  { id: 'dcad.iec/ground', name: 'Ground', cat: 'Ground', kind: 'ground', pins: 1, def: 'generic/ground-point', prefix: 'GP', vi: 'mass' },
+];
+const wires = ['M60 120 V100 H140', 'M160 100 H300 V220', 'M300 240 V292', 'M300 100 H430 V220', 'M430 240 V270 H300'];
+
+// ---- Symbol drawings (page, tree, dialogs) ----
+function draw(kind, parent, x, y, s) {
+  const k = el('g', { transform: `translate(${x},${y}) scale(${s || 1})` }, parent);
+  const L = d => el('path', { d, class: 'sym' }, k);
+  switch (kind) {
+    case 'fuse': L('M-10 0H-6M6 0H10M-6 0H6'); el('rect', { x: -6, y: -3, width: 12, height: 6, class: 'sym' }, k); break;
+    case 'coil': L('M0 -10V-5M0 5V10'); el('rect', { x: -7, y: -5, width: 14, height: 10, class: 'sym' }, k); break;
+    case 'contact': L('M0 -10V-3L6 3M0 10V5M8 -10V-6H4'); break;
+    case 'switch': L('M0 -10V-4L6 4M0 10V5'); break;
+    case 'lamp': L('M0 -10V-6M0 6V10M-4 -4L4 4M4 -4L-4 4'); el('circle', { cx: 0, cy: 0, r: 6, class: 'sym' }, k); break;
+    case 'battery': L('M0 -10V-3M0 3V10M-7 -3H7M-4 3H4'); break;
+    case 'ground': L('M0 -8V0M-7 0H7M-4 3H4M-1.5 6H1.5'); break;
+    case 'motor': L('M0 -10V-7M0 7V10M-3 3V-3L0 0L3 -3V3'); el('circle', { cx: 0, cy: 0, r: 7, class: 'sym' }, k); break;
+    case 'splice': el('circle', { cx: 0, cy: 0, r: 2, class: 'symfill' }, k); break;
+    case 'pin': L('M-8 0H0'); el('circle', { cx: 2, cy: 0, r: 2, class: 'sym' }, k); break;
+    case 'io': L('M-8 0H0'); el('rect', { x: 0, y: -4, width: 10, height: 8, class: 'sym' }, k); break;
+    default: el('rect', { x: -8, y: -6, width: 16, height: 12, class: 'sym' }, k);
+  }
+  return k;
+}
+function miniSvg(kind, w, h, s) {
+  w = w || 22; h = h || 16; s = s || .55;
+  const svg = el('svg', { viewBox: `${-w / 2 / s} ${-h / 2 / s} ${w / s} ${h / s}`, width: w, height: h, class: 'mini' });
+  draw(kind, svg, 0, 0); return svg;
+}
+
+// ---- Page ----
+const page = $('#page'), gSym = $('#symbols'), gGhost = $('#ghost');
+for (let i = 0; i < 8; i++) el('text', { x: 22 + 36 + i * 72, y: 19, class: 'zone' }, $('#zones')).textContent = i + 1;
+'ABCDEF'.split('').forEach((c, i) => { el('text', { x: 13, y: 22 + 36 + i * 66, class: 'zone' }, $('#zones')).textContent = c; });
+const refAt = (x, y) => `1/${'ABCDEF'[Math.min(5, Math.max(0, Math.floor((y - 22) / 66)))]}${Math.min(8, Math.max(1, Math.floor((x - 22) / 72) + 1))}`;
+wires.forEach(d => el('path', { d, class: 'wire' }, $('#wires')));
+
+let selected = { tag: 'K1', piece: null };
+function renderPage() {
+  gSym.innerHTML = '';
+  for (const d of devices) d.pieces.forEach((p, i) => {
+    if (p.x == null) return;
+    const g = el('g', { class: 'dev' + (selected.tag === d.tag ? ' selected' : '') }, gSym);
+    draw(p.kind, g, p.x, p.y);
+    el('text', { x: p.x + 11, y: p.y - 2, class: 'lbl' }, g).textContent = d.tag;
+    if (p.pins) el('text', { x: p.x + 11, y: p.y + 8, class: 'pinl' }, g).textContent = p.pins;
+    if (d.pieces.length > 1 && i === 0) // the main piece's contact image: where the other pieces are (MD-04)
+      el('text', { x: p.x - 12, y: p.y + 24, class: 'xref' }, g).textContent = d.pieces.slice(1).map(q => q.at || '—').join('  ');
+    g.addEventListener('click', ev => { ev.stopPropagation(); select(d.tag, i); });
+  });
+}
+
+// ---- Devices navigator ----
+const open = new Set(['K1', 'S1']);
+let devFilter = 'all', newTag = null;
+const stateOf = d => { const n = d.pieces.filter(p => p.at).length; return n === d.pieces.length ? 'full' : n ? 'part' : 'none'; };
+function renderTree() {
+  const t = $('#devTree'); t.innerHTML = '';
+  if (devFilter === 'signals') {
+    ['+12V BATT', 'HEADLAMP FEED', 'RELAY COIL', 'GND FRONT'].forEach(n => { const r = div('row'); r.style.paddingLeft = '8px'; r.append(icon('timeline', 'ic'), span('tag', n)); t.append(r); });
+    return;
+  }
+  const q = $('#devFilter').value.trim().toLowerCase();
+  const shown = devices.filter(d => (!q || (d.tag + ' ' + d.desc + ' ' + d.part).toLowerCase().includes(q))
+    && (devFilter !== 'free' || stateOf(d) !== 'full')
+    && (devFilter !== 'page' || d.pieces.some(p => p.at && p.at.startsWith('1/'))));
+  for (const c of [...new Set(shown.map(d => d.cat))].sort()) {
+    const items = shown.filter(d => d.cat === c).sort((a, b) => a.tag.localeCompare(b.tag, 'en', { numeric: true }));
+    const g = div('grp'); g.append(icon(catIcons[c] || 'category'), document.createTextNode(c), span('n', items.length)); t.append(g);
+    for (const d of items) {
+      const r = div('row' + (selected.tag === d.tag && selected.piece == null ? ' sel' : '') + (newTag === d.tag ? ' flash' : ''));
+      r.style.paddingLeft = '6px';
+      const tw = span('tw' + (open.has(d.tag) ? ' open' : '')); tw.append(icon('chevron_right'));
+      tw.onclick = ev => { ev.stopPropagation(); toggle(d.tag); };
+      const st = span('st ' + stateOf(d)); st.title = { full: 'Every piece placed', part: 'Some pieces placed', none: 'Not placed' }[stateOf(d)];
+      r.append(tw, st, span('tag', d.tag), span('desc', d.desc));
+      if (newTag === d.tag) r.append(span('new-badge', 'NEW'));
+      r.onclick = () => select(d.tag, null);
+      r.ondblclick = () => toggle(d.tag);
+      t.append(r);
+      if (!open.has(d.tag)) continue;
+      d.pieces.forEach((p, i) => {
+        const pr = div('row piece' + (p.at ? '' : ' free') + (selected.tag === d.tag && selected.piece === i ? ' sel' : ''));
+        pr.style.paddingLeft = '38px';
+        pr.append(miniSvg(p.kind), span('pname', p.name), span('pins', p.pins));
+        if (p.at) { const m = span('meta link', p.at); m.title = 'Go to ' + p.at; pr.append(m); }
+        else {
+          pr.append(icon('drag_indicator', 'grip'));
+          pr.title = 'Drag onto a page to place';
+          pr.draggable = true;
+          pr.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', d.tag + '|' + i); ev.dataTransfer.effectAllowed = 'copy'; });
+        }
+        pr.onclick = () => select(d.tag, i);
+        t.append(pr);
+      });
+    }
+  }
+}
+function toggle(tag) { open.has(tag) ? open.delete(tag) : open.add(tag); renderTree(); }
+
+// ---- Project navigator ----
+function renderProject() {
+  const t = $('#projTree'); t.innerHTML = '';
+  const add = (lvl, ic, label, opts) => {
+    opts = opts || {};
+    const r = div('row' + (opts.sel ? ' sel' : '')); r.style.paddingLeft = (6 + lvl * 16) + 'px';
+    const tw = span('tw' + (opts.folder ? ' open' : '')); if (opts.folder) tw.append(icon('chevron_right'));
+    const d = span('desc', label); if (opts.bold) d.style.cssText = 'color:var(--ink);font-weight:600';
+    r.append(tw, icon(ic, 'ic'), d); if (opts.meta) r.append(span('meta', opts.meta)); t.append(r);
+  };
+  add(0, 'folder_open', 'Headlamp circuit', { folder: true, bold: true });
+  add(1, 'auto_stories', 'Pages', { folder: true });
+  add(2, 'description', '1  Supply and relay', { sel: true });
+  add(2, 'description', '2  Headlamps');
+  add(1, 'table', 'Tables', { folder: true });
+  add(2, 'table_rows', 'Devices'); add(2, 'table_rows', 'Wires'); add(2, 'table_rows', 'Connectors', { meta: 'S8' }); add(2, 'table_rows', 'Bill of materials', { meta: 'S8' });
+  add(1, 'summarize', 'Reports', { folder: true });
+  add(2, 'picture_as_pdf', 'PDF output', { meta: 'S8' });
+}
+
+// ---- Properties ----
+function renderProps() {
+  const p = $('#props'); p.innerHTML = '';
+  const d = devices.find(x => x.tag === selected.tag);
+  if (!d) { p.innerHTML = '<div class="empty">Nothing selected. The page\'s own properties show here.</div>'; $('#selStatus').textContent = 'Nothing selected'; return; }
+  $('#selStatus').textContent = '1 selected';
+  const piece = selected.piece != null ? d.pieces[selected.piece] : null;
+  const h = div('phead'); const bi = div('big-ic'); bi.append(icon(piece ? 'shapes' : (catIcons[d.cat] || 'category'))); h.append(bi);
+  const tt = div(''); tt.innerHTML = `<div class="t1">${d.tag}${piece ? ' · ' + piece.name : ''}</div><div class="t2">${d.desc} — ${d.maker} ${d.part}</div>`; h.append(tt); p.append(h);
+  const sect = (title, body, closed) => { const s = div('sect' + (closed ? ' closed' : '')); const sh = div('sh'); sh.append(icon('expand_more'), document.createTextNode(title));
+    sh.onclick = () => s.classList.toggle('closed'); const sb = div('sb'); sb.innerHTML = body; s.append(sh, sb); p.append(s); return sb; };
+  const dd = '<span class="ms">expand_more</span>';
+  const f = (l, v, cls, tail) => `<div class="f"><label>${l}</label><div class="v ${cls || ''}">${v}${tail || ''}</div></div>`;
+  if (piece) {
+    sect('Symbol', f('Piece', piece.name, 'ro') + f('Pins', piece.pins || '—', 'ro mono') + f('Symbol', 'dcad.iec/' + piece.kind, 'mono', dd)
+      + f('Placed on', piece.at || '— not placed —', 'ro mono') + f('Rotation', '0°', '', dd));
+  }
+  sect('Device', f('Tag', d.tag, 'mono') + f('Description', d.desc) + f('Location', d.cat === 'Lamps' ? 'Front' : 'Engine bay', '', dd) + f('Parent', '—', '', dd), !!piece);
+  sect('Part', f('Part no.', d.part, 'mono ro') + f('Maker', d.maker || '—', 'ro') + f('Description', d.partDesc || '—', 'ro')
+    + '<button class="linkbtn"><span class="ms">swap_horiz</span>Change part…</button>', !!piece);
+  const sb = sect(`Pieces · ${d.pieces.filter(q => q.at).length} of ${d.pieces.length} placed`, '<div class="plist"></div>');
+  const list = sb.firstChild;
+  d.pieces.forEach((q, i) => { const r = div('pr'); r.append(miniSvg(q.kind), span('', q.name), span('meta' + (q.at ? ' link' : ''), q.at || 'free')); r.onclick = () => select(d.tag, i); r.style.cursor = 'pointer'; list.append(r); });
+}
+function select(tag, piece) { selected = { tag, piece }; renderTree(); renderProps(); renderPage(); }
+
+// ---- Drag a free piece onto the page ----
+const canvas = $('#canvas');
+const toPage = ev => { const pt = page.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(page.getScreenCTM().inverse()); return { x: Math.round(q.x / 10) * 10, y: Math.round(q.y / 10) * 10 }; };
+canvas.addEventListener('dragover', ev => { ev.preventDefault(); canvas.classList.add('dragover'); });
+canvas.addEventListener('dragleave', () => canvas.classList.remove('dragover'));
+canvas.addEventListener('drop', ev => {
+  ev.preventDefault(); canvas.classList.remove('dragover');
+  const [tag, i] = ev.dataTransfer.getData('text/plain').split('|'); const d = devices.find(x => x.tag === tag); if (!d) return;
+  const p = d.pieces[+i]; const at = toPage(ev); Object.assign(p, at, { at: refAt(at.x, at.y) });
+  select(tag, +i); toast(`${tag} · ${p.name} placed on ${p.at} (one undo step)`);
+});
+
+// ---- Placing from a dialog: the first piece in hand, each click a new device ----
+let placing = null, lastPlaced = null;
+function nextTag(prefix) { let n = 1; while (devices.some(d => d.tag === prefix + n)) n++; return prefix + n; }
+function startPlacing(src, isPart) {
+  placing = { src, isPart, tag: nextTag(src.prefix), kind: isPart ? src.pieces[0].kind : src.kind };
+  lastPlaced = { src, isPart };
+  canvas.classList.add('placing');
+  const h = $('#hint');
+  h.innerHTML = `<span class="ms" style="color:var(--accent)">ads_click</span>Click to place <b>${placing.tag}</b> · ${isPart ? src.pieces[0].name : src.name} <kbd>Space</kbd> rotate <kbd>Esc</kbd> end`;
+  h.classList.add('show');
+  $$('.big').forEach(b => b.classList.remove('on')); (isPart ? $('#btnPart') : $('#btnSymbol')).classList.add('on');
+}
+function endPlacing() { placing = null; gGhost.innerHTML = ''; canvas.classList.remove('placing'); $('#hint').classList.remove('show'); $$('.big').forEach(b => b.classList.remove('on')); }
+canvas.addEventListener('mousemove', ev => {
+  const q = toPage(ev); $('#cursor').textContent = `X ${(q.x * .5).toFixed(1)}  Y ${(q.y * .5).toFixed(1)}`;
+  if (placing) { gGhost.innerHTML = ''; draw(placing.kind, gGhost, q.x, q.y); el('text', { x: q.x + 11, y: q.y - 2, class: 'lbl' }, gGhost).textContent = placing.tag; }
+});
+canvas.addEventListener('click', ev => {
+  if (!placing) { if (!ev.target.closest('.dev, .zoombox')) select(null, null); return; }
+  const at = toPage(ev); const { src, isPart, tag } = placing;
+  const pieces = isPart ? src.pieces.map((q, i) => i === 0 ? { ...q, ...at, at: refAt(at.x, at.y) } : { ...q, at: null })
+    : [{ name: src.name, kind: src.kind, pins: src.pins === 1 ? '1' : src.pins === 3 ? '1 2 3' : '1 2', ...at, at: refAt(at.x, at.y) }];
+  const cat = isPart ? (src.cat === 'Fuses' ? 'Protection' : src.cat) : src.cat;
+  devices.push({ tag, desc: isPart ? src.desc.split(',')[0] : src.name, cat, part: isPart ? src.mpn : src.def.split(' ')[0],
+    maker: isPart ? src.maker : 'dcad', partDesc: isPart ? src.desc : 'generic, value not set', pieces });
+  if (pieces.length > 1) open.add(tag);
+  newTag = tag; select(tag, null); setTimeout(() => { newTag = null; }, 1800);
+  const free = pieces.length - 1;
+  toast(`${tag} added to Devices` + (free ? ` — ${free} more piece${free > 1 ? 's' : ''} wait there; drag ${free > 1 ? 'them' : 'it'} onto a page` : ''));
+  placing.tag = nextTag(src.prefix); $('#hint b').textContent = placing.tag;
+});
+document.addEventListener('keydown', ev => {
+  const dlgOpen = $('.scrim.show');
+  if (ev.key === 'Escape') { dlgOpen ? closeDialogs() : endPlacing(); return; }
+  if (ev.key === 'Enter' && dlgOpen) { ($('#dlgPart').classList.contains('show') ? placePart : placeSym)(); return; }
+  if (ev.target.tagName === 'INPUT' || dlgOpen) return;
+  if (ev.key.toLowerCase() === 'p') openPart();
+  if (ev.key.toLowerCase() === 'y') openSym();
+});
+let toastTimer;
+function toast(t) { $('#toastText').textContent = t; $('#toast').classList.add('show'); $('#lastMsg').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 4500); }
+
+// ---- Selection dialogs (one frame, two catalogues) ----
+function catList(host, cats, current, count, pick) {
+  host.innerHTML = '';
+  cats.forEach(c => {
+    const r = div('cat' + (c === current ? ' on' : '') + (c === 'All' ? ' sepb' : ''));
+    r.append(icon(c === 'Recent' ? 'history' : c === 'All' ? 'apps' : (catIcons[c] || 'category')), document.createTextNode(c), span('n', count(c)));
+    r.onclick = () => pick(c); host.append(r);
+  });
+}
+let partCat = 'Recent', partSel = parts[0], favOnly = false;
+function renderPartDlg() {
+  const recent = parts.slice(0, 3);
+  catList($('#partCats'), ['Recent', 'All', ...[...new Set(parts.map(p => p.cat))].sort()], partCat,
+    c => c === 'Recent' ? recent.length : c === 'All' ? parts.length : parts.filter(p => p.cat === c).length, c => { partCat = c; renderPartDlg(); });
+  const terms = $('#partSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean).map(t => t.replace(/^maker:/, ''));
+  let list = terms.length ? parts.filter(p => terms.every(t => (p.mpn + ' ' + p.maker + ' ' + p.desc + ' ' + p.cat).toLowerCase().includes(t)))
+    : partCat === 'Recent' ? recent : partCat === 'All' ? parts : parts.filter(p => p.cat === partCat);
+  if (favOnly) list = list.filter(p => p.fav);
+  const l = $('#partList'); l.innerHTML = '';
+  list.forEach(p => {
+    const r = div('item' + (p === partSel ? ' on' : '')); const th = div('thumb'); th.append(miniSvg(p.pieces[0].kind, 34, 26, .9));
+    const mid = div(''); mid.innerHTML = `<div class="l1">${p.mpn}</div><div class="l2">${p.maker} · ${p.desc}</div>`;
+    const rt = div('rt'); if (p.pieces.length > 1) rt.append(span('', p.pieces.length + ' pieces'));
+    const b = span('badge' + (p.src === 'P' ? ' p' : ''), p.src); b.title = { P: 'In this project', B: 'dcad library', C: p.srcName }[p.src]; rt.append(b);
+    const st = icon('star', 'star' + (p.fav ? ' on' : '')); st.onclick = ev => { ev.stopPropagation(); p.fav = !p.fav; renderPartDlg(); }; rt.append(st);
+    r.append(th, mid, rt); r.onclick = () => { partSel = p; renderPartDlg(); }; r.ondblclick = () => { partSel = p; placePart(); }; l.append(r);
+  });
+  if (!list.length) l.innerHTML = '<div class="empty">No part matches.</div>';
+  const pv = $('#partPreview'); pv.innerHTML = '';
+  if (!partSel) return;
+  const box = div('pv'); partSel.pieces.slice(0, 4).forEach(q => { const c = div('pc'); c.append(miniSvg(q.kind, 52, 52, 1.8), span('', q.name.split(' · ')[0])); box.append(c); });
+  if (partSel.pieces.length > 4) box.append(span('', '+' + (partSel.pieces.length - 4)));
+  pv.append(box);
+  const kv = document.createElement('dl'); kv.className = 'kv';
+  kv.innerHTML = `<dt>Part no.</dt><dd class="mono">${partSel.mpn}</dd><dt>Maker</dt><dd>${partSel.maker}</dd><dt>Description</dt><dd>${partSel.desc}</dd>
+    <dt>Category</dt><dd>${partSel.cat}</dd><dt>Pieces</dt><dd>${partSel.pieces.slice(0, 4).map(q => q.name + ' <span style="color:var(--ink3);font-family:var(--mono)">' + q.pins + '</span>').join('<br>')}${partSel.pieces.length > 4 ? '<br>…' : ''}</dd>
+    <dt>New tag</dt><dd class="mono">${nextTag(partSel.prefix)}</dd><dt>Source</dt><dd>${{ P: 'This project', B: 'dcad library', C: partSel.srcName }[partSel.src]}</dd>`;
+  pv.append(kv);
+}
+function openPart() { endPlacing(); $('#dlgPart').classList.add('show'); renderPartDlg(); setTimeout(() => $('#partSearch').select(), 0); }
+function placePart() { if (!partSel) return; closeDialogs(); startPlacing(partSel, true); }
+$('#btnPart').onclick = openPart; $('#partPlace').onclick = placePart; $('#partSearch').oninput = renderPartDlg;
+$('#favPart').onclick = () => { favOnly = !favOnly; $('#favPart').classList.toggle('on', favOnly); renderPartDlg(); };
+
+let symCat = 'All', symSel = symbols[0];
+function renderSymDlg() {
+  const recent = symbols.filter(s => s.fav);
+  catList($('#symCats'), ['Recent', 'All', ...[...new Set(symbols.map(s => s.cat))].sort()], symCat,
+    c => c === 'Recent' ? recent.length : c === 'All' ? symbols.length : symbols.filter(s => s.cat === c).length, c => { symCat = c; renderSymDlg(); });
+  const terms = $('#symSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = terms.length ? symbols.filter(s => terms.every(t => (s.name + ' ' + s.id + ' ' + s.cat + ' ' + s.vi).toLowerCase().includes(t)))
+    : symCat === 'Recent' ? recent : symCat === 'All' ? symbols : symbols.filter(s => s.cat === symCat);
+  const l = $('#symList'); l.innerHTML = '';
+  list.forEach(s => {
+    const r = div('item' + (s === symSel ? ' on' : '')); const th = div('thumb'); th.append(miniSvg(s.kind, 34, 26, .9));
+    const mid = div(''); mid.innerHTML = `<div class="l1">${s.name}</div><div class="l2" style="font-family:var(--mono)">${s.id}</div>`;
+    const rt = div('rt'); rt.append(span('', s.pins + (s.pins === 1 ? ' pin' : ' pins')));
+    const st = icon('star', 'star' + (s.fav ? ' on' : '')); st.onclick = ev => { ev.stopPropagation(); s.fav = !s.fav; renderSymDlg(); }; rt.append(st);
+    r.append(th, mid, rt); r.onclick = () => { symSel = s; renderSymDlg(); }; r.ondblclick = () => { symSel = s; placeSym(); }; l.append(r);
+  });
+  if (!list.length) l.innerHTML = '<div class="empty">No symbol matches.</div>';
+  const pv = $('#symPreview'); pv.innerHTML = '';
+  if (!symSel) return;
+  const box = div('pv'); box.append(miniSvg(symSel.kind, 120, 120, 3.6)); pv.append(box);
+  const kv = document.createElement('dl'); kv.className = 'kv';
+  kv.innerHTML = `<dt>Name</dt><dd>${symSel.name}</dd><dt>Id</dt><dd class="mono">${symSel.id}</dd><dt>Pins</dt><dd>${symSel.pins}</dd><dt>Category</dt><dd>${symSel.cat}</dd>
+    <dt>Default part</dt><dd class="mono">${symSel.def}</dd><dt>New tag</dt><dd class="mono">${nextTag(symSel.prefix)}</dd>`;
+  pv.append(kv);
+}
+function openSym() { endPlacing(); $('#dlgSym').classList.add('show'); renderSymDlg(); setTimeout(() => $('#symSearch').select(), 0); }
+function placeSym() { if (!symSel) return; closeDialogs(); startPlacing(symSel, false); }
+$('#btnSymbol').onclick = openSym; $('#symPlace').onclick = placeSym; $('#symSearch').oninput = renderSymDlg;
+$('#btnAgain').onclick = () => { if (lastPlaced) startPlacing(lastPlaced.src, lastPlaced.isPart); };
+function closeDialogs() { $$('.scrim').forEach(s => s.classList.remove('show')); }
+$$('[data-close]').forEach(b => b.onclick = closeDialogs);
+$$('.scrim').forEach(s => s.addEventListener('mousedown', ev => { if (ev.target === s) closeDialogs(); }));
+
+// ---- Tabs, chips, theme ----
+$$('[data-nav]').forEach(b => b.onclick = () => {
+  $$('[data-nav]').forEach(x => x.classList.toggle('on', x === b));
+  $('#nav-project').style.display = b.dataset.nav === 'project' ? 'flex' : 'none';
+  $('#nav-devices').style.display = b.dataset.nav === 'devices' ? 'flex' : 'none';
+});
+$$('[data-tab]').forEach(b => b.onclick = () => {
+  $$('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  $('#rb-insert').style.display = b.dataset.tab === 'insert' ? 'flex' : 'none';
+  $('#rb-home').style.display = b.dataset.tab === 'home' ? 'flex' : 'none';
+  $('#rb-other').style.display = ['insert', 'home'].includes(b.dataset.tab) ? 'none' : 'flex';
+});
+$$('[data-f]').forEach(b => b.onclick = () => { devFilter = b.dataset.f; $$('[data-f]').forEach(x => x.classList.toggle('on', x === b)); renderTree(); });
+$('#devFilter').oninput = renderTree;
+$('#btnExpandAll').onclick = () => { if (open.size) open.clear(); else devices.forEach(d => { if (d.pieces.length > 1) open.add(d.tag); }); renderTree(); };
+$('#themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; };
+
+renderProject(); renderTree(); renderProps(); renderPage();
+if (location.hash === '#part') openPart();       // workbench-v2.html#part opens the Part selection dialog
+if (location.hash === '#symbol') openSym();      // workbench-v2.html#symbol opens the Symbol selection dialog
+})();
+</script>
+</body>
+</html>

@@ -4,41 +4,21 @@
              xmlns:loc="using:Dcad.Modules.Schematic"
              x:Class="Dcad.Modules.Schematic.Navigation.ProjectTabView"
              x:DataType="nav:ProjectTabViewModel">
-  <Grid RowDefinitions="Auto,*,Auto,*" Margin="4" RowSpacing="4">
-    <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
+  <!-- The Project navigator (SC-NAV-01, CR-10): the project's pages; devices are in the Devices navigator. -->
+  <Grid RowDefinitions="Auto,*" Margin="4" RowSpacing="4">
+    <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" Margin="4,4,0,0" />
     <ListBox Grid.Row="1" Background="Transparent" x:Name="SheetList" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}">
       <ListBox.ContextMenu>
         <ContextMenu>
-          <MenuItem Header="Open" Command="{Binding OpenSheetCommand}" CommandParameter="{Binding SelectedSheet}" />
-          <MenuItem Header="New Page..." Command="{Binding NewPageCommand}" />
-          <MenuItem Header="Duplicate Page" Command="{Binding DuplicateSelectedSheetCommand}" CommandParameter="{Binding SelectedSheet}" />
-          <MenuItem Header="Delete Page" Command="{Binding DeleteSelectedSheetCommand}" CommandParameter="{Binding SelectedSheet}" />
-          <MenuItem Header="Renumber Pages" Command="{Binding RenumberPagesCommand}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.ProjectOpenPage}" Command="{Binding OpenSheetCommand}" CommandParameter="{Binding SelectedSheet}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.ProjectNewPage}" Command="{Binding NewPageCommand}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.ProjectDuplicatePage}" Command="{Binding DuplicateSelectedSheetCommand}" CommandParameter="{Binding SelectedSheet}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.ProjectDeletePage}" Command="{Binding DeleteSelectedSheetCommand}" CommandParameter="{Binding SelectedSheet}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.ProjectRenumberPages}" Command="{Binding RenumberPagesCommand}" />
           <Separator />
-          <MenuItem Header="Page Properties..." Command="{Binding PagePropertiesCommand}" CommandParameter="{Binding SelectedSheet}" />
+          <MenuItem Header="{x:Static loc:SchematicStrings.ProjectPageProperties}" Command="{Binding PagePropertiesCommand}" CommandParameter="{Binding SelectedSheet}" />
         </ContextMenu>
       </ListBox.ContextMenu>
-    </ListBox>
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-      <TextBlock Grid.Column="0" Text="{x:Static loc:SchematicStrings.ProjectDevicesHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" VerticalAlignment="Center" />
-      <Button Grid.Column="1" Content="Place" Command="{Binding PlaceDeviceCommand}" CommandParameter="{Binding SelectedDevice}"
-              ToolTip.Tip="Pick selected device to place on active sheet (Space/R to rotate)" Padding="6,1" FontSize="11" />
-    </Grid>
-    <ListBox Grid.Row="3" Background="Transparent" x:Name="DeviceList" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice, Mode=TwoWay}">
-      <ListBox.ContextMenu>
-        <ContextMenu>
-          <MenuItem Header="Place Symbol" Command="{Binding PlaceDeviceCommand}" CommandParameter="{Binding SelectedDevice}" />
-          <MenuItem Header="Show All Locations..." Command="{Binding ShowLocationsCommand}" CommandParameter="{Binding SelectedDevice}" />
-        </ContextMenu>
-      </ListBox.ContextMenu>
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="nav:DeviceItem">
-          <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding StatusDetail}">
-            <TextBlock Text="{Binding StatusGlyph}" />
-            <TextBlock Text="{Binding Label}" />
-          </StackPanel>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
     </ListBox>
   </Grid>
 </UserControl>

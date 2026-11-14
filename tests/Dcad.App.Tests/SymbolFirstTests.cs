@@ -17,10 +17,12 @@ using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
 
-/// <summary>CR-07, Step S2: Symbol-First drafting flow and parameterized generic parts.</summary>
-public sealed class SymbolsTabTests
+/// <summary>CR-07, Step S2, CR-10: symbol-first drafting, the Symbol selection dialog (DL-09) and generic parts.</summary>
+public sealed class SymbolFirstTests
 {
-    private static SymbolsTabViewModel Tab(MainWindowViewModel vm) => new(vm.Host);
+    private static CatalogSelectionViewModel Tab(MainWindowViewModel vm) => SchematicPages.For(vm.Host).NewSymbolSelection()!;
+
+    private static SymbolRef Id(CatalogRow row) => (SymbolRef)row.Key;
 
     private static MainWindowViewModel NewViewModel()
     {
@@ -45,20 +47,20 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
-    public void TheTab_ListsAllLibrarySymbols_WithPreviews()
+    public void TheDialog_ListsAllLibrarySymbols_WithPreviews()
     {
         var tab = Tab(NewViewModel());
 
-        Assert.True(tab.Symbols.Count >= 38, "45 bundled symbols minus the 7 that are not in the palette");
-        Assert.DoesNotContain(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/ground-chassis"));
-        Assert.DoesNotContain(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/terminal"));
-        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/fuse"));
-        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/alternator"));
-        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/starter-motor"));
-        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/emergency-stop"));
-        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/mosfet-n"));
-        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/sensor-temperature"));
-        Assert.All(tab.Symbols, s => Assert.NotNull(s.Preview));
+        Assert.True(tab.Rows.Count >= 38, "45 bundled symbols minus the 7 that are not in the palette");
+        Assert.DoesNotContain(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/ground-chassis"));
+        Assert.DoesNotContain(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/terminal"));
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/fuse"));
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/alternator"));
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/starter-motor"));
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/emergency-stop"));
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/mosfet-n"));
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/sensor-temperature"));
+        Assert.All(tab.Rows, s => Assert.NotNull(s.Thumbnail));
     }
 
     [AvaloniaFact]
@@ -67,10 +69,10 @@ public sealed class SymbolsTabTests
         // MD-11: the relay coil places the generic micro relay, a template part (◇).
         var tab = Tab(NewViewModel());
 
-        var coil = tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/relay-coil"));
+        var coil = tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil"));
 
-        Assert.Equal("micro-relay-5pin · Generic ◇", coil.DefaultPart);
-        Assert.Equal(coil.DefaultPart, coil.SecondLine);
+        Assert.Equal("micro-relay-5pin · Generic ◇", coil.Subtitle);
+        Assert.Contains(coil.Facts, f => f.Value == "micro-relay-5pin · Generic ◇");
     }
 
     [AvaloniaFact]
@@ -79,13 +81,13 @@ public sealed class SymbolsTabTests
         var tab = Tab(NewViewModel());
 
         tab.SearchText = "emergency";
-        Assert.Equal(SymbolRef.Parse("dcad.iec/emergency-stop"), Assert.Single(tab.Symbols).Id);
+        Assert.Equal(SymbolRef.Parse("dcad.iec/emergency-stop"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = string.Empty;
         var fuseCategory = tab.Categories.FirstOrDefault(c => c.Value == PartCategory.Fuse);
         Assert.NotNull(fuseCategory);
         tab.SelectedCategory = fuseCategory;
-        Assert.All(tab.Symbols, s => Assert.Equal(PartCategory.Fuse, s.Category));
+        Assert.All(tab.Rows, s => Assert.Equal(PartCategory.Fuse, s.Category));
     }
 
     [AvaloniaFact]
@@ -94,17 +96,17 @@ public sealed class SymbolsTabTests
         var tab = Tab(NewViewModel());
 
         tab.SearchText = "cầu chì";
-        Assert.Contains(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/fuse"));
-        Assert.All(tab.Symbols, s => Assert.Equal(PartCategory.Fuse, s.Category));
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/fuse"));
+        Assert.All(tab.Rows, s => Assert.Equal(PartCategory.Fuse, s.Category));
 
         tab.SearchText = "bulb";
-        Assert.Equal(SymbolRef.Parse("dcad.iec/lamp"), Assert.Single(tab.Symbols).Id);
+        Assert.Equal(SymbolRef.Parse("dcad.iec/lamp"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = "Fusible LINK";
-        Assert.Equal(SymbolRef.Parse("dcad.iec/fusible-link"), Assert.Single(tab.Symbols).Id);
+        Assert.Equal(SymbolRef.Parse("dcad.iec/fusible-link"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = "zzz";
-        Assert.Empty(tab.Symbols);
+        Assert.Empty(tab.Rows);
     }
 
     [AvaloniaFact]
@@ -113,8 +115,8 @@ public sealed class SymbolsTabTests
         var tab = Tab(NewViewModel());
 
         // "dcad.iec/resistor" has no 'fuse' in its id and is generic; "alternator" is generic, not guessed from the id.
-        Assert.Equal(PartCategory.Generic, tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/alternator")).Category);
-        Assert.Equal(PartCategory.Relay, tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
+        Assert.Equal(PartCategory.Generic, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/alternator")).Category);
+        Assert.Equal(PartCategory.Relay, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
     }
 
     [AvaloniaFact]
@@ -126,12 +128,12 @@ public sealed class SymbolsTabTests
             System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("vi");
             var tab = Tab(NewViewModel());
 
-            Assert.Equal("Cầu chì", tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/fuse")).Name);
-            var names = tab.Symbols.Select(s => s.Name).ToList();
+            Assert.Equal("Cầu chì", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/fuse")).Title);
+            var names = tab.Rows.Select(s => s.Title).ToList();
             Assert.Equal(names.Order(StringComparer.Create(new System.Globalization.CultureInfo("vi"), ignoreCase: false)), names);
 
             System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en");
-            Assert.Equal("Fuse", Tab(NewViewModel()).Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/fuse")).Name);
+            Assert.Equal("Fuse", Tab(NewViewModel()).Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/fuse")).Title);
         }
         finally
         {
@@ -157,9 +159,9 @@ public sealed class SymbolsTabTests
 
         var tab = Tab(vm);
 
-        Assert.Single(tab.Symbols, s => s.Id == SymbolRef.Parse("dcad.iec/fuse"));
-        Assert.Equal("Project fuse", tab.Symbols.Single(s => s.Id == SymbolRef.Parse("dcad.iec/fuse")).Symbol.Description);
-        Assert.DoesNotContain(tab.Symbols, s => s.Id == SymbolRef.Parse("my.ns/hidden"));
+        Assert.Single(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/fuse"));
+        Assert.Empty(tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/fuse")).Thumbnail!.Graphics); // the project's copy: no drawing
+        Assert.DoesNotContain(tab.Rows, s => Id(s) == SymbolRef.Parse("my.ns/hidden"));
     }
 
     private static void Click(SheetEditorViewModel editor, double x, double y)
@@ -429,7 +431,7 @@ public sealed class SymbolsTabTests
 
         var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
         Assert.True(node.IsGeneric);
-        Assert.StartsWith("◇ F1", node.Label, StringComparison.Ordinal);
+        Assert.Equal("F1", node.Tag);
         Assert.Contains(Dcad.Modules.Schematic.SchematicStrings.DeviceNoRealPart, node.Tip, StringComparison.Ordinal);
     }
 
@@ -520,7 +522,7 @@ public sealed class SymbolsTabTests
 
         var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
         Assert.Equal(4, node.FreeCount);
-        Assert.Contains("ⓘ", node.Label, StringComparison.Ordinal);
+        Assert.Equal(DevicePlacement.Partial, node.Placement);
         Assert.Equal(5, node.Functions.Count);
         Assert.False(node.Functions[0].IsFree);
         var free = node.Functions.First(f => f.Role == "contact-2");
@@ -670,14 +672,14 @@ public sealed class SymbolsTabTests
     }
 
     [AvaloniaFact]
-    public void DragAndDrop_Symbol_PlacesOnSheet()
+    public void DroppingASymbol_PlacesItOnTheSheet()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
 
         var symbolRef = SymbolRef.Parse("dcad.iec/lamp");
-        editor.Drop(null, null, symbolRef, new Point2(75, 75));
+        editor.Drop(new PlacementPayload(Symbol: symbolRef), new Point2(75, 75));
 
         var lamp = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("E1", lamp.Tag);

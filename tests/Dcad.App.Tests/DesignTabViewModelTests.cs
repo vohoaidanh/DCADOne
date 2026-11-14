@@ -12,6 +12,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Navigation;
 
 namespace Dcad.App.Tests;
@@ -108,13 +109,14 @@ public sealed class DesignTabViewModelTests
         vm.Filter = DesignFilter.NotPlaced;
         Assert.Single(vm.Groups[0].Devices);
         Assert.Equal("E1", vm.Groups[0].Devices[0].Tag);
-        Assert.Equal("○", vm.Groups[0].Devices[0].StatusGlyph);
+        Assert.Equal(DeviceStatusKind.NotPlaced, vm.Groups[0].Devices[0].Status);
+        Assert.Equal(DevicePlacement.None, vm.Groups[0].Devices[0].Placement);
 
         // Open pins filter -> only K1 (placed but unwired)
         vm.Filter = DesignFilter.OpenPins;
         Assert.Single(vm.Groups[0].Devices);
         Assert.Equal("K1", vm.Groups[0].Devices[0].Tag);
-        Assert.Equal("⚠", vm.Groups[0].Devices[0].StatusGlyph);
+        Assert.Equal(DeviceStatusKind.OpenPins, vm.Groups[0].Devices[0].Status);
     }
 
     [Fact]

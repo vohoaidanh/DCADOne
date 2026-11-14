@@ -40,7 +40,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-01"] = "PLACEDEVICE",
         ["SR-INS-02"] = "NEWDEVICE",
         ["SR-INS-03"] = "PLACEAGAIN",
-        ["SR-INS-04"] = "FROMLIBRARY",
+        ["SR-INS-04"] = "PLACEPART",
         ["SR-INS-05"] = "WIRE",
         ["SR-INS-06"] = "SPLICE",
         ["SR-INS-07"] = "GROUND",
@@ -52,6 +52,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-13"] = "ELLIPSE",
         ["SR-INS-14"] = "POLYLINE",
         ["SR-INS-16"] = "NEWSHEET",
+        ["SR-INS-17"] = "PLACESYM",
 
         // Wiring
         ["SR-WIRE-01"] = "WIRE",

@@ -43,7 +43,9 @@ public sealed class SelectionAndPropertiesTests
 
         public required SelectionModel Selection { get; init; }
 
-        public required ProjectTabViewModel Tree { get; init; }
+        public required DesignTabViewModel Tree { get; init; }
+
+        public required ProjectTabViewModel Pages { get; init; }
 
         public required DeviceGridViewModel Grid { get; init; }
 
@@ -114,7 +116,8 @@ public sealed class SelectionAndPropertiesTests
             WireDefaults = wireDefaults,
             Store = store,
             Selection = selection,
-            Tree = new ProjectTabViewModel(host, _ => { }, _ => { }),
+            Tree = new DesignTabViewModel(host),
+            Pages = new ProjectTabViewModel(host, _ => { }),
             Grid = new DeviceGridViewModel(host),
             Properties = new PropertiesViewModel(session, selection, wireDefaults),
             Editor1 = new SheetEditorViewModel(store, sheet1, new WireDefaults(), host.Selection),
@@ -152,7 +155,7 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
 
-        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+        s.Tree.SelectDevice(s.E1);
 
         Assert.Equal(new HashSet<EntityRef> { EntityRef.Of(s.E1OnSheet1), EntityRef.Of(s.E1SecondOnSheet1) }, s.Editor1.State.Selected);
         Assert.Equal([EntityRef.Of(s.E1OnSheet2)], s.Editor2.State.Selected);
@@ -191,7 +194,7 @@ public sealed class SelectionAndPropertiesTests
     public void DeletingTheSelectedDevice_PrunesTheSelectionEverywhere()
     {
         var s = NewSetup();
-        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E2);
+        s.Tree.SelectDevice(s.E2);
 
         Assert.True(s.Store.Execute(new DeleteDevice(s.E2)).Succeeded);
 
@@ -204,7 +207,7 @@ public sealed class SelectionAndPropertiesTests
     public void RemovingASymbolOfTheSelectedDevice_KeepsTheDeviceSelectedInTheOtherViews()
     {
         var s = NewSetup();
-        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+        s.Tree.SelectDevice(s.E1);
 
         Assert.True(s.Store.Execute(new RemoveSymbol(s.Editor1.SheetId, s.E1SecondOnSheet1)).Succeeded);
 
@@ -218,11 +221,11 @@ public sealed class SelectionAndPropertiesTests
     public void TheProjectPanel_KeepsShowingTheSelectedDevice_AfterItsLabelChanges()
     {
         var s = NewSetup();
-        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+        s.Tree.SelectDevice(s.E1);
 
         s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription).Value = "Front left";
 
-        Assert.Equal("E1  Front left", s.Tree.SelectedDevice?.Label);
+        Assert.Equal("Front left", s.Tree.SelectedDevice?.Description);
     }
 
     [Fact]
@@ -249,7 +252,7 @@ public sealed class SelectionAndPropertiesTests
     public void EditingADeviceField_IsOneUndoStep()
     {
         var s = NewSetup();
-        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+        s.Tree.SelectDevice(s.E1);
         var description = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnDescription);
         Assert.Equal("Left", description.Value);
 
@@ -283,7 +286,7 @@ public sealed class SelectionAndPropertiesTests
     public void RenamingATag_RenamesTheDevice_AndARejectedTagRevertsWithAnError()
     {
         var s = NewSetup();
-        s.Tree.SelectedDevice = s.Tree.Devices.Single(d => d.Id == s.E1);
+        s.Tree.SelectDevice(s.E1);
         var tag = s.Field(Strings.PropertiesDevice, Strings.DeviceColumnTag);
 
         tag.Value = "E2"; // taken
@@ -345,7 +348,7 @@ public sealed class SelectionAndPropertiesTests
     public void PickingASheet_ShowsTheSheet_AndItsTitleIsEditable()
     {
         var s = NewSetup();
-        s.Tree.SelectedSheet = s.Tree.Sheets.Single(x => x.Id == s.Editor2.SheetId);
+        s.Pages.SelectedSheet = s.Pages.Sheets.Single(x => x.Id == s.Editor2.SheetId);
         var title = s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle);
 
         title.Value = "Lamps";
@@ -361,7 +364,7 @@ public sealed class SelectionAndPropertiesTests
         var s = NewSetup();
 
         Assert.True(s.Properties.IsEmpty);
-        s.Tree.SelectedDevice = s.Tree.Devices[0];
+        s.Tree.SelectedDevice = s.Tree.Groups.SelectMany(g => g.Devices).First();
         Assert.False(s.Properties.IsEmpty);
         s.Selection.Clear();
         Assert.True(s.Properties.IsEmpty);
@@ -473,7 +476,7 @@ public sealed class SelectionAndPropertiesTests
     public void SheetPropertiesFields_EditsTitleAndTitleBlockFields()
     {
         var s = NewSetup();
-        s.Tree.SelectedSheet = s.Tree.Sheets.Single(x => x.Id == s.Editor1.SheetId);
+        s.Pages.SelectedSheet = s.Pages.Sheets.Single(x => x.Id == s.Editor1.SheetId);
 
         Assert.Equal(string.Empty, s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle).Value);
         s.Field(Strings.PropertiesSheet, Strings.PropertiesSheetTitle).Value = "Main Power Circuit";

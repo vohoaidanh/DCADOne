@@ -34,9 +34,7 @@ public sealed class SchematicModule : IDcadPlugin
         registry.DocumentKinds.Add(new WiresDocumentKind());
         registry.Ribbons.Add(new SchematicRibbon());
         registry.NavigationTabs.Add(new ProjectTab());
-        registry.NavigationTabs.Add(new SymbolsTab());
         registry.NavigationTabs.Add(new DesignTab());
-        registry.NavigationTabs.Add(new PartsTab());
         foreach (var command in PageCommands.All())
         {
             registry.Commands.Add(command);

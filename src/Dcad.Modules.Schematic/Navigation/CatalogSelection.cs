@@ -1,0 +1,192 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+
+namespace Dcad.Modules.Schematic.Navigation;
+
+/// <summary>One drawing in the preview of a row: a symbol, or a piece of a part, with its caption.</summary>
+public sealed record CatalogPreview(SymbolDef? Symbol, string Caption);
+
+/// <summary>One line of a row's details (<c>Maker · Bosch</c>).</summary>
+public sealed record CatalogFact(string Label, string Value);
+
+/// <summary>A category entry of the dialog's left list; no value = every row.</summary>
+public sealed record CatalogCategory(PartCategory? Value, string Label, int Count)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>
+/// One row of a selection dialog (DL-09, DL-10): what it is (<see cref="Key"/>: a <see cref="Dcad.Core.SymbolRef"/> or a
+/// <see cref="Dcad.Core.PartId"/>), how it reads, how a search finds it, and its preview and details, built when first
+/// shown.
+/// </summary>
+public sealed class CatalogRow(
+    object key,
+    string title,
+    string subtitle,
+    PartCategory category,
+    Func<string, bool> matches,
+    Func<IReadOnlyList<CatalogPreview>> previews,
+    Func<IReadOnlyList<CatalogFact>> facts)
+{
+    private readonly Lazy<IReadOnlyList<CatalogPreview>> _previews = new(previews);
+    private readonly Lazy<IReadOnlyList<CatalogFact>> _facts = new(facts);
+
+    public object Key { get; } = key;
+
+    public string Title { get; } = title;
+
+    public string Subtitle { get; } = subtitle;
+
+    public PartCategory Category { get; } = category;
+
+    /// <summary>A short note at the right of the row: a pin count, a number of pieces.</summary>
+    public string Note { get; init; } = string.Empty;
+
+    /// <summary>LB-10: where the row comes from (<c>P</c> the project, a user library's first letter); empty for the
+    /// bundled library and the built-in parts.</summary>
+    public string Badge { get; init; } = string.Empty;
+
+    public string? BadgeTip { get; init; }
+
+    public bool HasBadge => Badge.Length > 0;
+
+    public IReadOnlyList<CatalogPreview> Previews => _previews.Value;
+
+    /// <summary>The row's small picture: its first preview.</summary>
+    public SymbolDef? Thumbnail => Previews.Count > 0 ? Previews[0].Symbol : null;
+
+    public IReadOnlyList<CatalogFact> Facts => _facts.Value;
+
+    public bool Matches(string term) => matches(term);
+}
+
+/// <summary>What a selection dialog remembers between two openings (DL-07): the search, the category, the last pick.</summary>
+public sealed class CatalogMemory
+{
+    public string Search { get; set; } = string.Empty;
+
+    public PartCategory? Category { get; set; }
+
+    public object? Last { get; set; }
+}
+
+/// <summary>
+/// The Symbol selection and Part selection dialogs (DL-09, DL-10, CR-10): categories on the left, the rows matching the
+/// search (every term must match) in the middle, the selected row's preview and details on the right. <see cref="Accept"/>
+/// sets <see cref="Chosen"/> and raises <see cref="Accepted"/>; the caller does the placing.
+/// </summary>
+public sealed partial class CatalogSelectionViewModel : ObservableObject
+{
+    private readonly IReadOnlyList<CatalogRow> _all;
+    private readonly CatalogMemory _memory;
+
+    [ObservableProperty]
+    private string _searchText;
+
+    [ObservableProperty]
+    private CatalogCategory? _selectedCategory;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
+    private CatalogRow? _selectedRow;
+
+    public CatalogSelectionViewModel(string title, string searchHint, string note, IEnumerable<CatalogRow> rows, CatalogMemory? memory = null)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        Title = title;
+        SearchHint = searchHint;
+        Note = note;
+        _all = [.. rows];
+        _memory = memory ?? new CatalogMemory();
+        _searchText = _memory.Search;
+        var culture = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false);
+        Categories.Add(new CatalogCategory(null, SchematicStrings.PartCategoryAll, _all.Count));
+        foreach (var group in _all.GroupBy(r => r.Category).OrderBy(g => SchematicStrings.PartCategoryName(g.Key), culture))
+        {
+            Categories.Add(new CatalogCategory(group.Key, SchematicStrings.PartCategoryName(group.Key), group.Count()));
+        }
+
+        _selectedCategory = Categories.FirstOrDefault(c => c.Value == _memory.Category) ?? Categories[0];
+        ApplyFilter(_memory.Last);
+    }
+
+    public string Title { get; }
+
+    public string SearchHint { get; }
+
+    /// <summary>The footer's line: what Place does.</summary>
+    public string Note { get; }
+
+    public ObservableCollection<CatalogCategory> Categories { get; } = [];
+
+    public ObservableCollection<CatalogRow> Rows { get; } = [];
+
+    public bool IsEmpty => Rows.Count == 0;
+
+    public bool HasSelection => SelectedRow is not null;
+
+    /// <summary>The key of the accepted row; null while open or when cancelled.</summary>
+    public object? Chosen { get; private set; }
+
+    public event EventHandler? Accepted;
+
+    /// <summary>Up / Down from the search box (DL-09): the selection moves without leaving the box.</summary>
+    public void MoveSelection(int step)
+    {
+        if (Rows.Count == 0)
+        {
+            return;
+        }
+
+        var index = SelectedRow is { } row ? Rows.IndexOf(row) : -1;
+        SelectedRow = Rows[Math.Clamp(index + step, 0, Rows.Count - 1)];
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void Accept()
+    {
+        if (SelectedRow is not { } row)
+        {
+            return;
+        }
+
+        Chosen = row.Key;
+        _memory.Search = SearchText;
+        _memory.Category = SelectedCategory?.Value;
+        _memory.Last = row.Key;
+        Accepted?.Invoke(this, EventArgs.Empty);
+    }
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter(SelectedRow?.Key);
+
+    partial void OnSelectedCategoryChanged(CatalogCategory? value) => ApplyFilter(SelectedRow?.Key);
+
+    /// <summary>A search looks in every category; without one the chosen category narrows the rows. The row selected
+    /// before stays selected when it still shows, else the first row is.</summary>
+    private void ApplyFilter(object? keep)
+    {
+        var terms = SearchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var category = terms.Length == 0 ? SelectedCategory?.Value : null;
+        Rows.Clear();
+        foreach (var row in _all)
+        {
+            if ((category is null || row.Category == category) && terms.All(row.Matches))
+            {
+                Rows.Add(row);
+            }
+        }
+
+        SelectedRow = Rows.FirstOrDefault(r => Equals(r.Key, keep)) ?? Rows.FirstOrDefault();
+        OnPropertyChanged(nameof(IsEmpty));
+    }
+}

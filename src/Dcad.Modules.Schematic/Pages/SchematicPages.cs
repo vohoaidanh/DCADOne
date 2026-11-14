@@ -1031,23 +1031,61 @@ public sealed class SchematicPages
         await _host.ShowDialogAsync(new ChangePartDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
-    /// <summary>SR-INS-04: the Parts tab, with its search box ready for typing.</summary>
-    public void ShowLibrary()
+    private readonly CatalogMemory _partChoice = new();
+    private readonly CatalogMemory _symbolChoice = new();
+
+    /// <summary>DL-10 (SR-INS-04, P): the Part selection dialog over the project and the catalog; null without a project.</summary>
+    public CatalogSelectionViewModel? NewPartSelection() =>
+        _host.Store is { } store
+            ? new CatalogSelectionViewModel(SchematicStrings.PartDialogTitle, SchematicStrings.PartsSearch, SchematicStrings.PartDialogNote,
+                CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library), _partChoice)
+            : null;
+
+    /// <summary>DL-09 (SR-INS-17, Y): the Symbol selection dialog over the project and the catalog; null without a project.</summary>
+    public CatalogSelectionViewModel? NewSymbolSelection() =>
+        _host.Store is { } store
+            ? new CatalogSelectionViewModel(SchematicStrings.SymbolDialogTitle, SchematicStrings.SymbolsSearch, SchematicStrings.SymbolDialogNote,
+                CatalogRows.Symbols(store.Current, store.Context.Parts), _symbolChoice)
+            : null;
+
+    /// <summary>PLACEPART (P, CR-10): choose a part, then it is in hand on the active page - each click a new device, which
+    /// appears in the Devices navigator with its other pieces free.</summary>
+    public async Task ChoosePartAsync()
     {
-        _host.ShowNavigationTab(PartsTab.TabId);
-        LibraryRequested?.Invoke(this, EventArgs.Empty);
+        if (Active is null)
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PLACEPART"), MessageSeverity.Warning);
+            return;
+        }
+
+        if (NewPartSelection() is { } selection)
+        {
+            await _host.ShowDialogAsync(new CatalogSelectionDialog { DataContext = selection }).ConfigureAwait(true);
+            if (selection.Chosen is PartId part)
+            {
+                PlacePart(part);
+            }
+        }
     }
 
-    public event EventHandler? LibraryRequested;
-
-    /// <summary>CR-07 (Step S2): the Symbols tab, with its search box ready for typing.</summary>
-    public void ShowSymbols()
+    /// <summary>PLACESYM (Y, CR-10): choose a symbol, then it is in hand as a new device of its default part (SF-03).</summary>
+    public async Task ChooseSymbolAsync()
     {
-        _host.ShowNavigationTab(Navigation.SymbolsTab.TabId);
-        SymbolsRequested?.Invoke(this, EventArgs.Empty);
-    }
+        if (Active is null)
+        {
+            _host.Report(SchematicStrings.PlaceSymbolOpenPage, MessageSeverity.Warning);
+            return;
+        }
 
-    public event EventHandler? SymbolsRequested;
+        if (NewSymbolSelection() is { } selection)
+        {
+            await _host.ShowDialogAsync(new CatalogSelectionDialog { DataContext = selection }).ConfigureAwait(true);
+            if (selection.Chosen is SymbolRef symbol)
+            {
+                PlaceSymbol(symbol);
+            }
+        }
+    }
 
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>
     public void PlaceDevice(DeviceId deviceId, string? role = null)
@@ -1073,7 +1111,7 @@ public sealed class SchematicPages
         page.UsePlaceDevicePins(deviceId, pins);
     }
 
-    /// <summary>Placing a part from the Parts tab arms PLACEDEVICE on the active page (the next click places it).</summary>
+    /// <summary>A chosen (or dropped) part arms PLACEDEVICE on the active page: each click places a new device.</summary>
     public void PlacePart(PartId partId)
     {
         if (Active is not { } page)

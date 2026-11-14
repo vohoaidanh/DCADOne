@@ -1,0 +1,115 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:nav="using:Dcad.Modules.Schematic.Navigation"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Navigation.CatalogSelectionDialog"
+        x:DataType="nav:CatalogSelectionViewModel"
+        Title="{Binding Title}"
+        Width="920" Height="580" MinWidth="620" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+  <!-- DL-09 Symbol selection, DL-10 Part selection (CR-10, docs/ui/schematic/workbench-v2.html): search, categories,
+       rows, preview and details; Place (Enter, double-click) takes the row; Esc cancels. -->
+  <Window.Styles>
+    <Style Selector="Border.thumb">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+    <!-- Footer. -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0" Padding="14,10"
+            Background="{DynamicResource ShChromeBrush}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding Note}" Foreground="{DynamicResource ShInk3Brush}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" MinWidth="80" />
+        <Button Grid.Column="2" Content="{x:Static loc:SchematicStrings.SymbolsPlace}" Command="{Binding AcceptCommand}" IsDefault="True" MinWidth="80"
+                Classes="accent" />
+      </Grid>
+    </Border>
+
+    <!-- Search. -->
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1" Padding="12,8">
+      <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{Binding SearchHint}" />
+    </Border>
+
+    <Grid ColumnDefinitions="190,*,280">
+      <!-- Categories. -->
+      <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" Background="{DynamicResource ShChromeBrush}"
+               BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,1,0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="nav:CatalogCategory">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}" Margin="6,0,0,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <!-- Rows. -->
+      <Panel Grid.Column="1">
+        <ListBox x:Name="RowList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="nav:CatalogRow">
+              <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="10" Margin="0,2">
+                <Border Classes="thumb" Width="44" Height="34">
+                  <nav:SymbolPreview Symbol="{Binding Thumbnail}" Margin="3" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource ShInk2Brush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource ShInk3Brush}" VerticalAlignment="Center" />
+                  <Border IsVisible="{Binding HasBadge}" BorderBrush="{DynamicResource ShAccentBrush}" BorderThickness="1" CornerRadius="3" Padding="4,0"
+                          ToolTip.Tip="{Binding BadgeTip}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource ShAccentBrush}" />
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="{x:Static loc:SchematicStrings.SelectionEmpty}" IsVisible="{Binding IsEmpty}" Foreground="{DynamicResource ShInk3Brush}"
+                   HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" />
+      </Panel>
+
+      <!-- Preview and details of the selected row. -->
+      <Border Grid.Column="2" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="1,0,0,0" Padding="12">
+        <ScrollViewer IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="12">
+            <Border Classes="thumb" Padding="8" MinHeight="140">
+              <ItemsControl ItemsSource="{Binding SelectedRow.Previews}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="nav:CatalogPreview">
+                    <StackPanel Margin="6" Spacing="2">
+                      <nav:SymbolPreview Symbol="{Binding Symbol}" Width="104" Height="96" />
+                      <TextBlock Text="{Binding Caption}" FontSize="10" Foreground="#555555" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <ItemsControl ItemsSource="{Binding SelectedRow.Facts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="nav:CatalogFact">
+                  <Grid ColumnDefinitions="88,*" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource ShInk3Brush}" FontSize="11.5" />
+                    <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11.5" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>

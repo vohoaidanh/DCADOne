@@ -21,7 +21,6 @@
   <data name="DeviceColumnError" xml:space="preserve"><value>Error</value></data>
   <data name="ProjectTabTitle" xml:space="preserve"><value>Project</value></data>
   <data name="ProjectSheetsHeader" xml:space="preserve"><value>Sheets</value></data>
-  <data name="ProjectDevicesHeader" xml:space="preserve"><value>Devices</value></data>
   <data name="PageTitle" xml:space="preserve"><value>Sheet</value></data>
   <data name="StatusPage" xml:space="preserve"><value>Page {0}/{1}</value></data>
   <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: pending - switch to another sheet (tab or Ctrl+PgDn) and pick the other pin; Esc cancels.</value></data>
@@ -226,4 +225,43 @@
   <data name="GroundPointPrompt" xml:space="preserve"><value>Ground point &lt;{0}&gt;:</value></data>
   <data name="NewTagPrompt" xml:space="preserve"><value>New tag for {0}:</value></data>
   <data name="PinsShownPrompt" xml:space="preserve"><value>Pins shown (PORT.PIN, ... or * for all) &lt;{0}&gt;:</value></data>
+  <data name="DevicesFilterHint" xml:space="preserve"><value>Filter: tag, description, part…</value></data>
+  <data name="DevicesGroupBy" xml:space="preserve"><value>Group by</value></data>
+  <data name="DevicesSignals" xml:space="preserve"><value>Signals</value></data>
+  <data name="DesignGroupOther" xml:space="preserve"><value>Other</value></data>
+  <data name="DesignSignalSummary" xml:space="preserve"><value>{0} ({1} wires, {2} pins)</value></data>
+  <data name="DevicesPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="DevicesSelectOnPage" xml:space="preserve"><value>Select on page</value></data>
+  <data name="DevicesShowLocations" xml:space="preserve"><value>Show all locations…</value></data>
+  <data name="DevicesDuplicate" xml:space="preserve"><value>Duplicate device</value></data>
+  <data name="DevicesDelete" xml:space="preserve"><value>Delete device</value></data>
+  <data name="DevicesHighlightNet" xml:space="preserve"><value>Highlight net</value></data>
+  <data name="DevicesDragTip" xml:space="preserve"><value>Drag onto a page to place</value></data>
+  <data name="DesignGroupingCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="DesignGroupingLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="DesignGroupingNone" xml:space="preserve"><value>No grouping</value></data>
+  <data name="ProjectOpenPage" xml:space="preserve"><value>Open</value></data>
+  <data name="ProjectNewPage" xml:space="preserve"><value>New page…</value></data>
+  <data name="ProjectDuplicatePage" xml:space="preserve"><value>Duplicate page</value></data>
+  <data name="ProjectDeletePage" xml:space="preserve"><value>Delete page</value></data>
+  <data name="ProjectRenumberPages" xml:space="preserve"><value>Renumber pages</value></data>
+  <data name="ProjectPageProperties" xml:space="preserve"><value>Page properties…</value></data>
+  <data name="SymbolDialogTitle" xml:space="preserve"><value>Symbol selection</value></data>
+  <data name="PartDialogTitle" xml:space="preserve"><value>Part selection</value></data>
+  <data name="SymbolDialogNote" xml:space="preserve"><value>Enter or double-click places a new device of the symbol's default part; assign the real part later.</value></data>
+  <data name="PartDialogNote" xml:space="preserve"><value>Enter or double-click places the first piece; the other pieces wait in Devices.</value></data>
+  <data name="SelectionEmpty" xml:space="preserve"><value>Nothing matches.</value></data>
+  <data name="FactId" xml:space="preserve"><value>Id</value></data>
+  <data name="FactPins" xml:space="preserve"><value>Pins</value></data>
+  <data name="FactCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="FactDefaultPart" xml:space="preserve"><value>Default part</value></data>
+  <data name="FactPartNo" xml:space="preserve"><value>Part no.</value></data>
+  <data name="FactMaker" xml:space="preserve"><value>Maker</value></data>
+  <data name="FactDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="FactPieces" xml:space="preserve"><value>Pieces</value></data>
+  <data name="FactSource" xml:space="preserve"><value>Source</value></data>
+  <data name="SourceProject" xml:space="preserve"><value>This project</value></data>
+  <data name="SourceBuiltIn" xml:space="preserve"><value>Built in</value></data>
+  <data name="PiecesCount" xml:space="preserve"><value>{0} pieces</value></data>
+  <data name="DesignFreePin" xml:space="preserve"><value>1 pin free</value></data>
 </root>

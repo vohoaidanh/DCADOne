@@ -171,7 +171,6 @@
   <data name="MenuTools" xml:space="preserve"><value>Công cụ</value></data>
   <data name="RibbonNotAvailableYet" xml:space="preserve"><value>Chưa có (bước {0} của kế hoạch)</value></data>
   <data name="NavTabDesign" xml:space="preserve"><value>Thiết kế</value></data>
-  <data name="NavFilter" xml:space="preserve"><value>Lọc…</value></data>
   <data name="NavPin" xml:space="preserve"><value>Ghim cột trái</value></data>
   <data name="OutputPin" xml:space="preserve"><value>Giữ Output luôn mở</value></data>
   <data name="NavCollapse" xml:space="preserve"><value>Thu gọn cột trái (Ctrl+B)</value></data>

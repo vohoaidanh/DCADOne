@@ -75,7 +75,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
     private (ProjectDocument Document, PartId Part, int DynamicPins, string? Role, SymbolDef? Drawing)? _ghostDrawing;
-    private (DeviceId? Device, PartId? Part, SymbolRef? Symbol)? _dragged;
+    private PlacementPayload? _dragged;
     private DeviceId _deviceFromPart;
     private bool _isShown = true;
     private bool _sceneStale;
@@ -280,14 +280,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return true;
     }
 
-    /// <summary>SY-18, SY-19, Step S2: a device, part or symbol dragged over the page: its placement preview follows; false = not something this project can place.</summary>
-    public bool DragOver(DeviceId? device, PartId? part, Point2 worldPoint) => DragOver(device, part, null, worldPoint);
-
-    public bool DragOver(DeviceId? device, PartId? part, SymbolRef? symbol, Point2 worldPoint)
+    /// <summary>SY-18, SY-19, MD-02: a device (or one piece of it), part or symbol dragged over the page: its placement
+    /// preview follows; false = not something this project can place.</summary>
+    public bool DragOver(PlacementPayload payload, Point2 worldPoint)
     {
-        if (_dragged != (device, part, symbol) || _activeTool is not PlaceSymbolTool)
+        ArgumentNullException.ThrowIfNull(payload);
+        if (_dragged != payload || _activeTool is not PlaceSymbolTool)
         {
-            _dragged = StartPlacing(device, part, symbol) ? (device, part, symbol) : null;
+            _dragged = StartPlacing(payload) ? payload : null;
         }
 
         if (_dragged is null)
@@ -309,14 +309,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>SY-18, SY-19, Step S2: a device, part or symbol dropped on the page is placed where it lands; a part or symbol then stays in hand.</summary>
-    public void Drop(DeviceId? device, PartId? part, Point2 worldPoint) => Drop(device, part, null, worldPoint);
-
-    public void Drop(DeviceId? device, PartId? part, SymbolRef? symbol, Point2 worldPoint)
+    /// <summary>SY-18, SY-19, MD-02: what is dropped on the page is placed where it lands; a part or symbol then stays in
+    /// hand.</summary>
+    public void Drop(PlacementPayload payload, Point2 worldPoint)
     {
-        if (!DragOver(device, part, symbol, worldPoint))
+        ArgumentNullException.ThrowIfNull(payload);
+        if (!DragOver(payload, worldPoint))
         {
-            if (device is not null || part is not null || symbol is not null)
+            if (!payload.IsEmpty)
             {
                 Message?.Invoke(this, new EditorMessage(SchematicStrings.DroppedItemUnknown, MessageSeverity.Warning));
             }
@@ -329,25 +329,25 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         PointerUp(worldPoint);
     }
 
-    private bool StartPlacing(DeviceId? device, PartId? part, SymbolRef? symbol = null)
+    private bool StartPlacing(PlacementPayload payload)
     {
-        if (device is { } deviceId)
+        if (payload.Device is { } deviceId)
         {
             if (!_store.Current.Devices.ContainsKey(deviceId))
             {
                 return false;
             }
 
-            UsePlaceDevice(deviceId);
+            UsePlaceDevice(deviceId, payload.Role);
             return true;
         }
 
-        if (part is { } partId)
+        if (payload.Part is { } partId)
         {
             return UsePlacePart(partId);
         }
 
-        return symbol is { } symbolRef && UsePlaceSymbol(symbolRef);
+        return payload.Symbol is { } symbolRef && UsePlaceSymbol(symbolRef);
     }
 
     /// <summary>The place keys (Space, R, M, Tab, Esc) belong to this page now, wherever the focus is: a tool started

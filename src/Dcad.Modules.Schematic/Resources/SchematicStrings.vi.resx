@@ -21,7 +21,6 @@
   <data name="DeviceColumnError" xml:space="preserve"><value>Lỗi</value></data>
   <data name="ProjectTabTitle" xml:space="preserve"><value>Dự án</value></data>
   <data name="ProjectSheetsHeader" xml:space="preserve"><value>Bản vẽ</value></data>
-  <data name="ProjectDevicesHeader" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="PageTitle" xml:space="preserve"><value>Trang</value></data>
   <data name="StatusPage" xml:space="preserve"><value>Trang {0}/{1}</value></data>
   <data name="PendingWireStarted" xml:space="preserve"><value>WIRE: đang chờ - chuyển sang trang khác (tab hoặc Ctrl+PgDn) và chọn pin đầu kia; Esc để hủy.</value></data>
@@ -226,4 +225,43 @@
   <data name="GroundPointPrompt" xml:space="preserve"><value>Điểm mát &lt;{0}&gt;:</value></data>
   <data name="NewTagPrompt" xml:space="preserve"><value>Tên mới cho {0}:</value></data>
   <data name="PinsShownPrompt" xml:space="preserve"><value>Chân hiển thị (PORT.PIN, ... hoặc * là tất cả) &lt;{0}&gt;:</value></data>
+  <data name="DevicesFilterHint" xml:space="preserve"><value>Lọc: tag, mô tả, linh kiện…</value></data>
+  <data name="DevicesGroupBy" xml:space="preserve"><value>Nhóm theo</value></data>
+  <data name="DevicesSignals" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="DesignGroupOther" xml:space="preserve"><value>Khác</value></data>
+  <data name="DesignSignalSummary" xml:space="preserve"><value>{0} ({1} dây, {2} chân)</value></data>
+  <data name="DevicesPlace" xml:space="preserve"><value>Đặt</value></data>
+  <data name="DevicesSelectOnPage" xml:space="preserve"><value>Chọn trên trang</value></data>
+  <data name="DevicesShowLocations" xml:space="preserve"><value>Xem mọi vị trí…</value></data>
+  <data name="DevicesDuplicate" xml:space="preserve"><value>Nhân bản thiết bị</value></data>
+  <data name="DevicesDelete" xml:space="preserve"><value>Xoá thiết bị</value></data>
+  <data name="DevicesHighlightNet" xml:space="preserve"><value>Tô sáng mạng</value></data>
+  <data name="DevicesDragTip" xml:space="preserve"><value>Kéo vào trang để đặt</value></data>
+  <data name="DesignGroupingCategory" xml:space="preserve"><value>Loại</value></data>
+  <data name="DesignGroupingLocation" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="DesignGroupingNone" xml:space="preserve"><value>Không nhóm</value></data>
+  <data name="ProjectOpenPage" xml:space="preserve"><value>Mở</value></data>
+  <data name="ProjectNewPage" xml:space="preserve"><value>Trang mới…</value></data>
+  <data name="ProjectDuplicatePage" xml:space="preserve"><value>Nhân bản trang</value></data>
+  <data name="ProjectDeletePage" xml:space="preserve"><value>Xoá trang</value></data>
+  <data name="ProjectRenumberPages" xml:space="preserve"><value>Đánh số lại trang</value></data>
+  <data name="ProjectPageProperties" xml:space="preserve"><value>Thuộc tính trang…</value></data>
+  <data name="SymbolDialogTitle" xml:space="preserve"><value>Chọn ký hiệu</value></data>
+  <data name="PartDialogTitle" xml:space="preserve"><value>Chọn linh kiện</value></data>
+  <data name="SymbolDialogNote" xml:space="preserve"><value>Enter hoặc nhấp đúp để đặt một thiết bị mới theo linh kiện mặc định của ký hiệu; gán linh kiện thật sau.</value></data>
+  <data name="PartDialogNote" xml:space="preserve"><value>Enter hoặc nhấp đúp để đặt phần đầu tiên; các phần còn lại chờ trong Thiết bị.</value></data>
+  <data name="SelectionEmpty" xml:space="preserve"><value>Không có mục phù hợp.</value></data>
+  <data name="FactId" xml:space="preserve"><value>Mã</value></data>
+  <data name="FactPins" xml:space="preserve"><value>Số chân</value></data>
+  <data name="FactCategory" xml:space="preserve"><value>Loại</value></data>
+  <data name="FactDefaultPart" xml:space="preserve"><value>Linh kiện mặc định</value></data>
+  <data name="FactPartNo" xml:space="preserve"><value>Mã hàng</value></data>
+  <data name="FactMaker" xml:space="preserve"><value>Hãng</value></data>
+  <data name="FactDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="FactPieces" xml:space="preserve"><value>Các phần</value></data>
+  <data name="FactSource" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="SourceProject" xml:space="preserve"><value>Dự án này</value></data>
+  <data name="SourceBuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
+  <data name="PiecesCount" xml:space="preserve"><value>{0} phần</value></data>
+  <data name="DesignFreePin" xml:space="preserve"><value>còn 1 chân trống</value></data>
 </root>

@@ -158,8 +158,8 @@ public sealed class ShellScreenshotTests
             page.PlacementRotate();
             page.PointerMove(new Dcad.Core.Point2(55, 40));
             page.Cancel();
-            shell.Host.ShowNavigationTab(PartsTab.TabId);
-            Save(window, Path.Combine(output, "placed-and-parts-tab.png"));
+            shell.Host.ShowNavigationTab(DesignTab.TabId);
+            Save(window, Path.Combine(output, "placed-and-devices-tab.png"));
 
             // U3.3: the lamp dragged by its body.
             page.UseSelect();

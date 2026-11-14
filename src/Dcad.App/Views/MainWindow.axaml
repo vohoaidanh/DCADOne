@@ -230,13 +230,6 @@
                 </ItemsControl>
               </DockPanel>
             </Border>
-            <Border DockPanel.Dock="Top" Margin="6,5,6,2" Height="22" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{DynamicResource ShLineBrush}" Padding="6,0" ToolTip.Tip="U3.9">
-              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                <ctl:SymbolIcon Kind="filter_alt" Size="15" Foreground="{DynamicResource ShInk3Brush}" />
-                <TextBlock Text="{x:Static loc:Strings.NavFilter}" FontSize="11" Foreground="{DynamicResource ShInk3Brush}" VerticalAlignment="Center" />
-              </StackPanel>
-            </Border>
             <ContentControl Content="{Binding SelectedNavTab.Content}" />
           </DockPanel>
       </Border>

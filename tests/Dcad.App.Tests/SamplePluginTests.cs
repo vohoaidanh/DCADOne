@@ -17,6 +17,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Modules.Schematic.Wires;
 using Dcad.Plugins.DrcBasic;
@@ -197,7 +198,7 @@ public sealed class SamplePluginTests
     }
 
     [AvaloniaFact]
-    public void TheProjectTab_OpensAPage_AndArmsPlaceDevice_ThroughTheSchematicPages()
+    public void TheNavigators_OpenAPage_AndArmPlaceDevice_ThroughTheSchematicPages()
     {
         var (shell, e1) = NewShell();
         var sheet = SheetId.New();
@@ -206,7 +207,8 @@ public sealed class SamplePluginTests
         var tab = shell.ProjectTab;
 
         tab.OpenSheetCommand.Execute(tab.Sheets.Single());
-        tab.PlaceDeviceCommand.Execute(tab.Devices.Single(d => d.Id == e1));
+        var devices = new DesignTabViewModel(shell.Host);
+        devices.PlaceDeviceCommand.Execute(devices.Groups.SelectMany(g => g.Devices).Single(d => d.Id == e1));
 
         var page = Assert.IsType<SheetEditorViewModel>(shell.ActiveSheet);
         Assert.Equal(sheet, page.SheetId);
@@ -594,7 +596,7 @@ public sealed class SamplePluginTests
         }
 
         Assert.Empty(shell.Properties.Editors);
-        shell.ProjectTab.SelectedDevice = shell.ProjectTab.Devices.Single(d => d.Id == e1);
+        new DesignTabViewModel(shell.Host).SelectDevice(e1);
         var editor = Assert.Single(shell.Properties.Editors);
         Assert.Equal("Hello editor", editor.Title);
         Assert.Equal("E1", Assert.IsType<TextBlock>(editor.Content).Text);

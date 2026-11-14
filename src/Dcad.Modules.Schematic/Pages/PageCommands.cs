@@ -197,8 +197,8 @@ public static class PageCommands
                     host.Report("PLACEAGAIN: place a device first.", MessageSeverity.Warning);
                 }
             }),
-            WithProject("FROMLIBRARY", pages => pages.ShowLibrary()) with { Hotkey = "P" },
-            WithProject("PLACESYM", pages => pages.ShowSymbols()) with { Hotkey = "Y" },
+            WithProject("PLACEPART", pages => _ = pages.ChoosePartAsync()) with { Hotkey = "P" },
+            WithProject("PLACESYM", pages => _ = pages.ChooseSymbolAsync()) with { Hotkey = "Y" },
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
             JoinCommand(),
             ResetRoutingCommand(),
