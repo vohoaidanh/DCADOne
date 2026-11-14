@@ -148,4 +148,27 @@
   <data name="StartBlank" xml:space="preserve"><value>Trống</value></data>
   <data name="StartCopy" xml:space="preserve"><value>Bản sao của linh kiện</value></data>
   <data name="StartFromSymbol" xml:space="preserve"><value>Từ ký hiệu</value></data>
+  <data name="EditPartUnknown" xml:space="preserve"><value>EDITPART: "{0}" không phải linh kiện của dự án hay thư viện.</value></data>
+  <data name="EditorChecks" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="EditorDuplicateToEdit" xml:space="preserve"><value>Nhân bản để sửa…</value></data>
+  <data name="EditorPreview" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="EditorRedo" xml:space="preserve"><value>Làm lại</value></data>
+  <data name="EditorRevision" xml:space="preserve"><value>bản {0}</value></data>
+  <data name="EditorSave" xml:space="preserve"><value>Lưu</value></data>
+  <data name="EditorSaveAs" xml:space="preserve"><value>Lưu thành…</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Đã lưu {0} (bản {1}) vào "{2}".</value></data>
+  <data name="EditorTitle" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="EditorUndo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="IdTaken" xml:space="preserve"><value>"{1}" đã có linh kiện {0}.</value></data>
+  <data name="NewPartChoosePart" xml:space="preserve"><value>Linh kiện cần chép…</value></data>
+  <data name="NewPartChooseSymbol" xml:space="preserve"><value>Ký hiệu…</value></data>
+  <data name="NewPartCreate" xml:space="preserve"><value>Tạo</value></data>
+  <data name="NewPartIdInvalid" xml:space="preserve"><value>Hãng và mã linh kiện không tạo được mã định danh hợp lệ.</value></data>
+  <data name="NewPartNoTarget" xml:space="preserve"><value>Không có thư viện nào ghi được: thêm một thư viện trong Cài đặt ▸ Thư viện, hoặc mở một dự án.</value></data>
+  <data name="NewPartSaveIn" xml:space="preserve"><value>Lưu vào</value></data>
+  <data name="NewPartStartFrom" xml:space="preserve"><value>Bắt đầu từ</value></data>
+  <data name="NewPartTitle" xml:space="preserve"><value>Linh kiện mới</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>Chung</value></data>
+  <data name="ActionEditPart" xml:space="preserve"><value>Mở trong trình sửa</value></data>
+  <data name="ActionNewPart" xml:space="preserve"><value>Linh kiện mới…</value></data>
 </root>

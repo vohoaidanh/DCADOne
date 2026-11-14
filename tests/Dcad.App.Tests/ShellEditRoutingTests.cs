@@ -221,14 +221,26 @@ public sealed class ShellEditRoutingTests
     }
 
     [AvaloniaFact]
-    public async Task ClosingTheProject_AsksTheDirtyEditorFirst_AndItsCancelKeepsTheProject()
+    public async Task ClosingTheApp_AsksTheDirtyEditorFirst_AndItsCancelKeepsEverything()
     {
         var editor = new Editor();
         var (shell, _, dialogs) = Open(editor, UnsavedChangesChoice.Cancel);
         editor.Add();
 
-        Assert.False(await shell.Session.ResolveUnsavedChangesAsync());
+        Assert.False(await shell.ResolveEverythingAsync());
         Assert.Equal(["Part f-20"], dialogs.AskedAbout);
         Assert.NotNull(shell.Session.Store);
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingTheProject_DoesNotAskAboutAnEditorThatStaysOpen()
+    {
+        // The test editor is not a per-item tab of the project: it outlives the project (like a library part's editor).
+        var editor = new Editor();
+        var (shell, _, dialogs) = Open(editor, UnsavedChangesChoice.Cancel);
+        editor.Add();
+
+        Assert.True(await shell.Session.ResolveUnsavedChangesAsync());
+        Assert.Empty(dialogs.AskedAbout);
     }
 }

@@ -148,4 +148,27 @@
   <data name="StartBlank" xml:space="preserve"><value>Blank</value></data>
   <data name="StartCopy" xml:space="preserve"><value>A copy of a part</value></data>
   <data name="StartFromSymbol" xml:space="preserve"><value>A symbol</value></data>
+  <data name="EditPartUnknown" xml:space="preserve"><value>EDITPART: "{0}" is not a part of the project or the libraries.</value></data>
+  <data name="EditorChecks" xml:space="preserve"><value>Checks</value></data>
+  <data name="EditorDuplicateToEdit" xml:space="preserve"><value>Duplicate to edit…</value></data>
+  <data name="EditorPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="EditorRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="EditorRevision" xml:space="preserve"><value>revision {0}</value></data>
+  <data name="EditorSave" xml:space="preserve"><value>Save</value></data>
+  <data name="EditorSaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Saved {0} (revision {1}) to "{2}".</value></data>
+  <data name="EditorTitle" xml:space="preserve"><value>Part</value></data>
+  <data name="EditorUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="IdTaken" xml:space="preserve"><value>"{1}" already has a part {0}.</value></data>
+  <data name="NewPartChoosePart" xml:space="preserve"><value>Part to copy…</value></data>
+  <data name="NewPartChooseSymbol" xml:space="preserve"><value>Symbol…</value></data>
+  <data name="NewPartCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="NewPartIdInvalid" xml:space="preserve"><value>The maker and the part number give no valid id.</value></data>
+  <data name="NewPartNoTarget" xml:space="preserve"><value>No library can be written: add one in Settings ▸ Libraries, or open a project.</value></data>
+  <data name="NewPartSaveIn" xml:space="preserve"><value>Save in</value></data>
+  <data name="NewPartStartFrom" xml:space="preserve"><value>Start from</value></data>
+  <data name="NewPartTitle" xml:space="preserve"><value>New part</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="ActionEditPart" xml:space="preserve"><value>Open in editor</value></data>
+  <data name="ActionNewPart" xml:space="preserve"><value>New part…</value></data>
 </root>

@@ -69,6 +69,10 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("place", LibraryStrings.ActionPlace, "Enter", CanPlace, Place),
             Action("newdevice", LibraryStrings.ActionNewDevice, null, e => _store is not null && e is { IsShadowed: false, Part.Category.IsDevice: true },
                 e => _host.NewDevice(PartId.Parse(e.Id)), inToolbar: false),
+            // PE-01: the part editor on this part in its source (read only for a read-only one: Duplicate to edit).
+            Action("edit", LibraryStrings.ActionEditPart, "F2", e => e is { Part: not null, IsShadowed: false },
+                e => _host.OpenView(PartEditor.Editor.PartEditorDocumentKind.KindId, PartEditor.Editor.PartEditorOpening.KeyOf(e.SourceId, PartId.Parse(e.Id)))),
+            Action("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewPartAsync(_host), inToolbar: false),
             Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
                 e => OpenCopy(e, duplicate: true)),
             Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,

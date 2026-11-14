@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
+             xmlns:loc="using:Dcad.Modules.Library"
+             xmlns:cav="using:Dcad.Canvas.Avalonia"
+             x:Class="Dcad.Modules.Library.PartEditor.Views.PartEditorView"
+             x:DataType="e:PartEditorViewModel">
+  <!-- PE-03. Only layout: every decision is in the view models (D-76, D-78). A tab is a data template chosen by its
+       section type; the toolbar is the one action table. -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+    </Style>
+    <Style Selector="TextBlock.warn">
+      <Setter Property="Foreground" Value="{DynamicResource ShWarnBrush}" />
+    </Style>
+    <Style Selector="Border.pane">
+      <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <!-- PE-04 General: one row per field; text commits on focus loss or Enter. -->
+    <DataTemplate DataType="e:GeneralSection">
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Fields}" Margin="12" MaxWidth="560" HorizontalAlignment="Left">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="e:EditorField">
+              <Grid ColumnDefinitions="150,*" Margin="0,3">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsText}" IsEnabled="{Binding IsEnabled}"
+                         Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Placeholder}" />
+                <ComboBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsChoice}" IsEnabled="{Binding IsEnabled}"
+                          HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" />
+                <CheckBox Grid.Column="1" Tag="{Binding Key}" IsVisible="{Binding IsToggle}" IsEnabled="{Binding IsEnabled}"
+                          IsChecked="{Binding IsOn, Mode=TwoWay}" />
+                <TextBlock Grid.Column="1" IsVisible="{Binding IsReadOnly}" Text="{Binding Value}" VerticalAlignment="Center"
+                           FontFamily="Consolas, Menlo, monospace" Classes="dim" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <DockPanel>
+    <!-- Toolbar (PE-03): the action table; the part's id, target and revision. -->
+    <Border DockPanel.Dock="Top" Height="40" Padding="8,0" Background="{DynamicResource ShChromeBrush}"
+            BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <ItemsControl ItemsSource="{Binding Actions}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="e:PartEditorAction">
+              <Button Content="{Binding Label}" Command="{Binding Command}" ToolTip.Tip="{Binding Tip}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding Header}" Classes="dim" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <!-- PE-01: a read-only part says so, with the way out. -->
+    <Border DockPanel.Dock="Top" IsVisible="{Binding IsReadOnly}" Padding="10,6" Background="{DynamicResource ShAccentSoftBrush}"
+            BorderBrush="{DynamicResource ShWarnBrush}" BorderThickness="0,0,0,1">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="{x:Static loc:LibraryStrings.ReadOnlyLibrary}" VerticalAlignment="Center" />
+        <Button Content="{x:Static loc:LibraryStrings.EditorDuplicateToEdit}" Click="OnDuplicate" />
+      </StackPanel>
+    </Border>
+
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" IsVisible="{Binding HasMessage}" Margin="10,4"
+               Classes.error="{Binding IsError}" TextWrapping="Wrap" />
+
+    <Grid ColumnDefinitions="*,4,320">
+      <TabControl x:Name="Tabs" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}">
+        <TabControl.ItemTemplate>
+          <DataTemplate DataType="e:PartEditorSection">
+            <TextBlock Text="{Binding Title}" />
+          </DataTemplate>
+        </TabControl.ItemTemplate>
+      </TabControl>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
+
+      <!-- Right pane: preview with its role, then the checks (PE-03, PE-08). -->
+      <Border Grid.Column="2" Classes="pane" BorderThickness="1,0,0,0">
+        <DockPanel Margin="10">
+          <StackPanel DockPanel.Dock="Top" Spacing="6">
+            <DockPanel>
+              <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" IsVisible="{Binding HasRoles}" MinWidth="110" />
+              <TextBlock Text="{x:Static loc:LibraryStrings.EditorPreview}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <Border Height="180" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="1" CornerRadius="5" Padding="6">
+              <cav:SymbolPreview Symbol="{Binding Preview}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+            </Border>
+            <TextBlock Text="{x:Static loc:LibraryStrings.EditorChecks}" FontWeight="SemiBold" Margin="0,8,0,0" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding Checks}" x:Name="ChecksList" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="e:CheckRow">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Left" Text="✖" Classes="error" IsVisible="{Binding IsError}" Margin="0,0,6,0" />
+                  <TextBlock DockPanel.Dock="Left" Text="⚠" Classes="warn" IsVisible="{Binding !IsError}" Margin="0,0,6,0" />
+                  <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

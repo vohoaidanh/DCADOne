@@ -301,6 +301,52 @@ public static class LibraryStrings
 
     public static string StartFromSymbol => Get(nameof(StartFromSymbol));
 
+    public static string EditPartUnknown => Get(nameof(EditPartUnknown));
+
+    public static string EditorChecks => Get(nameof(EditorChecks));
+
+    public static string EditorDuplicateToEdit => Get(nameof(EditorDuplicateToEdit));
+
+    public static string EditorPreview => Get(nameof(EditorPreview));
+
+    public static string EditorRedo => Get(nameof(EditorRedo));
+
+    public static string EditorRevision => Get(nameof(EditorRevision));
+
+    public static string EditorSave => Get(nameof(EditorSave));
+
+    public static string EditorSaveAs => Get(nameof(EditorSaveAs));
+
+    public static string EditorSaved => Get(nameof(EditorSaved));
+
+    public static string EditorTitle => Get(nameof(EditorTitle));
+
+    public static string EditorUndo => Get(nameof(EditorUndo));
+
+    public static string IdTaken => Get(nameof(IdTaken));
+
+    public static string NewPartChoosePart => Get(nameof(NewPartChoosePart));
+
+    public static string NewPartChooseSymbol => Get(nameof(NewPartChooseSymbol));
+
+    public static string NewPartCreate => Get(nameof(NewPartCreate));
+
+    public static string NewPartIdInvalid => Get(nameof(NewPartIdInvalid));
+
+    public static string NewPartNoTarget => Get(nameof(NewPartNoTarget));
+
+    public static string NewPartSaveIn => Get(nameof(NewPartSaveIn));
+
+    public static string NewPartStartFrom => Get(nameof(NewPartStartFrom));
+
+    public static string NewPartTitle => Get(nameof(NewPartTitle));
+
+    public static string SectionGeneral => Get(nameof(SectionGeneral));
+
+    public static string ActionEditPart => Get(nameof(ActionEditPart));
+
+    public static string ActionNewPart => Get(nameof(ActionNewPart));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

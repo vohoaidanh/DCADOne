@@ -44,9 +44,21 @@ public sealed class LibraryActionsTests
     {
         var (vm, _, _) = New();
 
-        Assert.Equal(["place", "duplicate", "copy", "delete"], vm.ToolbarActions.Select(a => a.Id));
+        Assert.Equal(["place", "edit", "duplicate", "copy", "delete"], vm.ToolbarActions.Select(a => a.Id));
         Assert.Equal(vm.Actions.Count, vm.MenuActions.Count);
         Assert.Equal("Ctrl+Shift+D", Action(vm, "duplicate").Gesture);
+        Assert.Equal("F2", Action(vm, "edit").Gesture);
+    }
+
+    [Fact]
+    public void OpenInEditor_OpensThePartEditorOnThePartInItsSource()
+    {
+        var (vm, host, _) = New();
+        Select(vm, "user/horn", "user.local");
+
+        Action(vm, "edit").Run();
+
+        Assert.Contains("library.part:user.local|user/horn", host.Opened);
     }
 
     [Fact]

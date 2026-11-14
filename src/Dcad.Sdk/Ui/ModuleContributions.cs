@@ -96,6 +96,10 @@ public interface IDocumentKind
     /// and zooms to the selection; false when this kind draws none of it. The active document's kind is asked first.</summary>
     bool Reveal(IUiHost host) => false;
 
+    /// <summary>Whether the tab of <paramref name="key"/> closes when the project closes or another opens: a page does (it
+    /// is the project's); an editor of a library part does not (D-81). By default every per-item tab does.</summary>
+    bool ClosesWithProject(string? key) => IsPerItem;
+
     /// <summary>D-69: while a document of this kind is the active tab it gets the whole width - the left column collapses
     /// to its rail and the right column hides; both come back with another tab (the Library Manager).</summary>
     bool UsesWholeWidth => false;

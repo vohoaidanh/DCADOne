@@ -847,7 +847,7 @@ public sealed partial class MainWindow : Window
         }
 
         e.Cancel = true;
-        if (await viewModel.Session.ResolveUnsavedChangesAsync())
+        if (await viewModel.ResolveEverythingAsync())
         {
             _confirmedClose = true;
             viewModel.SaveOnClose(_normalBounds, _maximized);

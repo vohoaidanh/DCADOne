@@ -31,11 +31,16 @@ public sealed class PartEdit(string description, Func<Part, Part> apply) : IPart
 /// <summary>The named edits of the General fields (PE-04); the pin, link and symbol edits join them in S4 c / d.</summary>
 public static class PartEdits
 {
-    public static IPartEdit Maker(string value) =>
-        new PartEdit(Describe(LibraryStrings.FieldMaker, value), p => p with { Manufacturer = value.Trim() });
+    /// <param name="idFollows">A new part (PE-04): the id follows the maker and the part number until it is saved.</param>
+    public static IPartEdit Maker(string value, bool idFollows = false) =>
+        new PartEdit(Describe(LibraryStrings.FieldMaker, value), p => FollowId(p with { Manufacturer = value.Trim() }, idFollows));
 
-    public static IPartEdit PartNumber(string value) =>
-        new PartEdit(Describe(LibraryStrings.FieldPartNumber, value), p => p with { Mpn = value.Trim() });
+    /// <param name="idFollows">A new part (PE-04): the id follows the maker and the part number until it is saved.</param>
+    public static IPartEdit PartNumber(string value, bool idFollows = false) =>
+        new PartEdit(Describe(LibraryStrings.FieldPartNumber, value), p => FollowId(p with { Mpn = value.Trim() }, idFollows));
+
+    private static Part FollowId(Part part, bool follows) =>
+        follows && PartStarts.IdFor(part.Manufacturer, part.Mpn) is { } id ? part with { Id = id } : part;
 
     public static IPartEdit Description(string value) =>
         new PartEdit(Describe(LibraryStrings.FieldDescription, value), p => p with { Description = value.Trim() });

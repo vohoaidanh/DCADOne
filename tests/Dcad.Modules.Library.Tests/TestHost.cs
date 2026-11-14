@@ -112,7 +112,7 @@ internal sealed class TestHost(ILibraryService library) : IUiHost, IUiSelection
 
     public void NewDevice(PartId? part) => Opened.Add("newdevice:" + part);
 
-    public void OpenView(string viewId, string? key = null) => Opened.Add(viewId);
+    public void OpenView(string viewId, string? key = null) => Opened.Add(key is null ? viewId : $"{viewId}:{key}");
 
     public void CloseView(string viewId, string? key = null)
     {

@@ -137,3 +137,15 @@ public static class PartStarts
         }
     }
 }
+
+/// <summary>The categories a part can take (PE-04): the device categories, then the harness ones.</summary>
+public static class PartCategories
+{
+    public static IReadOnlyList<PartCategory> Known { get; } =
+    [
+        PartCategory.Ecu, PartCategory.Controller, PartCategory.Relay, PartCategory.Fuse, PartCategory.Switch, PartCategory.Lamp,
+        PartCategory.Motor, PartCategory.Sensor, PartCategory.Battery, PartCategory.Actuator, PartCategory.FuseRelayBox,
+        PartCategory.Splice, PartCategory.GroundPoint, PartCategory.InlineConnector, PartCategory.Generic,
+        PartCategory.ConnectorHousing, PartCategory.Terminal, PartCategory.Seal, PartCategory.WireType, PartCategory.Cable,
+    ];
+}

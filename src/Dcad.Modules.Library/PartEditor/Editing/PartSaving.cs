@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Parts;
 using Dcad.Core.Library;
@@ -55,6 +56,18 @@ public sealed class ChecksStep : IPartSaveStep
     }
 }
 
+/// <summary>PE-01: a new part never takes an id the target already holds (it would replace that part).</summary>
+public sealed class IdFreeStep(Func<IPartSaveTarget, PartId, bool> isTaken) : IPartSaveStep
+{
+    public Task<PartSaveResult> RunAsync(PartSaveContext context, PartEditSession session)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return Task.FromResult(context.Previous is null && isTaken(context.Target, context.Draft.Id)
+            ? PartSaveResult.Stopped(LibraryStrings.Format(LibraryStrings.IdTaken, context.Draft.Id.Value, context.Target.Name))
+            : PartSaveResult.Continue);
+    }
+}
+
 /// <summary>A library source (LB-02): the service writes the file and reloads; the revision goes up by one when the
 /// content changed, as the service does.</summary>
 public sealed class LibraryPartTarget(ILibraryService library, string sourceId) : IPartSaveTarget
@@ -103,4 +116,14 @@ public sealed class ProjectPartTarget(Func<DocumentStore?> store) : IPartSaveTar
             ? new PartSaveOutcome(true, null, open.Current.LocalParts.TryGetValue(part.Id, out var stored) ? stored : part)
             : new PartSaveOutcome(false, string.Join("; ", result.Errors.Select(e => e.Message)));
     }
+}
+
+/// <summary>A part no one may change here (a built-in part): the editor opens read only, with Duplicate to edit.</summary>
+public sealed class ReadOnlyPartTarget(string name) : IPartSaveTarget
+{
+    public string Name { get; } = name;
+
+    public bool IsReadOnly => true;
+
+    public PartSaveOutcome Save(Part part, Part? previous) => new(false, LibraryStrings.ReadOnlyLibrary);
 }

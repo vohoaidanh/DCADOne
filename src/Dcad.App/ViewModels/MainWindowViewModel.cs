@@ -312,7 +312,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _documentTypes =
         [
             .. Plugins.DocumentKinds.Select(k => new DocumentType(
-                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.StatusFields, k.ListDocuments, k.StatusText, k.UsesWholeWidth)),
+                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.StatusFields, k.ListDocuments, k.StatusText, k.UsesWholeWidth, k.ClosesWithProject)),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -1209,7 +1209,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IReadOnlyList<string> StatusFields,
         Func<ProjectDocument, IReadOnlyList<DocumentEntry>> ListDocuments,
         Func<ProjectDocument, string?, string?> StatusText,
-        bool UsesWholeWidth = false);
+        bool UsesWholeWidth = false,
+        Func<string?, bool>? ClosesWithProject = null);
 
     [RelayCommand]
     private void OpenViewFromMenu(string viewId) => OpenView(viewId);
@@ -1417,9 +1418,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _layoutFolder = null;
         _layoutRestoredFor = null;
 
-        // A per-item tab (a page) names an item of the project that was open: it closes with it.
-        foreach (var tab in _openDocuments.Where(d => d.Value.Key is not null).Select(d => d.Key).ToList())
+        // A per-item tab (a page) names an item of the project that was open: it closes with it - unless its kind says it
+        // does not (an editor of a library part). Its unsaved changes were asked about before the project went (D-81).
+        foreach (var tab in _openDocuments.Where(d => d.Value.Key is not null && ClosesWithProject(d.Value)).Select(d => d.Key).ToList())
         {
+            _closeConfirmed.Add(tab);
             _factory.CloseDockable(tab);
         }
 
@@ -1705,17 +1708,48 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             _ => false,
         };
 
-    /// <summary>Before the project or the app closes (D-81): every dirty editor tab is asked about, in tab order.</summary>
-    private async Task<bool> ResolveUnsavedDocumentsAsync()
+    private bool ClosesWithProject(DocumentRef reference) =>
+        _documentTypes.FirstOrDefault(t => t.Id == reference.Kind) is { } type
+        && FromContribution(type.Id, () => (object)(type.ClosesWithProject?.Invoke(reference.Key) ?? type.IsPerItem)) is not false;
+
+    /// <summary>Before the project closes (D-81): the dirty editor tabs that close with it are asked about, in tab order.
+    /// Tabs that stay (an editor of a library part) are asked only when the app closes.</summary>
+    private Task<bool> ResolveUnsavedDocumentsAsync() => ResolveDocumentsAsync(onlyClosingWithProject: true);
+
+    /// <summary>Before the app closes: every dirty editor tab, then the project.</summary>
+    public async Task<bool> ResolveEverythingAsync()
     {
-        foreach (var tab in _openDocuments.Keys.ToList())
+        try
         {
-            if (_factory.ContentOf<ISaveableDocument>(tab) is { IsDirty: true } document && !await ResolveAsync(tab, document).ConfigureAwait(true))
+            return await ResolveDocumentsAsync(onlyClosingWithProject: false).ConfigureAwait(true)
+                && await Session.ResolveUnsavedChangesAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            _resolvingAll = false;
+        }
+    }
+
+    private bool _resolvingAll;
+
+    private async Task<bool> ResolveDocumentsAsync(bool onlyClosingWithProject)
+    {
+        if (_resolvingAll)
+        {
+            return true; // the app's close asked them all already; the project's own question follows
+        }
+
+        foreach (var (tab, reference) in _openDocuments.ToList())
+        {
+            if ((!onlyClosingWithProject || (reference.Key is not null && ClosesWithProject(reference)))
+                && _factory.ContentOf<ISaveableDocument>(tab) is { IsDirty: true } document
+                && !await ResolveAsync(tab, document).ConfigureAwait(true))
             {
                 return false;
             }
         }
 
+        _resolvingAll = !onlyClosingWithProject;
         return true;
     }
 
