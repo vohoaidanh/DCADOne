@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Dcad.Modules.Schematic"
              xmlns:pages="using:Dcad.Modules.Schematic.Pages"
              xmlns:canvas="using:Dcad.Canvas.Avalonia"
              x:Class="Dcad.Modules.Schematic.Pages.SheetView"
@@ -22,7 +23,7 @@
             BorderThickness="1"
             CornerRadius="4"
             Opacity="0.7">
-      <TextBlock Text="Drag a device here from the Devices navigator, or press PD"
+      <TextBlock Text="{x:Static loc:SchematicStrings.UiDropHint}"
                  FontSize="12"
                  FontWeight="Medium"
                  Foreground="{DynamicResource ShInk3Brush}" />

@@ -89,7 +89,7 @@ public sealed partial class WireColoursViewModel : ObservableObject
         ErrorMessage = null;
         if (ColorPresets.Find(SelectedPreset) is null)
         {
-            ErrorMessage = $"Preset '{SelectedPreset}' not found.";
+            ErrorMessage = SchematicStrings.Format(SchematicStrings.ErrPresetMissing, SelectedPreset);
             return;
         }
 
@@ -113,7 +113,7 @@ public sealed partial class WireColoursViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(code))
         {
-            ErrorMessage = "Color code cannot be empty.";
+            ErrorMessage = SchematicStrings.ErrColourCodeEmpty;
             return;
         }
 
@@ -124,7 +124,7 @@ public sealed partial class WireColoursViewModel : ObservableObject
 
         if (!uint.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
         {
-            ErrorMessage = "Invalid hex color format (use #RRGGBB).";
+            ErrorMessage = SchematicStrings.ErrColourHex;
             return;
         }
 

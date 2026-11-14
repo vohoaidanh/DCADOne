@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Dcad.Modules.Schematic"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         x:Class="Dcad.Modules.Schematic.Pages.LocationsDialog"
         x:DataType="vm:LocationsViewModel"
-        Title="Locations Manager"
+        Title="{x:Static loc:SchematicStrings.UiLocationsTitle}"
         Width="500" Height="400"
         MinWidth="400" MinHeight="300"
         WindowStartupLocation="CenterOwner">
@@ -12,15 +13,15 @@
       <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap"
                  IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Content="Close" Click="OnClose" IsDefault="True" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Content="{x:Static loc:SchematicStrings.UiClose}" Click="OnClose" IsDefault="True" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
       </StackPanel>
     </StackPanel>
 
     <!-- Top add controls -->
     <Grid DockPanel.Dock="Top" ColumnDefinitions="100,*,Auto" Margin="0,0,0,12" RowSpacing="4" ColumnSpacing="8">
-      <TextBox Grid.Column="0" Text="{Binding NewCode}" PlaceholderText="Code (e.g. ENG)" />
-      <TextBox Grid.Column="1" Text="{Binding NewName}" PlaceholderText="Location Name (e.g. Engine bay)" />
-      <Button Grid.Column="2" Content="Add" Command="{Binding AddCommand}" Padding="16,6" />
+      <TextBox Grid.Column="0" Text="{Binding NewCode}" PlaceholderText="{x:Static loc:SchematicStrings.UiLocationCodeHint}" />
+      <TextBox Grid.Column="1" Text="{Binding NewName}" PlaceholderText="{x:Static loc:SchematicStrings.UiLocationNameHint}" />
+      <Button Grid.Column="2" Content="{x:Static loc:SchematicStrings.UiAdd}" Command="{Binding AddCommand}" Padding="16,6" />
     </Grid>
 
     <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="4">

@@ -77,13 +77,13 @@ public sealed partial class LocationsViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(code))
         {
-            ErrorMessage = "Location code cannot be empty.";
+            ErrorMessage = SchematicStrings.ErrLocationCodeEmpty;
             return;
         }
 
         if (_store.Current.Locations.ContainsKey(code))
         {
-            ErrorMessage = $"Location '{code}' already exists.";
+            ErrorMessage = SchematicStrings.Format(SchematicStrings.ErrLocationExists, code);
             return;
         }
 
@@ -116,7 +116,7 @@ public sealed partial class LocationsViewModel : ObservableObject
 
         if (devicesUsing.Count > 0)
         {
-            ErrorMessage = $"Location '{target.Code}' is used by devices: {string.Join(", ", devicesUsing)}";
+            ErrorMessage = SchematicStrings.Format(SchematicStrings.ErrLocationInUse, target.Code, string.Join(", ", devicesUsing));
             return;
         }
 

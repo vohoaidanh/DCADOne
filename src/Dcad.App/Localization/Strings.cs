@@ -659,5 +659,7 @@ public static class Strings
 
     public static string LibraryMyLibrary => Get(nameof(LibraryMyLibrary));
 
+    public static string CommandPaneHint => Get(nameof(CommandPaneHint));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -323,4 +323,5 @@
   <data name="LibraryWriteFailed" xml:space="preserve"><value>The library could not be written: {0}</value></data>
   <data name="LibraryWatchFailed" xml:space="preserve"><value>Changes to this folder are no longer seen: {0}</value></data>
   <data name="LibraryMyLibrary" xml:space="preserve"><value>My library</value></data>
+  <data name="CommandPaneHint" xml:space="preserve"><value>Command (e.g. W, UNDO)</value></data>
 </root>

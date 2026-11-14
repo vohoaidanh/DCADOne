@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Dcad.App.Localization"
              xmlns:vm="using:Dcad.App.ViewModels"
              xmlns:v="using:Dcad.App.Views"
              x:Class="Dcad.App.Views.CommandPaneView"
@@ -14,7 +15,7 @@
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
       <TextBlock Text="{Binding ActiveCommandName}" FontWeight="SemiBold" VerticalAlignment="Center" />
       <TextBlock Text="{Binding ActivePrompt}" VerticalAlignment="Center" />
-      <TextBox Text="{Binding InputText}" Width="240" PlaceholderText="Command (e.g. W, UNDO)" />
+      <TextBox Text="{Binding InputText}" Width="240" PlaceholderText="{x:Static loc:Strings.CommandPaneHint}" />
     </StackPanel>
     <v:OutputLinesView DataContext="{Binding Log}" />
   </DockPanel>

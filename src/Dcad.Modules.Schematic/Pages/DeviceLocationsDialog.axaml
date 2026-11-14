@@ -1,26 +1,27 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Dcad.Modules.Schematic"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         x:Class="Dcad.Modules.Schematic.Pages.DeviceLocationsDialog"
         x:DataType="vm:DeviceLocationsViewModel"
-        Title="Device Locations"
+        Title="{x:Static loc:SchematicStrings.UiDeviceLocationsTitle}"
         Width="550" Height="380"
         MinWidth="450" MinHeight="250"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-      <Button Content="Go To" Command="{Binding GoToCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
-      <Button Content="Close" Click="OnClose" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
+      <Button Content="{x:Static loc:SchematicStrings.UiGoTo}" Command="{Binding GoToCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
+      <Button Content="{x:Static loc:SchematicStrings.UiClose}" Click="OnClose" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
     </StackPanel>
 
     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12" Spacing="4">
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="Device:" FontWeight="SemiBold" />
+        <TextBlock Text="{x:Static loc:SchematicStrings.UiDeviceColon}" FontWeight="SemiBold" />
         <TextBlock Text="{Binding DeviceTag}" FontWeight="Bold" />
         <TextBlock Text="—" Foreground="{DynamicResource ShInk2Brush}" />
         <TextBlock Text="{Binding PartDescription}" Foreground="{DynamicResource ShInk2Brush}" />
       </StackPanel>
-      <TextBlock Text="Select a symbol location and click 'Go To' to jump to it:" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
+      <TextBlock Text="{x:Static loc:SchematicStrings.UiLocationsHelp}" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
     </StackPanel>
 
     <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="4">

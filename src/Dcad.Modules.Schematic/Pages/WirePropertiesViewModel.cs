@@ -115,20 +115,20 @@ public sealed partial class WirePropertiesViewModel : ObservableObject
         var trimmedNum = Number.Trim();
         if (string.IsNullOrWhiteSpace(trimmedNum))
         {
-            ErrorMessage = "Wire number cannot be empty.";
+            ErrorMessage = SchematicStrings.ErrWireNumberEmpty;
             return;
         }
 
         if (!double.TryParse(Csa.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csaValue) || csaValue <= 0)
         {
-            ErrorMessage = $"'{Csa}' is not a valid CSA in mm².";
+            ErrorMessage = SchematicStrings.Format(SchematicStrings.ErrWireCsa, Csa);
             return;
         }
 
         var trimmedColor = Color.Trim().ToUpperInvariant();
         if (string.IsNullOrWhiteSpace(trimmedColor))
         {
-            ErrorMessage = "Wire colour cannot be empty.";
+            ErrorMessage = SchematicStrings.ErrWireColourEmpty;
             return;
         }
 
@@ -143,9 +143,11 @@ public sealed partial class WirePropertiesViewModel : ObservableObject
             Color = trimmedColor,
         };
 
-        if (updated != wire)
+        if (updated != wire && _store.Execute(new UpdateWire(updated)) is { Succeeded: false } rejected)
         {
-            _store.Execute(new UpdateWire(updated));
+            // A rejected edit keeps the dialog open with the reason; closing would lose the user's input silently.
+            ErrorMessage = string.Join("; ", rejected.Errors.Select(e => e.Message));
+            return;
         }
 
         Applied?.Invoke(this, EventArgs.Empty);

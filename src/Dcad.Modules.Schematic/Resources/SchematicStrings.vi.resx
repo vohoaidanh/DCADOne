@@ -264,4 +264,97 @@
   <data name="SourceBuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
   <data name="PiecesCount" xml:space="preserve"><value>{0} phần</value></data>
   <data name="DesignFreePin" xml:space="preserve"><value>còn 1 chân trống</value></data>
+  <data name="UiDeviceLocationsTitle" xml:space="preserve"><value>Vị trí của thiết bị</value></data>
+  <data name="UiGoTo" xml:space="preserve"><value>Đi tới</value></data>
+  <data name="UiClose" xml:space="preserve"><value>Đóng</value></data>
+  <data name="UiDeviceColon" xml:space="preserve"><value>Thiết bị:</value></data>
+  <data name="UiLocationsHelp" xml:space="preserve"><value>Chọn một vị trí ký hiệu rồi bấm "Đi tới" để nhảy đến đó:</value></data>
+  <data name="UiDevicePropertiesTitle" xml:space="preserve"><value>Thuộc tính thiết bị</value></data>
+  <data name="UiDevice" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="UiTagColon" xml:space="preserve"><value>Tag:</value></data>
+  <data name="UiDescriptionColon" xml:space="preserve"><value>Mô tả:</value></data>
+  <data name="UiLocationColon" xml:space="preserve"><value>Vị trí:</value></data>
+  <data name="UiLocationHint" xml:space="preserve"><value>vd. =CABIN</value></data>
+  <data name="UiPartColon" xml:space="preserve"><value>Linh kiện:</value></data>
+  <data name="UiConnections" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="UiGoToWire" xml:space="preserve"><value>Đi tới dây</value></data>
+  <data name="UiSymbols" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="UiGoToSymbol" xml:space="preserve"><value>Đi tới ký hiệu</value></data>
+  <data name="UiOk" xml:space="preserve"><value>OK</value></data>
+  <data name="UiCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="UiLocationsTitle" xml:space="preserve"><value>Quản lý vị trí</value></data>
+  <data name="UiLocationCodeHint" xml:space="preserve"><value>Mã (vd. ENG)</value></data>
+  <data name="UiLocationNameHint" xml:space="preserve"><value>Tên vị trí (vd. Khoang máy)</value></data>
+  <data name="UiAdd" xml:space="preserve"><value>Thêm</value></data>
+  <data name="UiNewPageTitle" xml:space="preserve"><value>Trang mới</value></data>
+  <data name="UiCreateAndNext" xml:space="preserve"><value>Tạo &amp; tiếp</value></data>
+  <data name="UiCreate" xml:space="preserve"><value>Tạo</value></data>
+  <data name="UiPageNumberColon" xml:space="preserve"><value>Số trang:</value></data>
+  <data name="UiPageTypeColon" xml:space="preserve"><value>Loại trang:</value></data>
+  <data name="UiPageDescriptionHint" xml:space="preserve"><value>vd. Chiếu sáng, Phân phối nguồn</value></data>
+  <data name="UiTemplateColon" xml:space="preserve"><value>Mẫu khung:</value></data>
+  <data name="UiPagePropertiesTitle" xml:space="preserve"><value>Thuộc tính trang</value></data>
+  <data name="UiGeneral" xml:space="preserve"><value>Chung</value></data>
+  <data name="UiTypeColon" xml:space="preserve"><value>Loại:</value></data>
+  <data name="UiOrientationColon" xml:space="preserve"><value>Hướng giấy:</value></data>
+  <data name="UiDimensionsColon" xml:space="preserve"><value>Kích thước:</value></data>
+  <data name="UiZoneGridColon" xml:space="preserve"><value>Lưới vùng:</value></data>
+  <data name="UiTitleBlock" xml:space="preserve"><value>Khung tên</value></data>
+  <data name="UiDrawnByColon" xml:space="preserve"><value>Người vẽ:</value></data>
+  <data name="UiCheckedByColon" xml:space="preserve"><value>Người kiểm:</value></data>
+  <data name="UiDateOfIssueColon" xml:space="preserve"><value>Ngày phát hành:</value></data>
+  <data name="UiRevisionColon" xml:space="preserve"><value>Phiên bản:</value></data>
+  <data name="UiDefaults" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="UiWireCsaColon" xml:space="preserve"><value>Tiết diện dây (mm²):</value></data>
+  <data name="UiWireColourColon" xml:space="preserve"><value>Màu dây:</value></data>
+  <data name="UiInfo" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="UiSymbolsPlacedColon" xml:space="preserve"><value>Ký hiệu đã đặt:</value></data>
+  <data name="UiWireDrawingsColon" xml:space="preserve"><value>Nét dây vẽ:</value></data>
+  <data name="UiTotalSheetItemsColon" xml:space="preserve"><value>Tổng phần tử trên trang:</value></data>
+  <data name="UiProjectPropertiesTitle" xml:space="preserve"><value>Thuộc tính dự án</value></data>
+  <data name="UiProjectNameColon" xml:space="preserve"><value>Tên dự án:</value></data>
+  <data name="UiAuthorColon" xml:space="preserve"><value>Tác giả:</value></data>
+  <data name="UiProjectNumberColon" xml:space="preserve"><value>Số dự án:</value></data>
+  <data name="UiCustomerColon" xml:space="preserve"><value>Khách hàng:</value></data>
+  <data name="UiCompanyColon" xml:space="preserve"><value>Công ty:</value></data>
+  <data name="UiVehicleColon" xml:space="preserve"><value>Xe / Nhà máy:</value></data>
+  <data name="UiApprovedByColon" xml:space="preserve"><value>Người duyệt:</value></data>
+  <data name="UiCreatedAtColon" xml:space="preserve"><value>Tạo lúc:</value></data>
+  <data name="UiCustomVariables" xml:space="preserve"><value>Biến tự đặt</value></data>
+  <data name="UiAddVariable" xml:space="preserve"><value>Thêm biến</value></data>
+  <data name="UiVariableName" xml:space="preserve"><value>Tên biến</value></data>
+  <data name="UiValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="UiRevisions" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="UiStatistics" xml:space="preserve"><value>Thống kê</value></data>
+  <data name="UiPagesColon" xml:space="preserve"><value>Trang:</value></data>
+  <data name="UiDevicesColon" xml:space="preserve"><value>Thiết bị:</value></data>
+  <data name="UiWiresColon" xml:space="preserve"><value>Dây:</value></data>
+  <data name="UiCablesColon" xml:space="preserve"><value>Cáp:</value></data>
+  <data name="UiHarnessesColon" xml:space="preserve"><value>Bó dây:</value></data>
+  <data name="UiDropHint" xml:space="preserve"><value>Kéo một thiết bị từ cây Thiết bị vào đây, hoặc nhấn PD</value></data>
+  <data name="UiWireColoursTitle" xml:space="preserve"><value>Bảng màu dây</value></data>
+  <data name="UiPresetColon" xml:space="preserve"><value>Mẫu có sẵn:</value></data>
+  <data name="UiApplyPreset" xml:space="preserve"><value>Áp dụng mẫu</value></data>
+  <data name="UiColourCodeHint" xml:space="preserve"><value>Mã (BU)</value></data>
+  <data name="UiColourNameHint" xml:space="preserve"><value>Tên màu (Xanh dương)</value></data>
+  <data name="UiWirePropertiesTitle" xml:space="preserve"><value>Thuộc tính dây</value></data>
+  <data name="UiWireNumberColon" xml:space="preserve"><value>Số dây:</value></data>
+  <data name="UiSignalNameColon" xml:space="preserve"><value>Tên tín hiệu:</value></data>
+  <data name="UiCsaColon" xml:space="preserve"><value>Tiết diện (mm²):</value></data>
+  <data name="UiColourColon" xml:space="preserve"><value>Màu:</value></data>
+  <data name="UiColourHint" xml:space="preserve"><value>vd. RD, BK, BU/WH</value></data>
+  <data name="UiFromEndAColon" xml:space="preserve"><value>Từ (đầu A):</value></data>
+  <data name="UiToEndBColon" xml:space="preserve"><value>Đến (đầu B):</value></data>
+  <data name="ErrTagEmpty" xml:space="preserve"><value>Tag không được để trống.</value></data>
+  <data name="ErrTagTaken" xml:space="preserve"><value>Tag '{0}' đã có thiết bị dùng.</value></data>
+  <data name="ErrLocationCodeEmpty" xml:space="preserve"><value>Mã vị trí không được để trống.</value></data>
+  <data name="ErrLocationExists" xml:space="preserve"><value>Vị trí '{0}' đã có.</value></data>
+  <data name="ErrLocationInUse" xml:space="preserve"><value>Vị trí '{0}' đang được thiết bị dùng: {1}</value></data>
+  <data name="ErrPresetMissing" xml:space="preserve"><value>Không tìm thấy mẫu '{0}'.</value></data>
+  <data name="ErrColourCodeEmpty" xml:space="preserve"><value>Mã màu không được để trống.</value></data>
+  <data name="ErrColourHex" xml:space="preserve"><value>Mã màu hex sai (dùng #RRGGBB).</value></data>
+  <data name="ErrWireNumberEmpty" xml:space="preserve"><value>Số dây không được để trống.</value></data>
+  <data name="ErrWireCsa" xml:space="preserve"><value>'{0}' không phải tiết diện hợp lệ (mm²).</value></data>
+  <data name="ErrWireColourEmpty" xml:space="preserve"><value>Màu dây không được để trống.</value></data>
+  <data name="DuplicateDeviceDone" xml:space="preserve"><value>DUPLICATEDEVICE: đã tạo {0}.</value></data>
 </root>

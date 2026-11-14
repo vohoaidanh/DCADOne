@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Dcad.Modules.Schematic"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         xmlns:model="using:Dcad.Core.Model"
         x:Class="Dcad.Modules.Schematic.Pages.ProjectPropertiesDialog"
         x:DataType="vm:ProjectPropertiesViewModel"
-        Title="Project Properties"
+        Title="{x:Static loc:SchematicStrings.UiProjectPropertiesTitle}"
         Width="600" Height="480"
         MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterOwner">
@@ -13,57 +14,57 @@
       <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
                  IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Content="OK" Command="{Binding ApplyCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
-        <Button Content="Cancel" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
       </StackPanel>
     </StackPanel>
 
     <TabControl>
       <!-- General Tab -->
-      <TabItem Header="General">
+      <TabItem Header="{x:Static loc:SchematicStrings.UiGeneral}">
         <ScrollViewer Margin="8">
           <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="Project name:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiProjectNameColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Name}" Margin="0,4" />
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="Description:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDescriptionColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Description}" Margin="0,4" />
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Author:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiAuthorColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Author}" Margin="0,4" />
 
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="Project number:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiProjectNumberColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ProjectNumber}" Margin="0,4" />
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Customer:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCustomerColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Customer}" Margin="0,4" />
 
-            <TextBlock Grid.Row="5" Grid.Column="0" Text="Company:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCompanyColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Company}" Margin="0,4" />
 
-            <TextBlock Grid.Row="6" Grid.Column="0" Text="Vehicle / Plant:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiVehicleColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Vehicle}" Margin="0,4" />
 
-            <TextBlock Grid.Row="7" Grid.Column="0" Text="Approved by:" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiApprovedByColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding ApprovedBy}" Margin="0,4" />
 
-            <TextBlock Grid.Row="8" Grid.Column="0" Text="Created at:" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Grid.Row="8" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCreatedAtColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
             <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding CreatedAt}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
           </Grid>
         </ScrollViewer>
       </TabItem>
 
       <!-- Custom Variables Tab -->
-      <TabItem Header="Custom variables">
+      <TabItem Header="{x:Static loc:SchematicStrings.UiCustomVariables}">
         <DockPanel Margin="8">
-          <Button DockPanel.Dock="Top" Content="Add variable" Command="{Binding AddCustomPropertyCommand}" Margin="0,0,0,8" />
+          <Button DockPanel.Dock="Top" Content="{x:Static loc:SchematicStrings.UiAddVariable}" Command="{Binding AddCustomPropertyCommand}" Margin="0,0,0,8" />
           <ScrollViewer>
             <ItemsControl ItemsSource="{Binding CustomProperties}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:CustomPropertyRow">
                   <Grid ColumnDefinitions="140,*,Auto" ColumnSpacing="8" Margin="0,3">
-                    <TextBox Text="{Binding Key}" PlaceholderText="Variable name" />
-                    <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="Value" />
+                    <TextBox Text="{Binding Key}" PlaceholderText="{x:Static loc:SchematicStrings.UiVariableName}" />
+                    <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="{x:Static loc:SchematicStrings.UiValue}" />
                     <Button Grid.Column="2" Content="✕"
                             Command="{Binding $parent[Window].((vm:ProjectPropertiesViewModel)DataContext).RemoveCustomPropertyCommand}"
                             CommandParameter="{Binding}" />
@@ -76,7 +77,7 @@
       </TabItem>
 
       <!-- Revisions Tab -->
-      <TabItem Header="Revisions">
+      <TabItem Header="{x:Static loc:SchematicStrings.UiRevisions}">
         <ScrollViewer Margin="8">
           <ListBox ItemsSource="{Binding Revisions}">
             <ListBox.ItemTemplate>
@@ -94,22 +95,22 @@
       </TabItem>
 
       <!-- Statistics Tab -->
-      <TabItem Header="Statistics">
+      <TabItem Header="{x:Static loc:SchematicStrings.UiStatistics}">
         <ScrollViewer Margin="8">
           <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,4">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="Pages:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiPagesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PageCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="Devices:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDevicesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DeviceCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Wires:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiWiresColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WireCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="Cables:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCablesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
             <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CableCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Harnesses:" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiHarnessesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
             <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding HarnessCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
           </Grid>
         </ScrollViewer>

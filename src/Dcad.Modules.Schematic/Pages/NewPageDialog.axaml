@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Dcad.Modules.Schematic"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         x:Class="Dcad.Modules.Schematic.Pages.NewPageDialog"
         x:DataType="vm:NewPageViewModel"
-        Title="New Page"
+        Title="{x:Static loc:SchematicStrings.UiNewPageTitle}"
         Width="520" Height="360"
         MinWidth="420" MinHeight="300"
         WindowStartupLocation="CenterOwner">
@@ -12,24 +13,24 @@
       <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
                  IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Content="Create &amp; next" Command="{Binding CreateAndNextCommand}" />
-        <Button Content="Create" Command="{Binding CreateCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
-        <Button Content="Cancel" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCreateAndNext}" Command="{Binding CreateAndNextCommand}" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCreate}" Command="{Binding CreateCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
       </StackPanel>
     </StackPanel>
 
     <ScrollViewer Margin="0,4">
       <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4">
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="Page number:" VerticalAlignment="Center" Margin="0,6" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiPageNumberColon}" VerticalAlignment="Center" Margin="0,6" />
         <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding Number}" Minimum="1" Maximum="9999" FormatString="0" Margin="0,6" />
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="Page type:" VerticalAlignment="Center" Margin="0,6" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiPageTypeColon}" VerticalAlignment="Center" Margin="0,6" />
         <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" Margin="0,6" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Description:" VerticalAlignment="Center" Margin="0,6" />
-        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Description}" PlaceholderText="e.g. Lighting, Power Distribution" Margin="0,6" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDescriptionColon}" VerticalAlignment="Center" Margin="0,6" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Description}" PlaceholderText="{x:Static loc:SchematicStrings.UiPageDescriptionHint}" Margin="0,6" />
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="Template:" VerticalAlignment="Center" Margin="0,6" />
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiTemplateColon}" VerticalAlignment="Center" Margin="0,6" />
         <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailableTemplates}" SelectedItem="{Binding SelectedTemplateId}" HorizontalAlignment="Stretch" Margin="0,6" />
       </Grid>
     </ScrollViewer>

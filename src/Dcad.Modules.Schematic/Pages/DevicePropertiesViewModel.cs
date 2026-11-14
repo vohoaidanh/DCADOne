@@ -188,7 +188,7 @@ public sealed partial class DevicePropertiesViewModel : ObservableObject
         var trimmedTag = Tag.Trim();
         if (string.IsNullOrWhiteSpace(trimmedTag))
         {
-            ErrorMessage = "Tag cannot be empty.";
+            ErrorMessage = SchematicStrings.ErrTagEmpty;
             return;
         }
 
@@ -205,7 +205,7 @@ public sealed partial class DevicePropertiesViewModel : ObservableObject
         {
             if (doc.Devices.Values.Any(d => d.Id != _deviceId && string.Equals(d.Tag, trimmedTag, StringComparison.OrdinalIgnoreCase)))
             {
-                ErrorMessage = $"Tag '{trimmedTag}' is already taken.";
+                ErrorMessage = SchematicStrings.Format(SchematicStrings.ErrTagTaken, trimmedTag);
                 return;
             }
 
@@ -225,7 +225,13 @@ public sealed partial class DevicePropertiesViewModel : ObservableObject
         if (commands.Count > 0)
         {
             var tx = new Transaction($"Update device {trimmedTag}", commands);
-            _store.Execute(tx);
+            var result = _store.Execute(tx);
+            if (!result.Succeeded)
+            {
+                // A rejected edit keeps the dialog open with the reason; closing would lose the user's input silently.
+                ErrorMessage = string.Join("; ", result.Errors.Select(e => e.Message));
+                return;
+            }
         }
 
         Applied?.Invoke(this, EventArgs.Empty);

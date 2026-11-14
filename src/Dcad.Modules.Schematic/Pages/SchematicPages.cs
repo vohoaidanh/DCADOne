@@ -703,9 +703,14 @@ public sealed class SchematicPages
             ParentId = source.ParentId,
         };
 
-        store.Execute(new AddDevice(newDev));
+        if (store.Execute(new AddDevice(newDev)) is { Succeeded: false } rejected)
+        {
+            _host.Report(string.Join("; ", rejected.Errors.Select(e => e.Message)), MessageSeverity.Error);
+            return false;
+        }
+
         _host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(newDev.Id) });
-        _host.Report($"DUPLICATEDEVICE: created {nextTag}.", MessageSeverity.Info);
+        _host.Report(SchematicStrings.Format(SchematicStrings.DuplicateDeviceDone, nextTag), MessageSeverity.Info);
         return true;
     }
 

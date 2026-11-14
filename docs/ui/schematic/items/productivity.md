@@ -99,6 +99,24 @@ comes from `.resx` (en + vi). Core command descriptions stay English in Core and
 **Test.** `Dcad.Architecture.Tests.NoUserLiteralsTests`: no call of `Report(`, `Ask(`, or a `StepSession` prompt in
 `Dcad.Modules.*` takes a string literal or an interpolated string whose text has a letter outside `{}`; the command
 name prefix (`"FIND: "`) is added by a helper.
+**Done so far (2026-11-14, review after CR-10):** every literal text of the module's XAML (81 labels, titles,
+placeholders of the device, wire, page, project, location and colour dialogs), the dialogs' validation errors, the
+Devices and Project navigators' menus, and the App's command box hint. Left: about 70 `Report("…")` command messages.
+
+### DP-G5 A shell that knows no module (review 2026-11-14)
+The shell's Properties panel (`Dcad.App.ViewModels.PropertiesViewModel`) builds the Schematic sections itself and
+reaches into the module (`SchematicPages.AskJoinByTag`, `SymbolChannels`, `WireDefaults`, `SchematicStrings`); the
+New device dialog (`NewDeviceViewModel`) uses the module's `DeviceTagSuggester`. A second module (Harness, Layout) or a
+plugin could not add its own sections the same way, and the shell cannot be built without Schematic. **Change:** the
+device / symbol / wire / sheet sections move into the module behind a property-section contribution (an extension of
+`IPropertyEditorContribution` that owns a whole section, ordered, with the shell keeping only the frame, multi-select
+`(varies)` and the one-transaction rule); New device becomes the module's dialog. Needs a CR (Sdk contract) before work.
+**Test.** an architecture rule: `Dcad.App` references no `Dcad.Modules.*` type except in its composition root.
+
+### DP-G6 A drawing that cannot be read is said, not skipped (review 2026-11-14)
+A symbol path (`PathPrimitive.Data`) that is not valid SVG path data is drawn as nothing and measured as an empty box
+(`Renderer`, `SceneBuilder.PathBounds` catch everything). **Change:** the library load reports it (`LIB_BAD_PATH`,
+file and symbol id) and `DocumentValidator` rejects it in a project symbol; the renderer keeps its guard.
 
 ## B. Faster drawing
 

@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Dcad.Modules.Schematic"
         xmlns:pages="using:Dcad.Modules.Schematic.Pages"
         x:Class="Dcad.Modules.Schematic.Pages.WirePropertiesDialog"
         x:DataType="pages:WirePropertiesViewModel"
-        Title="Wire Properties"
+        Title="{x:Static loc:SchematicStrings.UiWirePropertiesTitle}"
         Width="440" Height="360"
         WindowStartupLocation="CenterOwner"
         CanResize="false">
@@ -11,36 +12,36 @@
     <StackPanel Grid.Row="0" Spacing="8">
       <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="Wire number:" VerticalAlignment="Center" FontWeight="SemiBold" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiWireNumberColon}" VerticalAlignment="Center" FontWeight="SemiBold" />
         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Number, Mode=TwoWay}" />
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="Signal name:" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiSignalNameColon}" VerticalAlignment="Center" />
         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SignalName, Mode=TwoWay}" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="CSA (mm²):" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCsaColon}" VerticalAlignment="Center" />
         <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding CsaOptions}" SelectedItem="{Binding Csa, Mode=TwoWay}" />
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="Colour:" VerticalAlignment="Center" />
-        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Color, Mode=TwoWay}" PlaceholderText="e.g. RD, BK, BU/WH" />
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiColourColon}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Color, Mode=TwoWay}" PlaceholderText="{x:Static loc:SchematicStrings.UiColourHint}" />
 
-        <TextBlock Grid.Row="4" Grid.Column="0" Text="From (End A):" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiFromEndAColon}" VerticalAlignment="Center" />
         <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
           <TextBlock Grid.Column="0" Text="{Binding EndA}" VerticalAlignment="Center" FontWeight="SemiBold" />
-          <Button Grid.Column="1" Content="Go to" Command="{Binding GoToEndACommand}" Padding="6,2" FontSize="11" />
+          <Button Grid.Column="1" Content="{x:Static loc:SchematicStrings.UiGoTo}" Command="{Binding GoToEndACommand}" Padding="6,2" FontSize="11" />
         </Grid>
 
-        <TextBlock Grid.Row="5" Grid.Column="0" Text="To (End B):" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiToEndBColon}" VerticalAlignment="Center" />
         <Grid Grid.Row="5" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
           <TextBlock Grid.Column="0" Text="{Binding EndB}" VerticalAlignment="Center" FontWeight="SemiBold" />
-          <Button Grid.Column="1" Content="Go to" Command="{Binding GoToEndBCommand}" Padding="6,2" FontSize="11" />
+          <Button Grid.Column="1" Content="{x:Static loc:SchematicStrings.UiGoTo}" Command="{Binding GoToEndBCommand}" Padding="6,2" FontSize="11" />
         </Grid>
       </Grid>
     </StackPanel>
 
     <!-- Bottom Buttons -->
     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="OK" IsDefault="True" Command="{Binding ApplyCommand}" Width="80" HorizontalContentAlignment="Center" />
-      <Button Content="Cancel" IsCancel="True" Click="OnCancel" Width="80" HorizontalContentAlignment="Center" />
+      <Button Content="{x:Static loc:SchematicStrings.UiOk}" IsDefault="True" Command="{Binding ApplyCommand}" Width="80" HorizontalContentAlignment="Center" />
+      <Button Content="{x:Static loc:SchematicStrings.UiCancel}" IsCancel="True" Click="OnCancel" Width="80" HorizontalContentAlignment="Center" />
     </StackPanel>
   </Grid>
 </Window>

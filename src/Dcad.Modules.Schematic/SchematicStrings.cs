@@ -477,5 +477,191 @@ public static class SchematicStrings
 
     public static string DesignFreePin => Get(nameof(DesignFreePin));
 
+    public static string UiDeviceLocationsTitle => Get(nameof(UiDeviceLocationsTitle));
+
+    public static string UiGoTo => Get(nameof(UiGoTo));
+
+    public static string UiClose => Get(nameof(UiClose));
+
+    public static string UiDeviceColon => Get(nameof(UiDeviceColon));
+
+    public static string UiLocationsHelp => Get(nameof(UiLocationsHelp));
+
+    public static string UiDevicePropertiesTitle => Get(nameof(UiDevicePropertiesTitle));
+
+    public static string UiDevice => Get(nameof(UiDevice));
+
+    public static string UiTagColon => Get(nameof(UiTagColon));
+
+    public static string UiDescriptionColon => Get(nameof(UiDescriptionColon));
+
+    public static string UiLocationColon => Get(nameof(UiLocationColon));
+
+    public static string UiLocationHint => Get(nameof(UiLocationHint));
+
+    public static string UiPartColon => Get(nameof(UiPartColon));
+
+    public static string UiConnections => Get(nameof(UiConnections));
+
+    public static string UiGoToWire => Get(nameof(UiGoToWire));
+
+    public static string UiSymbols => Get(nameof(UiSymbols));
+
+    public static string UiGoToSymbol => Get(nameof(UiGoToSymbol));
+
+    public static string UiOk => Get(nameof(UiOk));
+
+    public static string UiCancel => Get(nameof(UiCancel));
+
+    public static string UiLocationsTitle => Get(nameof(UiLocationsTitle));
+
+    public static string UiLocationCodeHint => Get(nameof(UiLocationCodeHint));
+
+    public static string UiLocationNameHint => Get(nameof(UiLocationNameHint));
+
+    public static string UiAdd => Get(nameof(UiAdd));
+
+    public static string UiNewPageTitle => Get(nameof(UiNewPageTitle));
+
+    public static string UiCreateAndNext => Get(nameof(UiCreateAndNext));
+
+    public static string UiCreate => Get(nameof(UiCreate));
+
+    public static string UiPageNumberColon => Get(nameof(UiPageNumberColon));
+
+    public static string UiPageTypeColon => Get(nameof(UiPageTypeColon));
+
+    public static string UiPageDescriptionHint => Get(nameof(UiPageDescriptionHint));
+
+    public static string UiTemplateColon => Get(nameof(UiTemplateColon));
+
+    public static string UiPagePropertiesTitle => Get(nameof(UiPagePropertiesTitle));
+
+    public static string UiGeneral => Get(nameof(UiGeneral));
+
+    public static string UiTypeColon => Get(nameof(UiTypeColon));
+
+    public static string UiOrientationColon => Get(nameof(UiOrientationColon));
+
+    public static string UiDimensionsColon => Get(nameof(UiDimensionsColon));
+
+    public static string UiZoneGridColon => Get(nameof(UiZoneGridColon));
+
+    public static string UiTitleBlock => Get(nameof(UiTitleBlock));
+
+    public static string UiDrawnByColon => Get(nameof(UiDrawnByColon));
+
+    public static string UiCheckedByColon => Get(nameof(UiCheckedByColon));
+
+    public static string UiDateOfIssueColon => Get(nameof(UiDateOfIssueColon));
+
+    public static string UiRevisionColon => Get(nameof(UiRevisionColon));
+
+    public static string UiDefaults => Get(nameof(UiDefaults));
+
+    public static string UiWireCsaColon => Get(nameof(UiWireCsaColon));
+
+    public static string UiWireColourColon => Get(nameof(UiWireColourColon));
+
+    public static string UiInfo => Get(nameof(UiInfo));
+
+    public static string UiSymbolsPlacedColon => Get(nameof(UiSymbolsPlacedColon));
+
+    public static string UiWireDrawingsColon => Get(nameof(UiWireDrawingsColon));
+
+    public static string UiTotalSheetItemsColon => Get(nameof(UiTotalSheetItemsColon));
+
+    public static string UiProjectPropertiesTitle => Get(nameof(UiProjectPropertiesTitle));
+
+    public static string UiProjectNameColon => Get(nameof(UiProjectNameColon));
+
+    public static string UiAuthorColon => Get(nameof(UiAuthorColon));
+
+    public static string UiProjectNumberColon => Get(nameof(UiProjectNumberColon));
+
+    public static string UiCustomerColon => Get(nameof(UiCustomerColon));
+
+    public static string UiCompanyColon => Get(nameof(UiCompanyColon));
+
+    public static string UiVehicleColon => Get(nameof(UiVehicleColon));
+
+    public static string UiApprovedByColon => Get(nameof(UiApprovedByColon));
+
+    public static string UiCreatedAtColon => Get(nameof(UiCreatedAtColon));
+
+    public static string UiCustomVariables => Get(nameof(UiCustomVariables));
+
+    public static string UiAddVariable => Get(nameof(UiAddVariable));
+
+    public static string UiVariableName => Get(nameof(UiVariableName));
+
+    public static string UiValue => Get(nameof(UiValue));
+
+    public static string UiRevisions => Get(nameof(UiRevisions));
+
+    public static string UiStatistics => Get(nameof(UiStatistics));
+
+    public static string UiPagesColon => Get(nameof(UiPagesColon));
+
+    public static string UiDevicesColon => Get(nameof(UiDevicesColon));
+
+    public static string UiWiresColon => Get(nameof(UiWiresColon));
+
+    public static string UiCablesColon => Get(nameof(UiCablesColon));
+
+    public static string UiHarnessesColon => Get(nameof(UiHarnessesColon));
+
+    public static string UiDropHint => Get(nameof(UiDropHint));
+
+    public static string UiWireColoursTitle => Get(nameof(UiWireColoursTitle));
+
+    public static string UiPresetColon => Get(nameof(UiPresetColon));
+
+    public static string UiApplyPreset => Get(nameof(UiApplyPreset));
+
+    public static string UiColourCodeHint => Get(nameof(UiColourCodeHint));
+
+    public static string UiColourNameHint => Get(nameof(UiColourNameHint));
+
+    public static string UiWirePropertiesTitle => Get(nameof(UiWirePropertiesTitle));
+
+    public static string UiWireNumberColon => Get(nameof(UiWireNumberColon));
+
+    public static string UiSignalNameColon => Get(nameof(UiSignalNameColon));
+
+    public static string UiCsaColon => Get(nameof(UiCsaColon));
+
+    public static string UiColourColon => Get(nameof(UiColourColon));
+
+    public static string UiColourHint => Get(nameof(UiColourHint));
+
+    public static string UiFromEndAColon => Get(nameof(UiFromEndAColon));
+
+    public static string UiToEndBColon => Get(nameof(UiToEndBColon));
+
+    public static string ErrTagEmpty => Get(nameof(ErrTagEmpty));
+
+    public static string ErrTagTaken => Get(nameof(ErrTagTaken));
+
+    public static string ErrLocationCodeEmpty => Get(nameof(ErrLocationCodeEmpty));
+
+    public static string ErrLocationExists => Get(nameof(ErrLocationExists));
+
+    public static string ErrLocationInUse => Get(nameof(ErrLocationInUse));
+
+    public static string ErrPresetMissing => Get(nameof(ErrPresetMissing));
+
+    public static string ErrColourCodeEmpty => Get(nameof(ErrColourCodeEmpty));
+
+    public static string ErrColourHex => Get(nameof(ErrColourHex));
+
+    public static string ErrWireNumberEmpty => Get(nameof(ErrWireNumberEmpty));
+
+    public static string ErrWireCsa => Get(nameof(ErrWireCsa));
+
+    public static string ErrWireColourEmpty => Get(nameof(ErrWireColourEmpty));
+
+    public static string DuplicateDeviceDone => Get(nameof(DuplicateDeviceDone));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -264,4 +264,97 @@
   <data name="SourceBuiltIn" xml:space="preserve"><value>Built in</value></data>
   <data name="PiecesCount" xml:space="preserve"><value>{0} pieces</value></data>
   <data name="DesignFreePin" xml:space="preserve"><value>1 pin free</value></data>
+  <data name="UiDeviceLocationsTitle" xml:space="preserve"><value>Device Locations</value></data>
+  <data name="UiGoTo" xml:space="preserve"><value>Go to</value></data>
+  <data name="UiClose" xml:space="preserve"><value>Close</value></data>
+  <data name="UiDeviceColon" xml:space="preserve"><value>Device:</value></data>
+  <data name="UiLocationsHelp" xml:space="preserve"><value>Select a symbol location and click 'Go To' to jump to it:</value></data>
+  <data name="UiDevicePropertiesTitle" xml:space="preserve"><value>Device Properties</value></data>
+  <data name="UiDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="UiTagColon" xml:space="preserve"><value>Tag:</value></data>
+  <data name="UiDescriptionColon" xml:space="preserve"><value>Description:</value></data>
+  <data name="UiLocationColon" xml:space="preserve"><value>Location:</value></data>
+  <data name="UiLocationHint" xml:space="preserve"><value>e.g. =CABIN</value></data>
+  <data name="UiPartColon" xml:space="preserve"><value>Part:</value></data>
+  <data name="UiConnections" xml:space="preserve"><value>Connections</value></data>
+  <data name="UiGoToWire" xml:space="preserve"><value>Go to wire</value></data>
+  <data name="UiSymbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="UiGoToSymbol" xml:space="preserve"><value>Go to symbol</value></data>
+  <data name="UiOk" xml:space="preserve"><value>OK</value></data>
+  <data name="UiCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="UiLocationsTitle" xml:space="preserve"><value>Locations Manager</value></data>
+  <data name="UiLocationCodeHint" xml:space="preserve"><value>Code (e.g. ENG)</value></data>
+  <data name="UiLocationNameHint" xml:space="preserve"><value>Location Name (e.g. Engine bay)</value></data>
+  <data name="UiAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="UiNewPageTitle" xml:space="preserve"><value>New Page</value></data>
+  <data name="UiCreateAndNext" xml:space="preserve"><value>Create &amp; next</value></data>
+  <data name="UiCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="UiPageNumberColon" xml:space="preserve"><value>Page number:</value></data>
+  <data name="UiPageTypeColon" xml:space="preserve"><value>Page type:</value></data>
+  <data name="UiPageDescriptionHint" xml:space="preserve"><value>e.g. Lighting, Power Distribution</value></data>
+  <data name="UiTemplateColon" xml:space="preserve"><value>Template:</value></data>
+  <data name="UiPagePropertiesTitle" xml:space="preserve"><value>Page Properties</value></data>
+  <data name="UiGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="UiTypeColon" xml:space="preserve"><value>Type:</value></data>
+  <data name="UiOrientationColon" xml:space="preserve"><value>Orientation:</value></data>
+  <data name="UiDimensionsColon" xml:space="preserve"><value>Dimensions:</value></data>
+  <data name="UiZoneGridColon" xml:space="preserve"><value>Zone grid:</value></data>
+  <data name="UiTitleBlock" xml:space="preserve"><value>Title block</value></data>
+  <data name="UiDrawnByColon" xml:space="preserve"><value>Drawn by:</value></data>
+  <data name="UiCheckedByColon" xml:space="preserve"><value>Checked by:</value></data>
+  <data name="UiDateOfIssueColon" xml:space="preserve"><value>Date of issue:</value></data>
+  <data name="UiRevisionColon" xml:space="preserve"><value>Revision:</value></data>
+  <data name="UiDefaults" xml:space="preserve"><value>Defaults</value></data>
+  <data name="UiWireCsaColon" xml:space="preserve"><value>Wire CSA (mm²):</value></data>
+  <data name="UiWireColourColon" xml:space="preserve"><value>Wire colour:</value></data>
+  <data name="UiInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="UiSymbolsPlacedColon" xml:space="preserve"><value>Symbols placed:</value></data>
+  <data name="UiWireDrawingsColon" xml:space="preserve"><value>Wire drawings:</value></data>
+  <data name="UiTotalSheetItemsColon" xml:space="preserve"><value>Total sheet items:</value></data>
+  <data name="UiProjectPropertiesTitle" xml:space="preserve"><value>Project Properties</value></data>
+  <data name="UiProjectNameColon" xml:space="preserve"><value>Project name:</value></data>
+  <data name="UiAuthorColon" xml:space="preserve"><value>Author:</value></data>
+  <data name="UiProjectNumberColon" xml:space="preserve"><value>Project number:</value></data>
+  <data name="UiCustomerColon" xml:space="preserve"><value>Customer:</value></data>
+  <data name="UiCompanyColon" xml:space="preserve"><value>Company:</value></data>
+  <data name="UiVehicleColon" xml:space="preserve"><value>Vehicle / Plant:</value></data>
+  <data name="UiApprovedByColon" xml:space="preserve"><value>Approved by:</value></data>
+  <data name="UiCreatedAtColon" xml:space="preserve"><value>Created at:</value></data>
+  <data name="UiCustomVariables" xml:space="preserve"><value>Custom variables</value></data>
+  <data name="UiAddVariable" xml:space="preserve"><value>Add variable</value></data>
+  <data name="UiVariableName" xml:space="preserve"><value>Variable name</value></data>
+  <data name="UiValue" xml:space="preserve"><value>Value</value></data>
+  <data name="UiRevisions" xml:space="preserve"><value>Revisions</value></data>
+  <data name="UiStatistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="UiPagesColon" xml:space="preserve"><value>Pages:</value></data>
+  <data name="UiDevicesColon" xml:space="preserve"><value>Devices:</value></data>
+  <data name="UiWiresColon" xml:space="preserve"><value>Wires:</value></data>
+  <data name="UiCablesColon" xml:space="preserve"><value>Cables:</value></data>
+  <data name="UiHarnessesColon" xml:space="preserve"><value>Harnesses:</value></data>
+  <data name="UiDropHint" xml:space="preserve"><value>Drag a device here from the Devices navigator, or press PD</value></data>
+  <data name="UiWireColoursTitle" xml:space="preserve"><value>Wire Colours Editor</value></data>
+  <data name="UiPresetColon" xml:space="preserve"><value>Preset:</value></data>
+  <data name="UiApplyPreset" xml:space="preserve"><value>Apply Preset</value></data>
+  <data name="UiColourCodeHint" xml:space="preserve"><value>Code (BU)</value></data>
+  <data name="UiColourNameHint" xml:space="preserve"><value>Color name (Blue)</value></data>
+  <data name="UiWirePropertiesTitle" xml:space="preserve"><value>Wire Properties</value></data>
+  <data name="UiWireNumberColon" xml:space="preserve"><value>Wire number:</value></data>
+  <data name="UiSignalNameColon" xml:space="preserve"><value>Signal name:</value></data>
+  <data name="UiCsaColon" xml:space="preserve"><value>CSA (mm²):</value></data>
+  <data name="UiColourColon" xml:space="preserve"><value>Colour:</value></data>
+  <data name="UiColourHint" xml:space="preserve"><value>e.g. RD, BK, BU/WH</value></data>
+  <data name="UiFromEndAColon" xml:space="preserve"><value>From (End A):</value></data>
+  <data name="UiToEndBColon" xml:space="preserve"><value>To (End B):</value></data>
+  <data name="ErrTagEmpty" xml:space="preserve"><value>Tag cannot be empty.</value></data>
+  <data name="ErrTagTaken" xml:space="preserve"><value>Tag '{0}' is already taken.</value></data>
+  <data name="ErrLocationCodeEmpty" xml:space="preserve"><value>Location code cannot be empty.</value></data>
+  <data name="ErrLocationExists" xml:space="preserve"><value>Location '{0}' already exists.</value></data>
+  <data name="ErrLocationInUse" xml:space="preserve"><value>Location '{0}' is used by devices: {1}</value></data>
+  <data name="ErrPresetMissing" xml:space="preserve"><value>Preset '{0}' not found.</value></data>
+  <data name="ErrColourCodeEmpty" xml:space="preserve"><value>Colour code cannot be empty.</value></data>
+  <data name="ErrColourHex" xml:space="preserve"><value>Invalid hex colour (use #RRGGBB).</value></data>
+  <data name="ErrWireNumberEmpty" xml:space="preserve"><value>Wire number cannot be empty.</value></data>
+  <data name="ErrWireCsa" xml:space="preserve"><value>'{0}' is not a valid CSA in mm².</value></data>
+  <data name="ErrWireColourEmpty" xml:space="preserve"><value>Wire colour cannot be empty.</value></data>
+  <data name="DuplicateDeviceDone" xml:space="preserve"><value>DUPLICATEDEVICE: created {0}.</value></data>
 </root>
