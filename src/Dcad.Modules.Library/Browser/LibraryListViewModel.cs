@@ -120,7 +120,7 @@ internal static class StatusTexts
 /// Rows keep their view models across filters of one index, so a thumbnail is drawn once. Sets
 /// <see cref="LibraryBrowserState.Selected"/>; the selected row stays while it is listed, else the first row is selected.
 /// </summary>
-public sealed partial class LibraryListViewModel : ObservableObject
+public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
 {
     private readonly LibraryBrowserState _state;
     private readonly Func<LibraryEntry, SymbolDef?> _preview;
@@ -146,26 +146,17 @@ public sealed partial class LibraryListViewModel : ObservableObject
         _state = state;
         _preview = preview;
         _state.PropertyChanged += OnStateChanged;
-        _state.Favourites.Changed += (_, _) =>
-        {
-            foreach (var row in _rows.Values)
-            {
-                row.IsFavourite = _state.Favourites.Contains(row.Entry);
-            }
-
-            if (_state.FavouritesOnly)
-            {
-                Refilter();
-            }
-        };
-        _state.Recent.Changed += (_, _) =>
-        {
-            if (_state.RecentOnly)
-            {
-                Refilter();
-            }
-        };
+        _state.Favourites.Changed += OnFavouritesChanged;
+        _state.Recent.Changed += OnRecentChanged;
         Refilter();
+    }
+
+    /// <summary>The recently used list is shared by the host's pages and editors and outlives this list.</summary>
+    public void Dispose()
+    {
+        _state.PropertyChanged -= OnStateChanged;
+        _state.Favourites.Changed -= OnFavouritesChanged;
+        _state.Recent.Changed -= OnRecentChanged;
     }
 
     public string CountText => LibraryStrings.Format(_state.Kind == EntryKind.Part ? LibraryStrings.CountParts : LibraryStrings.CountSymbols, RowsShown.Count);
@@ -198,6 +189,27 @@ public sealed partial class LibraryListViewModel : ObservableObject
         if (!_updating)
         {
             _state.Selected = value?.Entry;
+        }
+    }
+
+    private void OnFavouritesChanged(object? sender, EventArgs e)
+    {
+        foreach (var row in _rows.Values)
+        {
+            row.IsFavourite = _state.Favourites.Contains(row.Entry);
+        }
+
+        if (_state.FavouritesOnly)
+        {
+            Refilter();
+        }
+    }
+
+    private void OnRecentChanged(object? sender, EventArgs e)
+    {
+        if (_state.RecentOnly)
+        {
+            Refilter();
         }
     }
 

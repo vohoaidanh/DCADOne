@@ -10,6 +10,7 @@ using Dcad.Modules.Library.Browser;
 using Dcad.Modules.Library.Browser.Details;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Sdk.Library;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.Tests;
 
@@ -78,13 +79,22 @@ public sealed class LibraryManagerViewModelTests
 
         vm.State.Selected = placeable[0].Entry;
         vm.PlaceAction.Run();
-        Assert.NotNull(vm.StartDrag(placeable[1])); // a drag counts as a use
-        RecentlyUsed.Record(host.Settings, placeable[0].Entry.Kind, placeable[0].Entry.Id); // the editor's Save and place
+        Assert.Empty(vm.State.Recent.Keys); // no page to place on: PLACEPART is refused, nothing counted
+        Assert.True(host.Store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
 
+        vm.PlaceAction.Run();
         vm.State.RecentOnly = true;
+        vm.Dropped(placeable[1]); // a drag counts once a page took it
+        Assert.Equal([placeable[1].Entry.Key, placeable[0].Entry.Key], vm.List.RowsShown.Select(r => r.Entry.Key));
+
+        // the part editor's Save and place records in the same list, and the open page shows it at once
+        RecentlyUsed.For(host.Settings).Record(placeable[0].Entry.Kind, placeable[0].Entry.Id);
         Assert.Equal([placeable[0].Entry.Key, placeable[1].Entry.Key], vm.List.RowsShown.Select(r => r.Entry.Key));
-        using var again = new LibraryManagerViewModel(host);
-        Assert.Equal(0, again.State.Recent.RankOf(placeable[0].Entry));
+        vm.Dispose();
+
+        var settings = new InMemoryModuleSettings();
+        settings.Set(RecentlyUsed.SettingsKey, host.Settings.Get(RecentlyUsed.SettingsKey, Array.Empty<string>()));
+        Assert.Equal(0, RecentlyUsed.For(settings).RankOf(placeable[0].Entry)); // kept in the settings
     }
 
     [Fact]

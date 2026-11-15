@@ -553,4 +553,5 @@
   <data name="ChangesPinsAdded" xml:space="preserve"><value>Pins added: {0}</value></data>
   <data name="ChangesPinsRemoved" xml:space="preserve"><value>Pins removed: {0}</value></data>
   <data name="ChangesPinsRenamed" xml:space="preserve"><value>Pins renamed: {0}</value></data>
+  <data name="ChangeUndone" xml:space="preserve"><value>Undone: {0}</value></data>
 </root>

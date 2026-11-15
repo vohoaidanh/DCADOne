@@ -75,7 +75,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
     private (ProjectDocument Document, PartId Part, int DynamicPins, string? Role, SymbolDef? Drawing)? _ghostDrawing;
-    private PlacementPayload? _dragged;
+    private PlacementRef? _dragged;
     private DeviceId _deviceFromPart;
     private bool _isShown = true;
     private bool _sceneStale;
@@ -282,7 +282,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>SY-18, SY-19, MD-02: a device (or one piece of it), part or symbol dragged over the page: its placement
     /// preview follows; false = not something this project can place.</summary>
-    public bool DragOver(PlacementPayload payload, Point2 worldPoint)
+    public bool DragOver(PlacementRef payload, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(payload);
         if (_dragged != payload || _activeTool is not PlaceSymbolTool)
@@ -310,26 +310,27 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>SY-18, SY-19, MD-02: what is dropped on the page is placed where it lands; a part or symbol then stays in
-    /// hand.</summary>
-    public void Drop(PlacementPayload payload, Point2 worldPoint)
+    /// hand. False when nothing was taken (the drag source then does not count it as used).</summary>
+    public bool Drop(PlacementRef payload, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(payload);
         if (!DragOver(payload, worldPoint))
         {
-            if (!payload.IsEmpty)
+            if (!payload.IsNone)
             {
                 Message?.Invoke(this, new EditorMessage(SchematicStrings.DroppedItemUnknown, MessageSeverity.Warning));
             }
 
-            return;
+            return false;
         }
 
         _dragged = null;
         PointerDown(worldPoint);
         PointerUp(worldPoint);
+        return true;
     }
 
-    private bool StartPlacing(PlacementPayload payload)
+    private bool StartPlacing(PlacementRef payload)
     {
         if (payload.Device is { } deviceId)
         {

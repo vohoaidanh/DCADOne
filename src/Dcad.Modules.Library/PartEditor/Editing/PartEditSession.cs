@@ -25,6 +25,7 @@ public sealed class PartEditSession
     private readonly Stack<(IPartEdit Edit, ComponentDraft State)> _redo = new();
     private readonly IReadOnlyList<IPartCheckSource> _checkSources;
     private IReadOnlyList<PartCheck>? _checks;
+    private IReadOnlyList<string>? _changes;
 
     /// <param name="part">The part as it is now (or as a new part starts).</param>
     /// <param name="target">Where it is saved: a library or the project.</param>
@@ -112,24 +113,13 @@ public sealed class PartEditSession
         return true;
     }
 
-    /// <summary>D-93 *Changes*: the steps taken since the last save (or since the part was made), oldest first - the
-    /// undo history back to the state that was saved.</summary>
-    public IReadOnlyList<string> ChangesSinceSave
-    {
-        get
-        {
-            var steps = new List<string>();
-            var after = State;
-            for (var node = _undo.Last; node is not null && !after.Equals(BaselineState); node = node.Previous)
-            {
-                steps.Add(node.Value.Edit.Description);
-                after = node.Value.State;
-            }
-
-            steps.Reverse();
-            return steps;
-        }
-    }
+    /// <summary>
+    /// D-93 *Changes*: the steps between the saved state and the draft, oldest first, read once per change. Edits after the
+    /// save are listed as they are; when Undo went back past the save, the steps taken back are listed as undone. When the
+    /// saved state left the history (an edit after such an Undo, the undo limit), every step still kept is listed. A new
+    /// part lists every step; a draft equal to the saved one lists none.
+    /// </summary>
+    public IReadOnlyList<string> ChangesSinceSave => _changes ??= TraceChanges();
 
     public void Undo()
     {
@@ -183,6 +173,7 @@ public sealed class PartEditSession
         State = BaselineState;
         IsNew = false;
         _checks = null;
+        _changes = null;
         Changed?.Invoke(this, EventArgs.Empty);
         return PartSaveResult.Saved(Baseline) with { SymbolCount = context.Symbols.Count };
     }
@@ -209,6 +200,43 @@ public sealed class PartEditSession
     {
         State = next;
         _checks = null;
+        _changes = null;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    // The history holds the very draft objects it went through, so the saved state is found by reference (cheap); the one
+    // full comparison is IsDirty's.
+    private List<string> TraceChanges()
+    {
+        if (!IsDirty)
+        {
+            return [];
+        }
+
+        var steps = new List<string>();
+        var after = State;
+        for (var node = _undo.Last; node is not null && !ReferenceEquals(after, BaselineState); node = node.Previous)
+        {
+            steps.Add(node.Value.Edit.Description);
+            after = node.Value.State;
+        }
+
+        steps.Reverse();
+        if (ReferenceEquals(after, BaselineState) || IsNew)
+        {
+            return steps;
+        }
+
+        var undone = new List<string>();
+        foreach (var (edit, state) in _redo)
+        {
+            undone.Add(LibraryStrings.Format(LibraryStrings.ChangeUndone, edit.Description));
+            if (ReferenceEquals(state, BaselineState))
+            {
+                return undone;
+            }
+        }
+
+        return steps;
     }
 }

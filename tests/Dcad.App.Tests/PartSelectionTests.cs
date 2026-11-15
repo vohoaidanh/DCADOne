@@ -18,6 +18,7 @@ using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
 
@@ -122,7 +123,7 @@ public sealed class PartSelectionTests
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
 
-        editor.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
+        editor.Drop(new PlacementRef(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
 
         var symbol = vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Single();
         Assert.Equal(new Point2(50, 50), symbol.Position);
@@ -134,11 +135,11 @@ public sealed class PartSelectionTests
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
-        editor.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
+        editor.Drop(new PlacementRef(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
         editor.Cancel();
         var device = vm.Session.Store!.Current.Devices.Keys.Single();
 
-        editor.Drop(new PlacementPayload(Device: device), new Point2(100, 50));
+        editor.Drop(new PlacementRef(Device: device), new Point2(100, 50));
 
         Assert.Equal(2, vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Count());
         Assert.Equal("SELECT", editor.ActiveToolName);
@@ -154,8 +155,8 @@ public sealed class PartSelectionTests
         var before = vm.Session.Store!.Current;
         editor.UseWire();
 
-        editor.Drop(new PlacementPayload(Part: PartId.Parse("nosuch/part")), new Point2(50, 50));
-        editor.Drop(new PlacementPayload(Device: DeviceId.New()), new Point2(50, 50));
+        editor.Drop(new PlacementRef(Part: PartId.Parse("nosuch/part")), new Point2(50, 50));
+        editor.Drop(new PlacementRef(Device: DeviceId.New()), new Point2(50, 50));
 
         Assert.Same(before, vm.Session.Store!.Current);
         Assert.Equal("WIRE", editor.ActiveToolName);
@@ -170,13 +171,13 @@ public sealed class PartSelectionTests
         var before = vm.Session.Store!.Current;
         var lamp = PartId.Parse("generic/lamp-h7-12v-55w");
 
-        Assert.True(editor.DragOver(new PlacementPayload(Part: lamp), new Point2(50, 50)));
+        Assert.True(editor.DragOver(new PlacementRef(Part: lamp), new Point2(50, 50)));
         Assert.NotNull(editor.State.Ghost);
-        Assert.True(editor.DragOver(new PlacementPayload(Part: lamp), new Point2(60, 50)));
+        Assert.True(editor.DragOver(new PlacementRef(Part: lamp), new Point2(60, 50)));
         Assert.Equal(new Point2(60, 50), editor.State.Ghost!.Position);
-        Assert.False(editor.DragOver(new PlacementPayload(Part: PartId.Parse("nosuch/part")), new Point2(60, 50)));
+        Assert.False(editor.DragOver(new PlacementRef(Part: PartId.Parse("nosuch/part")), new Point2(60, 50)));
 
-        Assert.True(editor.DragOver(new PlacementPayload(Part: lamp), new Point2(60, 50)));
+        Assert.True(editor.DragOver(new PlacementRef(Part: lamp), new Point2(60, 50)));
         editor.DragLeft();
 
         Assert.Null(editor.State.Ghost);
@@ -190,7 +191,7 @@ public sealed class PartSelectionTests
         var vm = NewViewModel();
         var pages = SchematicPages.For(vm.Host);
 
-        pages.Active!.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
+        pages.Active!.Drop(new PlacementRef(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
 
         Assert.Equal(vm.Session.Store!.Current.Devices.Keys.Single(), pages.LastPlacedDevice);
     }
@@ -217,7 +218,7 @@ public sealed class PartSelectionTests
     public void ARowFromTheProject_CarriesTheProjectBadge()
     {
         var vm = NewViewModel();
-        SchematicPages.For(vm.Host).Active!.Drop(new PlacementPayload(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50)); // embeds it
+        SchematicPages.For(vm.Host).Active!.Drop(new PlacementRef(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50)); // embeds it
 
         var row = Tab(vm).Rows.Single(r => Id(r) == PartId.Parse("generic/lamp-h7-12v-55w"));
 
@@ -458,8 +459,8 @@ public sealed class PartSelectionTests
         var onARow = new Border { DataContext = tab.Rows[1] };
         var onTheScrollbar = new Border { DataContext = tab };
 
-        Assert.Same(tab.Rows[1], PlacementDrag.RowAt<CatalogRow>(new RoutedEventArgs { Source = onARow }));
-        Assert.Null(PlacementDrag.RowAt<CatalogRow>(new RoutedEventArgs { Source = onTheScrollbar }));
+        Assert.Same(tab.Rows[1], RowDrag.RowAt<CatalogRow>(new RoutedEventArgs { Source = onARow }));
+        Assert.Null(RowDrag.RowAt<CatalogRow>(new RoutedEventArgs { Source = onTheScrollbar }));
     }
 
     [AvaloniaFact]
@@ -596,14 +597,14 @@ public sealed class PartSelectionTests
     {
         var id = DeviceId.New();
 
-        Assert.Same(PlacementPayload.None, PlacementDrag.Read(null));
-        Assert.Same(PlacementPayload.None, PlacementDrag.Read("hello"));
-        Assert.Same(PlacementPayload.None, PlacementDrag.Read("dcad-device:nope"));
-        Assert.Same(PlacementPayload.None, PlacementDrag.Read("dcad-part:NOT A PART"));
-        Assert.Same(PlacementPayload.None, PlacementDrag.Read($"dcad-device:{id.Value}|"));
-        Assert.Equal(new PlacementPayload(Device: id), PlacementDrag.Read($"dcad-device:{id.Value}"));
-        Assert.Equal(new PlacementPayload(Device: id, Role: "contact-1"), PlacementDrag.Read(PlacementDrag.TextOf(id, "contact-1")));
-        Assert.Equal(PartId.Parse("a/b"), PlacementDrag.Read("dcad-part:a/b").Part);
-        Assert.Equal(SymbolRef.Parse("dcad.iec/fuse"), PlacementDrag.Read("dcad-symbol:dcad.iec/fuse").Symbol);
+        Assert.Same(PlacementRef.None, PlacementText.Read(null));
+        Assert.Same(PlacementRef.None, PlacementText.Read("hello"));
+        Assert.Same(PlacementRef.None, PlacementText.Read("dcad-device:nope"));
+        Assert.Same(PlacementRef.None, PlacementText.Read("dcad-part:NOT A PART"));
+        Assert.Same(PlacementRef.None, PlacementText.Read($"dcad-device:{id.Value}|"));
+        Assert.Equal(new PlacementRef(Device: id), PlacementText.Read($"dcad-device:{id.Value}"));
+        Assert.Equal(new PlacementRef(Device: id, Role: "contact-1"), PlacementText.Read(PlacementText.Of(id, "contact-1")));
+        Assert.Equal(PartId.Parse("a/b"), PlacementText.Read("dcad-part:a/b").Part);
+        Assert.Equal(SymbolRef.Parse("dcad.iec/fuse"), PlacementText.Read("dcad-symbol:dcad.iec/fuse").Symbol);
     }
 }

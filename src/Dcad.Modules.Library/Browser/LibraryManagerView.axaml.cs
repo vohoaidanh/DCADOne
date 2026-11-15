@@ -46,7 +46,8 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         foreach (var list in new Control[] { Cards, Rows })
         {
             Dcad.Canvas.Avalonia.RowDrag.Attach<EntryRowViewModel>(
-                list, row => (DataContext as LibraryManagerViewModel)?.StartDrag(row), e => (DataContext as LibraryManagerViewModel)?.DragFailed(e));
+                list, row => (DataContext as LibraryManagerViewModel)?.DragTextOf(row), e => (DataContext as LibraryManagerViewModel)?.DragFailed(e),
+                row => (DataContext as LibraryManagerViewModel)?.Dropped(row));
         }
     }
 

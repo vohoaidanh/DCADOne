@@ -100,12 +100,12 @@ public sealed partial class SheetView : UserControl
         DragDrop.SetAllowDrop(Canvas, true);
         Canvas.AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
-            e.DragEffects = Editor?.DragOver(PlacementDrag.Read(e.DataTransfer.TryGetText()), DragPoint(e)) == true ? DragDropEffects.Copy : DragDropEffects.None;
+            e.DragEffects = Editor?.DragOver(PlacementText.Read(e.DataTransfer.TryGetText()), DragPoint(e)) == true ? DragDropEffects.Copy : DragDropEffects.None;
         });
         Canvas.AddHandler(DragDrop.DragLeaveEvent, (_, _) => Editor?.DragLeft());
         Canvas.AddHandler(DragDrop.DropEvent, (_, e) =>
         {
-            Editor?.Drop(PlacementDrag.Read(e.DataTransfer.TryGetText()), DragPoint(e));
+            e.DragEffects = Editor?.Drop(PlacementText.Read(e.DataTransfer.TryGetText()), DragPoint(e)) == true ? DragDropEffects.Copy : DragDropEffects.None;
         });
         Canvas.SpaceTapped += (_, _) =>
         {

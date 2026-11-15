@@ -139,6 +139,11 @@ public sealed class PartEditorViewModelTests
         Assert.Equal(1, editor.ChangeCount);
         Assert.True(await editor.SaveAsync());
         Assert.True(editor.HasNoChanges); // the history stays for Undo, the changes start again
+
+        editor.Undo(); // back past the save: the step taken back is the change, not the saved steps before it
+        Assert.Equal([LibraryStrings.Format(LibraryStrings.ChangeUndone, editor.Session.RedoDescription!)], editor.Session.ChangesSinceSave);
+        editor.Redo();
+        Assert.True(editor.HasNoChanges);
     }
 
     [Fact]

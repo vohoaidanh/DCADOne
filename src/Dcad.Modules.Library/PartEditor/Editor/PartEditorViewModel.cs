@@ -145,32 +145,43 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             SelectedPinRow = row;
         }
 
+        RefreshMoveTargets();
+    }
+
+    /// <summary>D-97: the drawings the selected pin can move to - drawings only this part and one role draw, other than the
+    /// one that draws it, when that one can give it up (<see cref="BoxDrawing.CanTakeMovedPins"/>). Read again when the
+    /// selection or the draft changes, not on each get.</summary>
+    public IReadOnlyList<SectionAction> MoveTargets { get; private set; } = [];
+
+    public bool CanMovePin => MoveTargets.Count > 0;
+
+    private void RefreshMoveTargets()
+    {
+        var state = Session.State;
+        IReadOnlyList<SectionAction> targets = [];
+        if (!IsReadOnly && !IsSymbolMode && SelectedGridItem is PinRow row
+            && state.Part.SymbolMaps.FirstOrDefault(m => m.PinMap.Values.Contains(row.Ref)) is { } from
+            && BoxDrawing.CanTakeMovedPins(state, from))
+        {
+            var pin = row.Ref;
+            targets = [.. state.Part.SymbolMaps
+                .Where(m => m.Role != from.Role && m.Symbol != from.Symbol && BoxDrawing.CanTakeMovedPins(state, m))
+                .Select(m => new SectionAction(m.Role, new RelayCommand(() => MovePinTo(pin, m.Role))))];
+        }
+
+        if (targets.Count == 0 && MoveTargets.Count == 0)
+        {
+            return;
+        }
+
+        MoveTargets = targets;
         OnPropertyChanged(nameof(MoveTargets));
         OnPropertyChanged(nameof(CanMovePin));
     }
 
-    /// <summary>D-97: the drawings the selected pin can move to - the part's own drawings other than the one that draws
-    /// it, when that one is the part's own too.</summary>
-    public IReadOnlyList<SectionAction> MoveTargets
-    {
-        get
-        {
-            if (IsReadOnly || IsSymbolMode || SelectedGridItem is not PinRow row
-                || Session.State.Part.SymbolMaps.FirstOrDefault(m => m.PinMap.Values.Contains(row.Ref)) is not { } from
-                || !Session.State.Symbols.ContainsKey(from.Symbol))
-            {
-                return [];
-            }
-
-            return [.. Session.State.Part.SymbolMaps
-                .Where(m => m.Role != from.Role && m.Symbol != from.Symbol && Session.State.Symbols.ContainsKey(m.Symbol))
-                .Select(m => new SectionAction(m.Role, new RelayCommand(() => MovePinTo(row.Ref, m.Role))))];
-        }
-    }
-
-    public bool CanMovePin => MoveTargets.Count > 0;
-
-    /// <summary>D-97: the pin moved to another drawing (one step); that drawing is shown.</summary>
+    /// <summary>D-97: the pin moved to another drawing (one step); that drawing is shown. Not through
+    /// <see cref="ApplyDrawing"/>: that edits the drawing on the canvas and copies a drawing the part does not own, while
+    /// this edits two drawings the part owns and only one role each draws (<see cref="BoxDrawing.CanTakeMovedPins"/>).</summary>
     public void MovePinTo(LocalPinRef pin, string role)
     {
         if (Session.Apply(BoxDrawing.MovePin(pin, role)))
@@ -236,42 +247,15 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     public bool IsReadOnly => Session.IsReadOnly;
 
-
     public string PinsTabTitle => $"{LibraryStrings.TabPins} {Pins.Count}";
 
     public string LinksTabTitle => $"{LibraryStrings.TabLinks} {Links.Count}";
 
-    /// <summary>D-93 *Changes*: what the pins became against the saved part, then each step since the save.</summary>
-    public IReadOnlyList<string> Changes
-    {
-        get
-        {
-            var lines = new List<string>();
-            if (!Session.IsNew)
-            {
-                var diff = PartDiff.Compare(Session.Baseline, Session.Draft);
-                if (diff.Added.Count > 0)
-                {
-                    lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsAdded, string.Join(", ", diff.Added.Select(p => p.Pin))));
-                }
+    /// <summary>D-93 *Changes*: what the pins became against the saved part, then each step since the save. Read once per
+    /// change of the draft (<see cref="RefreshChanges"/>), not on each get.</summary>
+    public IReadOnlyList<string> Changes { get; private set; } = [];
 
-                if (diff.Removed.Count > 0)
-                {
-                    lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsRemoved, string.Join(", ", diff.Removed.Select(p => p.Pin))));
-                }
-
-                if (diff.Renamed.Count > 0)
-                {
-                    lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsRenamed, string.Join(", ", diff.Renamed.Select(r => r.From.Pin + " → " + r.To.Pin))));
-                }
-            }
-
-            lines.AddRange(Session.ChangesSinceSave);
-            return lines;
-        }
-    }
-
-    public int ChangeCount => Session.ChangesSinceSave.Count;
+    public int ChangeCount { get; private set; }
 
     public bool HasNoChanges => Changes.Count == 0;
 
@@ -387,8 +371,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             return;
         }
 
-        Browser.RecentlyUsed.Record(_host.Settings, Catalog.EntryKind.Part, Session.Draft.Id.Value);
         Place();
+        if (_host.Store?.Current.Sheets.Count > 0)
+        {
+            Browser.RecentlyUsed.For(_host.Settings).Record(Catalog.EntryKind.Part, Session.Draft.Id.Value);
+        }
     }
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft.</summary>
@@ -692,8 +679,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanPlace));
         OnPropertyChanged(nameof(PlaceText));
-        OnPropertyChanged(nameof(MoveTargets));
-        OnPropertyChanged(nameof(CanMovePin));
+        RefreshMoveTargets();
         if (hadFunction != CurrentFunction?.Role)
         {
             FitRequested?.Invoke(this, EventArgs.Empty);
@@ -826,10 +812,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         OnPropertyChanged(nameof(PinsTabTitle));
         OnPropertyChanged(nameof(LinksTabTitle));
         OnPropertyChanged(nameof(ChecksTabTitle));
-        OnPropertyChanged(nameof(Changes));
-        OnPropertyChanged(nameof(ChangeCount));
-        OnPropertyChanged(nameof(HasNoChanges));
-        OnPropertyChanged(nameof(ChangesTabTitle));
+        RefreshChanges();
     }
 
     /// <summary>Shows the selection everywhere: Properties sections, the tree, the pin table and the canvas.</summary>
@@ -863,6 +846,43 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     }
 
     /// <summary>D-93: the cards follow the functions; the one on the canvas is selected.</summary>
+    private void RefreshChanges()
+    {
+        var lines = new List<string>();
+        if (!Session.IsNew && Session.IsDirty)
+        {
+            var diff = PartDiff.Compare(Session.Baseline, Session.Draft);
+            if (diff.Added.Count > 0)
+            {
+                lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsAdded, string.Join(", ", diff.Added.Select(p => p.Pin))));
+            }
+
+            if (diff.Removed.Count > 0)
+            {
+                lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsRemoved, string.Join(", ", diff.Removed.Select(p => p.Pin))));
+            }
+
+            if (diff.Renamed.Count > 0)
+            {
+                lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsRenamed, string.Join(", ", diff.Renamed.Select(r => r.From.Pin + " → " + r.To.Pin))));
+            }
+        }
+
+        var steps = Session.ChangesSinceSave;
+        lines.AddRange(steps);
+        if (steps.Count == ChangeCount && lines.SequenceEqual(Changes))
+        {
+            return;
+        }
+
+        Changes = lines;
+        ChangeCount = steps.Count;
+        OnPropertyChanged(nameof(Changes));
+        OnPropertyChanged(nameof(ChangeCount));
+        OnPropertyChanged(nameof(HasNoChanges));
+        OnPropertyChanged(nameof(ChangesTabTitle));
+    }
+
     private void RefreshCards()
     {
         var editable = !Session.IsReadOnly;

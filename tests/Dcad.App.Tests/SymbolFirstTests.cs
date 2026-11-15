@@ -14,6 +14,7 @@ using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
 
@@ -679,7 +680,7 @@ public sealed class SymbolFirstTests
         var store = vm.Session.Store!;
 
         var symbolRef = SymbolRef.Parse("dcad.iec/lamp");
-        editor.Drop(new PlacementPayload(Symbol: symbolRef), new Point2(75, 75));
+        editor.Drop(new PlacementRef(Symbol: symbolRef), new Point2(75, 75));
 
         var lamp = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("E1", lamp.Tag);

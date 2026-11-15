@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Avalonia.Controls;
+using Dcad.Canvas.Avalonia;
 
 namespace Dcad.Modules.Schematic.Navigation;
 
@@ -12,7 +13,7 @@ public sealed partial class ProjectTabView : UserControl
     public ProjectTabView()
     {
         InitializeComponent();
-        SheetList.DoubleTapped += (_, e) => Tree?.OpenSheetCommand.Execute(PlacementDrag.RowAt<SheetItem>(e));
+        SheetList.DoubleTapped += (_, e) => Tree?.OpenSheetCommand.Execute(RowDrag.RowAt<SheetItem>(e));
     }
 
     private ProjectTabViewModel? Tree => DataContext as ProjectTabViewModel;

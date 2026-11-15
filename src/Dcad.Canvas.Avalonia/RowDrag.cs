@@ -27,8 +27,9 @@ public static class RowDrag
         return (e.Source as StyledElement)?.DataContext as T;
     }
 
-    /// <summary>Starts drags of the rows of <paramref name="list"/>; a failed drag goes to <paramref name="failed"/>.</summary>
-    public static void Attach<T>(Control list, Func<T, string?> textOf, Action<Exception> failed)
+    /// <summary>Starts drags of the rows of <paramref name="list"/>; a failed drag goes to <paramref name="failed"/>, a row
+    /// some target took (the drop was not refused or cancelled) to <paramref name="dropped"/>.</summary>
+    public static void Attach<T>(Control list, Func<T, string?> textOf, Action<Exception> failed, Action<T>? dropped = null)
         where T : class
     {
         ArgumentNullException.ThrowIfNull(list);
@@ -68,7 +69,8 @@ public static class RowDrag
                     pressed = null;
                     if (textOf(row) is { } text)
                     {
-                        _ = StartAsync(press, text, failed);
+                        var taken = row;
+                        _ = StartAsync(press, text, failed, dropped is null ? null : () => dropped(taken));
                     }
                 }
             },
@@ -77,13 +79,17 @@ public static class RowDrag
 
     /// <summary>Never throws: nothing awaits it, and an exception out of a drag would end the application.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "A failed drag is reported, not worth failing the application for.")]
-    private static async Task StartAsync(PointerPressedEventArgs press, string text, Action<Exception> failed)
+    private static async Task StartAsync(PointerPressedEventArgs press, string text, Action<Exception> failed, Action? dropped)
     {
         try
         {
             var data = new DataTransfer();
             data.Add(DataTransferItem.CreateText(text));
-            await DragDrop.DoDragDropAsync(press, data, DragDropEffects.Copy);
+            var effect = await DragDrop.DoDragDropAsync(press, data, DragDropEffects.Copy);
+            if (effect != DragDropEffects.None)
+            {
+                dropped?.Invoke();
+            }
         }
         catch (Exception e)
         {

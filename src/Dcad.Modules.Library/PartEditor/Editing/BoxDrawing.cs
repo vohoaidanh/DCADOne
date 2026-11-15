@@ -109,9 +109,10 @@ public static class BoxDrawing
 
     /// <summary>
     /// D-97: a part pin moved from the drawing that draws it to the drawing of <paramref name="toRole"/>, in one step. Both
-    /// must be the part's own drawings. A box drawing (<see cref="IsBox"/>) is drawn again with its new pins; another drawing
-    /// loses the point and its stub, or gets the point under its lowest left pin. Nothing when the pin is not drawn, the
-    /// target is the same drawing or a drawing is not the part's own.
+    /// must be drawings only this part and one role draw (<see cref="CanTakeMovedPins"/>), so no other role sees a drawing
+    /// change under it. A box drawing left as generated (<see cref="IsBox"/>) is drawn again with its new pins; any other
+    /// drawing - a box the user added to included - keeps what it has, losing only the point and its stub, or getting the
+    /// point under its lowest left pin. Nothing when the pin is not drawn or a drawing cannot take part.
     /// </summary>
     public static IPartEdit MovePin(LocalPinRef pin, string toRole) =>
         new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepMovePin, pin.Pin, toRole), d =>
@@ -119,15 +120,19 @@ public static class BoxDrawing
             var fromMap = d.Part.SymbolMaps.FirstOrDefault(m => m.PinMap.Values.Contains(pin));
             var toMap = d.Part.SymbolMaps.FirstOrDefault(m => m.Role == toRole);
             if (fromMap is null || toMap is null || fromMap.Role == toMap.Role || fromMap.Symbol == toMap.Symbol
-                || !d.Symbols.TryGetValue(fromMap.Symbol, out var source) || !d.Symbols.TryGetValue(toMap.Symbol, out var target)
+                || !CanTakeMovedPins(d, fromMap) || !CanTakeMovedPins(d, toMap)
                 || !AllPins(d.Part).Any(p => p.Ref == pin))
             {
                 return d;
             }
 
+            var source = d.Symbols[fromMap.Symbol];
+            var target = d.Symbols[toMap.Symbol];
+            var sourceIsBox = IsBox(d, fromMap);
+            var targetIsBox = IsBox(d, toMap);
             var names = SymbolPinNames(d.Part);
             var symbolPin = fromMap.PinMap.First(kv => kv.Value == pin).Key;
-            if (IsBox(source))
+            if (sourceIsBox)
             {
                 var keep = fromMap.PinMap.Values.Where(r => r != pin).ToHashSet();
                 var (drawn, map) = Box(source, [.. AllPins(d.Part).Where(p => keep.Contains(p.Ref))], names);
@@ -145,7 +150,7 @@ public static class BoxDrawing
             }
 
             toMap = d.Part.SymbolMaps.First(m => m.Role == toRole);
-            if (IsBox(target))
+            if (targetIsBox)
             {
                 var take = toMap.PinMap.Values.Append(pin).ToHashSet();
                 var (drawn, map) = Box(target, [.. AllPins(d.Part).Where(p => take.Contains(p.Ref))], names);
@@ -164,13 +169,30 @@ public static class BoxDrawing
             return PinEdits.PlaceExistingPin(toRole, target, pin, at, Direction.Left).Apply(d);
         });
 
-    /// <summary>A drawing <see cref="Box"/> made: the box at the origin and every point at the end of a side stub.</summary>
-    public static bool IsBox(LibrarySymbol symbol)
+    /// <summary>D-97: a drawing a pin may move from or to - the part's own, and drawn by one role only (a drawing two roles
+    /// share would change under the other role, whose map would then name points that are gone).</summary>
+    public static bool CanTakeMovedPins(ComponentDraft draft, SymbolMap map)
     {
-        ArgumentNullException.ThrowIfNull(symbol);
-        var edge = HalfWidth + PinEdits.StubLength;
-        return symbol.Graphics.OfType<RectanglePrimitive>().Any(r => r.Corner1 == new Point2(-HalfWidth, 0) && r.Corner2.X == HalfWidth)
-            && symbol.Pins.All(p => Math.Abs(Math.Abs(p.Position.X) - edge) < 1e-9 && p.Outward is Direction.Left or Direction.Right);
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(map);
+        return draft.Symbols.ContainsKey(map.Symbol) && draft.Part.SymbolMaps.Count(m => m.Symbol == map.Symbol) == 1;
+    }
+
+    /// <summary>A drawing <see cref="Box"/> made and left as made: drawn again from the pins its map holds, it is the same
+    /// drawing. A box the user added to (a line, a text, a moved anchor, a renamed point) is not one, so nothing redraws
+    /// that work away.</summary>
+    public static bool IsBox(ComponentDraft draft, SymbolMap map)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(map);
+        if (!draft.Symbols.TryGetValue(map.Symbol, out var symbol))
+        {
+            return false;
+        }
+
+        var held = map.PinMap.Values.ToHashSet();
+        var (drawn, pinMap) = Box(symbol, [.. AllPins(draft.Part).Where(p => held.Contains(p.Ref))], SymbolPinNames(draft.Part));
+        return drawn.Equals(symbol) && pinMap.Equals(map.PinMap);
     }
 
     /// <summary>The I/O group of a pin (CR-15 column first, its function else); "nc" for a pin not connected.</summary>

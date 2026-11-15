@@ -5,6 +5,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using Dcad.Canvas.Avalonia;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Navigation;
 
@@ -20,7 +22,7 @@ public sealed partial class DesignTabView : UserControl
 
         SignalList.DoubleTapped += (_, e) =>
         {
-            if (PlacementDrag.RowAt<DesignSignalNode>(e) is { } signal)
+            if (RowDrag.RowAt<DesignSignalNode>(e) is { } signal)
             {
                 Tab?.HighlightSignalCommand.Execute(signal);
             }
@@ -45,15 +47,15 @@ public sealed partial class DesignTabView : UserControl
         };
         GroupList.DoubleTapped += (_, e) =>
         {
-            if (PlacementDrag.RowAt<DesignDeviceNode>(e) is { HasPieces: true } device && !IsChevron(e))
+            if (RowDrag.RowAt<DesignDeviceNode>(e) is { HasPieces: true } device && !IsChevron(e))
             {
                 device.IsExpanded = !device.IsExpanded;
             }
         };
 
         // MD-02, CR-10: a free contact goes onto a page by dragging it; a device row drags the device (its next piece).
-        PlacementDrag.Attach<DesignFunctionNode>(GroupList, f => f.CanDrag ? PlacementDrag.TextOf(f.Device, f.Role) : null, m => Tab?.ReportProblem(m));
-        PlacementDrag.Attach<DesignDeviceNode>(GroupList, d => PlacementDrag.TextOf(d.Id), m => Tab?.ReportProblem(m));
+        PlacementDrag.Attach<DesignFunctionNode>(GroupList, f => f.CanDrag ? PlacementText.Of(f.Device, f.Role) : null, m => Tab?.ReportProblem(m));
+        PlacementDrag.Attach<DesignDeviceNode>(GroupList, d => PlacementText.Of(d.Id), m => Tab?.ReportProblem(m));
     }
 
     private DesignTabViewModel? Tab => DataContext as DesignTabViewModel;

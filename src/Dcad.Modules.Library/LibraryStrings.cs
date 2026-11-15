@@ -1114,6 +1114,8 @@ public static class LibraryStrings
 
     public static string ChangesPinsRenamed => Get(nameof(ChangesPinsRenamed));
 
+    public static string ChangeUndone => Get(nameof(ChangeUndone));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {
