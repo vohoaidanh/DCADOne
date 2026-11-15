@@ -26,6 +26,40 @@
       <SolidColorBrush x:Key="ShErrBrush" Color="#c42b1c" />
       <SolidColorBrush x:Key="ShOkBrush" Color="#0e7a3c" />
       <SolidColorBrush x:Key="ShLaterBrush" Color="#8a94a3" />
+      <!-- CR-17: the studio palette (cards, pills, primary actions) of the Library pages -->
+      <SolidColorBrush x:Key="ShPageBrush" Color="#f8fafc" />
+      <SolidColorBrush x:Key="ShCardBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShCardLineBrush" Color="#e2e8f0" />
+      <SolidColorBrush x:Key="ShCardLine2Brush" Color="#f1f5f9" />
+      <SolidColorBrush x:Key="ShBoardBrush" Color="#fbfcfe" />
+      <SolidColorBrush x:Key="ShPrimaryBrush" Color="#2563eb" />
+      <SolidColorBrush x:Key="ShPrimaryHoverBrush" Color="#1d4ed8" />
+      <SolidColorBrush x:Key="ShPrimarySoftBrush" Color="#eff6ff" />
+      <SolidColorBrush x:Key="ShPrimaryLineBrush" Color="#bfdbfe" />
+      <SolidColorBrush x:Key="ShPrimaryInkBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShStrongBrush" Color="#0f172a" />
+      <SolidColorBrush x:Key="ShStrongHoverBrush" Color="#1e293b" />
+      <SolidColorBrush x:Key="ShStrongInkBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShOkInkBrush" Color="#047857" />
+      <SolidColorBrush x:Key="ShOkSoftBrush" Color="#ecfdf5" />
+      <SolidColorBrush x:Key="ShOkLineBrush" Color="#a7f3d0" />
+      <SolidColorBrush x:Key="ShOkDotBrush" Color="#10b981" />
+      <SolidColorBrush x:Key="ShWarnInkBrush" Color="#b45309" />
+      <SolidColorBrush x:Key="ShWarnSoftBrush" Color="#fffbeb" />
+      <SolidColorBrush x:Key="ShWarnLineBrush" Color="#fde68a" />
+      <SolidColorBrush x:Key="ShWarnDotBrush" Color="#f59e0b" />
+      <SolidColorBrush x:Key="ShErrSoftBrush" Color="#fef2f2" />
+      <SolidColorBrush x:Key="ShErrLineBrush" Color="#fecaca" />
+      <SolidColorBrush x:Key="ShNeutralInkBrush" Color="#475569" />
+      <SolidColorBrush x:Key="ShNeutralSoftBrush" Color="#f1f5f9" />
+      <SolidColorBrush x:Key="ShNeutralLineBrush" Color="#e2e8f0" />
+      <SolidColorBrush x:Key="ShNeutralDotBrush" Color="#94a3b8" />
+      <SolidColorBrush x:Key="ShProjectInkBrush" Color="#4338ca" />
+      <SolidColorBrush x:Key="ShProjectSoftBrush" Color="#eef2ff" />
+      <SolidColorBrush x:Key="ShProjectLineBrush" Color="#c7d2fe" />
+      <SolidColorBrush x:Key="ShUserInkBrush" Color="#0f766e" />
+      <SolidColorBrush x:Key="ShUserSoftBrush" Color="#f0fdfa" />
+      <SolidColorBrush x:Key="ShUserLineBrush" Color="#99f6e4" />
       <!-- Dock document tabs (SH-10, spec.css .dtab) -->
       <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="#e9edf2" />
       <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="#e9edf2" />
@@ -60,6 +94,40 @@
       <SolidColorBrush x:Key="ShErrBrush" Color="#ff6b6b" />
       <SolidColorBrush x:Key="ShOkBrush" Color="#4cc38a" />
       <SolidColorBrush x:Key="ShLaterBrush" Color="#66717f" />
+      <!-- CR-17: the studio palette (cards, pills, primary actions) of the Library pages -->
+      <SolidColorBrush x:Key="ShPageBrush" Color="#0f1419" />
+      <SolidColorBrush x:Key="ShCardBrush" Color="#171e26" />
+      <SolidColorBrush x:Key="ShCardLineBrush" Color="#2c3642" />
+      <SolidColorBrush x:Key="ShCardLine2Brush" Color="#212a34" />
+      <SolidColorBrush x:Key="ShBoardBrush" Color="#121820" />
+      <SolidColorBrush x:Key="ShPrimaryBrush" Color="#3b82f6" />
+      <SolidColorBrush x:Key="ShPrimaryHoverBrush" Color="#2563eb" />
+      <SolidColorBrush x:Key="ShPrimarySoftBrush" Color="#172554" />
+      <SolidColorBrush x:Key="ShPrimaryLineBrush" Color="#1e40af" />
+      <SolidColorBrush x:Key="ShPrimaryInkBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShStrongBrush" Color="#e2e8f0" />
+      <SolidColorBrush x:Key="ShStrongHoverBrush" Color="#cbd5e1" />
+      <SolidColorBrush x:Key="ShStrongInkBrush" Color="#0f172a" />
+      <SolidColorBrush x:Key="ShOkInkBrush" Color="#34d399" />
+      <SolidColorBrush x:Key="ShOkSoftBrush" Color="#0b2a20" />
+      <SolidColorBrush x:Key="ShOkLineBrush" Color="#065f46" />
+      <SolidColorBrush x:Key="ShOkDotBrush" Color="#10b981" />
+      <SolidColorBrush x:Key="ShWarnInkBrush" Color="#fbbf24" />
+      <SolidColorBrush x:Key="ShWarnSoftBrush" Color="#2f2208" />
+      <SolidColorBrush x:Key="ShWarnLineBrush" Color="#78350f" />
+      <SolidColorBrush x:Key="ShWarnDotBrush" Color="#f59e0b" />
+      <SolidColorBrush x:Key="ShErrSoftBrush" Color="#3a1214" />
+      <SolidColorBrush x:Key="ShErrLineBrush" Color="#7f1d1d" />
+      <SolidColorBrush x:Key="ShNeutralInkBrush" Color="#a9b4c1" />
+      <SolidColorBrush x:Key="ShNeutralSoftBrush" Color="#222b35" />
+      <SolidColorBrush x:Key="ShNeutralLineBrush" Color="#2c3642" />
+      <SolidColorBrush x:Key="ShNeutralDotBrush" Color="#7c8896" />
+      <SolidColorBrush x:Key="ShProjectInkBrush" Color="#a5b4fc" />
+      <SolidColorBrush x:Key="ShProjectSoftBrush" Color="#1e1b4b" />
+      <SolidColorBrush x:Key="ShProjectLineBrush" Color="#3730a3" />
+      <SolidColorBrush x:Key="ShUserInkBrush" Color="#5eead4" />
+      <SolidColorBrush x:Key="ShUserSoftBrush" Color="#042f2e" />
+      <SolidColorBrush x:Key="ShUserLineBrush" Color="#115e59" />
       <!-- Dock document tabs (SH-10, spec.css .dtab) -->
       <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="#121212" />
       <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="#121212" />

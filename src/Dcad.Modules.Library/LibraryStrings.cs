@@ -1072,6 +1072,22 @@ public static class LibraryStrings
 
     public static string ViewList => Get(nameof(ViewList));
 
+    public static string ChipAll => Get(nameof(ChipAll));
+
+    public static string StatusLabel => Get(nameof(StatusLabel));
+
+    public static string SourceProjectShort => Get(nameof(SourceProjectShort));
+
+    public static string SourceLibraryShort => Get(nameof(SourceLibraryShort));
+
+    public static string SourceBaseShort => Get(nameof(SourceBaseShort));
+
+    public static string PinsCount => Get(nameof(PinsCount));
+
+    public static string TreeCaption => Get(nameof(TreeCaption));
+
+    public static string PreviewCaption => Get(nameof(PreviewCaption));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

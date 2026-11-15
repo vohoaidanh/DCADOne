@@ -532,4 +532,12 @@
   <data name="ChipAttention" xml:space="preserve"><value>Needs attention</value></data>
   <data name="ViewCards" xml:space="preserve"><value>Cards</value></data>
   <data name="ViewList" xml:space="preserve"><value>List</value></data>
+  <data name="ChipAll" xml:space="preserve"><value>All</value></data>
+  <data name="StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="SourceProjectShort" xml:space="preserve"><value>Project</value></data>
+  <data name="SourceLibraryShort" xml:space="preserve"><value>Library</value></data>
+  <data name="SourceBaseShort" xml:space="preserve"><value>Base</value></data>
+  <data name="PinsCount" xml:space="preserve"><value>{0} pins</value></data>
+  <data name="TreeCaption" xml:space="preserve"><value>LIBRARIES</value></data>
+  <data name="PreviewCaption" xml:space="preserve"><value>DRAWING</value></data>
 </root>

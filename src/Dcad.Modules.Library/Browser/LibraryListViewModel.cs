@@ -32,6 +32,7 @@ public sealed partial class EntryRowViewModel : ObservableObject
         SourceName = source?.Name ?? entry.SourceId;
         Badge = source?.Badge ?? string.Empty;
         IsReadOnly = source?.IsReadOnly ?? true;
+        Role = source?.Role ?? SourceRole.BuiltIn;
         ShadowTip = entry.HiddenBy is { } by ? LibraryStrings.Format(LibraryStrings.HiddenBy, index.SourceName(by)) : null;
     }
 
@@ -58,6 +59,20 @@ public sealed partial class EntryRowViewModel : ObservableObject
     public bool HasBadge => Badge.Length > 0;
 
     public bool IsReadOnly { get; }
+
+    /// <summary>CR-17: where the copy lives - the colour of its source pill.</summary>
+    public SourceRole Role { get; }
+
+    public bool IsProjectSource => Role == SourceRole.Project;
+
+    public bool IsUserSource => Role == SourceRole.User;
+
+    public bool IsBaseSource => Role is SourceRole.Bundled or SourceRole.BuiltIn;
+
+    /// <summary>CR-17: the short word of the source pill.</summary>
+    public string SourceShort => SourceShorts.Of(Role);
+
+    public string PinsText => LibraryStrings.Format(LibraryStrings.PinsCount, Entry.Pins);
 
     public bool IsShadowed => Entry.IsShadowed;
 
@@ -258,4 +273,15 @@ public sealed partial class LibraryListViewModel : ObservableObject
 
     private IOrderedEnumerable<EntryRowViewModel> Order(List<EntryRowViewModel> rows, Func<EntryRowViewModel, string> key, StringComparer comparer) =>
         SortDescending ? rows.OrderByDescending(key, comparer) : rows.OrderBy(key, comparer);
+}
+
+/// <summary>CR-17: the source pill's word - Project, Library, Base.</summary>
+public static class SourceShorts
+{
+    public static string Of(SourceRole role) => role switch
+    {
+        SourceRole.Project => LibraryStrings.SourceProjectShort,
+        SourceRole.User => LibraryStrings.SourceLibraryShort,
+        _ => LibraryStrings.SourceBaseShort,
+    };
 }

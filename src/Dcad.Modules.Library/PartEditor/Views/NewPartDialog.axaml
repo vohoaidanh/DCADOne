@@ -8,55 +8,68 @@
         Title="{x:Static loc:LibraryStrings.NewPartTitle}"
         Width="980" Height="640" MinWidth="760" MinHeight="520" CanResize="True"
         WindowStartupLocation="CenterOwner">
-  <!-- PE-01, D-100: left the type gallery (PartStarts.All under their headings, each with what it draws); right the
-       type's answers, maker, part number, id, where to save, and a live preview with what the part will have. -->
+  <!-- PE-01, D-100, CR-17: left the type gallery (PartStarts.All under their headings, each with what it draws); right the
+       type's answers, then the part's maker, number, id, category and where it is saved, and a live preview with what the
+       part will have. One primary action. -->
   <Window.Styles>
+    <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
     <Style Selector="Button.type">
       <Setter Property="Width" Value="104" />
-      <Setter Property="Height" Value="92" />
+      <Setter Property="Height" Value="96" />
       <Setter Property="Margin" Value="0,0,8,8" />
-      <Setter Property="Padding" Value="4" />
+      <Setter Property="Padding" Value="6" />
       <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShCardLineBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Stretch" />
     </Style>
-    <Style Selector="Button.type.on">
-      <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
-      <Setter Property="BorderThickness" Value="2" />
-      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    <Style Selector="Button.type:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
     </Style>
-    <Style Selector="TextBlock.caption">
-      <Setter Property="FontSize" Value="10" />
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+    <Style Selector="Button.type.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    </Style>
+    <Style Selector="Button.type.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    </Style>
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+      <Setter Property="Margin" Value="0,0,0,5" />
     </Style>
   </Window.Styles>
-  <DockPanel>
-    <Border DockPanel.Dock="Bottom" Padding="16,10" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,1,0,0"
-            Background="{DynamicResource ShChromeBrush}">
+  <DockPanel Background="{DynamicResource ShCardBrush}">
+    <Border DockPanel.Dock="Bottom" Padding="20,12" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,1,0,0"
+            Background="{DynamicResource ShPageBrush}">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-          <Button Content="{x:Static loc:LibraryStrings.Cancel}" Click="OnCancel" IsCancel="True" Padding="14,5" />
-          <Button Content="{x:Static loc:LibraryStrings.NewPartCreate}" Command="{Binding CreateCommand}" IsDefault="True" Classes="accent" Padding="18,5" />
+          <Button Content="{x:Static loc:LibraryStrings.Cancel}" Click="OnCancel" IsCancel="True" Classes="outline" />
+          <Button Command="{Binding CreateCommand}" IsDefault="True" Classes="primary" Padding="18,6">
+            <TextBlock><Run Text="{x:Static loc:LibraryStrings.NewPartCreate}" /><Run Text="  →" /></TextBlock>
+          </Button>
         </StackPanel>
-        <TextBlock Text="{x:Static loc:LibraryStrings.NewPartNoTarget}" IsVisible="{Binding !HasTargets}" Foreground="{DynamicResource ShWarnBrush}"
+        <TextBlock Text="{x:Static loc:LibraryStrings.NewPartNoTarget}" IsVisible="{Binding !HasTargets}" Foreground="{DynamicResource ShWarnInkBrush}"
                    TextWrapping="Wrap" VerticalAlignment="Center" />
       </DockPanel>
     </Border>
-    <Grid ColumnDefinitions="370,*">
+    <Grid ColumnDefinitions="380,*">
       <!-- The type gallery. -->
-      <Border Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,1,0">
-        <ScrollViewer Padding="16,12,8,12">
+      <Border Background="{DynamicResource ShPageBrush}" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,0,1,0">
+        <ScrollViewer Padding="20,16,10,12">
           <StackPanel Spacing="4">
-            <TextBlock Text="{x:Static loc:LibraryStrings.NewPartTypeHeader}" Classes="caption" Margin="0,0,0,6" />
+            <TextBlock Text="{x:Static loc:LibraryStrings.NewPartTypeHeader}" Classes="caption" Margin="0,0,0,8" />
             <ItemsControl ItemsSource="{Binding StartGroups}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="e:StartGroup">
-                  <StackPanel Margin="0,4,0,4">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
+                  <StackPanel Margin="0,4,0,6">
+                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12" Margin="0,0,0,8" />
                     <ItemsControl ItemsSource="{Binding Choices}">
                       <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -68,14 +81,16 @@
                           <Button Classes="type" Classes.on="{Binding IsSelected}"
                                   Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).SelectStartCommand}" CommandParameter="{Binding}">
                             <DockPanel>
-                              <TextBlock DockPanel.Dock="Bottom" Text="{Binding Label}" FontSize="11.5" HorizontalAlignment="Center"
-                                         TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
-                              <Panel>
-                                <canvas:SymbolPreview Symbol="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}" Inset="4"
-                                                      TextElement.Foreground="{DynamicResource ShInkBrush}" />
-                                <TextBlock Text="{Binding Glyph}" IsVisible="{Binding !HasThumbnail}" FontSize="26"
-                                           Foreground="{DynamicResource ShInk3Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                              </Panel>
+                              <TextBlock DockPanel.Dock="Bottom" Text="{Binding Label}" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                         TextTrimming="CharacterEllipsis" Margin="0,5,0,0" />
+                              <Border Classes="board">
+                                <Panel>
+                                  <canvas:SymbolPreview Symbol="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}" Inset="5"
+                                                        TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                                  <TextBlock Text="{Binding Glyph}" IsVisible="{Binding !HasThumbnail}" FontSize="24"
+                                             Foreground="{DynamicResource ShInk3Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Panel>
+                              </Border>
                             </DockPanel>
                           </Button>
                         </DataTemplate>
@@ -90,53 +105,79 @@
       </Border>
 
       <!-- The answers and the preview. -->
-      <ScrollViewer Grid.Column="1" Padding="20,14">
-        <StackPanel Spacing="10">
-          <TextBlock Text="{Binding Start.Label, FallbackValue=''}" FontSize="18" FontWeight="SemiBold" />
-          <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding HasOptions}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="e:StartOptionViewModel">
-                <Grid ColumnDefinitions="130,*" Margin="0,2">
-                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                  <ComboBox Grid.Column="1" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" DisplayMemberBinding="{Binding Label}" />
-                  <TextBox Grid.Column="1" IsVisible="{Binding !IsChoice}" Text="{Binding Value}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+      <ScrollViewer Grid.Column="1" Padding="24,18">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding Start.Label, FallbackValue=''}" FontSize="18" FontWeight="Bold" />
+
+          <!-- The type's own questions, in a soft panel (CR-17). -->
+          <Border Classes="card" Background="{DynamicResource ShPageBrush}" Padding="14,12" IsVisible="{Binding HasOptions}">
+            <ItemsControl ItemsSource="{Binding Options}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="e:StartOptionViewModel">
+                  <StackPanel Width="250" Margin="0,0,14,6">
+                    <TextBlock Classes="fieldLabel" Text="{Binding Label}" />
+                    <ComboBox Classes="field" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" DisplayMemberBinding="{Binding Label}" />
+                    <TextBox Classes="field" IsVisible="{Binding !IsChoice}" Text="{Binding Value}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
           <TextBlock Text="{Binding StartError}" IsVisible="{Binding HasStartError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" />
-          <AutoCompleteBox IsVisible="{Binding NeedsSymbol}" FilterMode="Contains"
+          <AutoCompleteBox IsVisible="{Binding NeedsSymbol}" FilterMode="Contains" MinHeight="30"
                            ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}" ValueMemberBinding="{Binding Label}"
                            PlaceholderText="{x:Static loc:LibraryStrings.NewPartChooseSymbol}" />
-          <AutoCompleteBox IsVisible="{Binding NeedsPart}" FilterMode="Contains"
+          <AutoCompleteBox IsVisible="{Binding NeedsPart}" FilterMode="Contains" MinHeight="30"
                            ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}" ValueMemberBinding="{Binding Label}"
                            PlaceholderText="{x:Static loc:LibraryStrings.NewPartChoosePart}" />
 
-          <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
-            <TextBlock Text="{x:Static loc:LibraryStrings.FieldMaker}" VerticalAlignment="Center" />
-            <TextBox Grid.Column="1" x:Name="MakerBox" Text="{Binding Maker}" />
-            <TextBlock Grid.Row="1" Text="{x:Static loc:LibraryStrings.FieldPartNumber}" VerticalAlignment="Center" />
-            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PartNumber}" />
-            <TextBlock Grid.Row="2" Text="{x:Static loc:LibraryStrings.FieldId}" VerticalAlignment="Top" Margin="0,2,0,0" />
-            <StackPanel Grid.Row="2" Grid.Column="1">
-              <TextBlock Text="{Binding IdText}" FontFamily="Consolas, Menlo, monospace" Foreground="{DynamicResource ShInk2Brush}" />
-              <TextBlock Text="{Binding IdError}" IsVisible="{Binding HasIdError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,14,*" RowDefinitions="Auto,12,Auto,12,Auto">
+            <StackPanel>
+              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.FieldMaker}" />
+              <TextBox Classes="field" x:Name="MakerBox" Text="{Binding Maker}" />
             </StackPanel>
-            <TextBlock Grid.Row="3" Text="{x:Static loc:LibraryStrings.FieldCategory}" VerticalAlignment="Center" />
-            <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
-            <TextBlock Grid.Row="4" Text="{x:Static loc:LibraryStrings.NewPartSaveIn}" VerticalAlignment="Center" />
-            <ComboBox Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" />
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.FieldPartNumber}" />
+              <TextBox Classes="field" Text="{Binding PartNumber}" FontFamily="{DynamicResource ShMonoFont}" />
+            </StackPanel>
+            <StackPanel Grid.Row="2">
+              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.FieldCategory}" />
+              <ComboBox Classes="field" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="2">
+              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.NewPartSaveIn}" />
+              <ComboBox Classes="field" HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" />
+            </StackPanel>
+            <StackPanel Grid.Row="4" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Static loc:LibraryStrings.FieldId}" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" />
+              <Border Classes="tag" IsVisible="{Binding IdText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding IdText}" />
+              </Border>
+              <TextBlock Text="{Binding IdError}" IsVisible="{Binding HasIdError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
           </Grid>
 
           <!-- D-100: see before you create. -->
-          <TextBlock Text="{x:Static loc:LibraryStrings.NewPartPreview}" Classes="caption" Margin="0,8,0,0" />
-          <Border Height="210" CornerRadius="8" Background="White" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" ClipToBounds="True">
-            <Panel>
-              <canvas:SymbolPreview Symbol="{Binding Preview}" IsVisible="{Binding HasPreview}" Inset="18" TextElement.Foreground="#16202c" />
-              <TextBlock Text="{Binding PreviewRoles}" Foreground="#7a8796" FontSize="11" Margin="10,8" />
-            </Panel>
-          </Border>
-          <TextBlock Text="{Binding YouGet}" FontSize="12.5" TextWrapping="Wrap" />
+          <StackPanel Spacing="8">
+            <TextBlock Text="{x:Static loc:LibraryStrings.NewPartPreview}" Classes="caption" />
+            <Border Height="220" Classes="board" CornerRadius="8">
+              <Panel>
+                <canvas:SymbolPreview Symbol="{Binding Preview}" IsVisible="{Binding HasPreview}" Inset="20" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                <TextBlock Text="{Binding PreviewRoles}" Classes="sub mono" FontSize="10.5" Margin="12,9" />
+              </Panel>
+            </Border>
+            <Border Classes="pill primary" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse />
+                <TextBlock Text="{Binding YouGet}" FontSize="11.5" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
     </Grid>

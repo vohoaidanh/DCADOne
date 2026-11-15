@@ -68,6 +68,25 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
 
     public bool IsReadOnly => Entry is not null && (_state.Index.Source(Entry.SourceId)?.IsReadOnly ?? true);
 
+    /// <summary>CR-17: the source pill and the status pill of the header.</summary>
+    public SourceRole Role => Entry is null ? SourceRole.BuiltIn : _state.Index.Source(Entry.SourceId)?.Role ?? SourceRole.BuiltIn;
+
+    public bool IsProjectSource => Role == SourceRole.Project;
+
+    public bool IsUserSource => Role == SourceRole.User;
+
+    public bool IsBaseSource => Role is SourceRole.Bundled or SourceRole.BuiltIn;
+
+    public string SourceShort => SourceShorts.Of(Role);
+
+    public bool IsComplete => Entry?.Status == EntryStatus.Complete;
+
+    public bool IsPartial => Entry?.Status == EntryStatus.Partial;
+
+    public bool IsDraft => Entry?.Status is EntryStatus.Draft or EntryStatus.Template;
+
+    public string StatusText => Entry is null ? string.Empty : StatusTexts.Of(Entry.Status);
+
     public string RevisionText => Entry is null ? string.Empty : "rev. " + Entry.Revision.ToString(System.Globalization.CultureInfo.CurrentCulture);
 
     public SymbolDef? Preview { get; private set; }

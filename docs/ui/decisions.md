@@ -676,3 +676,37 @@ Slices (proposal): R1 shell ribbon per document + editor header (D-91, D-92) · 
 Rework estimate:   About 3 500 lines (views and view models; group drawing and copy on write about 600 in `Editing`).
 Decision (owner):  Approved 2026-11-15 ("ok, tiến hành"), with the palette exception of D-95. Decisions in §1.11; built as
                    step R (PLAN.md section S) before S7.
+
+### CR-17  Studio look for the Library pages (cards, pills, one primary action)    Status: Approved
+Requested by / date: owner, 2026-11-15 ("Trước tiên tham khảo file giao diện đang mở và sửa lại giao diện với style tương
+                   tự ... Tham khảo thêm các ý tưởng của tôi và chọn hướng đi phù hợp với triết lý của DCAD"), with the
+                   owner's mockup `docs/ui/schematic/dcad_automotive_electrical_library_part_studio_redesign.html` and a
+                   brief of ideas (smart forking, unified studio, DIN 72552, keyboard-first, 4-stage flow).
+Change:            A visual layer over the step R screens; no model, file or command change.
+                   - Theme: studio keys in `ShellTheme.axaml` (light and dark) - page, card, primary #2563eb, strong
+                     (slate), ok (emerald), warn (amber), neutral, and source tints (project indigo, user teal, base
+                     slate); `Dcad.Modules.Library/Styles/StudioStyles.axaml` (cards, pills with a dot, tags, primary /
+                     strong / outline / ghost buttons, chips, segmented switch, fields, tabs under a line, gallery cards).
+                   - Library page: a white toolbar (Parts | Symbols switch, search with its icon, the quiet actions),
+                     a status row (*All*, Complete, Needs attention, Partial, Draft - the categories are the tree's, so
+                     the category chips go), cards with name and source pill, maker · category and pin count, the
+                     drawing on a board, status pill and star; an inspector with source and status pills, the drawing,
+                     *Place* (primary) and *Open in editor* / *Duplicate to edit* (strong), tabs under a line, the pinout
+                     as a table with the pin kind as a tag.
+                   - Component editor: header with status pill, revision tag, *Unsaved* pill, *Place to try* (outline)
+                     and *Save* (primary); drawing cards and Properties as white cards on the page colour; *Add pins*
+                     primary in the pin table; checks as pills.
+                   - New component: tiles on boards, the type's questions in a soft panel, labels above fields, the id as
+                     a tag, *You get* as a pill, *Create →* primary.
+Ideas of the brief kept out (dcad's rules): the mockup's top bar with a mode switch and *New item* (the ribbon and document
+                   tabs stay, CR-10, D-91); a wire / cable spec wizard (wire types are not library parts in the plan); a
+                   DIN 72552 naming check and voltage / current fields (new checks and data - a later CR if wanted);
+                   *Promote to global library* already exists (S6 promote). Already built: clone-and-edit of a read-only
+                   part (*Duplicate to edit*, D-96 copy on write), part and drawings in one document (D-82), live checks
+                   (D-92), *Save* / *Place to try*.
+Affected code/tests: `ShellTheme.axaml`; Library module views (`LibraryManagerView`, `PartEditorView`, `NewPartDialog`) and
+                   small view-model additions (`FilterChip.Tone`, `LibraryManagerViewModel.IsAllStatus` / `ClearStatus` /
+                   `SecondaryActions`, source and status flags on rows and details, `PinRow.Function`); the D-100 chip
+                   test; screenshots in docs/ui/shots/S4R.
+Decision (owner):  Asked for 2026-11-15; built the same day, English and Vietnamese strings together. Waits for the owner's
+                   look at the shots with the step R gate.

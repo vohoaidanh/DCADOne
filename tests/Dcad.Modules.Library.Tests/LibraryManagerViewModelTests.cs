@@ -28,21 +28,27 @@ public sealed class LibraryManagerViewModelTests
     {
         var (vm, host, _) = New();
         Assert.True(vm.IsGallery); // cards by default
-        var relay = vm.Chips.Single(c => c.Token == "cat:relay");
-        var lamp = vm.Chips.Single(c => c.Token == "cat:lamp");
+        Assert.DoesNotContain(vm.Chips, c => c.Group != "status"); // CR-17: the categories are the tree's
+        var complete = vm.Chips.Single(c => c.Token == "status:complete");
+        var draft = vm.Chips.Single(c => c.Token == "status:draft");
+        Assert.True(vm.IsAllStatus);
 
-        vm.ToggleChipCommand.Execute(relay);
-        Assert.Equal("cat:relay", vm.State.SearchText);
-        Assert.True(relay.IsOn);
+        vm.State.SearchText = "cat:relay";
+        vm.ToggleChipCommand.Execute(complete);
+        Assert.Equal("cat:relay status:complete", vm.State.SearchText);
+        Assert.True(complete.IsOn);
+        Assert.False(vm.IsAllStatus);
         Assert.All(vm.List.RowsShown, r => Assert.Equal(PartCategory.Relay, r.Entry.Category));
 
-        vm.ToggleChipCommand.Execute(lamp); // one category at a time
-        Assert.Equal("cat:lamp", vm.State.SearchText);
-        Assert.False(relay.IsOn);
+        vm.ToggleChipCommand.Execute(draft); // one status at a time
+        Assert.Equal("cat:relay status:draft", vm.State.SearchText);
+        Assert.False(complete.IsOn);
         vm.ToggleChipCommand.Execute(vm.Chips.Single(c => c.Token == "is:attention"));
-        Assert.Equal("cat:lamp is:attention", vm.State.SearchText);
-        vm.ToggleChipCommand.Execute(lamp);
-        Assert.Equal("is:attention", vm.State.SearchText);
+        Assert.Equal("cat:relay is:attention", vm.State.SearchText);
+
+        vm.ClearStatusCommand.Execute(null); // All: the status terms go, the rest stays
+        Assert.Equal("cat:relay", vm.State.SearchText);
+        Assert.True(vm.IsAllStatus);
 
         vm.ShowListCommand.Execute(null);
         using var again = new LibraryManagerViewModel(host);

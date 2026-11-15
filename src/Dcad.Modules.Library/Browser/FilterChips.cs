@@ -11,7 +11,7 @@ namespace Dcad.Modules.Library.Browser;
 /// <c>is:attention</c>) shown as a button that is on while the search holds it. The chips of one group exclude each
 /// other (one status, one category), so the search never asks for two at once.
 /// </summary>
-public sealed partial class FilterChip(string label, string token, string group) : ObservableObject
+public sealed partial class FilterChip(string label, string token, string group, string tone = "") : ObservableObject
 {
     [ObservableProperty]
     private bool _isOn;
@@ -21,6 +21,15 @@ public sealed partial class FilterChip(string label, string token, string group)
     public string Token { get; } = token;
 
     public string Group { get; } = group;
+
+    /// <summary>CR-17: the colour of the chip's dot - <c>ok</c>, <c>warn</c>, <c>err</c> or none.</summary>
+    public string Tone { get; } = tone;
+
+    public bool IsOk => Tone == "ok";
+
+    public bool IsWarn => Tone == "warn";
+
+    public bool IsErr => Tone == "err";
 }
 
 /// <summary>D-100: the chips' terms in the search text, plain C#.</summary>

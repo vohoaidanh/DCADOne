@@ -128,7 +128,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         Rebuild();
     }
 
-    /// <summary>D-100: the filter chips - status, needs attention, and the categories the list has.</summary>
+    /// <summary>D-100, CR-17: the filter chips - needs attention and the statuses; the categories are the tree's.</summary>
     public System.Collections.ObjectModel.ObservableCollection<FilterChip> Chips { get; } = [];
 
     /// <summary>D-100: cards (the default) or rows.</summary>
@@ -152,18 +152,27 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         }
     }
 
+    /// <summary>CR-17: no status chip is on - the *All* chip is.</summary>
+    public bool IsAllStatus => Chips.All(c => !c.IsOn);
+
+    /// <summary>CR-17 *All*: the status terms taken out of the search, the rest kept.</summary>
+    [RelayCommand]
+    private void ClearStatus()
+    {
+        foreach (var chip in Chips.Where(c => FilterChips.Holds(State.SearchText, c)).ToList())
+        {
+            State.SearchText = FilterChips.Toggle(State.SearchText, chip, Chips);
+        }
+    }
+
     private void BuildChips()
     {
-        Chips.Clear();
-        Chips.Add(new FilterChip(LibraryStrings.ChipAttention, "is:attention", "status"));
-        Chips.Add(new FilterChip(LibraryStrings.ChipComplete, "status:complete", "status"));
-        Chips.Add(new FilterChip(LibraryStrings.ChipPartial, "status:partial", "status"));
-        Chips.Add(new FilterChip(LibraryStrings.ChipDraft, "status:draft", "status"));
-        var order = StringComparer.Create(System.Globalization.CultureInfo.CurrentUICulture, ignoreCase: true);
-        foreach (var category in State.Index.Of(State.Kind).Select(e => e.Category).OfType<PartCategory>().Distinct()
-            .OrderBy(c => Dcad.Sdk.Library.CategoryNames.Of(c), order))
+        if (Chips.Count == 0)
         {
-            Chips.Add(new FilterChip(Dcad.Sdk.Library.CategoryNames.Of(category), "cat:" + category.Value, "category"));
+            Chips.Add(new FilterChip(LibraryStrings.ChipComplete, "status:complete", "status", "ok"));
+            Chips.Add(new FilterChip(LibraryStrings.ChipAttention, "is:attention", "status", "warn"));
+            Chips.Add(new FilterChip(LibraryStrings.ChipPartial, "status:partial", "status", "warn"));
+            Chips.Add(new FilterChip(LibraryStrings.ChipDraft, "status:draft", "status"));
         }
 
         RefreshChips();
@@ -175,6 +184,8 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         {
             chip.IsOn = FilterChips.Holds(State.SearchText, chip);
         }
+
+        OnPropertyChanged(nameof(IsAllStatus));
     }
 
     public LibraryBrowserState State { get; }
@@ -189,6 +200,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     public IReadOnlyList<LibraryAction> Actions { get; }
 
     public IReadOnlyList<LibraryAction> ToolbarActions => [.. Actions.Where(a => a.InToolbar)];
+
+    /// <summary>CR-17: the toolbar's quiet actions - Place and Edit are the inspector's two big buttons.</summary>
+    public IReadOnlyList<LibraryAction> SecondaryActions => [.. ToolbarActions.Where(a => a != PlaceAction && a != EditAction)];
 
     public IReadOnlyList<LibraryAction> MenuActions => [.. Actions.Where(a => a.InMenu)];
 

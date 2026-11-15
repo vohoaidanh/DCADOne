@@ -36,6 +36,9 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public bool IsSource => Data.Scope.Category is null;
 
+    /// <summary>CR-17: the project's own node - its badge in the project colour.</summary>
+    public bool IsProject => Data.Source?.Role == Catalog.SourceRole.Project;
+
     public bool IsReadOnly => IsSource && Data.Source?.IsReadOnly == true;
 
     public bool IsMissing => Data.Source?.IsMissing == true;

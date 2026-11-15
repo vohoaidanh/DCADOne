@@ -106,7 +106,17 @@ public sealed class GeneralSection(IReadOnlyList<EditField> fields) : DetailSect
     public IReadOnlyList<EditField> Fields { get; } = fields;
 }
 
-public sealed record PinRow(string Pin, string Name, string MaxCurrent);
+public sealed record PinRow(string Pin, string Name, string MaxCurrent, PinFunction Function = PinFunction.Signal)
+{
+    /// <summary>CR-17: the pin's kind as a tag - power, ground, bus or signal.</summary>
+    public string FunctionText => Dcad.Modules.Library.PartEditor.Editor.PinSection.PinFunctionName(Function);
+
+    public bool IsPower => Function == PinFunction.Power;
+
+    public bool IsGround => Function is PinFunction.Ground or PinFunction.Shield;
+
+    public bool IsBus => Function is PinFunction.CanH or PinFunction.CanL or PinFunction.LinBus;
+}
 
 public sealed class PinsSection(IReadOnlyList<PinRow> rows) : DetailSection
 {
@@ -295,7 +305,8 @@ public static class DetailSections
             .. part.Ports.SelectMany(port => port.Pins.Select(pin => new PinRow(
                 port.Id + "." + pin.Id,
                 pin.Name,
-                pin.MaxCurrentA is { } amps ? amps.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty))),
+                pin.MaxCurrentA is { } amps ? amps.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty,
+                pin.Function))),
         ]);
 
     private static FunctionsSection? Functions(LibraryEntry entry, DetailContext context)
