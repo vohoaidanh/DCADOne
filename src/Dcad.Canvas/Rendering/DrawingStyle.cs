@@ -31,6 +31,19 @@ public sealed record DrawingStyle
         Error = new SKColor(0xD1, 0x34, 0x38),
     };
 
+    /// <summary>RP-01 *Black and white*: the light style with every colour black (the paper stays white).</summary>
+    public static DrawingStyle Monochrome { get; } = Light with
+    {
+        Wire = SKColors.Black,
+        Crossing = SKColors.Black,
+        UnconnectedPin = SKColors.Black,
+        Error = SKColors.Black,
+        Caption = SKColors.Black,
+        Selection = SKColors.Black,
+        Hover = SKColors.Black.WithAlpha(0x66),
+        Snap = SKColors.Black,
+    };
+
     public static DrawingStyle Dark { get; } = new()
     {
         Outside = new SKColor(0x12, 0x12, 0x12),
@@ -85,6 +98,9 @@ public sealed record DrawingStyle
     public required SKColor Snap { get; init; }
 
     public SKColor Error { get; init; } = new SKColor(0xD1, 0x34, 0x38);
+
+    /// <summary>The small captions of the title block's cells.</summary>
+    public SKColor Caption { get; init; } = new SKColor(0x7F, 0x8C, 0x8D);
 
     public double FrameWidthMm { get; init; } = 0.5;
 

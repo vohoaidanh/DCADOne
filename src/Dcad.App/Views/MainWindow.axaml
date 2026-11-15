@@ -25,6 +25,8 @@
     <KeyBinding Gesture="Ctrl+O" Command="{Binding Session.OpenProjectCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding Session.SaveProjectAsCommand}" />
+    <!-- RP-02 Print: a PDF opened in the system viewer (D-46). -->
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding RunContributedCommandCommand}" CommandParameter="PRINT" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextSheetCommand}" />

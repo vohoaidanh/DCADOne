@@ -386,7 +386,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             Ribbon,
             CommandLine,
             ViewMenuItems.Select(v => (v.Header, (System.Windows.Input.ICommand)new RelayCommand(() => OpenView(v.Key)))));
-        Backstage = new BackstageViewModel(Session);
+        Backstage = new BackstageViewModel(Session, name => CommandLine.Invoke(name));
         Help = new HelpSheetViewModel(
             Ribbon,
             CommandLine,
@@ -1294,6 +1294,41 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     }
 
     void IShellCommands.ShowProperties() => ShowProperties();
+
+    /// <summary>Settings key of the folder each project last exported a PDF to (RP-01: "the last folder is kept per project").</summary>
+    private const string PdfFoldersKey = "output.pdfFolders";
+
+    /// <summary>EXPORTPDF / PRINT (RP-01, RP-02): the dialog over a snapshot of the open project; the page shown now is
+    /// its *Current page*.</summary>
+    async Task IShellCommands.ExportPdfAsync(bool print)
+    {
+        if (Session.Store?.Current is not { } document)
+        {
+            return;
+        }
+
+        try
+        {
+            var current = _host.ActiveDocument?.Key is { } key && Guid.TryParse(key, out var id) && document.Sheets.ContainsKey(new SheetId(id))
+                ? new SheetId(id)
+                : (SheetId?)null;
+            var folders = _host.Settings.Get(PdfFoldersKey, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+            var projectKey = Session.ProjectFolder ?? string.Empty;
+            var suggested = global::Dcad.App.Output.ExportPdfViewModel.SuggestedPath(Session.ProjectFolder, folders.GetValueOrDefault(projectKey), document.Meta.Name, DateTimeOffset.Now);
+            var viewModel = new global::Dcad.App.Output.ExportPdfViewModel(document, Session.Library, current, suggested, print, (message, severity) => CommandLine.Report(message, severity),
+                folder =>
+                {
+                    var kept = _host.Settings.Get(PdfFoldersKey, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+                    kept[projectKey] = folder;
+                    _host.Settings.Set(PdfFoldersKey, kept);
+                });
+            await _dialogs.ShowAsync(new global::Dcad.App.Output.ExportPdfDialog { DataContext = viewModel }).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            CommandLine.Report(Strings.Format(Strings.PdfWriteFailed, document.Meta.Name, ex.Message), MessageSeverity.Error);
+        }
+    }
 
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
     (string Summary, MessageSeverity Severity) IShellCommands.RunDrc()

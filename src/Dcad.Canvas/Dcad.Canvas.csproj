@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- RP-01: the title block's captions in the print language (Resources/PrintStrings*.resx), never the UI's. -->
+    <SatelliteResourceLanguages>vi</SatelliteResourceLanguages>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
     <ProjectReference Include="../Dcad.Engine/Dcad.Engine.csproj" />

@@ -4,5 +4,7 @@
     <ProjectReference Include="../../src/Dcad.Engine/Dcad.Engine.csproj" />
     <ProjectReference Include="../../src/Dcad.Canvas/Dcad.Canvas.csproj" />
     <PackageReference Include="Verify.XunitV3" />
+    <PackageReference Include="PdfPig" />
+    <ProjectReference Include="../../src/Dcad.IO.Project/Dcad.IO.Project.csproj" />
   </ItemGroup>
 </Project>

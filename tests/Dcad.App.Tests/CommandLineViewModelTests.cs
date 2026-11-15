@@ -41,6 +41,14 @@ public sealed class CommandLineViewModelTests
         public void ShowProperties()
         {
         }
+
+        public List<bool> PdfExports { get; } = [];
+
+        public Task ExportPdfAsync(bool print)
+        {
+            PdfExports.Add(print);
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>The shell's command line over a project with one lamp "E1" and one open page (the schematic commands are

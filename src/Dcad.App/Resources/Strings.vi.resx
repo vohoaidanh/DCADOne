@@ -229,4 +229,32 @@
   <data name="LibraryReadFailed" xml:space="preserve"><value>Không đọc được thư viện: {0}</value></data>
   <data name="PropertiesContributionFailed" xml:space="preserve"><value>Một phần thuộc tính bị lỗi: {0}</value></data>
   <data name="UnsavedDocumentMessage" xml:space="preserve"><value>Lưu thay đổi của {0}?</value></data>
+  <data name="PdfExportTitle" xml:space="preserve"><value>Xuất PDF</value></data>
+  <data name="PdfPrintTitle" xml:space="preserve"><value>In</value></data>
+  <data name="PdfPages" xml:space="preserve"><value>Trang:</value></data>
+  <data name="PdfPagesAll" xml:space="preserve"><value>Tất cả ({0})</value></data>
+  <data name="PdfPagesCurrent" xml:space="preserve"><value>Trang hiện tại</value></data>
+  <data name="PdfPagesRange" xml:space="preserve"><value>Các trang</value></data>
+  <data name="PdfColour" xml:space="preserve"><value>Màu:</value></data>
+  <data name="PdfColourColour" xml:space="preserve"><value>Màu</value></data>
+  <data name="PdfColourBlackAndWhite" xml:space="preserve"><value>Đen trắng</value></data>
+  <data name="PdfLanguage" xml:space="preserve"><value>Ngôn ngữ:</value></data>
+  <data name="PdfLanguageHint" xml:space="preserve"><value>chữ trong khung tên</value></data>
+  <data name="PdfCoverFirst" xml:space="preserve"><value>Trang bìa và mục lục lên trước</value></data>
+  <data name="PdfFile" xml:space="preserve"><value>Tệp:</value></data>
+  <data name="PdfOpenWhenDone" xml:space="preserve"><value>Mở tệp khi xong</value></data>
+  <data name="PdfExport" xml:space="preserve"><value>Xuất</value></data>
+  <data name="PdfPrint" xml:space="preserve"><value>In</value></data>
+  <data name="PdfCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="PdfPageMissing" xml:space="preserve"><value>Không có trang {0}.</value></data>
+  <data name="PdfRangeInvalid" xml:space="preserve"><value>'{0}' không phải số trang hay khoảng trang như 1-3.</value></data>
+  <data name="PdfNoPages" xml:space="preserve"><value>Dự án chưa có trang nào.</value></data>
+  <data name="PdfNoCurrentPage" xml:space="preserve"><value>Chưa mở trang nào; hãy chọn Tất cả hoặc một khoảng trang.</value></data>
+  <data name="PdfNoFile" xml:space="preserve"><value>Hãy chọn nơi lưu tệp PDF.</value></data>
+  <data name="PdfProgress" xml:space="preserve"><value>Đang xuất trang {0}/{1}…</value></data>
+  <data name="PdfWriteFailed" xml:space="preserve"><value>Không ghi được {0}: {1}</value></data>
+  <data name="PdfExported" xml:space="preserve"><value>Đã xuất PDF: {0} ({1} trang)</value></data>
+  <data name="PdfCancelled" xml:space="preserve"><value>Đã huỷ xuất; không có tệp nào được ghi.</value></data>
+  <data name="PdfPrintHint" xml:space="preserve"><value>dcad tạo file PDF rồi mở ra; hãy in từ trình xem.</value></data>
+  <data name="PdfOpenFailed" xml:space="preserve"><value>Đã ghi PDF nhưng không mở được: {0}</value></data>
 </root>

@@ -94,6 +94,7 @@ public sealed partial class DependencyRulesTests
         "ProDataGrid",
         "xunit.v3.mtp-v2", "coverlet.MTP",
         "NJsonSchema",
+        "PdfPig",
         "SkiaSharp",
         "Verify", "Verify.XunitV3",
     };

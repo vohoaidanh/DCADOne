@@ -40,6 +40,7 @@ public domain. **No GPL/LGPL/AGPL, no commercial/"source-available" packages.**
 | NetArchTest.Rules | 1.3.2 | **not declared in nuspec** | — | **not used** |
 | JsonSchema.Net | 9.4.1 | **OSMF EULA (maintenance-fee license)** | — | **banned** — replaced by NJsonSchema in tests (D2) |
 | NJsonSchema | 11.6.1 | MIT (deps: Newtonsoft.Json MIT, Namotion.Reflection MIT) | JSON Schema validation **in tests only** (`schemas/v1`) | in use (M2). Never referenced by runtime code |
+| PdfPig | 0.1.10 | Apache-2.0 (no dependencies) | reads exported PDFs back **in tests only** (pages, sizes, text; RP-01) | in use (S8). Never referenced by runtime code |
 | LateApexEarlySpeed.Json.Schema, Corvus.Json.Validator | 4.2.2, 5.7.9 | BSD-3-Clause, Apache-2.0 | — | not chosen in M2: latest releases younger than two weeks; Corvus pulls a large code-generation tree |
 
 **Architecture tests use no library:** `tests/Dcad.Architecture.Tests` parses the `.csproj` files directly

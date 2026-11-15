@@ -175,7 +175,7 @@ public static class Renderer
         using var midLinePaint = StrokePaint(style.Frame, 0.35, viewport, opts);
         using var thinLinePaint = StrokePaint(style.ZoneLine, 0.25, viewport, opts);
         using var textPaint = new SKPaint { Color = style.Text, IsAntialias = true };
-        using var captionPaint = new SKPaint { Color = new SKColor(0x7F, 0x8C, 0x8D), IsAntialias = true };
+        using var captionPaint = new SKPaint { Color = style.Caption, IsAntialias = true };
 
         var tbLeft = tbBounds.MinX;
         var tbBottom = tbBounds.MinY;
@@ -278,47 +278,47 @@ public static class Renderer
         var revIx = Resolve("Revision", "{Rev.Index}", "—");
         var revDate = Resolve("DateOfIssue", "{Rev.Date}", VariableResolver.Resolve("{Date}", document, sheet));
         var projName = Resolve("ProjectName", "{Project.Name}", document?.Meta.Name ?? "PROJECT");
-        var sheetTitle = !string.IsNullOrWhiteSpace(sheet.Title) ? sheet.Title : Resolve("Title", "{Sheet.Title}", "Schematic");
+        var captions = opts.Captions ?? TitleBlockCaptions.For(document?.Settings.Print.Language);
+        var sheetTitle = !string.IsNullOrWhiteSpace(sheet.Title) ? sheet.Title : Resolve("Title", "{Sheet.Title}", captions.DefaultTitle);
         var drawnBy = Resolve("CreatedBy", "{Sheet.DrawnBy}", document?.Meta.Author ?? string.Empty);
         var checkedBy = Resolve("CheckedBy", "{Sheet.CheckedBy}", string.Empty);
         var docNo = Resolve("DocumentNumber", "{Project.Number}", "001");
         var customer = Resolve("Customer", "{Customer}", "AUTOMOTIVE");
-        var sheetNum = sheet.Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var sheetTotal = document?.Sheets.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "1";
+        var page = captions.Page(sheet.Number, document?.Sheets.Count ?? 1);
 
         using var capFont = new SKFont(DrawingFonts.Regular, Math.Max(1.0f, 1.6f * (float)viewport.Zoom));
         using var valFont = new SKFont(DrawingFonts.Regular, Math.Max(1.4f, 2.6f * (float)viewport.Zoom));
         using var boldFont = new SKFont(DrawingFonts.Regular, Math.Max(1.6f, 3.2f * (float)viewport.Zoom));
 
         // Cell 1A: Company / Legal Owner
-        DrawCell(canvas, viewport, tbLeft, yRev, 40.0 * sx, 25.0 * sy, "LEGAL OWNER", company, boldFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, tbLeft, yRev, 40.0 * sx, 25.0 * sy, captions.LegalOwner, company, boldFont, capFont, textPaint, captionPaint);
 
         // Cell 1B: Revision Index
-        DrawCell(canvas, viewport, tbLeft, tbBottom, 20.0 * sx, 15.0 * sy, "REV", revIx, valFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, tbLeft, tbBottom, 20.0 * sx, 15.0 * sy, captions.Revision, revIx, valFont, capFont, textPaint, captionPaint);
 
         // Cell 1C: Revision / Issue Date
-        DrawCell(canvas, viewport, xRev, tbBottom, 20.0 * sx, 15.0 * sy, "DATE", revDate, valFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xRev, tbBottom, 20.0 * sx, 15.0 * sy, captions.Date, revDate, valFont, capFont, textPaint, captionPaint);
 
         // Cell 2A: Project Name
-        DrawCell(canvas, viewport, xCol1, yProj, 85.0 * sx, 12.0 * sy, "PROJECT", projName, boldFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xCol1, yProj, 85.0 * sx, 12.0 * sy, captions.Project, projName, boldFont, capFont, textPaint, captionPaint);
 
         // Cell 2B: Sheet Title / Description
-        DrawCell(canvas, viewport, xCol1, yTitle, 85.0 * sx, 15.0 * sy, "TITLE / DESCRIPTION", sheetTitle, boldFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xCol1, yTitle, 85.0 * sx, 15.0 * sy, captions.Title, sheetTitle, boldFont, capFont, textPaint, captionPaint);
 
         // Cell 2C: Drawn by
-        DrawCell(canvas, viewport, xCol1, tbBottom, 42.5 * sx, 13.0 * sy, "DRAWN BY", drawnBy, valFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xCol1, tbBottom, 42.5 * sx, 13.0 * sy, captions.DrawnBy, drawnBy, valFont, capFont, textPaint, captionPaint);
 
         // Cell 2D: Checked by
-        DrawCell(canvas, viewport, xSign, tbBottom, 42.5 * sx, 13.0 * sy, "CHECKED BY", checkedBy, valFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xSign, tbBottom, 42.5 * sx, 13.0 * sy, captions.CheckedBy, checkedBy, valFont, capFont, textPaint, captionPaint);
 
         // Cell 3A: Document / Project Number
-        DrawCell(canvas, viewport, xCol2, yDocNo, 55.0 * sx, 12.0 * sy, "DOC NO", docNo, boldFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xCol2, yDocNo, 55.0 * sx, 12.0 * sy, captions.DocumentNumber, docNo, boldFont, capFont, textPaint, captionPaint);
 
         // Cell 3B: Customer
-        DrawCell(canvas, viewport, xCol2, yCust, 55.0 * sx, 12.0 * sy, "CUSTOMER", customer, valFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xCol2, yCust, 55.0 * sx, 12.0 * sy, captions.Customer, customer, valFont, capFont, textPaint, captionPaint);
 
         // Cell 3C: Sheet Pagination
-        DrawCell(canvas, viewport, xCol2, tbBottom, 55.0 * sx, 16.0 * sy, "SHEET", $"Page {sheetNum} / {sheetTotal}", boldFont, capFont, textPaint, captionPaint);
+        DrawCell(canvas, viewport, xCol2, tbBottom, 55.0 * sx, 16.0 * sy, captions.Sheet, page, boldFont, capFont, textPaint, captionPaint);
     }
 
     private static void DrawCell(
@@ -873,7 +873,7 @@ public static class Renderer
     {
         switch (item)
         {
-            case WireRenderItem { Colour: { } colour } coloured when HasContrast(colour, options.Style.Paper) || (coloured.Stripe is { } stripe && HasContrast(stripe, options.Style.Paper)):
+            case WireRenderItem { Colour: { } colour } coloured when !options.Monochrome && (HasContrast(colour, options.Style.Paper) || (coloured.Stripe is { } stripe && HasContrast(stripe, options.Style.Paper))):
                 DrawColouredWire(canvas, viewport, coloured, colour, options, paints);
                 break;
             case WireRenderItem:
@@ -1123,6 +1123,13 @@ public static class Renderer
         canvas.Restore();
     }
 
+    /// <summary>A fill colour as the grey of the same lightness (RP-01 black and white).</summary>
+    private static SKColor Grey(uint rgb)
+    {
+        var level = (byte)Math.Round((0.299 * ((rgb >> 16) & 0xFF)) + (0.587 * ((rgb >> 8) & 0xFF)) + (0.114 * (rgb & 0xFF)));
+        return new SKColor(level, level, level);
+    }
+
     private static void DrawSheetGraphic(SKCanvas canvas, Viewport viewport, SheetGraphicRenderItem item, RenderOptions options, BasePaints paints)
     {
         var prim = item.Graphic.Primitive;
@@ -1131,7 +1138,7 @@ public static class Renderer
         var disposeStroke = false;
         if (style?.Stroke is not null || style?.StrokeWidthMm is not null || style?.Dash is not null)
         {
-            var color = style?.Stroke is { } s ? new SKColor((byte)((s >> 16) & 0xFF), (byte)((s >> 8) & 0xFF), (byte)(s & 0xFF)) : paints.SymbolStroke.Color;
+            var color = style?.Stroke is { } s && !options.Monochrome ? new SKColor((byte)((s >> 16) & 0xFF), (byte)((s >> 8) & 0xFF), (byte)(s & 0xFF)) : paints.SymbolStroke.Color;
             var width = style?.StrokeWidthMm ?? options.Style.SymbolWidthMm;
             strokePaint = StrokePaint(color, width, viewport, options);
             if (style?.Dash is { } dashStyle)
@@ -1163,7 +1170,7 @@ public static class Renderer
             {
                 using var fillPaint = new SKPaint
                 {
-                    Color = new SKColor((byte)((fillRgb >> 16) & 0xFF), (byte)((fillRgb >> 8) & 0xFF), (byte)(fillRgb & 0xFF)),
+                    Color = options.Monochrome ? Grey(fillRgb) : new SKColor((byte)((fillRgb >> 16) & 0xFF), (byte)((fillRgb >> 8) & 0xFF), (byte)(fillRgb & 0xFF)),
                     IsStroke = false,
                     IsAntialias = true,
                 };

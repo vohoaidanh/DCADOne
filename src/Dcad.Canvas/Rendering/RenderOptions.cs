@@ -42,4 +42,13 @@ public sealed record RenderOptions
 
     /// <summary>Below this zoom (px per mm) pin markers are not drawn: at the usual 5 mm spacing they would crowd each other (CV-08).</summary>
     public double MinPinMarkerZoom { get; init; } = 1;
+
+    /// <summary>RP-01: the title block's fixed texts; null = the project's print language (<c>PrintSettings.Language</c>),
+    /// so the screen and the paper read the same.</summary>
+    public TitleBlockCaptions? Captions { get; init; }
+
+    /// <summary>RP-01 *Black and white*: no colour anywhere - wires are drawn in the line colour whatever their own
+    /// (their colour code text still says it), a sheet graphic's own colours become black lines and grey fills. Use with
+    /// <see cref="DrawingStyle.Monochrome"/>.</summary>
+    public bool Monochrome { get; init; }
 }

@@ -15,4 +15,8 @@ public interface IShellCommands
 
     /// <summary>PROPERTIES (Ctrl+E): shows the Properties of the selection.</summary>
     void ShowProperties();
+
+    /// <summary>EXPORTPDF (RP-01) or PRINT (RP-02, Ctrl+P): the Export PDF dialog over the open project's pages; never
+    /// throws (a failure is reported).</summary>
+    Task ExportPdfAsync(bool print);
 }

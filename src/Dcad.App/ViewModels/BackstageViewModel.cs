@@ -24,6 +24,7 @@ public sealed partial class BackstageViewModel : ObservableObject
     public const string RecentPageId = "SH-FILE-04";
 
     private readonly ProjectSessionViewModel _session;
+    private readonly Action<string>? _runCommand;
 
     [ObservableProperty]
     private bool _isOpen;
@@ -31,9 +32,11 @@ public sealed partial class BackstageViewModel : ObservableObject
     [ObservableProperty]
     private BackstageItemViewModel? _selectedPage;
 
-    public BackstageViewModel(ProjectSessionViewModel session)
+    /// <param name="runCommand">Runs a typed command (Export PDF, Print are the shell's commands, RP-09).</param>
+    public BackstageViewModel(ProjectSessionViewModel session, Action<string>? runCommand = null)
     {
         _session = session;
+        _runCommand = runCommand;
         Items = [.. ShellRibbonLayout.Backstage.Select(CreateItem)];
         _session.PropertyChanged += (_, e) =>
         {
@@ -130,6 +133,8 @@ public sealed partial class BackstageViewModel : ObservableObject
             "SH-FILE-03" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.OpenProjectCommand))),
             "SH-FILE-05" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.SaveProjectCommand))),
             "SH-FILE-06" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.SaveProjectAsCommand))),
+            "SH-FILE-09" when _runCommand is not null => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => RunTyped("EXPORTPDF"))),
+            "SH-FILE-10" when _runCommand is not null => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => RunTyped("PRINT"))),
             "SH-FILE-11" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(SettingsRequested))),
             "SH-FILE-12" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(ExitRequested))),
             _ => BackstageItemViewModel.Later(id, label, definition.Icon,
@@ -145,6 +150,12 @@ public sealed partial class BackstageViewModel : ObservableObject
         {
             command.Execute(null);
         }
+    }
+
+    private void RunTyped(string command)
+    {
+        IsOpen = false;
+        _runCommand?.Invoke(command);
     }
 
     private void Raise(EventHandler? handler)

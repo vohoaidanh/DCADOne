@@ -229,4 +229,32 @@
   <data name="LibraryReadFailed" xml:space="preserve"><value>The libraries could not be read: {0}</value></data>
   <data name="PropertiesContributionFailed" xml:space="preserve"><value>A property section failed: {0}</value></data>
   <data name="UnsavedDocumentMessage" xml:space="preserve"><value>Save changes to {0}?</value></data>
+  <data name="PdfExportTitle" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="PdfPrintTitle" xml:space="preserve"><value>Print</value></data>
+  <data name="PdfPages" xml:space="preserve"><value>Pages:</value></data>
+  <data name="PdfPagesAll" xml:space="preserve"><value>All ({0})</value></data>
+  <data name="PdfPagesCurrent" xml:space="preserve"><value>Current page</value></data>
+  <data name="PdfPagesRange" xml:space="preserve"><value>Pages</value></data>
+  <data name="PdfColour" xml:space="preserve"><value>Colour:</value></data>
+  <data name="PdfColourColour" xml:space="preserve"><value>Colour</value></data>
+  <data name="PdfColourBlackAndWhite" xml:space="preserve"><value>Black and white</value></data>
+  <data name="PdfLanguage" xml:space="preserve"><value>Language:</value></data>
+  <data name="PdfLanguageHint" xml:space="preserve"><value>title-block captions</value></data>
+  <data name="PdfCoverFirst" xml:space="preserve"><value>Cover and contents pages first</value></data>
+  <data name="PdfFile" xml:space="preserve"><value>File:</value></data>
+  <data name="PdfOpenWhenDone" xml:space="preserve"><value>Open the file when done</value></data>
+  <data name="PdfExport" xml:space="preserve"><value>Export</value></data>
+  <data name="PdfPrint" xml:space="preserve"><value>Print</value></data>
+  <data name="PdfCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="PdfPageMissing" xml:space="preserve"><value>Page {0} does not exist.</value></data>
+  <data name="PdfRangeInvalid" xml:space="preserve"><value>'{0}' is not a page number or a range such as 1-3.</value></data>
+  <data name="PdfNoPages" xml:space="preserve"><value>The project has no pages.</value></data>
+  <data name="PdfNoCurrentPage" xml:space="preserve"><value>No page is open; choose All or a range.</value></data>
+  <data name="PdfNoFile" xml:space="preserve"><value>Choose where the PDF goes.</value></data>
+  <data name="PdfProgress" xml:space="preserve"><value>Exporting page {0} of {1}…</value></data>
+  <data name="PdfWriteFailed" xml:space="preserve"><value>Cannot write {0}: {1}</value></data>
+  <data name="PdfExported" xml:space="preserve"><value>PDF written: {0} ({1} pages)</value></data>
+  <data name="PdfCancelled" xml:space="preserve"><value>The export was cancelled; no file was written.</value></data>
+  <data name="PdfPrintHint" xml:space="preserve"><value>dcad makes a PDF and opens it; print from the viewer.</value></data>
+  <data name="PdfOpenFailed" xml:space="preserve"><value>The PDF was written but could not be opened: {0}</value></data>
 </root>

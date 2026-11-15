@@ -10,8 +10,9 @@ using Dcad.Sdk.Ui;
 namespace Dcad.App.Commands;
 
 /// <summary>
-/// The shell's own typed commands (docs/07-ui-ux.md section 4): UNDO / REDO, DRC, PROPERTIES - global, every workspace
-/// has them. NEWDEVICE and the drawing commands are the Schematic module's (its page commands).
+/// The shell's own typed commands (docs/07-ui-ux.md section 4): UNDO / REDO, DRC, PROPERTIES, EXPORTPDF / PRINT (RP-01,
+/// RP-02: every page kind of the project, so the shell's) - global, every workspace has them. NEWDEVICE and the drawing
+/// commands are the Schematic module's (its page commands).
 /// </summary>
 public static class CadCommands
 {
@@ -68,6 +69,8 @@ public static class CadCommands
                 report($"DRC: {summary}", severity);
             })),
             Immediate("PROPERTIES", [], () => shell?.ShowProperties()),
+            Immediate("EXPORTPDF", [], () => WithProject("EXPORTPDF", () => _ = shell!.ExportPdfAsync(print: false))),
+            Immediate("PRINT", [], () => WithProject("PRINT", () => _ = shell!.ExportPdfAsync(print: true))),
         ];
     }
 }

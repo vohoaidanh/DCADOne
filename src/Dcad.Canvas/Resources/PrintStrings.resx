@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="LegalOwner" xml:space="preserve"><value>LEGAL OWNER</value></data>
+  <data name="Revision" xml:space="preserve"><value>REV</value></data>
+  <data name="Date" xml:space="preserve"><value>DATE</value></data>
+  <data name="Project" xml:space="preserve"><value>PROJECT</value></data>
+  <data name="Title" xml:space="preserve"><value>TITLE / DESCRIPTION</value></data>
+  <data name="DrawnBy" xml:space="preserve"><value>DRAWN BY</value></data>
+  <data name="CheckedBy" xml:space="preserve"><value>CHECKED BY</value></data>
+  <data name="DocumentNumber" xml:space="preserve"><value>DOC NO</value></data>
+  <data name="Customer" xml:space="preserve"><value>CUSTOMER</value></data>
+  <data name="Sheet" xml:space="preserve"><value>SHEET</value></data>
+  <data name="PageOf" xml:space="preserve"><value>Page {0} / {1}</value></data>
+  <data name="DefaultTitle" xml:space="preserve"><value>Schematic</value></data>
+</root>

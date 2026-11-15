@@ -26,6 +26,8 @@
     <PackageVersion Include="coverlet.MTP" Version="10.1.0" />
     <!-- Test-only JSON Schema validation (MIT; open-questions D2). Never referenced by runtime code. -->
     <PackageVersion Include="NJsonSchema" Version="11.6.1" />
+    <!-- Test-only PDF reader (Apache-2.0): RP-01 tests read the exported pages, sizes and text back. Never referenced by runtime code. -->
+    <PackageVersion Include="PdfPig" Version="0.1.10" />
     <!--
       Snapshot tests (M4-T5 PNG/PDF renderer snapshots). Pinned to 32.0.1, not the latest 33.3.4:
       Verify.XunitV3 33.x depends on xunit.v3.extensibility.core 4.x, which conflicts with the

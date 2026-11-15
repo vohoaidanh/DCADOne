@@ -54,7 +54,8 @@ public sealed class MainWindowSmokeTests
             Assert.Equal(12, items.Count(i => !i.IsSeparator));
             Assert.Equal(3, items.Count(i => i.IsSeparator));
             Assert.Equal(["SH-FILE-01", "SH-FILE-02", "SH-FILE-04"], items.Where(i => i.IsPage).Select(i => i.Id));
-            Assert.All(items.Where(i => i.Id is "SH-FILE-07" or "SH-FILE-08" or "SH-FILE-09" or "SH-FILE-10"), i => Assert.False(i.IsAvailable));
+            Assert.All(items.Where(i => i.Id is "SH-FILE-07" or "SH-FILE-08"), i => Assert.False(i.IsAvailable));
+            Assert.All(items.Where(i => i.Id is "SH-FILE-09" or "SH-FILE-10"), i => Assert.True(i.IsAvailable)); // S8: Export PDF, Print
 
             vm.Backstage.OpenCommand.Execute(null);
 

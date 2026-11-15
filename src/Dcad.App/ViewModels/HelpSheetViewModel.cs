@@ -104,6 +104,7 @@ public sealed partial class HelpSheetViewModel : ObservableObject
             new(project, "Ctrl+O", Item("SH-FILE-03")),
             new(project, "Ctrl+S", Item("SH-FILE-05")),
             new(project, "Ctrl+Shift+S", Item("SH-FILE-06")),
+            new(project, "Ctrl+P", Item("SH-FILE-10")),
             new(project, "Ctrl+,", Item("SH-FILE-11")),
             new(edit, "Ctrl+Z", Strings.HelpUndo),
             new(edit, "Ctrl+Y", Strings.HelpRedo),

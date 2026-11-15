@@ -497,5 +497,64 @@ public static class Strings
 
     public static string CommandPaneHint => Get(nameof(CommandPaneHint));
 
+    public static string PdfExportTitle => Get(nameof(PdfExportTitle));
+
+    public static string PdfPrintTitle => Get(nameof(PdfPrintTitle));
+
+    public static string PdfPages => Get(nameof(PdfPages));
+
+    public static string PdfPagesAll => Get(nameof(PdfPagesAll));
+
+    public static string PdfPagesCurrent => Get(nameof(PdfPagesCurrent));
+
+    public static string PdfPagesRange => Get(nameof(PdfPagesRange));
+
+    public static string PdfColour => Get(nameof(PdfColour));
+
+    public static string PdfColourColour => Get(nameof(PdfColourColour));
+
+    public static string PdfColourBlackAndWhite => Get(nameof(PdfColourBlackAndWhite));
+
+    public static string PdfLanguage => Get(nameof(PdfLanguage));
+
+    public static string PdfLanguageHint => Get(nameof(PdfLanguageHint));
+
+    public static string PdfCoverFirst => Get(nameof(PdfCoverFirst));
+
+    public static string PdfFile => Get(nameof(PdfFile));
+
+    public static string PdfOpenWhenDone => Get(nameof(PdfOpenWhenDone));
+
+    public static string PdfExport => Get(nameof(PdfExport));
+
+    public static string PdfPrint => Get(nameof(PdfPrint));
+
+    public static string PdfCancel => Get(nameof(PdfCancel));
+
+    public static string PdfPageMissing => Get(nameof(PdfPageMissing));
+
+    public static string PdfRangeInvalid => Get(nameof(PdfRangeInvalid));
+
+    public static string PdfNoPages => Get(nameof(PdfNoPages));
+
+    public static string PdfNoCurrentPage => Get(nameof(PdfNoCurrentPage));
+
+    public static string PdfNoFile => Get(nameof(PdfNoFile));
+
+    public static string PdfProgress => Get(nameof(PdfProgress));
+
+    public static string PdfWriteFailed => Get(nameof(PdfWriteFailed));
+
+    public static string PdfExported => Get(nameof(PdfExported));
+
+    public static string PdfCancelled => Get(nameof(PdfCancelled));
+
+    public static string PdfPrintHint => Get(nameof(PdfPrintHint));
+
+    public static string PdfOpenFailed => Get(nameof(PdfOpenFailed));
+
+    /// <summary>A string with its {0}, {1}… filled in (numbers as the invariant culture writes them).</summary>
+    public static string Format(string text, params object?[] values) => string.Format(CultureInfo.InvariantCulture, text, values);
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }
