@@ -22,6 +22,36 @@ public interface IPartCheckSource
     IEnumerable<PartCheck> Check(Part part);
 }
 
+/// <summary>
+/// PE-09 (D-79): the attribute definitions of the part's category - a required one left empty is a warning (the part is
+/// not complete without it), a kept value its definition does not take (a number that is not one) is a warning too.
+/// </summary>
+public sealed class AttributeChecks(Func<IReadOnlyList<AttributeDef>> definitions, string language = "en") : IPartCheckSource
+{
+    public IEnumerable<PartCheck> Check(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        foreach (var def in definitions().Where(d => d.AppliesTo(part.Category)))
+        {
+            var field = AttributeField(def.Key);
+            if (!part.Attributes.TryGetValue(def.Key, out var value) || value.Length == 0)
+            {
+                if (def.Required)
+                {
+                    yield return new PartCheck(PartCheckSeverity.Warning, "ATTR_EMPTY", LibraryStrings.Format(LibraryStrings.CheckAttributeEmpty, def.NameIn(language)), field);
+                }
+            }
+            else if (def.ParseValue(value) is null)
+            {
+                yield return new PartCheck(PartCheckSeverity.Warning, "ATTR_INVALID", LibraryStrings.Format(LibraryStrings.CheckAttributeInvalid, def.NameIn(language), value), field);
+            }
+        }
+    }
+
+    /// <summary>The Properties field key of an attribute (a check on it opens it).</summary>
+    public static string AttributeField(string key) => "attr:" + key;
+}
+
 /// <summary>The checks of a draft: the validator's errors (messages localized by code, else its English text), what is
 /// missing for Complete as warnings, then every extra source's.</summary>
 public static class PartChecks

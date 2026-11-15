@@ -1,0 +1,124 @@
+{
+  "formatVersion": 1,
+  "attributes": [
+    {
+      "key": "ratingA",
+      "type": "number",
+      "unit": "A",
+      "names": {
+        "en": "Rated current",
+        "vi": "Dòng định mức"
+      },
+      "categories": [
+        "fuse"
+      ],
+      "required": true
+    },
+    {
+      "key": "ratedCurrentA",
+      "type": "number",
+      "unit": "A",
+      "names": {
+        "en": "Load current",
+        "vi": "Dòng tải"
+      },
+      "categories": [
+        "lamp",
+        "motor",
+        "actuator"
+      ],
+      "required": false
+    },
+    {
+      "key": "powerW",
+      "type": "number",
+      "unit": "W",
+      "names": {
+        "en": "Power",
+        "vi": "Công suất"
+      },
+      "categories": [
+        "lamp",
+        "actuator"
+      ],
+      "required": false
+    },
+    {
+      "key": "voltage",
+      "type": "number",
+      "unit": "V",
+      "names": {
+        "en": "Voltage",
+        "vi": "Điện áp"
+      },
+      "categories": [
+        "battery",
+        "generic"
+      ],
+      "required": false
+    },
+    {
+      "key": "capacityAh",
+      "type": "number",
+      "unit": "Ah",
+      "names": {
+        "en": "Capacity",
+        "vi": "Dung lượng"
+      },
+      "categories": [
+        "battery"
+      ],
+      "required": false
+    },
+    {
+      "key": "coilVoltage",
+      "type": "text",
+      "names": {
+        "en": "Coil voltage",
+        "vi": "Điện áp cuộn"
+      },
+      "categories": [
+        "relay"
+      ],
+      "required": true
+    },
+    {
+      "key": "contactRating",
+      "type": "text",
+      "names": {
+        "en": "Contact rating",
+        "vi": "Dòng tiếp điểm"
+      },
+      "categories": [
+        "relay"
+      ],
+      "required": true
+    },
+    {
+      "key": "resistance",
+      "type": "number",
+      "unit": "Ω",
+      "names": {
+        "en": "Resistance",
+        "vi": "Điện trở"
+      },
+      "categories": [
+        "generic"
+      ],
+      "required": false
+    },
+    {
+      "key": "capacitance",
+      "type": "number",
+      "unit": "F",
+      "names": {
+        "en": "Capacitance",
+        "vi": "Điện dung"
+      },
+      "categories": [
+        "generic"
+      ],
+      "required": false
+    }
+  ]
+}

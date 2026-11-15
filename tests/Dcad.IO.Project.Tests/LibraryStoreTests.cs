@@ -145,6 +145,37 @@ public sealed class LibraryStoreTests
         Assert.Throws<ArgumentNullException>(() => LibraryStore.Load(null!));
     }
 
+    [Fact]
+    public void TheBundledLibrary_DefinesThePe09Attributes()
+    {
+        var defs = LibraryStore.Load([Repo.Library]).AttributeDefs;
+
+        var rating = Assert.Single(defs, d => d.Key == "ratingA");
+        Assert.Equal((AttributeKind.Number, "A", true), (rating.Kind, rating.Unit, rating.Required));
+        Assert.True(rating.AppliesTo(PartCategory.Fuse));
+        Assert.Equal("Điện áp cuộn", defs.Single(d => d.Key == "coilVoltage").NameIn("vi"));
+        Assert.Equal(9, defs.Count);
+    }
+
+    [Fact]
+    public void AttributeDefinitions_MergeByKey_TheHigherLibraryWins_AndABadFileIsReported()
+    {
+        using var temp = new TempFolder();
+        var user = Library(temp, "user", "user.lib");
+        var bad = Library(temp, "bad", "bad.lib");
+        Write(user, ProjectLayout.AttributeDefsFile, Encoding.UTF8.GetBytes(
+            "{\"formatVersion\":1,\"attributes\":[{\"key\":\"ratingA\",\"type\":\"number\",\"unit\":\"A\",\"categories\":[\"fuse\"],\"required\":false}," +
+            "{\"key\":\"mounting\",\"type\":\"choice\",\"choices\":[\"socket\",\"pcb\"],\"categories\":[\"relay\"]}]}"));
+        Write(bad, ProjectLayout.AttributeDefsFile, Encoding.UTF8.GetBytes("{\"formatVersion\":1,\"attributes\":[{\"key\":\"x\",\"type\":\"colour\"}]}"));
+
+        var store = LibraryStore.Load([user, bad, Repo.Library]);
+
+        Assert.False(store.AttributeDefs.Single(d => d.Key == "ratingA").Required); // the user library's
+        Assert.Equal(["socket", "pcb"], store.AttributeDefs.Single(d => d.Key == "mounting").Choices);
+        Assert.Contains(store.Issues, i => i.Code == "ATTRIBUTE_DEFS_INVALID");
+        Assert.Contains(store.AttributeDefs, d => d.Key == "coilVoltage");
+    }
+
     private static Part BundledFuse() => LibraryStore.Load([Repo.Library]).Parts.Single(p => p.Id == Fuse) with { SourceLibrary = null };
 
     private static string Library(TempFolder temp, string name, string id)

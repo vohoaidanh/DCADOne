@@ -72,6 +72,16 @@ public static class PartEdits
         new PartEdit(Describe(LibraryStrings.FieldVerified, on ? "✓" : "–"), p => p with { Completeness = on ? Completeness.Verified : PartValidator.Validate(p with { Completeness = Completeness.Stub }).Completeness });
 
     /// <summary>A field of one pin (name, function, current, CSA): one step "Set Name of pin 30 to COM".</summary>
+    /// <summary>PE-09: an attribute set to <paramref name="value"/> as kept (empty removes it).</summary>
+    public static IPartEdit Attribute(string key, string value)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(value);
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, key), p => value.Length == 0
+            ? p with { Attributes = p.Attributes.Remove(key) }
+            : p with { Attributes = p.Attributes.SetItem(key, value) });
+    }
+
     public static IPartEdit PinField(LocalPinRef pin, string field, string value, Func<PinDef, PinDef> change)
     {
         ArgumentNullException.ThrowIfNull(change);

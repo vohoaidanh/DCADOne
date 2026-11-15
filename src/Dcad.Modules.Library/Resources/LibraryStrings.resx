@@ -417,4 +417,9 @@
   <data name="PinCoilPlus" xml:space="preserve"><value>Coil +</value></data>
   <data name="PinNormallyOpen" xml:space="preserve"><value>Normally open</value></data>
   <data name="PinNormallyClosed" xml:space="preserve"><value>Normally closed</value></data>
+  <data name="StepAttribute" xml:space="preserve"><value>Change attribute {0}</value></data>
+  <data name="SectionAttributes" xml:space="preserve"><value>Attributes</value></data>
+  <data name="FieldAddAttribute" xml:space="preserve"><value>Add (key = value)</value></data>
+  <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} is empty</value></data>
+  <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' is not a valid value</value></data>
 </root>

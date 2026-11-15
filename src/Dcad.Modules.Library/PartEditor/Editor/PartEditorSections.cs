@@ -354,6 +354,93 @@ public sealed class FunctionSection : PartEditorSection
 }
 
 
+
+/// <summary>
+/// PE-09 Attributes: one row per definition of the part's category (its name and unit, a value box by type), then
+/// *Other attributes* - the keys no definition names, each editable, emptied to remove - and a row to add one as
+/// <c>key = value</c>. The rows follow the category.
+/// </summary>
+public sealed class AttributesSection : PartEditorSection
+{
+    public const string SectionId = "attributes";
+    public const string AddKey = "attr+";
+
+    private readonly PartEditSession _session;
+    private readonly ILibraryService _library;
+    private readonly bool _symbolMode;
+    private string _shape = string.Empty;
+
+    public AttributesSection(PartEditorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _session = context.Session;
+        _library = context.Library;
+        _symbolMode = context.IsSymbolMode;
+    }
+
+    public override string Id => SectionId;
+
+    public override string Title => LibraryStrings.SectionAttributes;
+
+    public System.Collections.ObjectModel.ObservableCollection<EditorField> Fields { get; } = [];
+
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode && base.AppliesTo(selection);
+
+    public override bool Shows(string field) => field.StartsWith("attr", StringComparison.Ordinal);
+
+    public override void Refresh(Part part, bool editable)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var defs = _library.AttributeDefs.Where(d => d.AppliesTo(part.Category)).ToList();
+        var others = part.Attributes.Keys.Where(k => defs.All(d => d.Key != k)).Order(StringComparer.Ordinal).ToList();
+        var shape = string.Join("|", defs.Select(d => d.Key)) + "#" + string.Join("|", others);
+        if (shape != _shape)
+        {
+            _shape = shape;
+            Fields.Clear();
+            var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            void Apply(IPartEdit edit) => _session.Apply(edit);
+            foreach (var def in defs)
+            {
+                var label = def.NameIn(language) + (def.Unit is { } unit ? $" ({unit})" : string.Empty) + (def.Required ? " *" : string.Empty);
+                IReadOnlyList<FieldChoice>? choices = def.Kind == AttributeKind.Choice ? [new FieldChoice(string.Empty, "–"), .. def.Choices.Select(c => new FieldChoice(c, c))] : null;
+                Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), label, choices is null ? FieldKind.Text : FieldKind.Choice,
+                    p => p.Attributes.GetValueOrDefault(def.Key) ?? string.Empty,
+                    v => def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply, choices));
+            }
+
+            foreach (var key in others)
+            {
+                Fields.Add(new EditorField(AttributeChecks.AttributeField(key), key, FieldKind.Text,
+                    p => p.Attributes.GetValueOrDefault(key) ?? string.Empty, v => PartEdits.Attribute(key, v.Trim()), Apply));
+            }
+
+            Fields.Add(new EditorField(AddKey, LibraryStrings.FieldAddAttribute, FieldKind.Text, _ => string.Empty, AddAttribute, Apply));
+        }
+
+        foreach (var field in Fields)
+        {
+            field.Refresh(part, editable);
+        }
+    }
+
+    /// <summary><c>key = value</c>: a key of letters, digits, '.', '_' or '-', not one the part has.</summary>
+    private IPartEdit? AddAttribute(string text)
+    {
+        var at = text.IndexOf('=', StringComparison.Ordinal);
+        if (at <= 0)
+        {
+            return null;
+        }
+
+        var key = text[..at].Trim();
+        var value = text[(at + 1)..].Trim();
+        return key.Length > 0 && value.Length > 0 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-') && !_session.Draft.Attributes.ContainsKey(key)
+            ? PartEdits.Attribute(key, value)
+            : null;
+    }
+}
+
 /// <summary>K-07: the symbol of the symbol mode - its names, description, keywords, and the parts that map it.</summary>
 public sealed class SymbolSection : PartEditorSection
 {
@@ -676,6 +763,7 @@ public static class PartEditorSections
     public static IReadOnlyList<Func<PartEditorContext, PartEditorSection>> All { get; } =
     [
         context => new GeneralSection(context),
+        context => new AttributesSection(context),
         context => new SymbolSection(context),
         context => new FunctionSection(context),
         context => new PinSection(context),

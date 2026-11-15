@@ -55,6 +55,9 @@ public interface ILibraryService
     /// <summary>Priority order, bundled last.</summary>
     IReadOnlyList<LibrarySource> Sources { get; }
 
+    /// <summary>The attribute definitions of the loaded sources (CORE-B7, PE-09), merged by key, first source wins.</summary>
+    IReadOnlyList<AttributeDef> AttributeDefs => [];
+
     IReadOnlyList<LibraryProblem> Problems { get; }
 
     /// <summary>On the UI thread, after a reload or any source change.</summary>

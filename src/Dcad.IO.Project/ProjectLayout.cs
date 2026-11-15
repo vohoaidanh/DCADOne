@@ -29,6 +29,9 @@ public static class ProjectLayout
     public const string GitIgnoreFile = ".gitignore";
     public const string LibraryManifestFile = "library.json";
 
+    /// <summary>The attribute definitions of a library (CORE-B7, PE-09), at its root.</summary>
+    public const string AttributeDefsFile = "attribute-defs.json";
+
     private const string JsonExtension = ".json";
 
     public static string SheetPath(SheetId id) => $"{SheetsFolder}/{id}{JsonExtension}";

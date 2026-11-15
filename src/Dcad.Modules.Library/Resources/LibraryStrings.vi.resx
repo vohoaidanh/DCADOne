@@ -417,4 +417,9 @@
   <data name="PinCoilPlus" xml:space="preserve"><value>Cuộn dây +</value></data>
   <data name="PinNormallyOpen" xml:space="preserve"><value>Thường mở</value></data>
   <data name="PinNormallyClosed" xml:space="preserve"><value>Thường đóng</value></data>
+  <data name="StepAttribute" xml:space="preserve"><value>Đổi thuộc tính {0}</value></data>
+  <data name="SectionAttributes" xml:space="preserve"><value>Thuộc tính</value></data>
+  <data name="FieldAddAttribute" xml:space="preserve"><value>Thêm (khoá = giá trị)</value></data>
+  <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} chưa có giá trị</value></data>
+  <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' không phải giá trị hợp lệ</value></data>
 </root>

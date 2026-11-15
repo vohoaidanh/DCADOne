@@ -25,10 +25,11 @@ public sealed class LibraryStore : IPartCatalog
     private readonly Dictionary<PartId, Part> _parts;
     private readonly Dictionary<SymbolRef, LibrarySymbol> _symbols;
 
-    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders)
+    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
     {
         _parts = parts;
         _symbols = symbols;
+        AttributeDefs = attributeDefs;
         Libraries = libraries;
         Issues = issues;
         PartHolders = holders.Parts.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
@@ -42,6 +43,9 @@ public sealed class LibraryStore : IPartCatalog
     public IReadOnlyDictionary<SymbolRef, IReadOnlyList<string>> SymbolHolders { get; }
 
     public IReadOnlyList<LibraryInfo> Libraries { get; }
+
+    /// <summary>The attribute definitions of every library (CORE-B7), merged by key: the highest-priority library's wins.</summary>
+    public IReadOnlyList<AttributeDef> AttributeDefs { get; }
 
     public IReadOnlyList<LibraryIssue> Issues { get; }
 
@@ -91,7 +95,35 @@ public sealed class LibraryStore : IPartCatalog
             LoadParts(library, parts, symbols, issues, migrations, holders);
         }
 
-        return new LibraryStore(parts, symbols, libraries, issues, holders);
+        return new LibraryStore(parts, symbols, libraries, issues, holders, LoadAttributeDefs(libraries, issues));
+    }
+
+    private static List<AttributeDef> LoadAttributeDefs(List<LibraryInfo> libraries, List<LibraryIssue> issues)
+    {
+        var defs = new List<AttributeDef>();
+        foreach (var library in libraries)
+        {
+            var path = Path.Combine(library.Root, ProjectLayout.AttributeDefsFile);
+            if (!File.Exists(path))
+            {
+                continue;
+            }
+
+            try
+            {
+                defs.AddRange(AttributeDefsFile.Read(File.ReadAllBytes(path), path).Where(d => defs.All(have => have.Key != d.Key)));
+            }
+            catch (JsonException ex)
+            {
+                issues.Add(new("ATTRIBUTE_DEFS_INVALID", ex.Message, path));
+            }
+            catch (ProjectFormatException ex)
+            {
+                issues.Add(new("ATTRIBUTE_DEFS_INVALID", ex.Message, path));
+            }
+        }
+
+        return defs;
     }
 
     /// <summary>The <c>library.json</c> of one folder without loading its parts; null when it is missing or invalid.</summary>

@@ -81,6 +81,8 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
     public IReadOnlyList<LibrarySource> Sources => _loaded.Sources;
 
+    public IReadOnlyList<AttributeDef> AttributeDefs => _loaded.Store?.AttributeDefs ?? [];
+
     public IReadOnlyList<LibraryProblem> Problems => _loaded.Problems;
 
     public string? SourceOf(PartId id) => _catalog.TryGetPart(id, out var part) ? part.SourceLibrary : null;

@@ -236,10 +236,10 @@ public static class PartEditorOpening
     };
 
     /// <summary>The checks beyond the validator's; the category property sets (D-79) join here in S4 e.</summary>
-    private static IEnumerable<IPartCheckSource> CheckSources(IUiHost host)
+    internal static IEnumerable<IPartCheckSource> CheckSources(IUiHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return [];
+        return [new AttributeChecks(() => host.Library.AttributeDefs, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)];
     }
 }
 

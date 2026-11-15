@@ -842,6 +842,16 @@ public static class LibraryStrings
 
     public static string PinNormallyClosed => Get(nameof(PinNormallyClosed));
 
+    public static string StepAttribute => Get(nameof(StepAttribute));
+
+    public static string SectionAttributes => Get(nameof(SectionAttributes));
+
+    public static string FieldAddAttribute => Get(nameof(FieldAddAttribute));
+
+    public static string CheckAttributeEmpty => Get(nameof(CheckAttributeEmpty));
+
+    public static string CheckAttributeInvalid => Get(nameof(CheckAttributeInvalid));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

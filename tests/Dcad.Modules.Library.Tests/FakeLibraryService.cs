@@ -32,6 +32,9 @@ internal sealed class FakeLibraryService : ILibraryService
     /// <summary>Which source wins each id, and which hold it (shadowed copies too).</summary>
     public Dictionary<PartId, string[]> Holders { get; } = [];
 
+    /// <summary>The attribute definitions the sources bring (CORE-B7).</summary>
+    public IReadOnlyList<AttributeDef> AttributeDefs { get; set; } = [];
+
     public List<(string Source, Part Part)> SavedParts { get; } = [];
 
     public List<(string Source, SymbolRef Symbol)> SavedSymbols { get; } = [];
