@@ -12,7 +12,9 @@ using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.PartEditor.Editing;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.PartEditor.Editor;
@@ -139,6 +141,32 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     public string Header => string.Join("  ·  ", Session.Draft.Id.Value, Session.Target.Name,
         LibraryStrings.Format(LibraryStrings.EditorRevision, Session.Draft.Revision.ToString(CultureInfo.InvariantCulture)));
 
+    /// <summary>D-92: the header's name - the MPN, else the id.</summary>
+    public string HeaderTitle => string.IsNullOrWhiteSpace(Session.Draft.Mpn) ? Session.Draft.Id.Value : Session.Draft.Mpn;
+
+    /// <summary>D-92: where the part lives - "My library  ▸  Relay  ▸  acme/k-40".</summary>
+    public string Breadcrumb => string.Join("  ▸  ", Session.Target.Name, CategoryNames.Of(Session.Draft.Category), Session.Draft.Id.Value);
+
+    public string RevisionText => LibraryStrings.Format(LibraryStrings.HeaderRevision, Session.Draft.Revision.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>D-92: no check left - the header says *Complete*; else *N to finish*, a click goes to the first.</summary>
+    public bool IsComplete => Checks.Count == 0;
+
+    public bool HasErrors => Checks.Any(c => c.IsError);
+
+    public string StatusText => IsComplete ? LibraryStrings.HeaderComplete : LibraryStrings.Format(LibraryStrings.HeaderToFinish, Checks.Count);
+
+    /// <summary>D-92: the header's picture - the first drawing, else the generated box of the pins, else none.</summary>
+    public SymbolDef? Thumbnail { get; private set; }
+
+    /// <summary>The header's two buttons, from the action table (D-78).</summary>
+    public PartEditorAction SaveAction => Actions.Single(a => a.Id == "save");
+
+    public PartEditorAction PlaceAction => Actions.Single(a => a.Id == "place");
+
+    /// <summary>The header's status was clicked: the view shows the Checks table.</summary>
+    public event EventHandler? ChecksRequested;
+
     /// <summary>The MPN, with ● while there are unsaved changes (PE-01).</summary>
     public string Title => (Session.IsDirty ? "● " : string.Empty) + (string.IsNullOrWhiteSpace(Session.Draft.Mpn) ? Session.Draft.Id.Value : Session.Draft.Mpn);
 
@@ -248,6 +276,16 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         if (tab is not null)
         {
             Select(EditorSelection.Function(tab.Role));
+        }
+    }
+
+    [RelayCommand]
+    private void GoToFirstCheck()
+    {
+        ChecksRequested?.Invoke(this, EventArgs.Empty);
+        if (Checks.Count > 0)
+        {
+            GoToCheck(Checks[0]);
         }
     }
 
@@ -421,7 +459,16 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             action.Refresh();
         }
 
+        Thumbnail = Functions.FirstOrDefault(f => f.Symbol is not null)?.Symbol is { } first ? Previews.Of(first)
+            : part.Ports.Any(p => p.Pins.Count > 0) ? Previews.Generated(part) : null;
+        OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(Header));
+        OnPropertyChanged(nameof(HeaderTitle));
+        OnPropertyChanged(nameof(Breadcrumb));
+        OnPropertyChanged(nameof(RevisionText));
+        OnPropertyChanged(nameof(IsComplete));
+        OnPropertyChanged(nameof(HasErrors));
+        OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanPlace));

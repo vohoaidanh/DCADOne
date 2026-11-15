@@ -20,7 +20,7 @@
           <ctl:SymbolIcon Size="16" Foreground="{DynamicResource ShInk3Brush}" Kind="unfold_less" />
         </Button>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-          <ItemsControl ItemsSource="{Binding Tabs}" VerticalAlignment="Bottom">
+          <ItemsControl ItemsSource="{Binding VisibleTabs}" VerticalAlignment="Bottom">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <StackPanel Orientation="Horizontal" />
@@ -43,7 +43,7 @@
           </ItemsControl>
           <!-- SH-06 contextual tabs: purple caption, then the tabs of the selected entity kinds. -->
           <Border IsVisible="{Binding ContextCaption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                  BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1,0,0,0" Margin="6,4,0,0" Padding="12,0,4,0"
+                  BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1,0,0,0" Margin="6,0,0,0" Padding="12,0,4,0"
                   VerticalAlignment="Bottom">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="{Binding ContextCaption}" FontSize="9.5" Foreground="{DynamicResource ShCtxBrush}"

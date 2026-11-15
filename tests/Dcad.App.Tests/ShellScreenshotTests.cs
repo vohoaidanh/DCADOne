@@ -155,14 +155,14 @@ public sealed class ShellScreenshotTests
         }
     }
 
-    /// <summary>S4 (CR-16 evidence): the component editor over the trial drawing's parts - a relay drawn by shared symbols,
+    /// <summary>Step R (CR-16; before it, the evidence): the Library page and the component editor over the trial drawing's parts - a relay drawn by shared symbols,
     /// an ECU with no drawing yet, a valve.</summary>
     [AvaloniaFact]
     public void TheComponentEditor_IsCaptured()
     {
         var root = RepoRoot();
         var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
-            ? Path.Combine(root, "docs", "ui", "shots", "S4")
+            ? Path.Combine(root, "docs", "ui", "shots", "S4R")
             : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(output);
         var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
@@ -176,6 +176,9 @@ public sealed class ShellScreenshotTests
             window.Show();
             shell.Session.OpenRecentCommand.Execute(project);
             Dispatcher.UIThread.RunJobs();
+            shell.CommandLine.Invoke("LIBRARY");
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library.png"));
             shell.CommandLine.Invoke("EDITPART ref/relay-micro-24v-co-10a");
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "component-editor-relay.png"));

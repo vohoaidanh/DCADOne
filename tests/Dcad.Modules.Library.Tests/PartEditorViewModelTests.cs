@@ -63,6 +63,17 @@ public sealed class PartEditorViewModelTests
     }
 
     [Fact]
+    public void TheHeader_ShowsTheGeneratedBox_ForPinsWithoutADrawing_AndTheLibraryPath()
+    {
+        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+
+        Assert.NotNull(editor.Thumbnail); // D-92
+        Assert.Equal("horn-twin", editor.HeaderTitle);
+        Assert.Equal(3, editor.Breadcrumb.Split("▸").Length);
+        Assert.Equal(editor.Checks.Count == 0, editor.IsComplete);
+    }
+
+    [Fact]
     public void ABuiltInPart_OpensReadOnly_WithEveryFieldDisabled()
     {
         var (editor, _, _) = Editor(BuiltInParts.All.First(p => p.Id == BuiltInParts.Splice), LibraryIndex.BuiltInId);

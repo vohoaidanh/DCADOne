@@ -199,6 +199,23 @@ public sealed class RibbonTests
     }
 
     [AvaloniaFact]
+    public void KeepTabs_ShowsOnlyTheNamedTabs_AndAHiddenSelectedTabGivesWay()
+    {
+        var ribbon = NewViewModel().Ribbon;
+        Assert.Equal("home", ribbon.SelectedTab?.Id);
+
+        ribbon.KeepTabs(["view", "help"]); // D-91
+
+        Assert.Equal(["view", "help"], ribbon.VisibleTabs.Select(t => t.Id));
+        Assert.Equal("view", ribbon.SelectedTab?.Id);
+
+        ribbon.KeepTabs(null);
+
+        Assert.Equal(ribbon.Tabs, ribbon.VisibleTabs);
+        Assert.Equal("view", ribbon.SelectedTab?.Id);
+    }
+
+    [AvaloniaFact]
     public void ContextualTab_DoesNotTakeOverWhenTheUserIsOnAnotherContextualTab()
     {
         var ribbon = NewViewModel().Ribbon;

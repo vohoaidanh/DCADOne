@@ -262,6 +262,9 @@ internal sealed class PartEditorDocumentKind : IDocumentKind
     /// <summary>CE-01: the editor has its own regions (structure, canvas, Properties, tables).</summary>
     public bool UsesWholeWidth => true;
 
+    /// <summary>D-91: only its own Component and Draw tabs (contextual, <see cref="PartEditorRibbon"/>), View and Help.</summary>
+    public IReadOnlyList<string>? RibbonTabs => LibraryRibbonTabs.Editor;
+
     public bool ClosesWithProject(string? key) => PartEditorOpening.ParseKey(key)?.Target == LibraryIndex.ProjectId;
 
     public object CreateContent(IUiHost host, string? key)
@@ -295,6 +298,8 @@ internal sealed class SymbolEditorDocumentKind : IDocumentKind
     public bool IsPerItem => true;
 
     public bool UsesWholeWidth => true;
+
+    public IReadOnlyList<string>? RibbonTabs => LibraryRibbonTabs.Editor;
 
     public bool ClosesWithProject(string? key) => PartEditorOpening.ParseSymbolKey(key)?.Target == LibraryIndex.ProjectId;
 

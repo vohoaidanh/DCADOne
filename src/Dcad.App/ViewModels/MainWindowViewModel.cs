@@ -312,7 +312,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _documentTypes =
         [
             .. Plugins.DocumentKinds.Select(k => new DocumentType(
-                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.StatusFields, k.ListDocuments, k.StatusText, k.UsesWholeWidth, k.ClosesWithProject)),
+                k.Id, k.Title, k.IsPerItem, k.OpenOnStart, k.CreateContent, k.StatusFields, k.ListDocuments, k.StatusText, k.UsesWholeWidth, k.ClosesWithProject, k.RibbonTabs)),
         ];
         ViewMenuItems = [.. _documentTypes.Where(v => !v.IsPerItem).Select(v => new ContributionMenuItem(v.Title, v.Id))];
         // Only commands that can run in the active workspace (SH-25): a menu item for another workspace's command would
@@ -993,6 +993,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         var type = _host.ActiveDocument is { } document ? _documentTypes.FirstOrDefault(t => t.Id == document.Kind) : null;
         _statusFields = type?.StatusFields ?? [];
         ApplyWholeWidth(type?.UsesWholeWidth == true);
+        Ribbon?.KeepTabs(type?.RibbonTabs); // D-91
         OnPropertyChanged(nameof(ShowsGridField));
         OnPropertyChanged(nameof(ShowsSnapField));
         OnPropertyChanged(nameof(ShowsOrthoField));
@@ -1216,7 +1217,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         Func<ProjectDocument, IReadOnlyList<DocumentEntry>> ListDocuments,
         Func<ProjectDocument, string?, string?> StatusText,
         bool UsesWholeWidth = false,
-        Func<string?, bool>? ClosesWithProject = null);
+        Func<string?, bool>? ClosesWithProject = null,
+        IReadOnlyList<string>? RibbonTabs = null);
 
     [RelayCommand]
     private void OpenViewFromMenu(string viewId) => OpenView(viewId);

@@ -24,9 +24,21 @@ internal sealed class LibraryManagerDocumentKind : IDocumentKind
 
     public bool UsesWholeWidth => true;
 
+    /// <summary>D-91: Library, View and Help; the drawing tabs come back with a page.</summary>
+    public IReadOnlyList<string>? RibbonTabs => LibraryRibbonTabs.Manager;
+
     public object CreateContent(IUiHost host, string? key)
     {
         ArgumentNullException.ThrowIfNull(host);
         return new LibraryManagerView { DataContext = new LibraryManagerViewModel(host) };
     }
+}
+
+/// <summary>D-91: the workspace ribbon tabs (by id) the Library module's documents keep; "help" is the shell's, the others
+/// the drawing workspace's. A tab a workspace lacks is simply not shown.</summary>
+internal static class LibraryRibbonTabs
+{
+    public static IReadOnlyList<string> Manager { get; } = ["library", "view", "help"];
+
+    public static IReadOnlyList<string> Editor { get; } = ["view", "help"];
 }

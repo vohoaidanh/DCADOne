@@ -69,6 +69,11 @@ public sealed partial class RibbonViewModel : ObservableObject
             };
         }
 
+        foreach (var tab in Tabs)
+        {
+            VisibleTabs.Add(tab);
+        }
+
         SelectedTab = Tabs.Count > 0 ? Tabs[0] : null;
         SetActiveCommand(null);
         AssignKeyTips();
@@ -121,6 +126,38 @@ public sealed partial class RibbonViewModel : ObservableObject
 
     public IReadOnlyList<RibbonTabViewModel> Tabs { get; }
 
+    /// <summary>The normal tabs shown: all of <see cref="Tabs"/>, or those the active document keeps (D-91).</summary>
+    public ObservableCollection<RibbonTabViewModel> VisibleTabs { get; } = [];
+
+    /// <summary>
+    /// D-91: shows only the normal tabs with these ids (null = every tab), for a document that has its own ribbon
+    /// (the Library Manager, the component editor). A hidden selected tab gives way to the first one shown; the
+    /// contextual tabs (<see cref="SetContext"/>) are not touched.
+    /// </summary>
+    public void KeepTabs(IReadOnlyCollection<string>? ids)
+    {
+        var shown = ids is null ? Tabs : [.. Tabs.Where(t => ids.Contains(t.Id))];
+        if (shown.SequenceEqual(VisibleTabs))
+        {
+            return;
+        }
+
+        VisibleTabs.Clear();
+        foreach (var tab in shown)
+        {
+            VisibleTabs.Add(tab);
+        }
+
+        if (SelectedTab is { IsContextual: false } current && !VisibleTabs.Contains(current))
+        {
+            SelectedTab = FirstNormalTab();
+        }
+    }
+
+    /// <summary>The last normal tab the user was on, while it shows, else the first shown.</summary>
+    private RibbonTabViewModel? FirstNormalTab() =>
+        _lastNormalTab is { } last && VisibleTabs.Contains(last) ? last : VisibleTabs.Count > 0 ? VisibleTabs[0] : null;
+
     /// <summary>Every contextual tab of the workspace (SH-06), shown or not.</summary>
     public IReadOnlyList<RibbonTabViewModel> ContextTabs { get; }
 
@@ -147,11 +184,12 @@ public sealed partial class RibbonViewModel : ObservableObject
             VisibleContextTabs.Add(tab);
         }
 
-        ContextCaption = shown.Count == 0 ? null : string.Join(" · ", shown.Select(t => t.Caption));
+        // One caption per contribution's set of tabs: the Component and Draw tabs of the editor share one (D-91).
+        ContextCaption = shown.Count == 0 ? null : string.Join(" · ", shown.Select(t => t.Caption).Distinct(StringComparer.Ordinal));
 
         if (SelectedTab is { IsContextual: true } current && !shown.Contains(current))
         {
-            SelectedTab = _lastNormalTab ?? (Tabs.Count > 0 ? Tabs[0] : null);
+            SelectedTab = FirstNormalTab();
         }
         else if (added.Count > 0 && SelectedTab is not { IsContextual: true })
         {
@@ -210,7 +248,7 @@ public sealed partial class RibbonViewModel : ObservableObject
                 return true;
             }
 
-            var tab = Tabs.Concat(VisibleContextTabs).FirstOrDefault(t => string.Equals(t.KeyTip, letter, StringComparison.OrdinalIgnoreCase));
+            var tab = VisibleTabs.Concat(VisibleContextTabs).FirstOrDefault(t => string.Equals(t.KeyTip, letter, StringComparison.OrdinalIgnoreCase));
             if (tab is null)
             {
                 return false;

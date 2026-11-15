@@ -124,4 +124,46 @@ public sealed class PartEditorShellTests
         Assert.DoesNotContain(Tabs(shell.Layout), d => d.Id == $"View:{PartEditorKind}:@project|acme/sp");
         Assert.Contains(Tabs(shell.Layout), d => d.Id == $"View:{PartEditorKind}:@builtin|dcad/splice");
     }
+
+    [AvaloniaFact]
+    public void TheLibraryAndTheEditor_ShowOnlyTheirOwnRibbonTabs_AndAPageBringsTheWorkbenchTabsBack()
+    {
+        var shell = Shell(new NewPartAnswers("x", "y"));
+        var all = shell.Ribbon.VisibleTabs.Select(t => t.Id).ToList();
+        Assert.Contains("home", all);
+
+        shell.CommandLine.Invoke("LIBRARY");
+        Assert.Equal(["library", "view", "help"], shell.Ribbon.VisibleTabs.Select(t => t.Id)); // D-91
+        Assert.Equal("library", shell.Ribbon.SelectedTab?.Id);
+
+        shell.CommandLine.Invoke("EDITPART dcad/splice");
+        Assert.Equal(["view", "help"], shell.Ribbon.VisibleTabs.Select(t => t.Id));
+        Assert.Equal(2, shell.Ribbon.VisibleContextTabs.Count); // Component, Draw
+        Assert.True(shell.Ribbon.SelectedTab?.IsContextual);
+        Assert.DoesNotContain("·", shell.Ribbon.ContextCaption, StringComparison.Ordinal); // one caption, not two
+
+        shell.OpenView("schematic.page", shell.Session.Store!.Current.Sheets.Keys.First().ToString());
+        Assert.Equal(all, shell.Ribbon.VisibleTabs.Select(t => t.Id));
+        Assert.Empty(shell.Ribbon.VisibleContextTabs);
+    }
+
+    [AvaloniaFact]
+    public void TheEditorHeader_NamesThePart_SaysWhatIsLeft_AndGoesToIt()
+    {
+        var shell = Shell(new NewPartAnswers("ACME", "F-20"));
+        shell.CommandLine.Invoke("NEWPART");
+        Dispatcher.UIThread.RunJobs();
+        var editor = EditorTab(shell, "@project|acme/f-20");
+
+        Assert.Equal("F-20", editor.HeaderTitle); // D-92
+        Assert.EndsWith("acme/f-20", editor.Breadcrumb, StringComparison.Ordinal);
+        Assert.Equal(editor.Checks.Count == 0, editor.IsComplete);
+        if (!editor.IsComplete)
+        {
+            var asked = 0;
+            editor.ChecksRequested += (_, _) => asked++;
+            editor.GoToFirstCheckCommand.Execute(null);
+            Assert.Equal(1, asked);
+        }
+    }
 }

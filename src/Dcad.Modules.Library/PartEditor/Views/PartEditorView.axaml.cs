@@ -65,6 +65,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         {
             _viewModel.FocusRequested -= OnFocusRequested;
             _viewModel.FitRequested -= OnFitRequested;
+            _viewModel.ChecksRequested -= OnChecksRequested;
             _viewModel.ImportSvgRequested -= OnImportSvgRequested;
             _viewModel.Dispose();
             _viewModel = null;
@@ -78,6 +79,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         {
             _viewModel.FocusRequested -= OnFocusRequested;
             _viewModel.FitRequested -= OnFitRequested;
+            _viewModel.ChecksRequested -= OnChecksRequested;
         }
 
         _viewModel = DataContext as PartEditorViewModel;
@@ -85,6 +87,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         {
             _viewModel.FocusRequested += OnFocusRequested;
             _viewModel.FitRequested += OnFitRequested;
+            _viewModel.ChecksRequested += OnChecksRequested;
             _viewModel.ImportSvgRequested += OnImportSvgRequested;
             Fit();
         }
@@ -132,6 +135,9 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         Dispatcher.UIThread.Post(() => PropertiesPane.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => Equals(c.Tag, field) && c.IsVisible)?.Focus());
 
     private void OnFitRequested(object? sender, EventArgs e) => Dispatcher.UIThread.Post(Fit);
+
+    /// <summary>D-92: the header's status shows the Checks table.</summary>
+    private void OnChecksRequested(object? sender, EventArgs e) => BottomTabs.SelectedIndex = 2;
 
     private void OnImportSvgRequested(object? sender, EventArgs e) => _ = PickSvgAsync();
 

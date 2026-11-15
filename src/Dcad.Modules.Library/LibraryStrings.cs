@@ -980,6 +980,18 @@ public static class LibraryStrings
 
     public static string ActionImportPackage => Get(nameof(ActionImportPackage));
 
+    public static string HeaderComplete => Get(nameof(HeaderComplete));
+
+    public static string HeaderToFinish => Get(nameof(HeaderToFinish));
+
+    public static string HeaderToFinishTip => Get(nameof(HeaderToFinishTip));
+
+    public static string HeaderRevision => Get(nameof(HeaderRevision));
+
+    public static string ActionPlaceToTry => Get(nameof(ActionPlaceToTry));
+
+    public static string HeaderUnsaved => Get(nameof(HeaderUnsaved));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

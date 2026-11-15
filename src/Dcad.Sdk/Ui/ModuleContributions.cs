@@ -103,6 +103,11 @@ public interface IDocumentKind
     /// <summary>D-69: while a document of this kind is the active tab it gets the whole width - the left column collapses
     /// to its rail and the right column hides; both come back with another tab (the Library Manager).</summary>
     bool UsesWholeWidth => false;
+
+    /// <summary>D-91: the ids of the workspace's ribbon tabs kept while a document of this kind is the active tab
+    /// (the Library Manager keeps "library", "view" and "help"); the contextual tabs of the document
+    /// (<see cref="RibbonContexts.Document"/>) show as well. Null = every tab of the workspace.</summary>
+    IReadOnlyList<string>? RibbonTabs => null;
 }
 
 /// <summary>

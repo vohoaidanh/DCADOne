@@ -139,6 +139,8 @@
     <Setter Property="Foreground" Value="{DynamicResource ShCtxBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ShCtxBrush}" />
     <Setter Property="BorderThickness" Value="1,2,1,0" />
+    <!-- The 2 px top line takes one pixel of the padding, so the label is not clipped by the 28 px row (D-91). -->
+    <Setter Property="Padding" Value="12,4,12,5" />
   </Style>
   <Style Selector="Button.rtab.ctx.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Foreground" Value="{DynamicResource ShCtxBrush}" />

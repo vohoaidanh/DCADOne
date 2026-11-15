@@ -486,4 +486,10 @@
   <data name="ImportDone" xml:space="preserve"><value>Đã nhập "{0}": {1} linh kiện, {2} ký hiệu.</value></data>
   <data name="ActionExportPackage" xml:space="preserve"><value>Xuất gói…</value></data>
   <data name="ActionImportPackage" xml:space="preserve"><value>Nhập gói…</value></data>
+  <data name="HeaderComplete" xml:space="preserve"><value>Đã đủ</value></data>
+  <data name="HeaderToFinish" xml:space="preserve"><value>Còn {0} việc</value></data>
+  <data name="HeaderToFinishTip" xml:space="preserve"><value>Đi tới việc đầu tiên còn thiếu</value></data>
+  <data name="HeaderRevision" xml:space="preserve"><value>bản {0}</value></data>
+  <data name="ActionPlaceToTry" xml:space="preserve"><value>Đặt thử</value></data>
+  <data name="HeaderUnsaved" xml:space="preserve"><value>chưa lưu</value></data>
 </root>
