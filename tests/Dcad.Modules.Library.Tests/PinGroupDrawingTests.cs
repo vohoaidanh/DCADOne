@@ -47,6 +47,30 @@ public sealed class PinGroupDrawingTests
     }
 
     [Fact]
+    public void D97_APinMovesBetweenGeneratedDrawings_BothBoxesRedrawn_InOneStep()
+    {
+        var editor = Editor(Controller());
+        editor.DrawPins(PinGrouping.ByIoGroup);
+        var plain = new LocalPinRef("A", "10"); // in "other"
+        editor.SelectedGridItem = editor.Pins.Single(p => p.Ref == plain);
+        Assert.Contains(editor.MoveTargets, t => t.Label == "inputs");
+        Assert.DoesNotContain(editor.MoveTargets, t => t.Label == "other");
+
+        editor.MovePinTo(plain, "inputs");
+
+        var maps = editor.Session.State.Part.SymbolMaps.ToDictionary(m => m.Role);
+        Assert.Contains(plain, maps["inputs"].PinMap.Values);
+        Assert.Empty(maps["other"].PinMap);
+        var inputs = editor.Session.State.Symbols[maps["inputs"].Symbol];
+        Assert.True(BoxDrawing.IsBox(inputs));
+        Assert.Equal(4, inputs.Pins.Count);
+        Assert.Equal(4, inputs.Graphics.OfType<TextPrimitive>().Count());
+
+        editor.Undo(); // one step
+        Assert.Contains(plain, editor.Session.State.Part.SymbolMaps.Single(m => m.Role == "other").PinMap.Values);
+    }
+
+    [Fact]
     public void ByIoGroup_GivesPowerInputsOutputsBusAndOther_AndLeavesThePinNotConnectedOut()
     {
         var groups = BoxDrawing.Groups(Controller(), PinGrouping.ByIoGroup);

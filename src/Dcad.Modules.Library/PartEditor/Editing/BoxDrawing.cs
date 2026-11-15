@@ -107,6 +107,72 @@ public static class BoxDrawing
         });
     }
 
+    /// <summary>
+    /// D-97: a part pin moved from the drawing that draws it to the drawing of <paramref name="toRole"/>, in one step. Both
+    /// must be the part's own drawings. A box drawing (<see cref="IsBox"/>) is drawn again with its new pins; another drawing
+    /// loses the point and its stub, or gets the point under its lowest left pin. Nothing when the pin is not drawn, the
+    /// target is the same drawing or a drawing is not the part's own.
+    /// </summary>
+    public static IPartEdit MovePin(LocalPinRef pin, string toRole) =>
+        new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepMovePin, pin.Pin, toRole), d =>
+        {
+            var fromMap = d.Part.SymbolMaps.FirstOrDefault(m => m.PinMap.Values.Contains(pin));
+            var toMap = d.Part.SymbolMaps.FirstOrDefault(m => m.Role == toRole);
+            if (fromMap is null || toMap is null || fromMap.Role == toMap.Role || fromMap.Symbol == toMap.Symbol
+                || !d.Symbols.TryGetValue(fromMap.Symbol, out var source) || !d.Symbols.TryGetValue(toMap.Symbol, out var target)
+                || !AllPins(d.Part).Any(p => p.Ref == pin))
+            {
+                return d;
+            }
+
+            var names = SymbolPinNames(d.Part);
+            var symbolPin = fromMap.PinMap.First(kv => kv.Value == pin).Key;
+            if (IsBox(source))
+            {
+                var keep = fromMap.PinMap.Values.Where(r => r != pin).ToHashSet();
+                var (drawn, map) = Box(source, [.. AllPins(d.Part).Where(p => keep.Contains(p.Ref))], names);
+                d = FunctionEdits.WithMap(d.WithSymbol(drawn), fromMap with { PinMap = map });
+            }
+            else
+            {
+                d = FunctionEdits.WithMap(
+                    d.WithSymbol(source with
+                    {
+                        Pins = [.. source.Pins.Where(p => p.Id != symbolPin)],
+                        Graphics = [.. source.Graphics.Where(g => g.Pin != symbolPin)],
+                    }),
+                    fromMap with { PinMap = fromMap.PinMap.Remove(symbolPin) });
+            }
+
+            toMap = d.Part.SymbolMaps.First(m => m.Role == toRole);
+            if (IsBox(target))
+            {
+                var take = toMap.PinMap.Values.Append(pin).ToHashSet();
+                var (drawn, map) = Box(target, [.. AllPins(d.Part).Where(p => take.Contains(p.Ref))], names);
+                return FunctionEdits.WithMap(d.WithSymbol(drawn), toMap with { PinMap = map });
+            }
+
+            var left = target.Pins.Where(p => p.Outward == Direction.Left).ToList();
+            var at = left.Count > 0
+                ? new Point2(left.Min(p => p.Position.X), left.Min(p => p.Position.Y) - Pitch)
+                : new Point2(-HalfWidth - PinEdits.StubLength, -Pitch);
+            while (target.Pins.Any(p => p.Position == at))
+            {
+                at = new Point2(at.X, at.Y - Pitch);
+            }
+
+            return PinEdits.PlaceExistingPin(toRole, target, pin, at, Direction.Left).Apply(d);
+        });
+
+    /// <summary>A drawing <see cref="Box"/> made: the box at the origin and every point at the end of a side stub.</summary>
+    public static bool IsBox(LibrarySymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        var edge = HalfWidth + PinEdits.StubLength;
+        return symbol.Graphics.OfType<RectanglePrimitive>().Any(r => r.Corner1 == new Point2(-HalfWidth, 0) && r.Corner2.X == HalfWidth)
+            && symbol.Pins.All(p => Math.Abs(Math.Abs(p.Position.X) - edge) < 1e-9 && p.Outward is Direction.Left or Direction.Right);
+    }
+
     /// <summary>The I/O group of a pin (CR-15 column first, its function else); "nc" for a pin not connected.</summary>
     private static string GroupOf(PinDef pin) =>
         pin.Function == PinFunction.NotConnected ? "nc"

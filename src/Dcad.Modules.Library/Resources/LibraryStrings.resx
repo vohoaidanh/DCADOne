@@ -545,4 +545,6 @@
   <data name="NewPartCreateAndPlaceTip" xml:space="preserve"><value>Creates the part, saves it and puts it in hand on the open page</value></data>
   <data name="PlaceDragFailed" xml:space="preserve"><value>Could not start the drag: {0}</value></data>
   <data name="RecentOnly" xml:space="preserve"><value>Recently used - the parts and symbols placed last, newest first</value></data>
+  <data name="StepMovePin" xml:space="preserve"><value>Move pin {0} to {1}</value></data>
+  <data name="ActionMovePinTo" xml:space="preserve"><value>Move to drawing</value></data>
 </root>

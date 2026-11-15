@@ -545,4 +545,6 @@
   <data name="NewPartCreateAndPlaceTip" xml:space="preserve"><value>Tạo linh kiện, lưu và cầm lên để đặt vào trang đang mở</value></data>
   <data name="PlaceDragFailed" xml:space="preserve"><value>Không kéo được: {0}</value></data>
   <data name="RecentOnly" xml:space="preserve"><value>Dùng gần đây - linh kiện và ký hiệu đặt gần nhất, mới nhất trước</value></data>
+  <data name="StepMovePin" xml:space="preserve"><value>Chuyển chân {0} sang {1}</value></data>
+  <data name="ActionMovePinTo" xml:space="preserve"><value>Chuyển sang hình vẽ</value></data>
 </root>

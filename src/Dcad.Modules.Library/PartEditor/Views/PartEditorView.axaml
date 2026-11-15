@@ -492,6 +492,19 @@
             </Border>
             <ListBox x:Name="PinsList" ItemsSource="{Binding PinGridItems}" SelectedItem="{Binding SelectedGridItem, Mode=TwoWay}"
                      Classes="grid" Background="Transparent" Margin="12,0,12,0">
+              <!-- D-97: a pin moves to another of the part's own drawings. -->
+              <ListBox.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionMovePinTo}" ItemsSource="{Binding MoveTargets}" IsEnabled="{Binding CanMovePin}">
+                    <MenuItem.Styles>
+                      <Style Selector="MenuItem MenuItem" x:DataType="e:SectionAction">
+                        <Setter Property="Header" Value="{Binding Label}" />
+                        <Setter Property="Command" Value="{Binding Command}" />
+                      </Style>
+                    </MenuItem.Styles>
+                  </MenuItem>
+                </ContextMenu>
+              </ListBox.ContextMenu>
               <ListBox.DataTemplates>
                 <DataTemplate DataType="e:PinGroupHeader">
                   <TextBlock Text="{Binding Text}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource ShPrimaryBrush}" Margin="0,8,0,2" />

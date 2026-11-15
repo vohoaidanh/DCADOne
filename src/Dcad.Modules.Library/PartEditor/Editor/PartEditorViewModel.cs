@@ -144,6 +144,39 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         {
             SelectedPinRow = row;
         }
+
+        OnPropertyChanged(nameof(MoveTargets));
+        OnPropertyChanged(nameof(CanMovePin));
+    }
+
+    /// <summary>D-97: the drawings the selected pin can move to - the part's own drawings other than the one that draws
+    /// it, when that one is the part's own too.</summary>
+    public IReadOnlyList<SectionAction> MoveTargets
+    {
+        get
+        {
+            if (IsReadOnly || IsSymbolMode || SelectedGridItem is not PinRow row
+                || Session.State.Part.SymbolMaps.FirstOrDefault(m => m.PinMap.Values.Contains(row.Ref)) is not { } from
+                || !Session.State.Symbols.ContainsKey(from.Symbol))
+            {
+                return [];
+            }
+
+            return [.. Session.State.Part.SymbolMaps
+                .Where(m => m.Role != from.Role && m.Symbol != from.Symbol && Session.State.Symbols.ContainsKey(m.Symbol))
+                .Select(m => new SectionAction(m.Role, new RelayCommand(() => MovePinTo(row.Ref, m.Role))))];
+        }
+    }
+
+    public bool CanMovePin => MoveTargets.Count > 0;
+
+    /// <summary>D-97: the pin moved to another drawing (one step); that drawing is shown.</summary>
+    public void MovePinTo(LocalPinRef pin, string role)
+    {
+        if (Session.Apply(BoxDrawing.MovePin(pin, role)))
+        {
+            Select(EditorSelection.Function(role));
+        }
     }
 
     /// <summary>D-98: grouped only when the part has more than one drawing (one group says nothing).</summary>
@@ -623,6 +656,8 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanPlace));
         OnPropertyChanged(nameof(PlaceText));
+        OnPropertyChanged(nameof(MoveTargets));
+        OnPropertyChanged(nameof(CanMovePin));
         if (hadFunction != CurrentFunction?.Role)
         {
             FitRequested?.Invoke(this, EventArgs.Empty);
