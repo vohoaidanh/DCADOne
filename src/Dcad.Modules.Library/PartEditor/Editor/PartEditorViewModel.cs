@@ -241,6 +241,42 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     public string LinksTabTitle => $"{LibraryStrings.TabLinks} {Links.Count}";
 
+    /// <summary>D-93 *Changes*: what the pins became against the saved part, then each step since the save.</summary>
+    public IReadOnlyList<string> Changes
+    {
+        get
+        {
+            var lines = new List<string>();
+            if (!Session.IsNew)
+            {
+                var diff = PartDiff.Compare(Session.Baseline, Session.Draft);
+                if (diff.Added.Count > 0)
+                {
+                    lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsAdded, string.Join(", ", diff.Added.Select(p => p.Pin))));
+                }
+
+                if (diff.Removed.Count > 0)
+                {
+                    lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsRemoved, string.Join(", ", diff.Removed.Select(p => p.Pin))));
+                }
+
+                if (diff.Renamed.Count > 0)
+                {
+                    lines.Add(LibraryStrings.Format(LibraryStrings.ChangesPinsRenamed, string.Join(", ", diff.Renamed.Select(r => r.From.Pin + " → " + r.To.Pin))));
+                }
+            }
+
+            lines.AddRange(Session.ChangesSinceSave);
+            return lines;
+        }
+    }
+
+    public int ChangeCount => Session.ChangesSinceSave.Count;
+
+    public bool HasNoChanges => Changes.Count == 0;
+
+    public string ChangesTabTitle => ChangeCount == 0 ? LibraryStrings.TabChanges : $"{LibraryStrings.TabChanges} {ChangeCount}";
+
     public string ChecksTabTitle => Checks.Count == 0 ? LibraryStrings.TabChecks : $"{LibraryStrings.TabChecks} {(Checks.Any(c => c.IsError) ? "✖" : "⚠")} {Checks.Count}";
 
     /// <summary>PE-03: "acme/f-20 · My library · revision 3".</summary>
@@ -790,6 +826,10 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         OnPropertyChanged(nameof(PinsTabTitle));
         OnPropertyChanged(nameof(LinksTabTitle));
         OnPropertyChanged(nameof(ChecksTabTitle));
+        OnPropertyChanged(nameof(Changes));
+        OnPropertyChanged(nameof(ChangeCount));
+        OnPropertyChanged(nameof(HasNoChanges));
+        OnPropertyChanged(nameof(ChangesTabTitle));
     }
 
     /// <summary>Shows the selection everywhere: Properties sections, the tree, the pin table and the canvas.</summary>

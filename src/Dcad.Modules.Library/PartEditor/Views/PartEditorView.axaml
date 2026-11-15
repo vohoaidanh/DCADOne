@@ -322,6 +322,9 @@
                 <TextBlock Text="{x:Static loc:LibraryStrings.NavChecks}" />
               </DockPanel>
             </Button>
+            <Button Classes="flat nav" Command="{Binding ShowTableCommand}" CommandParameter="3">
+              <DockPanel><TextBlock DockPanel.Dock="Left" Text="↺" Classes="dim" Width="20" /><TextBlock DockPanel.Dock="Right" Text="{Binding ChangeCount}" Classes="dim" /><TextBlock Text="{x:Static loc:LibraryStrings.NavChanges}" /></DockPanel>
+            </Button>
           </StackPanel>
           <ScrollViewer>
             <ItemsControl ItemsSource="{Binding DrawingCards}" Margin="10,0,10,4">
@@ -572,6 +575,13 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+        </TabItem>
+        <!-- D-93: what changed since the last save. -->
+        <TabItem Header="{Binding ChangesTabTitle}" FontSize="12">
+          <Panel>
+            <TextBlock Text="{x:Static loc:LibraryStrings.ChangesNone}" Classes="dim" Margin="16,10" IsVisible="{Binding HasNoChanges}" />
+            <ListBox ItemsSource="{Binding Changes}" Classes="rows" Background="Transparent" Margin="8,4" />
+          </Panel>
         </TabItem>
       </TabControl>
     </Grid>

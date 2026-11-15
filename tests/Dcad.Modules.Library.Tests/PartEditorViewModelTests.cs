@@ -125,6 +125,23 @@ public sealed class PartEditorViewModelTests
     }
 
     [Fact]
+    public async Task D93_Changes_ListTheStepsSinceTheSave_AndThePins()
+    {
+        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+        Assert.True(editor.HasNoChanges);
+
+        Field(editor, "description").Value = "changed";
+        Assert.True(editor.Session.Apply(PinEdits.AddPins(editor.Session.Draft.Ports[0].Id, ["99"])));
+        Assert.Equal(2, editor.ChangeCount);
+        Assert.Contains(editor.Changes, c => c.StartsWith(LibraryStrings.Format(LibraryStrings.ChangesPinsAdded, string.Empty), StringComparison.Ordinal));
+
+        editor.Undo();
+        Assert.Equal(1, editor.ChangeCount);
+        Assert.True(await editor.SaveAsync());
+        Assert.True(editor.HasNoChanges); // the history stays for Undo, the changes start again
+    }
+
+    [Fact]
     public void EditPart_OpensTheTargetThatHoldsIt_AndSaysAnUnknownId()
     {
         var host = new TestHost(Samples.Service());

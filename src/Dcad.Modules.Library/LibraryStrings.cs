@@ -1102,6 +1102,18 @@ public static class LibraryStrings
 
     public static string ActionMovePinTo => Get(nameof(ActionMovePinTo));
 
+    public static string NavChanges => Get(nameof(NavChanges));
+
+    public static string TabChanges => Get(nameof(TabChanges));
+
+    public static string ChangesNone => Get(nameof(ChangesNone));
+
+    public static string ChangesPinsAdded => Get(nameof(ChangesPinsAdded));
+
+    public static string ChangesPinsRemoved => Get(nameof(ChangesPinsRemoved));
+
+    public static string ChangesPinsRenamed => Get(nameof(ChangesPinsRenamed));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

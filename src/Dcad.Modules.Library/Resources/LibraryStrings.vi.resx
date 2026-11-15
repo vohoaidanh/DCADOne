@@ -547,4 +547,10 @@
   <data name="RecentOnly" xml:space="preserve"><value>Dùng gần đây - linh kiện và ký hiệu đặt gần nhất, mới nhất trước</value></data>
   <data name="StepMovePin" xml:space="preserve"><value>Chuyển chân {0} sang {1}</value></data>
   <data name="ActionMovePinTo" xml:space="preserve"><value>Chuyển sang hình vẽ</value></data>
+  <data name="NavChanges" xml:space="preserve"><value>Thay đổi</value></data>
+  <data name="TabChanges" xml:space="preserve"><value>Thay đổi</value></data>
+  <data name="ChangesNone" xml:space="preserve"><value>Chưa có thay đổi nào từ lần lưu cuối.</value></data>
+  <data name="ChangesPinsAdded" xml:space="preserve"><value>Chân thêm: {0}</value></data>
+  <data name="ChangesPinsRemoved" xml:space="preserve"><value>Chân bỏ: {0}</value></data>
+  <data name="ChangesPinsRenamed" xml:space="preserve"><value>Chân đổi tên: {0}</value></data>
 </root>

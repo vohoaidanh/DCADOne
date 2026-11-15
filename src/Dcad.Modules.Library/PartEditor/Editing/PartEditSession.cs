@@ -112,6 +112,25 @@ public sealed class PartEditSession
         return true;
     }
 
+    /// <summary>D-93 *Changes*: the steps taken since the last save (or since the part was made), oldest first - the
+    /// undo history back to the state that was saved.</summary>
+    public IReadOnlyList<string> ChangesSinceSave
+    {
+        get
+        {
+            var steps = new List<string>();
+            var after = State;
+            for (var node = _undo.Last; node is not null && !after.Equals(BaselineState); node = node.Previous)
+            {
+                steps.Add(node.Value.Edit.Description);
+                after = node.Value.State;
+            }
+
+            steps.Reverse();
+            return steps;
+        }
+    }
+
     public void Undo()
     {
         if (_undo.Last is not { } last)
