@@ -33,6 +33,25 @@
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="MinHeight" Value="24" />
     </Style>
+    <!-- D-93 cards and the navigation rows under them. -->
+    <Style Selector="Button.card">
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLine2Brush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.card.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
     <Style Selector="ListBox.rows ListBoxItem">
       <Setter Property="Padding" Value="8,2" />
       <Setter Property="MinHeight" Value="22" />
@@ -170,49 +189,86 @@
                Classes.error="{Binding IsError}" TextWrapping="Wrap" />
 
     <Grid ColumnDefinitions="220,4,*,4,320" RowDefinitions="*,4,190">
-      <!-- Structure (CE-02) -->
-      <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource ShSurfaceBrush}">
+      <!-- D-93: the part's drawings as cards, then the part's data, pins, links and checks. -->
+      <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource ShChromeBrush}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:LibraryStrings.PaneStructure}" Classes="paneHeader" />
-          <ListBox ItemsSource="{Binding Structure}" SelectedItem="{Binding SelectedNode, Mode=TwoWay}" Background="Transparent" Classes="rows">
-            <ListBox.ItemTemplate>
-              <DataTemplate DataType="e:StructureNode">
-                <DockPanel>
-                  <Border DockPanel.Dock="Left" Width="{Binding Indent}" />
-                  <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Classes="dim" FontSize="10.5" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="90" />
-                  <TextBlock DockPanel.Dock="Left" Text="{Binding Icon}" Classes="dim" Width="16" />
-                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <DockPanel DockPanel.Dock="Top" Margin="10,8,8,4">
+            <Button DockPanel.Dock="Right" Classes="flat" Padding="6,1" FontSize="11.5" IsVisible="{Binding !IsSymbolMode}"
+                    IsEnabled="{Binding !IsReadOnly}" ToolTip.Tip="{x:Static loc:LibraryStrings.ActionAddDrawing}">
+              <TextBlock><Run Text="+ " /><Run Text="{x:Static loc:LibraryStrings.ActionAddDrawing}" /></TextBlock>
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionAddDrawingBlank}" Command="{Binding AddDrawingBlankCommand}" />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionAddDrawingFromSymbol}" Command="{Binding AddDrawingFromSymbolCommand}" />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionAddDrawingBox}" Command="{Binding AddDrawingBoxCommand}" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <TextBlock Text="{x:Static loc:LibraryStrings.PaneDrawings}" FontSize="10" FontWeight="Bold" Classes="dim" VerticalAlignment="Center" />
+          </DockPanel>
+          <!-- Below the cards: the part's other pages (D-93). -->
+          <StackPanel DockPanel.Dock="Bottom" Margin="6,4,6,8" Spacing="1">
+            <Border Height="1" Background="{DynamicResource ShLineBrush}" Margin="4,0,4,6" />
+            <Button Classes="flat nav" Command="{Binding ShowComponentCommand}">
+              <DockPanel><TextBlock DockPanel.Dock="Left" Text="▣" Classes="dim" Width="20" /><TextBlock Text="{x:Static loc:LibraryStrings.NavComponent}" /></DockPanel>
+            </Button>
+            <Button Classes="flat nav" Command="{Binding ShowTableCommand}" CommandParameter="0">
+              <DockPanel><TextBlock DockPanel.Dock="Left" Text="◎" Classes="dim" Width="20" /><TextBlock DockPanel.Dock="Right" Text="{Binding Pins.Count}" Classes="dim" /><TextBlock Text="{x:Static loc:LibraryStrings.NavPins}" /></DockPanel>
+            </Button>
+            <Button Classes="flat nav" Command="{Binding ShowTableCommand}" CommandParameter="1">
+              <DockPanel><TextBlock DockPanel.Dock="Left" Text="⇄" Classes="dim" Width="20" /><TextBlock DockPanel.Dock="Right" Text="{Binding Links.Count}" Classes="dim" /><TextBlock Text="{x:Static loc:LibraryStrings.NavLinks}" /></DockPanel>
+            </Button>
+            <Button Classes="flat nav" Command="{Binding ShowTableCommand}" CommandParameter="2">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="✓" Classes="dim" Width="20" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Checks.Count}" Classes.warn="{Binding !IsComplete}" Classes.dim="{Binding IsComplete}" />
+                <TextBlock Text="{x:Static loc:LibraryStrings.NavChecks}" />
+              </DockPanel>
+            </Button>
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding DrawingCards}" Margin="8,0,8,4">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="e:DrawingCard">
+                  <Button Classes="flat card" Classes.on="{Binding IsSelected}" Margin="0,0,0,6" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).SelectDrawingCommand}" CommandParameter="{Binding}">
+                    <Button.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="{x:Static loc:LibraryStrings.ActionCopyNow}" IsVisible="{Binding CanCopy}"
+                                  Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).CopyDrawingCommand}" CommandParameter="{Binding}" />
+                        <MenuItem Header="{Binding EditSharedLabel}" IsVisible="{Binding CanEditShared}"
+                                  Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).EditSharedDrawingCommand}" CommandParameter="{Binding}" />
+                        <MenuItem Header="{x:Static loc:LibraryStrings.ActionRemoveFunction}" IsVisible="{Binding CanRemove}"
+                                  Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).RemoveDrawingCommand}" CommandParameter="{Binding}" />
+                      </ContextMenu>
+                    </Button.ContextMenu>
+                    <DockPanel>
+                      <Border DockPanel.Dock="Left" Width="64" Height="48" CornerRadius="4" Margin="0,0,10,0" ClipToBounds="True"
+                              Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="1">
+                        <canvas:SymbolPreview Symbol="{Binding Thumbnail}" Inset="4" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                      </Border>
+                      <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Role}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Border CornerRadius="8" Padding="6,0" Background="{DynamicResource ShChrome2Brush}">
+                            <TextBlock Text="{Binding Kind}" FontSize="10.5" Classes="dim" />
+                          </Border>
+                          <TextBlock Text="{Binding PinsText}" FontSize="10.5" Classes="dim" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </StackPanel>
+                    </DockPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
         </DockPanel>
       </Border>
       <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
 
       <!-- Centre: function tabs, the drawing, the prompt line (CE-02, CE-03) -->
       <DockPanel Grid.Row="0" Grid.Column="2">
-        <Border DockPanel.Dock="Top" Height="32" Padding="8,0" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1">
-          <ItemsControl ItemsSource="{Binding FunctionTabs}" VerticalAlignment="Center">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" Spacing="4" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="e:FunctionTab">
-                <ToggleButton Classes="fn" IsChecked="{Binding IsSelected, Mode=OneWay}"
-                              Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).SelectFunctionTabCommand}"
-                              CommandParameter="{Binding}">
-                  <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Text="{Binding Icon}" />
-                    <TextBlock Text="{Binding Role}" />
-                  </StackPanel>
-                </ToggleButton>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </Border>
         <Border DockPanel.Dock="Bottom" Height="24" Padding="10,0" Background="{DynamicResource ShChromeBrush}"
                 BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
           <DockPanel>
@@ -224,7 +280,26 @@
         </Border>
         <Grid>
           <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" GridStepMm="2.5" IsBoard="True" Scene="{Binding Scene}" InteractionState="{Binding Interaction}" />
-          <!-- D-86: what the canvas says over a drawing it cannot draw on, or over nothing. -->
+          <!-- D-96: a library drawing is the normal case - a calm chip, not a warning. -->
+          <Border IsVisible="{Binding HasDrawingChip}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12,10" Padding="10,4"
+                  CornerRadius="12" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="⧉" Classes="dim" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding DrawingChip}" FontSize="11.5" Classes="dim" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Border>
+          <!-- D-96: the copy on write said once, with Undo. -->
+          <Border IsVisible="{Binding HasNotice}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="12,10" Padding="12,6"
+                  CornerRadius="6" Background="{DynamicResource ShInkBrush}" MaxWidth="460">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="flat" Content="✕" Padding="6,0" Foreground="{DynamicResource ShSurfaceBrush}"
+                      Command="{Binding DismissNoticeCommand}" />
+              <Button DockPanel.Dock="Right" Classes="flat" Content="{x:Static loc:LibraryStrings.ActionUndo}" Padding="8,2" Margin="8,0,0,0"
+                      Foreground="{DynamicResource ShSurfaceBrush}" FontWeight="SemiBold" Command="{Binding UndoNoticeCommand}" />
+              <TextBlock Text="{Binding Notice}" Foreground="{DynamicResource ShSurfaceBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <!-- D-86: what the canvas says over nothing (no drawing, a missing symbol, an empty drawing). -->
           <Border IsVisible="{Binding HasBar}" VerticalAlignment="Top" Margin="12,10" Padding="10,6" CornerRadius="6"
                   Background="{DynamicResource ShAccentSoftBrush}" BorderBrush="{DynamicResource ShWarnBrush}" BorderThickness="1">
             <DockPanel>

@@ -115,7 +115,7 @@ public sealed class DrawingToolsTests
     }
 
     [Fact]
-    public void ADrawingThePartDoesNotOwn_RefusesTheTools()
+    public void ADrawingThePartDoesNotOwn_IsCopiedByTheFirstEdit_InOneUndoStep()
     {
         var library = Samples.Service();
         var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
@@ -126,10 +126,26 @@ public sealed class DrawingToolsTests
         session.Apply(FunctionEdits.UseSymbol("lamp", lamp));
         var editor = new PartEditorViewModel(host, session);
 
-        editor.SetTool(DrawTools.Line);
+        var notices = new List<string>();
+        editor.CopiedOnWrite += (_, text) => notices.Add(text);
 
-        Assert.Equal(PartEditorViewModel.SelectTool, editor.ActiveTool);
-        Assert.Equal(LibraryStrings.PromptReadOnlyDrawing, editor.Prompt);
+        editor.SetTool(DrawTools.Line); // D-96: the tools are not refused
+        Assert.Equal(DrawTools.Line, editor.ActiveTool);
+        Click(editor, -5, 5);
+        Click(editor, 5, 5);
+
+        var own = editor.CurrentFunction!;
+        Assert.Equal(DrawingSource.Own, own.Source);
+        Assert.NotEqual(lamp.Id, own.SymbolId);
+        Assert.Contains(own.Symbol!.Graphics, g => g is LinePrimitive);
+        Assert.Equal(["1"], own.Symbol.Pins.Select(p => p.Id)); // the copy keeps the drawing's pins
+        Assert.Single(notices);
+        Assert.True(editor.HasNotice);
+        Assert.Empty(library.Catalog.Symbols.Single(s => s.Id == lamp.Id).Graphics); // the library's is untouched
+
+        editor.UndoNoticeCommand.Execute(null); // one step takes back the line and the copy
+        Assert.Equal(lamp.Id, editor.CurrentFunction!.SymbolId);
+        Assert.False(editor.HasNotice);
     }
 
     [Fact]

@@ -101,21 +101,24 @@ public sealed class ComponentEditorTests
     }
 
     [Fact]
-    public void AReadOnlySymbol_IsLocked_AndEditACopy_GivesThePartItsOwnDrawing_WithTheMapKept()
+    public void AReadOnlySymbol_ShowsACalmChip_AndMakeAnOwnCopy_GivesThePartItsOwnDrawing_WithTheMapKept()
     {
         var (_, host, part) = LampSetup();
         var editor = Editor(host, part);
         var function = Assert.Single(editor.Functions);
         Assert.Equal(DrawingSource.ReadOnly, function.Source);
-        Assert.True(editor.HasBar);
+        Assert.False(editor.HasBar); // D-96: the normal case is no warning
+        Assert.True(editor.HasDrawingChip);
+        Assert.True(editor.CanDraw); // the first edit copies it
+        Assert.True(Assert.Single(editor.DrawingCards).CanCopy);
 
-        editor.BarActions.Single().Command.Execute(null);
+        editor.CopyDrawingCommand.Execute(editor.DrawingCards.Single());
 
         var own = Assert.Single(editor.Functions);
         Assert.Equal(DrawingSource.Own, own.Source);
         Assert.Equal(SymbolRef.Parse("user.sym/h4.lamp"), own.SymbolId);
         Assert.Equal(function.Map.PinMap, own.Map.PinMap);
-        Assert.False(editor.HasBar);
+        Assert.False(editor.HasDrawingChip);
         editor.Undo();
         Assert.Equal(Lamp, Assert.Single(editor.Functions).SymbolId);
     }

@@ -236,7 +236,7 @@ public sealed class PinEditingTests
     }
 
     [Fact]
-    public void ThePinTool_IsRefused_OnADrawingThePartDoesNotOwn()
+    public void ThePinTool_OnADrawingThePartDoesNotOwn_PlacesThePinOnItsOwnCopy()
     {
         var library = Samples.Service();
         var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
@@ -247,8 +247,12 @@ public sealed class PinEditingTests
         var editor = new PartEditorViewModel(host, session);
 
         editor.KeyPressed("N", None);
+        Assert.Equal(PartEditorViewModel.PinMode, editor.ActiveTool); // D-96: not refused
+        editor.PointerPressed(new Point2(10, 0), None, 1, 0.5);
+        editor.PointerReleased(new Point2(10, 0), None);
 
-        Assert.Equal(PartEditorViewModel.SelectTool, editor.ActiveTool);
-        Assert.Equal(LibraryStrings.PromptReadOnlyDrawing, editor.Prompt);
+        Assert.Equal(DrawingSource.Own, editor.CurrentFunction!.Source);
+        Assert.Equal(2, editor.CurrentFunction.Symbol!.Pins.Count);
+        Assert.Single(lamp.Pins);
     }
 }

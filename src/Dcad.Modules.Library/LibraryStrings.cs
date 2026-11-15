@@ -364,23 +364,11 @@ public static class LibraryStrings
 
     public static string StepAutoMap => Get(nameof(StepAutoMap));
 
-    public static string PaneStructure => Get(nameof(PaneStructure));
-
     public static string PaneProperties => Get(nameof(PaneProperties));
-
-    public static string StructureFunctions => Get(nameof(StructureFunctions));
-
-    public static string StructurePorts => Get(nameof(StructurePorts));
-
-    public static string StructureLinks => Get(nameof(StructureLinks));
-
-    public static string StructureChecks => Get(nameof(StructureChecks));
 
     public static string TabLinks => Get(nameof(TabLinks));
 
     public static string TabChecks => Get(nameof(TabChecks));
-
-    public static string PinCountDetail => Get(nameof(PinCountDetail));
 
     public static string ColPort => Get(nameof(ColPort));
 
@@ -431,10 +419,6 @@ public static class LibraryStrings
     public static string ActionDrawIt => Get(nameof(ActionDrawIt));
 
     public static string ActionDrawNewFunction => Get(nameof(ActionDrawNewFunction));
-
-    public static string BarReadOnlySymbol => Get(nameof(BarReadOnlySymbol));
-
-    public static string BarSharedSymbol => Get(nameof(BarSharedSymbol));
 
     public static string BarNoDrawing => Get(nameof(BarNoDrawing));
 
@@ -722,8 +706,6 @@ public static class LibraryStrings
 
     public static string StepEditShared => Get(nameof(StepEditShared));
 
-    public static string ActionEditShared => Get(nameof(ActionEditShared));
-
     public static string ActionEditTheSymbol => Get(nameof(ActionEditTheSymbol));
 
     public static string PreviewTitle => Get(nameof(PreviewTitle));
@@ -993,6 +975,46 @@ public static class LibraryStrings
     public static string HeaderUnsaved => Get(nameof(HeaderUnsaved));
 
     public static string ShowSymbolPins => Get(nameof(ShowSymbolPins));
+
+    public static string NoticeCopiedOnWrite => Get(nameof(NoticeCopiedOnWrite));
+
+    public static string ActionUndo => Get(nameof(ActionUndo));
+
+    public static string PaneDrawings => Get(nameof(PaneDrawings));
+
+    public static string ActionAddDrawing => Get(nameof(ActionAddDrawing));
+
+    public static string ActionAddDrawingBlank => Get(nameof(ActionAddDrawingBlank));
+
+    public static string ActionAddDrawingFromSymbol => Get(nameof(ActionAddDrawingFromSymbol));
+
+    public static string ActionAddDrawingBox => Get(nameof(ActionAddDrawingBox));
+
+    public static string CardOwn => Get(nameof(CardOwn));
+
+    public static string CardShared => Get(nameof(CardShared));
+
+    public static string CardLibrary => Get(nameof(CardLibrary));
+
+    public static string CardMissing => Get(nameof(CardMissing));
+
+    public static string CardPins => Get(nameof(CardPins));
+
+    public static string NavComponent => Get(nameof(NavComponent));
+
+    public static string NavPins => Get(nameof(NavPins));
+
+    public static string NavLinks => Get(nameof(NavLinks));
+
+    public static string NavChecks => Get(nameof(NavChecks));
+
+    public static string ChipShared => Get(nameof(ChipShared));
+
+    public static string ChipLibrary => Get(nameof(ChipLibrary));
+
+    public static string ActionEditSharedMenu => Get(nameof(ActionEditSharedMenu));
+
+    public static string ActionCopyNow => Get(nameof(ActionCopyNow));
 
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)

@@ -155,12 +155,12 @@ public sealed class ComponentEditorScenarioTests
         var editor = NewComponent(host, "lamp", "Osram", "H4");
         Assert.Equal(DrawingSource.ReadOnly, editor.CurrentFunction!.Source);
 
-        editor.BarActions.Single(a => a.Label == LibraryStrings.ActionCopyForPart).Command.Execute(null);
-        Assert.True(editor.CurrentFunction!.CanDraw);
+        Assert.True(editor.HasDrawingChip); // D-96: no bar to press; the first stroke copies it
         editor.SetTool(DrawTools.Line);
         Click(editor, -2.5, -2.5);
         Click(editor, 2.5, 2.5);
         editor.Cancel();
+        Assert.True(editor.CurrentFunction!.CanDraw);
 
         Assert.True(await editor.SaveAsync());
         Assert.Equal([("user.local", SymbolRef.Parse("user.sym/h4"))], library.SavedSymbols);

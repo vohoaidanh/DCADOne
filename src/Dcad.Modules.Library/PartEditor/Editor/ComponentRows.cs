@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.PartEditor.Editing;
@@ -42,34 +43,43 @@ public sealed record EditorSelection(SelectionKind Kind, string? Role = null, Lo
     public override int GetHashCode() => HashCode.Combine(Kind, Role, Pin, Items.Count);
 }
 
-public enum StructureKind
-{
-    Component,
-    FunctionsHeader,
-    Function,
-    PortsHeader,
-    Port,
-    Links,
-    Checks,
-}
-
-/// <summary>A row of the Structure tree (CE-02); indented by <see cref="Level"/>.</summary>
-public sealed record StructureNode(StructureKind Kind, string Label, string Detail, string Icon, int Level, string? Key = null)
-{
-    public double Indent => 6 + (Level * 14);
-}
-
-/// <summary>A function tab above the canvas; a lock when its drawing cannot be drawn on here (D-86).</summary>
-public sealed partial class FunctionTab(string role, bool locked) : ObservableObject
+/// <summary>
+/// D-93: one drawing of the part as a card - its picture, its role, where the drawing comes from (*own*, *shared · N
+/// parts*, *library*, *missing*) and its pin count; its menu copies it, edits the shared symbol or removes it.
+/// </summary>
+public sealed partial class DrawingCard(string role, SymbolDef? thumbnail, DrawingSource source, int pins, int sharedBy, bool editable) : ObservableObject
 {
     [ObservableProperty]
     private bool _isSelected;
 
     public string Role { get; } = role;
 
-    public bool IsLocked { get; } = locked;
+    public SymbolDef? Thumbnail { get; } = thumbnail;
 
-    public string Icon => IsLocked ? "🔒" : "✎";
+    public DrawingSource Source { get; } = source;
+
+    public string Kind => Source switch
+    {
+        DrawingSource.Own => LibraryStrings.CardOwn,
+        DrawingSource.Shared => LibraryStrings.Format(LibraryStrings.CardShared, sharedBy),
+        DrawingSource.ReadOnly => LibraryStrings.CardLibrary,
+        _ => LibraryStrings.CardMissing,
+    };
+
+    public bool IsOwn => Source == DrawingSource.Own;
+
+    public string PinsText => LibraryStrings.Format(LibraryStrings.CardPins, pins);
+
+    public bool CanCopy => editable && Source is DrawingSource.Shared or DrawingSource.ReadOnly;
+
+    public bool CanEditShared => editable && Source == DrawingSource.Shared;
+
+    public bool CanRemove => editable;
+
+    public string EditSharedLabel => LibraryStrings.Format(LibraryStrings.ActionEditSharedMenu, sharedBy);
+
+    /// <summary>What makes two cards the same card (the list is rebuilt only when it changes).</summary>
+    public (string, DrawingSource, int, int, SymbolDef?) Key => (Role, Source, pins, sharedBy, Thumbnail);
 }
 
 /// <summary>A row of the Pins table (§5): the part pin and where it is drawn.</summary>

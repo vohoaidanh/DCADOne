@@ -48,8 +48,48 @@ public sealed partial class PartEditorViewModel
     [ObservableProperty]
     private string _activeTool = SelectTool;
 
-    /// <summary>The drawing on the canvas may be drawn on (its own symbol, an editable session).</summary>
-    public bool CanDraw => !Session.IsReadOnly && CurrentFunction is { CanDraw: true, Symbol: not null };
+    /// <summary>The drawing on the canvas may be drawn on: an editable session and a drawing - the part's own, or a shared
+    /// or read-only one that the first edit copies into the part (D-96).</summary>
+    public bool CanDraw => !Session.IsReadOnly && CurrentFunction is { Symbol: not null };
+
+    /// <summary>D-96: the first edit of a drawing the part did not own made the part's own copy (the notice's text).</summary>
+    public event EventHandler<string>? CopiedOnWrite;
+
+    /// <summary>
+    /// D-96: applies an edit of the drawing on the canvas, built by <paramref name="make"/> for the function and its
+    /// symbol. On a drawing the part does not own, the part's own copy is made first and the edit is made on the copy, in
+    /// one undo step; <see cref="CopiedOnWrite"/> says so. A shared symbol itself is never changed from a part this way
+    /// (*Edit the shared symbol* does that, on purpose).
+    /// </summary>
+    private bool ApplyDrawing(Func<ComponentFunction, LibrarySymbol, IPartEdit> make)
+    {
+        if (Session.IsReadOnly || CurrentFunction is not { Symbol: { } symbol } function)
+        {
+            return false;
+        }
+
+        if (function.CanDraw)
+        {
+            return Session.Apply(make(function, symbol));
+        }
+
+        var copyId = FunctionEdits.FreeSymbolId(Session.State, function.Role, _lookup);
+        var copy = FunctionEdits.CopyForThisPart(function, copyId);
+        if (!copy.Apply(Session.State).Symbols.TryGetValue(copyId, out var own))
+        {
+            return false;
+        }
+
+        var ownFunction = function with { Map = function.Map with { Symbol = copyId }, Symbol = own, Source = DrawingSource.Own, UsedBy = [] };
+        var edit = make(ownFunction, own);
+        if (!Session.Apply(new ComponentEdit(edit.Description, d => edit.Apply(copy.Apply(d)))))
+        {
+            return false;
+        }
+
+        CopiedOnWrite?.Invoke(this, LibraryStrings.Format(LibraryStrings.NoticeCopiedOnWrite, function.SymbolId.Value, copyId.Value));
+        return true;
+    }
 
     /// <summary>The drawing items the selection holds, a pin picked in the table included.</summary>
     public SymbolItems SelectedItems =>
@@ -221,7 +261,7 @@ public sealed partial class PartEditorViewModel
     public bool ImportSvg(byte[] bytes, double heightMm)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        if (CurrentFunction is not { CanDraw: true, Symbol: { } symbol })
+        if (!CanDraw)
         {
             Show(LibraryStrings.PromptReadOnlyDrawing, error: true);
             return false;
@@ -234,7 +274,7 @@ public sealed partial class PartEditorViewModel
             return false;
         }
 
-        Session.Apply(SymbolEdits.AddMany(symbol, read.Shapes, LibraryStrings.StepImportSvg));
+        ApplyDrawing((_, symbol) => SymbolEdits.AddMany(symbol, read.Shapes, LibraryStrings.StepImportSvg));
         Show(LibraryStrings.Format(LibraryStrings.SvgImported, read.Shapes.Count, read.Skipped), error: false);
         FitRequested?.Invoke(this, EventArgs.Empty);
         return true;
@@ -244,7 +284,7 @@ public sealed partial class PartEditorViewModel
     /// to them, added to the current own drawing in one step.</summary>
     public async Task InsertGraphicsFromSymbolAsync()
     {
-        if (CurrentFunction is not { CanDraw: true })
+        if (!CanDraw)
         {
             Prompt = LibraryStrings.PromptReadOnlyDrawing;
             return;
@@ -252,7 +292,7 @@ public sealed partial class PartEditorViewModel
 
         var project = _host.Store?.Current.LocalSymbols.Values ?? [];
         var offered = project.Concat(_host.Library.Catalog.Symbols).DistinctBy(s => s.Id).ToList();
-        if (await PickSymbol(offered).ConfigureAwait(true) is not { } source || CurrentFunction is not { CanDraw: true, Symbol: { } symbol })
+        if (await PickSymbol(offered).ConfigureAwait(true) is not { } source || !CanDraw)
         {
             return;
         }
@@ -260,7 +300,7 @@ public sealed partial class PartEditorViewModel
         var graphics = source.Graphics.Where(g => g.Pin is null).ToList();
         if (graphics.Count > 0)
         {
-            Session.Apply(SymbolEdits.AddMany(symbol, graphics, LibraryStrings.Format(LibraryStrings.StepInsertGraphics, source.Id.Value)));
+            ApplyDrawing((_, symbol) => SymbolEdits.AddMany(symbol, graphics, LibraryStrings.Format(LibraryStrings.StepInsertGraphics, source.Id.Value)));
             FitRequested?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -279,9 +319,9 @@ public sealed partial class PartEditorViewModel
             DrawNewFunction();
         }
 
-        if (CurrentFunction is { CanDraw: true, Symbol: { } symbol } function)
+        if (CanDraw)
         {
-            Session.Apply(BoxDrawing.Generate(function.Role, symbol));
+            ApplyDrawing((function, symbol) => BoxDrawing.Generate(function.Role, symbol));
             FitRequested?.Invoke(this, EventArgs.Empty);
         }
         else
@@ -386,13 +426,13 @@ public sealed partial class PartEditorViewModel
 
     public void PointerReleased(Point2 at, ToolModifiers modifiers)
     {
-        if (_pressAt is { } press && CurrentFunction is { Symbol: { } symbol } function)
+        if (_pressAt is { } press && CurrentFunction is { Symbol: not null } function)
         {
             var delta = DragDelta(press, at, modifiers);
             var items = _dragItems;
             var moved = _dragMoved && delta != Point2.Origin;
             EndGesture();
-            if (!moved || !Session.Apply(SymbolEdits.Move(symbol, items, delta)))
+            if (!moved || !ApplyDrawing((_, s) => SymbolEdits.Move(s, items, delta)))
             {
                 Scene = ComponentScene.Build(function, Session.Draft, ShowSymbolPins); // the drag's preview goes
             }
@@ -549,7 +589,7 @@ public sealed partial class PartEditorViewModel
 
     private void Finish(ToolResult? result)
     {
-        if (result is null || CurrentFunction is not { Symbol: { } symbol })
+        if (result is null || CurrentFunction is not { Symbol: not null })
         {
             UpdatePrompt();
             return;
@@ -557,15 +597,15 @@ public sealed partial class PartEditorViewModel
 
         if (result.Shape is { } shape)
         {
-            Session.Apply(SymbolEdits.Add(symbol, shape, result.ShapeName));
+            ApplyDrawing((_, symbol) => SymbolEdits.Add(symbol, shape, result.ShapeName));
         }
         else if (result.TextAt is { } at)
         {
             _host.Ask("PARTTEXT", LibraryStrings.AskText, answer =>
             {
-                if (!string.IsNullOrWhiteSpace(answer) && CurrentFunction is { Symbol: { } now })
+                if (!string.IsNullOrWhiteSpace(answer))
                 {
-                    Session.Apply(SymbolEdits.Add(now, new TextPrimitive(at, answer.Trim(), 2.5), LibraryStrings.ShapeText));
+                    ApplyDrawing((_, symbol) => SymbolEdits.Add(symbol, new TextPrimitive(at, answer.Trim(), 2.5), LibraryStrings.ShapeText));
                 }
 
                 return null;
@@ -577,20 +617,20 @@ public sealed partial class PartEditorViewModel
 
     private void ChangeSelection(Func<LibrarySymbol, SymbolItems, IPartEdit> edit)
     {
-        if (CanDraw && CurrentFunction?.Symbol is { } symbol && SelectedItems is { IsEmpty: false } items)
+        if (CanDraw && SelectedItems is { IsEmpty: false } items)
         {
-            Session.Apply(edit(symbol, items));
+            ApplyDrawing((_, symbol) => edit(symbol, items));
         }
     }
 
     private bool DeleteSelection()
     {
-        if (!CanDraw || CurrentFunction is not { Symbol: { } symbol } function || SelectedItems is not { IsEmpty: false } items)
+        if (!CanDraw || CurrentFunction is not { } function || SelectedItems is not { IsEmpty: false } items)
         {
             return false;
         }
 
-        Session.Apply(SymbolEdits.Delete(symbol, items, function.Role));
+        ApplyDrawing((f, symbol) => SymbolEdits.Delete(symbol, items, f.Role));
         Select(EditorSelection.Function(function.Role));
         return true;
     }
@@ -598,7 +638,7 @@ public sealed partial class PartEditorViewModel
     /// <summary>Arrows move the selection one snap step (Alt: the fine step; a pin: the pin grid).</summary>
     private bool Nudge(string key, ToolModifiers modifiers)
     {
-        if (!CanDraw || CurrentFunction?.Symbol is not { } symbol || SelectedItems is not { IsEmpty: false } items)
+        if (!CanDraw || SelectedItems is not { IsEmpty: false } items)
         {
             return false;
         }
@@ -611,7 +651,7 @@ public sealed partial class PartEditorViewModel
             "Up" => new Point2(0, step),
             _ => new Point2(0, -step),
         };
-        Session.Apply(SymbolEdits.Move(symbol, items, by));
+        ApplyDrawing((_, symbol) => SymbolEdits.Move(symbol, items, by));
         return true;
     }
 
@@ -659,7 +699,7 @@ public sealed partial class PartEditorViewModel
         switch (mode)
         {
             case PinMode when symbol is not null:
-                Session.Apply(PinEdits.PlacePin(function.Role, symbol, onGrid, _pinOutward ?? PinEdits.OutwardAt(symbol, onGrid), PortForNewPins()));
+                ApplyDrawing((f, s) => PinEdits.PlacePin(f.Role, s, onGrid, _pinOutward ?? PinEdits.OutwardAt(s, onGrid), PortForNewPins()));
                 break;
             case PinRowMode when symbol is not null:
                 var outward = _pinOutward ?? PinEdits.OutwardAt(symbol, onGrid);
@@ -667,16 +707,17 @@ public sealed partial class PartEditorViewModel
                 _host.Ask("PINROW", LibraryStrings.AskPinCount, answer =>
                 {
                     if (int.TryParse(answer.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) && count > 0
-                        && CurrentFunction is { Symbol: { } now } f)
+                        && CurrentFunction is { Symbol: not null })
                     {
-                        Session.Apply(PinEdits.PlacePinRow(f.Role, now, onGrid, outward, count, port: port));
+                        ApplyDrawing((f, s) => PinEdits.PlacePinRow(f.Role, s, onGrid, outward, count, port: port));
                     }
 
                     return null;
                 });
                 break;
             case PropertyTextMode when symbol is not null:
-                Session.Apply(PinEdits.PlaceText(symbol, PropertyTexts[_propertyIndex], onGrid));
+                var text = PropertyTexts[_propertyIndex];
+                ApplyDrawing((_, s) => PinEdits.PlaceText(s, text, onGrid));
                 _propertyIndex = NextPropertyIndex(_propertyIndex);
                 break;
             case LinkMode:

@@ -178,15 +178,9 @@
   <data name="StepRemoveFunction" xml:space="preserve"><value>Gỡ chức năng {0}</value></data>
   <data name="StepRenameFunction" xml:space="preserve"><value>Đổi tên chức năng {0} thành {1}</value></data>
   <data name="StepAutoMap" xml:space="preserve"><value>Tự ghép chân {0}</value></data>
-  <data name="PaneStructure" xml:space="preserve"><value>CẤU TRÚC</value></data>
   <data name="PaneProperties" xml:space="preserve"><value>THUỘC TÍNH</value></data>
-  <data name="StructureFunctions" xml:space="preserve"><value>Chức năng</value></data>
-  <data name="StructurePorts" xml:space="preserve"><value>Cổng</value></data>
-  <data name="StructureLinks" xml:space="preserve"><value>Liên kết</value></data>
-  <data name="StructureChecks" xml:space="preserve"><value>Kiểm tra</value></data>
   <data name="TabLinks" xml:space="preserve"><value>Liên kết</value></data>
   <data name="TabChecks" xml:space="preserve"><value>Kiểm tra</value></data>
-  <data name="PinCountDetail" xml:space="preserve"><value>{0} chân</value></data>
   <data name="ColPort" xml:space="preserve"><value>Cổng</value></data>
   <data name="ColFunction" xml:space="preserve"><value>Chức năng</value></data>
   <data name="ColCsa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
@@ -212,8 +206,6 @@
   <data name="ActionRemoveFunction" xml:space="preserve"><value>Gỡ chức năng</value></data>
   <data name="ActionDrawIt" xml:space="preserve"><value>Vẽ ngay</value></data>
   <data name="ActionDrawNewFunction" xml:space="preserve"><value>Vẽ chức năng mới</value></data>
-  <data name="BarReadOnlySymbol" xml:space="preserve"><value>Hình này là ký hiệu thư viện {0} (chỉ đọc, {1} linh kiện khác đang dùng).</value></data>
-  <data name="BarSharedSymbol" xml:space="preserve"><value>Hình này là ký hiệu thư viện {0}, {1} linh kiện khác đang dùng.</value></data>
   <data name="BarNoDrawing" xml:space="preserve"><value>Chức năng này chưa có hình vẽ.</value></data>
   <data name="BarNoFunction" xml:space="preserve"><value>Linh kiện chưa có chức năng nào: hãy vẽ một chức năng.</value></data>
   <data name="BarMissingSymbol" xml:space="preserve"><value>Ký hiệu {0} của chức năng này không có trong thư viện nào.</value></data>
@@ -235,7 +227,7 @@
   <data name="PinFnOther" xml:space="preserve"><value>Khác</value></data>
   <data name="StepPinField" xml:space="preserve"><value>Đặt {0} của chân {1} thành {2}</value></data>
   <data name="InvalidNumber" xml:space="preserve"><value>Hãy gõ một số, ví dụ 2.5.</value></data>
-  <data name="PromptSelect" xml:space="preserve"><value>Chọn · bấm vào điểm nối hoặc hình · cây cấu trúc chọn linh kiện và các chức năng</value></data>
+  <data name="PromptSelect" xml:space="preserve"><value>Chọn · bấm vào điểm nối hoặc hình · các thẻ bên trái đổi hình vẽ · Del để xoá</value></data>
   <data name="LinkShort" xml:space="preserve"><value>nối tắt</value></data>
   <data name="LinkFuse" xml:space="preserve"><value>cầu chì</value></data>
   <data name="LinkCoil" xml:space="preserve"><value>cuộn dây</value></data>
@@ -357,7 +349,6 @@
   <data name="RibPropertyText" xml:space="preserve"><value>Văn bản thuộc tính</value></data>
   <data name="RibLink" xml:space="preserve"><value>Liên kết</value></data>
   <data name="StepEditShared" xml:space="preserve"><value>Sửa ký hiệu {0} cho mọi linh kiện</value></data>
-  <data name="ActionEditShared" xml:space="preserve"><value>Sửa chính ký hiệu (đang dùng ở {0} linh kiện)</value></data>
   <data name="ActionEditTheSymbol" xml:space="preserve"><value>Sửa chính ký hiệu</value></data>
   <data name="PreviewTitle" xml:space="preserve"><value>Xem trước khi lưu</value></data>
   <data name="PreviewIntro" xml:space="preserve"><value>Lần lưu này còn làm những việc sau:</value></data>
@@ -493,4 +484,24 @@
   <data name="ActionPlaceToTry" xml:space="preserve"><value>Đặt thử</value></data>
   <data name="HeaderUnsaved" xml:space="preserve"><value>chưa lưu</value></data>
   <data name="ShowSymbolPins" xml:space="preserve"><value>Chân ký hiệu</value></data>
+  <data name="NoticeCopiedOnWrite" xml:space="preserve"><value>Linh kiện này giờ vẽ bằng bản sao riêng của {0} ({1}); ký hiệu thư viện không đổi.</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="PaneDrawings" xml:space="preserve"><value>HÌNH VẼ</value></data>
+  <data name="ActionAddDrawing" xml:space="preserve"><value>Thêm hình</value></data>
+  <data name="ActionAddDrawingBlank" xml:space="preserve"><value>Vẽ hình mới</value></data>
+  <data name="ActionAddDrawingFromSymbol" xml:space="preserve"><value>Từ ký hiệu thư viện…</value></data>
+  <data name="ActionAddDrawingBox" xml:space="preserve"><value>Tạo hộp theo các chân</value></data>
+  <data name="CardOwn" xml:space="preserve"><value>riêng</value></data>
+  <data name="CardShared" xml:space="preserve"><value>dùng chung · {0} linh kiện</value></data>
+  <data name="CardLibrary" xml:space="preserve"><value>thư viện</value></data>
+  <data name="CardMissing" xml:space="preserve"><value>thiếu</value></data>
+  <data name="CardPins" xml:space="preserve"><value>{0} chân</value></data>
+  <data name="NavComponent" xml:space="preserve"><value>Dữ liệu linh kiện</value></data>
+  <data name="NavPins" xml:space="preserve"><value>Chân</value></data>
+  <data name="NavLinks" xml:space="preserve"><value>Liên kết</value></data>
+  <data name="NavChecks" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="ChipShared" xml:space="preserve"><value>Ký hiệu thư viện {0} · {1} linh kiện dùng chung · lần sửa đầu sẽ tạo bản riêng cho linh kiện này</value></data>
+  <data name="ChipLibrary" xml:space="preserve"><value>Ký hiệu thư viện {0} · chỉ đọc · lần sửa đầu sẽ tạo bản riêng cho linh kiện này</value></data>
+  <data name="ActionEditSharedMenu" xml:space="preserve"><value>Sửa ký hiệu dùng chung ({0} linh kiện)</value></data>
+  <data name="ActionCopyNow" xml:space="preserve"><value>Tạo bản riêng</value></data>
 </root>

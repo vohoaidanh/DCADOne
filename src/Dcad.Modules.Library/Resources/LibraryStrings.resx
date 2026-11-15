@@ -178,15 +178,9 @@
   <data name="StepRemoveFunction" xml:space="preserve"><value>Remove function {0}</value></data>
   <data name="StepRenameFunction" xml:space="preserve"><value>Rename function {0} to {1}</value></data>
   <data name="StepAutoMap" xml:space="preserve"><value>Auto-map {0}</value></data>
-  <data name="PaneStructure" xml:space="preserve"><value>STRUCTURE</value></data>
   <data name="PaneProperties" xml:space="preserve"><value>PROPERTIES</value></data>
-  <data name="StructureFunctions" xml:space="preserve"><value>Functions</value></data>
-  <data name="StructurePorts" xml:space="preserve"><value>Ports</value></data>
-  <data name="StructureLinks" xml:space="preserve"><value>Links</value></data>
-  <data name="StructureChecks" xml:space="preserve"><value>Checks</value></data>
   <data name="TabLinks" xml:space="preserve"><value>Links</value></data>
   <data name="TabChecks" xml:space="preserve"><value>Checks</value></data>
-  <data name="PinCountDetail" xml:space="preserve"><value>{0} pins</value></data>
   <data name="ColPort" xml:space="preserve"><value>Port</value></data>
   <data name="ColFunction" xml:space="preserve"><value>Function</value></data>
   <data name="ColCsa" xml:space="preserve"><value>CSA (mm²)</value></data>
@@ -212,8 +206,6 @@
   <data name="ActionRemoveFunction" xml:space="preserve"><value>Remove function</value></data>
   <data name="ActionDrawIt" xml:space="preserve"><value>Draw it</value></data>
   <data name="ActionDrawNewFunction" xml:space="preserve"><value>Draw a new function</value></data>
-  <data name="BarReadOnlySymbol" xml:space="preserve"><value>This drawing is the library symbol {0} (read-only, used by {1} other parts).</value></data>
-  <data name="BarSharedSymbol" xml:space="preserve"><value>This drawing is the library symbol {0}, used by {1} other parts.</value></data>
   <data name="BarNoDrawing" xml:space="preserve"><value>This function has no drawing yet.</value></data>
   <data name="BarNoFunction" xml:space="preserve"><value>This part has no function yet: draw one.</value></data>
   <data name="BarMissingSymbol" xml:space="preserve"><value>The symbol {0} of this function is in no library.</value></data>
@@ -235,7 +227,7 @@
   <data name="PinFnOther" xml:space="preserve"><value>Other</value></data>
   <data name="StepPinField" xml:space="preserve"><value>Set {0} of pin {1} to {2}</value></data>
   <data name="InvalidNumber" xml:space="preserve"><value>Type a number, e.g. 2.5.</value></data>
-  <data name="PromptSelect" xml:space="preserve"><value>Select · click a connection point or a shape · the tree selects the component and its functions</value></data>
+  <data name="PromptSelect" xml:space="preserve"><value>Select · click a connection point or a shape · the cards on the left switch drawings · Del deletes</value></data>
   <data name="LinkShort" xml:space="preserve"><value>short</value></data>
   <data name="LinkFuse" xml:space="preserve"><value>fuse</value></data>
   <data name="LinkCoil" xml:space="preserve"><value>coil</value></data>
@@ -357,7 +349,6 @@
   <data name="RibPropertyText" xml:space="preserve"><value>Property text</value></data>
   <data name="RibLink" xml:space="preserve"><value>Link</value></data>
   <data name="StepEditShared" xml:space="preserve"><value>Edit symbol {0} for every part</value></data>
-  <data name="ActionEditShared" xml:space="preserve"><value>Edit the symbol (used by {0} parts)</value></data>
   <data name="ActionEditTheSymbol" xml:space="preserve"><value>Edit the symbol</value></data>
   <data name="PreviewTitle" xml:space="preserve"><value>Save preview</value></data>
   <data name="PreviewIntro" xml:space="preserve"><value>This save also does the following:</value></data>
@@ -493,4 +484,24 @@
   <data name="ActionPlaceToTry" xml:space="preserve"><value>Place to try</value></data>
   <data name="HeaderUnsaved" xml:space="preserve"><value>unsaved</value></data>
   <data name="ShowSymbolPins" xml:space="preserve"><value>Symbol pins</value></data>
+  <data name="NoticeCopiedOnWrite" xml:space="preserve"><value>This part now draws its own copy of {0} ({1}); the library symbol is unchanged.</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="PaneDrawings" xml:space="preserve"><value>DRAWINGS</value></data>
+  <data name="ActionAddDrawing" xml:space="preserve"><value>Add drawing</value></data>
+  <data name="ActionAddDrawingBlank" xml:space="preserve"><value>Draw a new drawing</value></data>
+  <data name="ActionAddDrawingFromSymbol" xml:space="preserve"><value>From a library symbol…</value></data>
+  <data name="ActionAddDrawingBox" xml:space="preserve"><value>Generate a box of the pins</value></data>
+  <data name="CardOwn" xml:space="preserve"><value>own</value></data>
+  <data name="CardShared" xml:space="preserve"><value>shared · {0} parts</value></data>
+  <data name="CardLibrary" xml:space="preserve"><value>library</value></data>
+  <data name="CardMissing" xml:space="preserve"><value>missing</value></data>
+  <data name="CardPins" xml:space="preserve"><value>{0} pins</value></data>
+  <data name="NavComponent" xml:space="preserve"><value>Component data</value></data>
+  <data name="NavPins" xml:space="preserve"><value>Pins</value></data>
+  <data name="NavLinks" xml:space="preserve"><value>Links</value></data>
+  <data name="NavChecks" xml:space="preserve"><value>Checks</value></data>
+  <data name="ChipShared" xml:space="preserve"><value>Library symbol {0} · shared by {1} parts · your first edit makes this part's own copy</value></data>
+  <data name="ChipLibrary" xml:space="preserve"><value>Library symbol {0} · read-only · your first edit makes this part's own copy</value></data>
+  <data name="ActionEditSharedMenu" xml:space="preserve"><value>Edit the shared symbol ({0} parts)</value></data>
+  <data name="ActionCopyNow" xml:space="preserve"><value>Make an own copy</value></data>
 </root>

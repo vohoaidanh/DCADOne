@@ -66,6 +66,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
             _viewModel.FocusRequested -= OnFocusRequested;
             _viewModel.FitRequested -= OnFitRequested;
             _viewModel.ChecksRequested -= OnChecksRequested;
+            _viewModel.TableRequested -= OnTableRequested;
             _viewModel.ImportSvgRequested -= OnImportSvgRequested;
             _viewModel.Dispose();
             _viewModel = null;
@@ -80,6 +81,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
             _viewModel.FocusRequested -= OnFocusRequested;
             _viewModel.FitRequested -= OnFitRequested;
             _viewModel.ChecksRequested -= OnChecksRequested;
+            _viewModel.TableRequested -= OnTableRequested;
         }
 
         _viewModel = DataContext as PartEditorViewModel;
@@ -88,6 +90,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
             _viewModel.FocusRequested += OnFocusRequested;
             _viewModel.FitRequested += OnFitRequested;
             _viewModel.ChecksRequested += OnChecksRequested;
+            _viewModel.TableRequested += OnTableRequested;
             _viewModel.ImportSvgRequested += OnImportSvgRequested;
             Fit();
         }
@@ -138,6 +141,9 @@ public sealed partial class PartEditorView : UserControl, IDisposable
 
     /// <summary>D-92: the header's status shows the Checks table.</summary>
     private void OnChecksRequested(object? sender, EventArgs e) => BottomTabs.SelectedIndex = 2;
+
+    /// <summary>D-93: the navigation rows under the cards open a table below the canvas.</summary>
+    private void OnTableRequested(object? sender, int index) => BottomTabs.SelectedIndex = index;
 
     private void OnImportSvgRequested(object? sender, EventArgs e) => _ = PickSvgAsync();
 

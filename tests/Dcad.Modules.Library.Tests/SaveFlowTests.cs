@@ -148,7 +148,8 @@ public sealed class SaveFlowTests
         var function = editor.CurrentFunction!;
         Assert.Equal(DrawingSource.Shared, function.Source);
 
-        editor.BarActions.Single(a => a.Label == LibraryStrings.Format(LibraryStrings.ActionEditShared, 1)).Command.Execute(null);
+        Assert.True(editor.DrawingCards.Single().CanEditShared);
+        editor.EditSharedDrawingCommand.Execute(editor.DrawingCards.Single()); // the card's menu (D-96)
         Assert.True(editor.CurrentFunction!.CanDraw);
         editor.Session.Apply(SymbolEdits.Add(editor.CurrentFunction.Symbol!, new LinePrimitive(new Point2(-5, 5), new Point2(5, -5)), "line"));
 
