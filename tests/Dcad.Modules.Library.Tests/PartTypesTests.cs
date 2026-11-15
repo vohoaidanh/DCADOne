@@ -31,6 +31,36 @@ public sealed class PartTypesTests
     }
 
     [Fact]
+    public void D100_TheGalleryGroupsTheTypes_DrawsThem_AndThePreviewSaysWhatYouGet()
+    {
+        var library = Samples.Service();
+        library.AttributeDefs =
+        [
+            new AttributeDef("coilVoltage", AttributeKind.Text) { Categories = [PartCategory.Relay], Required = true },
+            new AttributeDef("contactRating", AttributeKind.Text) { Categories = [PartCategory.Relay], Required = true },
+        ];
+        var dialog = new NewPartViewModel(new TestHost(library));
+
+        Assert.Equal([LibraryStrings.GroupSwitching, LibraryStrings.GroupLoads, LibraryStrings.GroupWiring, LibraryStrings.GroupElectronics, LibraryStrings.GroupOtherWays],
+            dialog.StartGroups.Select(g => g.Title));
+        Assert.True(dialog.Starts.Single(s => s.Start.Id == "relay").HasThumbnail); // what it draws
+        Assert.False(dialog.Starts.Single(s => s.Start.Id == "module").HasThumbnail); // an empty drawing: its glyph
+        Assert.False(dialog.Starts.Single(s => s.Start.Id == "symbol").HasThumbnail); // nothing to draw before a symbol is chosen
+
+        dialog.SelectStartCommand.Execute(dialog.Starts.Single(s => s.Start.Id == "relay"));
+
+        Assert.True(dialog.Starts.Single(s => s.Start.Id == "relay").IsSelected);
+        Assert.Single(dialog.Starts, s => s.IsSelected);
+        Assert.True(dialog.HasPreview); // before Create, with no maker or number yet
+        Assert.Equal("coil  ·  contact", dialog.PreviewRoles);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.NewPartYouGet, 2, 5, 3) + "  ·  " + LibraryStrings.Format(LibraryStrings.NewPartToFill, 2), dialog.YouGet);
+
+        dialog.SelectStartCommand.Execute(dialog.Starts.Single(s => s.Start.Id == "symbol"));
+        Assert.False(dialog.HasPreview);
+        Assert.Equal(LibraryStrings.NewPartNoPreview, dialog.YouGet);
+    }
+
+    [Fact]
     public void TheRelayType_WithAMakeContact_HasNo87a()
     {
         var relay = Type("relay").Create(Input(PartCategory.Relay, (RelayType.ContactsKey, "make")));

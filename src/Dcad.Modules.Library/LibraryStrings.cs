@@ -1040,6 +1040,26 @@ public static class LibraryStrings
 
     public static string BarPinsNoDrawing => Get(nameof(BarPinsNoDrawing));
 
+    public static string GroupSwitching => Get(nameof(GroupSwitching));
+
+    public static string GroupLoads => Get(nameof(GroupLoads));
+
+    public static string GroupWiring => Get(nameof(GroupWiring));
+
+    public static string GroupElectronics => Get(nameof(GroupElectronics));
+
+    public static string GroupOtherWays => Get(nameof(GroupOtherWays));
+
+    public static string NewPartYouGet => Get(nameof(NewPartYouGet));
+
+    public static string NewPartToFill => Get(nameof(NewPartToFill));
+
+    public static string NewPartPreview => Get(nameof(NewPartPreview));
+
+    public static string NewPartNoPreview => Get(nameof(NewPartNoPreview));
+
+    public static string NewPartTypeHeader => Get(nameof(NewPartTypeHeader));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

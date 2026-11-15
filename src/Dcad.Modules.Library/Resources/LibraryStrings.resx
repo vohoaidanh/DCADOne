@@ -167,7 +167,7 @@
   <data name="NewPartNoTarget" xml:space="preserve"><value>No library can be written: add one in Settings ▸ Libraries, or open a project.</value></data>
   <data name="NewPartSaveIn" xml:space="preserve"><value>Save in</value></data>
   <data name="NewPartStartFrom" xml:space="preserve"><value>Start from</value></data>
-  <data name="NewPartTitle" xml:space="preserve"><value>New part</value></data>
+  <data name="NewPartTitle" xml:space="preserve"><value>New component</value></data>
   <data name="SectionGeneral" xml:space="preserve"><value>Component</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Open in editor</value></data>
   <data name="ActionNewPart" xml:space="preserve"><value>New part…</value></data>
@@ -516,4 +516,14 @@
   <data name="ActionDrawPinsByGroup" xml:space="preserve"><value>By I/O group ({0} drawings)</value></data>
   <data name="ActionDrawPinsByPort" xml:space="preserve"><value>By port ({0} drawings)</value></data>
   <data name="BarPinsNoDrawing" xml:space="preserve"><value>{0} pins and no drawing yet - draw them as:</value></data>
+  <data name="GroupSwitching" xml:space="preserve"><value>Switching and protection</value></data>
+  <data name="GroupLoads" xml:space="preserve"><value>Loads</value></data>
+  <data name="GroupWiring" xml:space="preserve"><value>Wiring</value></data>
+  <data name="GroupElectronics" xml:space="preserve"><value>Electronics</value></data>
+  <data name="GroupOtherWays" xml:space="preserve"><value>Other ways</value></data>
+  <data name="NewPartYouGet" xml:space="preserve"><value>You get {0} drawings · {1} pins · {2} links</value></data>
+  <data name="NewPartToFill" xml:space="preserve"><value>{0} to fill after</value></data>
+  <data name="NewPartPreview" xml:space="preserve"><value>PREVIEW</value></data>
+  <data name="NewPartNoPreview" xml:space="preserve"><value>Choose a symbol or a part to see what you get</value></data>
+  <data name="NewPartTypeHeader" xml:space="preserve"><value>COMPONENT TYPE</value></data>
 </root>

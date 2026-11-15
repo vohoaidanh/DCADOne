@@ -5,6 +5,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.Catalog;
@@ -47,7 +48,8 @@ public sealed partial class StartOptionViewModel(StartOption option, Action chan
     }
 }
 
-/// <summary>A start choice of the New part dialog (a radio button), over an <see cref="IPartStart"/>.</summary>
+/// <summary>A start choice of the New component dialog - a card of the type gallery (D-100) - over an
+/// <see cref="IPartStart"/>: its group, its picture (what the type draws by default) or a glyph when it draws nothing yet.</summary>
 public sealed partial class StartChoice(IPartStart start, Action<StartChoice> chosen) : ObservableObject
 {
     [ObservableProperty]
@@ -57,6 +59,30 @@ public sealed partial class StartChoice(IPartStart start, Action<StartChoice> ch
 
     public string Label => Start.Label;
 
+    public string Group => Start.Id switch
+    {
+        "relay" or "fuse" or "switch" => LibraryStrings.GroupSwitching,
+        "lamp" or "motor" => LibraryStrings.GroupLoads,
+        "connector" or "splice" or "ground" => LibraryStrings.GroupWiring,
+        "module" => LibraryStrings.GroupElectronics,
+        _ => LibraryStrings.GroupOtherWays,
+    };
+
+    public SymbolDef? Thumbnail { get; init; }
+
+    /// <summary>A picture with something in it (a type that starts with an empty drawing shows its glyph).</summary>
+    public bool HasThumbnail => Thumbnail is { } picture && (picture.Graphics.Count > 0 || picture.PinAnchors.Count > 0);
+
+    public string Glyph => Start.Id switch
+    {
+        "symbol" => "⧉",
+        "copy" => "⎘",
+        "module" => "▦",
+        "ground" => "⏚",
+        "splice" => "●",
+        _ => "＋",
+    };
+
     partial void OnIsSelectedChanged(bool value)
     {
         if (value)
@@ -65,6 +91,9 @@ public sealed partial class StartChoice(IPartStart start, Action<StartChoice> ch
         }
     }
 }
+
+/// <summary>A heading of the type gallery and its cards (D-100).</summary>
+public sealed record StartGroup(string Title, IReadOnlyList<StartChoice> Choices);
 
 /// <summary>
 /// The New part dialog (PE-01): start from blank, a symbol or a copy of a part (the list of <see cref="PartStarts.All"/>),
@@ -118,7 +147,8 @@ public sealed partial class NewPartViewModel : ObservableObject
         _copyOf = copyOf;
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         Categories = [.. PartCategories.Known.Select(c => new FieldChoice(c.Value, CategoryNames.Of(c))).OrderBy(c => c.Label, order)];
-        Starts = [.. PartStarts.All.Select(s => new StartChoice(s, chosen => Start = chosen))];
+        Starts = [.. PartStarts.All.Select(s => new StartChoice(s, chosen => Start = chosen) { Thumbnail = TypePicture(s) })];
+        StartGroups = [.. Starts.GroupBy(s => s.Group).Select(g => new StartGroup(g.Key, [.. g]))];
         Symbols = [.. host.Library.Catalog.Symbols.OrderBy(s => s.Id).Select(s => new FieldChoice(s.Id.Value, string.IsNullOrWhiteSpace(s.Description) ? s.Id.Value : $"{s.Id}  ·  {s.Description}"))];
         var parts = (host.Store?.Current.LocalParts.Values ?? []).Concat(host.Library.Catalog.Parts).DistinctBy(p => p.Id).OrderBy(p => p.Id);
         Parts = [.. parts.Select(p => new FieldChoice(p.Id.Value, $"{p.Id}  ·  {p.Description}"))];
@@ -144,6 +174,29 @@ public sealed partial class NewPartViewModel : ObservableObject
     public event EventHandler? Created;
 
     public IReadOnlyList<StartChoice> Starts { get; }
+
+    /// <summary>D-100: the type gallery - the types under their headings, in list order.</summary>
+    public IReadOnlyList<StartGroup> StartGroups { get; }
+
+    /// <summary>D-100: what the chosen type and answers give, drawn live (the first drawing, else the box of the pins).</summary>
+    public SymbolDef? Preview { get; private set; }
+
+    public bool HasPreview => Preview is not null;
+
+    /// <summary>D-100 *You get*: drawings, pins, links - and the required properties left to fill after.</summary>
+    public string YouGet { get; private set; } = string.Empty;
+
+    /// <summary>The drawings the part will have, by role ("coil · contact").</summary>
+    public string PreviewRoles { get; private set; } = string.Empty;
+
+    [RelayCommand]
+    private void SelectStart(StartChoice? choice)
+    {
+        if (choice is not null)
+        {
+            Start = choice;
+        }
+    }
 
     public IReadOnlyList<FieldChoice> Categories { get; }
 
@@ -211,10 +264,17 @@ public sealed partial class NewPartViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(HasOptions));
+        foreach (var choice in Starts)
+        {
+            choice.IsSelected = choice == value;
+        }
+
         if (_copyOf is null && value?.Start.Category is { } category)
         {
             SelectedCategory = Categories.FirstOrDefault(c => c.Value == category.Value) ?? SelectedCategory;
         }
+
+        UpdatePreview();
     }
 
     private void OnOptionChanged()
@@ -222,6 +282,103 @@ public sealed partial class NewPartViewModel : ObservableObject
         OnPropertyChanged(nameof(StartError));
         OnPropertyChanged(nameof(HasStartError));
         CreateCommand.NotifyCanExecuteChanged();
+        UpdatePreview();
+    }
+
+    partial void OnSelectedCategoryChanged(FieldChoice? value) => UpdatePreview();
+
+    /// <summary>D-100: the preview and *You get* follow the type, its answers, the symbol or part chosen and the category.</summary>
+    private void UpdatePreview()
+    {
+        var draft = PreviewDraft();
+        Preview = draft is null ? null : PictureOf(draft);
+        PreviewRoles = draft is null ? string.Empty : string.Join("  ·  ", draft.Part.SymbolMaps.Select(m => m.Role));
+        if (draft is null)
+        {
+            YouGet = LibraryStrings.NewPartNoPreview;
+        }
+        else
+        {
+            var part = draft.Part;
+            var toFill = _host.Library.AttributeDefs.Count(d => d.Required && d.AppliesTo(part.Category) && !part.Attributes.ContainsKey(d.Key));
+            YouGet = LibraryStrings.Format(LibraryStrings.NewPartYouGet, part.SymbolMaps.Count, part.Ports.Sum(p => p.Pins.Count), part.InternalLinks.Count)
+                + (toFill > 0 ? "  ·  " + LibraryStrings.Format(LibraryStrings.NewPartToFill, toFill) : string.Empty);
+        }
+
+        OnPropertyChanged(nameof(Preview));
+        OnPropertyChanged(nameof(HasPreview));
+        OnPropertyChanged(nameof(PreviewRoles));
+        OnPropertyChanged(nameof(YouGet));
+    }
+
+    /// <summary>The draft the answers would give, with a stand-in maker and number while they are empty; null when the
+    /// answers give none yet (a symbol or a part still to choose, an answer the type refuses).</summary>
+    private ComponentDraft? PreviewDraft()
+    {
+        if (Start is null)
+        {
+            return null;
+        }
+
+        var input = Input() with
+        {
+            Maker = PartStarts.IdFor(Maker, PartNumber) is null ? "maker" : Maker,
+            PartNumber = PartStarts.IdFor(Maker, PartNumber) is null ? "new" : PartNumber,
+        };
+        if ((NeedsSymbol && input.Symbol is null) || (NeedsPart && input.Source is null) || Start.Start.Check(input) is not null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Start.Start.CreateDraft(input);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A type's picture in the gallery: what it draws with its default answers.</summary>
+    private SymbolDef? TypePicture(IPartStart start)
+    {
+        if (start.NeedsSymbol || start.NeedsPart)
+        {
+            return null;
+        }
+
+        try
+        {
+            var input = new PartStartInput("maker", "new", start.Category ?? PartCategory.Generic)
+            {
+                Options = start.Options.ToDictionary(o => o.Key, o => o.Default, StringComparer.Ordinal),
+            };
+            return start.Check(input) is null ? PictureOf(start.CreateDraft(input)) : null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The first drawing of a draft (its own symbol, else the library's), else the box of its pins.</summary>
+    private SymbolDef? PictureOf(ComponentDraft draft)
+    {
+        if (draft.Part.SymbolMaps.Count > 0 && draft.Part.SymbolMaps[0] is var map)
+        {
+            if (draft.Symbols.TryGetValue(map.Symbol, out var own))
+            {
+                return Previews.Of(own);
+            }
+
+            if (_host.Library.Catalog.TryGetSymbol(map.Symbol, out var held))
+            {
+                return Previews.Of(held);
+            }
+        }
+
+        return draft.Part.Ports.Any(p => p.Pins.Count > 0) ? Previews.Generated(draft.Part) : null;
     }
 
     private PartStartInput Input()
@@ -243,6 +400,7 @@ public sealed partial class NewPartViewModel : ObservableObject
 
     partial void OnSelectedSymbolChanged(FieldChoice? value)
     {
+        UpdatePreview();
         // PE-01: the category is pre-filled from the symbol's.
         if (value is not null && SymbolRef.TryParse(value.Value, out var id) && _host.Library.Catalog.TryGetSymbol(id, out var symbol) && symbol.Category is { } category)
         {
@@ -252,6 +410,7 @@ public sealed partial class NewPartViewModel : ObservableObject
 
     partial void OnSelectedPartChanged(FieldChoice? value)
     {
+        UpdatePreview();
         if (value is not null && SourcePart(value.Value) is { } part)
         {
             SelectedCategory = Categories.FirstOrDefault(c => c.Value == part.Category.Value) ?? SelectedCategory;

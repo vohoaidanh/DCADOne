@@ -516,4 +516,14 @@
   <data name="ActionDrawPinsByGroup" xml:space="preserve"><value>Theo nhóm I/O ({0} hình)</value></data>
   <data name="ActionDrawPinsByPort" xml:space="preserve"><value>Theo cổng ({0} hình)</value></data>
   <data name="BarPinsNoDrawing" xml:space="preserve"><value>{0} chân, chưa có hình vẽ - vẽ chúng thành:</value></data>
+  <data name="GroupSwitching" xml:space="preserve"><value>Đóng cắt và bảo vệ</value></data>
+  <data name="GroupLoads" xml:space="preserve"><value>Tải</value></data>
+  <data name="GroupWiring" xml:space="preserve"><value>Đi dây</value></data>
+  <data name="GroupElectronics" xml:space="preserve"><value>Điện tử</value></data>
+  <data name="GroupOtherWays" xml:space="preserve"><value>Cách khác</value></data>
+  <data name="NewPartYouGet" xml:space="preserve"><value>Bạn sẽ có {0} hình · {1} chân · {2} liên kết</value></data>
+  <data name="NewPartToFill" xml:space="preserve"><value>còn {0} mục cần điền</value></data>
+  <data name="NewPartPreview" xml:space="preserve"><value>XEM TRƯỚC</value></data>
+  <data name="NewPartNoPreview" xml:space="preserve"><value>Chọn ký hiệu hoặc linh kiện để xem trước</value></data>
+  <data name="NewPartTypeHeader" xml:space="preserve"><value>LOẠI LINH KIỆN</value></data>
 </root>
