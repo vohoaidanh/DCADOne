@@ -492,4 +492,5 @@
   <data name="HeaderRevision" xml:space="preserve"><value>rev {0}</value></data>
   <data name="ActionPlaceToTry" xml:space="preserve"><value>Place to try</value></data>
   <data name="HeaderUnsaved" xml:space="preserve"><value>unsaved</value></data>
+  <data name="ShowSymbolPins" xml:space="preserve"><value>Symbol pins</value></data>
 </root>

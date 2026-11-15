@@ -43,6 +43,24 @@ public sealed class GridDrawingTests
     }
 
     [Fact]
+    public void ABoard_HasLinesEveryFiveSteps_AndACrossAtTheOrigin()
+    {
+        var viewport = new Viewport(Point2.Origin, 4, 400, 400); // 4 px per mm, the origin in the middle
+        var options = WithGrid with { Board = true };
+        using var bitmap = new SKBitmap(400, 400);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            BaseLayerCache.DrawLayers(canvas, viewport, null, null, null, new HashSet<EntityRef>(), options); // D-94
+        }
+
+        Assert.Contains(Enumerable.Range(198, 5), y => bitmap.GetPixel(205, y) == options.Style.GridMajorDot); // the cross
+        var line = Enumerable.Range(248, 5).Single(x => bitmap.GetPixel(x, 120) != SKColors.White); // 12.5 mm = 50 px
+        Assert.NotEqual(SKColors.White, bitmap.GetPixel(line, 330));
+        Assert.Equal(SKColors.White, bitmap.GetPixel(231, 121)); // between lines and off the dots
+    }
+
+    [Fact]
     public void WithNoStep_NothingIsDrawn()
     {
         var viewport = new Viewport(new Point2(50, 50), 4, 200, 200);

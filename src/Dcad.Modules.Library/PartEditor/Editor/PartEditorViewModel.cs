@@ -56,6 +56,10 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     [ObservableProperty]
     private PinRow? _selectedPinRow;
 
+    /// <summary>D-94: the symbol's own pin names on the drawing (off: only the part pins).</summary>
+    [ObservableProperty]
+    private bool _showSymbolPins;
+
     /// <summary>What the canvas waits for (CE-11), shown under it.</summary>
     [ObservableProperty]
     private string _prompt = LibraryStrings.PromptSelect;
@@ -384,6 +388,8 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     partial void OnBarTextChanged(string? value) => OnPropertyChanged(nameof(HasBar));
 
+    partial void OnShowSymbolPinsChanged(bool value) => Scene = ComponentScene.Build(CurrentFunction, Session.Draft, value);
+
     partial void OnSelectedNodeChanged(StructureNode? value)
     {
         if (_syncing || value is null)
@@ -482,7 +488,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     private void ShowFunction(string? role)
     {
         CurrentFunction = Functions.FirstOrDefault(f => f.Role == role) ?? (Functions.Count > 0 ? Functions[0] : null);
-        Scene = ComponentScene.Build(CurrentFunction, Session.Draft);
+        Scene = ComponentScene.Build(CurrentFunction, Session.Draft, ShowSymbolPins);
         var tabs = Functions.Select(f => (f.Role, Locked: !f.CanDraw)).ToList();
         if (!tabs.SequenceEqual(FunctionTabs.Select(t => (t.Role, Locked: t.IsLocked))))
         {

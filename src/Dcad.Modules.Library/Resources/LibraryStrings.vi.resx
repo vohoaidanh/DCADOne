@@ -492,4 +492,5 @@
   <data name="HeaderRevision" xml:space="preserve"><value>bản {0}</value></data>
   <data name="ActionPlaceToTry" xml:space="preserve"><value>Đặt thử</value></data>
   <data name="HeaderUnsaved" xml:space="preserve"><value>chưa lưu</value></data>
+  <data name="ShowSymbolPins" xml:space="preserve"><value>Chân ký hiệu</value></data>
 </root>

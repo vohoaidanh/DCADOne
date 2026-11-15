@@ -55,8 +55,9 @@ public static class ComponentItems
 
 /// <summary>
 /// The drawing of one function as the page renderer draws it (CE-03): its graphics as they are, each connection point
-/// as a small ring with the part pin beside it (the symbol pin in a second line when it differs, <c>?</c> when no part
-/// pin is mapped), each property text with a sample value. Built again on every change; no state.
+/// as a small ring with the part pin past it, on the pin's axis and never over the point (D-94; <c>?</c> when no part
+/// pin is mapped), the symbol's own pin name small over the stub only when asked (*Symbol pins*), each property text
+/// with a sample value. Built again on every change; no state.
 /// </summary>
 public static class ComponentScene
 {
@@ -76,7 +77,7 @@ public static class ComponentScene
         _ => anchor,
     };
 
-    public static Scene Build(ComponentFunction? function, Part part)
+    public static Scene Build(ComponentFunction? function, Part part, bool showSymbolPins = false)
     {
         ArgumentNullException.ThrowIfNull(part);
         var items = new List<RenderItem>();
@@ -103,11 +104,12 @@ public static class ComponentScene
             items.Add(new CircleRenderItem { Owner = owner, Center = at, Radius = PinRing, Bounds = Around(at, PinRing * 2) });
             var partPin = function.PartPinOf(pin.Id);
             var label = partPin is { } mapped ? mapped.Pin : "?";
-            var offset = LabelOffset(pin.Outward);
-            items.Add(Text(owner, at + offset, label, LabelHeight));
-            if (partPin is { } shown && shown.Pin != pin.Id)
+            var (labelAt, h, v) = PartPinLabel(at, pin.Outward);
+            items.Add(Text(owner, labelAt, label, LabelHeight, h, v));
+            if (showSymbolPins && (partPin is not { } named || named.Pin != pin.Id))
             {
-                items.Add(Text(owner, at + offset + new Point2(0, LabelHeight + 0.6), pin.Id, SmallLabelHeight));
+                var (nameAt, nh, nv) = SymbolPinLabel(at, pin.Outward);
+                items.Add(Text(owner, nameAt, pin.Id, SmallLabelHeight, nh, nv));
             }
         }
 
@@ -155,22 +157,43 @@ public static class ComponentScene
         return hits.Count == 0 ? null : hits.OrderBy(Rank).ThenBy(i => i.Bounds.Width * i.Bounds.Height).First().Owner;
     }
 
-    private static Point2 LabelOffset(Direction outward) => outward switch
+    /// <summary>The gap between a connection point and its part pin label (D-94).</summary>
+    public const double LabelGap = 1.5;
+
+    /// <summary>D-94: the part pin past the connection point, on the pin's axis (world Y is up).</summary>
+    public static (Point2 At, HorizontalAlign H, VerticalAlign V) PartPinLabel(Point2 at, Direction outward) => outward switch
     {
-        Direction.Left => new Point2(-1.2, -1.2),
-        Direction.Right => new Point2(1.2, -1.2),
-        Direction.Up => new Point2(1.2, -0.8),
-        _ => new Point2(1.2, 2.8),
+        Direction.Left => (at + new Point2(-LabelGap, 0), HorizontalAlign.Right, VerticalAlign.Middle),
+        Direction.Right => (at + new Point2(LabelGap, 0), HorizontalAlign.Left, VerticalAlign.Middle),
+        Direction.Up => (at + new Point2(0, LabelGap), HorizontalAlign.Center, VerticalAlign.Bottom),
+        _ => (at + new Point2(0, -LabelGap), HorizontalAlign.Center, VerticalAlign.Top),
     };
 
-    private static TextRenderItem Text(EntityRef owner, Point2 at, string text, double height) => new()
+    /// <summary>The symbol's own pin name, small, over the middle of the stub on the body side.</summary>
+    private static (Point2 At, HorizontalAlign H, VerticalAlign V) SymbolPinLabel(Point2 at, Direction outward) => outward switch
     {
-        Owner = owner,
-        Position = at,
-        Text = text,
-        HeightMm = height,
-        Bounds = new Rect2(at.X, at.Y - height, at.X + (text.Length * height * 0.7), at.Y),
+        Direction.Left => (at + new Point2(1.25, 0.5), HorizontalAlign.Center, VerticalAlign.Bottom),
+        Direction.Right => (at + new Point2(-1.25, 0.5), HorizontalAlign.Center, VerticalAlign.Bottom),
+        Direction.Up => (at + new Point2(0.6, -1.25), HorizontalAlign.Left, VerticalAlign.Middle),
+        _ => (at + new Point2(0.6, 1.25), HorizontalAlign.Left, VerticalAlign.Middle),
     };
+
+    private static TextRenderItem Text(EntityRef owner, Point2 at, string text, double height, HorizontalAlign h, VerticalAlign v)
+    {
+        var width = text.Length * height * 0.7;
+        var minX = h switch { HorizontalAlign.Center => at.X - (width / 2), HorizontalAlign.Right => at.X - width, _ => at.X };
+        var minY = v switch { VerticalAlign.Top => at.Y - height, VerticalAlign.Middle => at.Y - (height / 2), _ => at.Y };
+        return new()
+        {
+            Owner = owner,
+            Position = at,
+            Text = text,
+            HeightMm = height,
+            HAlign = h,
+            VAlign = v,
+            Bounds = new Rect2(minX, minY, minX + width, minY + height),
+        };
+    }
 
     private static Rect2 Around(Point2 at, double size) => new(at.X - (size / 2), at.Y - (size / 2), at.X + (size / 2), at.Y + (size / 2));
 

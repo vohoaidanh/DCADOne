@@ -461,6 +461,54 @@ public static class Renderer
         }
     }
 
+    /// <summary>
+    /// D-94: the component editor's paper - a faint line every five grid steps (12.5 mm at 2.5 mm) while they are far
+    /// enough apart, the grid dots, and a small cross at the origin, so a drawing is placed on something that looks like
+    /// a sheet.
+    /// </summary>
+    public static void DrawBoard(SKCanvas canvas, Viewport viewport, RenderOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(options);
+        if (options.GridStepMm is not { } step || step <= 0)
+        {
+            return;
+        }
+
+        var visible = VisibleWorldRect(viewport, options);
+        var every = step * BoardLineSteps;
+        if (every * viewport.Zoom >= MinGridSpacingPixels * 2)
+        {
+            using var line = new SKPaint { Color = options.Style.GridDot.WithAlpha(BoardLineAlpha), StrokeWidth = 1f, IsStroke = true, IsAntialias = false };
+            for (var i = (int)Math.Ceiling(visible.MinX / every); i <= (int)Math.Floor(visible.MaxX / every); i++)
+            {
+                var top = viewport.WorldToScreen(new Point2(i * every, visible.MaxY));
+                var bottom = viewport.WorldToScreen(new Point2(i * every, visible.MinY));
+                canvas.DrawLine(ToSk(top), ToSk(bottom), line);
+            }
+
+            for (var i = (int)Math.Ceiling(visible.MinY / every); i <= (int)Math.Floor(visible.MaxY / every); i++)
+            {
+                var left = viewport.WorldToScreen(new Point2(visible.MinX, i * every));
+                var right = viewport.WorldToScreen(new Point2(visible.MaxX, i * every));
+                canvas.DrawLine(ToSk(left), ToSk(right), line);
+            }
+        }
+
+        DrawGrid(canvas, viewport, new Rect2(-1e6, -1e6, 1e6, 1e6), options);
+
+        using var origin = new SKPaint { Color = options.Style.GridMajorDot, StrokeWidth = 1f, IsStroke = true, IsAntialias = false };
+        var o = ToSk(viewport.WorldToScreen(Point2.Origin));
+        const float Arm = 7f;
+        canvas.DrawLine(o.X - Arm, o.Y, o.X + Arm, o.Y, origin);
+        canvas.DrawLine(o.X, o.Y - Arm, o.X, o.Y + Arm, origin);
+    }
+
+    /// <summary>A board line every this many grid steps (D-94).</summary>
+    public const int BoardLineSteps = 5;
+
+    private const byte BoardLineAlpha = 0x60;
+
     /// <summary>The smallest distance between two grid dots on screen (CV-04).</summary>
     public const double MinGridSpacingPixels = 8;
 

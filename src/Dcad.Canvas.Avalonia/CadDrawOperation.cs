@@ -83,7 +83,7 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         var canvas = lease.SkCanvas;
         canvas.Save();
         canvas.ClipRect(new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height));
-        using (var background = new SKPaint { Color = _options.Style.Outside, Style = SKPaintStyle.Fill })
+        using (var background = new SKPaint { Color = _options.Board ? _options.Style.Paper : _options.Style.Outside, Style = SKPaintStyle.Fill })
         {
             canvas.DrawRect(new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height), background);
         }

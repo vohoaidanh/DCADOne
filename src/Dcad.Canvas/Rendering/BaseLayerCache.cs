@@ -81,8 +81,15 @@ public sealed class BaseLayerCache : IDisposable
         }
         else if (template is null && options?.GridStepMm is > 0)
         {
-            // A drawing with no paper (the component editor, CE-03): the grid everywhere it is seen.
-            Renderer.DrawGrid(canvas, viewport, new Rect2(-1e6, -1e6, 1e6, 1e6), options);
+            // A drawing with no paper (the component editor, CE-03): the grid everywhere it is seen (D-94: on a board).
+            if (options.Board)
+            {
+                Renderer.DrawBoard(canvas, viewport, options);
+            }
+            else
+            {
+                Renderer.DrawGrid(canvas, viewport, new Rect2(-1e6, -1e6, 1e6, 1e6), options);
+            }
         }
 
         if (scene is not null)

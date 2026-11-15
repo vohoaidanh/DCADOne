@@ -89,6 +89,39 @@ public sealed class ComponentEditorScenarioTests
     }
 
     [Fact]
+    public void PartPins_StandPastTheirPoints_AndTheSymbolsOwnPinNamesShowOnlyWhenAsked()
+    {
+        var symbol = new LibrarySymbol
+        {
+            Id = SymbolRef.Parse("user/four"),
+            Pins = [new("L", new Point2(0, 0), Direction.Left), new("R", new Point2(15, 0), Direction.Right),
+                new("U", new Point2(7.5, 5), Direction.Up), new("D", new Point2(7.5, -5), Direction.Down)],
+        };
+        var map = new SymbolMap
+        {
+            Role = "coil",
+            Symbol = symbol.Id,
+            PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("L", new("P", "86")),
+                new KeyValuePair<string, LocalPinRef>("R", new("P", "85")), new KeyValuePair<string, LocalPinRef>("U", new("P", "U"))]),
+        };
+        var function = new ComponentFunction("coil", map, symbol, DrawingSource.Own, []);
+        var part = Samples.Part("user/k", "K", "ACME", PartCategory.Relay);
+
+        var texts = ComponentScene.Build(function, part).Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>().ToList();
+        foreach (var pin in symbol.Pins) // D-94: never over the connection point
+        {
+            Assert.DoesNotContain(texts, t => t.Owner == ComponentItems.Pin(pin.Id) && t.Bounds.Contains(pin.Position));
+        }
+
+        Assert.Equal(["86", "85", "U", "?"], texts.Where(t => t.Owner.Sub!.StartsWith("pin:", StringComparison.Ordinal)).Select(t => t.Text));
+        var named = ComponentScene.Build(function, part, showSymbolPins: true).Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>()
+            .Select(t => t.Text).ToList();
+        Assert.Contains("L", named);
+        Assert.Contains("D", named);
+        Assert.Equal(1, named.Count(t => t == "U")); // the same name is not written twice
+    }
+
+    [Fact]
     public async Task K02_AValve_WithASymbolDrawnHere_PinsAndTag_SavedTogether()
     {
         var (library, host) = Setup();

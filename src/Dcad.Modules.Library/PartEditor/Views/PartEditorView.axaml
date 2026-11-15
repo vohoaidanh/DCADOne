@@ -217,11 +217,13 @@
                 BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" x:Name="PointerText" Classes="dim" FontFamily="Consolas, Menlo, monospace" FontSize="11" VerticalAlignment="Center" />
+            <CheckBox DockPanel.Dock="Right" Content="{x:Static loc:LibraryStrings.ShowSymbolPins}" IsChecked="{Binding ShowSymbolPins}"
+                      FontSize="11" MinHeight="20" Padding="4,0" Margin="0,0,14,0" VerticalAlignment="Center" />
             <TextBlock Text="{Binding Prompt}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
           </DockPanel>
         </Border>
         <Grid>
-          <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" GridStepMm="2.5" Scene="{Binding Scene}" InteractionState="{Binding Interaction}" />
+          <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" GridStepMm="2.5" IsBoard="True" Scene="{Binding Scene}" InteractionState="{Binding Interaction}" />
           <!-- D-86: what the canvas says over a drawing it cannot draw on, or over nothing. -->
           <Border IsVisible="{Binding HasBar}" VerticalAlignment="Top" Margin="12,10" Padding="10,6" CornerRadius="6"
                   Background="{DynamicResource ShAccentSoftBrush}" BorderBrush="{DynamicResource ShWarnBrush}" BorderThickness="1">

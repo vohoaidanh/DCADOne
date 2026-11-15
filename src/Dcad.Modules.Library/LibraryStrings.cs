@@ -992,6 +992,8 @@ public static class LibraryStrings
 
     public static string HeaderUnsaved => Get(nameof(HeaderUnsaved));
 
+    public static string ShowSymbolPins => Get(nameof(ShowSymbolPins));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

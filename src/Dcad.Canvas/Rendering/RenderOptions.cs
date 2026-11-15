@@ -36,6 +36,10 @@ public sealed record RenderOptions
     /// <summary>A free pin's marker helps while drawing; it is not part of the printed drawing (docs/ui/PLAN.md, U3.2 slice g).</summary>
     public bool ShowFreePinMarkers { get; init; } = true;
 
+    /// <summary>D-94: a drawing with no paper (the component editor) is drawn on paper everywhere - the paper colour as the
+    /// background, a faint line every five grid steps and a cross at the origin - instead of the grey outside a page.</summary>
+    public bool Board { get; init; }
+
     /// <summary>Below this zoom (px per mm) pin markers are not drawn: at the usual 5 mm spacing they would crowd each other (CV-08).</summary>
     public double MinPinMarkerZoom { get; init; } = 1;
 }

@@ -374,7 +374,7 @@ public sealed partial class PartEditorViewModel
             _dragMoved |= delta != Point2.Origin;
             var preview = SymbolEdits.Move(symbol, _dragItems, delta).Apply(Session.State);
             var moved = ComponentFunctions.Of(preview, _lookup).FirstOrDefault(f => f.Role == CurrentFunction.Role);
-            Scene = ComponentScene.Build(moved, preview.Part);
+            Scene = ComponentScene.Build(moved, preview.Part, ShowSymbolPins);
             return;
         }
 
@@ -394,7 +394,7 @@ public sealed partial class PartEditorViewModel
             EndGesture();
             if (!moved || !Session.Apply(SymbolEdits.Move(symbol, items, delta)))
             {
-                Scene = ComponentScene.Build(function, Session.Draft); // the drag's preview goes
+                Scene = ComponentScene.Build(function, Session.Draft, ShowSymbolPins); // the drag's preview goes
             }
 
             return;
