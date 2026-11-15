@@ -4,21 +4,67 @@
              xmlns:loc="using:Dcad.Modules.Schematic"
              x:Class="Dcad.Modules.Schematic.Wires.WireListView"
              x:DataType="w:WireListViewModel">
-  <DataGrid x:Name="Grid"
-            Margin="4"
-            ItemsSource="{Binding Rows}"
-            AutoGenerateColumns="False"
-            IsReadOnly="True"
-            CanUserDeleteRows="False"
-            CanUserSortColumns="True"
-            CanUserResizeColumns="True">
-    <DataGrid.Columns>
-      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireNumber}" Binding="{Binding Number}" Width="80" />
-      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireFrom}" Binding="{Binding From}" Width="140" />
-      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireTo}" Binding="{Binding To}" Width="140" />
-      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireCsa}" Binding="{Binding Csa}" Width="90" />
-      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireColor}" Binding="{Binding Color}" Width="80" />
-      <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireSignal}" Binding="{Binding Signal}" Width="*" />
-    </DataGrid.Columns>
-  </DataGrid>
+  <!-- RP-06: the Wires table, edited in place; a filter box per column; Ctrl+Enter fills the column of the selected rows;
+       Ctrl+V pastes tab-separated text from the focused cell; From / To show the pin's device. -->
+  <DockPanel Margin="4">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="0,0,0,4" ToolTip.Tip="{x:Static loc:SchematicStrings.WireFilterTip}">
+      <TextBox Width="80" Text="{Binding FilterNumber}" PlaceholderText="{x:Static loc:SchematicStrings.WireNumber}" />
+      <TextBox Width="140" Text="{Binding FilterFrom}" PlaceholderText="{x:Static loc:SchematicStrings.WireFrom}" />
+      <TextBox Width="140" Text="{Binding FilterTo}" PlaceholderText="{x:Static loc:SchematicStrings.WireTo}" />
+      <TextBox Width="90" Text="{Binding FilterCsa}" PlaceholderText="{x:Static loc:SchematicStrings.WireCsa}" />
+      <TextBox Width="80" Text="{Binding FilterColor}" PlaceholderText="{x:Static loc:SchematicStrings.WireColor}" />
+      <TextBox Width="140" Text="{Binding FilterType}" PlaceholderText="{x:Static loc:SchematicStrings.WireType}" />
+      <TextBox Width="160" Text="{Binding FilterSignal}" PlaceholderText="{x:Static loc:SchematicStrings.WireSignal}" />
+      <TextBlock Text="{Binding ShownText}" VerticalAlignment="Center" Margin="8,0" Opacity="0.7" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
+      <TextBlock Text="{Binding LastError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap"
+                 IsVisible="{Binding LastError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{x:Static loc:SchematicStrings.WireFillHint}" Opacity="0.6" FontSize="11" />
+    </StackPanel>
+    <DataGrid x:Name="Grid"
+              ItemsSource="{Binding Rows}"
+              AutoGenerateColumns="False"
+              SelectionMode="Extended"
+              CanUserDeleteRows="False"
+              CanUserSortColumns="False"
+              CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{x:Static loc:SchematicStrings.WireNumber}" Width="80">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="w:WireRowViewModel">
+              <StackPanel Orientation="Horizontal" Margin="4,0" VerticalAlignment="Center" ToolTip.Tip="{Binding Error}">
+                <TextBlock Text="{Binding Number}" />
+                <TextBlock Text="{Binding LockGlyph}" FontSize="10" Margin="3,0,0,0" />
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+          <DataGridTemplateColumn.CellEditingTemplate>
+            <DataTemplate x:DataType="w:WireRowViewModel">
+              <TextBox Text="{Binding Number}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static loc:SchematicStrings.WireFrom}" Width="140" IsReadOnly="True">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="w:WireRowViewModel">
+              <Button Content="{Binding From}" Click="OnRevealFrom" Padding="4,0" Background="Transparent" BorderThickness="0" Cursor="Hand" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static loc:SchematicStrings.WireTo}" Width="140" IsReadOnly="True">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="w:WireRowViewModel">
+              <Button Content="{Binding To}" Click="OnRevealTo" Padding="4,0" Background="Transparent" BorderThickness="0" Cursor="Hand" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireCsa}" Binding="{Binding Csa}" Width="90" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireColor}" Binding="{Binding Color}" Width="80" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireType}" Binding="{Binding Type}" Width="140" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireSignal}" Binding="{Binding Signal}" Width="160" />
+        <DataGridCheckBoxColumn Header="{x:Static loc:SchematicStrings.WireLocked}" Binding="{Binding Locked}" Width="70" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
 </UserControl>

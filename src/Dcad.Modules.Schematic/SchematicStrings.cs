@@ -930,5 +930,29 @@ public static class SchematicStrings
 
     public static string PropShapeText => Get(nameof(PropShapeText));
 
+    public static string WireType => Get(nameof(WireType));
+
+    public static string WireLocked => Get(nameof(WireLocked));
+
+    public static string WireFilterTip => Get(nameof(WireFilterTip));
+
+    public static string WireNumberTaken => Get(nameof(WireNumberTaken));
+
+    public static string WireColourUnknown => Get(nameof(WireColourUnknown));
+
+    public static string WireLockedInvalid => Get(nameof(WireLockedInvalid));
+
+    public static string WireCellReadOnly => Get(nameof(WireCellReadOnly));
+
+    public static string WireEditFailed => Get(nameof(WireEditFailed));
+
+    public static string WireEditFailedMore => Get(nameof(WireEditFailedMore));
+
+    public static string WireRowError => Get(nameof(WireRowError));
+
+    public static string WireFillHint => Get(nameof(WireFillHint));
+
+    public static string WireShownCount => Get(nameof(WireShownCount));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -154,7 +154,7 @@ public sealed class RemoveSymbolWiresAndGridTests
                 Dispatcher.UIThread.RunJobs();
             }
 
-            PressDelOn("schematic.wires", g => g.DataContext is WireListViewModel, r => ((WireRow)r).Id == p.Undrawn);
+            PressDelOn("schematic.wires", g => g.DataContext is WireListViewModel, r => ((WireRowViewModel)r).Id == p.Undrawn);
             Assert.False(p.Store.Current.Wires.ContainsKey(p.Undrawn));
             Assert.True(p.Store.Current.Wires.ContainsKey(p.Drawn));
 

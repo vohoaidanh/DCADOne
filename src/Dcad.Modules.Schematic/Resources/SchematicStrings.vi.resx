@@ -475,4 +475,16 @@
   <data name="PropShapeArc" xml:space="preserve"><value>Cung</value></data>
   <data name="PropShapePath" xml:space="preserve"><value>Đường tự do</value></data>
   <data name="PropShapeText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="WireType" xml:space="preserve"><value>Loại dây</value></data>
+  <data name="WireLocked" xml:space="preserve"><value>Khoá số</value></data>
+  <data name="WireFilterTip" xml:space="preserve"><value>Lọc: chữ có trong ô; =x đúng bằng; &gt;x hoặc &lt;x với số</value></data>
+  <data name="WireNumberTaken" xml:space="preserve"><value>Số {0} đã có dây khác dùng.</value></data>
+  <data name="WireColourUnknown" xml:space="preserve"><value>Màu {0} không có trong bảng màu của dự án.</value></data>
+  <data name="WireLockedInvalid" xml:space="preserve"><value>'{0}' không phải có hoặc không.</value></data>
+  <data name="WireCellReadOnly" xml:space="preserve"><value>{0} chỉ xem ở đây.</value></data>
+  <data name="WireEditFailed" xml:space="preserve"><value>Không có gì thay đổi: {0}</value></data>
+  <data name="WireEditFailedMore" xml:space="preserve"><value>Không có gì thay đổi: {0} (+{1} lỗi khác)</value></data>
+  <data name="WireRowError" xml:space="preserve"><value>Dây {0}: {1}</value></data>
+  <data name="WireFillHint" xml:space="preserve"><value>Chọn các dòng, gõ vào một ô, Ctrl+Enter điền cột đó cho mọi dòng đã chọn</value></data>
+  <data name="WireShownCount" xml:space="preserve"><value>{0}/{1} dây</value></data>
 </root>

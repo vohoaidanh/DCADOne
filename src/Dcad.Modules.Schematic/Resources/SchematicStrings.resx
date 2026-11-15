@@ -475,4 +475,16 @@
   <data name="PropShapeArc" xml:space="preserve"><value>Arc</value></data>
   <data name="PropShapePath" xml:space="preserve"><value>Path</value></data>
   <data name="PropShapeText" xml:space="preserve"><value>Text</value></data>
+  <data name="WireType" xml:space="preserve"><value>Wire type</value></data>
+  <data name="WireLocked" xml:space="preserve"><value>Locked</value></data>
+  <data name="WireFilterTip" xml:space="preserve"><value>Filter: text it contains; =x exactly; &gt;x or &lt;x for numbers</value></data>
+  <data name="WireNumberTaken" xml:space="preserve"><value>Number {0} is taken by another wire.</value></data>
+  <data name="WireColourUnknown" xml:space="preserve"><value>Colour {0} is not in the project's colour table.</value></data>
+  <data name="WireLockedInvalid" xml:space="preserve"><value>'{0}' is not yes or no.</value></data>
+  <data name="WireCellReadOnly" xml:space="preserve"><value>{0} is read-only here.</value></data>
+  <data name="WireEditFailed" xml:space="preserve"><value>Nothing changed: {0}</value></data>
+  <data name="WireEditFailedMore" xml:space="preserve"><value>Nothing changed: {0} (+{1} more)</value></data>
+  <data name="WireRowError" xml:space="preserve"><value>Wire {0}: {1}</value></data>
+  <data name="WireFillHint" xml:space="preserve"><value>Select rows, type in a cell, Ctrl+Enter fills the column of every selected row</value></data>
+  <data name="WireShownCount" xml:space="preserve"><value>{0} of {1} wires</value></data>
 </root>

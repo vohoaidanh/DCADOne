@@ -122,6 +122,11 @@ refused inline.
 - Filter row: a text box per column (contains, case-insensitive; `=x` exact; numbers accept `>`, `<`).
 - *From* / *To* are read-only links that select and reveal the pin's device.
 **Tests.** `WireListViewModelTests`: edit, fill, paste rejected as a whole, filters.
+Built (S8 c): `Wires.WireListViewModel` (`Edit`, `Fill`, `Paste(startRow, startColumn, text)`, `RevealEnd`, a filter
+per column, `ShownText`) over `WireRowViewModel` rows (columns `WireColumn`: Number, From, To, CSA, Colour, Wire type,
+Signal, Locked); natural order (`Engine.Reports.NaturalOrder`). A number is checked over the whole step, so two
+wires may trade numbers in one paste; a CSA accepts `2,5`; colours are checked against the colour table (`BASE/STRIPE`);
+a refused cell shows the wire again with the reason on the row. The padlock after a locked number (RP-07) is shown.
 
 ### RP-07 Wire numbering (`RENUMBER`, `LOCKNUMBERS`; SR-WIRE-17, SR-WIRE-18)
 ```
