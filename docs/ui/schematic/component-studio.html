@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcad Component studio</title>
+<!-- dcad UI specification · CR-16 proposal (Proposed 2026-11-15): component studio - the library, a new component and
+     the component editor redone for ease of use, with EPLAN P8 and Capital as the reference and the screenshots of the
+     S4 build (docs/ui/shots/S4) as the evidence. Behaviour: decisions.md CR-16 (D-91…D-100), then component-editor.md.
+     Interactive mockup. Screens: #library (browse and manage), #new (New component: type gallery with a live preview),
+     #editor (a relay: function cards, clean canvas, inspector, pin grid), #draw (drawing an own symbol: floating tool
+     palette, copy on write), #ecu (a 50-pin controller split into drawings by I/O group). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<style>
+:root {
+  --title: #16243b; --title-ink: #e8eef8; --title-ink2: #9fb0c8;
+  --chrome: #eef1f5; --surface: #ffffff; --surface2: #f6f8fa; --surface3: #fafbfc; --line: #d6dce4; --line2: #e8ecf1;
+  --ink: #1d2733; --ink2: #4a5a6c; --ink3: #7b8898;
+  --accent: #1f6feb; --accent-soft: #e3edfd; --accent-ink: #0d4fb8;
+  --ok: #1a8f4c; --ok-soft: #e2f4ea; --warn: #b26f00; --warn-soft: #fff3dc; --err: #c8372d;
+  --ctx: #7a3fd1; --ctx-soft: #efe6fb;
+  --paper: #ffffff; --grid: #e9edf2; --grid2: #d5dce5; --draw: #1d2733; --prop: #b0571a; --pin: #0d4fb8; --pin2: #8a97a8;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.08);
+  --font: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --title: #0e1622; --title-ink: #e2e8f0; --title-ink2: #8696ab;
+    --chrome: #161d27; --surface: #1f2834; --surface2: #252f3d; --surface3: #222b38; --line: #354153; --line2: #2d3846;
+    --ink: #e3e8ef; --ink2: #b3bfcd; --ink3: #8592a3;
+    --accent: #4a8dff; --accent-soft: #1f3557; --accent-ink: #9cc2ff; --ok-soft: #173826; --warn-soft: #3a2e14;
+    --ctx: #b48cf2; --ctx-soft: #33284a;
+    --paper: #1a212c; --grid: #232c39; --grid2: #2f3a4a; --draw: #dfe6ee; --prop: #f0a35e; --pin: #8db8ff; --pin2: #6f7d90;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"] {
+  --title: #0e1622; --title-ink: #e2e8f0; --title-ink2: #8696ab;
+  --chrome: #161d27; --surface: #1f2834; --surface2: #252f3d; --surface3: #222b38; --line: #354153; --line2: #2d3846;
+  --ink: #e3e8ef; --ink2: #b3bfcd; --ink3: #8592a3;
+  --accent: #4a8dff; --accent-soft: #1f3557; --accent-ink: #9cc2ff; --ok-soft: #173826; --warn-soft: #3a2e14;
+  --ctx: #b48cf2; --ctx-soft: #33284a;
+  --paper: #1a212c; --grid: #232c39; --grid2: #2f3a4a; --draw: #dfe6ee; --prop: #f0a35e; --pin: #8db8ff; --pin2: #6f7d90;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 12.5px/1.4 var(--font); color: var(--ink); background: var(--chrome); }
+.ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 18px; line-height: 1;
+      display: inline-block; white-space: nowrap; vertical-align: middle; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+input, select { font: inherit; color: inherit; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--ink3); }
+
+/* Mockup switcher (not part of the app) */
+.mock { display: flex; gap: 6px; align-items: center; padding: 6px 12px; background: #2b3442; color: #cfd8e3; font-size: 12px; flex-wrap: wrap; }
+.mock b { margin-right: 6px; }
+.mock a { color: #cfd8e3; text-decoration: none; padding: 3px 10px; border-radius: 12px; }
+.mock a.on { background: #4a8dff; color: #fff; }
+.mock .sp { flex: 1; }
+
+.app { display: grid; grid-template-rows: 32px auto 30px 1fr 24px; height: calc(100vh - 34px); min-height: 720px; overflow: hidden; }
+.titlebar { display: flex; align-items: center; gap: 10px; padding-left: 12px; background: var(--title); color: var(--title-ink); }
+.titlebar .logo { font-weight: 700; font-size: 14px; }
+.titlebar .doc { flex: 1; text-align: center; font-size: 12px; }
+.titlebar .doc span { color: var(--title-ink2); }
+.titlebar button { color: var(--title-ink2); padding: 0 12px; height: 32px; }
+
+/* Ribbon: only the tabs that act on this document (D-91) */
+.ribbon { background: var(--surface); border-bottom: 1px solid var(--line); }
+.rtabs { display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; height: 30px; }
+.rtab { padding: 6px 14px; border-radius: 4px 4px 0 0; color: var(--ink2); }
+.rtab.file { background: var(--accent); color: #fff; border-radius: 4px; margin-bottom: 3px; padding: 4px 14px; }
+.rtab.on { background: var(--surface2); color: var(--ink); font-weight: 600; box-shadow: inset 0 2px 0 var(--ctx); }
+.rbody { display: flex; padding: 6px 6px 2px; height: 88px; background: var(--surface2); border-top: 1px solid var(--line2); overflow-x: auto; }
+.rgroup { display: flex; flex-direction: column; padding: 0 8px; border-right: 1px solid var(--line2); }
+.rgroup .items { display: flex; gap: 2px; flex: 1; align-items: flex-start; }
+.rgroup .cap { font-size: 10.5px; color: var(--ink3); text-align: center; padding-top: 2px; }
+.big { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 60px; padding: 5px 2px; border-radius: 5px; font-size: 11.5px; text-align: center; }
+.big .ms { font-size: 24px; color: var(--ink2); }
+.big:hover, .small:hover { background: var(--accent-soft); }
+.big.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.stack { display: flex; flex-direction: column; gap: 1px; }
+.small { display: flex; align-items: center; gap: 6px; padding: 2px 8px 2px 4px; border-radius: 4px; font-size: 11.5px; white-space: nowrap; }
+.small .ms { font-size: 17px; color: var(--ink2); }
+
+.doctabs { display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+.dtab { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 5px 5px 0 0; color: var(--ink2); font-size: 12px; }
+.dtab.on { background: var(--surface); color: var(--ink); font-weight: 500; border: 1px solid var(--line); border-bottom-color: var(--surface); margin-bottom: -1px; }
+.dtab .ms { font-size: 15px; }
+.dtab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+.status { display: flex; align-items: center; gap: 16px; padding: 0 12px; background: var(--surface); border-top: 1px solid var(--line); color: var(--ink2); font-size: 11.5px; }
+.status .grow { flex: 1; }
+
+.screen { display: none; min-height: 0; background: var(--surface); }
+.screen.on { display: grid; }
+
+/* ---------- Common bits ---------- */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); font-weight: 500; }
+.btn:hover { background: var(--surface2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { border-color: transparent; }
+.btn .ms { font-size: 17px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 11.5px; background: var(--surface2); color: var(--ink2); border: 1px solid var(--line2); white-space: nowrap; }
+.chip .ms { font-size: 14px; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.acc { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+.chip.lock { background: transparent; }
+.field { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 8px; min-height: 30px; }
+.field label { color: var(--ink2); }
+.input { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); min-width: 0; }
+.input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input input { border: 0; outline: 0; background: none; width: 100%; min-width: 0; }
+.input .unit { color: var(--ink3); font-size: 11.5px; }
+.input.sel::after { content: 'expand_more'; font-family: 'Material Symbols Outlined'; font-size: 17px; color: var(--ink3); margin-left: auto; }
+.card { background: var(--surface); border: 1px solid var(--line2); border-radius: 8px; }
+.sechead { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; padding: 10px 12px 6px; }
+.sechead .ms { font-size: 16px; color: var(--ink3); }
+.sechead .grow { flex: 1; }
+.secbody { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 12px; }
+.note { font-size: 11.5px; color: var(--ink3); }
+
+/* symbol drawings */
+svg.sym { overflow: visible; }
+svg.sym .g { fill: none; stroke: var(--draw); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+svg.sym .gf { fill: var(--draw); stroke: none; }
+svg.sym .pt { fill: var(--paper); stroke: var(--pin); stroke-width: 1.2; }
+svg.sym .pn { fill: var(--pin); font: 600 9px var(--font); }
+svg.sym .pn2 { fill: var(--pin2); font: 400 7.5px var(--font); }
+svg.sym .tx { fill: var(--prop); font: 500 10px var(--font); }
+svg.sym .lb { fill: var(--ink2); font: 400 7.5px var(--font); }
+
+/* ---------- #library ---------- */
+#library { grid-template-columns: 220px 1fr 340px; }
+.libnav { border-right: 1px solid var(--line); background: var(--surface3); padding: 10px 8px; overflow: auto; }
+.navh { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--ink3); padding: 10px 8px 4px; text-transform: uppercase; }
+.navi { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; color: var(--ink); }
+.navi .ms { font-size: 17px; color: var(--ink3); }
+.navi .n { margin-left: auto; color: var(--ink3); font-size: 11.5px; }
+.navi.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
+.navi.on .ms { color: var(--accent-ink); }
+.libmain { display: grid; grid-template-rows: auto auto 1fr auto; min-width: 0; }
+.libtop { display: flex; gap: 8px; align-items: center; padding: 12px 14px 8px; }
+.search { flex: 1; height: 34px; border-radius: 8px; }
+.search .ms { color: var(--ink3); }
+.filters { display: flex; gap: 6px; padding: 0 14px 10px; align-items: center; flex-wrap: wrap; }
+.filters .chip { height: 26px; border-radius: 13px; padding: 0 10px; cursor: pointer; }
+.filters .chip.acc .x { margin-left: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { padding: 4px 8px; color: var(--ink3); }
+.seg button.on { background: var(--accent-soft); color: var(--accent-ink); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; padding: 4px 14px 14px; overflow: auto; align-content: start; }
+.pcard { border: 1px solid var(--line2); border-radius: 8px; background: var(--surface); overflow: hidden; cursor: pointer; transition: box-shadow .12s; }
+.pcard:hover { box-shadow: var(--shadow); }
+.pcard.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.pcard .thumb { height: 96px; display: grid; place-items: center; background: var(--surface3); border-bottom: 1px solid var(--line2); position: relative; }
+.pcard .thumb .badge { position: absolute; top: 6px; right: 6px; }
+.pcard .meta { padding: 8px 10px; }
+.pcard .mpn { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard .sub { color: var(--ink3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.libfoot { padding: 6px 14px; border-top: 1px solid var(--line2); color: var(--ink3); font-size: 11.5px; }
+.detail { border-left: 1px solid var(--line); display: flex; flex-direction: column; overflow: auto; background: var(--surface); }
+.dhead { padding: 14px 16px 10px; }
+.dhead h2 { margin: 0; font-size: 16px; }
+.dhead .sub { color: var(--ink3); margin-top: 2px; }
+.preview { margin: 0 16px; height: 170px; border-radius: 8px; background: var(--surface3); border: 1px solid var(--line2); display: grid; place-items: center; position: relative; }
+.preview .ftabs { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+.facts { display: grid; grid-template-columns: 100px 1fr; gap: 6px 10px; padding: 14px 16px; }
+.facts dt { color: var(--ink3); }
+.facts dd { margin: 0; }
+.dactions { display: flex; gap: 8px; padding: 0 16px 14px; }
+.usedin { padding: 0 16px 16px; }
+.usedin .row { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line2); }
+
+/* ---------- #new ---------- */
+#new { place-items: center; background: color-mix(in srgb, var(--chrome) 70%, #0b1220 30%); }
+.dialog { width: min(1040px, 96%); height: min(640px, 94%); background: var(--surface); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.3); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+.dlgh { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line2); }
+.dlgh h2 { margin: 0; font-size: 15px; }
+.dlgh .grow { flex: 1; }
+.steps { display: flex; gap: 6px; align-items: center; color: var(--ink3); font-size: 11.5px; }
+.steps .st { display: flex; align-items: center; gap: 4px; }
+.steps .st b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--surface2); font-size: 10.5px; }
+.steps .st.on { color: var(--ink); } .steps .st.on b { background: var(--accent); color: #fff; }
+.dlgbody { display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+.types { padding: 14px 18px; overflow: auto; }
+.types .tsearch { margin-bottom: 12px; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.tcard { border: 1px solid var(--line2); border-radius: 8px; padding: 8px 6px 8px; text-align: center; cursor: pointer; background: var(--surface); }
+.tcard:hover { border-color: var(--line); box-shadow: var(--shadow); }
+.tcard.on { border-color: var(--accent); background: var(--accent-soft); }
+.tcard .tt { height: 52px; display: grid; place-items: center; }
+.tcard .tn { font-weight: 600; margin-top: 4px; }
+.tcard .td { color: var(--ink3); font-size: 11px; }
+.tgroup { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--ink3); text-transform: uppercase; margin: 14px 0 6px; }
+.tgroup:first-of-type { margin-top: 0; }
+.setup { border-left: 1px solid var(--line2); background: var(--surface3); padding: 14px 18px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.livep { height: 150px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line2); display: grid; place-items: center; position: relative; }
+.livep .cap { position: absolute; left: 10px; top: 8px; font-size: 11px; color: var(--ink3); }
+.radio { display: flex; gap: 6px; flex-wrap: wrap; }
+.radio label { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; background: var(--surface); }
+.radio label.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.willget { display: flex; gap: 6px; flex-wrap: wrap; }
+.dlgf { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line2); }
+.dlgf .grow { flex: 1; }
+
+/* ---------- editor (#editor, #draw, #ecu) ---------- */
+.editor { grid-template-rows: auto 1fr auto; }
+.ehead { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.ehead .thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--surface2); display: grid; place-items: center; }
+.ehead h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.ehead .crumb { color: var(--ink3); font-size: 11.5px; display: flex; align-items: center; gap: 4px; }
+.ehead .crumb .ms { font-size: 14px; }
+.ehead .grow { flex: 1; }
+.todo { position: relative; }
+.todo .pop { position: absolute; right: 0; top: 30px; width: 300px; z-index: 5; padding: 6px; box-shadow: var(--shadow); display: none; }
+.todo:hover .pop, .todo.open .pop { display: block; }
+.pop .it { display: flex; gap: 8px; padding: 7px 8px; border-radius: 6px; align-items: center; }
+.pop .it:hover { background: var(--surface2); }
+.pop .it .ms { font-size: 16px; color: var(--warn); }
+.pop .it .go { margin-left: auto; color: var(--accent-ink); font-size: 11.5px; }
+.ebody { display: grid; grid-template-columns: 216px 1fr 316px; min-height: 0; }
+.outline { border-right: 1px solid var(--line); background: var(--surface3); overflow: auto; padding: 8px; }
+.fcard { border: 1px solid var(--line2); background: var(--surface); border-radius: 8px; margin-bottom: 8px; cursor: pointer; overflow: hidden; }
+.fcard.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.fcard .ft { height: 76px; display: grid; place-items: center; background: var(--paper); }
+.fcard .fm { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line2); }
+.fcard .fm b { font-weight: 600; }
+.fcard .fm .src { margin-left: auto; color: var(--ink3); font-size: 11px; display: flex; align-items: center; gap: 2px; }
+.fcard .fm .src .ms { font-size: 13px; }
+.addf { width: 100%; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; color: var(--ink2); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.addf:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.onav { margin-top: 10px; border-top: 1px solid var(--line2); padding-top: 6px; }
+.canvas { position: relative; background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+                    linear-gradient(var(--grid2) 1px, transparent 1px), linear-gradient(90deg, var(--grid2) 1px, transparent 1px);
+  background-size: 12px 12px, 12px 12px, 60px 60px, 60px 60px; background-position: center center; overflow: hidden; }
+.canvas .stage { position: absolute; inset: 0; display: grid; place-items: center; }
+.palette { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; box-shadow: var(--shadow); }
+.palette button { position: relative; width: 34px; height: 34px; border-radius: 7px; display: grid; place-items: center; color: var(--ink2); }
+.palette button:hover { background: var(--surface2); }
+.palette button.on { background: var(--accent); color: #fff; }
+.palette button .k { position: absolute; right: 2px; bottom: 1px; font-size: 8.5px; color: var(--ink3); font-weight: 600; }
+.palette button.on .k { color: #dbe7ff; }
+.palette hr { border: 0; border-top: 1px solid var(--line2); margin: 3px 4px; }
+.fchip { position: absolute; left: 58px; top: 10px; display: flex; gap: 6px; align-items: center; padding: 4px 6px 4px 10px; background: var(--surface); border: 1px solid var(--line2); border-radius: 18px; box-shadow: var(--shadow); font-size: 12px; }
+.fchip b { font-weight: 600; }
+.zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; align-items: center; padding: 3px; background: var(--surface); border: 1px solid var(--line2); border-radius: 8px; box-shadow: var(--shadow); }
+.zoom button { width: 28px; height: 26px; border-radius: 5px; display: grid; place-items: center; color: var(--ink2); }
+.zoom button:hover { background: var(--surface2); }
+.zoom span { padding: 0 6px; color: var(--ink2); font-size: 11.5px; }
+.views { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.prompt { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 6px 12px; background: var(--title); color: var(--title-ink); border-radius: 16px; font-size: 12px; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); }
+.prompt kbd { font: 600 10.5px var(--mono); background: rgba(255,255,255,.14); padding: 1px 5px; border-radius: 4px; }
+.toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 8px 10px 8px 12px; background: var(--surface); border: 1px solid var(--line2); border-left: 3px solid var(--ok); border-radius: 8px; box-shadow: var(--shadow); }
+.toast .ms { color: var(--ok); }
+.toast a { color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+.asplaced { position: absolute; left: 58px; bottom: 10px; display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line2); border-radius: 8px; box-shadow: var(--shadow); }
+.asplaced div { width: 44px; height: 38px; display: grid; place-items: center; border-radius: 5px; background: var(--surface3); }
+.inspector { border-left: 1px solid var(--line); overflow: auto; background: var(--surface3); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.inspector .sel { display: flex; align-items: center; gap: 8px; padding: 6px 4px 2px; }
+.inspector .sel .ms { color: var(--pin); }
+.inspector .sel b { font-size: 13px; }
+details.card > summary { list-style: none; cursor: pointer; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary .chev { transition: transform .15s; }
+details.card[open] > summary .chev { transform: rotate(90deg); }
+.addattr { color: var(--accent-ink); display: flex; align-items: center; gap: 4px; font-weight: 500; padding-top: 2px; }
+.addattr .ms { font-size: 16px; }
+
+.pins { border-top: 1px solid var(--line); background: var(--surface); display: grid; grid-template-rows: auto 1fr; height: 214px; }
+.ptabs { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line2); }
+.ptab { padding: 4px 10px; border-radius: 6px; color: var(--ink2); }
+.ptab.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.ptab .n { color: var(--ink3); font-weight: 400; margin-left: 3px; }
+.ptabs .grow { flex: 1; }
+.ptabs .input { height: 26px; width: 180px; }
+.grid { overflow: auto; }
+table.pt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12px; }
+table.pt th { position: sticky; top: 0; background: var(--surface2); color: var(--ink2); font-weight: 600; text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line2); white-space: nowrap; }
+table.pt td { padding: 0 8px; height: 26px; border-bottom: 1px solid var(--line2); border-right: 1px solid var(--line2); white-space: nowrap; }
+table.pt tr:hover td { background: var(--surface3); }
+table.pt tr.on td { background: var(--accent-soft); }
+table.pt td.drag { width: 18px; color: var(--ink3); padding: 0 2px; text-align: center; cursor: grab; }
+table.pt td.drag .ms { font-size: 15px; }
+table.pt td.cell:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+table.pt .drawn { display: inline-flex; align-items: center; gap: 4px; }
+table.pt .drawn .ms { font-size: 14px; color: var(--ok); }
+table.pt .notdrawn .ms { color: var(--ink3); }
+table.pt .io { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--surface2); }
+table.pt tr.group td { background: var(--surface3); font-weight: 600; color: var(--ink2); height: 24px; }
+
+/* thumbnails: drawings scale to their box; no tag text */
+.fcard .ft svg { height: 64px; width: auto; max-width: 92%; }
+.tcard .tt svg { height: 46px; width: auto; max-width: 100%; }
+.pcard .thumb svg { height: 64px; width: auto; max-width: 92%; }
+.tcard .tx, .pcard .tx, .fcard .tx, .asplaced .tx { display: none; }
+.setup .field { grid-template-columns: 84px 1fr; }
+.radio label { padding: 4px 8px; white-space: nowrap; }
+
+/* ecu split panel */
+.splitpop { position: absolute; right: 14px; top: 56px; width: 330px; padding: 4px 0 10px; box-shadow: var(--shadow); }
+.splitpop .opt { display: flex; gap: 8px; padding: 6px 12px; align-items: flex-start; }
+.splitpop .opt input { margin-top: 3px; }
+.grp { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; padding: 3px 12px 3px 32px; }
+.grp i { width: 10px; height: 10px; border-radius: 3px; display: block; }
+</style>
+</head>
+<body>
+<div class="mock">
+  <b>CR-16 mockup</b>
+  <a href="#library">1 · Library</a>
+  <a href="#new">2 · New component</a>
+  <a href="#editor">3 · Editor (relay)</a>
+  <a href="#draw">4 · Draw own symbol</a>
+  <a href="#ecu">5 · ECU 50 pins</a>
+  <span class="sp"></span>
+  <a href="javascript:void(0)" id="theme">Light / dark</a>
+</div>
+
+<div class="app">
+  <div class="titlebar">
+    <span class="logo">dcad</span>
+    <span class="ms" style="color:var(--title-ink2)">save</span><span class="ms" style="color:var(--title-ink2)">undo</span><span class="ms" style="color:var(--title-ink2)">redo</span>
+    <div class="doc" id="doctitle">Machine 24 V <span>— Library</span></div>
+    <button><span class="ms">search</span> Search commands</button>
+  </div>
+
+  <div class="ribbon" id="ribbon"></div>
+
+  <div class="doctabs">
+    <div class="dtab"><span class="ms">table_rows</span>Devices</div>
+    <div class="dtab"><span class="ms">description</span>1 Power supply</div>
+    <div class="dtab" data-for="library"><span class="ms">menu_book</span>Library</div>
+    <div class="dtab" data-for="editor draw new"><span class="ms">memory</span>Hella 4RA 933 332<span class="dot"></span></div>
+    <div class="dtab" data-for="ecu"><span class="ms">memory</span>Mobile controller MC-50</div>
+  </div>
+
+  <!-- 1 · LIBRARY -->
+  <section class="screen" id="library">
+    <nav class="libnav">
+      <div class="navh">Libraries</div>
+      <div class="navi on"><span class="ms">apps</span>All parts<span class="n">1 284</span></div>
+      <div class="navi"><span class="ms">person</span>My library<span class="n">36</span></div>
+      <div class="navi"><span class="ms">domain</span>Company<span class="n">412</span></div>
+      <div class="navi"><span class="ms">folder_special</span>This project<span class="n">18</span></div>
+      <div class="navi"><span class="ms">inventory_2</span>Built-in<span class="n">818</span><span class="ms" style="font-size:14px;margin-left:4px">lock</span></div>
+      <div class="navh">Collections</div>
+      <div class="navi"><span class="ms">star</span>Favourites<span class="n">12</span></div>
+      <div class="navi"><span class="ms">history</span>Recently used<span class="n">20</span></div>
+      <div class="navi"><span class="ms">error</span>Needs attention<span class="n">3</span></div>
+      <div class="navh">Symbols</div>
+      <div class="navi"><span class="ms">category</span>Symbol library<span class="n">164</span></div>
+      <div style="padding:14px 8px 4px"><button class="btn" style="width:100%;justify-content:center"><span class="ms">add</span>New component</button></div>
+      <div style="padding:4px 8px"><button class="btn ghost" style="width:100%;justify-content:center"><span class="ms">upload</span>Import .dcadlib</button></div>
+    </nav>
+    <div class="libmain">
+      <div class="libtop">
+        <div class="input search"><span class="ms">search</span><input value="relay 24" aria-label="Search parts"><span class="muted" style="font-size:11px">Ctrl+F</span></div>
+        <div class="seg"><button class="on" title="Cards"><span class="ms">grid_view</span></button><button title="Table"><span class="ms">view_list</span></button></div>
+      </div>
+      <div class="filters">
+        <span class="chip acc">Category: Relay <span class="ms x">close</span></span>
+        <span class="chip">Maker <span class="ms">expand_more</span></span>
+        <span class="chip">Pins <span class="ms">expand_more</span></span>
+        <span class="chip">Voltage <span class="ms">expand_more</span></span>
+        <span class="chip">Status <span class="ms">expand_more</span></span>
+        <span class="muted" style="margin-left:auto">Sort: Most used <span class="ms" style="font-size:15px">expand_more</span></span>
+      </div>
+      <div class="gallery" id="gallery"></div>
+      <div class="libfoot">7 of 1 284 parts · drag a card onto a page to place it · double-click to edit</div>
+    </div>
+    <aside class="detail">
+      <div class="dhead">
+        <div style="display:flex;gap:6px;margin-bottom:6px"><span class="chip ok"><span class="ms">check_circle</span>Complete</span><span class="chip"><span class="ms">person</span>My library · rev 2</span></div>
+        <h2>Hella 4RA 933 332</h2>
+        <div class="sub">Mini relay ISO 7588 · 24 V · changeover 30 A</div>
+      </div>
+      <div class="preview">
+        <div class="ftabs"><span class="chip acc">coil</span><span class="chip">contact</span></div>
+        <div id="detailsym"></div>
+      </div>
+      <dl class="facts">
+        <dt>Category</dt><dd>Relay</dd>
+        <dt>Pins</dt><dd>5 · 30, 85, 86, 87, 87a</dd>
+        <dt>Coil voltage</dt><dd>24 V</dd>
+        <dt>Contact rating</dt><dd>30 / 20 A</dd>
+        <dt>Id</dt><dd class="mono" style="font-size:11.5px">hella/4ra-933-332</dd>
+      </dl>
+      <div class="dactions">
+        <button class="btn primary"><span class="ms">add_location_alt</span>Place</button>
+        <button class="btn"><span class="ms">edit</span>Edit</button>
+        <button class="btn"><span class="ms">content_copy</span>Duplicate</button>
+        <button class="btn ghost" title="More: copy to library, export, where used, delete"><span class="ms">more_horiz</span></button>
+      </div>
+      <div class="usedin">
+        <div class="sechead" style="padding:4px 0 6px">Used in this project<span class="grow"></span><span class="muted">3 devices</span></div>
+        <div class="row"><span class="ms" style="font-size:16px;color:var(--ink3)">memory</span>-K1<span class="muted">Starter relay · page 1</span></div>
+        <div class="row"><span class="ms" style="font-size:16px;color:var(--ink3)">memory</span>-K4<span class="muted">Work lights · page 3</span></div>
+        <div class="row"><span class="ms" style="font-size:16px;color:var(--ink3)">memory</span>-K7<span class="muted">Horn · page 3</span></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 2 · NEW COMPONENT -->
+  <section class="screen" id="new">
+    <div class="dialog" role="dialog" aria-label="New component">
+      <div class="dlgh">
+        <span class="ms" style="color:var(--accent)">add_circle</span><h2>New component</h2>
+        <span class="grow"></span>
+        <div class="steps"><span class="st on"><b>1</b>Choose a type and fill it</span><span class="ms" style="font-size:14px">chevron_right</span><span class="st"><b>2</b>Finish in the editor</span></div>
+      </div>
+      <div class="dlgbody">
+        <div class="types">
+          <div class="input tsearch"><span class="ms" style="color:var(--ink3)">search</span><input placeholder="Search types: relay, sensor, connector…"></div>
+          <div id="types"></div>
+        </div>
+        <div class="setup">
+          <div class="livep"><span class="cap">Preview as placed · -K1</span><div id="livesym"></div></div>
+          <div class="field"><label>Contacts</label><div class="radio"><label class="on">Changeover</label><label>Make (NO)</label><label>Double</label></div></div>
+          <div class="field"><label>Coil</label><div class="radio"><label class="on">85 / 86</label><label>With diode</label><label>With resistor</label></div></div>
+          <div class="field"><label>Coil voltage</label><div class="input sel"><input value="24"><span class="unit">V</span></div></div>
+          <hr style="border:0;border-top:1px solid var(--line2);margin:2px 0">
+          <div class="field"><label>Maker</label><div class="input"><input value="Hella"></div></div>
+          <div class="field"><label>Part number</label><div class="input"><input value="4RA 933 332"></div></div>
+          <div class="field"><label>Save in</label><div class="input sel"><span class="ms" style="font-size:15px;color:var(--ink3)">person</span><input value="My library"></div></div>
+          <div class="note">Id <span class="mono">hella/4ra-933-332</span> · free</div>
+          <div>
+            <div class="note" style="margin-bottom:4px">You get</div>
+            <div class="willget"><span class="chip">2 drawings: coil, contact</span><span class="chip">5 pins</span><span class="chip">3 links</span><span class="chip warn"><span class="ms">edit_note</span>1 thing to fill: contact rating</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="dlgf">
+        <span class="note"><span class="ms" style="font-size:15px">lightbulb</span> Not sure? Pick <b>Blank</b> and draw it, or <b>Copy a part</b> that is close.</span>
+        <span class="grow"></span>
+        <button class="btn">Cancel</button>
+        <button class="btn">Create and place</button>
+        <button class="btn primary">Create <span class="mono" style="opacity:.75;font-size:10.5px">Enter</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · EDITOR, 4 · DRAW, 5 · ECU share one layout, filled by script -->
+  <section class="screen editor" id="editor"></section>
+  <section class="screen editor" id="draw"></section>
+  <section class="screen editor" id="ecu"></section>
+
+  <div class="status"><span>● Ready</span><span id="stxt">Grid 2.5 mm</span><span class="grow"></span><span>GRID</span><span>SNAP</span><span>ORTHO</span><span>EN</span></div>
+</div>
+
+<script>
+// ---------- symbols (mm drawn at 4 px / mm; pins as open circles with the PART pin outside the body) ----------
+const S = 4;
+function svg(w, h, body, scale = 1) {
+  return `<svg class="sym" width="${w*scale}" height="${h*scale}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${body}</svg>`;
+}
+const pin = (x, y, n, side, n2) => {
+  const anchor = side === 'l' ? 'end' : side === 'r' ? 'start' : 'middle';
+  const dx = side === 'l' ? -5 : side === 'r' ? 5 : 0, dy = side === 't' ? -6 : side === 'b' ? 12 : 3.5;
+  return `<circle class="pt" cx="${x}" cy="${y}" r="2.2"/>` +
+    (n ? `<text class="pn" x="${x+dx}" y="${y+dy}" text-anchor="${anchor}">${n}</text>` : '') +
+    (n2 ? `<text class="pn2" x="${x + (side==='l'?4:side==='r'?-4:6)}" y="${y-5}" text-anchor="${side==='l'?'start':side==='r'?'end':'start'}">${n2}</text>` : '');
+};
+const tag = (x, y, t, a = 'middle') => `<text class="tx" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const SYM = {
+  coil: (o = {}) => svg(110, 70, `<rect class="g" x="-20" y="-10" width="40" height="20"/><line class="g" x1="-40" y1="0" x2="-20" y2="0"/><line class="g" x1="20" y1="0" x2="40" y2="0"/>`
+    + pin(-40, 0, '86', 'l', o.sym ? 'A1' : '') + pin(40, 0, '85', 'r', o.sym ? 'A2' : '') + (o.tag !== false ? tag(0, -18, '-K1') : ''), o.s),
+  contact: (o = {}) => svg(110, 80, `<line class="g" x1="0" y1="-30" x2="0" y2="-10"/><line class="g" x1="0" y1="-10" x2="14" y2="12"/><line class="g" x1="-12" y1="12" x2="-12" y2="30"/><line class="g" x1="12" y1="12" x2="12" y2="30"/><line class="g" x1="-12" y1="12" x2="-4" y2="12"/>`
+    + pin(0, -30, '30', 't') + pin(12, 30, '87', 'b') + pin(-12, 30, '87a', 'b') + (o.tag !== false ? tag(22, -18, '-K1', 'start') : ''), o.s),
+  fuse: (o = {}) => svg(100, 40, `<rect class="g" x="-16" y="-6" width="32" height="12"/><line class="g" x1="-34" y1="0" x2="34" y2="0"/>` + pin(-34, 0, '1', 'l') + pin(34, 0, '2', 'r') + tag(0, -12, '-F1'), o.s),
+  lamp: (o = {}) => svg(90, 60, `<circle class="g" cx="0" cy="0" r="12"/><line class="g" x1="-8.5" y1="-8.5" x2="8.5" y2="8.5"/><line class="g" x1="-8.5" y1="8.5" x2="8.5" y2="-8.5"/><line class="g" x1="-30" y1="0" x2="-12" y2="0"/><line class="g" x1="12" y1="0" x2="30" y2="0"/>` + pin(-30, 0, '1', 'l') + pin(30, 0, '2', 'r') + tag(0, -18, '-E1'), o.s),
+  motor: (o = {}) => svg(90, 60, `<circle class="g" cx="0" cy="0" r="13"/><text class="tx" x="0" y="4" text-anchor="middle" style="fill:var(--draw);font-weight:600">M</text><line class="g" x1="-30" y1="0" x2="-13" y2="0"/><line class="g" x1="13" y1="0" x2="30" y2="0"/>` + pin(-30, 0, '1', 'l') + pin(30, 0, '2', 'r') + tag(0, -19, '-M1'), o.s),
+  sw: (o = {}) => svg(90, 50, `<line class="g" x1="-30" y1="0" x2="-10" y2="0"/><line class="g" x1="-10" y1="0" x2="10" y2="-10"/><line class="g" x1="12" y1="0" x2="30" y2="0"/>` + pin(-30, 0, '1', 'l') + pin(30, 0, '2', 'r') + tag(0, -16, '-S1'), o.s),
+  valve: (o = {}) => svg(100, 50, `<rect class="g" x="-16" y="-9" width="32" height="18"/><line class="g" x1="-16" y1="9" x2="16" y2="-9"/><line class="g" x1="-34" y1="0" x2="-16" y2="0"/><line class="g" x1="16" y1="0" x2="34" y2="0"/>` + pin(-34, 0, '1', 'l') + pin(34, 0, '2', 'r') + tag(0, -15, '-Y1'), o.s),
+  sensor: (o = {}) => svg(90, 60, `<rect class="g" x="-14" y="-12" width="28" height="24" rx="2"/><text class="lb" x="0" y="3" text-anchor="middle">p</text><line class="g" x1="-32" y1="-6" x2="-14" y2="-6"/><line class="g" x1="-32" y1="6" x2="-14" y2="6"/><line class="g" x1="14" y1="0" x2="32" y2="0"/>` + pin(-32, -6, '1', 'l') + pin(-32, 6, '2', 'l') + pin(32, 0, '3', 'r') + tag(0, -18, '-B1'), o.s),
+  conn: (o = {}) => svg(70, 70, `<rect class="g" x="-14" y="-26" width="28" height="52" rx="2"/>` + [-18, -6, 6, 18].map((y, i) => `<line class="g" x1="-30" y1="${y}" x2="-14" y2="${y}"/><path class="g" d="M-4 ${y-3} L2 ${y} L-4 ${y+3}"/>` + pin(-30, y, String(i+1), 'l')).join('') + tag(0, -31, '-X1'), o.s),
+  module: (o = {}) => svg(90, 80, `<rect class="g" x="-20" y="-30" width="40" height="60"/>` + [-20, -10, 0, 10, 20].map((y, i) => `<line class="g" x1="-36" y1="${y}" x2="-20" y2="${y}"/>` + pin(-36, y, String(i+1), 'l')).join('') + [-15, 0, 15].map((y, i) => `<line class="g" x1="20" y1="${y}" x2="36" y2="${y}"/>` + pin(36, y, String(i+6), 'r')).join('') + tag(0, -35, '-A1'), o.s),
+  splice: (o = {}) => svg(70, 40, `<line class="g" x1="-26" y1="0" x2="26" y2="0"/><circle class="gf" cx="0" cy="0" r="3"/>` + tag(0, -9, 'SP1'), o.s),
+  ground: (o = {}) => svg(60, 50, `<line class="g" x1="0" y1="-18" x2="0" y2="0"/><line class="g" x1="-12" y1="0" x2="12" y2="0"/><line class="g" x1="-8" y1="5" x2="8" y2="5"/><line class="g" x1="-4" y1="10" x2="4" y2="10"/>` + tag(10, -10, 'GND1', 'start'), o.s),
+  blank: (o = {}) => svg(70, 50, `<rect class="g" x="-18" y="-12" width="36" height="24" rx="2" style="stroke-dasharray:3 3;stroke:var(--ink3)"/><text class="lb" x="0" y="3" text-anchor="middle">draw it</text>`, o.s),
+  copy: (o = {}) => `<span class="ms" style="font-size:30px;color:var(--ink3)">content_copy</span>`,
+  paste: (o = {}) => `<span class="ms" style="font-size:30px;color:var(--ink3)">table_view</span>`,
+};
+function ecuBox(title, pins, side, s = 1) {
+  const h = Math.max(pins.length * 10 + 20, 50), w = 120;
+  let b = `<rect class="g" x="-30" y="${-h/2}" width="60" height="${h}"/><text class="lb" x="0" y="${-h/2 + 9}" text-anchor="middle" style="font-weight:600">${title}</text>`;
+  pins.forEach((p, i) => {
+    const y = -h/2 + 20 + i * 10; const x = side === 'l' ? -30 : 30; const xe = side === 'l' ? -46 : 46;
+    b += `<line class="g" x1="${x}" y1="${y}" x2="${xe}" y2="${y}"/>` + pin(xe, y, p[0], side) + `<text class="lb" x="${side==='l' ? -27 : 27}" y="${y+2.5}" text-anchor="${side==='l'?'start':'end'}">${p[1]}</text>`;
+  });
+  b += tag(0, -h/2 - 5, '-A1');
+  return svg(w, h + 20, b, s);
+}
+
+// ---------- ribbon per screen (D-91: a whole-width document shows only its own tabs) ----------
+const RIB = {
+  library: { tabs: ['Library', 'View', 'Help'], groups: [
+    ['Create', [['big', 'add_circle', 'New component'], ['big', 'category', 'New symbol']]],
+    ['Selected part', [['big', 'add_location_alt', 'Place'], ['big', 'edit', 'Edit'], ['stack', [['content_copy', 'Duplicate'], ['drive_file_move', 'Copy to library…'], ['delete', 'Delete']]]]],
+    ['Project', [['stack', [['sync', 'Update from library'], ['travel_explore', 'Where used'], ['cleaning_services', 'Purge unused']]]]],
+    ['Exchange', [['stack', [['download', 'Export .dcadlib'], ['upload', 'Import .dcadlib'], ['settings', 'Library sources…']]]]],
+  ]},
+  editor: { tabs: ['Component', 'Draw', 'View', 'Help'], groups: [
+    ['Component', [['big', 'save', 'Save'], ['stack', [['save_as', 'Save as…'], ['add_location_alt', 'Place to try'], ['visibility', 'As placed']]]]],
+    ['Drawings', [['big', 'draw', 'Draw new'], ['big', 'library_add', 'From library'], ['stack', [['grid_view', 'Generate box'], ['call_split', 'Split by I/O…'], ['content_copy', 'Make own copy']]]]],
+    ['Pins', [['big', 'content_paste', 'Paste pin list'], ['stack', [['add', 'Add pins…'], ['format_list_numbered', 'Number…'], ['edit', 'Rename…']]]]],
+    ['Check', [['big', 'checklist', 'To finish (1)']]],
+  ]},
+  draw: { tabs: ['Component', 'Draw', 'View', 'Help'], on: 1, groups: [
+    ['Tools', [['bigon', 'radio_button_unchecked', 'Pin  N'], ['big', 'pen_size_2', 'Line  L'], ['big', 'rectangle', 'Box  B'], ['stack', [['circle', 'Circle  C'], ['architecture', 'Arc  A'], ['polyline', 'Polyline  P']]], ['stack', [['title', 'Text  T'], ['sell', 'Property text  K'], ['link', 'Link  I']]]]],
+    ['Modify', [['stack', [['open_with', 'Move  M'], ['rotate_right', 'Turn  R'], ['flip', 'Mirror']]], ['stack', [['align_horizontal_left', 'Align'], ['format_line_spacing', 'Space evenly'], ['delete', 'Delete']]]]],
+    ['Import', [['big', 'note_add', 'SVG / DXF'], ['big', 'library_add', 'Graphics from symbol']]],
+    ['Snap', [['stack', [['grid_4x4', 'Grid 2.5 mm'], ['my_location', 'Object snap'], ['straighten', 'Ortho']]]]],
+  ]},
+};
+RIB.ecu = RIB.editor; RIB.new = RIB.library;
+function ribbon(id) {
+  const r = RIB[id]; const on = r.on ?? 0;
+  const tabs = `<div class="rtabs"><span class="rtab file">File</span>` + r.tabs.map((t, i) => `<span class="rtab ${i === on ? 'on' : ''}">${t}</span>`).join('') + `</div>`;
+  const body = r.groups.map(([cap, items]) => `<div class="rgroup"><div class="items">` + items.map(it => {
+    if (it[0] === 'stack') return `<div class="stack">` + it[1].map(([i, l]) => `<button class="small"><span class="ms">${i}</span>${l}</button>`).join('') + `</div>`;
+    return `<button class="big ${it[0] === 'bigon' ? 'on' : ''}"><span class="ms">${it[1]}</span>${it[2]}</button>`;
+  }).join('') + `</div><div class="cap">${cap}</div></div>`).join('');
+  return tabs + `<div class="rbody">${body}</div>`;
+}
+
+// ---------- library gallery ----------
+const PARTS = [
+  ['Hella 4RA 933 332', 'Mini relay · 24 V · CO 30 A', 'coil', 'ok'],
+  ['Bosch 0 332 019 151', 'Mini relay · 12 V · CO 30 A', 'coil', 'ok'],
+  ['TE V23134-B52', 'Micro relay · 24 V · CO 20 A', 'coil', 'ok'],
+  ['ref/relay-mini-24v-no', 'Mini relay · 24 V · NO 30 A', 'coil', 'lock'],
+  ['Song Chuan 896H', 'Power relay · 24 V · NO 70 A', 'coil', 'warn'],
+  ['Panasonic CB1-24V', 'PCB relay · 24 V · CO 40 A', 'coil', 'ok'],
+  ['Omron G8HE-1C7T', 'Micro relay · 24 V · CO 25 A', 'coil', 'ok'],
+];
+document.getElementById('gallery').innerHTML = PARTS.map(([m, d, s, st], i) => `
+  <div class="pcard ${i === 0 ? 'on' : ''}"><div class="thumb">${SYM[s]({ tag: false, s: .9 })}
+    <span class="badge">${st === 'ok' ? '<span class="chip ok" title="Complete"><span class="ms">check</span></span>' : st === 'warn' ? '<span class="chip warn" title="1 thing to fill"><span class="ms">edit_note</span>1</span>' : '<span class="chip lock" title="Built-in, read-only"><span class="ms">lock</span></span>'}</span></div>
+    <div class="meta"><div class="mpn">${m}</div><div class="sub">${d}</div></div></div>`).join('');
+document.getElementById('detailsym').innerHTML = SYM.coil({ s: 1.5 });
+
+// ---------- type gallery ----------
+const TYPES = [
+  ['Switching', [['coil', 'Relay', 'coil + contacts', true], ['sw', 'Switch', '2 pins or more'], ['fuse', 'Fuse / breaker', '2 pins']]],
+  ['Loads & sensors', [['lamp', 'Lamp', 'bulb, LED'], ['motor', 'Motor', 'pump, fan'], ['valve', 'Solenoid / valve', 'coil'], ['sensor', 'Sensor', 'supply, signal, ground']]],
+  ['Wiring', [['conn', 'Connector', 'rows × columns'], ['splice', 'Splice', 'wire node'], ['ground', 'Ground point', 'chassis, battery']]],
+  ['Electronics', [['module', 'ECU / module', 'from a pin list']]],
+  ['Other ways', [['blank', 'Blank', 'draw it yourself'], ['copy', 'Copy a part', 'start from a close one'], ['paste', 'From a pin list', 'paste from a datasheet']]],
+];
+document.getElementById('types').innerHTML = TYPES.map(([g, list]) => `<div class="tgroup">${g}</div><div class="tgrid">` +
+  list.map(([s, n, d, on]) => `<div class="tcard ${on ? 'on' : ''}"><div class="tt">${SYM[s]({ s: .6, tag: false })}</div><div class="tn">${n}</div><div class="td">${d}</div></div>`).join('') + `</div>`).join('');
+document.getElementById('livesym').innerHTML = `<div style="display:flex;gap:18px;align-items:center">${SYM.coil({ s: 1.1 })}${SYM.contact({ s: 1.1 })}</div>`;
+
+// ---------- editor screens ----------
+const PINROWS = [
+  ['P', '30', 'Common', 'Power', '30', '', '', 'contact'],
+  ['P', '85', 'Coil −', 'Ground', '', '', '', 'coil'],
+  ['P', '86', 'Coil +', 'Signal', '', '', '', 'coil'],
+  ['P', '87', 'Normally open', 'Power', '30', '', '', 'contact'],
+  ['P', '87a', 'Normally closed', 'Power', '20', '', '', 'contact'],
+];
+function pinTable(rows, sel, grouped) {
+  let h = `<table class="pt"><thead><tr><th></th><th>Port</th><th>Pin</th><th>Name</th><th>Function</th><th>Max A</th><th>I/O</th><th>Channel</th><th>Drawn in</th><th style="width:100%"></th></tr></thead><tbody>`;
+  let last = null;
+  rows.forEach(r => {
+    if (grouped && r[7] !== last) { last = r[7]; h += `<tr class="group"><td></td><td colspan="9">${r[7] || 'not drawn'}</td></tr>`; }
+    const drawn = r[7] ? `<span class="drawn"><span class="ms">check_circle</span>${r[7]}</span>` : `<span class="drawn notdrawn"><span class="ms">radio_button_unchecked</span><span class="muted">not drawn · drag to place</span></span>`;
+    h += `<tr class="${r[1] === sel ? 'on' : ''}"><td class="drag"><span class="ms">drag_indicator</span></td><td class="cell" tabindex="0">${r[0]}</td><td class="cell" tabindex="0"><b>${r[1]}</b></td><td class="cell" tabindex="0">${r[2]}</td><td class="cell" tabindex="0">${r[3]}</td><td class="cell" tabindex="0">${r[4]}</td><td class="cell" tabindex="0">${r[5] ? `<span class="io">${r[5]}</span>` : ''}</td><td class="cell" tabindex="0">${r[6]}</td><td>${drawn}</td><td></td></tr>`;
+  });
+  return h + `</tbody></table>`;
+}
+function head(o) {
+  return `<div class="ehead">
+    <div class="thumb">${o.thumb}</div>
+    <div><h1>${o.name}</h1><div class="crumb"><span class="ms">${o.libIcon}</span>${o.lib}<span class="ms">chevron_right</span>${o.cat}<span class="ms">chevron_right</span><span class="mono">${o.id}</span></div></div>
+    <span class="grow"></span>
+    ${o.todo ? `<div class="todo"><span class="chip warn" style="cursor:pointer"><span class="ms">edit_note</span>${o.todo.length} to finish</span>
+      <div class="pop card">${o.todo.map(t => `<div class="it"><span class="ms">error</span>${t}<span class="go">Go</span></div>`).join('')}</div></div>` : `<span class="chip ok"><span class="ms">check_circle</span>Complete</span>`}
+    <span class="chip">${o.rev}</span>
+    <button class="btn"><span class="ms">add_location_alt</span>Place to try</button>
+    <button class="btn primary"><span class="ms">save</span>Save</button>
+  </div>`;
+}
+function fcards(list, plus = true) {
+  return list.map(([n, thumb, src, on]) => `<div class="fcard ${on ? 'on' : ''}"><div class="ft">${thumb}</div><div class="fm"><b>${n}</b><span class="src">${src}</span></div></div>`).join('')
+    + (plus ? `<button class="addf"><span class="ms">add</span>Add drawing</button>` : '');
+}
+const onav = (pins, links) => `<div class="onav">
+  <div class="navi on"><span class="ms">tune</span>Component data</div>
+  <div class="navi"><span class="ms">radio_button_checked</span>Pins<span class="n">${pins}</span></div>
+  <div class="navi"><span class="ms">link</span>Links<span class="n">${links}</span></div>
+  <div class="navi"><span class="ms">history</span>Changes<span class="n">rev 2</span></div></div>`;
+const palette = (on) => `<div class="palette">` + [['near_me', 'V', 'Select'], '-', ['radio_button_unchecked', 'N', 'Pin'], ['pen_size_2', 'L', 'Line'], ['rectangle', 'B', 'Box'], ['circle', 'C', 'Circle'], ['architecture', 'A', 'Arc'], ['polyline', 'P', 'Polyline'], ['title', 'T', 'Text'], ['sell', 'K', 'Property text'], '-', ['link', 'I', 'Link']]
+  .map(t => t === '-' ? '<hr>' : `<button class="${t[1] === on ? 'on' : ''}" title="${t[2]} (${t[1]})"><span class="ms">${t[0]}</span><span class="k">${t[1]}</span></button>`).join('') + `</div>`;
+const zoom = `<div class="zoom"><button><span class="ms">remove</span></button><span>200 %</span><button><span class="ms">add</span></button><button title="Fit (Ctrl+9)"><span class="ms">fit_screen</span></button></div>`;
+
+function inspectorRelay() {
+  return `<div class="sel"><span class="ms">radio_button_checked</span><b>Pin 87a</b><span class="muted">on drawing “contact”</span></div>
+  <div class="card"><div class="sechead"><span class="ms">radio_button_checked</span>Pin</div><div class="secbody">
+    <div class="field"><label>Pin</label><div class="input"><input value="87a"></div></div>
+    <div class="field"><label>Name</label><div class="input"><input value="Normally closed"></div></div>
+    <div class="field"><label>Function</label><div class="input sel"><input value="Power"></div></div>
+    <div class="field"><label>Max current</label><div class="input"><input value="20"><span class="unit">A</span></div></div>
+    <div class="field"><label>Points</label><div class="radio"><label>←</label><label>→</label><label>↑</label><label class="on">↓</label></div></div>
+  </div></div>
+  <div class="card"><div class="sechead"><span class="ms">tune</span>Component<span class="grow"></span><span class="muted" style="font-weight:400">Hella 4RA 933 332</span></div><div class="secbody">
+    <div class="field"><label>Maker</label><div class="input"><input value="Hella"></div></div>
+    <div class="field"><label>Part number</label><div class="input"><input value="4RA 933 332"></div></div>
+    <div class="field"><label>Description</label><div class="input"><input value="Mini relay ISO 7588, 24 V, changeover"></div></div>
+    <div class="field"><label>Category</label><div class="input sel"><input value="Relay"></div></div>
+  </div></div>
+  <div class="card"><div class="sechead"><span class="ms">bolt</span>Electrical data</div><div class="secbody">
+    <div class="field"><label>Coil voltage</label><div class="input"><input value="24"><span class="unit">V</span></div></div>
+    <div class="field"><label>Contact rating</label><div class="input" style="border-color:var(--warn)"><input placeholder="required, e.g. 30/20"><span class="unit">A</span></div></div>
+    <div class="field"><label>Coil current</label><div class="input"><input value="0.15"><span class="unit">A</span></div></div>
+    <div class="addattr"><span class="ms">add</span>Add a property <span class="muted" style="font-weight:400">(from the list for Relay)</span></div>
+  </div></div>
+  <details class="card"><summary class="sechead"><span class="ms chev">chevron_right</span>Advanced<span class="grow"></span><span class="muted" style="font-weight:400">tag prefix, licence, template</span></summary><div class="secbody">
+    <div class="field"><label>Tag prefix</label><div class="input"><input value="K"></div></div>
+    <div class="field"><label>Licence</label><div class="input sel"><input value="CC-BY-SA-4.0"></div></div>
+    <div class="field"><label>Use as template</label><div><input type="checkbox"> for symbol-first placing</div></div>
+  </div></details>`;
+}
+
+function editorRelay() {
+  return head({ thumb: SYM.coil({ tag: false, s: .32 }), name: 'Hella 4RA 933 332', libIcon: 'person', lib: 'My library', cat: 'Relay', id: 'hella/4ra-933-332', rev: 'rev 2 · edited', todo: ['Contact rating is empty'] }) +
+  `<div class="ebody">
+    <aside class="outline"><div class="navh" style="padding-top:2px">Drawings</div>${fcards([
+      ['coil', SYM.coil({ tag: false, s: .55 }), '<span class="ms">menu_book</span>shared'],
+      ['contact', SYM.contact({ tag: false, s: .5 }), '<span class="ms">menu_book</span>shared', true]])}${onav(5, 3)}</aside>
+    <div class="canvas">
+      <div class="stage">${SYM.contact({ s: 2.6 })}</div>
+      ${palette('V')}
+      <div class="fchip"><b>contact</b><span class="muted">drawn by library symbol</span><span class="mono" style="font-size:11px">dcad.iec/contact-changeover</span><span class="chip"><span class="ms">menu_book</span>shared · 9 parts</span></div>
+      <div class="views"><button class="btn" title="Show the symbol's own pin names beside the part pins"><span class="ms">label</span>Symbol pins</button></div>
+      <div class="asplaced" title="As placed, 4 of 8 orientations">${[0, 90, 180, 270].map(a => `<div style="transform:rotate(${a}deg)">${SYM.contact({ tag: false, s: .32 })}</div>`).join('')}</div>
+      ${zoom}
+    </div>
+    <aside class="inspector">${inspectorRelay()}</aside>
+  </div>
+  <div class="pins"><div class="ptabs"><span class="ptab on">Pins<span class="n">5</span></span><span class="ptab">Links<span class="n">3</span></span>
+    <span class="grow"></span><span class="note">Paste a pin list with Ctrl+V · drag a row onto the drawing to place its point</span>
+    <div class="input"><span class="ms" style="font-size:15px;color:var(--ink3)">filter_list</span><input placeholder="Filter pins"></div></div>
+    <div class="grid">${pinTable(PINROWS, '87a')}</div></div>`;
+}
+
+function editorDraw() {
+  const body = `<rect class="g" x="-20" y="-11" width="40" height="22"/><line class="g" x1="-20" y1="11" x2="20" y2="-11"/>
+    <line class="g" x1="-40" y1="0" x2="-20" y2="0"/><line class="g" x1="20" y1="0" x2="40" y2="0"/>` + pin(-40, 0, '1', 'l') + pin(40, 0, '2', 'r') +
+    `<g opacity=".55"><line class="g" x1="0" y1="11" x2="0" y2="28" style="stroke:var(--accent)"/><circle class="pt" cx="0" cy="28" r="2.2" style="stroke:var(--accent)"/><text class="pn" x="0" y="40" text-anchor="middle">3</text></g>` + tag(0, -18, '-Y1');
+  return head({ thumb: SYM.valve({ s: .3 }), name: 'ACME SV-12 proportional valve', libIcon: 'person', lib: 'My library', cat: 'Actuator', id: 'acme/sv-12', rev: 'new · not saved', todo: ['Pin 3 has no name', 'Rated current is empty'] }) +
+  `<div class="ebody">
+    <aside class="outline"><div class="navh" style="padding-top:2px">Drawings</div>${fcards([['valve', SYM.valve({ s: .55 }), '<span class="ms">edit</span>own', true]])}${onav(3, 1)}</aside>
+    <div class="canvas">
+      <div class="stage">${svg(140, 100, body, 2.6)}</div>
+      ${palette('N')}
+      <div class="toast"><span class="ms">check_circle</span>This drawing is now this part's own copy (the library symbol is unchanged).<a>Undo</a></div>
+      <div class="prompt"><span>Pin 3 · click to place</span><kbd>Tab</kbd><span>name</span><kbd>R</kbd><span>turn</span><kbd>Esc</kbd><span>done</span><span class="mono" style="opacity:.7">X 0.0  Y −7.5</span></div>
+      ${zoom}
+    </div>
+    <aside class="inspector">
+      <div class="sel"><span class="ms">radio_button_unchecked</span><b>Pin tool</b><span class="muted">next pin</span></div>
+      <div class="card"><div class="sechead"><span class="ms">tune</span>Next pin</div><div class="secbody">
+        <div class="field"><label>Pin</label><div class="input"><input value="3"></div></div>
+        <div class="field"><label>Name</label><div class="input"><input placeholder="e.g. Feedback"></div></div>
+        <div class="field"><label>Function</label><div class="input sel"><input value="Signal"></div></div>
+        <div class="field"><label>Numbering</label><div class="radio"><label class="on">1, 2…</label><label>A1, A2…</label><label>Ask</label></div></div>
+        <div class="note">Each click places a point and a pin row; the number counts up.</div>
+      </div></div>
+      <div class="card"><div class="sechead"><span class="ms">school</span>Drawing tips</div><div class="secbody note">
+        <div>Points snap to 2.5 mm; shapes to 1.25 mm, hold <b>Alt</b> for free.</div>
+        <div>Start a line from a point's end to keep it joined.</div>
+        <div><b>Space</b> or middle mouse pans, wheel zooms, <b>Ctrl+9</b> fits.</div>
+      </div></div>
+    </aside>
+  </div>
+  <div class="pins"><div class="ptabs"><span class="ptab on">Pins<span class="n">3</span></span><span class="ptab">Links<span class="n">1</span></span><span class="grow"></span></div>
+    <div class="grid">${pinTable([['P', '1', 'Supply', 'Power', '1.5', '', '', 'valve'], ['P', '2', 'Return', 'Ground', '1.5', '', '', 'valve'], ['P', '3', '', 'Signal', '', '', '', '']], '3')}</div></div>`;
+}
+
+function editorEcu() {
+  const power = [['1', 'VBAT1'], ['2', 'VBAT2'], ['3', 'GND1'], ['4', 'GND2'], ['5', 'KL15']];
+  const ins = [['10', 'DI_01'], ['11', 'DI_02'], ['12', 'DI_03'], ['13', 'AI_01'], ['14', 'AI_02'], ['15', 'FI_01']];
+  const outs = [['30', 'HS_01'], ['31', 'HS_02'], ['32', 'HS_03'], ['33', 'PWM_01'], ['34', 'LS_01']];
+  const bus = [['40', 'CAN1_H'], ['41', 'CAN1_L'], ['42', 'LIN1']];
+  const rows = [
+    ['X1', '1', 'Supply +', 'Power', '15', 'PWR', 'VBAT1', 'power'], ['X1', '3', 'Ground', 'Ground', '15', 'GND', 'GND1', 'power'],
+    ['X1', '10', 'Ignition request', 'Signal', '', 'DI', 'DI_01', 'inputs'], ['X1', '13', 'Oil pressure', 'Signal', '', 'AI-V', 'AI_01', 'inputs'],
+    ['X2', '30', 'Work light front', 'Power', '4', 'HS', 'HS_01', 'outputs'], ['X2', '33', 'Fan speed', 'Power', '3', 'PWM', 'PWM_01', 'outputs'],
+    ['X2', '40', 'CAN 1 high', 'Signal', '', 'CAN', 'CAN1_H', 'bus'], ['X2', '45', 'Spare', 'Signal', '', 'IO', 'IO_05', ''],
+  ];
+  return head({ thumb: SYM.module({ s: .3 }), name: 'Mobile controller MC-50', libIcon: 'domain', lib: 'Company', cat: 'Controller', id: 'ref/controller-mobile-50', rev: 'rev 1 · edited', todo: null }) +
+  `<div class="ebody">
+    <aside class="outline"><div class="navh" style="padding-top:2px">Drawings · 4</div>${fcards([
+      ['power', ecuBox('POWER', power, 'l', .32), '<span class="ms">auto_awesome</span>5 pins'],
+      ['inputs', ecuBox('INPUTS', ins, 'l', .32), '<span class="ms">auto_awesome</span>20 pins', true],
+      ['outputs', ecuBox('OUTPUTS', outs, 'r', .32), '<span class="ms">auto_awesome</span>16 pins'],
+      ['bus', ecuBox('BUS', bus, 'r', .32), '<span class="ms">auto_awesome</span>6 pins']])}${onav(50, 0)}</aside>
+    <div class="canvas">
+      <div class="stage">${ecuBox('INPUTS', ins, 'l', 2.2)}</div>
+      ${palette('V')}
+      <div class="fchip"><b>inputs</b><span class="muted">generated from 20 pins · edit freely, it becomes own</span></div>
+      <div class="splitpop card">
+        <div class="sechead"><span class="ms">call_split</span>Draw 50 pins<span class="grow"></span><span class="ms" style="color:var(--ink3)">close</span></div>
+        <label class="opt"><input type="radio" name="sp">One box with every pin</label>
+        <label class="opt"><input type="radio" name="sp" checked><span>One drawing per group, by the I/O column<div class="note">Place each on the page it belongs to; the device stays one -A1.</div></span></label>
+        <div class="grp"><i style="background:#c8372d"></i>power · PWR, GND, KL15<span class="muted">5</span></div>
+        <div class="grp"><i style="background:#1f6feb"></i>inputs · DI, AI, FI<span class="muted">20</span></div>
+        <div class="grp"><i style="background:#1a8f4c"></i>outputs · HS, LS, PWM<span class="muted">16</span></div>
+        <div class="grp"><i style="background:#7a3fd1"></i>bus · CAN, LIN<span class="muted">6</span></div>
+        <div class="grp"><i style="background:#8592a3"></i>not drawn · IO spare<span class="muted">3</span></div>
+        <label class="opt"><input type="radio" name="sp">By port (X1, X2)</label>
+        <div style="display:flex;gap:8px;justify-content:flex-end;padding:6px 12px 0"><button class="btn">Cancel</button><button class="btn primary">Generate 4 drawings</button></div>
+      </div>
+      ${zoom}
+    </div>
+    <aside class="inspector">
+      <div class="sel"><span class="ms" style="color:var(--ink2)">draw</span><b>Drawing “inputs”</b></div>
+      <div class="card"><div class="sechead"><span class="ms">tune</span>Drawing</div><div class="secbody">
+        <div class="field"><label>Name</label><div class="input"><input value="inputs"></div></div>
+        <div class="field"><label>Pins on it</label><div>20 of 50 <span class="muted">· drag rows in to add</span></div></div>
+        <div class="field"><label>Placed first</label><div><input type="checkbox"> shown when the part is placed</div></div>
+        <div class="field"><label>Pin labels</label><div class="radio"><label class="on">Name</label><label>Channel</label><label>Both</label></div></div>
+        <div class="field"><label>Pitch</label><div class="input sel"><input value="5"><span class="unit">mm</span></div></div>
+      </div></div>
+      <div class="card"><div class="sechead"><span class="ms">info</span>How it is placed</div><div class="secbody note">
+        <div>Each drawing is a piece of -A1: put <b>power</b> on page 1, <b>inputs</b> on page 4, <b>outputs</b> on page 6. Cross-references link the pieces.</div>
+      </div></div>
+    </aside>
+  </div>
+  <div class="pins"><div class="ptabs"><span class="ptab on">Pins<span class="n">50</span></span><span class="ptab">Links<span class="n">0</span></span>
+    <span class="grow"></span><span class="note">Grouped by drawing</span><div class="input"><span class="ms" style="font-size:15px;color:var(--ink3)">filter_list</span><input placeholder="Filter pins"></div></div>
+    <div class="grid">${pinTable(rows, '13', true)}</div></div>`;
+}
+
+document.getElementById('editor').innerHTML = editorRelay();
+document.getElementById('draw').innerHTML = editorDraw();
+document.getElementById('ecu').innerHTML = editorEcu();
+
+// ---------- screen switch ----------
+const TITLES = { library: 'Library', new: 'Library', editor: 'Component', draw: 'Component', ecu: 'Component' };
+function show() {
+  const id = (location.hash || '#library').slice(1);
+  const known = ['library', 'new', 'editor', 'draw', 'ecu'].includes(id) ? id : 'library';
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === known));
+  document.querySelectorAll('.mock a[href^="#"]').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + known));
+  document.querySelectorAll('.dtab[data-for]').forEach(t => t.classList.toggle('on', t.dataset.for.split(' ').includes(known === 'new' ? 'library' : known)));
+  document.getElementById('ribbon').innerHTML = ribbon(known);
+  document.getElementById('doctitle').innerHTML = `Machine 24 V <span>— ${TITLES[known]}</span>`;
+  document.getElementById('stxt').textContent = known === 'library' || known === 'new' ? '1 284 parts in 4 libraries' : 'Grid 2.5 mm · X 12.5  Y 0.0';
+}
+window.addEventListener('hashchange', show); show();
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement; const dark = r.dataset.theme === 'dark' || (!r.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+document.querySelectorAll('.todo').forEach(t => t.addEventListener('click', () => t.classList.toggle('open')));
+</script>
+</body>
+</html>

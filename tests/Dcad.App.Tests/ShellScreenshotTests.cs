@@ -155,6 +155,43 @@ public sealed class ShellScreenshotTests
         }
     }
 
+    /// <summary>S4 (CR-16 evidence): the component editor over the trial drawing's parts - a relay drawn by shared symbols,
+    /// an ECU with no drawing yet, a valve.</summary>
+    [AvaloniaFact]
+    public void TheComponentEditor_IsCaptured()
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "S4")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "machine-24v.dcad");
+        CopyFolder(Path.Combine(root, "samples", "machine-24v.dcad"), project);
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var window = new MainWindow { DataContext = shell, Width = 1600, Height = 900 };
+        try
+        {
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            Dispatcher.UIThread.RunJobs();
+            shell.CommandLine.Invoke("EDITPART ref/relay-micro-24v-co-10a");
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "component-editor-relay.png"));
+            shell.CommandLine.Invoke("EDITPART ref/controller-mobile-50");
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "component-editor-ecu.png"));
+            shell.CommandLine.Invoke("EDITPART ref/solenoid-valve-24v-1.5a");
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "component-editor-valve.png"));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void ThePlacing_IsCaptured()
     {

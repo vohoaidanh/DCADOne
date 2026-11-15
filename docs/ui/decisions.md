@@ -571,3 +571,92 @@ Affected code/tests: Library module `Editing/IoKinds`, `PinEdits.Paste` / `WithC
                    `PinSection`, the pin table view; `PinEditingTests` (2).
 Rework estimate:   About 150 lines.
 Decision (owner):  Approved 2026-11-15; built the same day.
+
+### CR-16  Component studio: the library, a new component and the editor redone for ease of use    Status: Proposed
+Requested by / date: owner, 2026-11-15 ("Phần quản lý và vẽ linh kiện mới khá khó khăn và xấu, hãy đề xuất lại work flow
+                   tốt hơn, giao diện thân thiện chuyên nghiệp UI/UX, hãy tham khảo eplan và làm tốt hơn nó").
+Evidence:          The S4 build rendered by `ShellScreenshotTests.TheComponentEditor_IsCaptured` over the trial drawing
+                   (docs/ui/shots/S4, not committed) and the S3 Library Manager shots. What is wrong, by screen:
+                   P-01 The ribbon keeps the workbench tabs (Home: Cut, Rotate, Grid snap…) on the Library and editor tabs;
+                        the contextual caption reads "COMPONENT EDITOR · COMPONENT EDITOR" and its tab labels are clipped.
+                   P-02 Two command bars: the ribbon and the editor's own Save / Save as / Place / Undo / Redo row.
+                   P-03 The canvas is a grey field with no visible grid; the drawing is small in the middle; part pin
+                        and symbol pin labels sit on the connection point ("86" over A1's circle, the valve's "1" hidden).
+                   P-04 Every part drawn by a library symbol (most parts) shows an orange warning banner ("read-only,
+                        used by 0 other parts") and a lock on every function: the normal case looks like an error.
+                   P-05 A part with pins and no drawing (the 50-pin controller) shows an empty canvas; the user has to
+                        find *Box drawing* on the ribbon; one box with 50 pins is not what a page needs.
+                   P-06 The pin table has no grid lines, cells do not look editable, *Symbol pin* is shown to everyone,
+                        only five rows fit; "not drawn" pins cannot be put on the drawing from the table.
+                   P-07 Properties show raw keys (`coilVoltage`, `ratedCurrentA`), no units, "Add (key = value)",
+                        "Use for symbol-first …" (truncated jargon), licence and template next to the maker.
+                   P-08 The structure tree repeats the id in a truncated second column; the tab title is the id.
+                   P-09 New part is a 460 px form of radio buttons with no picture of what it will make.
+                   P-10 Library Manager: categories repeated under each library, a 70 px placeholder preview, actions as
+                        flat grey buttons, the workbench ribbon above it (P-01).
+Reference:         EPLAN P8 makes a part in *Parts management* (article data in a modal, many tabs, OK / Cancel), its
+                   graphics in a separate *symbol library* editor with variants A…H, links them through *function
+                   templates*, and draws a PLC as boxes by hand or with macros. Capital adds a component wizard and a pin
+                   table. dcad keeps their good ideas (type-first start, pin table, property placeholders, function
+                   pieces) and does better where EPLAN is slow:
+                   - see before you create: the type gallery draws what you will get, live, before Create (EPLAN: none);
+                   - one document for the part and its drawings, no variants to keep in step (EPLAN: two editors, A…H);
+                   - a shared drawing is copied on the first edit, with Undo (EPLAN: edit the library symbol or nothing);
+                   - a pin list pasted from a datasheet becomes drawings split by I/O group, one per page (EPLAN: macros);
+                   - drag a pin row onto the drawing to place its point (EPLAN: place connection points one by one);
+                   - modeless, every change one undo step, checks live (EPLAN: modal dialogs, OK / Cancel).
+Change:            Mockup [schematic/component-studio.html](schematic/component-studio.html) (#library, #new, #editor,
+                   #draw, #ecu). Proposed decisions (moved to §1.11 when approved):
+                   D-91 A whole-width document shows only its own ribbon tabs (Library: Library / View / Help; editor:
+                        Component / Draw / View / Help); the workbench tabs come back with a page tab. One caption, no
+                        clipped labels. (Shell: `IDocumentKind` names its ribbon tabs; P-01.)
+                   D-92 One command surface per document: the editor's own button row goes; its place is a header with the
+                        thumbnail, MPN, breadcrumb (library ▸ category ▸ id), status (*Complete* or *N to finish* with a
+                        click-to-go list), revision, *Place to try* and *Save* (P-02, P-08).
+                   D-93 Drawings are cards: the left column lists the part's drawings as thumbnails (name, *shared* /
+                        *own* / *generated*, pin count) with *Add drawing* (draw, from library, generate); under them
+                        Component data, Pins, Links, Changes. The tree goes (P-08).
+                   D-94 The canvas looks like paper: white (dark: the page colour), 2.5 mm grid with 12.5 mm lines, origin,
+                        fit with margin on open, zoom to fit the drawing; part pins drawn outside the stub end, never on
+                        the point; the symbol's own pin names only with *Symbol pins* on (P-03).
+                   D-95 Drawing tools are a floating palette on the canvas (V, N, L, B, C, A, P, T, K, I with their keys)
+                        as well as the Draw tab; the prompt is a pill at the bottom of the canvas with the keys it takes,
+                        zoom bottom right, as-placed thumbnails bottom left. (A change to CR-10 for this document only:
+                        the workbench keeps no tool strip.)
+                   D-96 Copy on write for shared drawings: a shared or read-only drawing is a calm chip (*drawn by library
+                        symbol … · shared · 9 parts*), not a warning; the first edit makes the part's own copy and says so
+                        in a toast with Undo; *Edit the shared symbol* stays in the card's menu (replaces D-86's bar; P-04).
+                   D-97 Pins without a drawing are offered a drawing: *Draw N pins* - one box, one drawing per group by the
+                        I/O column (power, inputs, outputs, bus; spare pins not drawn), or by port; each generated drawing
+                        is a function piece placed on its own page; groups can be renamed and pins dragged between them
+                        (P-05; uses CR-15 and ADR 0021, no format change).
+                   D-98 The pin grid is a real grid: lines, editable cells, sticky header, filter, grouping by drawing,
+                        a *Drawn in* column with ✓ / ○, drag a row onto the canvas to place its point; *Symbol pin* is a
+                        hidden column (P-06).
+                   D-99 Properties are cards by meaning: the selection first (pin, graphic, drawing), then Component,
+                        Electrical data (attribute names and units from `attribute-defs.json`, *Add a property* lists the
+                        definitions for the category, required ones marked), and Advanced (tag prefix, licence, template)
+                        collapsed (P-07).
+                   D-100 New component is a two-pane dialog: type gallery with pictures (switching, loads and sensors,
+                        wiring, electronics, other ways: blank, copy a part, from a pin list) and, beside it, the type's
+                        options, maker, part number, library and a live preview with *You get* (drawings, pins, links,
+                        what is left to fill); *Create* and *Create and place* (P-09). The Library page becomes a card
+                        gallery with real thumbnails, filter chips (category, maker, pins, voltage, status), collections
+                        (Favourites, Recently used, Needs attention), a detail pane with a large preview per drawing,
+                        key data, Used in this project and primary actions; drag a card onto a page to place (P-10).
+Reason:            The owner finds the S4 screens hard and ugly; the shots confirm ten concrete faults. The model, the
+                   files and the edits (`PartEditSession`, `IPartEdit`s, `ComponentDraft`, `PartStarts`, `BoxDrawing`)
+                   are right and stay; this CR changes screens, the shell's ribbon per document, and adds group drawing.
+Affected items:    component-editor.md CE-02, CE-03, CE-10, CE-13, §5, §7, §9 (D-86), D-88; library.md LB-01…LB-10
+                   (Library Manager layout); CR-10 (palette in the editor only); PLAN.md (a step R before S7).
+Affected code/tests: Shell ribbon by document kind (Sdk `IDocumentKind`, `RibbonContexts`); Library module views
+                   (`PartEditorView`, `NewPartDialog`, Library Manager views) and their view models (header, cards,
+                   copy on write in `FunctionEdits`, group drawing over `BoxDrawing`, pin grid drag, attribute defs in
+                   `AttributesSection`); Canvas label placement for pins; tests for each slice and new screenshots.
+Slices (proposal): R1 shell ribbon per document + editor header (D-91, D-92) · R2 canvas look and pin labels (D-94) ·
+                   R3 drawing cards + copy on write (D-93, D-96) · R4 palette and prompt pill (D-95) · R5 pin grid with
+                   drag to place (D-98) · R6 Properties cards and attribute defs (D-99) · R7 draw N pins by group (D-97) ·
+                   R8 New component gallery with preview (D-100) · R9 Library page gallery and detail (D-100). Each slice
+                   ends with screenshots in docs/ui/shots/S4R for the owner.
+Rework estimate:   About 3 500 lines (views and view models; group drawing and copy on write about 600 in `Editing`).
+Decision (owner):  —
