@@ -492,7 +492,7 @@ Decision (owner):  Approved 2026-11-14 ("Duyệt CR-12", with the S3 acceptance)
                    have dynamic pins and are not DL-10 rows); (5) the composition root is
                    `Dcad.App/Plugins/BundledModules.cs`, also the start workspace.
 
-### CR-13  Part lifecycle states and part families (revised 2026-11-15)    Status: Proposed
+### CR-13  Part lifecycle states and part families (revised 2026-11-15)    Status: Deferred
 Requested by / date: agent, 2026-11-14 (owner asked for improvements from EPLAN / Capital practice); revised 2026-11-15
                    at the owner's request for a recommended form ("cr13 có thể đề xuất chuẩn cho tôi đc ko").
 Change:            1. **Lifecycle of a part** (parts only; symbols keep none - a symbol is drawn, not bought):
@@ -527,7 +527,8 @@ Affected code/tests: Core `Part`, `PartValidator`; IO part reader / writer; Libr
                    editor General, save of a template); DL-10 rows (Schematic module); DRC basic; tests per rule.
 Rework estimate:   Lifecycle about 500 lines, families about 450 lines; no golden-file change. Best built as S6 a
                    (lifecycle with LB-30's update and pin map, which *Replace with* needs) and S6 b (families).
-Decision (owner):  Pending.
+Decision (owner):  Deferred 2026-11-15 ("Tạm gác lại phần quản lý vòng đời linh kiện, sẽ phát triển sau khi hệ thống đủ
+                   lớn"): the focus stays on making parts, libraries and drawings right; revisit when the system is larger.
 
 ### CR-14  Component editor: draw a part and give it its data in one place (S4 re-planned, S5 merged)    Status: Approved
 Requested by / date: owner, 2026-11-14 ("trình edit và vẽ quá khó thao tác và khó hiểu. hãy soạn lại kịch bản để chuẩn bị

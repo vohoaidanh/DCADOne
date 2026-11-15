@@ -31,8 +31,8 @@ public sealed record PartDiff(
 
     /// <summary>
     /// Compares by port and pin designation. A pin whose designation the new version no longer has, at a place of its port
-    /// where the new version has a pin the old one did not, was renamed (the editor renames in place); other pins that
-    /// went are removed, other new ones added.
+    /// where the new version has a pin the old one did not, with the same name, was renamed (the editor renames in place;
+    /// LB-30); other pins that went are removed, other new ones added.
     /// </summary>
     public static PartDiff Compare(Part old, Part @new)
     {
@@ -54,7 +54,7 @@ public sealed record PartDiff(
                 {
                     map[from] = from;
                 }
-                else if (newPort is not null && i < newPort.Pins.Count && !oldIds.Contains(newPort.Pins[i].Id))
+                else if (newPort is not null && i < newPort.Pins.Count && !oldIds.Contains(newPort.Pins[i].Id) && newPort.Pins[i].Name == oldPort.Pins[i].Name)
                 {
                     var to = new LocalPinRef(newPort.Id, newPort.Pins[i].Id);
                     renamed.Add(new PinRename(from, to));
