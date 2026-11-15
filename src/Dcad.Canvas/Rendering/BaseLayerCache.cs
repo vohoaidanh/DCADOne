@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Core.Model;
 using SkiaSharp;
 
@@ -77,6 +78,11 @@ public sealed class BaseLayerCache : IDisposable
         if (template is not null && sheet is not null)
         {
             Renderer.DrawFrame(canvas, viewport, template, sheet, options);
+        }
+        else if (template is null && options?.GridStepMm is > 0)
+        {
+            // A drawing with no paper (the component editor, CE-03): the grid everywhere it is seen.
+            Renderer.DrawGrid(canvas, viewport, new Rect2(-1e6, -1e6, 1e6, 1e6), options);
         }
 
         if (scene is not null)

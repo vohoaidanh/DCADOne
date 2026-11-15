@@ -81,6 +81,14 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="e:GraphicSection">
+      <StackPanel Margin="0,0,0,8">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+        <ItemsControl ItemsSource="{Binding StyleFields}" />
+        <ItemsControl ItemsSource="{Binding Geometry}" Margin="0,6,0,0" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="e:PinSection">
       <StackPanel Margin="0,0,0,8">
         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />

@@ -388,8 +388,15 @@ public static class Renderer
     /// </summary>
     public static void DrawGrid(SKCanvas canvas, Viewport viewport, SheetTemplate template, RenderOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(template);
+        DrawGrid(canvas, viewport, new Rect2(0, 0, template.WidthMm, template.HeightMm), options);
+    }
+
+    /// <summary>The grid dots inside <paramref name="area"/> (a page: its paper; a drawing with no paper, such as the
+    /// component editor's, CE-03: everything visible).</summary>
+    public static void DrawGrid(SKCanvas canvas, Viewport viewport, Rect2 area, RenderOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
         var opts = options ?? RenderOptions.Default;
         if (opts.GridStepMm is not { } step || step <= 0)
         {
@@ -398,10 +405,10 @@ public static class Renderer
 
         var visible = VisibleWorldRect(viewport, opts);
         var every = GridThinning(step, viewport.Zoom) * step;
-        var firstX = (int)Math.Ceiling(Math.Max(visible.MinX, 0) / every);
-        var lastX = (int)Math.Floor(Math.Min(visible.MaxX, template.WidthMm) / every);
-        var firstY = (int)Math.Ceiling(Math.Max(visible.MinY, 0) / every);
-        var lastY = (int)Math.Floor(Math.Min(visible.MaxY, template.HeightMm) / every);
+        var firstX = (int)Math.Ceiling(Math.Max(visible.MinX, area.MinX) / every);
+        var lastX = (int)Math.Floor(Math.Min(visible.MaxX, area.MaxX) / every);
+        var firstY = (int)Math.Ceiling(Math.Max(visible.MinY, area.MinY) / every);
+        var lastY = (int)Math.Floor(Math.Min(visible.MaxY, area.MaxY) / every);
         var columns = lastX - firstX + 1;
         var rows = lastY - firstY + 1;
         if (columns <= 0 || rows <= 0)

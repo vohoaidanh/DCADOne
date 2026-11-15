@@ -29,6 +29,10 @@ public sealed class LibraryModule : IDcadPlugin
         registry.DocumentKinds.Add(new PartEditorDocumentKind());
         registry.Commands.Add(new LibraryCommand("EDITPART", [], (host, id) => PartEditorOpening.EditPart(host, id)));
         registry.Commands.Add(new LibraryCommand("NEWPART", [], host => _ = PartEditorOpening.NewPartAsync(host)));
+
+        // CR-14 (D-84): the component editor's contextual Component and Draw tabs run PARTEDIT on the active editor.
+        registry.Ribbons.Add(new PartEditorRibbon());
+        registry.Commands.Add(new LibraryCommand(PartEditCommand.Name, [], PartEditCommand.Run));
     }
 }
 

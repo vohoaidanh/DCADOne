@@ -217,22 +217,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
     }
 
-    /// <summary>A click on the canvas (select tool): a connection point selects its part pin, else the function.</summary>
+    /// <summary>A click on the canvas with the select tool: a press and a release at one point.</summary>
     public void CanvasClicked(Point2 at, double tolerance)
     {
-        if (CurrentFunction is not { } function)
-        {
-            return;
-        }
-
-        var hit = ComponentScene.HitTest(Scene, at, tolerance);
-        if (hit is { } item && ComponentItems.PinOf(item) is { } symbolPin && function.PartPinOf(symbolPin) is { } partPin)
-        {
-            Select(EditorSelection.OfPin(partPin, function.Role));
-            return;
-        }
-
-        Select(EditorSelection.Function(function.Role));
+        PointerPressed(at, ToolModifiers.None, 1, tolerance);
+        PointerReleased(at, ToolModifiers.None);
     }
 
     [RelayCommand]
@@ -328,6 +317,14 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             Selection = EditorSelection.Component;
         }
 
+        // Items an undo or a delete took away are no longer held.
+        if (!Selection.Items.IsEmpty && Functions.FirstOrDefault(f => f.Role == Selection.Role)?.Symbol is { } held
+            && (Selection.Items.Primitives.Any(i => i >= held.Graphics.Count) || Selection.Items.Pins.Any(p => held.Pins.All(x => x.Id != p))
+                || Selection.Items.Anchors.Any(a => held.Anchors.All(x => x.Name != a))))
+        {
+            Selection = Selection.Role is { } heldRole ? EditorSelection.Function(heldRole) : EditorSelection.Component;
+        }
+
         ShowFunction(Selection.Role ?? CurrentFunction?.Role);
         RefreshTables(part);
         ApplySelection();
@@ -364,6 +361,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         foreach (var tab in FunctionTabs)
         {
             tab.IsSelected = tab.Role == CurrentFunction?.Role;
+        }
+
+        if (_tool is not null && !CanDraw)
+        {
+            SetTool(SelectTool);
         }
 
         UpdateBar();
@@ -493,13 +495,8 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             _syncing = false;
         }
 
-        var owners = new List<EntityRef>();
-        if (Selection.Pin is { } selectedPin && CurrentFunction?.SymbolPinOf(selectedPin) is { } symbolPin)
-        {
-            owners.Add(ComponentItems.Pin(symbolPin));
-        }
-
-        Interaction.ReplaceSelection(owners);
+        Interaction.ReplaceSelection(Owners(SelectedItems));
+        OnPropertyChanged(nameof(CanDraw));
     }
 
     private static string LinkKindName(InternalLinkKind kind) => kind switch

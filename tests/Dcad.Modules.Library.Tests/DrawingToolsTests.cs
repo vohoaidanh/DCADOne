@@ -1,0 +1,230 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.Modules.Library.PartEditor.Editing;
+using Dcad.Modules.Library.PartEditor.Editor;
+
+namespace Dcad.Modules.Library.Tests;
+
+/// <summary>CR-14 slice S4 d: the drawing tools as state machines (D-90) and the editor's select, drag, R, M, Del
+/// (CE-10…CE-12); every finished shape or change is one undo step.</summary>
+public sealed class DrawingToolsTests
+{
+    private const ToolModifiers None = ToolModifiers.None;
+
+    /// <summary>A part with one own, empty drawing (as after *Draw it*).</summary>
+    private static PartEditorViewModel DrawingEditor()
+    {
+        var library = Samples.Service();
+        var host = new TestHost(library);
+        var part = Samples.Part("user/valve", "SV-12", "ACME", PartCategory.Actuator, source: "user.local");
+        var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
+        session.Apply(FunctionEdits.DrawNew("symbol", FunctionEdits.OwnSymbolId(part, "symbol"), "Valve"));
+        return new PartEditorViewModel(host, session);
+    }
+
+    private static LibrarySymbol Drawing(PartEditorViewModel editor) => editor.CurrentFunction!.Symbol!;
+
+    private static void Click(PartEditorViewModel editor, double x, double y, ToolModifiers modifiers = None, int clicks = 1)
+    {
+        editor.PointerPressed(new Point2(x, y), modifiers, clicks, 0.5);
+        editor.PointerReleased(new Point2(x, y), modifiers);
+    }
+
+    [Fact]
+    public void Line_TwoClicks_OnTheGraphicsGrid_AndShiftKeeps45Degrees()
+    {
+        var line = DrawTools.Create(DrawTools.Line)!;
+
+        Assert.Null(line.Press(new Point2(0.1, 0.2), None));
+        Assert.True(line.IsBusy);
+        var straight = line.Press(new Point2(10.3, 0.4), None);
+        Assert.Equal(new LinePrimitive(new Point2(0, 0), new Point2(10, 0)), straight?.Shape);
+
+        line.Press(new Point2(0, 0), None);
+        var diagonal = (LinePrimitive)line.Press(new Point2(10, 9), ToolModifiers.Shift)!.Shape!;
+        Assert.Equal(diagonal.To.X, diagonal.To.Y, 6);
+    }
+
+    [Fact]
+    public void Polyline_ClicksPoints_BackspaceRemovesOne_CCloses()
+    {
+        var polyline = DrawTools.Create(DrawTools.Polyline)!;
+        foreach (var (x, y) in new[] { (0.0, 0.0), (10.0, 0.0), (20.0, 20.0), (10.0, 10.0) })
+        {
+            polyline.Press(new Point2(x, y), None);
+        }
+
+        polyline.Key(ToolKey.Backspace);
+        var shape = Assert.IsType<PolylinePrimitive>(polyline.Key(ToolKey.Close)?.Shape);
+
+        Assert.True(shape.Closed);
+        Assert.Equal(3, shape.Points.Count);
+        Assert.False(polyline.IsBusy);
+    }
+
+    [Fact]
+    public void Arc_ThroughThreePoints_GoesTheWayOfTheThird()
+    {
+        var arc = DrawTools.Create(DrawTools.Arc)!;
+        arc.Press(new Point2(10, 0), None);
+        arc.Press(new Point2(-10, 0), None);
+
+        var shape = Assert.IsType<ArcPrimitive>(arc.Press(new Point2(0, -10), None)?.Shape);
+
+        Assert.Equal(new Point2(0, 0), shape.Center);
+        Assert.Equal(10, shape.Radius, 6);
+        Assert.Equal(0, shape.StartAngleDeg, 6);
+        Assert.Equal(-180, shape.SweepAngleDeg, 6); // below: clockwise from the start
+    }
+
+    [Fact]
+    public void ARectangleDrawnInTheEditor_IsOneUndoStep_AndTheToolStaysArmed()
+    {
+        var editor = DrawingEditor();
+        editor.SetTool(DrawTools.Rectangle);
+
+        Click(editor, -5, -2.5);
+        Click(editor, 5, 2.5);
+
+        Assert.IsType<RectanglePrimitive>(Assert.Single(Drawing(editor).Graphics));
+        Assert.Equal(DrawTools.Rectangle, editor.ActiveTool);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.StepAddShape, LibraryStrings.ShapeRectangle), editor.UndoDescription);
+        editor.Undo();
+        Assert.Empty(Drawing(editor).Graphics);
+    }
+
+    [Fact]
+    public void Letters_ArmTools_EscLeavesAShapeThenTheTool_EnterRepeatsTheLastTool()
+    {
+        var editor = DrawingEditor();
+
+        Assert.True(editor.KeyPressed("C", None));
+        Assert.Equal(DrawTools.Circle, editor.ActiveTool);
+        editor.PointerPressed(new Point2(0, 0), None, 1, 0.5);
+        editor.Cancel();
+        Assert.Equal(DrawTools.Circle, editor.ActiveTool); // the shape went, the tool stays
+        editor.Cancel();
+        Assert.Equal(PartEditorViewModel.SelectTool, editor.ActiveTool);
+        Assert.True(editor.KeyPressed("W", None)); // a page's letter is swallowed, not run
+        editor.KeyPressed("Enter", None);
+        Assert.Equal(DrawTools.Circle, editor.ActiveTool);
+    }
+
+    [Fact]
+    public void ADrawingThePartDoesNotOwn_RefusesTheTools()
+    {
+        var library = Samples.Service();
+        var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
+        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [lamp]);
+        var host = new TestHost(library);
+        var part = Samples.Part("user/lamp", "L1", "ACME", PartCategory.Lamp, source: "user.local");
+        var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"));
+        session.Apply(FunctionEdits.UseSymbol("lamp", lamp));
+        var editor = new PartEditorViewModel(host, session);
+
+        editor.SetTool(DrawTools.Line);
+
+        Assert.Equal(PartEditorViewModel.SelectTool, editor.ActiveTool);
+        Assert.Equal(LibraryStrings.PromptReadOnlyDrawing, editor.Prompt);
+    }
+
+    [Fact]
+    public void AShapeIsSelectedByAClick_DraggedOnTheGrid_AsOneStep()
+    {
+        var editor = DrawingEditor();
+        editor.SetTool(DrawTools.Line);
+        Click(editor, 0, 0);
+        Click(editor, 10, 0);
+        editor.SetTool(PartEditorViewModel.SelectTool);
+
+        editor.PointerPressed(new Point2(5, 0), None, 1, 0.5);
+        Assert.Equal(SelectionKind.Drawing, editor.Selection.Kind);
+        Assert.Contains(0, editor.SelectedItems.Primitives);
+        editor.PointerMoved(new Point2(7.6, 2.4), None);
+        editor.PointerReleased(new Point2(7.6, 2.4), None);
+
+        Assert.Equal(new LinePrimitive(new Point2(2.5, 2.5), new Point2(12.5, 2.5)), Drawing(editor).Graphics[0] with { Style = null, Pin = null });
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.StepMoveItems, "1"), editor.UndoDescription);
+    }
+
+    [Fact]
+    public void AWindowFromLeftToRight_TakesWhatIsInside_RightToLeft_WhatItCrosses()
+    {
+        var editor = DrawingEditor();
+        editor.SetTool(DrawTools.Line);
+        Click(editor, 0, 0);
+        Click(editor, 10, 0);
+        Click(editor, 20, 0);
+        Click(editor, 40, 0);
+        editor.SetTool(PartEditorViewModel.SelectTool);
+
+        editor.PointerPressed(new Point2(-2, -2), None, 1, 0.5);
+        editor.PointerMoved(new Point2(25, 2), None);
+        editor.PointerReleased(new Point2(25, 2), None);
+        Assert.Equal([0], editor.SelectedItems.Primitives);
+
+        editor.PointerPressed(new Point2(25, 2), None, 1, 0.5);
+        editor.PointerReleased(new Point2(5, -2), None);
+        Assert.Equal(2, editor.SelectedItems.Primitives.Count);
+    }
+
+    [Fact]
+    public void RTurnsTheSelection_AboutItsCentre_APinTurnsItsDirectionToo()
+    {
+        var editor = DrawingEditor();
+        var symbol = Drawing(editor);
+        editor.Session.Apply(FunctionEdits.ChangeSymbol("pins", symbol, s => s with
+        {
+            Pins = [new LibrarySymbolPin("1", new Point2(-10, 0), Direction.Left), new LibrarySymbolPin("2", new Point2(10, 0), Direction.Right)],
+        }));
+        editor.KeyPressed("CtrlA", None);
+
+        editor.KeyPressed("R", None);
+
+        var pins = Drawing(editor).Pins;
+        Assert.Equal((new Point2(0, -10), Direction.Down), (pins[0].Position, pins[0].Outward));
+        Assert.Equal((new Point2(0, 10), Direction.Up), (pins[1].Position, pins[1].Outward));
+    }
+
+    [Fact]
+    public void DeletingAConnectionPoint_TakesItsMapEntry_ThePartPinStays()
+    {
+        var editor = DrawingEditor();
+        var symbol = Drawing(editor);
+        editor.Session.Apply(new ComponentEdit("pin", d =>
+        {
+            var withPin = FunctionEdits.ChangeSymbol("pin", symbol, s => s with { Pins = [new LibrarySymbolPin("1", new Point2(-10, 0), Direction.Left)] }).Apply(d);
+            return FunctionEdits.AutoMap("symbol", withPin.Symbols[symbol.Id]).Apply(withPin);
+        }));
+        Assert.Single(editor.Session.Draft.SymbolMaps[0].PinMap);
+
+        editor.CanvasClicked(new Point2(-10, 0), 0.5);
+        Assert.Equal(new LocalPinRef("P", "1"), editor.Selection.Pin);
+        editor.KeyPressed("Delete", None);
+
+        Assert.Empty(Drawing(editor).Pins);
+        Assert.Empty(editor.Session.Draft.SymbolMaps[0].PinMap);
+        Assert.Equal(2, editor.Session.Draft.Ports[0].Pins.Count);
+    }
+
+    [Fact]
+    public void TheLineStyle_OfTheSelectedGraphics_IsOneStep()
+    {
+        var editor = DrawingEditor();
+        editor.SetTool(DrawTools.Rectangle);
+        Click(editor, 0, 0);
+        Click(editor, 10, 5);
+        editor.SetTool(PartEditorViewModel.SelectTool);
+        editor.CanvasClicked(new Point2(0, 2.5), 0.5);
+
+        var section = Assert.IsType<GraphicSection>(Assert.Single(editor.VisibleSections));
+        section.StyleFields.Single(f => f.Key == "width").Value = "0.5";
+
+        Assert.Equal(0.5, Drawing(editor).Graphics[0].Style?.StrokeWidthMm);
+        Assert.Equal(4, section.Geometry.Count); // a rectangle: two corners
+    }
+}

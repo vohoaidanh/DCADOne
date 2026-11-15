@@ -16,16 +16,30 @@ public enum SelectionKind
     Component,
     Function,
     Pin,
+
+    /// <summary>Items of the drawing on the canvas (graphics, connection points, property texts).</summary>
+    Drawing,
 }
 
-/// <summary>The editor's selection: the component, a function (role) or a part pin (with the function it was picked in).</summary>
+/// <summary>The editor's selection: the component, a function (role), a part pin (with the function it was picked in)
+/// or items of a function's drawing.</summary>
 public sealed record EditorSelection(SelectionKind Kind, string? Role = null, LocalPinRef? Pin = null)
 {
     public static EditorSelection Component { get; } = new(SelectionKind.Component);
 
+    /// <summary>The drawing items held (a pin picked on the canvas holds its connection point too).</summary>
+    public SymbolItems Items { get; init; } = SymbolItems.None;
+
     public static EditorSelection Function(string role) => new(SelectionKind.Function, role);
 
     public static EditorSelection OfPin(LocalPinRef pin, string? role) => new(SelectionKind.Pin, role, pin);
+
+    public static EditorSelection Drawing(string role, SymbolItems items) => new(SelectionKind.Drawing, role) { Items = items };
+
+    public bool Equals(EditorSelection? other) =>
+        other is not null && Kind == other.Kind && Role == other.Role && Pin == other.Pin && Items.SetEquals(other.Items);
+
+    public override int GetHashCode() => HashCode.Combine(Kind, Role, Pin, Items.Count);
 }
 
 public enum StructureKind

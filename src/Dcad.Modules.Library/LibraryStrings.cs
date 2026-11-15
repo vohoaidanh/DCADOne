@@ -13,6 +13,9 @@ public static class LibraryStrings
 {
     private static readonly ResourceManager Resources = new("Dcad.Modules.Library.Resources.LibraryStrings", typeof(LibraryStrings).Assembly);
 
+    /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
+    internal static ResourceManager ResourceManager => Resources;
+
     public static string SourcesTitle => Get(nameof(SourcesTitle));
 
     public static string SourcesHint => Get(nameof(SourcesHint));
@@ -492,6 +495,142 @@ public static class LibraryStrings
     public static string LinkOther => Get(nameof(LinkOther));
 
     public static string SavedSymbols => Get(nameof(SavedSymbols));
+
+    public static string StepAddShape => Get(nameof(StepAddShape));
+
+    public static string StepMoveItems => Get(nameof(StepMoveItems));
+
+    public static string StepTurnItems => Get(nameof(StepTurnItems));
+
+    public static string StepMirrorItems => Get(nameof(StepMirrorItems));
+
+    public static string StepDeleteItems => Get(nameof(StepDeleteItems));
+
+    public static string StepStyle => Get(nameof(StepStyle));
+
+    public static string ShapeLine => Get(nameof(ShapeLine));
+
+    public static string ShapePolyline => Get(nameof(ShapePolyline));
+
+    public static string ShapeRectangle => Get(nameof(ShapeRectangle));
+
+    public static string ShapeCircle => Get(nameof(ShapeCircle));
+
+    public static string ShapeEllipse => Get(nameof(ShapeEllipse));
+
+    public static string ShapeArc => Get(nameof(ShapeArc));
+
+    public static string ShapeText => Get(nameof(ShapeText));
+
+    public static string PromptLine1 => Get(nameof(PromptLine1));
+
+    public static string PromptLine2 => Get(nameof(PromptLine2));
+
+    public static string PromptPolyline => Get(nameof(PromptPolyline));
+
+    public static string PromptRect1 => Get(nameof(PromptRect1));
+
+    public static string PromptRect2 => Get(nameof(PromptRect2));
+
+    public static string PromptCircle1 => Get(nameof(PromptCircle1));
+
+    public static string PromptCircle2 => Get(nameof(PromptCircle2));
+
+    public static string PromptEllipse1 => Get(nameof(PromptEllipse1));
+
+    public static string PromptEllipse2 => Get(nameof(PromptEllipse2));
+
+    public static string PromptEllipse3 => Get(nameof(PromptEllipse3));
+
+    public static string PromptArc1 => Get(nameof(PromptArc1));
+
+    public static string PromptArc2 => Get(nameof(PromptArc2));
+
+    public static string PromptArc3 => Get(nameof(PromptArc3));
+
+    public static string PromptText => Get(nameof(PromptText));
+
+    public static string AskText => Get(nameof(AskText));
+
+    public static string PromptReadOnlyDrawing => Get(nameof(PromptReadOnlyDrawing));
+
+    public static string Varies => Get(nameof(Varies));
+
+    public static string DashSolid => Get(nameof(DashSolid));
+
+    public static string DashDashed => Get(nameof(DashDashed));
+
+    public static string DashDashDot => Get(nameof(DashDashDot));
+
+    public static string DashDotted => Get(nameof(DashDotted));
+
+    public static string FieldLineWidth => Get(nameof(FieldLineWidth));
+
+    public static string FieldDash => Get(nameof(FieldDash));
+
+    public static string FieldFill => Get(nameof(FieldFill));
+
+    public static string SectionGraphics => Get(nameof(SectionGraphics));
+
+    public static string FieldRadius => Get(nameof(FieldRadius));
+
+    public static string FieldText => Get(nameof(FieldText));
+
+    public static string FieldTextHeight => Get(nameof(FieldTextHeight));
+
+    public static string StepChange => Get(nameof(StepChange));
+
+    public static string RibCaption => Get(nameof(RibCaption));
+
+    public static string RibComponentTab => Get(nameof(RibComponentTab));
+
+    public static string RibDrawTab => Get(nameof(RibDrawTab));
+
+    public static string RibGroupComponent => Get(nameof(RibGroupComponent));
+
+    public static string RibGroupFunctions => Get(nameof(RibGroupFunctions));
+
+    public static string RibGroupSelect => Get(nameof(RibGroupSelect));
+
+    public static string RibGroupShapes => Get(nameof(RibGroupShapes));
+
+    public static string RibGroupModify => Get(nameof(RibGroupModify));
+
+    public static string RibGroupView => Get(nameof(RibGroupView));
+
+    public static string RibSave => Get(nameof(RibSave));
+
+    public static string RibSaveAs => Get(nameof(RibSaveAs));
+
+    public static string RibPlace => Get(nameof(RibPlace));
+
+    public static string RibDrawNew => Get(nameof(RibDrawNew));
+
+    public static string RibSelect => Get(nameof(RibSelect));
+
+    public static string RibLine => Get(nameof(RibLine));
+
+    public static string RibPolyline => Get(nameof(RibPolyline));
+
+    public static string RibRectangle => Get(nameof(RibRectangle));
+
+    public static string RibCircle => Get(nameof(RibCircle));
+
+    public static string RibEllipse => Get(nameof(RibEllipse));
+
+    public static string RibArc => Get(nameof(RibArc));
+
+    public static string RibText => Get(nameof(RibText));
+
+    public static string RibRotate => Get(nameof(RibRotate));
+
+    public static string RibMirror => Get(nameof(RibMirror));
+
+    public static string RibDelete => Get(nameof(RibDelete));
+
+    public static string RibFit => Get(nameof(RibFit));
+
+    public static string NoActiveEditor => Get(nameof(NoActiveEditor));
 
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)

@@ -87,6 +87,7 @@ public sealed class PartEditorShellTests
         Assert.Equal(1, dialogs.Asked);
         var editor = EditorTab(shell, "@project|acme/f-20");
         Assert.Equal("● F-20", editor.Title);
+        Assert.Contains(shell.Ribbon.VisibleContextTabs, t => t.Id == Dcad.Modules.Library.PartEditor.Editor.PartEditorRibbon.DrawTabId); // D-84
         editor.Sections.OfType<GeneralSection>().Single().Fields.Single(f => f.Key == "description").Value = "Blade fuse 20 A";
 
         Assert.True(shell.UndoCommand.CanExecute(null)); // the editor's step, not the project's

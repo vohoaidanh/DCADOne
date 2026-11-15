@@ -244,4 +244,72 @@
   <data name="LinkLoad" xml:space="preserve"><value>tải</value></data>
   <data name="LinkOther" xml:space="preserve"><value>khác</value></data>
   <data name="SavedSymbols" xml:space="preserve"><value>Kèm {0} ký hiệu.</value></data>
+  <data name="StepAddShape" xml:space="preserve"><value>Thêm {0}</value></data>
+  <data name="StepMoveItems" xml:space="preserve"><value>Di chuyển {0} mục</value></data>
+  <data name="StepTurnItems" xml:space="preserve"><value>Xoay {0} mục</value></data>
+  <data name="StepMirrorItems" xml:space="preserve"><value>Lật {0} mục</value></data>
+  <data name="StepDeleteItems" xml:space="preserve"><value>Xoá {0} mục</value></data>
+  <data name="StepStyle" xml:space="preserve"><value>Đổi kiểu nét</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>đường thẳng</value></data>
+  <data name="ShapePolyline" xml:space="preserve"><value>đa tuyến</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>hình chữ nhật</value></data>
+  <data name="ShapeCircle" xml:space="preserve"><value>hình tròn</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>hình elip</value></data>
+  <data name="ShapeArc" xml:space="preserve"><value>cung tròn</value></data>
+  <data name="ShapeText" xml:space="preserve"><value>chữ</value></data>
+  <data name="PromptLine1" xml:space="preserve"><value>Đường thẳng · bấm điểm đầu · Shift = 45° · Esc để thôi</value></data>
+  <data name="PromptLine2" xml:space="preserve"><value>Đường thẳng · bấm điểm cuối · Shift = 45° · Esc để huỷ nét này</value></data>
+  <data name="PromptPolyline" xml:space="preserve"><value>Đa tuyến · bấm các điểm · Enter hoặc bấm đúp để xong · C để khép kín · Backspace bỏ điểm cuối</value></data>
+  <data name="PromptRect1" xml:space="preserve"><value>Hình chữ nhật · bấm một góc</value></data>
+  <data name="PromptRect2" xml:space="preserve"><value>Hình chữ nhật · bấm góc đối diện</value></data>
+  <data name="PromptCircle1" xml:space="preserve"><value>Hình tròn · bấm tâm</value></data>
+  <data name="PromptCircle2" xml:space="preserve"><value>Hình tròn · bấm một điểm trên đường tròn</value></data>
+  <data name="PromptEllipse1" xml:space="preserve"><value>Elip · bấm tâm</value></data>
+  <data name="PromptEllipse2" xml:space="preserve"><value>Elip · bấm bán kính ngang</value></data>
+  <data name="PromptEllipse3" xml:space="preserve"><value>Elip · bấm bán kính dọc</value></data>
+  <data name="PromptArc1" xml:space="preserve"><value>Cung · bấm điểm đầu</value></data>
+  <data name="PromptArc2" xml:space="preserve"><value>Cung · bấm điểm cuối</value></data>
+  <data name="PromptArc3" xml:space="preserve"><value>Cung · bấm một điểm trên cung</value></data>
+  <data name="PromptText" xml:space="preserve"><value>Chữ · bấm chỗ đặt chữ (chỉ chữ cố định; dữ liệu thiết bị là văn bản thuộc tính)</value></data>
+  <data name="AskText" xml:space="preserve"><value>Chữ: </value></data>
+  <data name="PromptReadOnlyDrawing" xml:space="preserve"><value>Hình chỉ đọc · sửa bản sao cho linh kiện này để vẽ</value></data>
+  <data name="Varies" xml:space="preserve"><value>(khác nhau)</value></data>
+  <data name="DashSolid" xml:space="preserve"><value>Liền</value></data>
+  <data name="DashDashed" xml:space="preserve"><value>Gạch</value></data>
+  <data name="DashDashDot" xml:space="preserve"><value>Gạch chấm</value></data>
+  <data name="DashDotted" xml:space="preserve"><value>Chấm</value></data>
+  <data name="FieldLineWidth" xml:space="preserve"><value>Độ dày nét</value></data>
+  <data name="FieldDash" xml:space="preserve"><value>Kiểu nét</value></data>
+  <data name="FieldFill" xml:space="preserve"><value>Tô đặc</value></data>
+  <data name="SectionGraphics" xml:space="preserve"><value>Hình vẽ ({0})</value></data>
+  <data name="FieldRadius" xml:space="preserve"><value>Bán kính</value></data>
+  <data name="FieldText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="FieldTextHeight" xml:space="preserve"><value>Cao (mm)</value></data>
+  <data name="StepChange" xml:space="preserve"><value>Đổi {0}</value></data>
+  <data name="RibCaption" xml:space="preserve"><value>TRÌNH SỬA LINH KIỆN</value></data>
+  <data name="RibComponentTab" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="RibDrawTab" xml:space="preserve"><value>Vẽ</value></data>
+  <data name="RibGroupComponent" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="RibGroupFunctions" xml:space="preserve"><value>Chức năng</value></data>
+  <data name="RibGroupSelect" xml:space="preserve"><value>Chọn</value></data>
+  <data name="RibGroupShapes" xml:space="preserve"><value>Hình</value></data>
+  <data name="RibGroupModify" xml:space="preserve"><value>Sửa</value></data>
+  <data name="RibGroupView" xml:space="preserve"><value>Xem</value></data>
+  <data name="RibSave" xml:space="preserve"><value>Lưu</value></data>
+  <data name="RibSaveAs" xml:space="preserve"><value>Lưu thành…</value></data>
+  <data name="RibPlace" xml:space="preserve"><value>Đặt</value></data>
+  <data name="RibDrawNew" xml:space="preserve"><value>Vẽ mới</value></data>
+  <data name="RibSelect" xml:space="preserve"><value>Chọn</value></data>
+  <data name="RibLine" xml:space="preserve"><value>Đường thẳng</value></data>
+  <data name="RibPolyline" xml:space="preserve"><value>Đa tuyến</value></data>
+  <data name="RibRectangle" xml:space="preserve"><value>Chữ nhật</value></data>
+  <data name="RibCircle" xml:space="preserve"><value>Tròn</value></data>
+  <data name="RibEllipse" xml:space="preserve"><value>Elip</value></data>
+  <data name="RibArc" xml:space="preserve"><value>Cung</value></data>
+  <data name="RibText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="RibRotate" xml:space="preserve"><value>Xoay</value></data>
+  <data name="RibMirror" xml:space="preserve"><value>Lật</value></data>
+  <data name="RibDelete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="RibFit" xml:space="preserve"><value>Vừa khung</value></data>
+  <data name="NoActiveEditor" xml:space="preserve"><value>Không có trình sửa linh kiện nào đang mở ở tab hiện hành.</value></data>
 </root>

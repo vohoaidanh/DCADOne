@@ -75,6 +75,14 @@ public sealed record RibbonTabSpec(
     }
 }
 
+/// <summary>The context kinds a contextual tab may list besides selected entity kinds (D-84).</summary>
+public static class RibbonContexts
+{
+    /// <summary>Shown while a document of this kind is the active tab (the part editor's Draw tab):
+    /// <c>document:&lt;kind id&gt;</c>.</summary>
+    public static string Document(string documentKind) => "document:" + documentKind;
+}
+
 /// <summary>A group added to a tab another contribution owns (e.g. a plugin's group on the Home tab); it comes after
 /// the tab's own groups, by <see cref="RibbonGroupSpec.Order"/>.</summary>
 public sealed record RibbonGroupAddition(string TabId, RibbonGroupSpec Group);

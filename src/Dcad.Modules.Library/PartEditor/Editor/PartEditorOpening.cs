@@ -23,6 +23,22 @@ public static class PartEditorOpening
     // The unsaved parts of New part, waiting for their tab's content to be made (per host).
     private static readonly ConditionalWeakTable<IUiHost, Dictionary<string, PartEditSession>> Pending = new();
 
+    // The open editor tabs by key (per host), so a typed command or a ribbon item acts on the active one.
+    private static readonly ConditionalWeakTable<IUiHost, Dictionary<string, WeakReference<PartEditorViewModel>>> Open_ = new();
+
+    /// <summary>The editor of the active document tab, when it is a part editor (PARTEDIT, the Draw tab).</summary>
+    public static PartEditorViewModel? Active(IUiHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return host.ActiveDocument is { Kind: PartEditorDocumentKind.KindId, Key: { } key }
+            && Open_.TryGetValue(host, out var open) && open.TryGetValue(key, out var weak) && weak.TryGetTarget(out var editor)
+            ? editor
+            : null;
+    }
+
+    internal static void Register(IUiHost host, string key, PartEditorViewModel editor) =>
+        Open_.GetOrCreateValue(host)[key] = new WeakReference<PartEditorViewModel>(editor);
+
     public static string KeyOf(string target, PartId id) => $"{target}|{id}";
 
     public static (string Target, PartId Id)? ParseKey(string? key)
@@ -138,12 +154,21 @@ internal sealed class PartEditorDocumentKind : IDocumentKind
 
     public bool IsPerItem => true;
 
+    /// <summary>CE-01: the editor has its own regions (structure, canvas, Properties, tables).</summary>
+    public bool UsesWholeWidth => true;
+
     public bool ClosesWithProject(string? key) => PartEditorOpening.ParseKey(key)?.Target == LibraryIndex.ProjectId;
 
     public object CreateContent(IUiHost host, string? key)
     {
         ArgumentNullException.ThrowIfNull(host);
         var session = PartEditorOpening.Open(host, key);
-        return new PartEditorView { DataContext = new PartEditorViewModel(host, session, (target, id) => PartEditorOpening.IsTaken(host, target, id)) };
+        var editor = new PartEditorViewModel(host, session, (target, id) => PartEditorOpening.IsTaken(host, target, id));
+        if (key is not null)
+        {
+            PartEditorOpening.Register(host, key, editor);
+        }
+
+        return new PartEditorView { DataContext = editor };
     }
 }

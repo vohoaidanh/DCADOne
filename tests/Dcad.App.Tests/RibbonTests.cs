@@ -47,7 +47,7 @@ public sealed class RibbonTests
             [CultureInfo.InvariantCulture, new CultureInfo("vi")]);
 
         Assert.Empty(errors);
-        Assert.Equal(2, vm.Plugins.Ribbons.Count); // the Schematic module's and the shell's
+        Assert.Equal(3, vm.Plugins.Ribbons.Count); // the Schematic module's, the Library module's (the component editor) and the shell's
     }
 
     [Fact]

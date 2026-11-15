@@ -1,0 +1,449 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+using Dcad.Modules.Library.PartEditor.Editing;
+
+namespace Dcad.Modules.Library.PartEditor.Editor;
+
+/// <summary>
+/// The drawing of the component editor (CE-10…CE-12): the active tool, the select tool's click / window / crossing /
+/// drag, nudges, R, M, Del and the one-key tools. Pointer and keys come from the view in world millimetres; every
+/// finished shape or change is one named edit of the session. A drawing the part does not own is never changed here
+/// (D-86): the tools stay off and the prompt says why.
+/// </summary>
+public sealed partial class PartEditorViewModel
+{
+    public const string SelectTool = "select";
+
+    private IDrawTool? _tool;
+    private string _lastTool = DrawTools.Line;
+    private Point2? _pressAt;
+    private SymbolItems _dragItems = SymbolItems.None;
+    private bool _dragMoved;
+    private Point2? _boxStart;
+
+    [ObservableProperty]
+    private string _activeTool = SelectTool;
+
+    /// <summary>The drawing on the canvas may be drawn on (its own symbol, an editable session).</summary>
+    public bool CanDraw => !Session.IsReadOnly && CurrentFunction is { CanDraw: true, Symbol: not null };
+
+    /// <summary>The drawing items the selection holds, a pin picked in the table included.</summary>
+    public SymbolItems SelectedItems =>
+        !Selection.Items.IsEmpty ? Selection.Items
+        : Selection.Pin is { } pin && CurrentFunction?.SymbolPinOf(pin) is { } symbolPin ? SymbolItems.Of(pins: [symbolPin])
+        : SymbolItems.None;
+
+    /// <summary>Arms a tool by id (<see cref="DrawTools"/>, or <see cref="SelectTool"/>); refused on a drawing the part
+    /// does not own.</summary>
+    public void SetTool(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        EndGesture();
+        if (id == SelectTool || DrawTools.Create(id) is not { } tool)
+        {
+            _tool = null;
+            ActiveTool = SelectTool;
+            UpdatePrompt();
+            return;
+        }
+
+        if (!CanDraw)
+        {
+            _tool = null;
+            ActiveTool = SelectTool;
+            Prompt = LibraryStrings.PromptReadOnlyDrawing;
+            return;
+        }
+
+        _tool = tool;
+        _lastTool = id;
+        ActiveTool = id;
+        UpdatePrompt();
+    }
+
+    /// <summary>PARTEDIT &lt;action&gt; (the ribbon, CE-10): a tool, a change of the selection, or an editor action.</summary>
+    public void Run(string action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        switch (action)
+        {
+            case "rotate":
+                ChangeSelection(SymbolEdits.Turn);
+                break;
+            case "mirror":
+                ChangeSelection(SymbolEdits.Mirror);
+                break;
+            case "delete":
+                DeleteSelection();
+                break;
+            case "fit":
+                FitRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case "drawnew":
+                DrawNewFunction();
+                break;
+            default:
+                if (action == SelectTool || DrawTools.Ids.Contains(action))
+                {
+                    SetTool(action);
+                }
+                else if (Actions.FirstOrDefault(a => a.Id == action) is { } editorAction && editorAction.Command.CanExecute(null))
+                {
+                    editorAction.Command.Execute(null);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>*Draw a new function* (Component tab): an own empty drawing under the next free role name.</summary>
+    private void DrawNewFunction()
+    {
+        if (Session.IsReadOnly)
+        {
+            return;
+        }
+
+        var part = Session.Draft;
+        var role = Enumerable.Range(1, 99).Select(i => i == 1 ? "symbol" : $"symbol-{i}").First(r => part.SymbolMaps.All(m => m.Role != r));
+        if (Session.Apply(FunctionEdits.DrawNew(role, FunctionEdits.OwnSymbolId(part, role), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description)))
+        {
+            Select(EditorSelection.Function(role));
+        }
+    }
+
+    /// <summary>A press on the canvas (left button). Two clicks finish a polyline.</summary>
+    public void PointerPressed(Point2 at, ToolModifiers modifiers, int clickCount, double tolerance)
+    {
+        if (CurrentFunction is not { } function)
+        {
+            return;
+        }
+
+        if (_tool is { } tool)
+        {
+            Finish(clickCount >= 2 ? tool.Key(ToolKey.Enter) : tool.Press(at, modifiers));
+            ShowPreview();
+            return;
+        }
+
+        var hit = ComponentScene.HitTest(Scene, at, tolerance);
+        var items = hit is { } item ? ComponentItems.ToItems([item]) : SymbolItems.None;
+        if (items.IsEmpty)
+        {
+            if (!modifiers.HasFlag(ToolModifiers.Shift) && !modifiers.HasFlag(ToolModifiers.Ctrl))
+            {
+                Select(EditorSelection.Function(function.Role));
+            }
+
+            _boxStart = at;
+            return;
+        }
+
+        var held = SelectedItems;
+        var next = modifiers.HasFlag(ToolModifiers.Ctrl) ? Toggle(held, items)
+            : modifiers.HasFlag(ToolModifiers.Shift) ? Union(held, items)
+            : Contains(held, items) ? held : items;
+        SelectItems(function, next);
+        if (Contains(next, items) && CanDraw)
+        {
+            _pressAt = at;
+            _dragItems = next;
+            _dragMoved = false;
+        }
+    }
+
+    public void PointerMoved(Point2 at, ToolModifiers modifiers)
+    {
+        if (_tool is { } tool)
+        {
+            tool.Hover(at, modifiers);
+            ShowPreview();
+            return;
+        }
+
+        if (_pressAt is { } press && CurrentFunction?.Symbol is { } symbol)
+        {
+            var delta = DragDelta(press, at, modifiers);
+            _dragMoved |= delta != Point2.Origin;
+            var preview = SymbolEdits.Move(symbol, _dragItems, delta).Apply(Session.State);
+            var moved = ComponentFunctions.Of(preview, _lookup).FirstOrDefault(f => f.Role == CurrentFunction.Role);
+            Scene = ComponentScene.Build(moved, preview.Part);
+            return;
+        }
+
+        if (_boxStart is { } start)
+        {
+            Interaction.ShowSelectionBox(start, at);
+        }
+    }
+
+    public void PointerReleased(Point2 at, ToolModifiers modifiers)
+    {
+        if (_pressAt is { } press && CurrentFunction is { Symbol: { } symbol } function)
+        {
+            var delta = DragDelta(press, at, modifiers);
+            var items = _dragItems;
+            var moved = _dragMoved && delta != Point2.Origin;
+            EndGesture();
+            if (!moved || !Session.Apply(SymbolEdits.Move(symbol, items, delta)))
+            {
+                Scene = ComponentScene.Build(function, Session.Draft); // the drag's preview goes
+            }
+
+            return;
+        }
+
+        if (_boxStart is { } start && CurrentFunction is { } current)
+        {
+            EndGesture();
+            if (DrawTools.Distance(start, at) < 0.5)
+            {
+                return;
+            }
+
+            // CE-12: left to right takes what is inside the window, right to left what it crosses.
+            var box = new Rect2(Math.Min(start.X, at.X), Math.Min(start.Y, at.Y), Math.Max(start.X, at.X), Math.Max(start.Y, at.Y));
+            var crossing = at.X < start.X;
+            var owners = Scene.Items.GroupBy(i => i.Owner)
+                .Where(g => g.Select(i => i.Bounds).Aggregate((a, b) => a.Union(b)) is var b && (crossing ? box.Intersects(b) : Inside(box, b)))
+                .Select(g => g.Key);
+            var found = ComponentItems.ToItems(owners);
+            SelectItems(current, modifiers.HasFlag(ToolModifiers.Shift) ? Union(SelectedItems, found) : found);
+        }
+    }
+
+    /// <summary>A key on the canvas (CE-10, CE-11); true when the editor took it. Every letter is the editor's while its
+    /// canvas has the focus, so a page's one-key command never runs here.</summary>
+    public bool KeyPressed(string key, ToolModifiers modifiers)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        switch (key)
+        {
+            case "Enter":
+                if (_tool is { IsBusy: true } busy)
+                {
+                    Finish(busy.Key(ToolKey.Enter));
+                    ShowPreview();
+                }
+                else
+                {
+                    SetTool(_lastTool); // CR-05: Enter or Space repeats the last tool
+                }
+
+                return true;
+            case "Space" when _tool is null || !_tool.IsBusy:
+                SetTool(_lastTool);
+                return true;
+            case "Back" when _tool is { IsBusy: true } drawing:
+                drawing.Key(ToolKey.Backspace);
+                ShowPreview();
+                return true;
+            case "Delete":
+                return DeleteSelection();
+            case "Left" or "Right" or "Up" or "Down":
+                return Nudge(key, modifiers);
+            case "CtrlA":
+                if (CurrentFunction is { Symbol: { } all } f)
+                {
+                    SelectItems(f, SymbolItems.All(all));
+                }
+
+                return true;
+        }
+
+        if (key.Length != 1 || !char.IsAsciiLetter(key[0]))
+        {
+            return false;
+        }
+
+        var letter = char.ToUpperInvariant(key[0]);
+        if (letter == 'C' && _tool is { Id: DrawTools.Polyline, IsBusy: true } polyline)
+        {
+            Finish(polyline.Key(ToolKey.Close));
+            ShowPreview();
+            return true;
+        }
+
+        switch (letter)
+        {
+            case 'R':
+                ChangeSelection(SymbolEdits.Turn);
+                return true;
+            case 'M':
+                ChangeSelection(SymbolEdits.Mirror);
+                return true;
+        }
+
+        if (DrawTools.FromKey(letter) is { } toolId)
+        {
+            SetTool(toolId);
+        }
+
+        return true;
+    }
+
+    /// <summary>Esc (CE-11): a shape in progress goes; again, the tool goes; again, the drawing selection goes.</summary>
+    public void Cancel()
+    {
+        if (_tool is { IsBusy: true } busy)
+        {
+            busy.Cancel();
+            ShowPreview();
+            UpdatePrompt();
+            return;
+        }
+
+        if (_tool is not null)
+        {
+            SetTool(SelectTool);
+            return;
+        }
+
+        EndGesture();
+        if (CurrentFunction is { } function && Selection.Kind is SelectionKind.Drawing or SelectionKind.Pin)
+        {
+            Select(EditorSelection.Function(function.Role));
+        }
+        else if (Selection.Kind == SelectionKind.Function)
+        {
+            Select(EditorSelection.Component);
+        }
+    }
+
+    private void Finish(ToolResult? result)
+    {
+        if (result is null || CurrentFunction is not { Symbol: { } symbol })
+        {
+            UpdatePrompt();
+            return;
+        }
+
+        if (result.Shape is { } shape)
+        {
+            Session.Apply(SymbolEdits.Add(symbol, shape, result.ShapeName));
+        }
+        else if (result.TextAt is { } at)
+        {
+            _host.Ask("PARTTEXT", LibraryStrings.AskText, answer =>
+            {
+                if (!string.IsNullOrWhiteSpace(answer) && CurrentFunction is { Symbol: { } now })
+                {
+                    Session.Apply(SymbolEdits.Add(now, new TextPrimitive(at, answer.Trim(), 2.5), LibraryStrings.ShapeText));
+                }
+
+                return null;
+            });
+        }
+
+        UpdatePrompt();
+    }
+
+    private void ChangeSelection(Func<LibrarySymbol, SymbolItems, IPartEdit> edit)
+    {
+        if (CanDraw && CurrentFunction?.Symbol is { } symbol && SelectedItems is { IsEmpty: false } items)
+        {
+            Session.Apply(edit(symbol, items));
+        }
+    }
+
+    private bool DeleteSelection()
+    {
+        if (!CanDraw || CurrentFunction is not { Symbol: { } symbol } function || SelectedItems is not { IsEmpty: false } items)
+        {
+            return false;
+        }
+
+        Session.Apply(SymbolEdits.Delete(symbol, items, function.Role));
+        Select(EditorSelection.Function(function.Role));
+        return true;
+    }
+
+    /// <summary>Arrows move the selection one snap step (Alt: the fine step; a pin: the pin grid).</summary>
+    private bool Nudge(string key, ToolModifiers modifiers)
+    {
+        if (!CanDraw || CurrentFunction?.Symbol is not { } symbol || SelectedItems is not { IsEmpty: false } items)
+        {
+            return false;
+        }
+
+        var step = items.Pins.Count > 0 || items.Anchors.Count > 0 ? DrawSnap.PinStep : DrawSnap.Step(modifiers.HasFlag(ToolModifiers.Alt));
+        var by = key switch
+        {
+            "Left" => new Point2(-step, 0),
+            "Right" => new Point2(step, 0),
+            "Up" => new Point2(0, step),
+            _ => new Point2(0, -step),
+        };
+        Session.Apply(SymbolEdits.Move(symbol, items, by));
+        return true;
+    }
+
+    private void SelectItems(ComponentFunction function, SymbolItems items)
+    {
+        if (items.IsEmpty)
+        {
+            Select(EditorSelection.Function(function.Role));
+            return;
+        }
+
+        // One connection point alone is its part pin (Properties show the pin, the table shows its row).
+        if (items.Count == 1 && items.Pins.Count == 1 && function.PartPinOf(items.Pins.First()) is { } partPin)
+        {
+            Select(EditorSelection.OfPin(partPin, function.Role) with { Items = items });
+            return;
+        }
+
+        Select(EditorSelection.Drawing(function.Role, items));
+    }
+
+    /// <summary>The snapped move of a drag: the pin grid when it holds a pin or a property text, else the graphics' step.</summary>
+    private static Point2 DragDelta(Point2 from, Point2 to, ToolModifiers modifiers) =>
+        DrawSnap.Snap(to - from, DrawSnap.Step(modifiers.HasFlag(ToolModifiers.Alt)));
+
+    private void ShowPreview()
+    {
+        Interaction.ToolPreviews = _tool is { Preview.Count: > 0 } tool ? tool.Preview : null;
+        UpdatePrompt();
+    }
+
+    private void UpdatePrompt() => Prompt = _tool?.Prompt ?? LibraryStrings.PromptSelect;
+
+    private void EndGesture()
+    {
+        _pressAt = null;
+        _dragItems = SymbolItems.None;
+        _dragMoved = false;
+        if (_boxStart is not null)
+        {
+            _boxStart = null;
+            Interaction.ToolPreview = null;
+        }
+
+        _tool?.Cancel();
+        Interaction.ToolPreviews = null;
+    }
+
+    private static bool Inside(Rect2 box, Rect2 b) => b.MinX >= box.MinX && b.MaxX <= box.MaxX && b.MinY >= box.MinY && b.MaxY <= box.MaxY;
+
+    private static bool Contains(SymbolItems held, SymbolItems items) =>
+        items.Primitives.All(held.Primitives.Contains) && items.Pins.All(held.Pins.Contains) && items.Anchors.All(held.Anchors.Contains);
+
+    private static SymbolItems Union(SymbolItems a, SymbolItems b) =>
+        SymbolItems.Of(a.Primitives.Concat(b.Primitives), a.Pins.Concat(b.Pins), a.Anchors.Concat(b.Anchors));
+
+    private static SymbolItems Toggle(SymbolItems a, SymbolItems b) => SymbolItems.Of(
+        a.Primitives.Except(b.Primitives).Concat(b.Primitives.Except(a.Primitives)),
+        a.Pins.Except(b.Pins).Concat(b.Pins.Except(a.Pins)),
+        a.Anchors.Except(b.Anchors).Concat(b.Anchors.Except(a.Anchors)));
+
+    /// <summary>The items' owners on the canvas (what the renderer highlights).</summary>
+    private static IEnumerable<EntityRef> Owners(SymbolItems items) =>
+        items.Primitives.Select(ComponentItems.Primitive).Concat(items.Pins.Select(ComponentItems.Pin)).Concat(items.Anchors.Select(ComponentItems.Anchor));
+}

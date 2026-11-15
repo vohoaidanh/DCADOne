@@ -244,4 +244,72 @@
   <data name="LinkLoad" xml:space="preserve"><value>load</value></data>
   <data name="LinkOther" xml:space="preserve"><value>other</value></data>
   <data name="SavedSymbols" xml:space="preserve"><value>Symbols saved with it: {0}.</value></data>
+  <data name="StepAddShape" xml:space="preserve"><value>Add {0}</value></data>
+  <data name="StepMoveItems" xml:space="preserve"><value>Move {0} items</value></data>
+  <data name="StepTurnItems" xml:space="preserve"><value>Rotate {0} items</value></data>
+  <data name="StepMirrorItems" xml:space="preserve"><value>Mirror {0} items</value></data>
+  <data name="StepDeleteItems" xml:space="preserve"><value>Delete {0} items</value></data>
+  <data name="StepStyle" xml:space="preserve"><value>Change the line style</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>line</value></data>
+  <data name="ShapePolyline" xml:space="preserve"><value>polyline</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>rectangle</value></data>
+  <data name="ShapeCircle" xml:space="preserve"><value>circle</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>ellipse</value></data>
+  <data name="ShapeArc" xml:space="preserve"><value>arc</value></data>
+  <data name="ShapeText" xml:space="preserve"><value>text</value></data>
+  <data name="PromptLine1" xml:space="preserve"><value>Line · click the start point · Shift = 45° · Esc ends</value></data>
+  <data name="PromptLine2" xml:space="preserve"><value>Line · click the end point · Shift = 45° · Esc cancels it</value></data>
+  <data name="PromptPolyline" xml:space="preserve"><value>Polyline · click points · Enter or double-click ends · C closes · Backspace removes a point</value></data>
+  <data name="PromptRect1" xml:space="preserve"><value>Rectangle · click a corner</value></data>
+  <data name="PromptRect2" xml:space="preserve"><value>Rectangle · click the opposite corner</value></data>
+  <data name="PromptCircle1" xml:space="preserve"><value>Circle · click the centre</value></data>
+  <data name="PromptCircle2" xml:space="preserve"><value>Circle · click a point on it</value></data>
+  <data name="PromptEllipse1" xml:space="preserve"><value>Ellipse · click the centre</value></data>
+  <data name="PromptEllipse2" xml:space="preserve"><value>Ellipse · click the X radius</value></data>
+  <data name="PromptEllipse3" xml:space="preserve"><value>Ellipse · click the Y radius</value></data>
+  <data name="PromptArc1" xml:space="preserve"><value>Arc · click the start point</value></data>
+  <data name="PromptArc2" xml:space="preserve"><value>Arc · click the end point</value></data>
+  <data name="PromptArc3" xml:space="preserve"><value>Arc · click a point on the arc</value></data>
+  <data name="PromptText" xml:space="preserve"><value>Text · click where the text goes (fixed text only: device data is a property text)</value></data>
+  <data name="AskText" xml:space="preserve"><value>Text: </value></data>
+  <data name="PromptReadOnlyDrawing" xml:space="preserve"><value>Read-only drawing · edit a copy for this part to draw on it</value></data>
+  <data name="Varies" xml:space="preserve"><value>(varies)</value></data>
+  <data name="DashSolid" xml:space="preserve"><value>Solid</value></data>
+  <data name="DashDashed" xml:space="preserve"><value>Dashed</value></data>
+  <data name="DashDashDot" xml:space="preserve"><value>Dash-dot</value></data>
+  <data name="DashDotted" xml:space="preserve"><value>Dotted</value></data>
+  <data name="FieldLineWidth" xml:space="preserve"><value>Line width</value></data>
+  <data name="FieldDash" xml:space="preserve"><value>Dash</value></data>
+  <data name="FieldFill" xml:space="preserve"><value>Fill</value></data>
+  <data name="SectionGraphics" xml:space="preserve"><value>Graphics ({0})</value></data>
+  <data name="FieldRadius" xml:space="preserve"><value>Radius</value></data>
+  <data name="FieldText" xml:space="preserve"><value>Text</value></data>
+  <data name="FieldTextHeight" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="StepChange" xml:space="preserve"><value>Change {0}</value></data>
+  <data name="RibCaption" xml:space="preserve"><value>COMPONENT EDITOR</value></data>
+  <data name="RibComponentTab" xml:space="preserve"><value>Component</value></data>
+  <data name="RibDrawTab" xml:space="preserve"><value>Draw</value></data>
+  <data name="RibGroupComponent" xml:space="preserve"><value>Component</value></data>
+  <data name="RibGroupFunctions" xml:space="preserve"><value>Functions</value></data>
+  <data name="RibGroupSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="RibGroupShapes" xml:space="preserve"><value>Shapes</value></data>
+  <data name="RibGroupModify" xml:space="preserve"><value>Modify</value></data>
+  <data name="RibGroupView" xml:space="preserve"><value>View</value></data>
+  <data name="RibSave" xml:space="preserve"><value>Save</value></data>
+  <data name="RibSaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="RibPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="RibDrawNew" xml:space="preserve"><value>Draw new</value></data>
+  <data name="RibSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="RibLine" xml:space="preserve"><value>Line</value></data>
+  <data name="RibPolyline" xml:space="preserve"><value>Polyline</value></data>
+  <data name="RibRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="RibCircle" xml:space="preserve"><value>Circle</value></data>
+  <data name="RibEllipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="RibArc" xml:space="preserve"><value>Arc</value></data>
+  <data name="RibText" xml:space="preserve"><value>Text</value></data>
+  <data name="RibRotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="RibMirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="RibDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="RibFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="NoActiveEditor" xml:space="preserve"><value>No part editor is the active tab.</value></data>
 </root>

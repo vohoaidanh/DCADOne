@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Dcad.Canvas.Avalonia;
+using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.PartEditor.Editor;
 
 namespace Dcad.Modules.Library.PartEditor.Views;
@@ -29,7 +30,23 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         AddHandler(KeyDownEvent, OnKeyDown, handledEventsToo: false);
         ChecksList.SelectionChanged += OnCheckChosen;
         Canvas.CadPointerPressed += OnCanvasPressed;
-        Canvas.CadPointerMoved += (_, e) => PointerText.Text = string.Create(CultureInfo.InvariantCulture, $"X {e.WorldPoint.X:0.##}  Y {e.WorldPoint.Y:0.##}");
+        Canvas.CadPointerMoved += (_, e) =>
+        {
+            PointerText.Text = string.Create(CultureInfo.InvariantCulture, $"X {e.WorldPoint.X:0.##}  Y {e.WorldPoint.Y:0.##}");
+            _viewModel?.PointerMoved(e.WorldPoint, Modifiers(e.KeyModifiers));
+        };
+        Canvas.CadPointerReleased += (_, e) =>
+        {
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                _viewModel?.PointerReleased(e.WorldPoint, Modifiers(e.KeyModifiers));
+            }
+        };
+        Canvas.CadCancelRequested += (_, _) => _viewModel?.Cancel();
+
+        // CE-10: every letter is the editor's while its canvas has the focus (the window asks the canvas first), so a
+        // page's one-key command never runs here.
+        Canvas.ToolKey = key => _viewModel is { } vm && KeyName(key) is { } name && vm.KeyPressed(name, ToolModifiers.None);
         Canvas.ViewportSized += (_, _) => Fit();
         Canvas.PropertyChanged += (_, e) =>
         {
@@ -78,6 +95,17 @@ public sealed partial class PartEditorView : UserControl, IDisposable
             return;
         }
 
+        if (e.Source is CadCanvasControl && _viewModel is { } vm)
+        {
+            var name = e.Key == Key.A && e.KeyModifiers == KeyModifiers.Control ? "CtrlA"
+                : e.KeyModifiers is KeyModifiers.Alt or KeyModifiers.Shift ? KeyName(e.Key) : null;
+            if (name is not null && vm.KeyPressed(name, Modifiers(e.KeyModifiers)))
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
         var textBox = e.Source as TextBox ?? (e.Source as Visual)?.FindAncestorOfType<TextBox>();
         if (e.Key == Key.Enter && textBox is { IsReadOnly: false })
         {
@@ -114,12 +142,38 @@ public sealed partial class PartEditorView : UserControl, IDisposable
 
     private void OnCanvasPressed(object? sender, CadPointerEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left && _viewModel is not null)
+        if (_viewModel is null)
+        {
+            return;
+        }
+
+        if (e.ChangedButton == MouseButton.Left)
         {
             // About 6 screen pixels around the pointer.
-            _viewModel.CanvasClicked(e.WorldPoint, 6 / Math.Max(Canvas.Viewport.Zoom, 0.01));
+            _viewModel.PointerPressed(e.WorldPoint, Modifiers(e.KeyModifiers), e.ClickCount, 6 / Math.Max(Canvas.Viewport.Zoom, 0.01));
+        }
+        else if (e.ChangedButton == MouseButton.Right)
+        {
+            _viewModel.Cancel(); // CE-11: right click ends what is in progress
         }
     }
+
+    private static ToolModifiers Modifiers(KeyModifiers keys) =>
+        (keys.HasFlag(KeyModifiers.Shift) ? ToolModifiers.Shift : ToolModifiers.None)
+        | (keys.HasFlag(KeyModifiers.Alt) ? ToolModifiers.Alt : ToolModifiers.None)
+        | (keys.HasFlag(KeyModifiers.Control) ? ToolModifiers.Ctrl : ToolModifiers.None);
+
+    /// <summary>The key names <see cref="PartEditorViewModel.KeyPressed"/> takes.</summary>
+    private static string? KeyName(Key key) => key switch
+    {
+        >= Key.A and <= Key.Z => key.ToString(),
+        Key.Enter => "Enter",
+        Key.Space => "Space",
+        Key.Back => "Back",
+        Key.Delete => "Delete",
+        Key.Left or Key.Right or Key.Up or Key.Down => key.ToString(),
+        _ => null,
+    };
 
     private void OnDuplicate(object? sender, RoutedEventArgs e) => _ = _viewModel?.SaveAsAsync();
 }

@@ -1080,6 +1080,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             kinds.Add("symbol");
         }
 
+        // D-84: a module's contextual tab may follow the active document's kind (the part editor's Draw tab).
+        if (_host.ActiveDocument is { } document)
+        {
+            kinds.Add(RibbonContexts.Document(document.Kind));
+        }
+
         return kinds;
     }
 
@@ -1805,6 +1811,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         if (kindChanged)
         {
             UpdateDocumentChrome();
+            Ribbon?.SetContext(SelectedKinds());
         }
     }
 

@@ -67,7 +67,8 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         && o._interaction.EmphasizeFreePins == _interaction.EmphasizeFreePins
         && ReferenceEquals(o._interaction.Selected, _interaction.Selected)
         && o._interaction.Snap == _interaction.Snap
-        && SamePreview(o._interaction.ToolPreview, _interaction.ToolPreview);
+        && SamePreview(o._interaction.ToolPreview, _interaction.ToolPreview)
+        && ReferenceEquals(o._interaction.ToolPreviews, _interaction.ToolPreviews);
 
     public void Render(ImmediateDrawingContext context)
     {

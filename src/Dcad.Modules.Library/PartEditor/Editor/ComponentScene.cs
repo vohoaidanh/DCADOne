@@ -24,6 +24,33 @@ public static class ComponentItems
 
     /// <summary>The symbol pin a pin item stands for, else null.</summary>
     public static string? PinOf(EntityRef item) => item.Kind == Kind && item.Sub is { } sub && sub.StartsWith("pin:", StringComparison.Ordinal) ? sub[4..] : null;
+
+    /// <summary>The drawing items some canvas owners stand for (owners of another kind are left out).</summary>
+    public static SymbolItems ToItems(IEnumerable<EntityRef> owners)
+    {
+        ArgumentNullException.ThrowIfNull(owners);
+        var primitives = new List<int>();
+        var pins = new List<string>();
+        var anchors = new List<string>();
+        foreach (var owner in owners.Where(o => o.Kind == Kind && o.Sub is not null))
+        {
+            var sub = owner.Sub!;
+            if (sub.StartsWith("prim:", StringComparison.Ordinal) && int.TryParse(sub[5..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index))
+            {
+                primitives.Add(index);
+            }
+            else if (sub.StartsWith("pin:", StringComparison.Ordinal))
+            {
+                pins.Add(sub[4..]);
+            }
+            else if (sub.StartsWith("anchor:", StringComparison.Ordinal))
+            {
+                anchors.Add(sub[7..]);
+            }
+        }
+
+        return SymbolItems.Of(primitives, pins, anchors);
+    }
 }
 
 /// <summary>
