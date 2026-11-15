@@ -852,6 +852,22 @@ public static class LibraryStrings
 
     public static string CheckAttributeInvalid => Get(nameof(CheckAttributeInvalid));
 
+    public static string StepTemplate => Get(nameof(StepTemplate));
+
+    public static string StepDefaultFor => Get(nameof(StepDefaultFor));
+
+    public static string SectionTemplate => Get(nameof(SectionTemplate));
+
+    public static string FieldTemplate => Get(nameof(FieldTemplate));
+
+    public static string FieldDefaultFor => Get(nameof(FieldDefaultFor));
+
+    public static string FieldValueAttribute => Get(nameof(FieldValueAttribute));
+
+    public static string FieldPresets => Get(nameof(FieldPresets));
+
+    public static string FieldPinRating => Get(nameof(FieldPinRating));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

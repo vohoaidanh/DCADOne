@@ -79,4 +79,32 @@ public sealed class AttributesTests
         Assert.False(editor.Session.Draft.Attributes.ContainsKey("colour"));
         Assert.DoesNotContain(Assert.IsType<AttributesSection>(editor.VisibleSections.Single(s => s is AttributesSection)).Fields, f => f.Key == "attr:colour");
     }
+
+    private static EditorField TemplateField(PartEditorViewModel editor, string key) =>
+        Assert.IsType<TemplateSection>(editor.VisibleSections.Single(s => s is TemplateSection)).Fields.Single(f => f.Key == key);
+
+    [Fact]
+    public void PE04_TheTemplateFields_MakeAFuseATemplate_WithItsValueAttributeUnitPresetsAndPinRating()
+    {
+        var editor = Editor("fuse", PartCategory.Fuse);
+        editor.Select(EditorSelection.Component);
+        Assert.Single(Assert.IsType<TemplateSection>(editor.VisibleSections.Single(s => s is TemplateSection)).Fields); // off: the switch only
+
+        TemplateField(editor, "template").IsOn = true;
+        Assert.False(TemplateField(editor, "pinRating").IsEnabled); // no value in amperes yet
+        TemplateField(editor, "valueAttribute").Value = "ratingA";
+        TemplateField(editor, "presets").Value = "5 7.5A 10 5";
+        TemplateField(editor, "presets").Value = "5 x"; // refused: one is not a value
+        TemplateField(editor, "pinRating").IsOn = true;
+        TemplateField(editor, "defaultFor:dcad.iec/fuse").IsOn = true;
+
+        var part = editor.Session.Draft;
+        Assert.Equal(("ratingA", "A", true), (part.Template!.ValueAttribute, part.Template.Unit, part.Template.PinRating));
+        Assert.Equal(["5", "7.5", "10"], part.Template.Presets);
+        Assert.Equal([SymbolRef.Parse("dcad.iec/fuse")], part.DefaultFor);
+        Assert.Empty(PartValidator.Validate(part).Errors);
+
+        TemplateField(editor, "template").IsOn = false;
+        Assert.Null(editor.Session.Draft.Template);
+    }
 }

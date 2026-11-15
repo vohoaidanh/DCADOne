@@ -422,4 +422,12 @@
   <data name="FieldAddAttribute" xml:space="preserve"><value>Add (key = value)</value></data>
   <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} is empty</value></data>
   <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' is not a valid value</value></data>
+  <data name="StepTemplate" xml:space="preserve"><value>Change template</value></data>
+  <data name="StepDefaultFor" xml:space="preserve"><value>Default for {0}</value></data>
+  <data name="SectionTemplate" xml:space="preserve"><value>Template</value></data>
+  <data name="FieldTemplate" xml:space="preserve"><value>Use for symbol-first placing</value></data>
+  <data name="FieldDefaultFor" xml:space="preserve"><value>Default for {0}</value></data>
+  <data name="FieldValueAttribute" xml:space="preserve"><value>Value attribute</value></data>
+  <data name="FieldPresets" xml:space="preserve"><value>Presets</value></data>
+  <data name="FieldPinRating" xml:space="preserve"><value>Rate the pins from the value</value></data>
 </root>
