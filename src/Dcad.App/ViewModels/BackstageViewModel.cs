@@ -11,17 +11,25 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
+/// <summary>A format on the File ▸ Export page (RP-09): what it writes, and the command that does it - or the step that
+/// brings it.</summary>
+public sealed record BackstageExportChoice(string Title, string Note, string Icon, ICommand? Command, string? Later)
+{
+    public bool IsAvailable => Command is not null;
+}
+
 /// <summary>
 /// The File backstage (SH-07): clicking File covers the window below the title bar with a blue navigation column
 /// and a content pane; Esc returns. Pages: Info (project summary), New, Recent. Actions close the backstage and run
-/// the existing project commands (Open, Save, Save as) or ask the window for Settings / Exit. Items of later plan
-/// steps (Close, Import, Export, Print) are shown disabled with their step.
+/// the existing project commands (Open, Save, Save as) or ask the window for Settings / Exit; Export is a page of the
+/// formats (RP-09) and Print runs PRINT. Items of later plan steps (Close, Import) are shown disabled with their step.
 /// </summary>
 public sealed partial class BackstageViewModel : ObservableObject
 {
     public const string InfoPageId = "SH-FILE-01";
     public const string NewPageId = "SH-FILE-02";
     public const string RecentPageId = "SH-FILE-04";
+    public const string ExportPageId = "SH-FILE-09";
 
     private readonly ProjectSessionViewModel _session;
     private readonly Action<string>? _runCommand;
@@ -37,6 +45,13 @@ public sealed partial class BackstageViewModel : ObservableObject
     {
         _session = session;
         _runCommand = runCommand;
+        ExportChoices =
+        [
+            new(Strings.BackstageExportPdf, Strings.BackstageExportPdfNote, "article", Typed("EXPORTPDF"), null),
+            new(Strings.BackstageExportTables, Strings.BackstageExportTablesNote, "table_view", Typed("EXPORTTABLES"), null),
+            new(Strings.BackstageExportDxf, Strings.BackstageExportDxfNote, "image", null, Strings.Format(Strings.BackstageExportLater, "M8")),
+            new(Strings.BackstageExportSvg, Strings.BackstageExportSvgNote, "image", null, Strings.Format(Strings.BackstageExportLater, "U4.8")),
+        ];
         Items = [.. ShellRibbonLayout.Backstage.Select(CreateItem)];
         _session.PropertyChanged += (_, e) =>
         {
@@ -62,6 +77,11 @@ public sealed partial class BackstageViewModel : ObservableObject
     public bool IsNewPage => SelectedPage?.Id == NewPageId;
 
     public bool IsRecentPage => SelectedPage?.Id == RecentPageId;
+
+    public bool IsExportPage => SelectedPage?.Id == ExportPageId;
+
+    /// <summary>The formats of the Export page, in order; a later one is shown with its step.</summary>
+    public IReadOnlyList<BackstageExportChoice> ExportChoices { get; }
 
     public bool HasProject => _session.Store is not null;
 
@@ -115,6 +135,7 @@ public sealed partial class BackstageViewModel : ObservableObject
         OnPropertyChanged(nameof(IsInfoPage));
         OnPropertyChanged(nameof(IsNewPage));
         OnPropertyChanged(nameof(IsRecentPage));
+        OnPropertyChanged(nameof(IsExportPage));
     }
 
     private BackstageItemViewModel CreateItem(RibbonItemSpec? definition)
@@ -133,7 +154,7 @@ public sealed partial class BackstageViewModel : ObservableObject
             "SH-FILE-03" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.OpenProjectCommand))),
             "SH-FILE-05" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.SaveProjectCommand))),
             "SH-FILE-06" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Run(_session.SaveProjectAsCommand))),
-            "SH-FILE-09" when _runCommand is not null => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => RunTyped("EXPORTPDF"))),
+            ExportPageId when _runCommand is not null => page = BackstageItemViewModel.Page(id, label, definition.Icon, new RelayCommand(() => SelectedPage = page)),
             "SH-FILE-10" when _runCommand is not null => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => RunTyped("PRINT"))),
             "SH-FILE-11" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(SettingsRequested))),
             "SH-FILE-12" => BackstageItemViewModel.Action(id, label, definition.Icon, new RelayCommand(() => Raise(ExitRequested))),
@@ -151,6 +172,8 @@ public sealed partial class BackstageViewModel : ObservableObject
             command.Execute(null);
         }
     }
+
+    private RelayCommand? Typed(string command) => _runCommand is null ? null : new RelayCommand(() => RunTyped(command));
 
     private void RunTyped(string command)
     {

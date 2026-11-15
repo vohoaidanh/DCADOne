@@ -111,6 +111,17 @@ public sealed class RibbonTests
     }
 
     [AvaloniaFact]
+    public void Ribbon_OutputTab_RunsTheExportCommands()
+    {
+        // RP-09: Output ▸ Export PDF, Print, Export tables (the shell's), BOM and Renumber wires (the module's).
+        var ribbon = NewViewModel().Ribbon;
+        string[] output = ["SR-OUT-01", "SR-OUT-02", "SR-OUT-03", "SR-OUT-04", "SR-OUT-05"];
+        string[] bound = ["SR-CHECK-07", "SR-CHECK-08", "SR-CHECK-09", "SR-CHECK-10", "SR-WIRE-17", "SR-WIRE-18"];
+        Assert.Equal(["EXPORTPDF", "PRINT", "EXPORTTABLES", "BOM", "RENUMBER"], output.Select(id => ribbon.FindItem(id)!.CommandName));
+        Assert.All(bound, id => Assert.True(ribbon.FindItem(id)!.IsAvailable, id));
+    }
+
+    [AvaloniaFact]
     public void Ribbon_PageButtons_ChangeThePage_AndLeaveAWaitingCommandWaiting()
     {
         var vm = NewViewModelWithProject();

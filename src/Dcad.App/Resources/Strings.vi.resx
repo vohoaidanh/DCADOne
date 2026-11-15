@@ -275,4 +275,14 @@
   <data name="TablesWriteFailed" xml:space="preserve"><value>Không ghi được {0}: {1}</value></data>
   <data name="TablesOpenFailed" xml:space="preserve"><value>Đã ghi bảng nhưng không mở được: {0}</value></data>
   <data name="TablesWorking" xml:space="preserve"><value>Đang ghi bảng…</value></data>
+  <data name="BackstageExportPdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="BackstageExportPdfNote" xml:space="preserve"><value>Mọi trang hoặc một khoảng trang, màu hoặc đen trắng, một tệp vector.</value></data>
+  <data name="BackstageExportTables" xml:space="preserve"><value>Bảng (Excel / CSV)</value></data>
+  <data name="BackstageExportTablesNote" xml:space="preserve"><value>Danh sách thiết bị, danh sách dây và bảng kê vật tư.</value></data>
+  <data name="BackstageExportDxf" xml:space="preserve"><value>DXF</value></data>
+  <data name="BackstageExportDxfNote" xml:space="preserve"><value>Các trang dưới dạng bản vẽ DXF.</value></data>
+  <data name="BackstageExportSvg" xml:space="preserve"><value>SVG</value></data>
+  <data name="BackstageExportSvgNote" xml:space="preserve"><value>Một trang dưới dạng ảnh SVG.</value></data>
+  <data name="BackstageExportLater" xml:space="preserve"><value>Có ở {0}</value></data>
+  <data name="BackstageExportNoProject" xml:space="preserve"><value>Hãy mở một dự án để xuất.</value></data>
 </root>

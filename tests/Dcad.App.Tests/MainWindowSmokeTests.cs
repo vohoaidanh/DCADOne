@@ -53,7 +53,7 @@ public sealed class MainWindowSmokeTests
             var items = vm.Backstage.Items;
             Assert.Equal(12, items.Count(i => !i.IsSeparator));
             Assert.Equal(3, items.Count(i => i.IsSeparator));
-            Assert.Equal(["SH-FILE-01", "SH-FILE-02", "SH-FILE-04"], items.Where(i => i.IsPage).Select(i => i.Id));
+            Assert.Equal(["SH-FILE-01", "SH-FILE-02", "SH-FILE-04", "SH-FILE-09"], items.Where(i => i.IsPage).Select(i => i.Id)); // RP-09: Export is a page
             Assert.All(items.Where(i => i.Id is "SH-FILE-07" or "SH-FILE-08"), i => Assert.False(i.IsAvailable));
             Assert.All(items.Where(i => i.Id is "SH-FILE-09" or "SH-FILE-10"), i => Assert.True(i.IsAvailable)); // S8: Export PDF, Print
 
@@ -63,6 +63,12 @@ public sealed class MainWindowSmokeTests
             Assert.True(vm.Backstage.IsNewPage);
             vm.Backstage.CloseCommand.Execute(null);
             Assert.False(vm.Backstage.IsOpen);
+
+            // RP-09 File ▸ Export: PDF and tables run their commands; DXF and SVG show the step that brings them.
+            items.Single(i => i.Id == BackstageViewModel.ExportPageId).Command!.Execute(null);
+            Assert.True(vm.Backstage.IsExportPage);
+            Assert.Equal([true, true, false, false], vm.Backstage.ExportChoices.Select(c => c.IsAvailable));
+            Assert.All(vm.Backstage.ExportChoices.Where(c => !c.IsAvailable), c => Assert.NotNull(c.Later));
         }
         finally
         {

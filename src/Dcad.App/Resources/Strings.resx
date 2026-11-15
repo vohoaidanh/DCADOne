@@ -275,4 +275,14 @@
   <data name="TablesWriteFailed" xml:space="preserve"><value>Could not write {0}: {1}</value></data>
   <data name="TablesOpenFailed" xml:space="preserve"><value>The tables were written but could not be opened: {0}</value></data>
   <data name="TablesWorking" xml:space="preserve"><value>Writing the tables…</value></data>
+  <data name="BackstageExportPdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="BackstageExportPdfNote" xml:space="preserve"><value>Every page or a range, colour or black and white, one vector file.</value></data>
+  <data name="BackstageExportTables" xml:space="preserve"><value>Tables (Excel / CSV)</value></data>
+  <data name="BackstageExportTablesNote" xml:space="preserve"><value>Device list, wire list and bill of materials.</value></data>
+  <data name="BackstageExportDxf" xml:space="preserve"><value>DXF</value></data>
+  <data name="BackstageExportDxfNote" xml:space="preserve"><value>Pages as DXF drawings.</value></data>
+  <data name="BackstageExportSvg" xml:space="preserve"><value>SVG</value></data>
+  <data name="BackstageExportSvgNote" xml:space="preserve"><value>One page as an SVG picture.</value></data>
+  <data name="BackstageExportLater" xml:space="preserve"><value>Comes in {0}</value></data>
+  <data name="BackstageExportNoProject" xml:space="preserve"><value>Open a project to export it.</value></data>
 </root>

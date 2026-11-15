@@ -359,5 +359,6 @@ from `harness.data.js`) is authoritative.
 | S8 d | Built 2026-11-16: BOM table (`schematic.bom`, `BOM`), Export tables (`EXPORTTABLES`, xlsx by the Excel plugin, CSV built in), Sdk `Dcad.Sdk.Reports` (D-102) | | RP-04, RP-05 |
 | S8 e | Built 2026-11-16: `RENUMBER` dialog over Engine `WireNumberer.Renumber`, `LOCKNUMBERS`, padlock in Properties; page renumbering is `RENUMBERPAGES` (D-103) | | RP-07 |
 | S8 f | Built 2026-11-16: `dcad-cli drc | export pdf | export tables` (`CliApp`), Sdk `ReportFiles`, Cli → Canvas | | RP-08 |
-| S8 g, S7, S9 | Not started (section S of §3) | | |
+| S8 g | Built 2026-11-16: Output ribbon tab (SR-OUT-01…05), File ▸ Export page. **S8 built (a…g); waits for the owner's gate** (acceptance.md row S8) | | RP-09 |
+| S7, S9 | Not started (section S of §3) | | |
 | U4.1 … U4.11 | Harness workspace and Formboard (starts only after S9 is signed off) | | |

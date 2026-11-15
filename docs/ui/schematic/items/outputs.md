@@ -176,6 +176,10 @@ references `Dcad.Canvas` for the PDF engine (D-101; architecture rule and docs/0
 ### RP-09 Ribbon and backstage
 New ribbon tab *Output* (SR-OUT-01…05) and the enabled File ▸ Export / Print entries; see the generated catalogue in
 [schematic.md §4](../schematic.md#4-ribbon) and SH-FILE-09, SH-FILE-10.
+Built (S8 g): Output ▸ SR-OUT-01…05 = `EXPORTPDF`, `PRINT`, `EXPORTTABLES`, `BOM`, `RENUMBER` (the module's ribbon binds
+the shell's commands by name); File ▸ Export (SH-FILE-09) is a backstage page of formats (`BackstageExportChoice`):
+PDF and Tables run their commands, DXF (M8) and SVG (U4.8) show the step that brings them; File ▸ Print runs `PRINT`.
+Tests: `RibbonTests.Ribbon_OutputTab_RunsTheExportCommands`, `MainWindowSmokeTests` (the Export page).
 
 ## Acceptance (S8)
 

@@ -110,6 +110,13 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-CHECK-08"] = "WIRES",
         ["SR-CHECK-09"] = "BOM",
         ["SR-CHECK-10"] = "EXPORTTABLES",
+
+        // Output (RP-09): the shell's EXPORTPDF / PRINT / EXPORTTABLES by name, the module's BOM / RENUMBER
+        ["SR-OUT-01"] = "EXPORTPDF",
+        ["SR-OUT-02"] = "PRINT",
+        ["SR-OUT-03"] = "EXPORTTABLES",
+        ["SR-OUT-04"] = "BOM",
+        ["SR-OUT-05"] = "RENUMBER",
         ["SR-CHECK-11"] = "GENERICPARTS",
         ["SR-LIB-01"] = "LIBRARY",
         ["SR-LIB-02"] = "NEWPART",

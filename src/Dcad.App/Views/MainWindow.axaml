@@ -525,6 +525,30 @@
             </Button>
           </StackPanel>
 
+          <!-- Export (SH-FILE-09, RP-09): the formats; a later one shows its step. -->
+          <StackPanel Spacing="4" IsVisible="{Binding Backstage.IsExportPage}">
+            <TextBlock Text="{x:Static loc:Strings.BackstageExportNoProject}" Foreground="{DynamicResource ShInk3Brush}"
+                       IsVisible="{Binding !Backstage.HasProject}" />
+            <ItemsControl ItemsSource="{Binding Backstage.ExportChoices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BackstageExportChoice">
+                  <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,8"
+                          Command="{Binding Command}" IsEnabled="{Binding IsAvailable}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <ctl:SymbolIcon Kind="{Binding Icon}" Size="24" Foreground="{DynamicResource ShAccentBrush}" />
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Note}" Foreground="{DynamicResource ShInk3Brush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding Later}" Foreground="{DynamicResource ShInk3Brush}" FontSize="11" FontStyle="Italic"
+                                   IsVisible="{Binding Later, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
           <!-- Recent (SH-FILE-04) -->
           <StackPanel Spacing="2" IsVisible="{Binding Backstage.IsRecentPage}">
             <TextBlock Text="{x:Static loc:Strings.BackstageNoRecent}" Foreground="{DynamicResource ShInk3Brush}"

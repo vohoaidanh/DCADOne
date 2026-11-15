@@ -361,6 +361,26 @@ public static class Strings
 
     public static string BackstageNoRecent => Get(nameof(BackstageNoRecent));
 
+    public static string BackstageExportPdf => Get(nameof(BackstageExportPdf));
+
+    public static string BackstageExportPdfNote => Get(nameof(BackstageExportPdfNote));
+
+    public static string BackstageExportTables => Get(nameof(BackstageExportTables));
+
+    public static string BackstageExportTablesNote => Get(nameof(BackstageExportTablesNote));
+
+    public static string BackstageExportDxf => Get(nameof(BackstageExportDxf));
+
+    public static string BackstageExportDxfNote => Get(nameof(BackstageExportDxfNote));
+
+    public static string BackstageExportSvg => Get(nameof(BackstageExportSvg));
+
+    public static string BackstageExportSvgNote => Get(nameof(BackstageExportSvgNote));
+
+    public static string BackstageExportLater => Get(nameof(BackstageExportLater));
+
+    public static string BackstageExportNoProject => Get(nameof(BackstageExportNoProject));
+
     public static string BackstageBack => Get(nameof(BackstageBack));
 
     /// <summary>Language names as each language writes itself (SH-VIEW-09: English / Tiếng Việt), in every UI language.</summary>
