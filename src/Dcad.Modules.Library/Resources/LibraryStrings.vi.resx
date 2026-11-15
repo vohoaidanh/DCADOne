@@ -350,7 +350,7 @@
   <data name="ActionPaste" xml:space="preserve"><value>Dán</value></data>
   <data name="ActionRenamePins" xml:space="preserve"><value>Đổi tên…</value></data>
   <data name="ActionDeletePin" xml:space="preserve"><value>Xoá</value></data>
-  <data name="PinsHint" xml:space="preserve"><value>Dán danh sách chân (Chân, Tên, Chức năng, Dòng tối đa, Tiết diện) từ datasheet hoặc bảng tính bằng Ctrl+V.</value></data>
+  <data name="PinsHint" xml:space="preserve"><value>Dán danh sách chân (Chân, Tên, Chức năng, Dòng tối đa, Tiết diện, I/O, Kênh) từ datasheet hoặc bảng tính bằng Ctrl+V.</value></data>
   <data name="RibGroupConnection" xml:space="preserve"><value>Kết nối</value></data>
   <data name="RibPin" xml:space="preserve"><value>Chân</value></data>
   <data name="RibPinRow" xml:space="preserve"><value>Dãy chân</value></data>
@@ -440,4 +440,8 @@
   <data name="RibGroupInsert" xml:space="preserve"><value>Chèn</value></data>
   <data name="RibInsertGraphics" xml:space="preserve"><value>Từ ký hiệu</value></data>
   <data name="RibImportSvg" xml:space="preserve"><value>Nhập SVG</value></data>
+  <data name="ColIo" xml:space="preserve"><value>I/O</value></data>
+  <data name="ColChannel" xml:space="preserve"><value>Kênh</value></data>
+  <data name="FieldIoKind" xml:space="preserve"><value>Loại I/O</value></data>
+  <data name="FieldChannel" xml:space="preserve"><value>Tên kênh</value></data>
 </root>

@@ -651,6 +651,11 @@ public sealed class PinSection : PartEditorSection
                 v => ParseNumber(v, out var n) ? Edit(LibraryStrings.FieldMaxCurrent, v, x => x with { MaxCurrentA = n }) : null, Apply),
             new("csa", LibraryStrings.FieldCsa, FieldKind.Text, p => Number(PinOf(p)?.RecommendedCsaMm2),
                 v => ParseNumber(v, out var n) ? Edit(LibraryStrings.FieldCsa, v, x => x with { RecommendedCsaMm2 = n }) : null, Apply),
+            new("ioKind", LibraryStrings.FieldIoKind, FieldKind.Choice, p => PinOf(p)?.Io is { } io ? IoKinds.Code(io.Kind) : "-",
+                v => Edit(LibraryStrings.FieldIoKind, v, x => PinEdits.WithChannel(x, v, null)), Apply,
+                [new FieldChoice("-", "–"), .. IoKinds.All.Select(k => new FieldChoice(IoKinds.Code(k), $"{IoKinds.Code(k)}  {k}"))]),
+            new("channel", LibraryStrings.FieldChannel, FieldKind.Text, p => PinOf(p)?.Io?.ChannelName ?? string.Empty,
+                v => Edit(LibraryStrings.FieldChannel, v, x => PinEdits.WithChannel(x, null, v.Trim())), Apply),
             new("symbolPin", LibraryStrings.FieldSymbolPin, FieldKind.ReadOnly, _ => _symbolPin ?? "–", null, Apply),
         ];
         Fields = _fixed;

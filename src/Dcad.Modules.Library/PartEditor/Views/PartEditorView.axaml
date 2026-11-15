@@ -253,28 +253,32 @@
               </StackPanel>
               <TextBlock Text="{x:Static loc:LibraryStrings.PinsHint}" Classes="dim" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
             </DockPanel>
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="60,70,1.4*,1*,70,80,1*,90" Margin="8,4">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="60,70,1.4*,1*,70,80,60,1*,1*,90" Margin="8,4">
               <TextBlock Grid.Column="0" Text="{x:Static loc:LibraryStrings.ColPort}" Classes="head" />
               <TextBlock Grid.Column="1" Text="{x:Static loc:LibraryStrings.PinColumn}" Classes="head" />
               <TextBlock Grid.Column="2" Text="{x:Static loc:LibraryStrings.PinNameColumn}" Classes="head" />
               <TextBlock Grid.Column="3" Text="{x:Static loc:LibraryStrings.ColFunction}" Classes="head" />
               <TextBlock Grid.Column="4" Text="{x:Static loc:LibraryStrings.PinMaxColumn}" Classes="head" />
               <TextBlock Grid.Column="5" Text="{x:Static loc:LibraryStrings.ColCsa}" Classes="head" />
-              <TextBlock Grid.Column="6" Text="{x:Static loc:LibraryStrings.ColDrawnIn}" Classes="head" />
-              <TextBlock Grid.Column="7" Text="{x:Static loc:LibraryStrings.ColSymbolPin}" Classes="head" />
+              <TextBlock Grid.Column="6" Text="{x:Static loc:LibraryStrings.ColIo}" Classes="head" />
+              <TextBlock Grid.Column="7" Text="{x:Static loc:LibraryStrings.ColChannel}" Classes="head" />
+              <TextBlock Grid.Column="8" Text="{x:Static loc:LibraryStrings.ColDrawnIn}" Classes="head" />
+              <TextBlock Grid.Column="9" Text="{x:Static loc:LibraryStrings.ColSymbolPin}" Classes="head" />
             </Grid>
             <ListBox x:Name="PinsList" ItemsSource="{Binding Pins}" SelectedItem="{Binding SelectedPinRow, Mode=TwoWay}" Classes="rows" Background="Transparent">
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="e:PinRow">
-                  <Grid ColumnDefinitions="60,70,1.4*,1*,70,80,1*,90">
+                  <Grid ColumnDefinitions="60,70,1.4*,1*,70,80,60,1*,1*,90">
                     <TextBlock Grid.Column="0" Text="{Binding Port}" />
                     <TextBlock Grid.Column="1" Text="{Binding Pin}" FontWeight="SemiBold" />
                     <TextBlock Grid.Column="2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="3" Text="{Binding Function}" />
                     <TextBlock Grid.Column="4" Text="{Binding MaxCurrent}" />
                     <TextBlock Grid.Column="5" Text="{Binding Csa}" />
-                    <TextBlock Grid.Column="6" Text="{Binding DrawnIn}" Classes.warn="{Binding NotDrawn}" />
-                    <TextBlock Grid.Column="7" Text="{Binding SymbolPin}" FontFamily="Consolas, Menlo, monospace" />
+                    <TextBlock Grid.Column="6" Text="{Binding Io}" />
+                    <TextBlock Grid.Column="7" Text="{Binding Channel}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="8" Text="{Binding DrawnIn}" Classes.warn="{Binding NotDrawn}" />
+                    <TextBlock Grid.Column="9" Text="{Binding SymbolPin}" FontFamily="Consolas, Menlo, monospace" />
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>

@@ -208,8 +208,8 @@ public static class PinEdits
     }
 
     /// <summary>
-    /// Paste into the pin table (§5, K-04): tab-separated rows of Pin, Name, Function, Max current (A), CSA (mm²) - only
-    /// the first column is needed. A pin the port has is updated, a new one is added last. Every cell is checked first:
+    /// Paste into the pin table (§5, K-04): tab-separated rows of Pin, Name, Function, Max current (A), CSA (mm²), I/O
+    /// kind, Channel name (CR-15) - only the first column is needed; an I/O cell of <c>-</c> clears the channel. A pin the port has is updated, a new one is added last. Every cell is checked first:
     /// one bad cell applies nothing and is named (as the Devices table does).
     /// </summary>
     public static (IPartEdit? Edit, string? Error) Paste(string port, string text, Func<string, PinFunction?> function)
@@ -222,7 +222,7 @@ public static class PinEdits
             return (null, LibraryStrings.PasteNothing);
         }
 
-        var pins = new List<(string Id, string? Name, PinFunction? Function, double? Max, double? Csa)>();
+        var pins = new List<(string Id, string? Name, PinFunction? Function, double? Max, double? Csa, string? Io, string? Channel)>();
         for (var i = 0; i < rows.Count; i++)
         {
             var cells = rows[i].Select(c => c.Trim()).ToArray();
@@ -248,24 +248,29 @@ public static class PinEdits
                 return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.ColCsa));
             }
 
-            pins.Add((id, Cell(1), pinFunction, max, csa));
+            if (Cell(5) is { } io && io != "-" && IoKinds.Parse(io) is null)
+            {
+                return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.ColIo));
+            }
+
+            pins.Add((id, Cell(1), pinFunction, max, csa, Cell(5), Cell(6)));
         }
 
         var edit = new PartEdit(LibraryStrings.Format(LibraryStrings.StepPastePins, pins.Count), p =>
         {
             var part = WithPort(p, port);
             var list = part.Ports.First(x => x.Id == port).Pins.ToList();
-            foreach (var (id, name, pinFunction, max, csa) in pins)
+            foreach (var (id, name, pinFunction, max, csa, io, channel) in pins)
             {
                 var at = list.FindIndex(x => x.Id == id);
                 var pin = at >= 0 ? list[at] : new PinDef { Id = id };
-                pin = pin with
+                pin = WithChannel(pin with
                 {
                     Name = name ?? pin.Name,
                     Function = pinFunction ?? pin.Function,
                     MaxCurrentA = max ?? pin.MaxCurrentA,
                     RecommendedCsaMm2 = csa ?? pin.RecommendedCsaMm2,
-                };
+                }, io, channel);
                 if (at >= 0)
                 {
                     list[at] = pin;
@@ -296,6 +301,27 @@ public static class PinEdits
 
             return false;
         }
+    }
+
+    /// <summary>
+    /// CR-15: the pin's I/O channel from a kind cell and a channel cell. A kind sets it (the other channel data kept); <c>-</c>
+    /// clears it; a channel name alone renames the pin's channel, or is a channel of kind Other when it has none.
+    /// </summary>
+    public static PinDef WithChannel(PinDef pin, string? kind, string? channel)
+    {
+        ArgumentNullException.ThrowIfNull(pin);
+        if (kind == "-")
+        {
+            return pin with { Io = null };
+        }
+
+        if (kind is not null && IoKinds.Parse(kind) is { } k)
+        {
+            var io = pin.Io is { } held ? held with { Kind = k } : new IoChannel { Kind = k };
+            return pin with { Io = channel is null ? io : io with { ChannelName = channel } };
+        }
+
+        return channel is null ? pin : pin with { Io = (pin.Io ?? new IoChannel { Kind = IoKind.Other }) with { ChannelName = channel } };
     }
 
     /// <summary>Rename in bulk (§5): every pin whose id holds <paramref name="find"/> takes it replaced, in one step; a

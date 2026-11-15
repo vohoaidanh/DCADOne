@@ -526,7 +526,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
                 Pins.Add(new PinRow(port.Id, pin.Id, pin.Name, PinSection.PinFunctionName(pin.Function),
                     pin.MaxCurrentA?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
                     pin.RecommendedCsaMm2?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
-                    drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(at) ?? "–", drawn is null && Functions.Count > 0));
+                    drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(at) ?? "–", drawn is null && Functions.Count > 0)
+                {
+                    Io = pin.Io is { } channel ? IoKinds.Code(channel.Kind) : string.Empty,
+                    Channel = pin.Io?.ChannelName ?? string.Empty,
+                });
             }
         }
 

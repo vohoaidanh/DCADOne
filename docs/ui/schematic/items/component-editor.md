@@ -245,6 +245,10 @@ pin rows).
   (`Alt+Up / Down`); delete (`Del`) — a pin drawn by a shared symbol becomes `?` there, a check error until mapped.
 - Selecting a row selects the connection point (switching function tab); selecting a point selects the row.
 
+- CR-15: two more columns, *I/O* (short code: DI, AI-V, AI-mA, AI-R, FI, HS, LS, HB, PWM, SUP, SGND, PWR, GND, CAN,
+  CANFD, LIN, ETH, IO) and *Channel* (`HS_03`), pasted as the 6th and 7th cells (`-` clears); they write `PinDef.Io`,
+  which the channel pieces of MD-14 bind to. The pin's Properties have *I/O kind* and *Channel name*.
+
 ## 6. Links and attributes
 - **Links** tab = PE-06, kept (Pin A, Pin B, Kind; fill buttons *Relay 30 85 86 87 87a*, *Two-pin load*, *Two-pin fuse*).
 - **Attributes** = PE-09 with D-45 and D-79 kept: the category's property set from `attribute-defs.json` (label, value

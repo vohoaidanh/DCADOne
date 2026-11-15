@@ -350,7 +350,7 @@
   <data name="ActionPaste" xml:space="preserve"><value>Paste</value></data>
   <data name="ActionRenamePins" xml:space="preserve"><value>Rename…</value></data>
   <data name="ActionDeletePin" xml:space="preserve"><value>Delete</value></data>
-  <data name="PinsHint" xml:space="preserve"><value>Paste the pin list (Pin, Name, Function, Max A, CSA) from a datasheet or a spreadsheet with Ctrl+V.</value></data>
+  <data name="PinsHint" xml:space="preserve"><value>Paste the pin list (Pin, Name, Function, Max A, CSA, I/O, Channel) from a datasheet or a spreadsheet with Ctrl+V.</value></data>
   <data name="RibGroupConnection" xml:space="preserve"><value>Connection</value></data>
   <data name="RibPin" xml:space="preserve"><value>Pin</value></data>
   <data name="RibPinRow" xml:space="preserve"><value>Pin row</value></data>
@@ -440,4 +440,8 @@
   <data name="RibGroupInsert" xml:space="preserve"><value>Insert</value></data>
   <data name="RibInsertGraphics" xml:space="preserve"><value>From symbol</value></data>
   <data name="RibImportSvg" xml:space="preserve"><value>Import SVG</value></data>
+  <data name="ColIo" xml:space="preserve"><value>I/O</value></data>
+  <data name="ColChannel" xml:space="preserve"><value>Channel</value></data>
+  <data name="FieldIoKind" xml:space="preserve"><value>I/O kind</value></data>
+  <data name="FieldChannel" xml:space="preserve"><value>Channel name</value></data>
 </root>

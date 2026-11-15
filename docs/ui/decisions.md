@@ -492,23 +492,41 @@ Decision (owner):  Approved 2026-11-14 ("Duyệt CR-12", with the S3 acceptance)
                    have dynamic pins and are not DL-10 rows); (5) the composition root is
                    `Dcad.App/Plugins/BundledModules.cs`, also the start workspace.
 
-### CR-13  Part lifecycle states and part families    Status: Proposed
-Requested by / date: agent, 2026-11-14 (owner asked for improvements from EPLAN / Capital practice; items 6 and 7 of the proposal)
-Change:            1. **Lifecycle**: a part (and a library symbol) gets `Status`: `draft` | `released` | `obsolete`
-                      (absent = `released`, so every file today stays valid; formatVersion stays 1, CR-04). Rules are
-                      data in the library source settings, not code: a draft part is placed with a warning (DRC
-                      DATA0xx), an obsolete one is not offered by DL-10 unless *Show obsolete* is on and is flagged in
-                      the project; the part editor shows the state and *Release* / *Make obsolete*.
-                   2. **Families**: the parts derived from one template (`DerivedFrom`) are a family; the Library
-                      Manager shows a family row with its members, and the part editor edits the shared fields once
-                      (pins, links, symbols, category attributes) with a member table for the values that differ.
-Reason:            The workflow (who may place what, when a part is final) becomes a library setting instead of a
-                   code change; families stop the same edit being made on twelve fuses one by one.
-Affected items:    library.md LB-04…LB-09, LB-30; part-editor.md PE-01, PE-04; dialogs.md DL-10; 05-file-format.md
-                   (part and symbol `status`); DRC rules.
-Affected code/tests: Core `Part`, `LibrarySymbol`, `PartValidator`; IO part / symbol readers and writers; Library module
-                   (index, tree, list, details); DL-10 rows; DRC basic; golden files of the library.
-Rework estimate:   About 600 lines and a golden-file update; best built in S6 with LB-30 (update from library).
+### CR-13  Part lifecycle states and part families (revised 2026-11-15)    Status: Proposed
+Requested by / date: agent, 2026-11-14 (owner asked for improvements from EPLAN / Capital practice); revised 2026-11-15
+                   at the owner's request for a recommended form ("cr13 có thể đề xuất chuẩn cho tôi đc ko").
+Change:            1. **Lifecycle of a part** (parts only; symbols keep none - a symbol is drawn, not bought):
+                      - `status`: `draft` | `released` | `obsolete`, absent = `released`, and `replacedBy` (a part id,
+                        only with `obsolete`), as Capital's supersession. Written only when not the default, so no
+                        existing file and no golden file changes; formatVersion stays 1 (CR-04).
+                      - Fixed rules, no per-source settings and no roles (a desktop app; who may change a company
+                        library is the folder's read-only flag and its git history):
+                        a new component starts `draft`; *Release* needs no check error and Complete; a draft is placed
+                        with DRC warning DATA0xx; an obsolete part is hidden in DL-10 and the Parts tab unless *Show
+                        obsolete* is on, and a device using one gets a DRC warning with *Replace with {replacedBy}*
+                        (one step, the pin map of LB-30 / `PartMatch`, wires follow, as K-06).
+                      - The editor's General section shows the state with *Release* / *Make obsolete…* (asks for the
+                        replacement); the Library Manager shows a badge and filters by state.
+                   2. **Families = templates** (no new data: `Part.Template` + `DerivedFrom`, SF-05):
+                      - A family is a template and the parts derived from it in the same source. The Library Manager
+                        shows the template as a family row with a member table (value, part number, description, state).
+                      - Editing the template in the component editor and saving updates the shared data of every member
+                        of the same source - ports and pins, links, functions and maps, category, attributes other than
+                        the value - in the same save, listed by the save preview ("12 members updated"); each member
+                        keeps its value, part number, description and its own attributes. A member that changed shared
+                        data by hand is listed and left alone unless *Overwrite* is chosen.
+                      - *Add member…* derives a new part with a value (`PartTemplates.Derive`).
+                   3. Not in this CR: a release workflow with approvers, symbol lifecycle, a revision history beyond
+                      `revision` (git keeps it), families of parts that are not derived from a template.
+Reason:            Who may place what and when a part is final become visible data instead of habit; an obsolete part is
+                   replaced in a project in one step; the same edit is no longer made on twelve fuses one by one. Both
+                   follow EPLAN / Capital practice in a form that suits file-based, git-shared libraries.
+Affected items:    library.md LB-04…LB-09, LB-30; component-editor.md §7 (General), §10 (save preview); dialogs.md DL-10;
+                   05-file-format.md (part `status`, `replacedBy`); DRC basic (DATA0xx draft / obsolete).
+Affected code/tests: Core `Part`, `PartValidator`; IO part reader / writer; Library module (index, tree, list, details,
+                   editor General, save of a template); DL-10 rows (Schematic module); DRC basic; tests per rule.
+Rework estimate:   Lifecycle about 500 lines, families about 450 lines; no golden-file change. Best built as S6 a
+                   (lifecycle with LB-30's update and pin map, which *Replace with* needs) and S6 b (families).
 Decision (owner):  Pending.
 
 ### CR-14  Component editor: draw a part and give it its data in one place (S4 re-planned, S5 merged)    Status: Approved
@@ -537,3 +555,18 @@ Decision (owner):  Approved 2026-11-14 ("ok, code", after the mockup). Built fro
                    page canvas (`CadCanvasControl` over a `Scene` of the function's primitives, connection points and property
                    texts), and `UpdateLocalPart` now changes the pins of a project part no device uses (else `PART_PINS_CHANGED`
                    until S6).
+
+### CR-15  I/O kind and channel name in the pin table    Status: Approved
+Requested by / date: owner, 2026-11-15 (asked whether the column is needed: "Nếu càn bạn cứ thêm").
+Change:            The pin table of the component editor shows and pastes two more columns, *I/O* (a short code: DI,
+                   AI-V, AI-mA, AI-R, FI, HS, LS, HB, PWM, SUP, SGND, PWR, GND, CAN, CANFD, LIN, ETH, IO; the enum name is
+                   read too) and *Channel* (the vendor name, `HS_03`); a pin's Properties get *I/O kind* and *Channel
+                   name*. They write the existing `PinDef.Io` (`IoChannel`), so no format change. *Generate box drawing*
+                   puts power, ground and inputs left and outputs right by the I/O kind as well.
+Reason:            The channel pieces of MD-14 (ADR 0021: I/O symbols bound to channels, a PLC drawn over several pages)
+                   bind only to pins with an I/O kind; a PLC or an ECU made in the editor had no way to say it.
+Affected items:    component-editor.md §5 (pin table columns), CE-13 (pin Properties).
+Affected code/tests: Library module `Editing/IoKinds`, `PinEdits.Paste` / `WithChannel`, `BoxDrawing`, `PinRow`,
+                   `PinSection`, the pin table view; `PinEditingTests` (2).
+Rework estimate:   About 150 lines.
+Decision (owner):  Approved 2026-11-15; built the same day.
