@@ -634,6 +634,22 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         var editable = !Session.IsReadOnly;
         switch (CurrentFunction)
         {
+            case null when editable && !IsSymbolMode && Session.Draft.Ports.Sum(p => p.Pins.Count) is var count and > 0:
+                // D-97: pins and no drawing - the pins are offered their drawings first.
+                BarText = LibraryStrings.Format(LibraryStrings.BarPinsNoDrawing, count);
+                BarActions.Add(new SectionAction(LibraryStrings.ActionDrawPinsOneBox, new RelayCommand(() => DrawPins(PinGrouping.OneBox))));
+                if (BoxDrawing.Groups(Session.Draft, PinGrouping.ByIoGroup).Count is var groups and > 1)
+                {
+                    BarActions.Add(new SectionAction(LibraryStrings.Format(LibraryStrings.ActionDrawPinsByGroup, groups), new RelayCommand(() => DrawPins(PinGrouping.ByIoGroup))));
+                }
+
+                if (Session.Draft.Ports.Count(p => p.Pins.Count > 0) is var ports and > 1)
+                {
+                    BarActions.Add(new SectionAction(LibraryStrings.Format(LibraryStrings.ActionDrawPinsByPort, ports), new RelayCommand(() => DrawPins(PinGrouping.ByPort))));
+                }
+
+                BarActions.Add(new SectionAction(LibraryStrings.ActionAddFromSymbol, new RelayCommand(() => _ = AddFunctionFromSymbolAsync())));
+                break;
             case null:
                 BarText = LibraryStrings.BarNoFunction;
                 if (editable)
@@ -666,6 +682,17 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
     }
 
+    /// <summary>D-97 *Draw N pins*: new own drawings of the part's pins - one box, one per I/O group or one per port -
+    /// in one step; the first is shown.</summary>
+    public void DrawPins(PinGrouping grouping)
+    {
+        if (Session.Apply(BoxDrawing.DrawGroups(grouping, (draft, role) => FunctionEdits.FreeSymbolId(draft, role, _lookup))) && Functions.Count > 0)
+        {
+            Select(EditorSelection.Function(Functions[0].Role));
+            FitRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     private void DrawFirstFunction()
     {
         var part = Session.Draft;
@@ -695,7 +722,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         {
             var pin = part.Ports.First(p => p.Id == row.Port).Pins.First(x => x.Id == row.Pin);
             var drawn = Functions.FirstOrDefault(f => f.SymbolPinOf(row.Ref) is not null);
-            row.Update(pin, drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(row.Ref) ?? "–", drawn is null && Functions.Count > 0);
+            row.Update(pin, drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(row.Ref) ?? "–", drawn is null);
         }
 
         RefreshGrid();

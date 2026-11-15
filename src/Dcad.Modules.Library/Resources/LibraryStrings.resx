@@ -511,4 +511,9 @@
   <data name="CellInvalid" xml:space="preserve"><value>{0} is not a value for this cell</value></data>
   <data name="PinsHintGrid" xml:space="preserve"><value>Type in a cell to change it · Ctrl+V pastes rows from a datasheet · drag ⠿ onto the drawing to place a pin</value></data>
   <data name="SectionAdvanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="StepDrawPins" xml:space="preserve"><value>Draw the pins</value></data>
+  <data name="ActionDrawPinsOneBox" xml:space="preserve"><value>One box</value></data>
+  <data name="ActionDrawPinsByGroup" xml:space="preserve"><value>By I/O group ({0} drawings)</value></data>
+  <data name="ActionDrawPinsByPort" xml:space="preserve"><value>By port ({0} drawings)</value></data>
+  <data name="BarPinsNoDrawing" xml:space="preserve"><value>{0} pins and no drawing yet - draw them as:</value></data>
 </root>

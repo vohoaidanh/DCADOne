@@ -127,7 +127,11 @@ public sealed class ComponentEditorTests
     public void APartWithNoFunction_SaysSo_AndTheBarDrawsAFirstOne()
     {
         var (_, host, part) = LampSetup();
-        var editor = Editor(host, part with { SymbolMaps = [] });
+        var withPins = Editor(host, part with { SymbolMaps = [] });
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.BarPinsNoDrawing, 2), withPins.BarText); // D-97: its pins are offered first
+        Assert.Equal(LibraryStrings.ActionDrawPinsOneBox, withPins.BarActions[0].Label);
+
+        var editor = Editor(host, part with { SymbolMaps = [], Ports = [] });
         Assert.Equal(LibraryStrings.BarNoFunction, editor.BarText);
 
         Assert.Equal([LibraryStrings.ActionDrawNewFunction, LibraryStrings.ActionAddFromSymbol], editor.BarActions.Select(a => a.Label));

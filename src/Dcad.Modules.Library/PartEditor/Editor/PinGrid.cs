@@ -92,7 +92,7 @@ public sealed partial class PinRow : ObservableObject
     [ObservableProperty]
     private string _symbolPin = string.Empty;
 
-    /// <summary>No drawing draws it while the part has drawings (a warning in the grid).</summary>
+    /// <summary>No drawing draws it (○ in the grid).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DrawnMark))]
     private bool _notDrawn;

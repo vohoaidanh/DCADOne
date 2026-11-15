@@ -7,10 +7,24 @@ using Dcad.Core.Library;
 
 namespace Dcad.Modules.Library.PartEditor.Editing;
 
+/// <summary>How a part's pins are drawn when it has no drawing yet (D-97).</summary>
+public enum PinGrouping
+{
+    /// <summary>One box of every pin.</summary>
+    OneBox,
+
+    /// <summary>One drawing per group of the I/O column: power, inputs, outputs, bus, other (pins not connected left out).</summary>
+    ByIoGroup,
+
+    /// <summary>One drawing per port.</summary>
+    ByPort,
+}
+
 /// <summary>
 /// *Generate box drawing* (K-04, D-88): an own drawing redrawn as a box with every part pin - power and ground on the
 /// left, then the inputs; the outputs on the right, then the other pins - 5 mm apart, each with its stub and labelled
 /// with its name (else its designation), the tag above. The map draws every part pin; one undo step.
+/// D-97: the same box drawn per group of pins, as new own drawings - one function each - in one step.
 /// </summary>
 public static class BoxDrawing
 {
@@ -31,51 +45,139 @@ public static class BoxDrawing
             }
 
             var symbol = d.Symbols.TryGetValue(basis.Id, out var own) ? own : basis;
-            var pins = d.Part.Ports.SelectMany(port => port.Pins.Select(pin => (Ref: new LocalPinRef(port.Id, pin.Id), Pin: pin))).ToList();
-            var ambiguous = pins.GroupBy(p => p.Ref.Pin, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-            string SymbolPin(LocalPinRef pin) => ambiguous.Contains(pin.Pin) ? $"{pin.Port}.{pin.Pin}" : pin.Pin;
+            var (drawn, pinMap) = Box(symbol, AllPins(d.Part), SymbolPinNames(d.Part));
+            return FunctionEdits.WithMap(d.WithSymbol(drawn), map with { PinMap = pinMap });
+        });
+    }
 
-            // Power and ground (by function or by I/O kind), then the inputs, on the left; outputs first on the right (CR-15).
-            static bool Power(PinDef p) => p.Function == PinFunction.Power || p.Io?.Kind == IoKind.PowerIn;
-            static bool Ground(PinDef p) => p.Function == PinFunction.Ground || p.Io?.Kind is IoKind.GroundIn or IoKind.SensorGround;
-            static bool Input(PinDef p) => p.Direction == PinDirection.In || (p.Io is { } io && IoKinds.IsInput(io.Kind));
-            static bool Output(PinDef p) => p.Direction == PinDirection.Out || (p.Io is { } io && IoKinds.IsOutput(io.Kind));
-            var left = pins.Where(p => Power(p.Pin)).Concat(pins.Where(p => !Power(p.Pin) && Ground(p.Pin)))
-                .Concat(pins.Where(p => !Power(p.Pin) && !Ground(p.Pin) && Input(p.Pin))).ToList();
-            var right = pins.Where(p => !left.Contains(p)).OrderBy(p => Output(p.Pin) ? 0 : 1).ToList();
-            var rows = Math.Max(1, Math.Max(left.Count, right.Count));
-            var bottom = -(rows + 1) * Pitch;
+    /// <summary>D-97: the groups <paramref name="grouping"/> makes of the part's pins, in drawing order, empty ones left
+    /// out; the role of each drawing is the group's name (the port's id by port).</summary>
+    public static IReadOnlyList<(string Role, IReadOnlyList<(LocalPinRef Ref, PinDef Pin)> Pins)> Groups(Part part, PinGrouping grouping)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var pins = AllPins(part);
+        IEnumerable<(string Role, IReadOnlyList<(LocalPinRef Ref, PinDef Pin)> Pins)> groups = grouping switch
+        {
+            PinGrouping.ByPort => part.Ports.Select(port => (port.Id, (IReadOnlyList<(LocalPinRef, PinDef)>)[.. pins.Where(p => p.Ref.Port == port.Id)])),
+            PinGrouping.ByIoGroup =>
+            [
+                ("power", [.. pins.Where(p => GroupOf(p.Pin) == "power")]),
+                ("inputs", [.. pins.Where(p => GroupOf(p.Pin) == "inputs")]),
+                ("outputs", [.. pins.Where(p => GroupOf(p.Pin) == "outputs")]),
+                ("bus", [.. pins.Where(p => GroupOf(p.Pin) == "bus")]),
+                ("other", [.. pins.Where(p => GroupOf(p.Pin) == "other")]),
+            ],
+            _ => [("box", pins)],
+        };
+        return [.. groups.Where(g => g.Pins.Count > 0)];
+    }
 
-            var graphics = new List<Primitive> { new RectanglePrimitive(new Point2(-HalfWidth, 0), new Point2(HalfWidth, bottom)) };
-            var symbolPins = new List<LibrarySymbolPin>();
-            var pinMap = new Dictionary<string, LocalPinRef>(StringComparer.Ordinal);
-            void Side(List<(LocalPinRef Ref, PinDef Pin)> side, bool isLeft)
+    /// <summary>
+    /// D-97 *Draw N pins*: one new own drawing per group of <see cref="Groups"/>, each a box of its pins and a function
+    /// of the part (a role already taken gets <c>-2</c>, <c>-3</c>…), in one step. <paramref name="freeId"/> names each
+    /// new symbol in the draft as it grows.
+    /// </summary>
+    public static IPartEdit DrawGroups(PinGrouping grouping, Func<ComponentDraft, string, SymbolRef> freeId)
+    {
+        ArgumentNullException.ThrowIfNull(freeId);
+        return new ComponentEdit(LibraryStrings.StepDrawPins, d =>
+        {
+            var names = SymbolPinNames(d.Part);
+            foreach (var (group, pins) in Groups(d.Part, grouping))
             {
-                for (var i = 0; i < side.Count; i++)
+                var role = group;
+                for (var i = 2; d.Part.SymbolMaps.Any(m => m.Role == role); i++)
                 {
-                    var (pinRef, pin) = side[i];
-                    var id = SymbolPin(pinRef);
-                    var y = -(i + 1) * Pitch;
-                    var edge = isLeft ? -HalfWidth : HalfWidth;
-                    var at = new Point2(edge + (isLeft ? -PinEdits.StubLength : PinEdits.StubLength), y);
-                    symbolPins.Add(new LibrarySymbolPin(id, at, isLeft ? Direction.Left : Direction.Right));
-                    graphics.Add(new LinePrimitive(at, new Point2(edge, y)) { Pin = id });
-                    var label = string.IsNullOrWhiteSpace(pin.Name) ? pin.Id : pin.Name;
-                    graphics.Add(new TextPrimitive(new Point2(edge + (isLeft ? 1 : -1), y), label, LabelHeight,
-                        isLeft ? HorizontalAlign.Left : HorizontalAlign.Right, VerticalAlign.Middle));
-                    pinMap[id] = pinRef;
+                    role = group + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 }
+
+                var id = freeId(d, role);
+                var title = string.IsNullOrWhiteSpace(d.Part.Mpn) ? role : $"{d.Part.Mpn} {role}";
+                var empty = new LibrarySymbol
+                {
+                    Id = id,
+                    Category = d.Part.Category,
+                    Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", title)]),
+                };
+                var (drawn, pinMap) = Box(empty, pins, names);
+                d = FunctionEdits.WithMap(d.WithSymbol(drawn), new SymbolMap { Role = role, Symbol = id, PinMap = pinMap });
             }
 
-            Side(left, isLeft: true);
-            Side(right, isLeft: false);
-            var drawn = symbol with
-            {
-                Graphics = [.. graphics],
-                Pins = [.. symbolPins],
-                Anchors = [new SymbolAnchor(SymbolAnchorNames.Tag, new Point2(-HalfWidth, PinEdits.StubLength))],
-            };
-            return FunctionEdits.WithMap(d.WithSymbol(drawn), map with { PinMap = Dcad.Core.Collections.ValueDictionary.Create(pinMap) });
+            return d;
         });
+    }
+
+    /// <summary>The I/O group of a pin (CR-15 column first, its function else); "nc" for a pin not connected.</summary>
+    private static string GroupOf(PinDef pin) =>
+        pin.Function == PinFunction.NotConnected ? "nc"
+        : Power(pin) || Ground(pin) ? "power"
+        : Bus(pin) ? "bus"
+        : Input(pin) ? "inputs"
+        : Output(pin) ? "outputs"
+        : "other";
+
+    private static bool Power(PinDef p) => p.Function == PinFunction.Power || p.Io?.Kind == IoKind.PowerIn;
+
+    private static bool Ground(PinDef p) => p.Function == PinFunction.Ground || p.Io?.Kind is IoKind.GroundIn or IoKind.SensorGround;
+
+    private static bool Input(PinDef p) => p.Direction == PinDirection.In || (p.Io is { } io && IoKinds.IsInput(io.Kind));
+
+    private static bool Output(PinDef p) => p.Direction == PinDirection.Out || (p.Io is { } io && IoKinds.IsOutput(io.Kind));
+
+    private static bool Bus(PinDef p) =>
+        p.Function is PinFunction.CanH or PinFunction.CanL or PinFunction.LinBus || p.Io?.Kind is IoKind.Can or IoKind.CanFd or IoKind.Lin or IoKind.Ethernet;
+
+    private static List<(LocalPinRef Ref, PinDef Pin)> AllPins(Part part) =>
+        [.. part.Ports.SelectMany(port => port.Pins.Select(pin => (new LocalPinRef(port.Id, pin.Id), pin)))];
+
+    /// <summary>A symbol pin is named like its part pin; a designation two ports share takes its port (<c>B.1</c>).</summary>
+    private static Func<LocalPinRef, string> SymbolPinNames(Part part)
+    {
+        var ambiguous = AllPins(part).GroupBy(p => p.Ref.Pin, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+        return pin => ambiguous.Contains(pin.Pin) ? $"{pin.Port}.{pin.Pin}" : pin.Pin;
+    }
+
+    /// <summary>The box of <paramref name="pins"/> drawn into <paramref name="symbol"/> (its graphics, pins and tag
+    /// replaced) and the map of its points to the part pins.</summary>
+    private static (LibrarySymbol Drawn, Dcad.Core.Collections.ValueDictionary<string, LocalPinRef> Map) Box(
+        LibrarySymbol symbol, IReadOnlyList<(LocalPinRef Ref, PinDef Pin)> pins, Func<LocalPinRef, string> symbolPin)
+    {
+        // Power and ground (by function or by I/O kind), then the inputs, on the left; outputs first on the right (CR-15).
+        var left = pins.Where(p => Power(p.Pin)).Concat(pins.Where(p => !Power(p.Pin) && Ground(p.Pin)))
+            .Concat(pins.Where(p => !Power(p.Pin) && !Ground(p.Pin) && Input(p.Pin))).ToList();
+        var right = pins.Where(p => !left.Contains(p)).OrderBy(p => Output(p.Pin) ? 0 : 1).ToList();
+        var rows = Math.Max(1, Math.Max(left.Count, right.Count));
+        var bottom = -(rows + 1) * Pitch;
+
+        var graphics = new List<Primitive> { new RectanglePrimitive(new Point2(-HalfWidth, 0), new Point2(HalfWidth, bottom)) };
+        var symbolPins = new List<LibrarySymbolPin>();
+        var pinMap = new Dictionary<string, LocalPinRef>(StringComparer.Ordinal);
+        void Side(List<(LocalPinRef Ref, PinDef Pin)> side, bool isLeft)
+        {
+            for (var i = 0; i < side.Count; i++)
+            {
+                var (pinRef, pin) = side[i];
+                var id = symbolPin(pinRef);
+                var y = -(i + 1) * Pitch;
+                var edge = isLeft ? -HalfWidth : HalfWidth;
+                var at = new Point2(edge + (isLeft ? -PinEdits.StubLength : PinEdits.StubLength), y);
+                symbolPins.Add(new LibrarySymbolPin(id, at, isLeft ? Direction.Left : Direction.Right));
+                graphics.Add(new LinePrimitive(at, new Point2(edge, y)) { Pin = id });
+                var label = string.IsNullOrWhiteSpace(pin.Name) ? pin.Id : pin.Name;
+                graphics.Add(new TextPrimitive(new Point2(edge + (isLeft ? 1 : -1), y), label, LabelHeight,
+                    isLeft ? HorizontalAlign.Left : HorizontalAlign.Right, VerticalAlign.Middle));
+                pinMap[id] = pinRef;
+            }
+        }
+
+        Side(left, isLeft: true);
+        Side(right, isLeft: false);
+        var drawn = symbol with
+        {
+            Graphics = [.. graphics],
+            Pins = [.. symbolPins],
+            Anchors = [new SymbolAnchor(SymbolAnchorNames.Tag, new Point2(-HalfWidth, PinEdits.StubLength))],
+        };
+        return (drawn, Dcad.Core.Collections.ValueDictionary.Create(pinMap));
     }
 }

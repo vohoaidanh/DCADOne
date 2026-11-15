@@ -213,6 +213,15 @@ public sealed partial class PartEditorViewModel
             case "box":
                 GenerateBox();
                 break;
+            case "pinsbox":
+                DrawPins(PinGrouping.OneBox);
+                break;
+            case "pinsgroup":
+                DrawPins(PinGrouping.ByIoGroup);
+                break;
+            case "pinsport":
+                DrawPins(PinGrouping.ByPort);
+                break;
             case "svg":
                 if (CanDraw)
                 {

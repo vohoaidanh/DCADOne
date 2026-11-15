@@ -511,4 +511,9 @@
   <data name="CellInvalid" xml:space="preserve"><value>{0} không hợp lệ cho ô này</value></data>
   <data name="PinsHintGrid" xml:space="preserve"><value>Gõ vào ô để sửa · Ctrl+V dán các dòng từ datasheet · kéo ⠿ lên hình để đặt chân</value></data>
   <data name="SectionAdvanced" xml:space="preserve"><value>Nâng cao</value></data>
+  <data name="StepDrawPins" xml:space="preserve"><value>Vẽ các chân</value></data>
+  <data name="ActionDrawPinsOneBox" xml:space="preserve"><value>Một hộp</value></data>
+  <data name="ActionDrawPinsByGroup" xml:space="preserve"><value>Theo nhóm I/O ({0} hình)</value></data>
+  <data name="ActionDrawPinsByPort" xml:space="preserve"><value>Theo cổng ({0} hình)</value></data>
+  <data name="BarPinsNoDrawing" xml:space="preserve"><value>{0} chân, chưa có hình vẽ - vẽ chúng thành:</value></data>
 </root>

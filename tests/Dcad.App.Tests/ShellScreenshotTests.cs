@@ -185,6 +185,9 @@ public sealed class ShellScreenshotTests
             shell.CommandLine.Invoke("EDITPART ref/controller-mobile-50");
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "component-editor-ecu.png"));
+            shell.CommandLine.Invoke("PARTEDIT pinsgroup"); // D-97: the 50 pins drawn by I/O group
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "component-editor-ecu-groups.png"));
             shell.CommandLine.Invoke("EDITPART ref/solenoid-valve-24v-1.5a");
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "component-editor-valve.png"));

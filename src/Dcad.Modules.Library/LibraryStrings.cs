@@ -1030,6 +1030,16 @@ public static class LibraryStrings
 
     public static string PinsHintGrid => Get(nameof(PinsHintGrid));
 
+    public static string StepDrawPins => Get(nameof(StepDrawPins));
+
+    public static string ActionDrawPinsOneBox => Get(nameof(ActionDrawPinsOneBox));
+
+    public static string ActionDrawPinsByGroup => Get(nameof(ActionDrawPinsByGroup));
+
+    public static string ActionDrawPinsByPort => Get(nameof(ActionDrawPinsByPort));
+
+    public static string BarPinsNoDrawing => Get(nameof(BarPinsNoDrawing));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {
