@@ -46,6 +46,19 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         };
         Canvas.CadCancelRequested += (_, _) => _viewModel?.Cancel();
 
+        // D-98: a pin row dragged from the grid lands on the drawing as that pin's connection point.
+        DragDrop.SetAllowDrop(Canvas, true);
+        Canvas.AddHandler(DragDrop.DragOverEvent, (_, e) =>
+            e.DragEffects = _viewModel is { CanDraw: true } && PinDrag.Read(e.DataTransfer.TryGetText()) is not null ? DragDropEffects.Copy : DragDropEffects.None);
+        Canvas.AddHandler(DragDrop.DropEvent, (_, e) =>
+        {
+            if (_viewModel is { } vm && PinDrag.Read(e.DataTransfer.TryGetText()) is { } pin)
+            {
+                var at = e.GetPosition(Canvas);
+                vm.PlacePartPinAt(pin, Canvas.Viewport.ScreenToWorld(new Dcad.Core.Point2(at.X, at.Y)));
+            }
+        });
+
         // CE-10: every letter is the editor's while its canvas has the focus (the window asks the canvas first), so a
         // page's one-key command never runs here.
         Canvas.ToolKey = key => _viewModel is { } vm && KeyName(key) is { } name && vm.KeyPressed(name, ToolModifiers.None);
@@ -142,6 +155,52 @@ public sealed partial class PartEditorView : UserControl, IDisposable
 
     /// <summary>D-92: the header's status shows the Checks table.</summary>
     private void OnChecksRequested(object? sender, EventArgs e) => BottomTabs.SelectedIndex = 2;
+
+    private PointerPressedEventArgs? _gripPress;
+    private Point _gripFrom;
+
+    private void OnPinGripPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _gripPress = e;
+            _gripFrom = e.GetPosition(this);
+        }
+    }
+
+    private void OnPinGripReleased(object? sender, PointerReleasedEventArgs e) => _gripPress = null;
+
+    /// <summary>D-98: past a few pixels the grip starts a drag of its pin row.</summary>
+    private void OnPinGripMoved(object? sender, PointerEventArgs e)
+    {
+        if (_gripPress is not { } press || sender is not Control { DataContext: PinRow row })
+        {
+            return;
+        }
+
+        var now = e.GetPosition(this);
+        if (Math.Abs(now.X - _gripFrom.X) + Math.Abs(now.Y - _gripFrom.Y) >= 4)
+        {
+            _gripPress = null;
+            _ = DragPinAsync(press, row);
+        }
+    }
+
+    /// <summary>Never throws: nothing awaits it, and an exception out of a drag would end the application.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "A failed drag is shown, not worth failing the application for.")]
+    private async Task DragPinAsync(PointerPressedEventArgs press, PinRow row)
+    {
+        try
+        {
+            var data = new DataTransfer();
+            data.Add(DataTransferItem.CreateText(PinDrag.Text(row.Ref)));
+            await DragDrop.DoDragDropAsync(press, data, DragDropEffects.Copy);
+        }
+        catch (Exception ex)
+        {
+            _viewModel?.ShowError(ex.Message);
+        }
+    }
 
     /// <summary>D-93: the navigation rows under the cards open a table below the canvas.</summary>
     private void OnTableRequested(object? sender, int index) => BottomTabs.SelectedIndex = index;

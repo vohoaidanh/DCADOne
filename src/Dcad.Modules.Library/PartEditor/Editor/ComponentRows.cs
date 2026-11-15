@@ -117,17 +117,6 @@ public sealed partial class PaletteTool(string id, string glyph, string key, str
     ];
 }
 
-/// <summary>A row of the Pins table (§5): the part pin and where it is drawn.</summary>
-public sealed record PinRow(string Port, string Pin, string Name, string Function, string MaxCurrent, string Csa, string DrawnIn, string SymbolPin, bool NotDrawn)
-{
-    /// <summary>CR-15: the pin's I/O kind (short code) and channel name, empty for a pin that is no channel.</summary>
-    public string Io { get; init; } = string.Empty;
-
-    public string Channel { get; init; } = string.Empty;
-
-    public LocalPinRef Ref => new(Port, Pin);
-}
-
 /// <summary>A row of the Links table (§6).</summary>
 public sealed record LinkRow(string From, string To, string Kind)
 {

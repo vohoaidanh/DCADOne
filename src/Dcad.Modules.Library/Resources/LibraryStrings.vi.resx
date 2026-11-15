@@ -342,7 +342,6 @@
   <data name="ActionPaste" xml:space="preserve"><value>Dán</value></data>
   <data name="ActionRenamePins" xml:space="preserve"><value>Đổi tên…</value></data>
   <data name="ActionDeletePin" xml:space="preserve"><value>Xoá</value></data>
-  <data name="PinsHint" xml:space="preserve"><value>Dán danh sách chân (Chân, Tên, Chức năng, Dòng tối đa, Tiết diện, I/O, Kênh) từ datasheet hoặc bảng tính bằng Ctrl+V.</value></data>
   <data name="RibGroupConnection" xml:space="preserve"><value>Kết nối</value></data>
   <data name="RibPin" xml:space="preserve"><value>Chân</value></data>
   <data name="RibPinRow" xml:space="preserve"><value>Dãy chân</value></data>
@@ -504,4 +503,11 @@
   <data name="ChipLibrary" xml:space="preserve"><value>Ký hiệu thư viện {0} · chỉ đọc · lần sửa đầu sẽ tạo bản riêng cho linh kiện này</value></data>
   <data name="ActionEditSharedMenu" xml:space="preserve"><value>Sửa ký hiệu dùng chung ({0} linh kiện)</value></data>
   <data name="ActionCopyNow" xml:space="preserve"><value>Tạo bản riêng</value></data>
+  <data name="PinGroupHeader" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PinFilter" xml:space="preserve"><value>Lọc chân…</value></data>
+  <data name="GroupByDrawing" xml:space="preserve"><value>Nhóm theo hình</value></data>
+  <data name="DragPinTip" xml:space="preserve"><value>Kéo lên hình vẽ để đặt chân này tại đó</value></data>
+  <data name="StepPlacePartPin" xml:space="preserve"><value>Vẽ chân {0}</value></data>
+  <data name="CellInvalid" xml:space="preserve"><value>{0} không hợp lệ cho ô này</value></data>
+  <data name="PinsHintGrid" xml:space="preserve"><value>Gõ vào ô để sửa · Ctrl+V dán các dòng từ datasheet · kéo ⠿ lên hình để đặt chân</value></data>
 </root>

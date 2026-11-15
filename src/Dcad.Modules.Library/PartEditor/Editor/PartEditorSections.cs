@@ -644,18 +644,18 @@ public sealed class PinSection : PartEditorSection
                 v => _pin is { } pin ? PinEdits.Rename(session.Draft, pin, v) : null, Apply),
             new("port", LibraryStrings.FieldPort, FieldKind.ReadOnly, _ => _pin?.Port ?? string.Empty, null, Apply),
             new("pinName", LibraryStrings.FieldPinName, FieldKind.Text, p => PinOf(p)?.Name ?? string.Empty,
-                v => Edit(LibraryStrings.FieldPinName, v, x => x with { Name = v.Trim() }), Apply),
+                v => Cell(PinCells.Name, v), Apply),
             new("pinFunction", LibraryStrings.FieldPinFunction, FieldKind.Choice, p => (PinOf(p)?.Function ?? PinFunction.Signal).ToString(),
-                v => Enum.TryParse<PinFunction>(v, out var f) ? Edit(LibraryStrings.FieldPinFunction, PinFunctionName(f), x => x with { Function = f }) : null, Apply, functions),
+                v => Cell(PinCells.Function, v), Apply, functions),
             new("maxCurrent", LibraryStrings.FieldMaxCurrent, FieldKind.Text, p => Number(PinOf(p)?.MaxCurrentA),
-                v => ParseNumber(v, out var n) ? Edit(LibraryStrings.FieldMaxCurrent, v, x => x with { MaxCurrentA = n }) : null, Apply),
+                v => Cell(PinCells.MaxCurrent, v), Apply),
             new("csa", LibraryStrings.FieldCsa, FieldKind.Text, p => Number(PinOf(p)?.RecommendedCsaMm2),
-                v => ParseNumber(v, out var n) ? Edit(LibraryStrings.FieldCsa, v, x => x with { RecommendedCsaMm2 = n }) : null, Apply),
+                v => Cell(PinCells.Csa, v), Apply),
             new("ioKind", LibraryStrings.FieldIoKind, FieldKind.Choice, p => PinOf(p)?.Io is { } io ? IoKinds.Code(io.Kind) : "-",
-                v => Edit(LibraryStrings.FieldIoKind, v, x => PinEdits.WithChannel(x, v, null)), Apply,
+                v => Cell(PinCells.IoKind, v), Apply,
                 [new FieldChoice("-", "–"), .. IoKinds.All.Select(k => new FieldChoice(IoKinds.Code(k), $"{IoKinds.Code(k)}  {k}"))]),
             new("channel", LibraryStrings.FieldChannel, FieldKind.Text, p => PinOf(p)?.Io?.ChannelName ?? string.Empty,
-                v => Edit(LibraryStrings.FieldChannel, v, x => PinEdits.WithChannel(x, null, v.Trim())), Apply),
+                v => Cell(PinCells.Channel, v), Apply),
             new("symbolPin", LibraryStrings.FieldSymbolPin, FieldKind.ReadOnly, _ => _symbolPin ?? "–", null, Apply),
         ];
         Fields = _fixed;
@@ -764,8 +764,9 @@ public sealed class PinSection : PartEditorSection
 
     private static string Number(double? value) => value?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
 
-    private IPartEdit? Edit(string field, string value, Func<PinDef, PinDef> change) =>
-        _pin is { } pin ? PartEdits.PinField(pin, field, value, change) : null;
+    /// <summary>The same edit the pin grid makes for this cell (D-98).</summary>
+    private IPartEdit? Cell(string cell, string value) =>
+        _pin is { } pin ? PinCells.Edit(_session.Draft, pin, cell, value) : null;
 
     private PinDef? PinOf(Part part) =>
         _pin is { } pin ? part.Ports.FirstOrDefault(p => p.Id == pin.Port)?.Pins.FirstOrDefault(x => x.Id == pin.Pin) : null;

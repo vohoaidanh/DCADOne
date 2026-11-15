@@ -121,6 +121,63 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     public ObservableCollection<PinRow> Pins { get; } = [];
 
+    /// <summary>D-98: what the pin grid lists - the rows that pass <see cref="PinFilter"/>, under group headers.</summary>
+    public ObservableCollection<object> PinGridItems { get; } = [];
+
+    [ObservableProperty]
+    private string? _pinFilter;
+
+    [ObservableProperty]
+    private bool _groupPinsByDrawing = true;
+
+    /// <summary>The grid's selected item: a row selects its pin, a group header nothing.</summary>
+    [ObservableProperty]
+    private object? _selectedGridItem;
+
+    partial void OnPinFilterChanged(string? value) => RefreshGrid();
+
+    partial void OnGroupPinsByDrawingChanged(bool value) => RefreshGrid();
+
+    partial void OnSelectedGridItemChanged(object? value)
+    {
+        if (value is PinRow row)
+        {
+            SelectedPinRow = row;
+        }
+    }
+
+    /// <summary>D-98: grouped only when the part has more than one drawing (one group says nothing).</summary>
+    private void RefreshGrid()
+    {
+        var items = PinGrid.Items(Pins, PinFilter, GroupPinsByDrawing && Functions.Count > 1);
+        if (!items.SequenceEqual(PinGridItems))
+        {
+            PinGridItems.Clear();
+            foreach (var item in items)
+            {
+                PinGridItems.Add(item);
+            }
+        }
+
+        SelectedGridItem = SelectedPinRow;
+    }
+
+    /// <summary>D-98: a cell of the grid was changed - one named edit, or the cell is read back with a message.</summary>
+    private void CommitCell(PinRow row, string cell, string value)
+    {
+        if (PinCells.Edit(Session.Draft, row.Ref, cell, value) is { } edit && Session.Apply(edit))
+        {
+            return;
+        }
+
+        if (PinCells.Edit(Session.Draft, row.Ref, cell, value) is null)
+        {
+            Show(LibraryStrings.Format(LibraryStrings.CellInvalid, value), error: true);
+        }
+
+        Refresh(); // the cell shows the pin's value again
+    }
+
     public ObservableCollection<LinkRow> Links { get; } = [];
 
     /// <summary>The bar's buttons (CE-02): draw a first function, edit a copy of a shared drawing.</summary>
@@ -473,6 +530,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     partial void OnSelectedPinRowChanged(PinRow? value)
     {
+        SelectedGridItem = value;
         if (!_syncing && value is not null)
         {
             Select(EditorSelection.OfPin(value.Ref, null));
@@ -617,23 +675,25 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             Checks.Add(new CheckRow(check.Severity, check.Message, check.Field));
         }
 
-        Pins.Clear();
-        foreach (var port in part.Ports)
+        // D-98: the rows stay the same objects while the pins do (a cell keeps its focus); their values are read again.
+        var refs = part.Ports.SelectMany(port => port.Pins.Select(pin => new LocalPinRef(port.Id, pin.Id))).ToList();
+        if (!refs.SequenceEqual(Pins.Select(r => r.Ref)))
         {
-            foreach (var pin in port.Pins)
+            Pins.Clear();
+            foreach (var at in refs)
             {
-                var at = new LocalPinRef(port.Id, pin.Id);
-                var drawn = Functions.FirstOrDefault(f => f.SymbolPinOf(at) is not null);
-                Pins.Add(new PinRow(port.Id, pin.Id, pin.Name, PinSection.PinFunctionName(pin.Function),
-                    pin.MaxCurrentA?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
-                    pin.RecommendedCsaMm2?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
-                    drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(at) ?? "–", drawn is null && Functions.Count > 0)
-                {
-                    Io = pin.Io is { } channel ? IoKinds.Code(channel.Kind) : string.Empty,
-                    Channel = pin.Io?.ChannelName ?? string.Empty,
-                });
+                Pins.Add(new PinRow(at.Port, at.Pin, CommitCell));
             }
         }
+
+        foreach (var row in Pins)
+        {
+            var pin = part.Ports.First(p => p.Id == row.Port).Pins.First(x => x.Id == row.Pin);
+            var drawn = Functions.FirstOrDefault(f => f.SymbolPinOf(row.Ref) is not null);
+            row.Update(pin, drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(row.Ref) ?? "–", drawn is null && Functions.Count > 0);
+        }
+
+        RefreshGrid();
 
         Links.Clear();
         for (var i = 0; i < part.InternalLinks.Count; i++)

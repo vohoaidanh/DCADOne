@@ -692,8 +692,6 @@ public static class LibraryStrings
 
     public static string ActionDeletePin => Get(nameof(ActionDeletePin));
 
-    public static string PinsHint => Get(nameof(PinsHint));
-
     public static string RibGroupConnection => Get(nameof(RibGroupConnection));
 
     public static string RibPin => Get(nameof(RibPin));
@@ -1015,6 +1013,20 @@ public static class LibraryStrings
     public static string ActionEditSharedMenu => Get(nameof(ActionEditSharedMenu));
 
     public static string ActionCopyNow => Get(nameof(ActionCopyNow));
+
+    public static string PinGroupHeader => Get(nameof(PinGroupHeader));
+
+    public static string PinFilter => Get(nameof(PinFilter));
+
+    public static string GroupByDrawing => Get(nameof(GroupByDrawing));
+
+    public static string DragPinTip => Get(nameof(DragPinTip));
+
+    public static string StepPlacePartPin => Get(nameof(StepPlacePartPin));
+
+    public static string CellInvalid => Get(nameof(CellInvalid));
+
+    public static string PinsHintGrid => Get(nameof(PinsHintGrid));
 
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)

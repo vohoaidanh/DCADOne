@@ -342,7 +342,6 @@
   <data name="ActionPaste" xml:space="preserve"><value>Paste</value></data>
   <data name="ActionRenamePins" xml:space="preserve"><value>Rename…</value></data>
   <data name="ActionDeletePin" xml:space="preserve"><value>Delete</value></data>
-  <data name="PinsHint" xml:space="preserve"><value>Paste the pin list (Pin, Name, Function, Max A, CSA, I/O, Channel) from a datasheet or a spreadsheet with Ctrl+V.</value></data>
   <data name="RibGroupConnection" xml:space="preserve"><value>Connection</value></data>
   <data name="RibPin" xml:space="preserve"><value>Pin</value></data>
   <data name="RibPinRow" xml:space="preserve"><value>Pin row</value></data>
@@ -504,4 +503,11 @@
   <data name="ChipLibrary" xml:space="preserve"><value>Library symbol {0} · read-only · your first edit makes this part's own copy</value></data>
   <data name="ActionEditSharedMenu" xml:space="preserve"><value>Edit the shared symbol ({0} parts)</value></data>
   <data name="ActionCopyNow" xml:space="preserve"><value>Make an own copy</value></data>
+  <data name="PinGroupHeader" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PinFilter" xml:space="preserve"><value>Filter pins…</value></data>
+  <data name="GroupByDrawing" xml:space="preserve"><value>Group by drawing</value></data>
+  <data name="DragPinTip" xml:space="preserve"><value>Drag onto the drawing to place this pin there</value></data>
+  <data name="StepPlacePartPin" xml:space="preserve"><value>Draw pin {0}</value></data>
+  <data name="CellInvalid" xml:space="preserve"><value>{0} is not a value for this cell</value></data>
+  <data name="PinsHintGrid" xml:space="preserve"><value>Type in a cell to change it · Ctrl+V pastes rows from a datasheet · drag ⠿ onto the drawing to place a pin</value></data>
 </root>

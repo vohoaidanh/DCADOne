@@ -73,6 +73,19 @@ public sealed partial class PartEditorViewModel
     /// or read-only one that the first edit copies into the part (D-96).</summary>
     public bool CanDraw => !Session.IsReadOnly && CurrentFunction is { Symbol: not null };
 
+    /// <summary>D-98: a pin row dropped on the drawing - its connection point there, on the pin grid and pointing away
+    /// from the body; one step (a drawing the part does not own is copied first, D-96).</summary>
+    public bool PlacePartPinAt(LocalPinRef pin, Point2 at)
+    {
+        if (!CanDraw)
+        {
+            return false;
+        }
+
+        var onGrid = DrawSnap.Snap(at, DrawSnap.PinStep);
+        return ApplyDrawing((f, s) => PinEdits.PlaceExistingPin(f.Role, s, pin, onGrid, PinEdits.OutwardAt(s, onGrid)));
+    }
+
     /// <summary>D-96: the first edit of a drawing the part did not own made the part's own copy (the notice's text).</summary>
     public event EventHandler<string>? CopiedOnWrite;
 
