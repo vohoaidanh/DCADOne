@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
+        xmlns:loc="using:Dcad.Modules.Library"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
+        x:Class="Dcad.Modules.Library.PartEditor.Views.SymbolPickerDialog"
+        x:DataType="e:SymbolPickerViewModel"
+        Title="{x:Static loc:LibraryStrings.PickSymbolTitle}"
+        Width="640" Height="440" MinWidth="480" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <!-- DL-09 in the Library module (CE §9): search, list, preview; Choose or Cancel. -->
+  <Grid Margin="12" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,12,220" RowSpacing="8">
+    <TextBox x:Name="SearchBox" Grid.ColumnSpan="3" Text="{Binding Search}" PlaceholderText="{x:Static loc:LibraryStrings.PickSymbolSearch}" />
+    <ListBox Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" DoubleTapped="OnDoubleTapped">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="e:SymbolPickRow">
+          <StackPanel Spacing="1">
+            <TextBlock Text="{Binding Id}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Detail}" Opacity="0.7" FontSize="11" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Border Grid.Row="1" Grid.Column="2" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}">
+      <cav:SymbolPreview Symbol="{Binding Preview}" Inset="8" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+    </Border>
+    <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:LibraryStrings.PickSymbolChoose}" Command="{Binding ChooseCommand}" IsDefault="True" Classes="accent" />
+      <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+  </Grid>
+</Window>

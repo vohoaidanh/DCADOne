@@ -369,4 +369,12 @@
   <data name="PreviewWiresOnRemovedPins" xml:space="preserve"><value>{0} dây trong dự án đang nối vào chân bị xoá. Hãy xoá hoặc chuyển chúng trước.</value></data>
   <data name="PreviewSharedSymbol" xml:space="preserve"><value>Ký hiệu {0} cũng thay đổi cho {1} linh kiện khác: {2}</value></data>
   <data name="SymbolPinMapped" xml:space="preserve"><value>Chân {0} đang được {1} dùng. Hãy gỡ khỏi các linh kiện đó trước.</value></data>
+  <data name="StepGenerateBox" xml:space="preserve"><value>Tạo hình hộp</value></data>
+  <data name="ActionGenerateBox" xml:space="preserve"><value>Tạo hình hộp</value></data>
+  <data name="ActionAddFromSymbol" xml:space="preserve"><value>Từ ký hiệu thư viện…</value></data>
+  <data name="RibAddSymbol" xml:space="preserve"><value>Từ ký hiệu</value></data>
+  <data name="RibGenerateBox" xml:space="preserve"><value>Hình hộp</value></data>
+  <data name="PickSymbolTitle" xml:space="preserve"><value>Chọn ký hiệu</value></data>
+  <data name="PickSymbolSearch" xml:space="preserve"><value>Tìm theo mã, tên hoặc từ khoá</value></data>
+  <data name="PickSymbolChoose" xml:space="preserve"><value>Chọn</value></data>
 </root>

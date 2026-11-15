@@ -127,7 +127,8 @@ public sealed class ComponentEditorTests
         var editor = Editor(host, part with { SymbolMaps = [] });
         Assert.Equal(LibraryStrings.BarNoFunction, editor.BarText);
 
-        editor.BarActions.Single().Command.Execute(null);
+        Assert.Equal([LibraryStrings.ActionDrawNewFunction, LibraryStrings.ActionAddFromSymbol], editor.BarActions.Select(a => a.Label));
+        editor.BarActions[0].Command.Execute(null);
 
         Assert.Equal("symbol", Assert.Single(editor.Functions).Role);
         Assert.Equal(LibraryStrings.BarNoDrawing, editor.BarText);

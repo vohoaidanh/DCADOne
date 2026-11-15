@@ -69,6 +69,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         _isTaken = isTaken ?? ((_, _) => false);
         _lookup = lookup ?? new HostSymbolLookup(host, session.Target);
         ConfirmSave = ShowSavePreviewAsync;
+        PickSymbol = ShowSymbolPickerAsync;
         var context = new PartEditorContext(session, host.Library) { Lookup = _lookup };
         Sections = [.. PartEditorSections.All.Select(make => make(context))];
         Actions = PartEditorActions.All(this);
@@ -465,6 +466,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
                 if (editable)
                 {
                     BarActions.Add(new SectionAction(LibraryStrings.ActionDrawNewFunction, new RelayCommand(DrawFirstFunction)));
+                    BarActions.Add(new SectionAction(LibraryStrings.ActionAddFromSymbol, new RelayCommand(() => _ = AddFunctionFromSymbolAsync())));
                 }
 
                 break;

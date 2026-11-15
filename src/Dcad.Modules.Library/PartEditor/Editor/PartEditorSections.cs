@@ -253,6 +253,7 @@ public sealed class FunctionSection : PartEditorSection
             Action(LibraryStrings.ActionCopyForPart, CopyForPart, () => _function is { CanDraw: false, Symbol: not null }),
             Action(LibraryStrings.ActionEditTheSymbol, () => Apply(FunctionEdits.EditShared(_function!)), () => _function is { Source: DrawingSource.Shared }),
             Action(LibraryStrings.ActionAutoMap, AutoMap, () => _function?.Symbol is not null),
+            Action(LibraryStrings.ActionGenerateBox, () => Apply(BoxDrawing.Generate(_function!.Role, _function.Symbol!)), () => _function is { CanDraw: true, Symbol: not null }),
             Action(LibraryStrings.ActionRemoveFunction, Remove, () => _function is not null),
         ];
     }

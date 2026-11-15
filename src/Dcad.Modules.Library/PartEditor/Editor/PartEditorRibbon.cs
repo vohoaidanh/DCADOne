@@ -36,6 +36,8 @@ public sealed class PartEditorRibbon : IRibbonContribution
             new RibbonGroupSpec("library.part.component.functions", "RibGroupFunctions", 2,
             [
                 Item("CE-DRAWNEW", "drawnew", "edit", RibbonItemKind.Large, "RibDrawNew"),
+                Item("CE-ADDSYM", "addsymbol", "add_box", RibbonItemKind.Large, "RibAddSymbol"),
+                Item("CE-BOX", "box", "dashboard", RibbonItemKind.Small, "RibGenerateBox"),
             ]),
         ], [RibbonContexts.Document(PartEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
         new RibbonTabSpec(DrawTabId, "RibDrawTab", 901, UiScopes.AllWorkspaces,

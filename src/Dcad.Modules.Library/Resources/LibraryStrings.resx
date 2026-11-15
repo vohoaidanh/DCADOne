@@ -369,4 +369,12 @@
   <data name="PreviewWiresOnRemovedPins" xml:space="preserve"><value>{0} wires of this project are on pins this save removes. Delete or move them first.</value></data>
   <data name="PreviewSharedSymbol" xml:space="preserve"><value>Symbol {0} changes for {1} other parts too: {2}</value></data>
   <data name="SymbolPinMapped" xml:space="preserve"><value>Pin {0} is mapped by {1}. Remove it from those parts first.</value></data>
+  <data name="StepGenerateBox" xml:space="preserve"><value>Generate box drawing</value></data>
+  <data name="ActionGenerateBox" xml:space="preserve"><value>Generate box drawing</value></data>
+  <data name="ActionAddFromSymbol" xml:space="preserve"><value>From a library symbol…</value></data>
+  <data name="RibAddSymbol" xml:space="preserve"><value>From symbol</value></data>
+  <data name="RibGenerateBox" xml:space="preserve"><value>Box drawing</value></data>
+  <data name="PickSymbolTitle" xml:space="preserve"><value>Choose a symbol</value></data>
+  <data name="PickSymbolSearch" xml:space="preserve"><value>Search by id, name or keyword</value></data>
+  <data name="PickSymbolChoose" xml:space="preserve"><value>Choose</value></data>
 </root>

@@ -133,6 +133,12 @@ public sealed partial class PartEditorViewModel
             case "drawnew":
                 DrawNewFunction();
                 break;
+            case "addsymbol":
+                _ = AddFunctionFromSymbolAsync();
+                break;
+            case "box":
+                GenerateBox();
+                break;
             default:
                 if (action is SelectTool or PinMode or PinRowMode or PropertyTextMode or LinkMode || DrawTools.Ids.Contains(action))
                 {
@@ -144,6 +150,65 @@ public sealed partial class PartEditorViewModel
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>The symbol selection of *Add function ▸ From a library symbol…*: the dialog by default; tests answer it.</summary>
+    public Func<IReadOnlyList<LibrarySymbol>, Task<LibrarySymbol?>> PickSymbol { get; set; }
+
+    /// <summary>*Add function ▸ From a library symbol…* (DL-09, CE §9): the project's symbols and the libraries', the
+    /// chosen one drawn by a new auto-mapped role, which is then shown.</summary>
+    public async Task AddFunctionFromSymbolAsync()
+    {
+        if (Session.IsReadOnly)
+        {
+            return;
+        }
+
+        var project = _host.Store?.Current.LocalSymbols.Values ?? [];
+        var offered = project.Concat(_host.Library.Catalog.Symbols).DistinctBy(s => s.Id).ToList();
+        if (await PickSymbol(offered).ConfigureAwait(true) is not { } symbol)
+        {
+            return;
+        }
+
+        var edit = FunctionEdits.AddFromSymbol(Session.Draft, symbol);
+        var before = Session.Draft.SymbolMaps.Select(m => m.Role).ToHashSet(StringComparer.Ordinal);
+        if (Session.Apply(edit) && Session.Draft.SymbolMaps.FirstOrDefault(m => !before.Contains(m.Role)) is { } added)
+        {
+            Select(EditorSelection.Function(added.Role));
+        }
+    }
+
+    private async Task<LibrarySymbol?> ShowSymbolPickerAsync(IReadOnlyList<LibrarySymbol> symbols)
+    {
+        var picker = new SymbolPickerViewModel(symbols);
+        await _host.ShowDialogAsync(new Views.SymbolPickerDialog { DataContext = picker }).ConfigureAwait(true);
+        return picker.Result;
+    }
+
+    /// <summary>*Generate box drawing* (K-04): the current own drawing redrawn as a box of every part pin; with no function
+    /// yet, a new own drawing first. A drawing the part does not own is refused (D-86).</summary>
+    public void GenerateBox()
+    {
+        if (Session.IsReadOnly)
+        {
+            return;
+        }
+
+        if (CurrentFunction is null)
+        {
+            DrawNewFunction();
+        }
+
+        if (CurrentFunction is { CanDraw: true, Symbol: { } symbol } function)
+        {
+            Session.Apply(BoxDrawing.Generate(function.Role, symbol));
+            FitRequested?.Invoke(this, EventArgs.Empty);
+        }
+        else
+        {
+            Prompt = LibraryStrings.PromptReadOnlyDrawing;
         }
     }
 

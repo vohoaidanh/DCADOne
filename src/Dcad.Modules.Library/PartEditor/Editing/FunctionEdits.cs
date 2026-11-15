@@ -83,6 +83,30 @@ public static class FunctionEdits
             return WithMap(d.WithSymbol(symbol), new SymbolMap { Role = role, Symbol = id });
         });
 
+    /// <summary>The role a function drawn by <paramref name="symbol"/> takes: the last part of its id as a role name
+    /// (<c>dcad.iec/relay-coil</c> → <c>relay-coil</c>), with <c>-2</c>, <c>-3</c>… when the part has that role.</summary>
+    public static string RoleFor(Part part, SymbolRef symbol)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var name = symbol.Value[(symbol.Value.LastIndexOf('/') + 1)..];
+        var role = new string([.. name.Select(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') ? c : '-')]).Trim('-');
+        role = role.Length == 0 ? "symbol" : role;
+        var free = role;
+        for (var i = 2; part.SymbolMaps.Any(m => m.Role == free); i++)
+        {
+            free = role + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return free;
+    }
+
+    /// <summary>*Add function ▸ From a library symbol…* (DL-09, CE §9): a new role drawn by it, auto-mapped.</summary>
+    public static IPartEdit AddFromSymbol(Part part, LibrarySymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return UseSymbol(RoleFor(part, symbol.Id), symbol);
+    }
+
     /// <summary>From a library symbol (DL-09) or *Choose another symbol*: the role draws with it, auto-mapped.</summary>
     public static IPartEdit UseSymbol(string role, LibrarySymbol symbol)
     {

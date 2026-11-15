@@ -746,6 +746,22 @@ public static class LibraryStrings
 
     public static string SymbolPinMapped => Get(nameof(SymbolPinMapped));
 
+    public static string StepGenerateBox => Get(nameof(StepGenerateBox));
+
+    public static string ActionGenerateBox => Get(nameof(ActionGenerateBox));
+
+    public static string ActionAddFromSymbol => Get(nameof(ActionAddFromSymbol));
+
+    public static string RibAddSymbol => Get(nameof(RibAddSymbol));
+
+    public static string RibGenerateBox => Get(nameof(RibGenerateBox));
+
+    public static string PickSymbolTitle => Get(nameof(PickSymbolTitle));
+
+    public static string PickSymbolSearch => Get(nameof(PickSymbolSearch));
+
+    public static string PickSymbolChoose => Get(nameof(PickSymbolChoose));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {
