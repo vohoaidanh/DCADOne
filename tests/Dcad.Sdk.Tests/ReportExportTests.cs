@@ -46,7 +46,7 @@ public sealed class ReportExportTests
             [[2, "relay", true], [1, "acme/widget", false]]);
 
         var vi = ReportText.Localize(table, "vi");
-        Assert.Equal("Bảng vật tư", vi.Title);
+        Assert.Equal("Bảng kê vật tư", vi.Title);
         Assert.Equal(["SL", "Loại", "plugin.extra"], vi.Headers); // a column dcad does not know keeps its key
         Assert.Equal("Rơ-le", vi.Table.Rows[0][1]);
         Assert.Equal("acme/widget", vi.Table.Rows[1][1]); // a library's own category keeps its value

@@ -19,7 +19,7 @@ namespace Dcad.Modules.Schematic.Pages;
 /// <summary>
 /// The schematic's typed commands (docs/07-ui-ux.md section 4), acting on the active page of
 /// <see cref="SchematicPages"/>. Tools (WIRE, MOVE, PLACEDEVICE, LABEL, TEXT) switch the active page's tool; selection
-/// commands (ROTATE, MIRROR, DELETE) act at once on what is selected there. COPY and RENUMBER belong to later tasks and
+/// commands (ROTATE, MIRROR, DELETE) act at once on what is selected there. COPY belongs to a later task and
 /// still say that they are not available, rather than silently doing nothing. DEVICES and WIRES open the tables (the
 /// ribbon's Tables group). ZOOM is global (every workspace has it),
 /// the others are scoped to the Schematic workspace (SH-25).
@@ -355,19 +355,21 @@ public static class PageCommands
             OnPage("ELLIPSE", ["EL"], (_, p) => p.UseEllipse()),
             OnPage("POLYLINE", ["PL"], (_, p) => p.UsePolyline()),
             Asking("ZOOM", ["Z"], SchematicStrings.ZoomPrompt, Zoom) with { IsGlobal = true, IsTransparent = true },
-            WithProjectAsking("RENUMBER",
+            WithProject("RENUMBER", pages => _ = pages.RenumberWiresAsync()) with { Aliases = ["RN"] },
+            WithProject("LOCKNUMBERS", pages => pages.LockNumbers()) with { Aliases = ["LOCKWIRES"] },
+            WithProjectAsking("RENUMBERPAGES",
                 _ => "Start number <1>:",
                 (host, input) =>
                 {
                     var start = 1;
                     if (!string.IsNullOrWhiteSpace(input) && (!int.TryParse(input, System.Globalization.CultureInfo.InvariantCulture, out start) || start < 1))
                     {
-                        host.Report("RENUMBER: invalid start number.", MessageSeverity.Warning);
+                        host.Report("RENUMBERPAGES: invalid start number.", MessageSeverity.Warning);
                         return;
                     }
 
                     SchematicPages.For(host).RenumberPages(start);
-                }) with { Aliases = ["RN"] },
+                }) with { Aliases = ["RNP"] },
             WithProjectAsking("GOTOPAGE",
                 _ => "Go to page (number or description):",
                 (host, input) =>

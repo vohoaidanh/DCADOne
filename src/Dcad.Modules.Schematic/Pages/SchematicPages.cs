@@ -359,8 +359,71 @@ public sealed class SchematicPages
         var result = store.Execute(new RenumberSheets(ValueDictionary.Create(dict)));
         if (!result.Succeeded)
         {
-            _host.Report($"RENUMBER: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report($"RENUMBERPAGES: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
         }
+    }
+
+    /// <summary>RP-07 RENUMBER (SR-WIRE-17): the Renumber wires dialog over the selected wires and the page shown.</summary>
+    public async Task RenumberWiresAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new Wires.RenumberViewModel(store, _host.Library.Catalog, _host.Selection.Wires, Active?.SheetId, _host.Report);
+        await _host.ShowDialogAsync(new Wires.RenumberDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
+    /// <summary>RP-07 LOCKNUMBERS (SR-WIRE-18): locks the numbers of the selected wires - or unlocks them when all are
+    /// locked already - as one step; with none selected, asks whether to lock every wire's number.</summary>
+    public void LockNumbers()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var document = store.Current;
+        if (document.Wires.Count == 0)
+        {
+            _host.Report(SchematicStrings.LockNoWires, MessageSeverity.Warning);
+            return;
+        }
+
+        var selected = _host.Selection.Wires.Where(document.Wires.ContainsKey).ToList();
+        if (selected.Count > 0)
+        {
+            SetNumberLocks(store, selected, selected.Any(id => !document.Wires[id].NumberLocked));
+            return;
+        }
+
+        _host.Ask("LOCKNUMBERS", SchematicStrings.Format(SchematicStrings.LockAllQuestion, document.Wires.Count), "YN", answer =>
+        {
+            if (answer.Trim().StartsWith('Y') || answer.Trim().StartsWith('y'))
+            {
+                SetNumberLocks(store, [.. store.Current.Wires.Keys], locked: true);
+            }
+
+            return null;
+        });
+    }
+
+    private void SetNumberLocks(DocumentStore store, IReadOnlyList<WireId> wires, bool locked)
+    {
+        var commands = wires.Select(id => store.Current.Wires[id]).Where(w => w.NumberLocked != locked)
+            .Select(IDocumentCommand (w) => new Core.Commands.Wires.UpdateWire(w with { NumberLocked = locked })).ToList();
+        if (commands.Count > 0)
+        {
+            var result = store.Execute(new Transaction(locked ? $"Lock {commands.Count} wire number(s)" : $"Unlock {commands.Count} wire number(s)", commands));
+            if (!result.Succeeded)
+            {
+                _host.Report($"LOCKNUMBERS: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+                return;
+            }
+        }
+
+        _host.Report(SchematicStrings.Format(locked ? SchematicStrings.LockDone : SchematicStrings.UnlockDone, commands.Count), MessageSeverity.Success);
     }
 
     /// <summary>PG-10: Navigates to a page by number, zone reference, or description.</summary>

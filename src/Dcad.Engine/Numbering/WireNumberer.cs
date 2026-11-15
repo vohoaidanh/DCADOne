@@ -7,8 +7,37 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Model;
 using Dcad.Engine.Connectivity;
+using Dcad.Engine.Reports;
 
 namespace Dcad.Engine.Numbering;
+
+/// <summary>The order RENUMBER gives wires their numbers in (RP-07).</summary>
+public enum WireOrder
+{
+    /// <summary>By page, then left to right, top to bottom (where each wire is first drawn); wires never drawn last.</summary>
+    ByPosition,
+
+    /// <summary>By signal name (natural order), then by position.</summary>
+    BySignal,
+}
+
+/// <summary>What RENUMBER renumbers (RP-07): which wires (null = every wire), from which number, by which step.</summary>
+public sealed record RenumberRequest
+{
+    /// <summary>The wires to renumber; null = all. Locked wires among them keep their numbers.</summary>
+    public IReadOnlyCollection<WireId>? Wires { get; init; }
+
+    public int Start { get; init; } = 1;
+
+    public int Step { get; init; } = 1;
+
+    public string Prefix { get; init; } = string.Empty;
+
+    public WireOrder Order { get; init; }
+}
+
+/// <summary>One wire's change of number.</summary>
+public sealed record WireRenumber(WireId Wire, string From, string To);
 
 /// <summary>
 /// Proposes new numbers for unlocked wires per docs/06-harness-engine.md section 2. A pure function:
@@ -44,6 +73,51 @@ public static class WireNumberer
         };
 
         return ValueDictionary.Create(numbers.Select(n => KeyValuePair.Create(n.Id, n.Number))); // throws if a scheme numbered a wire twice
+    }
+
+    /// <summary>
+    /// RP-07: new numbers for the unlocked wires of <paramref name="request"/>, in its order, from its start by its step;
+    /// a number another wire keeps (a locked one, or one left out of the request) is skipped, never reused. Only the
+    /// wires whose number changes are returned, in numbering order. A pure function: the caller applies it as one step.
+    /// </summary>
+    public static IReadOnlyList<WireRenumber> Renumber(ProjectDocument document, NetSet nets, RenumberRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(nets);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentOutOfRangeException.ThrowIfLessThan(request.Step, 1, nameof(request));
+        ArgumentOutOfRangeException.ThrowIfNegative(request.Start, nameof(request));
+
+        var chosen = request.Wires is { } wires ? wires.ToHashSet() : null;
+        bool Renumbered(Wire wire) => !wire.NumberLocked && (chosen is null || chosen.Contains(wire.Id));
+        var kept = document.Wires.Values.Where(w => !Renumbered(w)).Select(w => w.Number).ToHashSet(StringComparer.Ordinal);
+
+        var earliest = EarliestGraphicPositions(document);
+        OrderKey Position(Wire w) => earliest.TryGetValue(w.Id, out var p) ? new OrderKey(p.Sheet, p.X, p.Y, w.Id) : new OrderKey(int.MaxValue, 0, 0, w.Id);
+        var candidates = document.Wires.Values.Where(Renumbered);
+        var ordered = request.Order == WireOrder.BySignal
+            ? candidates.OrderBy(w => nets.TryGetByWire(w.Id)?.SignalName ?? string.Empty, NaturalOrder.Instance).ThenBy(Position)
+            : candidates.OrderBy(Position);
+
+        var result = new List<WireRenumber>();
+        long n = request.Start;
+        foreach (var wire in ordered)
+        {
+            string number;
+            do
+            {
+                number = request.Prefix + n.ToString(CultureInfo.InvariantCulture);
+                n += request.Step;
+            }
+            while (kept.Contains(number));
+
+            if (!string.Equals(number, wire.Number, StringComparison.Ordinal))
+            {
+                result.Add(new WireRenumber(wire.Id, wire.Number, number));
+            }
+        }
+
+        return result;
     }
 
     private static List<(WireId Id, string Number)> Sequential(List<Wire> ordered, WireNumbering settings)

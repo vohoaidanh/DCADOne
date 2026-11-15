@@ -492,4 +492,29 @@
   <data name="TableExportTip" xml:space="preserve"><value>Xuất bảng này ra Excel hoặc CSV</value></data>
   <data name="BomShownCount" xml:space="preserve"><value>{0} dòng · {1} thiết bị</value></data>
   <data name="BomSelectHint" xml:space="preserve"><value>Bấm một dòng để chọn các thiết bị của nó.</value></data>
+  <data name="RenumberTitle" xml:space="preserve"><value>Đánh số lại dây</value></data>
+  <data name="RenumberWires" xml:space="preserve"><value>Dây</value></data>
+  <data name="RenumberAll" xml:space="preserve"><value>Tất cả ({0})</value></data>
+  <data name="RenumberSelected" xml:space="preserve"><value>Đang chọn ({0})</value></data>
+  <data name="RenumberPage" xml:space="preserve"><value>Trang này ({0})</value></data>
+  <data name="RenumberStart" xml:space="preserve"><value>Bắt đầu từ</value></data>
+  <data name="RenumberStep" xml:space="preserve"><value>Bước</value></data>
+  <data name="RenumberPrefix" xml:space="preserve"><value>Tiền tố</value></data>
+  <data name="RenumberOrder" xml:space="preserve"><value>Thứ tự</value></data>
+  <data name="RenumberByPosition" xml:space="preserve"><value>Theo trang, rồi trái sang phải, trên xuống dưới</value></data>
+  <data name="RenumberBySignal" xml:space="preserve"><value>Theo tên tín hiệu, rồi theo trang</value></data>
+  <data name="RenumberSkipLocked" xml:space="preserve"><value>Bỏ qua số đã khoá (luôn bật)</value></data>
+  <data name="RenumberPreview" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="RenumberMore" xml:space="preserve"><value>+ {0} dây nữa</value></data>
+  <data name="RenumberNothing" xml:space="preserve"><value>Mọi dây đã có đúng số đó.</value></data>
+  <data name="RenumberLockedKept" xml:space="preserve"><value>{0} dây đã khoá giữ nguyên số.</value></data>
+  <data name="RenumberRun" xml:space="preserve"><value>Đánh số lại</value></data>
+  <data name="RenumberCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="RenumberInvalid" xml:space="preserve"><value>Số bắt đầu phải ≥ 0 và bước phải ≥ 1.</value></data>
+  <data name="RenumberDone" xml:space="preserve"><value>RENUMBER: đã đánh số lại {0} dây.</value></data>
+  <data name="RenumberFailed" xml:space="preserve"><value>RENUMBER: {0}</value></data>
+  <data name="LockAllQuestion" xml:space="preserve"><value>Khoá tất cả {0} số dây? [Y] Có / [N] Không</value></data>
+  <data name="LockDone" xml:space="preserve"><value>LOCKNUMBERS: đã khoá {0} số dây.</value></data>
+  <data name="UnlockDone" xml:space="preserve"><value>LOCKNUMBERS: đã mở khoá {0} số dây.</value></data>
+  <data name="LockNoWires" xml:space="preserve"><value>LOCKNUMBERS: dự án chưa có dây.</value></data>
 </root>

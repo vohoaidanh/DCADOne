@@ -318,7 +318,7 @@ public sealed class SchematicRibbonCommandsTests
 
         Assert.Equal("DUPSHEET", dupItem.CommandName);
         Assert.Equal("DELETEPAGE", delItem.CommandName);
-        Assert.Equal("RENUMBER", rnItem.CommandName);
+        Assert.Equal("RENUMBERPAGES", rnItem.CommandName);
         Assert.Equal("GOTOPAGE", gotoItem.CommandName);
         Assert.Equal("PAGEPROPERTIES", propItem.CommandName);
 
@@ -326,9 +326,9 @@ public sealed class SchematicRibbonCommandsTests
         dupItem.Command.Execute(null);
         Assert.Equal(2, s.Store.Current.Sheets.Count);
 
-        // 2. RENUMBER renumbers starting from 10
+        // 2. RENUMBERPAGES renumbers starting from 10 (RENUMBER is the wires', RP-07)
         rnItem.Command.Execute(null);
-        Assert.Equal("RENUMBER", s.Shell.CommandLine.ActiveCommandName);
+        Assert.Equal("RENUMBERPAGES", s.Shell.CommandLine.ActiveCommandName);
         Type(s.Shell, "10");
         var sheetNumbers = s.Store.Current.Sheets.Values.Select(sheet => sheet.Number).OrderBy(n => n).ToList();
         Assert.Equal([10, 11], sheetNumbers);

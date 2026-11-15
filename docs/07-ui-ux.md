@@ -71,7 +71,7 @@ a one-key shortcut that runs at once on a drawing: `W` wire, `R` rotate, `M` mir
 | `TEXT` | `T` | Free text |
 | `ZOOM` | `Z` (E=extents, W=window) | |
 | `UNDO`/`REDO` | Ctrl+Z / Ctrl+Y | |
-| `RENUMBER` | `RN` | Wire numbering command |
+| `RENUMBER` | `RN` | Wire numbering command (RP-07); pages: `RENUMBERPAGES` / `RNP` (D-103) |
 | `DRC` | | Run all rules |
 | `PROPERTIES` | Ctrl+E | Show the Properties of the selection |
 | `NEXTPAGE` / `PREVPAGE` | Ctrl+PgDn / Ctrl+PgUp | Next / previous page by number (opens its tab; continues a pending off-sheet wire); transparent: from a button or key it leaves a command waiting for input waiting |

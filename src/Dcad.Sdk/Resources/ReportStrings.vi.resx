@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Title_devices" xml:space="preserve"><value>Danh sách thiết bị</value></data>
   <data name="Title_wires" xml:space="preserve"><value>Danh sách dây</value></data>
-  <data name="Title_bom" xml:space="preserve"><value>Bảng vật tư</value></data>
+  <data name="Title_bom" xml:space="preserve"><value>Bảng kê vật tư</value></data>
   <data name="Column_tag" xml:space="preserve"><value>Ký hiệu</value></data>
   <data name="Column_description" xml:space="preserve"><value>Mô tả</value></data>
   <data name="Column_value" xml:space="preserve"><value>Giá trị</value></data>
@@ -29,7 +29,7 @@
   <data name="Column_tags" xml:space="preserve"><value>Ký hiệu</value></data>
   <data name="Yes" xml:space="preserve"><value>có</value></data>
   <data name="No" xml:space="preserve"><value>không</value></data>
-  <data name="Info" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="Info" xml:space="preserve"><value>Info</value></data>
   <data name="InfoProject" xml:space="preserve"><value>Dự án</value></data>
   <data name="InfoNumber" xml:space="preserve"><value>Số dự án</value></data>
   <data name="InfoRevision" xml:space="preserve"><value>Phiên bản</value></data>

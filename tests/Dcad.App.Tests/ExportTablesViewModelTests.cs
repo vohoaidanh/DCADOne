@@ -62,7 +62,7 @@ public sealed class ExportTablesViewModelTests
             Assert.Equal([path], Directory.GetFiles(folder.FullName)); // no temp file left
 
             using var book = new XLWorkbook(path);
-            Assert.Equal(["Danh sách thiết bị", "Danh sách dây", "Bảng vật tư", "Thông tin"], book.Worksheets.Select(w => w.Name));
+            Assert.Equal(["Danh sách thiết bị", "Danh sách dây", "Bảng kê vật tư", "Info"], book.Worksheets.Select(w => w.Name));
             var wires = book.Worksheet("Danh sách dây");
             Assert.Equal("Số dây", wires.Cell(1, 1).GetString());
             Assert.True(wires.Cell(1, 1).Style.Font.Bold);
@@ -73,10 +73,10 @@ public sealed class ExportTablesViewModelTests
             Assert.Equal(ReportBuilder.WireList(document, catalog).Rows.Count + 1, wires.LastRowUsed()!.RowNumber());
             Assert.All(wires.ColumnsUsed(), c => Assert.InRange(c.Width, 6, 60));
 
-            var bom = book.Worksheet("Bảng vật tư");
+            var bom = book.Worksheet("Bảng kê vật tư");
             Assert.Equal(XLDataType.Number, bom.Cell(2, 2).DataType); // quantity
 
-            var info = book.Worksheet("Thông tin");
+            var info = book.Worksheet("Info");
             Assert.Equal(document.Meta.Name, info.Cell(1, 2).GetString());
             Assert.Equal("2026-11-16T09:30:00+07:00", info.Cell(4, 2).GetString());
         }

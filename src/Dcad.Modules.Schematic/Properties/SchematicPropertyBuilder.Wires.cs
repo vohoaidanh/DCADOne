@@ -122,7 +122,9 @@ internal sealed partial class SchematicPropertyBuilder
 
         return new PropertySection(Title(SchematicStrings.PropertiesWire, ids.Count),
         [
-            Field(SchematicStrings.PropertiesWireNumber, d => Read(d, w => w.Number),
+            // RP-07: a padlock after the label while every wire shown is locked.
+            Field(SchematicStrings.PropertiesWireNumber + (ids.All(id => _store.Current.Wires.TryGetValue(id, out var w) && w.NumberLocked) ? " 🔒" : string.Empty),
+                d => Read(d, w => w.Number),
                 ids.Count == 1 ? (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsNumber) : Update(d, w => w with { Number = v.Trim() }) : null),
             Field(SchematicStrings.PropertiesWireNumberLocked, d => Read(d, w => YesNo(w.NumberLocked)),
                 (d, v) => Update(d, w => w with { NumberLocked = v == SchematicStrings.PropertiesYes }), [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),

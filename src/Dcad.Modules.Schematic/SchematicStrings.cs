@@ -964,5 +964,55 @@ public static class SchematicStrings
 
     public static string BomSelectHint => Get(nameof(BomSelectHint));
 
+    public static string RenumberTitle => Get(nameof(RenumberTitle));
+
+    public static string RenumberWires => Get(nameof(RenumberWires));
+
+    public static string RenumberAll => Get(nameof(RenumberAll));
+
+    public static string RenumberSelected => Get(nameof(RenumberSelected));
+
+    public static string RenumberPage => Get(nameof(RenumberPage));
+
+    public static string RenumberStart => Get(nameof(RenumberStart));
+
+    public static string RenumberStep => Get(nameof(RenumberStep));
+
+    public static string RenumberPrefix => Get(nameof(RenumberPrefix));
+
+    public static string RenumberOrder => Get(nameof(RenumberOrder));
+
+    public static string RenumberByPosition => Get(nameof(RenumberByPosition));
+
+    public static string RenumberBySignal => Get(nameof(RenumberBySignal));
+
+    public static string RenumberSkipLocked => Get(nameof(RenumberSkipLocked));
+
+    public static string RenumberPreview => Get(nameof(RenumberPreview));
+
+    public static string RenumberMore => Get(nameof(RenumberMore));
+
+    public static string RenumberNothing => Get(nameof(RenumberNothing));
+
+    public static string RenumberLockedKept => Get(nameof(RenumberLockedKept));
+
+    public static string RenumberRun => Get(nameof(RenumberRun));
+
+    public static string RenumberCancel => Get(nameof(RenumberCancel));
+
+    public static string RenumberInvalid => Get(nameof(RenumberInvalid));
+
+    public static string RenumberDone => Get(nameof(RenumberDone));
+
+    public static string RenumberFailed => Get(nameof(RenumberFailed));
+
+    public static string LockAllQuestion => Get(nameof(LockAllQuestion));
+
+    public static string LockDone => Get(nameof(LockDone));
+
+    public static string UnlockDone => Get(nameof(UnlockDone));
+
+    public static string LockNoWires => Get(nameof(LockNoWires));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

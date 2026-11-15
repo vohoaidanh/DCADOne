@@ -153,6 +153,12 @@ Locked wires keep their numbers and their numbers are not reused. `LOCKNUMBERS` 
 selected wires (none selected: asks `Lock all {n} wire numbers?` / `Khoá tất cả {n} số dây?`). A locked number shows
 a small padlock after the number in the Wires table and in Properties.
 **Tests.** `RenumberTests`: orders, start / step, locked wires untouched, undo.
+Built (S8 e, D-103): Engine `WireNumberer.Renumber(document, nets, RenumberRequest)` (`Wires` = a subset or all,
+`Start`, `Step`, `Prefix`, `WireOrder.ByPosition` / `BySignal`; numbers kept by locked wires and by wires left out
+are skipped; only changed wires returned); Schematic `Wires.RenumberViewModel` / `RenumberDialog` (`RENUMBER` / `RN`,
+SR-WIRE-17; defaults to the selection; preview of the first 8; one `RenumberWires` step), `SchematicPages.LockNumbers`
+(`LOCKNUMBERS`, SR-WIRE-18; selected: lock, or unlock when all are locked; none: asks with Y / N). The padlock follows
+the wire number in the Wires table and the Properties label. Tests: Engine `RenumberTests`, App `RenumberWiresTests`.
 
 ### RP-08 Command line (M6-T5)
 `dcad-cli drc <project> [--format text|json]` (exit 0 no errors, 1 errors found, 2 cannot run);

@@ -492,4 +492,29 @@
   <data name="TableExportTip" xml:space="preserve"><value>Export this table to Excel or CSV</value></data>
   <data name="BomShownCount" xml:space="preserve"><value>{0} rows · {1} devices</value></data>
   <data name="BomSelectHint" xml:space="preserve"><value>Click a row to select its devices.</value></data>
+  <data name="RenumberTitle" xml:space="preserve"><value>Renumber wires</value></data>
+  <data name="RenumberWires" xml:space="preserve"><value>Wires</value></data>
+  <data name="RenumberAll" xml:space="preserve"><value>All ({0})</value></data>
+  <data name="RenumberSelected" xml:space="preserve"><value>Selected ({0})</value></data>
+  <data name="RenumberPage" xml:space="preserve"><value>This page ({0})</value></data>
+  <data name="RenumberStart" xml:space="preserve"><value>Start at</value></data>
+  <data name="RenumberStep" xml:space="preserve"><value>Step</value></data>
+  <data name="RenumberPrefix" xml:space="preserve"><value>Prefix</value></data>
+  <data name="RenumberOrder" xml:space="preserve"><value>Order</value></data>
+  <data name="RenumberByPosition" xml:space="preserve"><value>By page, then left to right, top to bottom</value></data>
+  <data name="RenumberBySignal" xml:space="preserve"><value>By signal name, then page</value></data>
+  <data name="RenumberSkipLocked" xml:space="preserve"><value>Skip locked numbers (always on)</value></data>
+  <data name="RenumberPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="RenumberMore" xml:space="preserve"><value>+ {0} more</value></data>
+  <data name="RenumberNothing" xml:space="preserve"><value>Every wire already has that number.</value></data>
+  <data name="RenumberLockedKept" xml:space="preserve"><value>{0} locked wire(s) keep their numbers.</value></data>
+  <data name="RenumberRun" xml:space="preserve"><value>Renumber</value></data>
+  <data name="RenumberCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RenumberInvalid" xml:space="preserve"><value>Start must be 0 or more and step 1 or more.</value></data>
+  <data name="RenumberDone" xml:space="preserve"><value>RENUMBER: {0} wire(s) renumbered.</value></data>
+  <data name="RenumberFailed" xml:space="preserve"><value>RENUMBER: {0}</value></data>
+  <data name="LockAllQuestion" xml:space="preserve"><value>Lock all {0} wire numbers? [Y]es / [N]o</value></data>
+  <data name="LockDone" xml:space="preserve"><value>LOCKNUMBERS: {0} wire number(s) locked.</value></data>
+  <data name="UnlockDone" xml:space="preserve"><value>LOCKNUMBERS: {0} wire number(s) unlocked.</value></data>
+  <data name="LockNoWires" xml:space="preserve"><value>LOCKNUMBERS: the project has no wires.</value></data>
 </root>
