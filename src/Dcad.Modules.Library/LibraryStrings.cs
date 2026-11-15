@@ -1094,6 +1094,8 @@ public static class LibraryStrings
 
     public static string NewPartCreateAndPlaceTip => Get(nameof(NewPartCreateAndPlaceTip));
 
+    public static string PlaceDragFailed => Get(nameof(PlaceDragFailed));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

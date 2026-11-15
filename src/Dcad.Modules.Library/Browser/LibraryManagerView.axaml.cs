@@ -41,6 +41,13 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble);
         Rows.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.PlaceAction.Run();
         Cards.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.PlaceAction.Run();
+
+        // D-100: a card or a row dragged onto a page is placed there.
+        foreach (var list in new Control[] { Cards, Rows })
+        {
+            Dcad.Canvas.Avalonia.RowDrag.Attach<EntryRowViewModel>(
+                list, row => (DataContext as LibraryManagerViewModel)?.DragTextOf(row), e => (DataContext as LibraryManagerViewModel)?.DragFailed(e));
+        }
     }
 
     public void Dispose()

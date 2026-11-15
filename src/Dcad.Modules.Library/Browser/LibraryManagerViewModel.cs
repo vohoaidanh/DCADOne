@@ -349,6 +349,19 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         }
     }
 
+    /// <summary>D-100: what a card or row carries when it is dragged onto a page (the Sdk's <see cref="Dcad.Sdk.Ui.PlacementText"/>);
+    /// null for what Place would refuse.</summary>
+    public string? DragTextOf(EntryRowViewModel? row) => row?.Entry is not { } entry || !CanPlace(entry) ? null
+        : entry.Part is not null ? Dcad.Sdk.Ui.PlacementText.Of(PartId.Parse(entry.Id))
+        : SymbolRef.TryParse(entry.Id, out var symbol) ? Dcad.Sdk.Ui.PlacementText.Of(symbol) : null;
+
+    /// <summary>A drag that could not start is said like an action's message.</summary>
+    public void DragFailed(Exception error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        Show(LibraryStrings.Format(LibraryStrings.PlaceDragFailed, error.Message), error: true);
+    }
+
     private bool CanPlace(LibraryEntry entry) =>
         _store is not null && !entry.IsShadowed
         && (entry.Part is { } part ? part.Category.IsDevice && !part.Ports.Any(p => p.IsDynamic) : entry.Symbol is { Palette: true });

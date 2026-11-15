@@ -56,6 +56,19 @@ public sealed class LibraryManagerViewModelTests
     }
 
     [Fact]
+    public void D100_ACardDraggedOntoAPage_CarriesThePart_OnlyWhenPlaceWould()
+    {
+        var (vm, host, _) = New();
+        Assert.All(vm.List.RowsShown, r => Assert.Null(vm.DragTextOf(r))); // no project open: nothing to place on
+        host.Store = new DocumentStore(Dcad.Core.Model.ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), CommandContext.Default);
+
+        var row = vm.List.RowsShown.First(r => r.Entry.Part is { } p && p.Category.IsDevice && !p.Ports.Any(x => x.IsDynamic) && !r.IsShadowed);
+        Assert.Equal("dcad-part:" + row.Entry.Id, vm.DragTextOf(row));
+        Assert.Equal(row.Entry.Id, Dcad.Sdk.Ui.PlacementText.Read(vm.DragTextOf(row)).Part?.Value);
+        Assert.Null(vm.DragTextOf(null));
+    }
+
+    [Fact]
     public void PickingANode_FiltersTheList_AndTheDetailsFollowTheSelection()
     {
         var (vm, _, _) = New();
