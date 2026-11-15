@@ -33,6 +33,18 @@
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="MinHeight" Value="24" />
     </Style>
+    <!-- D-99: every Properties section is a card that folds. -->
+    <Style Selector="Expander.card">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="8,0,8,8" />
+      <Setter Property="Padding" Value="0,4,0,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Expander.card ItemsControl">
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
     <!-- D-95 palette buttons. -->
     <Style Selector="Button.tool">
       <Setter Property="Width" Value="40" />
@@ -127,37 +139,39 @@
       </Grid>
     </DataTemplate>
 
-    <DataTemplate DataType="e:GeneralSection">
-      <StackPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+    <DataTemplate DataType="e:AdvancedSection">
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
         <ItemsControl ItemsSource="{Binding Fields}" />
-      </StackPanel>
+      </Expander>
+    </DataTemplate>
+
+    <DataTemplate DataType="e:GeneralSection">
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </Expander>
     </DataTemplate>
 
     <DataTemplate DataType="e:AttributesSection">
-      <StackPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
         <ItemsControl ItemsSource="{Binding Fields}" />
-      </StackPanel>
+      </Expander>
     </DataTemplate>
 
     <DataTemplate DataType="e:TemplateSection">
-      <StackPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
         <ItemsControl ItemsSource="{Binding Fields}" />
-      </StackPanel>
+      </Expander>
     </DataTemplate>
 
     <DataTemplate DataType="e:SymbolSection">
-      <StackPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
         <ItemsControl ItemsSource="{Binding Fields}" />
-      </StackPanel>
+      </Expander>
     </DataTemplate>
 
     <DataTemplate DataType="e:FunctionSection">
-      <StackPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
+      <StackPanel>
         <ItemsControl ItemsSource="{Binding Fields}" />
         <ItemsControl ItemsSource="{Binding Actions}" Margin="10,6,10,0">
           <ItemsControl.ItemsPanel>
@@ -172,21 +186,22 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </StackPanel>
+      </Expander>
     </DataTemplate>
 
     <DataTemplate DataType="e:GraphicSection">
-      <StackPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
-        <ItemsControl ItemsSource="{Binding StyleFields}" />
-        <ItemsControl ItemsSource="{Binding Geometry}" Margin="0,6,0,0" />
-      </StackPanel>
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding StyleFields}" />
+          <ItemsControl ItemsSource="{Binding Geometry}" Margin="0,6,0,0" />
+        </StackPanel>
+      </Expander>
     </DataTemplate>
 
     <DataTemplate DataType="e:PinSection">
-      <StackPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,10,4" />
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
         <ItemsControl ItemsSource="{Binding Fields}" />
-      </StackPanel>
+      </Expander>
     </DataTemplate>
   </UserControl.DataTemplates>
 

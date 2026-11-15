@@ -64,7 +64,7 @@ public sealed class PinEditingTests
         editor.SetTool(PartEditorViewModel.SelectTool);
         editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "2");
 
-        var section = Assert.IsType<PinSection>(Assert.Single(editor.VisibleSections));
+        var section = Assert.IsType<PinSection>(editor.VisibleSections[0]);
         section.Fields.Single(f => f.Key == "partPin").Value = "B";
 
         var part = editor.Session.Draft;
@@ -95,7 +95,7 @@ public sealed class PinEditingTests
         var editor = new PartEditorViewModel(host, new PartEditSession(relay, PartEditorOpening.TargetOf(host, "user.local")));
 
         editor.CanvasClicked(new Point2(0, 7.5), 0.5); // A1, drawn as ? until mapped
-        var section = Assert.IsType<PinSection>(Assert.Single(editor.VisibleSections));
+        var section = Assert.IsType<PinSection>(editor.VisibleSections[0]);
         var drawnAs = section.Fields.Single(f => f.Key == "drawnAs");
         drawnAs.SelectedChoice = drawnAs.Choices!.Single(c => c.Value == "P.86");
 
@@ -221,12 +221,12 @@ public sealed class PinEditingTests
         var editor = Valve();
         editor.PastePins("1\tA\n2\tB");
         editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "1");
-        var section = Assert.IsType<PinSection>(Assert.Single(editor.VisibleSections));
+        var section = Assert.IsType<PinSection>(editor.VisibleSections[0]);
 
         section.Fields.Single(f => f.Key == "ioKind").Value = "HS";
         section.Fields.Single(f => f.Key == "channel").Value = "HS_01";
         editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "2");
-        Assert.IsType<PinSection>(Assert.Single(editor.VisibleSections)).Fields.Single(f => f.Key == "ioKind").Value = "DI";
+        Assert.IsType<PinSection>(editor.VisibleSections[0]).Fields.Single(f => f.Key == "ioKind").Value = "DI";
         editor.GenerateBox();
 
         Assert.Equal((IoKind.HighSideOut, "HS_01"), (editor.Session.Draft.Ports[0].Pins[0].Io!.Kind, editor.Session.Draft.Ports[0].Pins[0].Io!.ChannelName));

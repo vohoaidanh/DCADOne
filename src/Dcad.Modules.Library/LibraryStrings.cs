@@ -838,6 +838,8 @@ public static class LibraryStrings
 
     public static string SectionTemplate => Get(nameof(SectionTemplate));
 
+    public static string SectionAdvanced => Get(nameof(SectionAdvanced));
+
     public static string FieldTemplate => Get(nameof(FieldTemplate));
 
     public static string FieldDefaultFor => Get(nameof(FieldDefaultFor));

@@ -168,7 +168,7 @@
   <data name="NewPartSaveIn" xml:space="preserve"><value>Save in</value></data>
   <data name="NewPartStartFrom" xml:space="preserve"><value>Start from</value></data>
   <data name="NewPartTitle" xml:space="preserve"><value>New part</value></data>
-  <data name="SectionGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>Component</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Open in editor</value></data>
   <data name="ActionNewPart" xml:space="preserve"><value>New part…</value></data>
   <data name="SavePartStep" xml:space="preserve"><value>Save part {0}</value></data>
@@ -408,8 +408,8 @@
   <data name="PinNormallyOpen" xml:space="preserve"><value>Normally open</value></data>
   <data name="PinNormallyClosed" xml:space="preserve"><value>Normally closed</value></data>
   <data name="StepAttribute" xml:space="preserve"><value>Change attribute {0}</value></data>
-  <data name="SectionAttributes" xml:space="preserve"><value>Attributes</value></data>
-  <data name="FieldAddAttribute" xml:space="preserve"><value>Add (key = value)</value></data>
+  <data name="SectionAttributes" xml:space="preserve"><value>Electrical data</value></data>
+  <data name="FieldAddAttribute" xml:space="preserve"><value>Other (key = value)</value></data>
   <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} is empty</value></data>
   <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' is not a valid value</value></data>
   <data name="StepTemplate" xml:space="preserve"><value>Change template</value></data>
@@ -510,4 +510,5 @@
   <data name="StepPlacePartPin" xml:space="preserve"><value>Draw pin {0}</value></data>
   <data name="CellInvalid" xml:space="preserve"><value>{0} is not a value for this cell</value></data>
   <data name="PinsHintGrid" xml:space="preserve"><value>Type in a cell to change it · Ctrl+V pastes rows from a datasheet · drag ⠿ onto the drawing to place a pin</value></data>
+  <data name="SectionAdvanced" xml:space="preserve"><value>Advanced</value></data>
 </root>

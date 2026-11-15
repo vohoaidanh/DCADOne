@@ -146,7 +146,10 @@ public sealed class ComponentEditorTests
         editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "2");
 
         Assert.Equal(EditorSelection.OfPin(new LocalPinRef("P", "2"), "lamp"), editor.Selection);
-        var section = Assert.IsType<PinSection>(Assert.Single(editor.VisibleSections));
+        var section = Assert.IsType<PinSection>(editor.VisibleSections[0]);
+        Assert.Equal([typeof(PinSection), typeof(GeneralSection), typeof(AttributesSection), typeof(AdvancedSection), typeof(TemplateSection)],
+            editor.VisibleSections.Select(v => v.GetType())); // D-99: the selection's card, then the component's
+        Assert.False(editor.VisibleSections.OfType<AdvancedSection>().Single().IsExpanded);
         Assert.Contains(ComponentItems.Pin("2"), editor.Interaction.Selected);
         section.Fields.Single(f => f.Key == "pinName").Value = "minus";
         Assert.Equal("minus", editor.Session.Draft.Ports[0].Pins[1].Name);
@@ -164,7 +167,7 @@ public sealed class ComponentEditorTests
 
         editor.CanvasClicked(new Point2(40, 40), tolerance: 0.5);
         Assert.Equal(EditorSelection.Function("lamp"), editor.Selection);
-        Assert.IsType<FunctionSection>(Assert.Single(editor.VisibleSections));
+        Assert.IsType<FunctionSection>(editor.VisibleSections[0]);
     }
 
     [Fact]

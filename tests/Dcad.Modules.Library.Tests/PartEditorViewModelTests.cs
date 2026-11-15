@@ -22,7 +22,7 @@ public sealed class PartEditorViewModelTests
     }
 
     private static EditorField Field(PartEditorViewModel editor, string key) =>
-        editor.Sections.OfType<GeneralSection>().Single().Fields.Single(f => f.Key == key);
+        editor.Sections.OfType<GeneralSection>().Single().Fields.Concat(editor.Sections.OfType<AdvancedSection>().Single().Fields).Single(f => f.Key == key);
 
     [Fact]
     public async Task ANewPart_IsDirty_ItsIdFollowsMakerAndNumber_AndSavingMakesItClean()

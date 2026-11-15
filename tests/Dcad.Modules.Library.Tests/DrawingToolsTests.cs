@@ -253,7 +253,7 @@ public sealed class DrawingToolsTests
         editor.SetTool(PartEditorViewModel.SelectTool);
         editor.CanvasClicked(new Point2(0, 2.5), 0.5);
 
-        var section = Assert.IsType<GraphicSection>(Assert.Single(editor.VisibleSections));
+        var section = Assert.IsType<GraphicSection>(editor.VisibleSections[0]);
         section.StyleFields.Single(f => f.Key == "width").Value = "0.5";
 
         Assert.Equal(0.5, Drawing(editor).Graphics[0].Style?.StrokeWidthMm);

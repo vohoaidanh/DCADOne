@@ -135,8 +135,12 @@ public sealed partial class EditorField : ObservableObject
 
 /// <summary>A tab of the part editor (D-78): a view model with its own data template, made by the factory list
 /// <see cref="PartEditorSections.All"/>. A section reads the draft on every change and makes edits; it holds no part.</summary>
-public abstract class PartEditorSection : ObservableObject
+public abstract partial class PartEditorSection : ObservableObject
 {
+    /// <summary>D-99: a card of Properties is open or folded; the Advanced and Template cards start folded.</summary>
+    [ObservableProperty]
+    private bool _isExpanded = true;
+
     public abstract string Id { get; }
 
     public abstract string Title { get; }
@@ -179,7 +183,6 @@ public sealed class GeneralSection : PartEditorSection
 
     private readonly PartEditSession _session;
     private readonly EditorField _verified;
-    private readonly EditorField _tagPrefix;
     private readonly bool _symbolMode;
 
     public GeneralSection(PartEditorContext context)
@@ -191,23 +194,20 @@ public sealed class GeneralSection : PartEditorSection
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         IReadOnlyList<FieldChoice> categories =
             [.. PartCategories.Known.Select(c => new FieldChoice(c.Value, CategoryNames.Of(c))).OrderBy(c => c.Label, order)];
-        _tagPrefix = new EditorField("tagPrefix", LibraryStrings.FieldTagPrefix, FieldKind.Text, p => p.TagPrefix ?? string.Empty, PartEdits.TagPrefix, Apply);
         _verified = new EditorField("verified", LibraryStrings.FieldVerified, FieldKind.Toggle,
             p => (p.Completeness == Completeness.Verified).ToString(CultureInfo.InvariantCulture), v => PartEdits.Verified(bool.Parse(v)), Apply);
         Fields =
         [
             new("maker", LibraryStrings.FieldMaker, FieldKind.Text, p => p.Manufacturer, v => PartEdits.Maker(v, _session.IsNew), Apply),
             new("mpn", LibraryStrings.FieldPartNumber, FieldKind.Text, p => p.Mpn, v => PartEdits.PartNumber(v, _session.IsNew), Apply),
-            new("id", LibraryStrings.FieldId, FieldKind.ReadOnly, p => p.Id.Value, null, Apply),
             new("description", LibraryStrings.FieldDescription, FieldKind.Text, p => p.Description, PartEdits.Description, Apply),
             new("category", LibraryStrings.FieldCategory, FieldKind.Choice, p => p.Category.Value, v => PartEdits.Category(PartCategory.Parse(v)), Apply, categories),
-            _tagPrefix,
-            new("license", LibraryStrings.FieldLicense, FieldKind.Choice, p => p.Provenance?.License ?? string.Empty, PartEdits.License, Apply, Licences),
             _verified,
         ];
     }
 
-    public override bool AppliesTo(EditorSelection selection) => !_symbolMode && base.AppliesTo(selection);
+    /// <summary>D-99: the component's cards stay under the card of whatever is selected.</summary>
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode;
 
     public override string Id => SectionId;
 
@@ -222,9 +222,57 @@ public sealed class GeneralSection : PartEditorSection
             field.Refresh(part, editable);
         }
 
-        // PE-04: an empty prefix is the category's; Verified only once the checks show no warning.
-        _tagPrefix.Placeholder = TagPrefixes.For(part.Category);
+        // PE-04: Verified only once the checks show no warning.
         _verified.IsEnabled = editable && (_verified.IsOn || _session.Checks.Count == 0);
+    }
+
+    public override bool Shows(string field) => Fields.Any(f => f.Key == field);
+}
+
+/// <summary>D-99: what most parts never change - the id, the tag prefix, the licence - in a card that starts folded.</summary>
+public sealed class AdvancedSection : PartEditorSection
+{
+    public const string SectionId = "advanced";
+
+    private static readonly IReadOnlyList<FieldChoice> Licences =
+        [new("Proprietary", "Proprietary"), new("CC-BY-SA-4.0", "CC-BY-SA-4.0"), new("CC0-1.0", "CC0-1.0")];
+
+    private readonly EditorField _tagPrefix;
+    private readonly bool _symbolMode;
+
+    public AdvancedSection(PartEditorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var session = context.Session;
+        _symbolMode = context.IsSymbolMode;
+        void Apply(IPartEdit edit) => session.Apply(edit);
+        _tagPrefix = new EditorField("tagPrefix", LibraryStrings.FieldTagPrefix, FieldKind.Text, p => p.TagPrefix ?? string.Empty, PartEdits.TagPrefix, Apply);
+        Fields =
+        [
+            new("id", LibraryStrings.FieldId, FieldKind.ReadOnly, p => p.Id.Value, null, Apply),
+            _tagPrefix,
+            new("license", LibraryStrings.FieldLicense, FieldKind.Choice, p => p.Provenance?.License ?? string.Empty, PartEdits.License, Apply, Licences),
+        ];
+        IsExpanded = false;
+    }
+
+    public override string Id => SectionId;
+
+    public override string Title => LibraryStrings.SectionAdvanced;
+
+    public IReadOnlyList<EditorField> Fields { get; }
+
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode;
+
+    public override void Refresh(Part part, bool editable)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        foreach (var field in Fields)
+        {
+            field.Refresh(part, editable);
+        }
+
+        _tagPrefix.Placeholder = TagPrefixes.For(part.Category); // PE-04: an empty prefix is the category's
     }
 
     public override bool Shows(string field) => Fields.Any(f => f.Key == field);
@@ -384,7 +432,7 @@ public sealed class AttributesSection : PartEditorSection
 
     public System.Collections.ObjectModel.ObservableCollection<EditorField> Fields { get; } = [];
 
-    public override bool AppliesTo(EditorSelection selection) => !_symbolMode && base.AppliesTo(selection);
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode;
 
     public override bool Shows(string field) => field.StartsWith("attr", StringComparison.Ordinal);
 
@@ -459,6 +507,7 @@ public sealed class TemplateSection : PartEditorSection
 
     public TemplateSection(PartEditorContext context)
     {
+        IsExpanded = false; // D-99: folded, most parts are no template
         ArgumentNullException.ThrowIfNull(context);
         _session = context.Session;
         _library = context.Library;
@@ -471,7 +520,7 @@ public sealed class TemplateSection : PartEditorSection
 
     public System.Collections.ObjectModel.ObservableCollection<EditorField> Fields { get; } = [];
 
-    public override bool AppliesTo(EditorSelection selection) => !_symbolMode && base.AppliesTo(selection);
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode;
 
     public override bool Shows(string field) => Fields.Any(f => f.Key == field);
 
@@ -896,12 +945,14 @@ public static class PartEditorSections
 {
     public static IReadOnlyList<Func<PartEditorContext, PartEditorSection>> All { get; } =
     [
-        context => new GeneralSection(context),
-        context => new AttributesSection(context),
-        context => new TemplateSection(context),
-        context => new SymbolSection(context),
-        context => new FunctionSection(context),
+        // D-99: what is selected first, then the component's cards (Component, Electrical data, Advanced, Template).
         context => new PinSection(context),
         context => new GraphicSection(context),
+        context => new FunctionSection(context),
+        context => new SymbolSection(context),
+        context => new GeneralSection(context),
+        context => new AttributesSection(context),
+        context => new AdvancedSection(context),
+        context => new TemplateSection(context),
     ];
 }

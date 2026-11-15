@@ -374,6 +374,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             Select(EditorSelection.Component);
         }
 
+        foreach (var section in VisibleSections.Where(s => s.Shows(field)))
+        {
+            section.IsExpanded = true; // D-99: a folded card opens for the field a check names
+        }
+
         FocusRequested?.Invoke(this, field);
     }
 

@@ -168,7 +168,7 @@
   <data name="NewPartSaveIn" xml:space="preserve"><value>Lưu vào</value></data>
   <data name="NewPartStartFrom" xml:space="preserve"><value>Bắt đầu từ</value></data>
   <data name="NewPartTitle" xml:space="preserve"><value>Linh kiện mới</value></data>
-  <data name="SectionGeneral" xml:space="preserve"><value>Chung</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Mở trong trình sửa</value></data>
   <data name="ActionNewPart" xml:space="preserve"><value>Linh kiện mới…</value></data>
   <data name="SavePartStep" xml:space="preserve"><value>Lưu linh kiện {0}</value></data>
@@ -408,8 +408,8 @@
   <data name="PinNormallyOpen" xml:space="preserve"><value>Thường mở</value></data>
   <data name="PinNormallyClosed" xml:space="preserve"><value>Thường đóng</value></data>
   <data name="StepAttribute" xml:space="preserve"><value>Đổi thuộc tính {0}</value></data>
-  <data name="SectionAttributes" xml:space="preserve"><value>Thuộc tính</value></data>
-  <data name="FieldAddAttribute" xml:space="preserve"><value>Thêm (khoá = giá trị)</value></data>
+  <data name="SectionAttributes" xml:space="preserve"><value>Thông số điện</value></data>
+  <data name="FieldAddAttribute" xml:space="preserve"><value>Khác (khoá = giá trị)</value></data>
   <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} chưa có giá trị</value></data>
   <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' không phải giá trị hợp lệ</value></data>
   <data name="StepTemplate" xml:space="preserve"><value>Đổi mẫu</value></data>
@@ -510,4 +510,5 @@
   <data name="StepPlacePartPin" xml:space="preserve"><value>Vẽ chân {0}</value></data>
   <data name="CellInvalid" xml:space="preserve"><value>{0} không hợp lệ cho ô này</value></data>
   <data name="PinsHintGrid" xml:space="preserve"><value>Gõ vào ô để sửa · Ctrl+V dán các dòng từ datasheet · kéo ⠿ lên hình để đặt chân</value></data>
+  <data name="SectionAdvanced" xml:space="preserve"><value>Nâng cao</value></data>
 </root>
