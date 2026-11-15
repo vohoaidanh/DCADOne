@@ -444,4 +444,18 @@
   <data name="ColChannel" xml:space="preserve"><value>Kênh</value></data>
   <data name="FieldIoKind" xml:space="preserve"><value>Loại I/O</value></data>
   <data name="FieldChannel" xml:space="preserve"><value>Tên kênh</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Cập nhật từ thư viện</value></data>
+  <data name="UpdateSelected" xml:space="preserve"><value>Cập nhật mục đã chọn</value></data>
+  <data name="UpdateChoose" xml:space="preserve"><value>Gán sang… hoặc xoá dây</value></data>
+  <data name="UpdatePinRemoved" xml:space="preserve"><value>Chân {0} bị bỏ, đang được dùng {1} lần</value></data>
+  <data name="UpdateDeleteWires" xml:space="preserve"><value>Xoá các dây này</value></data>
+  <data name="UpdateDrawingChanged" xml:space="preserve"><value>hình vẽ thay đổi</value></data>
+  <data name="UpdateLinks" xml:space="preserve"><value>liên kết</value></data>
+  <data name="UpdateSymbols" xml:space="preserve"><value>ký hiệu</value></data>
+  <data name="UpdateData" xml:space="preserve"><value>dữ liệu</value></data>
+  <data name="UpdateRevisionOnly" xml:space="preserve"><value>chỉ đổi phiên bản</value></data>
+  <data name="UpdateStep" xml:space="preserve"><value>Cập nhật {0} mục từ thư viện</value></data>
+  <data name="UpdateDone" xml:space="preserve"><value>Đã cập nhật {0} mục từ thư viện.</value></data>
+  <data name="UpdateNothing" xml:space="preserve"><value>Mọi thứ đều mới nhất.</value></data>
+  <data name="ActionUpdateFromLibrary" xml:space="preserve"><value>Cập nhật từ thư viện…</value></data>
 </root>

@@ -35,6 +35,9 @@ public sealed class LibraryModule : IDcadPlugin
         registry.Commands.Add(new LibraryCommand("EDITSYMBOL", [], (host, id) => PartEditorOpening.EditSymbol(host, id)));
         registry.Commands.Add(new LibraryCommand("NEWSYMBOL", [], (host, id) => PartEditorOpening.NewSymbol(host, id)));
 
+        // S6 (LB-30): the project's parts and symbols brought up to their library.
+        registry.Commands.Add(new LibraryCommand("UPDATEPARTS", [], host => _ = Upkeep.UpdateFromLibraryViewModel.RunAsync(host)));
+
         // CR-14 (D-84): the component editor's contextual Component and Draw tabs run PARTEDIT on the active editor.
         registry.Ribbons.Add(new PartEditorRibbon());
         registry.Commands.Add(new LibraryCommand(PartEditCommand.Name, [], PartEditCommand.Run));

@@ -444,4 +444,18 @@
   <data name="ColChannel" xml:space="preserve"><value>Channel</value></data>
   <data name="FieldIoKind" xml:space="preserve"><value>I/O kind</value></data>
   <data name="FieldChannel" xml:space="preserve"><value>Channel name</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Update from library</value></data>
+  <data name="UpdateSelected" xml:space="preserve"><value>Update selected</value></data>
+  <data name="UpdateChoose" xml:space="preserve"><value>Map to… or delete the wires</value></data>
+  <data name="UpdatePinRemoved" xml:space="preserve"><value>Pin {0} is removed and used {1} time(s)</value></data>
+  <data name="UpdateDeleteWires" xml:space="preserve"><value>Delete these wires</value></data>
+  <data name="UpdateDrawingChanged" xml:space="preserve"><value>drawing changed</value></data>
+  <data name="UpdateLinks" xml:space="preserve"><value>links</value></data>
+  <data name="UpdateSymbols" xml:space="preserve"><value>symbols</value></data>
+  <data name="UpdateData" xml:space="preserve"><value>data</value></data>
+  <data name="UpdateRevisionOnly" xml:space="preserve"><value>revision only</value></data>
+  <data name="UpdateStep" xml:space="preserve"><value>Update {0} item(s) from library</value></data>
+  <data name="UpdateDone" xml:space="preserve"><value>Updated {0} item(s) from the library.</value></data>
+  <data name="UpdateNothing" xml:space="preserve"><value>Everything is up to date.</value></data>
+  <data name="ActionUpdateFromLibrary" xml:space="preserve"><value>Update from library…</value></data>
 </root>

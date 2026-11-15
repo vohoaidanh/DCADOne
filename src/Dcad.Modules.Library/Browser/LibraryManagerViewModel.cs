@@ -85,6 +85,8 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewPartAsync(_host), inToolbar: false),
             Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
                 e => OpenCopy(e, duplicate: true)),
+            // LB-30: the project's outdated parts and symbols (a project is open).
+            Action("update", LibraryStrings.ActionUpdateFromLibrary, null, _ => _store is not null, _ => _host.RunCommand("UPDATEPARTS"), inToolbar: false),
             Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,
                 e => OpenCopy(e, duplicate: false)),
             Action("delete", LibraryStrings.ActionDelete, "Delete", CanDelete, e => PendingDelete = e),

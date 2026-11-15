@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:u="using:Dcad.Modules.Library.Upkeep"
+        xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
+        xmlns:loc="using:Dcad.Modules.Library"
+        x:Class="Dcad.Modules.Library.Upkeep.UpdateFromLibraryDialog"
+        x:DataType="u:UpdateFromLibraryViewModel"
+        Title="{x:Static loc:LibraryStrings.UpdateTitle}"
+        Width="720" Height="480" MinWidth="560" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <!-- LB-30: the outdated items, checked; a used removed pin asks for a pin of the new part or Delete these wires. -->
+  <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto" RowSpacing="8">
+    <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="u:UpdateRowViewModel">
+          <Grid ColumnDefinitions="28,2*,1*,70,3*,20">
+            <CheckBox IsChecked="{Binding IsChecked}" />
+            <TextBlock Grid.Column="1" Text="{Binding Id}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2" Text="{Binding Source}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3" Text="{Binding Revisions}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="4" Text="{Binding Changes}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="5" Text="⚠" IsVisible="{Binding NeedsChoice}" Foreground="{DynamicResource ShWarnBrush}" VerticalAlignment="Center" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <ItemsControl Grid.Row="1" ItemsSource="{Binding Selected.Choices, FallbackValue={x:Null}}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="u:RemovedPinChoice">
+          <Grid ColumnDefinitions="*,220" Margin="0,2">
+            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding Choice}"
+                      PlaceholderText="{x:Static loc:LibraryStrings.UpdateChoose}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="e:FieldChoice">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Grid.Row="2" Text="{Binding Error}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:LibraryStrings.UpdateSelected}" Command="{Binding UpdateCommand}" IsDefault="True" Classes="accent" />
+      <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+  </Grid>
+</Window>

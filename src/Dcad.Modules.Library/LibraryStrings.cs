@@ -896,6 +896,34 @@ public static class LibraryStrings
 
     public static string FieldChannel => Get(nameof(FieldChannel));
 
+    public static string UpdateTitle => Get(nameof(UpdateTitle));
+
+    public static string UpdateSelected => Get(nameof(UpdateSelected));
+
+    public static string UpdateChoose => Get(nameof(UpdateChoose));
+
+    public static string UpdatePinRemoved => Get(nameof(UpdatePinRemoved));
+
+    public static string UpdateDeleteWires => Get(nameof(UpdateDeleteWires));
+
+    public static string UpdateDrawingChanged => Get(nameof(UpdateDrawingChanged));
+
+    public static string UpdateLinks => Get(nameof(UpdateLinks));
+
+    public static string UpdateSymbols => Get(nameof(UpdateSymbols));
+
+    public static string UpdateData => Get(nameof(UpdateData));
+
+    public static string UpdateRevisionOnly => Get(nameof(UpdateRevisionOnly));
+
+    public static string UpdateStep => Get(nameof(UpdateStep));
+
+    public static string UpdateDone => Get(nameof(UpdateDone));
+
+    public static string UpdateNothing => Get(nameof(UpdateNothing));
+
+    public static string ActionUpdateFromLibrary => Get(nameof(ActionUpdateFromLibrary));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {
