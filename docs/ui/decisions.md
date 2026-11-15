@@ -710,3 +710,15 @@ Affected code/tests: `ShellTheme.axaml`; Library module views (`LibraryManagerVi
                    test; screenshots in docs/ui/shots/S4R.
 Decision (owner):  Asked for 2026-11-15; built the same day, English and Vietnamese strings together. Waits for the owner's
                    look at the shots with the step R gate.
+
+### CR-18  Build S8 (outputs) before S7 (drawing productivity)    Status: Approved
+Requested by / date: proposed 2026-11-15 after the owner's gate of S2b, S4, S6 and R; owner: "Các thứ khác làm theo ý bạn đề
+                   xuất. quan trọng nhất là trải nghiệm người dùng và tính linh hoạt của app khi mở rộng".
+Change:            The order of section S becomes S8 → S7 → S9. No item, decision or slice of S7 or S8 changes.
+Reason:            The owner put data structure and workflow before style. The outputs (report rows, BOM, wire list, PDF of
+                   every page, Excel / CSV, wire numbering, CLI) read every part, device, wire and connector the schematic
+                   holds; building them first shows a gap in the data while it is still cheap to fix, and before the
+                   harness steps (U4) that live on the same data (wire CSA and colour, connectors and cavities, lengths).
+                   S7 is drawing speed on a model that is already right; it loses nothing by coming second.
+Affected items:    PLAN.md section S order (step table status, §4); nothing else.
+Decision (owner):  Approved 2026-11-15 with the proposal ("làm theo ý bạn đề xuất").
