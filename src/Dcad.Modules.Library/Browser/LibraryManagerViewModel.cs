@@ -70,8 +70,18 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("newdevice", LibraryStrings.ActionNewDevice, null, e => _store is not null && e is { IsShadowed: false, Part.Category.IsDevice: true },
                 e => _host.NewDevice(PartId.Parse(e.Id)), inToolbar: false),
             // PE-01: the part editor on this part in its source (read only for a read-only one: Duplicate to edit).
-            Action("edit", LibraryStrings.ActionEditPart, "F2", e => e is { Part: not null, IsShadowed: false },
-                e => _host.OpenView(PartEditor.Editor.PartEditorDocumentKind.KindId, PartEditor.Editor.PartEditorOpening.KeyOf(e.SourceId, PartId.Parse(e.Id)))),
+            Action("edit", LibraryStrings.ActionEditPart, "F2", e => e is { IsShadowed: false } && (e.Part is not null || e.Symbol is not null),
+                e =>
+                {
+                    if (e.Symbol is { } symbol)
+                    {
+                        _host.OpenView(PartEditor.Editor.SymbolEditorDocumentKind.KindId, PartEditor.Editor.PartEditorOpening.SymbolKeyOf(e.SourceId, symbol.Id));
+                    }
+                    else
+                    {
+                        _host.OpenView(PartEditor.Editor.PartEditorDocumentKind.KindId, PartEditor.Editor.PartEditorOpening.KeyOf(e.SourceId, PartId.Parse(e.Id)));
+                    }
+                }),
             Action("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewPartAsync(_host), inToolbar: false),
             Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
                 e => OpenCopy(e, duplicate: true)),

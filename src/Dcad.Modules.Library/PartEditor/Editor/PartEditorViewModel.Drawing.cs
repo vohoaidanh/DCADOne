@@ -160,7 +160,7 @@ public sealed partial class PartEditorViewModel
     /// chosen one drawn by a new auto-mapped role, which is then shown.</summary>
     public async Task AddFunctionFromSymbolAsync()
     {
-        if (Session.IsReadOnly)
+        if (Session.IsReadOnly || IsSymbolMode)
         {
             return;
         }
@@ -215,7 +215,7 @@ public sealed partial class PartEditorViewModel
     /// <summary>*Draw a new function* (Component tab): an own empty drawing under the next free role name.</summary>
     private void DrawNewFunction()
     {
-        if (Session.IsReadOnly)
+        if (Session.IsReadOnly || IsSymbolMode)
         {
             return;
         }

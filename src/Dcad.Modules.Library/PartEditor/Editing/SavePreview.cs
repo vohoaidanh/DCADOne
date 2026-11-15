@@ -35,6 +35,18 @@ public sealed class SavePreviewStep(ISymbolLookup lookup, Func<ProjectDocument?>
     public (IReadOnlyList<string> Lines, string? Stop) Of(PartSaveContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        if (context.Target is ISymbolSaveTarget symbolTarget)
+        {
+            // K-07: only the symbol is saved; what it does is what SD-09 does to the target's parts.
+            if (context.Symbols.Count == 0)
+            {
+                return ([], null);
+            }
+
+            var plan = symbolTarget.Plan(context.Symbols[0]);
+            return plan.Stop is not null ? ([], plan.Stop) : (plan.Lines(), null);
+        }
+
         var lines = new List<string>();
         var part = context.Draft;
         var document = context.Target is ProjectPartTarget ? project() : null;

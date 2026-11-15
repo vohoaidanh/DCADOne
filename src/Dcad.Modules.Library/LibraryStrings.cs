@@ -762,6 +762,30 @@ public static class LibraryStrings
 
     public static string PickSymbolChoose => Get(nameof(PickSymbolChoose));
 
+    public static string SymbolEditorTitle => Get(nameof(SymbolEditorTitle));
+
+    public static string EditSymbolUnknown => Get(nameof(EditSymbolUnknown));
+
+    public static string SymbolIdTaken => Get(nameof(SymbolIdTaken));
+
+    public static string AskSymbolId => Get(nameof(AskSymbolId));
+
+    public static string NoWritableTarget => Get(nameof(NoWritableTarget));
+
+    public static string UpdateSymbolStep => Get(nameof(UpdateSymbolStep));
+
+    public static string PreviewMapsRewritten => Get(nameof(PreviewMapsRewritten));
+
+    public static string SectionSymbol => Get(nameof(SectionSymbol));
+
+    public static string FieldSymbolId => Get(nameof(FieldSymbolId));
+
+    public static string FieldNameEn => Get(nameof(FieldNameEn));
+
+    public static string FieldNameVi => Get(nameof(FieldNameVi));
+
+    public static string StepSymbolField => Get(nameof(StepSymbolField));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

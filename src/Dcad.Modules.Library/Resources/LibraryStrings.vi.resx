@@ -377,4 +377,16 @@
   <data name="PickSymbolTitle" xml:space="preserve"><value>Chọn ký hiệu</value></data>
   <data name="PickSymbolSearch" xml:space="preserve"><value>Tìm theo mã, tên hoặc từ khoá</value></data>
   <data name="PickSymbolChoose" xml:space="preserve"><value>Chọn</value></data>
+  <data name="SymbolEditorTitle" xml:space="preserve"><value>Trình sửa ký hiệu</value></data>
+  <data name="EditSymbolUnknown" xml:space="preserve"><value>Không thư viện nào có ký hiệu {0}.</value></data>
+  <data name="SymbolIdTaken" xml:space="preserve"><value>Đã có ký hiệu {0}.</value></data>
+  <data name="AskSymbolId" xml:space="preserve"><value>Mã ký hiệu (namespace/tên): </value></data>
+  <data name="NoWritableTarget" xml:space="preserve"><value>Không có thư viện ghi được và không có dự án đang mở để lưu.</value></data>
+  <data name="UpdateSymbolStep" xml:space="preserve"><value>Cập nhật ký hiệu {0}</value></data>
+  <data name="PreviewMapsRewritten" xml:space="preserve"><value>Ánh xạ của {0} linh kiện đi theo chân đã đổi tên: {1}</value></data>
+  <data name="SectionSymbol" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="FieldSymbolId" xml:space="preserve"><value>Mã ký hiệu</value></data>
+  <data name="FieldNameEn" xml:space="preserve"><value>Tên (tiếng Anh)</value></data>
+  <data name="FieldNameVi" xml:space="preserve"><value>Tên (tiếng Việt)</value></data>
+  <data name="StepSymbolField" xml:space="preserve"><value>Đổi {0}</value></data>
 </root>

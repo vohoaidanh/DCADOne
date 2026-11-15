@@ -39,7 +39,7 @@ public sealed class PartEditorRibbon : IRibbonContribution
                 Item("CE-ADDSYM", "addsymbol", "add_box", RibbonItemKind.Large, "RibAddSymbol"),
                 Item("CE-BOX", "box", "dashboard", RibbonItemKind.Small, "RibGenerateBox"),
             ]),
-        ], [RibbonContexts.Document(PartEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
+        ], [RibbonContexts.Document(PartEditorDocumentKind.KindId), RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
         new RibbonTabSpec(DrawTabId, "RibDrawTab", 901, UiScopes.AllWorkspaces,
         [
             new RibbonGroupSpec("library.part.draw.select", "RibGroupSelect", 1,
@@ -73,7 +73,7 @@ public sealed class PartEditorRibbon : IRibbonContribution
             [
                 Item("CE-FIT", "fit", "fit_screen", RibbonItemKind.Small, "RibFit", "Ctrl+9"),
             ]),
-        ], [RibbonContexts.Document(PartEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
+        ], [RibbonContexts.Document(PartEditorDocumentKind.KindId), RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
     ];
 
     public IReadOnlyList<RibbonGroupAddition> GroupAdditions { get; } = [];

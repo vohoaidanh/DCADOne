@@ -377,4 +377,16 @@
   <data name="PickSymbolTitle" xml:space="preserve"><value>Choose a symbol</value></data>
   <data name="PickSymbolSearch" xml:space="preserve"><value>Search by id, name or keyword</value></data>
   <data name="PickSymbolChoose" xml:space="preserve"><value>Choose</value></data>
+  <data name="SymbolEditorTitle" xml:space="preserve"><value>Symbol editor</value></data>
+  <data name="EditSymbolUnknown" xml:space="preserve"><value>No library has the symbol {0}.</value></data>
+  <data name="SymbolIdTaken" xml:space="preserve"><value>A symbol {0} already exists.</value></data>
+  <data name="AskSymbolId" xml:space="preserve"><value>Symbol id (namespace/name): </value></data>
+  <data name="NoWritableTarget" xml:space="preserve"><value>No writable library and no open project to save in.</value></data>
+  <data name="UpdateSymbolStep" xml:space="preserve"><value>Update symbol {0}</value></data>
+  <data name="PreviewMapsRewritten" xml:space="preserve"><value>The maps of {0} parts follow the renamed pins: {1}</value></data>
+  <data name="SectionSymbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="FieldSymbolId" xml:space="preserve"><value>Symbol id</value></data>
+  <data name="FieldNameEn" xml:space="preserve"><value>Name (English)</value></data>
+  <data name="FieldNameVi" xml:space="preserve"><value>Name (Vietnamese)</value></data>
+  <data name="StepSymbolField" xml:space="preserve"><value>Change {0}</value></data>
 </root>

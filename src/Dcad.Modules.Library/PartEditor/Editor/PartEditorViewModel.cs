@@ -197,12 +197,17 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     }
 
     /// <summary>Place (PE-03): a saved part, a project open; the page takes it in hand (another module's command, D-70).</summary>
-    public bool CanPlace => !Session.IsDirty && _host.Store is not null;
+    public bool CanPlace => !IsSymbolMode && !Session.IsDirty && _host.Store is not null;
+
+    /// <summary>K-07: one symbol on its own; functions are not added or removed and nothing is placed.</summary>
+    public bool IsSymbolMode => Session.Target is ISymbolSaveTarget;
 
     public void Place() => _host.RunCommand($"PLACEPART {Session.Draft.Id}");
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft.</summary>
-    public Task SaveAsAsync() => PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft, copy => FunctionEdits.OwnCopies(copy, Functions, _lookup));
+    public Task SaveAsAsync() => IsSymbolMode
+        ? Task.CompletedTask
+        : PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft, copy => FunctionEdits.OwnCopies(copy, Functions, _lookup));
 
     /// <summary>Selects the component, a function or a pin (the tree, the tables and the canvas all come here).</summary>
     public void Select(EditorSelection selection)

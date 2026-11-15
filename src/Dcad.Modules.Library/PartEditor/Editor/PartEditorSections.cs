@@ -164,6 +164,9 @@ public sealed record PartEditorContext(PartEditSession Session, ILibraryService 
 {
     /// <summary>Where a function's symbol comes from and who else uses it (D-86).</summary>
     public ISymbolLookup? Lookup { get; init; }
+
+    /// <summary>K-07: the editor holds one symbol on its own (the part's data is not shown).</summary>
+    public bool IsSymbolMode => Session.Target is ISymbolSaveTarget;
 }
 
 /// <summary>PE-04 General: maker, part number, id, description, category, tag prefix, licence, verified.</summary>
@@ -177,11 +180,13 @@ public sealed class GeneralSection : PartEditorSection
     private readonly PartEditSession _session;
     private readonly EditorField _verified;
     private readonly EditorField _tagPrefix;
+    private readonly bool _symbolMode;
 
     public GeneralSection(PartEditorContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         _session = context.Session;
+        _symbolMode = context.IsSymbolMode;
         void Apply(IPartEdit edit) => _session.Apply(edit);
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         IReadOnlyList<FieldChoice> categories =
@@ -201,6 +206,8 @@ public sealed class GeneralSection : PartEditorSection
             _verified,
         ];
     }
+
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode && base.AppliesTo(selection);
 
     public override string Id => SectionId;
 
@@ -230,6 +237,7 @@ public sealed class FunctionSection : PartEditorSection
 
     private readonly PartEditSession _session;
     private readonly ISymbolLookup? _lookup;
+    private readonly bool _symbolMode;
     private readonly List<RelayCommand> _commands = [];
     private ComponentFunction? _function;
     private string _title = string.Empty;
@@ -239,6 +247,7 @@ public sealed class FunctionSection : PartEditorSection
         ArgumentNullException.ThrowIfNull(context);
         _session = context.Session;
         _lookup = context.Lookup;
+        _symbolMode = context.IsSymbolMode;
         Role = new EditorField("role", LibraryStrings.FieldRole, FieldKind.Text, _ => _function?.Role ?? string.Empty, RenameTo, Apply);
         Fields =
         [
@@ -268,7 +277,7 @@ public sealed class FunctionSection : PartEditorSection
 
     public IReadOnlyList<SectionAction> Actions { get; }
 
-    public override bool AppliesTo(EditorSelection selection) => selection?.Kind == SelectionKind.Function;
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode && selection?.Kind == SelectionKind.Function;
 
     public override void ShowSelection(EditorSelection selection, IReadOnlyList<ComponentFunction> functions)
     {
@@ -340,6 +349,54 @@ public sealed class FunctionSection : PartEditorSection
         if (_function is { } f)
         {
             Apply(FunctionEdits.Remove(f.Role));
+        }
+    }
+}
+
+
+/// <summary>K-07: the symbol of the symbol mode - its names, description, keywords, and the parts that map it.</summary>
+public sealed class SymbolSection : PartEditorSection
+{
+    public const string SectionId = "symbol";
+
+    private readonly PartEditSession _session;
+    private readonly bool _symbolMode;
+
+    public SymbolSection(PartEditorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _session = context.Session;
+        _symbolMode = context.IsSymbolMode;
+        void Apply(IPartEdit edit) => _session.Apply(edit);
+        LibrarySymbol? Symbol() => SymbolMode.SymbolOf(_session.State);
+        string NameIn(string language) => Symbol()?.Names.GetValueOrDefault(language) ?? string.Empty;
+        Fields =
+        [
+            new("id", LibraryStrings.FieldSymbolId, FieldKind.ReadOnly, _ => Symbol()?.Id.Value ?? string.Empty, null, Apply),
+            new("nameEn", LibraryStrings.FieldNameEn, FieldKind.Text, _ => NameIn("en"), v => SymbolEdits.Name("en", v), Apply),
+            new("nameVi", LibraryStrings.FieldNameVi, FieldKind.Text, _ => NameIn("vi"), v => SymbolEdits.Name("vi", v), Apply),
+            new("description", LibraryStrings.FieldDescription, FieldKind.Text, _ => Symbol()?.Description ?? string.Empty, SymbolEdits.Description, Apply),
+            new("keywords", LibraryStrings.FieldKeywords, FieldKind.Text, _ => string.Join(", ", Symbol()?.Keywords ?? []), SymbolEdits.Keywords, Apply),
+            new("usedBy", LibraryStrings.FieldUsedBy, FieldKind.ReadOnly,
+                _ => context.Lookup is { } lookup && Symbol() is { } s && lookup.UsedBy(s.Id, _session.Draft.Id) is { Count: > 0 } users
+                    ? string.Join(", ", users.Select(u => u.Value))
+                    : "–", null, Apply),
+        ];
+    }
+
+    public override string Id => SectionId;
+
+    public override string Title => LibraryStrings.SectionSymbol;
+
+    public IReadOnlyList<EditorField> Fields { get; }
+
+    public override bool AppliesTo(EditorSelection selection) => _symbolMode && selection?.Kind == SelectionKind.Component;
+
+    public override void Refresh(Part part, bool editable)
+    {
+        foreach (var field in Fields)
+        {
+            field.Refresh(part, editable);
         }
     }
 }
@@ -619,6 +676,7 @@ public static class PartEditorSections
     public static IReadOnlyList<Func<PartEditorContext, PartEditorSection>> All { get; } =
     [
         context => new GeneralSection(context),
+        context => new SymbolSection(context),
         context => new FunctionSection(context),
         context => new PinSection(context),
         context => new GraphicSection(context),

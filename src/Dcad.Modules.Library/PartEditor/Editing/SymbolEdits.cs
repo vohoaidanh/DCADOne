@@ -214,6 +214,35 @@ public static class SymbolEdits
         });
     }
 
+    /// <summary>K-07: a name of the symbol in one language (empty removes it); the English one is the tab's title.</summary>
+    public static IPartEdit Name(string language, string value) =>
+        SymbolChange(LibraryStrings.Format(LibraryStrings.StepSymbolField, LibraryStrings.FieldNameEn), s => s with
+        {
+            Names = string.IsNullOrWhiteSpace(value) ? s.Names.Remove(language) : s.Names.SetItem(language, value.Trim()),
+        });
+
+    public static IPartEdit Description(string value) =>
+        SymbolChange(LibraryStrings.Format(LibraryStrings.StepSymbolField, LibraryStrings.FieldDescription), s => s with { Description = value.Trim() });
+
+    /// <summary>Keywords separated by commas.</summary>
+    public static IPartEdit Keywords(string value) =>
+        SymbolChange(LibraryStrings.Format(LibraryStrings.StepSymbolField, LibraryStrings.FieldKeywords), s => s with
+        {
+            Keywords = [.. (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal)],
+        });
+
+    private static ComponentEdit SymbolChange(string description, Func<LibrarySymbol, LibrarySymbol> change) =>
+        new(description, d =>
+        {
+            if (SymbolMode.SymbolOf(d) is not { } symbol)
+            {
+                return d;
+            }
+
+            var next = change(symbol);
+            return d.WithSymbol(next).WithPart(d.Part with { Mpn = SymbolMode.Name(next), Description = next.Description });
+        });
+
     /// <summary>The style of the selected graphics (CE-10 Style group): width, dash, fill; null leaves that part.</summary>
     public static IPartEdit Style(LibrarySymbol basis, IReadOnlySet<int> primitives, double? widthMm, DashStyle? dash, bool? filled)
     {
