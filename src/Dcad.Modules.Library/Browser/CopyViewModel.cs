@@ -47,8 +47,10 @@ public sealed partial class CopyViewModel : ObservableObject
         IReadOnlyList<CopyTarget> targets,
         Func<CopyTarget, string, bool> exists,
         Func<CopyTarget, Core.Library.Part, bool, string?> copy,
-        Action<string?> close)
+        Action<string?> close,
+        string? title = null)
     {
+        _title = title;
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(targets);
         _entry = entry;
@@ -64,7 +66,10 @@ public sealed partial class CopyViewModel : ObservableObject
 
     public bool IsDuplicate { get; }
 
-    public string Title => IsDuplicate ? LibraryStrings.DuplicateTitle : LibraryStrings.CopyTitle;
+    private readonly string? _title;
+
+    /// <summary>Copy, Duplicate, or the title a caller gives (Promote to library, LB-31).</summary>
+    public string Title => _title ?? (IsDuplicate ? LibraryStrings.DuplicateTitle : LibraryStrings.CopyTitle);
 
     public string What { get; }
 

@@ -458,4 +458,16 @@
   <data name="UpdateDone" xml:space="preserve"><value>Updated {0} item(s) from the library.</value></data>
   <data name="UpdateNothing" xml:space="preserve"><value>Everything is up to date.</value></data>
   <data name="ActionUpdateFromLibrary" xml:space="preserve"><value>Update from library…</value></data>
+  <data name="PurgeTitle" xml:space="preserve"><value>Purge unused</value></data>
+  <data name="PurgePart" xml:space="preserve"><value>part</value></data>
+  <data name="PurgeSymbol" xml:space="preserve"><value>symbol</value></data>
+  <data name="PurgeRemove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="PurgeStep" xml:space="preserve"><value>Remove {0} unused library item(s)</value></data>
+  <data name="PurgeDone" xml:space="preserve"><value>Removed {0} unused item(s) from the project.</value></data>
+  <data name="PurgeNothing" xml:space="preserve"><value>The project holds nothing unused.</value></data>
+  <data name="WhereUsedNone" xml:space="preserve"><value>No device uses {0}.</value></data>
+  <data name="WhereUsedFound" xml:space="preserve"><value>{0} is used by {1} device(s); selected.</value></data>
+  <data name="ActionPromote" xml:space="preserve"><value>Promote to library…</value></data>
+  <data name="PromoteTitle" xml:space="preserve"><value>Promote to library</value></data>
+  <data name="PromoteStep" xml:space="preserve"><value>Promote {0}</value></data>
 </root>

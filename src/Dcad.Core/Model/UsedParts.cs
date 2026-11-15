@@ -55,6 +55,43 @@ public static class UsedParts
     }
 
     /// <summary>
+    /// LB-35: the project's own parts nothing references (a template counts as used while a part derived from it is, and
+    /// a derived part while its template is), and its own symbols that no project part maps and no placed symbol names.
+    /// </summary>
+    public static (IReadOnlyList<PartId> Parts, IReadOnlyList<SymbolRef> Symbols) Unused(ProjectDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var used = new HashSet<PartId>(Referenced(document));
+        foreach (var part in document.LocalParts.Values.Where(p => used.Contains(p.Id) && p.DerivedFrom is not null).ToList())
+        {
+            used.Add(part.DerivedFrom!.Value);
+        }
+
+        foreach (var part in document.LocalParts.Values.Where(p => p.DerivedFrom is { } t && used.Contains(t)))
+        {
+            used.Add(part.Id);
+        }
+
+        var parts = document.LocalParts.Keys.Where(id => !used.Contains(id)).Order().ToList();
+        var kept = document.LocalParts.Values.Where(p => !parts.Contains(p.Id));
+        var mapped = new HashSet<SymbolRef>(kept.SelectMany(p => p.SymbolMaps.Select(m => m.Symbol)));
+        mapped.UnionWith(Placed(document));
+        return (parts, [.. document.LocalSymbols.Keys.Where(id => !mapped.Contains(id)).Order()]);
+    }
+
+    /// <summary>The symbols the project's parts map or its placed symbols name (a symbol in use is never removed).</summary>
+    public static IReadOnlySet<SymbolRef> UsedSymbols(ProjectDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var used = new HashSet<SymbolRef>(document.LocalParts.Values.SelectMany(p => p.SymbolMaps.Select(m => m.Symbol)));
+        used.UnionWith(Placed(document));
+        return used;
+    }
+
+    private static IEnumerable<SymbolRef> Placed(ProjectDocument document) =>
+        document.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(i => i.Library).OfType<SymbolRef>();
+
+    /// <summary>
     /// Copies every referenced part that is neither local nor built in from <paramref name="catalog"/> into
     /// <see cref="ProjectDocument.LocalParts"/>, and every library symbol a local or built-in part in use draws with into
     /// <see cref="ProjectDocument.LocalSymbols"/>. Existing local copies are never replaced (updates are explicit).

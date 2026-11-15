@@ -924,6 +924,30 @@ public static class LibraryStrings
 
     public static string ActionUpdateFromLibrary => Get(nameof(ActionUpdateFromLibrary));
 
+    public static string PurgeTitle => Get(nameof(PurgeTitle));
+
+    public static string PurgePart => Get(nameof(PurgePart));
+
+    public static string PurgeSymbol => Get(nameof(PurgeSymbol));
+
+    public static string PurgeRemove => Get(nameof(PurgeRemove));
+
+    public static string PurgeStep => Get(nameof(PurgeStep));
+
+    public static string PurgeDone => Get(nameof(PurgeDone));
+
+    public static string PurgeNothing => Get(nameof(PurgeNothing));
+
+    public static string WhereUsedNone => Get(nameof(WhereUsedNone));
+
+    public static string WhereUsedFound => Get(nameof(WhereUsedFound));
+
+    public static string ActionPromote => Get(nameof(ActionPromote));
+
+    public static string PromoteTitle => Get(nameof(PromoteTitle));
+
+    public static string PromoteStep => Get(nameof(PromoteStep));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

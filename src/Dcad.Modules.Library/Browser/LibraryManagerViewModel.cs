@@ -86,6 +86,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
                 e => OpenCopy(e, duplicate: true)),
             // LB-30: the project's outdated parts and symbols (a project is open).
+            // LB-31: a part made in the project goes to a library, and the project copy names it as its source.
+            Action("promote", LibraryStrings.ActionPromote, null, e => _store is not null && e is { SourceId: LibraryIndex.ProjectId, Part.SourceLibrary: null } && CopyTargets(e, duplicate: false).Any(t => !t.IsProject),
+                OpenPromote, inToolbar: false),
             Action("update", LibraryStrings.ActionUpdateFromLibrary, null, _ => _store is not null, _ => _host.RunCommand("UPDATEPARTS"), inToolbar: false),
             Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,
                 e => OpenCopy(e, duplicate: false)),
@@ -283,6 +286,62 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         }
 
         return duplicate ? targets : [.. targets.Where(t => t.Id != entry.SourceId)];
+    }
+
+    private void OpenPromote(LibraryEntry entry) =>
+        Copy = new CopyViewModel(
+            entry,
+            duplicate: false,
+            State.Index.SourceName(entry.SourceId),
+            [.. CopyTargets(entry, duplicate: false).Where(t => !t.IsProject)],
+            (target, id) => State.Index.Parts.Any(p => p.Id == id && p.SourceId == target.Id),
+            Promote,
+            done =>
+            {
+                Copy = null;
+                if (done is not null)
+                {
+                    Show(done, error: false);
+                }
+            },
+            LibraryStrings.PromoteTitle);
+
+    /// <summary>
+    /// LB-31: the part (and the symbols it maps that only the project holds) saved to the library, then one project step
+    /// "Promote {0}" naming that library as the source of the project copies. Null when done, else what went wrong.
+    /// </summary>
+    private string? Promote(CopyTarget target, Part part, bool symbols)
+    {
+        if (_store is not { } store)
+        {
+            return LibraryStrings.NoProject;
+        }
+
+        var own = store.Current.LocalSymbols.Values.Where(s => s.SourceLibrary is null && part.SymbolMaps.Any(m => m.Symbol == s.Id)).ToList();
+        using (_host.Library.DeferReload())
+        {
+            foreach (var symbol in own)
+            {
+                var savedSymbol = _host.Library.SaveSymbol(target.Id, symbol);
+                if (!savedSymbol.Succeeded)
+                {
+                    return savedSymbol.Error;
+                }
+            }
+
+            var saved = _host.Library.SavePart(target.Id, part);
+            if (!saved.Succeeded)
+            {
+                return saved.Error;
+            }
+        }
+
+        IDocumentCommand[] commands =
+        [
+            .. own.Select(s => (IDocumentCommand)new AddLocalSymbol(s with { SourceLibrary = target.Id })),
+            store.Current.LocalParts.ContainsKey(part.Id) ? new UpdateLocalPart(part with { SourceLibrary = target.Id }) : new AddLocalPart(part with { SourceLibrary = target.Id }),
+        ];
+        return Errors(store.Execute(new Transaction(LibraryStrings.Format(LibraryStrings.PromoteStep, part.Id.Value), commands)));
     }
 
     private void OpenCopy(LibraryEntry entry, bool duplicate) =>

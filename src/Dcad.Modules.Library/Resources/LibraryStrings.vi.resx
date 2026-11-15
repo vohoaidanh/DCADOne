@@ -458,4 +458,16 @@
   <data name="UpdateDone" xml:space="preserve"><value>Đã cập nhật {0} mục từ thư viện.</value></data>
   <data name="UpdateNothing" xml:space="preserve"><value>Mọi thứ đều mới nhất.</value></data>
   <data name="ActionUpdateFromLibrary" xml:space="preserve"><value>Cập nhật từ thư viện…</value></data>
+  <data name="PurgeTitle" xml:space="preserve"><value>Dọn mục không dùng</value></data>
+  <data name="PurgePart" xml:space="preserve"><value>linh kiện</value></data>
+  <data name="PurgeSymbol" xml:space="preserve"><value>ký hiệu</value></data>
+  <data name="PurgeRemove" xml:space="preserve"><value>Gỡ {0}</value></data>
+  <data name="PurgeStep" xml:space="preserve"><value>Gỡ {0} mục thư viện không dùng</value></data>
+  <data name="PurgeDone" xml:space="preserve"><value>Đã gỡ {0} mục không dùng khỏi dự án.</value></data>
+  <data name="PurgeNothing" xml:space="preserve"><value>Dự án không có mục nào thừa.</value></data>
+  <data name="WhereUsedNone" xml:space="preserve"><value>Không thiết bị nào dùng {0}.</value></data>
+  <data name="WhereUsedFound" xml:space="preserve"><value>{0} được {1} thiết bị dùng; đã chọn.</value></data>
+  <data name="ActionPromote" xml:space="preserve"><value>Đưa lên thư viện…</value></data>
+  <data name="PromoteTitle" xml:space="preserve"><value>Đưa lên thư viện</value></data>
+  <data name="PromoteStep" xml:space="preserve"><value>Đưa {0} lên thư viện</value></data>
 </root>
