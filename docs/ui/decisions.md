@@ -143,6 +143,21 @@ on them.
 | D-89 | **A symbol alone opens the same editor** (`library.symbol`, `EDITSYMBOL` / `NEWSYMBOL`) without the part's data; S5 is merged into S4. | S4 | K-07 |
 | D-90 | **The draft is a part and its symbols** (`ComponentDraft`); drawing tools are plain-C# gesture state machines that end in one named edit, so the editing stays apart from every screen (D-76) and each tool is tested without a window. | S4 | §10, §12 |
 
+### 1.11 Component studio (Confirmed 2026-11-15 with CR-16; owner: "ok, tiến hành")
+
+| ID | Decision | Step | Where |
+|---|---|---|---|
+| D-91 | **A whole-width document shows only its own ribbon tabs.** Library: Library / View / Help; the component editor: Component / Draw / View / Help; the workbench tabs come back with a page tab. One caption, no clipped labels. Sdk: `IDocumentKind.RibbonTabs` names the tabs a document keeps. | R1 | CE-02 |
+| D-92 | **One command surface per document.** The editor's own button row goes; its place is a header: thumbnail, MPN, breadcrumb (library ▸ category ▸ id), status (*Complete* or *N to finish*, a click goes to the first), revision, *Place to try*, *Save*. The tab title is the MPN. | R1 | CE-02 |
+| D-93 | **Drawings are cards.** The left column lists the part's drawings as thumbnails (name, *shared* / *own* / *generated*, pin count) with *Add drawing*; under them Component data, Pins, Links, Changes. The structure tree goes. | R3 | CE-03 |
+| D-94 | **The canvas looks like paper.** White (dark: the page colour), 2.5 mm grid with 12.5 mm lines, origin cross, fit with margin on open; part pin names drawn past the stub end, never on the point; the symbol's own pin names only with *Symbol pins* on. | R2 | CE-10 |
+| D-95 | **A floating tool palette and a prompt pill in the component editor only** (V, N, L, B, C, A, P, T, K, I with their keys), beside the Draw tab; the prompt is a pill at the bottom of the canvas with the keys it takes. A change to CR-10 for this document only. | R4 | CE-10, CE-11 |
+| D-96 | **Copy on write for shared drawings.** A shared or read-only drawing is a calm chip (*library symbol · shared · N parts*), not a warning; the first edit makes the part's own copy in the same undo step and says so in a toast with Undo; *Edit the shared symbol* stays in the card's menu. Replaces D-86's bar. | R3 | §9 |
+| D-97 | **Pins without a drawing are offered a drawing.** *Draw N pins*: one box, or one drawing per group by the I/O column (power, inputs, outputs, bus; spare pins left out), or by port; each generated drawing is a function piece placed on its own page (CR-15, ADR 0021, no format change). | R7 | K-04 |
+| D-98 | **The pin grid is a real grid.** Lines, editable cells, sticky header, filter, grouping by drawing, a *Drawn in* column with ✓ / ○; drag a row onto the canvas to place its point; *Symbol pin* is a hidden column. | R5 | CE-13 |
+| D-99 | **Properties are cards by meaning.** The selection first (pin, graphic, drawing), then Component, Electrical data (names and units from `attribute-defs.json`, *Add a property* lists the definitions for the category, required ones marked), Advanced (tag prefix, licence, template) collapsed. | R6 | CE-12 |
+| D-100 | **New component is a two-pane gallery with a live preview** (type cards with pictures; options, maker, part number, library; *You get*: drawings, pins, links, what is left; *Create*, *Create and place*). **The Library page is a card gallery** with real thumbnails, filter chips, collections (Favourites, Recently used, Needs attention), a detail pane with large previews, key data, Used in this project, primary actions; drag a card onto a page to place. | R8, R9 | K-01, LB-01…LB-10 |
+
 ## 2. Open questions (answer at gate U0.1)
 
 | ID | Question | Recommendation |
@@ -572,7 +587,7 @@ Affected code/tests: Library module `Editing/IoKinds`, `PinEdits.Paste` / `WithC
 Rework estimate:   About 150 lines.
 Decision (owner):  Approved 2026-11-15; built the same day.
 
-### CR-16  Component studio: the library, a new component and the editor redone for ease of use    Status: Proposed
+### CR-16  Component studio: the library, a new component and the editor redone for ease of use    Status: Approved
 Requested by / date: owner, 2026-11-15 ("Phần quản lý và vẽ linh kiện mới khá khó khăn và xấu, hãy đề xuất lại work flow
                    tốt hơn, giao diện thân thiện chuyên nghiệp UI/UX, hãy tham khảo eplan và làm tốt hơn nó").
 Evidence:          The S4 build rendered by `ShellScreenshotTests.TheComponentEditor_IsCaptured` over the trial drawing
@@ -659,4 +674,5 @@ Slices (proposal): R1 shell ribbon per document + editor header (D-91, D-92) · 
                    R8 New component gallery with preview (D-100) · R9 Library page gallery and detail (D-100). Each slice
                    ends with screenshots in docs/ui/shots/S4R for the owner.
 Rework estimate:   About 3 500 lines (views and view models; group drawing and copy on write about 600 in `Editing`).
-Decision (owner):  —
+Decision (owner):  Approved 2026-11-15 ("ok, tiến hành"), with the palette exception of D-95. Decisions in §1.11; built as
+                   step R (PLAN.md section S) before S7.
