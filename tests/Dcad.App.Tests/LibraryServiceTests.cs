@@ -156,6 +156,50 @@ public sealed class LibraryServiceTests : IDisposable
     }
 
     [Fact]
+    public void S6_ExportARemovedLibrary_ImportItBack_TheSamePartsAreThere()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        Assert.True(service.SavePart("user.me", Battery("acme/bat-1", "first")).Succeeded);
+        Assert.True(service.SavePart("user.me", Battery("acme/bat-2", "second") with { Provenance = new Provenance("manual") { License = "Proprietary" } }).Succeeded);
+        using var package = new MemoryStream();
+
+        Assert.True(service.ExportPackage("user.me", package, p => p.Provenance?.License?.StartsWith("Proprietary", StringComparison.Ordinal) != true).Succeeded);
+        Assert.True(service.RemoveSource("user.me").Succeeded);
+        Assert.False(service.Catalog.TryGetPart(PartId.Parse("acme/bat-1"), out _));
+        package.Position = 0;
+        var (info, error) = service.InspectPackage(package);
+        Assert.Null(error);
+        Assert.Equal(("user.me", 1), (info!.Id, info.Parts));
+        package.Position = 0;
+        var imported = Path.Combine(_folder, "imported");
+        Assert.True(service.ImportPackage(package, imported, replace: false).Succeeded);
+
+        Assert.True(service.Catalog.TryGetPart(PartId.Parse("acme/bat-1"), out var back));
+        Assert.Equal(("user.me", "first"), (back.SourceLibrary, back.Description));
+        Assert.False(service.Catalog.TryGetPart(PartId.Parse("acme/bat-2"), out _)); // restricted, left out
+        Assert.Equal("user.me", service.Sources[0].Id);
+    }
+
+    [Fact]
+    public void S6_ImportingAPackageOfALoadedId_ReplacesIt_KeepingTheOldFolder()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        Assert.True(service.SavePart("user.me", Battery("acme/bat-1", "old")).Succeeded);
+        using var package = new MemoryStream();
+        Assert.True(service.ExportPackage(package, "user.me", "personal", [Battery("acme/bat-1", "new")], []).Succeeded);
+
+        package.Position = 0;
+        Assert.False(service.ImportPackage(package, Path.Combine(_folder, "x"), replace: false).Succeeded);
+        package.Position = 0;
+        Assert.True(service.ImportPackage(package, Path.Combine(_folder, "x"), replace: true).Succeeded);
+
+        Assert.Single(Directory.GetDirectories(_folder, "personal.bak-*"));
+        Assert.True(File.Exists(Path.Combine(root, ProjectLayout.PartPath(PartId.Parse("acme/bat-1")).Replace('/', Path.DirectorySeparatorChar))));
+    }
+
+    [Fact]
     public void SavePart_BumpsTheRevision_OnlyWhenTheContentChanges()
     {
         var root = NewLibrary("personal", "user.me");

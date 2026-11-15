@@ -470,4 +470,20 @@
   <data name="ActionPromote" xml:space="preserve"><value>Đưa lên thư viện…</value></data>
   <data name="PromoteTitle" xml:space="preserve"><value>Đưa lên thư viện</value></data>
   <data name="PromoteStep" xml:space="preserve"><value>Đưa {0} lên thư viện</value></data>
+  <data name="ExportTitle" xml:space="preserve"><value>Xuất gói thư viện</value></data>
+  <data name="ExportSource" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="ExportLeaveOut" xml:space="preserve"><value>Bỏ qua linh kiện bị hạn chế</value></data>
+  <data name="ExportLeftOut" xml:space="preserve"><value>{0} linh kiện bị hạn chế sẽ không xuất: {1}</value></data>
+  <data name="ExportRestrictedIncluded" xml:space="preserve"><value>{0} linh kiện bị hạn chế vẫn được xuất: {1}</value></data>
+  <data name="ExportSave" xml:space="preserve"><value>Lưu…</value></data>
+  <data name="ExportDone" xml:space="preserve"><value>Đã xuất "{0}" ra {1}.</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Nhập gói thư viện</value></data>
+  <data name="ImportChoose" xml:space="preserve"><value>Chọn tệp .dcadlib…</value></data>
+  <data name="ImportInfo" xml:space="preserve"><value>{0} ({1}) phiên bản {2}: {3} linh kiện, {4} ký hiệu.</value></data>
+  <data name="ImportFolder" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="ImportReplace" xml:space="preserve"><value>Thay "{0}" phiên bản {1} bằng {2}? Thư mục cũ được giữ lại, đổi tên .bak.</value></data>
+  <data name="ImportDo" xml:space="preserve"><value>Nhập</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>Đã nhập "{0}": {1} linh kiện, {2} ký hiệu.</value></data>
+  <data name="ActionExportPackage" xml:space="preserve"><value>Xuất gói…</value></data>
+  <data name="ActionImportPackage" xml:space="preserve"><value>Nhập gói…</value></data>
 </root>

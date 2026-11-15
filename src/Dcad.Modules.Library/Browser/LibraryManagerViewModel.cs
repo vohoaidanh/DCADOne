@@ -89,6 +89,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             // LB-31: a part made in the project goes to a library, and the project copy names it as its source.
             Action("promote", LibraryStrings.ActionPromote, null, e => _store is not null && e is { SourceId: LibraryIndex.ProjectId, Part.SourceLibrary: null } && CopyTargets(e, duplicate: false).Any(t => !t.IsProject),
                 OpenPromote, inToolbar: false),
+            // LB-32, LB-33: packages of a library (the selected entry's source) and back.
+            Action("export", LibraryStrings.ActionExportPackage, null, _ => true, e => _host.RunCommand("LIBEXPORT " + e.SourceId), inToolbar: false),
+            Action("import", LibraryStrings.ActionImportPackage, null, _ => true, _ => _host.RunCommand("LIBIMPORT"), inToolbar: false),
             Action("update", LibraryStrings.ActionUpdateFromLibrary, null, _ => _store is not null, _ => _host.RunCommand("UPDATEPARTS"), inToolbar: false),
             Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,
                 e => OpenCopy(e, duplicate: false)),

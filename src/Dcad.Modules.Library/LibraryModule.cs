@@ -38,6 +38,8 @@ public sealed class LibraryModule : IDcadPlugin
         // S6 (LB-30): the project's parts and symbols brought up to their library.
         registry.Commands.Add(new LibraryCommand("UPDATEPARTS", [], host => _ = Upkeep.UpdateFromLibraryViewModel.RunAsync(host)));
         registry.Commands.Add(new LibraryCommand("PURGEPARTS", [], host => _ = Upkeep.PurgeViewModel.RunAsync(host)));
+        registry.Commands.Add(new LibraryCommand("LIBEXPORT", [], (host, source) => _ = Upkeep.ExportPackageViewModel.RunAsync(host, source)));
+        registry.Commands.Add(new LibraryCommand("LIBIMPORT", [], host => _ = Upkeep.ImportPackageViewModel.RunAsync(host)));
         registry.Commands.Add(new LibraryCommand("WHEREUSED", [], (host, id) => Upkeep.PurgeViewModel.WhereUsed(host, id)));
 
         // CR-14 (D-84): the component editor's contextual Component and Draw tabs run PARTEDIT on the active editor.

@@ -470,4 +470,20 @@
   <data name="ActionPromote" xml:space="preserve"><value>Promote to library…</value></data>
   <data name="PromoteTitle" xml:space="preserve"><value>Promote to library</value></data>
   <data name="PromoteStep" xml:space="preserve"><value>Promote {0}</value></data>
+  <data name="ExportTitle" xml:space="preserve"><value>Export package</value></data>
+  <data name="ExportSource" xml:space="preserve"><value>Library</value></data>
+  <data name="ExportLeaveOut" xml:space="preserve"><value>Leave out restricted parts</value></data>
+  <data name="ExportLeftOut" xml:space="preserve"><value>{0} restricted part(s) are left out: {1}</value></data>
+  <data name="ExportRestrictedIncluded" xml:space="preserve"><value>{0} restricted part(s) are included: {1}</value></data>
+  <data name="ExportSave" xml:space="preserve"><value>Save…</value></data>
+  <data name="ExportDone" xml:space="preserve"><value>Exported "{0}" to {1}.</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Import package</value></data>
+  <data name="ImportChoose" xml:space="preserve"><value>Choose a .dcadlib…</value></data>
+  <data name="ImportInfo" xml:space="preserve"><value>{0} ({1}) version {2}: {3} part(s), {4} symbol(s).</value></data>
+  <data name="ImportFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="ImportReplace" xml:space="preserve"><value>Replace "{0}" version {1} with {2}? The old folder is kept, renamed .bak.</value></data>
+  <data name="ImportDo" xml:space="preserve"><value>Import</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>Imported "{0}": {1} part(s), {2} symbol(s).</value></data>
+  <data name="ActionExportPackage" xml:space="preserve"><value>Export package…</value></data>
+  <data name="ActionImportPackage" xml:space="preserve"><value>Import package…</value></data>
 </root>

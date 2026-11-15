@@ -948,6 +948,38 @@ public static class LibraryStrings
 
     public static string PromoteStep => Get(nameof(PromoteStep));
 
+    public static string ExportTitle => Get(nameof(ExportTitle));
+
+    public static string ExportSource => Get(nameof(ExportSource));
+
+    public static string ExportLeaveOut => Get(nameof(ExportLeaveOut));
+
+    public static string ExportLeftOut => Get(nameof(ExportLeftOut));
+
+    public static string ExportRestrictedIncluded => Get(nameof(ExportRestrictedIncluded));
+
+    public static string ExportSave => Get(nameof(ExportSave));
+
+    public static string ExportDone => Get(nameof(ExportDone));
+
+    public static string ImportTitle => Get(nameof(ImportTitle));
+
+    public static string ImportChoose => Get(nameof(ImportChoose));
+
+    public static string ImportInfo => Get(nameof(ImportInfo));
+
+    public static string ImportFolder => Get(nameof(ImportFolder));
+
+    public static string ImportReplace => Get(nameof(ImportReplace));
+
+    public static string ImportDo => Get(nameof(ImportDo));
+
+    public static string ImportDone => Get(nameof(ImportDone));
+
+    public static string ActionExportPackage => Get(nameof(ActionExportPackage));
+
+    public static string ActionImportPackage => Get(nameof(ActionImportPackage));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

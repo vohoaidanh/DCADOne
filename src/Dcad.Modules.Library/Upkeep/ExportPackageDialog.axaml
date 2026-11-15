@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:u="using:Dcad.Modules.Library.Upkeep"
+        xmlns:loc="using:Dcad.Modules.Library"
+        x:Class="Dcad.Modules.Library.Upkeep.ExportPackageDialog"
+        x:DataType="u:ExportPackageViewModel"
+        Title="{x:Static loc:LibraryStrings.ExportTitle}"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <!-- LB-32: a source or the project to a .dcadlib; restricted parts listed and left out by default. -->
+  <StackPanel Margin="14" Spacing="10">
+    <Grid ColumnDefinitions="110,*">
+      <TextBlock Text="{x:Static loc:LibraryStrings.ExportSource}" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" DisplayMemberBinding="{Binding Label}" />
+    </Grid>
+    <CheckBox Content="{x:Static loc:LibraryStrings.ExportLeaveOut}" IsChecked="{Binding LeaveOutRestricted}" />
+    <TextBlock Text="{Binding RestrictedText}" TextWrapping="Wrap" Opacity="0.8" />
+    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:LibraryStrings.ExportSave}" Click="OnSave" IsDefault="True" Classes="accent" />
+      <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

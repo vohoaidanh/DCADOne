@@ -110,6 +110,33 @@ internal sealed class FakeLibraryService : ILibraryService
 
     public LibraryResult DeleteSymbol(string sourceId, SymbolRef id) => new(false, "not here");
 
+    /// <summary>The parts each export wrote (by source id, or the manifest id of an items export).</summary>
+    public List<(string Id, List<PartId> Parts)> Exports { get; } = [];
+
+    public LibraryPackageInfo? PackageToRead { get; set; }
+
+    public List<(string Folder, bool Replace)> Imports { get; } = [];
+
+    public LibraryResult ExportPackage(string sourceId, Stream output, Func<Part, bool> include)
+    {
+        Exports.Add((sourceId, [.. Catalog.Parts.Where(p => p.SourceLibrary == sourceId && include(p)).Select(p => p.Id)]));
+        return new LibraryResult(true, null);
+    }
+
+    public LibraryResult ExportPackage(Stream output, string id, string name, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols)
+    {
+        Exports.Add((id, [.. parts.Select(p => p.Id)]));
+        return new LibraryResult(true, null);
+    }
+
+    public (LibraryPackageInfo? Info, string? Error) InspectPackage(Stream package) => PackageToRead is { } info ? (info, null) : (null, "bad package");
+
+    public LibraryResult ImportPackage(Stream package, string folder, bool replace)
+    {
+        Imports.Add((folder, replace));
+        return new LibraryResult(true, null);
+    }
+
     public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
 
     private LibraryResult Change(string id, Func<LibrarySource, LibrarySource> change) => Done(() =>

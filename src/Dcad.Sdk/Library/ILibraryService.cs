@@ -31,6 +31,9 @@ public sealed record LibrarySource(
     int SymbolCount,
     int ProblemCount);
 
+/// <summary>What a <c>.dcadlib</c> package holds (LB-33), read before anything is written.</summary>
+public sealed record LibraryPackageInfo(string Id, string Name, string? Version, int Parts, int Symbols);
+
 /// <summary>Something wrong found while loading a source (a file skipped, a shadowed copy, a duplicate id).</summary>
 public sealed record LibraryProblem(string SourceId, string Code, string Message, string? File);
 
@@ -75,6 +78,22 @@ public interface ILibraryService
 
     /// <summary>Adds an existing library folder (one with <c>library.json</c>) first in the list.</summary>
     LibraryResult AddSource(string folder);
+
+    /// <summary>LB-32: a <c>.dcadlib</c> of a loaded source, leaving out the parts <paramref name="include"/> refuses.</summary>
+    LibraryResult ExportPackage(string sourceId, Stream output, Func<Part, bool> include) => LibraryResult.Fail("Packages are not supported here.");
+
+    /// <summary>LB-32: a <c>.dcadlib</c> of the given items under a manifest (the project library).</summary>
+    LibraryResult ExportPackage(Stream output, string id, string name, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols) =>
+        LibraryResult.Fail("Packages are not supported here.");
+
+    /// <summary>LB-33: what a package holds, or why it is refused (the entry that failed); nothing is written.</summary>
+    (LibraryPackageInfo? Info, string? Error) InspectPackage(Stream package) => (null, "Packages are not supported here.");
+
+    /// <summary>
+    /// LB-33: the package written into <paramref name="folder"/> and added as the first source; with
+    /// <paramref name="replace"/> the loaded source of the same id is replaced (its folder kept as <c>&lt;folder&gt;.bak-&lt;date&gt;</c>).
+    /// </summary>
+    LibraryResult ImportPackage(Stream package, string folder, bool replace) => LibraryResult.Fail("Packages are not supported here.");
 
     /// <summary>Makes an empty library in an empty or absent folder and adds it first.</summary>
     LibraryResult CreateSource(string folder, string id, string name);

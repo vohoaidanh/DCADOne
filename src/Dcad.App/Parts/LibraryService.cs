@@ -125,6 +125,99 @@ public sealed class LibraryService : ILibraryService, IDisposable
         return ChangeEntries(entries => entries.Insert(0, new LibrarySourceSetting(root)));
     }
 
+    public LibraryResult ExportPackage(string sourceId, Stream output, Func<Part, bool> include)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(include);
+        if (Sources.FirstOrDefault(s => s.Id == sourceId) is not { Missing: false } source)
+        {
+            return LibraryResult.Fail(Fill(Strings.LibraryIdInvalid, sourceId));
+        }
+
+        var defs = Path.Combine(source.Path, ProjectLayout.AttributeDefsFile);
+        return Packaged(() => LibraryPackage.Export(output, source.Id, source.Name, source.Version,
+            _catalog.Parts.Where(p => p.SourceLibrary == sourceId && include(p)),
+            _catalog.Symbols.Where(s => s.SourceLibrary == sourceId),
+            File.Exists(defs) ? File.ReadAllBytes(defs) : null));
+    }
+
+    public LibraryResult ExportPackage(Stream output, string id, string name, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols) =>
+        Packaged(() => LibraryPackage.Export(output, id, name, "0.1.0", parts, symbols));
+
+    public (LibraryPackageInfo? Info, string? Error) InspectPackage(Stream package)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        try
+        {
+            var info = LibraryPackage.Inspect(package);
+            return (new LibraryPackageInfo(info.Id, info.Name, info.Version, info.Parts, info.Symbols), null);
+        }
+        catch (InvalidDataException ex)
+        {
+            return (null, ex.Message);
+        }
+    }
+
+    public LibraryResult ImportPackage(Stream package, string folder, bool replace)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentException.ThrowIfNullOrWhiteSpace(folder);
+        try
+        {
+            var start = package.Position;
+            var info = LibraryPackage.Inspect(package);
+            package.Position = start;
+            if (Sources.FirstOrDefault(s => s.Id == info.Id) is { } existing)
+            {
+                if (!replace)
+                {
+                    return LibraryResult.Fail(Fill(Strings.LibraryIdTaken, info.Id));
+                }
+
+                // The old folder stays beside the new one, renamed, so a replace can be undone by hand.
+                var root = Path.GetFullPath(existing.Path);
+                var backup = $"{root}.bak-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}";
+                Directory.Move(root, backup);
+                LibraryPackage.Extract(package, root);
+                _ = ReloadAsync();
+                return new LibraryResult(true, null);
+            }
+
+            var target = Path.GetFullPath(folder);
+            LibraryPackage.Extract(package, target);
+            return AddSource(target);
+        }
+        catch (InvalidDataException ex)
+        {
+            return LibraryResult.Fail(ex.Message);
+        }
+        catch (IOException ex)
+        {
+            return LibraryResult.Fail(ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return LibraryResult.Fail(ex.Message);
+        }
+    }
+
+    private static LibraryResult Packaged(Action write)
+    {
+        try
+        {
+            write();
+            return new LibraryResult(true, null);
+        }
+        catch (IOException ex)
+        {
+            return LibraryResult.Fail(ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            return LibraryResult.Fail(ex.Message);
+        }
+    }
+
     public LibraryResult CreateSource(string folder, string id, string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folder);
