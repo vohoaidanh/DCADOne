@@ -109,6 +109,15 @@ public static class FunctionEdits
         });
     }
 
+    /// <summary>*Edit the symbol* (D-86, K-03): a writable shared drawing is taken into the draft as it is, so the tools
+    /// draw on it and the save writes it for every part that maps it (the save preview names them).</summary>
+    public static IPartEdit EditShared(ComponentFunction function)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepEditShared, function.SymbolId.Value), d =>
+            function is { Source: DrawingSource.Shared, Symbol: { } shared } ? d.WithSymbol(shared) : d);
+    }
+
     /// <summary>The role goes; an own symbol no other role uses goes with it.</summary>
     public static IPartEdit Remove(string role) =>
         new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepRemoveFunction, role), d =>

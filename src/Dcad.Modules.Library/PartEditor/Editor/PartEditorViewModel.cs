@@ -68,6 +68,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         Session = session;
         _isTaken = isTaken ?? ((_, _) => false);
         _lookup = lookup ?? new HostSymbolLookup(host, session.Target);
+        ConfirmSave = ShowSavePreviewAsync;
         var context = new PartEditorContext(session, host.Library) { Lookup = _lookup };
         Sections = [.. PartEditorSections.All.Select(make => make(context))];
         Actions = PartEditorActions.All(this);
@@ -160,7 +161,8 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     /// Said in the editor and as a toast; false when it did not save.</summary>
     public async Task<bool> SaveAsync()
     {
-        var result = await Session.SaveAsync([new ChecksStep(), new IdFreeStep(_isTaken)]).ConfigureAwait(true);
+        var preview = new SavePreviewStep(_lookup, () => _host.Store?.Current, ConfirmSave);
+        var result = await Session.SaveAsync([new ChecksStep(), new IdFreeStep(_isTaken), preview]).ConfigureAwait(true);
         if (!result.Succeeded)
         {
             if (!string.IsNullOrEmpty(result.Message))
@@ -181,6 +183,16 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         Show(text, error: false);
         _host.Report(text, MessageSeverity.Success);
         return true;
+    }
+
+    /// <summary>The save preview's question (K-06): the Save preview dialog by default; tests answer it.</summary>
+    public Func<SavePreview, Task<bool>> ConfirmSave { get; set; }
+
+    private async Task<bool> ShowSavePreviewAsync(SavePreview preview)
+    {
+        var dialog = new SavePreviewViewModel(preview);
+        await _host.ShowDialogAsync(new Views.SavePreviewDialog { DataContext = dialog }).ConfigureAwait(true);
+        return dialog.Confirmed;
     }
 
     /// <summary>Place (PE-03): a saved part, a project open; the page takes it in hand (another module's command, D-70).</summary>
@@ -466,6 +478,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
                 {
                     BarActions.Add(new SectionAction(LibraryStrings.ActionCopyForPart,
                         new RelayCommand(() => Session.Apply(FunctionEdits.CopyForThisPart(f, FunctionEdits.FreeSymbolId(Session.State, f.Role, _lookup))))));
+                    if (f.Source == DrawingSource.Shared)
+                    {
+                        BarActions.Add(new SectionAction(LibraryStrings.Format(LibraryStrings.ActionEditShared, f.UsedBy.Count),
+                            new RelayCommand(() => Session.Apply(FunctionEdits.EditShared(f)))));
+                    }
                 }
 
                 break;

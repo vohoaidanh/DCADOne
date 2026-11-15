@@ -356,4 +356,17 @@
   <data name="RibPinRow" xml:space="preserve"><value>Dãy chân</value></data>
   <data name="RibPropertyText" xml:space="preserve"><value>Văn bản thuộc tính</value></data>
   <data name="RibLink" xml:space="preserve"><value>Liên kết</value></data>
+  <data name="StepEditShared" xml:space="preserve"><value>Sửa ký hiệu {0} cho mọi linh kiện</value></data>
+  <data name="ActionEditShared" xml:space="preserve"><value>Sửa chính ký hiệu (đang dùng ở {0} linh kiện)</value></data>
+  <data name="ActionEditTheSymbol" xml:space="preserve"><value>Sửa chính ký hiệu</value></data>
+  <data name="PreviewTitle" xml:space="preserve"><value>Xem trước khi lưu</value></data>
+  <data name="PreviewIntro" xml:space="preserve"><value>Lần lưu này còn làm những việc sau:</value></data>
+  <data name="PreviewSave" xml:space="preserve"><value>Lưu</value></data>
+  <data name="PreviewPinRenamed" xml:space="preserve"><value>Chân {0} đổi tên thành {1}</value></data>
+  <data name="PreviewPinRemoved" xml:space="preserve"><value>Chân {0} bị xoá</value></data>
+  <data name="PreviewDevices" xml:space="preserve"><value>{0} thiết bị trong dự án dùng linh kiện này và được gán lại chân</value></data>
+  <data name="PreviewWiresMove" xml:space="preserve"><value>{0} dây chuyển sang chân đã đổi tên</value></data>
+  <data name="PreviewWiresOnRemovedPins" xml:space="preserve"><value>{0} dây trong dự án đang nối vào chân bị xoá. Hãy xoá hoặc chuyển chúng trước.</value></data>
+  <data name="PreviewSharedSymbol" xml:space="preserve"><value>Ký hiệu {0} cũng thay đổi cho {1} linh kiện khác: {2}</value></data>
+  <data name="SymbolPinMapped" xml:space="preserve"><value>Chân {0} đang được {1} dùng. Hãy gỡ khỏi các linh kiện đó trước.</value></data>
 </root>

@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
+        xmlns:loc="using:Dcad.Modules.Library"
+        x:Class="Dcad.Modules.Library.PartEditor.Views.SavePreviewDialog"
+        x:DataType="e:SavePreviewViewModel"
+        Title="{x:Static loc:LibraryStrings.PreviewTitle}"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <!-- K-06, CE §10: what the save does beyond the part; Save or Cancel. -->
+  <StackPanel Margin="14" Spacing="10">
+    <TextBlock Text="{x:Static loc:LibraryStrings.PreviewIntro}" FontWeight="SemiBold" />
+    <ItemsControl ItemsSource="{Binding Lines}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:LibraryStrings.PreviewSave}" Command="{Binding SaveCommand}" IsDefault="True" Classes="accent" />
+      <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

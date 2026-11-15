@@ -35,6 +35,9 @@ public interface ISymbolLookup
 
     /// <summary>The parts other than <paramref name="part"/> that map the symbol, in the project and the libraries.</summary>
     IReadOnlyList<PartId> UsedBy(SymbolRef id, PartId part);
+
+    /// <summary>Those parts themselves (their maps: the save preview and SD-09 read them).</summary>
+    IReadOnlyList<Part> PartsMapping(SymbolRef id, PartId part);
 }
 
 /// <summary>One function of the component: a role, the symbol that draws it and its pin map (D-82, D-85).</summary>

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core.Collections;
+using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 
@@ -10,13 +12,19 @@ namespace Dcad.Core.Commands.Parts;
 /// <summary>
 /// Replaces the project's copy of a part (CMD-LOCALPART). CR-11 pulls forward the case the Library Manager needs: the
 /// simple fields change (MPN, maker, description, category, value, attributes) while the ports, pins, internal links
-/// and symbol maps stay as they are, so no device needs re-pinning. A part whose pins, links or maps changed is
-/// refused (<c>PART_PINS_CHANGED</c>) while the project uses it, until S6 adds the pin map; a part nothing uses changes
-/// freely (CR-14).
+/// and symbol maps stay as they are, so no device needs re-pinning. A part nothing uses changes freely (CR-14). A part
+/// the project uses whose pins, links or maps changed needs <see cref="PinMap"/> (K-06, from <see cref="PartDiff"/>):
+/// every device of the part is then re-pinned by it as <see cref="ChangeDevicePart"/> does - wires, notes, harness and
+/// drawings follow, and a wire on a pin that goes refuses the update (nothing is dropped silently). Without it the
+/// update is refused (<c>PART_PINS_CHANGED</c>).
 /// </summary>
 public sealed record UpdateLocalPart(Part Part) : DocumentCommand
 {
     public override string Description => $"Update part {Part.Id}";
+
+    /// <summary>Each old pin that stays, with its new pin (<see cref="PartDiff.PinMap"/>); null = the pins must not change
+    /// while a device uses the part.</summary>
+    public ValueDictionary<LocalPinRef, LocalPinRef>? PinMap { get; init; }
 
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
@@ -34,8 +42,9 @@ public sealed record UpdateLocalPart(Part Part) : DocumentCommand
         }
 
         // CR-14: a part nothing in the project uses yet may change its pins freely (no device to re-pin).
-        if ((old.Ports != Part.Ports || old.InternalLinks != Part.InternalLinks || old.DynamicLinks != Part.DynamicLinks
-            || old.SymbolMaps != Part.SymbolMaps) && UsedParts.Referenced(document).Contains(Part.Id))
+        var pinsChanged = old.Ports != Part.Ports || old.InternalLinks != Part.InternalLinks || old.DynamicLinks != Part.DynamicLinks
+            || old.SymbolMaps != Part.SymbolMaps;
+        if (pinsChanged && PinMap is null && UsedParts.Referenced(document).Contains(Part.Id))
         {
             return CommandResult.Failure(
                 "PART_PINS_CHANGED",
@@ -43,6 +52,24 @@ public sealed record UpdateLocalPart(Part Part) : DocumentCommand
                 subject);
         }
 
-        return CommandResult.Success(document with { LocalParts = document.LocalParts.SetItem(Part.Id, Part) });
+        var result = document with { LocalParts = document.LocalParts.SetItem(Part.Id, Part) };
+        if (!pinsChanged || PinMap is null)
+        {
+            return CommandResult.Success(result);
+        }
+
+        // K-06: every device of the part re-pinned by the map, as a part change to the same part does.
+        foreach (var device in result.Devices.Values.Where(d => d.PartId == Part.Id).OrderBy(d => d.Id).ToList())
+        {
+            var repinned = new ChangeDevicePart(device.Id, Part.Id, PinMap).Execute(result, context);
+            if (!repinned.Succeeded)
+            {
+                return repinned;
+            }
+
+            result = repinned.Document;
+        }
+
+        return CommandResult.Success(result);
     }
 }

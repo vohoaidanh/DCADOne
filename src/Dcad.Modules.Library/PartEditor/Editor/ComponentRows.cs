@@ -110,9 +110,13 @@ public sealed class HostSymbolLookup(IUiHost host, IPartSaveTarget target) : ISy
         _ => false,
     };
 
-    public IReadOnlyList<PartId> UsedBy(SymbolRef id, PartId part)
+    public IReadOnlyList<PartId> UsedBy(SymbolRef id, PartId part) => [.. PartsMapping(id, part).Select(p => p.Id)];
+
+    /// <summary>The project's copy of a part first (it is what the project draws), then the libraries'; one per id.</summary>
+    public IReadOnlyList<Part> PartsMapping(SymbolRef id, PartId part)
     {
         var project = host.Store?.Current.LocalParts.Values ?? [];
-        return [.. project.Concat(host.Library.Catalog.Parts).Where(p => p.Id != part && p.SymbolMaps.Any(m => m.Symbol == id)).Select(p => p.Id).Distinct().Order()];
+        return [.. project.Concat(host.Library.Catalog.Parts).Where(p => p.Id != part && p.SymbolMaps.Any(m => m.Symbol == id))
+            .DistinctBy(p => p.Id).OrderBy(p => p.Id)];
     }
 }

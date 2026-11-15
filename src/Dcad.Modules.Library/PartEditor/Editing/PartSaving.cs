@@ -130,7 +130,11 @@ public sealed class ProjectPartTarget(Func<DocumentStore?> store) : IPartSaveTar
             return new PartSaveOutcome(false, LibraryStrings.NoProject);
         }
 
-        IDocumentCommand command = open.Current.LocalParts.ContainsKey(part.Id) ? new UpdateLocalPart(part) : new AddLocalPart(part);
+        // K-06: a part the project holds is updated with the pin map against that copy, so its devices re-pin (their
+        // wires follow a renamed pin; a wire on a removed pin refuses the save).
+        IDocumentCommand command = open.Current.LocalParts.TryGetValue(part.Id, out var held)
+            ? new UpdateLocalPart(part) { PinMap = PartDiff.Compare(held, part).PinMap }
+            : new AddLocalPart(part);
         if (symbols.Count > 0)
         {
             // One undo step of the project: the symbols first, then the part that maps them (D-82).

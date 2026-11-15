@@ -720,6 +720,32 @@ public static class LibraryStrings
 
     public static string RibLink => Get(nameof(RibLink));
 
+    public static string StepEditShared => Get(nameof(StepEditShared));
+
+    public static string ActionEditShared => Get(nameof(ActionEditShared));
+
+    public static string ActionEditTheSymbol => Get(nameof(ActionEditTheSymbol));
+
+    public static string PreviewTitle => Get(nameof(PreviewTitle));
+
+    public static string PreviewIntro => Get(nameof(PreviewIntro));
+
+    public static string PreviewSave => Get(nameof(PreviewSave));
+
+    public static string PreviewPinRenamed => Get(nameof(PreviewPinRenamed));
+
+    public static string PreviewPinRemoved => Get(nameof(PreviewPinRemoved));
+
+    public static string PreviewDevices => Get(nameof(PreviewDevices));
+
+    public static string PreviewWiresMove => Get(nameof(PreviewWiresMove));
+
+    public static string PreviewWiresOnRemovedPins => Get(nameof(PreviewWiresOnRemovedPins));
+
+    public static string PreviewSharedSymbol => Get(nameof(PreviewSharedSymbol));
+
+    public static string SymbolPinMapped => Get(nameof(SymbolPinMapped));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

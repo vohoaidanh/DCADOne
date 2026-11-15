@@ -356,4 +356,17 @@
   <data name="RibPinRow" xml:space="preserve"><value>Pin row</value></data>
   <data name="RibPropertyText" xml:space="preserve"><value>Property text</value></data>
   <data name="RibLink" xml:space="preserve"><value>Link</value></data>
+  <data name="StepEditShared" xml:space="preserve"><value>Edit symbol {0} for every part</value></data>
+  <data name="ActionEditShared" xml:space="preserve"><value>Edit the symbol (used by {0} parts)</value></data>
+  <data name="ActionEditTheSymbol" xml:space="preserve"><value>Edit the symbol</value></data>
+  <data name="PreviewTitle" xml:space="preserve"><value>Save preview</value></data>
+  <data name="PreviewIntro" xml:space="preserve"><value>This save also does the following:</value></data>
+  <data name="PreviewSave" xml:space="preserve"><value>Save</value></data>
+  <data name="PreviewPinRenamed" xml:space="preserve"><value>Pin {0} renamed to {1}</value></data>
+  <data name="PreviewPinRemoved" xml:space="preserve"><value>Pin {0} removed</value></data>
+  <data name="PreviewDevices" xml:space="preserve"><value>{0} devices in this project use this part and are re-pinned</value></data>
+  <data name="PreviewWiresMove" xml:space="preserve"><value>{0} wires move to the renamed pins</value></data>
+  <data name="PreviewWiresOnRemovedPins" xml:space="preserve"><value>{0} wires of this project are on pins this save removes. Delete or move them first.</value></data>
+  <data name="PreviewSharedSymbol" xml:space="preserve"><value>Symbol {0} changes for {1} other parts too: {2}</value></data>
+  <data name="SymbolPinMapped" xml:space="preserve"><value>Pin {0} is mapped by {1}. Remove it from those parts first.</value></data>
 </root>
