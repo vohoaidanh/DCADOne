@@ -1,0 +1,185 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
+using Dcad.Modules.Library.PartEditor.Editing;
+using Dcad.Modules.Library.PartEditor.Editor;
+
+namespace Dcad.Modules.Library.Tests;
+
+/// <summary>CR-14 slice S4 e: one pin concept (D-85) - the pin tool, mapping by clicking, renames that follow, the pin
+/// table (paste, patterns, bulk rename), property texts and links (CE-13…CE-15, §5, §6).</summary>
+public sealed class PinEditingTests
+{
+    private const ToolModifiers None = ToolModifiers.None;
+
+    /// <summary>K-02: a valve with no pins yet and an own drawing with a 10 × 5 body.</summary>
+    private static PartEditorViewModel Valve()
+    {
+        var host = new TestHost(Samples.Service());
+        var part = Samples.Part("acme/sv-12", "SV-12", "ACME", PartCategory.Actuator, pins: 0, source: "user.local") with { Ports = [] };
+        var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
+        var id = FunctionEdits.OwnSymbolId(part, "symbol");
+        session.Apply(FunctionEdits.DrawNew("symbol", id, "Valve"));
+        session.Apply(SymbolEdits.Add(session.Symbols[id], new RectanglePrimitive(new Point2(-5, -2.5), new Point2(5, 2.5)), "rectangle"));
+        return new PartEditorViewModel(host, session);
+    }
+
+    private static void Click(PartEditorViewModel editor, double x, double y)
+    {
+        editor.PointerPressed(new Point2(x, y), None, 1, 0.5);
+        editor.PointerReleased(new Point2(x, y), None);
+    }
+
+    [Fact]
+    public void ThePinTool_OnAnOwnDrawing_MakesTheSymbolPin_ThePartPin_AndTheMap_InOneStep()
+    {
+        var editor = Valve();
+        editor.KeyPressed("N", None);
+
+        Click(editor, -10, 0.4);
+        Click(editor, 10, 0);
+
+        var symbol = editor.CurrentFunction!.Symbol!;
+        Assert.Equal([("1", new Point2(-10, 0), Direction.Left), ("2", new Point2(10, 0), Direction.Right)], symbol.Pins.Select(p => (p.Id, p.Position, p.Outward)));
+        Assert.Contains(symbol.Graphics, g => g is LinePrimitive { Pin: "1" } stub && stub.To == new Point2(-7.5, 0));
+        Assert.Equal(["1", "2"], editor.Session.Draft.Ports.Single(p => p.Id == "P").Pins.Select(p => p.Id));
+        Assert.Equal(new LocalPinRef("P", "2"), editor.Session.Draft.SymbolMaps[0].PinMap["2"]);
+        Assert.Equal(["1", "2"], editor.Pins.Select(r => r.Pin)); // the table shows them at once
+        editor.Undo();
+        Assert.Single(editor.CurrentFunction!.Symbol!.Pins);
+    }
+
+    [Fact]
+    public void RenamingAPin_InProperties_FollowsIntoTheLinks_TheMaps_AndTheOwnDrawing()
+    {
+        var editor = Valve();
+        editor.KeyPressed("N", None);
+        Click(editor, -10, 0);
+        Click(editor, 10, 0);
+        editor.Session.Apply(PinEdits.Link(new("P", "1"), new("P", "2"), InternalLinkKind.Load));
+        editor.SetTool(PartEditorViewModel.SelectTool);
+        editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "2");
+
+        var section = Assert.IsType<PinSection>(Assert.Single(editor.VisibleSections));
+        section.Fields.Single(f => f.Key == "partPin").Value = "B";
+
+        var part = editor.Session.Draft;
+        Assert.Equal(["1", "B"], part.Ports[0].Pins.Select(p => p.Id));
+        Assert.Equal(new LocalPinRef("P", "B"), part.InternalLinks.Single().B);
+        Assert.Equal(new LocalPinRef("P", "B"), part.SymbolMaps[0].PinMap["B"]);
+        Assert.Contains(editor.CurrentFunction!.Symbol!.Pins, p => p.Id == "B");
+        Assert.Contains(editor.CurrentFunction.Symbol.Graphics, g => g.Pin == "B");
+    }
+
+    [Fact]
+    public void AnUnmappedPointOfASharedDrawing_IsMappedByClickingIt_AndChoosingThePartPin()
+    {
+        var library = Samples.Service();
+        var coil = new LibrarySymbol
+        {
+            Id = SymbolRef.Parse("dcad.iec/relay-coil"),
+            SourceLibrary = "dcad.base",
+            Pins = [new LibrarySymbolPin("A1", new Point2(0, 7.5), Direction.Up), new LibrarySymbolPin("A2", new Point2(0, -7.5), Direction.Down)],
+        };
+        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [coil]);
+        var host = new TestHost(library);
+        var relay = Samples.Part("acme/r", "R", "ACME", PartCategory.Relay, 0, source: "user.local") with
+        {
+            Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
+            SymbolMaps = [new SymbolMap { Role = "coil", Symbol = coil.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A2", new("P", "85"))]) }],
+        };
+        var editor = new PartEditorViewModel(host, new PartEditSession(relay, PartEditorOpening.TargetOf(host, "user.local")));
+
+        editor.CanvasClicked(new Point2(0, 7.5), 0.5); // A1, drawn as ? until mapped
+        var section = Assert.IsType<PinSection>(Assert.Single(editor.VisibleSections));
+        var drawnAs = section.Fields.Single(f => f.Key == "drawnAs");
+        drawnAs.SelectedChoice = drawnAs.Choices!.Single(c => c.Value == "P.86");
+
+        Assert.Equal(new LocalPinRef("P", "86"), editor.Session.Draft.SymbolMaps[0].PinMap["A1"]);
+        Assert.Equal(coil.Id, editor.Session.Draft.SymbolMaps[0].Symbol); // the shared drawing itself is untouched
+    }
+
+    [Fact]
+    public void APastedPinList_AddsAndUpdatesInOneStep_ABadCellPastesNothing()
+    {
+        var editor = Valve();
+
+        editor.PastePins("1\tSupply\tPower\t10\t1.5\n2\tGround\tGround\n3\tCAN high\tCanH");
+
+        var pins = editor.Session.Draft.Ports.Single(p => p.Id == "P").Pins;
+        Assert.Equal(["1", "2", "3"], pins.Select(p => p.Id));
+        Assert.Equal((PinFunction.Power, 10.0, 1.5), (pins[0].Function, pins[0].MaxCurrentA!.Value, pins[0].RecommendedCsaMm2!.Value));
+        Assert.Equal(PinFunction.CanH, pins[2].Function);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.StepPastePins, 3), editor.UndoDescription);
+
+        editor.PastePins("4\tx\tNoSuchFunction");
+        Assert.Equal(3, editor.Session.Draft.Ports[0].Pins.Count);
+        Assert.True(editor.IsError);
+    }
+
+    [Fact]
+    public void Patterns_GiveTheIds_AndABulkRenameIsOneStep()
+    {
+        Assert.Equal(["A1", "A2", "A3"], PinEdits.Pattern("A{n}", 3));
+        Assert.Equal(["1", "2", "3", "4"], PinEdits.Pattern("1..4", 0));
+        Assert.Equal(["X1.A", "X1.B"], PinEdits.Pattern("X1.{a}", 2));
+        Assert.Null(PinEdits.Pattern("X1", 3));
+
+        var editor = Valve();
+        editor.Session.Apply(PinEdits.AddPins("P", PinEdits.Pattern("X{n}", 3)!));
+        editor.Session.Apply(PinEdits.RenameAll("X", "X1."));
+
+        Assert.Equal(["X1.1", "X1.2", "X1.3"], editor.Session.Draft.Ports[0].Pins.Select(p => p.Id));
+    }
+
+    [Fact]
+    public void PropertyTexts_ArePlacedOnThePinGrid_OneByOne_TagFirst()
+    {
+        var editor = Valve();
+        editor.KeyPressed("K", None);
+
+        Click(editor, -5.1, 6.1);
+        Click(editor, 6, -6);
+
+        var anchors = editor.CurrentFunction!.Symbol!.Anchors;
+        Assert.Equal([(SymbolAnchorNames.Tag, new Point2(-5, 5)), (SymbolAnchorNames.Description, new Point2(5, -5))], anchors.Select(a => (a.Name, a.Point)));
+        Assert.Contains(editor.Scene.Items, i => i is Dcad.Canvas.Rendering.TextRenderItem { Text: "-M1" }); // the tag's sample value
+    }
+
+    [Fact]
+    public void TheLinkTool_ClicksTwoConnectionPoints()
+    {
+        var editor = Valve();
+        editor.KeyPressed("N", None);
+        Click(editor, -10, 0);
+        Click(editor, 10, 0);
+
+        editor.KeyPressed("I", None);
+        Click(editor, -10, 0);
+        Click(editor, 10, 0);
+
+        var link = Assert.Single(editor.Session.Draft.InternalLinks);
+        Assert.Equal((new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Short), (link.A, link.B, link.Kind));
+    }
+
+    [Fact]
+    public void ThePinTool_IsRefused_OnADrawingThePartDoesNotOwn()
+    {
+        var library = Samples.Service();
+        var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
+        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [lamp]);
+        var host = new TestHost(library);
+        var session = new PartEditSession(Samples.Part("user/lamp", "L1", "ACME", PartCategory.Lamp, source: "user.local"), PartEditorOpening.TargetOf(host, "user.local"));
+        session.Apply(FunctionEdits.UseSymbol("lamp", lamp));
+        var editor = new PartEditorViewModel(host, session);
+
+        editor.KeyPressed("N", None);
+
+        Assert.Equal(PartEditorViewModel.SelectTool, editor.ActiveTool);
+        Assert.Equal(LibraryStrings.PromptReadOnlyDrawing, editor.Prompt);
+    }
+}

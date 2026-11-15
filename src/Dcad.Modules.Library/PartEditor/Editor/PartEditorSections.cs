@@ -344,19 +344,27 @@ public sealed class PinSection : PartEditorSection
 {
     public const string SectionId = "pin";
 
+    private const string NotDrawn = "-";
+
+    private readonly PartEditSession _session;
+    private readonly List<EditorField> _fixed;
     private LocalPinRef? _pin;
     private string? _symbolPin;
+    private string? _role;
     private string _title = string.Empty;
 
     public PinSection(PartEditorContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         var session = context.Session;
+        _session = session;
         void Apply(IPartEdit edit) => session.Apply(edit);
         IReadOnlyList<FieldChoice> functions = [.. Enum.GetValues<PinFunction>().Select(f => new FieldChoice(f.ToString(), PinFunctionName(f)))];
-        Fields =
+        _fixed =
         [
-            new("partPin", LibraryStrings.FieldPartPin, FieldKind.ReadOnly, _ => _pin?.Pin ?? "?", null, Apply),
+            // CE-13: a new designation renames the part pin; links and every map follow (one step).
+            new("partPin", LibraryStrings.FieldPartPin, FieldKind.Text, _ => _pin?.Pin ?? "?",
+                v => _pin is { } pin ? PinEdits.Rename(session.Draft, pin, v) : null, Apply),
             new("port", LibraryStrings.FieldPort, FieldKind.ReadOnly, _ => _pin?.Port ?? string.Empty, null, Apply),
             new("pinName", LibraryStrings.FieldPinName, FieldKind.Text, p => PinOf(p)?.Name ?? string.Empty,
                 v => Edit(LibraryStrings.FieldPinName, v, x => x with { Name = v.Trim() }), Apply),
@@ -368,13 +376,14 @@ public sealed class PinSection : PartEditorSection
                 v => ParseNumber(v, out var n) ? Edit(LibraryStrings.FieldCsa, v, x => x with { RecommendedCsaMm2 = n }) : null, Apply),
             new("symbolPin", LibraryStrings.FieldSymbolPin, FieldKind.ReadOnly, _ => _symbolPin ?? "–", null, Apply),
         ];
+        Fields = _fixed;
     }
 
     public override string Id => SectionId;
 
     public override string Title => _title;
 
-    public IReadOnlyList<EditorField> Fields { get; }
+    public IReadOnlyList<EditorField> Fields { get; private set; }
 
     public LocalPinRef? Pin => _pin;
 
@@ -391,16 +400,54 @@ public sealed class PinSection : PartEditorSection
         _ => LibraryStrings.PinFnOther,
     };
 
-    public override bool AppliesTo(EditorSelection selection) => selection?.Kind == SelectionKind.Pin;
+    /// <summary>A part pin, or one connection point alone (an unmapped one of a shared drawing shows ? to map).</summary>
+    public override bool AppliesTo(EditorSelection selection) =>
+        selection?.Kind == SelectionKind.Pin
+        || (selection?.Kind == SelectionKind.Drawing && selection.Items is { Pins.Count: 1, Primitives.Count: 0, Anchors.Count: 0 });
 
     public override void ShowSelection(EditorSelection selection, IReadOnlyList<ComponentFunction> functions)
     {
         ArgumentNullException.ThrowIfNull(functions);
-        _pin = selection?.Pin;
         var function = selection?.Role is { } role ? functions.FirstOrDefault(f => f.Role == role) : null;
-        _symbolPin = _pin is { } pin ? function?.SymbolPinOf(pin) : null;
-        _title = LibraryStrings.Format(LibraryStrings.SectionPin, _pin?.Pin ?? "?");
+        _role = function?.Role;
+        if (selection?.Kind == SelectionKind.Drawing && selection.Items.Pins.Count == 1)
+        {
+            _symbolPin = selection.Items.Pins.First();
+            _pin = function?.PartPinOf(_symbolPin);
+        }
+        else
+        {
+            _pin = selection?.Pin;
+            _symbolPin = _pin is { } pin ? function?.SymbolPinOf(pin) : null;
+        }
+
+        _title = LibraryStrings.Format(LibraryStrings.SectionPin, _pin?.Pin ?? _symbolPin ?? "?");
+
+        // CE-13 mapping by clicking: which part pin this connection point is drawn as.
+        if (_role is { } mapRole && _symbolPin is { } symbolPin)
+        {
+            IReadOnlyList<FieldChoice> pins =
+            [
+                new(NotDrawn, LibraryStrings.NotDrawn),
+                .. _session.Draft.Ports.SelectMany(port => port.Pins.Select(x => new FieldChoice($"{port.Id}.{x.Id}", $"{port.Id}.{x.Id}  {x.Name}".TrimEnd()))),
+            ];
+            var drawnAs = new EditorField("drawnAs", LibraryStrings.FieldDrawnAs, FieldKind.Choice, _ => _pin is { } p ? $"{p.Port}.{p.Pin}" : NotDrawn,
+                v => PinEdits.MapPin(mapRole, symbolPin, v == NotDrawn ? null : ParseRef(v)), e => _session.Apply(e), pins);
+            Fields = [drawnAs, .. _fixed];
+        }
+        else
+        {
+            Fields = _fixed;
+        }
+
         OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(Fields));
+    }
+
+    private static LocalPinRef? ParseRef(string text)
+    {
+        var dot = text.IndexOf('.', StringComparison.Ordinal);
+        return dot > 0 ? new LocalPinRef(text[..dot], text[(dot + 1)..]) : null;
     }
 
     public override void Refresh(Part part, bool editable)

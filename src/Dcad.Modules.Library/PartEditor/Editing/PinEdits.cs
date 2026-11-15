@@ -1,0 +1,386 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using Dcad.Core;
+using Dcad.Core.Collections;
+using Dcad.Core.Library;
+
+namespace Dcad.Modules.Library.PartEditor.Editing;
+
+/// <summary>
+/// The named edits of pins, links and property texts (CE-13…CE-15, §5, §6). One pin concept for the user (D-85): the
+/// pin tool on an own drawing makes the symbol pin, the part pin and the map entry in one step; a rename follows into
+/// the links, every map and an own drawing's pin. Each is one undo step.
+/// </summary>
+public static class PinEdits
+{
+    /// <summary>The port new pins go to when none is chosen.</summary>
+    public const string DefaultPort = "P";
+
+    /// <summary>The length of a pin's stub (16-drawing-standard §1).</summary>
+    public const double StubLength = 2.5;
+
+    /// <summary>The next free number of a port (the highest numeric id + 1, else 1), also free in <paramref name="taken"/>.</summary>
+    public static string NextId(Part part, string port, IEnumerable<string>? taken = null)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var used = new HashSet<string>(part.Ports.FirstOrDefault(p => p.Id == port)?.Pins.Select(p => p.Id) ?? [], StringComparer.Ordinal);
+        used.UnionWith(taken ?? []);
+        var next = used.Select(id => int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty(0).Max() + 1;
+        while (used.Contains(next.ToString(CultureInfo.InvariantCulture)))
+        {
+            next++;
+        }
+
+        return next.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The way a new pin points: away from the drawing's centre along the larger offset, left when there is
+    /// nothing drawn (CE-13).</summary>
+    public static Direction OutwardAt(LibrarySymbol symbol, Point2 at)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        var points = symbol.Graphics.Where(g => g.Pin is null).SelectMany(PrimitiveGeometry.PointsOf).ToList();
+        if (points.Count == 0)
+        {
+            return Direction.Left;
+        }
+
+        var centre = new Point2((points.Min(p => p.X) + points.Max(p => p.X)) / 2, (points.Min(p => p.Y) + points.Max(p => p.Y)) / 2);
+        var (dx, dy) = (at.X - centre.X, at.Y - centre.Y);
+        return Math.Abs(dx) >= Math.Abs(dy) ? dx >= 0 ? Direction.Right : Direction.Left : dy >= 0 ? Direction.Up : Direction.Down;
+    }
+
+    /// <summary>The pin tool (N) on an own drawing: a connection point, its stub toward the body, the part pin with the
+    /// same designation in <paramref name="port"/> and the identity map entry - one step "Add pin 3".</summary>
+    public static IPartEdit PlacePin(string role, LibrarySymbol basis, Point2 at, Direction outward, string port = DefaultPort, bool stub = true) =>
+        PlacePins(role, basis, [(at, outward)], port, stub);
+
+    /// <summary>Pin row (Shift+N): <paramref name="count"/> pins from <paramref name="first"/>, <paramref name="pitch"/>
+    /// apart across the way they point (left / right pins go down, up / down pins go right).</summary>
+    public static IPartEdit PlacePinRow(string role, LibrarySymbol basis, Point2 first, Direction outward, int count, double pitch = 5, string port = DefaultPort)
+    {
+        var step = outward is Direction.Left or Direction.Right ? new Point2(0, -pitch) : new Point2(pitch, 0);
+        var places = Enumerable.Range(0, Math.Clamp(count, 1, 200)).Select(i => (first + new Point2(step.X * i, step.Y * i), outward)).ToList();
+        return PlacePins(role, basis, places, port, stub: true);
+    }
+
+    private static ComponentEdit PlacePins(string role, LibrarySymbol basis, List<(Point2 At, Direction Outward)> places, string port, bool stub)
+    {
+        ArgumentNullException.ThrowIfNull(basis);
+        return new ComponentEdit(Describe(places.Count), d =>
+        {
+            var symbol = d.Symbols.TryGetValue(basis.Id, out var own) ? own : basis;
+            var part = WithPort(d.Part, port);
+            if (part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            {
+                return d;
+            }
+
+            var pins = symbol.Pins.ToList();
+            var graphics = symbol.Graphics.ToList();
+            var pinMap = map.PinMap;
+            foreach (var (at, outward) in places)
+            {
+                if (pins.Any(p => p.Position == at))
+                {
+                    continue; // one connection point per place
+                }
+
+                var id = NextId(part, port, pins.Select(p => p.Id));
+                pins.Add(new LibrarySymbolPin(id, at, outward));
+                if (stub)
+                {
+                    var inward = Inward(outward);
+                    graphics.Add(new LinePrimitive(at, at + new Point2(inward.X * StubLength, inward.Y * StubLength)) { Pin = id });
+                }
+
+                part = part with { Ports = [.. part.Ports.Select(p => p.Id == port ? p with { Pins = [.. p.Pins, new PinDef { Id = id }] } : p)] };
+                pinMap = pinMap.SetItem(id, new LocalPinRef(port, id));
+            }
+
+            var next = d.WithSymbol(symbol with { Pins = [.. pins], Graphics = [.. graphics] }).WithPart(part);
+            return FunctionEdits.WithMap(next, map with { PinMap = pinMap });
+        });
+
+        static string Describe(int count) => count == 1 ? LibraryStrings.StepAddPin : LibraryStrings.Format(LibraryStrings.StepAddPins, count);
+    }
+
+    /// <summary>Mapping by clicking (CE-13): the symbol pin of <paramref name="role"/> is drawn as
+    /// <paramref name="partPin"/> (null = left out); a pin that does not exist yet is made in its port.</summary>
+    public static IPartEdit MapPin(string role, string symbolPin, LocalPinRef? partPin) =>
+        new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepMapPin, symbolPin, partPin?.Pin ?? "–"), d =>
+        {
+            if (d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            {
+                return d;
+            }
+
+            var part = d.Part;
+            if (partPin is { } target && !part.Ports.Any(p => p.Id == target.Port && p.Pins.Any(x => x.Id == target.Pin)))
+            {
+                part = WithPort(part, target.Port);
+                part = part with { Ports = [.. part.Ports.Select(p => p.Id == target.Port ? p with { Pins = [.. p.Pins, new PinDef { Id = target.Pin }] } : p)] };
+            }
+
+            var pinMap = partPin is { } to ? map.PinMap.SetItem(symbolPin, to) : map.PinMap.Remove(symbolPin);
+            return FunctionEdits.WithMap(d.WithPart(part), map with { PinMap = pinMap });
+        });
+
+    /// <summary>A pin's new designation (§5, CE-13): the part pin, the links and every map follow; an own drawing that
+    /// draws it under the same name renames its symbol pin and the graphics bound to it. Null when the name is empty or
+    /// taken in the port.</summary>
+    public static IPartEdit? Rename(Part part, LocalPinRef pin, string newId)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(newId);
+        var name = newId.Trim();
+        if (name.Length == 0 || name == pin.Pin || part.Ports.FirstOrDefault(p => p.Id == pin.Port) is not { } port
+            || port.Pins.Any(p => p.Id == name) || port.Pins.All(p => p.Id != pin.Pin))
+        {
+            return null;
+        }
+
+        var renamed = new LocalPinRef(pin.Port, name);
+        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepRenamePin, pin.Pin, name), d =>
+        {
+            LocalPinRef Follow(LocalPinRef p) => p == pin ? renamed : p;
+            var symbols = d.Symbols;
+            var maps = new List<SymbolMap>();
+            foreach (var map in d.Part.SymbolMaps)
+            {
+                var pinMap = map.PinMap.UpdateAll(Follow);
+                if (symbols.TryGetValue(map.Symbol, out var own) && pinMap.TryGetValue(pin.Pin, out var drawn) && drawn == renamed
+                    && own.Pins.All(p => p.Id != name))
+                {
+                    symbols = symbols.SetItem(own.Id, own with
+                    {
+                        Pins = [.. own.Pins.Select(p => p.Id == pin.Pin ? p with { Id = name } : p)],
+                        Graphics = [.. own.Graphics.Select(g => g.Pin == pin.Pin ? g with { Pin = name } : g)],
+                    });
+                    pinMap = pinMap.Remove(pin.Pin).SetItem(name, renamed);
+                }
+
+                maps.Add(map with { PinMap = pinMap });
+            }
+
+            var next = d.Part with
+            {
+                Ports = [.. d.Part.Ports.Select(p => p.Id != pin.Port ? p : p with { Pins = [.. p.Pins.Select(x => x.Id == pin.Pin ? x with { Id = name } : x)] })],
+                InternalLinks = [.. d.Part.InternalLinks.Select(l => l with { A = Follow(l.A), B = Follow(l.B) })],
+                SymbolMaps = [.. maps],
+            };
+            return (d with { Symbols = symbols }).WithPart(next);
+        });
+    }
+
+    /// <summary>Pins added after the last of a port (§5 *Add pins…*), skipping ids the port has.</summary>
+    public static IPartEdit AddPins(string port, IReadOnlyList<string> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAddPins, ids.Count), p =>
+        {
+            var part = WithPort(p, port);
+            var have = part.Ports.First(x => x.Id == port).Pins.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+            var fresh = ids.Where(id => id.Length > 0 && have.Add(id)).Select(id => new PinDef { Id = id }).ToList();
+            return part with { Ports = [.. part.Ports.Select(x => x.Id == port ? x with { Pins = [.. x.Pins, .. fresh] } : x)] };
+        });
+    }
+
+    /// <summary>Del in the pin table: the pins go with their links and map entries (a shared drawing then shows ?).</summary>
+    public static IPartEdit Delete(IReadOnlyCollection<LocalPinRef> pins)
+    {
+        ArgumentNullException.ThrowIfNull(pins);
+        var gone = pins.ToHashSet();
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepDeletePins, gone.Count), p => p with
+        {
+            Ports = [.. p.Ports.Select(port => port with { Pins = [.. port.Pins.Where(x => !gone.Contains(new LocalPinRef(port.Id, x.Id)))] })],
+            InternalLinks = [.. p.InternalLinks.Where(l => !gone.Contains(l.A) && !gone.Contains(l.B))],
+            SymbolMaps = [.. p.SymbolMaps.Select(m => m with { PinMap = m.PinMap.RemoveWhere(kv => gone.Contains(kv.Value)) })],
+        });
+    }
+
+    /// <summary>
+    /// Paste into the pin table (§5, K-04): tab-separated rows of Pin, Name, Function, Max current (A), CSA (mm²) - only
+    /// the first column is needed. A pin the port has is updated, a new one is added last. Every cell is checked first:
+    /// one bad cell applies nothing and is named (as the Devices table does).
+    /// </summary>
+    public static (IPartEdit? Edit, string? Error) Paste(string port, string text, Func<string, PinFunction?> function)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(function);
+        var rows = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Where(r => r.Trim().Length > 0).Select(r => r.Split('\t')).ToList();
+        if (rows.Count == 0)
+        {
+            return (null, LibraryStrings.PasteNothing);
+        }
+
+        var pins = new List<(string Id, string? Name, PinFunction? Function, double? Max, double? Csa)>();
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var cells = rows[i].Select(c => c.Trim()).ToArray();
+            string? Cell(int column) => column < cells.Length && cells[column].Length > 0 ? cells[column] : null;
+            if (Cell(0) is not { } id)
+            {
+                return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.PinColumn));
+            }
+
+            PinFunction? pinFunction = null;
+            if (Cell(2) is { } f && (pinFunction = function(f)) is null)
+            {
+                return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.ColFunction));
+            }
+
+            if (!Number(Cell(3), out var max))
+            {
+                return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.PinMaxColumn));
+            }
+
+            if (!Number(Cell(4), out var csa))
+            {
+                return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.ColCsa));
+            }
+
+            pins.Add((id, Cell(1), pinFunction, max, csa));
+        }
+
+        var edit = new PartEdit(LibraryStrings.Format(LibraryStrings.StepPastePins, pins.Count), p =>
+        {
+            var part = WithPort(p, port);
+            var list = part.Ports.First(x => x.Id == port).Pins.ToList();
+            foreach (var (id, name, pinFunction, max, csa) in pins)
+            {
+                var at = list.FindIndex(x => x.Id == id);
+                var pin = at >= 0 ? list[at] : new PinDef { Id = id };
+                pin = pin with
+                {
+                    Name = name ?? pin.Name,
+                    Function = pinFunction ?? pin.Function,
+                    MaxCurrentA = max ?? pin.MaxCurrentA,
+                    RecommendedCsaMm2 = csa ?? pin.RecommendedCsaMm2,
+                };
+                if (at >= 0)
+                {
+                    list[at] = pin;
+                }
+                else
+                {
+                    list.Add(pin);
+                }
+            }
+
+            return part with { Ports = [.. part.Ports.Select(x => x.Id == port ? x with { Pins = [.. list] } : x)] };
+        });
+        return (edit, null);
+
+        static bool Number(string? cell, out double? value)
+        {
+            value = null;
+            if (cell is null)
+            {
+                return true;
+            }
+
+            if (double.TryParse(cell.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && n >= 0)
+            {
+                value = n;
+                return true;
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>Rename in bulk (§5): every pin whose id holds <paramref name="find"/> takes it replaced, in one step; a
+    /// rename that would give a taken id is skipped.</summary>
+    public static IPartEdit RenameAll(string find, string replace) =>
+        new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepRenamePins, find, replace), d =>
+        {
+            if (find.Length == 0)
+            {
+                return d;
+            }
+
+            var pins = d.Part.Ports.SelectMany(port => port.Pins.Where(x => x.Id.Contains(find, StringComparison.Ordinal)).Select(x => new LocalPinRef(port.Id, x.Id))).ToList();
+            foreach (var pin in pins)
+            {
+                if (Rename(d.Part, pin, pin.Pin.Replace(find, replace, StringComparison.Ordinal)) is { } rename)
+                {
+                    d = rename.Apply(d);
+                }
+            }
+
+            return d;
+        });
+
+    /// <summary>The ids of a pattern (§5): <c>{n}</c> a number from <paramref name="first"/>, <c>{a}</c> a letter A, B…;
+    /// <c>A{n}</c> gives A1, A2…; <c>1..24</c> alone gives 1 to 24. Null when the pattern varies nothing.</summary>
+    public static IReadOnlyList<string>? Pattern(string pattern, int count, int first = 1)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        var text = pattern.Trim();
+        var range = text.Split("..", StringSplitOptions.TrimEntries);
+        if (range.Length == 2 && int.TryParse(range[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var from)
+            && int.TryParse(range[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var to) && to >= from && to - from < 1000)
+        {
+            return [.. Enumerable.Range(from, to - from + 1).Select(i => i.ToString(CultureInfo.InvariantCulture))];
+        }
+
+        if (!text.Contains("{n}", StringComparison.Ordinal) && !text.Contains("{a}", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return [.. Enumerable.Range(0, Math.Clamp(count, 1, 1000)).Select(i => text
+            .Replace("{n}", (first + i).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{a}", Letters(i), StringComparison.Ordinal))];
+    }
+
+    /// <summary>The Link tool and the Links tab (CE-15, §6): a link between two pins of the part.</summary>
+    public static IPartEdit Link(LocalPinRef a, LocalPinRef b, InternalLinkKind kind) =>
+        new PartEdit(LibraryStrings.Format(LibraryStrings.StepLink, a.Pin, b.Pin), p =>
+            a == b || p.InternalLinks.Any(l => (l.A == a && l.B == b) || (l.A == b && l.B == a))
+                ? p
+                : p with { InternalLinks = [.. p.InternalLinks, new InternalLink(a, b, kind)] });
+
+    public static IPartEdit LinkKind(int index, InternalLinkKind kind) =>
+        new PartEdit(LibraryStrings.Format(LibraryStrings.StepLinkKind, index + 1), p =>
+            index < 0 || index >= p.InternalLinks.Count ? p : p with { InternalLinks = [.. p.InternalLinks.Select((l, i) => i == index ? l with { Kind = kind } : l)] });
+
+    public static IPartEdit RemoveLink(int index) =>
+        new PartEdit(LibraryStrings.Format(LibraryStrings.StepRemoveLink, index + 1), p =>
+            index < 0 || index >= p.InternalLinks.Count ? p : p with { InternalLinks = [.. p.InternalLinks.Where((_, i) => i != index)] });
+
+    /// <summary>Property text tool (K, CE-14): the anchor <paramref name="name"/> at <paramref name="at"/> (it moves when
+    /// already placed - one per name).</summary>
+    public static IPartEdit PlaceText(LibrarySymbol basis, string name, Point2 at) =>
+        FunctionEdits.ChangeSymbol(LibraryStrings.Format(LibraryStrings.StepPlaceText, name), basis, s => s with
+        {
+            Anchors = [.. s.Anchors.Where(a => a.Name != name), new SymbolAnchor(name, at)],
+        });
+
+    /// <summary>A part with a port of that id (a connector port when it has to be made).</summary>
+    internal static Part WithPort(Part part, string port) =>
+        part.Ports.Any(p => p.Id == port) ? part : part with { Ports = [.. part.Ports, new PortDef { Id = port, Kind = PortKind.Connector }] };
+
+    private static Point2 Inward(Direction outward) => outward switch
+    {
+        Direction.Left => new Point2(1, 0),
+        Direction.Right => new Point2(-1, 0),
+        Direction.Up => new Point2(0, -1),
+        _ => new Point2(0, 1),
+    };
+
+    private static string Letters(int index)
+    {
+        var text = string.Empty;
+        for (var i = index; i >= 0; i = (i / 26) - 1)
+        {
+            text = (char)('A' + (i % 26)) + text;
+        }
+
+        return text;
+    }
+}

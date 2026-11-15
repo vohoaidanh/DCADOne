@@ -222,6 +222,16 @@
       <TabControl Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Padding="0" x:Name="BottomTabs">
         <TabItem Header="{Binding PinsTabTitle}" FontSize="12">
           <DockPanel>
+            <!-- §5: the table's actions; Ctrl+V pastes rows from a datasheet, Del deletes the row. -->
+            <DockPanel DockPanel.Dock="Top" Margin="8,4,8,0">
+              <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4">
+                <Button Content="{x:Static loc:LibraryStrings.ActionAddPins}" Command="{Binding AddPinsCommand}" Padding="8,2" FontSize="11.5" />
+                <Button Content="{x:Static loc:LibraryStrings.ActionPaste}" Click="OnPastePins" Padding="8,2" FontSize="11.5" />
+                <Button Content="{x:Static loc:LibraryStrings.ActionRenamePins}" Command="{Binding RenamePinsCommand}" Padding="8,2" FontSize="11.5" />
+                <Button Content="{x:Static loc:LibraryStrings.ActionDeletePin}" Command="{Binding DeletePinCommand}" Padding="8,2" FontSize="11.5" />
+              </StackPanel>
+              <TextBlock Text="{x:Static loc:LibraryStrings.PinsHint}" Classes="dim" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
             <Grid DockPanel.Dock="Top" ColumnDefinitions="60,70,1.4*,1*,70,80,1*,90" Margin="8,4">
               <TextBlock Grid.Column="0" Text="{x:Static loc:LibraryStrings.ColPort}" Classes="head" />
               <TextBlock Grid.Column="1" Text="{x:Static loc:LibraryStrings.PinColumn}" Classes="head" />
@@ -232,7 +242,7 @@
               <TextBlock Grid.Column="6" Text="{x:Static loc:LibraryStrings.ColDrawnIn}" Classes="head" />
               <TextBlock Grid.Column="7" Text="{x:Static loc:LibraryStrings.ColSymbolPin}" Classes="head" />
             </Grid>
-            <ListBox ItemsSource="{Binding Pins}" SelectedItem="{Binding SelectedPinRow, Mode=TwoWay}" Classes="rows" Background="Transparent">
+            <ListBox x:Name="PinsList" ItemsSource="{Binding Pins}" SelectedItem="{Binding SelectedPinRow, Mode=TwoWay}" Classes="rows" Background="Transparent">
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="e:PinRow">
                   <Grid ColumnDefinitions="60,70,1.4*,1*,70,80,1*,90">
@@ -260,10 +270,12 @@
             <ListBox ItemsSource="{Binding Links}" Classes="rows" Background="Transparent">
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="e:LinkRow">
-                  <Grid ColumnDefinitions="120,120,*">
+                  <Grid ColumnDefinitions="120,120,*,Auto">
                     <TextBlock Grid.Column="0" Text="{Binding From}" />
                     <TextBlock Grid.Column="1" Text="{Binding To}" />
                     <TextBlock Grid.Column="2" Text="{Binding Kind}" />
+                    <Button Grid.Column="3" Content="✕" Padding="6,0" FontSize="11" ToolTip.Tip="{x:Static loc:LibraryStrings.ActionDeletePin}"
+                            Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).RemoveLinkCommand}" CommandParameter="{Binding}" />
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>

@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -30,6 +31,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         AddHandler(KeyDownEvent, OnKeyDown, handledEventsToo: false);
         ChecksList.SelectionChanged += OnCheckChosen;
         Canvas.CadPointerPressed += OnCanvasPressed;
+        PinsList.KeyDown += OnPinsKeyDown;
         Canvas.CadPointerMoved += (_, e) =>
         {
             PointerText.Text = string.Create(CultureInfo.InvariantCulture, $"X {e.WorldPoint.X:0.##}  Y {e.WorldPoint.Y:0.##}");
@@ -176,4 +178,44 @@ public sealed partial class PartEditorView : UserControl, IDisposable
     };
 
     private void OnDuplicate(object? sender, RoutedEventArgs e) => _ = _viewModel?.SaveAsAsync();
+
+    // §5: Ctrl+V pastes rows into the pin table, Del deletes the selected row.
+    private async void OnPinsKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None)
+        {
+            _viewModel?.DeletePinCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control)
+        {
+            e.Handled = true;
+            await PasteFromClipboardAsync().ConfigureAwait(true);
+        }
+    }
+
+    private async void OnPastePins(object? sender, RoutedEventArgs e) => await PasteFromClipboardAsync().ConfigureAwait(true);
+
+    private async Task PasteFromClipboardAsync()
+    {
+        if (_viewModel is null || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        {
+            return;
+        }
+
+        string? text;
+        try
+        {
+            text = await clipboard.TryGetTextAsync().ConfigureAwait(true);
+        }
+
+        // async void callers: a locked or slow OS clipboard is said, never thrown (as the Devices table does).
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException or TimeoutException)
+        {
+            _viewModel.ShowError(ex.Message);
+            return;
+        }
+
+        _viewModel.PastePins(text ?? string.Empty);
+    }
 }

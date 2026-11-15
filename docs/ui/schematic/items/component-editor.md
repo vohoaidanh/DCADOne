@@ -58,7 +58,7 @@ scenario is also an automated test over the view models (§14) and a row of the 
 3. The **Draw** ribbon tab is active. `B` (rectangle): click (−5, 2.5), click (5, −2.5). `L` (line): a diagonal.
 4. `N` (pin): the ghost follows on the 2.5 mm grid, pointing out of the body; click at (−10, 0) → pin `1` with its stub;
    click at (10, 0) → pin `2`. Both rows appear in the pin table at once (port `P`).
-5. `K` (property text): choose *Tag*, click above the body → `-Y1` shown in the property colour.
+5. `K` (property text): choose *Tag*, click above the body → `-M1` shown in the property colour (the actuator prefix, IEC 81346-2).
 6. `Ctrl+S`. The save preview says `Saves the part acme/sv-12 and a new symbol acme.sym/sv-12 to "My library"`. Save.
 
 **Then:** the part file and `symbols/acme.sym/sv-12.json` exist; the part's map is the identity (1→P.1, 2→P.2); the

@@ -54,13 +54,20 @@ public sealed class PartEditorRibbon : IRibbonContribution
                 Item("CE-ARC", DrawTools.Arc, "replay", RibbonItemKind.Small, "RibArc", "A"),
                 Item("CE-TEXT", DrawTools.Text, "title", RibbonItemKind.Small, "RibText", "T"),
             ]),
-            new RibbonGroupSpec("library.part.draw.modify", "RibGroupModify", 3,
+            new RibbonGroupSpec("library.part.draw.connection", "RibGroupConnection", 3,
+            [
+                Item("CE-PIN", PartEditorViewModel.PinMode, "fiber_manual_record", RibbonItemKind.Large, "RibPin", "N"),
+                Item("CE-PINROW", PartEditorViewModel.PinRowMode, "table_rows", RibbonItemKind.Small, "RibPinRow", "Shift+N"),
+                Item("CE-PROPTEXT", PartEditorViewModel.PropertyTextMode, "label", RibbonItemKind.Small, "RibPropertyText", "K"),
+                Item("CE-LINK", PartEditorViewModel.LinkMode, "link", RibbonItemKind.Small, "RibLink", "I"),
+            ]),
+            new RibbonGroupSpec("library.part.draw.modify", "RibGroupModify", 4,
             [
                 Item("CE-ROTATE", "rotate", "rotate_90_degrees_cw", RibbonItemKind.Small, "RibRotate", "R"),
                 Item("CE-MIRROR", "mirror", "flip", RibbonItemKind.Small, "RibMirror", "M"),
                 Item("CE-DELETE", "delete", "delete", RibbonItemKind.Small, "RibDelete", "Del"),
             ]),
-            new RibbonGroupSpec("library.part.draw.view", "RibGroupView", 4,
+            new RibbonGroupSpec("library.part.draw.view", "RibGroupView", 5,
             [
                 Item("CE-FIT", "fit", "fit_screen", RibbonItemKind.Small, "RibFit", "Ctrl+9"),
             ]),

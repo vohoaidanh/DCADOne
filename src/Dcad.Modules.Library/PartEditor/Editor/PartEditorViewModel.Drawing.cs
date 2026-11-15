@@ -27,6 +27,24 @@ public sealed partial class PartEditorViewModel
     private bool _dragMoved;
     private Point2? _boxStart;
 
+    // The connection modes (CE-13...CE-15): pin, pin row, property text, link - not shapes, so not IDrawTools.
+    private string? _mode;
+    private Direction? _pinOutward;
+    private int _propertyIndex;
+    private LocalPinRef? _linkFrom;
+
+    public const string PinMode = "pin";
+
+    public const string PinRowMode = "pinrow";
+
+    public const string PropertyTextMode = "prop";
+
+    public const string LinkMode = "link";
+
+    /// <summary>The property texts in the order the K tool offers them (CE-14).</summary>
+    public static IReadOnlyList<string> PropertyTexts { get; } =
+        [SymbolAnchorNames.Tag, SymbolAnchorNames.Description, SymbolAnchorNames.Part, SymbolAnchorNames.Value, SymbolAnchorNames.CrossReference, SymbolAnchorNames.Contacts];
+
     [ObservableProperty]
     private string _activeTool = SelectTool;
 
@@ -45,6 +63,33 @@ public sealed partial class PartEditorViewModel
     {
         ArgumentNullException.ThrowIfNull(id);
         EndGesture();
+        _mode = null;
+        _linkFrom = null;
+        if (id is PinMode or PinRowMode or PropertyTextMode or LinkMode)
+        {
+            _tool = null;
+
+            // A link is data of the part, drawn or not; a pin or a property text changes the drawing (D-86).
+            if (id != LinkMode && !CanDraw)
+            {
+                ActiveTool = SelectTool;
+                Prompt = LibraryStrings.PromptReadOnlyDrawing;
+                return;
+            }
+
+            _mode = id;
+            _lastTool = id;
+            _pinOutward = null;
+            if (id == PropertyTextMode)
+            {
+                _propertyIndex = NextPropertyIndex(0);
+            }
+
+            ActiveTool = id;
+            UpdatePrompt();
+            return;
+        }
+
         if (id == SelectTool || DrawTools.Create(id) is not { } tool)
         {
             _tool = null;
@@ -89,7 +134,7 @@ public sealed partial class PartEditorViewModel
                 DrawNewFunction();
                 break;
             default:
-                if (action == SelectTool || DrawTools.Ids.Contains(action))
+                if (action is SelectTool or PinMode or PinRowMode or PropertyTextMode or LinkMode || DrawTools.Ids.Contains(action))
                 {
                     SetTool(action);
                 }
@@ -133,6 +178,12 @@ public sealed partial class PartEditorViewModel
             return;
         }
 
+        if (_mode is { } mode)
+        {
+            PressMode(mode, function, at, tolerance);
+            return;
+        }
+
         var hit = ComponentScene.HitTest(Scene, at, tolerance);
         var items = hit is { } item ? ComponentItems.ToItems([item]) : SymbolItems.None;
         if (items.IsEmpty)
@@ -165,6 +216,12 @@ public sealed partial class PartEditorViewModel
         {
             tool.Hover(at, modifiers);
             ShowPreview();
+            return;
+        }
+
+        if (_mode is { } mode)
+        {
+            HoverMode(mode, at);
             return;
         }
 
@@ -238,7 +295,15 @@ public sealed partial class PartEditorViewModel
                 }
 
                 return true;
-            case "Space" when _tool is null || !_tool.IsBusy:
+            case "Space" when _mode is PinMode or PinRowMode:
+                _pinOutward = PrimitiveGeometry.Turn(_pinOutward ?? Direction.Left);
+                UpdatePrompt();
+                return true;
+            case "Space" when _mode is PropertyTextMode:
+                _propertyIndex = (_propertyIndex + 1) % PropertyTexts.Count;
+                UpdatePrompt();
+                return true;
+            case "Space" when (_tool is null || !_tool.IsBusy) && _mode is null:
                 SetTool(_lastTool);
                 return true;
             case "Back" when _tool is { IsBusy: true } drawing:
@@ -273,6 +338,15 @@ public sealed partial class PartEditorViewModel
 
         switch (letter)
         {
+            case 'N':
+                SetTool(modifiers.HasFlag(ToolModifiers.Shift) ? PinRowMode : PinMode);
+                return true;
+            case 'K':
+                SetTool(PropertyTextMode);
+                return true;
+            case 'I':
+                SetTool(LinkMode);
+                return true;
             case 'R':
                 ChangeSelection(SymbolEdits.Turn);
                 return true;
@@ -292,6 +366,19 @@ public sealed partial class PartEditorViewModel
     /// <summary>Esc (CE-11): a shape in progress goes; again, the tool goes; again, the drawing selection goes.</summary>
     public void Cancel()
     {
+        if (_mode == LinkMode && _linkFrom is not null)
+        {
+            _linkFrom = null;
+            UpdatePrompt();
+            return;
+        }
+
+        if (_mode is not null)
+        {
+            SetTool(SelectTool);
+            return;
+        }
+
         if (_tool is { IsBusy: true } busy)
         {
             busy.Cancel();
@@ -413,7 +500,127 @@ public sealed partial class PartEditorViewModel
         UpdatePrompt();
     }
 
-    private void UpdatePrompt() => Prompt = _tool?.Prompt ?? LibraryStrings.PromptSelect;
+    private void UpdatePrompt() => Prompt = _tool?.Prompt ?? _mode switch
+    {
+        PinMode => LibraryStrings.Format(LibraryStrings.PromptPin, DirectionName(_pinOutward)),
+        PinRowMode => LibraryStrings.Format(LibraryStrings.PromptPinRow, DirectionName(_pinOutward)),
+        PropertyTextMode => LibraryStrings.Format(LibraryStrings.PromptPropertyText, PropertyName(PropertyTexts[_propertyIndex])),
+        LinkMode => _linkFrom is { } from ? LibraryStrings.Format(LibraryStrings.PromptLink2, from.Pin) : LibraryStrings.PromptLink1,
+        _ => LibraryStrings.PromptSelect,
+    };
+
+    private void PressMode(string mode, ComponentFunction function, Point2 at, double tolerance)
+    {
+        var symbol = function.Symbol;
+        var onGrid = DrawSnap.Snap(at, DrawSnap.PinStep);
+        switch (mode)
+        {
+            case PinMode when symbol is not null:
+                Session.Apply(PinEdits.PlacePin(function.Role, symbol, onGrid, _pinOutward ?? PinEdits.OutwardAt(symbol, onGrid), PortForNewPins()));
+                break;
+            case PinRowMode when symbol is not null:
+                var outward = _pinOutward ?? PinEdits.OutwardAt(symbol, onGrid);
+                var port = PortForNewPins();
+                _host.Ask("PINROW", LibraryStrings.AskPinCount, answer =>
+                {
+                    if (int.TryParse(answer.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) && count > 0
+                        && CurrentFunction is { Symbol: { } now } f)
+                    {
+                        Session.Apply(PinEdits.PlacePinRow(f.Role, now, onGrid, outward, count, port: port));
+                    }
+
+                    return null;
+                });
+                break;
+            case PropertyTextMode when symbol is not null:
+                Session.Apply(PinEdits.PlaceText(symbol, PropertyTexts[_propertyIndex], onGrid));
+                _propertyIndex = NextPropertyIndex(_propertyIndex);
+                break;
+            case LinkMode:
+                if (ComponentScene.HitTest(Scene, at, tolerance) is { } item && ComponentItems.PinOf(item) is { } symbolPin && function.PartPinOf(symbolPin) is { } pin)
+                {
+                    if (_linkFrom is { } from && from != pin)
+                    {
+                        Session.Apply(PinEdits.Link(from, pin, LinkKindFor(function)));
+                        _linkFrom = null;
+                    }
+                    else
+                    {
+                        _linkFrom = pin;
+                    }
+                }
+
+                break;
+        }
+
+        UpdatePrompt();
+        HoverMode(mode, at);
+    }
+
+    /// <summary>The ghost of the pin to place: its point and its stub (CE-13).</summary>
+    private void HoverMode(string mode, Point2 at)
+    {
+        if (mode is not (PinMode or PinRowMode) || CurrentFunction?.Symbol is not { } symbol)
+        {
+            Interaction.ToolPreviews = null;
+            return;
+        }
+
+        var p = DrawSnap.Snap(at, DrawSnap.PinStep);
+        var outward = _pinOutward ?? PinEdits.OutwardAt(symbol, p);
+        var inward = outward switch
+        {
+            Direction.Left => new Point2(PinEdits.StubLength, 0),
+            Direction.Right => new Point2(-PinEdits.StubLength, 0),
+            Direction.Up => new Point2(0, -PinEdits.StubLength),
+            _ => new Point2(0, PinEdits.StubLength),
+        };
+        Interaction.ToolPreviews = [DrawTools.Ring(p, 0.5, 0.5), [p, p + inward]];
+    }
+
+    /// <summary>New pins go to the port of the selected pin, else the first port, else P.</summary>
+    private string PortForNewPins() =>
+        Selection.Pin?.Port ?? (Session.Draft.Ports.Count > 0 ? Session.Draft.Ports[0].Id : PinEdits.DefaultPort);
+
+    /// <summary>The next property text not placed yet from <paramref name="from"/> on (the same one when all are).</summary>
+    private int NextPropertyIndex(int from)
+    {
+        var placed = CurrentFunction?.Symbol?.Anchors.Select(a => a.Name).ToHashSet(StringComparer.Ordinal) ?? [];
+        for (var i = 0; i < PropertyTexts.Count; i++)
+        {
+            var index = (from + i) % PropertyTexts.Count;
+            if (!placed.Contains(PropertyTexts[index]))
+            {
+                return index;
+            }
+        }
+
+        return from % PropertyTexts.Count;
+    }
+
+    /// <summary>The kind of a new link from where it is drawn (CE-15): in a coil function a coil, else a short.</summary>
+    private static InternalLinkKind LinkKindFor(ComponentFunction function) =>
+        function.Role.Contains("coil", StringComparison.Ordinal) ? InternalLinkKind.Coil : InternalLinkKind.Short;
+
+    internal static string PropertyName(string anchor) => anchor switch
+    {
+        SymbolAnchorNames.Tag => LibraryStrings.PropTag,
+        SymbolAnchorNames.Description => LibraryStrings.PropDescription,
+        SymbolAnchorNames.Part => LibraryStrings.PropPartNumber,
+        SymbolAnchorNames.Value => LibraryStrings.PropValue,
+        SymbolAnchorNames.CrossReference => LibraryStrings.PropCrossReference,
+        SymbolAnchorNames.Contacts => LibraryStrings.PropContacts,
+        _ => anchor,
+    };
+
+    private static string DirectionName(Direction? direction) => direction switch
+    {
+        null => LibraryStrings.DirAuto,
+        Direction.Left => LibraryStrings.DirLeft,
+        Direction.Right => LibraryStrings.DirRight,
+        Direction.Up => LibraryStrings.DirUp,
+        _ => LibraryStrings.DirDown,
+    };
 
     private void EndGesture()
     {

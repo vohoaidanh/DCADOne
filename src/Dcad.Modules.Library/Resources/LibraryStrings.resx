@@ -312,4 +312,48 @@
   <data name="RibDelete" xml:space="preserve"><value>Delete</value></data>
   <data name="RibFit" xml:space="preserve"><value>Fit</value></data>
   <data name="NoActiveEditor" xml:space="preserve"><value>No part editor is the active tab.</value></data>
+  <data name="StepAddPin" xml:space="preserve"><value>Add a pin</value></data>
+  <data name="StepAddPins" xml:space="preserve"><value>Add {0} pins</value></data>
+  <data name="StepMapPin" xml:space="preserve"><value>Draw symbol pin {0} as {1}</value></data>
+  <data name="StepRenamePin" xml:space="preserve"><value>Rename pin {0} to {1}</value></data>
+  <data name="StepDeletePins" xml:space="preserve"><value>Delete {0} pins</value></data>
+  <data name="StepLink" xml:space="preserve"><value>Link {0} – {1}</value></data>
+  <data name="StepLinkKind" xml:space="preserve"><value>Change the kind of link {0}</value></data>
+  <data name="StepRemoveLink" xml:space="preserve"><value>Remove link {0}</value></data>
+  <data name="StepPlaceText" xml:space="preserve"><value>Place the property text {0}</value></data>
+  <data name="PromptPin" xml:space="preserve"><value>Pin · click to place it with its stub · Space turns it (now: {0}) · Esc ends</value></data>
+  <data name="PromptPinRow" xml:space="preserve"><value>Pin row · click the first pin, then say how many · Space turns them (now: {0})</value></data>
+  <data name="PromptPropertyText" xml:space="preserve"><value>Property text · {0} · click where it goes · Space: the next property</value></data>
+  <data name="PromptLink1" xml:space="preserve"><value>Link · click a connection point</value></data>
+  <data name="PromptLink2" xml:space="preserve"><value>Link · from {0}: click the other connection point · Esc drops it</value></data>
+  <data name="AskPinCount" xml:space="preserve"><value>Pins in the row: </value></data>
+  <data name="PropTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="PropDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="PropPartNumber" xml:space="preserve"><value>Part number</value></data>
+  <data name="PropValue" xml:space="preserve"><value>Value</value></data>
+  <data name="PropCrossReference" xml:space="preserve"><value>Cross-reference</value></data>
+  <data name="PropContacts" xml:space="preserve"><value>Contact image</value></data>
+  <data name="DirAuto" xml:space="preserve"><value>away from the body</value></data>
+  <data name="DirLeft" xml:space="preserve"><value>left</value></data>
+  <data name="DirRight" xml:space="preserve"><value>right</value></data>
+  <data name="DirUp" xml:space="preserve"><value>up</value></data>
+  <data name="DirDown" xml:space="preserve"><value>down</value></data>
+  <data name="FieldDrawnAs" xml:space="preserve"><value>Drawn as</value></data>
+  <data name="PasteNothing" xml:space="preserve"><value>There is nothing to paste.</value></data>
+  <data name="PasteBadCell" xml:space="preserve"><value>Row {0}: the {1} cell is not valid; nothing was pasted.</value></data>
+  <data name="StepPastePins" xml:space="preserve"><value>Paste {0} pins</value></data>
+  <data name="StepRenamePins" xml:space="preserve"><value>Rename pins: {0} to {1}</value></data>
+  <data name="AskAddPins" xml:space="preserve"><value>Pins to add (1..24, or a pattern and a count: A{n} 8, X1.{n} 12): </value></data>
+  <data name="AskRenamePins" xml:space="preserve"><value>Rename pins - find=replace (X=X1.): </value></data>
+  <data name="PatternInvalid" xml:space="preserve"><value>The pattern gives no pins; use 1..24, or {n} / {a} and a count.</value></data>
+  <data name="ActionAddPins" xml:space="preserve"><value>Add pins…</value></data>
+  <data name="ActionPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="ActionRenamePins" xml:space="preserve"><value>Rename…</value></data>
+  <data name="ActionDeletePin" xml:space="preserve"><value>Delete</value></data>
+  <data name="PinsHint" xml:space="preserve"><value>Paste the pin list (Pin, Name, Function, Max A, CSA) from a datasheet or a spreadsheet with Ctrl+V.</value></data>
+  <data name="RibGroupConnection" xml:space="preserve"><value>Connection</value></data>
+  <data name="RibPin" xml:space="preserve"><value>Pin</value></data>
+  <data name="RibPinRow" xml:space="preserve"><value>Pin row</value></data>
+  <data name="RibPropertyText" xml:space="preserve"><value>Property text</value></data>
+  <data name="RibLink" xml:space="preserve"><value>Link</value></data>
 </root>

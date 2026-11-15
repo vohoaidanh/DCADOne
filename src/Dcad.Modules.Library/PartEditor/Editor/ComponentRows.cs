@@ -79,7 +79,11 @@ public sealed record PinRow(string Port, string Pin, string Name, string Functio
 }
 
 /// <summary>A row of the Links table (§6).</summary>
-public sealed record LinkRow(string From, string To, string Kind);
+public sealed record LinkRow(string From, string To, string Kind)
+{
+    /// <summary>Its place in the part's links (what Remove acts on).</summary>
+    public int Index { get; init; }
+}
 
 /// <summary>
 /// The symbol lookup of the editing (<see cref="ISymbolLookup"/>) over the host: the project's symbols first, then the

@@ -257,6 +257,73 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         FocusRequested?.Invoke(this, field);
     }
 
+    /// <summary>Ctrl+V in the pin table (§5, K-04): rows from a datasheet or a spreadsheet, into the selected row's port.</summary>
+    public void PastePins(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var (edit, error) = PinEdits.Paste(TablePort(), text, ParseFunction);
+        if (error is not null)
+        {
+            Show(error, error: true);
+            return;
+        }
+
+        Session.Apply(edit!);
+    }
+
+    [RelayCommand]
+    private void AddPins() => _host.Ask("ADDPINS", LibraryStrings.AskAddPins, answer =>
+    {
+        var words = answer.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var count = words.Length > 1 && int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 1;
+        if (words.Length == 0 || PinEdits.Pattern(words[0], count) is not { Count: > 0 } ids)
+        {
+            return LibraryStrings.PatternInvalid;
+        }
+
+        Session.Apply(PinEdits.AddPins(TablePort(), ids));
+        return null;
+    });
+
+    [RelayCommand]
+    private void RenamePins() => _host.Ask("RENAMEPINS", LibraryStrings.AskRenamePins, answer =>
+    {
+        var parts = answer.Split('=', 2);
+        if (parts.Length == 2 && parts[0].Length > 0)
+        {
+            Session.Apply(PinEdits.RenameAll(parts[0], parts[1]));
+        }
+
+        return null;
+    });
+
+    [RelayCommand]
+    private void DeletePin()
+    {
+        if (SelectedPinRow is { } row)
+        {
+            Session.Apply(PinEdits.Delete([row.Ref]));
+        }
+    }
+
+    [RelayCommand]
+    private void RemoveLink(LinkRow? row)
+    {
+        if (row is not null)
+        {
+            Session.Apply(PinEdits.RemoveLink(row.Index));
+        }
+    }
+
+    private string TablePort() =>
+        SelectedPinRow?.Port ?? (Session.Draft.Ports.Count > 0 ? Session.Draft.Ports[0].Id : PinEdits.DefaultPort);
+
+    /// <summary>A pasted function cell: the name in either language or the stored one (Signal, Power, Ground…).</summary>
+    private static PinFunction? ParseFunction(string text) =>
+        Enum.GetValues<PinFunction>().Cast<PinFunction?>().FirstOrDefault(f =>
+            string.Equals(f.ToString(), text, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(PinSection.PinFunctionName(f!.Value), text, StringComparison.OrdinalIgnoreCase));
+
     public void Dispose() => Session.Changed -= OnSessionChanged;
 
     partial void OnBarTextChanged(string? value) => OnPropertyChanged(nameof(HasBar));
@@ -286,6 +353,9 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             Select(EditorSelection.OfPin(value.Ref, null));
         }
     }
+
+    /// <summary>A message under the editor (a clipboard that could not be read).</summary>
+    public void ShowError(string text) => Show(text, error: true);
 
     private void Show(string text, bool error)
     {
@@ -437,9 +507,10 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
 
         Links.Clear();
-        foreach (var link in part.InternalLinks)
+        for (var i = 0; i < part.InternalLinks.Count; i++)
         {
-            Links.Add(new LinkRow($"{link.A.Port}.{link.A.Pin}", $"{link.B.Port}.{link.B.Pin}", LinkKindName(link.Kind)));
+            var link = part.InternalLinks[i];
+            Links.Add(new LinkRow($"{link.A.Port}.{link.A.Pin}", $"{link.B.Port}.{link.B.Pin}", LinkKindName(link.Kind)) { Index = i });
         }
 
         Structure.Clear();

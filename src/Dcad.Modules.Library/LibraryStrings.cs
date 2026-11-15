@@ -632,6 +632,94 @@ public static class LibraryStrings
 
     public static string NoActiveEditor => Get(nameof(NoActiveEditor));
 
+    public static string StepAddPin => Get(nameof(StepAddPin));
+
+    public static string StepAddPins => Get(nameof(StepAddPins));
+
+    public static string StepMapPin => Get(nameof(StepMapPin));
+
+    public static string StepRenamePin => Get(nameof(StepRenamePin));
+
+    public static string StepDeletePins => Get(nameof(StepDeletePins));
+
+    public static string StepLink => Get(nameof(StepLink));
+
+    public static string StepLinkKind => Get(nameof(StepLinkKind));
+
+    public static string StepRemoveLink => Get(nameof(StepRemoveLink));
+
+    public static string StepPlaceText => Get(nameof(StepPlaceText));
+
+    public static string PromptPin => Get(nameof(PromptPin));
+
+    public static string PromptPinRow => Get(nameof(PromptPinRow));
+
+    public static string PromptPropertyText => Get(nameof(PromptPropertyText));
+
+    public static string PromptLink1 => Get(nameof(PromptLink1));
+
+    public static string PromptLink2 => Get(nameof(PromptLink2));
+
+    public static string AskPinCount => Get(nameof(AskPinCount));
+
+    public static string PropTag => Get(nameof(PropTag));
+
+    public static string PropDescription => Get(nameof(PropDescription));
+
+    public static string PropPartNumber => Get(nameof(PropPartNumber));
+
+    public static string PropValue => Get(nameof(PropValue));
+
+    public static string PropCrossReference => Get(nameof(PropCrossReference));
+
+    public static string PropContacts => Get(nameof(PropContacts));
+
+    public static string DirAuto => Get(nameof(DirAuto));
+
+    public static string DirLeft => Get(nameof(DirLeft));
+
+    public static string DirRight => Get(nameof(DirRight));
+
+    public static string DirUp => Get(nameof(DirUp));
+
+    public static string DirDown => Get(nameof(DirDown));
+
+    public static string FieldDrawnAs => Get(nameof(FieldDrawnAs));
+
+    public static string PasteNothing => Get(nameof(PasteNothing));
+
+    public static string PasteBadCell => Get(nameof(PasteBadCell));
+
+    public static string StepPastePins => Get(nameof(StepPastePins));
+
+    public static string StepRenamePins => Get(nameof(StepRenamePins));
+
+    public static string AskAddPins => Get(nameof(AskAddPins));
+
+    public static string AskRenamePins => Get(nameof(AskRenamePins));
+
+    public static string PatternInvalid => Get(nameof(PatternInvalid));
+
+    public static string ActionAddPins => Get(nameof(ActionAddPins));
+
+    public static string ActionPaste => Get(nameof(ActionPaste));
+
+    public static string ActionRenamePins => Get(nameof(ActionRenamePins));
+
+    public static string ActionDeletePin => Get(nameof(ActionDeletePin));
+
+    public static string PinsHint => Get(nameof(PinsHint));
+
+    public static string RibGroupConnection => Get(nameof(RibGroupConnection));
+
+    public static string RibPin => Get(nameof(RibPin));
+
+    public static string RibPinRow => Get(nameof(RibPinRow));
+
+    public static string RibPropertyText => Get(nameof(RibPropertyText));
+
+    public static string RibLink => Get(nameof(RibLink));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

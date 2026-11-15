@@ -312,4 +312,48 @@
   <data name="RibDelete" xml:space="preserve"><value>Xoá</value></data>
   <data name="RibFit" xml:space="preserve"><value>Vừa khung</value></data>
   <data name="NoActiveEditor" xml:space="preserve"><value>Không có trình sửa linh kiện nào đang mở ở tab hiện hành.</value></data>
+  <data name="StepAddPin" xml:space="preserve"><value>Thêm một chân</value></data>
+  <data name="StepAddPins" xml:space="preserve"><value>Thêm {0} chân</value></data>
+  <data name="StepMapPin" xml:space="preserve"><value>Vẽ chân ký hiệu {0} thành {1}</value></data>
+  <data name="StepRenamePin" xml:space="preserve"><value>Đổi tên chân {0} thành {1}</value></data>
+  <data name="StepDeletePins" xml:space="preserve"><value>Xoá {0} chân</value></data>
+  <data name="StepLink" xml:space="preserve"><value>Nối {0} – {1}</value></data>
+  <data name="StepLinkKind" xml:space="preserve"><value>Đổi loại liên kết {0}</value></data>
+  <data name="StepRemoveLink" xml:space="preserve"><value>Gỡ liên kết {0}</value></data>
+  <data name="StepPlaceText" xml:space="preserve"><value>Đặt văn bản thuộc tính {0}</value></data>
+  <data name="PromptPin" xml:space="preserve"><value>Chân · bấm để đặt chân kèm đoạn nối · Space để xoay (đang: {0}) · Esc để thôi</value></data>
+  <data name="PromptPinRow" xml:space="preserve"><value>Dãy chân · bấm chân đầu rồi nhập số chân · Space để xoay (đang: {0})</value></data>
+  <data name="PromptPropertyText" xml:space="preserve"><value>Văn bản thuộc tính · {0} · bấm chỗ đặt · Space: thuộc tính kế tiếp</value></data>
+  <data name="PromptLink1" xml:space="preserve"><value>Liên kết · bấm một điểm nối</value></data>
+  <data name="PromptLink2" xml:space="preserve"><value>Liên kết · từ {0}: bấm điểm nối còn lại · Esc để bỏ</value></data>
+  <data name="AskPinCount" xml:space="preserve"><value>Số chân trong dãy: </value></data>
+  <data name="PropTag" xml:space="preserve"><value>Mã hiệu</value></data>
+  <data name="PropDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="PropPartNumber" xml:space="preserve"><value>Mã linh kiện</value></data>
+  <data name="PropValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="PropCrossReference" xml:space="preserve"><value>Tham chiếu chéo</value></data>
+  <data name="PropContacts" xml:space="preserve"><value>Hình tiếp điểm</value></data>
+  <data name="DirAuto" xml:space="preserve"><value>hướng ra ngoài thân</value></data>
+  <data name="DirLeft" xml:space="preserve"><value>trái</value></data>
+  <data name="DirRight" xml:space="preserve"><value>phải</value></data>
+  <data name="DirUp" xml:space="preserve"><value>lên</value></data>
+  <data name="DirDown" xml:space="preserve"><value>xuống</value></data>
+  <data name="FieldDrawnAs" xml:space="preserve"><value>Vẽ thành</value></data>
+  <data name="PasteNothing" xml:space="preserve"><value>Không có gì để dán.</value></data>
+  <data name="PasteBadCell" xml:space="preserve"><value>Dòng {0}: ô {1} không hợp lệ; chưa dán gì.</value></data>
+  <data name="StepPastePins" xml:space="preserve"><value>Dán {0} chân</value></data>
+  <data name="StepRenamePins" xml:space="preserve"><value>Đổi tên chân: {0} thành {1}</value></data>
+  <data name="AskAddPins" xml:space="preserve"><value>Chân cần thêm (1..24, hoặc mẫu và số lượng: A{n} 8, X1.{n} 12): </value></data>
+  <data name="AskRenamePins" xml:space="preserve"><value>Đổi tên chân - tìm=thay (X=X1.): </value></data>
+  <data name="PatternInvalid" xml:space="preserve"><value>Mẫu không tạo ra chân nào; hãy dùng 1..24, hoặc {n} / {a} kèm số lượng.</value></data>
+  <data name="ActionAddPins" xml:space="preserve"><value>Thêm chân…</value></data>
+  <data name="ActionPaste" xml:space="preserve"><value>Dán</value></data>
+  <data name="ActionRenamePins" xml:space="preserve"><value>Đổi tên…</value></data>
+  <data name="ActionDeletePin" xml:space="preserve"><value>Xoá</value></data>
+  <data name="PinsHint" xml:space="preserve"><value>Dán danh sách chân (Chân, Tên, Chức năng, Dòng tối đa, Tiết diện) từ datasheet hoặc bảng tính bằng Ctrl+V.</value></data>
+  <data name="RibGroupConnection" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="RibPin" xml:space="preserve"><value>Chân</value></data>
+  <data name="RibPinRow" xml:space="preserve"><value>Dãy chân</value></data>
+  <data name="RibPropertyText" xml:space="preserve"><value>Văn bản thuộc tính</value></data>
+  <data name="RibLink" xml:space="preserve"><value>Liên kết</value></data>
 </root>
