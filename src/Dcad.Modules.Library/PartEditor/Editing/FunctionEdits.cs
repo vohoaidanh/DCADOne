@@ -24,6 +24,52 @@ public static class FunctionEdits
         return SymbolRef.Parse($"{ns}/{name}{(role is "symbol" ? string.Empty : "." + role)}");
     }
 
+    /// <summary>
+    /// The id a new own symbol of <paramref name="role"/> takes: <see cref="OwnSymbolId"/>, with <c>-2</c>, <c>-3</c>…
+    /// when the draft, the project or a library already holds that id - two parts with the same number never write one
+    /// file, so saving one never redraws the other.
+    /// </summary>
+    public static SymbolRef FreeSymbolId(ComponentDraft draft, string role, ISymbolLookup lookup, string ns = "user.sym")
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(lookup);
+        var first = OwnSymbolId(draft.Part, role, ns);
+        for (var i = 1; ; i++)
+        {
+            var id = i == 1 ? first : SymbolRef.Parse(first.Value + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (!draft.Symbols.ContainsKey(id) && lookup.Find(id) is null)
+            {
+                return id;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Save as / Duplicate (PE-03): the copy <paramref name="copy"/> draws with its own copies of the drawings the
+    /// original drew itself (<paramref name="functions"/> that may be drawn on, saved or not), under ids of the copy; a
+    /// shared or read-only drawing stays shared (D-86). Without this the copy would draw with the original's own symbols
+    /// and an edit of one would redraw the other.
+    /// </summary>
+    public static ComponentDraft OwnCopies(Part copy, IEnumerable<ComponentFunction> functions, ISymbolLookup lookup)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+        ArgumentNullException.ThrowIfNull(functions);
+        ArgumentNullException.ThrowIfNull(lookup);
+        var draft = new ComponentDraft(copy);
+        var ids = new Dictionary<SymbolRef, SymbolRef>();
+        foreach (var function in functions.Where(f => f.CanDraw))
+        {
+            if (function.Symbol is { } symbol && !ids.ContainsKey(function.SymbolId))
+            {
+                var id = FreeSymbolId(draft, function.Role, lookup);
+                ids[function.SymbolId] = id;
+                draft = draft.WithSymbol(symbol with { Id = id, Revision = 1, SourceLibrary = null, Palette = false });
+            }
+        }
+
+        return draft.WithPart(copy with { SymbolMaps = [.. copy.SymbolMaps.Select(m => ids.TryGetValue(m.Symbol, out var id) ? m with { Symbol = id } : m)] });
+    }
+
     /// <summary>Draw a new one (K-02): an empty own symbol and a role that uses it, no pins mapped yet.</summary>
     public static IPartEdit DrawNew(string role, SymbolRef id, string name) =>
         new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepAddFunction, role), d =>

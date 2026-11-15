@@ -229,6 +229,7 @@ public sealed class FunctionSection : PartEditorSection
     public const string SectionId = "function";
 
     private readonly PartEditSession _session;
+    private readonly ISymbolLookup? _lookup;
     private readonly List<RelayCommand> _commands = [];
     private ComponentFunction? _function;
     private string _title = string.Empty;
@@ -237,6 +238,7 @@ public sealed class FunctionSection : PartEditorSection
     {
         ArgumentNullException.ThrowIfNull(context);
         _session = context.Session;
+        _lookup = context.Lookup;
         Role = new EditorField("role", LibraryStrings.FieldRole, FieldKind.Text, _ => _function?.Role ?? string.Empty, RenameTo, Apply);
         Fields =
         [
@@ -318,7 +320,8 @@ public sealed class FunctionSection : PartEditorSection
     {
         if (_function is { } f)
         {
-            Apply(FunctionEdits.CopyForThisPart(f, FunctionEdits.OwnSymbolId(_session.Draft, f.Role)));
+            var id = _lookup is null ? FunctionEdits.OwnSymbolId(_session.Draft, f.Role) : FunctionEdits.FreeSymbolId(_session.State, f.Role, _lookup);
+            Apply(FunctionEdits.CopyForThisPart(f, id));
         }
     }
 

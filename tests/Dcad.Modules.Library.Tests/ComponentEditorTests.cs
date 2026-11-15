@@ -180,6 +180,37 @@ public sealed class ComponentEditorTests
         Assert.Equal(new LocalPinRef("P", "85"), map["A1"]);
     }
 
+    [Fact]
+    public void ANewOwnSymbol_NeverTakesAnIdAnotherSymbolHolds()
+    {
+        var (library, host, part) = LampSetup();
+        var other = Symbol(SymbolRef.Parse("user.sym/h4"), "user.local", "1"); // another maker's H4 drew it first
+        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [.. library.Catalog.Symbols, other]);
+        var editor = Editor(host, part with { SymbolMaps = [] });
+
+        editor.Run("drawnew");
+
+        Assert.Equal(SymbolRef.Parse("user.sym/h4-2"), editor.Session.Draft.SymbolMaps.Single().Symbol);
+    }
+
+    [Fact]
+    public void SaveAs_GivesTheCopy_ItsOwnCopiesOfTheOwnDrawings_UnderItsIds()
+    {
+        var (_, host, part) = LampSetup();
+        var editor = Editor(host, part with { SymbolMaps = [] });
+        editor.Run("drawnew");
+        var own = editor.Session.Draft.SymbolMaps.Single().Symbol;
+        editor.Session.Apply(SymbolEdits.Add(editor.Session.Symbols[own], new LinePrimitive(new Point2(0, 0), new Point2(5, 0)), "line"));
+        var copy = editor.Session.Draft with { Id = PartId.Parse("user/h4-copy"), Mpn = "H4-copy" };
+
+        var draft = FunctionEdits.OwnCopies(copy, editor.Functions, new HostSymbolLookup(host, editor.Session.Target));
+
+        var map = Assert.Single(draft.Part.SymbolMaps);
+        Assert.Equal(SymbolRef.Parse("user.sym/h4-copy"), map.Symbol);
+        Assert.Equal(editor.Session.Symbols[own].Graphics, draft.Symbols[map.Symbol].Graphics);
+        Assert.Null(draft.Symbols[map.Symbol].SourceLibrary);
+    }
+
     private sealed class ReadWriteTarget : IPartSaveTarget
     {
         public string Name => "test";

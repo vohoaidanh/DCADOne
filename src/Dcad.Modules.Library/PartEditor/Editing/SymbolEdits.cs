@@ -139,7 +139,7 @@ public static class SymbolEdits
         ArgumentNullException.ThrowIfNull(items);
         return FunctionEdits.ChangeSymbol(LibraryStrings.Format(LibraryStrings.StepMoveItems, items.Count.ToString(CultureInfo.InvariantCulture)), basis, s => s with
         {
-            Graphics = [.. s.Graphics.Select((g, i) => items.Primitives.Contains(i) ? PrimitiveGeometry.Move(g, by) : g)],
+            Graphics = [.. s.Graphics.Select((g, i) => Carries(items, g, i) ? PrimitiveGeometry.Move(g, by) : g)],
             Pins = [.. s.Pins.Select(p => items.Pins.Contains(p.Id) ? p with { Position = p.Position + by } : p)],
             Anchors = [.. s.Anchors.Select(a => items.Anchors.Contains(a.Name) ? a with { Point = a.Point + by } : a)],
         });
@@ -161,7 +161,7 @@ public static class SymbolEdits
             var about = DrawSnap.Snap(new Point2((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2), DrawSnap.PinStep);
             return s with
             {
-                Graphics = [.. s.Graphics.Select((g, i) => items.Primitives.Contains(i) ? PrimitiveGeometry.Turn(g, about) : g)],
+                Graphics = [.. s.Graphics.Select((g, i) => Carries(items, g, i) ? PrimitiveGeometry.Turn(g, about) : g)],
                 Pins = [.. s.Pins.Select(p => items.Pins.Contains(p.Id) ? p with { Position = PrimitiveGeometry.Turn(p.Position, about), Outward = PrimitiveGeometry.Turn(p.Outward) } : p)],
                 Anchors = [.. s.Anchors.Select(a => items.Anchors.Contains(a.Name) ? a with { Point = PrimitiveGeometry.Turn(a.Point, about) } : a)],
             };
@@ -182,7 +182,7 @@ public static class SymbolEdits
             var about = DrawSnap.Snap(new Point2((box.MinX + box.MaxX) / 2, 0), DrawSnap.PinStep).X;
             return s with
             {
-                Graphics = [.. s.Graphics.Select((g, i) => items.Primitives.Contains(i) ? PrimitiveGeometry.Mirror(g, about) : g)],
+                Graphics = [.. s.Graphics.Select((g, i) => Carries(items, g, i) ? PrimitiveGeometry.Mirror(g, about) : g)],
                 Pins = [.. s.Pins.Select(p => items.Pins.Contains(p.Id) ? p with { Position = PrimitiveGeometry.Mirror(p.Position, about), Outward = PrimitiveGeometry.Mirror(p.Outward) } : p)],
                 Anchors = [.. s.Anchors.Select(a => items.Anchors.Contains(a.Name) ? a with { Point = PrimitiveGeometry.Mirror(a.Point, about), HAlign = Flip(a.HAlign) } : a)],
             };
@@ -244,6 +244,10 @@ public static class SymbolEdits
         };
         return primitive with { Style = style == new PrimitiveStyle() ? null : style };
     }
+
+    /// <summary>A graphic the items move: one of them, or one bound to a pin of them (a pin's stub goes with it).</summary>
+    private static bool Carries(SymbolItems items, Primitive graphic, int index) =>
+        items.Primitives.Contains(index) || (graphic.Pin is { } pin && items.Pins.Contains(pin));
 
     private static HorizontalAlign Flip(HorizontalAlign align) => align switch
     {

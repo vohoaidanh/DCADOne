@@ -189,7 +189,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     public void Place() => _host.RunCommand($"PLACEPART {Session.Draft.Id}");
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft.</summary>
-    public Task SaveAsAsync() => PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft);
+    public Task SaveAsAsync() => PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft, copy => FunctionEdits.OwnCopies(copy, Functions, _lookup));
 
     /// <summary>Selects the component, a function or a pin (the tree, the tables and the canvas all come here).</summary>
     public void Select(EditorSelection selection)
@@ -465,7 +465,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
                 if (editable)
                 {
                     BarActions.Add(new SectionAction(LibraryStrings.ActionCopyForPart,
-                        new RelayCommand(() => Session.Apply(FunctionEdits.CopyForThisPart(f, FunctionEdits.OwnSymbolId(Session.Draft, f.Role))))));
+                        new RelayCommand(() => Session.Apply(FunctionEdits.CopyForThisPart(f, FunctionEdits.FreeSymbolId(Session.State, f.Role, _lookup))))));
                 }
 
                 break;
@@ -481,7 +481,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     private void DrawFirstFunction()
     {
         var part = Session.Draft;
-        Session.Apply(FunctionEdits.DrawNew("symbol", FunctionEdits.OwnSymbolId(part, "symbol"), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description));
+        Session.Apply(FunctionEdits.DrawNew("symbol", FunctionEdits.FreeSymbolId(Session.State, "symbol", _lookup), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description));
     }
 
     private void RefreshTables(Part part)

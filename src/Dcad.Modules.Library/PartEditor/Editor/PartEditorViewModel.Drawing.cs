@@ -157,7 +157,7 @@ public sealed partial class PartEditorViewModel
 
         var part = Session.Draft;
         var role = Enumerable.Range(1, 99).Select(i => i == 1 ? "symbol" : $"symbol-{i}").First(r => part.SymbolMaps.All(m => m.Role != r));
-        if (Session.Apply(FunctionEdits.DrawNew(role, FunctionEdits.OwnSymbolId(part, role), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description)))
+        if (Session.Apply(FunctionEdits.DrawNew(role, FunctionEdits.FreeSymbolId(Session.State, role, _lookup), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description)))
         {
             Select(EditorSelection.Function(role));
         }

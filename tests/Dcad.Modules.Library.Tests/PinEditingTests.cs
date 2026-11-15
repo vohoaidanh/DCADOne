@@ -167,6 +167,36 @@ public sealed class PinEditingTests
     }
 
     [Fact]
+    public void MovingAPin_TakesItsStubAlong()
+    {
+        var editor = Valve();
+        editor.KeyPressed("N", None);
+        Click(editor, -10, 0);
+        var symbol = editor.CurrentFunction!.Symbol!;
+
+        editor.Session.Apply(SymbolEdits.Move(symbol, SymbolItems.Of(pins: ["1"]), new Point2(0, -5)));
+
+        var stub = Assert.Single(editor.CurrentFunction!.Symbol!.Graphics.OfType<LinePrimitive>(), g => g.Pin == "1");
+        Assert.Equal((new Point2(-10, -5), new Point2(-7.5, -5)), (stub.From, stub.To));
+    }
+
+    [Fact]
+    public void RenamingAPin_ThatAnOwnDrawingDrawsInTwoRoles_ReKeysBothMaps()
+    {
+        var editor = Valve();
+        editor.KeyPressed("N", None);
+        Click(editor, -10, 0);
+        var own = editor.CurrentFunction!.SymbolId;
+        var first = editor.Session.Draft.SymbolMaps[0];
+        editor.Session.Apply(new ComponentEdit("second role", d => d.WithPart(d.Part with { SymbolMaps = [.. d.Part.SymbolMaps, first with { Role = "second" }] })));
+
+        editor.Session.Apply(PinEdits.Rename(editor.Session.Draft, new("P", "1"), "A")!);
+
+        Assert.All(editor.Session.Draft.SymbolMaps, m => Assert.Equal(new LocalPinRef("P", "A"), m.PinMap["A"]));
+        Assert.Equal(["A"], editor.Session.Symbols[own].Pins.Select(p => p.Id));
+    }
+
+    [Fact]
     public void ThePinTool_IsRefused_OnADrawingThePartDoesNotOwn()
     {
         var library = Samples.Service();

@@ -148,18 +148,23 @@ public static class PinEdits
         {
             LocalPinRef Follow(LocalPinRef p) => p == pin ? renamed : p;
             var symbols = d.Symbols;
+            var renamedIn = new HashSet<SymbolRef>();
             var maps = new List<SymbolMap>();
             foreach (var map in d.Part.SymbolMaps)
             {
                 var pinMap = map.PinMap.UpdateAll(Follow);
-                if (symbols.TryGetValue(map.Symbol, out var own) && pinMap.TryGetValue(pin.Pin, out var drawn) && drawn == renamed
+                if (d.Symbols.TryGetValue(map.Symbol, out var own) && pinMap.TryGetValue(pin.Pin, out var drawn) && drawn == renamed
                     && own.Pins.All(p => p.Id != name))
                 {
-                    symbols = symbols.SetItem(own.Id, own with
+                    if (renamedIn.Add(own.Id))
                     {
-                        Pins = [.. own.Pins.Select(p => p.Id == pin.Pin ? p with { Id = name } : p)],
-                        Graphics = [.. own.Graphics.Select(g => g.Pin == pin.Pin ? g with { Pin = name } : g)],
-                    });
+                        symbols = symbols.SetItem(own.Id, own with
+                        {
+                            Pins = [.. own.Pins.Select(p => p.Id == pin.Pin ? p with { Id = name } : p)],
+                            Graphics = [.. own.Graphics.Select(g => g.Pin == pin.Pin ? g with { Pin = name } : g)],
+                        });
+                    }
+
                     pinMap = pinMap.Remove(pin.Pin).SetItem(name, renamed);
                 }
 
