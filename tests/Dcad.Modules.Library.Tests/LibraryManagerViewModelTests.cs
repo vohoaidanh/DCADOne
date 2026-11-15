@@ -69,6 +69,25 @@ public sealed class LibraryManagerViewModelTests
     }
 
     [Fact]
+    public void D100_RecentlyUsed_ListsWhatWasPlaced_NewestFirst_AndIsKept()
+    {
+        var (vm, host, _) = New();
+        host.Store = new DocumentStore(Dcad.Core.Model.ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), CommandContext.Default);
+        var placeable = vm.List.RowsShown.Where(r => vm.DragTextOf(r) is not null).Take(2).ToList();
+        Assert.Equal(2, placeable.Count);
+
+        vm.State.Selected = placeable[0].Entry;
+        vm.PlaceAction.Run();
+        Assert.NotNull(vm.StartDrag(placeable[1])); // a drag counts as a use
+        RecentlyUsed.Record(host.Settings, placeable[0].Entry.Kind, placeable[0].Entry.Id); // the editor's Save and place
+
+        vm.State.RecentOnly = true;
+        Assert.Equal([placeable[0].Entry.Key, placeable[1].Entry.Key], vm.List.RowsShown.Select(r => r.Entry.Key));
+        using var again = new LibraryManagerViewModel(host);
+        Assert.Equal(0, again.State.Recent.RankOf(placeable[0].Entry));
+    }
+
+    [Fact]
     public void PickingANode_FiltersTheList_AndTheDetailsFollowTheSelection()
     {
         var (vm, _, _) = New();

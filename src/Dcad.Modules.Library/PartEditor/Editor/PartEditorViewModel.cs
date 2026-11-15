@@ -318,6 +318,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             return;
         }
 
+        Browser.RecentlyUsed.Record(_host.Settings, Catalog.EntryKind.Part, Session.Draft.Id.Value);
         Place();
     }
 

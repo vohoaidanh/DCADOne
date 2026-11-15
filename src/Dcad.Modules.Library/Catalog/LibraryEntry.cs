@@ -71,13 +71,15 @@ public sealed record LibraryEntry
     public bool IsShadowed => HiddenBy is not null;
 
     /// <summary>This copy: kind, id and source.</summary>
-    public string Key => string.Concat(KindPrefix, Id, "|", SourceId);
+    public string Key => string.Concat(Kind == EntryKind.Part ? "part|" : "symbol|", Id, "|", SourceId);
 
     /// <summary>The item whatever its copy (favourites).</summary>
-    public string ItemKey => string.Concat(KindPrefix, Id);
+    public string ItemKey => ItemKeyOf(Kind, Id);
+
+    /// <summary>The item key of a part or symbol id, whatever its copy (favourites, recently used).</summary>
+    public static string ItemKeyOf(EntryKind kind, string id) => string.Concat(kind == EntryKind.Part ? "part|" : "symbol|", id);
 
     /// <summary>Lower-case text every plain search term is looked for in.</summary>
     internal string Text { get; init; } = string.Empty;
 
-    private string KindPrefix => Kind == EntryKind.Part ? "part|" : "symbol|";
 }

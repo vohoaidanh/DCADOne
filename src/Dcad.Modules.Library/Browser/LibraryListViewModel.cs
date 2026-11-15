@@ -158,6 +158,13 @@ public sealed partial class LibraryListViewModel : ObservableObject
                 Refilter();
             }
         };
+        _state.Recent.Changed += (_, _) =>
+        {
+            if (_state.RecentOnly)
+            {
+                Refilter();
+            }
+        };
         Refilter();
     }
 
@@ -203,7 +210,7 @@ public sealed partial class LibraryListViewModel : ObservableObject
                 Refilter();
                 break;
             case nameof(LibraryBrowserState.Kind) or nameof(LibraryBrowserState.Scope) or nameof(LibraryBrowserState.SearchText)
-                or nameof(LibraryBrowserState.FavouritesOnly):
+                or nameof(LibraryBrowserState.FavouritesOnly) or nameof(LibraryBrowserState.RecentOnly):
                 Refilter();
                 break;
             case nameof(LibraryBrowserState.Selected) when _state.Selected?.Key != SelectedRow?.Entry.Key:
@@ -224,7 +231,8 @@ public sealed partial class LibraryListViewModel : ObservableObject
         var shown = new List<EntryRowViewModel>();
         foreach (var entry in index.Of(_state.Kind))
         {
-            if (scope.Includes(entry) && query.Matches(entry, index) && (!_state.FavouritesOnly || _state.Favourites.Contains(entry)))
+            if (scope.Includes(entry) && query.Matches(entry, index) && (!_state.FavouritesOnly || _state.Favourites.Contains(entry))
+                && (!_state.RecentOnly || _state.Recent.Contains(entry)))
             {
                 shown.Add(Row(entry, index));
             }
@@ -256,6 +264,11 @@ public sealed partial class LibraryListViewModel : ObservableObject
 
     private List<EntryRowViewModel> Sorted(List<EntryRowViewModel> rows)
     {
+        if (_state.RecentOnly)
+        {
+            return [.. rows.OrderBy(r => _state.Recent.RankOf(r.Entry))];
+        }
+
         var text = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         var ordered = SortColumn switch
         {

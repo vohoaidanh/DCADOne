@@ -544,4 +544,5 @@
   <data name="NewPartCreateAndPlace" xml:space="preserve"><value>Tạo và đặt</value></data>
   <data name="NewPartCreateAndPlaceTip" xml:space="preserve"><value>Tạo linh kiện, lưu và cầm lên để đặt vào trang đang mở</value></data>
   <data name="PlaceDragFailed" xml:space="preserve"><value>Không kéo được: {0}</value></data>
+  <data name="RecentOnly" xml:space="preserve"><value>Dùng gần đây - linh kiện và ký hiệu đặt gần nhất, mới nhất trước</value></data>
 </root>

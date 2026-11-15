@@ -273,6 +273,8 @@
                 </Panel>
                 <ToggleButton Classes="flat" Content="★" Padding="8,4" FontSize="14" VerticalAlignment="Center"
                               ToolTip.Tip="{x:Static loc:LibraryStrings.FavouritesOnly}" IsChecked="{Binding State.FavouritesOnly}" />
+                <ToggleButton Classes="flat" Content="🕘" Padding="8,4" FontSize="13" VerticalAlignment="Center"
+                              ToolTip.Tip="{x:Static loc:LibraryStrings.RecentOnly}" IsChecked="{Binding State.RecentOnly}" />
               </StackPanel>
             </DockPanel>
             <DockPanel>

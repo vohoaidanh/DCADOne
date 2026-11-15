@@ -62,7 +62,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
-        State = new LibraryBrowserState(new Favourites(host.Settings));
+        State = new LibraryBrowserState(new Favourites(host.Settings), new RecentlyUsed(host.Settings));
         Tree = new LibraryTreeViewModel(State);
         List = new LibraryListViewModel(State, Preview);
         Details = new EntryDetailsViewModel(State, Context, Preview, Save);
@@ -367,7 +367,23 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         && (entry.Part is { } part ? part.Category.IsDevice && !part.Ports.Any(p => p.IsDynamic) : entry.Symbol is { Palette: true });
 
     /// <summary>Through the Schematic module's command by name (D-70), which brings the page back and puts it in hand.</summary>
-    private void Place(LibraryEntry entry) => _host.RunCommand((entry.Kind == EntryKind.Part ? "PLACEPART " : "PLACESYM ") + entry.Id);
+    private void Place(LibraryEntry entry)
+    {
+        State.Recent.Record(entry);
+        _host.RunCommand((entry.Kind == EntryKind.Part ? "PLACEPART " : "PLACESYM ") + entry.Id);
+    }
+
+    /// <summary>D-100: a drag of a card starts - its text, and the item counted as used.</summary>
+    public string? StartDrag(EntryRowViewModel? row)
+    {
+        var text = DragTextOf(row);
+        if (text is not null)
+        {
+            State.Recent.Record(row!.Entry);
+        }
+
+        return text;
+    }
 
     private bool CanDelete(LibraryEntry entry) => entry.Part is not null && DetailSections.CanEdit(entry, State.Index);
 

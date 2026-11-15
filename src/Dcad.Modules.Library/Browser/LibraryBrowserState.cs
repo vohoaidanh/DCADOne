@@ -12,7 +12,7 @@ namespace Dcad.Modules.Library.Browser;
 /// the favourites filter, the selected row. The tree, the list and the details read and set it and never reference each
 /// other, so a region can be moved, replaced or left out without touching the others.
 /// </summary>
-public sealed partial class LibraryBrowserState(Favourites favourites) : ObservableObject
+public sealed partial class LibraryBrowserState(Favourites favourites, RecentlyUsed recent) : ObservableObject
 {
     [ObservableProperty]
     private LibraryIndex _index = LibraryIndex.Empty;
@@ -29,8 +29,14 @@ public sealed partial class LibraryBrowserState(Favourites favourites) : Observa
     [ObservableProperty]
     private bool _favouritesOnly;
 
+    /// <summary>D-100: only what was placed lately, newest first.</summary>
+    [ObservableProperty]
+    private bool _recentOnly;
+
     [ObservableProperty]
     private LibraryEntry? _selected;
 
     public Favourites Favourites { get; } = favourites;
+
+    public RecentlyUsed Recent { get; } = recent;
 }

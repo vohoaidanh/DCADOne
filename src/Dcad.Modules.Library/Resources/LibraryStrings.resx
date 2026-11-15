@@ -544,4 +544,5 @@
   <data name="NewPartCreateAndPlace" xml:space="preserve"><value>Create and place</value></data>
   <data name="NewPartCreateAndPlaceTip" xml:space="preserve"><value>Creates the part, saves it and puts it in hand on the open page</value></data>
   <data name="PlaceDragFailed" xml:space="preserve"><value>Could not start the drag: {0}</value></data>
+  <data name="RecentOnly" xml:space="preserve"><value>Recently used - the parts and symbols placed last, newest first</value></data>
 </root>
