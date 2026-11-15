@@ -149,6 +149,22 @@ public sealed class DrawingToolsTests
     }
 
     [Fact]
+    public void ThePalette_ArmsATool_ShowsItPressed_AndVGoesBackToSelect()
+    {
+        var editor = DrawingEditor();
+        var rect = editor.Palette.Single(t => t.Key == "B"); // D-95
+
+        editor.UseToolCommand.Execute(rect);
+
+        Assert.Equal(DrawTools.Rectangle, editor.ActiveTool);
+        Assert.Equal([rect], editor.Palette.Where(t => t.IsActive));
+        editor.KeyPressed("V", None);
+        Assert.Equal(PartEditorViewModel.SelectTool, editor.ActiveTool);
+        Assert.True(editor.Palette.Single(t => t.Key == "V").IsActive);
+        Assert.All(editor.Palette, t => Assert.False(string.IsNullOrEmpty(t.Label)));
+    }
+
+    [Fact]
     public void AShapeIsSelectedByAClick_DraggedOnTheGrid_AsOneStep()
     {
         var editor = DrawingEditor();

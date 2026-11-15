@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -47,6 +48,26 @@ public sealed partial class PartEditorViewModel
 
     [ObservableProperty]
     private string _activeTool = SelectTool;
+
+    /// <summary>D-95: the floating palette over the canvas, the running tool pressed.</summary>
+    public IReadOnlyList<PaletteTool> Palette { get; } = PaletteTool.Create();
+
+    [RelayCommand]
+    private void UseTool(PaletteTool? tool)
+    {
+        if (tool is not null)
+        {
+            SetTool(tool.Id);
+        }
+    }
+
+    partial void OnActiveToolChanged(string value)
+    {
+        foreach (var tool in Palette)
+        {
+            tool.IsActive = tool.Id == value;
+        }
+    }
 
     /// <summary>The drawing on the canvas may be drawn on: an editable session and a drawing - the part's own, or a shared
     /// or read-only one that the first edit copies into the part (D-96).</summary>
@@ -521,6 +542,9 @@ public sealed partial class PartEditorViewModel
 
         switch (letter)
         {
+            case 'V':
+                SetTool(SelectTool);
+                return true;
             case 'N':
                 SetTool(modifiers.HasFlag(ToolModifiers.Shift) ? PinRowMode : PinMode);
                 return true;

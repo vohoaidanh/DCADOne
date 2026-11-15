@@ -33,6 +33,21 @@
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="MinHeight" Value="24" />
     </Style>
+    <!-- D-95 palette buttons. -->
+    <Style Selector="Button.tool">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.tool.on">
+      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+    </Style>
     <!-- D-93 cards and the navigation rows under them. -->
     <Style Selector="Button.card">
       <Setter Property="Padding" Value="6" />
@@ -269,17 +284,37 @@
 
       <!-- Centre: function tabs, the drawing, the prompt line (CE-02, CE-03) -->
       <DockPanel Grid.Row="0" Grid.Column="2">
-        <Border DockPanel.Dock="Bottom" Height="24" Padding="10,0" Background="{DynamicResource ShChromeBrush}"
-                BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
-          <DockPanel>
-            <TextBlock DockPanel.Dock="Right" x:Name="PointerText" Classes="dim" FontFamily="Consolas, Menlo, monospace" FontSize="11" VerticalAlignment="Center" />
-            <CheckBox DockPanel.Dock="Right" Content="{x:Static loc:LibraryStrings.ShowSymbolPins}" IsChecked="{Binding ShowSymbolPins}"
-                      FontSize="11" MinHeight="20" Padding="4,0" Margin="0,0,14,0" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Prompt}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          </DockPanel>
-        </Border>
         <Grid>
           <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" GridStepMm="2.5" IsBoard="True" Scene="{Binding Scene}" InteractionState="{Binding Interaction}" />
+          <!-- D-95: the drawing tools float on the canvas (this document only, a change to CR-10), keys shown. -->
+          <Border IsVisible="{Binding CanDraw}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0" Padding="4"
+                  CornerRadius="8" Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1"
+                  BoxShadow="0 2 8 0 #22000000">
+            <ItemsControl ItemsSource="{Binding Palette}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="e:PaletteTool">
+                  <Button Classes="flat tool" Classes.on="{Binding IsActive}" ToolTip.Tip="{Binding Tip}" ToolTip.Placement="Right"
+                          Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).UseToolCommand}" CommandParameter="{Binding}">
+                    <Panel>
+                      <TextBlock Text="{Binding Glyph}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,4,0" />
+                      <TextBlock Text="{Binding Key}" FontSize="9" FontWeight="SemiBold" Classes="dim" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,2" />
+                    </Panel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+          <!-- D-95: what the canvas waits for, as a pill at its bottom. -->
+          <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" Padding="14,5" CornerRadius="14"
+                  Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" MaxWidth="720">
+            <TextBlock Text="{Binding Prompt}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+          </Border>
+          <!-- The view's corner: the symbol's own pin names, the pointer and the zoom. -->
+          <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,12" Orientation="Horizontal" Spacing="12">
+            <CheckBox Content="{x:Static loc:LibraryStrings.ShowSymbolPins}" IsChecked="{Binding ShowSymbolPins}" FontSize="11" MinHeight="20" Padding="4,0" />
+            <TextBlock x:Name="PointerText" Classes="dim" FontFamily="Consolas, Menlo, monospace" FontSize="11" VerticalAlignment="Center" />
+            <TextBlock x:Name="ZoomText" Classes="dim" FontFamily="Consolas, Menlo, monospace" FontSize="11" VerticalAlignment="Center" />
+          </StackPanel>
           <!-- D-96: a library drawing is the normal case - a calm chip, not a warning. -->
           <Border IsVisible="{Binding HasDrawingChip}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12,10" Padding="10,4"
                   CornerRadius="12" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1">

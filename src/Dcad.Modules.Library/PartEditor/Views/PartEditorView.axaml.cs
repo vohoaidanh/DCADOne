@@ -55,6 +55,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
             if (e.Property == CadCanvasControl.ViewportProperty && _viewModel is not null)
             {
                 _viewModel.Interaction.Viewport = Canvas.Viewport;
+                ZoomText.Text = string.Create(CultureInfo.InvariantCulture, $"{100 * Canvas.Viewport.Zoom / Dcad.Canvas.Viewport.FullSizeZoom:0}%");
             }
         };
     }

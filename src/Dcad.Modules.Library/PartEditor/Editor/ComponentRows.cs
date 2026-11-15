@@ -82,6 +82,41 @@ public sealed partial class DrawingCard(string role, SymbolDef? thumbnail, Drawi
     public (string, DrawingSource, int, int, SymbolDef?) Key => (Role, Source, pins, sharedBy, Thumbnail);
 }
 
+/// <summary>
+/// D-95: a tool of the floating palette on the component editor's canvas - its glyph, its key and the label of the Draw
+/// tab's item (one label for both); pressed while it runs.
+/// </summary>
+public sealed partial class PaletteTool(string id, string glyph, string key, string labelKey) : ObservableObject
+{
+    [ObservableProperty]
+    private bool _isActive;
+
+    public string Id { get; } = id;
+
+    public string Glyph { get; } = glyph;
+
+    public string Key { get; } = key;
+
+    public string Label => LibraryStrings.ResourceManager.GetString(labelKey, System.Globalization.CultureInfo.CurrentUICulture) ?? labelKey;
+
+    public string Tip => $"{Label}  ({Key})";
+
+    /// <summary>The palette of D-95, in its order: select, connection point, shapes, text, property text, link.</summary>
+    public static IReadOnlyList<PaletteTool> Create() =>
+    [
+        new(PartEditorViewModel.SelectTool, "↖", "V", "RibSelect"),
+        new(PartEditorViewModel.PinMode, "⊙", "N", "RibPin"),
+        new(DrawTools.Line, "╱", "L", "RibLine"),
+        new(DrawTools.Rectangle, "▭", "B", "RibRectangle"),
+        new(DrawTools.Circle, "○", "C", "RibCircle"),
+        new(DrawTools.Arc, "◠", "A", "RibArc"),
+        new(DrawTools.Polyline, "⋀", "P", "RibPolyline"),
+        new(DrawTools.Text, "T", "T", "RibText"),
+        new(PartEditorViewModel.PropertyTextMode, "#", "K", "RibPropertyText"),
+        new(PartEditorViewModel.LinkMode, "⇄", "I", "RibLink"),
+    ];
+}
+
 /// <summary>A row of the Pins table (§5): the part pin and where it is drawn.</summary>
 public sealed record PinRow(string Port, string Pin, string Name, string Function, string MaxCurrent, string Csa, string DrawnIn, string SymbolPin, bool NotDrawn)
 {
