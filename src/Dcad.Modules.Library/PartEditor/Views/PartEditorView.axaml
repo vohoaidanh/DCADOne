@@ -238,7 +238,7 @@
           <canvas:SymbolPreview Symbol="{Binding Thumbnail}" Inset="5" TextElement.Foreground="{DynamicResource ShInkBrush}" />
         </Border>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Button Content="{x:Static loc:LibraryStrings.ActionPlaceToTry}" Command="{Binding PlaceAction.Command}" Classes="outline"
+          <Button Content="{Binding PlaceText}" Command="{Binding PlaceAction.Command}" Classes="outline"
                   IsVisible="{Binding !IsSymbolMode}" />
           <Button Command="{Binding SaveAction.Command}" Classes="primary" Padding="18,6" ToolTip.Tip="{Binding SaveAction.Tip}">
             <TextBlock><Run Text="✓ " /><Run Text="{x:Static loc:LibraryStrings.EditorSave}" /></TextBlock>

@@ -51,6 +51,8 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
           <Button Content="{x:Static loc:LibraryStrings.Cancel}" Click="OnCancel" IsCancel="True" Classes="outline" />
+          <Button Content="{x:Static loc:LibraryStrings.NewPartCreateAndPlace}" Command="{Binding CreateAndPlaceCommand}" Classes="strong"
+                  IsVisible="{Binding CanPlaceAfter}" ToolTip.Tip="{x:Static loc:LibraryStrings.NewPartCreateAndPlaceTip}" />
           <Button Command="{Binding CreateCommand}" IsDefault="True" Classes="primary" Padding="18,6">
             <TextBlock><Run Text="{x:Static loc:LibraryStrings.NewPartCreate}" /><Run Text="  →" /></TextBlock>
           </Button>

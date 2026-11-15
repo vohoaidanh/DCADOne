@@ -56,11 +56,7 @@ public static class PartEditorActions
         [
             new("save", LibraryStrings.EditorSave, "save", 0, () => !editor.IsReadOnly && editor.IsDirty, editor.SaveAsync, "Ctrl+S"),
             new("saveas", LibraryStrings.EditorSaveAs, "file_copy", 0, () => true, editor.SaveAsAsync),
-            new("place", LibraryStrings.ActionPlace, "input", 0, () => editor.CanPlace, () =>
-            {
-                editor.Place();
-                return Task.CompletedTask;
-            }),
+            new("place", LibraryStrings.ActionPlace, "input", 0, () => editor.CanPlace, editor.PlaceAsync),
             new("undo", LibraryStrings.EditorUndo, "undo", 1, () => editor.CanUndo, () =>
             {
                 editor.Undo();

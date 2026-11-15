@@ -111,11 +111,13 @@ public sealed partial class NewPartViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IdText), nameof(IdError), nameof(HasIdError))]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private string _maker = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IdText), nameof(IdError), nameof(HasIdError))]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private string _partNumber = string.Empty;
 
     [ObservableProperty]
@@ -124,19 +126,23 @@ public sealed partial class NewPartViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IdError), nameof(HasIdError))]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private FieldChoice? _selectedTarget;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private FieldChoice? _selectedSymbol;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private FieldChoice? _selectedPart;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NeedsSymbol), nameof(NeedsPart), nameof(StartError), nameof(HasStartError))]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private StartChoice? _start;
 
     /// <param name="copyOf">Save as / Duplicate to edit: the part to copy, chosen already.</param>
@@ -252,6 +258,12 @@ public sealed partial class NewPartViewModel : ObservableObject
 
     public bool HasIdError => IdError is not null;
 
+    /// <summary>D-100 *Create and place*: the editor saves the new part and puts it in hand on the open page.</summary>
+    public bool PlaceAfter { get; private set; }
+
+    /// <summary>A page can take the part: a project is open.</summary>
+    public bool CanPlaceAfter => _host.Store is not null;
+
     /// <summary>The part to edit and its target, once Create ran.</summary>
     public (Part Part, string Target)? Result { get; private set; }
 
@@ -282,6 +294,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         OnPropertyChanged(nameof(StartError));
         OnPropertyChanged(nameof(HasStartError));
         CreateCommand.NotifyCanExecuteChanged();
+        CreateAndPlaceCommand.NotifyCanExecuteChanged();
         UpdatePreview();
     }
 
@@ -426,6 +439,16 @@ public sealed partial class NewPartViewModel : ObservableObject
         Start is not null && SelectedTarget is not null && SelectedCategory is not null && PartStarts.IdFor(Maker, PartNumber) is not null && IdError is null
         && (!NeedsSymbol || SelectedSymbol is not null) && (!NeedsPart || SelectedPart is not null) && StartError is null;
 
+    private bool _placeAfter;
+
+    [RelayCommand(CanExecute = nameof(CanCreate))]
+    private void CreateAndPlace()
+    {
+        _placeAfter = CanPlaceAfter;
+        Create();
+        _placeAfter = false;
+    }
+
     [RelayCommand(CanExecute = nameof(CanCreate))]
     private void Create()
     {
@@ -435,6 +458,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         }
 
         Draft = Start!.Start.CreateDraft(Input());
+        PlaceAfter = _placeAfter;
         Result = (Draft.Part, SelectedTarget!.Value);
         _host.Settings.Write(LastTargetKey, SelectedTarget.Value);
         Created?.Invoke(this, EventArgs.Empty);

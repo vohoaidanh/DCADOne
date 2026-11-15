@@ -540,4 +540,7 @@
   <data name="PinsCount" xml:space="preserve"><value>{0} pins</value></data>
   <data name="TreeCaption" xml:space="preserve"><value>LIBRARIES</value></data>
   <data name="PreviewCaption" xml:space="preserve"><value>DRAWING</value></data>
+  <data name="ActionSaveAndPlace" xml:space="preserve"><value>Save and place</value></data>
+  <data name="NewPartCreateAndPlace" xml:space="preserve"><value>Create and place</value></data>
+  <data name="NewPartCreateAndPlaceTip" xml:space="preserve"><value>Creates the part, saves it and puts it in hand on the open page</value></data>
 </root>

@@ -100,16 +100,28 @@ public sealed class PartEditorViewModelTests
     }
 
     [Fact]
-    public void Place_RunsPlacePart_ByName_OnlyForASavedPart()
+    public async Task Place_RunsPlacePart_ByName_AndSavesTheChangesFirst()
     {
-        var (editor, host, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+        var (editor, host, library) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
         host.Store = new Dcad.Core.Commands.DocumentStore(Dcad.Core.Model.ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), Dcad.Core.Commands.CommandContext.Default);
 
         Assert.True(editor.CanPlace);
-        editor.Place();
+        Assert.Equal(LibraryStrings.ActionPlaceToTry, editor.PlaceText);
+        await editor.PlaceAsync();
         Assert.Contains("run PLACEPART user/horn", host.Reports);
+
+        host.Reports.Clear();
         Field(editor, "description").Value = "changed";
-        Assert.False(editor.CanPlace);
+        Assert.True(editor.CanPlace); // D-100: Save and place
+        Assert.Equal(LibraryStrings.ActionSaveAndPlace, editor.PlaceText);
+        await editor.PlaceAsync();
+        Assert.False(editor.Session.IsDirty);
+        Assert.Contains("run PLACEPART user/horn", host.Reports);
+
+        Field(editor, "mpn").Value = " "; // a change that cannot be saved is not placed
+        host.Reports.Clear();
+        await editor.PlaceAsync();
+        Assert.DoesNotContain(host.Reports, r => r.StartsWith("run PLACEPART", StringComparison.Ordinal));
     }
 
     [Fact]

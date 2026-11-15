@@ -298,12 +298,28 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     }
 
     /// <summary>Place (PE-03): a saved part, a project open; the page takes it in hand (another module's command, D-70).</summary>
-    public bool CanPlace => !IsSymbolMode && !Session.IsDirty && _host.Store is not null;
+    /// <summary>Place (PE-03, D-100): a part of an open project; an unsaved one is saved first (<see cref="PlaceAsync"/>).</summary>
+    public bool CanPlace => !IsSymbolMode && _host.Store is not null && (!Session.IsDirty || !IsReadOnly);
+
+    /// <summary>The header's place button: *Place to try*, or *Save and place* while there are changes.</summary>
+    public string PlaceText => Session.IsDirty ? LibraryStrings.ActionSaveAndPlace : LibraryStrings.ActionPlaceToTry;
 
     /// <summary>K-07: one symbol on its own; functions are not added or removed and nothing is placed.</summary>
     public bool IsSymbolMode => Session.Target is ISymbolSaveTarget;
 
     public void Place() => _host.RunCommand($"PLACEPART {Session.Draft.Id}");
+
+    /// <summary>D-100 *Save and place* / *Create and place*: the changes saved first (checks, preview), then placed; nothing
+    /// is placed when the save did not happen.</summary>
+    public async Task PlaceAsync()
+    {
+        if (!CanPlace || (Session.IsDirty && !await SaveAsync().ConfigureAwait(true)))
+        {
+            return;
+        }
+
+        Place();
+    }
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft.</summary>
     public Task SaveAsAsync() => IsSymbolMode
@@ -605,6 +621,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanPlace));
+        OnPropertyChanged(nameof(PlaceText));
         if (hadFunction != CurrentFunction?.Role)
         {
             FitRequested?.Invoke(this, EventArgs.Empty);

@@ -194,7 +194,15 @@ public static class PartEditorOpening
         var key = KeyOf(created.Target, created.Part.Id);
         Pending.GetOrCreateValue(host)[key] = session;
         host.OpenView(PartEditorDocumentKind.KindId, key);
+        if (dialog.PlaceAfter && Find(host, PartEditorDocumentKind.KindId, key) is { } editor)
+        {
+            await editor.PlaceAsync().ConfigureAwait(true);
+        }
     }
+
+    /// <summary>The open editor of a document, when its tab exists.</summary>
+    internal static PartEditorViewModel? Find(IUiHost host, string kind, string key) =>
+        Open_.TryGetValue(host, out var open) && open.TryGetValue(kind + "|" + key, out var weak) && weak.TryGetTarget(out var editor) ? editor : null;
 
     /// <summary>The session a tab shows: an unsaved new part waiting for it, else the part as its target holds it now.</summary>
     internal static PartEditSession Open(IUiHost host, string? key)

@@ -540,4 +540,7 @@
   <data name="PinsCount" xml:space="preserve"><value>{0} chân</value></data>
   <data name="TreeCaption" xml:space="preserve"><value>THƯ VIỆN</value></data>
   <data name="PreviewCaption" xml:space="preserve"><value>HÌNH VẼ</value></data>
+  <data name="ActionSaveAndPlace" xml:space="preserve"><value>Lưu và đặt</value></data>
+  <data name="NewPartCreateAndPlace" xml:space="preserve"><value>Tạo và đặt</value></data>
+  <data name="NewPartCreateAndPlaceTip" xml:space="preserve"><value>Tạo linh kiện, lưu và cầm lên để đặt vào trang đang mở</value></data>
 </root>

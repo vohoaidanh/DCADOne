@@ -1088,6 +1088,12 @@ public static class LibraryStrings
 
     public static string PreviewCaption => Get(nameof(PreviewCaption));
 
+    public static string ActionSaveAndPlace => Get(nameof(ActionSaveAndPlace));
+
+    public static string NewPartCreateAndPlace => Get(nameof(NewPartCreateAndPlace));
+
+    public static string NewPartCreateAndPlaceTip => Get(nameof(NewPartCreateAndPlaceTip));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {
