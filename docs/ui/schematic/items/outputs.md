@@ -50,7 +50,7 @@ in the system's default viewer, where the user prints. Stated in the dialog:
 `Dcad.Engine.Reports.ReportBuilder` — pure functions of the document (and nets for the wire list), deterministic
 order, no UI types:
 ```csharp
-public sealed record ReportColumn(string Key, ReportValueKind Kind);      // Text | Number | Integer
+public sealed record ReportColumn(string Key, ReportValueKind Kind);      // Text | Number | Count | Boolean
 public sealed record ReportTable(string Id, IReadOnlyList<ReportColumn> Columns, IReadOnlyList<IReadOnlyList<object?>> Rows);
 public static class ReportBuilder {
     public static ReportTable DeviceList(ProjectDocument d, IPartCatalog c);
@@ -65,6 +65,13 @@ public static class ReportBuilder {
 | `bom` | item · Item · STT; qty · Qty · SL; maker; mpn; description; category; value; tags · Tags · Mã hiệu ("F1, F2, F5") | category name, then maker, then mpn; one row per part id; devices of built-in parts (splice, ground point) are left out; a generic device (SF-07) is a row with maker `—` and the template's description |
 
 Wire length, harness and terminals of 06 §7 are added to `wires` by U4.4 / U4.5.
+Built (S8 a): `Dcad.Engine.Reports` - `ReportBuilder`, `ReportTable` (cells are `string`, `double`, `int` or `bool`;
+`ColumnIndex(key)`), `ReportIds`, `NaturalOrder` (digit runs as numbers; use it for every tag or number order).
+Nothing in a row is localized: headers, category names and yes / no are the renderer's. *Value* is
+`PartTemplates.DisplayValue`; a part that stands in for a real one (SF-07, the built-in generic placeholders too)
+has the maker `ReportBuilder.NoMaker` in both the device list and the BOM; `ReportBuilder.IsLeftOutOfBom` = the
+built-in splice, ground point and inline connector. *Signal* is the net's name (`DerivedModel.Nets`), so an unnamed
+net reads `N1`…
 **Tests.** Golden tables for `samples/headlamp.dcad` and the acceptance project (`ReportBuilderTests`).
 
 ### RP-04 BOM table (`BOM`, SR-CHECK-09) and list buttons

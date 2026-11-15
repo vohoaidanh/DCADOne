@@ -1,0 +1,15 @@
+number	signal	csa	color	type	from	to	pages	locked
+1001	Battery feed	6	RD		G1.POS.1	A1.BAT.1		false
+1002	Battery feed	2.5	RD	flry-b-2.5	A1.BAT.1	F1.P.1		false
+1003	30 supply	2.5	RD	flry-b-2.5	F1.P.2	K1.P.30	1	false
+1004	30 supply	0.5	RD	flry-b-0.5	F1.P.2	X10.M.1		false
+1005	30 supply	0.5	RD	flry-b-0.5	X10.F.1	S1.X1.1		false
+1006	HEADLAMP_REQ	0.5	YE	flry-b-0.5	S1.X1.2	X10.F.2		false
+1007	HEADLAMP_REQ	0.5	YE	flry-b-0.5	X10.M.2	K1.P.86		false
+1008	Ground	0.5	BN	flry-b-0.5	K1.P.85	GP1.P.1	1	false
+1009	HEADLAMP	1.5	YE	flry-b-1.5	K1.P.87	SP1.P.1	1, 2	false
+1010	HEADLAMP	1	YE	flry-b-1.0	SP1.P.2	E1.X1.1	2	false
+1011	HEADLAMP	1	YE	flry-b-1.0	SP1.P.3	E2.X1.1	2	false
+1012	Ground	1	BN	flry-b-1.0	E1.X1.2	GP1.P.2	2	false
+1013	Ground	1	BN	flry-b-1.0	E2.X1.2	GP1.P.3	2	false
+1014	Ground	6	BN		G1.NEG.1	GP1.P.4		false

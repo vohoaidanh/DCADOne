@@ -1,0 +1,47 @@
+number	signal	csa	color	type	from	to	pages	locked
+1	Positive	70	RD		G1.POS.1	S1.P.1	1	false
+2	N1	70	RD		S1.P.2	F1.P.1	1	false
+3	BAT+	70	RD		F1.P.2	M1.P.30	1	false
+4	BAT+	16	RD		G2.B.B+	F1.P.2	1	false
+5	Ground	70	BN		G1.NEG.1	GP1.P.1	1	false
+6	BAT+	6	RD		F1.P.2	F2.P.1	1	false
+7	BAT+	2.5	RD		F1.P.2	S2.P.30	1	false
+8	START_REQ	1	YE		S2.P.50	K1.P.86	1	false
+9	Ground	1	BN		K1.P.85	GP1.P.2	1	false
+10	BAT+	4	RD		F1.P.2	K1.P.30	1	false
+11	START	4	YE		K1.P.87	M1.S.50	1	false
+12	Ground	70	BN		M1.P.31	GP1.P.3	1	false
+20	ECU+	2.5	RD		F2.P.2	A1.X1.1	1, 2	false
+21	ECU+	2.5	RD		F2.P.2	K3.P.13	1, 2	false
+22	ACT+	2.5	RD		K3.P.14	A1.X1.2	2	false
+23	Ground	2.5	BN		A1.X1.3	GP1.P.4	2	false
+24	Ground	2.5	BN		A1.X1.4	GP1.P.5	2	false
+25	KL15	0.75	GN		S2.P.15	A1.X1.5	1, 2	false
+26	ECU+	0.75	RD		F2.P.2	S3.X1.1	1, 2	false
+27	WORKLIGHT_REQ	0.75	WH		S3.X1.2	A1.X1.27	2	false
+28	SUP5V	0.5	OG		A1.X2.9	B1.X1.1	2	false
+29	PRESSURE	0.5	VT		B1.X1.2	A1.X2.1	2	false
+30	SGND	0.5	BU		B1.X1.3	A1.X2.11	2	false
+40	BOOM_UP	1	GY		A1.X1.6	Y1.X1.1	3	false
+41	BOOM_DOWN	1	GY		A1.X1.7	Y2.X1.1	3	false
+42	WORKLIGHT_F	1.5	WH		A1.X1.8	E1.X1.1	3	false
+43	WORKLIGHT_R	1.5	WH		A1.X1.9	E2.X1.1	3	false
+44	Ground	1	BN		Y1.X1.2	GP1.P.6	3	false
+45	Ground	1	BN		Y2.X1.2	GP1.P.7	3	false
+46	Ground	1.5	BN		E1.X1.2	GP1.P.8	3	false
+47	Ground	1.5	BN		E2.X1.2	GP1.P.9	3	false
+48	LIGHT+	0.75	RD		F4.P.2	K2.P.86	3, 4	false
+49	BEACON_ON	0.75	PK		K2.P.85	A1.X1.18	3	false
+60	BAT+	1.5	RD		F1.P.2	F3.P.1	1, 4	false
+61	BAT+	6	RD		F1.P.2	F4.P.1	1, 4	false
+62	SAFETY+	1	RD		F3.P.2	K3.P.A1	4	false
+63	Ground	1	BN		K3.P.A2	GP1.P.10	4	false
+64	ESTOP_CH1	0.75	YE		K3.P.S11	S4.X1.11	4	false
+65	ESTOP_CH1	0.75	YE		S4.X1.12	K3.P.S12	4	false
+66	ESTOP_CH2	0.75	GN		K3.P.S21	S4.X1.21	4	false
+67	ESTOP_CH2	0.75	GN		S4.X1.22	K3.P.S22	4	false
+68	LIGHT+	1.5	RD		F4.P.2	K2.P.30	4	false
+69	BEACON	1	OG		K2.P.87	E3.X1.1	4	false
+70	Ground	1	BN		E3.X1.2	GP1.P.11	4	false
+71	HORN	1	VT		A1.X1.10	H1.P.1	4	false
+72	Ground	1	BN		H1.P.2	GP1.P.12	4	false

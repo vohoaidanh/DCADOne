@@ -1,0 +1,24 @@
+tag	description	value	maker	mpn	category	location	parent	pages
+A1	Machine controller		Reference	controller-mobile-50	controller			2, 3, 4
+B1	Hydraulic pressure		Reference	sensor-pressure-0-5v	sensor			2
+E1	Work light front		Reference	worklight-led-24v-30w	lamp			3
+E2	Work light rear		Reference	worklight-led-24v-30w	lamp			3
+E3	Beacon		Reference	beacon-led-24v	lamp			4
+F1	Main fuse		Reference	fusible-link-mega-200a	fuse			1
+F2	Controller supply		Reference	circuit-breaker-30a	fuse			1
+F3	Safety circuit		Generic	fuse-ato-10a	fuse			4
+F4	Lights and beacon		Reference	fuse-maxi-60a	fuse			4
+G1	Batteries 2 x 12 V		Reference	battery-24v-180ah	battery			1
+G2	Alternator		Reference	alternator-28v-80a-dplus	generic			1
+GP1	Chassis ground		dcad	ground-point	groundPoint			1, 2, 3, 4
+H1	Horn		Reference	horn-24v-510hz	actuator			4
+K1	Start relay		Reference	relay-micro-24v-co-10a	relay			1
+K2	Beacon relay		Reference	relay-mini-24v-no-30a	relay			3, 4
+K3	Safety relay		—	safety-relay-2ch	relay			2, 4
+M1	Starter		Reference	starter-24v-5.5kw	motor			1
+S1	Battery main switch		Reference	battery-switch-300a	switch			1
+S2	Ignition switch		Reference	switch-ignition-4pos	switch			1
+S3	Work light switch		Reference	switch-rocker-spst-20a	switch			2
+S4	Emergency stop		Reference	emergency-stop-2nc	switch			4
+Y1	Boom up		Reference	solenoid-valve-24v-1.5a	actuator			3
+Y2	Boom down		Reference	solenoid-valve-24v-1.5a	actuator			3
