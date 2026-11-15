@@ -9,29 +9,70 @@ using Dcad.Core.Library;
 
 namespace Dcad.Modules.Library.PartEditor.Editing;
 
-/// <summary>What the New part dialog asked (PE-01): the maker, the number, the category, and the symbol or part to start
-/// from when the start choice needs one.</summary>
-public sealed record PartStartInput(string Maker, string PartNumber, PartCategory Category, LibrarySymbol? Symbol = null, Part? Source = null);
+/// <summary>What the New part dialog asked (PE-01, D-88): the maker, the number, the category, the symbol or part to
+/// start from when the type needs one, and the type's own answers (<see cref="IPartStart.Options"/>).</summary>
+public sealed record PartStartInput(string Maker, string PartNumber, PartCategory Category, LibrarySymbol? Symbol = null, Part? Source = null)
+{
+    /// <summary>The answers to the type's options, by key.</summary>
+    public IReadOnlyDictionary<string, string> Options { get; init; } = new Dictionary<string, string>();
 
-/// <summary>One way to start a new part (D-78): blank, from a symbol, a copy of a part; the connector wizard is one
-/// more (S4 f). The dialog lists them; adding one touches the list only.</summary>
+    /// <summary>Where symbol ids are looked up (a type that draws its own symbol picks a free id).</summary>
+    public ISymbolLookup? Lookup { get; init; }
+
+    public string Option(string key, string fallback) => Options.TryGetValue(key, out var value) ? value : fallback;
+}
+
+/// <summary>A choice of a type's option.</summary>
+public sealed record OptionChoice(string Value, string Label);
+
+/// <summary>A question a component type asks (D-88): a text box, or a choice when <see cref="Choices"/> is given.</summary>
+public sealed record StartOption(string Key, string Label, string Default, IReadOnlyList<OptionChoice>? Choices = null);
+
+/// <summary>One component type of New component (D-78, D-88): it fills the functions, symbols, pins and links of its
+/// shape. The dialog lists them; adding one touches the list only.</summary>
 public interface IPartStart
 {
     string Id { get; }
 
     string Label { get; }
 
+    /// <summary>The category the type pre-selects (null keeps the dialog's).</summary>
+    PartCategory? Category => null;
+
+    /// <summary>What the type asks besides maker and number (relay contacts, connector rows…).</summary>
+    IReadOnlyList<StartOption> Options => [];
+
     bool NeedsSymbol => false;
 
     bool NeedsPart => false;
 
+    /// <summary>Why these answers cannot make a part (shown under the options), else null.</summary>
+    string? Check(PartStartInput input) => null;
+
     Part Create(PartStartInput input);
+
+    /// <summary>The draft to edit: the part, and the symbols it draws itself when the type makes one.</summary>
+    ComponentDraft CreateDraft(PartStartInput input) => new(Create(input));
 }
 
-/// <summary>The start choices of PE-01, and the id rule.</summary>
+/// <summary>The component types of D-88, and the id rule.</summary>
 public static class PartStarts
 {
-    public static IReadOnlyList<IPartStart> All { get; } = [new Blank(), new FromSymbol(), new CopyOf()];
+    public static IReadOnlyList<IPartStart> All { get; } =
+    [
+        new RelayType(),
+        new TwoPinType("fuse", LibraryStrings.TypeFuse, PartCategory.Fuse, PortKind.Blade, PartTypes.Fuse, InternalLinkKind.Fuse),
+        new TwoPinType("lamp", LibraryStrings.TypeLamp, PartCategory.Lamp, PortKind.Connector, PartTypes.Lamp, InternalLinkKind.Load),
+        new TwoPinType("motor", LibraryStrings.TypeMotor, PartCategory.Motor, PortKind.Connector, PartTypes.Motor, InternalLinkKind.Load),
+        new TwoPinType("switch", LibraryStrings.TypeSwitch, PartCategory.Switch, PortKind.Connector, PartTypes.Switch, InternalLinkKind.ContactNO),
+        new ConnectorType(),
+        new ModuleType(),
+        new NodeType("splice", LibraryStrings.TypeSplice, PartCategory.Splice, PortKind.Solder),
+        new NodeType("ground", LibraryStrings.TypeGround, PartCategory.GroundPoint, PortKind.Stud),
+        new Blank(),
+        new FromSymbol(),
+        new CopyOf(),
+    ];
 
     /// <summary>PE-01: lower case; every run of characters outside <c>a-z 0-9 . _ - +</c> becomes one <c>-</c>; trimmed of <c>-</c>.</summary>
     public static string Slug(string text)
@@ -63,14 +104,7 @@ public static class PartStarts
         return a.Length > 0 && b.Length > 0 && PartId.TryParse($"{a}/{b}", out var id) ? id : null;
     }
 
-    private static Part Base(PartStartInput input) => new()
-    {
-        Id = IdFor(input.Maker, input.PartNumber) ?? throw new ArgumentException("The maker and the part number give no valid id.", nameof(input)),
-        Manufacturer = input.Maker.Trim(),
-        Mpn = input.PartNumber.Trim(),
-        Category = input.Category,
-        Provenance = new Provenance("manual"),
-    };
+    private static Part Base(PartStartInput input) => PartTypes.Base(input);
 
     private sealed class Blank : IPartStart
     {

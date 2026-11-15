@@ -389,4 +389,32 @@
   <data name="FieldNameEn" xml:space="preserve"><value>Tên (tiếng Anh)</value></data>
   <data name="FieldNameVi" xml:space="preserve"><value>Tên (tiếng Việt)</value></data>
   <data name="StepSymbolField" xml:space="preserve"><value>Đổi {0}</value></data>
+  <data name="TypeRelay" xml:space="preserve"><value>Rơ-le</value></data>
+  <data name="TypeFuse" xml:space="preserve"><value>Cầu chì</value></data>
+  <data name="TypeLamp" xml:space="preserve"><value>Đèn</value></data>
+  <data name="TypeMotor" xml:space="preserve"><value>Mô-tơ</value></data>
+  <data name="TypeSwitch" xml:space="preserve"><value>Công tắc</value></data>
+  <data name="TypeConnector" xml:space="preserve"><value>Đầu nối</value></data>
+  <data name="TypeModule" xml:space="preserve"><value>ECU / module</value></data>
+  <data name="TypeSplice" xml:space="preserve"><value>Mối nối</value></data>
+  <data name="TypeGround" xml:space="preserve"><value>Điểm mass</value></data>
+  <data name="TypeOptionContacts" xml:space="preserve"><value>Tiếp điểm</value></data>
+  <data name="TypeContactsChangeover" xml:space="preserve"><value>Chuyển mạch 30 / 87 / 87a</value></data>
+  <data name="TypeContactsMake" xml:space="preserve"><value>Thường mở 30 / 87</value></data>
+  <data name="TypeOptionRows" xml:space="preserve"><value>Số hàng</value></data>
+  <data name="TypeOptionColumns" xml:space="preserve"><value>Số cột</value></data>
+  <data name="TypeOptionNumbering" xml:space="preserve"><value>Đánh số</value></data>
+  <data name="TypeOrderRows" xml:space="preserve"><value>Theo hàng</value></data>
+  <data name="TypeOrderColumns" xml:space="preserve"><value>Theo cột</value></data>
+  <data name="TypeOrderSnake" xml:space="preserve"><value>Zíc-zắc</value></data>
+  <data name="TypeOptionStart" xml:space="preserve"><value>Bắt đầu từ</value></data>
+  <data name="TypeOptionPattern" xml:space="preserve"><value>Mẫu</value></data>
+  <data name="TypeOptionPort" xml:space="preserve"><value>Mã cổng</value></data>
+  <data name="ConnectorSizeInvalid" xml:space="preserve"><value>Số hàng và số cột từ 1 đến 40, tối đa 400 chân.</value></data>
+  <data name="ConnectorPatternRepeats" xml:space="preserve"><value>Mẫu tạo ra hai chân trùng mã.</value></data>
+  <data name="PinCommon" xml:space="preserve"><value>Chung</value></data>
+  <data name="PinCoilMinus" xml:space="preserve"><value>Cuộn dây -</value></data>
+  <data name="PinCoilPlus" xml:space="preserve"><value>Cuộn dây +</value></data>
+  <data name="PinNormallyOpen" xml:space="preserve"><value>Thường mở</value></data>
+  <data name="PinNormallyClosed" xml:space="preserve"><value>Thường đóng</value></data>
 </root>

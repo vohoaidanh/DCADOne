@@ -27,7 +27,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public async Task ANewPart_IsDirty_ItsIdFollowsMakerAndNumber_AndSavingMakesItClean()
     {
-        var part = PartStarts.All[0].Create(new PartStartInput("ACME", "F-20", PartCategory.Fuse));
+        var part = PartStarts.All.Single(s => s.Id == "blank").Create(new PartStartInput("ACME", "F-20", PartCategory.Fuse));
         var (editor, host, library) = Editor(part, "user.local", isNew: true);
         Assert.Equal("● F-20", editor.Title);
 

@@ -14,6 +14,39 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.PartEditor.Editor;
 
+/// <summary>An answer box of a type's option (D-88): text, or a choice.</summary>
+public sealed partial class StartOptionViewModel(StartOption option, Action changed) : ObservableObject
+{
+    [ObservableProperty]
+    private string _value = option.Default;
+
+    public StartOption Option { get; } = option;
+
+    public string Label => Option.Label;
+
+    public bool IsChoice => Option.Choices is not null;
+
+    public IReadOnlyList<OptionChoice> Choices => Option.Choices ?? [];
+
+    public OptionChoice? SelectedChoice
+    {
+        get => Choices.FirstOrDefault(c => c.Value == Value);
+        set
+        {
+            if (value is not null)
+            {
+                Value = value.Value;
+            }
+        }
+    }
+
+    partial void OnValueChanged(string value)
+    {
+        OnPropertyChanged(nameof(SelectedChoice));
+        changed();
+    }
+}
+
 /// <summary>A start choice of the New part dialog (a radio button), over an <see cref="IPartStart"/>.</summary>
 public sealed partial class StartChoice(IPartStart start, Action<StartChoice> chosen) : ObservableObject
 {
@@ -73,7 +106,7 @@ public sealed partial class NewPartViewModel : ObservableObject
     private FieldChoice? _selectedPart;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NeedsSymbol), nameof(NeedsPart))]
+    [NotifyPropertyChangedFor(nameof(NeedsSymbol), nameof(NeedsPart), nameof(StartError), nameof(HasStartError))]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     private StartChoice? _start;
 
@@ -120,6 +153,19 @@ public sealed partial class NewPartViewModel : ObservableObject
 
     public IReadOnlyList<FieldChoice> Targets { get; }
 
+    /// <summary>The questions of the chosen type (D-88), answered in place.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<StartOptionViewModel> Options { get; } = [];
+
+    public bool HasOptions => Options.Count > 0;
+
+    /// <summary>Why the type's answers make no part (a connector pattern that repeats an id…).</summary>
+    public string? StartError => Start?.Start.Check(Input()) is { } error ? error : null;
+
+    public bool HasStartError => StartError is not null;
+
+    /// <summary>The draft of the part (with the symbols the type draws), once Create ran.</summary>
+    public ComponentDraft? Draft { get; private set; }
+
     public bool NeedsSymbol => Start?.Start.NeedsSymbol == true;
 
     /// <summary>A copy asks for its part, unless the dialog was opened as Save as of a given one.</summary>
@@ -156,6 +202,45 @@ public sealed partial class NewPartViewModel : ObservableObject
     /// <summary>The part to edit and its target, once Create ran.</summary>
     public (Part Part, string Target)? Result { get; private set; }
 
+    partial void OnStartChanged(StartChoice? value)
+    {
+        Options.Clear();
+        foreach (var option in value?.Start.Options ?? [])
+        {
+            Options.Add(new StartOptionViewModel(option, OnOptionChanged));
+        }
+
+        OnPropertyChanged(nameof(HasOptions));
+        if (_copyOf is null && value?.Start.Category is { } category)
+        {
+            SelectedCategory = Categories.FirstOrDefault(c => c.Value == category.Value) ?? SelectedCategory;
+        }
+    }
+
+    private void OnOptionChanged()
+    {
+        OnPropertyChanged(nameof(StartError));
+        OnPropertyChanged(nameof(HasStartError));
+        CreateCommand.NotifyCanExecuteChanged();
+    }
+
+    private PartStartInput Input()
+    {
+        LibrarySymbol? symbol = null;
+        if (NeedsSymbol && SelectedSymbol is not null && SymbolRef.TryParse(SelectedSymbol.Value, out var symbolId))
+        {
+            _host.Library.Catalog.TryGetSymbol(symbolId, out symbol);
+        }
+
+        var source = _copyOf ?? (NeedsPart && SelectedPart is not null ? SourcePart(SelectedPart.Value) : null);
+        var category = SelectedCategory is null ? PartCategory.Generic : PartCategory.Parse(SelectedCategory.Value);
+        return new PartStartInput(Maker, PartNumber, category, symbol, source)
+        {
+            Options = Options.ToDictionary(o => o.Option.Key, o => o.Value, StringComparer.Ordinal),
+            Lookup = SelectedTarget is null ? null : new HostSymbolLookup(_host, PartEditorOpening.TargetOf(_host, SelectedTarget.Value)),
+        };
+    }
+
     partial void OnSelectedSymbolChanged(FieldChoice? value)
     {
         // PE-01: the category is pre-filled from the symbol's.
@@ -180,7 +265,7 @@ public sealed partial class NewPartViewModel : ObservableObject
 
     private bool CanCreate() =>
         Start is not null && SelectedTarget is not null && SelectedCategory is not null && PartStarts.IdFor(Maker, PartNumber) is not null && IdError is null
-        && (!NeedsSymbol || SelectedSymbol is not null) && (!NeedsPart || SelectedPart is not null);
+        && (!NeedsSymbol || SelectedSymbol is not null) && (!NeedsPart || SelectedPart is not null) && StartError is null;
 
     [RelayCommand(CanExecute = nameof(CanCreate))]
     private void Create()
@@ -190,15 +275,8 @@ public sealed partial class NewPartViewModel : ObservableObject
             return;
         }
 
-        LibrarySymbol? symbol = null;
-        if (NeedsSymbol && SymbolRef.TryParse(SelectedSymbol!.Value, out var symbolId))
-        {
-            _host.Library.Catalog.TryGetSymbol(symbolId, out symbol);
-        }
-
-        var source = _copyOf ?? (NeedsPart ? SourcePart(SelectedPart!.Value) : null);
-        var input = new PartStartInput(Maker, PartNumber, PartCategory.Parse(SelectedCategory!.Value), symbol, source);
-        Result = (Start!.Start.Create(input), SelectedTarget!.Value);
+        Draft = Start!.Start.CreateDraft(Input());
+        Result = (Draft.Part, SelectedTarget!.Value);
         _host.Settings.Write(LastTargetKey, SelectedTarget.Value);
         Created?.Invoke(this, EventArgs.Empty);
     }

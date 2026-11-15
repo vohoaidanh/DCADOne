@@ -786,6 +786,62 @@ public static class LibraryStrings
 
     public static string StepSymbolField => Get(nameof(StepSymbolField));
 
+    public static string TypeRelay => Get(nameof(TypeRelay));
+
+    public static string TypeFuse => Get(nameof(TypeFuse));
+
+    public static string TypeLamp => Get(nameof(TypeLamp));
+
+    public static string TypeMotor => Get(nameof(TypeMotor));
+
+    public static string TypeSwitch => Get(nameof(TypeSwitch));
+
+    public static string TypeConnector => Get(nameof(TypeConnector));
+
+    public static string TypeModule => Get(nameof(TypeModule));
+
+    public static string TypeSplice => Get(nameof(TypeSplice));
+
+    public static string TypeGround => Get(nameof(TypeGround));
+
+    public static string TypeOptionContacts => Get(nameof(TypeOptionContacts));
+
+    public static string TypeContactsChangeover => Get(nameof(TypeContactsChangeover));
+
+    public static string TypeContactsMake => Get(nameof(TypeContactsMake));
+
+    public static string TypeOptionRows => Get(nameof(TypeOptionRows));
+
+    public static string TypeOptionColumns => Get(nameof(TypeOptionColumns));
+
+    public static string TypeOptionNumbering => Get(nameof(TypeOptionNumbering));
+
+    public static string TypeOrderRows => Get(nameof(TypeOrderRows));
+
+    public static string TypeOrderColumns => Get(nameof(TypeOrderColumns));
+
+    public static string TypeOrderSnake => Get(nameof(TypeOrderSnake));
+
+    public static string TypeOptionStart => Get(nameof(TypeOptionStart));
+
+    public static string TypeOptionPattern => Get(nameof(TypeOptionPattern));
+
+    public static string TypeOptionPort => Get(nameof(TypeOptionPort));
+
+    public static string ConnectorSizeInvalid => Get(nameof(ConnectorSizeInvalid));
+
+    public static string ConnectorPatternRepeats => Get(nameof(ConnectorPatternRepeats));
+
+    public static string PinCommon => Get(nameof(PinCommon));
+
+    public static string PinCoilMinus => Get(nameof(PinCoilMinus));
+
+    public static string PinCoilPlus => Get(nameof(PinCoilPlus));
+
+    public static string PinNormallyOpen => Get(nameof(PinNormallyOpen));
+
+    public static string PinNormallyClosed => Get(nameof(PinNormallyClosed));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

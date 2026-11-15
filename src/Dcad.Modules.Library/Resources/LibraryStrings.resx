@@ -389,4 +389,32 @@
   <data name="FieldNameEn" xml:space="preserve"><value>Name (English)</value></data>
   <data name="FieldNameVi" xml:space="preserve"><value>Name (Vietnamese)</value></data>
   <data name="StepSymbolField" xml:space="preserve"><value>Change {0}</value></data>
+  <data name="TypeRelay" xml:space="preserve"><value>Relay</value></data>
+  <data name="TypeFuse" xml:space="preserve"><value>Fuse</value></data>
+  <data name="TypeLamp" xml:space="preserve"><value>Lamp</value></data>
+  <data name="TypeMotor" xml:space="preserve"><value>Motor</value></data>
+  <data name="TypeSwitch" xml:space="preserve"><value>Switch</value></data>
+  <data name="TypeConnector" xml:space="preserve"><value>Connector</value></data>
+  <data name="TypeModule" xml:space="preserve"><value>ECU / module</value></data>
+  <data name="TypeSplice" xml:space="preserve"><value>Splice</value></data>
+  <data name="TypeGround" xml:space="preserve"><value>Ground point</value></data>
+  <data name="TypeOptionContacts" xml:space="preserve"><value>Contacts</value></data>
+  <data name="TypeContactsChangeover" xml:space="preserve"><value>Changeover 30 / 87 / 87a</value></data>
+  <data name="TypeContactsMake" xml:space="preserve"><value>Make 30 / 87</value></data>
+  <data name="TypeOptionRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="TypeOptionColumns" xml:space="preserve"><value>Columns</value></data>
+  <data name="TypeOptionNumbering" xml:space="preserve"><value>Numbering</value></data>
+  <data name="TypeOrderRows" xml:space="preserve"><value>Row by row</value></data>
+  <data name="TypeOrderColumns" xml:space="preserve"><value>Column by column</value></data>
+  <data name="TypeOrderSnake" xml:space="preserve"><value>Snake</value></data>
+  <data name="TypeOptionStart" xml:space="preserve"><value>Start at</value></data>
+  <data name="TypeOptionPattern" xml:space="preserve"><value>Pattern</value></data>
+  <data name="TypeOptionPort" xml:space="preserve"><value>Port id</value></data>
+  <data name="ConnectorSizeInvalid" xml:space="preserve"><value>Rows and columns are 1 to 40 each, at most 400 pins.</value></data>
+  <data name="ConnectorPatternRepeats" xml:space="preserve"><value>The pattern gives the same id twice.</value></data>
+  <data name="PinCommon" xml:space="preserve"><value>Common</value></data>
+  <data name="PinCoilMinus" xml:space="preserve"><value>Coil -</value></data>
+  <data name="PinCoilPlus" xml:space="preserve"><value>Coil +</value></data>
+  <data name="PinNormallyOpen" xml:space="preserve"><value>Normally open</value></data>
+  <data name="PinNormallyClosed" xml:space="preserve"><value>Normally closed</value></data>
 </root>

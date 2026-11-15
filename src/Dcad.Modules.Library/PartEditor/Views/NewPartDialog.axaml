@@ -11,18 +11,32 @@
   <StackPanel Margin="14" Spacing="8">
     <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
       <TextBlock Text="{x:Static loc:LibraryStrings.NewPartStartFrom}" VerticalAlignment="Top" Margin="0,4,0,0" />
-      <ItemsControl Grid.Column="1" ItemsSource="{Binding Starts}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <StackPanel Orientation="Horizontal" Spacing="12" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="e:StartChoice">
-            <RadioButton GroupName="start" Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <ItemsControl ItemsSource="{Binding Starts}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="e:StartChoice">
+              <RadioButton GroupName="start" Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,12,2" MinWidth="96" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding HasOptions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="e:StartOptionViewModel">
+              <Grid ColumnDefinitions="120,*" Margin="0,2">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" DisplayMemberBinding="{Binding Label}" />
+                <TextBox Grid.Column="1" IsVisible="{Binding !IsChoice}" Text="{Binding Value}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding StartError}" IsVisible="{Binding HasStartError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" />
+      </StackPanel>
 
       <AutoCompleteBox Grid.Row="1" Grid.Column="1" IsVisible="{Binding NeedsSymbol}" FilterMode="Contains"
                        ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}" ValueMemberBinding="{Binding Label}"

@@ -189,7 +189,7 @@ public static class PartEditorOpening
             return;
         }
 
-        var draft = copyOf is not null && draftOf is not null ? draftOf(created.Part) : new ComponentDraft(created.Part);
+        var draft = copyOf is not null && draftOf is not null ? draftOf(created.Part) : dialog.Draft ?? new ComponentDraft(created.Part);
         var session = new PartEditSession(draft, TargetOf(host, created.Target), isNew: true, CheckSources(host));
         var key = KeyOf(created.Target, created.Part.Id);
         Pending.GetOrCreateValue(host)[key] = session;
