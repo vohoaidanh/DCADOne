@@ -358,5 +358,6 @@ from `harness.data.js`) is authoritative.
 | S8 c (build done) | 2026-11-15: RP-06 Wires table edited in place - one command per cell, Fill (Ctrl+Enter) and paste as one checked `Transaction`, filters (contains, `=x`, `>x` / `<x`), From / To select and show the device, padlock on locked numbers. App 830 green | | |
 | S8 d | Built 2026-11-16: BOM table (`schematic.bom`, `BOM`), Export tables (`EXPORTTABLES`, xlsx by the Excel plugin, CSV built in), Sdk `Dcad.Sdk.Reports` (D-102) | | RP-04, RP-05 |
 | S8 e | Built 2026-11-16: `RENUMBER` dialog over Engine `WireNumberer.Renumber`, `LOCKNUMBERS`, padlock in Properties; page renumbering is `RENUMBERPAGES` (D-103) | | RP-07 |
-| S8 f, g, S7, S9 | Not started (section S of §3) | | |
+| S8 f | Built 2026-11-16: `dcad-cli drc | export pdf | export tables` (`CliApp`), Sdk `ReportFiles`, Cli → Canvas | | RP-08 |
+| S8 g, S7, S9 | Not started (section S of §3) | | |
 | U4.1 … U4.11 | Harness workspace and Formboard (starts only after S9 is signed off) | | |

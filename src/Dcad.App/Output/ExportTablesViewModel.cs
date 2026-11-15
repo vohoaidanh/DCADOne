@@ -47,14 +47,6 @@ public sealed partial class ExportTablesViewModel : ObservableObject
     /// <summary>The id of the Excel plugin's format.</summary>
     public const string XlsxId = "xlsx";
 
-    private static readonly IReadOnlyDictionary<string, Func<ProjectDocument, IPartCatalog, ReportTable>> Builders =
-        new Dictionary<string, Func<ProjectDocument, IPartCatalog, ReportTable>>(StringComparer.Ordinal)
-        {
-            [ReportIds.Devices] = ReportBuilder.DeviceList,
-            [ReportIds.Wires] = ReportBuilder.WireList,
-            [ReportIds.Bom] = ReportBuilder.Bom,
-        };
-
     private readonly ProjectDocument _document;
     private readonly IPartCatalog _catalog;
     private readonly Action<string, MessageSeverity> _report;
@@ -122,8 +114,8 @@ public sealed partial class ExportTablesViewModel : ObservableObject
         Separators = [new(',', ","), new(';', ";"), new('\t', Strings.TablesSeparatorTab)];
         _separator = SeparatorFor(_language.Code);
 
-        var known = only is not null && Builders.ContainsKey(only);
-        Tables = [.. Builders.Keys.Select(id => new TableChoice(id, ReportText.Title(id, ui)) { IsChecked = !known || only == id })];
+        var known = only is not null && ReportIds.All.Contains(only);
+        Tables = [.. ReportIds.All.Select(id => new TableChoice(id, ReportText.Title(id, ui)) { IsChecked = !known || only == id })];
         _target = TargetFor(_format);
     }
 
@@ -151,14 +143,8 @@ public sealed partial class ExportTablesViewModel : ObservableObject
 
     /// <summary>The files an export writes for <paramref name="tables"/>: one per table for CSV
     /// (<c>&lt;project&gt;-&lt;report id&gt;.csv</c>), else the target itself.</summary>
-    public IReadOnlyList<string> FilesFor(IReadOnlyList<string> tables)
-    {
-        ArgumentNullException.ThrowIfNull(tables);
-        var target = Target.Trim();
-        return IsCsv
-            ? [.. tables.Select(id => Path.Combine(target, $"{ExportPdfViewModel.SafeName(_document.Meta.Name)}-{id}{Format.Renderer!.Extension}"))]
-            : [target];
-    }
+    public IReadOnlyList<string> FilesFor(IReadOnlyList<string> tables) =>
+        Format.Renderer is { } renderer ? ReportFiles.FilesFor(renderer, Target.Trim(), _document.Meta.Name, tables) : [];
 
     /// <summary>The folder an export starts in: the last one of this project, else its <c>output</c> folder.</summary>
     public static string SuggestedFolder(string? projectFolder, string? lastFolder) =>
@@ -235,37 +221,8 @@ public sealed partial class ExportTablesViewModel : ObservableObject
     [RelayCommand]
     private void Cancel() => Closed?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>Builds the reports, then writes each file beside its target and moves them over the targets once all are
-    /// written: a failure leaves no partial file and the old ones as they were.</summary>
-    private void Write(IReportRenderer renderer, IReadOnlyList<string> tables, IReadOnlyList<string> files, string language, ReportInfo info)
-    {
-        var reports = tables.Select(id => ReportText.Localize(Builders[id](_document, _catalog), language)).ToList();
-        var temps = new List<string>(files.Count);
-        try
-        {
-            for (var i = 0; i < files.Count; i++)
-            {
-                var directory = Path.GetDirectoryName(Path.GetFullPath(files[i]))!;
-                Directory.CreateDirectory(directory);
-                var temp = Path.Combine(directory, $".{Path.GetFileName(files[i])}.{Guid.NewGuid():N}.tmp");
-                temps.Add(temp);
-                using var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                renderer.Write(stream, renderer.OneFilePerReport ? [reports[i]] : reports, info);
-            }
-
-            for (var i = 0; i < files.Count; i++)
-            {
-                File.Move(temps[i], files[i], overwrite: true);
-            }
-        }
-        finally
-        {
-            foreach (var temp in temps.Where(File.Exists))
-            {
-                File.Delete(temp);
-            }
-        }
-    }
+    private void Write(IReportRenderer renderer, IReadOnlyList<string> tables, IReadOnlyList<string> files, string language, ReportInfo info) =>
+        ReportFiles.Write(renderer, [.. tables.Select(id => ReportText.Localize(ReportBuilder.Build(id, _document, _catalog)!, language))], files, info);
 
     private CsvSeparator SeparatorFor(string language) =>
         Separators.First(s => s.Value == CsvReportRenderer.SeparatorFor(language));
@@ -273,5 +230,5 @@ public sealed partial class ExportTablesViewModel : ObservableObject
     private string TargetFor(TableFormat format) =>
         format.Renderer?.OneFilePerReport == true
             ? _folder
-            : Path.Combine(_folder, $"{ExportPdfViewModel.SafeName(_document.Meta.Name)}-tables{format.Renderer?.Extension ?? ".xlsx"}");
+            : Path.Combine(_folder, $"{ReportFiles.SafeName(_document.Meta.Name)}-tables{format.Renderer?.Extension ?? ".xlsx"}");
 }

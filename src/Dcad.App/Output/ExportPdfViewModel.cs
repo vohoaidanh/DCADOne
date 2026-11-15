@@ -299,12 +299,7 @@ public sealed partial class ExportPdfViewModel : ObservableObject
     }
 
     /// <summary>A project name fit for a file name: characters a file name cannot hold become '_'.</summary>
-    public static string SafeName(string name)
-    {
-        var invalid = Path.GetInvalidFileNameChars();
-        var safe = new string([.. (name ?? string.Empty).Trim().Select(c => invalid.Contains(c) ? '_' : c)]);
-        return safe.Length == 0 ? "dcad" : safe;
-    }
+    public static string SafeName(string name) => Sdk.Reports.ReportFiles.SafeName(name);
 
     private string PrintPath() =>
         Path.Combine(Path.GetTempPath(), "dcad-print", $"{SafeName(_document.Meta.Name)}-{DateTime.Now:yyyyMMdd-HHmmss}.pdf");

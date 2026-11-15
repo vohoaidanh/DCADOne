@@ -34,7 +34,7 @@ public sealed partial class DependencyRulesTests
         [Canvas] = [Core, Engine],
         [Sdk] = [Core, Engine, Canvas],
         [CanvasAvalonia] = [Canvas],
-        ["Dcad.Cli"] = [Core, Engine, IoProject, Sdk, .. Plugins],
+        ["Dcad.Cli"] = [Core, Engine, IoProject, Sdk, Canvas, .. Plugins], // Canvas: the PDF engine (D-101, RP-08); never Avalonia
         ["Dcad.App"] = [Core, Engine, IoProject, Sdk, Canvas, CanvasAvalonia, .. Plugins], // and every Dcad.Modules.* project
         ["Dcad.Plugins.DrcBasic"] = [Core, Engine, Sdk],
         ["Dcad.Plugins.Excel"] = [Core, Engine, Sdk],

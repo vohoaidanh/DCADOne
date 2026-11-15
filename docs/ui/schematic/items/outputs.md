@@ -166,6 +166,12 @@ the wire number in the Wires table and the Properties label. Tests: Engine `Renu
 `dcad-cli export tables <project> -o <file.xlsx | folder> [--format xlsx|csv] [--lang vi|en] [--reports devices,wires,bom]`.
 The CLI calls the same `PdfExporter`, `ReportBuilder` and renderers; no UI assembly is loaded.
 **Tests.** `CliTests` on `samples/headlamp.dcad`: exit codes, files produced, unknown option = 2 with usage.
+Built (S8 f): `Dcad.Cli.CliApp.Run(args, out, err)` (Program.cs only calls it); DRC rules and report formats come from
+the bundled plugins through `PluginRegistry.Build` like in the app; `--library <folder>` (repeatable, first wins)
+before the bundled `library/` copied next to `dcad-cli`; `export tables` picks csv for a folder target and xlsx for a
+file, and writes through Sdk `ReportFiles` (shared with the dialog: names, write beside, then move). The CLI
+references `Dcad.Canvas` for the PDF engine (D-101; architecture rule and docs/03 updated). Engine
+`ReportBuilder.Build(id, …)` / `ReportIds.All` name the reports once. Tests: `tests/Dcad.Cli.Tests/CliTests`.
 
 ### RP-09 Ribbon and backstage
 New ribbon tab *Output* (SR-OUT-01…05) and the enabled File ▸ Export / Print entries; see the generated catalogue in

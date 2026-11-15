@@ -44,6 +44,15 @@ public static class ReportBuilder
     public static bool IsLeftOutOfBom(PartId part) =>
         part == BuiltInParts.Splice || part == BuiltInParts.GroundPoint || part == BuiltInParts.InlineConnector;
 
+    /// <summary>The report <paramref name="id"/> (<see cref="ReportIds"/>); null for an id dcad does not build.</summary>
+    public static ReportTable? Build(string id, ProjectDocument document, IPartCatalog catalog) => id switch
+    {
+        ReportIds.Devices => DeviceList(document, catalog),
+        ReportIds.Wires => WireList(document, catalog),
+        ReportIds.Bom => Bom(document, catalog),
+        _ => null,
+    };
+
     /// <summary>Every device by tag (natural order): what it is, where it is and the pages that draw it ("1, 3").</summary>
     public static ReportTable DeviceList(ProjectDocument document, IPartCatalog catalog)
     {

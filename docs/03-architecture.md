@@ -46,7 +46,7 @@
 | `Dcad.Canvas` | Core, Engine, SkiaSharp | Avalonia, App |
 | `Dcad.Canvas.Avalonia` | Canvas, Avalonia | App |
 | `plugins/*` | Sdk, Core, Engine (+ own 3rd-party libs) | App |
-| `Dcad.Cli` | Core, Engine, IO.Project, Sdk, plugins | Avalonia |
+| `Dcad.Cli` | Core, Engine, IO.Project, Canvas (PDF, no Avalonia; D-101), Sdk, plugins | Avalonia |
 | `Dcad.App` | everything | — |
 
 Enforced by an architecture test project (`tests/Dcad.Architecture.Tests`).

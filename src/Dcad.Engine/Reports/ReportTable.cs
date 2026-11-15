@@ -46,4 +46,7 @@ public static class ReportIds
     public const string Wires = "wires";
 
     public const string Bom = "bom";
+
+    /// <summary>dcad's reports in the order an export lists them.</summary>
+    public static IReadOnlyList<string> All { get; } = [Devices, Wires, Bom];
 }
