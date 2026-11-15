@@ -40,6 +40,7 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         DetachedFromVisualTree += (_, _) => SavePanes();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble);
         Rows.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.PlaceAction.Run();
+        Cards.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.PlaceAction.Run();
     }
 
     public void Dispose()

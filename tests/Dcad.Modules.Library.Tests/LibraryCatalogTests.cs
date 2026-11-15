@@ -53,6 +53,9 @@ public sealed class LibraryCatalogTests
         string[] Find(string text) => [.. index.Parts.Where(p => !p.IsShadowed && LibraryQuery.Parse(text).Matches(p, index)).Select(p => p.Id)];
 
         Assert.Equal(["acme/relay-xyz"], Find("relay 12"));
+        Assert.Contains("generic/lamp-h7", Find("status:partial")); // D-100 chips
+        Assert.DoesNotContain("acme/relay-xyz", Find("is:attention"));
+        Assert.Contains("generic/lamp-h7", Find("is:attention"));
         Assert.Equal(["acme/relay-xyz"], Find("cat:relay"));
         Assert.Contains("generic/fuse-10a", Find("maker:generic"));
         Assert.Equal(["acme/relay-xyz"], Find("pins:>=5 source:acme"));

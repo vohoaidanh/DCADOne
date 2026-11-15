@@ -24,6 +24,32 @@ public sealed class LibraryManagerViewModelTests
     }
 
     [Fact]
+    public void D100_ChipsFilterTheList_OnePerGroup_AndTheCardsOrListChoiceIsKept()
+    {
+        var (vm, host, _) = New();
+        Assert.True(vm.IsGallery); // cards by default
+        var relay = vm.Chips.Single(c => c.Token == "cat:relay");
+        var lamp = vm.Chips.Single(c => c.Token == "cat:lamp");
+
+        vm.ToggleChipCommand.Execute(relay);
+        Assert.Equal("cat:relay", vm.State.SearchText);
+        Assert.True(relay.IsOn);
+        Assert.All(vm.List.RowsShown, r => Assert.Equal(PartCategory.Relay, r.Entry.Category));
+
+        vm.ToggleChipCommand.Execute(lamp); // one category at a time
+        Assert.Equal("cat:lamp", vm.State.SearchText);
+        Assert.False(relay.IsOn);
+        vm.ToggleChipCommand.Execute(vm.Chips.Single(c => c.Token == "is:attention"));
+        Assert.Equal("cat:lamp is:attention", vm.State.SearchText);
+        vm.ToggleChipCommand.Execute(lamp);
+        Assert.Equal("is:attention", vm.State.SearchText);
+
+        vm.ShowListCommand.Execute(null);
+        using var again = new LibraryManagerViewModel(host);
+        Assert.False(again.IsGallery);
+    }
+
+    [Fact]
     public void PickingANode_FiltersTheList_AndTheDetailsFollowTheSelection()
     {
         var (vm, _, _) = New();

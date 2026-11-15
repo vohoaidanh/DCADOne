@@ -91,6 +91,25 @@
     <Style Selector="TreeViewItem" x:DataType="b:TreeNodeViewModel">
       <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
     </Style>
+    <!-- D-100 chips and the cards / list switch. -->
+    <Style Selector="Button.chip">
+      <Setter Property="Padding" Value="10,2" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.chip.on">
+      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShAccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.view">
+      <Setter Property="Padding" Value="10,1" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
   </UserControl.Styles>
 
   <UserControl.DataTemplates>
@@ -254,6 +273,23 @@
         </DockPanel>
       </Border>
 
+      <!-- D-100: filter chips - status, needs attention, the categories the list has. -->
+      <ScrollViewer DockPanel.Dock="Top" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="8,6,8,2">
+        <ItemsControl ItemsSource="{Binding Chips}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="6" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="b:FilterChip">
+              <Button Classes="chip" Classes.on="{Binding IsOn}" Content="{Binding Label}"
+                      Command="{Binding $parent[UserControl].((b:LibraryManagerViewModel)DataContext).ToggleChipCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
       <!-- What an action said, and the delete question (LB-07): asked here, not in another window. -->
       <Border DockPanel.Dock="Top" Classes="bar" Margin="8,6,8,0" IsVisible="{Binding HasPendingDelete}">
         <DockPanel>
@@ -318,8 +354,16 @@
 
         <!-- List (LB-05). -->
         <DockPanel Grid.Column="2">
-          <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1">
-            <TextBlock Text="{Binding List.ScopeText}" FontWeight="SemiBold" />
+          <Border DockPanel.Dock="Top" Padding="10,4" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                <ToggleButton Classes="view" IsChecked="{Binding IsGallery, Mode=OneWay}" Command="{Binding ShowCardsCommand}"
+                              Content="{x:Static loc:LibraryStrings.ViewCards}" />
+                <ToggleButton Classes="view" IsChecked="{Binding !IsGallery, Mode=OneWay}" Command="{Binding ShowListCommand}"
+                              Content="{x:Static loc:LibraryStrings.ViewList}" />
+              </StackPanel>
+              <TextBlock Text="{Binding List.ScopeText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
           </Border>
           <Border DockPanel.Dock="Bottom" Padding="10,3" Background="{DynamicResource ShChromeBrush}" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" Spacing="14">
@@ -329,7 +373,7 @@
               <TextBlock Text="{x:Static loc:LibraryStrings.ShadowNote}" Classes="dim" VerticalAlignment="Center" />
             </StackPanel>
           </Border>
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="40,22,22,150,100,*,110,44,70,130,40" Margin="6,2,18,2">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="40,22,22,150,100,*,110,44,70,130,40" Margin="6,2,18,2" IsVisible="{Binding !IsGallery}">
             <Button Grid.Column="3" Classes="head" Content="{Binding List.TitleHeader}" Command="{Binding List.SortCommand}" CommandParameter="title" />
             <Button Grid.Column="4" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnMaker}" Command="{Binding List.SortCommand}" CommandParameter="maker" />
             <Button Grid.Column="5" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnDescription}" Command="{Binding List.SortCommand}" CommandParameter="description" />
@@ -340,7 +384,54 @@
             <Button Grid.Column="10" Classes="head" Content="{x:Static loc:LibraryStrings.ColumnRevision}" Command="{Binding List.SortCommand}" CommandParameter="revision" />
           </Grid>
           <Panel>
-            <ListBox x:Name="Rows" ItemsSource="{Binding List.RowsShown}" SelectedItem="{Binding List.SelectedRow}">
+            <!-- D-100: the gallery - a card per entry with its real drawing, maker, pins, status and star. -->
+            <ListBox x:Name="Cards" ItemsSource="{Binding List.RowsShown}" SelectedItem="{Binding List.SelectedRow}" IsVisible="{Binding IsGallery}"
+                     Background="{DynamicResource ShChromeBrush}" Padding="8">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ContextMenu>
+                <ContextMenu ItemsSource="{Binding MenuActions}">
+                  <ContextMenu.Styles>
+                    <Style Selector="MenuItem" x:DataType="b:LibraryAction">
+                      <Setter Property="Header" Value="{Binding Label}" />
+                      <Setter Property="Command" Value="{Binding Command}" />
+                    </Style>
+                  </ContextMenu.Styles>
+                </ContextMenu>
+              </ListBox.ContextMenu>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="b:EntryRowViewModel">
+                  <Border Width="172" Height="150" ToolTip.Tip="{Binding Description}">
+                    <DockPanel>
+                      <StackPanel DockPanel.Dock="Bottom" Spacing="1" Margin="2,6,2,0">
+                        <DockPanel>
+                          <Button DockPanel.Dock="Right" Classes="link" Content="{Binding IsFavourite, Converter={x:Static b:LibraryManagerView.Star}}"
+                                  ToolTip.Tip="{x:Static loc:LibraryStrings.ToggleFavourite}"
+                                  Command="{Binding $parent[ListBox].((b:LibraryManagerViewModel)DataContext).List.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+                          <Ellipse DockPanel.Dock="Left" Classes="status" Classes.ok="{Binding IsComplete}" Classes.partial="{Binding IsPartial}"
+                                   Classes.draft="{Binding IsDraft}" Classes.template="{Binding IsTemplate}" ToolTip.Tip="{Binding StatusText}" Margin="0,0,6,0" />
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                     Classes.shadow="{Binding IsShadowed}" />
+                        </DockPanel>
+                        <TextBlock Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding Maker}" /><Run Text=" · " /><Run Text="{Binding CategoryName}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <Border Classes="thumb" CornerRadius="6">
+                        <Panel>
+                          <cav:SymbolPreview Symbol="{Binding Thumbnail}" Inset="8" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                          <TextBlock Text="{Binding Pins}" Classes="dim" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,3" />
+                        </Panel>
+                      </Border>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <ListBox x:Name="Rows" ItemsSource="{Binding List.RowsShown}" SelectedItem="{Binding List.SelectedRow}" IsVisible="{Binding !IsGallery}">
               <ListBox.ContextMenu>
                 <ContextMenu ItemsSource="{Binding MenuActions}">
                   <ContextMenu.Styles>
@@ -391,11 +482,16 @@
         <Panel Grid.Column="4">
           <TextBlock Text="{x:Static loc:LibraryStrings.NothingSelected}" IsVisible="{Binding !Details.HasEntry}" Classes="dim" HorizontalAlignment="Center" Margin="0,40,0,0" />
           <DockPanel IsVisible="{Binding Details.HasEntry}">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="88,*" ColumnSpacing="10" Margin="12,10,12,8">
-              <Border Classes="thumb" Width="88" Height="72">
-                <cav:SymbolPreview Symbol="{Binding Details.Preview}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
-              </Border>
-              <StackPanel Grid.Column="1" Spacing="2">
+            <!-- D-100: the drawing large, then what it is, then what to do with it. -->
+            <Border DockPanel.Dock="Top" Classes="thumb" Height="150" Margin="12,10,12,8" CornerRadius="8">
+              <cav:SymbolPreview Symbol="{Binding Details.Preview}" Inset="14" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+            </Border>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="12,0,12,8">
+              <Button Content="{Binding PlaceAction.Label}" Command="{Binding PlaceAction.Command}" Classes="accent" Padding="16,5" />
+              <Button Content="{Binding EditAction.Label}" Command="{Binding EditAction.Command}" Padding="14,5" />
+            </StackPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*" Margin="12,0,12,8">
+              <StackPanel Spacing="2">
                 <TextBlock Text="{Binding Details.Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Details.Subtitle}" Foreground="{DynamicResource ShInk2Brush}" TextTrimming="CharacterEllipsis" />
                 <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,4,0,0">

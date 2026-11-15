@@ -1060,6 +1060,18 @@ public static class LibraryStrings
 
     public static string NewPartTypeHeader => Get(nameof(NewPartTypeHeader));
 
+    public static string ChipComplete => Get(nameof(ChipComplete));
+
+    public static string ChipPartial => Get(nameof(ChipPartial));
+
+    public static string ChipDraft => Get(nameof(ChipDraft));
+
+    public static string ChipAttention => Get(nameof(ChipAttention));
+
+    public static string ViewCards => Get(nameof(ViewCards));
+
+    public static string ViewList => Get(nameof(ViewList));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

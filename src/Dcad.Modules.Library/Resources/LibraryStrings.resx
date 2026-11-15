@@ -526,4 +526,10 @@
   <data name="NewPartPreview" xml:space="preserve"><value>PREVIEW</value></data>
   <data name="NewPartNoPreview" xml:space="preserve"><value>Choose a symbol or a part to see what you get</value></data>
   <data name="NewPartTypeHeader" xml:space="preserve"><value>COMPONENT TYPE</value></data>
+  <data name="ChipComplete" xml:space="preserve"><value>Complete</value></data>
+  <data name="ChipPartial" xml:space="preserve"><value>Partial</value></data>
+  <data name="ChipDraft" xml:space="preserve"><value>Draft</value></data>
+  <data name="ChipAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="ViewCards" xml:space="preserve"><value>Cards</value></data>
+  <data name="ViewList" xml:space="preserve"><value>List</value></data>
 </root>

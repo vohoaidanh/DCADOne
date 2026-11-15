@@ -28,6 +28,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 {
     public const string PanesKey = "library.manager.panes";
 
+    /// <summary>D-100: the list as cards or rows, kept in the module's settings.</summary>
+    public const string ViewKey = "library.manager.view";
+
     private static readonly ProjectDocument NoProject = ProjectDocument.Create("library", DateTimeOffset.UnixEpoch);
 
     private readonly IUiHost _host;
@@ -64,6 +67,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         List = new LibraryListViewModel(State, Preview);
         Details = new EntryDetailsViewModel(State, Context, Preview, Save);
         Panes = host.Settings.Get(PanesKey, new PaneWidths(250, 340));
+        _isGallery = host.Settings.Read(ViewKey) != "list";
         Actions =
         [
             Action("place", LibraryStrings.ActionPlace, "Enter", CanPlace, Place),
@@ -107,10 +111,70 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
                 RefreshActions();
             }
         };
+        State.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(LibraryBrowserState.SearchText))
+            {
+                RefreshChips();
+            }
+            else if (e.PropertyName is nameof(LibraryBrowserState.Index) or nameof(LibraryBrowserState.Kind))
+            {
+                BuildChips();
+            }
+        };
         _host.Library.Changed += OnLibraryChanged;
         _host.StoreChanged += OnStoreChanged;
         Attach(_host.Store);
         Rebuild();
+    }
+
+    /// <summary>D-100: the filter chips - status, needs attention, and the categories the list has.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<FilterChip> Chips { get; } = [];
+
+    /// <summary>D-100: cards (the default) or rows.</summary>
+    [ObservableProperty]
+    private bool _isGallery;
+
+    partial void OnIsGalleryChanged(bool value) => _host.Settings.Write(ViewKey, value ? "cards" : "list");
+
+    [RelayCommand]
+    private void ShowCards() => IsGallery = true;
+
+    [RelayCommand]
+    private void ShowList() => IsGallery = false;
+
+    [RelayCommand]
+    private void ToggleChip(FilterChip? chip)
+    {
+        if (chip is not null)
+        {
+            State.SearchText = FilterChips.Toggle(State.SearchText, chip, Chips);
+        }
+    }
+
+    private void BuildChips()
+    {
+        Chips.Clear();
+        Chips.Add(new FilterChip(LibraryStrings.ChipAttention, "is:attention", "status"));
+        Chips.Add(new FilterChip(LibraryStrings.ChipComplete, "status:complete", "status"));
+        Chips.Add(new FilterChip(LibraryStrings.ChipPartial, "status:partial", "status"));
+        Chips.Add(new FilterChip(LibraryStrings.ChipDraft, "status:draft", "status"));
+        var order = StringComparer.Create(System.Globalization.CultureInfo.CurrentUICulture, ignoreCase: true);
+        foreach (var category in State.Index.Of(State.Kind).Select(e => e.Category).OfType<PartCategory>().Distinct()
+            .OrderBy(c => Dcad.Sdk.Library.CategoryNames.Of(c), order))
+        {
+            Chips.Add(new FilterChip(Dcad.Sdk.Library.CategoryNames.Of(category), "cat:" + category.Value, "category"));
+        }
+
+        RefreshChips();
+    }
+
+    private void RefreshChips()
+    {
+        foreach (var chip in Chips)
+        {
+            chip.IsOn = FilterChips.Holds(State.SearchText, chip);
+        }
     }
 
     public LibraryBrowserState State { get; }
@@ -131,6 +195,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     public LibraryAction PlaceAction => Actions[0];
 
     public LibraryAction DuplicateAction => Actions.Single(a => a.Id == "duplicate");
+
+    /// <summary>D-100: the detail pane's second primary action.</summary>
+    public LibraryAction EditAction => Actions.Single(a => a.Id == "edit");
 
     /// <summary>The widths of the tree and the details (LB-04), kept in the module's settings.</summary>
     public PaneWidths Panes { get; private set; }

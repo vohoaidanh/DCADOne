@@ -526,4 +526,10 @@
   <data name="NewPartPreview" xml:space="preserve"><value>XEM TRƯỚC</value></data>
   <data name="NewPartNoPreview" xml:space="preserve"><value>Chọn ký hiệu hoặc linh kiện để xem trước</value></data>
   <data name="NewPartTypeHeader" xml:space="preserve"><value>LOẠI LINH KIỆN</value></data>
+  <data name="ChipComplete" xml:space="preserve"><value>Đủ</value></data>
+  <data name="ChipPartial" xml:space="preserve"><value>Thiếu</value></data>
+  <data name="ChipDraft" xml:space="preserve"><value>Nháp</value></data>
+  <data name="ChipAttention" xml:space="preserve"><value>Cần xử lý</value></data>
+  <data name="ViewCards" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="ViewList" xml:space="preserve"><value>Danh sách</value></data>
 </root>
