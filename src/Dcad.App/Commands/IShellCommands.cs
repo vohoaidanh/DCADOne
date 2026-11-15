@@ -19,4 +19,8 @@ public interface IShellCommands
     /// <summary>EXPORTPDF (RP-01) or PRINT (RP-02, Ctrl+P): the Export PDF dialog over the open project's pages; never
     /// throws (a failure is reported).</summary>
     Task ExportPdfAsync(bool print);
+
+    /// <summary>EXPORTTABLES (RP-05): the Export tables dialog over the open project; <paramref name="only"/> = a report id
+    /// ticks only that table (a table's *Export…*). Never throws (a failure is reported).</summary>
+    Task ExportTablesAsync(string? only);
 }

@@ -1330,6 +1330,36 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
     }
 
+    private const string TableFoldersKey = "output.tableFolders";
+
+    async Task IShellCommands.ExportTablesAsync(string? only)
+    {
+        if (Session.Store?.Current is not { } document)
+        {
+            return;
+        }
+
+        try
+        {
+            var projectKey = Session.ProjectFolder ?? string.Empty;
+            var folders = _host.Settings.Get(TableFoldersKey, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+            var folder = global::Dcad.App.Output.ExportTablesViewModel.SuggestedFolder(Session.ProjectFolder, folders.GetValueOrDefault(projectKey));
+            var viewModel = new global::Dcad.App.Output.ExportTablesViewModel(document, Session.Library, Plugins.ReportRenderers, folder,
+                (message, severity) => CommandLine.Report(message, severity), only,
+                written =>
+                {
+                    var kept = _host.Settings.Get(TableFoldersKey, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+                    kept[projectKey] = written;
+                    _host.Settings.Set(TableFoldersKey, kept);
+                });
+            await _dialogs.ShowAsync(new global::Dcad.App.Output.ExportTablesDialog { DataContext = viewModel }).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            CommandLine.Report(Strings.Format(Strings.TablesWriteFailed, document.Meta.Name, ex.Message), MessageSeverity.Error);
+        }
+    }
+
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
     (string Summary, MessageSeverity Severity) IShellCommands.RunDrc()
     {

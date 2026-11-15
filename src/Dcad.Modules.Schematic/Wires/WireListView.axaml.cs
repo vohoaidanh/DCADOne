@@ -84,6 +84,8 @@ public sealed partial class WireListView : UserControl, IDisposable
         }
     }
 
+    private void OnExport(object? sender, RoutedEventArgs e) => (DataContext as WireListViewModel)?.Export();
+
     private void OnRevealFrom(object? sender, RoutedEventArgs e) => Reveal(sender, from: true);
 
     private void OnRevealTo(object? sender, RoutedEventArgs e) => Reveal(sender, from: false);

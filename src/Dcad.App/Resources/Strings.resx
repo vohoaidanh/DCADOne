@@ -257,4 +257,22 @@
   <data name="PdfCancelled" xml:space="preserve"><value>The export was cancelled; no file was written.</value></data>
   <data name="PdfPrintHint" xml:space="preserve"><value>dcad makes a PDF and opens it; print from the viewer.</value></data>
   <data name="PdfOpenFailed" xml:space="preserve"><value>The PDF was written but could not be opened: {0}</value></data>
+  <data name="TablesTitle" xml:space="preserve"><value>Export tables</value></data>
+  <data name="TablesReports" xml:space="preserve"><value>Tables</value></data>
+  <data name="TablesFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="TablesSeparator" xml:space="preserve"><value>CSV separator</value></data>
+  <data name="TablesSeparatorTab" xml:space="preserve"><value>tab</value></data>
+  <data name="TablesLanguage" xml:space="preserve"><value>Language</value></data>
+  <data name="TablesLanguageHint" xml:space="preserve"><value>column headers</value></data>
+  <data name="TablesFile" xml:space="preserve"><value>File</value></data>
+  <data name="TablesFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="TablesOpenWhenDone" xml:space="preserve"><value>Open when done</value></data>
+  <data name="TablesExport" xml:space="preserve"><value>Export</value></data>
+  <data name="TablesNoExcel" xml:space="preserve"><value>The Excel plugin is not installed.</value></data>
+  <data name="TablesNoneChosen" xml:space="preserve"><value>Choose at least one table.</value></data>
+  <data name="TablesNoTarget" xml:space="preserve"><value>Choose where the tables go.</value></data>
+  <data name="TablesExported" xml:space="preserve"><value>Exported {1} table(s) to {0}.</value></data>
+  <data name="TablesWriteFailed" xml:space="preserve"><value>Could not write {0}: {1}</value></data>
+  <data name="TablesOpenFailed" xml:space="preserve"><value>The tables were written but could not be opened: {0}</value></data>
+  <data name="TablesWorking" xml:space="preserve"><value>Writing the tables…</value></data>
 </root>

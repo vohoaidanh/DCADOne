@@ -553,6 +553,42 @@ public static class Strings
 
     public static string PdfOpenFailed => Get(nameof(PdfOpenFailed));
 
+    public static string TablesTitle => Get(nameof(TablesTitle));
+
+    public static string TablesReports => Get(nameof(TablesReports));
+
+    public static string TablesFormat => Get(nameof(TablesFormat));
+
+    public static string TablesSeparator => Get(nameof(TablesSeparator));
+
+    public static string TablesSeparatorTab => Get(nameof(TablesSeparatorTab));
+
+    public static string TablesLanguage => Get(nameof(TablesLanguage));
+
+    public static string TablesLanguageHint => Get(nameof(TablesLanguageHint));
+
+    public static string TablesFile => Get(nameof(TablesFile));
+
+    public static string TablesFolder => Get(nameof(TablesFolder));
+
+    public static string TablesOpenWhenDone => Get(nameof(TablesOpenWhenDone));
+
+    public static string TablesExport => Get(nameof(TablesExport));
+
+    public static string TablesNoExcel => Get(nameof(TablesNoExcel));
+
+    public static string TablesNoneChosen => Get(nameof(TablesNoneChosen));
+
+    public static string TablesNoTarget => Get(nameof(TablesNoTarget));
+
+    public static string TablesExported => Get(nameof(TablesExported));
+
+    public static string TablesWriteFailed => Get(nameof(TablesWriteFailed));
+
+    public static string TablesOpenFailed => Get(nameof(TablesOpenFailed));
+
+    public static string TablesWorking => Get(nameof(TablesWorking));
+
     /// <summary>A string with its {0}, {1}… filled in (numbers as the invariant culture writes them).</summary>
     public static string Format(string text, params object?[] values) => string.Format(CultureInfo.InvariantCulture, text, values);
 

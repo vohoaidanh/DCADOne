@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Modules.Schematic.Bom;
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
@@ -15,8 +16,8 @@ namespace Dcad.Modules.Schematic;
 /// <summary>
 /// The built-in Schematic workspace (ADR 0016, D-36), registered through the Sdk module contracts like any plugin.
 /// U2.5 moves the M5 Schematic features here slice by slice: the workspace (whose id is also the scope of the
-/// schematic's typed commands, docs/ui SH-25), the schematic pages with their commands, and the Devices and Wires
-/// tables.
+/// schematic's typed commands, docs/ui SH-25), the schematic pages with their commands, and the Devices, Wires and
+/// bill of materials tables.
 /// </summary>
 public sealed class SchematicModule : IDcadPlugin
 {
@@ -32,6 +33,7 @@ public sealed class SchematicModule : IDcadPlugin
         registry.DocumentKinds.Add(new PageDocumentKind());
         registry.DocumentKinds.Add(new DevicesDocumentKind());
         registry.DocumentKinds.Add(new WiresDocumentKind());
+        registry.DocumentKinds.Add(new BomDocumentKind());
         registry.Ribbons.Add(new SchematicRibbon());
         registry.NavigationTabs.Add(new ProjectTab());
         registry.NavigationTabs.Add(new DesignTab());
@@ -52,7 +54,7 @@ public sealed class SchematicModule : IDcadPlugin
 
         public int Order => 0;
 
-        public IReadOnlyList<string> DocumentKinds => [PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId];
+        public IReadOnlyList<string> DocumentKinds => [PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId, BomDocumentKind.KindId];
 
         /// <summary>The navigators of the left column (CR-10, D-63): Project, then the device tree.</summary>
         public IReadOnlyList<string> NavigationTabs => [ProjectTab.TabId, DesignTab.TabId];

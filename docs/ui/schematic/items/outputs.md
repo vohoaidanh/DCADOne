@@ -87,6 +87,9 @@ Document kind `schematic.bom`: a read-only grid of `ReportBuilder.Bom`, rebuilt 
 shown; a click on a row selects its devices (cross-probing); columns sortable; toolbar *Export…* (RP-05).
 SR-CHECK-07 Device list = `DEVICES`, SR-CHECK-08 Wire list = `WIRES` (the existing tables); each table gets the same
 *Export…* button.
+Built (S8 d): `Bom.BomDocumentKind` / `BomTableViewModel` (`BOM`, SR-CHECK-07…10 bound; rebuilt on document and
+library changes while shown; headers from `Sdk.Reports.ReportText` in the UI's language); *Export…* runs
+`EXPORTTABLES <report id>`, which ticks only that table (D-102). **Tests.** `BomTableViewModelTests`.
 
 ### RP-05 Export tables (`EXPORTTABLES`, File ▸ Export ▸ Tables, SR-CHECK-10)
 ```
@@ -111,6 +114,13 @@ Export tables                                                  460 × auto
   `The Excel plugin is not installed.` / `Chưa cài plugin Excel.`).
 **Tests.** `ExcelExportTests` (read back with ClosedXML: sheets, headers in vi, numeric cells), `CsvExportTests`
 (BOM bytes, quoting of `;` and `"`), golden CSV for the sample.
+Built (S8 d, D-102): `Dcad.Sdk.Reports` (`IReportRenderer` + `OneFilePerReport` and a `ReportInfo` argument,
+`LocalizedReport`, `ReportText`, `CsvReportRenderer`), `IPluginRegistry.ReportRenderers` (ids unique, `csv` taken),
+`Dcad.Plugins.Excel.ExcelPlugin` / `ExcelReportRenderer`, App `Output.ExportTablesViewModel` / `ExportTablesDialog`
+(`EXPORTTABLES` alias `EXPORTEXCEL`; last folder per project under `output.tableFolders`; each file written beside its
+target and moved over it). Tests: `ExportTablesViewModelTests` (xlsx read back, CSV files, no plugin, a locked file),
+`Dcad.Sdk.Tests.ReportExportTests` (localizing, CSV bytes and quoting, golden `Golden/headlamp-bom.vi.csv`, kept
+byte for byte by `.gitattributes`).
 
 ### RP-06 Wires table: bulk edit (M6-T1)
 The Wires table (`schematic.wires`) becomes editable like the Devices table: Number, Signal, CSA, Colour, Wire type,

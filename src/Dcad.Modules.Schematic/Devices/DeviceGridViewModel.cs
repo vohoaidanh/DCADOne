@@ -73,6 +73,9 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         }
     }
 
+    /// <summary>RP-04 *Export…*: the shell's Export tables with the device list ticked.</summary>
+    public void Export() => _host.RunCommand($"EXPORTTABLES {Engine.Reports.ReportIds.Devices}");
+
     public void Dispose()
     {
         _host.StoreChanged -= OnStoreChanged;

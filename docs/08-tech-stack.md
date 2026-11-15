@@ -15,7 +15,7 @@ public domain. **No GPL/LGPL/AGPL, no commercial/"source-available" packages.**
 | ⛔ TreeDataGrid | — | — | Requires **Avalonia Accelerate** license since 11.2 | **Do not use** ([discussion #19804](https://github.com/AvaloniaUI/Avalonia/discussions/19804)) |
 | 2D rendering | SkiaSharp (bundled with Avalonia) | per Avalonia | MIT | Custom draw via `ICustomDrawOperation` + `ISkiaSharpApiLeaseFeature` — **lease API marked unstable** ([docs](https://docs.avaloniaui.net/docs/graphics-animation/custom-rendering)) |
 | DWG/DXF | ACadSharp | 2.3.x **beta** | MIT | DXF AC1012–AC1032, DWG read AC1014+; DWG writing limited (AC1018 most stable) ([GitHub](https://github.com/DomCR/ACadSharp)) |
-| Excel | ClosedXML | 0.105.1 | MIT | netstandard2.0/2.1 ([NuGet](https://www.nuget.org/packages/ClosedXML)) |
+| Excel | ClosedXML | 0.105.1 | MIT | netstandard2.0/2.1 ([NuGet](https://www.nuget.org/packages/ClosedXML)); in use since S8 d (`Dcad.Plugins.Excel`, RP-05). Brings DocumentFormat.OpenXml 3.1.1, ExcelNumberFormat 1.1.0, RBush 4.0.0 (MIT) and SixLabors.Fonts 1.0.0 (Apache-2.0; 2.x is not, keep 1.x) |
 | PDF | SkiaSharp `SKDocument` (primary) / PDFsharp 6 (if needed) | PDFsharp 6.2.x | MIT | Same renderer for screen and PDF ([PDFsharp](https://pdfsharp.net/Licensing.ashx)) |
 | Installer/updates | Velopack | latest | MIT | Windows, macOS, Linux ([GitHub](https://github.com/velopack/velopack)) |
 | Interchange (later) | VEC 2.2 / KBL 2.4–2.5 XSD | — | **Unknown — check before redistributing XSDs** | ([eCAD wiki](https://ecad-wiki.prostep.org/specifications/)) |

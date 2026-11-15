@@ -487,4 +487,9 @@
   <data name="WireRowError" xml:space="preserve"><value>Wire {0}: {1}</value></data>
   <data name="WireFillHint" xml:space="preserve"><value>Select rows, type in a cell, Ctrl+Enter fills the column of every selected row</value></data>
   <data name="WireShownCount" xml:space="preserve"><value>{0} of {1} wires</value></data>
+  <data name="BomTitle" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="TableExport" xml:space="preserve"><value>Export…</value></data>
+  <data name="TableExportTip" xml:space="preserve"><value>Export this table to Excel or CSV</value></data>
+  <data name="BomShownCount" xml:space="preserve"><value>{0} rows · {1} devices</value></data>
+  <data name="BomSelectHint" xml:space="preserve"><value>Click a row to select its devices.</value></data>
 </root>

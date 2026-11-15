@@ -19,10 +19,13 @@ public static class CategoryNames
     /// <summary>"All categories", the first entry of a category filter.</summary>
     public static string All => Resources.GetString(nameof(All), CultureInfo.CurrentUICulture) ?? nameof(All);
 
-    public static string Of(PartCategory category)
+    public static string Of(PartCategory category) => InLanguage(category, CultureInfo.CurrentUICulture);
+
+    /// <summary>The name in <paramref name="culture"/> - a report's language, not the UI's (RP-05).</summary>
+    public static string InLanguage(PartCategory category, CultureInfo culture)
     {
         var value = category.Value;
         var key = value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..];
-        return Resources.GetString("PartCategory" + key, CultureInfo.CurrentUICulture) ?? value;
+        return Resources.GetString("PartCategory" + key, culture) ?? value;
     }
 }

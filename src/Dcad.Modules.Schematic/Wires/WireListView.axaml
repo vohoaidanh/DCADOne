@@ -16,6 +16,7 @@
       <TextBox Width="140" Text="{Binding FilterType}" PlaceholderText="{x:Static loc:SchematicStrings.WireType}" />
       <TextBox Width="160" Text="{Binding FilterSignal}" PlaceholderText="{x:Static loc:SchematicStrings.WireSignal}" />
       <TextBlock Text="{Binding ShownText}" VerticalAlignment="Center" Margin="8,0" Opacity="0.7" />
+      <Button Content="{x:Static loc:SchematicStrings.TableExport}" ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
       <TextBlock Text="{Binding LastError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap"

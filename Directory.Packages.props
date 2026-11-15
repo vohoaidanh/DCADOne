@@ -20,6 +20,10 @@
     <!-- Direct reference for Dcad.Canvas (no Avalonia); same version already bundled transitively via Avalonia. -->
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
   </ItemGroup>
+  <ItemGroup Label="Outputs">
+    <!-- MIT; Dcad.Plugins.Excel writes the report tables as an xlsx workbook (RP-05, docs/08-tech-stack.md). -->
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+  </ItemGroup>
   <ItemGroup Label="Testing">
     <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.4" />

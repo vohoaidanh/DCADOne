@@ -257,4 +257,22 @@
   <data name="PdfCancelled" xml:space="preserve"><value>Đã huỷ xuất; không có tệp nào được ghi.</value></data>
   <data name="PdfPrintHint" xml:space="preserve"><value>dcad tạo file PDF rồi mở ra; hãy in từ trình xem.</value></data>
   <data name="PdfOpenFailed" xml:space="preserve"><value>Đã ghi PDF nhưng không mở được: {0}</value></data>
+  <data name="TablesTitle" xml:space="preserve"><value>Xuất bảng</value></data>
+  <data name="TablesReports" xml:space="preserve"><value>Bảng</value></data>
+  <data name="TablesFormat" xml:space="preserve"><value>Định dạng</value></data>
+  <data name="TablesSeparator" xml:space="preserve"><value>Dấu phân cách CSV</value></data>
+  <data name="TablesSeparatorTab" xml:space="preserve"><value>tab</value></data>
+  <data name="TablesLanguage" xml:space="preserve"><value>Ngôn ngữ</value></data>
+  <data name="TablesLanguageHint" xml:space="preserve"><value>tiêu đề cột</value></data>
+  <data name="TablesFile" xml:space="preserve"><value>Tệp</value></data>
+  <data name="TablesFolder" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="TablesOpenWhenDone" xml:space="preserve"><value>Mở khi xong</value></data>
+  <data name="TablesExport" xml:space="preserve"><value>Xuất</value></data>
+  <data name="TablesNoExcel" xml:space="preserve"><value>Chưa cài plugin Excel.</value></data>
+  <data name="TablesNoneChosen" xml:space="preserve"><value>Hãy chọn ít nhất một bảng.</value></data>
+  <data name="TablesNoTarget" xml:space="preserve"><value>Hãy chọn nơi lưu bảng.</value></data>
+  <data name="TablesExported" xml:space="preserve"><value>Đã xuất {1} bảng vào {0}.</value></data>
+  <data name="TablesWriteFailed" xml:space="preserve"><value>Không ghi được {0}: {1}</value></data>
+  <data name="TablesOpenFailed" xml:space="preserve"><value>Đã ghi bảng nhưng không mở được: {0}</value></data>
+  <data name="TablesWorking" xml:space="preserve"><value>Đang ghi bảng…</value></data>
 </root>

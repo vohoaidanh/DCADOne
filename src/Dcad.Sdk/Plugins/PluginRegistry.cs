@@ -4,6 +4,7 @@
 
 using Dcad.Sdk.Canvas;
 using Dcad.Sdk.Drc;
+using Dcad.Sdk.Reports;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Sdk.Plugins;
@@ -47,6 +48,9 @@ public interface IPluginRegistry
     ICollection<IRepresentationProvider> Representations { get; }
 
     ICollection<IEntityKindContribution> EntityKinds { get; }
+
+    /// <summary>File formats of Export tables beside the built-in CSV (RP-05), e.g. the Excel plugin's xlsx.</summary>
+    ICollection<IReportRenderer> ReportRenderers { get; }
 }
 
 /// <summary>
@@ -82,6 +86,8 @@ public sealed class PluginRegistry : IPluginRegistry
 
     public ICollection<IEntityKindContribution> EntityKinds { get; } = new List<IEntityKindContribution>();
 
+    public ICollection<IReportRenderer> ReportRenderers { get; } = new List<IReportRenderer>();
+
     /// <summary>Registers every plugin, in order, and checks the contribution ids.</summary>
     public static PluginRegistry Build(IEnumerable<IDcadPlugin> plugins)
     {
@@ -107,6 +113,7 @@ public sealed class PluginRegistry : IPluginRegistry
         RequireUnique("navigation tab", registry.NavigationTabs.Select(n => n.Id));
         RequireUnique("view kind", registry.Representations.Select(r => r.ViewKind));
         RequireUnique("entity kind", registry.EntityKinds.Select(e => e.Kind));
+        RequireUnique("report renderer", registry.ReportRenderers.Select(r => r.Id).Append(CsvReportRenderer.RendererId));
         RequireModuleReferences(registry);
         return registry;
     }

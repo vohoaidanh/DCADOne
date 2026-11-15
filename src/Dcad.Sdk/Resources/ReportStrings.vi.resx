@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title_devices" xml:space="preserve"><value>Danh sách thiết bị</value></data>
+  <data name="Title_wires" xml:space="preserve"><value>Danh sách dây</value></data>
+  <data name="Title_bom" xml:space="preserve"><value>Bảng vật tư</value></data>
+  <data name="Column_tag" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="Column_description" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="Column_value" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="Column_maker" xml:space="preserve"><value>Hãng</value></data>
+  <data name="Column_mpn" xml:space="preserve"><value>Mã hàng</value></data>
+  <data name="Column_category" xml:space="preserve"><value>Loại</value></data>
+  <data name="Column_location" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="Column_parent" xml:space="preserve"><value>Thuộc</value></data>
+  <data name="Column_pages" xml:space="preserve"><value>Trang</value></data>
+  <data name="Column_number" xml:space="preserve"><value>Số dây</value></data>
+  <data name="Column_signal" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="Column_csa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
+  <data name="Column_color" xml:space="preserve"><value>Màu</value></data>
+  <data name="Column_type" xml:space="preserve"><value>Loại dây</value></data>
+  <data name="Column_from" xml:space="preserve"><value>Từ</value></data>
+  <data name="Column_to" xml:space="preserve"><value>Đến</value></data>
+  <data name="Column_locked" xml:space="preserve"><value>Khoá số</value></data>
+  <data name="Column_item" xml:space="preserve"><value>STT</value></data>
+  <data name="Column_qty" xml:space="preserve"><value>SL</value></data>
+  <data name="Column_tags" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="Yes" xml:space="preserve"><value>có</value></data>
+  <data name="No" xml:space="preserve"><value>không</value></data>
+  <data name="Info" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="InfoProject" xml:space="preserve"><value>Dự án</value></data>
+  <data name="InfoNumber" xml:space="preserve"><value>Số dự án</value></data>
+  <data name="InfoRevision" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="InfoExported" xml:space="preserve"><value>Thời điểm xuất</value></data>
+  <data name="InfoApp" xml:space="preserve"><value>Phiên bản dcad</value></data>
+  <data name="FormatCsv" xml:space="preserve"><value>Tệp CSV (.csv)</value></data>
+  <data name="FormatXlsx" xml:space="preserve"><value>Sổ Excel (.xlsx)</value></data>
+</root>

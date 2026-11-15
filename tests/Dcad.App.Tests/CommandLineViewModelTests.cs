@@ -49,6 +49,14 @@ public sealed class CommandLineViewModelTests
             PdfExports.Add(print);
             return Task.CompletedTask;
         }
+
+        public List<string?> TableExports { get; } = [];
+
+        public Task ExportTablesAsync(string? only)
+        {
+            TableExports.Add(only);
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>The shell's command line over a project with one lamp "E1" and one open page (the schematic commands are
@@ -405,5 +413,22 @@ public sealed class CommandLineViewModelTests
 
         Assert.Equal(1, host.DrcCount);
         Assert.Contains("DRC: 0 error(s), 0 warning(s), 0 info", commandLine.History);
+    }
+
+    [Fact]
+    public void ExportTables_TakesATableId_AndOpensTheShellsDialog()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
+        var session = new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path))
+        {
+            Store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), CommandContext.Default),
+        };
+        var host = new FakeHost();
+        var commandLine = new CommandLineViewModel(session, host);
+
+        commandLine.Invoke("EXPORTTABLES BOM");
+        commandLine.Invoke("EXPORTEXCEL");
+
+        Assert.Equal(["bom", null], host.TableExports);
     }
 }

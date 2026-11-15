@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title_devices" xml:space="preserve"><value>Device list</value></data>
+  <data name="Title_wires" xml:space="preserve"><value>Wire list</value></data>
+  <data name="Title_bom" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="Column_tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="Column_description" xml:space="preserve"><value>Description</value></data>
+  <data name="Column_value" xml:space="preserve"><value>Value</value></data>
+  <data name="Column_maker" xml:space="preserve"><value>Maker</value></data>
+  <data name="Column_mpn" xml:space="preserve"><value>Part number</value></data>
+  <data name="Column_category" xml:space="preserve"><value>Category</value></data>
+  <data name="Column_location" xml:space="preserve"><value>Location</value></data>
+  <data name="Column_parent" xml:space="preserve"><value>Parent</value></data>
+  <data name="Column_pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Column_number" xml:space="preserve"><value>Wire</value></data>
+  <data name="Column_signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="Column_csa" xml:space="preserve"><value>CSA (mm²)</value></data>
+  <data name="Column_color" xml:space="preserve"><value>Colour</value></data>
+  <data name="Column_type" xml:space="preserve"><value>Wire type</value></data>
+  <data name="Column_from" xml:space="preserve"><value>From</value></data>
+  <data name="Column_to" xml:space="preserve"><value>To</value></data>
+  <data name="Column_locked" xml:space="preserve"><value>Number locked</value></data>
+  <data name="Column_item" xml:space="preserve"><value>Item</value></data>
+  <data name="Column_qty" xml:space="preserve"><value>Qty</value></data>
+  <data name="Column_tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Yes" xml:space="preserve"><value>yes</value></data>
+  <data name="No" xml:space="preserve"><value>no</value></data>
+  <data name="Info" xml:space="preserve"><value>Info</value></data>
+  <data name="InfoProject" xml:space="preserve"><value>Project</value></data>
+  <data name="InfoNumber" xml:space="preserve"><value>Project number</value></data>
+  <data name="InfoRevision" xml:space="preserve"><value>Revision</value></data>
+  <data name="InfoExported" xml:space="preserve"><value>Exported</value></data>
+  <data name="InfoApp" xml:space="preserve"><value>dcad version</value></data>
+  <data name="FormatCsv" xml:space="preserve"><value>CSV files (.csv)</value></data>
+  <data name="FormatXlsx" xml:space="preserve"><value>Excel workbook (.xlsx)</value></data>
+</root>

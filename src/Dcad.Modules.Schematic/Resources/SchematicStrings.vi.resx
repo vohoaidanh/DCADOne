@@ -487,4 +487,9 @@
   <data name="WireRowError" xml:space="preserve"><value>Dây {0}: {1}</value></data>
   <data name="WireFillHint" xml:space="preserve"><value>Chọn các dòng, gõ vào một ô, Ctrl+Enter điền cột đó cho mọi dòng đã chọn</value></data>
   <data name="WireShownCount" xml:space="preserve"><value>{0}/{1} dây</value></data>
+  <data name="BomTitle" xml:space="preserve"><value>Bảng vật tư</value></data>
+  <data name="TableExport" xml:space="preserve"><value>Xuất…</value></data>
+  <data name="TableExportTip" xml:space="preserve"><value>Xuất bảng này ra Excel hoặc CSV</value></data>
+  <data name="BomShownCount" xml:space="preserve"><value>{0} dòng · {1} thiết bị</value></data>
+  <data name="BomSelectHint" xml:space="preserve"><value>Bấm một dòng để chọn các thiết bị của nó.</value></data>
 </root>

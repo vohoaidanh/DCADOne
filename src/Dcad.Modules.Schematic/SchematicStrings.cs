@@ -954,5 +954,15 @@ public static class SchematicStrings
 
     public static string WireShownCount => Get(nameof(WireShownCount));
 
+    public static string BomTitle => Get(nameof(BomTitle));
+
+    public static string TableExport => Get(nameof(TableExport));
+
+    public static string TableExportTip => Get(nameof(TableExportTip));
+
+    public static string BomShownCount => Get(nameof(BomShownCount));
+
+    public static string BomSelectHint => Get(nameof(BomSelectHint));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

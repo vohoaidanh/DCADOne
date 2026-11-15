@@ -4,5 +4,7 @@
     <ProjectReference Include="../../src/Dcad.Engine/Dcad.Engine.csproj" />
     <ProjectReference Include="../../src/Dcad.Canvas/Dcad.Canvas.csproj" />
     <ProjectReference Include="../../src/Dcad.Sdk/Dcad.Sdk.csproj" />
+    <!-- RP-05: golden CSV of the sample project. -->
+    <ProjectReference Include="../../src/Dcad.IO.Project/Dcad.IO.Project.csproj" />
   </ItemGroup>
 </Project>

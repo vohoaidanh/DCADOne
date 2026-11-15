@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="using:Dcad.Modules.Schematic.Bom"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Bom.BomTableView"
+             x:DataType="b:BomTableViewModel">
+  <!-- RP-04: the bill of materials, read-only and sortable; a click on a row selects its devices; Export… = EXPORTTABLES bom. -->
+  <DockPanel Margin="4">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+      <Button DockPanel.Dock="Right" Content="{x:Static loc:SchematicStrings.TableExport}" ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}"
+              Click="OnExport" />
+      <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Opacity="0.7" />
+      <TextBlock Text="{x:Static loc:SchematicStrings.BomSelectHint}" VerticalAlignment="Center" Opacity="0.5" Margin="12,0" FontSize="11" />
+    </DockPanel>
+    <DataGrid x:Name="Grid"
+              ItemsSource="{Binding Rows}"
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              SelectionMode="Single"
+              CanUserSortColumns="True"
+              CanUserResizeColumns="True"
+              SelectionChanged="OnSelectionChanged">
+      <DataGrid.Columns>
+        <DataGridTextColumn Binding="{Binding Item}" Width="50" />
+        <DataGridTextColumn Binding="{Binding Quantity}" Width="50" />
+        <DataGridTextColumn Binding="{Binding Maker}" Width="110" />
+        <DataGridTextColumn Binding="{Binding Mpn}" Width="140" />
+        <DataGridTextColumn Binding="{Binding Description}" Width="220" />
+        <DataGridTextColumn Binding="{Binding Category}" Width="110" />
+        <DataGridTextColumn Binding="{Binding Value}" Width="90" />
+        <DataGridTextColumn Binding="{Binding Tags}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

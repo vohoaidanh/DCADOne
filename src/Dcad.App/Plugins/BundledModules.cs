@@ -6,6 +6,7 @@ using Dcad.App.Settings;
 using Dcad.Modules.Library;
 using Dcad.Modules.Schematic;
 using Dcad.Plugins.DrcBasic;
+using Dcad.Plugins.Excel;
 using Dcad.Sdk.Plugins;
 
 namespace Dcad.App.Plugins;
@@ -27,5 +28,6 @@ internal static class BundledModules
         new BuiltInUiPlugin(settings),
         new BasicDrcPlugin(),
         new LibraryModule(),
+        new ExcelPlugin(),
     ];
 }

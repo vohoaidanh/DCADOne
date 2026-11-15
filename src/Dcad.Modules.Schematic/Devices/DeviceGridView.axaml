@@ -5,6 +5,8 @@
              x:Class="Dcad.Modules.Schematic.Devices.DeviceGridView"
              x:DataType="vm:DeviceGridViewModel">
   <DockPanel Margin="4">
+    <Button DockPanel.Dock="Top" HorizontalAlignment="Right" Margin="0,0,0,4" Content="{x:Static loc:SchematicStrings.TableExport}"
+            ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
     <TextBlock DockPanel.Dock="Top"
                Text="{Binding LastError}"
                IsVisible="{Binding LastError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"

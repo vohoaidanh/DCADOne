@@ -95,6 +95,7 @@ public sealed partial class DependencyRulesTests
         "xunit.v3.mtp-v2", "coverlet.MTP",
         "NJsonSchema",
         "PdfPig",
+        "ClosedXML", // MIT; its own dependencies DocumentFormat.OpenXml, ExcelNumberFormat, RBush (MIT) and SixLabors.Fonts 1.0.0 (Apache-2.0)
         "SkiaSharp",
         "Verify", "Verify.XunitV3",
     };

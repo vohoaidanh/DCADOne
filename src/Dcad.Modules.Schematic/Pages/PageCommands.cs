@@ -159,6 +159,7 @@ public static class PageCommands
             WithProject("PREVPAGE", pages => pages.Step(-1)) with { IsTransparent = true },
             Immediate("DEVICES", [], host => host.OpenView(DevicesDocumentKind.KindId)),
             Immediate("WIRES", [], host => host.OpenView(WiresDocumentKind.KindId)),
+            Immediate("BOM", [], host => host.OpenView(Bom.BomDocumentKind.KindId)),
             OnPage("MOVE", ["M"], (_, p) => p.UseMove()),
             OnPage("COPY", ["CO"], (host, p) => Copy(host, p, cut: false)),
             OnPage("CUT", [], (host, p) => Copy(host, p, cut: true)),

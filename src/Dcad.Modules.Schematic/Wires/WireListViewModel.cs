@@ -103,6 +103,9 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
         Attach(null);
     }
 
+    /// <summary>RP-04 *Export…*: the shell's Export tables with the wire list ticked.</summary>
+    public void Export() => _host.RunCommand($"EXPORTTABLES {ReportIds.Wires}");
+
     /// <summary>CR-06: deletes <paramref name="wires"/> from the project, every drawing of them with them, as one undo step.</summary>
     public bool Delete(IEnumerable<WireId> wires)
     {

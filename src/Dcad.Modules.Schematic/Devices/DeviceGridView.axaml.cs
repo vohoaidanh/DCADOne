@@ -93,6 +93,8 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
         }
     }
 
+    private void OnExport(object? sender, RoutedEventArgs e) => (DataContext as DeviceGridViewModel)?.Export();
+
     private async void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key != Key.V || e.KeyModifiers != KeyModifiers.Control)
