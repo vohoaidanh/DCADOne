@@ -63,13 +63,18 @@ public sealed class PartEditorRibbon : IRibbonContribution
                 Item("CE-PROPTEXT", PartEditorViewModel.PropertyTextMode, "label", RibbonItemKind.Small, "RibPropertyText", "K"),
                 Item("CE-LINK", PartEditorViewModel.LinkMode, "link", RibbonItemKind.Small, "RibLink", "I"),
             ]),
-            new RibbonGroupSpec("library.part.draw.modify", "RibGroupModify", 4,
+            new RibbonGroupSpec("library.part.draw.insert", "RibGroupInsert", 4,
+            [
+                Item("CE-INSSYM", "insertsym", "add_box", RibbonItemKind.Small, "RibInsertGraphics"),
+                Item("CE-SVG", "svg", "note_add", RibbonItemKind.Small, "RibImportSvg"),
+            ]),
+            new RibbonGroupSpec("library.part.draw.modify", "RibGroupModify", 5,
             [
                 Item("CE-ROTATE", "rotate", "rotate_90_degrees_cw", RibbonItemKind.Small, "RibRotate", "R"),
                 Item("CE-MIRROR", "mirror", "flip", RibbonItemKind.Small, "RibMirror", "M"),
                 Item("CE-DELETE", "delete", "delete", RibbonItemKind.Small, "RibDelete", "Del"),
             ]),
-            new RibbonGroupSpec("library.part.draw.view", "RibGroupView", 5,
+            new RibbonGroupSpec("library.part.draw.view", "RibGroupView", 6,
             [
                 Item("CE-FIT", "fit", "fit_screen", RibbonItemKind.Small, "RibFit", "Ctrl+9"),
             ]),

@@ -868,6 +868,26 @@ public static class LibraryStrings
 
     public static string FieldPinRating => Get(nameof(FieldPinRating));
 
+    public static string SvgTooLarge => Get(nameof(SvgTooLarge));
+
+    public static string SvgInvalid => Get(nameof(SvgInvalid));
+
+    public static string SvgNothing => Get(nameof(SvgNothing));
+
+    public static string SvgImported => Get(nameof(SvgImported));
+
+    public static string AskSvgHeight => Get(nameof(AskSvgHeight));
+
+    public static string StepImportSvg => Get(nameof(StepImportSvg));
+
+    public static string StepInsertGraphics => Get(nameof(StepInsertGraphics));
+
+    public static string RibGroupInsert => Get(nameof(RibGroupInsert));
+
+    public static string RibInsertGraphics => Get(nameof(RibInsertGraphics));
+
+    public static string RibImportSvg => Get(nameof(RibImportSvg));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

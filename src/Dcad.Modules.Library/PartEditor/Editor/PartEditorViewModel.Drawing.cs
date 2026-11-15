@@ -139,6 +139,20 @@ public sealed partial class PartEditorViewModel
             case "box":
                 GenerateBox();
                 break;
+            case "svg":
+                if (CanDraw)
+                {
+                    ImportSvgRequested?.Invoke(this, EventArgs.Empty);
+                }
+                else
+                {
+                    Prompt = LibraryStrings.PromptReadOnlyDrawing;
+                }
+
+                break;
+            case "insertsym":
+                _ = InsertGraphicsFromSymbolAsync();
+                break;
             default:
                 if (action is SelectTool or PinMode or PinRowMode or PropertyTextMode or LinkMode || DrawTools.Ids.Contains(action))
                 {
@@ -185,6 +199,70 @@ public sealed partial class PartEditorViewModel
         var picker = new SymbolPickerViewModel(symbols);
         await _host.ShowDialogAsync(new Views.SymbolPickerDialog { DataContext = picker }).ConfigureAwait(true);
         return picker.Result;
+    }
+
+    /// <summary>Insert ▸ Import SVG… (SD-10): the view picks the file and gives its bytes to <see cref="ImportSvg(byte[])"/>.</summary>
+    public event EventHandler? ImportSvgRequested;
+
+    /// <summary>SD-10: asks the height on the page (10 mm by default), then imports.</summary>
+    public void ImportSvg(byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        _host.Ask("SVGIMPORT", LibraryStrings.AskSvgHeight, answer =>
+        {
+            var height = double.TryParse(answer.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var h) && h > 0 ? h : 10;
+            ImportSvg(bytes, height);
+            return null;
+        });
+    }
+
+    /// <summary>SD-10: the SVG's shapes added to the current own drawing in one step "Import SVG"; says how many were
+    /// read and skipped, or why none.</summary>
+    public bool ImportSvg(byte[] bytes, double heightMm)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (CurrentFunction is not { CanDraw: true, Symbol: { } symbol })
+        {
+            Show(LibraryStrings.PromptReadOnlyDrawing, error: true);
+            return false;
+        }
+
+        var read = SvgImport.Read(bytes, heightMm);
+        if (read.Error is { } error)
+        {
+            Show(error, error: true);
+            return false;
+        }
+
+        Session.Apply(SymbolEdits.AddMany(symbol, read.Shapes, LibraryStrings.StepImportSvg));
+        Show(LibraryStrings.Format(LibraryStrings.SvgImported, read.Shapes.Count, read.Skipped), error: false);
+        FitRequested?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>Insert ▸ Graphics from a symbol… (CE-10): the chosen symbol's graphics, not its pins or the graphics bound
+    /// to them, added to the current own drawing in one step.</summary>
+    public async Task InsertGraphicsFromSymbolAsync()
+    {
+        if (CurrentFunction is not { CanDraw: true })
+        {
+            Prompt = LibraryStrings.PromptReadOnlyDrawing;
+            return;
+        }
+
+        var project = _host.Store?.Current.LocalSymbols.Values ?? [];
+        var offered = project.Concat(_host.Library.Catalog.Symbols).DistinctBy(s => s.Id).ToList();
+        if (await PickSymbol(offered).ConfigureAwait(true) is not { } source || CurrentFunction is not { CanDraw: true, Symbol: { } symbol })
+        {
+            return;
+        }
+
+        var graphics = source.Graphics.Where(g => g.Pin is null).ToList();
+        if (graphics.Count > 0)
+        {
+            Session.Apply(SymbolEdits.AddMany(symbol, graphics, LibraryStrings.Format(LibraryStrings.StepInsertGraphics, source.Id.Value)));
+            FitRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>*Generate box drawing* (K-04): the current own drawing redrawn as a box of every part pin; with no function

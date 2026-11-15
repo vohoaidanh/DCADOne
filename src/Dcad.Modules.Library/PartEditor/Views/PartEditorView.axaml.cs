@@ -65,6 +65,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         {
             _viewModel.FocusRequested -= OnFocusRequested;
             _viewModel.FitRequested -= OnFitRequested;
+            _viewModel.ImportSvgRequested -= OnImportSvgRequested;
             _viewModel.Dispose();
             _viewModel = null;
         }
@@ -84,6 +85,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         {
             _viewModel.FocusRequested += OnFocusRequested;
             _viewModel.FitRequested += OnFitRequested;
+            _viewModel.ImportSvgRequested += OnImportSvgRequested;
             Fit();
         }
     }
@@ -130,6 +132,49 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         Dispatcher.UIThread.Post(() => PropertiesPane.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => Equals(c.Tag, field) && c.IsVisible)?.Focus());
 
     private void OnFitRequested(object? sender, EventArgs e) => Dispatcher.UIThread.Post(Fit);
+
+    private void OnImportSvgRequested(object? sender, EventArgs e) => _ = PickSvgAsync();
+
+    /// <summary>SD-10: one .svg chosen, read up to the limit (a larger file is refused by the import with its reason).</summary>
+    private async Task PickSvgAsync()
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage || _viewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        try
+        {
+            var files = await storage.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
+            {
+                AllowMultiple = false,
+                FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("SVG") { Patterns = ["*.svg"] }],
+            }).ConfigureAwait(true);
+            if (files.Count == 0)
+            {
+                return;
+            }
+
+            await using var stream = await files[0].OpenReadAsync().ConfigureAwait(true);
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while ((read = await stream.ReadAsync(chunk).ConfigureAwait(true)) > 0 && buffer.Length <= SvgImport.MaxBytes)
+            {
+                buffer.Write(chunk, 0, read);
+            }
+
+            viewModel.ImportSvg(buffer.ToArray());
+        }
+        catch (IOException ex)
+        {
+            viewModel.ShowError(ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            viewModel.ShowError(ex.Message);
+        }
+    }
 
     /// <summary>CE-03: the drawing fitted with a margin (Ctrl+9, a function shown, the canvas sized).</summary>
     private void Fit()

@@ -55,7 +55,8 @@ public static class PrimitiveGeometry
         _ => d,
     };
 
-    /// <summary>The primitive with every point mapped; an SVG path cannot be mapped here and stays as it is.</summary>
+    /// <summary>The primitive with every point mapped (a path through <see cref="PathGeometry"/>, its arcs as a move
+    /// keeps them: use <see cref="Turn(Primitive, Point2)"/> and <see cref="Mirror(Primitive, double)"/> to turn or mirror).</summary>
     public static Primitive Map(Primitive primitive, Func<Point2, Point2> map) => primitive switch
     {
         LinePrimitive l => l with { From = map(l.From), To = map(l.To) },
@@ -65,6 +66,7 @@ public static class PrimitiveGeometry
         ArcPrimitive a => a with { Center = map(a.Center) },
         EllipsePrimitive e => e with { Center = map(e.Center) },
         TextPrimitive t => t with { Position = map(t.Position) },
+        PathPrimitive path => path with { Data = PathGeometry.Transform(path.Data, map) ?? path.Data },
         _ => primitive,
     };
 
@@ -73,6 +75,11 @@ public static class PrimitiveGeometry
     /// <summary>A quarter turn counter-clockwise about <paramref name="about"/>.</summary>
     public static Primitive Turn(Primitive primitive, Point2 about)
     {
+        if (primitive is PathPrimitive path)
+        {
+            return path with { Data = PathGeometry.Transform(path.Data, p => Turn(p, about), turnDeg: 90) ?? path.Data };
+        }
+
         var moved = Map(primitive, p => Turn(p, about));
         return moved switch
         {
@@ -85,6 +92,11 @@ public static class PrimitiveGeometry
     /// <summary>Mirrored left / right about the vertical line x = <paramref name="aboutX"/>.</summary>
     public static Primitive Mirror(Primitive primitive, double aboutX)
     {
+        if (primitive is PathPrimitive path)
+        {
+            return path with { Data = PathGeometry.Transform(path.Data, p => Mirror(p, aboutX), flips: true) ?? path.Data };
+        }
+
         var moved = Map(primitive, p => Mirror(p, aboutX));
         return moved is ArcPrimitive a ? a with { StartAngleDeg = Normal(180 - a.StartAngleDeg - a.SweepAngleDeg) } : moved;
     }
@@ -118,6 +130,7 @@ public static class PrimitiveGeometry
         ArcPrimitive a => [a.Center + new Point2(-a.Radius, -a.Radius), a.Center + new Point2(a.Radius, a.Radius)],
         EllipsePrimitive e => [e.Center + new Point2(-e.RadiusX, -e.RadiusY), e.Center + new Point2(e.RadiusX, e.RadiusY)],
         TextPrimitive t => [t.Position],
+        PathPrimitive path => PathGeometry.Sample(path.Data),
         _ => [],
     };
 
@@ -131,6 +144,13 @@ public static class PrimitiveGeometry
 /// </summary>
 public static class SymbolEdits
 {
+    /// <summary>Several shapes in one step (SVG import, graphics from a symbol).</summary>
+    public static IPartEdit AddMany(LibrarySymbol basis, IReadOnlyList<Primitive> primitives, string description)
+    {
+        ArgumentNullException.ThrowIfNull(primitives);
+        return FunctionEdits.ChangeSymbol(description, basis, s => s with { Graphics = [.. s.Graphics, .. primitives] });
+    }
+
     public static IPartEdit Add(LibrarySymbol basis, Primitive primitive, string shapeName) =>
         FunctionEdits.ChangeSymbol(LibraryStrings.Format(LibraryStrings.StepAddShape, shapeName), basis, s => s with { Graphics = [.. s.Graphics, primitive] });
 

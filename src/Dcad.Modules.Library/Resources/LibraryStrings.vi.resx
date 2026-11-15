@@ -430,4 +430,14 @@
   <data name="FieldValueAttribute" xml:space="preserve"><value>Thuộc tính giá trị</value></data>
   <data name="FieldPresets" xml:space="preserve"><value>Giá trị gợi ý</value></data>
   <data name="FieldPinRating" xml:space="preserve"><value>Lấy dòng định mức chân theo giá trị</value></data>
+  <data name="SvgTooLarge" xml:space="preserve"><value>Tệp SVG lớn hơn 1 MB.</value></data>
+  <data name="SvgInvalid" xml:space="preserve"><value>Không đọc được tệp SVG (không cho phép DTD hay entity).</value></data>
+  <data name="SvgNothing" xml:space="preserve"><value>Tệp SVG không có hình nào để nhập ({0} bị bỏ qua).</value></data>
+  <data name="SvgImported" xml:space="preserve"><value>Đã nhập {0} hình, bỏ qua {1}.</value></data>
+  <data name="AskSvgHeight" xml:space="preserve"><value>Chiều cao trên trang (mm) [10]: </value></data>
+  <data name="StepImportSvg" xml:space="preserve"><value>Nhập SVG</value></data>
+  <data name="StepInsertGraphics" xml:space="preserve"><value>Chèn nét vẽ từ {0}</value></data>
+  <data name="RibGroupInsert" xml:space="preserve"><value>Chèn</value></data>
+  <data name="RibInsertGraphics" xml:space="preserve"><value>Từ ký hiệu</value></data>
+  <data name="RibImportSvg" xml:space="preserve"><value>Nhập SVG</value></data>
 </root>

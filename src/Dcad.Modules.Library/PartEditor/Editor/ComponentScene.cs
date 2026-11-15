@@ -174,7 +174,7 @@ public static class ComponentScene
 
     private static Rect2 Around(Point2 at, double size) => new(at.X - (size / 2), at.Y - (size / 2), at.X + (size / 2), at.Y + (size / 2));
 
-    /// <summary>The box of a primitive (an SVG path: a small box at the origin, since its extent is not parsed here).</summary>
+    /// <summary>The box of a primitive (a path: of its sampled points, <see cref="PathGeometry"/>).</summary>
     public static Rect2 BoundsOf(Primitive primitive) => primitive switch
     {
         LinePrimitive l => Rect(l.From, l.To),
@@ -184,6 +184,8 @@ public static class ComponentScene
         ArcPrimitive a => new Rect2(a.Center.X - a.Radius, a.Center.Y - a.Radius, a.Center.X + a.Radius, a.Center.Y + a.Radius),
         EllipsePrimitive e => new Rect2(e.Center.X - e.RadiusX, e.Center.Y - e.RadiusY, e.Center.X + e.RadiusX, e.Center.Y + e.RadiusY),
         TextPrimitive t => new Rect2(t.Position.X, t.Position.Y - t.HeightMm, t.Position.X + (t.Text.Length * t.HeightMm * 0.7), t.Position.Y),
+        PathPrimitive path when PathGeometry.Sample(path.Data) is { Count: > 0 } points =>
+            new Rect2(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y)),
         _ => new Rect2(-1, -1, 1, 1),
     };
 
