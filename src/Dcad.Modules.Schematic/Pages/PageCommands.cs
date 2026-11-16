@@ -408,6 +408,17 @@ public static class PageCommands
                 }
             }),
             Immediate("SELFILTER", [], AskSelectionFilter),
+            OnPage("MATCHPROP", ["MA"], (host, p) =>
+            {
+                if (p.UseMatchProperties())
+                {
+                    host.Report(SchematicStrings.MatchPick);
+                }
+                else
+                {
+                    host.Report(SchematicStrings.MatchSelectFirst, MessageSeverity.Warning);
+                }
+            }),
             WithProjectAsking("SHIELD", WireNetEdits.ShieldPrompt, WireNetEdits.SetShieldGroup, emptyIsAnswer: true),
             OnPage("LOCKPOSITION", [], (host, p) => LockSelection(host, p, locked: !p.SelectionIsLocked, "LOCKPOSITION")),
             Immediate("XREFS", [], host =>
@@ -417,6 +428,8 @@ public static class PageCommands
                 host.Report(pages.ShowCrossReferences ? SchematicStrings.XrefsShown : SchematicStrings.XrefsHidden);
             }),
             OnPage("EDITTEXT", [], EditText),
+            OnPage("ADDBEND", [], (host, p) => Bend(host, p, remove: false)),
+            OnPage("REMOVEBEND", [], (host, p) => Bend(host, p, remove: true)),
             OnPage("TEXTBOLD", [], (host, p) => TextStyle(host, p, frame: false, "TEXTBOLD")),
             OnPage("TEXTFRAME", [], (host, p) => TextStyle(host, p, frame: true, "TEXTFRAME")),
         ];
@@ -469,6 +482,24 @@ public static class PageCommands
         {
             host.Report(SchematicStrings.Format(SchematicStrings.SelectSymbolsFirst, command), MessageSeverity.Warning);
         }
+    }
+
+    /// <summary>ADDBEND / REMOVEBEND (WR-13): at once where the context menu was opened on a wire, else the next click picks.</summary>
+    private static void Bend(IUiHost host, SheetEditorViewModel page, bool remove)
+    {
+        if (page.ContextPoint is { } at && (remove ? page.HasWireCornerAt(at) : page.HasWireAt(at)))
+        {
+            page.ContextPoint = null;
+            if (!(remove ? page.RemoveBendAt(at) : page.AddBendAt(at)))
+            {
+                host.Report(remove ? SchematicStrings.RemoveBendNothing : SchematicStrings.AddBendNothing, MessageSeverity.Warning);
+            }
+
+            return;
+        }
+
+        page.UseBendTool(remove);
+        host.Report(remove ? SchematicStrings.RemoveBendPick : SchematicStrings.AddBendPick);
     }
 
     private static void TextStyle(IUiHost host, SheetEditorViewModel page, bool frame, string command)

@@ -543,4 +543,13 @@
   <data name="AlignCentreName" xml:space="preserve"><value>Centre</value></data>
   <data name="AlignRightName" xml:space="preserve"><value>Right</value></data>
   <data name="FormatTextsFirst" xml:space="preserve"><value>Select texts or labels on the page first.</value></data>
+  <data name="MatchSelectFirst" xml:space="preserve"><value>Select the item to copy from first.</value></data>
+  <data name="MatchPick" xml:space="preserve"><value>MATCHPROP: click the items to give the same look; Esc ends.</value></data>
+  <data name="MatchKindDiffers" xml:space="preserve"><value>MATCHPROP: pick an item of the same kind as the source.</value></data>
+  <data name="AddBendPick" xml:space="preserve"><value>ADDBEND: click a wire where the bend goes.</value></data>
+  <data name="RemoveBendPick" xml:space="preserve"><value>REMOVEBEND: click a corner of a wire.</value></data>
+  <data name="AddBendNothing" xml:space="preserve"><value>ADDBEND: no wire segment long enough there.</value></data>
+  <data name="RemoveBendNothing" xml:space="preserve"><value>REMOVEBEND: no corner there that can go (a corner next to a pin stays).</value></data>
+  <data name="ContextAddBend" xml:space="preserve"><value>Add bend</value></data>
+  <data name="ContextRemoveBend" xml:space="preserve"><value>Remove bend</value></data>
 </root>

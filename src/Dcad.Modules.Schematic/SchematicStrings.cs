@@ -1066,5 +1066,23 @@ public static class SchematicStrings
 
     public static string FormatTextsFirst => Get(nameof(FormatTextsFirst));
 
+    public static string MatchSelectFirst => Get(nameof(MatchSelectFirst));
+
+    public static string MatchPick => Get(nameof(MatchPick));
+
+    public static string MatchKindDiffers => Get(nameof(MatchKindDiffers));
+
+    public static string AddBendPick => Get(nameof(AddBendPick));
+
+    public static string RemoveBendPick => Get(nameof(RemoveBendPick));
+
+    public static string AddBendNothing => Get(nameof(AddBendNothing));
+
+    public static string RemoveBendNothing => Get(nameof(RemoveBendNothing));
+
+    public static string ContextAddBend => Get(nameof(ContextAddBend));
+
+    public static string ContextRemoveBend => Get(nameof(ContextRemoveBend));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

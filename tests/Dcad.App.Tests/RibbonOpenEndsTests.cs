@@ -192,6 +192,55 @@ public sealed class RibbonOpenEndsTests
     }
 
     [AvaloniaFact]
+    public void MatchProperties_CopiesTheSourcesLook_OneStepPerClick()
+    {
+        var p = NewProject();
+        var other = TextNoteId.New();
+        Assert.True(p.Store.Execute(new AddText(Page, new TextNote { Id = other, Text = "other", Position = new Point2(200, 160) })).Succeeded);
+        Assert.True(p.Store.Execute(new UpdateText(Page, p.Store.Current.Sheets[Page].Texts[p.Text] with { HeightMm = 5, Bold = true, Framed = true })).Succeeded);
+
+        p.Shell.CommandLine.Invoke("MATCHPROP"); // nothing selected
+        Assert.Contains(SchematicStrings.MatchSelectFirst, p.Shell.CommandLine.History);
+
+        p.Editor.State.ReplaceSelection([EntityRef.Of(p.Text)]);
+        p.Shell.CommandLine.Invoke("MA");
+        Assert.IsType<MatchPropertiesTool>(p.Editor.ActiveTool);
+        var steps = p.Store.UndoSteps.Count;
+        var copy = MatchPropertiesTool.Copy(p.Store.Current, EntityRef.Of(p.Text), EntityRef.Of(other))!;
+        Assert.True(p.Store.Execute(copy).Succeeded);
+
+        var matched = p.Store.Current.Sheets[Page].Texts[other];
+        Assert.Equal((5.0, true, true, "other"), (matched.HeightMm, matched.Bold, matched.Framed, matched.Text));
+        Assert.Equal(steps + 1, p.Store.UndoSteps.Count);
+        Assert.Null(MatchPropertiesTool.Copy(p.Store.Current, EntityRef.Of(p.Text), EntityRef.Of(p.Wire))); // another kind
+    }
+
+    [AvaloniaFact]
+    public void AddBend_NotchesTheWireAtThePoint_RemoveBendTakesItOut_EachOneStep()
+    {
+        var p = NewProject();
+        var graphic = p.Store.Current.Sheets[Page].WireGraphics.Values.Single();
+        var path = p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.WireRenderItem>().Single().Points;
+        var longest = Enumerable.Range(0, path.Count - 1).MaxBy(i => Math.Abs(path[i + 1].X - path[i].X) + Math.Abs(path[i + 1].Y - path[i].Y));
+        var middle = new Point2((path[longest].X + path[longest + 1].X) / 2, (path[longest].Y + path[longest + 1].Y) / 2);
+
+        Assert.True(p.Editor.AddBendAt(middle));
+        var bent = p.Store.Current.Sheets[Page].WireGraphics[graphic.Id];
+        Assert.Equal(WireRouting.Manual, bent.Routing);
+        Assert.Equal(graphic.Vertices.Count + 4, bent.Vertices.Count);
+
+        var corner = p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.WireRenderItem>().Single().Points[longest + 2]; // the notch's outer corner
+        p.Editor.ContextPoint = corner;
+        p.Shell.CommandLine.Invoke("REMOVEBEND");
+        Assert.Equal(graphic.Vertices.Count, p.Store.Current.Sheets[Page].WireGraphics[graphic.Id].Vertices.Count);
+
+        p.Store.Undo();
+        Assert.Equal(bent, p.Store.Current.Sheets[Page].WireGraphics[graphic.Id]);
+        p.Store.Undo();
+        Assert.Equal(graphic, p.Store.Current.Sheets[Page].WireGraphics[graphic.Id]);
+    }
+
+    [AvaloniaFact]
     public void EditText_AsksForTheSelectedTextsWords()
     {
         var p = NewProject();

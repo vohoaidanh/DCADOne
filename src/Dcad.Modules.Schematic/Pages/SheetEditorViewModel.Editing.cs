@@ -2,7 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Canvas.Rendering;
+using Dcad.Canvas.Routing;
+using Dcad.Canvas.Tools;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
@@ -46,6 +50,127 @@ public sealed partial class SheetEditorViewModel
 
         State.ReplaceSelection(owners);
         return true;
+    }
+
+    /// <summary>MATCHPROP (SR-HOME-15): the one selected item becomes the source and each click copies its look onto
+    /// another item of its kind, until Esc. False when not exactly one item is selected.</summary>
+    public bool UseMatchProperties()
+    {
+        var picked = State.Selected.Select(o => o.Kind == EntityKind.WireGraphic && Sheet?.WireGraphics.GetValueOrDefault(new WireGraphicId(o.Id)) is { } g ? EntityRef.Of(g.WireId) : o)
+            .Distinct().ToList();
+        if (picked is not [var source] || !PageKinds.Contains(source.Kind) || source.Kind == EntityKind.SheetGraphic)
+        {
+            return false;
+        }
+
+        UseTool(new MatchPropertiesTool(source, message => Message?.Invoke(this, new EditorMessage(message, Dcad.Sdk.Ui.MessageSeverity.Warning))), "MATCHPROP", singleShot: false);
+        return true;
+    }
+
+    /// <summary>Where the page was last right-clicked (its context menu's Add bend / Remove bend act there); null after the
+    /// next press.</summary>
+    public Point2? ContextPoint { get; set; }
+
+    /// <summary>The wire drawing under <paramref name="at"/> on this page with its drawn path and the segment hit.</summary>
+    private (WireGraphic Graphic, IReadOnlyList<Point2> Path, int Segment)? WireSegmentAt(Point2 at)
+    {
+        EnsureScene();
+        if (Sheet is not { } sheet || WireHitTest.Nearest(Scene, at, State.Viewport) is not { } hit)
+        {
+            return null;
+        }
+
+        foreach (var item in Scene.ItemsOf(EntityRef.Of(hit.Wire)).OfType<WireRenderItem>())
+        {
+            for (var i = 0; i + 1 < item.Points.Count; i++)
+            {
+                var a = item.Points[i];
+                var b = item.Points[i + 1];
+                var onSegment = Math.Abs(a.X - b.X) < 1e-6
+                    ? Math.Abs(hit.PointOnWire.X - a.X) < 1e-6 && hit.PointOnWire.Y >= Math.Min(a.Y, b.Y) - 1e-6 && hit.PointOnWire.Y <= Math.Max(a.Y, b.Y) + 1e-6
+                    : Math.Abs(hit.PointOnWire.Y - a.Y) < 1e-6 && hit.PointOnWire.X >= Math.Min(a.X, b.X) - 1e-6 && hit.PointOnWire.X <= Math.Max(a.X, b.X) + 1e-6;
+                if (onSegment && item.Graphic is { } graphicId && sheet.WireGraphics.TryGetValue(graphicId, out var graphic))
+                {
+                    return (graphic, item.Points, i);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The inner corner of a wire drawing nearest <paramref name="at"/> (within the pick reach) with its path.</summary>
+    private (WireGraphic Graphic, IReadOnlyList<Point2> Path, int Vertex)? WireCornerAt(Point2 at)
+    {
+        EnsureScene();
+        if (Sheet is not { } sheet)
+        {
+            return null;
+        }
+
+        var reach = Math.Max(0.8, 8 / State.Viewport.Zoom);
+        (WireGraphic, IReadOnlyList<Point2>, int)? best = null;
+        var bestDistance = double.MaxValue;
+        foreach (var item in Scene.Index.Query(new Rect2(at.X - reach, at.Y - reach, at.X + reach, at.Y + reach)).OfType<WireRenderItem>())
+        {
+            for (var i = 1; i + 1 < item.Points.Count; i++)
+            {
+                var distance = Math.Max(Math.Abs(item.Points[i].X - at.X), Math.Abs(item.Points[i].Y - at.Y));
+                if (distance <= reach && distance < bestDistance && item.Graphic is { } graphicId && sheet.WireGraphics.TryGetValue(graphicId, out var graphic))
+                {
+                    (best, bestDistance) = ((graphic, item.Points, i), distance);
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>Whether <see cref="AddBendAt"/> / <see cref="RemoveBendAt"/> have something at <paramref name="at"/> (the context menu).</summary>
+    public bool HasWireAt(Point2 at) => WireSegmentAt(at) is not null;
+
+    /// <inheritdoc cref="HasWireAt"/>
+    public bool HasWireCornerAt(Point2 at) => WireCornerAt(at) is not null;
+
+    /// <summary>WR-13 Add bend at <paramref name="at"/> on a wire drawing: a 5 mm notch the user can drag, the drawing Manual;
+    /// one step. False with no wire there or a segment too short.</summary>
+    public bool AddBendAt(Point2 at) =>
+        WireSegmentAt(at) is { } hit && ManualProfile.AddBend(hit.Path, hit.Segment, at) is { } bent && SetManualPath(hit.Graphic, bent, "Add bend");
+
+    /// <summary>WR-13 Remove bend: the corner at <paramref name="at"/> goes; one step. False with none there or when the
+    /// wire would have to leave a pin the other way.</summary>
+    public bool RemoveBendAt(Point2 at) =>
+        WireCornerAt(at) is { } hit && ManualProfile.RemoveBend(hit.Path, hit.Vertex) is { } kept && SetManualPath(hit.Graphic, kept, "Remove bend");
+
+    private bool SetManualPath(WireGraphic graphic, IReadOnlyList<Point2> path, string step) =>
+        Execute(new Transaction(step, [new UpdateWireGraphic(SheetId, graphic with { Routing = WireRouting.Manual, Vertices = ValueList.From(path.Skip(1).Take(path.Count - 2)) })]));
+
+    /// <summary>ADDBEND / REMOVEBEND: at the context menu's point when it was just opened on a wire, else a click picks.</summary>
+    public void UseBendTool(bool remove) =>
+        UseTool(new BendTool(this, remove, message => Message?.Invoke(this, new EditorMessage(message, Dcad.Sdk.Ui.MessageSeverity.Warning))), remove ? "REMOVEBEND" : "ADDBEND", singleShot: true);
+
+    /// <summary>The click of ADDBEND / REMOVEBEND.</summary>
+    private sealed class BendTool(SheetEditorViewModel page, bool remove, Action<string> report) : ITool
+    {
+        public void PointerDown(ToolContext context, Point2 worldPoint)
+        {
+            if (!(remove ? page.RemoveBendAt(worldPoint) : page.AddBendAt(worldPoint)))
+            {
+                report(remove ? SchematicStrings.RemoveBendNothing : SchematicStrings.AddBendNothing);
+            }
+        }
+
+        public void PointerMove(ToolContext context, Point2 worldPoint)
+        {
+        }
+
+        public void PointerUp(ToolContext context, Point2 worldPoint)
+        {
+        }
+
+        public void Cancel(ToolContext context)
+        {
+        }
     }
 
     /// <summary>The selected texts as they are now.</summary>

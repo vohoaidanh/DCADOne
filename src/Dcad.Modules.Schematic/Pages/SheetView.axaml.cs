@@ -415,6 +415,7 @@ public sealed partial class SheetView : UserControl
             editor.PointerUp(e.WorldPoint);
         }
 
+        editor.ContextPoint = e.WorldPoint; // Add bend / Remove bend act where the menu was opened
         var menu = new ContextMenu();
         foreach (var entry in PageContextMenu.Entries(host, editor))
         {

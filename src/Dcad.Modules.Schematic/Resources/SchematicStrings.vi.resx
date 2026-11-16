@@ -543,4 +543,13 @@
   <data name="AlignCentreName" xml:space="preserve"><value>Giữa</value></data>
   <data name="AlignRightName" xml:space="preserve"><value>Phải</value></data>
   <data name="FormatTextsFirst" xml:space="preserve"><value>Hãy chọn văn bản hoặc nhãn trên trang trước.</value></data>
+  <data name="MatchSelectFirst" xml:space="preserve"><value>Hãy chọn đối tượng mẫu trước.</value></data>
+  <data name="MatchPick" xml:space="preserve"><value>MATCHPROP: nhấp các đối tượng cần cùng kiểu; Esc để kết thúc.</value></data>
+  <data name="MatchKindDiffers" xml:space="preserve"><value>MATCHPROP: hãy chọn đối tượng cùng loại với mẫu.</value></data>
+  <data name="AddBendPick" xml:space="preserve"><value>ADDBEND: nhấp vào dây tại chỗ cần gấp.</value></data>
+  <data name="RemoveBendPick" xml:space="preserve"><value>REMOVEBEND: nhấp vào một góc của dây.</value></data>
+  <data name="AddBendNothing" xml:space="preserve"><value>ADDBEND: không có đoạn dây đủ dài ở đó.</value></data>
+  <data name="RemoveBendNothing" xml:space="preserve"><value>REMOVEBEND: không có góc nào bỏ được ở đó (góc sát chân giữ nguyên).</value></data>
+  <data name="ContextAddBend" xml:space="preserve"><value>Thêm điểm gấp</value></data>
+  <data name="ContextRemoveBend" xml:space="preserve"><value>Bỏ điểm gấp</value></data>
 </root>

@@ -40,6 +40,16 @@ A view toggle of the ribbon (SR-VIEW-06…11, SR-HOME-17…19) shows the **press
 a symbol) clears the pressed look of *Select* and presses nothing (S-U3.2 note).
 **Test.** `RibbonTests`: no item whose step is built is unbound (the existing U2.5 guard, widened to every step up to
 S7; items of later steps are listed by id in the test).
+**Built (S7 a, 2026-11-16).** Every item of the table runs, except SR-INS-15 *Image* (needs CORE-B6 project assets:
+slice a3). D-104: pressed looks through Sdk `IRibbonToggle`; the selection filter is a drop-down of check items
+(`SelectionFilterChoices`, box text *All* / *4 of 5*, no status-bar field) kept per session in
+`SchematicPages.SelectionFilter` (`InteractionState.UnselectableKinds`); *Add bend* puts a 5 mm notch (out and back, so
+both ends keep their direction) the user drags into shape, *Remove bend* (context menu on a corner, `REMOVEBEND`) slides
+the next or previous point so the path stays orthogonal - a corner next to a pin cannot go; cross-references are the
+module setting `schematic.showCrossReferences`; `LOCKPOSITION` is the toggle (LOCK / UNLOCK stay); MATCHPROP copies a
+text's look to a label as its height only. Also bound: the Library tab's S4 / S6 items (Edit part takes the selected
+device's part, Update from library, Purge, Export / Import package, New symbol); *Promote* and the connector wizard
+stay unbound (they live in the Library page).
 
 ### DP-G2 Settings pages
 Only *General* exists. The pages of [settings.md](settings.md) are built as `ISettingsPage`s of the Schematic module

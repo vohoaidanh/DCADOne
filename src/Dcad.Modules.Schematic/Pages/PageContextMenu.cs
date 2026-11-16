@@ -97,6 +97,18 @@ public static class PageContextMenu
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextInsertSplice, "SP", "SPLICE"));
             }
 
+            if (page.ContextPoint is { } at)
+            {
+                if (page.HasWireCornerAt(at))
+                {
+                    entries.Add(new PageMenuEntry(SchematicStrings.ContextRemoveBend, null, "REMOVEBEND"));
+                }
+                else if (page.HasWireAt(at))
+                {
+                    entries.Add(new PageMenuEntry(SchematicStrings.ContextAddBend, null, "ADDBEND"));
+                }
+            }
+
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetRouting, "Ctrl+K", "RESETROUTING"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextSignalName + "…", null, "SIGNALNAME"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextTwist, null, "TWIST"));

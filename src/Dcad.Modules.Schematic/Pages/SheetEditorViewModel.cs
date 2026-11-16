@@ -535,6 +535,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <param name="modifiers">The keys held: Alt means no snapping at all (CV-05).</param>
     public void PointerDown(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None)
     {
+        ContextPoint = null; // a context menu's point is good until the next press
         DropPointQuestions(); // a new press passes over an unanswered question: its answer must not land on a later one
         if (!AskToSplice(worldPoint))
         {

@@ -24,6 +24,30 @@ public sealed class WireReshapeTests
     private static readonly Point2[] Z = [A, new(15, 0), new(15, 20), B];
 
     [Fact]
+    public void AddBend_PutsANotchInTheSegment_AtThePoint()
+    {
+        // Z's middle segment (15,0)-(15,20): a 5 mm notch centred at y = 10, out to the left.
+        Assert.Equal(
+            [A, new Point2(15, 0), new Point2(15, 7.5), new Point2(10, 7.5), new Point2(10, 12.5), new Point2(15, 12.5), new Point2(15, 20), B],
+            ManualProfile.AddBend(Z, 1, new Point2(15.2, 10)));
+
+        // Near an end the notch stays inside the segment; a segment shorter than the notch takes none.
+        Assert.Equal(new Point2(1, 0), ManualProfile.AddBend(Z, 0, new Point2(1, 0))![1]);
+        Assert.Null(ManualProfile.AddBend([A, new Point2(4, 0)], 0, new Point2(2, 0)));
+    }
+
+    [Fact]
+    public void RemoveBend_TakesTheNotchOutInOneStep_OrRefusesToTurnAnEnd()
+    {
+        var bent = ManualProfile.AddBend([A, new Point2(30, 0)], 0, new Point2(15, 0))!;
+
+        Assert.Equal([A, new Point2(30, 0)], ManualProfile.RemoveBend(bent, 2)); // either outer corner of the notch
+        Assert.Equal([A, new Point2(30, 0)], ManualProfile.RemoveBend(bent, 3));
+        Assert.Null(ManualProfile.RemoveBend(Z, 1)); // a corner next to an end: the wire would leave its pin the other way
+        Assert.Null(ManualProfile.RemoveBend(Z, 2));
+    }
+
+    [Fact]
     public void MoveSegment_KeepsItsNeighboursConnected_AndTheWireOrthogonal()
     {
         Assert.Equal([A, new Point2(20, 0), new Point2(20, 20), B], ManualProfile.MoveSegment(Z, 1, new Point2(20, 7)));

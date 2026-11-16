@@ -80,6 +80,96 @@ public static class ManualProfile
             : null;
     }
 
+    /// <summary>
+    /// WR-13 Add bend: the path with a notch of <paramref name="size"/> mm (out and back, as wide as it is deep) in segment
+    /// <paramref name="segment"/> centred at <paramref name="at"/> (kept 1 mm inside the segment's ends), its two new inner segments
+    /// ready to be dragged; null when the segment is too short to hold it.
+    /// </summary>
+    /// <param name="path">The drawn path, both ends included.</param>
+    /// <param name="segment">The index of the segment's first point.</param>
+    /// <param name="at">Where on the segment (the pointer).</param>
+    public static IReadOnlyList<Point2>? AddBend(IReadOnlyList<Point2> path, int segment, Point2 at, double size = 5)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentOutOfRangeException.ThrowIfNegative(segment);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(segment, path.Count - 2);
+        var (a, b) = (path[segment], path[segment + 1]);
+        var horizontal = Math.Abs(a.Y - b.Y) < Epsilon;
+        var (from, to, along) = horizontal ? (a.X, b.X, at.X) : (a.Y, b.Y, at.Y);
+        var (low, high) = (Math.Min(from, to), Math.Max(from, to));
+        // A 1 mm run is kept at both ends of the segment, so a notch never turns the wire where it leaves a pin.
+        const double Keep = 1;
+        if (high - low < size + (2 * Keep))
+        {
+            return null;
+        }
+
+        var centre = Math.Clamp(along, low + Keep + (size / 2), high - Keep - (size / 2));
+        var direction = to > from ? 1 : -1;
+        var (first, second) = (centre - (direction * size / 2), centre + (direction * size / 2));
+        Point2 On(double along, double across) => horizontal ? new Point2(along, a.Y + across) : new Point2(a.X + across, along);
+        var bent = path.ToList();
+        bent.InsertRange(segment + 1, [On(first, 0), On(first, -size), On(second, -size), On(second, 0)]);
+        return bent;
+    }
+
+    /// <summary>
+    /// WR-13 Remove bend: the path without its inner point <paramref name="vertex"/>. When its neighbours do not line up
+    /// afterwards, the next point slides onto the line through the previous one so the path stays orthogonal (a notch of
+    /// <see cref="AddBend"/> goes in one step); null when that cannot be done without turning the wire's end.
+    /// </summary>
+    public static IReadOnlyList<Point2>? RemoveBend(IReadOnlyList<Point2> path, int vertex)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentOutOfRangeException.ThrowIfLessThan(vertex, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(vertex, path.Count - 2);
+        var drawn = WithoutRepeats(path);
+        if (drawn.Count < 2)
+        {
+            return null;
+        }
+
+        List<Point2>? Checked(List<Point2> candidate)
+        {
+            var kept = WithoutRepeats(candidate);
+            return kept.Count >= 2
+                && Dot(kept[1] - kept[0], drawn[1] - drawn[0]) > 0
+                && Dot(kept[^1] - kept[^2], drawn[^1] - drawn[^2]) > 0
+                && IsOrthogonalAndForward(kept)
+                ? kept
+                : null;
+        }
+
+        var (before, removed, after) = (path[vertex - 1], path[vertex], path[vertex + 1]);
+        var without = path.ToList();
+        without.RemoveAt(vertex);
+        if (Math.Abs(before.X - after.X) < Epsilon || Math.Abs(before.Y - after.Y) < Epsilon)
+        {
+            return Checked(without);
+        }
+
+        // The segment that left the removed point now leaves the previous one: the next point slides onto it ...
+        if (vertex + 1 < path.Count - 1)
+        {
+            var next = without.ToList();
+            next[vertex] = Math.Abs(removed.X - after.X) < Epsilon ? new Point2(before.X, after.Y) : new Point2(after.X, before.Y);
+            if (Checked(next) is { } kept)
+            {
+                return kept;
+            }
+        }
+
+        // ... or the segment that reached it now reaches the next one: the previous point slides.
+        if (vertex - 1 > 0)
+        {
+            var previous = without.ToList();
+            previous[vertex - 1] = Math.Abs(before.X - removed.X) < Epsilon ? new Point2(after.X, before.Y) : new Point2(before.X, after.Y);
+            return Checked(previous);
+        }
+
+        return null;
+    }
+
     /// <summary>The neighbour of a moved end stays on its segment's line through that end, so only that segment changes length.</summary>
     private static Point2 Stretched(Point2 neighbour, Point2 segment, Point2 end)
     {

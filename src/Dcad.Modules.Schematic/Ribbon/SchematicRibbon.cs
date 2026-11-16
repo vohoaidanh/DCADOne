@@ -35,6 +35,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-HOME-12"] = "ALIGN",
         ["SR-HOME-13"] = "DELETE",
         ["SR-HOME-14"] = "PROPERTIES",
+        ["SR-HOME-15"] = "MATCHPROP",
         ["SR-HOME-16"] = "FIND",
 
         // Insert
@@ -61,6 +62,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-WIRE-03"] = "PICKPIN",
         ["SR-WIRE-07"] = "RESETROUTING",
         ["SR-WIRE-08"] = "SELECT",
+        ["SR-WIRE-09"] = "ADDBEND",
         ["SR-WIRE-10"] = "HIGHLIGHTNET",
         ["SR-WIRE-11"] = "SIGNALNAME",
         ["SR-WIRE-12"] = "NETPINS",
@@ -70,6 +72,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-WIRE-17"] = "RENUMBER",
         ["SR-WIRE-18"] = "LOCKNUMBERS",
         ["SR-WT-04"] = "RESETROUTING",
+        ["SR-WT-05"] = "ADDBEND",
         ["SR-WT-06"] = "SELECT",
         ["SR-WT-07"] = "SPLICE",
         ["SR-WT-08"] = "HIGHLIGHTNET",
