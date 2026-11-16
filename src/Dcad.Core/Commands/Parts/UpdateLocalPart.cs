@@ -22,6 +22,8 @@ public sealed record UpdateLocalPart(Part Part) : DocumentCommand
 {
     public override string Description => $"Update part {Part.Id}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Part.Id}"];
+
     /// <summary>Each old pin that stays, with its new pin (<see cref="PartDiff.PinMap"/>); null = the pins must not change
     /// while a device uses the part.</summary>
     public ValueDictionary<LocalPinRef, LocalPinRef>? PinMap { get; init; }

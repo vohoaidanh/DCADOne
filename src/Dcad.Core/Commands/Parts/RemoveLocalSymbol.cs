@@ -14,6 +14,8 @@ public sealed record RemoveLocalSymbol(SymbolRef Id) : DocumentCommand
 {
     public override string Description => $"Remove symbol {Id}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Id}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

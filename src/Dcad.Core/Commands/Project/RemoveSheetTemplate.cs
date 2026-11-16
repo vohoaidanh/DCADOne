@@ -11,6 +11,8 @@ public sealed record RemoveSheetTemplate(string TemplateId) : DocumentCommand
 {
     public override string Description => $"Remove sheet template {TemplateId}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{TemplateId}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

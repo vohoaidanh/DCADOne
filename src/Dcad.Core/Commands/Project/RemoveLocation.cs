@@ -11,6 +11,8 @@ public sealed record RemoveLocation(string Code) : DocumentCommand
 {
     public override string Description => $"Remove location {Code}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Code}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

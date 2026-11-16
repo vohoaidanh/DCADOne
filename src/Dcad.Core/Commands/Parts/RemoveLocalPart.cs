@@ -12,6 +12,8 @@ public sealed record RemoveLocalPart(PartId Id) : DocumentCommand
 {
     public override string Description => $"Remove part {Id}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Id}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

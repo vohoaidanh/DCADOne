@@ -25,6 +25,10 @@ public sealed record TurnSymbols(SheetId SheetId, ValueList<SymbolInstanceId> Sy
         }
     }
 
+    public override string DescriptionKey => (Mirror ? "TurnSymbols.Mirror" : "TurnSymbols.Rotate") + (Symbols.Distinct().Count() == 1 ? ".One" : string.Empty);
+
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Symbols.Distinct().Count()}"];
+
     /// <summary>How many Manual drawings turning <paramref name="symbols"/> sends back to automatic routing.</summary>
     public static int WiresGoingAuto(Sheet sheet, IEnumerable<SymbolInstanceId> symbols)
     {

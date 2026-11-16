@@ -236,6 +236,10 @@ public static class SchematicStrings
         return template;
     }
 
+    /// <summary>DP-G4: a command's message - its name, then the translated text filled with <paramref name="values"/>
+    /// ("FIND: 3 match(es) for K1."). The one place the name prefix is added.</summary>
+    public static string Said(string command, string template, params object?[] values) => $"{command}: {Format(template, values)}";
+
     public static string JoinFailed => Get(nameof(JoinFailed));
 
     public static string ReplaceFindPrompt => Get(nameof(ReplaceFindPrompt));
@@ -1197,6 +1201,156 @@ public static class SchematicStrings
     public static string WireDrawn => Get(nameof(WireDrawn));
 
     public static string PinWiredNotDrawn => Get(nameof(PinWiredNotDrawn));
+
+    public static string MsgCancelled => Get(nameof(MsgCancelled));
+
+    public static string MsgNeedProject => Get(nameof(MsgNeedProject));
+
+    public static string MsgStartWireOnPin => Get(nameof(MsgStartWireOnPin));
+
+    public static string PromptDeviceTag => Get(nameof(PromptDeviceTag));
+
+    public static string MsgSelectItems => Get(nameof(MsgSelectItems));
+
+    public static string MsgPlaceDeviceFirst => Get(nameof(MsgPlaceDeviceFirst));
+
+    public static string PromptFind => Get(nameof(PromptFind));
+
+    public static string MsgNothingSelected => Get(nameof(MsgNothingSelected));
+
+    public static string MsgSelectTwoSymbols => Get(nameof(MsgSelectTwoSymbols));
+
+    public static string PromptStartNumber => Get(nameof(PromptStartNumber));
+
+    public static string MsgBadStartNumber => Get(nameof(MsgBadStartNumber));
+
+    public static string PromptGoToPage => Get(nameof(PromptGoToPage));
+
+    public static string MsgPageNotFound => Get(nameof(MsgPageNotFound));
+
+    public static string MsgFindCount => Get(nameof(MsgFindCount));
+
+    public static string MsgAndMore => Get(nameof(MsgAndMore));
+
+    public static string MsgReplaceNone => Get(nameof(MsgReplaceNone));
+
+    public static string MsgSelectASymbol => Get(nameof(MsgSelectASymbol));
+
+    public static string MsgPasteMultipleBad => Get(nameof(MsgPasteMultipleBad));
+
+    public static string MsgUnknownOption => Get(nameof(MsgUnknownOption));
+
+    public static string MsgNoDeviceTag => Get(nameof(MsgNoDeviceTag));
+
+    public static string MsgClickToPlace => Get(nameof(MsgClickToPlace));
+
+    public static string MsgExpectedTagPortPin => Get(nameof(MsgExpectedTagPortPin));
+
+    public static string PromptOffSheetOtherEnd => Get(nameof(PromptOffSheetOtherEnd));
+
+    public static string MsgOffSheetStart => Get(nameof(MsgOffSheetStart));
+
+    public static string MsgGroundFailed => Get(nameof(MsgGroundFailed));
+
+    public static string MsgSelectOneDevice => Get(nameof(MsgSelectOneDevice));
+
+    public static string MsgSelectOneSymbol => Get(nameof(MsgSelectOneSymbol));
+
+    public static string MsgExpectedPortPin => Get(nameof(MsgExpectedPortPin));
+
+    public static string MsgWireExists => Get(nameof(MsgWireExists));
+
+    public static string PromptWireColour => Get(nameof(PromptWireColour));
+
+    public static string PromptNextWireNumber => Get(nameof(PromptNextWireNumber));
+
+    public static string MsgOnlyPage => Get(nameof(MsgOnlyPage));
+
+    public static string MsgNoBack => Get(nameof(MsgNoBack));
+
+    public static string MsgNoForward => Get(nameof(MsgNoForward));
+
+    public static string MsgSelectDeviceOrSymbol => Get(nameof(MsgSelectDeviceOrSymbol));
+
+    public static string MsgNoOtherSymbols => Get(nameof(MsgNoOtherSymbols));
+
+    public static string MsgSelectSymbolOrWire => Get(nameof(MsgSelectSymbolOrWire));
+
+    public static string MsgSelectOffSheetWire => Get(nameof(MsgSelectOffSheetWire));
+
+    public static string MsgNoCounterpart => Get(nameof(MsgNoCounterpart));
+
+    public static string MsgDrcRules => Get(nameof(MsgDrcRules));
+
+    public static string MsgNoDangling => Get(nameof(MsgNoDangling));
+
+    public static string MsgDanglingFound => Get(nameof(MsgDanglingFound));
+
+    public static string MsgSelectOneWireFirst => Get(nameof(MsgSelectOneWireFirst));
+
+    public static string MsgPartUnknown => Get(nameof(MsgPartUnknown));
+
+    public static string MsgWireNotDrawnHere => Get(nameof(MsgWireNotDrawnHere));
+
+    public static string PromptSecondWire => Get(nameof(PromptSecondWire));
+
+    public static string MsgUnknownColour => Get(nameof(MsgUnknownColour));
+
+    public static string MsgPasteFailed => Get(nameof(MsgPasteFailed));
+
+    public static string MsgPasteFailedMore => Get(nameof(MsgPasteFailedMore));
+
+    public static string TooltipWireNotElsewhere => Get(nameof(TooltipWireNotElsewhere));
+
+    public static string UndoPasteDevices => Get(nameof(UndoPasteDevices));
+
+    public static string UndoDeleteDevices => Get(nameof(UndoDeleteDevices));
+
+    public static string UndoEdit => Get(nameof(UndoEdit));
+
+    public static string UndoPlace => Get(nameof(UndoPlace));
+
+    public static string UndoInsertSplice => Get(nameof(UndoInsertSplice));
+
+    public static string UndoReplace => Get(nameof(UndoReplace));
+
+    public static string UndoResetTexts => Get(nameof(UndoResetTexts));
+
+    public static string UndoMirrorTopBottom => Get(nameof(UndoMirrorTopBottom));
+
+    public static string UndoDelete => Get(nameof(UndoDelete));
+
+    public static string UndoWireViaSplice => Get(nameof(UndoWireViaSplice));
+
+    public static string UndoLockPosition => Get(nameof(UndoLockPosition));
+
+    public static string UndoUnlockPosition => Get(nameof(UndoUnlockPosition));
+
+    public static string UndoFrame => Get(nameof(UndoFrame));
+
+    public static string UndoBold => Get(nameof(UndoBold));
+
+    public static string UndoTextHeight => Get(nameof(UndoTextHeight));
+
+    public static string UndoTextAlign => Get(nameof(UndoTextAlign));
+
+    public static string UndoAddBend => Get(nameof(UndoAddBend));
+
+    public static string UndoRemoveBend => Get(nameof(UndoRemoveBend));
+
+    public static string UndoMatchProperties => Get(nameof(UndoMatchProperties));
+
+    public static string UndoApplyToNet => Get(nameof(UndoApplyToNet));
+
+    public static string UndoSignalName => Get(nameof(UndoSignalName));
+
+    public static string UndoTwist => Get(nameof(UndoTwist));
+
+    public static string UndoUnshield => Get(nameof(UndoUnshield));
+
+    public static string UndoShield => Get(nameof(UndoShield));
+
+    public static string UndoDeleteWires => Get(nameof(UndoDeleteWires));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

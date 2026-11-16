@@ -12,6 +12,8 @@ public sealed record DuplicateSheet(SheetId SourceSheetId, SheetId NewSheetId, i
 {
     public override string Description => $"Duplicate sheet {SourceSheetId} to sheet {NewNumber}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{SourceSheetId}", $"{NewNumber}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

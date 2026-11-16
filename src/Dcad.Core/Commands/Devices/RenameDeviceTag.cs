@@ -11,6 +11,8 @@ public sealed record RenameDeviceTag(DeviceId DeviceId, string NewTag) : Documen
 {
     public override string Description => $"Rename device to {NewTag}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{NewTag}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

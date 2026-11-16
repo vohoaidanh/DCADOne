@@ -609,4 +609,79 @@
   <data name="WireNotDrawn" xml:space="preserve"><value>Chưa vẽ</value></data>
   <data name="WireDrawn" xml:space="preserve"><value>Đã vẽ</value></data>
   <data name="PinWiredNotDrawn" xml:space="preserve"><value>Đã nối dây, chưa vẽ trên trang này</value></data>
+  <data name="MsgCancelled" xml:space="preserve"><value>đã huỷ.</value></data>
+  <data name="MsgNeedProject" xml:space="preserve"><value>hãy mở hoặc tạo dự án trước.</value></data>
+  <data name="MsgStartWireOnPin" xml:space="preserve"><value>hãy bắt đầu một dây từ một chân trước.</value></data>
+  <data name="PromptDeviceTag" xml:space="preserve"><value>Tag thiết bị [ký hiệu]:</value></data>
+  <data name="MsgSelectItems" xml:space="preserve"><value>hãy chọn ký hiệu, văn bản hoặc nhãn trước.</value></data>
+  <data name="MsgPlaceDeviceFirst" xml:space="preserve"><value>hãy đặt một thiết bị trước.</value></data>
+  <data name="PromptFind" xml:space="preserve"><value>Tìm (tag, số dây, văn bản hoặc tín hiệu):</value></data>
+  <data name="MsgNothingSelected" xml:space="preserve"><value>chưa chọn gì.</value></data>
+  <data name="MsgSelectTwoSymbols" xml:space="preserve"><value>hãy chọn từ hai ký hiệu trở lên trước.</value></data>
+  <data name="PromptStartNumber" xml:space="preserve"><value>Số bắt đầu &lt;1&gt;:</value></data>
+  <data name="MsgBadStartNumber" xml:space="preserve"><value>số bắt đầu phải từ 1 trở lên.</value></data>
+  <data name="PromptGoToPage" xml:space="preserve"><value>Đến trang (số hoặc mô tả):</value></data>
+  <data name="MsgPageNotFound" xml:space="preserve"><value>không tìm thấy trang '{0}'.</value></data>
+  <data name="MsgFindCount" xml:space="preserve"><value>{0} kết quả cho '{1}'.</value></data>
+  <data name="MsgAndMore" xml:space="preserve"><value>... và {0} mục nữa.</value></data>
+  <data name="MsgReplaceNone" xml:space="preserve"><value>không văn bản, nhãn hay tên tín hiệu nào chứa '{0}'.</value></data>
+  <data name="MsgSelectASymbol" xml:space="preserve"><value>hãy chọn một ký hiệu trước.</value></data>
+  <data name="MsgPasteMultipleBad" xml:space="preserve"><value>cần N dx,dy (N từ 1 đến 500), nhận được '{0}'.</value></data>
+  <data name="MsgUnknownOption" xml:space="preserve"><value>không có tuỳ chọn '{0}'.</value></data>
+  <data name="MsgNoDeviceTag" xml:space="preserve"><value>không có thiết bị nào mang tag '{0}'.</value></data>
+  <data name="MsgClickToPlace" xml:space="preserve"><value>nhấp để đặt {0}.</value></data>
+  <data name="MsgExpectedTagPortPin" xml:space="preserve"><value>cần TAG.PORT.PIN, nhận được '{0}'.</value></data>
+  <data name="PromptOffSheetOtherEnd" xml:space="preserve"><value>Đầu kia: Enter = tiếp trên trang khác, [L] danh sách, hoặc TAG.PORT.PIN &lt;Enter&gt;:</value></data>
+  <data name="MsgOffSheetStart" xml:space="preserve"><value>nhấp vào chân dây bắt đầu (chân A).</value></data>
+  <data name="MsgGroundFailed" xml:space="preserve"><value>không tạo được điểm mass mang tag '{0}'.</value></data>
+  <data name="MsgSelectOneDevice" xml:space="preserve"><value>hãy chọn một thiết bị trước.</value></data>
+  <data name="MsgSelectOneSymbol" xml:space="preserve"><value>hãy chọn một ký hiệu trước.</value></data>
+  <data name="MsgExpectedPortPin" xml:space="preserve"><value>cần PORT.PIN, nhận được '{0}'.</value></data>
+  <data name="MsgWireExists" xml:space="preserve"><value>dây {0} đã có.</value></data>
+  <data name="PromptWireColour" xml:space="preserve"><value>Màu dây (MÃ hoặc NỀN/SỌC) &lt;{0}&gt;:</value></data>
+  <data name="PromptNextWireNumber" xml:space="preserve"><value>Số dây tiếp theo (A = tự động) &lt;{0}&gt;:</value></data>
+  <data name="MsgOnlyPage" xml:space="preserve"><value>không xoá được trang duy nhất của dự án.</value></data>
+  <data name="MsgNoBack" xml:space="preserve"><value>không có chỗ trước đó.</value></data>
+  <data name="MsgNoForward" xml:space="preserve"><value>không có chỗ tiếp theo.</value></data>
+  <data name="MsgSelectDeviceOrSymbol" xml:space="preserve"><value>hãy chọn một thiết bị hoặc ký hiệu trước.</value></data>
+  <data name="MsgNoOtherSymbols" xml:space="preserve"><value>thiết bị không có ký hiệu nào khác.</value></data>
+  <data name="MsgSelectSymbolOrWire" xml:space="preserve"><value>hãy chọn một ký hiệu hoặc dây trước.</value></data>
+  <data name="MsgSelectOffSheetWire" xml:space="preserve"><value>hãy chọn một dây sang trang khác trước.</value></data>
+  <data name="MsgNoCounterpart" xml:space="preserve"><value>dây không được vẽ trên trang nào khác.</value></data>
+  <data name="MsgDrcRules" xml:space="preserve"><value>đã mở tab DRC; mọi luật đều bật.</value></data>
+  <data name="MsgNoDangling" xml:space="preserve"><value>không có đầu sang trang nào bị bỏ ngỏ.</value></data>
+  <data name="MsgDanglingFound" xml:space="preserve"><value>có {0} đầu sang trang bị bỏ ngỏ.</value></data>
+  <data name="MsgSelectOneWireFirst" xml:space="preserve"><value>hãy chọn một dây trước.</value></data>
+  <data name="MsgPartUnknown" xml:space="preserve"><value>linh kiện của thiết bị không có trong dự án hay thư viện, nên không biết các chân của nó.</value></data>
+  <data name="MsgWireNotDrawnHere" xml:space="preserve"><value>dây {0} không được vẽ ở đây nên không đặt được điểm nối rẽ.</value></data>
+  <data name="PromptSecondWire" xml:space="preserve"><value>Chân {0} đã có dây {1}. [S] Nối rẽ / [A] Cho phép / [C] Huỷ &lt;A&gt;:</value></data>
+  <data name="MsgUnknownColour" xml:space="preserve"><value>'{0}' không phải màu của dự án (MÃ hoặc NỀN/SỌC).</value></data>
+  <data name="MsgPasteFailed" xml:space="preserve"><value>Dán không thành, không áp dụng gì: {0}</value></data>
+  <data name="MsgPasteFailedMore" xml:space="preserve"><value>Dán không thành, không áp dụng gì: {0} (+{1} lỗi nữa)</value></data>
+  <data name="TooltipWireNotElsewhere" xml:space="preserve"><value>Dây {0} không được vẽ trên trang nào khác.</value></data>
+  <data name="UndoPasteDevices" xml:space="preserve"><value>Dán {0} thiết bị</value></data>
+  <data name="UndoDeleteDevices" xml:space="preserve"><value>Xoá {0} thiết bị</value></data>
+  <data name="UndoEdit" xml:space="preserve"><value>Sửa {0}</value></data>
+  <data name="UndoPlace" xml:space="preserve"><value>Đặt {0}</value></data>
+  <data name="UndoInsertSplice" xml:space="preserve"><value>Chèn điểm nối rẽ {0}</value></data>
+  <data name="UndoReplace" xml:space="preserve"><value>Thay {0}</value></data>
+  <data name="UndoResetTexts" xml:space="preserve"><value>Đặt lại vị trí chữ</value></data>
+  <data name="UndoMirrorTopBottom" xml:space="preserve"><value>Lật trên dưới</value></data>
+  <data name="UndoDelete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="UndoWireViaSplice" xml:space="preserve"><value>Thêm dây {0} qua điểm nối rẽ {1}</value></data>
+  <data name="UndoLockPosition" xml:space="preserve"><value>Khoá vị trí</value></data>
+  <data name="UndoUnlockPosition" xml:space="preserve"><value>Mở khoá vị trí</value></data>
+  <data name="UndoFrame" xml:space="preserve"><value>Khung chữ</value></data>
+  <data name="UndoBold" xml:space="preserve"><value>Chữ đậm</value></data>
+  <data name="UndoTextHeight" xml:space="preserve"><value>Cỡ chữ</value></data>
+  <data name="UndoTextAlign" xml:space="preserve"><value>Căn lề chữ</value></data>
+  <data name="UndoAddBend" xml:space="preserve"><value>Thêm điểm gấp</value></data>
+  <data name="UndoRemoveBend" xml:space="preserve"><value>Bỏ điểm gấp</value></data>
+  <data name="UndoMatchProperties" xml:space="preserve"><value>Sao chép thuộc tính</value></data>
+  <data name="UndoApplyToNet" xml:space="preserve"><value>Áp dụng cho cả mạng</value></data>
+  <data name="UndoSignalName" xml:space="preserve"><value>Đặt tên tín hiệu</value></data>
+  <data name="UndoTwist" xml:space="preserve"><value>Xoắn dây</value></data>
+  <data name="UndoUnshield" xml:space="preserve"><value>Bỏ khỏi nhóm chống nhiễu</value></data>
+  <data name="UndoShield" xml:space="preserve"><value>Chống nhiễu dây</value></data>
+  <data name="UndoDeleteWires" xml:space="preserve"><value>Xoá {0} dây</value></data>
 </root>

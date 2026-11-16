@@ -60,7 +60,7 @@ public static class PageCommands
                     {
                         if (input.Trim().Length == 0)
                         {
-                            host.Report($"{name}: cancelled.");
+                            host.Report(SchematicStrings.Said(name, SchematicStrings.MsgCancelled));
                         }
                         else
                         {
@@ -76,7 +76,7 @@ public static class PageCommands
             {
                 if (host.Store is null)
                 {
-                    host.Report($"{name}: open or create a project first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said(name, SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
                 }
                 else
                 {
@@ -91,7 +91,7 @@ public static class PageCommands
             {
                 if (host.Store is null)
                 {
-                    host.Report($"{name}: open or create a project first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said(name, SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
                 }
                 else
                 {
@@ -107,7 +107,7 @@ public static class PageCommands
                 {
                     if (host.Store is null)
                     {
-                        host.Report($"{name}: open or create a project first.", MessageSeverity.Warning);
+                        host.Report(SchematicStrings.Said(name, SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
                         return null;
                     }
 
@@ -133,7 +133,7 @@ public static class PageCommands
                 // Pick target pin (SR-WIRE-03): the searchable pin list for the wire being drawn - OFFSHEET's [L]ist.
                 if (p.RoutingStartPin is null)
                 {
-                    host.Report("PICKPIN: start a wire on a pin first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("PICKPIN", SchematicStrings.MsgStartWireOnPin), MessageSeverity.Warning);
                 }
                 else
                 {
@@ -143,12 +143,12 @@ public static class PageCommands
             GroundCommand(),
             RenameTagCommand(),
             PinsShownCommand(),
-            WithProjectAsking("WIRECOLOR", host => $"Wire colour (CODE or BASE/STRIPE) <{SchematicPages.For(host).WireDefaults.LastColor}>:",
+            WithProjectAsking("WIRECOLOR", host => SchematicStrings.Format(SchematicStrings.PromptWireColour, SchematicPages.For(host).WireDefaults.LastColor),
                 (host, color) => WireDefaultEdits.SetColor(host, color)),
             // The prompt runs only with a project open (WithProjectAsking checks first).
-            WithProjectAsking("WIRENUMBER", host => $"Next wire number (A = auto) <{SchematicPages.For(host).WireDefaults.NumberFor(host.Store!.Current)}>:",
+            WithProjectAsking("WIRENUMBER", host => SchematicStrings.Format(SchematicStrings.PromptNextWireNumber, SchematicPages.For(host).WireDefaults.NumberFor(host.Store!.Current)),
                 SetNextNumber),
-            Asking("PLACEDEVICE", ["PD"], "Device tag [symbol]:", PlaceDevice),
+            Asking("PLACEDEVICE", ["PD"], SchematicStrings.PromptDeviceTag, PlaceDevice),
             WithProject("NEWSHEET", pages => pages.NewPage()),
             WithProject("NEWPAGEDLG", pages => _ = pages.ShowNewPageDialogAsync()) with { Aliases = ["NEWPAGE", "NP"] },
             WithProject("DUPSHEET", pages => pages.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
@@ -171,7 +171,7 @@ public static class PageCommands
                 }
                 else
                 {
-                    host.Report("PASTE: copy something first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Format(SchematicStrings.CopyFirst, "PASTE"), MessageSeverity.Warning);
                 }
             }),
             // SE-12: a copy of the selection at +10 mm / +10 mm, with no preview; the clipboard is left as it was.
@@ -179,7 +179,7 @@ public static class PageCommands
             {
                 if (p.CopySelection() is not { } copy)
                 {
-                    host.Report("DUPLICATE: select symbols, texts or labels first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("DUPLICATE", SchematicStrings.MsgSelectItems), MessageSeverity.Warning);
                 }
                 else
                 {
@@ -229,7 +229,7 @@ public static class PageCommands
                 }
                 else
                 {
-                    host.Report("PLACEAGAIN: place a device first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("PLACEAGAIN", SchematicStrings.MsgPlaceDeviceFirst), MessageSeverity.Warning);
                 }
             }),
             WithProjectArguments("PLACEPART", (pages, id) =>
@@ -263,11 +263,11 @@ public static class PageCommands
             {
                 if (!p.ResetTextsOfSelection())
                 {
-                    host.Report("RESETTEXTS: select symbols first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Format(SchematicStrings.SelectSymbolsFirst, "RESETTEXTS"), MessageSeverity.Warning);
                 }
             }),
             // SE-18: the matches go to the Output panel, where a device tag or "wire N" is a link that jumps to it.
-            WithProjectAsking("FIND", _ => "Find (a tag, wire number, text or signal):", FindInProject),
+            WithProjectAsking("FIND", _ => SchematicStrings.PromptFind, FindInProject),
             new PageCommand("REPLACE", [], host =>
             {
                 string? find = null;
@@ -279,7 +279,7 @@ public static class PageCommands
                             return SchematicStrings.ReplaceFindPrompt;
                         }
 
-                        host.Report("REPLACE: open or create a project first.", MessageSeverity.Warning);
+                        host.Report(SchematicStrings.Said("REPLACE", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
                         return null;
                     },
                     input =>
@@ -316,7 +316,7 @@ public static class PageCommands
             {
                 if (!p.DeleteSelection(withDevices: false))
                 {
-                    host.Report("DELETE: nothing selected.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("DELETE", SchematicStrings.MsgNothingSelected), MessageSeverity.Warning);
                 }
             }),
             // SE-09: Shift+Del - the devices of the selected symbols go even when other symbols draw them.
@@ -324,7 +324,7 @@ public static class PageCommands
             {
                 if (!p.DeleteSelection(withDevices: true))
                 {
-                    host.Report("DELETEDEVICE: nothing selected.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("DELETEDEVICE", SchematicStrings.MsgNothingSelected), MessageSeverity.Warning);
                 }
             }),
             OnPage("SELECTDEVICE", [], (host, p) => SelectLike(host, "SELECTDEVICE", p.SelectSameDevice())),
@@ -336,7 +336,7 @@ public static class PageCommands
             {
                 if (p.SelectedSymbols.Count < 2)
                 {
-                    host.Report("ALIGN: select two or more symbols first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("ALIGN", SchematicStrings.MsgSelectTwoSymbols), MessageSeverity.Warning);
                     return;
                 }
 
@@ -356,19 +356,19 @@ public static class PageCommands
                 };
                 if (how is null)
                 {
-                    host.Report("ALIGN: cancelled.");
+                    host.Report(SchematicStrings.Said("ALIGN", SchematicStrings.MsgCancelled));
                 }
                 else if (!p.AlignSelection(how.Value) && p.SelectedSymbols.Count == 0)
                 {
-                    host.Report("ALIGN: select symbols first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Format(SchematicStrings.SelectSymbolsFirst, "ALIGN"), MessageSeverity.Warning);
                 }
 
                 return null;
                 });
             }),
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()) with { Hotkey = "S" },
-            Asking("LABEL", ["L"], "Signal name:", (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
-            Asking("TEXT", ["T"], "Text:", (_, p, text) => p.UseText(text)) with { Hotkey = "T" },
+            Asking("LABEL", ["L"], SchematicStrings.EditSignalPrompt, (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
+            Asking("TEXT", ["T"], SchematicStrings.EditTextPrompt, (_, p, text) => p.UseText(text)) with { Hotkey = "T" },
             OnPage("LINE", ["LI"], (_, p) => p.UseLine()),
             OnPage("RECTANGLE", ["RECT", "REC"], (_, p) => p.UseRectangle()),
             OnPage("ELLIPSE", ["EL"], (_, p) => p.UseEllipse()),
@@ -377,25 +377,25 @@ public static class PageCommands
             WithProject("RENUMBER", pages => _ = pages.RenumberWiresAsync()) with { Aliases = ["RN"] },
             WithProject("LOCKNUMBERS", pages => pages.LockNumbers()) with { Aliases = ["LOCKWIRES"] },
             WithProjectAsking("RENUMBERPAGES",
-                _ => "Start number <1>:",
+                _ => SchematicStrings.PromptStartNumber,
                 (host, input) =>
                 {
                     var start = 1;
                     if (!string.IsNullOrWhiteSpace(input) && (!int.TryParse(input, System.Globalization.CultureInfo.InvariantCulture, out start) || start < 1))
                     {
-                        host.Report("RENUMBERPAGES: invalid start number.", MessageSeverity.Warning);
+                        host.Report(SchematicStrings.Said("RENUMBERPAGES", SchematicStrings.MsgBadStartNumber), MessageSeverity.Warning);
                         return;
                     }
 
                     SchematicPages.For(host).RenumberPages(start);
                 }) with { Aliases = ["RNP"] },
             WithProjectAsking("GOTOPAGE",
-                _ => "Go to page (number or description):",
+                _ => SchematicStrings.PromptGoToPage,
                 (host, input) =>
                 {
                     if (!SchematicPages.For(host).GoToPage(input))
                     {
-                        host.Report($"GOTOPAGE: sheet '{input}' not found.", MessageSeverity.Warning);
+                        host.Report(SchematicStrings.Said("GOTOPAGE", SchematicStrings.MsgPageNotFound, input), MessageSeverity.Warning);
                     }
                 }) with { Aliases = ["GP", "G"] },
             WithProject("NEWCOVER", pages => pages.CreateCoverPage()) with { Aliases = ["COVERPAGE"] },
@@ -487,7 +487,7 @@ public static class PageCommands
         SchematicPages.For(host).FindResults.Show(query, hits);
         host.ShowNavigationTab(FindResultsViewModel.PanelId);
         var lines = hits.Select(h => h.Text).ToList();
-        host.Report($"FIND: {lines.Count} match(es) for '{query}'.");
+        host.Report(SchematicStrings.Said("FIND", SchematicStrings.MsgFindCount, lines.Count, query));
         foreach (var line in lines.Take(ProjectSearch.MaxLines))
         {
             host.Report(line);
@@ -495,7 +495,7 @@ public static class PageCommands
 
         if (lines.Count > ProjectSearch.MaxLines)
         {
-            host.Report($"... and {lines.Count - ProjectSearch.MaxLines} more.");
+            host.Report(SchematicStrings.Format(SchematicStrings.MsgAndMore, lines.Count - ProjectSearch.MaxLines));
         }
     }
 
@@ -503,24 +503,24 @@ public static class PageCommands
     {
         if (ProjectSearch.Replace(host.Store!.Current, find, replacement) is not { } replaced)
         {
-            host.Report($"REPLACE: no text, label or signal name has '{find}'.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said("REPLACE", SchematicStrings.MsgReplaceNone, find), MessageSeverity.Warning);
             return;
         }
 
         if (host.Store.Execute(replaced.Command) is { Succeeded: false } result)
         {
-            host.Report($"REPLACE: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            host.Report(SchematicStrings.Said("REPLACE", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
             return;
         }
 
-        host.Report($"REPLACE: {replaced.Count} change(s).");
+        host.Report(SchematicStrings.Format(SchematicStrings.ReplaceDone, replaced.Count));
     }
 
     private static void SelectLike(IUiHost host, string command, bool selected)
     {
         if (!selected)
         {
-            host.Report($"{command}: select a symbol first.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said(command, SchematicStrings.MsgSelectASymbol), MessageSeverity.Warning);
         }
     }
 
@@ -629,7 +629,7 @@ public static class PageCommands
         var name = cut ? "CUT" : "COPY";
         if (page.CopySelection() is not { } clipboard)
         {
-            host.Report($"{name}: select symbols, texts or labels first.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said(name, SchematicStrings.MsgSelectItems), MessageSeverity.Warning);
             return;
         }
 
@@ -650,13 +650,13 @@ public static class PageCommands
             || !double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dx)
             || !double.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dy))
         {
-            host.Report($"PASTEMULTIPLE: expected N dx,dy (N from 1 to 500), got '{answer}'.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said("PASTEMULTIPLE", SchematicStrings.MsgPasteMultipleBad, answer), MessageSeverity.Warning);
             return;
         }
 
         if (SchematicPages.For(host).Clipboard is not { } clipboard)
         {
-            host.Report("PASTEMULTIPLE: copy something first.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Format(SchematicStrings.CopyFirst, "PASTEMULTIPLE"), MessageSeverity.Warning);
             return;
         }
 
@@ -694,7 +694,7 @@ public static class PageCommands
                 page.ZoomStep(closer: false);
                 break;
             default:
-                host.Report($"ZOOM: unknown option '{option}'.", MessageSeverity.Warning);
+                host.Report(SchematicStrings.Said("ZOOM", SchematicStrings.MsgUnknownOption, option), MessageSeverity.Warning);
                 break;
         }
     }
@@ -707,7 +707,7 @@ public static class PageCommands
             return page;
         }
 
-        host.Report($"{name}: open a sheet first.", MessageSeverity.Warning);
+        host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, name), MessageSeverity.Warning);
         return null;
     }
 
@@ -718,12 +718,12 @@ public static class PageCommands
         var device = host.Store?.Current.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag.Trim(), parts[0], StringComparison.OrdinalIgnoreCase));
         if (device is null)
         {
-            host.Report($"PLACEDEVICE: no device with tag '{parts[0]}'.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgNoDeviceTag, parts[0]), MessageSeverity.Warning);
             return;
         }
 
         page.UsePlaceDevice(device.Id, parts.Length > 1 ? parts[1] : null);
-        host.Report($"PLACEDEVICE: click to place {device.Tag}.");
+        host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgClickToPlace, device.Tag));
     }
 
     private static void OffSheet(IUiHost host, SheetEditorViewModel page, string input)
@@ -734,7 +734,7 @@ public static class PageCommands
         var document = host.Store?.Current;
         if (portDot <= 0 || document is null)
         {
-            host.Report($"OFFSHEET: expected TAG.PORT.PIN, got '{input}'.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said("OFFSHEET", SchematicStrings.MsgExpectedTagPortPin, input), MessageSeverity.Warning);
             return;
         }
 
@@ -742,7 +742,7 @@ public static class PageCommands
         var device = document.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase));
         if (device is null)
         {
-            host.Report($"OFFSHEET: no device with tag '{tag}'.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said("OFFSHEET", SchematicStrings.MsgNoDeviceTag, tag), MessageSeverity.Warning);
             return;
         }
 
@@ -758,7 +758,7 @@ public static class PageCommands
         if (p is not null && p.RoutingStartPin is not null)
         {
             return new StepSession(
-                () => (page = Page(host, "OFFSHEET")) is null ? null : "Other end: Enter = continue on another sheet, [L]ist, or TAG.PORT.PIN <Enter>:",
+                () => (page = Page(host, "OFFSHEET")) is null ? null : SchematicStrings.PromptOffSheetOtherEnd,
                 input =>
                 {
                     var text = input.Trim();
@@ -790,7 +790,7 @@ public static class PageCommands
                 }
 
                 page.UseOffSheetWire();
-                host.Report("OFFSHEET: Click start device pin (Pin A).", MessageSeverity.Info);
+                host.Report(SchematicStrings.Said("OFFSHEET", SchematicStrings.MsgOffSheetStart), MessageSeverity.Info);
                 return null;
             },
             _ => null);
@@ -808,7 +808,7 @@ public static class PageCommands
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            host.Report($"{name}: {ex.Message}", MessageSeverity.Error);
+            host.Report(SchematicStrings.Said(name, ex.Message), MessageSeverity.Error);
         }
     }
 
@@ -883,13 +883,13 @@ public static class PageCommands
 
                 if (device is null)
                 {
-                    host.Report($"GROUND: could not create ground point with tag '{tag}'.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgGroundFailed, tag), MessageSeverity.Warning);
                     return null;
                 }
 
                 // The page active now: NEXTPAGE / PREVPAGE run beside this prompt, so it may not be the one that asked.
                 (SchematicPages.For(host).Active ?? page!).UsePlaceDevice(device.Id);
-                host.Report($"GROUND: click to place {device.Tag}.");
+                host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgClickToPlace, device.Tag));
                 return null;
             });
     });
@@ -910,14 +910,14 @@ public static class PageCommands
             {
                 if (host.Store?.Current is not { } document)
                 {
-                    host.Report("RENAMETAG: open or create a project first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("RENAMETAG", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
                     return null;
                 }
 
                 if (host.Selection.Devices.Count != 1
                     || !document.Devices.TryGetValue(host.Selection.Devices.First(), out device))
                 {
-                    host.Report("RENAMETAG: select one device first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("RENAMETAG", SchematicStrings.MsgSelectOneDevice), MessageSeverity.Warning);
                     return null;
                 }
 
@@ -928,7 +928,7 @@ public static class PageCommands
                 var tag = input.Trim();
                 if (tag.Length == 0 || tag == device!.Tag)
                 {
-                    host.Report("RENAMETAG: cancelled.");
+                    host.Report(SchematicStrings.Said("RENAMETAG", SchematicStrings.MsgCancelled));
                 }
                 else
                 {
@@ -995,7 +995,7 @@ public static class PageCommands
 
                 if (page.SelectedSymbols is not [var only] || page.Sheet?.Symbols.GetValueOrDefault(only) is not { } instance)
                 {
-                    host.Report("PINS: select one symbol first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Said("PINS", SchematicStrings.MsgSelectOneSymbol), MessageSeverity.Warning);
                     return null;
                 }
 
@@ -1023,7 +1023,7 @@ public static class PageCommands
                     var dot = item.LastIndexOf('.');
                     if (dot <= 0 || dot == item.Length - 1)
                     {
-                        host.Report($"PINS: expected PORT.PIN, got '{item}'.", MessageSeverity.Warning);
+                        host.Report(SchematicStrings.Said("PINS", SchematicStrings.MsgExpectedPortPin, item), MessageSeverity.Warning);
                         return null;
                     }
 
@@ -1045,7 +1045,7 @@ public static class PageCommands
         }
         else if (host.Store?.Current.Wires.Values.Any(w => string.Equals(w.Number, input, StringComparison.Ordinal)) == true)
         {
-            host.Report($"WIRENUMBER: wire {input} already exists.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said("WIRENUMBER", SchematicStrings.MsgWireExists, input), MessageSeverity.Warning);
         }
         else
         {
@@ -1058,7 +1058,7 @@ public static class PageCommands
     {
         if (host.Store?.Execute(command) is { Succeeded: false } result)
         {
-            host.Report($"{name}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            host.Report(SchematicStrings.Said(name, string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
         }
     }
 

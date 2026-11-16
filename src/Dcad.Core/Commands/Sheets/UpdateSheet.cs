@@ -11,6 +11,8 @@ public sealed record UpdateSheet(Sheet Sheet) : DocumentCommand
 {
     public override string Description => $"Update sheet {Sheet.Number}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Sheet.Number}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

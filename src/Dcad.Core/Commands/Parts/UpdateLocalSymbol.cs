@@ -15,6 +15,8 @@ public sealed record UpdateLocalSymbol(LibrarySymbol Symbol) : DocumentCommand
 {
     public override string Description => $"Update symbol {Symbol.Id}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Symbol.Id}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

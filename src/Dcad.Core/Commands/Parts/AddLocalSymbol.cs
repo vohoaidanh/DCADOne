@@ -15,6 +15,8 @@ public sealed record AddLocalSymbol(LibrarySymbol Symbol) : DocumentCommand
 {
     public override string Description => $"Add symbol {Symbol.Id}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Symbol.Id}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

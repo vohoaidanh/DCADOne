@@ -11,6 +11,8 @@ public sealed record AddLocation(Location Location) : DocumentCommand
 {
     public override string Description => $"Add location {Location.Code}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Location.Code}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

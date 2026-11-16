@@ -11,6 +11,8 @@ public sealed record SetConfiguration(VariantConfiguration Configuration) : Docu
 {
     public override string Description => $"Set configuration {Configuration.Name}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Configuration.Name}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

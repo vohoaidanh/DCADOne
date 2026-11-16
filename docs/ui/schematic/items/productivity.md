@@ -132,6 +132,11 @@ name prefix (`"FIND: "`) is added by a helper.
 **Done so far (2026-11-14, review after CR-10):** every literal text of the module's XAML (81 labels, titles,
 placeholders of the device, wire, page, project, location and colour dialogs), the dialogs' validation errors, the
 Devices and Project navigators' menus, and the App's command box hint. Left: about 70 `Report("…")` command messages.
+**Built (S7 d, 2026-11-16, D-106).** Every `Report` / `Ask` / editor message / typed-command prompt / transaction name
+of the modules is in .resx (about 75 messages and 25 undo names moved; `SchematicStrings.Said` adds the command name);
+Core command descriptions are mapped at the shell (`UndoDescriptions.resx`, `IDocumentCommand.DescriptionKey` /
+`DescriptionArguments`, `DocumentStore.Describe`). Left in English on purpose: Core's validation and command error texts
+(`CommandErrors`, `DocumentValidator`) and DRC rule messages - a later catalogue.
 
 ### DP-G5 A shell that knows no module (review 2026-11-14)
 The shell's Properties panel (`Dcad.App.ViewModels.PropertiesViewModel`) builds the Schematic sections itself and

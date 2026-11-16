@@ -609,4 +609,79 @@
   <data name="WireNotDrawn" xml:space="preserve"><value>Not drawn</value></data>
   <data name="WireDrawn" xml:space="preserve"><value>Drawn</value></data>
   <data name="PinWiredNotDrawn" xml:space="preserve"><value>Wired, not drawn on this page</value></data>
+  <data name="MsgCancelled" xml:space="preserve"><value>cancelled.</value></data>
+  <data name="MsgNeedProject" xml:space="preserve"><value>open or create a project first.</value></data>
+  <data name="MsgStartWireOnPin" xml:space="preserve"><value>start a wire on a pin first.</value></data>
+  <data name="PromptDeviceTag" xml:space="preserve"><value>Device tag [symbol]:</value></data>
+  <data name="MsgSelectItems" xml:space="preserve"><value>select symbols, texts or labels first.</value></data>
+  <data name="MsgPlaceDeviceFirst" xml:space="preserve"><value>place a device first.</value></data>
+  <data name="PromptFind" xml:space="preserve"><value>Find (a tag, wire number, text or signal):</value></data>
+  <data name="MsgNothingSelected" xml:space="preserve"><value>nothing selected.</value></data>
+  <data name="MsgSelectTwoSymbols" xml:space="preserve"><value>select two or more symbols first.</value></data>
+  <data name="PromptStartNumber" xml:space="preserve"><value>Start number &lt;1&gt;:</value></data>
+  <data name="MsgBadStartNumber" xml:space="preserve"><value>the start number must be 1 or more.</value></data>
+  <data name="PromptGoToPage" xml:space="preserve"><value>Go to page (number or description):</value></data>
+  <data name="MsgPageNotFound" xml:space="preserve"><value>page '{0}' not found.</value></data>
+  <data name="MsgFindCount" xml:space="preserve"><value>{0} match(es) for '{1}'.</value></data>
+  <data name="MsgAndMore" xml:space="preserve"><value>... and {0} more.</value></data>
+  <data name="MsgReplaceNone" xml:space="preserve"><value>no text, label or signal name has '{0}'.</value></data>
+  <data name="MsgSelectASymbol" xml:space="preserve"><value>select a symbol first.</value></data>
+  <data name="MsgPasteMultipleBad" xml:space="preserve"><value>expected N dx,dy (N from 1 to 500), got '{0}'.</value></data>
+  <data name="MsgUnknownOption" xml:space="preserve"><value>unknown option '{0}'.</value></data>
+  <data name="MsgNoDeviceTag" xml:space="preserve"><value>no device with tag '{0}'.</value></data>
+  <data name="MsgClickToPlace" xml:space="preserve"><value>click to place {0}.</value></data>
+  <data name="MsgExpectedTagPortPin" xml:space="preserve"><value>expected TAG.PORT.PIN, got '{0}'.</value></data>
+  <data name="PromptOffSheetOtherEnd" xml:space="preserve"><value>Other end: Enter = continue on another page, [L]ist, or TAG.PORT.PIN &lt;Enter&gt;:</value></data>
+  <data name="MsgOffSheetStart" xml:space="preserve"><value>click the pin the wire starts from (pin A).</value></data>
+  <data name="MsgGroundFailed" xml:space="preserve"><value>could not make a ground point with the tag '{0}'.</value></data>
+  <data name="MsgSelectOneDevice" xml:space="preserve"><value>select one device first.</value></data>
+  <data name="MsgSelectOneSymbol" xml:space="preserve"><value>select one symbol first.</value></data>
+  <data name="MsgExpectedPortPin" xml:space="preserve"><value>expected PORT.PIN, got '{0}'.</value></data>
+  <data name="MsgWireExists" xml:space="preserve"><value>wire {0} already exists.</value></data>
+  <data name="PromptWireColour" xml:space="preserve"><value>Wire colour (CODE or BASE/STRIPE) &lt;{0}&gt;:</value></data>
+  <data name="PromptNextWireNumber" xml:space="preserve"><value>Next wire number (A = auto) &lt;{0}&gt;:</value></data>
+  <data name="MsgOnlyPage" xml:space="preserve"><value>the only page of the project cannot be deleted.</value></data>
+  <data name="MsgNoBack" xml:space="preserve"><value>no previous place.</value></data>
+  <data name="MsgNoForward" xml:space="preserve"><value>no next place.</value></data>
+  <data name="MsgSelectDeviceOrSymbol" xml:space="preserve"><value>select a device or symbol first.</value></data>
+  <data name="MsgNoOtherSymbols" xml:space="preserve"><value>the device has no other symbol.</value></data>
+  <data name="MsgSelectSymbolOrWire" xml:space="preserve"><value>select a symbol or wire first.</value></data>
+  <data name="MsgSelectOffSheetWire" xml:space="preserve"><value>select one off-sheet wire first.</value></data>
+  <data name="MsgNoCounterpart" xml:space="preserve"><value>the wire is not drawn on any other page.</value></data>
+  <data name="MsgDrcRules" xml:space="preserve"><value>the DRC tab is open; every rule is on.</value></data>
+  <data name="MsgNoDangling" xml:space="preserve"><value>no off-sheet end is left open.</value></data>
+  <data name="MsgDanglingFound" xml:space="preserve"><value>found {0} dangling off-sheet end(s).</value></data>
+  <data name="MsgSelectOneWireFirst" xml:space="preserve"><value>select one wire first.</value></data>
+  <data name="MsgPartUnknown" xml:space="preserve"><value>the part of the device is not in the project or a library, so its pins are unknown.</value></data>
+  <data name="MsgWireNotDrawnHere" xml:space="preserve"><value>wire {0} is not drawn here, so no splice can go on it.</value></data>
+  <data name="PromptSecondWire" xml:space="preserve"><value>Pin {0} already has wire {1}. [S]plice / [A]llow / [C]ancel &lt;A&gt;:</value></data>
+  <data name="MsgUnknownColour" xml:space="preserve"><value>'{0}' is not a colour of the project (CODE or BASE/STRIPE).</value></data>
+  <data name="MsgPasteFailed" xml:space="preserve"><value>Paste failed, nothing applied: {0}</value></data>
+  <data name="MsgPasteFailedMore" xml:space="preserve"><value>Paste failed, nothing applied: {0} (+{1} more)</value></data>
+  <data name="TooltipWireNotElsewhere" xml:space="preserve"><value>Wire {0} is not drawn on any other page.</value></data>
+  <data name="UndoPasteDevices" xml:space="preserve"><value>Paste {0} device(s)</value></data>
+  <data name="UndoDeleteDevices" xml:space="preserve"><value>Delete {0} device(s)</value></data>
+  <data name="UndoEdit" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="UndoPlace" xml:space="preserve"><value>Place {0}</value></data>
+  <data name="UndoInsertSplice" xml:space="preserve"><value>Insert splice {0}</value></data>
+  <data name="UndoReplace" xml:space="preserve"><value>Replace {0}</value></data>
+  <data name="UndoResetTexts" xml:space="preserve"><value>Reset texts</value></data>
+  <data name="UndoMirrorTopBottom" xml:space="preserve"><value>Mirror top to bottom</value></data>
+  <data name="UndoDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="UndoWireViaSplice" xml:space="preserve"><value>Add wire {0} via splice {1}</value></data>
+  <data name="UndoLockPosition" xml:space="preserve"><value>Lock position</value></data>
+  <data name="UndoUnlockPosition" xml:space="preserve"><value>Unlock position</value></data>
+  <data name="UndoFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="UndoBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="UndoTextHeight" xml:space="preserve"><value>Text height</value></data>
+  <data name="UndoTextAlign" xml:space="preserve"><value>Text alignment</value></data>
+  <data name="UndoAddBend" xml:space="preserve"><value>Add bend</value></data>
+  <data name="UndoRemoveBend" xml:space="preserve"><value>Remove bend</value></data>
+  <data name="UndoMatchProperties" xml:space="preserve"><value>Match properties</value></data>
+  <data name="UndoApplyToNet" xml:space="preserve"><value>Apply to net</value></data>
+  <data name="UndoSignalName" xml:space="preserve"><value>Set signal name</value></data>
+  <data name="UndoTwist" xml:space="preserve"><value>Twist wires</value></data>
+  <data name="UndoUnshield" xml:space="preserve"><value>Remove from shield</value></data>
+  <data name="UndoShield" xml:space="preserve"><value>Shield wires</value></data>
+  <data name="UndoDeleteWires" xml:space="preserve"><value>Delete {0} wire(s)</value></data>
 </root>

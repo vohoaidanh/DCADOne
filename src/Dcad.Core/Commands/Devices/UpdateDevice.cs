@@ -11,6 +11,8 @@ public sealed record UpdateDevice(Device Device) : DocumentCommand
 {
     public override string Description => $"Edit device {Device.Tag}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Device.Tag}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

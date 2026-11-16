@@ -212,6 +212,15 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
 
     partial void OnRecentProjectsChanged(IReadOnlyList<string> value) => OnPropertyChanged(nameof(HasRecentProjects));
 
+    /// <summary>DP-G4: the undo steps of an open project are named in the UI language.</summary>
+    partial void OnStoreChanged(DocumentStore? value)
+    {
+        if (value is not null)
+        {
+            value.Describe = Localization.UndoText.Of;
+        }
+    }
+
     public bool CanUndo => Store?.CanUndo ?? false;
 
     public bool CanRedo => Store?.CanRedo ?? false;

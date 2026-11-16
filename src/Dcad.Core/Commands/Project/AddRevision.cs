@@ -11,6 +11,8 @@ public sealed record AddRevision(Revision Revision) : DocumentCommand
 {
     public override string Description => $"Add revision {Revision.Rev}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Revision.Rev}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

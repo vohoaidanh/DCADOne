@@ -11,6 +11,8 @@ public sealed record AddSheet(Sheet Sheet) : DocumentCommand
 {
     public override string Description => $"Add sheet {Sheet.Number}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Sheet.Number}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

@@ -15,6 +15,8 @@ public sealed record SetWireRouting(SheetId SheetId, ValueList<WireGraphicId> Gr
 {
     public override string Description => Routing == WireRouting.Auto ? "Reset routing" : "Reshape wire";
 
+    public override string DescriptionKey => Routing == WireRouting.Auto ? "SetWireRouting.Auto" : "SetWireRouting";
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

@@ -16,5 +16,9 @@ internal sealed record ValidatedCommand(IDocumentCommand Inner) : DocumentComman
 {
     public override string Description => Inner.Description;
 
+    public override string DescriptionKey => Inner.DescriptionKey;
+
+    public override IReadOnlyList<string> DescriptionArguments => Inner.DescriptionArguments;
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context) => Inner.Apply(document, context);
 }

@@ -333,7 +333,7 @@ public sealed class SchematicPages
         var result = store.Execute(new AddSheet(sheet));
         if (!result.Succeeded)
         {
-            _host.Report($"NEWSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("NEWSHEET", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
             return;
         }
 
@@ -345,7 +345,7 @@ public sealed class SchematicPages
     {
         if (_host.Store is not { } store)
         {
-            _host.Report("NEWCOVER: no project open.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("NEWCOVER", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
             return;
         }
 
@@ -363,7 +363,7 @@ public sealed class SchematicPages
         var result = store.Execute(new AddSheet(sheet));
         if (!result.Succeeded)
         {
-            _host.Report($"NEWCOVER: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("NEWCOVER", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
             return;
         }
 
@@ -375,7 +375,7 @@ public sealed class SchematicPages
     {
         if (_host.Store is not { } store)
         {
-            _host.Report("NEWCONTENTS: no project open.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("NEWCONTENTS", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
             return;
         }
 
@@ -393,7 +393,7 @@ public sealed class SchematicPages
         var result = store.Execute(new AddSheet(sheet));
         if (!result.Succeeded)
         {
-            _host.Report($"NEWCONTENTS: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("NEWCONTENTS", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
             return;
         }
 
@@ -411,7 +411,7 @@ public sealed class SchematicPages
         var sourceId = sourceSheetId ?? Active?.SheetId;
         if (sourceId is null || !store.Current.Sheets.TryGetValue(sourceId.Value, out var source))
         {
-            _host.Report("DUPSHEET: open a sheet first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "DUPSHEET"), MessageSeverity.Warning);
             return;
         }
 
@@ -421,7 +421,7 @@ public sealed class SchematicPages
         var result = store.Execute(new DuplicateSheet(source.Id, newSheetId, nextNumber, title));
         if (!result.Succeeded)
         {
-            _host.Report($"DUPSHEET: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("DUPSHEET", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
             return;
         }
 
@@ -439,20 +439,20 @@ public sealed class SchematicPages
         var targetId = sheetId ?? Active?.SheetId;
         if (targetId is null || !store.Current.Sheets.TryGetValue(targetId.Value, out var target))
         {
-            _host.Report("DELETEPAGE: open a sheet first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "DELETEPAGE"), MessageSeverity.Warning);
             return;
         }
 
         if (store.Current.Sheets.Count <= 1)
         {
-            _host.Report("DELETEPAGE: cannot delete the only sheet in the project.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("DELETEPAGE", SchematicStrings.MsgOnlyPage), MessageSeverity.Warning);
             return;
         }
 
         var result = store.Execute(new DeleteSheet(target.Id));
         if (!result.Succeeded)
         {
-            _host.Report($"DELETEPAGE: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("DELETEPAGE", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
             return;
         }
 
@@ -478,7 +478,7 @@ public sealed class SchematicPages
         var result = store.Execute(new RenumberSheets(ValueDictionary.Create(dict)));
         if (!result.Succeeded)
         {
-            _host.Report($"RENUMBERPAGES: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("RENUMBERPAGES", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
         }
     }
 
@@ -537,7 +537,7 @@ public sealed class SchematicPages
             var result = store.Execute(new Transaction(locked ? $"Lock {commands.Count} wire number(s)" : $"Unlock {commands.Count} wire number(s)", commands));
             if (!result.Succeeded)
             {
-                _host.Report($"LOCKNUMBERS: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+                _host.Report(SchematicStrings.Said("LOCKNUMBERS", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
                 return;
             }
         }
@@ -660,7 +660,7 @@ public sealed class SchematicPages
             }
         }
 
-        _host.Report("BACK: no previous location.", MessageSeverity.Info);
+        _host.Report(SchematicStrings.Said("BACK", SchematicStrings.MsgNoBack), MessageSeverity.Info);
         return false;
     }
 
@@ -692,7 +692,7 @@ public sealed class SchematicPages
             }
         }
 
-        _host.Report("FORWARD: no forward location.", MessageSeverity.Info);
+        _host.Report(SchematicStrings.Said("FORWARD", SchematicStrings.MsgNoForward), MessageSeverity.Info);
         return false;
     }
 
@@ -719,7 +719,7 @@ public sealed class SchematicPages
 
         if (targetId is null || !store.Current.Devices.ContainsKey(targetId.Value))
         {
-            _host.Report("SHOWINDESIGN: select a device or symbol first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("SHOWINDESIGN", SchematicStrings.MsgSelectDeviceOrSymbol), MessageSeverity.Warning);
             return false;
         }
 
@@ -749,7 +749,7 @@ public sealed class SchematicPages
 
                 if (allSymbols.Count <= 1)
                 {
-                    _host.Report("GOTORELATED: device has no other symbols.", MessageSeverity.Info);
+                    _host.Report(SchematicStrings.Said("GOTORELATED", SchematicStrings.MsgNoOtherSymbols), MessageSeverity.Info);
                     return false;
                 }
 
@@ -764,7 +764,7 @@ public sealed class SchematicPages
             }
         }
 
-        _host.Report("GOTORELATED: select a symbol or wire first.", MessageSeverity.Warning);
+        _host.Report(SchematicStrings.Said("GOTORELATED", SchematicStrings.MsgSelectSymbolOrWire), MessageSeverity.Warning);
         return false;
     }
 
@@ -773,7 +773,7 @@ public sealed class SchematicPages
     {
         if (_host.Store is not { } store || Active is not { } active || active.Sheet is not { } activeSheet)
         {
-            _host.Report("GOTOOTHEREND: select one off-sheet wire first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("GOTOOTHEREND", SchematicStrings.MsgSelectOffSheetWire), MessageSeverity.Warning);
             return false;
         }
 
@@ -792,7 +792,7 @@ public sealed class SchematicPages
 
         if (wireId is null || activeGraphic is null || (activeGraphic.Start is not OffSheetAnchor && activeGraphic.End is not OffSheetAnchor))
         {
-            _host.Report("GOTOOTHEREND: select one off-sheet wire first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("GOTOOTHEREND", SchematicStrings.MsgSelectOffSheetWire), MessageSeverity.Warning);
             return false;
         }
 
@@ -808,7 +808,7 @@ public sealed class SchematicPages
             }
         }
 
-        _host.Report("GOTOOTHEREND: wire has no counterpart on any other sheet.", MessageSeverity.Info);
+        _host.Report(SchematicStrings.Said("GOTOOTHEREND", SchematicStrings.MsgNoCounterpart), MessageSeverity.Info);
         return false;
     }
 
@@ -826,7 +826,7 @@ public sealed class SchematicPages
 
         if (devId is null)
         {
-            _host.Report("SHOWLOCATIONS: select a device or symbol first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("SHOWLOCATIONS", SchematicStrings.MsgSelectDeviceOrSymbol), MessageSeverity.Warning);
             return;
         }
 
@@ -866,7 +866,7 @@ public sealed class SchematicPages
 
         if (targetId is null || !store.Current.Devices.TryGetValue(targetId.Value, out var source))
         {
-            _host.Report("DUPLICATEDEVICE: select a device or symbol first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("DUPLICATEDEVICE", SchematicStrings.MsgSelectDeviceOrSymbol), MessageSeverity.Warning);
             return false;
         }
 
@@ -901,7 +901,7 @@ public sealed class SchematicPages
     public void ShowRules()
     {
         _host.RunCommand("DRC");
-        _host.Report("DRCRULES: DRC tab opened. All rules enabled.", MessageSeverity.Info);
+        _host.Report(SchematicStrings.Said("DRCRULES", SchematicStrings.MsgDrcRules), MessageSeverity.Info);
     }
 
     /// <summary>SR-CHECK-04: Filter the Design tab to devices with open pins.</summary>
@@ -969,11 +969,11 @@ public sealed class SchematicPages
 
         if (dangling.Count == 0)
         {
-            _host.Report("DANGLING: no dangling off-sheet ends found.", MessageSeverity.Info);
+            _host.Report(SchematicStrings.Said("DANGLING", SchematicStrings.MsgNoDangling), MessageSeverity.Info);
             return;
         }
 
-        _host.Report($"DANGLING: found {dangling.Count} dangling off-sheet end(s).", MessageSeverity.Warning);
+        _host.Report(SchematicStrings.Said("DANGLING", SchematicStrings.MsgDanglingFound, dangling.Count), MessageSeverity.Warning);
         var first = dangling[0];
         NavigateTo(first.SheetId, first.Position, EntityRef.Of(first.Graphic.Id));
     }
@@ -1001,7 +1001,7 @@ public sealed class SchematicPages
 
         if (targetId is null || !store.Current.Devices.ContainsKey(targetId.Value))
         {
-            _host.Report("DEVICEPROPERTIES: select a device or symbol first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("DEVICEPROPERTIES", SchematicStrings.MsgSelectDeviceOrSymbol), MessageSeverity.Warning);
             return;
         }
 
@@ -1025,7 +1025,7 @@ public sealed class SchematicPages
 
         if (targetId is null || !store.Current.Wires.ContainsKey(targetId.Value))
         {
-            _host.Report("WIREPROPERTIES: select one wire first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("WIREPROPERTIES", SchematicStrings.MsgSelectOneWireFirst), MessageSeverity.Warning);
             return;
         }
 
@@ -1044,7 +1044,7 @@ public sealed class SchematicPages
         var targetId = sheetId ?? Active?.SheetId;
         if (targetId is null || !store.Current.Sheets.ContainsKey(targetId.Value))
         {
-            _host.Report("PAGEPROPERTIES: open a sheet first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PAGEPROPERTIES"), MessageSeverity.Warning);
             return;
         }
 
@@ -1199,7 +1199,7 @@ public sealed class SchematicPages
 
         if (_host.Selection.Devices.Count != 1)
         {
-            _host.Report("CHANGEPART: select one device first.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("CHANGEPART", SchematicStrings.MsgSelectOneDevice), MessageSeverity.Warning);
             return;
         }
 
@@ -1207,7 +1207,7 @@ public sealed class SchematicPages
         var deviceId = _host.Selection.Devices.First();
         if (!store.Current.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out _))
         {
-            _host.Report("CHANGEPART: the device's part is not in the project or a library, so its pins are unknown.", MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said("CHANGEPART", SchematicStrings.MsgPartUnknown), MessageSeverity.Warning);
             return;
         }
 
@@ -1313,7 +1313,7 @@ public sealed class SchematicPages
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
 #pragma warning restore CA1031
         {
-            _host.Report($"NEWDEVICE: {ex.Message}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("NEWDEVICE", ex.Message), MessageSeverity.Error);
         }
     }
 

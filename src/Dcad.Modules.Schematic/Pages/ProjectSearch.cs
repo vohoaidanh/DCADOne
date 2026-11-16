@@ -126,7 +126,7 @@ public static class ProjectSearch
             }
         }
 
-        return commands.Count == 0 ? null : new Transaction($"Replace \"{find}\"", commands);
+        return commands.Count == 0 ? null : new Transaction(SchematicStrings.Format(SchematicStrings.UndoReplace, find), commands);
     }
 
     /// <summary>

@@ -35,6 +35,11 @@ public sealed record AlignSymbols(SheetId SheetId, ValueList<SymbolInstanceId> S
             ? $"Distribute {Symbols.Distinct().Count()} symbols"
             : $"Align {Symbols.Distinct().Count()} symbols";
 
+    public override string DescriptionKey =>
+        Alignment is SymbolAlignment.DistributeHorizontally or SymbolAlignment.DistributeVertically ? "AlignSymbols.Distribute" : "AlignSymbols";
+
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Symbols.Distinct().Count()}"];
+
     /// <summary>How many Manual drawings go back to automatic routing because a symbol they end on moves.</summary>
     public static int WiresGoingAuto(Sheet sheet, IEnumerable<SymbolInstanceId> moved)
     {

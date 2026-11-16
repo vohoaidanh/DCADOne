@@ -11,6 +11,8 @@ public sealed record AddOption(VariantOption Option) : DocumentCommand
 {
     public override string Description => $"Add option {Option.Code}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Option.Code}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

@@ -14,6 +14,8 @@ public sealed record SetExtensionData(EntityRef Target, string Key, string? Json
 {
     public override string Description => $"Set extension data {Key}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Key}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

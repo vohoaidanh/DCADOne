@@ -39,6 +39,29 @@ public sealed record MoveSheetItems(SheetId SheetId, ValueList<EntityRef> Items,
         }
     }
 
+    /// <summary>"MoveSheetItems.symbol" (several) or "MoveSheetItems.symbol.One"; mixed kinds are "MoveSheetItems".</summary>
+    public override string DescriptionKey
+    {
+        get
+        {
+            var (items, kind) = Moved();
+            return kind is null ? "MoveSheetItems" : $"MoveSheetItems.{kind}{(items.Count == 1 ? ".One" : string.Empty)}";
+        }
+    }
+
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Moved().Items.Count}"];
+
+    // What the user moved (not the wire drawings that follow a symbol) and its one kind, else null.
+    private (List<EntityRef> Items, string? Kind) Moved()
+    {
+        var listed = Items.Distinct().ToList();
+        var items = listed.Where(i => i.Kind != EntityKind.WireGraphic).ToList();
+        items = items.Count > 0 ? items : listed;
+        var kind = items.Count == 0 || items.Any(i => i.Kind != items[0].Kind) ? null
+            : items[0].Kind is EntityKind.Symbol or EntityKind.Label or EntityKind.Text or EntityKind.SheetGraphic ? items[0].Kind : "item";
+        return (items, kind);
+    }
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

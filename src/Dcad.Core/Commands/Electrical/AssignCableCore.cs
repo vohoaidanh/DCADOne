@@ -11,6 +11,8 @@ public sealed record AssignCableCore(CableId CableId, string CoreId, WireId? Wir
 {
     public override string Description => $"Assign cable core {CoreId}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{CoreId}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

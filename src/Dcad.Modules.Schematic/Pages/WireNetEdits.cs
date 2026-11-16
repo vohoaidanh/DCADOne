@@ -60,7 +60,7 @@ internal static class WireNetEdits
             return;
         }
 
-        Run(host, "APPLYTONET", new Transaction("Apply to net", changes));
+        Run(host, "APPLYTONET", new Transaction(SchematicStrings.UndoApplyToNet, changes));
 
         static Net? nets(IUiHost h, Wire w) => Nets(h).TryGetByWire(w.Id);
     }
@@ -88,7 +88,7 @@ internal static class WireNetEdits
         }
 
         var signal = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
-        Run(host, "SIGNALNAME", new Transaction("Set signal name", [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { SignalName = signal }))]));
+        Run(host, "SIGNALNAME", new Transaction(SchematicStrings.UndoSignalName, [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { SignalName = signal }))]));
     }
 
     /// <summary>SR-WIRE-14: the selected wires become one twisted group, under the next free name.</summary>
@@ -119,7 +119,7 @@ internal static class WireNetEdits
         }
 
         var group = string.Create(CultureInfo.InvariantCulture, $"T{number}");
-        Run(host, "TWIST", new Transaction("Twist wires", [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { TwistGroup = group }))]));
+        Run(host, "TWIST", new Transaction(SchematicStrings.UndoTwist, [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { TwistGroup = group }))]));
     }
 
     /// <summary>SR-WIRE-15 (WR-21): the prompt of SHIELD - the group the selected wires join, the next free one by default;
@@ -143,7 +143,7 @@ internal static class WireNetEdits
             "-" => null,
             _ => text,
         };
-        if (!Run(host, "SHIELD", new Transaction(group is null ? "Remove from shield" : "Shield wires", [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { ShieldGroup = group }))])))
+        if (!Run(host, "SHIELD", new Transaction(group is null ? SchematicStrings.UndoUnshield : SchematicStrings.UndoShield, [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { ShieldGroup = group }))])))
         {
             return;
         }
@@ -196,7 +196,7 @@ internal static class WireNetEdits
         var wires = host.Selection.Wires.Where(document.Wires.ContainsKey).Select(id => document.Wires[id]).ToList();
         if (wires.Count == 0)
         {
-            host.Report($"{command}: {SchematicStrings.SelectWiresFirst}", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said(command, SchematicStrings.SelectWiresFirst), MessageSeverity.Warning);
             return null;
         }
 
@@ -213,7 +213,7 @@ internal static class WireNetEdits
 
         if (wires.Count != 1)
         {
-            host.Report($"{command}: {SchematicStrings.SelectOneWire}", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Said(command, SchematicStrings.SelectOneWire), MessageSeverity.Warning);
             return null;
         }
 
@@ -225,7 +225,7 @@ internal static class WireNetEdits
         var result = host.Store!.Execute(edit);
         if (!result.Succeeded)
         {
-            host.Report($"{command}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            host.Report(SchematicStrings.Said(command, string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
         }
 
         return result.Succeeded;

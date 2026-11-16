@@ -11,6 +11,8 @@ public sealed record RemoveIoAssignment(DeviceId DeviceId, LocalPinRef Pin) : Do
 {
     public override string Description => $"Remove I/O {Pin}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Pin}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

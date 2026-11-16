@@ -11,6 +11,8 @@ public sealed record AddLabel(SheetId SheetId, SignalLabel Label) : DocumentComm
 {
     public override string Description => $"Add label {Label.SignalName}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Label.SignalName}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

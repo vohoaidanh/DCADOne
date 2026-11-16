@@ -87,12 +87,12 @@ public sealed class DocumentStore
             }
             else
             {
-                last.Value = new HistoryEntry(last.Value.Before, result.Document, command.Description);
+                last.Value = new HistoryEntry(last.Value.Before, result.Document, DescriptionOf(command));
             }
         }
         else
         {
-            _undo.AddLast(new HistoryEntry(before, result.Document, command.Description));
+            _undo.AddLast(new HistoryEntry(before, result.Document, DescriptionOf(command)));
             if (_undo.Count > UndoLimit)
             {
                 _undo.RemoveFirst();
@@ -101,7 +101,7 @@ public sealed class DocumentStore
 
         _redo.Clear();
         Current = result.Document;
-        DocumentChanged?.Invoke(this, new DocumentChangedEventArgs(before, Current, changes, DocumentChangeKind.Execute, command.Description));
+        DocumentChanged?.Invoke(this, new DocumentChangedEventArgs(before, Current, changes, DocumentChangeKind.Execute, DescriptionOf(command)));
         return result;
     }
 
@@ -159,6 +159,13 @@ public sealed class DocumentStore
         Current = target;
         DocumentChanged?.Invoke(this, new DocumentChangedEventArgs(before, target, ChangeSet.Compute(before, target), kind, description));
     }
+
+    /// <summary>DP-G4: the words of an undo step in the user's language (the shell's table, by the command's
+    /// <see cref="IDocumentCommand.DescriptionKey"/>); null, or null from it, = the command's English
+    /// <see cref="IDocumentCommand.Description"/>.</summary>
+    public Func<IDocumentCommand, string?>? Describe { get; set; }
+
+    private string DescriptionOf(IDocumentCommand command) => Describe?.Invoke(command) ?? command.Description;
 
     private sealed record HistoryEntry(ProjectDocument Before, ProjectDocument After, string Description);
 }

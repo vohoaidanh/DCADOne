@@ -224,7 +224,7 @@ public sealed partial class DevicePropertiesViewModel : ObservableObject
 
         if (commands.Count > 0)
         {
-            var tx = new Transaction($"Update device {trimmedTag}", commands);
+            var tx = new Transaction(SchematicStrings.Format(SchematicStrings.UndoEdit, trimmedTag), commands);
             var result = _store.Execute(tx);
             if (!result.Succeeded)
             {

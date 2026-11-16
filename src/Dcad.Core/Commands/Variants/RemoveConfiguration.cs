@@ -11,6 +11,8 @@ public sealed record RemoveConfiguration(string Name) : DocumentCommand
 {
     public override string Description => $"Remove configuration {Name}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Name}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

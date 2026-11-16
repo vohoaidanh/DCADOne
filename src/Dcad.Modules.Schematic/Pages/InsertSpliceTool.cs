@@ -40,7 +40,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
             return;
         }
 
-        context.Commands.Add(new Transaction($"Insert splice {built.Tag}", built.Commands));
+        context.Commands.Add(new Transaction(SchematicStrings.Format(SchematicStrings.UndoInsertSplice, built.Tag), built.Commands));
     }
 
     /// <summary>The result of <see cref="Build"/>: the commands (null with an error when the wire cannot be spliced) and the new splice.</summary>

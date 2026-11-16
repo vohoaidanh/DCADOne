@@ -12,6 +12,8 @@ public sealed record AddLocalPart(Part Part) : DocumentCommand
 {
     public override string Description => $"Add part {Part.Id}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Part.Id}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

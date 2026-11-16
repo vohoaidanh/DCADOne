@@ -121,10 +121,10 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
             return false;
         }
 
-        var result = store.Execute(new Transaction($"Delete {commands.Count} wire(s)", commands));
+        var result = store.Execute(new Transaction(SchematicStrings.Format(SchematicStrings.UndoDeleteWires, commands.Count), commands));
         if (!result.Succeeded)
         {
-            _host.Report($"DELETE: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said("DELETE", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
         }
 
         return result.Succeeded;

@@ -11,6 +11,8 @@ public sealed record AddCable(Cable Cable) : DocumentCommand
 {
     public override string Description => $"Add cable {Cable.Tag}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Cable.Tag}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

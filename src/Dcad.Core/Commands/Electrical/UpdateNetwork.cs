@@ -11,6 +11,8 @@ public sealed record UpdateNetwork(BusNetwork Network) : DocumentCommand
 {
     public override string Description => $"Edit network {Network.Name}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Network.Name}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

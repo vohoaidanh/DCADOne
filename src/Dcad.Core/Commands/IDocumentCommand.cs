@@ -11,5 +11,12 @@ public interface IDocumentCommand
 {
     string Description { get; }
 
+    /// <summary>DP-G4: the key the shell looks up for the undo step's words in the user's language (its English is
+    /// <see cref="Description"/>); by default the command's type name.</summary>
+    string DescriptionKey => GetType().Name;
+
+    /// <summary>DP-G4: what fills <c>{0}</c>, <c>{1}</c>... of the translated words (a tag, a number); none by default.</summary>
+    IReadOnlyList<string> DescriptionArguments => [];
+
     CommandResult Apply(ProjectDocument document, CommandContext context);
 }

@@ -12,6 +12,8 @@ public sealed record RemoveOption(string Code) : DocumentCommand
 {
     public override string Description => $"Remove option {Code}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Code}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

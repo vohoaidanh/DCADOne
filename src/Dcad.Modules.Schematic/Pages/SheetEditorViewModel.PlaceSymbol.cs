@@ -351,7 +351,7 @@ public sealed partial class SheetEditorViewModel
         _deviceFromPart = device.Id;
         session.NoteClick(device.Id, symbol.SymbolId);
         List<IDocumentCommand> commands = [.. placement.SetupCommands(_store.Current, _store.Context.Parts), new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })];
-        return new Transaction($"Place {tag}", commands);
+        return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), commands);
     }
 
     /// <summary>A click placed a symbol: what is in hand next (the rest of a kit, or back to a new device) is decided here.</summary>

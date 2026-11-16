@@ -15,6 +15,8 @@ public sealed record RenumberWires(ValueDictionary<WireId, string> Numbers) : Do
 {
     public override string Description => $"Renumber {Numbers.Count} wire(s)";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Numbers.Count}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

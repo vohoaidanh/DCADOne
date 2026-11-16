@@ -73,7 +73,7 @@ public static class PageTooltip
         if (xref is not null && (xref.IsUnresolved || xref.Text == "?"))
         {
             var wireNumber = document.Wires.TryGetValue(graphic.WireId, out var w) ? w.Number : "?";
-            return $"Wire {wireNumber} is not drawn on any other page.{Environment.NewLine}{wire}";
+            return SchematicStrings.Format(SchematicStrings.TooltipWireNotElsewhere, wireNumber) + Environment.NewLine + wire;
         }
 
         return xref?.Text is null ? wire : $"→ {xref.Text}{Environment.NewLine}{wire}";

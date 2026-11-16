@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <!-- DP-G4: the words of an undo step by the command's DescriptionKey (Core keeps English); {0}, {1}... its DescriptionArguments. -->
+  <data name="AddDevice" xml:space="preserve"><value>Add device {0}</value></data>
+  <data name="ChangeDevicePart" xml:space="preserve"><value>Change part</value></data>
+  <data name="DeleteDevice" xml:space="preserve"><value>Delete device</value></data>
+  <data name="RenameDeviceTag" xml:space="preserve"><value>Rename device to {0}</value></data>
+  <data name="UpdateDevice" xml:space="preserve"><value>Edit device {0}</value></data>
+  <data name="AddCable" xml:space="preserve"><value>Add cable {0}</value></data>
+  <data name="AddNetwork" xml:space="preserve"><value>Add network {0}</value></data>
+  <data name="AssignCableCore" xml:space="preserve"><value>Assign cable core {0}</value></data>
+  <data name="AssignIo" xml:space="preserve"><value>Assign I/O {0}</value></data>
+  <data name="DeleteCable" xml:space="preserve"><value>Delete cable</value></data>
+  <data name="DeleteNetwork" xml:space="preserve"><value>Delete network</value></data>
+  <data name="RemoveIoAssignment" xml:space="preserve"><value>Remove I/O {0}</value></data>
+  <data name="UpdateNetwork" xml:space="preserve"><value>Edit network {0}</value></data>
+  <data name="SetExtensionData" xml:space="preserve"><value>Set extension data {0}</value></data>
+  <data name="AddHarness" xml:space="preserve"><value>Add harness {0}</value></data>
+  <data name="AddNode" xml:space="preserve"><value>Add node</value></data>
+  <data name="AddSegment" xml:space="preserve"><value>Add segment</value></data>
+  <data name="AssignConnectorToHarness" xml:space="preserve"><value>Assign connector to harness</value></data>
+  <data name="DeleteHarness" xml:space="preserve"><value>Delete harness</value></data>
+  <data name="DeleteNode" xml:space="preserve"><value>Delete node</value></data>
+  <data name="DeleteSegment" xml:space="preserve"><value>Delete segment</value></data>
+  <data name="MoveNode" xml:space="preserve"><value>Move node</value></data>
+  <data name="PlaceConnectorOnNode" xml:space="preserve"><value>Place connector on node</value></data>
+  <data name="SetSegmentLength" xml:space="preserve"><value>Set segment length</value></data>
+  <data name="AddLocalPart" xml:space="preserve"><value>Add part {0}</value></data>
+  <data name="AddLocalSymbol" xml:space="preserve"><value>Add symbol {0}</value></data>
+  <data name="RemoveLocalPart" xml:space="preserve"><value>Remove part {0}</value></data>
+  <data name="RemoveLocalSymbol" xml:space="preserve"><value>Remove symbol {0}</value></data>
+  <data name="UpdateLocalPart" xml:space="preserve"><value>Update part {0}</value></data>
+  <data name="UpdateLocalSymbol" xml:space="preserve"><value>Update symbol {0}</value></data>
+  <data name="AddLocation" xml:space="preserve"><value>Add location {0}</value></data>
+  <data name="AddRevision" xml:space="preserve"><value>Add revision {0}</value></data>
+  <data name="ApplyColorPreset" xml:space="preserve"><value>Apply color preset {0}</value></data>
+  <data name="RemoveColor" xml:space="preserve"><value>Remove color {0}</value></data>
+  <data name="RemoveLocation" xml:space="preserve"><value>Remove location {0}</value></data>
+  <data name="RemoveSheetTemplate" xml:space="preserve"><value>Remove sheet template {0}</value></data>
+  <data name="RenameLocation" xml:space="preserve"><value>Rename location {0} to {1}</value></data>
+  <data name="SetColor" xml:space="preserve"><value>Set color {0}</value></data>
+  <data name="SetSheetTemplate" xml:space="preserve"><value>Set sheet template {0}</value></data>
+  <data name="UpdateLocation" xml:space="preserve"><value>Edit location {0}</value></data>
+  <data name="UpdateMeta" xml:space="preserve"><value>Edit project properties</value></data>
+  <data name="UpdateSettings" xml:space="preserve"><value>Edit project settings</value></data>
+  <data name="AddLabel" xml:space="preserve"><value>Add label {0}</value></data>
+  <data name="AddSheet" xml:space="preserve"><value>Add sheet {0}</value></data>
+  <data name="AddSheetGraphic" xml:space="preserve"><value>Add graphic</value></data>
+  <data name="AddText" xml:space="preserve"><value>Add text</value></data>
+  <data name="AddWireGraphic" xml:space="preserve"><value>Draw wire</value></data>
+  <data name="BindSymbolPins" xml:space="preserve"><value>Bind symbol pins</value></data>
+  <data name="DeleteSheet" xml:space="preserve"><value>Delete sheet</value></data>
+  <data name="DuplicateSheet" xml:space="preserve"><value>Duplicate sheet {0} to sheet {1}</value></data>
+  <data name="JoinSymbolToDevice" xml:space="preserve"><value>Join symbol to device</value></data>
+  <data name="MirrorSymbols" xml:space="preserve"><value>Mirror symbols</value></data>
+  <data name="MoveSymbols" xml:space="preserve"><value>Move symbols</value></data>
+  <data name="PlaceSymbol" xml:space="preserve"><value>Place symbol</value></data>
+  <data name="RemoveLabel" xml:space="preserve"><value>Remove label</value></data>
+  <data name="RemoveSheetGraphic" xml:space="preserve"><value>Remove graphic</value></data>
+  <data name="RemoveSymbol" xml:space="preserve"><value>Remove symbol</value></data>
+  <data name="RemoveText" xml:space="preserve"><value>Remove text</value></data>
+  <data name="RemoveWireGraphic" xml:space="preserve"><value>Remove wire drawing</value></data>
+  <data name="RenameSheet" xml:space="preserve"><value>Rename sheet</value></data>
+  <data name="RenumberSheets" xml:space="preserve"><value>Renumber sheets</value></data>
+  <data name="ReorderSheets" xml:space="preserve"><value>Reorder sheets</value></data>
+  <data name="RotateSymbols" xml:space="preserve"><value>Rotate symbols</value></data>
+  <data name="SetSymbolPins" xml:space="preserve"><value>Set symbol pins</value></data>
+  <data name="SetSymbolVariant" xml:space="preserve"><value>Change symbol variant</value></data>
+  <data name="UpdateLabel" xml:space="preserve"><value>Update signal label</value></data>
+  <data name="UpdateSheet" xml:space="preserve"><value>Update sheet {0}</value></data>
+  <data name="UpdateSheetGraphic" xml:space="preserve"><value>Update graphic</value></data>
+  <data name="UpdateText" xml:space="preserve"><value>Update text</value></data>
+  <data name="UpdateWireGraphic" xml:space="preserve"><value>Edit wire drawing</value></data>
+  <data name="AddOption" xml:space="preserve"><value>Add option {0}</value></data>
+  <data name="RemoveConfiguration" xml:space="preserve"><value>Remove configuration {0}</value></data>
+  <data name="RemoveOption" xml:space="preserve"><value>Remove option {0}</value></data>
+  <data name="SetConfiguration" xml:space="preserve"><value>Set configuration {0}</value></data>
+  <data name="SetVariantExpr" xml:space="preserve"><value>Set variant expression</value></data>
+  <data name="AddWire" xml:space="preserve"><value>Add wire {0}</value></data>
+  <data name="DeleteWire" xml:space="preserve"><value>Delete wire</value></data>
+  <data name="ReconnectWireEnd" xml:space="preserve"><value>Reconnect wire</value></data>
+  <data name="RenumberWires" xml:space="preserve"><value>Renumber {0} wire(s)</value></data>
+  <data name="UpdateWire" xml:space="preserve"><value>Edit wire {0}</value></data>
+  <data name="SetWireRouting.Auto" xml:space="preserve"><value>Reset routing</value></data>
+  <data name="SetWireRouting" xml:space="preserve"><value>Reshape wire</value></data>
+  <data name="TurnSymbols.Rotate.One" xml:space="preserve"><value>Rotate symbol</value></data>
+  <data name="TurnSymbols.Rotate" xml:space="preserve"><value>Rotate {0} symbols</value></data>
+  <data name="TurnSymbols.Mirror.One" xml:space="preserve"><value>Mirror symbol</value></data>
+  <data name="TurnSymbols.Mirror" xml:space="preserve"><value>Mirror {0} symbols</value></data>
+  <data name="AlignSymbols.Distribute" xml:space="preserve"><value>Distribute {0} symbols</value></data>
+  <data name="AlignSymbols" xml:space="preserve"><value>Align {0} symbols</value></data>
+  <data name="MoveSheetItems" xml:space="preserve"><value>Move {0} items</value></data>
+  <data name="MoveSheetItems.symbol.One" xml:space="preserve"><value>Move symbol</value></data>
+  <data name="MoveSheetItems.symbol" xml:space="preserve"><value>Move {0} symbols</value></data>
+  <data name="MoveSheetItems.label.One" xml:space="preserve"><value>Move label</value></data>
+  <data name="MoveSheetItems.label" xml:space="preserve"><value>Move {0} labels</value></data>
+  <data name="MoveSheetItems.text.One" xml:space="preserve"><value>Move text</value></data>
+  <data name="MoveSheetItems.text" xml:space="preserve"><value>Move {0} texts</value></data>
+  <data name="MoveSheetItems.sheet-graphic.One" xml:space="preserve"><value>Move graphic</value></data>
+  <data name="MoveSheetItems.sheet-graphic" xml:space="preserve"><value>Move {0} graphics</value></data>
+  <data name="MoveSheetItems.item.One" xml:space="preserve"><value>Move item</value></data>
+  <data name="MoveSheetItems.item" xml:space="preserve"><value>Move {0} items</value></data>
+</root>

@@ -20,6 +20,9 @@ public sealed record Transaction : DocumentCommand
 
     public override string Description => _description;
 
+    /// <summary>A transaction's words are its maker's, already in the user's language: no key to look up.</summary>
+    public override string DescriptionKey => string.Empty;
+
     public ValueList<IDocumentCommand> Commands { get; }
 
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)

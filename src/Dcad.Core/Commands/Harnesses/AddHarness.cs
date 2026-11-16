@@ -11,6 +11,8 @@ public sealed record AddHarness(Harness Harness) : DocumentCommand
 {
     public override string Description => $"Add harness {Harness.Tag}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Harness.Tag}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

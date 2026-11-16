@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <!-- DP-G4: the words of an undo step by the command's DescriptionKey (Core keeps English); {0}, {1}... its DescriptionArguments. -->
+  <data name="AddDevice" xml:space="preserve"><value>Thêm thiết bị {0}</value></data>
+  <data name="ChangeDevicePart" xml:space="preserve"><value>Đổi linh kiện</value></data>
+  <data name="DeleteDevice" xml:space="preserve"><value>Xoá thiết bị</value></data>
+  <data name="RenameDeviceTag" xml:space="preserve"><value>Đổi tag thiết bị thành {0}</value></data>
+  <data name="UpdateDevice" xml:space="preserve"><value>Sửa thiết bị {0}</value></data>
+  <data name="AddCable" xml:space="preserve"><value>Thêm cáp {0}</value></data>
+  <data name="AddNetwork" xml:space="preserve"><value>Thêm mạng truyền thông {0}</value></data>
+  <data name="AssignCableCore" xml:space="preserve"><value>Gán lõi cáp {0}</value></data>
+  <data name="AssignIo" xml:space="preserve"><value>Gán I/O {0}</value></data>
+  <data name="DeleteCable" xml:space="preserve"><value>Xoá cáp</value></data>
+  <data name="DeleteNetwork" xml:space="preserve"><value>Xoá mạng truyền thông</value></data>
+  <data name="RemoveIoAssignment" xml:space="preserve"><value>Bỏ I/O {0}</value></data>
+  <data name="UpdateNetwork" xml:space="preserve"><value>Sửa mạng truyền thông {0}</value></data>
+  <data name="SetExtensionData" xml:space="preserve"><value>Đặt dữ liệu mở rộng {0}</value></data>
+  <data name="AddHarness" xml:space="preserve"><value>Thêm bó dây {0}</value></data>
+  <data name="AddNode" xml:space="preserve"><value>Thêm nút</value></data>
+  <data name="AddSegment" xml:space="preserve"><value>Thêm đoạn</value></data>
+  <data name="AssignConnectorToHarness" xml:space="preserve"><value>Gán đầu nối vào bó dây</value></data>
+  <data name="DeleteHarness" xml:space="preserve"><value>Xoá bó dây</value></data>
+  <data name="DeleteNode" xml:space="preserve"><value>Xoá nút</value></data>
+  <data name="DeleteSegment" xml:space="preserve"><value>Xoá đoạn</value></data>
+  <data name="MoveNode" xml:space="preserve"><value>Di chuyển nút</value></data>
+  <data name="PlaceConnectorOnNode" xml:space="preserve"><value>Đặt đầu nối lên nút</value></data>
+  <data name="SetSegmentLength" xml:space="preserve"><value>Đặt chiều dài đoạn</value></data>
+  <data name="AddLocalPart" xml:space="preserve"><value>Thêm linh kiện {0}</value></data>
+  <data name="AddLocalSymbol" xml:space="preserve"><value>Thêm ký hiệu {0}</value></data>
+  <data name="RemoveLocalPart" xml:space="preserve"><value>Bỏ linh kiện {0}</value></data>
+  <data name="RemoveLocalSymbol" xml:space="preserve"><value>Bỏ ký hiệu {0}</value></data>
+  <data name="UpdateLocalPart" xml:space="preserve"><value>Cập nhật linh kiện {0}</value></data>
+  <data name="UpdateLocalSymbol" xml:space="preserve"><value>Cập nhật ký hiệu {0}</value></data>
+  <data name="AddLocation" xml:space="preserve"><value>Thêm vị trí {0}</value></data>
+  <data name="AddRevision" xml:space="preserve"><value>Thêm phiên bản {0}</value></data>
+  <data name="ApplyColorPreset" xml:space="preserve"><value>Áp dụng bộ màu {0}</value></data>
+  <data name="RemoveColor" xml:space="preserve"><value>Bỏ màu {0}</value></data>
+  <data name="RemoveLocation" xml:space="preserve"><value>Bỏ vị trí {0}</value></data>
+  <data name="RemoveSheetTemplate" xml:space="preserve"><value>Bỏ mẫu trang {0}</value></data>
+  <data name="RenameLocation" xml:space="preserve"><value>Đổi vị trí {0} thành {1}</value></data>
+  <data name="SetColor" xml:space="preserve"><value>Đặt màu {0}</value></data>
+  <data name="SetSheetTemplate" xml:space="preserve"><value>Đặt mẫu trang {0}</value></data>
+  <data name="UpdateLocation" xml:space="preserve"><value>Sửa vị trí {0}</value></data>
+  <data name="UpdateMeta" xml:space="preserve"><value>Sửa thuộc tính dự án</value></data>
+  <data name="UpdateSettings" xml:space="preserve"><value>Sửa cài đặt dự án</value></data>
+  <data name="AddLabel" xml:space="preserve"><value>Thêm nhãn {0}</value></data>
+  <data name="AddSheet" xml:space="preserve"><value>Thêm trang {0}</value></data>
+  <data name="AddSheetGraphic" xml:space="preserve"><value>Thêm hình vẽ</value></data>
+  <data name="AddText" xml:space="preserve"><value>Thêm văn bản</value></data>
+  <data name="AddWireGraphic" xml:space="preserve"><value>Vẽ dây</value></data>
+  <data name="BindSymbolPins" xml:space="preserve"><value>Gán chân ký hiệu</value></data>
+  <data name="DeleteSheet" xml:space="preserve"><value>Xoá trang</value></data>
+  <data name="DuplicateSheet" xml:space="preserve"><value>Nhân bản trang {0} thành trang {1}</value></data>
+  <data name="JoinSymbolToDevice" xml:space="preserve"><value>Gộp ký hiệu vào thiết bị</value></data>
+  <data name="MirrorSymbols" xml:space="preserve"><value>Lật ký hiệu</value></data>
+  <data name="MoveSymbols" xml:space="preserve"><value>Di chuyển ký hiệu</value></data>
+  <data name="PlaceSymbol" xml:space="preserve"><value>Đặt ký hiệu</value></data>
+  <data name="RemoveLabel" xml:space="preserve"><value>Xoá nhãn</value></data>
+  <data name="RemoveSheetGraphic" xml:space="preserve"><value>Xoá hình vẽ</value></data>
+  <data name="RemoveSymbol" xml:space="preserve"><value>Xoá ký hiệu</value></data>
+  <data name="RemoveText" xml:space="preserve"><value>Xoá văn bản</value></data>
+  <data name="RemoveWireGraphic" xml:space="preserve"><value>Xoá nét vẽ dây</value></data>
+  <data name="RenameSheet" xml:space="preserve"><value>Đổi tên trang</value></data>
+  <data name="RenumberSheets" xml:space="preserve"><value>Đánh số lại trang</value></data>
+  <data name="ReorderSheets" xml:space="preserve"><value>Sắp xếp lại trang</value></data>
+  <data name="RotateSymbols" xml:space="preserve"><value>Xoay ký hiệu</value></data>
+  <data name="SetSymbolPins" xml:space="preserve"><value>Đặt chân ký hiệu</value></data>
+  <data name="SetSymbolVariant" xml:space="preserve"><value>Đổi biến thể ký hiệu</value></data>
+  <data name="UpdateLabel" xml:space="preserve"><value>Sửa nhãn tín hiệu</value></data>
+  <data name="UpdateSheet" xml:space="preserve"><value>Sửa trang {0}</value></data>
+  <data name="UpdateSheetGraphic" xml:space="preserve"><value>Sửa hình vẽ</value></data>
+  <data name="UpdateText" xml:space="preserve"><value>Sửa văn bản</value></data>
+  <data name="UpdateWireGraphic" xml:space="preserve"><value>Sửa nét vẽ dây</value></data>
+  <data name="AddOption" xml:space="preserve"><value>Thêm tuỳ chọn {0}</value></data>
+  <data name="RemoveConfiguration" xml:space="preserve"><value>Bỏ cấu hình {0}</value></data>
+  <data name="RemoveOption" xml:space="preserve"><value>Bỏ tuỳ chọn {0}</value></data>
+  <data name="SetConfiguration" xml:space="preserve"><value>Đặt cấu hình {0}</value></data>
+  <data name="SetVariantExpr" xml:space="preserve"><value>Đặt biểu thức biến thể</value></data>
+  <data name="AddWire" xml:space="preserve"><value>Thêm dây {0}</value></data>
+  <data name="DeleteWire" xml:space="preserve"><value>Xoá dây</value></data>
+  <data name="ReconnectWireEnd" xml:space="preserve"><value>Nối lại đầu dây</value></data>
+  <data name="RenumberWires" xml:space="preserve"><value>Đánh số lại {0} dây</value></data>
+  <data name="UpdateWire" xml:space="preserve"><value>Sửa dây {0}</value></data>
+  <data name="SetWireRouting.Auto" xml:space="preserve"><value>Đặt lại đường đi</value></data>
+  <data name="SetWireRouting" xml:space="preserve"><value>Đổi dáng dây</value></data>
+  <data name="TurnSymbols.Rotate.One" xml:space="preserve"><value>Xoay ký hiệu</value></data>
+  <data name="TurnSymbols.Rotate" xml:space="preserve"><value>Xoay {0} ký hiệu</value></data>
+  <data name="TurnSymbols.Mirror.One" xml:space="preserve"><value>Lật ký hiệu</value></data>
+  <data name="TurnSymbols.Mirror" xml:space="preserve"><value>Lật {0} ký hiệu</value></data>
+  <data name="AlignSymbols.Distribute" xml:space="preserve"><value>Giãn đều {0} ký hiệu</value></data>
+  <data name="AlignSymbols" xml:space="preserve"><value>Căn {0} ký hiệu</value></data>
+  <data name="MoveSheetItems" xml:space="preserve"><value>Di chuyển {0} mục</value></data>
+  <data name="MoveSheetItems.symbol.One" xml:space="preserve"><value>Di chuyển ký hiệu</value></data>
+  <data name="MoveSheetItems.symbol" xml:space="preserve"><value>Di chuyển {0} ký hiệu</value></data>
+  <data name="MoveSheetItems.label.One" xml:space="preserve"><value>Di chuyển nhãn</value></data>
+  <data name="MoveSheetItems.label" xml:space="preserve"><value>Di chuyển {0} nhãn</value></data>
+  <data name="MoveSheetItems.text.One" xml:space="preserve"><value>Di chuyển văn bản</value></data>
+  <data name="MoveSheetItems.text" xml:space="preserve"><value>Di chuyển {0} văn bản</value></data>
+  <data name="MoveSheetItems.sheet-graphic.One" xml:space="preserve"><value>Di chuyển hình vẽ</value></data>
+  <data name="MoveSheetItems.sheet-graphic" xml:space="preserve"><value>Di chuyển {0} hình vẽ</value></data>
+  <data name="MoveSheetItems.item.One" xml:space="preserve"><value>Di chuyển mục</value></data>
+  <data name="MoveSheetItems.item" xml:space="preserve"><value>Di chuyển {0} mục</value></data>
+</root>

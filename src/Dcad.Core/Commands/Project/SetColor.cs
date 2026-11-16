@@ -11,6 +11,8 @@ public sealed record SetColor(ColorDefinition Color) : DocumentCommand
 {
     public override string Description => $"Set color {Color.Code}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Color.Code}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

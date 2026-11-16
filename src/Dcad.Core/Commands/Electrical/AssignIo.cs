@@ -11,6 +11,8 @@ public sealed record AssignIo(DeviceId DeviceId, IoAssignment Assignment) : Docu
 {
     public override string Description => $"Assign I/O {Assignment.Pin}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Assignment.Pin}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

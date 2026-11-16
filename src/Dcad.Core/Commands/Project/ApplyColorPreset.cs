@@ -11,6 +11,8 @@ public sealed record ApplyColorPreset(string Preset, bool ReplaceExisting) : Doc
 {
     public override string Description => $"Apply color preset {Preset}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Preset}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

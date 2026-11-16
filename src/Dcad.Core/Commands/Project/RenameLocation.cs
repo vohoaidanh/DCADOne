@@ -11,6 +11,8 @@ public sealed record RenameLocation(string OldCode, string NewCode) : DocumentCo
 {
     public override string Description => $"Rename location {OldCode} to {NewCode}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{OldCode}", $"{NewCode}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

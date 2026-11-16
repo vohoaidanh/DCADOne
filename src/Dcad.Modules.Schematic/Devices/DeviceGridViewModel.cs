@@ -192,7 +192,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
             return Report([]);
         }
 
-        var result = store.Execute(new Transaction($"Paste {changedDevices} device(s)", commands));
+        var result = store.Execute(new Transaction(SchematicStrings.Format(SchematicStrings.UndoPasteDevices, changedDevices), commands));
         return Report(result.Succeeded ? [] : result.Errors.Select(e => e.Message).ToList());
     }
 
@@ -212,7 +212,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
             return false;
         }
 
-        var result = store.Execute(new Transaction($"Delete {commands.Count} device(s)", commands));
+        var result = store.Execute(new Transaction(SchematicStrings.Format(SchematicStrings.UndoDeleteDevices, commands.Count), commands));
         LastError = result.Succeeded ? null : string.Join("; ", result.Errors.Select(e => e.Message));
         return result.Succeeded;
     }
@@ -273,7 +273,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         }
 
         var commands = UpdateCommands(device, updated).ToList();
-        var result = store.Execute(commands.Count == 1 ? commands[0] : new Transaction($"Edit {device.Tag}", commands));
+        var result = store.Execute(commands.Count == 1 ? commands[0] : new Transaction(SchematicStrings.Format(SchematicStrings.UndoEdit, device.Tag), commands));
         if (!result.Succeeded)
         {
             error = string.Join("; ", result.Errors.Select(e => e.Message));
@@ -333,8 +333,8 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         LastError = errors.Count switch
         {
             0 => null,
-            1 => $"Paste failed, nothing applied: {errors[0]}",
-            _ => $"Paste failed, nothing applied: {errors[0]} (+{errors.Count - 1} more)",
+            1 => SchematicStrings.Format(SchematicStrings.MsgPasteFailed, errors[0]),
+            _ => SchematicStrings.Format(SchematicStrings.MsgPasteFailedMore, errors[0], errors.Count - 1),
         };
         return errors;
     }

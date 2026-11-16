@@ -11,6 +11,8 @@ public sealed record AddNetwork(BusNetwork Network) : DocumentCommand
 {
     public override string Description => $"Add network {Network.Name}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Network.Name}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

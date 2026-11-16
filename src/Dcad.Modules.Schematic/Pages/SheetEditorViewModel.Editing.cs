@@ -185,12 +185,12 @@ public sealed partial class SheetEditorViewModel
     /// <summary>WR-13 Add bend at <paramref name="at"/> on a wire drawing: a 5 mm notch the user can drag, the drawing Manual;
     /// one step. False with no wire there or a segment too short.</summary>
     public bool AddBendAt(Point2 at) =>
-        WireSegmentAt(at) is { } hit && ManualProfile.AddBend(hit.Path, hit.Segment, at) is { } bent && SetManualPath(hit.Graphic, bent, "Add bend");
+        WireSegmentAt(at) is { } hit && ManualProfile.AddBend(hit.Path, hit.Segment, at) is { } bent && SetManualPath(hit.Graphic, bent, SchematicStrings.UndoAddBend);
 
     /// <summary>WR-13 Remove bend: the corner at <paramref name="at"/> goes; one step. False with none there or when the
     /// wire would have to leave a pin the other way.</summary>
     public bool RemoveBendAt(Point2 at) =>
-        WireCornerAt(at) is { } hit && ManualProfile.RemoveBend(hit.Path, hit.Vertex) is { } kept && SetManualPath(hit.Graphic, kept, "Remove bend");
+        WireCornerAt(at) is { } hit && ManualProfile.RemoveBend(hit.Path, hit.Vertex) is { } kept && SetManualPath(hit.Graphic, kept, SchematicStrings.UndoRemoveBend);
 
     private bool SetManualPath(WireGraphic graphic, IReadOnlyList<Point2> path, string step) =>
         Execute(new Transaction(step, [new UpdateWireGraphic(SheetId, graphic with { Routing = WireRouting.Manual, Vertices = ValueList.From(path.Skip(1).Take(path.Count - 2)) })]));
@@ -256,7 +256,7 @@ public sealed partial class SheetEditorViewModel
         }
 
         var on = !texts.All(t => frame ? t.Framed : t.Bold);
-        return ChangeTexts(frame ? "Frame" : "Bold", texts.Select(t => frame ? t with { Framed = on } : t with { Bold = on }), []);
+        return ChangeTexts(frame ? SchematicStrings.UndoFrame : SchematicStrings.UndoBold, texts.Select(t => frame ? t with { Framed = on } : t with { Bold = on }), []);
     }
 
     /// <summary>SR-TXT-02: the height of the selected texts and labels, one step. False with none selected.</summary>
@@ -265,14 +265,14 @@ public sealed partial class SheetEditorViewModel
         var texts = SelectedTextNotes;
         var labels = SelectedSignalLabels;
         return (texts.Count > 0 || labels.Count > 0)
-            && ChangeTexts("Text height", texts.Select(t => t with { HeightMm = heightMm }), labels.Select(l => l with { HeightMm = heightMm }));
+            && ChangeTexts(SchematicStrings.UndoTextHeight, texts.Select(t => t with { HeightMm = heightMm }), labels.Select(l => l with { HeightMm = heightMm }));
     }
 
     /// <summary>SR-TXT-03: the alignment of the selected texts, one step. False with no text selected.</summary>
     public bool SetTextAlign(HorizontalAlign align)
     {
         var texts = SelectedTextNotes;
-        return texts.Count > 0 && ChangeTexts("Text alignment", texts.Select(t => t with { HAlign = align }), []);
+        return texts.Count > 0 && ChangeTexts(SchematicStrings.UndoTextAlign, texts.Select(t => t with { HAlign = align }), []);
     }
 
     private bool ChangeTexts(string description, IEnumerable<TextNote> texts, IEnumerable<SignalLabel> labels)

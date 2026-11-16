@@ -271,7 +271,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 var tag = NextTag();
                 var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = partId, DynamicPinCount = dynamicPins };
                 _deviceFromPart = device.Id;
-                return new Transaction($"Place {tag}", [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
+                return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
             },
         };
         UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement);
@@ -717,7 +717,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 .Where(sheet.Symbols[id].Ext.ContainsKey)
                 .Select(key => (IDocumentCommand)new SetExtensionData(EntityRef.Of(id), key, null)))
             .ToList();
-        return SelectedSymbols.Count > 0 && (commands.Count == 0 || Execute(new Transaction("Reset texts", commands)));
+        return SelectedSymbols.Count > 0 && (commands.Count == 0 || Execute(new Transaction(SchematicStrings.UndoResetTexts, commands)));
     }
 
     /// <summary>SY-13: pin numbers on or off for the whole project, one undo step.</summary>
@@ -760,7 +760,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var centre = TurnCentre(sheet, symbols);
-        return Execute(new Transaction("Mirror top to bottom",
+        return Execute(new Transaction(SchematicStrings.UndoMirrorTopBottom,
         [
             new TurnSymbols(SheetId, ValueList.From(symbols), centre, Rotation.R0, Mirror: true),
             new TurnSymbols(SheetId, ValueList.From(symbols), centre, Rotation.R180),
@@ -850,7 +850,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var commands = symbols.Where(id => SymbolLock.IsLocked(sheet.Symbols[id]) != locked)
             .Select(id => (IDocumentCommand)new SetExtensionData(EntityRef.Of(id), SymbolLock.Key, locked ? "1" : null)).ToList();
-        return commands.Count == 0 || Execute(new Transaction(locked ? "Lock position" : "Unlock position", commands));
+        return commands.Count == 0 || Execute(new Transaction(locked ? SchematicStrings.UndoLockPosition : SchematicStrings.UndoUnlockPosition, commands));
     }
 
     /// <summary>Whether every selected symbol is locked (the context menu offers Unlock then, else Lock); false with none selected.</summary>
@@ -1106,7 +1106,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var cascaded = _store.Current.Wires.Values.Where(w => deleted.Contains(w.A.Device) || deleted.Contains(w.B.Device)).Select(w => w.Id).ToHashSet();
         commands.AddRange(doomed.Where(w => !cascaded.Contains(w) && _store.Current.Wires.ContainsKey(w)).Select(w => new DeleteWire(w)));
 
-        var ok = Execute(new Transaction("Delete", commands));
+        var ok = Execute(new Transaction(SchematicStrings.UndoDelete, commands));
         if (ok)
         {
             State.ClearSelection();
@@ -1132,7 +1132,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         if (_activeTool is not WireTool { IsRouting: true } wire)
         {
-            Message?.Invoke(this, new EditorMessage("OFFSHEET: start a wire on a pin first.", MessageSeverity.Warning));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Said("OFFSHEET", SchematicStrings.MsgStartWireOnPin), MessageSeverity.Warning));
             return false;
         }
 
@@ -1152,7 +1152,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         if (_activeTool is not WireTool { IsRouting: true } wire)
         {
-            Message?.Invoke(this, new EditorMessage("OFFSHEET: start a wire on a pin first.", MessageSeverity.Warning));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Said("OFFSHEET", SchematicStrings.MsgStartWireOnPin), MessageSeverity.Warning));
             return null;
         }
 
@@ -1606,7 +1606,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         if (!result.Succeeded)
         {
-            Message?.Invoke(this, new EditorMessage($"{command.Description}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Said(command.Description, string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error));
         }
 
         return result.Succeeded;
@@ -1806,7 +1806,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 DropPointQuestions();
                 _pendingSecondWire = pending;
                 allSucceeded = false;
-                SecondWireQuestion?.Invoke(this, $"Pin {PinLabel(pending.Pin)} already has wire {pending.Existing.Number}. [S]plice / [A]llow / [C]ancel <A>:");
+                SecondWireQuestion?.Invoke(this, SchematicStrings.Format(SchematicStrings.PromptSecondWire, PinLabel(pending.Pin), pending.Existing.Number));
                 continue;
             }
 
@@ -1945,12 +1945,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Wire, pending.At, pinCount: 3);
         if (built.Commands is null)
         {
-            Message?.Invoke(this, new EditorMessage($"WIRE: {built.Error}", MessageSeverity.Warning));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Said("WIRE", built.Error ?? string.Empty), MessageSeverity.Warning));
             return;
         }
 
         _keepWireThroughChange = true; // the wire being drawn runs on to this splice
-        var inserted = Execute(new Transaction($"Insert splice {built.Tag}", built.Commands));
+        var inserted = Execute(new Transaction(SchematicStrings.Format(SchematicStrings.UndoInsertSplice, built.Tag), built.Commands));
         _keepWireThroughChange = false;
         if (!inserted)
         {
@@ -1995,7 +1995,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var pinPosition = PinPositionOnThisSheet(pending.Pin);
         if (drawn is not { Count: >= 2 } || pinPosition is not { } p)
         {
-            Message?.Invoke(this, new EditorMessage($"WIRE: wire {pending.Existing.Number} is not drawn here, so no splice can be placed on it.", MessageSeverity.Warning));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Said("WIRE", SchematicStrings.MsgWireNotDrawnHere, pending.Existing.Number), MessageSeverity.Warning));
             return false;
         }
 
@@ -2004,7 +2004,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Existing.Id, AlongFrom(atStart ? [.. drawn] : [.. drawn.Reverse()]), pinCount: 3);
         if (built.Commands is null)
         {
-            Message?.Invoke(this, new EditorMessage($"WIRE: {built.Error}", MessageSeverity.Warning));
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Said("WIRE", built.Error ?? string.Empty), MessageSeverity.Warning));
             return false;
         }
 
@@ -2022,7 +2022,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var graphic = startsAtPin ? pending.AddGraphic.Graphic with { Start = spliceAnchor } : pending.AddGraphic.Graphic with { End = spliceAnchor };
         built.Commands.Add(new AddWire(wire));
         built.Commands.Add(new AddWireGraphic(SheetId, graphic));
-        return Execute(new Transaction($"Add wire {wire.Number} via splice {built.Tag}", built.Commands));
+        return Execute(new Transaction(SchematicStrings.Format(SchematicStrings.UndoWireViaSplice, wire.Number, built.Tag), built.Commands));
     }
 
     private Point2? PinPositionOnThisSheet(PinRef pin)

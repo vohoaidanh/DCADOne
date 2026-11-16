@@ -16,6 +16,12 @@ public abstract record DocumentCommand : IDocumentCommand
 {
     public abstract string Description { get; }
 
+    /// <inheritdoc cref="IDocumentCommand.DescriptionKey"/>
+    public virtual string DescriptionKey => GetType().Name;
+
+    /// <inheritdoc cref="IDocumentCommand.DescriptionArguments"/>
+    public virtual IReadOnlyList<string> DescriptionArguments => [];
+
     public CommandResult Apply(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

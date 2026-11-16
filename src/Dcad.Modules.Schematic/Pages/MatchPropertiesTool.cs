@@ -61,7 +61,7 @@ public sealed class MatchPropertiesTool(EntityRef source, Action<string> report)
     public static IDocumentCommand? Copy(ProjectDocument document, EntityRef source, EntityRef target)
     {
         ArgumentNullException.ThrowIfNull(document);
-        const string Step = "Match properties";
+        var Step = SchematicStrings.UndoMatchProperties;
         switch (source.Kind, target.Kind)
         {
             case (EntityKind.Wire, EntityKind.Wire)

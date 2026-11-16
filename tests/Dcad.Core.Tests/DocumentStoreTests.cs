@@ -19,6 +19,27 @@ public sealed class DocumentStoreTests
     private static AddDevice AddLamp(int n, string tag) => new(NewDevice(n, tag, TestParts.Lamp.Id));
 
     [Fact]
+    public void Describe_NamesTheSteps_ByTheCommandsKeyAndArguments()
+    {
+        // DP-G4: the shell names a step in the user's language; Core keeps English and says what to look up.
+        var store = new DocumentStore(Empty(), Context)
+        {
+            Describe = c => c.DescriptionKey == nameof(AddDevice) ? $"Thêm thiết bị {c.DescriptionArguments[0]}" : null,
+        };
+        string? announced = null;
+        store.DocumentChanged += (_, e) => announced = e.Description;
+
+        Assert.True(store.Execute(AddLamp(1, "E1")).Succeeded);
+        Assert.Equal("Thêm thiết bị E1", store.UndoDescription);
+        Assert.Equal("Thêm thiết bị E1", announced);
+
+        Assert.True(store.Execute(new RenameDeviceTag(NewDevice(1, "E1", TestParts.Lamp.Id).Id, "E9")).Succeeded);
+        Assert.Equal("Rename device to E9", store.UndoDescription); // no words for it: its own English
+        Assert.Equal(["E9"], new RenameDeviceTag(DeviceId.New(), "E9").DescriptionArguments);
+        Assert.Empty(new Transaction("x", []).DescriptionKey);
+    }
+
+    [Fact]
     public void Execute_UndoRedo_RestoreExactSnapshots()
     {
         var initial = Empty();

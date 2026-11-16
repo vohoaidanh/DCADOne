@@ -11,6 +11,8 @@ public sealed record AddWire(Wire Wire) : DocumentCommand
 {
     public override string Description => $"Add wire {Wire.Number}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Wire.Number}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);

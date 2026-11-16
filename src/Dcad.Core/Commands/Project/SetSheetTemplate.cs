@@ -11,6 +11,8 @@ public sealed record SetSheetTemplate(SheetTemplate Template) : DocumentCommand
 {
     public override string Description => $"Set sheet template {Template.Id}";
 
+    public override IReadOnlyList<string> DescriptionArguments => [$"{Template.Id}"];
+
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);
