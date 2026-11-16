@@ -55,6 +55,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-14"] = "POLYLINE",
         ["SR-INS-16"] = "NEWSHEET",
         ["SR-INS-17"] = "PLACESYM",
+        ["SR-INS-18"] = "INSERT",
 
         // Wiring
         ["SR-WIRE-01"] = "WIRE",

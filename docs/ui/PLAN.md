@@ -5,7 +5,7 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 [10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
 **M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
 
-> **Current step: S8 — Outputs** (CR-18: S8 before S7; S2b … S6 and R are done), then S7 and S9 before U4 (§3, section S). S1 and S2 were built 2026-11-08; the plan was reviewed and re-written on 2026-11-10 ([CR-08](decisions.md#4-change-requests)).
+> **Current step: S9** (S7 and S8 built 2026-11-16, waiting for the owner's gates; S2b … S6 and R are done), then before U4 (§3, section S). S1 and S2 were built 2026-11-08; the plan was reviewed and re-written on 2026-11-10 ([CR-08](decisions.md#4-change-requests)).
 > Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24; file format by [CR-04](decisions.md#4-change-requests) on 2026-11-03; Schematic solidification priority by [CR-07](decisions.md#4-change-requests) on 2026-11-08, detailed by [CR-08](decisions.md#4-change-requests) on 2026-11-10.
 
 ## 0. Revised order (CR-01, CR-07, CR-08)
@@ -198,8 +198,8 @@ symbols, bring and make their own parts and symbols, keep libraries in order, pr
 | S5 | Symbol editor (merged into S4 when CR-14 is approved) | SD-01…SD-11; SR-LIB-03; SC-DOC-07 | [symbol-editor.md](schematic/items/symbol-editor.md) | Ready; CR-14 proposes to merge it |
 | S6 | Library upkeep and exchange: update from library, promote, purge, `.dcadlib` | LB-30…LB-36; SR-LIB-08…12; SR-DEV-16, 17 | [library.md §D](schematic/items/library.md) | Done (owner's gate passed 2026-11-15) |
 | R | Component studio (CR-16): ribbon per document, editor header, paper canvas, drawing cards and copy on write, palette, pin grid, Properties cards, draw N pins by group, New component and Library galleries | D-91…D-100 | [decisions.md CR-16](decisions.md), mockup [component-studio.html](schematic/component-studio.html) | Done (owner's gate passed 2026-11-15; follow-ups built the same day) |
-| S7 | Drawing productivity and the open ends of U3 | DP-G1…DP-G4; DP-01…DP-08; SR-INS-18, SR-DEV-18 (DP-12 Draft, decided at the S7 gate-in) | [productivity.md](schematic/items/productivity.md) | Ready - after S8 (CR-18) |
-| S8 | Outputs: PDF, print, tables, Excel / CSV, wire numbering, CLI | RP-01…RP-09; SR-OUT-01…05; SR-CHECK-07…10; SR-WIRE-17, 18; SC-DOC-04; SH-FILE-09, 10 | [outputs.md](schematic/items/outputs.md) | **Next** (CR-18: before S7) |
+| S7 | Drawing productivity and the open ends of U3 | DP-G1…DP-G4; DP-01…DP-08; SR-INS-18, SR-DEV-18 (DP-12 Draft, decided at the S7 gate-in) | [productivity.md](schematic/items/productivity.md) | **Built** 2026-11-16 (a…g; a3 *Image* waits for CORE-B6, DP-12 Draft) - waits for the gate |
+| S8 | Outputs: PDF, print, tables, Excel / CSV, wire numbering, CLI | RP-01…RP-09; SR-OUT-01…05; SR-CHECK-07…10; SR-WIRE-17, 18; SC-DOC-04; SH-FILE-09, 10 | [outputs.md](schematic/items/outputs.md) | **Built** 2026-11-16 - waits for the gate |
 | S9 | Acceptance scenario and sign-off | [acceptance.md §S9](acceptance.md) | — | Draft |
 
 **Slices.** A step is built in the slices below, in order; each slice ends green (related tests only, the full suite
@@ -360,5 +360,6 @@ from `harness.data.js`) is authoritative.
 | S8 e | Built 2026-11-16: `RENUMBER` dialog over Engine `WireNumberer.Renumber`, `LOCKNUMBERS`, padlock in Properties; page renumbering is `RENUMBERPAGES` (D-103) | | RP-07 |
 | S8 f | Built 2026-11-16: `dcad-cli drc | export pdf | export tables` (`CliApp`), Sdk `ReportFiles`, Cli → Canvas | | RP-08 |
 | S8 g | Built 2026-11-16: Output ribbon tab (SR-OUT-01…05), File ▸ Export page. **S8 built (a…g); waits for the owner's gate** (acceptance.md row S8) | | RP-09 |
-| S7, S9 | Not started (section S of §3) | | |
+| S7 | Built 2026-11-16: a1 / a2 (DP-G1: ribbon items, D-104 pressed looks, selection filter, shield, text tools, match properties, add / remove bend), b (DP-G2 settings pages ST-01…ST-07, D-105), c (DP-G3 leftovers: find results, replace and paste dialogs, locks, rings, physical keys), d (DP-G4 localization, D-106), e (DP-01…03 quick insert, repeat, edit in place, D-107), f (DP-04, DP-05), g (DP-06…08). Left: SR-INS-15 *Image* (needs CORE-B6 project assets - an owner decision on SVG and the asset limits, G6), DP-12 (Draft). Full suite 3023: green but the three perf-budget tests under parallel load (green alone) | | |
+| S9 | Not started (section S of §3) | | |
 | U4.1 … U4.11 | Harness workspace and Formboard (starts only after S9 is signed off) | | |
