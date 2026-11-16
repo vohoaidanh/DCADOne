@@ -1352,5 +1352,23 @@ public static class SchematicStrings
 
     public static string UndoDeleteWires => Get(nameof(UndoDeleteWires));
 
+    public static string QuickInsertNotPlaced => Get(nameof(QuickInsertNotPlaced));
+
+    public static string QuickInsertSymbol => Get(nameof(QuickInsertSymbol));
+
+    public static string QuickInsertPart => Get(nameof(QuickInsertPart));
+
+    public static string QuickInsertHint => Get(nameof(QuickInsertHint));
+
+    public static string QuickInsertNone => Get(nameof(QuickInsertNone));
+
+    public static string InPlaceTag => Get(nameof(InPlaceTag));
+
+    public static string InPlaceDescription => Get(nameof(InPlaceDescription));
+
+    public static string InPlaceWireNumber => Get(nameof(InPlaceWireNumber));
+
+    public static string InPlaceEmpty => Get(nameof(InPlaceEmpty));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

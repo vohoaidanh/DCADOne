@@ -684,4 +684,13 @@
   <data name="UndoUnshield" xml:space="preserve"><value>Remove from shield</value></data>
   <data name="UndoShield" xml:space="preserve"><value>Shield wires</value></data>
   <data name="UndoDeleteWires" xml:space="preserve"><value>Delete {0} wire(s)</value></data>
+  <data name="QuickInsertNotPlaced" xml:space="preserve"><value>not placed</value></data>
+  <data name="QuickInsertSymbol" xml:space="preserve"><value>symbol</value></data>
+  <data name="QuickInsertPart" xml:space="preserve"><value>part</value></data>
+  <data name="QuickInsertHint" xml:space="preserve"><value>Find a device, symbol or part</value></data>
+  <data name="QuickInsertNone" xml:space="preserve"><value>Nothing matches.</value></data>
+  <data name="InPlaceTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="InPlaceDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="InPlaceWireNumber" xml:space="preserve"><value>Wire number</value></data>
+  <data name="InPlaceEmpty" xml:space="preserve"><value>It cannot be empty.</value></data>
 </root>

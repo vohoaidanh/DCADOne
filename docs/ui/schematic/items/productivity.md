@@ -175,6 +175,8 @@ A search box at the cursor that puts anything placeable in hand without the left
 - Opens only on a page, when no command waits for typed text. Layer: Schematic module, shown through the on-canvas
   input host (SH-14).
 **Tests.** `QuickInsertTests`: ranking, the three kinds, recent list, Esc leaves the running tool unchanged.
+**Built (S7 e, 2026-11-16, D-107).** `INSERT` (I, Insert) opens `QuickInsertViewModel` at the cursor; DP-02 through
+`IUiHost.RepeatWith`; DP-03 `InPlaceEditViewModel` (F2 / EDITTEXT on one symbol or one wire). Tests: `FasterDrawingTests`.
 
 ### DP-02 Repeat
 Enter on a page with no tool running and nothing being typed repeats the last command (the context menu's *Repeat*

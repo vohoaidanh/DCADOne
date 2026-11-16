@@ -183,6 +183,8 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public void RunCommand(string commandLine) => _commandLine.Invoke(commandLine);
 
+    public void RepeatWith(string commandLine) => _commandLine.RepeatWith(commandLine);
+
     /// <summary>Behind the same fault barrier as <see cref="ShowDialogAsync"/>: a settings page that fails while the
     /// dialog is built or shown is reported, and the call ends like a closed dialog (D-71).</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around contributed settings pages.")]

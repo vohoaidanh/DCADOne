@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Canvas;
 using Dcad.Canvas.Avalonia;
@@ -27,12 +28,126 @@ namespace Dcad.Modules.Schematic.Pages;
 /// </summary>
 public sealed partial class SheetView : UserControl
 {
+    private Point _lastPointer;
+    private SheetEditorViewModel? _quickInsertEditor;
+
+    /// <summary>DP-01: the box opens at the cursor, kept inside the page view, with the text box focused.</summary>
+    private void OnEditorQuickInsert(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SheetEditorViewModel.InPlaceEdit))
+        {
+            ShowInPlaceEdit();
+            return;
+        }
+
+        if (e.PropertyName != nameof(SheetEditorViewModel.QuickInsert))
+        {
+            return;
+        }
+
+        if (Editor?.QuickInsert is null)
+        {
+            Canvas.Focus();
+            return;
+        }
+
+        Avalonia.Controls.Canvas.SetLeft(QuickInsertBox, Math.Clamp(_lastPointer.X, 0, Math.Max(0, Bounds.Width - QuickInsertBox.Width - 20)));
+        Avalonia.Controls.Canvas.SetTop(QuickInsertBox, Math.Clamp(_lastPointer.Y, 0, Math.Max(0, Bounds.Height - 340)));
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => QuickInsertText.Focus());
+    }
+
+    /// <summary>DP-03: the box over the tag or wire number, its first field focused with its text selected.</summary>
+    private void ShowInPlaceEdit()
+    {
+        if (Editor?.InPlaceEdit is not { } box)
+        {
+            Canvas.Focus();
+            return;
+        }
+
+        var at = Canvas.Viewport.WorldToScreen(box.At);
+        Avalonia.Controls.Canvas.SetLeft(InPlaceBox, Math.Clamp(at.X - 4, 0, Math.Max(0, Bounds.Width - 260)));
+        Avalonia.Controls.Canvas.SetTop(InPlaceBox, Math.Clamp(at.Y - 14, 0, Math.Max(0, Bounds.Height - 80)));
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (InPlaceBox.GetVisualDescendants().OfType<TextBox>().FirstOrDefault() is { } first)
+            {
+                first.Focus();
+                first.SelectAll();
+            }
+        });
+    }
+
+    private void OnInPlaceKey(object? sender, KeyEventArgs e)
+    {
+        if (InPlaceBox.DataContext is not InPlaceEditViewModel box)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Enter)
+        {
+            box.Apply(); // refused: the box stays with the reason
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            box.Discard();
+            e.Handled = true;
+        }
+    }
+
+    private void OnQuickInsertKey(object? sender, KeyEventArgs e)
+    {
+        if (QuickInsertBox.DataContext is not QuickInsertViewModel box)
+        {
+            return;
+        }
+
+        e.Handled = e.Key switch
+        {
+            Key.Down => Do(() => box.Move(+1)),
+            Key.Up => Do(() => box.Move(-1)),
+            Key.Enter => Do(() => box.Take()),
+            Key.Escape => Do(box.Close),
+            Key.Tab => Do(() =>
+            {
+                box.Complete();
+                QuickInsertText.CaretIndex = box.Text.Length;
+            }),
+            _ => false,
+        };
+
+        static bool Do(Action action)
+        {
+            action();
+            return true;
+        }
+    }
+
     /// <summary>Shift is held with the key the canvas passes to its tool (DP-G3).</summary>
     private bool Shift => Canvas.ToolKeyModifiers.HasFlag(KeyModifiers.Shift);
 
     public SheetView()
     {
         InitializeComponent();
+        Canvas.PointerMoved += (_, e) => _lastPointer = e.GetPosition(this);
+        QuickInsertText.AddHandler(KeyDownEvent, OnQuickInsertKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        InPlaceBox.AddHandler(KeyDownEvent, OnInPlaceKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        QuickInsertList.Tapped += (_, _) => (QuickInsertBox.DataContext as QuickInsertViewModel)?.Take();
+        DataContextChanged += (_, _) =>
+        {
+            if (_quickInsertEditor is not null)
+            {
+                _quickInsertEditor.PropertyChanged -= OnEditorQuickInsert;
+            }
+
+            _quickInsertEditor = Editor;
+            if (_quickInsertEditor is not null)
+            {
+                _quickInsertEditor.PropertyChanged += OnEditorQuickInsert;
+            }
+        };
         Canvas.CadPointerPressed += OnPressed;
         Canvas.DoubleTapped += (_, e) =>
         {

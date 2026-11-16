@@ -73,6 +73,13 @@ public interface IUiHost
     /// <summary>The last command line submitted (what an empty Enter repeats), or null.</summary>
     string? LastCommand { get; }
 
+    /// <summary>DP-02 (D-107): what an empty Enter repeats from now on - the full command line of what the user just
+    /// did, e.g. <c>PLACEPART ref/micro-relay-12v</c> after a part was chosen in a dialog, so Enter takes the same part
+    /// in hand again. None by default (a shell with no command line).</summary>
+    void RepeatWith(string commandLine)
+    {
+    }
+
     /// <summary>
     /// Asks a question on the command line on behalf of <paramref name="commandName"/> (e.g. a drawing tool finding a
     /// second wire on a pin, or a command's own step asking for confirmation): it ends whatever command was waiting,

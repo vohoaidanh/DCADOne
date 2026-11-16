@@ -72,6 +72,13 @@ public sealed partial class CommandLineViewModel : ObservableObject
     /// <summary>The last command line submitted (what an empty Enter repeats), or null.</summary>
     public string? LastCommand => _lastSubmittedCommand;
 
+    /// <summary>DP-02 (D-107): an empty Enter repeats <paramref name="commandLine"/> from now on.</summary>
+    public void RepeatWith(string commandLine)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(commandLine);
+        _lastSubmittedCommand = commandLine.Trim();
+    }
+
     public IReadOnlyList<CommandDescriptor> Commands => _registry.Commands;
 
     /// <summary>The registry backing this command line, for registering further commands (e.g. a future plugin contribution) or for prompt-flow tests.</summary>

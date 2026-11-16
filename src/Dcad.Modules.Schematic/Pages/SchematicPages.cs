@@ -83,6 +83,21 @@ public sealed class SchematicPages
 
     private FindResultsViewModel? _findResults;
 
+    private readonly List<QuickInsertRow> _recentQuickInserts = [];
+
+    /// <summary>DP-01: the last placements made through Quick insert in this session, newest first.</summary>
+    public IReadOnlyList<QuickInsertRow> RecentQuickInserts => _recentQuickInserts;
+
+    internal void RememberQuickInsert(QuickInsertRow row)
+    {
+        _recentQuickInserts.RemoveAll(r => Equals(r.Key, row.Key));
+        _recentQuickInserts.Insert(0, row);
+        if (_recentQuickInserts.Count > QuickInsertViewModel.MaxRecent)
+        {
+            _recentQuickInserts.RemoveAt(_recentQuickInserts.Count - 1);
+        }
+    }
+
     /// <summary>The device a click on any page placed last (SR-INS-03); it may have been deleted since.</summary>
     public DeviceId? LastPlacedDevice { get; private set; }
 
@@ -1413,7 +1428,10 @@ public sealed class SchematicPages
             return;
         }
 
-        page.UsePlacePart(partId);
+        if (page.UsePlacePart(partId))
+        {
+            _host.RepeatWith($"PLACEPART {partId}"); // DP-02: Enter takes the same part in hand again
+        }
     }
 
     /// <summary>
@@ -1456,7 +1474,10 @@ public sealed class SchematicPages
             return;
         }
 
-        page.UsePlaceSymbol(symbolRef, value);
+        if (page.UsePlaceSymbol(symbolRef, value))
+        {
+            _host.RepeatWith($"PLACESYM {symbolRef}"); // DP-02
+        }
     }
 
     /// <summary>

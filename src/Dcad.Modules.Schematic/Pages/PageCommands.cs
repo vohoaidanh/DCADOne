@@ -427,6 +427,7 @@ public static class PageCommands
                 }
             }),
             Immediate("SELFILTER", [], AskSelectionFilter),
+            OnPage("INSERT", [], (host, p) => p.OpenQuickInsert(new QuickInsertViewModel(host))) with { Hotkey = "I" },
             WithProject("FINDREPLACE", pages => _ = ShowReplaceAsync(pages.Host, null)) with { Aliases = ["FR"] },
             OnPage("MATCHPROP", ["MA"], (host, p) =>
             {
@@ -617,7 +618,7 @@ public static class PageCommands
                 return null;
             });
         }
-        else
+        else if (!page.OpenInPlaceEdit()) // DP-03: a symbol's tag and description, a wire's number
         {
             host.Report(SchematicStrings.EditTextNothing, MessageSeverity.Warning);
         }

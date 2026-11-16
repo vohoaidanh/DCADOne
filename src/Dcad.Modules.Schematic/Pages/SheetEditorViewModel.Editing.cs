@@ -238,6 +238,73 @@ public sealed partial class SheetEditorViewModel
             .Select(m => m.Position)];
     }
 
+    private QuickInsertViewModel? _quickInsert;
+
+    /// <summary>DP-01: the Quick insert box shown at the cursor, or null.</summary>
+    public QuickInsertViewModel? QuickInsert
+    {
+        get => _quickInsert;
+        private set => SetProperty(ref _quickInsert, value);
+    }
+
+    /// <summary>INSERT (I): opens Quick insert on this page; the running tool stays until a row is taken.</summary>
+    public void OpenQuickInsert(QuickInsertViewModel box)
+    {
+        ArgumentNullException.ThrowIfNull(box);
+        box.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(QuickInsert, box))
+            {
+                QuickInsert = null;
+            }
+        };
+        QuickInsert = box;
+    }
+
+    private InPlaceEditViewModel? _inPlaceEdit;
+
+    /// <summary>DP-03: the in-place editor over the selected symbol's tag or wire's number, or null.</summary>
+    public InPlaceEditViewModel? InPlaceEdit
+    {
+        get => _inPlaceEdit;
+        private set => SetProperty(ref _inPlaceEdit, value);
+    }
+
+    /// <summary>F2 on one selected symbol or wire (DP-03): its in-place editor; false when neither is selected alone.</summary>
+    public bool OpenInPlaceEdit()
+    {
+        EnsureScene();
+        InPlaceEditViewModel? box = null;
+        if (SelectedSymbols is [var symbol] && SelectedWires.Count == 0)
+        {
+            var at = Scene.ItemsOf(EntityRef.Of(symbol)).OfType<SymbolTextRenderItem>().FirstOrDefault(t => t.Kind == SymbolTextKind.Tag)?.Position
+                ?? Scene.ItemsOf(EntityRef.Of(symbol)).OfType<SymbolRefRenderItem>().First().Position;
+            box = InPlaceEditViewModel.ForSymbol(_store, SheetId, symbol, at);
+        }
+        else if (SelectedWires is [var wire] && SelectedSymbols.Count == 0)
+        {
+            var items = Scene.ItemsOf(EntityRef.Of(wire)).ToList();
+            var at = items.OfType<WireLabelRenderItem>().FirstOrDefault()?.Position
+                ?? (items.OfType<WireRenderItem>().FirstOrDefault()?.Points is { Count: > 0 } path ? path[path.Count / 2] : Point2.Origin);
+            box = InPlaceEditViewModel.ForWire(_store, wire, at);
+        }
+
+        if (box is null)
+        {
+            return false;
+        }
+
+        box.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(InPlaceEdit, box))
+            {
+                InPlaceEdit = null;
+            }
+        };
+        InPlaceEdit = box;
+        return true;
+    }
+
     /// <summary>The selected texts as they are now.</summary>
     public IReadOnlyList<TextNote> SelectedTextNotes =>
         Sheet is { } sheet ? [.. SelectedTexts.Where(sheet.Texts.ContainsKey).Select(id => sheet.Texts[id])] : [];

@@ -520,6 +520,7 @@ public sealed partial class MainWindow : Window
         var command = e.KeyModifiers switch
         {
             KeyModifiers.None when e.Key == Key.F2 => "EDITTEXT",
+            KeyModifiers.None when e.Key == Key.Insert => "INSERT", // DP-01
             KeyModifiers.Control => e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", Key.F => "FIND", Key.H => "FINDREPLACE", Key.A => "SELECTALL", _ => null },
             _ => null,
         };
