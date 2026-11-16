@@ -496,6 +496,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         {
             SelectNavTab(tab);
         }
+        else if (Output.Tabs.FirstOrDefault(t => t.Id == DcadDockFactory.PanelPrefix + tabId) is { } output)
+        {
+            Output.Show(output.Id); // a panel placed Bottom: its Output tab (DP-G3 Find results)
+        }
     }
 
     void IShellViews.ShowSnapStatus(string? text) => SnapStatus = text;

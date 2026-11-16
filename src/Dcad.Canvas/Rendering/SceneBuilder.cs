@@ -35,10 +35,11 @@ public static class SceneBuilder
         var pinWorldPositions = new Dictionary<(SymbolInstanceId Symbol, LocalPinRef Pin), (Point2 Position, Direction Leaving)>();
         var symbols = new SymbolLookup(document, catalog);
         var connected = ConnectedPins(document);
+        var drawnHere = sheet.WireGraphics.Values.SelectMany(g => new[] { g.Start, g.End }).OfType<PinGraphicAnchor>().Select(a => (a.Symbol, a.Pin)).ToHashSet();
 
         foreach (var (_, symbol) in sheet.Symbols)
         {
-            BuildSymbol(symbol, document, catalog, symbols, generator, connected, items, pinWorldPositions);
+            BuildSymbol(symbol, document, catalog, symbols, generator, connected, drawnHere, items, pinWorldPositions);
         }
 
         foreach (var (_, graphic) in sheet.WireGraphics)
@@ -320,6 +321,7 @@ public static class SceneBuilder
         SymbolLookup symbols,
         ISymbolGenerator generator,
         HashSet<PinRef> connected,
+        HashSet<(SymbolInstanceId, LocalPinRef)> drawnHere,
         List<RenderItem> items,
         Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions)
     {
@@ -344,6 +346,7 @@ public static class SceneBuilder
             Position = symbol.Position,
             Rotation = symbol.Rotation,
             Mirrored = symbol.Mirrored,
+            Locked = SymbolLock.IsLocked(symbol),
         });
 
         foreach (var anchor in symbolDef.PinAnchors)
@@ -359,6 +362,7 @@ public static class SceneBuilder
                 Position = world,
                 Direction = leaving,
                 Connected = connected.Contains(new PinRef(symbol.DeviceId, anchor.Pin.Port, anchor.Pin.Pin)),
+                DrawnHere = drawnHere.Contains((symbol.Id, anchor.Pin)),
             });
         }
 

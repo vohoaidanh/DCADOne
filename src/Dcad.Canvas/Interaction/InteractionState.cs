@@ -76,6 +76,23 @@ public sealed class InteractionState
 
     private Point2? _hoverPin;
 
+    private IReadOnlyList<Point2> _ringedPins = [];
+
+    /// <summary>DP-G3: the pins of a highlighted net, each with the hover ring until the selection changes.</summary>
+    public IReadOnlyList<Point2> RingedPins
+    {
+        get => _ringedPins;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (_ringedPins.Count != 0 || value.Count != 0)
+            {
+                _ringedPins = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
     /// <summary>Where the pin under the pointer is; it gets a ring whatever the tool (SY-03).</summary>
     public Point2? HoverPin
     {
@@ -249,6 +266,7 @@ public sealed class InteractionState
             Ghost,
             Moving,
             GhostText,
-            ToolPreviews is { } previews ? [.. previews] : null);
+            ToolPreviews is { } previews ? [.. previews] : null,
+            RingedPins.Count > 0 ? RingedPins : null);
     }
 }

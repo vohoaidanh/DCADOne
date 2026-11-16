@@ -66,9 +66,12 @@ public sealed record SheetClipboard(
         var devices = symbols.Select(s => s.Device.Id).ToHashSet();
         var paths = scene.Items.OfType<WireRenderItem>().Where(i => i.Graphic is not null).ToDictionary(i => i.Graphic!.Value, i => i.Points);
         var wires = new List<CopiedWire>();
+        // A drawing between two copied symbols, or from a copied symbol to an off-sheet arrow (DP-G3), when both pins'
+        // devices are copied: the copy is wired the same way.
+        bool Holds(GraphicAnchor anchor) => anchor is PinGraphicAnchor pin ? copied.Contains(pin.Symbol) : anchor is OffSheetAnchor;
         foreach (var graphic in sheet.WireGraphics.Values)
         {
-            if (graphic.Start is PinGraphicAnchor start && graphic.End is PinGraphicAnchor end && copied.Contains(start.Symbol) && copied.Contains(end.Symbol)
+            if (Holds(graphic.Start) && Holds(graphic.End) && (graphic.Start is PinGraphicAnchor || graphic.End is PinGraphicAnchor)
                 && document.Wires.TryGetValue(graphic.WireId, out var wire) && devices.Contains(wire.A.Device) && devices.Contains(wire.B.Device)
                 && paths.TryGetValue(graphic.Id, out var path))
             {
@@ -111,21 +114,24 @@ public sealed record SheetClipboard(
         var pasted = new List<EntityRef>();
         foreach (var delta in deltas)
         {
-            var devices = new Dictionary<DeviceId, DeviceId>();
-            foreach (var original in Symbols.Select(s => s.Device).DistinctBy(d => d.Id))
+            var originals = Symbols.Select(s => s.Device).DistinctBy(d => d.Id).ToList();
+            var devices = originals.ToDictionary(d => d.Id, _ => DeviceId.New());
+
+            // DP-G3: an output's load device stays its load when the load is copied too (the copy's), else it is cleared.
+            DeviceId? Load(IoAssignment assignment) => assignment.LoadDeviceId is { } load ? devices.GetValueOrDefault(load) is var copy && copy != default ? copy : null : null;
+            foreach (var original in originals)
             {
                 var tag = PartResolver.TryResolve(document, catalog, original.PartId, out var part)
                     ? DeviceTagSuggester.Suggest(part, tags)
                     : DeviceTagSuggester.Suggest(PartCategory.Generic, tags);
                 tags.Add(tag);
-                devices[original.Id] = DeviceId.New();
                 commands.Add(new AddDevice(original with
                 {
                     Id = devices[original.Id],
                     Tag = tag,
                     ParentId = null,
                     HarnessConnectors = ValueDictionary<string, HarnessConnector>.Empty, // AddDevice makes the new device's own
-                    IoAssignments = ValueDictionary.Create(original.IoAssignments.Select(a => new KeyValuePair<LocalPinRef, IoAssignment>(a.Key, a.Value with { LoadDeviceId = null }))),
+                    IoAssignments = ValueDictionary.Create(original.IoAssignments.Select(a => new KeyValuePair<LocalPinRef, IoAssignment>(a.Key, a.Value with { LoadDeviceId = Load(a.Value) }))),
                 }));
             }
 
@@ -157,8 +163,8 @@ public sealed record SheetClipboard(
                 {
                     Id = WireGraphicId.New(),
                     WireId = wire.Id,
-                    Start = Moved(copied.Graphic.Start, symbols),
-                    End = Moved(copied.Graphic.End, symbols),
+                    Start = Moved(copied.Graphic.Start, symbols, delta),
+                    End = Moved(copied.Graphic.End, symbols, delta),
                     Vertices = ValueList.From(copied.Graphic.Vertices.Select(v => v + delta)),
                 }));
             }
@@ -181,6 +187,10 @@ public sealed record SheetClipboard(
         return new PasteResult(new Transaction(deltas.Count == 1 ? "Paste" : $"Paste {deltas.Count} copies", commands), pasted);
     }
 
-    private static GraphicAnchor Moved(GraphicAnchor anchor, Dictionary<SymbolInstanceId, SymbolInstanceId> symbols) =>
-        anchor is PinGraphicAnchor pin ? pin with { Symbol = symbols[pin.Symbol] } : anchor;
+    private static GraphicAnchor Moved(GraphicAnchor anchor, Dictionary<SymbolInstanceId, SymbolInstanceId> symbols, Point2 delta) => anchor switch
+    {
+        PinGraphicAnchor pin => pin with { Symbol = symbols[pin.Symbol] },
+        OffSheetAnchor arrow => arrow with { Position = arrow.Position + delta },
+        _ => anchor,
+    };
 }

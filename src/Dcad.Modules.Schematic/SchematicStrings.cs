@@ -1150,5 +1150,53 @@ public static class SchematicStrings
 
     public static string SettingPropertiesAfterPlacing => Get(nameof(SettingPropertiesAfterPlacing));
 
+    public static string SymbolLockedTip => Get(nameof(SymbolLockedTip));
+
+    public static string FindResultsTitle => Get(nameof(FindResultsTitle));
+
+    public static string FindResultsEmpty => Get(nameof(FindResultsEmpty));
+
+    public static string FindResultsSummary => Get(nameof(FindResultsSummary));
+
+    public static string ReplaceTitle => Get(nameof(ReplaceTitle));
+
+    public static string ReplaceFind => Get(nameof(ReplaceFind));
+
+    public static string ReplaceWith => Get(nameof(ReplaceWith));
+
+    public static string ReplaceScopeProject => Get(nameof(ReplaceScopeProject));
+
+    public static string ReplaceScopePage => Get(nameof(ReplaceScopePage));
+
+    public static string ReplaceMatchCase => Get(nameof(ReplaceMatchCase));
+
+    public static string ReplaceSelected => Get(nameof(ReplaceSelected));
+
+    public static string ReplaceMatchCount => Get(nameof(ReplaceMatchCount));
+
+    public static string ReplaceNothingTicked => Get(nameof(ReplaceNothingTicked));
+
+    public static string ReplaceDone => Get(nameof(ReplaceDone));
+
+    public static string PasteMultipleTitle => Get(nameof(PasteMultipleTitle));
+
+    public static string PasteMultipleCount => Get(nameof(PasteMultipleCount));
+
+    public static string PasteMultiplePreview => Get(nameof(PasteMultiplePreview));
+
+    public static string PasteMultiplePaste => Get(nameof(PasteMultiplePaste));
+
+    public static string CopyFirst => Get(nameof(CopyFirst));
+
+    public static string PasteMultiplePrompt => Get(nameof(PasteMultiplePrompt));
+
+    public static string WireDrawingRemoved => Get(nameof(WireDrawingRemoved));
+
+    public static string WireNotDrawn => Get(nameof(WireNotDrawn));
+
+    public static string WireDrawn => Get(nameof(WireDrawn));
+
+    public static string PinWiredNotDrawn => Get(nameof(PinWiredNotDrawn));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

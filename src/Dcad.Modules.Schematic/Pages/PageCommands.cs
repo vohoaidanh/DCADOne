@@ -187,7 +187,26 @@ public static class PageCommands
                 }
             }),
             // SE-11: "3 10,0" = three more copies, each 10 mm further right.
-            Asking("PASTEMULTIPLE", [], "Copies and offset, N dx,dy (e.g. 3 10,0):", PasteMultiple),
+            // DP-G3: an empty answer opens the Paste multiple dialog; the typed form stays.
+            new PageCommand("PASTEMULTIPLE", [], host =>
+            {
+                SheetEditorViewModel? page = null;
+                return new StepSession(
+                    () => (page = Page(host, "PASTEMULTIPLE")) is null ? null : SchematicStrings.PasteMultiplePrompt,
+                    input =>
+                    {
+                        if (input.Trim().Length == 0)
+                        {
+                            _ = ShowPasteMultipleAsync(host, page!);
+                        }
+                        else
+                        {
+                            PasteMultiple(host, page!, input.Trim());
+                        }
+
+                        return null;
+                    });
+            }),
             OnPage("ROTATE", ["RO"], (host, p) =>
             {
                 if (!p.RotateSelection())
@@ -273,7 +292,7 @@ public static class PageCommands
                                 return SchematicStrings.Format(SchematicStrings.ReplaceWithPrompt, find);
                             }
 
-                            host.Report("REPLACE: cancelled.");
+                            _ = ShowReplaceAsync(host, null); // DP-G3: an empty answer opens the dialog
                             return null;
                         }
 
@@ -408,6 +427,7 @@ public static class PageCommands
                 }
             }),
             Immediate("SELFILTER", [], AskSelectionFilter),
+            WithProject("FINDREPLACE", pages => _ = ShowReplaceAsync(pages.Host, null)) with { Aliases = ["FR"] },
             OnPage("MATCHPROP", ["MA"], (host, p) =>
             {
                 if (p.UseMatchProperties())
@@ -436,9 +456,37 @@ public static class PageCommands
         return all;
     }
 
+    /// <summary>DP-G3 *Find and replace* (FINDREPLACE, Ctrl+H, or REPLACE with nothing typed).</summary>
+    public static async Task ShowReplaceAsync(IUiHost host, string? find)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        if (host.Store is null)
+        {
+            return;
+        }
+
+        var viewModel = new ReplaceViewModel(host, SchematicPages.For(host).Active?.SheetId, find);
+        await host.ShowDialogAsync(new ReplaceDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
+    private static async Task ShowPasteMultipleAsync(IUiHost host, SheetEditorViewModel page)
+    {
+        if (SchematicPages.For(host).Clipboard is not { } clipboard)
+        {
+            host.Report(SchematicStrings.Format(SchematicStrings.CopyFirst, "PASTEMULTIPLE"), MessageSeverity.Warning);
+            return;
+        }
+
+        await host.ShowDialogAsync(new PasteMultipleDialog { DataContext = new PasteMultipleViewModel(page, clipboard) }).ConfigureAwait(true);
+    }
+
     private static void FindInProject(IUiHost host, string query)
     {
-        var lines = ProjectSearch.Find(host.Store!.Current, query);
+        // DP-G3: every match in the Find results tab, where a click shows it; the first lines also go to the Output.
+        var hits = ProjectSearch.Hits(host.Store!.Current, query);
+        SchematicPages.For(host).FindResults.Show(query, hits);
+        host.ShowNavigationTab(FindResultsViewModel.PanelId);
+        var lines = hits.Select(h => h.Text).ToList();
         host.Report($"FIND: {lines.Count} match(es) for '{query}'.");
         foreach (var line in lines.Take(ProjectSearch.MaxLines))
         {

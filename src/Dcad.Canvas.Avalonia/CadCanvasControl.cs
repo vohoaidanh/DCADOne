@@ -206,6 +206,10 @@ public sealed class CadCanvasControl : Control
     /// </summary>
     public Func<Key, bool>? ToolKey { get; set; }
 
+    /// <summary>The modifier keys held with the key <see cref="ToolKey"/> is asked about, or with the Space just tapped
+    /// (Shift+R, Shift+Space turn the other way).</summary>
+    public KeyModifiers ToolKeyModifiers { get; set; }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -374,6 +378,7 @@ public sealed class CadCanvasControl : Control
             ShowCursor();
             if (tapped)
             {
+                ToolKeyModifiers = e.KeyModifiers;
                 SpaceTapped?.Invoke(this, EventArgs.Empty);
             }
         }

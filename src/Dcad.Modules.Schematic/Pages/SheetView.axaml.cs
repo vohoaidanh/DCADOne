@@ -27,6 +27,9 @@ namespace Dcad.Modules.Schematic.Pages;
 /// </summary>
 public sealed partial class SheetView : UserControl
 {
+    /// <summary>Shift is held with the key the canvas passes to its tool (DP-G3).</summary>
+    private bool Shift => Canvas.ToolKeyModifiers.HasFlag(KeyModifiers.Shift);
+
     public SheetView()
     {
         InitializeComponent();
@@ -89,14 +92,16 @@ public sealed partial class SheetView : UserControl
         });
         Canvas.SpaceTapped += (_, _) =>
         {
-            if (Editor?.PlacementRotate() != true && Editor?.WireFlipBend() != true)
+            var clockwise = Canvas.ToolKeyModifiers.HasFlag(KeyModifiers.Shift); // DP-G3: Shift+Space turns the other way
+            if (Editor?.PlacementRotate(clockwise) != true && Editor?.WireFlipBend() != true)
             {
-                Editor?.RotateSelectionWhenIdle(); // SE-07
+                Editor?.RotateSelectionWhenIdle(clockwise); // SE-07
             }
         };
         Canvas.ToolKey = key => key switch
         {
-            Key.R => Editor?.PlacementRotate() == true || Editor?.RotateSelectionWhenIdle() == true,
+            Key.R => Editor?.PlacementRotate(Shift) == true || Editor?.RotateSelectionWhenIdle(Shift) == true,
+            Key.M when Shift => Editor?.PlacementMirror(topBottom: true) == true || (Editor?.ActiveTool is SelectTool && Editor.MirrorSelectionTopBottom()),
             Key.M => Editor?.PlacementMirror() == true,
             Key.V => Editor?.PlacementFocusValue() == true,
             Key.Tab => Editor?.PlacementNextVariant() == true,

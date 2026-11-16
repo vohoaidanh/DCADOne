@@ -281,8 +281,6 @@ public static class Strings
     /// <summary>Output panel tabs (SH-12).</summary>
     public static string OutputTabOutput => Get(nameof(OutputTabOutput));
 
-    public static string OutputTabFind => Get(nameof(OutputTabFind));
-
     public static string OutputTabHistory => Get(nameof(OutputTabHistory));
 
     public static string OutputSourceCommand => Get(nameof(OutputSourceCommand));

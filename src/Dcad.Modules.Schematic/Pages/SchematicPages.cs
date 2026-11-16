@@ -75,6 +75,14 @@ public sealed class SchematicPages
     /// <summary>The module's settings (DP-G2, pages ST-03 … ST-07).</summary>
     public Settings.SchematicSettings Settings { get; }
 
+    /// <summary>The last FIND, shown in the Find results tab (DP-G3).</summary>
+    public FindResultsViewModel FindResults => _findResults ??= new FindResultsViewModel(_host);
+
+    /// <summary>The host the pages belong to.</summary>
+    internal IUiHost Host => _host;
+
+    private FindResultsViewModel? _findResults;
+
     /// <summary>The device a click on any page placed last (SR-INS-03); it may have been deleted since.</summary>
     public DeviceId? LastPlacedDevice { get; private set; }
 
@@ -1466,7 +1474,9 @@ public sealed class SchematicPages
         var selection = _host.Selection;
         bool Shows(Sheet sheet) =>
             sheet.Symbols.Values.Any(s => selection.Devices.Contains(s.DeviceId) || selection.Symbols.Contains(s.Id))
-            || sheet.WireGraphics.Values.Any(g => selection.Wires.Contains(g.WireId));
+            || sheet.WireGraphics.Values.Any(g => selection.Wires.Contains(g.WireId))
+            || selection.Entities.Any(e => (e.Kind == EntityKind.Label && sheet.Labels.ContainsKey(new SignalLabelId(e.Id)))
+                || (e.Kind == EntityKind.Text && sheet.Texts.ContainsKey(new TextNoteId(e.Id)))); // DP-G3: a found label or text
 
         var document = store.Current;
         var named = selection.Sheet is { } namedId && document.Sheets.TryGetValue(namedId, out var namedPage) ? namedPage : null;

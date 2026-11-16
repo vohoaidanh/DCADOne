@@ -35,8 +35,6 @@ public sealed partial class OutputViewModel : ObservableObject
         [
             new PanelTabViewModel(OutputTabId, Localization.Strings.OutputTabOutput, "terminal", commandLine),
             drcTab,
-            new PanelTabViewModel("find", Localization.Strings.OutputTabFind, "search",
-                new PlaceholderViewModel(Localization.Strings.OutputTabFind, Localization.Strings.PlaceholderLater.Replace("{0}", "U3.5", StringComparison.Ordinal))),
             new PanelTabViewModel("history", Localization.Strings.OutputTabHistory, "history", commandLine.CommandLog),
             .. extraTabs,
         ];

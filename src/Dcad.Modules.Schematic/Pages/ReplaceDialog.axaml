@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:Dcad.Modules.Schematic.Pages"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Pages.ReplaceDialog"
+        x:DataType="p:ReplaceViewModel"
+        Title="{x:Static loc:SchematicStrings.ReplaceTitle}"
+        Width="560" Height="440" MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <!-- DP-G3: Find, Replace with, scope, Match case; the changes with check boxes; Replace selected = one undo step. -->
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <Grid ColumnDefinitions="110,*">
+        <TextBlock Text="{x:Static loc:SchematicStrings.ReplaceFind}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding Find}" />
+      </Grid>
+      <Grid ColumnDefinitions="110,*">
+        <TextBlock Text="{x:Static loc:SchematicStrings.ReplaceWith}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding ReplaceWith}" />
+      </Grid>
+      <WrapPanel>
+        <RadioButton GroupName="scope" Content="{x:Static loc:SchematicStrings.ReplaceScopeProject}" IsChecked="{Binding !OnThisPage}" Margin="0,0,12,0" />
+        <RadioButton GroupName="scope" Content="{x:Static loc:SchematicStrings.ReplaceScopePage}" IsChecked="{Binding OnThisPage}" IsEnabled="{Binding HasPage}" Margin="0,0,24,0" />
+        <CheckBox Content="{x:Static loc:SchematicStrings.ReplaceMatchCase}" IsChecked="{Binding MatchCase}" />
+      </WrapPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <Button Content="{x:Static loc:SchematicStrings.ReplaceSelected}" Command="{Binding ReplaceSelectedCommand}" IsDefault="True" />
+      <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Opacity="0.8" Margin="0,6,0,0" />
+    <ListBox ItemsSource="{Binding Rows}" Margin="0,10,0,0">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="p:ReplaceRow">
+          <CheckBox IsChecked="{Binding IsChecked}">
+            <StackPanel>
+              <TextBlock Text="{Binding Change}" />
+              <TextBlock Text="{Binding Where}" Opacity="0.7" FontSize="11" />
+            </StackPanel>
+          </CheckBox>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

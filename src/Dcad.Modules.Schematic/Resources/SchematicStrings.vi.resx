@@ -585,4 +585,28 @@
   <data name="SettingRepeatPlacement" xml:space="preserve"><value>Đặt liên tiếp cùng linh kiện</value></data>
   <data name="SettingPlaceRemaining" xml:space="preserve"><value>Đặt tiếp các ký hiệu còn lại</value></data>
   <data name="SettingPropertiesAfterPlacing" xml:space="preserve"><value>Mở thuộc tính sau khi đặt</value></data>
+  <data name="SymbolLockedTip" xml:space="preserve"><value>Đã khoá. Mở khoá để di chuyển.</value></data>
+  <data name="FindResultsTitle" xml:space="preserve"><value>Kết quả tìm</value></data>
+  <data name="FindResultsEmpty" xml:space="preserve"><value>Chạy FIND (Ctrl+F) để liệt kê những gì chứa một chuỗi.</value></data>
+  <data name="FindResultsSummary" xml:space="preserve"><value>{0} kết quả cho '{1}'. Nhấp một dòng để xem.</value></data>
+  <data name="ReplaceTitle" xml:space="preserve"><value>Tìm và thay thế</value></data>
+  <data name="ReplaceFind" xml:space="preserve"><value>Tìm</value></data>
+  <data name="ReplaceWith" xml:space="preserve"><value>Thay bằng</value></data>
+  <data name="ReplaceScopeProject" xml:space="preserve"><value>Cả dự án</value></data>
+  <data name="ReplaceScopePage" xml:space="preserve"><value>Trang này</value></data>
+  <data name="ReplaceMatchCase" xml:space="preserve"><value>Phân biệt hoa thường</value></data>
+  <data name="ReplaceSelected" xml:space="preserve"><value>Thay các mục đã chọn</value></data>
+  <data name="ReplaceMatchCount" xml:space="preserve"><value>{0} thay đổi: văn bản, nhãn và tên tín hiệu dây.</value></data>
+  <data name="ReplaceNothingTicked" xml:space="preserve"><value>Hãy đánh dấu các thay đổi cần làm trước.</value></data>
+  <data name="ReplaceDone" xml:space="preserve"><value>REPLACE: {0} thay đổi.</value></data>
+  <data name="PasteMultipleTitle" xml:space="preserve"><value>Dán nhiều bản</value></data>
+  <data name="PasteMultipleCount" xml:space="preserve"><value>Số bản</value></data>
+  <data name="PasteMultiplePreview" xml:space="preserve"><value>Tạo {0} bản, mỗi bản cách bản trước một khoảng như trên.</value></data>
+  <data name="PasteMultiplePaste" xml:space="preserve"><value>Dán</value></data>
+  <data name="CopyFirst" xml:space="preserve"><value>{0}: hãy sao chép thứ gì đó trước.</value></data>
+  <data name="PasteMultiplePrompt" xml:space="preserve"><value>Số bản và khoảng cách, N dx,dy (vd 3 10,0); Enter = mở hộp thoại:</value></data>
+  <data name="WireDrawingRemoved" xml:space="preserve"><value>Dây {0}: nét vẽ trên trang {1} đã bị xoá.</value></data>
+  <data name="WireNotDrawn" xml:space="preserve"><value>Chưa vẽ</value></data>
+  <data name="WireDrawn" xml:space="preserve"><value>Đã vẽ</value></data>
+  <data name="PinWiredNotDrawn" xml:space="preserve"><value>Đã nối dây, chưa vẽ trên trang này</value></data>
 </root>

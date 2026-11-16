@@ -15,6 +15,7 @@
       <TextBox Width="80" Text="{Binding FilterColor}" PlaceholderText="{x:Static loc:SchematicStrings.WireColor}" />
       <TextBox Width="140" Text="{Binding FilterType}" PlaceholderText="{x:Static loc:SchematicStrings.WireType}" />
       <TextBox Width="160" Text="{Binding FilterSignal}" PlaceholderText="{x:Static loc:SchematicStrings.WireSignal}" />
+      <ToggleButton Content="{x:Static loc:SchematicStrings.WireNotDrawn}" IsChecked="{Binding OnlyNotDrawn}" Margin="6,0,0,0" />
       <TextBlock Text="{Binding ShownText}" VerticalAlignment="Center" Margin="8,0" Opacity="0.7" />
       <Button Content="{x:Static loc:SchematicStrings.TableExport}" ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
     </StackPanel>
@@ -65,6 +66,7 @@
         <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireType}" Binding="{Binding Type}" Width="140" />
         <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireSignal}" Binding="{Binding Signal}" Width="160" />
         <DataGridCheckBoxColumn Header="{x:Static loc:SchematicStrings.WireLocked}" Binding="{Binding Locked}" Width="70" />
+        <DataGridTextColumn Header="{x:Static loc:SchematicStrings.WireDrawn}" Binding="{Binding DrawnGlyph}" IsReadOnly="True" Width="60" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

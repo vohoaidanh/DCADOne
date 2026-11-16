@@ -414,11 +414,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private PlaceSymbolTool? ToolInHand => (_beforeZoomWindow?.Tool ?? _activeTool) as PlaceSymbolTool;
 
     /// <summary>The place tool's own keys: Space or R turn, M mirrors, Tab changes the role (SY-17); false = not for it.</summary>
-    public bool PlacementRotate()
+    public bool PlacementRotate(bool clockwise = false)
     {
         if (_activeTool is PlaceSymbolTool symbolTool)
         {
-            symbolTool.Rotate(NewContext());
+            // DP-G3: Shift+Space / Shift+R turn the other way.
+            symbolTool.SetRotation(NewContext(), (Rotation)(((int)symbolTool.Rotation + (clockwise ? 3 : 1)) % 4));
             return true;
         }
 
@@ -443,7 +444,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return false;
     }
 
-    public bool PlacementMirror()
+    public bool PlacementMirror(bool topBottom = false)
     {
         if (_activeTool is OffSheetWireTool offSheetTool)
         {
@@ -451,7 +452,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return true;
         }
 
-        return OnPlaceTool(t => t.Mirror(NewContext()));
+        // DP-G3: Shift+M mirrors top to bottom - a left-right mirror turned half way.
+        return OnPlaceTool(t =>
+        {
+            t.Mirror(NewContext());
+            if (topBottom)
+            {
+                t.SetRotation(NewContext(), (Rotation)(((int)t.Rotation + 2) % 4));
+            }
+        });
     }
 
     public bool PlacementNextVariant() => OnPlaceTool(t => t.NextVariant(NewContext()));
@@ -731,10 +740,32 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>Space with nothing else claiming it (SE-07): rotates the selection, but never while a tool or a drag is in progress -
     /// the document would change under the gesture.</summary>
-    public bool RotateSelectionWhenIdle() => _activeTool is SelectTool { IsInGesture: false } && RotateSelection();
+    public bool RotateSelectionWhenIdle(bool clockwise = false) => _activeTool is SelectTool { IsInGesture: false } && RotateSelection(clockwise);
 
     /// <summary>MIRROR (SE-08): the selected symbols are mirrored across the vertical line through the centre of their bounding box.</summary>
     public bool MirrorSelection() => TurnSelection(Rotation.R0, mirror: true);
+
+    /// <summary>DP-G3 Shift+M: the selected symbols mirrored top to bottom (a left-right mirror and a half turn, one step).</summary>
+    public bool MirrorSelectionTopBottom()
+    {
+        if (Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var symbols = SelectedSymbols.Where(id => !SymbolLock.IsLocked(sheet.Symbols[id])).ToList();
+        if (symbols.Count == 0)
+        {
+            return false;
+        }
+
+        var centre = TurnCentre(sheet, symbols);
+        return Execute(new Transaction("Mirror top to bottom",
+        [
+            new TurnSymbols(SheetId, ValueList.From(symbols), centre, Rotation.R0, Mirror: true),
+            new TurnSymbols(SheetId, ValueList.From(symbols), centre, Rotation.R180),
+        ]));
+    }
 
     /// <summary>COPY (SE-10): what is selected here - symbols with their devices, the wires drawn between them, texts and labels - as
     /// a clipboard; null when nothing selected can be copied.</summary>
@@ -1388,7 +1419,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         if (PinAt(worldPoint) is { } pin)
         {
-            return PageTooltip.OfPin(document, _store.Context, pin.DevicePin.Device, pin.Pin);
+            var text = PageTooltip.OfPin(document, _store.Context, pin.DevicePin.Device, pin.Pin);
+            var notDrawn = pin.Connected && Scene.ItemsOf(EntityRef.Of(pin.Symbol)).OfType<PinMarkerRenderItem>().Any(m => m.Pin == pin.Pin && !m.DrawnHere);
+            return notDrawn ? $"{text}{Environment.NewLine}{SchematicStrings.PinWiredNotDrawn}" : text; // DP-G3: the grey ring
         }
 
         return SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Owner switch
@@ -1538,7 +1571,35 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public bool Execute(IDocumentCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        return Report(command, _store.Execute(command));
+        var before = _store.Current;
+        var done = Report(command, _store.Execute(command));
+        if (done)
+        {
+            ReportRemovedDrawings(before, command);
+        }
+
+        return done;
+    }
+
+    /// <summary>DP-G3: a wire end moved to another pin takes the wire's drawings at the old pin with it; those on other
+    /// pages are said, never dropped silently.</summary>
+    private void ReportRemovedDrawings(ProjectDocument before, IDocumentCommand command)
+    {
+        var reconnected = (command is Transaction transaction ? transaction.Commands : [command]).OfType<ReconnectWireEnd>().Select(r => r.WireId).ToHashSet();
+        if (reconnected.Count == 0)
+        {
+            return;
+        }
+
+        var after = _store.Current;
+        foreach (var sheet in before.Sheets.Values.Where(s => s.Id != SheetId).OrderBy(s => s.Number))
+        {
+            foreach (var gone in sheet.WireGraphics.Values.Where(g => reconnected.Contains(g.WireId) && after.Sheets.TryGetValue(sheet.Id, out var now) && !now.WireGraphics.ContainsKey(g.Id)))
+            {
+                var number = after.Wires.GetValueOrDefault(gone.WireId)?.Number ?? "?";
+                Message?.Invoke(this, new EditorMessage(SchematicStrings.Format(SchematicStrings.WireDrawingRemoved, number, sheet.Number), MessageSeverity.Warning));
+            }
+        }
     }
 
     private bool Report(IDocumentCommand command, CommandResult result)
@@ -1579,6 +1640,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             return;
         }
+
+        State.RingedPins = []; // a highlighted net's pins lose their rings with the selection (DP-G3)
 
         _publishedSelection = [.. State.Selected];
         var symbols = State.Selected.Where(o => o.Kind == EntityKind.Symbol).Select(o => new SymbolInstanceId(o.Id)).ToImmutableHashSet();

@@ -91,6 +91,9 @@ public sealed record SymbolRefRenderItem : RenderItem
     public required Rotation Rotation { get; init; }
 
     public required bool Mirrored { get; init; }
+
+    /// <summary>SE-16: the symbol cannot be moved; a padlock shows on it while it is selected or under the pointer (DP-G3).</summary>
+    public bool Locked { get; init; }
 }
 
 /// <summary>Which text of a placed symbol an item is.</summary>
@@ -125,6 +128,9 @@ public sealed record PinMarkerRenderItem : RenderItem
 
     /// <summary>A wire ends on this pin anywhere in the project; only a free pin draws a marker (SY-03).</summary>
     public bool Connected { get; init; }
+
+    /// <summary>DP-G3: a wire drawn on this page ends here. A connected pin with none drawn here gets a grey ring.</summary>
+    public bool DrawnHere { get; init; }
 }
 
 /// <summary>The drawing of one wire: pin/off-sheet anchor, user vertices, pin/off-sheet anchor.</summary>

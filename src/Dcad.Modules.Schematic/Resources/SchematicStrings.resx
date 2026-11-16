@@ -585,4 +585,28 @@
   <data name="SettingRepeatPlacement" xml:space="preserve"><value>Keep placing the same part</value></data>
   <data name="SettingPlaceRemaining" xml:space="preserve"><value>Then place remaining symbols</value></data>
   <data name="SettingPropertiesAfterPlacing" xml:space="preserve"><value>Open properties after placing</value></data>
+  <data name="SymbolLockedTip" xml:space="preserve"><value>Locked. Unlock to move.</value></data>
+  <data name="FindResultsTitle" xml:space="preserve"><value>Find results</value></data>
+  <data name="FindResultsEmpty" xml:space="preserve"><value>Run FIND (Ctrl+F) to list what has a text.</value></data>
+  <data name="FindResultsSummary" xml:space="preserve"><value>{0} match(es) for '{1}'. Click a row to show it.</value></data>
+  <data name="ReplaceTitle" xml:space="preserve"><value>Find and replace</value></data>
+  <data name="ReplaceFind" xml:space="preserve"><value>Find</value></data>
+  <data name="ReplaceWith" xml:space="preserve"><value>Replace with</value></data>
+  <data name="ReplaceScopeProject" xml:space="preserve"><value>Whole project</value></data>
+  <data name="ReplaceScopePage" xml:space="preserve"><value>This page</value></data>
+  <data name="ReplaceMatchCase" xml:space="preserve"><value>Match case</value></data>
+  <data name="ReplaceSelected" xml:space="preserve"><value>Replace selected</value></data>
+  <data name="ReplaceMatchCount" xml:space="preserve"><value>{0} change(s): texts, labels and wire signal names.</value></data>
+  <data name="ReplaceNothingTicked" xml:space="preserve"><value>Tick the changes to make first.</value></data>
+  <data name="ReplaceDone" xml:space="preserve"><value>REPLACE: {0} change(s).</value></data>
+  <data name="PasteMultipleTitle" xml:space="preserve"><value>Paste multiple</value></data>
+  <data name="PasteMultipleCount" xml:space="preserve"><value>Copies</value></data>
+  <data name="PasteMultiplePreview" xml:space="preserve"><value>Makes {0} copies, each this far from the one before.</value></data>
+  <data name="PasteMultiplePaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="CopyFirst" xml:space="preserve"><value>{0}: copy something first.</value></data>
+  <data name="PasteMultiplePrompt" xml:space="preserve"><value>Copies and offset, N dx,dy (e.g. 3 10,0); Enter = the dialog:</value></data>
+  <data name="WireDrawingRemoved" xml:space="preserve"><value>Wire {0}: its drawing on page {1} was removed.</value></data>
+  <data name="WireNotDrawn" xml:space="preserve"><value>Not drawn</value></data>
+  <data name="WireDrawn" xml:space="preserve"><value>Drawn</value></data>
+  <data name="PinWiredNotDrawn" xml:space="preserve"><value>Wired, not drawn on this page</value></data>
 </root>

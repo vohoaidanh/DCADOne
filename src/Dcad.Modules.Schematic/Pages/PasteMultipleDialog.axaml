@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:Dcad.Modules.Schematic.Pages"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Pages.PasteMultipleDialog"
+        x:DataType="p:PasteMultipleViewModel"
+        Title="{x:Static loc:SchematicStrings.PasteMultipleTitle}"
+        Width="340" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <!-- DP-G3: Count 2 to 100, the offset of each copy from the one before; one undo step. -->
+  <StackPanel Margin="16" Spacing="8">
+    <Grid ColumnDefinitions="120,*">
+      <TextBlock Text="{x:Static loc:SchematicStrings.PasteMultipleCount}" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Column="1" Value="{Binding Count}" Minimum="2" Maximum="100" Increment="1" FormatString="0" />
+    </Grid>
+    <Grid ColumnDefinitions="120,*">
+      <TextBlock Text="ΔX (mm)" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Column="1" Value="{Binding DeltaX}" Increment="2.5" FormatString="0.##" />
+    </Grid>
+    <Grid ColumnDefinitions="120,*">
+      <TextBlock Text="ΔY (mm)" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Column="1" Value="{Binding DeltaY}" Increment="2.5" FormatString="0.##" />
+    </Grid>
+    <TextBlock Text="{Binding Preview}" Opacity="0.75" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:SchematicStrings.PasteMultiplePaste}" Command="{Binding PasteCommand}" IsDefault="True" />
+      <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

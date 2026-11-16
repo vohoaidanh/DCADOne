@@ -223,6 +223,21 @@ public sealed partial class SheetEditorViewModel
         }
     }
 
+    /// <summary>DP-G3: the pins of a highlighted net get the hover ring on this page, until the selection changes.</summary>
+    public void RingPins(IReadOnlySet<PinRef> pins)
+    {
+        ArgumentNullException.ThrowIfNull(pins);
+        EnsureScene();
+        if (Sheet is not { } sheet)
+        {
+            return;
+        }
+
+        State.RingedPins = [.. Scene.Items.OfType<PinMarkerRenderItem>()
+            .Where(m => sheet.Symbols.TryGetValue(new SymbolInstanceId(m.Owner.Id), out var symbol) && pins.Contains(new PinRef(symbol.DeviceId, m.Pin.Port, m.Pin.Pin)))
+            .Select(m => m.Position)];
+    }
+
     /// <summary>The selected texts as they are now.</summary>
     public IReadOnlyList<TextNote> SelectedTextNotes =>
         Sheet is { } sheet ? [.. SelectedTexts.Where(sheet.Texts.ContainsKey).Select(id => sheet.Texts[id])] : [];

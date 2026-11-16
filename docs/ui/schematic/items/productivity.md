@@ -108,6 +108,19 @@ pins* and *Insert into a wire* are stored here and read by slices f / g (DP-04, 
 | CR-06 | A wire in the Wires table with no drawing anywhere | Wires table: column *Drawn* (`✓` / `—`) and a filter chip *Not drawn* (`Chưa vẽ`); on a page, a pin whose wires are all undrawn on this page shows a grey ring ⌀ 1 mm instead of nothing (tooltip `Wired, not drawn on this page` / `Đã nối dây, chưa vẽ trên trang này`) |
 | CR-05 | Telex / Unikey may change a letter before the app sees it | shortcuts are matched on the **physical key** (`KeyEventArgs.PhysicalKey`), not the produced text; check by hand with Unikey on |
 
+**Built (S7 c, 2026-11-16).** Shift+Space / Shift+R turn clockwise, Shift+M mirrors top to bottom (one step: a mirror
+and a half turn; `CadCanvasControl.ToolKeyModifiers`); a locked symbol shows a 2 mm padlock (interaction layer, never
+printed) and its X / Y / Rotation / Mirrored are read only with a padlock after the label (the Properties rebuild on
+Lock / Unlock); *Find and replace* (`FINDREPLACE` / `FR`, Ctrl+H, or REPLACE with nothing typed) and *Paste multiple*
+(PASTEMULTIPLE with nothing typed) are dialogs, the typed forms stay; FIND fills the *Find results* tab (a module panel
+placed Bottom - the shell's placeholder tab is gone; `IUiHost.ShowNavigationTab` also shows a Bottom panel) and a click
+selects and shows a device, wire, label or text; paste keeps a copied output's load when the load is copied, and copies
+a wire with one off-sheet end when both its pins' devices are copied; a wire end moved to another pin says each of its
+drawings removed on another page; HIGHLIGHTNET rings the net's pins until the selection changes; pin numbers hide below
+the symbol-detail threshold (6 px); the Wires table has *Drawn* and the chip *Not drawn*, and a pin wired but not drawn
+on its page has a grey ring (tooltip says so); letter shortcuts are matched on the physical key. LB-10 `HasOwnSearch`
+needs nothing: CR-10 removed the shell's filter box above the navigators.
+
 ### DP-G4 One localization pass
 Every message, prompt and undo description shown to the user from `Dcad.Modules.Schematic` and `Dcad.Modules.Library`
 comes from `.resx` (en + vi). Core command descriptions stay English in Core and are mapped at the shell: a table

@@ -362,6 +362,12 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
 
     partial void OnFilterSignalChanged(string value) => Refresh();
 
+    /// <summary>DP-G3 chip *Not drawn*: only the wires drawn on no page.</summary>
+    [ObservableProperty]
+    private bool _onlyNotDrawn;
+
+    partial void OnOnlyNotDrawnChanged(bool value) => Refresh();
+
     private void OnStoreChanged(object? sender, EventArgs e) => Attach(_host.Store);
 
     private void Attach(DocumentStore? store)
@@ -386,9 +392,9 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
     /// are only noted.</summary>
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
-        if (e.Changes.Wires.IsEmpty && e.Changes.Devices.IsEmpty)
+        if (e.Changes.Wires.IsEmpty && e.Changes.Devices.IsEmpty && e.Changes.Sheets.IsEmpty)
         {
-            return;
+            return; // a page change may draw or undraw a wire (the Drawn column)
         }
 
         if (_isShown)
@@ -420,6 +426,7 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
         }
 
         var desired = new List<WireRowViewModel>();
+        var drawn = document.Sheets.Values.SelectMany(s => s.WireGraphics.Values.Select(g => g.WireId)).ToHashSet();
         foreach (var wire in document.Wires.Values.OrderBy(w => w.Number, NaturalOrder.Instance).ThenBy(w => w.Id))
         {
             if (!_rows.TryGetValue(wire.Id, out var row))
@@ -428,8 +435,10 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
             }
 
             Load(row, wire, document);
+            row.IsDrawn = drawn.Contains(wire.Id);
             if (Matches(row.Number, FilterNumber) && Matches(row.From, FilterFrom) && Matches(row.To, FilterTo) && Matches(row.Csa, FilterCsa)
-                && Matches(row.Color, FilterColor) && Matches(row.Type, FilterType) && Matches(row.Signal, FilterSignal))
+                && Matches(row.Color, FilterColor) && Matches(row.Type, FilterType) && Matches(row.Signal, FilterSignal)
+                && (!OnlyNotDrawn || !row.IsDrawn))
             {
                 desired.Add(row);
             }
@@ -522,6 +531,13 @@ public sealed partial class WireRowViewModel : ObservableObject
 
     /// <summary>RP-07: a padlock after a locked number.</summary>
     public string LockGlyph => Locked ? "🔒" : string.Empty;
+
+    /// <summary>DP-G3: the wire is drawn on some page (column *Drawn*: ✓ or —).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DrawnGlyph))]
+    private bool _isDrawn;
+
+    public string DrawnGlyph => IsDrawn ? "✓" : "—";
 
     internal void SetError(string? error) => Error = error;
 

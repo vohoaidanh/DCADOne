@@ -103,7 +103,8 @@ public interface IUiHost
     /// made only when the panel shows it; the content is an Avalonia control in the app.</summary>
     void ShowToolOptions(Func<object>? content);
 
-    /// <summary>Shows a tab of the left column by id, opening the column if it is closed.</summary>
+    /// <summary>Shows a tab of the left column by id, opening the column if it is closed; a panel placed Bottom (its
+    /// <see cref="IPanelContribution.Id"/>) shows as the Output tab it is.</summary>
     void ShowNavigationTab(string tabId);
 
     /// <summary>The New device dialog, with <paramref name="part"/> already chosen when given (DL-02): the command

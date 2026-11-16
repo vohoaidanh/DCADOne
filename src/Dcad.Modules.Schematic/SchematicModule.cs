@@ -38,6 +38,7 @@ public sealed class SchematicModule : IDcadPlugin
         registry.NavigationTabs.Add(new ProjectTab());
         registry.NavigationTabs.Add(new DesignTab());
         registry.PropertySections.Add(new Properties.SchematicPropertySections());
+        registry.Panels.Add(new Pages.FindResultsPanel()); // DP-G3: an Output tab
         foreach (var page in Settings.SchematicSettingsPages.All)
         {
             registry.SettingsPages.Add(page); // DP-G2: ST-03 to ST-07

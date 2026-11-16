@@ -134,7 +134,8 @@ public sealed class MainWindowViewModelTests
 
         Assert.False(viewModel.Output.IsOpen);
         Assert.Equal(OutputViewModel.OutputTabId, viewModel.Output.SelectedTab.Id);
-        Assert.Equal(["output", "drc", "find", "history"], viewModel.Output.Tabs.Select(t => t.Id));
+        // The module's Find results (DP-G3) is a panel placed Bottom: an Output tab after the shell's own.
+        Assert.Equal(["output", "drc", "history", "Panel:schematic.find"], viewModel.Output.Tabs.Select(t => t.Id));
     }
 
     [Fact]

@@ -28,8 +28,8 @@ public sealed class PinDrawingTests
         .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(0, 0) }))
         .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(100, 0) }));
 
-    private static PinMarkerRenderItem Pin(Point2 position, bool connected = false) =>
-        new() { Owner = Owner, Bounds = new Rect2(position.X, position.Y, position.X, position.Y), Pin = new("P", "1"), Position = position, Connected = connected };
+    private static PinMarkerRenderItem Pin(Point2 position, bool connected = false, bool drawnHere = true) =>
+        new() { Owner = Owner, Bounds = new Rect2(position.X, position.Y, position.X, position.Y), Pin = new("P", "1"), Position = position, Connected = connected, DrawnHere = connected && drawnHere };
 
     private static SKBitmap Draw(Scene scene, Viewport viewport, InteractionFrame? frame = null)
     {
@@ -68,6 +68,14 @@ public sealed class PinDrawingTests
 
         Assert.True(Inked(free) > 0);
         Assert.Equal(0, Inked(connected));
+    }
+
+    [Fact]
+    public void AConnectedPin_WhoseWireIsNotDrawnOnThisPage_GetsAGreyRing()
+    {
+        using var notDrawn = Draw(new Scene([Pin(new Point2(0, 0), connected: true, drawnHere: false)]), View);
+
+        Assert.True(Inked(notDrawn) > 0); // DP-G3
     }
 
     [Fact]

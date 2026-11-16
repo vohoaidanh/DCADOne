@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Dcad.Modules.Schematic.Pages"
+             x:Class="Dcad.Modules.Schematic.Pages.FindResultsView"
+             x:DataType="p:FindResultsViewModel">
+  <!-- DP-G3: the last FIND, one row per match; a click selects it and shows it on its page. -->
+  <DockPanel Margin="6">
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Opacity="0.75" Margin="2,0,0,4" />
+    <ListBox ItemsSource="{Binding Rows}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="p:FindResultRow">
+          <Button Classes="flat" Command="{Binding Show}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="2">
+            <Grid ColumnDefinitions="22,*,50">
+              <TextBlock Text="{Binding Glyph}" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="2" Text="{Binding Page}" HorizontalAlignment="Right" Opacity="0.7" />
+            </Grid>
+          </Button>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

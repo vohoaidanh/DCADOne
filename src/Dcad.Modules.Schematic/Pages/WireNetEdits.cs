@@ -34,6 +34,11 @@ internal static class WireNetEdits
 
         host.Selection.SelectEntities(new SelectionTarget { Wires = wires });
         host.RevealSelection();
+        var pins = selected.Select(w => nets.TryGetByWire(w.Id)).OfType<Net>().SelectMany(n => n.Members).ToHashSet();
+        foreach (var page in SchematicPages.For(host).OpenEditors)
+        {
+            page.RingPins(pins); // DP-G3: and the pins of the net
+        }
     }
 
     /// <summary>WR-20: the CSA and colour of the selected wire on every other wire of its net.</summary>

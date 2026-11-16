@@ -660,6 +660,11 @@ public static class Renderer
             DrawWireGrips(canvas, viewport, scene, frame, options ?? RenderOptions.Default);
         }
 
+        if (scene is not null)
+        {
+            DrawLocks(canvas, viewport, scene, frame, style);
+        }
+
         if (frame.Ghost is { } inHand)
         {
             DrawGhosts(canvas, viewport, [inHand], options ?? RenderOptions.Default);
@@ -843,11 +848,20 @@ public static class Renderer
             }
         }
 
-        if (frame.HoverPin is { } hovered)
+        if (frame.HoverPin is not null || frame.RingedPins is { Count: > 0 })
         {
             using var ring = StrokePaint(options.Style.Hover.WithAlpha(255), DrawingStyle.UnconnectedPinWidthMm, viewport, options);
             var radius = Math.Max((float)(DrawingStyle.HoverPinDiameterMm / 2 * viewport.Zoom), DrawingStyle.MinHoverPinPixels / 2);
-            canvas.DrawCircle(ToSk(viewport.WorldToScreen(hovered)), radius, ring);
+            var rings = new List<Point2>(frame.RingedPins ?? []);
+            if (frame.HoverPin is { } hovered)
+            {
+                rings.Add(hovered);
+            }
+
+            foreach (var pin in rings)
+            {
+                canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin)), radius, ring);
+            }
         }
     }
 
@@ -871,6 +885,29 @@ public static class Renderer
             IsStroke = true,
             IsAntialias = true,
         };
+    }
+
+    /// <summary>DP-G3: a 2 mm padlock at the upper right of a locked symbol that is selected or under the pointer; the
+    /// interaction layer is never printed.</summary>
+    private static void DrawLocks(SKCanvas canvas, Viewport viewport, Scene scene, InteractionFrame frame, DrawingStyle style)
+    {
+        IEnumerable<EntityRef> owners = frame.Hover is { } hover ? [.. frame.Selected, hover] : frame.Selected;
+        using var paint = new SKPaint { Color = style.Selection, StrokeWidth = 1.2f, IsStroke = true, IsAntialias = true };
+        using var fill = new SKPaint { Color = style.Selection, Style = SKPaintStyle.Fill, IsAntialias = true };
+        foreach (var owner in owners.Where(o => o.Kind == EntityKind.Symbol).Distinct())
+        {
+            foreach (var symbol in scene.ItemsOf(owner).OfType<SymbolRefRenderItem>().Where(s => s.Locked))
+            {
+                var size = (float)Math.Max(2 * viewport.Zoom, 8);
+                var corner = viewport.WorldToScreen(new Point2(symbol.Bounds.MaxX, symbol.Bounds.MinY));
+                var left = (float)corner.X + 2;
+                var bottom = (float)corner.Y - 2;
+                var body = new SKRect(left, bottom - (size * 0.55f), left + size, bottom);
+                canvas.DrawRoundRect(body, size * 0.1f, size * 0.1f, fill);
+                var shackle = new SKRect(left + (size * 0.22f), bottom - size, left + (size * 0.78f), bottom - (size * 0.35f));
+                canvas.DrawArc(shackle, 180, 180, false, paint);
+            }
+        }
     }
 
     /// <summary>Dragged to the right: a window, solid and blue; to the left: a crossing, dashed and green (VS-06).</summary>
@@ -916,6 +953,9 @@ public static class Renderer
             case TextRenderItem text:
                 DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints, text.Rotation, text.HAlign, text.VAlign, text.Bold, text.Italic, text.Framed);
                 break;
+            // DP-G3: a pin number is the smallest text beside a body; it goes at the symbol-detail threshold, before it touches it.
+            case SymbolTextRenderItem { Kind: SymbolTextKind.PinNumber } pinNumber when pinNumber.HeightMm * viewport.Zoom < options.MinSymbolDetailPixelHeight:
+                break;
             case SymbolTextRenderItem symbolText:
                 DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints);
                 break;
@@ -936,6 +976,11 @@ public static class Renderer
                 if (options.ShowFreePinMarkers && !pin.Connected && viewport.Zoom >= options.MinPinMarkerZoom)
                 {
                     canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), FreePinRadius(viewport, options), paints.PinStroke);
+                }
+                else if (options.ShowFreePinMarkers && pin.Connected && !pin.DrawnHere && viewport.Zoom >= options.MinPinMarkerZoom)
+                {
+                    // DP-G3: wired, but the wire is not drawn on this page - a grey ring of 1 mm, never printed.
+                    canvas.DrawCircle(ToSk(viewport.WorldToScreen(pin.Position)), (float)Math.Max(0.5 * viewport.Zoom, 2), paints.NotDrawnPinStroke);
                 }
 
                 break;
@@ -1362,6 +1407,9 @@ public static class Renderer
 
         public SKPaint PinStroke { get; } = StrokePaint(options.Style.UnconnectedPin, DrawingStyle.UnconnectedPinWidthMm, viewport, options);
 
+        /// <summary>DP-G3: the grey ring of a pin wired but not drawn on this page.</summary>
+        public SKPaint NotDrawnPinStroke { get; } = StrokePaint(options.Style.GridMajorDot, DrawingStyle.UnconnectedPinWidthMm, viewport, options);
+
         public SKPaint WireStroke { get; } = StrokePaint(options.Style.Wire, options.Style.WireWidthMm, viewport, options);
 
         public SKPaint Text { get; } = new() { Color = options.Style.Text, IsAntialias = true };
@@ -1416,6 +1464,7 @@ public static class Renderer
             StripeDash?.Dispose();
             SymbolStroke.Dispose();
             PinStroke.Dispose();
+            NotDrawnPinStroke.Dispose();
             WireStroke.Dispose();
             Text.Dispose();
             ErrorText.Dispose();

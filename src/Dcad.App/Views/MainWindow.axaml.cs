@@ -500,6 +500,15 @@ public sealed partial class MainWindow : Window
         _ => null,
     };
 
+    /// <summary>DP-G3 (CR-05): the letter of the key pressed, by its place on the keyboard - a Vietnamese input method
+    /// (Telex, VNI) may turn the key into another character before the app sees it, the physical key stays.</summary>
+    private static string? KeyLetter(KeyEventArgs e) =>
+        e.PhysicalKey.ToString() is { Length: 1 } name && char.IsAsciiLetterUpper(name[0]) ? name : KeyLetter(e.Key);
+
+    /// <summary>The key as a <see cref="Key"/> for the canvas tools, from its physical letter when it has one.</summary>
+    private static Key ToolKeyOf(KeyEventArgs e) =>
+        KeyLetter(e) is { Length: 1 } letter && char.IsAsciiLetterUpper(letter[0]) ? Key.A + (letter[0] - 'A') : e.Key;
+
     private void OnWindowEditKey(object? sender, KeyEventArgs e)
     {
         if (ViewModel is not { } vm || FocusedCanvas() is null)
@@ -511,7 +520,7 @@ public sealed partial class MainWindow : Window
         var command = e.KeyModifiers switch
         {
             KeyModifiers.None when e.Key == Key.F2 => "EDITTEXT",
-            KeyModifiers.Control => e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", Key.F => "FIND", Key.A => "SELECTALL", _ => null },
+            KeyModifiers.Control => e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", Key.F => "FIND", Key.H => "FINDREPLACE", Key.A => "SELECTALL", _ => null },
             _ => null,
         };
         if (command is not null)
@@ -643,7 +652,7 @@ public sealed partial class MainWindow : Window
         if (!vm.CommandInput.IsOpen)
         {
             // CR-05: a question with one-letter answers ([S]plice / [A]llow / [C]ancel) takes the letter, no Enter.
-            if (KeyLetter(e.Key) is { Length: 1 } answer && vm.CommandLine.AnswerChoice(answer[0]))
+            if (KeyLetter(e) is { Length: 1 } answer && vm.CommandLine.AnswerChoice(answer[0]))
             {
                 _swallowTextInput = true;
                 e.Handled = true;
@@ -653,8 +662,10 @@ public sealed partial class MainWindow : Window
             // A command waiting for typed text (PD's "which device?") owns the keys: R3 is a tag, not a turn.
             if (vm.CommandLine.ActiveCommandName is null)
             {
-                if (canvas.ToolKey?.Invoke(e.Key) == true
-                    || (!vm.CadCommandTyping && e.Key is >= Key.A and <= Key.Z && vm.CommandLine.RunHotkey(KeyLetter(e.Key)!)))
+                canvas.ToolKeyModifiers = e.KeyModifiers; // Shift+R turns the other way (DP-G3)
+                var key = ToolKeyOf(e);
+                if (canvas.ToolKey?.Invoke(key) == true
+                    || (!vm.CadCommandTyping && key is >= Key.A and <= Key.Z && vm.CommandLine.RunHotkey(KeyLetter(key)!)))
                 {
                     _swallowTextInput = true; // the same key also arrives as text input: not a command
                     e.Handled = true;
