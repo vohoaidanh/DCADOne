@@ -5,7 +5,7 @@ It replaces the phase list of the former `docs/m5b-schematic-ui/README.md` and t
 [10-implementation-plan.md](../10-implementation-plan.md) (which now points here). Milestone mapping:
 **M5b = U0–U3**, **M7 / M7b user interface = U4**, **M13 Layout workspace = U5**.
 
-> **Current step: S9** (S7 and S8 built 2026-11-16, waiting for the owner's gates; S2b … S6 and R are done), then before U4 (§3, section S). S1 and S2 were built 2026-11-08; the plan was reviewed and re-written on 2026-11-10 ([CR-08](decisions.md#4-change-requests)).
+> **Current step: S9** (S7 and S8 built 2026-11-16, waiting for the owner's gates; S2b … S6 and R are done); S9 is the last step before U4 (§3, section S). S1 and S2 were built 2026-11-08; the plan was reviewed and re-written on 2026-11-10 ([CR-08](decisions.md#4-change-requests)).
 > Order revised by [CR-01](decisions.md#4-change-requests) on 2026-10-24; file format by [CR-04](decisions.md#4-change-requests) on 2026-11-03; Schematic solidification priority by [CR-07](decisions.md#4-change-requests) on 2026-11-08, detailed by [CR-08](decisions.md#4-change-requests) on 2026-11-10.
 
 ## 0. Revised order (CR-01, CR-07, CR-08)
