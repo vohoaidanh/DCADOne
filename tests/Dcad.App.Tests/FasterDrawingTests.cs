@@ -100,6 +100,68 @@ public sealed class FasterDrawingTests
         Assert.Equal($"PLACEPART {TestParts.Lamp.Id}", p.Shell.CommandLine.LastCommand);
     }
 
+    /// <summary>Where to put the pointer so the symbol in hand lands with its pins' middle on <paramref name="target"/>.</summary>
+    private static Point2 PointerFor(SheetEditorViewModel editor, Point2 target)
+    {
+        var probe = new Point2(200, 250);
+        editor.PointerMove(probe);
+        var pins = PinFacing.PinsOf(editor.State.Ghost!);
+        var middle = new Point2(pins.Average(p => p.Position.X), pins.Average(p => p.Position.Y));
+        return probe + (target - middle);
+    }
+
+    [AvaloniaFact]
+    public void AFusePlacedOnAWire_GoesIntoIt_OneUndoBringsTheWireBack()
+    {
+        var p = NewProject();
+        var path = p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.WireRenderItem>().Single().Points;
+        var longest = Enumerable.Range(0, path.Count - 1).MaxBy(i => Math.Abs(path[i + 1].X - path[i].X) + Math.Abs(path[i + 1].Y - path[i].Y));
+        var middle = new Point2((path[longest].X + path[longest + 1].X) / 2, (path[longest].Y + path[longest + 1].Y) / 2);
+        var before = p.Store.Current.Wires.Values.Single();
+        var fuse = p.Store.Current.Devices.Values.Single(d => d.Tag == "F3");
+        p.Editor.UsePlaceDevice(fuse.Id);
+        var at = PointerFor(p.Editor, middle);
+
+        p.Editor.PointerMove(at);
+        p.Editor.PointerDown(at);
+        p.Editor.PointerUp(at);
+
+        var wires = p.Store.Current.Wires.Values.ToList();
+        Assert.Equal(2, wires.Count);
+        Assert.All(wires, w => Assert.True(w.A.Device == fuse.Id || w.B.Device == fuse.Id));
+        Assert.Contains(wires, w => w.Number == "5");
+        Assert.Equal(2, p.Store.Current.Sheets[Page].WireGraphics.Count);
+
+        p.Store.Undo(); // the placement and the cut are one step
+        Assert.Equal(before, p.Store.Current.Wires.Values.Single());
+        Assert.DoesNotContain(p.Store.Current.Sheets[Page].Symbols.Values, s => s.DeviceId == fuse.Id);
+    }
+
+    [AvaloniaFact]
+    public void WithConnectFacingPins_ALampPlacedFacingAFreePin_IsWiredInTheSameStep()
+    {
+        var p = NewProject();
+        SchematicPages.For(p.Shell.Host).Settings.AutoConnect = true;
+        var e2 = p.Store.Current.Sheets[Page].Symbols.Values.Single(s => s.Id != p.S1);
+        var free = p.Editor.Scene.ItemsOf(EntityRef.Of(e2.Id)).OfType<Dcad.Canvas.Rendering.PinMarkerRenderItem>().Single(m => !m.Connected);
+        var lamp = p.Store.Current.Devices.Values.Single(d => d.Tag == "F4");
+        p.Editor.UsePlaceDevice(lamp.Id);
+        p.Editor.PointerMove(new Point2(200, 250));
+        var pins = PinFacing.PinsOf(p.Editor.State.Ghost!);
+        var away = Dcad.Canvas.Routing.WireRouter.Vector(free.Direction);
+        var facing = pins.First(pin => Dcad.Canvas.Routing.WireRouter.Vector(pin.Leaving) == new Point2(-away.X, -away.Y));
+        var at = new Point2(200, 250) + (free.Position + new Point2(away.X * 20, away.Y * 20) - facing.Position);
+        var steps = p.Store.UndoSteps.Count;
+
+        p.Editor.PointerMove(at);
+        Assert.NotNull(p.Editor.State.ToolPreviews); // the dashed preview before the click
+        p.Editor.PointerDown(at);
+        p.Editor.PointerUp(at);
+
+        Assert.Contains(p.Store.Current.Wires.Values, w => (w.A.Device == lamp.Id || w.B.Device == lamp.Id) && (w.A.Device == e2.DeviceId || w.B.Device == e2.DeviceId));
+        Assert.Equal(steps + 1, p.Store.UndoSteps.Count);
+    }
+
     [AvaloniaFact]
     public void EditInPlace_ASymbol_TagAndDescription_OneStep()
     {

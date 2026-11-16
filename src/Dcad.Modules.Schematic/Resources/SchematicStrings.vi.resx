@@ -693,4 +693,6 @@
   <data name="InPlaceDescription" xml:space="preserve"><value>Mô tả</value></data>
   <data name="InPlaceWireNumber" xml:space="preserve"><value>Số dây</value></data>
   <data name="InPlaceEmpty" xml:space="preserve"><value>Không được để trống.</value></data>
+  <data name="UndoPlaceIntoWire" xml:space="preserve"><value>Đặt {0} vào dây {1}</value></data>
+  <data name="UndoConnectFacing" xml:space="preserve"><value>Nối {0} chân đối diện</value></data>
 </root>

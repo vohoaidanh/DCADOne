@@ -1770,6 +1770,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var context = NewContext(modifiers);
         State.HoverPin = dragging ? null : PinHitTest.Nearest(context, worldPoint)?.Position;
         action(_activeTool, context);
+        if (_activeTool is PlaceSymbolTool)
+        {
+            ShowFacingPreview(); // DP-05
+        }
+
         if (SnapsWhatItHolds)
         {
             // This event began the drag: its markers go with it.
@@ -1790,6 +1795,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return;
         }
 
+        var symbolsBefore = Sheet?.Symbols.Keys.ToHashSet() ?? [];
         var allSucceeded = true;
         foreach (var emitted in context.Commands)
         {
@@ -1857,6 +1863,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         if (allSucceeded && _activeTool is PlaceSymbolTool placed)
         {
+            // DP-04 / DP-05: the symbol just placed goes into a wire it sits on, or wires to the pins it faces - same step.
+            if (_store.Current.Sheets.TryGetValue(SheetId, out var after))
+            {
+                foreach (var added in after.Symbols.Keys.Where(id => !symbolsBefore.Contains(id)).ToList())
+                {
+                    AfterPlaced(added, context.Modifiers.HasFlag(ToolModifiers.Alt));
+                }
+            }
+
             DevicePlaced?.Invoke(this, placed.Placing is null ? placed.DeviceId : _deviceFromPart);
             AfterSymbolClick();
         }

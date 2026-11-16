@@ -10,6 +10,7 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
+using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 
@@ -303,6 +304,130 @@ public sealed partial class SheetEditorViewModel
         };
         InPlaceEdit = box;
         return true;
+    }
+
+    /// <summary>
+    /// DP-04: <paramref name="symbol"/>, just placed with two pins on one straight segment of a wire drawn only on this
+    /// page, cuts it - the wire runs to the first pin, a new wire (the next number, the same CSA, colour, type and signal)
+    /// from the second, both drawn Auto. DP-05 (setting *Connect facing pins*): its free pins are wired to the free pins
+    /// they face. Either joins the placement's undo step. Alt held (or the setting off) inserts nothing.
+    /// </summary>
+    internal void AfterPlaced(SymbolInstanceId symbol, bool alt)
+    {
+        BuildScene();
+        if (!alt && (_settings?.InsertIntoWire ?? true) && IntoWire(symbol) is { } cut)
+        {
+            ExecuteMergedStep(cut);
+            BuildScene();
+        }
+
+        if (_settings?.AutoConnect == true && FacingWires(symbol) is { } wires)
+        {
+            ExecuteMergedStep(wires);
+        }
+    }
+
+    private void ExecuteMergedStep(IDocumentCommand command)
+    {
+        var result = _store.ExecuteMerged(command);
+        if (!result.Succeeded)
+        {
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.Said(command.Description, string.Join("; ", result.Errors.Select(e => e.Message))), Dcad.Sdk.Ui.MessageSeverity.Warning));
+        }
+    }
+
+    /// <summary>DP-04: the commands that put <paramref name="symbolId"/> into the wire its two pins sit on, or null.</summary>
+    internal IDocumentCommand? IntoWire(SymbolInstanceId symbolId)
+    {
+        var document = _store.Current;
+        if (Sheet is not { } sheet || !sheet.Symbols.TryGetValue(symbolId, out var symbol) || PinFacing.WireUnder(Scene, symbolId) is not { } cut
+            || cut.Wire.Graphic is not { } graphicId || !sheet.WireGraphics.TryGetValue(graphicId, out var graphic)
+            || !document.Wires.TryGetValue(graphic.WireId, out var wire) || wire.CableId is not null
+            || document.Sheets.Values.Sum(s => s.WireGraphics.Values.Count(g => g.WireId == wire.Id)) != 1
+            || graphic.Start is not PinGraphicAnchor start || graphic.End is not PinGraphicAnchor end
+            || !sheet.Symbols.TryGetValue(start.Symbol, out var startSymbol))
+        {
+            return null;
+        }
+
+        var startIsA = new PinRef(startSymbol.DeviceId, start.Pin.Port, start.Pin.Pin) == wire.A;
+        var (nearA, nearB) = startIsA ? (cut.NearStart, cut.NearEnd) : (cut.NearEnd, cut.NearStart);
+        var (anchorA, anchorB) = startIsA ? ((GraphicAnchor)start, (GraphicAnchor)end) : (end, start);
+        var first = wire with { B = new PinRef(symbol.DeviceId, nearA.Port, nearA.Pin) };
+        var second = wire with
+        {
+            Id = WireId.New(),
+            Number = WireDefaults.NextFreeNumber(document),
+            NumberLocked = false,
+            A = new PinRef(symbol.DeviceId, nearB.Port, nearB.Pin),
+        };
+        var tag = document.Devices.GetValueOrDefault(symbol.DeviceId)?.Tag ?? "?";
+        return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlaceIntoWire, tag, wire.Number),
+        [
+            new RemoveWireGraphic(SheetId, graphic.Id),
+            new UpdateWire(first),
+            new AddWire(second),
+            new AddWireGraphic(SheetId, new WireGraphic { Id = WireGraphicId.New(), WireId = first.Id, Start = anchorA, End = new PinGraphicAnchor(symbolId, nearA) }),
+            new AddWireGraphic(SheetId, new WireGraphic { Id = WireGraphicId.New(), WireId = second.Id, Start = new PinGraphicAnchor(symbolId, nearB), End = anchorB }),
+        ]);
+    }
+
+    /// <summary>DP-05: a new wire from each free pin of <paramref name="symbolId"/> to the free pin it faces, or null.</summary>
+    internal IDocumentCommand? FacingWires(SymbolInstanceId symbolId)
+    {
+        var document = _store.Current;
+        if (Sheet is not { } sheet || !sheet.Symbols.TryGetValue(symbolId, out var symbol))
+        {
+            return null;
+        }
+
+        var wired = document.Wires.Values.SelectMany(w => new[] { w.A, w.B }).ToHashSet();
+        var pairs = PinFacing.Partners(Scene, PinFacing.PinsOf(Scene, symbolId), EntityRef.Of(symbolId),
+            pin => wired.Contains(new PinRef(symbol.DeviceId, pin.Port, pin.Pin)));
+        if (pairs.Count == 0)
+        {
+            return null;
+        }
+
+        var commands = new List<IDocumentCommand>();
+        var probe = document;
+        foreach (var pair in pairs)
+        {
+            var target = sheet.Symbols[new SymbolInstanceId(pair.To.Owner.Id)];
+            var wire = new Wire
+            {
+                Id = WireId.New(),
+                Number = WireDefaults.NextFreeNumber(probe),
+                A = new PinRef(symbol.DeviceId, pair.From.Pin.Port, pair.From.Pin.Pin),
+                B = new PinRef(target.DeviceId, pair.To.Pin.Port, pair.To.Pin.Pin),
+                CsaMm2 = _wireDefaults.LastCsaMm2,
+                Color = _wireDefaults.LastColor,
+                WireTypePartId = _wireDefaults.LastWireType,
+            };
+            probe = probe with { Wires = probe.Wires.Add(wire.Id, wire) }; // the next one takes the next number
+            commands.Add(new AddWire(wire));
+            commands.Add(new AddWireGraphic(SheetId, new WireGraphic
+            {
+                Id = WireGraphicId.New(),
+                WireId = wire.Id,
+                Start = new PinGraphicAnchor(symbolId, pair.From.Pin),
+                End = new PinGraphicAnchor(target.Id, pair.To.Pin),
+            }));
+        }
+
+        return new Transaction(SchematicStrings.Format(SchematicStrings.UndoConnectFacing, pairs.Count), commands);
+    }
+
+    /// <summary>DP-05: the dashed lines from the pins of the symbol in hand to the pins they would be wired to.</summary>
+    internal void ShowFacingPreview()
+    {
+        if (_settings?.AutoConnect != true || State.Ghost is not { } ghost)
+        {
+            return;
+        }
+
+        var pairs = PinFacing.Partners(Scene, PinFacing.PinsOf(ghost));
+        State.ToolPreviews = pairs.Count == 0 ? null : [.. pairs.Select(p => (IReadOnlyList<Point2>)[p.From.Position, p.To.Position])];
     }
 
     /// <summary>The selected texts as they are now.</summary>

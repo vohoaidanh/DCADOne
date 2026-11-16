@@ -1370,5 +1370,9 @@ public static class SchematicStrings
 
     public static string InPlaceEmpty => Get(nameof(InPlaceEmpty));
 
+    public static string UndoPlaceIntoWire => Get(nameof(UndoPlaceIntoWire));
+
+    public static string UndoConnectFacing => Get(nameof(UndoConnectFacing));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

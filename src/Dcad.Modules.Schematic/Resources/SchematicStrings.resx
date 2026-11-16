@@ -693,4 +693,6 @@
   <data name="InPlaceDescription" xml:space="preserve"><value>Description</value></data>
   <data name="InPlaceWireNumber" xml:space="preserve"><value>Wire number</value></data>
   <data name="InPlaceEmpty" xml:space="preserve"><value>It cannot be empty.</value></data>
+  <data name="UndoPlaceIntoWire" xml:space="preserve"><value>Place {0} into wire {1}</value></data>
+  <data name="UndoConnectFacing" xml:space="preserve"><value>Connect {0} facing pin(s)</value></data>
 </root>

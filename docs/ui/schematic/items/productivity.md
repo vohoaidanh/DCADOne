@@ -208,6 +208,12 @@ in the wire colour. On the click or drop the wires are created in the same `Tran
 tab, next free numbers, Auto routing). Esc or `F4` before the click drops the previews. Connections are explicit
 commands (ADR 0001); nothing is inferred later.
 **Tests.** `AutoConnectTests`: facing pair, not facing, blocked by a body, over 50 mm, two pairs at once, undo.
+**Built (S7 f, 2026-11-16).** DP-04 and DP-05 act after a placement click, merged into its undo step
+(`DocumentStore.ExecuteMerged`); the geometry is Canvas `Tools.PinFacing` (`Partners`, `WireUnder`, tested on scenes).
+DP-04 cuts a wire drawn only on this page (a cross-sheet wire is left alone - a splice is the tool for it) and is not
+done for a move yet; the ghost's two gaps over the wire are not drawn. DP-05 shows the dashed preview while the symbol is
+in hand (*Connect facing pins*, ST-06); the status-bar `AUTO` field and F4 are not built (the setting is the switch).
+Tests: `PinFacingTests`, `FasterDrawingTests`.
 
 ### DP-06 Drag-copy
 Ctrl held when a drag of the selection **ends** duplicates instead of moving: `PasteItems` of the selection at the
