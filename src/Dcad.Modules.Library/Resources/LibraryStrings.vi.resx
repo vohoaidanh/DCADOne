@@ -554,4 +554,5 @@
   <data name="ChangesPinsRemoved" xml:space="preserve"><value>Chân bỏ: {0}</value></data>
   <data name="ChangesPinsRenamed" xml:space="preserve"><value>Chân đổi tên: {0}</value></data>
   <data name="ChangeUndone" xml:space="preserve"><value>Đã hoàn tác: {0}</value></data>
+  <data name="AskPartId" xml:space="preserve"><value>Mã linh kiện (namespace/id):</value></data>
 </root>

@@ -104,6 +104,21 @@ public interface IRibbonContribution
     /// e.g. the CSA for new wires), asked once when the host builds its ribbon; null for an item bound to a typed command
     /// or none. The host calls the source behind its fault barrier.</summary>
     IRibbonChoices? Choices(string itemId, IUiHost host) => null;
+
+    /// <summary>The pressed look of one of this contribution's items bound to a typed command (D-104: a view toggle
+    /// such as pin numbers, Lock position, Bold): the item shows <see cref="IRibbonToggle.IsOn"/> and a click runs its
+    /// command, which flips the state. Asked once when the host builds its ribbon; null = no pressed look. The host
+    /// reads the source behind its fault barrier.</summary>
+    IRibbonToggle? Toggle(string itemId, IUiHost host) => null;
+}
+
+/// <summary>Whether a contributed item shows pressed (<see cref="IRibbonContribution.Toggle"/>); <see cref="Changed"/>
+/// says it may have changed (the host re-reads it).</summary>
+public interface IRibbonToggle
+{
+    bool IsOn { get; }
+
+    event EventHandler? Changed;
 }
 
 /// <summary>

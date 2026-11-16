@@ -517,4 +517,30 @@
   <data name="LockDone" xml:space="preserve"><value>LOCKNUMBERS: {0} wire number(s) locked.</value></data>
   <data name="UnlockDone" xml:space="preserve"><value>LOCKNUMBERS: {0} wire number(s) unlocked.</value></data>
   <data name="LockNoWires" xml:space="preserve"><value>LOCKNUMBERS: the project has no wires.</value></data>
+  <data name="SelectAllNothing" xml:space="preserve"><value>SELECTALL: nothing on this page can be selected.</value></data>
+  <data name="SelFilterPrompt" xml:space="preserve"><value>Selection filter: {0}. [S]ymbols, [W]ires, [L]abels, [T]exts, [G]raphics turn one on or off, [A]ll on:</value></data>
+  <data name="FilterSymbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="FilterWires" xml:space="preserve"><value>Wires</value></data>
+  <data name="FilterLabels" xml:space="preserve"><value>Labels</value></data>
+  <data name="FilterTexts" xml:space="preserve"><value>Texts</value></data>
+  <data name="FilterGraphics" xml:space="preserve"><value>Graphics</value></data>
+  <data name="FilterAllOn" xml:space="preserve"><value>All on</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FilterSome" xml:space="preserve"><value>{0} of 5</value></data>
+  <data name="FilterNone" xml:space="preserve"><value>None</value></data>
+  <data name="ShieldPrompt" xml:space="preserve"><value>Shield group &lt;{0}&gt; (- = leave the group):</value></data>
+  <data name="ShieldDone" xml:space="preserve"><value>SHIELD: {0} wire(s) in shield group {1}.</value></data>
+  <data name="ShieldRemoved" xml:space="preserve"><value>SHIELD: {0} wire(s) left their shield group.</value></data>
+  <data name="SelectSymbolsFirst" xml:space="preserve"><value>{0}: select symbols first.</value></data>
+  <data name="SelectTextsFirst" xml:space="preserve"><value>{0}: select texts first.</value></data>
+  <data name="SelectTextsOrLabelsFirst" xml:space="preserve"><value>{0}: select texts or labels first.</value></data>
+  <data name="EditTextPrompt" xml:space="preserve"><value>Text:</value></data>
+  <data name="EditSignalPrompt" xml:space="preserve"><value>Signal name:</value></data>
+  <data name="EditTextNothing" xml:space="preserve"><value>EDITTEXT: select one text or label first.</value></data>
+  <data name="XrefsShown" xml:space="preserve"><value>Cross-references are shown.</value></data>
+  <data name="XrefsHidden" xml:space="preserve"><value>Cross-references are hidden (PDF still has them).</value></data>
+  <data name="AlignLeftName" xml:space="preserve"><value>Left</value></data>
+  <data name="AlignCentreName" xml:space="preserve"><value>Centre</value></data>
+  <data name="AlignRightName" xml:space="preserve"><value>Right</value></data>
+  <data name="FormatTextsFirst" xml:space="preserve"><value>Select texts or labels on the page first.</value></data>
 </root>

@@ -125,7 +125,12 @@ public sealed class SchematicPages
             return null;
         }
 
-        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection) { SymbolDefaults = SymbolDefaults };
+        var editor = new SheetEditorViewModel(store, sheetId, WireDefaults, _host.Selection)
+        {
+            SymbolDefaults = SymbolDefaults,
+            ShowCrossReferences = ShowCrossReferences,
+        };
+        editor.State.UnselectableKinds = UnselectableKinds(SelectionFilter);
         ApplyModes(editor, _host.DrawingModes);
         editor.GridStepChanged += (_, _) => OnActiveGridChanged(editor);
         editor.State.Changed += () => OnPageViewChanged(editor);
@@ -153,6 +158,76 @@ public sealed class SchematicPages
 
         _editors[sheetId] = editor;
         return editor;
+    }
+
+    /// <summary>The settings key of <see cref="ShowCrossReferences"/>.</summary>
+    public const string ShowCrossReferencesKey = "schematic.showCrossReferences";
+
+    private SelectionFilterKinds _selectionFilter = SelectionFilterKinds.All;
+
+    /// <summary>SR-HOME-08: the kinds a click, a window or Select all may take on every page; kept for the session.</summary>
+    public SelectionFilterKinds SelectionFilter
+    {
+        get => _selectionFilter;
+        set
+        {
+            if (_selectionFilter == value)
+            {
+                return;
+            }
+
+            _selectionFilter = value;
+            var kinds = UnselectableKinds(value);
+            foreach (var editor in _editors.Values)
+            {
+                editor.State.UnselectableKinds = kinds;
+            }
+
+            ViewOptionsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>SR-VIEW-09: cross-reference texts drawn on every page (a setting of the module, default on; never in a PDF).</summary>
+    public bool ShowCrossReferences
+    {
+        get => _host.Settings.Get(ShowCrossReferencesKey, true);
+        set
+        {
+            if (ShowCrossReferences == value)
+            {
+                return;
+            }
+
+            _host.Settings.Set(ShowCrossReferencesKey, value);
+            foreach (var editor in _editors.Values)
+            {
+                editor.ShowCrossReferences = value;
+            }
+
+            ViewOptionsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>The selection filter or the cross-reference switch changed.</summary>
+    public event EventHandler? ViewOptionsChanged;
+
+    private static HashSet<string> UnselectableKinds(SelectionFilterKinds filter)
+    {
+        var kinds = new HashSet<string>(StringComparer.Ordinal);
+        void Off(SelectionFilterKinds kind, string entity)
+        {
+            if (!filter.HasFlag(kind))
+            {
+                kinds.Add(entity);
+            }
+        }
+
+        Off(SelectionFilterKinds.Symbols, EntityKind.Symbol);
+        Off(SelectionFilterKinds.Wires, EntityKind.Wire);
+        Off(SelectionFilterKinds.Labels, EntityKind.Label);
+        Off(SelectionFilterKinds.Texts, EntityKind.Text);
+        Off(SelectionFilterKinds.Graphics, EntityKind.SheetGraphic);
+        return kinds;
     }
 
     /// <summary>The internal clipboard (SE-10): the last COPY or CUT, kept for every page and project of this host.</summary>

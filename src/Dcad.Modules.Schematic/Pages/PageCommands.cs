@@ -310,8 +310,8 @@ public static class PageCommands
             }),
             OnPage("SELECTDEVICE", [], (host, p) => SelectLike(host, "SELECTDEVICE", p.SelectSameDevice())),
             OnPage("SELECTSAME", [], (host, p) => SelectLike(host, "SELECTSAME", p.SelectSamePart())),
-            OnPage("LOCK", [], (host, p) => LockSelection(host, p, locked: true)),
-            OnPage("UNLOCK", [], (host, p) => LockSelection(host, p, locked: false)),
+            OnPage("LOCK", [], (host, p) => LockSelection(host, p, locked: true, "LOCK")),
+            OnPage("UNLOCK", [], (host, p) => LockSelection(host, p, locked: false, "UNLOCK")),
             // SE-13: one key picks how the selected symbols line up.
             OnPage("ALIGN", ["AL"], (host, p) =>
             {
@@ -398,6 +398,27 @@ public static class PageCommands
             WithProject("DUPLICATEDEVICE", pages => pages.DuplicateDevice()) with { Aliases = ["DUPDEVICE"] },
             WithProject("GOTORELATED", pages => pages.GoToRelated()) with { Aliases = ["RELATED"] },
             WithProject("GOTOOTHEREND", pages => pages.GoToOtherEnd()) with { Aliases = ["OTHEREND"] },
+
+            // S7 DP-G1: the ribbon items that ran nothing.
+            OnPage("SELECTALL", [], (host, p) =>
+            {
+                if (!p.SelectAll())
+                {
+                    host.Report(SchematicStrings.SelectAllNothing, MessageSeverity.Warning);
+                }
+            }),
+            Immediate("SELFILTER", [], AskSelectionFilter),
+            WithProjectAsking("SHIELD", WireNetEdits.ShieldPrompt, WireNetEdits.SetShieldGroup, emptyIsAnswer: true),
+            OnPage("LOCKPOSITION", [], (host, p) => LockSelection(host, p, locked: !p.SelectionIsLocked, "LOCKPOSITION")),
+            Immediate("XREFS", [], host =>
+            {
+                var pages = SchematicPages.For(host);
+                pages.ShowCrossReferences = !pages.ShowCrossReferences;
+                host.Report(pages.ShowCrossReferences ? SchematicStrings.XrefsShown : SchematicStrings.XrefsHidden);
+            }),
+            OnPage("EDITTEXT", [], EditText),
+            OnPage("TEXTBOLD", [], (host, p) => TextStyle(host, p, frame: false, "TEXTBOLD")),
+            OnPage("TEXTFRAME", [], (host, p) => TextStyle(host, p, frame: true, "TEXTFRAME")),
         ];
         return all;
     }
@@ -442,11 +463,84 @@ public static class PageCommands
         }
     }
 
-    private static void LockSelection(IUiHost host, SheetEditorViewModel page, bool locked)
+    private static void LockSelection(IUiHost host, SheetEditorViewModel page, bool locked, string command)
     {
         if (!page.LockSelection(locked))
         {
-            host.Report($"{(locked ? "LOCK" : "UNLOCK")}: select symbols first.", MessageSeverity.Warning);
+            host.Report(SchematicStrings.Format(SchematicStrings.SelectSymbolsFirst, command), MessageSeverity.Warning);
+        }
+    }
+
+    private static void TextStyle(IUiHost host, SheetEditorViewModel page, bool frame, string command)
+    {
+        if (!page.ToggleTextStyle(frame))
+        {
+            host.Report(SchematicStrings.Format(SchematicStrings.SelectTextsFirst, command), MessageSeverity.Warning);
+        }
+    }
+
+    /// <summary>SELFILTER (SR-HOME-08): one letter turns one kind on or off, A turns all on; the ribbon's drop-down does the same.</summary>
+    private static void AskSelectionFilter(IUiHost host)
+    {
+        var pages = SchematicPages.For(host);
+        host.Ask("SELFILTER", SchematicStrings.Format(SchematicStrings.SelFilterPrompt, SelectionFilterText(pages.SelectionFilter)), "SWLTGA", answer =>
+        {
+            pages.SelectionFilter = answer.Trim().ToUpperInvariant() switch
+            {
+                "S" => pages.SelectionFilter ^ SelectionFilterKinds.Symbols,
+                "W" => pages.SelectionFilter ^ SelectionFilterKinds.Wires,
+                "L" => pages.SelectionFilter ^ SelectionFilterKinds.Labels,
+                "T" => pages.SelectionFilter ^ SelectionFilterKinds.Texts,
+                "G" => pages.SelectionFilter ^ SelectionFilterKinds.Graphics,
+                "A" => SelectionFilterKinds.All,
+                _ => pages.SelectionFilter,
+            };
+            return null;
+        });
+    }
+
+    /// <summary>What the selection filter lets through, as the ribbon box and SELFILTER say it ("All", "3 of 5").</summary>
+    public static string SelectionFilterText(SelectionFilterKinds filter)
+    {
+        var on = System.Numerics.BitOperations.PopCount((uint)(filter & SelectionFilterKinds.All));
+        return on switch
+        {
+            5 => SchematicStrings.FilterAll,
+            0 => SchematicStrings.FilterNone,
+            _ => SchematicStrings.Format(SchematicStrings.FilterSome, on),
+        };
+    }
+
+    /// <summary>EDITTEXT (SR-TXT-01, TX-01; F2, a double click): the one selected text's words or label's signal name.</summary>
+    private static void EditText(IUiHost host, SheetEditorViewModel page)
+    {
+        if (page.SelectedTextNotes is [var text] && page.SelectedLabels.Count == 0)
+        {
+            host.Ask("EDITTEXT", SchematicStrings.EditTextPrompt, answer =>
+            {
+                if (!string.IsNullOrEmpty(answer) && answer != text.Text)
+                {
+                    page.Execute(new UpdateText(page.SheetId, text with { Text = answer }));
+                }
+
+                return null;
+            });
+        }
+        else if (page.SelectedSignalLabels is [var label] && page.SelectedTexts.Count == 0)
+        {
+            host.Ask("EDITTEXT", SchematicStrings.EditSignalPrompt, answer =>
+            {
+                if (!string.IsNullOrWhiteSpace(answer) && answer.Trim() != label.SignalName)
+                {
+                    page.Execute(new UpdateLabel(page.SheetId, label with { SignalName = answer.Trim() }));
+                }
+
+                return null;
+            });
+        }
+        else
+        {
+            host.Report(SchematicStrings.EditTextNothing, MessageSeverity.Warning);
         }
     }
 

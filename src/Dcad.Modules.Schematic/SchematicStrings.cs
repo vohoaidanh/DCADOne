@@ -1014,5 +1014,57 @@ public static class SchematicStrings
 
     public static string LockNoWires => Get(nameof(LockNoWires));
 
+    public static string SelectAllNothing => Get(nameof(SelectAllNothing));
+
+    public static string SelFilterPrompt => Get(nameof(SelFilterPrompt));
+
+    public static string FilterSymbols => Get(nameof(FilterSymbols));
+
+    public static string FilterWires => Get(nameof(FilterWires));
+
+    public static string FilterLabels => Get(nameof(FilterLabels));
+
+    public static string FilterTexts => Get(nameof(FilterTexts));
+
+    public static string FilterGraphics => Get(nameof(FilterGraphics));
+
+    public static string FilterAllOn => Get(nameof(FilterAllOn));
+
+    public static string FilterAll => Get(nameof(FilterAll));
+
+    public static string FilterSome => Get(nameof(FilterSome));
+
+    public static string FilterNone => Get(nameof(FilterNone));
+
+    public static string ShieldPrompt => Get(nameof(ShieldPrompt));
+
+    public static string ShieldDone => Get(nameof(ShieldDone));
+
+    public static string ShieldRemoved => Get(nameof(ShieldRemoved));
+
+    public static string SelectSymbolsFirst => Get(nameof(SelectSymbolsFirst));
+
+    public static string SelectTextsFirst => Get(nameof(SelectTextsFirst));
+
+    public static string SelectTextsOrLabelsFirst => Get(nameof(SelectTextsOrLabelsFirst));
+
+    public static string EditTextPrompt => Get(nameof(EditTextPrompt));
+
+    public static string EditSignalPrompt => Get(nameof(EditSignalPrompt));
+
+    public static string EditTextNothing => Get(nameof(EditTextNothing));
+
+    public static string XrefsShown => Get(nameof(XrefsShown));
+
+    public static string XrefsHidden => Get(nameof(XrefsHidden));
+
+    public static string AlignLeftName => Get(nameof(AlignLeftName));
+
+    public static string AlignCentreName => Get(nameof(AlignCentreName));
+
+    public static string AlignRightName => Get(nameof(AlignRightName));
+
+    public static string FormatTextsFirst => Get(nameof(FormatTextsFirst));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

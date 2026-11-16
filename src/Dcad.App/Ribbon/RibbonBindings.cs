@@ -41,7 +41,9 @@ internal static class RibbonBindings
             shell.TryGetValue(spec.Id, out var own) ? own
             : spec.State is { } state ? states.GetValueOrDefault(state)
             : spec.CommandName is { Length: > 0 } line
-                ? new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(line)), CommandLineViewModel.SplitFirstToken(line).Token)
+                ? ToggleOf(owner, spec, vm) is { } pressed
+                    ? new RibbonAction.Pressed(new RelayCommand(() => vm.CommandLine.Invoke(line)), CommandLineViewModel.SplitFirstToken(line).Token, pressed)
+                    : new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(line)), CommandLineViewModel.SplitFirstToken(line).Token)
             : spec.Kind == RibbonItemKind.Combo && ChoicesOf(owner, spec, vm) is { } choices ? new RibbonAction.Source(choices)
             : null;
     }
@@ -59,6 +61,55 @@ internal static class RibbonBindings
         {
             vm.CommandLine.Report($"{spec.Id}: {ex.Message}", MessageSeverity.Error);
             return null;
+        }
+    }
+
+    /// <summary>A contributed item's pressed look (<see cref="IRibbonContribution.Toggle"/>), behind the fault barrier.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin ribbon code.")]
+    private static GuardedToggle? ToggleOf(IRibbonContribution owner, RibbonItemSpec spec, MainWindowViewModel vm)
+    {
+        try
+        {
+            return owner.Toggle(spec.Id, vm.Host) is { } source ? new GuardedToggle(source, spec, message => vm.CommandLine.Report(message, MessageSeverity.Error)) : null;
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            vm.CommandLine.Report($"{spec.Id}: {ex.Message}", MessageSeverity.Error);
+            return null;
+        }
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around module and plugin ribbon code.")]
+    private sealed class GuardedToggle : IRibbonToggle
+    {
+        private readonly IRibbonToggle _inner;
+        private readonly RibbonItemSpec _spec;
+        private readonly Action<string> _report;
+
+        public GuardedToggle(IRibbonToggle inner, RibbonItemSpec spec, Action<string> report)
+        {
+            _inner = inner;
+            _spec = spec;
+            _report = report;
+            inner.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        public event EventHandler? Changed;
+
+        public bool IsOn
+        {
+            get
+            {
+                try
+                {
+                    return _inner.IsOn;
+                }
+                catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+                {
+                    _report($"{_spec.Id}: {ex.Message}");
+                    return false;
+                }
+            }
         }
     }
 

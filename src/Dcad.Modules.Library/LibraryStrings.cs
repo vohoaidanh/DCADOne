@@ -1124,5 +1124,7 @@ public static class LibraryStrings
         return string.Format(CultureInfo.CurrentCulture, template, values);
     }
 
+    public static string AskPartId => Get(nameof(AskPartId));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

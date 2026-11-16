@@ -54,29 +54,9 @@ public sealed partial class SheetView : UserControl
 
             if (Editor?.ActiveTool is SelectTool && Editor.State.Selected.Count > 0)
             {
-                if (Editor.SelectedTexts.Count == 1 && Editor.Sheet is { } sheet && sheet.Texts.TryGetValue(Editor.SelectedTexts[0], out var textNote))
+                if ((Editor.SelectedTexts.Count == 1 && Editor.SelectedLabels.Count == 0) || (Editor.SelectedLabels.Count == 1 && Editor.SelectedTexts.Count == 0))
                 {
-                    Host?.Ask("EDITTEXT", "Text: ", answer =>
-                    {
-                        if (!string.IsNullOrEmpty(answer) && answer != textNote.Text)
-                        {
-                            Editor.Execute(new Dcad.Core.Commands.Sheets.UpdateText(Editor.SheetId, textNote with { Text = answer }));
-                        }
-
-                        return null;
-                    });
-                }
-                else if (Editor.SelectedLabels.Count == 1 && Editor.Sheet is { } s && s.Labels.TryGetValue(Editor.SelectedLabels[0], out var label))
-                {
-                    Host?.Ask("RENAMESIGNAL", "Signal name: ", answer =>
-                    {
-                        if (!string.IsNullOrWhiteSpace(answer) && answer.Trim() != label.SignalName)
-                        {
-                            Editor.Execute(new Dcad.Core.Commands.Sheets.UpdateLabel(Editor.SheetId, label with { SignalName = answer.Trim() }));
-                        }
-
-                        return null;
-                    });
+                    Host?.RunCommand("EDITTEXT"); // SR-TXT-01, the same as F2
                     return;
                 }
                 else if (Editor.SelectedSymbols.Count == 1)

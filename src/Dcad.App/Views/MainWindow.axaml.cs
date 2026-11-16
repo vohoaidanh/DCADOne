@@ -502,12 +502,18 @@ public sealed partial class MainWindow : Window
 
     private void OnWindowEditKey(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.Control || ViewModel is not { } vm || FocusedCanvas() is null)
+        if (ViewModel is not { } vm || FocusedCanvas() is null)
         {
             return;
         }
 
-        var command = e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", Key.F => "FIND", _ => null };
+        // F2 (SR-TXT-01): edit the selected text in place; Ctrl+A (SR-HOME-06): select all on the page.
+        var command = e.KeyModifiers switch
+        {
+            KeyModifiers.None when e.Key == Key.F2 => "EDITTEXT",
+            KeyModifiers.Control => e.Key switch { Key.C => "COPY", Key.X => "CUT", Key.V => "PASTE", Key.D => "DUPLICATE", Key.F => "FIND", Key.A => "SELECTALL", _ => null },
+            _ => null,
+        };
         if (command is not null)
         {
             vm.CommandLine.Invoke(command);

@@ -156,6 +156,26 @@ public static class PartEditorOpening
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(text);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            // SR-LIB-07: no id typed - the part of the one selected device, else ask for one.
+            if (host.Store?.Current is { } document && host.Selection.Devices.Where(document.Devices.ContainsKey).Select(d => document.Devices[d].PartId).Distinct().ToList() is [var selected])
+            {
+                return EditPart(host, selected.Value);
+            }
+
+            host.Ask("EDITPART", LibraryStrings.AskPartId, answer =>
+            {
+                if (!string.IsNullOrWhiteSpace(answer))
+                {
+                    EditPart(host, answer);
+                }
+
+                return null;
+            });
+            return false;
+        }
+
         if (!PartId.TryParse(text.Trim(), out var id))
         {
             host.Report(LibraryStrings.Format(LibraryStrings.EditPartUnknown, text.Trim()), MessageSeverity.Warning);

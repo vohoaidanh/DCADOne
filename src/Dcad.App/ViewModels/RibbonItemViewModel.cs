@@ -32,6 +32,7 @@ public sealed partial class RibbonItemViewModel : ObservableObject
         Command = action switch
         {
             RibbonAction.Command c => c.Run,
+            RibbonAction.Pressed p => p.Run,
             RibbonAction.Toggle t => new RelayCommand(() => IsChecked = !t.Get()),
             RibbonAction.Choice or RibbonAction.Source => new RelayCommand(() => { }), // enabled: the button opens its options
             _ => Unavailable,
@@ -53,15 +54,38 @@ public sealed partial class RibbonItemViewModel : ObservableObject
             };
         }
 
+        if (action is RibbonAction.Pressed pressed)
+        {
+            // Lives as long as the ribbon, like a combo's source.
+            pressed.State.Changed += (_, _) =>
+            {
+                OnPropertyChanged(nameof(IsChecked));
+                OnPropertyChanged(nameof(IsActive));
+            };
+        }
+
         var tip = string.IsNullOrEmpty(spec.Shortcut) ? Label : $"{Label} ({spec.Shortcut})";
         ToolTip = IsAvailable || string.IsNullOrEmpty(spec.AvailableIn)
             ? tip
             : tip + Environment.NewLine + Strings.RibbonNotAvailableYet.Replace("{0}", spec.AvailableIn, StringComparison.Ordinal);
     }
 
-    /// <summary>Pressed look (SH-05, spec.css .rb.on): this item's tool is the one running now.</summary>
-    [ObservableProperty]
-    private bool _isActive;
+    private bool _isRunning;
+
+    /// <summary>Pressed look (SH-05, spec.css .rb.on): this item's tool is the one running now, or its state is on
+    /// (<see cref="RibbonAction.Pressed"/>).</summary>
+    public bool IsActive
+    {
+        get => _isRunning || (_action is RibbonAction.Pressed p && p.State.IsOn);
+        set
+        {
+            if (_isRunning != value)
+            {
+                _isRunning = value;
+                OnPropertyChanged();
+            }
+        }
+    }
 
     public RibbonItemSpec Spec { get; }
 
@@ -69,7 +93,12 @@ public sealed partial class RibbonItemViewModel : ObservableObject
     public string KeyTip { get; internal set; } = string.Empty;
 
     /// <summary>The typed command a tool item runs (WIRE, SELECT, …), or null.</summary>
-    public string? CommandName => (_action as RibbonAction.Command)?.CommandName;
+    public string? CommandName => _action switch
+    {
+        RibbonAction.Command c => c.CommandName,
+        RibbonAction.Pressed p => p.CommandName,
+        _ => null,
+    };
 
     public string Id => Spec.Id;
 
@@ -119,12 +148,28 @@ public sealed partial class RibbonItemViewModel : ObservableObject
     /// <summary>On/off state of a toggle item; always false for other items.</summary>
     public bool IsChecked
     {
-        get => _action is RibbonAction.Toggle t && t.Get();
+        get => _action switch
+        {
+            RibbonAction.Toggle t => t.Get(),
+            RibbonAction.Pressed p => p.State.IsOn,
+            _ => false,
+        };
         set
         {
             if (_action is RibbonAction.Toggle t && t.Get() != value)
             {
                 t.Set(value);
+                OnPropertyChanged();
+            }
+            else if (_action is RibbonAction.Pressed p && p.State.IsOn != value)
+            {
+                p.Run.Execute(null); // the command flips the state; Changed re-reads it
+                OnPropertyChanged();
+            }
+            else if (_action is RibbonAction.Command c && IsToggle)
+            {
+                // A toggle-shaped item bound to a command with no state to show: a click runs it, the box stays up.
+                c.Run.Execute(null);
                 OnPropertyChanged();
             }
         }

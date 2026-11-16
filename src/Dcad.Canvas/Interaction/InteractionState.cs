@@ -32,6 +32,31 @@ public sealed class InteractionState
 
     private HashSet<EntityRef>? _selectionCopy;
 
+    private IReadOnlySet<string> _unselectableKinds = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>The entity kinds the selection filter leaves out (SR-HOME-08): a click, a window and Select all do not
+    /// take them, and hover does not light them. Empty = everything can be selected.</summary>
+    public IReadOnlySet<string> UnselectableKinds
+    {
+        get => _unselectableKinds;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _unselectableKinds = value;
+            Selected.RemoveWhere(o => !IsSelectable(o));
+            if (_hover is { } hover && !IsSelectable(hover))
+            {
+                _hover = null;
+            }
+
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>Whether the selection filter lets <paramref name="owner"/> be selected (a wire drawing goes with wires).</summary>
+    public bool IsSelectable(EntityRef owner) =>
+        _unselectableKinds.Count == 0 || !_unselectableKinds.Contains(owner.Kind == EntityKind.WireGraphic ? EntityKind.Wire : owner.Kind);
+
     public HashSet<EntityRef> Selected { get; } = [];
 
     private EntityRef? _hover;

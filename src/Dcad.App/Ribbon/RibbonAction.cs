@@ -29,4 +29,8 @@ public abstract record RibbonAction
     /// <summary>A combo whose value and options a module or plugin supplies (<see cref="Dcad.Sdk.Ui.IRibbonChoices"/>,
     /// already behind the fault barrier); refreshed when it raises Changed.</summary>
     public sealed record Source(Dcad.Sdk.Ui.IRibbonChoices Choices) : RibbonAction;
+
+    /// <summary>A typed command shown pressed while <paramref name="State"/> is on (D-104; already behind the fault
+    /// barrier): a click runs the command, which flips the state; refreshed when the state raises Changed.</summary>
+    public sealed record Pressed(ICommand Run, string CommandName, Dcad.Sdk.Ui.IRibbonToggle State) : RibbonAction;
 }

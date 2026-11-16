@@ -27,6 +27,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-HOME-03"] = "COPY",
         ["SR-HOME-04"] = "DUPLICATE",
         ["SR-HOME-05"] = "SELECT",
+        ["SR-HOME-06"] = "SELECTALL",
         ["SR-HOME-07"] = "SELECTSAME",
         ["SR-HOME-09"] = "MOVE",
         ["SR-HOME-10"] = "ROTATE",
@@ -65,6 +66,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-WIRE-12"] = "NETPINS",
         ["SR-WIRE-13"] = "APPLYTONET",
         ["SR-WIRE-14"] = "TWIST",
+        ["SR-WIRE-15"] = "SHIELD",
         ["SR-WIRE-17"] = "RENUMBER",
         ["SR-WIRE-18"] = "LOCKNUMBERS",
         ["SR-WT-04"] = "RESETROUTING",
@@ -99,6 +101,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-DEV-13"] = "LOCATIONS",
         ["SR-DEV-14"] = "COLORTABLE",
         ["SR-DEV-15"] = "PROJECTPROPERTIES",
+        ["SR-DEV-16"] = "UPDATEPARTS",
 
         // Check
         ["SR-CHECK-01"] = "DRC",
@@ -120,6 +123,12 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-CHECK-11"] = "GENERICPARTS",
         ["SR-LIB-01"] = "LIBRARY",
         ["SR-LIB-02"] = "NEWPART",
+        ["SR-LIB-03"] = "NEWSYMBOL",
+        ["SR-LIB-07"] = "EDITPART",
+        ["SR-LIB-08"] = "PURGEPARTS",
+        ["SR-LIB-09"] = "UPDATEPARTS",
+        ["SR-LIB-11"] = "LIBEXPORT",
+        ["SR-LIB-12"] = "LIBIMPORT",
         ["SR-LIB-05"] = "LIBSOURCES",
         ["SR-LIB-06"] = "LIBRELOAD",
 
@@ -132,13 +141,24 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-VIEW-06"] = "PINNUMBERS",
         ["SR-VIEW-07"] = "WIRENUMBERS",
         ["SR-VIEW-08"] = "WIRECOLOURS",
+        ["SR-VIEW-09"] = "XREFS",
 
         // Symbol Tools (contextual)
         ["SR-SYM-01"] = "ROTATE",
         ["SR-SYM-02"] = "MIRROR",
+        ["SR-SYM-03"] = "ALIGN",
+        ["SR-SYM-04"] = "LOCKPOSITION",
         ["SR-SYM-06"] = "PINS",
         ["SR-SYM-07"] = "RESETTEXTS",
         ["SR-SYM-08"] = "PROPERTIES",
+        ["SR-SYM-09"] = "SHOWLOCATIONS",
+        ["SR-SYM-10"] = "GOTORELATED",
+
+        // Text Tools (contextual)
+        ["SR-TXT-01"] = "EDITTEXT",
+        ["SR-TXT-04"] = "ROTATE",
+        ["SR-TXT-05"] = "TEXTBOLD",
+        ["SR-TXT-06"] = "TEXTFRAME",
     };
 
     /// <summary>Item id → the drawing aid it toggles (the host's states, as in the page's status fields).</summary>
@@ -170,11 +190,29 @@ public sealed class SchematicRibbon : IRibbonContribution
         "SR-WT-02" => new ColorChoices(host, ofSelection: true),
         "SR-WIRE-06" => new NumberChoices(host),
         "SR-WT-03" => new SelectedWireNumberChoices(host),
+        "SR-HOME-08" => new SelectionFilterChoices(host),
+        "SR-TXT-02" => new TextHeightChoices(host),
+        "SR-TXT-03" => new TextAlignChoices(host),
+        "SR-PAGE-09" => new TemplateChoices(host),
+        _ => null,
+    };
+
+    /// <summary>The pressed look of the view switches, Lock position, Bold and Frame (D-104).</summary>
+    public IRibbonToggle? Toggle(string itemId, IUiHost host) => itemId switch
+    {
+        "SR-VIEW-06" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowPinNumbers == true),
+        "SR-VIEW-07" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowWireNumbers == true),
+        "SR-VIEW-08" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowWireColours == true),
+        "SR-VIEW-09" => new PageToggle(host, (p, _) => p.ShowCrossReferences),
+        "SR-SYM-04" => new PageToggle(host, (p, _) => p.Active?.SelectionIsLocked == true),
+        "SR-TXT-05" => new PageToggle(host, (p, _) => PageToggle.AllTexts(p, t => t.Bold)),
+        "SR-TXT-06" => new PageToggle(host, (p, _) => PageToggle.AllTexts(p, t => t.Framed)),
         _ => null,
     };
 
     private static RibbonItemSpec Bind(RibbonItemSpec item) =>
-        Commands.TryGetValue(item.Id, out var command) ? item with { CommandName = command }
+        item.Id == "SR-HOME-08" ? item with { Kind = RibbonItemKind.Combo } // a drop-down of check items (DP-G1)
+        : Commands.TryGetValue(item.Id, out var command) ? item with { CommandName = command }
         : States.TryGetValue(item.Id, out var state) ? item with { State = state }
         : item;
 }

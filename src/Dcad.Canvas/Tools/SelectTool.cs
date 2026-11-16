@@ -98,7 +98,7 @@ public sealed class SelectTool : ITool
         }
 
         _draggedText = DraggableTextAt(context, worldPoint);
-        _hit = HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom);
+        _hit = HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom, context.State.IsSelectable);
         if (_draggedText is not null)
         {
             _gesture = Gesture.Text;
@@ -185,7 +185,7 @@ public sealed class SelectTool : ITool
                 break;
             case Gesture.Segment or Gesture.WireEnd when !IsGripDragged(context, worldPoint):
                 // A click, not a drag: what is under it is picked as usual. A grip reaches further than a click does, so beside the wire the selection stays.
-                if (HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom) is { } clicked)
+                if (HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom, context.State.IsSelectable) is { } clicked)
                 {
                     Click(context, clicked.Owner);
                 }
@@ -471,6 +471,7 @@ public sealed class SelectTool : ITool
     private void SelectBox(ToolContext context, Point2 end)
     {
         var owners = OwnersInBox(context, end);
+        owners.RemoveWhere(o => !context.State.IsSelectable(o)); // SR-HOME-08
         if (context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
         {
             // SE-16: a locked symbol is taken by a click only.
@@ -528,7 +529,7 @@ public sealed class SelectTool : ITool
     private static SymbolTextRenderItem? DraggableTextAt(ToolContext context, Point2 point)
     {
         var zoom = context.State.Viewport.Zoom;
-        return HitTest(context.Scene, point, zoom) is SymbolTextRenderItem { Kind: not SymbolTextKind.PinNumber } text
+        return HitTest(context.Scene, point, zoom, context.State.IsSelectable) is SymbolTextRenderItem { Kind: not SymbolTextKind.PinNumber } text
                && text.Bounds.Contains(point)
                && text.HeightMm * zoom >= RenderOptions.Default.MinTextPixelHeight
             ? text
@@ -543,7 +544,7 @@ public sealed class SelectTool : ITool
         var label = context.Scene.Index.Query(new Rect2(point.X, point.Y, point.X, point.Y))
             .OfType<WireLabelRenderItem>()
             .FirstOrDefault(l => l.Bounds.Contains(point) && IsDrawn(l, zoom));
-        return label is not null && HitTest(context.Scene, point, zoom)?.Owner == label.Owner ? label : null;
+        return label is not null && HitTest(context.Scene, point, zoom, context.State.IsSelectable)?.Owner == label.Owner ? label : null;
     }
 
     private static bool IsDrawn(WireLabelRenderItem label, double zoom) => label.HeightMm * zoom >= RenderOptions.Default.MinTextPixelHeight;
@@ -579,7 +580,8 @@ public sealed class SelectTool : ITool
     /// <param name="point">Where the pointer is.</param>
     /// <param name="zoom">The view's zoom: the reach is at least <see cref="HitTestRadiusPixels"/> on screen, or a wire takes a
     /// 1 px aim when the whole page is in view.</param>
-    public static RenderItem? HitTest(Scene scene, Point2 point, double zoom)
+    /// <param name="selectable">The selection filter (<see cref="InteractionState.IsSelectable"/>); null = every owner.</param>
+    public static RenderItem? HitTest(Scene scene, Point2 point, double zoom, Func<EntityRef, bool>? selectable = null)
     {
         ArgumentNullException.ThrowIfNull(scene);
         var radius = Math.Max(HitTestRadiusMm, HitTestRadiusPixels / zoom);
@@ -591,7 +593,7 @@ public sealed class SelectTool : ITool
         var nearThinArea = double.PositiveInfinity;
         foreach (var item in scene.Index.Query(new Rect2(point.X - reach, point.Y - reach, point.X + reach, point.Y + reach)))
         {
-            if (item is WireLabelRenderItem label && !IsDrawn(label, zoom))
+            if ((item is WireLabelRenderItem label && !IsDrawn(label, zoom)) || (selectable is not null && !selectable(item.Owner)))
             {
                 continue;
             }

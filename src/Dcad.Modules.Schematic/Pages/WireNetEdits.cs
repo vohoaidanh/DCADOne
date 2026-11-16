@@ -117,6 +117,49 @@ internal static class WireNetEdits
         Run(host, "TWIST", new Transaction("Twist wires", [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { TwistGroup = group }))]));
     }
 
+    /// <summary>SR-WIRE-15 (WR-21): the prompt of SHIELD - the group the selected wires join, the next free one by default;
+    /// null when no wire is selected (said).</summary>
+    public static string? ShieldPrompt(IUiHost host) =>
+        Selected(host, "SHIELD") is null ? null : SchematicStrings.Format(SchematicStrings.ShieldPrompt, NextShieldGroup(host.Store!.Current));
+
+    /// <summary>SHIELD: the selected wires join the shield group typed (Enter = the next free one, "-" = leave their group); one step.</summary>
+    public static void SetShieldGroup(IUiHost host, string answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        if (Selected(host, "SHIELD") is not { } selected)
+        {
+            return;
+        }
+
+        var text = answer.Trim();
+        string? group = text switch
+        {
+            "" => NextShieldGroup(host.Store!.Current),
+            "-" => null,
+            _ => text,
+        };
+        if (!Run(host, "SHIELD", new Transaction(group is null ? "Remove from shield" : "Shield wires", [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { ShieldGroup = group }))])))
+        {
+            return;
+        }
+
+        host.Report(group is null
+            ? SchematicStrings.Format(SchematicStrings.ShieldRemoved, selected.Count)
+            : SchematicStrings.Format(SchematicStrings.ShieldDone, selected.Count, group));
+    }
+
+    private static string NextShieldGroup(ProjectDocument document)
+    {
+        var taken = document.Wires.Values.Select(w => w.ShieldGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var number = 1;
+        while (taken.Contains(string.Create(CultureInfo.InvariantCulture, $"SH{number}")))
+        {
+            number++;
+        }
+
+        return string.Create(CultureInfo.InvariantCulture, $"SH{number}");
+    }
+
     /// <summary>SR-WT-03: the number of the one selected wire.</summary>
     public static void SetNumber(IUiHost host, string number)
     {
@@ -172,12 +215,14 @@ internal static class WireNetEdits
         return wires[0];
     }
 
-    private static void Run(IUiHost host, string command, IDocumentCommand edit)
+    private static bool Run(IUiHost host, string command, IDocumentCommand edit)
     {
         var result = host.Store!.Execute(edit);
         if (!result.Succeeded)
         {
             host.Report($"{command}: {string.Join("; ", result.Errors.Select(e => e.Message))}", MessageSeverity.Error);
         }
+
+        return result.Succeeded;
     }
 }

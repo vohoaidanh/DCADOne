@@ -1190,7 +1190,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>Whether the item a click at <paramref name="worldPoint"/> would pick (the select tool's own hit test) is
     /// already selected - a right-click there keeps the selection (docs/ui SH-28).</summary>
     public bool IsSelectedAt(Point2 worldPoint) =>
-        SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom) is { } hit && State.Selected.Contains(hit.Owner);
+        SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable) is { } hit && State.Selected.Contains(hit.Owner);
 
     /// <summary>The canvas now knows its size: a page that has no view yet opens fit to the page (CV-02).</summary>
     public void CanvasSized()
@@ -1390,7 +1390,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return PageTooltip.OfPin(document, _store.Context, pin.DevicePin.Device, pin.Pin);
         }
 
-        return SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner switch
+        return SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Owner switch
         {
             { Kind: EntityKind.Symbol } symbol => PageTooltip.OfSymbol(document, _store.Context, sheet, new SymbolInstanceId(symbol.Id)),
             { Kind: EntityKind.Wire } wire => PageTooltip.OfWire(document, new WireId(wire.Id)),
@@ -1693,7 +1693,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var dragging = SnapsWhatItHolds;
         var free = dragging || modifiers.HasFlag(ToolModifiers.Alt);
         State.Snap = free ? null : _activeTool is PlaceSymbolTool ? _snapEngine.SnapToGridOnly(worldPoint) : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
-        State.Hover = dragging ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom)?.Owner;
+        State.Hover = dragging ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Owner;
         var context = NewContext(modifiers);
         State.HoverPin = dragging ? null : PinHitTest.Nearest(context, worldPoint)?.Position;
         action(_activeTool, context);
@@ -2188,7 +2188,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return; // removed meanwhile: Rebuild reports it on the change that removed it
         }
 
-        Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts, crossReferences: CrossReferenceCache.For(document, _store.Context.Parts));
+        Scene = SceneBuilder.Build(sheet, document, _store.Context.Parts, crossReferences: ShowCrossReferences ? CrossReferenceCache.For(document, _store.Context.Parts) : null);
 
         // The ring holds a place, not an owner: it must not stay behind when its pin moves or goes without the pointer moving.
         if (State.HoverPin is { } hovered

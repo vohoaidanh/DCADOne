@@ -517,4 +517,30 @@
   <data name="LockDone" xml:space="preserve"><value>LOCKNUMBERS: đã khoá {0} số dây.</value></data>
   <data name="UnlockDone" xml:space="preserve"><value>LOCKNUMBERS: đã mở khoá {0} số dây.</value></data>
   <data name="LockNoWires" xml:space="preserve"><value>LOCKNUMBERS: dự án chưa có dây.</value></data>
+  <data name="SelectAllNothing" xml:space="preserve"><value>SELECTALL: trang này không có gì chọn được.</value></data>
+  <data name="SelFilterPrompt" xml:space="preserve"><value>Bộ lọc chọn: {0}. [S] Ký hiệu, [W] Dây, [L] Nhãn, [T] Văn bản, [G] Hình vẽ bật / tắt từng loại, [A] bật tất cả:</value></data>
+  <data name="FilterSymbols" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="FilterWires" xml:space="preserve"><value>Dây</value></data>
+  <data name="FilterLabels" xml:space="preserve"><value>Nhãn</value></data>
+  <data name="FilterTexts" xml:space="preserve"><value>Văn bản</value></data>
+  <data name="FilterGraphics" xml:space="preserve"><value>Hình vẽ</value></data>
+  <data name="FilterAllOn" xml:space="preserve"><value>Bật tất cả</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="FilterSome" xml:space="preserve"><value>{0}/5</value></data>
+  <data name="FilterNone" xml:space="preserve"><value>Không</value></data>
+  <data name="ShieldPrompt" xml:space="preserve"><value>Nhóm chống nhiễu &lt;{0}&gt; (- = rời nhóm):</value></data>
+  <data name="ShieldDone" xml:space="preserve"><value>SHIELD: {0} dây vào nhóm chống nhiễu {1}.</value></data>
+  <data name="ShieldRemoved" xml:space="preserve"><value>SHIELD: {0} dây đã rời nhóm chống nhiễu.</value></data>
+  <data name="SelectSymbolsFirst" xml:space="preserve"><value>{0}: hãy chọn ký hiệu trước.</value></data>
+  <data name="SelectTextsFirst" xml:space="preserve"><value>{0}: hãy chọn văn bản trước.</value></data>
+  <data name="SelectTextsOrLabelsFirst" xml:space="preserve"><value>{0}: hãy chọn văn bản hoặc nhãn trước.</value></data>
+  <data name="EditTextPrompt" xml:space="preserve"><value>Văn bản:</value></data>
+  <data name="EditSignalPrompt" xml:space="preserve"><value>Tên tín hiệu:</value></data>
+  <data name="EditTextNothing" xml:space="preserve"><value>EDITTEXT: hãy chọn một văn bản hoặc nhãn trước.</value></data>
+  <data name="XrefsShown" xml:space="preserve"><value>Đã hiện tham chiếu chéo.</value></data>
+  <data name="XrefsHidden" xml:space="preserve"><value>Đã ẩn tham chiếu chéo (PDF vẫn có).</value></data>
+  <data name="AlignLeftName" xml:space="preserve"><value>Trái</value></data>
+  <data name="AlignCentreName" xml:space="preserve"><value>Giữa</value></data>
+  <data name="AlignRightName" xml:space="preserve"><value>Phải</value></data>
+  <data name="FormatTextsFirst" xml:space="preserve"><value>Hãy chọn văn bản hoặc nhãn trên trang trước.</value></data>
 </root>
