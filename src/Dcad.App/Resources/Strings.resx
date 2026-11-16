@@ -285,4 +285,10 @@
   <data name="BackstageExportSvgNote" xml:space="preserve"><value>One page as an SVG picture.</value></data>
   <data name="BackstageExportLater" xml:space="preserve"><value>Comes in {0}</value></data>
   <data name="BackstageExportNoProject" xml:space="preserve"><value>Open a project to export it.</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Appearance</value></data>
+  <data name="SettingsTheme" xml:space="preserve"><value>Theme</value></data>
+  <data name="SettingsUiScale" xml:space="preserve"><value>Interface size</value></data>
+  <data name="SettingsShowGrid" xml:space="preserve"><value>Show grid</value></data>
+  <data name="SettingsPromptNearCursor" xml:space="preserve"><value>Prompt near the cursor</value></data>
+  <data name="SettingsLanguage" xml:space="preserve"><value>Language (applies at restart)</value></data>
 </root>

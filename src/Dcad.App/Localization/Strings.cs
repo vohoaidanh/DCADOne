@@ -612,5 +612,17 @@ public static class Strings
     /// <summary>A string with its {0}, {1}… filled in (numbers as the invariant culture writes them).</summary>
     public static string Format(string text, params object?[] values) => string.Format(CultureInfo.InvariantCulture, text, values);
 
+    public static string SettingsAppearanceTitle => Get(nameof(SettingsAppearanceTitle));
+
+    public static string SettingsTheme => Get(nameof(SettingsTheme));
+
+    public static string SettingsUiScale => Get(nameof(SettingsUiScale));
+
+    public static string SettingsShowGrid => Get(nameof(SettingsShowGrid));
+
+    public static string SettingsPromptNearCursor => Get(nameof(SettingsPromptNearCursor));
+
+    public static string SettingsLanguage => Get(nameof(SettingsLanguage));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

@@ -72,14 +72,16 @@ public sealed class SettingsDialogTests
 
         using var dialog = shell.CreateSettingsDialog();
 
-        Assert.Equal(["General", "Libraries", "Plugin"], dialog.Pages.Select(p => p.Title));
+        // The shell's pages first (General, Appearance), then the modules' (Schematic ST-03 to ST-07, Libraries), then the plugin's.
+        Assert.Equal(["General", "Appearance"], dialog.Pages.Take(2).Select(p => p.Title));
+        Assert.Equal(["Libraries", "Plugin"], dialog.Pages.TakeLast(2).Select(p => p.Title));
         Assert.Same(dialog.Pages[0], dialog.SelectedPage);
         Assert.NotNull(dialog.Pages[0].Content);
         Assert.Equal(0, plugin.Created);
 
-        dialog.SelectedPage = dialog.Pages[2];
+        dialog.SelectedPage = dialog.Pages[^1];
         dialog.SelectedPage = dialog.Pages[0];
-        dialog.SelectedPage = dialog.Pages[2];
+        dialog.SelectedPage = dialog.Pages[^1];
 
         Assert.Equal(1, plugin.Created); // shown twice, created once
     }
@@ -194,10 +196,10 @@ public sealed class SettingsDialogTests
         {
             window.Show();
             var list = Assert.Single(window.GetVisualDescendants().OfType<ListBox>());
-            Assert.Equal(3, list.ItemCount); // General, Libraries (the Library module), Plugin
+            Assert.Equal(settings.Pages.Count, list.ItemCount); // General, Appearance, the module pages, Plugin
             Assert.Contains(window.GetVisualDescendants().OfType<Views.GeneralSettingsView>(), _ => true);
 
-            list.SelectedIndex = 2;
+            list.SelectedIndex = list.ItemCount - 1;
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Plugin" && t.FindAncestorOfType<ListBox>() is null);

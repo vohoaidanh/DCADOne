@@ -28,15 +28,38 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _cadCommandTyping;
 
-    public GeneralSettingsViewModel(AppSettingsStore settingsStore)
+    private readonly MainWindowViewModel? _shell;
+
+    /// <summary>ST-01: the UI languages (applied at the next start).</summary>
+    public IReadOnlyList<string> Languages { get; } = [Localization.Strings.LanguageNameEnglish, Localization.Strings.LanguageNameVietnamese];
+
+    /// <param name="shell">The shell whose language this page changes; null = the page shows no language (tests).</param>
+    public GeneralSettingsViewModel(AppSettingsStore settingsStore, MainWindowViewModel? shell = null)
     {
         ArgumentNullException.ThrowIfNull(settingsStore);
         _settingsStore = settingsStore;
+        _shell = shell;
         var settings = settingsStore.Load();
         _autosaveMinutes = settings.AutosaveMinutes;
         _undoLimit = settings.UndoLimit;
         _cadCommandTyping = settings.CadCommandTyping;
     }
+
+    /// <summary>0 English, 1 Vietnamese (ST-01).</summary>
+    public int LanguageIndex
+    {
+        get => _shell?.Language == "vi" ? 1 : 0;
+        set
+        {
+            if (_shell is not null && value is 0 or 1 && value != LanguageIndex)
+            {
+                _shell.ChooseLanguage(value == 1 ? "vi" : "en");
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool HasLanguage => _shell is not null;
 
     /// <summary>Reset this page (SH-21): the autosave interval and undo limit back to their defaults, saved.</summary>
     public static void Reset(AppSettingsStore settingsStore)

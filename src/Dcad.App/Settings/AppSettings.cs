@@ -39,6 +39,12 @@ public sealed record AppSettings
     /// <summary>DRC issue markers shown on canvas items (SR-CHECK-03, SR-VIEW-11).</summary>
     public bool ShowMarkers { get; init; } = true;
 
+    /// <summary>ST-02 *Interface size*, in percent (90 to 150, step 10).</summary>
+    public int UiScale { get; init; } = 100;
+
+    /// <summary>ST-03 (D-105: the shell's) *Prompt near the cursor*: a running command's prompt follows the pointer.</summary>
+    public bool PromptNearCursor { get; init; } = true;
+
     /// <summary>Minutes between autosaves of unsaved changes to the project's .autosave/ folder; 0 turns autosave off (docs/07-ui-ux.md section 9).</summary>
     public int AutosaveMinutes { get; init; } = 5;
 

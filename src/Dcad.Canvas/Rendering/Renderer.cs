@@ -416,8 +416,14 @@ public static class Renderer
             return;
         }
 
-        // Every frame of a pan or zoom comes here, so the two arrays are sized once instead of grown and copied.
         var majorEvery = 10 * step;
+        if (opts.GridLines)
+        {
+            DrawGridLines(canvas, viewport, area, every, firstX, lastX, firstY, lastY, IsMajor, opts);
+            return;
+        }
+
+        // Every frame of a pan or zoom comes here, so the two arrays are sized once instead of grown and copied.
         var major = new SKPoint[MajorLines(firstX, lastX) * MajorLines(firstY, lastY)];
         var minor = new SKPoint[(columns * rows) - major.Length];
         var majors = 0;
@@ -458,6 +464,28 @@ public static class Renderer
             }
 
             return count;
+        }
+    }
+
+    /// <summary>ST-04 *Grid style: Lines*: a thin line through every grid point, every tenth one darker.</summary>
+    private static void DrawGridLines(SKCanvas canvas, Viewport viewport, Rect2 area, double every, int firstX, int lastX, int firstY, int lastY, Func<int, bool> isMajor, RenderOptions opts)
+    {
+        var top = viewport.WorldToScreen(new Point2(0, area.MinY)).Y;
+        var bottom = viewport.WorldToScreen(new Point2(0, area.MaxY)).Y;
+        var left = viewport.WorldToScreen(new Point2(area.MinX, 0)).X;
+        var right = viewport.WorldToScreen(new Point2(area.MaxX, 0)).X;
+        using var minor = new SKPaint { Color = opts.Style.GridDot.WithAlpha((byte)(opts.Style.GridDot.Alpha / 2)), StrokeWidth = 1f, IsStroke = true, IsAntialias = false };
+        using var major = new SKPaint { Color = opts.Style.GridMajorDot.WithAlpha((byte)(opts.Style.GridMajorDot.Alpha / 2)), StrokeWidth = 1f, IsStroke = true, IsAntialias = false };
+        for (var x = firstX; x <= lastX; x++)
+        {
+            var sx = (float)viewport.WorldToScreen(new Point2(x * every, 0)).X;
+            canvas.DrawLine(sx, (float)top, sx, (float)bottom, isMajor(x) ? major : minor);
+        }
+
+        for (var y = firstY; y <= lastY; y++)
+        {
+            var sy = (float)viewport.WorldToScreen(new Point2(0, y * every)).Y;
+            canvas.DrawLine((float)left, sy, (float)right, sy, isMajor(y) ? major : minor);
         }
     }
 

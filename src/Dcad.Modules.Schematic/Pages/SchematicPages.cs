@@ -42,6 +42,17 @@ public sealed class SchematicPages
     private SchematicPages(IUiHost host)
     {
         _host = host;
+        Settings = new Settings.SchematicSettings(host.Settings);
+        SymbolDefaults = new SymbolDefaults { Settings = Settings };
+        WireDefaults.SecondWire = Settings.SecondWire;
+        WireDefaults.Continuous = Settings.WireContinuous;
+        WireDefaults.Changed += (_, _) =>
+        {
+            // The Tool tab changes them too (SC-TOOL-01): they are the ST-06 settings.
+            Settings.SecondWire = WireDefaults.SecondWire;
+            Settings.WireContinuous = WireDefaults.Continuous;
+        };
+        Settings.Changed += (_, key) => OnSettingChanged(key);
         _store = host.Store;
         if (_store is not null)
         {
@@ -59,7 +70,10 @@ public sealed class SchematicPages
     public WireDefaults WireDefaults { get; } = new();
 
     /// <summary>The value and the kit choice symbol-first placing carries from one symbol to the next (SF-04, SF-06).</summary>
-    public SymbolDefaults SymbolDefaults { get; } = new();
+    public SymbolDefaults SymbolDefaults { get; }
+
+    /// <summary>The module's settings (DP-G2, pages ST-03 … ST-07).</summary>
+    public Settings.SchematicSettings Settings { get; }
 
     /// <summary>The device a click on any page placed last (SR-INS-03); it may have been deleted since.</summary>
     public DeviceId? LastPlacedDevice { get; private set; }
@@ -129,6 +143,7 @@ public sealed class SchematicPages
         {
             SymbolDefaults = SymbolDefaults,
             ShowCrossReferences = ShowCrossReferences,
+            Settings = Settings,
         };
         editor.State.UnselectableKinds = UnselectableKinds(SelectionFilter);
         ApplyModes(editor, _host.DrawingModes);
@@ -143,7 +158,14 @@ public sealed class SchematicPages
         editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
         editor.OffSheetWireEnded += (_, completed) => EndOffSheetWire(completed);
-        editor.DevicePlaced += (_, device) => LastPlacedDevice = device;
+        editor.DevicePlaced += (_, device) =>
+        {
+            LastPlacedDevice = device;
+            if (Settings.PropertiesAfterPlacing)
+            {
+                _host.RunCommand("PROPERTIES"); // ST-07
+            }
+        };
         editor.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(SheetEditorViewModel.PlacementOptions) or nameof(SheetEditorViewModel.WireOptions))
@@ -161,7 +183,7 @@ public sealed class SchematicPages
     }
 
     /// <summary>The settings key of <see cref="ShowCrossReferences"/>.</summary>
-    public const string ShowCrossReferencesKey = "schematic.showCrossReferences";
+    public const string ShowCrossReferencesKey = Dcad.Modules.Schematic.Settings.SchematicSettings.ShowCrossReferencesKey;
 
     private SelectionFilterKinds _selectionFilter = SelectionFilterKinds.All;
 
@@ -190,26 +212,40 @@ public sealed class SchematicPages
     /// <summary>SR-VIEW-09: cross-reference texts drawn on every page (a setting of the module, default on; never in a PDF).</summary>
     public bool ShowCrossReferences
     {
-        get => _host.Settings.Get(ShowCrossReferencesKey, true);
-        set
-        {
-            if (ShowCrossReferences == value)
-            {
-                return;
-            }
-
-            _host.Settings.Set(ShowCrossReferencesKey, value);
-            foreach (var editor in _editors.Values)
-            {
-                editor.ShowCrossReferences = value;
-            }
-
-            ViewOptionsChanged?.Invoke(this, EventArgs.Empty);
-        }
+        get => Settings.ShowCrossReferences;
+        set => Settings.ShowCrossReferences = value; // OnSettingChanged applies it
     }
 
     /// <summary>The selection filter or the cross-reference switch changed.</summary>
     public event EventHandler? ViewOptionsChanged;
+
+    private void OnSettingChanged(string key)
+    {
+        switch (key)
+        {
+            case Dcad.Modules.Schematic.Settings.SchematicSettings.ShowCrossReferencesKey:
+                foreach (var editor in _editors.Values)
+                {
+                    editor.ShowCrossReferences = Settings.ShowCrossReferences;
+                }
+
+                ViewOptionsChanged?.Invoke(this, EventArgs.Empty);
+                break;
+            case Dcad.Modules.Schematic.Settings.SchematicSettings.SecondWireKey:
+                WireDefaults.SecondWire = Settings.SecondWire;
+                break;
+            case Dcad.Modules.Schematic.Settings.SchematicSettings.WireContinuousKey:
+                WireDefaults.Continuous = Settings.WireContinuous;
+                break;
+            default:
+                foreach (var editor in _editors.Values)
+                {
+                    editor.ApplySettings();
+                }
+
+                break;
+        }
+    }
 
     private static HashSet<string> UnselectableKinds(SelectionFilterKinds filter)
     {

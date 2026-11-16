@@ -59,8 +59,23 @@ public sealed partial class CommandInputViewModel : ObservableObject
         ? (string.IsNullOrEmpty(_commandLine.ActivePrompt) ? name : $"{name} · {_commandLine.ActivePrompt}")
         : null;
 
+    private bool _showsPrompt = true;
+
+    /// <summary>ST-03 *Prompt near the cursor*: false keeps a running command's prompt on the command line only.</summary>
+    public bool ShowsPrompt
+    {
+        get => _showsPrompt;
+        set
+        {
+            if (SetProperty(ref _showsPrompt, value))
+            {
+                OnPropertyChanged(nameof(IsPromptVisible));
+            }
+        }
+    }
+
     /// <summary>The prompt shows near the cursor while a command runs and nothing is being typed.</summary>
-    public bool IsPromptVisible => !IsOpen && Prompt is not null;
+    public bool IsPromptVisible => ShowsPrompt && !IsOpen && Prompt is not null;
 
     /// <summary>A key was typed on the canvas: open the box with it.</summary>
     public void Open(string initialText)

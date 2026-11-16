@@ -85,6 +85,13 @@ Only *General* exists. The pages of [settings.md](settings.md) are built as `ISe
 without a project. Dropped from settings.md: paper / selection colours and level-of-detail thresholds (they stay in
 `DrawingStyle`), icon size, obstacle avoidance (WR-05, Deferred), ST-08 rebinding (Deferred).
 **Tests.** One view-model test per page (round trip, reset); a test per setting that its consumer reads it.
+**Built (S7 b, 2026-11-16, D-105).** ST-01 gets *Language*; ST-02 Appearance (Theme, Interface size, Show grid, Prompt
+near the cursor) is the shell's page; ST-03 to ST-07 are the module's (`SchematicSettingsPages`, keys `schematic.*`).
+Consumers: smooth zoom, crosshair (drawn by `CadCanvasControl`), hover, grid lines (`RenderOptions.GridLines`), grid
+step of a page seen for the first time, snap per kind and distance (`SnapEngine.SnapToPins` / `ToEndpoints` /
+`ToSegments`), cross-references, continuous wire and second wire (the Tool tab's `WireDefaults` start from them and
+write them back), repeat placement, place remaining symbols, properties after placing. *Chain wires*, *Connect facing
+pins* and *Insert into a wire* are stored here and read by slices f / g (DP-04, DP-05, DP-07).
 
 ### DP-G3 Leftovers by step
 | From | Item | To do |

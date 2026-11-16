@@ -22,6 +22,9 @@ public sealed record RenderOptions
     /// <summary>The step of the grid to draw on the paper (CV-04), or null for none; never set for print.</summary>
     public double? GridStepMm { get; init; }
 
+    /// <summary>ST-04 *Grid style*: lines instead of dots.</summary>
+    public bool GridLines { get; init; }
+
     /// <summary>The thinnest line on screen (VS-03): widths are true to scale above it.</summary>
     public float MinStrokePixels { get; init; } = 1f;
 

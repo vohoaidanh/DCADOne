@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Routing;
 using Dcad.Canvas.Tools;
@@ -23,6 +24,55 @@ public sealed partial class SheetEditorViewModel
     };
 
     private bool _showCrossReferences = true;
+    private Settings.SchematicSettings? _settings;
+
+    /// <summary>The module's settings (DP-G2) this page follows; set by <see cref="SchematicPages"/>. A page with none uses
+    /// the defaults.</summary>
+    public Settings.SchematicSettings? Settings
+    {
+        get => _settings;
+        set
+        {
+            _settings = value;
+            if (value is not null && _fitOnFirstSize)
+            {
+                GridStepMm = value.DefaultGridStepMm; // ST-04: a page seen for the first time starts on this grid
+            }
+
+            ApplySettings();
+        }
+    }
+
+    /// <summary>ST-03: zooming glides instead of jumping.</summary>
+    public bool SmoothZoom => _settings?.SmoothZoom ?? true;
+
+    /// <summary>ST-03: lines across the whole page through the pointer.</summary>
+    public bool ShowCrosshair => _settings?.Crosshair == true;
+
+    /// <summary>ST-04 *Grid style: Lines*.</summary>
+    public bool GridLines => _settings?.GridLines == true;
+
+    /// <summary>ST-03: what is under the pointer lights up.</summary>
+    public bool HoverHighlight => _settings?.HoverHighlight ?? true;
+
+    /// <summary>How the pointer snaps on this page now (the status bar's GRID / SNAP and the ST-04 settings).</summary>
+    public SnapEngine Snapping => _snapEngine;
+
+    /// <summary>ST-07: a part in hand stays for the next click.</summary>
+    public bool RepeatPlacement => _settings?.RepeatPlacement ?? true;
+
+    /// <summary>A setting changed: the bound looks are re-read and snapping is rebuilt.</summary>
+    internal void ApplySettings()
+    {
+        OnPropertyChanged(nameof(SmoothZoom));
+        OnPropertyChanged(nameof(ShowCrosshair));
+        OnPropertyChanged(nameof(GridLines));
+        NewSnapEngine(_snapEngine.SnapToGrid, _snapEngine.SnapToObjects);
+        if (!HoverHighlight)
+        {
+            State.Hover = null;
+        }
+    }
 
     /// <summary>SR-VIEW-09: cross-reference texts drawn on this page (never affects a PDF).</summary>
     public bool ShowCrossReferences

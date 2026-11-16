@@ -274,8 +274,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 return new Transaction($"Place {tag}", [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
             },
         };
-        UseTool(tool, "PLACEDEVICE", singleShot: false);
-        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextTag()), repeats: true);
+        UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement);
+        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextTag()), repeats: RepeatPlacement);
         ClaimPlacementKeys();
         return true;
     }
@@ -1423,7 +1423,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         _store.Current.Wires.GetValueOrDefault(new WireId(wire.Id))?.Number ?? string.Empty;
 
     private void NewSnapEngine(bool snapToGrid, bool snapToObjects) =>
-        _snapEngine = new SnapEngine { GridSpacingMm = _gridStepMm, SnapToGrid = snapToGrid, SnapToObjects = snapToObjects };
+        _snapEngine = new SnapEngine
+        {
+            GridSpacingMm = _gridStepMm,
+            SnapToGrid = snapToGrid,
+            SnapToObjects = snapToObjects,
+            SnapToPins = _settings?.SnapPin ?? true,
+            SnapToEndpoints = _settings?.SnapEndpoint ?? true,
+            SnapToSegments = _settings?.SnapSegment ?? true,
+            ToleranceScreenPx = _settings?.SnapRadiusPx ?? 8,
+        };
 
     /// <summary>The view as text, for the next time the project opens (CV-14); null while the page still waits for its
     /// first fit: it has no view of its own yet, and remembering the default would keep it from ever being fit.</summary>
@@ -1694,7 +1703,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var dragging = SnapsWhatItHolds;
         var free = dragging || modifiers.HasFlag(ToolModifiers.Alt);
         State.Snap = free ? null : _activeTool is PlaceSymbolTool ? _snapEngine.SnapToGridOnly(worldPoint) : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
-        State.Hover = dragging ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Owner;
+        State.Hover = dragging || !HoverHighlight ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Owner;
         var context = NewContext(modifiers);
         State.HoverPin = dragging ? null : PinHitTest.Nearest(context, worldPoint)?.Position;
         action(_activeTool, context);

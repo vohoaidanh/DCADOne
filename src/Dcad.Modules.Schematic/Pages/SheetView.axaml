@@ -7,7 +7,9 @@
              x:DataType="pages:SheetEditorViewModel">
   <Grid RowDefinitions="*,Auto" ColumnDefinitions="*,Auto">
     <canvas:CadCanvasControl x:Name="Canvas"
-                             SmoothZoom="True"
+                             SmoothZoom="{Binding SmoothZoom}"
+                             GridLines="{Binding GridLines}"
+                             ShowCrosshair="{Binding ShowCrosshair}"
                              GridStepMm="{Binding ShownGridStepMm}"
                              Scene="{Binding Scene}"
                              Template="{Binding Template}"

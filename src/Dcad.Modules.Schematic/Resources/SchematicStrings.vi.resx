@@ -552,4 +552,37 @@
   <data name="RemoveBendNothing" xml:space="preserve"><value>REMOVEBEND: không có góc nào bỏ được ở đó (góc sát chân giữ nguyên).</value></data>
   <data name="ContextAddBend" xml:space="preserve"><value>Thêm điểm gấp</value></data>
   <data name="ContextRemoveBend" xml:space="preserve"><value>Bỏ điểm gấp</value></data>
+  <data name="SettingsCanvasTitle" xml:space="preserve"><value>Vùng vẽ</value></data>
+  <data name="SettingsGridTitle" xml:space="preserve"><value>Lưới và bắt điểm</value></data>
+  <data name="SettingsDrawingTitle" xml:space="preserve"><value>Mặc định bản vẽ</value></data>
+  <data name="SettingsWireToolTitle" xml:space="preserve"><value>Công cụ dây</value></data>
+  <data name="SettingsPlacementTitle" xml:space="preserve"><value>Đặt linh kiện</value></data>
+  <data name="SettingSmoothZoom" xml:space="preserve"><value>Thu phóng mượt</value></data>
+  <data name="SettingCrosshair" xml:space="preserve"><value>Con trỏ chữ thập toàn màn hình</value></data>
+  <data name="SettingHoverHighlight" xml:space="preserve"><value>Làm nổi đối tượng dưới con trỏ</value></data>
+  <data name="SettingGridStyle" xml:space="preserve"><value>Kiểu lưới</value></data>
+  <data name="GridStyleDots" xml:space="preserve"><value>Chấm</value></data>
+  <data name="GridStyleLines" xml:space="preserve"><value>Đường kẻ</value></data>
+  <data name="SettingDefaultGridStep" xml:space="preserve"><value>Bước lưới trang mới</value></data>
+  <data name="SettingSnapPin" xml:space="preserve"><value>Bắt vào chân</value></data>
+  <data name="SettingSnapEndpoint" xml:space="preserve"><value>Bắt vào đầu dây</value></data>
+  <data name="SettingSnapSegment" xml:space="preserve"><value>Bắt vào dây</value></data>
+  <data name="SettingSnapRadius" xml:space="preserve"><value>Khoảng bắt (px)</value></data>
+  <data name="SettingPinNumbers" xml:space="preserve"><value>Số chân</value></data>
+  <data name="SettingWireNumbers" xml:space="preserve"><value>Số dây</value></data>
+  <data name="SettingWireColours" xml:space="preserve"><value>Màu dây</value></data>
+  <data name="SettingCrossReferences" xml:space="preserve"><value>Tham chiếu chéo</value></data>
+  <data name="SettingProjectSettings" xml:space="preserve"><value>Cài đặt dự án…</value></data>
+  <data name="SettingProjectOnly" xml:space="preserve"><value>Hãy mở một dự án để đổi mục này: nó được lưu cùng dự án.</value></data>
+  <data name="SettingWireContinuous" xml:space="preserve"><value>Vẽ tiếp sau mỗi dây</value></data>
+  <data name="SettingWireChain" xml:space="preserve"><value>Vẽ nối tiếp</value></data>
+  <data name="SettingSecondWire" xml:space="preserve"><value>Dây thứ hai trên một chân</value></data>
+  <data name="SecondWireAsk" xml:space="preserve"><value>Hỏi</value></data>
+  <data name="SecondWireAllow" xml:space="preserve"><value>Cho phép</value></data>
+  <data name="SecondWireSplice" xml:space="preserve"><value>Nối rẽ</value></data>
+  <data name="SettingAutoConnect" xml:space="preserve"><value>Tự nối chân đối diện khi đặt</value></data>
+  <data name="SettingInsertIntoWire" xml:space="preserve"><value>Chèn vào dây khi đặt lên dây</value></data>
+  <data name="SettingRepeatPlacement" xml:space="preserve"><value>Đặt liên tiếp cùng linh kiện</value></data>
+  <data name="SettingPlaceRemaining" xml:space="preserve"><value>Đặt tiếp các ký hiệu còn lại</value></data>
+  <data name="SettingPropertiesAfterPlacing" xml:space="preserve"><value>Mở thuộc tính sau khi đặt</value></data>
 </root>

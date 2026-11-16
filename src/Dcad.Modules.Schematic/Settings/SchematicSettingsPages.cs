@@ -1,0 +1,138 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Globalization;
+using Dcad.Core.Commands.Project;
+using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Ui;
+
+namespace Dcad.Modules.Schematic.Settings;
+
+/// <summary>
+/// S7 DP-G2: the Schematic module's settings pages ST-03 to ST-07 (settings.md), each a <see cref="SettingsForm"/> over
+/// <see cref="SchematicSettings"/>. Every value applies at once; *Reset this page* puts its keys back to their defaults.
+/// What is project data (pin numbers, wire numbers, wire colours) is edited on the open project, one undo step, and
+/// disabled with none open.
+/// </summary>
+public static class SchematicSettingsPages
+{
+    public const string CanvasId = "schematic.canvas";
+    public const string GridId = "schematic.grid";
+    public const string DrawingId = "schematic.drawing";
+    public const string WireToolId = "schematic.wiretool";
+    public const string PlacementId = "schematic.placement";
+
+    public static IReadOnlyList<ISettingsPage> All { get; } =
+    [
+        new Page(CanvasId, () => SchematicStrings.SettingsCanvasTitle, Canvas,
+            [SchematicSettings.SmoothZoomKey, SchematicSettings.CrosshairKey, SchematicSettings.HoverHighlightKey]),
+        new Page(GridId, () => SchematicStrings.SettingsGridTitle, Grid,
+            [SchematicSettings.GridLinesKey, SchematicSettings.DefaultGridStepKey, SchematicSettings.SnapPinKey, SchematicSettings.SnapEndpointKey,
+             SchematicSettings.SnapSegmentKey, SchematicSettings.SnapRadiusKey]),
+        new Page(DrawingId, () => SchematicStrings.SettingsDrawingTitle, Drawing, [SchematicSettings.ShowCrossReferencesKey]),
+        new Page(WireToolId, () => SchematicStrings.SettingsWireToolTitle, WireTool,
+            [SchematicSettings.WireContinuousKey, SchematicSettings.WireChainKey, SchematicSettings.SecondWireKey, SchematicSettings.AutoConnectKey,
+             SchematicSettings.InsertIntoWireKey]),
+        new Page(PlacementId, () => SchematicStrings.SettingsPlacementTitle, Placement,
+            [SchematicSettings.RepeatPlacementKey, SchematicSettings.PlaceRemainingKey, SchematicSettings.PropertiesAfterPlacingKey]),
+    ];
+
+    /// <summary>The rows of page <paramref name="id"/> for <paramref name="host"/> (tests and the dialog).</summary>
+    public static SettingsForm FormOf(string id, IUiHost host) =>
+        ((Page)All.Single(p => p.Id == id)).Form(host);
+
+    private static SettingsForm Canvas(IUiHost host, SchematicSettings s) => new(
+    [
+        new CheckRow(SchematicStrings.SettingSmoothZoom, () => s.SmoothZoom, v => s.SmoothZoom = v),
+        new CheckRow(SchematicStrings.SettingCrosshair, () => s.Crosshair, v => s.Crosshair = v),
+        new CheckRow(SchematicStrings.SettingHoverHighlight, () => s.HoverHighlight, v => s.HoverHighlight = v),
+    ]);
+
+    private static SettingsForm Grid(IUiHost host, SchematicSettings s)
+    {
+        var steps = SchematicSettings.GridSteps;
+        return new(
+        [
+            new ChoiceRow(SchematicStrings.SettingGridStyle, [SchematicStrings.GridStyleDots, SchematicStrings.GridStyleLines],
+                () => s.GridLines ? 1 : 0, i => s.GridLines = i == 1),
+            new ChoiceRow(SchematicStrings.SettingDefaultGridStep, [.. steps.Select(mm => mm.ToString("0.#", CultureInfo.InvariantCulture) + " mm")],
+                () => Math.Max(0, steps.ToList().IndexOf(s.DefaultGridStepMm)), i => s.DefaultGridStepMm = steps[i]),
+            new CheckRow(SchematicStrings.SettingSnapPin, () => s.SnapPin, v => s.SnapPin = v),
+            new CheckRow(SchematicStrings.SettingSnapEndpoint, () => s.SnapEndpoint, v => s.SnapEndpoint = v),
+            new CheckRow(SchematicStrings.SettingSnapSegment, () => s.SnapSegment, v => s.SnapSegment = v),
+            new NumberRow(SchematicStrings.SettingSnapRadius, SchematicSettings.MinSnapRadius, SchematicSettings.MaxSnapRadius, 1,
+                () => s.SnapRadiusPx, v => s.SnapRadiusPx = v),
+        ]);
+    }
+
+    private static SettingsForm Drawing(IUiHost host, SchematicSettings s)
+    {
+        var open = host.Store is not null;
+        CheckRow Project(string label, Func<DrawingSettings, bool> get, Func<DrawingSettings, bool, DrawingSettings> set) => new(
+            label,
+            () => host.Store?.Current.Settings.Drawing is { } drawing && get(drawing),
+            value =>
+            {
+                if (host.Store is { } store)
+                {
+                    var settings = store.Current.Settings;
+                    store.Execute(new UpdateSettings(settings with { Drawing = set(settings.Drawing, value) }));
+                }
+            })
+        {
+            IsEnabled = open,
+            Note = open ? null : SchematicStrings.SettingProjectOnly,
+        };
+
+        return new(
+        [
+            Project(SchematicStrings.SettingPinNumbers, d => d.ShowPinNumbers, (d, v) => d with { ShowPinNumbers = v }),
+            Project(SchematicStrings.SettingWireNumbers, d => d.ShowWireNumbers, (d, v) => d with { ShowWireNumbers = v }),
+            Project(SchematicStrings.SettingWireColours, d => d.ShowWireColours, (d, v) => d with { ShowWireColours = v }),
+            new CheckRow(SchematicStrings.SettingCrossReferences, () => s.ShowCrossReferences, v => s.ShowCrossReferences = v),
+            new ButtonRow(SchematicStrings.SettingProjectSettings, () => host.RunCommand("PROJECTPROPERTIES")) { IsEnabled = open },
+        ]);
+    }
+
+    private static SettingsForm WireTool(IUiHost host, SchematicSettings s) => new(
+    [
+        new CheckRow(SchematicStrings.SettingWireContinuous, () => s.WireContinuous, v => s.WireContinuous = v),
+        new CheckRow(SchematicStrings.SettingWireChain, () => s.WireChain, v => s.WireChain = v),
+        new ChoiceRow(SchematicStrings.SettingSecondWire, [SchematicStrings.SecondWireAsk, SchematicStrings.SecondWireAllow, SchematicStrings.SecondWireSplice],
+            () => (int)s.SecondWire, i => s.SecondWire = (SecondWireMode)i),
+        new CheckRow(SchematicStrings.SettingAutoConnect, () => s.AutoConnect, v => s.AutoConnect = v),
+        new CheckRow(SchematicStrings.SettingInsertIntoWire, () => s.InsertIntoWire, v => s.InsertIntoWire = v),
+    ]);
+
+    private static SettingsForm Placement(IUiHost host, SchematicSettings s) => new(
+    [
+        new CheckRow(SchematicStrings.SettingRepeatPlacement, () => s.RepeatPlacement, v => s.RepeatPlacement = v),
+        new CheckRow(SchematicStrings.SettingPlaceRemaining, () => s.PlaceRemainingSymbols, v => s.PlaceRemainingSymbols = v),
+        new CheckRow(SchematicStrings.SettingPropertiesAfterPlacing, () => s.PropertiesAfterPlacing, v => s.PropertiesAfterPlacing = v),
+    ]);
+
+    private sealed class Page(string id, Func<string> title, Func<IUiHost, SchematicSettings, SettingsForm> rows, IReadOnlyList<string> keys) : ISettingsPage
+    {
+        public string Id => id;
+
+        public string Title => title();
+
+        public bool CanReset => true;
+
+        public SettingsForm Form(IUiHost host) => rows(host, SchematicPages.For(host).Settings);
+
+        public object CreateContent(IUiHost host)
+        {
+            ArgumentNullException.ThrowIfNull(host);
+            return new SettingsFormView { DataContext = Form(host) };
+        }
+
+        public void Reset(IUiHost host)
+        {
+            ArgumentNullException.ThrowIfNull(host);
+            SchematicPages.For(host).Settings.Reset(keys);
+        }
+    }
+}

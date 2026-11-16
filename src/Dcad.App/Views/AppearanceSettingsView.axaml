@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.AppearanceSettingsView"
+             x:DataType="vm:AppearanceSettingsViewModel">
+  <Grid ColumnDefinitions="220,180" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8" Margin="12">
+    <TextBlock Text="{x:Static loc:Strings.SettingsTheme}" VerticalAlignment="Center" />
+    <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedIndex="{Binding ThemeIndex}" HorizontalAlignment="Stretch" />
+    <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.SettingsUiScale}" VerticalAlignment="Center" />
+    <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Scales}" SelectedIndex="{Binding ScaleIndex}" HorizontalAlignment="Stretch" />
+    <CheckBox Grid.Row="2" Grid.ColumnSpan="2" IsChecked="{Binding ShowGrid}" Content="{x:Static loc:Strings.SettingsShowGrid}" />
+    <CheckBox Grid.Row="3" Grid.ColumnSpan="2" IsChecked="{Binding PromptNearCursor}" Content="{x:Static loc:Strings.SettingsPromptNearCursor}" />
+  </Grid>
+</UserControl>

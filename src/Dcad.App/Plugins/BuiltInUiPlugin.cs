@@ -17,7 +17,7 @@ namespace Dcad.App.Plugins;
 /// groups, Help tab). (The schematic pages and the Devices and Wires tables are the Schematic module's document kinds,
 /// its ribbon tabs the module's ribbon.)
 /// </summary>
-internal sealed class BuiltInUiPlugin(AppSettingsStore settingsStore) : IDcadPlugin
+internal sealed class BuiltInUiPlugin(AppSettingsStore settingsStore, MainWindowViewModel shell) : IDcadPlugin
 {
     public string Id => "dcad.ui";
 
@@ -28,8 +28,13 @@ internal sealed class BuiltInUiPlugin(AppSettingsStore settingsStore) : IDcadPlu
         registry.SettingsPages.Add(new SettingsPage(
             "dcad.general",
             Strings.SettingsGeneralTitle,
-            () => new GeneralSettingsView { DataContext = new GeneralSettingsViewModel(settingsStore) },
+            () => new GeneralSettingsView { DataContext = new GeneralSettingsViewModel(settingsStore, shell) },
             () => GeneralSettingsViewModel.Reset(settingsStore)));
+        registry.SettingsPages.Add(new SettingsPage(
+            AppearanceSettingsViewModel.PageId,
+            Strings.SettingsAppearanceTitle,
+            () => new AppearanceSettingsView { DataContext = new AppearanceSettingsViewModel(shell) },
+            () => AppearanceSettingsViewModel.Reset(shell)));
     }
 
     private sealed class SettingsPage(string id, string title, Func<object> create, Action reset) : ISettingsPage

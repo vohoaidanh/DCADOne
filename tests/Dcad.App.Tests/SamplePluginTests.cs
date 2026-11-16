@@ -689,7 +689,7 @@ public sealed class SamplePluginTests
 
         using (var settings = shell.CreateSettingsDialog())
         {
-            Assert.Equal(["General", "Libraries", "Hello"], settings.Pages.Select(p => p.Title));
+            Assert.Equal(["Libraries", "Hello"], settings.Pages.TakeLast(2).Select(p => p.Title)); // the plugin's page after the bundled ones
         }
 
         Assert.Empty(shell.Properties.Editors);

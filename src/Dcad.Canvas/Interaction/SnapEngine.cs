@@ -42,6 +42,15 @@ public sealed class SnapEngine
     /// <summary>Pin, wire end, vertex and on-wire snapping.</summary>
     public bool SnapToObjects { get; init; } = true;
 
+    /// <summary>ST-04: pins attract the pointer (with <see cref="SnapToObjects"/>).</summary>
+    public bool SnapToPins { get; init; } = true;
+
+    /// <summary>ST-04: a wire's ends and vertices attract the pointer.</summary>
+    public bool SnapToEndpoints { get; init; } = true;
+
+    /// <summary>ST-04: the pointer lands on a wire it is near.</summary>
+    public bool SnapToSegments { get; init; } = true;
+
     public SnapResult? Snap(Point2 worldPoint, Viewport viewport, Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -79,14 +88,18 @@ public sealed class SnapEngine
         {
             switch (item)
             {
-                case PinMarkerRenderItem pin:
+                case PinMarkerRenderItem pin when SnapToPins:
                     Consider(pin.Position, SnapKind.Pin, pin.Owner, pin.Pin);
                     break;
                 case WireRenderItem wire when wire.Points.Count > 0:
                     for (var i = 0; i < wire.Points.Count; i++)
                     {
-                        Consider(wire.Points[i], SnapKind.Endpoint, wire.Owner);
-                        if (i + 1 < wire.Points.Count)
+                        if (SnapToEndpoints)
+                        {
+                            Consider(wire.Points[i], SnapKind.Endpoint, wire.Owner);
+                        }
+
+                        if (SnapToSegments && i + 1 < wire.Points.Count)
                         {
                             Consider(OnWire(worldPoint, wire.Points[i], wire.Points[i + 1]), SnapKind.OnSegment, wire.Owner);
                         }

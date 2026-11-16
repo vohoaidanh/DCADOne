@@ -285,4 +285,10 @@
   <data name="BackstageExportSvgNote" xml:space="preserve"><value>Một trang dưới dạng ảnh SVG.</value></data>
   <data name="BackstageExportLater" xml:space="preserve"><value>Có ở {0}</value></data>
   <data name="BackstageExportNoProject" xml:space="preserve"><value>Hãy mở một dự án để xuất.</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Giao diện</value></data>
+  <data name="SettingsTheme" xml:space="preserve"><value>Chủ đề</value></data>
+  <data name="SettingsUiScale" xml:space="preserve"><value>Cỡ giao diện</value></data>
+  <data name="SettingsShowGrid" xml:space="preserve"><value>Hiện lưới</value></data>
+  <data name="SettingsPromptNearCursor" xml:space="preserve"><value>Lời nhắc cạnh con trỏ</value></data>
+  <data name="SettingsLanguage" xml:space="preserve"><value>Ngôn ngữ (áp dụng khi mở lại)</value></data>
 </root>

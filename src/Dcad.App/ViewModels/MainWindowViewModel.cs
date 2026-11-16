@@ -164,6 +164,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private string _language = "en";
 
+    /// <summary>ST-02 *Interface size* in percent; the whole window is drawn at this scale.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UiScaleFactor))]
+    private int _uiScale = 100;
+
+    /// <summary>ST-03 *Prompt near the cursor* (the shell's: the on-canvas command input, SH-14).</summary>
+    [ObservableProperty]
+    private bool _promptNearCursor = true;
+
     [ObservableProperty]
     private string? _languageChangeNotice;
 
@@ -257,7 +266,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         // UI contributions (M5-T13): the app's own views and the basic DRC register like any plugin would.
         _host = new UiHost(Session, Selection, CommandLine, this, Library, new Settings.AppModuleSettings(_settingsStore));
         CommandLine.Log.EntityClicked += (_, entity) => ShowEntity(entity);
-        Plugins = PluginRegistry.Build([.. BundledModules.Create(_settingsStore), .. plugins ?? []]);
+        Plugins = PluginRegistry.Build([.. BundledModules.Create(_settingsStore, this), .. plugins ?? []]);
         Selection.PluginKinds = kind => Plugins.EntityKinds.FirstOrDefault(e => e.Kind == kind);
         CommandLine.RegisterContributions(Plugins.Commands, _host);
         AttachContributions();
@@ -359,6 +368,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         IsOrthoEnabled = settings.OrthoEnabled;
         IsGridVisible = settings.ShowGrid;
         IsMarkersVisible = settings.ShowMarkers;
+        UiScale = Math.Clamp(settings.UiScale / 10 * 10, 90, 150);
+        PromptNearCursor = settings.PromptNearCursor;
         _host.DrawingModes = CurrentDrawingModes; // a saved value equal to the default raised no change
         LeftColumnWidth = settings.LeftColumnWidth;
         RightColumnWidth = settings.RightColumnWidth;
@@ -679,6 +690,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
             return string.Empty;
         }
+    }
+
+    /// <summary>The window's scale from <see cref="UiScale"/>.</summary>
+    public double UiScaleFactor => UiScale / 100.0;
+
+    /// <summary>The Settings pages may change the UI language, which applies at the next start (ST-01).</summary>
+    public void ChooseLanguage(string cultureCode) => SetLanguage(cultureCode);
+
+    partial void OnUiScaleChanged(int value) => SaveSettings();
+
+    partial void OnPromptNearCursorChanged(bool value)
+    {
+        CommandInput.ShowsPrompt = value;
+        SaveSettings();
     }
 
     /// <summary>UI language code shown at the end of the status bar.</summary>
@@ -1930,6 +1955,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
             OrthoEnabled = IsOrthoEnabled,
             ShowGrid = IsGridVisible,
             ShowMarkers = IsMarkersVisible,
+            UiScale = UiScale,
+            PromptNearCursor = PromptNearCursor,
         });
     }
 }

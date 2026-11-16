@@ -62,6 +62,16 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<bool> SmoothZoomProperty =
         AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(SmoothZoom));
 
+    /// <summary>ST-04 *Grid style: Lines* (<see cref="RenderOptions.GridLines"/>).</summary>
+    public static readonly StyledProperty<bool> GridLinesProperty =
+        AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(GridLines));
+
+    /// <summary>ST-03: a full-size crosshair follows the pointer.</summary>
+    public static readonly StyledProperty<bool> ShowCrosshairProperty =
+        AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(ShowCrosshair));
+
+    private Point? _crosshairAt;
+
     private BaseLayerCache _baseLayer = new();
     private bool _panning;
     private Point _panScreenStart;
@@ -77,7 +87,7 @@ public sealed class CadCanvasControl : Control
 
     static CadCanvasControl()
     {
-        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty, GridStepMmProperty, IsBoardProperty);
+        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty, GridStepMmProperty, IsBoardProperty, GridLinesProperty, ShowCrosshairProperty);
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
         InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
         ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
@@ -149,6 +159,18 @@ public sealed class CadCanvasControl : Control
         set => SetValue(SmoothZoomProperty, value);
     }
 
+    public bool GridLines
+    {
+        get => GetValue(GridLinesProperty);
+        set => SetValue(GridLinesProperty, value);
+    }
+
+    public bool ShowCrosshair
+    {
+        get => GetValue(ShowCrosshairProperty);
+        set => SetValue(ShowCrosshairProperty, value);
+    }
+
     /// <summary>The control has its real size and <see cref="Viewport"/> knows it: a host can now fit the view (CV-02).</summary>
     public event EventHandler? ViewportSized;
 
@@ -190,7 +212,13 @@ public sealed class CadCanvasControl : Control
         base.Render(context);
         context.Custom(new CadDrawOperation(
             new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer,
-            (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm, Board = IsBoard }));
+            (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm, Board = IsBoard, GridLines = GridLines }));
+        if (ShowCrosshair && _crosshairAt is { } at)
+        {
+            var pen = new Pen(new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(110, 200, 200, 200) : Color.FromArgb(110, 60, 60, 60)), 1);
+            context.DrawLine(pen, new Point(0, Math.Round(at.Y) + 0.5), new Point(Bounds.Width, Math.Round(at.Y) + 0.5));
+            context.DrawLine(pen, new Point(Math.Round(at.X) + 0.5, 0), new Point(Math.Round(at.X) + 0.5, Bounds.Height));
+        }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -231,6 +259,12 @@ public sealed class CadCanvasControl : Control
         base.OnPointerMoved(e);
         var point = e.GetCurrentPoint(this);
         var position = point.Position;
+        if (ShowCrosshair)
+        {
+            _crosshairAt = position;
+            InvalidateVisual();
+        }
+
         if (_panning)
         {
             SetCurrentValue(ViewportProperty, _panViewportStart.Pan(ToPoint2(_panScreenStart), ToPoint2(position)));
@@ -280,6 +314,12 @@ public sealed class CadCanvasControl : Control
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
+        if (_crosshairAt is not null)
+        {
+            _crosshairAt = null;
+            InvalidateVisual();
+        }
+
         if (InteractionState is { } state && (state.Hover is not null || state.HoverPin is not null || state.Snap is not null))
         {
             state.Hover = null;

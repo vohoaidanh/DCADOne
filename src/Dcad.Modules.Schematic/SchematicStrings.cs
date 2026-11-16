@@ -1084,5 +1084,71 @@ public static class SchematicStrings
 
     public static string ContextRemoveBend => Get(nameof(ContextRemoveBend));
 
+    public static string SettingsCanvasTitle => Get(nameof(SettingsCanvasTitle));
+
+    public static string SettingsGridTitle => Get(nameof(SettingsGridTitle));
+
+    public static string SettingsDrawingTitle => Get(nameof(SettingsDrawingTitle));
+
+    public static string SettingsWireToolTitle => Get(nameof(SettingsWireToolTitle));
+
+    public static string SettingsPlacementTitle => Get(nameof(SettingsPlacementTitle));
+
+    public static string SettingSmoothZoom => Get(nameof(SettingSmoothZoom));
+
+    public static string SettingCrosshair => Get(nameof(SettingCrosshair));
+
+    public static string SettingHoverHighlight => Get(nameof(SettingHoverHighlight));
+
+    public static string SettingGridStyle => Get(nameof(SettingGridStyle));
+
+    public static string GridStyleDots => Get(nameof(GridStyleDots));
+
+    public static string GridStyleLines => Get(nameof(GridStyleLines));
+
+    public static string SettingDefaultGridStep => Get(nameof(SettingDefaultGridStep));
+
+    public static string SettingSnapPin => Get(nameof(SettingSnapPin));
+
+    public static string SettingSnapEndpoint => Get(nameof(SettingSnapEndpoint));
+
+    public static string SettingSnapSegment => Get(nameof(SettingSnapSegment));
+
+    public static string SettingSnapRadius => Get(nameof(SettingSnapRadius));
+
+    public static string SettingPinNumbers => Get(nameof(SettingPinNumbers));
+
+    public static string SettingWireNumbers => Get(nameof(SettingWireNumbers));
+
+    public static string SettingWireColours => Get(nameof(SettingWireColours));
+
+    public static string SettingCrossReferences => Get(nameof(SettingCrossReferences));
+
+    public static string SettingProjectSettings => Get(nameof(SettingProjectSettings));
+
+    public static string SettingProjectOnly => Get(nameof(SettingProjectOnly));
+
+    public static string SettingWireContinuous => Get(nameof(SettingWireContinuous));
+
+    public static string SettingWireChain => Get(nameof(SettingWireChain));
+
+    public static string SettingSecondWire => Get(nameof(SettingSecondWire));
+
+    public static string SecondWireAsk => Get(nameof(SecondWireAsk));
+
+    public static string SecondWireAllow => Get(nameof(SecondWireAllow));
+
+    public static string SecondWireSplice => Get(nameof(SecondWireSplice));
+
+    public static string SettingAutoConnect => Get(nameof(SettingAutoConnect));
+
+    public static string SettingInsertIntoWire => Get(nameof(SettingInsertIntoWire));
+
+    public static string SettingRepeatPlacement => Get(nameof(SettingRepeatPlacement));
+
+    public static string SettingPlaceRemaining => Get(nameof(SettingPlaceRemaining));
+
+    public static string SettingPropertiesAfterPlacing => Get(nameof(SettingPropertiesAfterPlacing));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

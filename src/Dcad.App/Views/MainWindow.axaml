@@ -69,6 +69,11 @@
   </Window.DataTemplates>
 
   <!-- docs/ui/shell/shell.html: rows title 32 | ribbon tabs 28 + body 86 | body | Output 26 / 140 | status 24. -->
+  <!-- ST-02 Interface size: the whole window at the chosen scale. -->
+  <LayoutTransformControl>
+    <LayoutTransformControl.LayoutTransform>
+      <ScaleTransform ScaleX="{Binding UiScaleFactor}" ScaleY="{Binding UiScaleFactor}" />
+    </LayoutTransformControl.LayoutTransform>
   <Grid RowDefinitions="32,Auto,*,Auto,24">
 
     <!-- SH-02 title bar, SH-03 Quick Access, SH-04 workspace selector, SH-15 command search. -->
@@ -656,4 +661,5 @@
       </Border>
     </Panel>
   </Grid>
+  </LayoutTransformControl>
 </Window>

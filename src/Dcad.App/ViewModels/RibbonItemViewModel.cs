@@ -57,11 +57,7 @@ public sealed partial class RibbonItemViewModel : ObservableObject
         if (action is RibbonAction.Pressed pressed)
         {
             // Lives as long as the ribbon, like a combo's source.
-            pressed.State.Changed += (_, _) =>
-            {
-                OnPropertyChanged(nameof(IsChecked));
-                OnPropertyChanged(nameof(IsActive));
-            };
+            pressed.State.Changed += (_, _) => OnPropertyChanged(nameof(IsChecked));
         }
 
         var tip = string.IsNullOrEmpty(spec.Shortcut) ? Label : $"{Label} ({spec.Shortcut})";
@@ -72,11 +68,11 @@ public sealed partial class RibbonItemViewModel : ObservableObject
 
     private bool _isRunning;
 
-    /// <summary>Pressed look (SH-05, spec.css .rb.on): this item's tool is the one running now, or its state is on
-    /// (<see cref="RibbonAction.Pressed"/>).</summary>
+    /// <summary>Pressed look (SH-05, spec.css .rb.on): this item's tool is the one running now. A toggle shows its
+    /// state through <see cref="IsChecked"/>.</summary>
     public bool IsActive
     {
-        get => _isRunning || (_action is RibbonAction.Pressed p && p.State.IsOn);
+        get => _isRunning;
         set
         {
             if (_isRunning != value)

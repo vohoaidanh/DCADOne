@@ -22,10 +22,10 @@ internal static class BundledModules
     public const string StartWorkspace = SchematicModule.WorkspaceId;
 
     /// <summary>The bundled modules and built-in plugins, in registration order (the given plugins come after).</summary>
-    public static IEnumerable<IDcadPlugin> Create(AppSettingsStore settings) =>
+    public static IEnumerable<IDcadPlugin> Create(AppSettingsStore settings, ViewModels.MainWindowViewModel shell) =>
     [
         new SchematicModule(),
-        new BuiltInUiPlugin(settings),
+        new BuiltInUiPlugin(settings, shell),
         new BasicDrcPlugin(),
         new LibraryModule(),
         new ExcelPlugin(),

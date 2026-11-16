@@ -552,4 +552,37 @@
   <data name="RemoveBendNothing" xml:space="preserve"><value>REMOVEBEND: no corner there that can go (a corner next to a pin stays).</value></data>
   <data name="ContextAddBend" xml:space="preserve"><value>Add bend</value></data>
   <data name="ContextRemoveBend" xml:space="preserve"><value>Remove bend</value></data>
+  <data name="SettingsCanvasTitle" xml:space="preserve"><value>Canvas</value></data>
+  <data name="SettingsGridTitle" xml:space="preserve"><value>Grid and snap</value></data>
+  <data name="SettingsDrawingTitle" xml:space="preserve"><value>Drawing defaults</value></data>
+  <data name="SettingsWireToolTitle" xml:space="preserve"><value>Wire tool</value></data>
+  <data name="SettingsPlacementTitle" xml:space="preserve"><value>Placement</value></data>
+  <data name="SettingSmoothZoom" xml:space="preserve"><value>Smooth zoom</value></data>
+  <data name="SettingCrosshair" xml:space="preserve"><value>Full-screen crosshair</value></data>
+  <data name="SettingHoverHighlight" xml:space="preserve"><value>Highlight under the cursor</value></data>
+  <data name="SettingGridStyle" xml:space="preserve"><value>Grid style</value></data>
+  <data name="GridStyleDots" xml:space="preserve"><value>Dots</value></data>
+  <data name="GridStyleLines" xml:space="preserve"><value>Lines</value></data>
+  <data name="SettingDefaultGridStep" xml:space="preserve"><value>Grid step of new pages</value></data>
+  <data name="SettingSnapPin" xml:space="preserve"><value>Snap to pins</value></data>
+  <data name="SettingSnapEndpoint" xml:space="preserve"><value>Snap to wire ends</value></data>
+  <data name="SettingSnapSegment" xml:space="preserve"><value>Snap to wires</value></data>
+  <data name="SettingSnapRadius" xml:space="preserve"><value>Snap distance (px)</value></data>
+  <data name="SettingPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
+  <data name="SettingWireNumbers" xml:space="preserve"><value>Wire numbers</value></data>
+  <data name="SettingWireColours" xml:space="preserve"><value>Wire colours</value></data>
+  <data name="SettingCrossReferences" xml:space="preserve"><value>Cross-references</value></data>
+  <data name="SettingProjectSettings" xml:space="preserve"><value>Project settings…</value></data>
+  <data name="SettingProjectOnly" xml:space="preserve"><value>Open a project to change this: it is saved with the project.</value></data>
+  <data name="SettingWireContinuous" xml:space="preserve"><value>Keep drawing after a wire</value></data>
+  <data name="SettingWireChain" xml:space="preserve"><value>Chain wires</value></data>
+  <data name="SettingSecondWire" xml:space="preserve"><value>A second wire on a pin</value></data>
+  <data name="SecondWireAsk" xml:space="preserve"><value>Ask</value></data>
+  <data name="SecondWireAllow" xml:space="preserve"><value>Allow</value></data>
+  <data name="SecondWireSplice" xml:space="preserve"><value>Splice</value></data>
+  <data name="SettingAutoConnect" xml:space="preserve"><value>Connect facing pins when placing</value></data>
+  <data name="SettingInsertIntoWire" xml:space="preserve"><value>Insert into a wire when placed on it</value></data>
+  <data name="SettingRepeatPlacement" xml:space="preserve"><value>Keep placing the same part</value></data>
+  <data name="SettingPlaceRemaining" xml:space="preserve"><value>Then place remaining symbols</value></data>
+  <data name="SettingPropertiesAfterPlacing" xml:space="preserve"><value>Open properties after placing</value></data>
 </root>

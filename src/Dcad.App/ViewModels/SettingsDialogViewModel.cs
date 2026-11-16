@@ -37,7 +37,8 @@ public sealed partial class SettingsDialogViewModel : ObservableObject, IDisposa
         _host = host;
         _contentOrError = contentOrError;
         _report = report;
-        Pages = [.. pages.Select(p => new SettingsPageViewModel(p, TitleOf(p), CanReset(p)))];
+        // The shell's own pages (General, Appearance) come first, then the modules' and plugins' in their order.
+        Pages = [.. pages.OrderBy(p => p.Id.StartsWith("dcad.", StringComparison.Ordinal) ? 0 : 1).Select(p => new SettingsPageViewModel(p, TitleOf(p), CanReset(p)))];
         SelectedPage = Pages.FirstOrDefault(p => p.Id == pageId) ?? (Pages.Count > 0 ? Pages[0] : null);
     }
 
