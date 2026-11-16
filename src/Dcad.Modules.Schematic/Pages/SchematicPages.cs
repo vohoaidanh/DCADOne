@@ -498,6 +498,18 @@ public sealed class SchematicPages
     }
 
     /// <summary>RP-07 RENUMBER (SR-WIRE-17): the Renumber wires dialog over the selected wires and the page shown.</summary>
+    /// <summary>DP-08 RETAG (SR-DEV-18): the Renumber tags dialog over the selected devices, the active page or the project.</summary>
+    public async Task RetagAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new Devices.RetagViewModel(store, _host.Selection.Devices, Active?.SheetId, _host.Report);
+        await _host.ShowDialogAsync(new Devices.RetagDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
     public async Task RenumberWiresAsync()
     {
         if (_host.Store is not { } store)

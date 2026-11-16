@@ -430,6 +430,58 @@ public sealed partial class SheetEditorViewModel
         State.ToolPreviews = pairs.Count == 0 ? null : [.. pairs.Select(p => (IReadOnlyList<Point2>)[p.From.Position, p.To.Position])];
     }
 
+    private PinRef? _chainedFrom;
+
+    /// <summary>DP-07 (H while the wire tool runs): chain wires on or off - the setting *Chain wires*.</summary>
+    public bool ToggleChain()
+    {
+        if (_activeTool is not WireTool || _settings is null)
+        {
+            return false;
+        }
+
+        _settings.WireChain = !_settings.WireChain;
+        Message?.Invoke(this, new EditorMessage(_settings.WireChain ? SchematicStrings.ChainOn : SchematicStrings.ChainOff, Dcad.Sdk.Ui.MessageSeverity.Info));
+        return true;
+    }
+
+    /// <summary>DP-07: a new wire starts at <paramref name="end"/> (the rubber band from there); its pin takes no
+    /// second-wire question. Esc ends the chain and the tool stays.</summary>
+    private void ChainFrom(WireTool tool, PinGraphicAnchor end)
+    {
+        BuildScene();
+        if (Sheet is not { } sheet || !sheet.Symbols.TryGetValue(end.Symbol, out var symbol)
+            || Scene.ItemsOf(EntityRef.Of(end.Symbol)).OfType<PinMarkerRenderItem>().FirstOrDefault(m => m.Pin == end.Pin) is not { } marker)
+        {
+            return;
+        }
+
+        _chainedFrom = new PinRef(symbol.DeviceId, end.Pin.Port, end.Pin.Pin);
+        var context = NewContext();
+        tool.PointerDown(context, marker.Position);
+        tool.PointerUp(context, marker.Position);
+    }
+
+    /// <summary>DP-06: the dragged selection is copied to where it was dropped (as paste: new tags and numbers) and the
+    /// originals stay; one step. False when nothing of it can be copied (the drag then moves).</summary>
+    private bool DuplicateDragged(SelectTool select, Point2 delta)
+    {
+        if (CopySelection() is not { } copy)
+        {
+            return false;
+        }
+
+        select.Cancel(NewContext());
+        var result = copy.Paste(_store.Current, _store.Context.Parts, SheetId, [delta]);
+        var command = new Transaction(SchematicStrings.Format(SchematicStrings.UndoDuplicateItems, result.Pasted.Count), [result.Command]);
+        if (Execute(command))
+        {
+            State.ReplaceSelection(result.Pasted);
+        }
+
+        return true;
+    }
+
     /// <summary>The selected texts as they are now.</summary>
     public IReadOnlyList<TextNote> SelectedTextNotes =>
         Sheet is { } sheet ? [.. SelectedTexts.Where(sheet.Texts.ContainsKey).Select(id => sheet.Texts[id])] : [];

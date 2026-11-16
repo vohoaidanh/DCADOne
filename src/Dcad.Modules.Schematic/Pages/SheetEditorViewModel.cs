@@ -554,7 +554,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     public void PointerMove(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerMove(context, worldPoint));
 
-    public void PointerUp(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None) => Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerUp(context, worldPoint));
+    public void PointerUp(Point2 worldPoint, ToolModifiers modifiers = ToolModifiers.None)
+    {
+        // DP-06: Ctrl held when a drag of the selection ends duplicates instead of moving.
+        if (modifiers.HasFlag(ToolModifiers.Ctrl) && _activeTool is SelectTool { MoveDelta: { } delta } select && DuplicateDragged(select, delta))
+        {
+            return;
+        }
+
+        Dispatch(worldPoint, modifiers, (tool, context) => tool.PointerUp(context, worldPoint));
+    }
 
     /// <summary>Escape: abort the gesture in progress; outside SELECT it also returns to SELECT (docs/07-ui-ux.md section 4). A wire being
     /// drawn goes first and the tool stays, so a second Esc leaves it (WR-06).</summary>
@@ -1796,11 +1805,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var symbolsBefore = Sheet?.Symbols.Keys.ToHashSet() ?? [];
+        var chainedFrom = _chainedFrom; // DP-07: good for the one wire that starts there
+        _chainedFrom = null;
         var allSucceeded = true;
         foreach (var emitted in context.Commands)
         {
             var command = GroundPlacement.Expand(_store.Current, _store.Context.Parts, emitted);
             if (_wireDefaults.SecondWire != SecondWireMode.Allow && command is Transaction transaction && FindSecondWire(transaction) is { } pending
+                && pending.Pin != chainedFrom
                 && (_wireDefaults.SecondWire == SecondWireMode.Splice || SecondWireQuestion is not null))
             {
                 if (_wireDefaults.SecondWire == SecondWireMode.Splice)
@@ -1854,6 +1866,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             UseSelect();
             return;
+        }
+
+        if (allSucceeded && _activeTool is WireTool { IsRouting: false } chained && (_settings?.WireChain ?? false)
+            && context.Commands.OfType<Transaction>().SelectMany(t => t.Commands).OfType<AddWireGraphic>().LastOrDefault() is { Graphic.End: PinGraphicAnchor endPin })
+        {
+            ChainFrom(chained, endPin); // DP-07: the next wire starts where this one ended
+        }
+        else if (chainedFrom is not null && _activeTool is WireTool { IsRouting: true })
+        {
+            _chainedFrom = chainedFrom; // the chained wire is still being drawn
         }
 
         if (allSucceeded && _activeTool is PasteTool paste && paste.TakePasted() is { } pasted)

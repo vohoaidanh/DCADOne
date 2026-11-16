@@ -239,6 +239,11 @@ their first placed symbol in the chosen order; unplaced devices keep their tags.
 devices outside the chosen set: a colliding number is skipped. One `Transaction` of `RenameDeviceTag` ("Renumber n
 tags"). Devices whose tag has no trailing number are left.
 **Tests.** `RetagTests`: both orders, collision skip, mixed prefixes, undo.
+**Built (S7 g, 2026-11-16).** DP-06: Ctrl at the end of a drag pastes the copy at the drop offset, one step (the `+` at
+the cursor is not drawn). DP-07: *Chain wires* (ST-06; H toggles it while the wire tool runs) starts the next wire at the
+pin the last one ended on, with no second-wire question there; the Tool tab has no Chain box yet (the setting is it).
+DP-08: `RETAG` / SR-DEV-18 (`Devices.Retag` plain C#, `RetagViewModel` / `RetagDialog`): renames through temporary tags
+so swaps work; *Keep gaps closed* off starts each prefix at its own lowest number. Tests: `FasterDrawingTests`.
 
 ### DP-12 Ground symbol style (Draft)
 Today a ground point is drawn by the generator; the three ground symbols of the library are not used. Proposal, to

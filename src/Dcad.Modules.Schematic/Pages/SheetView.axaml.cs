@@ -219,6 +219,7 @@ public sealed partial class SheetView : UserControl
             Key.M when Shift => Editor?.PlacementMirror(topBottom: true) == true || (Editor?.ActiveTool is SelectTool && Editor.MirrorSelectionTopBottom()),
             Key.M => Editor?.PlacementMirror() == true,
             Key.V => Editor?.PlacementFocusValue() == true,
+            Key.H => Editor?.ToggleChain() == true, // DP-07
             Key.Tab => Editor?.PlacementNextVariant() == true,
             Key.Back when Editor?.WireRemoveVia() == true => true,
             Key.Enter when Editor?.PolylineFinish() == true => true,

@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="using:Dcad.Modules.Schematic.Devices"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Devices.RetagDialog"
+        x:DataType="d:RetagViewModel"
+        Title="{x:Static loc:SchematicStrings.RetagTitle}"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <!-- DP-08: which devices, the reading order, the start; a preview of the first changes; one undo step. -->
+  <StackPanel Margin="16" Spacing="10">
+    <Grid ColumnDefinitions="90,*">
+      <TextBlock Text="{x:Static loc:SchematicStrings.RetagDevices}" VerticalAlignment="Center" />
+      <WrapPanel Grid.Column="1">
+        <RadioButton GroupName="scope" Content="{Binding SelectedText}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding HasSelection}" Margin="0,0,12,0" />
+        <RadioButton GroupName="scope" Content="{x:Static loc:SchematicStrings.RetagThisPage}" IsChecked="{Binding IsPage}" IsEnabled="{Binding HasPage}" Margin="0,0,12,0" />
+        <RadioButton GroupName="scope" Content="{x:Static loc:SchematicStrings.RetagProject}" IsChecked="{Binding IsProject}" />
+      </WrapPanel>
+    </Grid>
+    <Grid ColumnDefinitions="90,*">
+      <TextBlock Text="{x:Static loc:SchematicStrings.RetagOrderCaption}" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="1" ItemsSource="{Binding Orders}" SelectedIndex="{Binding OrderIndex}" HorizontalAlignment="Stretch" />
+    </Grid>
+    <Grid ColumnDefinitions="90,70,*">
+      <TextBlock Text="{x:Static loc:SchematicStrings.RetagStart}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Text="{Binding StartText}" />
+      <CheckBox Grid.Column="2" Content="{x:Static loc:SchematicStrings.RetagCloseGaps}" IsChecked="{Binding CloseGaps}" Margin="12,0,0,0" />
+    </Grid>
+    <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" Opacity="0.8" />
+    <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:SchematicStrings.RetagRenumber}" Command="{Binding RenumberCommand}" IsDefault="True" />
+      <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

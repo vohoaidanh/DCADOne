@@ -163,6 +163,78 @@ public sealed class FasterDrawingTests
     }
 
     [AvaloniaFact]
+    public void Retag_FollowsTheReadingOrder_SkipsATakenNumber_KeepsPrefixes_OneUndo()
+    {
+        var store = new DocumentStore(ProjectDocument.Create("Retag", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var page = SheetId.New();
+        var ids = Enumerable.Range(0, 4).Select(_ => DeviceId.New()).ToArray();
+        Assert.True(store.Execute(new Transaction("Set up",
+        [
+            new AddSheet(new Sheet { Id = page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddDevice(new Device { Id = ids[0], Tag = "K7", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = ids[1], Tag = "K3", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = ids[2], Tag = "F12", PartId = TestParts.Fuse.Id }),
+            new AddDevice(new Device { Id = ids[3], Tag = "K2", PartId = TestParts.Lamp.Id }), // not chosen: K2 stays taken
+            new PlaceSymbol(page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = ids[0], Position = new Point2(50, 200) }),
+            new PlaceSymbol(page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = ids[1], Position = new Point2(150, 100) }),
+            new PlaceSymbol(page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = ids[2], Position = new Point2(100, 100) }),
+        ])).Succeeded);
+        var chosen = ids[..3];
+
+        var byColumn = Dcad.Modules.Schematic.Devices.Retag.Plan(store.Current, chosen, Dcad.Modules.Schematic.Devices.RetagOrder.LeftToRight, 1);
+        Assert.Equal([("K7", "K1"), ("K3", "K3"), ("F12", "F1")], Expect(byColumn, store, chosen)); // K2 skipped: K7 at x 50 first, then K3
+        var byRow = Dcad.Modules.Schematic.Devices.Retag.Plan(store.Current, chosen, Dcad.Modules.Schematic.Devices.RetagOrder.TopToBottom, 1);
+        Assert.Equal([("K7", "K3"), ("K3", "K1"), ("F12", "F1")], Expect(byRow, store, chosen));
+
+        var before = store.Current.Devices;
+        var vm = new Dcad.Modules.Schematic.Devices.RetagViewModel(store, chosen, page, (_, _) => { }) { OrderIndex = 1 };
+        vm.RenumberCommand.Execute(null);
+        Assert.Equal("K1", store.Current.Devices[ids[1]].Tag);
+        Assert.Equal("K3", store.Current.Devices[ids[0]].Tag); // K3 and K7 swapped through temporary tags
+        store.Undo();
+        Assert.Equal(before, store.Current.Devices);
+
+        static IEnumerable<(string, string)> Expect(IReadOnlyList<Dcad.Modules.Schematic.Devices.RetagChange> plan, DocumentStore store, DeviceId[] ids) =>
+            ids.Select(id => (store.Current.Devices[id].Tag, plan.FirstOrDefault(c => c.Device == id)?.To ?? store.Current.Devices[id].Tag));
+    }
+
+    [AvaloniaFact]
+    public void CtrlAtTheEndOfADrag_Duplicates_TheOriginalStays()
+    {
+        var p = NewProject();
+        var body = p.Editor.Scene.ItemsOf(EntityRef.Of(p.S1)).OfType<Dcad.Canvas.Rendering.SymbolRefRenderItem>().Single().Bounds;
+        var grab = new Point2((body.MinX + body.MaxX) / 2, (body.MinY + body.MaxY) / 2);
+        p.Editor.State.ReplaceSelection([EntityRef.Of(p.S1)]);
+        var devices = p.Store.Current.Devices.Count;
+
+        p.Editor.PointerDown(grab);
+        p.Editor.PointerMove(grab + new Point2(0, 60));
+        p.Editor.PointerUp(grab + new Point2(0, 60), ToolModifiers.Ctrl);
+
+        Assert.Equal(devices + 1, p.Store.Current.Devices.Count);
+        Assert.Equal(new Point2(50, 100), p.Store.Current.Sheets[Page].Symbols[p.S1].Position); // not moved
+    }
+
+    [AvaloniaFact]
+    public void ChainWires_TheNextWireStartsWhereOneEnded()
+    {
+        var p = NewProject();
+        SchematicPages.For(p.Shell.Host).Settings.WireChain = true;
+        var free = p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.PinMarkerRenderItem>().Where(m => !m.Connected).ToList();
+        Assert.Equal(2, free.Count); // E1.1 and E2.2
+        p.Editor.UseWire();
+
+        p.Editor.PointerDown(free[0].Position);
+        p.Editor.PointerUp(free[0].Position);
+        p.Editor.PointerMove(free[1].Position);
+        p.Editor.PointerDown(free[1].Position);
+        p.Editor.PointerUp(free[1].Position);
+
+        Assert.Equal(2, p.Store.Current.Wires.Count);
+        Assert.True(p.Editor.ActiveTool is WireTool { IsRouting: true }); // the rubber band from the end of the last wire
+    }
+
+    [AvaloniaFact]
     public void EditInPlace_ASymbol_TagAndDescription_OneStep()
     {
         var p = NewProject();

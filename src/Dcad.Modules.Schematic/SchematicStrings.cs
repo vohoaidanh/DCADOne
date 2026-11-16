@@ -1374,5 +1374,41 @@ public static class SchematicStrings
 
     public static string UndoConnectFacing => Get(nameof(UndoConnectFacing));
 
+    public static string ChainOn => Get(nameof(ChainOn));
+
+    public static string ChainOff => Get(nameof(ChainOff));
+
+    public static string UndoDuplicateItems => Get(nameof(UndoDuplicateItems));
+
+    public static string RetagTitle => Get(nameof(RetagTitle));
+
+    public static string RetagDevices => Get(nameof(RetagDevices));
+
+    public static string RetagSelected => Get(nameof(RetagSelected));
+
+    public static string RetagThisPage => Get(nameof(RetagThisPage));
+
+    public static string RetagProject => Get(nameof(RetagProject));
+
+    public static string RetagOrderCaption => Get(nameof(RetagOrderCaption));
+
+    public static string RetagLeftToRight => Get(nameof(RetagLeftToRight));
+
+    public static string RetagTopToBottom => Get(nameof(RetagTopToBottom));
+
+    public static string RetagStart => Get(nameof(RetagStart));
+
+    public static string RetagCloseGaps => Get(nameof(RetagCloseGaps));
+
+    public static string RetagRenumber => Get(nameof(RetagRenumber));
+
+    public static string RetagBadStart => Get(nameof(RetagBadStart));
+
+    public static string RetagNothing => Get(nameof(RetagNothing));
+
+    public static string RetagDone => Get(nameof(RetagDone));
+
+    public static string UndoRetag => Get(nameof(UndoRetag));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

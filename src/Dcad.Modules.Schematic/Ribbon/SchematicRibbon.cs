@@ -105,6 +105,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-DEV-14"] = "COLORTABLE",
         ["SR-DEV-15"] = "PROJECTPROPERTIES",
         ["SR-DEV-16"] = "UPDATEPARTS",
+        ["SR-DEV-18"] = "RETAG",
 
         // Check
         ["SR-CHECK-01"] = "DRC",

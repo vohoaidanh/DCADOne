@@ -695,4 +695,22 @@
   <data name="InPlaceEmpty" xml:space="preserve"><value>It cannot be empty.</value></data>
   <data name="UndoPlaceIntoWire" xml:space="preserve"><value>Place {0} into wire {1}</value></data>
   <data name="UndoConnectFacing" xml:space="preserve"><value>Connect {0} facing pin(s)</value></data>
+  <data name="ChainOn" xml:space="preserve"><value>WIRE: chain wires on - the next wire starts where one ends.</value></data>
+  <data name="ChainOff" xml:space="preserve"><value>WIRE: chain wires off.</value></data>
+  <data name="UndoDuplicateItems" xml:space="preserve"><value>Duplicate {0} item(s)</value></data>
+  <data name="RetagTitle" xml:space="preserve"><value>Renumber tags</value></data>
+  <data name="RetagDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="RetagSelected" xml:space="preserve"><value>Selected ({0})</value></data>
+  <data name="RetagThisPage" xml:space="preserve"><value>This page</value></data>
+  <data name="RetagProject" xml:space="preserve"><value>Whole project</value></data>
+  <data name="RetagOrderCaption" xml:space="preserve"><value>Order</value></data>
+  <data name="RetagLeftToRight" xml:space="preserve"><value>Left to right, then top to bottom</value></data>
+  <data name="RetagTopToBottom" xml:space="preserve"><value>Top to bottom, then left to right</value></data>
+  <data name="RetagStart" xml:space="preserve"><value>Start at</value></data>
+  <data name="RetagCloseGaps" xml:space="preserve"><value>Keep gaps closed (K1, K2, K3…)</value></data>
+  <data name="RetagRenumber" xml:space="preserve"><value>Renumber</value></data>
+  <data name="RetagBadStart" xml:space="preserve"><value>The start must be a number from 1.</value></data>
+  <data name="RetagNothing" xml:space="preserve"><value>The tags already follow this order.</value></data>
+  <data name="RetagDone" xml:space="preserve"><value>RETAG: {0} tag(s) renumbered.</value></data>
+  <data name="UndoRetag" xml:space="preserve"><value>Renumber {0} tag(s)</value></data>
 </root>

@@ -695,4 +695,22 @@
   <data name="InPlaceEmpty" xml:space="preserve"><value>Không được để trống.</value></data>
   <data name="UndoPlaceIntoWire" xml:space="preserve"><value>Đặt {0} vào dây {1}</value></data>
   <data name="UndoConnectFacing" xml:space="preserve"><value>Nối {0} chân đối diện</value></data>
+  <data name="ChainOn" xml:space="preserve"><value>WIRE: bật vẽ nối tiếp - dây sau bắt đầu ở nơi dây trước kết thúc.</value></data>
+  <data name="ChainOff" xml:space="preserve"><value>WIRE: tắt vẽ nối tiếp.</value></data>
+  <data name="UndoDuplicateItems" xml:space="preserve"><value>Nhân bản {0} mục</value></data>
+  <data name="RetagTitle" xml:space="preserve"><value>Đánh số lại tag</value></data>
+  <data name="RetagDevices" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="RetagSelected" xml:space="preserve"><value>Đang chọn ({0})</value></data>
+  <data name="RetagThisPage" xml:space="preserve"><value>Trang này</value></data>
+  <data name="RetagProject" xml:space="preserve"><value>Cả dự án</value></data>
+  <data name="RetagOrderCaption" xml:space="preserve"><value>Thứ tự</value></data>
+  <data name="RetagLeftToRight" xml:space="preserve"><value>Trái sang phải, rồi trên xuống dưới</value></data>
+  <data name="RetagTopToBottom" xml:space="preserve"><value>Trên xuống dưới, rồi trái sang phải</value></data>
+  <data name="RetagStart" xml:space="preserve"><value>Bắt đầu từ</value></data>
+  <data name="RetagCloseGaps" xml:space="preserve"><value>Không để trống số (K1, K2, K3…)</value></data>
+  <data name="RetagRenumber" xml:space="preserve"><value>Đánh số lại</value></data>
+  <data name="RetagBadStart" xml:space="preserve"><value>Số bắt đầu phải là số từ 1 trở lên.</value></data>
+  <data name="RetagNothing" xml:space="preserve"><value>Các tag đã theo đúng thứ tự này.</value></data>
+  <data name="RetagDone" xml:space="preserve"><value>RETAG: đã đánh số lại {0} tag.</value></data>
+  <data name="UndoRetag" xml:space="preserve"><value>Đánh số lại {0} tag</value></data>
 </root>

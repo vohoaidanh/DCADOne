@@ -428,6 +428,7 @@ public static class PageCommands
             }),
             Immediate("SELFILTER", [], AskSelectionFilter),
             OnPage("INSERT", [], (host, p) => p.OpenQuickInsert(new QuickInsertViewModel(host))) with { Hotkey = "I" },
+            WithProject("RETAG", pages => _ = pages.RetagAsync()) with { Aliases = ["RENUMBERTAGS"] },
             WithProject("FINDREPLACE", pages => _ = ShowReplaceAsync(pages.Host, null)) with { Aliases = ["FR"] },
             OnPage("MATCHPROP", ["MA"], (host, p) =>
             {
