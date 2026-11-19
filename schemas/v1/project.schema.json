@@ -111,6 +111,14 @@
                 "{tag}"
               ]
             },
+            "crossReferenceFormat": {
+              "type": "string",
+              "enum": [
+                "2.3B",
+                "2/3B",
+                "/2.3"
+              ]
+            },
             "showPinNumbers": {
               "type": "boolean"
             },
