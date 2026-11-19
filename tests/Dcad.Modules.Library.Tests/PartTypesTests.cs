@@ -131,6 +131,16 @@ public sealed class PartTypesTests
     }
 
     [Fact]
+    public void NewConnector_OpensTheDialogOnTheConnectorType_ItsGridOptionsAsked()
+    {
+        var dialog = new NewPartViewModel(new TestHost(Samples.Service()), startId: "connector");
+
+        Assert.Equal("connector", dialog.Start!.Start.Id);
+        Assert.Contains(dialog.Options, o => o.Option.Key == "rows");
+        Assert.Equal("blank", new NewPartViewModel(new TestHost(Samples.Service()), startId: "no-such-type").Start!.Start.Id);
+    }
+
+    [Fact]
     public void TheDialog_AsksTheTypeFirst_ItsOptionsAndCategoryFollow_AndABadPatternBlocksCreate()
     {
         var host = new TestHost(Samples.Service());

@@ -9,6 +9,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Parts;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
 
@@ -57,28 +58,8 @@ internal sealed partial class SchematicPropertyBuilder
         ]);
     }
 
-    /// <summary>
-    /// SF-04: the device's part and the template its value belongs to - the part itself when it is a template with a value
-    /// attribute (the value is empty), or the template a derived part came from. Null: the device's part takes no value.
-    /// </summary>
-    private (Part Part, Part Template)? ValueOf(ProjectDocument document, Device device)
-    {
-        if (!PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part))
-        {
-            return null;
-        }
-
-        if (part.Template?.ValueAttribute is not null)
-        {
-            return (part, part);
-        }
-
-        return part.DerivedFrom is { } from
-               && PartResolver.TryResolve(document, _store.Context.Parts, from, out var template)
-               && template.Template?.ValueAttribute is not null
-            ? (part, template)
-            : null;
-    }
+    /// <summary>SF-04: the device's part and the template its value belongs to (<see cref="DeviceValue.Of"/>).</summary>
+    private (Part Part, Part Template)? ValueOf(ProjectDocument document, Device device) => DeviceValue.Of(document, _store.Context.Parts, device);
 
     /// <summary>The Value field (SF-04): shown when some selected device's part takes a value; devices whose part takes none are skipped.</summary>
     private IEnumerable<PropertyField> ValueFields(List<DeviceId> ids)
@@ -99,40 +80,8 @@ internal sealed partial class SchematicPropertyBuilder
             (d, text) => UpdateValue(d, ids, text));
     }
 
-    private PropertyEdit UpdateValue(ProjectDocument document, List<DeviceId> ids, string text)
-    {
-        var commands = new List<IDocumentCommand>();
-        var added = new HashSet<PartId>();
-        foreach (var id in ids)
-        {
-            if (!document.Devices.TryGetValue(id, out var device) || ValueOf(document, device) is not var (part, template))
-            {
-                continue;
-            }
-
-            if (!PartTemplates.TryNormalizeValue(template, text, out var value, out var error))
-            {
-                return PropertyEdit.Invalid(error.StartsWith('\'') ? SchematicStrings.Format(SchematicStrings.ValueInvalid, text.Trim()) : error);
-            }
-
-            var target = value.Length == 0 ? template : PartTemplates.Derive(template, value);
-            if (target.Id == part.Id)
-            {
-                continue;
-            }
-
-            if (!document.LocalParts.ContainsKey(target.Id) && !_store.Context.Parts.TryGetPart(target.Id, out _) && added.Add(target.Id))
-            {
-                commands.Add(new AddLocalPart(target));
-            }
-
-            var identity = ValueDictionary.Create(part.Ports.Where(p => !p.IsDynamic).SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id)))
-                .Select(pin => new KeyValuePair<LocalPinRef, LocalPinRef>(pin, pin)));
-            commands.Add(new ChangeDevicePart(id, target.Id, identity));
-        }
-
-        return PropertyEdit.Of(commands);
-    }
+    private PropertyEdit UpdateValue(ProjectDocument document, List<DeviceId> ids, string text) =>
+        DeviceValue.Change(document, _store.Context.Parts, ids, text, out var error) is { } commands ? PropertyEdit.Of(commands) : PropertyEdit.Invalid(error!);
 
     private static PropertyEdit SetParent(ProjectDocument document, List<DeviceId> ids, string tagText)
     {

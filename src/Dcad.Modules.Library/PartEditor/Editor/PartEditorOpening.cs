@@ -199,10 +199,10 @@ public static class PartEditorOpening
     /// <summary>NEWPART (PE-01, SR-LIB-02): the New part dialog, then the editor on the unsaved part. With
     /// <paramref name="copyOf"/> it starts as a copy of that part (Save as, Duplicate to edit); <paramref name="draftOf"/>
     /// then gives the copy its own copies of the drawings the original draws itself (<see cref="FunctionEdits.OwnCopies"/>).</summary>
-    public static async Task NewPartAsync(IUiHost host, Part? copyOf = null, Func<Part, ComponentDraft>? draftOf = null)
+    public static async Task NewPartAsync(IUiHost host, Part? copyOf = null, Func<Part, ComponentDraft>? draftOf = null, string? startId = null)
     {
         ArgumentNullException.ThrowIfNull(host);
-        var dialog = new NewPartViewModel(host, copyOf);
+        var dialog = new NewPartViewModel(host, copyOf, startId);
         await host.ShowDialogAsync(new NewPartDialog { DataContext = dialog }).ConfigureAwait(true);
         if (dialog.Result is not { } created)
         {

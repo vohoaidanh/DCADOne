@@ -29,6 +29,7 @@ public sealed class LibraryModule : IDcadPlugin
         registry.DocumentKinds.Add(new PartEditorDocumentKind());
         registry.Commands.Add(new LibraryCommand("EDITPART", [], (host, id) => PartEditorOpening.EditPart(host, id)));
         registry.Commands.Add(new LibraryCommand("NEWPART", [], host => _ = PartEditorOpening.NewPartAsync(host)));
+        registry.Commands.Add(new LibraryCommand("NEWCONNECTOR", [], host => _ = PartEditorOpening.NewPartAsync(host, startId: "connector"))); // PE-10, SR-LIB-04
 
         // K-07 (D-89): a library symbol on its own in the same editor.
         registry.DocumentKinds.Add(new SymbolEditorDocumentKind());

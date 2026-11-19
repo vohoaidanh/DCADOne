@@ -146,7 +146,8 @@ public sealed partial class NewPartViewModel : ObservableObject
     private StartChoice? _start;
 
     /// <param name="copyOf">Save as / Duplicate to edit: the part to copy, chosen already.</param>
-    public NewPartViewModel(IUiHost host, Part? copyOf = null)
+    /// <param name="startId">The type chosen when the dialog opens (NEWCONNECTOR: <c>connector</c>); blank when null.</param>
+    public NewPartViewModel(IUiHost host, Part? copyOf = null, string? startId = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
@@ -167,7 +168,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         var last = host.Settings.Read(LastTargetKey);
         SelectedTarget = Targets.FirstOrDefault(t => t.Value == last) ?? Targets.FirstOrDefault(t => t.Value == "user.local") ?? (Targets.Count > 0 ? Targets[0] : null);
         SelectedCategory = Categories.FirstOrDefault(c => c.Value == (copyOf?.Category ?? PartCategory.Generic).Value);
-        var startId = copyOf is null ? "blank" : "copy";
+        startId = copyOf is not null ? "copy" : Starts.Any(s => s.Start.Id == startId) ? startId : "blank";
         Starts.First(s => s.Start.Id == startId).IsSelected = true;
         if (copyOf is not null)
         {

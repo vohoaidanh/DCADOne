@@ -673,6 +673,35 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
+    public void EditInPlace_AValuedDevice_ChangesItsValue_ARefusedValueKeepsTheBoxOpen()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
+        Click(editor, 50, 50);
+        var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
+        var before = store.Current.Devices[symbol.DeviceId].PartId;
+        editor.State.ReplaceSelection([EntityRef.Of(symbol.Id)]);
+
+        vm.CommandLine.Invoke("EDITTEXT"); // F2
+        var box = editor.InPlaceEdit!;
+        Assert.Equal(3, box.Fields.Count);
+        Assert.Contains("20", box.Fields[2].Text, StringComparison.Ordinal);
+
+        box.Fields[2].Text = "not a value";
+        Assert.False(box.Apply());
+        Assert.NotNull(box.Error);
+        Assert.Same(box, editor.InPlaceEdit);
+
+        box.Fields[2].Text = "15";
+        Assert.True(box.Apply());
+        var after = store.Current.Devices[symbol.DeviceId].PartId;
+        Assert.NotEqual(before, after);
+        Assert.Contains("15", after.Value, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
     public void AGroundSymbol_TakesItsOwnStyle_InProperties_OrFollowsTheProject()
     {
         var vm = NewViewModel();

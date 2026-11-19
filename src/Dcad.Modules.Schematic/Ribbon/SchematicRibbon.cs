@@ -129,6 +129,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-LIB-01"] = "LIBRARY",
         ["SR-LIB-02"] = "NEWPART",
         ["SR-LIB-03"] = "NEWSYMBOL",
+        ["SR-LIB-04"] = "NEWCONNECTOR",
         ["SR-LIB-07"] = "EDITPART",
         ["SR-LIB-08"] = "PURGEPARTS",
         ["SR-LIB-09"] = "UPDATEPARTS",
