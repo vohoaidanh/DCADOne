@@ -267,6 +267,26 @@ public sealed class LibraryServiceTests : IDisposable
     }
 
     [Fact]
+    public void APartMappingASymbolJustSavedToItsLibrary_IsSavedBeforeTheCatalogReloads()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(root)]));
+        Assert.True(service.Catalog.TryGetSymbol(SymbolRef.Parse("dcad.iec/battery"), out var bundled));
+        var symbol = bundled with { Id = SymbolRef.Parse("user.sym/sv-12"), SourceLibrary = null };
+        var part = Battery("acme/sv-12", "x");
+        part = part with { SymbolMaps = [part.SymbolMaps[0] with { Symbol = symbol.Id }] };
+
+        using (service.DeferReload()) // as the editor saves: its symbols, then the part, one reload after
+        {
+            Assert.True(service.SaveSymbol("user.me", symbol).Succeeded);
+            Assert.False(service.Catalog.TryGetSymbol(symbol.Id, out _));
+            Assert.True(service.SavePart("user.me", part).Succeeded);
+        }
+
+        Assert.True(service.Catalog.TryGetPart(part.Id, out _));
+    }
+
+    [Fact]
     public void ASymbolMappedByAPartOfItsLibrary_CannotBeDeleted()
     {
         var root = NewLibrary("personal", "user.me");

@@ -278,7 +278,10 @@ public sealed class LibraryService : ILibraryService, IDisposable
             }
 
             var holders = _loaded.Store?.SymbolHolders;
-            if (part.SymbolMaps.FirstOrDefault(m => !_catalog.TryGetSymbol(m.Symbol, out _) && holders?.GetValueOrDefault(m.Symbol)?.Contains(source.Id) != true) is { } unknown)
+            // A symbol saved to this source a moment ago is on disk before the catalog reloads (the editor saves the part's
+            // own symbols first, then the part).
+            if (part.SymbolMaps.FirstOrDefault(m => !_catalog.TryGetSymbol(m.Symbol, out _) && holders?.GetValueOrDefault(m.Symbol)?.Contains(source.Id) != true
+                    && !File.Exists(FileOf(source, ProjectLayout.SymbolPath(m.Symbol)))) is { } unknown)
             {
                 return LibraryResult.Fail(Fill(Strings.LibrarySymbolMissing, unknown.Symbol.ToString()));
             }
