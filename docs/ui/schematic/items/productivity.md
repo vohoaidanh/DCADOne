@@ -245,7 +245,7 @@ pin the last one ended on, with no second-wire question there; the Tool tab has 
 DP-08: `RETAG` / SR-DEV-18 (`Devices.Retag` plain C#, `RetagViewModel` / `RetagDialog`): renames through temporary tags
 so swaps work; *Keep gaps closed* off starts each prefix at its own lowest number. Tests: `FasterDrawingTests`.
 
-### DP-12 Ground symbol style (Draft)
+### DP-12 Ground symbol style (confirmed 2026-11-19, built, D-108)
 Today a ground point is drawn by the generator; the three ground symbols of the library are not used. Proposal, to
 confirm at the S7 gate before it is built: `ProjectSettings.Drawing.GroundSymbol` (`chassis` | `earth` | `signal`,
 default `chassis`) names the library symbol every ground-point symbol is drawn with; Properties of a ground symbol

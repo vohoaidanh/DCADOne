@@ -280,6 +280,7 @@ internal sealed class RandomDocuments(int seed)
         ShowWireNumbers = Bool(),
         ShowWireColours = Bool(),
         ShowWireSpecs = Bool(),
+        GroundSymbol = GroundStyle.All[_r.Next(GroundStyle.All.Count)],
     };
 
     private SymbolRef SymbolRefOf() => SymbolRef.Parse($"ns{_r.Next(3)}/s{_r.Next(30)}");

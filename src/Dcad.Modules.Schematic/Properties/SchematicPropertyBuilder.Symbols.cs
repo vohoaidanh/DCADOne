@@ -55,6 +55,7 @@ internal sealed partial class SchematicPropertyBuilder
             VariantField(Find, Read, PerSymbol),
             .. ChannelFields(ids),
             SecondLineField(Read, PerSymbol),
+            .. GroundFields(Find, Read, PerSymbol),
             Field(Place("X"), d => Read(d, s => Mm(s.Position.X)), Movable((d, v) => Coordinate(d, v, x: true))),
             Field(Place("Y"), d => Read(d, s => Mm(s.Position.Y)), Movable((d, v) => Coordinate(d, v, x: false))),
             Field(Place(SchematicStrings.PropertiesSymbolRotation), d => Read(d, s => s.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
@@ -109,6 +110,40 @@ internal sealed partial class SchematicPropertyBuilder
                 return s.SymbolId == role ? null : new SetSymbolVariant(sheet, s.Id, role);
             }),
             [.. shared, SchematicStrings.PropertiesVariantGenerated]);
+    }
+
+    /// <summary>DP-12: when every selected symbol is a ground point's, its style - the project's or its own.</summary>
+    private IEnumerable<PropertyField> GroundFields(
+        Func<ProjectDocument, List<(SheetId Sheet, SymbolInstance Symbol)>> find,
+        Func<ProjectDocument, Func<SymbolInstance, string>, IReadOnlyList<string>> read,
+        Func<ProjectDocument, Func<SheetId, SymbolInstance, IDocumentCommand?>, PropertyEdit> perSymbol)
+    {
+        var document = _store.Current;
+        bool IsGround(SymbolInstance s) =>
+            document.Devices.TryGetValue(s.DeviceId, out var device) && PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part)
+            && part.Category == PartCategory.GroundPoint;
+        var symbols = find(document);
+        if (symbols.Count == 0 || !symbols.TrueForAll(x => IsGround(x.Symbol)))
+        {
+            return [];
+        }
+
+        string Label(ProjectDocument d, string? style) => style is null
+            ? SchematicStrings.Format(SchematicStrings.PropertiesGroundProject, SchematicStrings.GroundStyleName(d.Settings.Drawing.GroundSymbol))
+            : SchematicStrings.GroundStyleName(style);
+
+        return
+        [
+            Field(
+                SchematicStrings.PropertiesGroundStyle,
+                d => read(d, s => Label(d, GroundStyle.Own(s))),
+                (d, v) => perSymbol(d, (_, s) =>
+                {
+                    var style = GroundStyle.All.FirstOrDefault(g => SchematicStrings.GroundStyleName(g) == v);
+                    return GroundStyle.Own(s) == style ? null : new SetExtensionData(EntityRef.Of(s.Id), GroundStyle.Key, style is null ? null : $"\"{style}\"");
+                }),
+                [Label(document, null), .. GroundStyle.All.Select(SchematicStrings.GroundStyleName)]),
+        ];
     }
 
     /// <summary>SY-14: an optional second text line under the tag.</summary>

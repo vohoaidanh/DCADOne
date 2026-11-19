@@ -42,6 +42,9 @@ public sealed record DrawingSettings
     /// <summary>The contact image under a coil lists the part's spare contacts too, as <c>21-22 —</c> (MD-04, D-52).</summary>
     public bool ShowSpareContacts { get; init; } = true;
 
+    /// <summary>The style every ground symbol is drawn in, unless a symbol names its own (DP-12, <see cref="GroundStyle"/>).</summary>
+    public string GroundSymbol { get; init; } = GroundStyle.Chassis;
+
     public static bool IsValidTagFormat(string format) => format is TagOnly or DashTag or LocationTag;
 
     public static bool IsValidCrossReferenceFormat(string? format) =>

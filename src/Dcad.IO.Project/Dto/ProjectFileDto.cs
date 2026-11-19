@@ -76,6 +76,8 @@ internal sealed class DrawingDto
     public bool? ShowWireSpecs { get; set; }
 
     public bool? ShowSpareContacts { get; set; }
+
+    public string? GroundSymbol { get; set; }
 }
 
 internal sealed class WireNumberingDto

@@ -1120,6 +1120,26 @@ public static class SchematicStrings
 
     public static string SettingSnapRadius => Get(nameof(SettingSnapRadius));
 
+    public static string SettingGroundSymbol => Get(nameof(SettingGroundSymbol));
+
+    public static string GroundChassis => Get(nameof(GroundChassis));
+
+    public static string GroundEarth => Get(nameof(GroundEarth));
+
+    public static string GroundSignal => Get(nameof(GroundSignal));
+
+    public static string PropertiesGroundStyle => Get(nameof(PropertiesGroundStyle));
+
+    public static string PropertiesGroundProject => Get(nameof(PropertiesGroundProject));
+
+    /// <summary>The name of a ground style (DP-12).</summary>
+    public static string GroundStyleName(string style) => style switch
+    {
+        Dcad.Core.Model.GroundStyle.Earth => GroundEarth,
+        Dcad.Core.Model.GroundStyle.Signal => GroundSignal,
+        _ => GroundChassis,
+    };
+
     public static string SettingPinNumbers => Get(nameof(SettingPinNumbers));
 
     public static string SettingWireNumbers => Get(nameof(SettingWireNumbers));

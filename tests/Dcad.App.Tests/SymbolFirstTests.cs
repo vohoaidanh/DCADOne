@@ -673,6 +673,30 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
+    public void AGroundSymbol_TakesItsOwnStyle_InProperties_OrFollowsTheProject()
+    {
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        vm.CommandLine.Invoke("GND");
+        vm.CommandLine.InputText = string.Empty;
+        vm.CommandLine.SubmitCommand.Execute(null);
+        Click(editor, 60, 60);
+        var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
+        vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(symbols: [symbol.Id]), origin: null);
+
+        var project = Dcad.Modules.Schematic.SchematicStrings.Format(Dcad.Modules.Schematic.SchematicStrings.PropertiesGroundProject, Dcad.Modules.Schematic.SchematicStrings.GroundChassis);
+        var field = vm.Properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.PropertiesGroundStyle);
+        Assert.Equal(project, field.Value);
+
+        field.Value = Dcad.Modules.Schematic.SchematicStrings.GroundEarth;
+        Assert.Equal("\"earth\"", store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Ext[GroundStyle.Key]);
+
+        field.Value = project;
+        Assert.False(store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Ext.ContainsKey(GroundStyle.Key));
+    }
+
+    [AvaloniaFact]
     public void DroppingASymbol_PlacesItOnTheSheet()
     {
         var vm = NewViewModel();

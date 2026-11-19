@@ -91,6 +91,19 @@ public static class SchematicSettingsPages
             Project(SchematicStrings.SettingPinNumbers, d => d.ShowPinNumbers, (d, v) => d with { ShowPinNumbers = v }),
             Project(SchematicStrings.SettingWireNumbers, d => d.ShowWireNumbers, (d, v) => d with { ShowWireNumbers = v }),
             Project(SchematicStrings.SettingWireColours, d => d.ShowWireColours, (d, v) => d with { ShowWireColours = v }),
+            new ChoiceRow(SchematicStrings.SettingGroundSymbol, [.. GroundStyle.All.Select(SchematicStrings.GroundStyleName)],
+                () => host.Store is { } store ? Math.Max(0, GroundStyle.All.ToList().IndexOf(store.Current.Settings.Drawing.GroundSymbol)) : 0,
+                i =>
+                {
+                    if (host.Store is { } store && store.Current.Settings is var settings && settings.Drawing.GroundSymbol != GroundStyle.All[i])
+                    {
+                        store.Execute(new UpdateSettings(settings with { Drawing = settings.Drawing with { GroundSymbol = GroundStyle.All[i] } }));
+                    }
+                })
+            {
+                IsEnabled = open,
+                Note = open ? null : SchematicStrings.SettingProjectOnly,
+            },
             new CheckRow(SchematicStrings.SettingCrossReferences, () => s.ShowCrossReferences, v => s.ShowCrossReferences = v),
             new ButtonRow(SchematicStrings.SettingProjectSettings, () => host.RunCommand("PROJECTPROPERTIES")) { IsEnabled = open },
         ]);

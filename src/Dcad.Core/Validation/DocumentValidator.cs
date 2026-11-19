@@ -166,6 +166,11 @@ public static class DocumentValidator
                 Add("SETTINGS_XREF_FORMAT_INVALID", $"Cross-reference format '{doc.Settings.Drawing.CrossReferenceFormat}' is not one of the supported formats.", "project");
             }
 
+            if (!GroundStyle.IsValid(doc.Settings.Drawing.GroundSymbol))
+            {
+                Add("SETTINGS_GROUND_SYMBOL_INVALID", $"Ground symbol '{doc.Settings.Drawing.GroundSymbol}' is not chassis, earth or signal.", "project");
+            }
+
             if (!doc.SheetTemplates.ContainsKey(doc.Settings.DefaultSheetTemplateId))
             {
                 Add("SETTINGS_TEMPLATE_MISSING", $"Default sheet template '{doc.Settings.DefaultSheetTemplateId}' does not exist.", "project");

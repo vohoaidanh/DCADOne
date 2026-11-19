@@ -125,6 +125,14 @@
             },
             "showSpareContacts": {
               "type": "boolean"
+            },
+            "groundSymbol": {
+              "type": "string",
+              "enum": [
+                "chassis",
+                "earth",
+                "signal"
+              ]
             }
           }
         }

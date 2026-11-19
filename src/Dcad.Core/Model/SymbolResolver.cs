@@ -74,8 +74,30 @@ public static class SymbolResolver
                 ? Apply(symbol, new SymbolMap { Role = string.Empty, Symbol = instance.Library.Value, PinMap = instance.Binding }, part)
                 : null,
             SymbolInstanceKind.Role => findRole(part, instance.SymbolId!),
-            _ => null,
+            _ => Ground(document, catalog, part, instance),
         };
+    }
+
+    /// <summary>
+    /// DP-12: a generated symbol of a ground point that shows one pin is drawn with the library symbol of its ground
+    /// style; null (the generator) when it shows several pins or the library symbol is missing.
+    /// </summary>
+    private static SymbolDef? Ground(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
+    {
+        if (part.Category != PartCategory.GroundPoint || !document.Devices.TryGetValue(instance.DeviceId, out var device))
+        {
+            return null;
+        }
+
+        IReadOnlyList<LocalPinRef> pins = instance.PinSubset.Count > 0 ? instance.PinSubset : PartPins.Enumerate(part, device.DynamicPinCount).ToList();
+        var id = GroundStyle.SymbolOf(GroundStyle.Of(document, instance));
+        if (pins.Count != 1 || !TryResolveLibrary(document, catalog, id, out var symbol) || symbol.Pins.Count != 1)
+        {
+            return null;
+        }
+
+        var map = new SymbolMap { Role = string.Empty, Symbol = id, PinMap = ValueDictionary<string, LocalPinRef>.Empty.SetItem(symbol.Pins[0].Id, pins[0]) };
+        return Apply(symbol, map, part);
     }
 
     /// <summary>

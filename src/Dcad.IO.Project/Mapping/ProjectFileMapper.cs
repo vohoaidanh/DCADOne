@@ -155,6 +155,7 @@ internal static class ProjectFileMapper
                     ShowWireColours = Map.Value(s.Drawing.ShowWireColours, d.Drawing.ShowWireColours),
                     ShowWireSpecs = Map.Value(s.Drawing.ShowWireSpecs, d.Drawing.ShowWireSpecs),
                     ShowSpareContacts = Map.Value(s.Drawing.ShowSpareContacts, d.Drawing.ShowSpareContacts),
+                    GroundSymbol = s.Drawing.GroundSymbol == d.Drawing.GroundSymbol ? null : s.Drawing.GroundSymbol,
                 },
         };
     }
@@ -201,6 +202,7 @@ internal static class ProjectFileMapper
                     ShowWireColours = drawing.ShowWireColours ?? d.Drawing.ShowWireColours,
                     ShowWireSpecs = drawing.ShowWireSpecs ?? d.Drawing.ShowWireSpecs,
                     ShowSpareContacts = drawing.ShowSpareContacts ?? d.Drawing.ShowSpareContacts,
+                    GroundSymbol = drawing.GroundSymbol ?? d.Drawing.GroundSymbol,
                 }
                 : d.Drawing,
         };

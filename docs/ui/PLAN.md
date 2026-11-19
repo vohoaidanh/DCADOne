@@ -39,7 +39,7 @@ No version has been released, so the format stays `formatVersion: 1` and changes
 | S4 | CORE-F4 (`UpdateLocalPart`, `RemoveLocalPart`), F6 (`IEditHistory`, `ISaveableDocument`), B7 (attribute definitions) | D-45 |
 | S5 | CORE-F4 (`AddLocalSymbol`, `UpdateLocalSymbol`, `RemoveLocalSymbol`) | — |
 | S6 | CORE-F4 (`UpdateLocalPart` pin map, `PartDiff`) | — |
-| S7 | none (DP-12, if confirmed: `ProjectSettings.Drawing.GroundSymbol`) | D-47 |
+| S7 | none (DP-12: `DrawingSettings.GroundSymbol`, built at the start of S9, D-108) | D-47 |
 | S8 | CORE-F7 (multi-page `PdfExporter`, `ReportBuilder`, `IReportRenderer`) | D-46 |
 | U4.2 | CMD-INLINE | — |
 | U4.3 | CMD-SPLITSEG, CMD-NODE | — |
@@ -198,7 +198,7 @@ symbols, bring and make their own parts and symbols, keep libraries in order, pr
 | S5 | Symbol editor (merged into S4 when CR-14 is approved) | SD-01…SD-11; SR-LIB-03; SC-DOC-07 | [symbol-editor.md](schematic/items/symbol-editor.md) | Ready; CR-14 proposes to merge it |
 | S6 | Library upkeep and exchange: update from library, promote, purge, `.dcadlib` | LB-30…LB-36; SR-LIB-08…12; SR-DEV-16, 17 | [library.md §D](schematic/items/library.md) | Done (owner's gate passed 2026-11-15) |
 | R | Component studio (CR-16): ribbon per document, editor header, paper canvas, drawing cards and copy on write, palette, pin grid, Properties cards, draw N pins by group, New component and Library galleries | D-91…D-100 | [decisions.md CR-16](decisions.md), mockup [component-studio.html](schematic/component-studio.html) | Done (owner's gate passed 2026-11-15; follow-ups built the same day) |
-| S7 | Drawing productivity and the open ends of U3 | DP-G1…DP-G4; DP-01…DP-08; SR-INS-18, SR-DEV-18 (DP-12 Draft, decided at the S7 gate-in) | [productivity.md](schematic/items/productivity.md) | **Built** 2026-11-16 (a…g; a3 *Image* deferred by the owner 2026-11-19 (needs CORE-B6), DP-12 Draft) - waits for the gate |
+| S7 | Drawing productivity and the open ends of U3 | DP-G1…DP-G4; DP-01…DP-08; SR-INS-18, SR-DEV-18 (DP-12 Draft, decided at the S7 gate-in) | [productivity.md](schematic/items/productivity.md) | **Built** 2026-11-16 (a…g; a3 *Image* deferred by the owner 2026-11-19 (needs CORE-B6); DP-12 built 2026-11-19, D-108) - waits for the gate |
 | S8 | Outputs: PDF, print, tables, Excel / CSV, wire numbering, CLI | RP-01…RP-09; SR-OUT-01…05; SR-CHECK-07…10; SR-WIRE-17, 18; SC-DOC-04; SH-FILE-09, 10 | [outputs.md](schematic/items/outputs.md) | **Built** 2026-11-16 - waits for the gate |
 | S9 | Acceptance scenario and sign-off | [acceptance.md §S9](acceptance.md) | — | Draft |
 

@@ -125,6 +125,20 @@ public sealed class SettingsPagesTests
     }
 
     [AvaloniaFact]
+    public void TheGroundSymbol_OfTheProject_IsChosenOnTheDrawingPage_OneStep()
+    {
+        var shell = Shell(NewSettingsFile(), withProject: true);
+        var ground = SchematicSettingsPages.FormOf(SchematicSettingsPages.DrawingId, shell.Host).Row<ChoiceRow>(SchematicStrings.SettingGroundSymbol);
+        Assert.Equal(0, ground.SelectedIndex); // chassis
+
+        ground.SelectedIndex = 2;
+
+        Assert.Equal(Dcad.Core.Model.GroundStyle.Signal, shell.Session.Store!.Current.Settings.Drawing.GroundSymbol);
+        shell.Session.Store.Undo();
+        Assert.Equal(Dcad.Core.Model.GroundStyle.Chassis, shell.Session.Store.Current.Settings.Drawing.GroundSymbol);
+    }
+
+    [AvaloniaFact]
     public void Appearance_AndLanguage_AreTheShells_KeptAfterARestart()
     {
         var file = NewSettingsFile();

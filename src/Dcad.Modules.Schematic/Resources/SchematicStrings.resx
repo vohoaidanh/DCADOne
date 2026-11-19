@@ -568,6 +568,12 @@
   <data name="SettingSnapEndpoint" xml:space="preserve"><value>Snap to wire ends</value></data>
   <data name="SettingSnapSegment" xml:space="preserve"><value>Snap to wires</value></data>
   <data name="SettingSnapRadius" xml:space="preserve"><value>Snap distance (px)</value></data>
+  <data name="SettingGroundSymbol" xml:space="preserve"><value>Ground symbol</value></data>
+  <data name="GroundChassis" xml:space="preserve"><value>Chassis ground</value></data>
+  <data name="GroundEarth" xml:space="preserve"><value>Earth</value></data>
+  <data name="GroundSignal" xml:space="preserve"><value>Signal ground</value></data>
+  <data name="PropertiesGroundStyle" xml:space="preserve"><value>Ground style</value></data>
+  <data name="PropertiesGroundProject" xml:space="preserve"><value>As the project ({0})</value></data>
   <data name="SettingPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
   <data name="SettingWireNumbers" xml:space="preserve"><value>Wire numbers</value></data>
   <data name="SettingWireColours" xml:space="preserve"><value>Wire colours</value></data>

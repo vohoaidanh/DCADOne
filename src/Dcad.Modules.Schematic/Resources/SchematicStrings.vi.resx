@@ -568,6 +568,12 @@
   <data name="SettingSnapEndpoint" xml:space="preserve"><value>Bắt vào đầu dây</value></data>
   <data name="SettingSnapSegment" xml:space="preserve"><value>Bắt vào dây</value></data>
   <data name="SettingSnapRadius" xml:space="preserve"><value>Khoảng bắt (px)</value></data>
+  <data name="SettingGroundSymbol" xml:space="preserve"><value>Ký hiệu mass</value></data>
+  <data name="GroundChassis" xml:space="preserve"><value>Mass thân xe</value></data>
+  <data name="GroundEarth" xml:space="preserve"><value>Nối đất</value></data>
+  <data name="GroundSignal" xml:space="preserve"><value>Mass tín hiệu</value></data>
+  <data name="PropertiesGroundStyle" xml:space="preserve"><value>Kiểu mass</value></data>
+  <data name="PropertiesGroundProject" xml:space="preserve"><value>Theo dự án ({0})</value></data>
   <data name="SettingPinNumbers" xml:space="preserve"><value>Số chân</value></data>
   <data name="SettingWireNumbers" xml:space="preserve"><value>Số dây</value></data>
   <data name="SettingWireColours" xml:space="preserve"><value>Màu dây</value></data>
