@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dcad — Automotive Electrical Library & Part Studio (UI/UX Redesign)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Engineering Grid Background for Symbol Canvas */
+        .cad-grid {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, #f1f5f9 1px, transparent 1px),
+                linear-gradient(to bottom, #f1f5f9 1px, transparent 1px),
+                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 12px 12px, 12px 12px, 60px 60px, 60px 60px;
+        }
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col select-none text-sm">
+
+    <!-- ==================== 1. UNIFIED TOP NAVIGATION HEADER ==================== -->
+    <header class="h-13 bg-slate-900 text-white px-4 py-2 flex items-center justify-between border-b border-slate-800 shrink-0 z-30">
+        <!-- Left: Brand, Domain Switcher & Project Context -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-md bg-blue-600 flex items-center justify-center font-bold tracking-tight text-white shadow-sm">
+                    d
+                </div>
+                <span class="font-bold text-base tracking-tight text-slate-100">dcad</span>
+            </div>
+
+            <div class="h-5 w-px bg-slate-700 mx-1"></div>
+
+            <!-- Engineering Domain Switcher -->
+            <div class="hidden md:flex bg-slate-800 p-0.5 rounded-lg border border-slate-700/80 text-xs font-medium">
+                <button onclick="showToast('Đang ở ngữ cảnh Schematic & Library')" class="px-2.5 py-1 rounded-md bg-slate-700 text-white shadow-sm">Schematic</button>
+                <button onclick="showToast('Chuyển nhanh sang môi trường Harness 2D')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition">Harness</button>
+                <button onclick="showToast('Chuyển nhanh sang môi trường Formboard Layout')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition">Layout</button>
+            </div>
+
+            <!-- Project Pill -->
+            <div class="hidden sm:flex items-center gap-2 bg-slate-800/70 px-3 py-1 rounded-full border border-slate-700/70 text-xs">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-slate-300">Project:</span>
+                <span class="font-semibold text-white">Machine 24 V</span>
+            </div>
+        </div>
+
+        <!-- Center: Primary Mode Switcher (Replaces cluttered Ribbon) -->
+        <div class="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700 shadow-inner">
+            <button id="nav-browser-btn" onclick="switchWorkspaceMode('browser')" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition bg-blue-600 text-white shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span>1. Trình duyệt Thư viện</span>
+            </button>
+            <button id="nav-studio-btn" onclick="switchWorkspaceMode('studio')" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>2. Part & Symbol Studio</span>
+                <span id="studio-editing-badge" class="hidden ml-1 px-1.5 py-0.2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded text-[10px] font-mono-tech">Editing</span>
+            </button>
+        </div>
+
+        <!-- Right: Primary CTA (+ New Item) & UX Guide -->
+        <div class="flex items-center gap-2.5">
+            <button onclick="openUxCompareModal()" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/80 transition" title="Xem tóm tắt cải tiến UI/UX">
+                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Cải tiến UX</span>
+            </button>
+
+            <button onclick="openCreateWizard()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>Tạo mới linh kiện</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== 2. WORKSPACE MODE A: LIBRARY BROWSER (3-COLUMN) ==================== -->
+    <main id="workspace-browser" class="flex-1 flex overflow-hidden">
+        
+        <!-- COLUMN 1: LEFT SIDEBAR (Library Sources & Hierarchical Category Tree) -->
+        <aside class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0">
+            <!-- Library Sources Filter -->
+            <div class="p-3 border-b border-slate-200">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nguồn Thư Viện (Sources)</span>
+                    <button onclick="showToast('Mở trình quản lý gói thư viện (.dcadpkg)')" class="text-xs text-blue-600 hover:text-blue-700 font-medium">Quản lý</button>
+                </div>
+                <div class="space-y-1" id="source-filter-list">
+                    <button onclick="setSourceFilter('all')" data-source="all" class="source-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                            Tất cả thư viện
+                        </span>
+                        <span class="text-[11px] font-mono-tech bg-white px-1.5 py-0.5 rounded text-blue-700 border border-blue-100" id="count-src-all">0</span>
+                    </button>
+                    <button onclick="setSourceFilter('project')" data-source="project" class="source-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 border border-transparent">
+                        <span class="flex items-center gap-2">
+                            <span class="px-1 rounded bg-indigo-100 text-indigo-700 font-bold text-[10px]">P</span>
+                            This Project
+                        </span>
+                        <span class="text-[11px] font-mono-tech text-slate-500" id="count-src-project">0</span>
+                    </button>
+                    <button onclick="setSourceFilter('company')" data-source="company" class="source-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 border border-transparent">
+                        <span class="flex items-center gap-2">
+                            <span class="px-1 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">C</span>
+                            Company Standard
+                        </span>
+                        <span class="text-[11px] font-mono-tech text-slate-500" id="count-src-company">0</span>
+                    </button>
+                    <button onclick="setSourceFilter('base')" data-source="base" class="source-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 border border-transparent">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            dcad Base (Read-only)
+                        </span>
+                        <span class="text-[11px] font-mono-tech text-slate-500" id="count-src-base">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Tree (Replaces redundant horizontal category chips) -->
+            <div class="flex-1 overflow-y-auto p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Danh mục linh kiện</span>
+                    <button onclick="setCategoryFilter('all')" class="text-[11px] text-slate-500 hover:text-slate-800">Đặt lại</button>
+                </div>
+                <div id="category-tree" class="space-y-0.5">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Compact Package Exchange Footer -->
+            <div class="p-2.5 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between gap-1.5">
+                <button onclick="showToast('Đang nhập gói thư viện (.dcadpkg)...')" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 transition">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>Import</span>
+                </button>
+                <button onclick="showToast('Đã xuất 12 linh kiện Project ra file .dcadpkg')" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 transition">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Export</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- COLUMN 2: CENTER WORKSPACE (Smart Search, Status Filters, Cards/Table Grid) -->
+        <section class="flex-1 flex flex-col min-w-0 bg-slate-50/60">
+            <!-- Unified Filter & Search Toolbar (Single source of truth) -->
+            <div class="bg-white border-b border-slate-200 px-4 py-3 space-y-2.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Smart Syntax Search Input -->
+                    <div class="relative flex-1 min-w-[240px]">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input 
+                            id="smart-search-input" 
+                            type="text" 
+                            oninput="handleSearchInput(this.value)"
+                            placeholder="Tìm tên, MPN, hoặc cú pháp: cat:relay pins:>=4 maker:bosch..." 
+                            class="w-full pl-9 pr-20 py-1.5 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-lg text-xs outline-none transition font-mono-tech"
+                        >
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-700 px-1.5 py-0.5 rounded">Xóa</button>
+                    </div>
+
+                    <!-- Quick Syntax Helper Pills -->
+                    <div class="hidden xl:flex items-center gap-1 text-[11px]">
+                        <span class="text-slate-400 mr-0.5">Gợi ý:</span>
+                        <button onclick="applySyntaxShortcut('cat:relay')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-mono-tech transition">cat:relay</button>
+                        <button onclick="applySyntaxShortcut('pins:>=4')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-mono-tech transition">pins:>=4</button>
+                        <button onclick="applySyntaxShortcut('flry')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-mono-tech transition">flry</button>
+                    </div>
+
+                    <!-- View Mode Switcher (Cards / Table) -->
+                    <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                        <button id="view-cards-btn" onclick="setViewMode('cards')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white text-slate-800 shadow-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                            <span>Cards</span>
+                        </button>
+                        <button id="view-table-btn" onclick="setViewMode('table')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-500 hover:text-slate-800">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                            <span>Table</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Second Row: Status Filter Chips & Result Count -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5" id="status-filter-bar">
+                        <span class="text-[11px] font-medium text-slate-400 mr-1">Trạng thái:</span>
+                        <button onclick="setStatusFilter('all')" data-status="all" class="status-chip px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-white">Tất cả</button>
+                        <button onclick="setStatusFilter('complete')" data-status="complete" class="status-chip flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Complete
+                        </button>
+                        <button onclick="setStatusFilter('attention')" data-status="attention" class="status-chip flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>Needs attention
+                        </button>
+                        <button onclick="setStatusFilter('draft')" data-status="draft" class="status-chip flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">
+                            <span class="w-2 h-2 rounded-full bg-slate-400"></span>Draft
+                        </button>
+                    </div>
+
+                    <div class="text-xs text-slate-500">
+                        Hiển thị <span id="visible-parts-count" class="font-semibold text-slate-800">0</span> linh kiện
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parts Grid / Table Container -->
+            <div class="flex-1 overflow-y-auto p-4" id="parts-scroll-area">
+                <!-- Cards View -->
+                <div id="parts-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Table View (Hidden by default) -->
+                <div id="parts-table-container" class="hidden bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-2.5 px-3">Ký hiệu</th>
+                                <th class="py-2.5 px-3">Tên linh kiện / MPN</th>
+                                <th class="py-2.5 px-3">Danh mục</th>
+                                <th class="py-2.5 px-3">Số chân</th>
+                                <th class="py-2.5 px-3">Nguồn</th>
+                                <th class="py-2.5 px-3">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="parts-table-body" class="divide-y divide-slate-100 text-xs">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="parts-empty-state" class="hidden flex flex-col items-center justify-center py-16 text-center">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-800">Không tìm thấy linh kiện phù hợp</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm">Thử xóa bộ lọc tìm kiếm hoặc tạo mới linh kiện này cho dự án hiện tại.</p>
+                    <button onclick="resetAllFilters()" class="mt-3 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50">Đặt lại tất cả bộ lọc</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMN 3: RIGHT CONTEXTUAL INSPECTOR & PINOUT PREVIEW -->
+        <aside id="right-inspector" class="w-80 lg:w-96 bg-white border-l border-slate-200 flex flex-col shrink-0 overflow-hidden">
+            <!-- Rendered dynamically based on selectedPart -->
+        </aside>
+    </main>
+
+    <!-- ==================== 3. WORKSPACE MODE B: PART & SYMBOL STUDIO (ALL-IN-ONE EDITOR) ==================== -->
+    <main id="workspace-studio" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-100">
+        <!-- Studio Top Context Bar -->
+        <div class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3">
+                <button onclick="switchWorkspaceMode('browser')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <span>Quay lại Thư viện</span>
+                </button>
+                <div class="h-5 w-px bg-slate-200"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="studio-part-title" class="font-bold text-sm text-slate-900">Relay ISO Mini 5-Pin 12V</span>
+                        <span id="studio-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Complete</span>
+                    </div>
+                    <p id="studio-part-subtitle" class="text-[11px] text-slate-500 font-mono-tech">MPN: 0 332 209 150 • Chuẩn chân: DIN 72552</p>
+                </div>
+            </div>
+
+            <!-- Studio Save & Promote Actions -->
+            <div class="flex items-center gap-2">
+                <button onclick="promoteToCompanyLibrary()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                    <span>Promote lên Company Library</span>
+                </button>
+                <button onclick="saveStudioChanges()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <span>Lưu vào Project</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Studio Split Workspace: Left Symbol Canvas | Right Structured Tabs -->
+        <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+            
+            <!-- LEFT: INTERACTIVE SYMBOL CANVAS & REAL-TIME PIN RENDERER -->
+            <div class="lg:w-1/2 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
+                <!-- Canvas Toolbar -->
+                <div class="px-4 py-2 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-700">Schematic Symbol Canvas</span>
+                        <span class="text-[11px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">Grid: 2.5mm (IEC/DIN)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="studioAddPin()" class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-medium transition">
+                            <span>+ Thêm chân (Pin)</span>
+                        </button>
+                        <button onclick="studioTogglePinLabels()" class="px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-xs text-slate-600">
+                            Hiện/Ẩn DIN Pinout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Canvas -->
+                <div class="flex-1 cad-grid relative flex items-center justify-center p-6 overflow-hidden">
+                    <!-- Coordinate HUD -->
+                    <div class="absolute top-3 left-3 bg-white/90 backdrop-blur border border-slate-200 rounded-md px-2.5 py-1 text-[11px] font-mono-tech text-slate-500 shadow-sm">
+                        Origin (0,0) • Symbol Standard: DIN EN 60617 / DIN 72552
+                    </div>
+
+                    <!-- Live Editable SVG Preview -->
+                    <div id="studio-svg-stage" class="bg-white/95 p-6 rounded-2xl border border-slate-200/90 shadow-lg flex items-center justify-center transition-all">
+                        <!-- Dynamic SVG rendered here -->
+                    </div>
+
+                    <!-- Bottom Canvas Tip -->
+                    <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-slate-500 bg-white/90 backdrop-blur border border-slate-200 rounded-lg px-3 py-1.5">
+                        <span>Mọi thay đổi về số chân (Pin Number) và chức năng ở bảng bên phải sẽ tự động cập nhật lên ký hiệu.</span>
+                        <span class="font-mono-tech font-semibold text-slate-700" id="studio-pin-counter">5 Pins</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: STRUCTURED PROPERTY TABS & VALIDATION CHECKLIST -->
+            <div class="lg:w-1/2 flex flex-col bg-white overflow-hidden">
+                <!-- Editor Tabs Header -->
+                <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-1 shrink-0">
+                    <button onclick="switchStudioTab('general')" id="tab-btn-general" class="studio-tab-btn px-3.5 py-2 rounded-t-lg text-xs font-semibold bg-white text-blue-600 border-t border-x border-slate-200 -mb-px">
+                        1. Thông tin chung & MPN
+                    </button>
+                    <button onclick="switchStudioTab('pins')" id="tab-btn-pins" class="studio-tab-btn px-3.5 py-2 rounded-t-lg text-xs font-medium text-slate-600 hover:text-slate-900">
+                        2. Bảng cấu hình chân (DIN 72552)
+                    </button>
+                    <button onclick="switchStudioTab('specs')" id="tab-btn-specs" class="studio-tab-btn px-3.5 py-2 rounded-t-lg text-xs font-medium text-slate-600 hover:text-slate-900">
+                        3. Thuộc tính điện & Dây
+                    </button>
+                </div>
+
+                <!-- Tab Content Scroll Area -->
+                <div class="flex-1 overflow-y-auto p-5">
+                    
+                    <!-- TAB 1: GENERAL & MPN -->
+                    <div id="studio-tab-general" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tên linh kiện (Part Name) *</label>
+                                <input id="edit-name" type="text" oninput="updateStudioDraftFromForm()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mã nhà sản xuất (MPN) *</label>
+                                <input id="edit-mpn" type="text" oninput="updateStudioDraftFromForm()" placeholder="VD: 0 332 209 150" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono-tech focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hãng sản xuất (Maker)</label>
+                                <input id="edit-maker" type="text" oninput="updateStudioDraftFromForm()" placeholder="Bosch, TE, Molex..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:border-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Danh mục (Category)</label>
+                                <select id="edit-category" onchange="updateStudioDraftFromForm()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:border-blue-500 outline-none">
+                                    <option value="Relay">Relay</option>
+                                    <option value="Connector housing">Connector housing</option>
+                                    <option value="Fuse">Fuse</option>
+                                    <option value="Sensor">Sensor</option>
+                                    <option value="Wire type">Wire type</option>
+                                    <option value="Switch">Switch</option>
+                                    <option value="Actuator">Actuator</option>
+                                    <option value="Generator / Battery">Generator / Battery</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kiểu ký hiệu (Symbol Shape)</label>
+                                <select id="edit-symbol-type" onchange="updateStudioDraftFromForm()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:border-blue-500 outline-none">
+                                    <option value="relay_spdt">Relay SPDT (5-Pin ISO)</option>
+                                    <option value="connector">Giắc cắm (Connector Housing)</option>
+                                    <option value="fuse">Cầu chì (Blade Fuse)</option>
+                                    <option value="wire">Dây dẫn (FLRY-B Wire)</option>
+                                    <option value="sensor">Cảm biến (Sensor 2/3-Pin)</option>
+                                    <option value="switch">Công tắc (E-Stop / Switch)</option>
+                                    <option value="alternator">Máy phát (Alternator)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mô tả kỹ thuật (Description)</label>
+                            <textarea id="edit-description" rows="2" oninput="updateStudioDraftFromForm()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:border-blue-500 outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: PIN MAPPING & DIN 72552 -->
+                    <div id="studio-tab-pins" class="hidden space-y-3">
+                        <div class="flex items-center justify-between bg-blue-50/80 border border-blue-200 rounded-lg p-2.5 text-xs">
+                            <div class="text-blue-900">
+                                <span class="font-semibold">Tiêu chuẩn chân ô tô DIN 72552:</span> 
+                                <span class="font-mono-tech text-[11px]">30 (Batt+), 15 (IGN+), 31 (GND), 85/86 (Coil), 87/87a (Contact)</span>
+                            </div>
+                            <button onclick="studioAddPin()" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-semibold text-xs shrink-0">+ Thêm chân</button>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                        <th class="py-2 px-3 w-20">Số chân</th>
+                                        <th class="py-2 px-3">Tên chức năng (DIN / Signal)</th>
+                                        <th class="py-2 px-3 w-36">Loại tín hiệu</th>
+                                        <th class="py-2 px-3 w-12 text-center">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studio-pins-table-body" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: ELECTRICAL SPECS -->
+                    <div id="studio-tab-specs" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Điện áp định mức (Rated Voltage)</label>
+                                <input id="edit-voltage" type="text" oninput="updateStudioDraftFromForm()" placeholder="12V DC / 24V DC" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono-tech">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Dòng điện / Tiết diện (Current / Cross-section)</label>
+                                <input id="edit-rating" type="text" oninput="updateStudioDraftFromForm()" placeholder="30A / 0.75 mm²" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono-tech">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Chuẩn chống nước / Nhiệt độ</label>
+                                <input id="edit-env" type="text" oninput="updateStudioDraftFromForm()" placeholder="IP67, -40°C to +125°C" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mã đầu cos tương thích (Terminal MPN)</label>
+                                <input id="edit-terminal" type="text" oninput="updateStudioDraftFromForm()" placeholder="VD: TE 929939-3 (JPT)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono-tech">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- BOTTOM AUTOMATED VALIDATION CHECKLIST (Auto-calculates Draft vs Complete) -->
+                <div class="border-t border-slate-200 bg-slate-50 p-4 shrink-0">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Kiểm tra chất lượng tự động (Design Rule Validation)
+                        </span>
+                        <span id="validation-summary-text" class="text-[11px] font-semibold text-emerald-700">Đạt 3/3 tiêu chí (Sẵn sàng xuất bản)</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs" id="validation-checklist-items">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 4. MODAL: CREATE NEW ITEM WIZARD ==================== -->
+    <div id="create-wizard-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden animate-fade-in">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Tạo mới linh kiện thư viện (Create New Item Wizard)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Chọn loại đối tượng kỹ thuật để khởi tạo nhanh cấu trúc dữ liệu chuẩn</p>
+                </div>
+                <button onclick="closeCreateWizard()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5">
+                <!-- Step 1: 3 Visual Cards for Item Type -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Bước 1: Chọn loại linh kiện khởi tạo</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="wizard-type-cards">
+                        <!-- Card 1: Standard Part -->
+                        <button type="button" onclick="selectWizardType('part')" data-wtype="part" class="wizard-type-card text-left p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/50 transition">
+                            <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                            </div>
+                            <div class="font-bold text-xs text-slate-900">1. Linh kiện chuẩn (Part)</div>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Relay, cầu chì, cảm biến, công tắc kèm MPN và sơ đồ chân.</p>
+                        </button>
+
+                        <!-- Card 2: Connector Wizard -->
+                        <button type="button" onclick="selectWizardType('connector')" data-wtype="connector" class="wizard-type-card text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                            <div class="font-bold text-xs text-slate-900">2. Trình tạo Giắc cắm</div>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Tự động sinh ký hiệu & bảng chân theo số Pin (2, 4, 6, 12...).</p>
+                        </button>
+
+                        <!-- Card 3: Wire / Symbol Spec -->
+                        <button type="button" onclick="selectWizardType('wire')" data-wtype="wire" class="wizard-type-card text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12h16M4 12l4-4m-4 4l4 4m12-4l-4-4m4 4l-4 4"/></svg>
+                            </div>
+                            <div class="font-bold text-xs text-slate-900">3. Dây dẫn / Symbol</div>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Khai báo dây cáp ô tô (FLRY-B, TXL) hoặc ký hiệu đồ họa thuần.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Quick Configuration Form -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3.5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Bước 2: Thông số khởi tạo nhanh</div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên linh kiện *</label>
+                            <input id="wiz-name" type="text" placeholder="VD: Deutsch DT06-4S 4-Pin Plug" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:border-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mã MPN (Tùy chọn)</label>
+                            <input id="wiz-mpn" type="text" placeholder="VD: DT06-4S" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono-tech focus:border-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Danh mục</label>
+                            <select id="wiz-category" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                <option value="Relay">Relay</option>
+                                <option value="Connector housing">Connector housing</option>
+                                <option value="Wire type">Wire type</option>
+                                <option value="Fuse">Fuse</option>
+                                <option value="Sensor">Sensor</option>
+                                <option value="Switch">Switch</option>
+                            </select>
+                        </div>
+
+                        <div id="wiz-pincount-group">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Số lượng chân (Pins)</label>
+                            <select id="wiz-pincount" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono-tech outline-none">
+                                <option value="2">2 Pins</option>
+                                <option value="3">3 Pins</option>
+                                <option value="4" selected>4 Pins</option>
+                                <option value="5">5 Pins (ISO Relay)</option>
+                                <option value="6">6 Pins</option>
+                                <option value="8">8 Pins</option>
+                                <option value="12">12 Pins</option>
+                            </select>
+                        </div>
+
+                        <div id="wiz-gender-group">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Giới tính / Chuẩn</label>
+                            <select id="wiz-gender" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                <option value="Female (Receptacle)">Female (Cái / Plug)</option>
+                                <option value="Male (Tab/Header)">Male (Đực / Receptacle)</option>
+                                <option value="DIN 72552">Chuẩn DIN 72552</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5">
+                <button onclick="closeCreateWizard()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">Hủy bỏ</button>
+                <button onclick="submitCreateWizard()" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+                    <span>Tạo & Mở trình chỉnh sửa</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. MODAL: UX IMPROVEMENTS COMPARISON ==================== -->
+    <div id="ux-compare-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-sm text-slate-900">Tóm tắt giải pháp tái cấu trúc UI/UX cho dcad</h3>
+                <button onclick="closeUxCompareModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs text-slate-600 leading-relaxed">
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <div class="font-bold text-emerald-900 mb-1">1. Loại bỏ sự trùng lặp hành động (Action Deduplication)</div>
+                    <p>Gộp các nút <i>Edit part / Open in editor / Duplicate to edit</i> vốn nằm rải rác ở 3 nơi (Ribbon, Toolbar, Inspector) thành 1 nút hành động duy nhất theo ngữ cảnh quyền sở hữu.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+                    <div class="font-bold text-blue-900 mb-1">2. Tối ưu không gian & Bộ lọc cú pháp (Smart Filtering)</div>
+                    <p>Xóa bỏ dải chip danh mục nằm ngang vốn trùng lặp 100% với cây thư mục bên trái. Dành diện tích cho ô tìm kiếm cú pháp kỹ thuật (<code class="font-mono-tech bg-white px-1 rounded">cat:relay pins:>=4</code>) và bộ lọc trạng thái.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <div class="font-bold text-amber-900 mb-1">3. Xử lý thông minh thư viện Read-Only & Validation</div>
+                    <p>Với linh kiện gốc (<code class="font-mono-tech">dcad Base</code>), cung cấp luồng <b>"Clone & Edit trong Project"</b> 1-click. Khi chỉnh sửa trong Studio, thanh Validation tự động kiểm tra MPN, Symbol và Pinout để nâng cấp trạng thái từ <b>Draft</b> sang <b>Complete</b>.</p>
+                </div>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 text-right">
+                <button onclick="closeUxCompareModal()" class="px-4 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-semibold">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. NON-BLOCKING TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION LOGIC & SVG ENGINE ==================== -->
+    <script>
+        // --- 1. INITIAL AUTOMOTIVE ELECTRICAL LIBRARY DATASET ---
+        let libraryParts = [
+            {
+                id: 'part-relay-iso-5',
+                name: 'Relay ISO Mini 5-Pin 12V',
+                mpn: '0 332 209 150',
+                maker: 'Bosch',
+                category: 'Relay',
+                source: 'company', // 'project' | 'company' | 'base'
+                status: 'complete', // 'complete' | 'attention' | 'draft'
+                symbolType: 'relay_spdt',
+                voltage: '12V DC',
+                rating: '30A / 20A',
+                env: 'IP54, -40°C to +100°C',
+                terminal: 'TE 929939-3 (6.3mm)',
+                usedInCount: 4,
+                description: 'Rơ-le chuyển mạch 5 chân chuẩn ISO Mini (SPDT) dùng cho mạch đèn pha, bơm nhiên liệu và quạt làm mát.',
+                pins: [
+                    { num: '30', name: 'Common Power (Batt+)', type: 'Power' },
+                    { num: '85', name: 'Coil Ground (-)', type: 'Coil' },
+                    { num: '86', name: 'Coil Trigger (+)', type: 'Coil' },
+                    { num: '87', name: 'Normally Open (NO)', type: 'Power' },
+                    { num: '87a', name: 'Normally Closed (NC)', type: 'Signal' }
+                ]
+            },
+            {
+                id: 'part-bosch-compact-2',
+                name: 'Bosch Compact 1.1a 2-Pin',
+                mpn: '1 928 403 874',
+                maker: 'Bosch',
+                category: 'Connector housing',
+                source: 'project',
+                status: 'complete',
+                symbolType: 'connector',
+                voltage: '12V / 24V DC',
+                rating: '15A Max',
+                env: 'IP6K9K Sealed',
+                terminal: 'Bosch BDK 1.5mm',
+                usedInCount: 6,
+                description: 'Giắc cắm chống nước 2 chân chuyên dụng cho kim phun nhiên liệu và cảm biến nhiệt độ nước làm mát.',
+                pins: [
+                    { num: '1', name: 'Sensor Supply / Vref', type: 'Power' },
+                    { num: '2', name: 'Signal Return / ECU', type: 'Signal' }
+                ]
+            },
+            {
+                id: 'part-flry-075',
+                name: 'FLRY-B 0.75mm² Automotive Wire',
+                mpn: 'FLRY-B-0.75-RD',
+                maker: 'Leoni',
+                category: 'Wire type',
+                source: 'base',
+                status: 'complete',
+                symbolType: 'wire',
+                voltage: '60V DC / 25V AC',
+                rating: '0.75 mm² (13A)',
+                env: 'ISO 6722 Class B (-40°C~105°C)',
+                terminal: 'Thin-wall PVC Insulation',
+                usedInCount: 28,
+                description: 'Dây dẫn điện ô tô lõi đồng mềm thành mỏng chuẩn DIN 72551 / ISO 6722.',
+                pins: [
+                    { num: 'A', name: 'Conductor End A', type: 'Power' },
+                    { num: 'B', name: 'Conductor End B', type: 'Power' }
+                ]
+            },
+            {
+                id: 'part-alternator-24v',
+                name: 'Alternator 24V 80A Heavy Duty',
+                mpn: '0 124 555 008',
+                maker: 'Bosch',
+                category: 'Generator / Battery',
+                source: 'base',
+                status: 'complete',
+                symbolType: 'alternator',
+                voltage: '24V DC',
+                rating: '80A',
+                env: 'Heavy Machinery Spec',
+                terminal: 'M8 Stud (B+) / M5 (D+)',
+                usedInCount: 1,
+                description: 'Máy phát điện xoay chiều chỉnh lưu tích hợp tiết chế 24V cho xe tải và máy công trình.',
+                pins: [
+                    { num: 'B+', name: 'Battery Positive Output', type: 'Power' },
+                    { num: 'D+', name: 'Excitation / Charge Lamp', type: 'Signal' },
+                    { num: 'W', name: 'Tachometer Phase Signal', type: 'Signal' },
+                    { num: 'B-', name: 'Chassis Ground (31)', type: 'Ground' }
+                ]
+            },
+            {
+                id: 'part-fuse-ato-15a',
+                name: 'Fuse ATO Blade 15A Blue',
+                mpn: '0287015.PXCN',
+                maker: 'Littelfuse',
+                category: 'Fuse',
+                source: 'company',
+                status: 'complete',
+                symbolType: 'fuse',
+                voltage: '32V DC',
+                rating: '15A Fast-Acting',
+                env: '-40°C to +125°C',
+                terminal: 'Standard ATO Blade',
+                usedInCount: 9,
+                description: 'Cầu chì cắm chuẩn ATO/ATC 15A bảo vệ mạch phụ tải và hộp điều khiển thân xe.',
+                pins: [
+                    { num: '1', name: 'Line Input (30/15)', type: 'Power' },
+                    { num: '2', name: 'Protected Load Output', type: 'Power' }
+                ]
+            },
+            {
+                id: 'part-estop-2nc',
+                name: 'E-Stop Switch 2NC Twist-Release',
+                mpn: 'XB4BS8444',
+                maker: 'Schneider',
+                category: 'Switch',
+                source: 'project',
+                status: 'attention',
+                symbolType: 'switch',
+                voltage: '24V DC',
+                rating: '6A',
+                env: 'IP65 Panel Mount',
+                terminal: 'Screw Clamp',
+                usedInCount: 1,
+                description: 'Nút dừng khẩn cấp 2 tiếp điểm thường đóng (2NC) dùng cho bảng điều khiển máy công trình 24V.',
+                pins: [
+                    { num: '11', name: 'NC1 Input', type: 'Signal' },
+                    { num: '12', name: 'NC1 Output', type: 'Signal' },
+                    { num: '21', name: 'NC2 Input', type: 'Signal' }
+                    // Thiếu chân 22 -> Gây trạng thái "Needs attention"
+                ]
+            },
+            {
+                id: 'part-deutsch-dt04-4p',
+                name: 'Deutsch DT04-4P Receptacle',
+                mpn: 'DT04-4P-E004',
+                maker: 'TE Connectivity',
+                category: 'Connector housing',
+                source: 'project',
+                status: 'complete',
+                symbolType: 'connector',
+                voltage: '24V DC',
+                rating: '13A per contact',
+                env: 'IP68 Harsh Environment',
+                terminal: 'Size 16 Solid Pin (0460-202-16141)',
+                usedInCount: 3,
+                description: 'Vỏ giắc đực 4 chân dòng Deutsch DT chống rung và chống bụi nước cao cấp.',
+                pins: [
+                    { num: '1', name: 'CAN High (CAN_H)', type: 'Signal' },
+                    { num: '2', name: 'CAN Low (CAN_L)', type: 'Signal' },
+                    { num: '3', name: 'Sensor Power (+24V)', type: 'Power' },
+                    { num: '4', name: 'Sensor Ground (31)', type: 'Ground' }
+                ]
+            },
+            {
+                id: 'part-pressure-sensor',
+                name: 'Oil Pressure Sensor 0-10 Bar',
+                mpn: '',
+                maker: 'VDO',
+                category: 'Sensor',
+                source: 'project',
+                status: 'draft',
+                symbolType: 'sensor',
+                voltage: '5V / 24V DC',
+                rating: '0.5 - 4.5V Analog',
+                env: 'M14x1.5 Thread',
+                terminal: 'Packard Metri-Pack 150',
+                usedInCount: 0,
+                description: 'Cảm biến áp suất dầu động cơ ngõ ra tuyến tính (Chưa nhập MPN -> Draft).',
+                pins: [
+                    { num: 'A', name: 'Ground (GND)', type: 'Ground' },
+                    { num: 'B', name: 'Supply (+5V)', type: 'Power' },
+                    { num: 'C', name: 'Analog Signal Out', type: 'Signal' }
+                ]
+            }
+        ];
+
+        // --- 2. APPLICATION STATE ---
+        let state = {
+            selectedPartId: 'part-relay-iso-5',
+            sourceFilter: 'all',
+            categoryFilter: 'all',
+            statusFilter: 'all',
+            searchQuery: '',
+            viewMode: 'cards', // 'cards' | 'table'
+            workspaceMode: 'browser', // 'browser' | 'studio'
+            studioTab: 'general',
+            studioDraft: null, // Cloned object being edited in Studio
+            showPinLabelsInStudio: true,
+            wizardType: 'part'
+        };
+
+        // --- 3. TECHNICAL SVG SYMBOL GENERATOR (CAD PRECISION) ---
+        function generatePartSvg(part, options = {}) {
+            const width = options.width || 180;
+            const height = options.height || 120;
+            const showLabels = options.showLabels !== undefined ? options.showLabels : true;
+            const pins = part.pins || [];
+
+            let innerSvg = '';
+
+            if (part.symbolType === 'relay_spdt') {
+                // Automotive ISO Relay Symbol (Coil + SPDT Switch)
+                innerSvg = `
+                    <!-- Coil Box (Left) -->
+                    <rect x="35" y="38" width="26" height="44" fill="none" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="35" y1="74" x2="61" y2="46" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Coil Pins 85 & 86 -->
+                    <line x1="48" y1="18" x2="48" y2="38" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="48" y1="82" x2="48" y2="102" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Dashed Mechanical Link -->
+                    <line x1="61" y1="60" x2="106" y2="60" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <!-- Switch Common Pin 30 -->
+                    <line x1="115" y1="102" x2="115" y2="74" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="115" cy="72" r="2.5" fill="#0f172a"/>
+                    <!-- Switch Blade -->
+                    <line x1="115" y1="72" x2="101" y2="45" stroke="#2563eb" stroke-width="2.2"/>
+                    <!-- Contact 87a (NC) & 87 (NO) -->
+                    <line x1="98" y1="18" x2="98" y2="44" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="98" y1="44" x2="105" y2="44" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="132" y1="18" x2="132" y2="44" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="125" y1="44" x2="132" y2="44" stroke="#0f172a" stroke-width="2"/>
+                    ${showLabels ? `
+                        <text x="34" y="25" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[2]?.num || '86'}</text>
+                        <text x="34" y="102" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[1]?.num || '85'}</text>
+                        <text x="122" y="102" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#2563eb">${pins[0]?.num || '30'}</text>
+                        <text x="80" y="25" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[4]?.num || '87a'}</text>
+                        <text x="137" y="25" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[3]?.num || '87'}</text>
+                    ` : ''}
+                `;
+            } else if (part.symbolType === 'fuse') {
+                // Standard IEC/DIN Blade Fuse
+                innerSvg = `
+                    <line x1="25" y1="60" x2="155" y2="60" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="55" y="44" width="70" height="32" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <line x1="55" y1="60" x2="125" y2="60" stroke="#2563eb" stroke-width="2.2"/>
+                    ${showLabels ? `
+                        <text x="32" y="52" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[0]?.num || '1'}</text>
+                        <text x="140" y="52" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[1]?.num || '2'}</text>
+                        <text x="90" y="92" text-anchor="middle" font-size="10" font-family="JetBrains Mono" fill="#64748b">${part.rating || '15A'}</text>
+                    ` : ''}
+                `;
+            } else if (part.symbolType === 'wire') {
+                // Automotive Wire Spec Symbol
+                innerSvg = `
+                    <line x1="25" y1="60" x2="155" y2="60" stroke="#dc2626" stroke-width="3"/>
+                    <circle cx="25" cy="60" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="155" cy="60" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="82" y1="70" x2="98" y2="50" stroke="#0f172a" stroke-width="1.8"/>
+                    ${showLabels ? `
+                        <text x="90" y="40" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#0f172a">${part.rating || '0.75 mm²'}</text>
+                        <text x="90" y="88" text-anchor="middle" font-size="9" font-family="JetBrains Mono" fill="#64748b">DIN 72551 / FLRY-B</text>
+                    ` : ''}
+                `;
+            } else if (part.symbolType === 'alternator') {
+                // Automotive Alternator Symbol (G~ inside circle)
+                innerSvg = `
+                    <rect x="52" y="24" width="76" height="72" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="90" cy="60" r="24" fill="none" stroke="#0f172a" stroke-width="2"/>
+                    <text x="90" y="65" text-anchor="middle" font-size="16" font-family="Inter" font-weight="700" fill="#0f172a">G~</text>
+                    <!-- Pins -->
+                    <line x1="90" y1="8" x2="90" y2="24" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="128" y1="46" x2="150" y2="46" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="128" y1="74" x2="150" y2="74" stroke="#0f172a" stroke-width="2"/>
+                    ${showLabels ? `
+                        <text x="96" y="18" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#dc2626">${pins[0]?.num || 'B+'}</text>
+                        <text x="134" y="41" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[1]?.num || 'D+'}</text>
+                        <text x="134" y="69" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[2]?.num || 'W'}</text>
+                    ` : ''}
+                `;
+            } else if (part.symbolType === 'switch') {
+                // E-Stop Mushroom Pushbutton 2NC
+                innerSvg = `
+                    <!-- Mushroom Head -->
+                    <path d="M 65 36 A 25 18 0 0 1 115 36 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="90" y1="36" x2="90" y2="68" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="3 2"/>
+                    <!-- NC Contact -->
+                    <line x1="40" y1="72" x2="72" y2="72" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="72" y1="64" x2="72" y2="72" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="108" y1="72" x2="140" y2="72" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="68" y1="66" x2="110" y2="72" stroke="#2563eb" stroke-width="2.2"/>
+                    ${showLabels ? `
+                        <text x="42" y="64" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[0]?.num || '11'}</text>
+                        <text x="126" y="64" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#334155">${pins[1]?.num || '12'}</text>
+                    ` : ''}
+                `;
+            } else {
+                // Dynamic Multi-Pin Connector / Sensor Box (Automatically scales with pins array!)
+                const count = Math.max(pins.length, 2);
+                const displayCount = Math.min(count, 8);
+                const boxHeight = Math.max(54, displayCount * 16 + 14);
+                const startY = Math.max(12, (120 - boxHeight) / 2);
+                const viewBoxHeight = Math.max(120, boxHeight + 24);
+
+                let pinLines = '';
+                for (let i = 0; i < displayCount; i++) {
+                    const py = startY + 14 + i * 16;
+                    const pinObj = pins[i] || { num: `${i + 1}`, name: '' };
+                    pinLines += `
+                        <line x1="32" y1="${py}" x2="62" y2="${py}" stroke="#0f172a" stroke-width="2"/>
+                        <path d="M 62 ${py - 4} L 68 ${py} L 62 ${py + 4}" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+                        ${showLabels ? `
+                            <text x="27" y="${py + 3}" text-anchor="end" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="#0f172a">${pinObj.num}</text>
+                            <text x="74" y="${py + 3}" font-size="9" font-family="Inter" fill="#475569">${(pinObj.name || '').slice(0, 11)}</text>
+                        ` : ''}
+                    `;
+                }
+
+                return `<svg width="${width}" height="${height}" viewBox="0 0 180 ${viewBoxHeight}" class="overflow-visible">
+                    <rect x="62" y="${startY}" width="84" height="${boxHeight}" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    ${pinLines}
+                </svg>`;
+            }
+
+            return `<svg width="${width}" height="${height}" viewBox="0 0 180 120" class="overflow-visible">${innerSvg}</svg>`;
+        }
+
+        // --- 4. FILTERING & SMART SYNTAX PARSER ---
+        function getFilteredParts() {
+            return libraryParts.filter(part => {
+                // 1. Source Filter
+                if (state.sourceFilter !== 'all' && part.source !== state.sourceFilter) return false;
+                // 2. Category Filter
+                if (state.categoryFilter !== 'all' && part.category !== state.categoryFilter) return false;
+                // 3. Status Filter
+                if (state.statusFilter !== 'all' && part.status !== state.statusFilter) return false;
+
+                // 4. Smart Search Query (supports `cat:relay`, `pins:>=4`, `maker:bosch` + plain text)
+                const q = state.searchQuery.trim().toLowerCase();
+                if (!q) return true;
+
+                const tokens = q.split(/\s+/);
+                return tokens.every(token => {
+                    if (token.startsWith('cat:')) {
+                        const val = token.slice(4);
+                        return part.category.toLowerCase().includes(val);
+                    }
+                    if (token.startsWith('maker:')) {
+                        const val = token.slice(6);
+                        return part.maker.toLowerCase().includes(val);
+                    }
+                    if (token.startsWith('pins:')) {
+                        const expr = token.slice(5);
+                        const pinLen = part.pins.length;
+                        if (expr.startsWith('>=')) return pinLen >= parseInt(expr.slice(2), 10);
+                        if (expr.startsWith('<=')) return pinLen <= parseInt(expr.slice(2), 10);
+                        if (expr.startsWith('>')) return pinLen > parseInt(expr.slice(1), 10);
+                        if (expr.startsWith('<')) return pinLen < parseInt(expr.slice(1), 10);
+                        return pinLen === parseInt(expr, 10);
+                    }
+                    // Standard keyword search
+                    return (
+                        part.name.toLowerCase().includes(token) ||
+                        part.mpn.toLowerCase().includes(token) ||
+                        part.maker.toLowerCase().includes(token) ||
+                        part.category.toLowerCase().includes(token)
+                    );
+                });
+            });
+        }
+
+        // --- 5. RENDERING FUNCTIONS ---
+        function renderAll() {
+            renderSidebarCountsAndCategories();
+            renderPartsWorkspace();
+            renderRightInspector();
+        }
+
+        function renderSidebarCountsAndCategories() {
+            // Update Source counts
+            document.getElementById('count-src-all').textContent = libraryParts.length;
+            document.getElementById('count-src-project').textContent = libraryParts.filter(p => p.source === 'project').length;
+            document.getElementById('count-src-company').textContent = libraryParts.filter(p => p.source === 'company').length;
+            document.getElementById('count-src-base').textContent = libraryParts.filter(p => p.source === 'base').length;
+
+            // Update active styling on Source buttons
+            document.querySelectorAll('.source-btn').forEach(btn => {
+                const isActive = btn.dataset.source === state.sourceFilter;
+                btn.className = isActive
+                    ? 'source-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 transition'
+                    : 'source-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 border border-transparent transition';
+            });
+
+            // Build Category Tree dynamically
+            const categories = ['Relay', 'Connector housing', 'Fuse', 'Wire type', 'Sensor', 'Switch', 'Generator / Battery', 'Actuator'];
+            const treeEl = document.getElementById('category-tree');
+
+            let html = `
+                <button onclick="setCategoryFilter('all')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs ${state.categoryFilter === 'all' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 font-medium'} transition">
+                    <span>Tất cả danh mục</span>
+                    <span class="text-[11px] font-mono-tech opacity-80">${libraryParts.length}</span>
+                </button>
+            `;
+
+            categories.forEach(cat => {
+                const count = libraryParts.filter(p => p.category === cat).length;
+                const isActive = state.categoryFilter === cat;
+                html += `
+                    <button onclick="setCategoryFilter('${cat}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs ${isActive ? 'bg-blue-600 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100'} transition">
+                        <span class="truncate">${cat}</span>
+                        <span class="text-[11px] font-mono-tech ${isActive ? 'text-blue-100' : 'text-slate-400'}">${count}</span>
+                    </button>
+                `;
+            });
+
+            treeEl.innerHTML = html;
+        }
+
+        function getStatusBadgeHtml(status) {
+            if (status === 'complete') {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Complete</span>`;
+            }
+            if (status === 'attention') {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Needs attention</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Draft</span>`;
+        }
+
+        function getSourceBadgeHtml(source) {
+            if (source === 'base') {
+                return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200" title="Thư viện gốc chỉ đọc">
+                    <svg class="w-2.5 h-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    Base
+                </span>`;
+            }
+            if (source === 'company') {
+                return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Company</span>`;
+            }
+            return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Project</span>`;
+        }
+
+        function renderPartsWorkspace() {
+            const filtered = getFilteredParts();
+            document.getElementById('visible-parts-count').textContent = filtered.length;
+
+            const cardsGrid = document.getElementById('parts-cards-grid');
+            const tableContainer = document.getElementById('parts-table-container');
+            const tableBody = document.getElementById('parts-table-body');
+            const emptyState = document.getElementById('parts-empty-state');
+
+            if (filtered.length === 0) {
+                cardsGrid.classList.add('hidden');
+                tableContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (state.viewMode === 'cards') {
+                cardsGrid.classList.remove('hidden');
+                tableContainer.classList.add('hidden');
+
+                cardsGrid.innerHTML = filtered.map(part => {
+                    const isSelected = part.id === state.selectedPartId;
+                    return `
+                        <div onclick="selectPart('${part.id}')" class="group cursor-pointer bg-white rounded-xl border ${isSelected ? 'border-blue-600 ring-2 ring-blue-600/20 shadow-md' : 'border-slate-200 hover:border-blue-300 hover:shadow-sm'} p-3 flex flex-col justify-between transition">
+                            <!-- Card Top Meta -->
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-1">
+                                    <h4 class="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition line-clamp-1" title="${part.name}">${part.name}</h4>
+                                    ${getSourceBadgeHtml(part.source)}
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-2.5">
+                                    <span>${part.maker || 'Generic'} • ${part.category}</span>
+                                    <span class="font-mono-tech text-[10px] bg-slate-100 px-1.5 py-0.2 rounded text-slate-700">${part.pins.length} pins</span>
+                                </div>
+                            </div>
+
+                            <!-- Symbol Thumbnail Canvas -->
+                            <div class="h-28 rounded-lg bg-slate-50/80 border border-slate-100 flex items-center justify-center p-2 overflow-hidden relative">
+                                ${generatePartSvg(part, { width: 145, height: 95, showLabels: true })}
+                            </div>
+
+                            <!-- Card Bottom Footer -->
+                            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                                ${getStatusBadgeHtml(part.status)}
+                                <span class="text-[10px] font-mono-tech text-slate-400 truncate max-w-[110px]">${part.mpn || 'No MPN'}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                cardsGrid.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+
+                tableBody.innerHTML = filtered.map(part => {
+                    const isSelected = part.id === state.selectedPartId;
+                    return `
+                        <tr onclick="selectPart('${part.id}')" class="cursor-pointer ${isSelected ? 'bg-blue-50/80' : 'hover:bg-slate-50'} transition">
+                            <td class="py-2 px-3 w-24">
+                                <div class="w-20 h-11 bg-white border border-slate-200 rounded flex items-center justify-center p-1">
+                                    ${generatePartSvg(part, { width: 70, height: 38, showLabels: false })}
+                                </div>
+                            </td>
+                            <td class="py-2 px-3">
+                                <div class="font-bold text-slate-900">${part.name}</div>
+                                <div class="text-[11px] font-mono-tech text-slate-500">${part.mpn || '—'} • ${part.maker}</div>
+                            </td>
+                            <td class="py-2 px-3 text-slate-600">${part.category}</td>
+                            <td class="py-2 px-3 font-mono-tech font-semibold text-slate-700">${part.pins.length}</td>
+                            <td class="py-2 px-3">${getSourceBadgeHtml(part.source)}</td>
+                            <td class="py-2 px-3">${getStatusBadgeHtml(part.status)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderRightInspector() {
+            const inspector = document.getElementById('right-inspector');
+            const part = libraryParts.find(p => p.id === state.selectedPartId) || libraryParts[0];
+
+            if (!part) {
+                inspector.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Chọn một linh kiện để xem thông số chi tiết</div>`;
+                return;
+            }
+
+            const isReadOnly = part.source === 'base';
+
+            // Contextual Action Block (Solves duplicated Edit/Duplicate buttons!)
+            const actionBlockHtml = isReadOnly ? `
+                <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 space-y-2">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        <div class="text-[11px] text-amber-900 leading-relaxed">
+                            <span class="font-bold">Thư viện gốc (dcad Base - Read-only):</span> Không thể sửa trực tiếp để bảo toàn chuẩn hệ thống.
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="placePartIntoSchematic('${part.id}')" class="flex-1 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition">
+                            Place vào bản vẽ
+                        </button>
+                        <button onclick="cloneAndEditBasePart('${part.id}')" class="flex-1 py-2 px-3 rounded-lg bg-white hover:bg-amber-100/60 text-amber-900 border border-amber-300 font-semibold text-xs transition">
+                            Clone & Edit vào Project
+                        </button>
+                    </div>
+                </div>
+            ` : `
+                <div class="flex items-center gap-2">
+                    <button onclick="placePartIntoSchematic('${part.id}')" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        <span>Place vào bản vẽ</span>
+                    </button>
+                    <button onclick="openPartInStudio('${part.id}')" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-xs transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        <span>Chỉnh sửa trong Studio</span>
+                    </button>
+                </div>
+            `;
+
+            // Pinout Table Rows
+            const pinRowsHtml = part.pins.map(pin => {
+                let typeColor = 'bg-slate-100 text-slate-600';
+                if (pin.type === 'Power') typeColor = 'bg-red-50 text-red-700 border border-red-200';
+                if (pin.type === 'Ground') typeColor = 'bg-amber-50 text-amber-800 border border-amber-200';
+                if (pin.type === 'Signal') typeColor = 'bg-sky-50 text-sky-700 border border-sky-200';
+                if (pin.type === 'Coil') typeColor = 'bg-purple-50 text-purple-700 border border-purple-200';
+
+                return `
+                    <tr class="border-b border-slate-100 last:border-0">
+                        <td class="py-1.5 px-2.5 font-mono-tech font-bold text-slate-900">${pin.num}</td>
+                        <td class="py-1.5 px-2.5 text-slate-700">${pin.name}</td>
+                        <td class="py-1.5 px-2.5 text-right"><span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${typeColor}">${pin.type}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            inspector.innerHTML = `
+                <!-- Inspector Header -->
+                <div class="p-4 border-b border-slate-200 bg-slate-50/60 shrink-0">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        ${getSourceBadgeHtml(part.source)}
+                        ${getStatusBadgeHtml(part.status)}
+                    </div>
+                    <h3 class="font-bold text-sm text-slate-900 mt-1.5">${part.name}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">${part.maker} • ${part.category}</p>
+                </div>
+
+                <!-- Scrollable Details -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                    <!-- High-Contrast Symbol Preview -->
+                    <div class="cad-grid rounded-xl border border-slate-200 p-4 flex flex-col items-center justify-center relative">
+                        <span class="absolute top-2 left-2.5 text-[10px] font-mono-tech text-slate-400">SYMBOL PREVIEW</span>
+                        ${generatePartSvg(part, { width: 210, height: 130, showLabels: true })}
+                    </div>
+
+                    <!-- Contextual Primary Action -->
+                    ${actionBlockHtml}
+
+                    <!-- Technical Specifications Key-Value Grid -->
+                    <div>
+                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Thông số kỹ thuật (Specs)</h4>
+                        <div class="bg-slate-50 rounded-xl border border-slate-200/80 divide-y divide-slate-200/70 text-xs">
+                            <div class="flex justify-between py-2 px-3">
+                                <span class="text-slate-500">MPN</span>
+                                <span class="font-mono-tech font-semibold text-slate-900">${part.mpn || '<span class="text-amber-600">Chưa khai báo</span>'}</span>
+                            </div>
+                            <div class="flex justify-between py-2 px-3">
+                                <span class="text-slate-500">Điện áp / Dòng</span>
+                                <span class="font-mono-tech font-medium text-slate-800">${part.voltage || '—'} • ${part.rating || '—'}</span>
+                            </div>
+                            <div class="flex justify-between py-2 px-3">
+                                <span class="text-slate-500">Đầu cos / Chuẩn</span>
+                                <span class="font-medium text-slate-800 text-right max-w-[170px] truncate" title="${part.terminal || ''}">${part.terminal || '—'}</span>
+                            </div>
+                            <div class="flex justify-between py-2 px-3">
+                                <span class="text-slate-500">Đang dùng trong dự án</span>
+                                <span class="font-mono-tech font-semibold text-blue-600">${part.usedInCount} vị trí</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pinout Mapping Table -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sơ đồ chân (Pinout • ${part.pins.length} Pins)</h4>
+                            <span class="text-[10px] font-mono-tech text-slate-400">DIN 72552</span>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500">
+                                    <tr>
+                                        <th class="py-1.5 px-2.5">Pin</th>
+                                        <th class="py-1.5 px-2.5">Chức năng</th>
+                                        <th class="py-1.5 px-2.5 text-right">Loại</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${pinRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ghi chú kỹ thuật</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">${part.description || 'Không có mô tả bổ sung.'}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 6. STUDIO EDITOR LOGIC ---
+        function openPartInStudio(partId) {
+            const part = libraryParts.find(p => p.id === partId) || libraryParts[0];
+            if (!part) return;
+
+            if (part.source === 'base') {
+                cloneAndEditBasePart(part.id);
+                return;
+            }
+
+            state.selectedPartId = part.id;
+            // Deep clone for safe editing
+            state.studioDraft = JSON.parse(JSON.stringify(part));
+            switchWorkspaceMode('studio');
+            populateStudioForm();
+        }
+
+        function cloneAndEditBasePart(partId) {
+            const basePart = libraryParts.find(p => p.id === partId);
+            if (!basePart) return;
+
+            const cloned = JSON.parse(JSON.stringify(basePart));
+            cloned.id = 'part-custom-' + Date.now();
+            cloned.name = basePart.name + ' (Project Custom)';
+            cloned.source = 'project';
+            cloned.usedInCount = 0;
+
+            libraryParts.unshift(cloned);
+            state.selectedPartId = cloned.id;
+            state.studioDraft = JSON.parse(JSON.stringify(cloned));
+
+            showToast(`Đã nhân bản "${basePart.name}" vào This Project để chỉnh sửa!`);
+            switchWorkspaceMode('studio');
+            populateStudioForm();
+        }
+
+        function populateStudioForm() {
+            const draft = state.studioDraft;
+            if (!draft) return;
+
+            document.getElementById('studio-part-title').textContent = draft.name;
+            document.getElementById('studio-part-subtitle').textContent = `MPN: ${draft.mpn || 'Chưa có'} • Danh mục: ${draft.category}`;
+
+            document.getElementById('edit-name').value = draft.name;
+            document.getElementById('edit-mpn').value = draft.mpn;
+            document.getElementById('edit-maker').value = draft.maker;
+            document.getElementById('edit-category').value = draft.category;
+            document.getElementById('edit-symbol-type').value = draft.symbolType;
+            document.getElementById('edit-description').value = draft.description;
+
+            document.getElementById('edit-voltage').value = draft.voltage || '';
+            document.getElementById('edit-rating').value = draft.rating || '';
+            document.getElementById('edit-env').value = draft.env || '';
+            document.getElementById('edit-terminal').value = draft.terminal || '';
+
+            renderStudioPinsTable();
+            renderStudioCanvasAndValidation();
+        }
+
+        function updateStudioDraftFromForm() {
+            const draft = state.studioDraft;
+            if (!draft) return;
+
+            draft.name = document.getElementById('edit-name').value;
+            draft.mpn = document.getElementById('edit-mpn').value;
+            draft.maker = document.getElementById('edit-maker').value;
+            draft.category = document.getElementById('edit-category').value;
+            draft.symbolType = document.getElementById('edit-symbol-type').value;
+            draft.description = document.getElementById('edit-description').value;
+
+            draft.voltage = document.getElementById('edit-voltage').value;
+            draft.rating = document.getElementById('edit-rating').value;
+            draft.env = document.getElementById('edit-env').value;
+            draft.terminal = document.getElementById('edit-terminal').value;
+
+            document.getElementById('studio-part-title').textContent = draft.name || 'Linh kiện chưa đặt tên';
+            document.getElementById('studio-part-subtitle').textContent = `MPN: ${draft.mpn || 'Chưa có'} • Danh mục: ${draft.category}`;
+
+            renderStudioCanvasAndValidation();
+        }
+
+        function renderStudioPinsTable() {
+            const draft = state.studioDraft;
+            const tbody = document.getElementById('studio-pins-table-body');
+            if (!draft) return;
+
+            tbody.innerHTML = draft.pins.map((pin, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-1.5 px-3">
+                        <input type="text" value="${pin.num}" oninput="updateStudioPin(${idx}, 'num', this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded font-mono-tech font-bold text-xs focus:border-blue-500 outline-none">
+                    </td>
+                    <td class="py-1.5 px-3">
+                        <input type="text" value="${pin.name}" oninput="updateStudioPin(${idx}, 'name', this.value)" placeholder="Tên tín hiệu / DIN..." class="w-full px-2 py-1 border border-slate-300 rounded text-xs focus:border-blue-500 outline-none">
+                    </td>
+                    <td class="py-1.5 px-3">
+                        <select onchange="updateStudioPin(${idx}, 'type', this.value)" class="w-full px-2 py-1 border border-slate-300 rounded text-xs bg-white outline-none">
+                            <option value="Power" ${pin.type === 'Power' ? 'selected' : ''}>Power (+)</option>
+                            <option value="Ground" ${pin.type === 'Ground' ? 'selected' : ''}>Ground (-)</option>
+                            <option value="Signal" ${pin.type === 'Signal' ? 'selected' : ''}>Signal</option>
+                            <option value="Coil" ${pin.type === 'Coil' ? 'selected' : ''}>Coil</option>
+                        </select>
+                    </td>
+                    <td class="py-1.5 px-3 text-center">
+                        <button onclick="removeStudioPin(${idx})" class="p-1 text-slate-400 hover:text-red-600 rounded transition" title="Xóa chân">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStudioPin(index, field, value) {
+            if (!state.studioDraft || !state.studioDraft.pins[index]) return;
+            state.studioDraft.pins[index][field] = value;
+            renderStudioCanvasAndValidation();
+        }
+
+        function studioAddPin() {
+            if (!state.studioDraft) return;
+            const nextNum = state.studioDraft.pins.length + 1;
+            state.studioDraft.pins.push({
+                num: `${nextNum}`,
+                name: `Signal_${nextNum}`,
+                type: 'Signal'
+            });
+            renderStudioPinsTable();
+            renderStudioCanvasAndValidation();
+            showToast(`Đã thêm chân số ${nextNum}`);
+        }
+
+        function removeStudioPin(index) {
+            if (!state.studioDraft) return;
+            if (state.studioDraft.pins.length <= 1) {
+                showToast('Linh kiện cần có ít nhất 1 chân kết nối!');
+                return;
+            }
+            state.studioDraft.pins.splice(index, 1);
+            renderStudioPinsTable();
+            renderStudioCanvasAndValidation();
+        }
+
+        function studioTogglePinLabels() {
+            state.showPinLabelsInStudio = !state.showPinLabelsInStudio;
+            renderStudioCanvasAndValidation();
+        }
+
+        function renderStudioCanvasAndValidation() {
+            const draft = state.studioDraft;
+            if (!draft) return;
+
+            // Update SVG Canvas
+            const stage = document.getElementById('studio-svg-stage');
+            stage.innerHTML = generatePartSvg(draft, {
+                width: 280,
+                height: 185,
+                showLabels: state.showPinLabelsInStudio
+            });
+            document.getElementById('studio-pin-counter').textContent = `${draft.pins.length} Pins`;
+
+            // Automated Validation Checklist
+            const hasNameAndSymbol = Boolean(draft.name && draft.name.trim().length > 1 && draft.symbolType);
+            const hasValidPins = draft.pins.length >= 2 && draft.pins.every(p => p.num.trim() !== '' && p.name.trim() !== '');
+            const hasMpn = Boolean(draft.mpn && draft.mpn.trim().length > 0);
+
+            const passedCount = [hasNameAndSymbol, hasValidPins, hasMpn].filter(Boolean).length;
+            draft.status = passedCount === 3 ? 'complete' : (passedCount === 2 ? 'attention' : 'draft');
+
+            // Update Top Pill
+            const pill = document.getElementById('studio-status-pill');
+            if (draft.status === 'complete') {
+                pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700';
+                pill.textContent = 'Complete';
+                document.getElementById('validation-summary-text').className = 'text-[11px] font-semibold text-emerald-700';
+                document.getElementById('validation-summary-text').textContent = 'Đạt 3/3 tiêu chí (Sẵn sàng xuất bản)';
+            } else if (draft.status === 'attention') {
+                pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+                pill.textContent = 'Needs attention';
+                document.getElementById('validation-summary-text').className = 'text-[11px] font-semibold text-amber-700';
+                document.getElementById('validation-summary-text').textContent = 'Đạt 2/3 tiêu chí (Cần bổ sung MPN hoặc tên chân)';
+            } else {
+                pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700';
+                pill.textContent = 'Draft';
+                document.getElementById('validation-summary-text').className = 'text-[11px] font-semibold text-slate-600';
+                document.getElementById('validation-summary-text').textContent = `Đạt ${passedCount}/3 tiêu chí (Bản nháp)`;
+            }
+
+            const checkItem = (ok, label) => `
+                <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border ${ok ? 'bg-white border-emerald-200 text-emerald-800' : 'bg-amber-50/70 border-amber-200 text-amber-800'}">
+                    <span class="font-bold">${ok ? '✓' : '!'}</span>
+                    <span class="truncate">${label}</span>
+                </div>
+            `;
+
+            document.getElementById('validation-checklist-items').innerHTML = `
+                ${checkItem(hasNameAndSymbol, 'Đã có Tên & Symbol đồ họa')}
+                ${checkItem(hasValidPins, 'Đủ thông tin số chân & tín hiệu')}
+                ${checkItem(hasMpn, 'Đã khai báo mã MPN chuẩn')}
+            `;
+        }
+
+        function saveStudioChanges() {
+            if (!state.studioDraft) return;
+            const idx = libraryParts.findIndex(p => p.id === state.studioDraft.id);
+            if (idx !== -1) {
+                libraryParts[idx] = JSON.parse(JSON.stringify(state.studioDraft));
+            } else {
+                libraryParts.unshift(JSON.parse(JSON.stringify(state.studioDraft)));
+            }
+            state.selectedPartId = state.studioDraft.id;
+            showToast(`Đã lưu "${state.studioDraft.name}" (${state.studioDraft.status.toUpperCase()}) vào This Project!`);
+            switchWorkspaceMode('browser');
+            renderAll();
+        }
+
+        function promoteToCompanyLibrary() {
+            if (!state.studioDraft) return;
+            state.studioDraft.source = 'company';
+            saveStudioChanges();
+            showToast(`Đã Promote "${state.studioDraft.name}" lên Company Standard Library!`);
+        }
+
+        // --- 7. CREATE NEW ITEM WIZARD LOGIC ---
+        function openCreateWizard() {
+            document.getElementById('create-wizard-modal').classList.remove('hidden');
+            selectWizardType('part');
+        }
+
+        function closeCreateWizard() {
+            document.getElementById('create-wizard-modal').classList.add('hidden');
+        }
+
+        function selectWizardType(type) {
+            state.wizardType = type;
+            document.querySelectorAll('.wizard-type-card').forEach(card => {
+                const active = card.dataset.wtype === type;
+                card.className = active
+                    ? 'wizard-type-card text-left p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/50 transition'
+                    : 'wizard-type-card text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition';
+            });
+
+            const catSelect = document.getElementById('wiz-category');
+            const nameInput = document.getElementById('wiz-name');
+            if (type === 'connector') {
+                catSelect.value = 'Connector housing';
+                if (!nameInput.value) nameInput.placeholder = 'VD: Deutsch DT06-4S 4-Pin Plug';
+            } else if (type === 'wire') {
+                catSelect.value = 'Wire type';
+                if (!nameInput.value) nameInput.placeholder = 'VD: FLRY-B 1.5mm² Black';
+            } else {
+                catSelect.value = 'Relay';
+                if (!nameInput.value) nameInput.placeholder = 'VD: Micro Relay 4-Pin 24V';
+            }
+        }
+
+        function submitCreateWizard() {
+            const name = document.getElementById('wiz-name').value.trim() || 'New Automotive Part';
+            const mpn = document.getElementById('wiz-mpn').value.trim();
+            const category = document.getElementById('wiz-category').value;
+            const pinCount = parseInt(document.getElementById('wiz-pincount').value, 10) || 4;
+            const gender = document.getElementById('wiz-gender').value;
+
+            let symbolType = 'connector';
+            let generatedPins = [];
+
+            if (state.wizardType === 'wire' || category === 'Wire type') {
+                symbolType = 'wire';
+                generatedPins = [
+                    { num: 'A', name: 'Wire End A', type: 'Power' },
+                    { num: 'B', name: 'Wire End B', type: 'Power' }
+                ];
+            } else if (category === 'Relay' && pinCount === 5) {
+                symbolType = 'relay_spdt';
+                generatedPins = [
+                    { num: '30', name: 'Common Power (Batt+)', type: 'Power' },
+                    { num: '85', name: 'Coil Ground (-)', type: 'Coil' },
+                    { num: '86', name: 'Coil Trigger (+)', type: 'Coil' },
+                    { num: '87', name: 'Normally Open (NO)', type: 'Power' },
+                    { num: '87a', name: 'Normally Closed (NC)', type: 'Signal' }
+                ];
+            } else {
+                symbolType = category === 'Fuse' ? 'fuse' : 'connector';
+                const count = category === 'Fuse' ? 2 : pinCount;
+                for (let i = 1; i <= count; i++) {
+                    generatedPins.push({
+                        num: `${i}`,
+                        name: `Pin ${i} Signal`,
+                        type: i === 1 ? 'Power' : (i === count ? 'Ground' : 'Signal')
+                    });
+                }
+            }
+
+            const newPart = {
+                id: 'part-' + Date.now(),
+                name,
+                mpn,
+                maker: 'Custom',
+                category,
+                source: 'project',
+                status: mpn ? 'complete' : 'draft',
+                symbolType,
+                voltage: '24V DC',
+                rating: '15A',
+                env: gender,
+                terminal: '',
+                usedInCount: 0,
+                description: `Khởi tạo từ Create New Item Wizard (${gender}).`,
+                pins: generatedPins
+            };
+
+            libraryParts.unshift(newPart);
+            state.selectedPartId = newPart.id;
+            document.getElementById('wiz-name').value = '';
+            document.getElementById('wiz-mpn').value = '';
+
+            closeCreateWizard();
+            openPartInStudio(newPart.id);
+            showToast(`Đã tạo "${newPart.name}" và mở trong Studio!`);
+        }
+
+        // --- 8. UI NAVIGATION & FILTER HANDLERS ---
+        function switchWorkspaceMode(mode) {
+            state.workspaceMode = mode;
+            const browserEl = document.getElementById('workspace-browser');
+            const studioEl = document.getElementById('workspace-studio');
+            const btnBrowser = document.getElementById('nav-browser-btn');
+            const btnStudio = document.getElementById('nav-studio-btn');
+            const badge = document.getElementById('studio-editing-badge');
+
+            if (mode === 'browser') {
+                browserEl.classList.remove('hidden');
+                studioEl.classList.add('hidden');
+                btnBrowser.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition bg-blue-600 text-white shadow';
+                btnStudio.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white';
+                badge.classList.add('hidden');
+                renderAll();
+            } else {
+                if (!state.studioDraft) {
+                    const current = libraryParts.find(p => p.id === state.selectedPartId) || libraryParts[0];
+                    if (current.source === 'base') {
+                        cloneAndEditBasePart(current.id);
+                        return;
+                    }
+                    state.studioDraft = JSON.parse(JSON.stringify(current));
+                    populateStudioForm();
+                }
+                browserEl.classList.add('hidden');
+                studioEl.classList.remove('hidden');
+                btnStudio.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition bg-blue-600 text-white shadow';
+                btnBrowser.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white';
+                badge.classList.remove('hidden');
+            }
+        }
+
+        function switchStudioTab(tabName) {
+            state.studioTab = tabName;
+            ['general', 'pins', 'specs'].forEach(t => {
+                const panel = document.getElementById(`studio-tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'studio-tab-btn px-3.5 py-2 rounded-t-lg text-xs font-semibold bg-white text-blue-600 border-t border-x border-slate-200 -mb-px';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'studio-tab-btn px-3.5 py-2 rounded-t-lg text-xs font-medium text-slate-600 hover:text-slate-900';
+                }
+            });
+        }
+
+        function selectPart(partId) {
+            state.selectedPartId = partId;
+            renderPartsWorkspace();
+            renderRightInspector();
+        }
+
+        function setSourceFilter(source) {
+            state.sourceFilter = source;
+            renderAll();
+        }
+
+        function setCategoryFilter(category) {
+            state.categoryFilter = category;
+            renderAll();
+        }
+
+        function setStatusFilter(status) {
+            state.statusFilter = status;
+            document.querySelectorAll('.status-chip').forEach(btn => {
+                const active = btn.dataset.status === status;
+                btn.className = active
+                    ? 'status-chip flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-white'
+                    : 'status-chip flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
+            });
+            renderPartsWorkspace();
+        }
+
+        function handleSearchInput(val) {
+            state.searchQuery = val;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (val.trim().length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderPartsWorkspace();
+        }
+
+        function applySyntaxShortcut(syntax) {
+            const input = document.getElementById('smart-search-input');
+            input.value = syntax;
+            handleSearchInput(syntax);
+            input.focus();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('smart-search-input');
+            input.value = '';
+            handleSearchInput('');
+        }
+
+        function resetAllFilters() {
+            state.sourceFilter = 'all';
+            state.categoryFilter = 'all';
+            setStatusFilter('all');
+            clearSearch();
+            renderAll();
+        }
+
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            const cardsBtn = document.getElementById('view-cards-btn');
+            const tableBtn = document.getElementById('view-table-btn');
+            if (mode === 'cards') {
+                cardsBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white text-slate-800 shadow-sm';
+                tableBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-500 hover:text-slate-800';
+            } else {
+                tableBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white text-slate-800 shadow-sm';
+                cardsBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-500 hover:text-slate-800';
+            }
+            renderPartsWorkspace();
+        }
+
+        function placePartIntoSchematic(partId) {
+            const part = libraryParts.find(p => p.id === partId);
+            if (!part) return;
+            part.usedInCount += 1;
+            renderRightInspector();
+            showToast(`Đã chọn "${part.name}" — Click trên trang vẽ Schematic để đặt linh kiện!`);
+        }
+
+        function openUxCompareModal() {
+            document.getElementById('ux-compare-modal').classList.remove('hidden');
+        }
+
+        function closeUxCompareModal() {
+            document.getElementById('ux-compare-modal').classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 transition-all duration-300';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
