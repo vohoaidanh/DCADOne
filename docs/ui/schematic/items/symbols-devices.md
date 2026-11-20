@@ -109,7 +109,10 @@ Texts ▸ Pin numbers / Pin names, or right-click ▸ Hide this text).
 maker, location, every attribute of its part with its unit - each one shown or hidden (Properties ▸ Texts), dragged on its
 own, turned to 90° (right-click ▸ Turn this text 90°). The part says which show by default (component editor ▸ Texts on
 the page); a text without an anchor of its own goes in a column under the tag.
-**Layer.** Canvas (`SceneBuilder` through Core `SymbolTextFields`). **Core.** `SymbolInstance.Texts`, `Part.ShownTexts`.
+CR-21: each text has a style - height, font (built in), colour, bold, italic - and a direction (0°/90°/180°/270° on the page):
+right-click ▸ *Format this text…* for the selection or every text of its kind; the part sets its look per kind (component editor
+▸ Text styles), the project its heights (Settings ▸ Drawing); `SymbolTextFields.StyleOf` resolves the three.
+**Layer.** Canvas (`SceneBuilder` through Core `SymbolTextFields`). **Core.** `SymbolInstance.Texts`, `Part.ShownTexts`, `Part.TextStyles`, `DrawingSettings.TextStyles`, `TextStyle`.
 
 ### SY-15 Text collision avoidance (light)
 **Behaviour.** When the default tag position overlaps a wire or another text, try the other three default

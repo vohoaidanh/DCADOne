@@ -803,3 +803,22 @@ Change:            1. **Command input off by default** (`AppSettings.CommandLine
 Affected code/tests: Sdk `IUiHost`; App `AppSettings`, `MainWindow`, `CommandLineViewModel.Answer`, `CommandInputViewModel`,
                    General settings; Schematic `PageCommands` (PLACEDEVICE, GROUND), `SchematicPages`, `SheetEditorViewModel`.
 Decision (owner):  Requested 2026-11-20 ("hãy kiểm tra và chỉnh sửa").
+
+### CR-21  Text styles: height, font, colour, bold, italic and direction of every symbol text, at three levels    Status: Approved
+Raised:            2026-11-21, owner's S9 run: "Text size, font, color của từng linh kiện cũng cần được quản lý, text cũng có
+                   thể xoay theo hướng độc lập như linh kiện".
+Change:            1. Core `TextStyle` (each member optional; `Over` fills from the level above), `TextFonts` (built in: Inter),
+                      `TextColors` (a palette of eight). `SymbolText.Rotation` (four directions on the page, independent of the
+                      symbol's; replaces `Vertical`) and `SymbolText.Style`; `Part.TextStyles` by field or kind;
+                      `DrawingSettings.TextStyles` by kind (`TextField.Kinds`). `SymbolTextFields.StyleOf` is the one resolver:
+                      symbol → part field → part kind → project kind → built in.
+                   2. UI: right-click a text ▸ *Format this text…* (the selection, or every text of its kind); *Turn this text*
+                      steps through the four directions; component editor ▸ *Text styles* (height and colour per kind);
+                      Settings ▸ Drawing (the project's height per kind).
+                   3. Fonts stay built in (the PDF and the page look the same on every machine; docs/08's one font exception).
+                      Bold and italic are made from the regular face when the system has no such face of the built-in family.
+                      A colour chosen is drawn as it is, on screen and paper; the default follows the theme.
+Not in this CR:    a second built-in font (monospace) - a new font file and licence note in docs/08 first; free texts and
+                   signal labels moving onto `TextStyle` (they keep their own height / bold / frame for now).
+Decision (owner):  "Phần 1 làm theo bạn đề xuất" (2026-11-21): built-in fonts only, a chosen colour kept as is, heights from a
+                   list or typed.

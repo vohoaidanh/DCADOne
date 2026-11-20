@@ -255,7 +255,7 @@ units where its libraries are not installed. Files written before CR-19 (`rating
 A symbol in a sheet file may hold `texts`: by text field, only what differs from the field's default -
 
 ```json
-"texts": { "tag": { "at": { "x": 12.5, "y": -5 } }, "attr:power": { "shown": true, "vertical": true }, "pin.number:X1.1": { "shown": false } }
+"texts": { "tag": { "at": { "x": 12.5, "y": -5 }, "rotation": 90, "style": { "height": 3.5, "color": "#C00000", "bold": true } }, "attr:power": { "shown": true, "vertical": true }, "pin.number:X1.1": { "shown": false } }
 ```
 
 Fields: `tag`, `value`, `description`, `part`, `manufacturer`, `location`, `attr:<key>`, `pin.number:<port>.<pin>`,
@@ -265,3 +265,10 @@ Fields: `tag`, `value`, `description`, `part`, `manufacturer`, `location`, `attr
 text stays upright. The `dcad.ui.text.*` extension keys of earlier files and the first form's page offsets (`x`, `y` beside
 `shown`) are read and dropped - an offset on the page cannot follow a turn, so those texts go back to their default places;
 which line showed is kept.
+
+CR-21: a text may also hold `rotation` (90 / 180 / 270, counter-clockwise on the page; it does not turn with the symbol -
+`"vertical": true` of earlier files reads as 90) and `style` - `{ "height", "font", "color": "#RRGGBB", "bold", "italic" }`,
+each optional. A missing member comes from the part (`textStyles` by field, then by kind), then from the project
+(`settings.drawing.textStyles` by kind: `tag`, `property`, `pin.number`, `pin.name`), then from the drawing's built-in look. A
+height out of 0.5…50 mm or a colour not in `#RRGGBB` is dropped when read. Fonts are the app's built-in ones (`Inter`); an
+unknown name is kept and drawn in the default font.
