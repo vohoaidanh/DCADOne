@@ -459,14 +459,20 @@ public sealed class SheetEditorViewModelTests
         {
             Assert.True(s.Editor.RotateSelection());
             var after = Body();
-            Assert.True(Math.Abs(((after.MinX + after.MaxX) / 2) - ((before.MinX + before.MaxX) / 2)) <= 1.25 + 1e-9);
-            Assert.True(Math.Abs(((after.MinY + after.MaxY) / 2) - ((before.MinY + before.MaxY) / 2)) <= 1.25 + 1e-9);
+            Assert.True(Math.Abs(after.Centre.X - before.Centre.X) <= 1.25 + 1e-9);
+            Assert.True(Math.Abs(after.Centre.Y - before.Centre.Y) <= 1.25 + 1e-9);
             foreach (var pin in s.Editor.Scene.Items.OfType<PinMarkerRenderItem>())
             {
                 Assert.Equal(0, Math.Round(pin.Position.X / 2.5, 9) % 1);
                 Assert.Equal(0, Math.Round(pin.Position.Y / 2.5, 9) % 1);
             }
         }
+
+        Assert.Equal(before, Body()); // four quarter turns: back where it was
+        var placed = s.Store.Current.Sheets[Sheet1].Symbols[symbolId];
+        Assert.True(s.Editor.MirrorSelection());
+        Assert.True(s.Editor.MirrorSelection());
+        Assert.Equal(placed, s.Store.Current.Sheets[Sheet1].Symbols[symbolId]); // two mirrors too
     }
 
     [Fact]
@@ -477,11 +483,16 @@ public sealed class SheetEditorViewModelTests
         s.Editor.UseSelect();
         var tag = s.Editor.Scene.Items.OfType<SymbolTextRenderItem>().Single(t => t.Kind == SymbolTextKind.Tag);
 
-        s.Editor.PointerMove(new Point2((tag.Bounds.MinX + tag.Bounds.MaxX) / 2, (tag.Bounds.MinY + tag.Bounds.MaxY) / 2));
+        s.Editor.PointerMove(tag.Bounds.Centre);
         Assert.Equal(tag.Bounds, s.Editor.State.HoverText);
 
         s.Editor.PointerMove(new Point2(200, 200));
         Assert.Null(s.Editor.State.HoverText);
+
+        s.Editor.PointerMove(tag.Bounds.Centre);
+        Assert.True(s.Store.Execute(new SetSymbolText(Sheet1, s.Store.Current.Sheets[Sheet1].Symbols.Keys.Single(), TextField.Tag, new SymbolText { At = new Point2(40, 40) })).Succeeded);
+        _ = s.Editor.Scene;
+        Assert.Null(s.Editor.State.HoverText); // the text moved under a still pointer: no box left behind
     }
 
     [Fact]

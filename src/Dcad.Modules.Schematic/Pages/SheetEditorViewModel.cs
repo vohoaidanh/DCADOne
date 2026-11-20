@@ -958,12 +958,22 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// in place and its texts stay with it. Pins must stay on the 2.5 mm grid, so the centre is taken to the nearest point a quarter
     /// turn keeps the grid on: a grid point, or the middle of a grid square (both halves at once).
     /// </summary>
+    /// <remarks>One symbol's centre is a point of its own drawing (chosen there, then placed), so it is the same point of the body
+    /// whichever way the symbol is turned: four quarter turns, or two mirrors, bring it back exactly. The grid is the page's, never
+    /// finer than the 2.5 mm the symbols' pins are drawn on.</remarks>
     private Point2 TurnCentre(Sheet sheet, List<SymbolInstanceId> symbols)
     {
+        var step = Math.Max(_gridStepMm, DefaultGridStepMm);
         var chosen = symbols.ToHashSet();
-        var box = Scene.Items.OfType<SymbolRefRenderItem>().Where(i => chosen.Contains(new SymbolInstanceId(i.Owner.Id))).Select(i => i.Bounds)
-            .Aggregate((Rect2?)null, (all, one) => all is { } known ? known.Union(one) : one);
-        return box is { } b ? TurnPivot(new Point2((b.MinX + b.MaxX) / 2, (b.MinY + b.MaxY) / 2), DefaultGridStepMm) : sheet.Symbols[symbols[0]].Position;
+        var bodies = Scene.Items.OfType<SymbolRefRenderItem>().Where(i => chosen.Contains(new SymbolInstanceId(i.Owner.Id))).ToList();
+        if (symbols.Count == 1 && bodies.Count == 1)
+        {
+            var symbol = sheet.Symbols[symbols[0]];
+            return symbol.ToPage(TurnPivot(symbol.ToSymbol(bodies[0].Bounds.Centre), step));
+        }
+
+        var box = bodies.Select(i => i.Bounds).Aggregate((Rect2?)null, (all, one) => all is { } known ? known.Union(one) : one);
+        return box is { } b ? TurnPivot(b.Centre, step) : sheet.Symbols[symbols[0]].Position;
     }
 
     /// <summary>The point nearest <paramref name="centre"/> that a quarter turn or a mirror maps the grid of <paramref name="step"/>
@@ -1784,10 +1794,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var dragging = SnapsWhatItHolds;
         var free = dragging || modifiers.HasFlag(ToolModifiers.Alt);
         State.Snap = free ? null : _activeTool is PlaceSymbolTool ? _snapEngine.SnapToGridOnly(worldPoint) : _snapEngine.Snap(worldPoint, State.Viewport, Scene);
-        State.Hover = dragging || !HoverHighlight ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Owner;
+        // One pick per move: the hover highlight, and the box of the text a press would drag (only while the select tool is idle).
+        var hit = dragging || !HoverHighlight ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable);
+        State.Hover = hit?.Owner;
+        State.HoverText = _activeTool is SelectTool { IsInGesture: false } ? SelectTool.DraggableText(hit, worldPoint, State.Viewport.Zoom)?.Bounds : null;
         var context = NewContext(modifiers);
         State.HoverPin = dragging ? null : PinHitTest.Nearest(context, worldPoint)?.Position;
-        State.HoverText = dragging || _activeTool is not SelectTool ? null : SelectTool.DraggableTextAt(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Bounds;
         action(_activeTool, context);
         if (_activeTool is PlaceSymbolTool)
         {
@@ -2316,6 +2328,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             && !_scene.Index.Query(new Rect2(hovered.X, hovered.Y, hovered.X, hovered.Y)).Any(i => i is PinMarkerRenderItem pin && pin.Position == hovered))
         {
             State.HoverPin = null;
+        }
+
+        // So does the text's box: undo, a rename or a finished drag moves or resizes the text under a still pointer.
+        if (State.HoverText is { } box && !_scene.Index.Query(box).Any(i => i is SymbolTextRenderItem text && text.Bounds == box))
+        {
+            State.HoverText = null;
         }
 
         // Dropping what no longer exists is not a new pick: the shared selection prunes itself, so this must not

@@ -370,8 +370,8 @@ public static class SceneBuilder
     }
 
     /// <summary>
-    /// SY-12…SY-14, CR-19: every text field the symbol shows (<see cref="SymbolTextFields"/>), each where it sits plus its own
-    /// offset. A pin's number sits beside its stub, a pin's name at the drawing's anchor for it (a generated box) or inside the
+    /// SY-12…SY-14, CR-19: every text field the symbol shows (<see cref="SymbolTextFields"/>), each where it sits by default or,
+    /// moved by hand, centred on its <see cref="SymbolText.At"/> in the symbol's own drawing. A pin's number sits beside its stub, a pin's name at the drawing's anchor for it (a generated box) or inside the
     /// stub; another text at the drawing's anchor of its name (<see cref="TextField.AnchorName"/>), else in a column that starts
     /// at the tag - the tag's anchor, or the upper left of the symbol raised by the lines under it - in field order.
     /// </summary>
@@ -425,9 +425,9 @@ public static class SceneBuilder
             if (own?.At is { } placed)
             {
                 // Moved by hand: its centre is a point of the symbol's drawing, turned and mirrored with it; the text stays upright.
-                var box = TextBounds(position, text, height, rotation);
+                var centre = TextBounds(position, text, height, rotation).Centre;
                 var target = symbol.ToPage(placed);
-                position = new Point2(position.X + target.X - ((box.MinX + box.MaxX) / 2), position.Y + target.Y - ((box.MinY + box.MaxY) / 2));
+                position = new Point2(position.X + target.X - centre.X, position.Y + target.Y - centre.Y);
             }
 
             items.Add(new SymbolTextRenderItem

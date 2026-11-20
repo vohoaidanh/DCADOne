@@ -72,8 +72,7 @@ public sealed class SymbolTextTests
             var document = OneLamp();
             var tag = Texts(document with { Sheets = document.Sheets.SetItem(S(1), document.Sheets[S(1)] with { Symbols = document.Sheets[S(1)].Symbols.SetItem(Sym(1), turned) }) }, SymbolTextKind.Tag).Single();
 
-            var centre = new Point2((tag.Bounds.MinX + tag.Bounds.MaxX) / 2, (tag.Bounds.MinY + tag.Bounds.MaxY) / 2);
-            Assert.Equal(turned.ToPage(new Point2(10, 5)), centre);
+            Assert.Equal(turned.ToPage(new Point2(10, 5)), tag.Bounds.Centre);
             Assert.Equal(Rotation.R0, tag.Rotation); // upright, whichever way the symbol is turned
         }
     }
@@ -318,7 +317,7 @@ public sealed class SymbolTextTests
         var command = Assert.IsType<SetSymbolText>(Assert.Single(context.Commands));
         Assert.Equal(TextField.Tag, command.Field);
         var symbol = document.Run(command).Sheets[S(1)].Symbols[Sym(1)];
-        var centre = new Point2(((tag.Bounds.MinX + tag.Bounds.MaxX) / 2) + 10, (tag.Bounds.MinY + tag.Bounds.MaxY) / 2);
+        var centre = tag.Bounds.Centre + new Point2(10, 0);
         Assert.Equal(symbol.ToSymbol(centre), symbol.Texts[TextField.Tag].At);
         var drawn = SceneBuilder.Build(document.Run(command).Sheets[S(1)], document.Run(command), TestParts.Catalog).Items.OfType<SymbolTextRenderItem>().Single(t => t.Kind == SymbolTextKind.Tag);
         Assert.Equal(new Point2(tag.Position.X + 10, tag.Position.Y), drawn.Position);

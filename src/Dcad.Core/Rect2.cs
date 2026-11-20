@@ -27,6 +27,8 @@ public readonly record struct Rect2
 
     public double Height => MaxY - MinY;
 
+    public Point2 Centre => new((MinX + MaxX) / 2, (MinY + MaxY) / 2);
+
     public static Rect2 FromCorners(Point2 a, Point2 b) => new(a.X, a.Y, b.X, b.Y);
 
     public bool Contains(Point2 point) => point.X >= MinX && point.X <= MaxX && point.Y >= MinY && point.Y <= MaxY;

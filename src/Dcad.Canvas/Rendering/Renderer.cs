@@ -657,7 +657,7 @@ public static class Renderer
 
         if (frame.HoverText is { } textBox)
         {
-            DrawHoverText(canvas, viewport, textBox, style);
+            DrawTextBox(canvas, viewport, textBox, style.Hover.WithAlpha(255), 2f); // a little outside the text: what a press takes
         }
 
         if (scene is not null && frame.Selected.Count > 0)
@@ -826,29 +826,23 @@ public static class Renderer
         paints.Text.Color = options.Style.Ghost;
         DrawTextIfVisible(canvas, viewport, ghostText.Position, ghostText.Text, ghostText.HeightMm, options, paints, rotation: ghostText.Rotation);
 
-        var bounds = SceneBuilder.TextBounds(ghostText.Position, ghostText.Text, ghostText.HeightMm, ghostText.Rotation);
-        Point2[] corners = [new(bounds.MinX, bounds.MinY), new(bounds.MaxX, bounds.MinY), new(bounds.MaxX, bounds.MaxY), new(bounds.MinX, bounds.MaxY)];
+        DrawTextBox(canvas, viewport, SceneBuilder.TextBounds(ghostText.Position, ghostText.Text, ghostText.HeightMm, ghostText.Rotation), options.Style.Ghost, 0);
+    }
+
+    /// <summary>The dashed box around a text - one in hand, or the symbol text under the pointer (CR-19) - <paramref name="marginPixels"/> outside it.</summary>
+    private static void DrawTextBox(SKCanvas canvas, Viewport viewport, Rect2 box, SKColor colour, float marginPixels)
+    {
         using var dash = SKPathEffect.CreateDash([3f, 3f], 0);
-        using var boxPaint = new SKPaint { Color = options.Style.Ghost, StrokeWidth = 1f, IsStroke = true, IsAntialias = true, PathEffect = dash };
-        using var path = new SKPath();
-        DrawPolyline(canvas, viewport, Placement.Identity, corners, closed: true, boxPaint, path);
+        using var paint = new SKPaint { Color = colour, StrokeWidth = 1f, IsStroke = true, IsAntialias = true, PathEffect = dash };
+        var a = viewport.WorldToScreen(new Point2(box.MinX, box.MinY));
+        var b = viewport.WorldToScreen(new Point2(box.MaxX, box.MaxY));
+        canvas.DrawRect(
+            SKRect.Create((float)Math.Min(a.X, b.X) - marginPixels, (float)Math.Min(a.Y, b.Y) - marginPixels, (float)Math.Abs(b.X - a.X) + (2 * marginPixels), (float)Math.Abs(b.Y - a.Y) + (2 * marginPixels)),
+            paint);
     }
 
     private static float FreePinRadius(Viewport viewport, RenderOptions options) =>
         Math.Max((float)(DrawingStyle.UnconnectedPinDiameterMm / 2 * viewport.Zoom), options.PinMarkerRadius);
-
-    /// <summary>CR-19: the dashed box of the symbol text a press would take, a little larger than the text.</summary>
-    private static void DrawHoverText(SKCanvas canvas, Viewport viewport, Rect2 box, DrawingStyle style)
-    {
-        const float margin = 2f;
-        using var dash = SKPathEffect.CreateDash([3f, 3f], 0);
-        using var paint = new SKPaint { Color = style.Hover.WithAlpha(255), StrokeWidth = 1f, IsStroke = true, IsAntialias = true, PathEffect = dash };
-        var a = viewport.WorldToScreen(new Point2(box.MinX, box.MinY));
-        var b = viewport.WorldToScreen(new Point2(box.MaxX, box.MaxY));
-        canvas.DrawRect(
-            SKRect.Create((float)Math.Min(a.X, b.X) - margin, (float)Math.Min(a.Y, b.Y) - margin, (float)Math.Abs(b.X - a.X) + (2 * margin), (float)Math.Abs(b.Y - a.Y) + (2 * margin)),
-            paint);
-    }
 
     /// <summary>SY-03: the wire tool's stronger free pins, and a ring on the pin under the pointer, at least <see cref="DrawingStyle.MinHoverPinPixels"/> across.</summary>
     private static void DrawPinEmphasis(SKCanvas canvas, Viewport viewport, InteractionFrame frame, Scene? scene, RenderOptions options)

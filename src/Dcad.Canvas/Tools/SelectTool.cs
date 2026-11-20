@@ -535,12 +535,17 @@ public sealed class SelectTool : ITool
     public static SymbolTextRenderItem? DraggableTextAt(Scene scene, Point2 point, double zoom, Func<EntityRef, bool>? selectable = null)
     {
         ArgumentNullException.ThrowIfNull(scene);
-        return HitTest(scene, point, zoom, selectable) is SymbolTextRenderItem { Field.Length: > 0 } text
-               && text.Bounds.Contains(point)
-               && text.HeightMm * zoom >= RenderOptions.Default.MinTextPixelHeight
+        return DraggableText(HitTest(scene, point, zoom, selectable), point, zoom);
+    }
+
+    /// <summary>The symbol text a press would drag, from what <see cref="HitTest"/> picked at <paramref name="point"/> - for a caller
+    /// that already has that pick (the page's hover: one hit test per pointer move).</summary>
+    public static SymbolTextRenderItem? DraggableText(RenderItem? hit, Point2 point, double zoom) =>
+        hit is SymbolTextRenderItem { Field.Length: > 0 } text
+        && text.Bounds.Contains(point)
+        && text.HeightMm * zoom >= RenderOptions.Default.MinTextPixelHeight
             ? text
             : null;
-    }
 
     /// <summary>The wire's number a press on it would drag: only one that is drawn, under the pointer itself. It is looked up by
     /// itself because a straight wire has no area, so its line wins the pick over its own number; any other item picked keeps the press.</summary>
@@ -575,7 +580,7 @@ public sealed class SelectTool : ITool
 
         // Where its centre lands, kept in the symbol's own drawing: turned or mirrored later, the symbol takes it along.
         var own = symbol.Texts.GetValueOrDefault(text.Field) ?? new SymbolText();
-        var centre = new Point2(((text.Bounds.MinX + text.Bounds.MaxX) / 2) + dx, ((text.Bounds.MinY + text.Bounds.MaxY) / 2) + dy);
+        var centre = text.Bounds.Centre + new Point2(dx, dy);
         context.Commands.Add(new SetSymbolText(context.SheetId, id, text.Field, own with { At = symbol.ToSymbol(centre) }));
     }
 
