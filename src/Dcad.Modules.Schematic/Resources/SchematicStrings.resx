@@ -599,6 +599,11 @@
   <data name="TextStyleSameKind" xml:space="preserve"><value>Every text of this kind on the symbol</value></data>
   <data name="TextStyleDefaultChoice" xml:space="preserve"><value>(default)</value></data>
   <data name="TextStyleBadHeight" xml:space="preserve"><value>'{0}' is not a height: {1}…{2} mm.</value></data>
+  <data name="SettingTextHeightDefault" xml:space="preserve"><value>built in ({0})</value></data>
+  <data name="SettingTagHeight" xml:space="preserve"><value>Tag text height</value></data>
+  <data name="SettingPropertyHeight" xml:space="preserve"><value>Property text height</value></data>
+  <data name="SettingPinNumberHeight" xml:space="preserve"><value>Pin number height</value></data>
+  <data name="SettingPinNameHeight" xml:space="preserve"><value>Pin name height</value></data>
   <data name="ContextTurnText" xml:space="preserve"><value>Turn this text 90°</value></data>
   <data name="ContextHideText" xml:space="preserve"><value>Hide this text</value></data>
   <data name="UndoTurnText" xml:space="preserve"><value>Turn text</value></data>

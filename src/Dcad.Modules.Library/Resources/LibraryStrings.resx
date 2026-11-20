@@ -409,6 +409,23 @@
   <data name="PinNormallyClosed" xml:space="preserve"><value>Normally closed</value></data>
   <data name="StepAttribute" xml:space="preserve"><value>Change attribute {0}</value></data>
   <data name="SectionAttributes" xml:space="preserve"><value>Electrical data</value></data>
+  <data name="SectionTextStyles" xml:space="preserve"><value>Text styles</value></data>
+  <data name="StepTextStyle" xml:space="preserve"><value>Text style of {0}</value></data>
+  <data name="TextStyleDefault" xml:space="preserve"><value>(project default)</value></data>
+  <data name="TextStyleHeightOf" xml:space="preserve"><value>{0} · height</value></data>
+  <data name="TextStyleColorOf" xml:space="preserve"><value>{0} · colour</value></data>
+  <data name="TextKindTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="TextKindProperty" xml:space="preserve"><value>Properties</value></data>
+  <data name="TextKindPinNumber" xml:space="preserve"><value>Pin numbers</value></data>
+  <data name="TextKindPinName" xml:space="preserve"><value>Pin names</value></data>
+  <data name="ColorNameBK" xml:space="preserve"><value>black</value></data>
+  <data name="ColorNameRD" xml:space="preserve"><value>red</value></data>
+  <data name="ColorNameBU" xml:space="preserve"><value>blue</value></data>
+  <data name="ColorNameGN" xml:space="preserve"><value>green</value></data>
+  <data name="ColorNameBN" xml:space="preserve"><value>brown</value></data>
+  <data name="ColorNameOG" xml:space="preserve"><value>orange</value></data>
+  <data name="ColorNameGY" xml:space="preserve"><value>grey</value></data>
+  <data name="ColorNameVT" xml:space="preserve"><value>violet</value></data>
   <data name="SectionShownTexts" xml:space="preserve"><value>Texts on the page</value></data>
   <data name="PropManufacturer" xml:space="preserve"><value>Manufacturer</value></data>
   <data name="PropLocation" xml:space="preserve"><value>Location</value></data>

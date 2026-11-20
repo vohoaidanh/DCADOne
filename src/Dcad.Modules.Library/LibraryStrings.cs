@@ -828,6 +828,27 @@ public static class LibraryStrings
 
     public static string SectionShownTexts => Get(nameof(SectionShownTexts));
 
+    public static string SectionTextStyles => Get(nameof(SectionTextStyles));
+
+    public static string StepTextStyle => Get(nameof(StepTextStyle));
+
+    public static string TextStyleDefault => Get(nameof(TextStyleDefault));
+
+    public static string TextStyleHeightOf => Get(nameof(TextStyleHeightOf));
+
+    public static string TextStyleColorOf => Get(nameof(TextStyleColorOf));
+
+    public static string TextKindTag => Get(nameof(TextKindTag));
+
+    public static string TextKindProperty => Get(nameof(TextKindProperty));
+
+    public static string TextKindPinNumber => Get(nameof(TextKindPinNumber));
+
+    public static string TextKindPinName => Get(nameof(TextKindPinName));
+
+    /// <summary>CR-21: the name of a palette colour (<see cref="Dcad.Core.Model.TextColors.Palette"/>) by its code.</summary>
+    public static string ColorName(string code) => Get("ColorName" + code);
+
     public static string PropManufacturer => Get(nameof(PropManufacturer));
 
     public static string PropLocation => Get(nameof(PropLocation));

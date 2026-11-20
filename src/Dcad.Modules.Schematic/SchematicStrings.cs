@@ -1164,6 +1164,16 @@ public static class SchematicStrings
 
     public static string ContextTurnText => Get(nameof(ContextTurnText));
 
+    public static string SettingTextHeightDefault => Get(nameof(SettingTextHeightDefault));
+
+    public static string SettingTagHeight => Get(nameof(SettingTagHeight));
+
+    public static string SettingPropertyHeight => Get(nameof(SettingPropertyHeight));
+
+    public static string SettingPinNumberHeight => Get(nameof(SettingPinNumberHeight));
+
+    public static string SettingPinNameHeight => Get(nameof(SettingPinNameHeight));
+
     public static string ContextTextStyle => Get(nameof(ContextTextStyle));
 
     public static string UndoTextStyle => Get(nameof(UndoTextStyle));

@@ -180,6 +180,19 @@
       </Expander>
     </DataTemplate>
 
+    <!-- CR-19 / CR-21: which texts the part's symbols show, and how they look. -->
+    <DataTemplate DataType="e:ShownTextsSection">
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </Expander>
+    </DataTemplate>
+
+    <DataTemplate DataType="e:TextStylesSection">
+      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </Expander>
+    </DataTemplate>
+
     <DataTemplate DataType="e:TemplateSection">
       <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
         <ItemsControl ItemsSource="{Binding Fields}" />

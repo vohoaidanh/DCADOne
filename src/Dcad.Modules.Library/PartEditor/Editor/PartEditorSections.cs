@@ -563,6 +563,70 @@ public sealed class ShownTextsSection : PartEditorSection
 
 
 /// <summary>
+/// CR-21 Text styles: how the texts of the part's symbols look by kind - the tag, the properties, the pin numbers, the pin
+/// names - each a height and a colour, or the project's ("default"). A placed symbol may still format any text on its own
+/// (Format text); bold, italic and the direction are set there.
+/// </summary>
+public sealed class TextStylesSection : PartEditorSection
+{
+    public const string SectionId = "textStyles";
+    public const string Default = "";
+
+    private readonly PartEditSession _session;
+    private readonly bool _symbolMode;
+
+    public TextStylesSection(PartEditorContext context)
+    {
+        IsExpanded = false; // most parts take the project's look
+        ArgumentNullException.ThrowIfNull(context);
+        _session = context.Session;
+        _symbolMode = context.IsSymbolMode;
+        FieldChoice[] heights = [new(Default, LibraryStrings.TextStyleDefault), .. Dcad.Core.Model.TextStyle.Heights.Select(h => new FieldChoice(Mm(h), Mm(h) + " mm"))];
+        FieldChoice[] colours = [new(Default, LibraryStrings.TextStyleDefault), .. Dcad.Core.Model.TextColors.Palette.Select(c => new FieldChoice(c.Code, $"{c.Code} · {LibraryStrings.ColorName(c.Code)}"))];
+        foreach (var (kind, name) in Kinds())
+        {
+            Fields.Add(new EditorField($"style:{kind}:height", LibraryStrings.Format(LibraryStrings.TextStyleHeightOf, name), FieldKind.Choice,
+                p => p.TextStyles.GetValueOrDefault(kind)?.HeightMm is { } h ? Mm(h) : Default,
+                v => PartEdits.TextStyle(kind, s => s with { HeightMm = v.Length == 0 ? null : double.Parse(v, CultureInfo.InvariantCulture) }),
+                e => _session.Apply(e), heights));
+            Fields.Add(new EditorField($"style:{kind}:color", LibraryStrings.Format(LibraryStrings.TextStyleColorOf, name), FieldKind.Choice,
+                p => p.TextStyles.GetValueOrDefault(kind)?.Color is { } rgb ? Dcad.Core.Model.TextColors.Palette.FirstOrDefault(c => c.Rgb == rgb).Code ?? Default : Default,
+                v => PartEdits.TextStyle(kind, s => s with { Color = v.Length == 0 ? null : Dcad.Core.Model.TextColors.Palette.First(c => c.Code == v).Rgb }),
+                e => _session.Apply(e), colours));
+        }
+    }
+
+    public override string Id => SectionId;
+
+    public override string Title => LibraryStrings.SectionTextStyles;
+
+    public System.Collections.ObjectModel.ObservableCollection<EditorField> Fields { get; } = [];
+
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode;
+
+    public override bool Shows(string field) => field.StartsWith("style:", StringComparison.Ordinal);
+
+    public override void Refresh(Part part, bool editable)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        foreach (var field in Fields)
+        {
+            field.Refresh(part, editable);
+        }
+    }
+
+    private static (string Kind, string Name)[] Kinds() =>
+    [
+        (Dcad.Core.Model.TextField.KindTag, LibraryStrings.TextKindTag),
+        (Dcad.Core.Model.TextField.KindProperty, LibraryStrings.TextKindProperty),
+        (Dcad.Core.Model.TextField.KindPinNumber, LibraryStrings.TextKindPinNumber),
+        (Dcad.Core.Model.TextField.KindPinName, LibraryStrings.TextKindPinName),
+    ];
+
+    private static string Mm(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+/// <summary>
 /// PE-04 Template: *Use for symbol-first placing* makes the part a template (SF-05); then *Default for* (one switch per
 /// symbol the part maps), the value attribute (the category's number attributes, its unit taken along), the presets
 /// (space-separated, each in SF-04's syntax) and *Rate the pins from the value* (only for a value in amperes).
@@ -1025,6 +1089,7 @@ public static class PartEditorSections
         context => new GeneralSection(context),
         context => new AttributesSection(context),
         context => new ShownTextsSection(context),
+        context => new TextStylesSection(context),
         context => new AdvancedSection(context),
         context => new TemplateSection(context),
     ];

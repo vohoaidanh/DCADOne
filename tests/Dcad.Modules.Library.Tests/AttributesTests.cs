@@ -103,6 +103,23 @@ public sealed class AttributesTests
         Assert.DoesNotContain(Assert.IsType<AttributesSection>(editor.VisibleSections.Single(s => s is AttributesSection)).Fields, f => f.Key == "attr:colour");
     }
 
+    [Fact]
+    public void CR21_TheTextStylesSection_SetsTheHeightAndColourOfAKindOfText_AndDefaultRemovesIt()
+    {
+        var editor = Editor("fuse", PartCategory.Fuse);
+        editor.Select(EditorSelection.Component);
+        EditorField StyleField(string key) =>
+            Assert.IsType<TextStylesSection>(editor.VisibleSections.Single(s => s is TextStylesSection)).Fields.Single(f => f.Key == key);
+
+        StyleField("style:pin.number:height").Value = "1.8";
+        StyleField("style:pin.number:color").Value = "RD";
+        Assert.Equal(new Dcad.Core.Model.TextStyle { HeightMm = 1.8, Color = 0xC00000 }, editor.Session.Draft.TextStyles["pin.number"]);
+
+        StyleField("style:pin.number:height").Value = TextStylesSection.Default;
+        StyleField("style:pin.number:color").Value = TextStylesSection.Default;
+        Assert.False(editor.Session.Draft.TextStyles.ContainsKey("pin.number"));
+    }
+
     private static EditorField TemplateField(PartEditorViewModel editor, string key) =>
         Assert.IsType<TemplateSection>(editor.VisibleSections.Single(s => s is TemplateSection)).Fields.Single(f => f.Key == key);
 

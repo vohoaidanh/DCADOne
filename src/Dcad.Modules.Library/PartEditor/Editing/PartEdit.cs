@@ -128,6 +128,18 @@ public static class PartEdits
         });
     }
 
+    /// <summary>CR-21: the look of one kind (or field) of the part's symbol texts changes; an empty style removes the entry.</summary>
+    public static IPartEdit TextStyle(string key, Func<Dcad.Core.Model.TextStyle, Dcad.Core.Model.TextStyle> change)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(change);
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepTextStyle, key), p =>
+        {
+            var style = change(p.TextStyles.GetValueOrDefault(key) ?? Dcad.Core.Model.TextStyle.Empty);
+            return p with { TextStyles = style.IsEmpty ? p.TextStyles.Remove(key) : p.TextStyles.SetItem(key, style) };
+        });
+    }
+
     public static IPartEdit PinField(LocalPinRef pin, string field, string value, Func<PinDef, PinDef> change)
     {
         ArgumentNullException.ThrowIfNull(change);

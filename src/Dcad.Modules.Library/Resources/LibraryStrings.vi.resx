@@ -409,6 +409,23 @@
   <data name="PinNormallyClosed" xml:space="preserve"><value>Thường đóng</value></data>
   <data name="StepAttribute" xml:space="preserve"><value>Đổi thuộc tính {0}</value></data>
   <data name="SectionAttributes" xml:space="preserve"><value>Thông số điện</value></data>
+  <data name="SectionTextStyles" xml:space="preserve"><value>Kiểu chữ</value></data>
+  <data name="StepTextStyle" xml:space="preserve"><value>Kiểu chữ của {0}</value></data>
+  <data name="TextStyleDefault" xml:space="preserve"><value>(mặc định của dự án)</value></data>
+  <data name="TextStyleHeightOf" xml:space="preserve"><value>{0} · cỡ</value></data>
+  <data name="TextStyleColorOf" xml:space="preserve"><value>{0} · màu</value></data>
+  <data name="TextKindTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="TextKindProperty" xml:space="preserve"><value>Thuộc tính</value></data>
+  <data name="TextKindPinNumber" xml:space="preserve"><value>Số chân</value></data>
+  <data name="TextKindPinName" xml:space="preserve"><value>Tên chân</value></data>
+  <data name="ColorNameBK" xml:space="preserve"><value>đen</value></data>
+  <data name="ColorNameRD" xml:space="preserve"><value>đỏ</value></data>
+  <data name="ColorNameBU" xml:space="preserve"><value>xanh dương</value></data>
+  <data name="ColorNameGN" xml:space="preserve"><value>xanh lá</value></data>
+  <data name="ColorNameBN" xml:space="preserve"><value>nâu</value></data>
+  <data name="ColorNameOG" xml:space="preserve"><value>cam</value></data>
+  <data name="ColorNameGY" xml:space="preserve"><value>xám</value></data>
+  <data name="ColorNameVT" xml:space="preserve"><value>tím</value></data>
   <data name="SectionShownTexts" xml:space="preserve"><value>Chữ trên trang</value></data>
   <data name="PropManufacturer" xml:space="preserve"><value>Nhà sản xuất</value></data>
   <data name="PropLocation" xml:space="preserve"><value>Vị trí</value></data>

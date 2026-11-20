@@ -139,6 +139,20 @@ public sealed class SettingsPagesTests
     }
 
     [AvaloniaFact]
+    public void CR21_TheProjectsTextHeights_AreChosenOnTheDrawingPage_PerKind()
+    {
+        var shell = Shell(NewSettingsFile(), withProject: true);
+        var pinNumbers = SchematicSettingsPages.FormOf(SchematicSettingsPages.DrawingId, shell.Host).Row<ChoiceRow>(SchematicStrings.SettingPinNumberHeight);
+        Assert.Equal(0, pinNumbers.SelectedIndex); // built in
+
+        pinNumbers.SelectedIndex = 1; // 1.8 mm
+
+        Assert.Equal(1.8, shell.Session.Store!.Current.Settings.Drawing.TextStyles[Dcad.Core.Model.TextField.KindPinNumber].HeightMm);
+        pinNumbers.SelectedIndex = 0;
+        Assert.Empty(shell.Session.Store.Current.Settings.Drawing.TextStyles);
+    }
+
+    [AvaloniaFact]
     public void Appearance_AndLanguage_AreTheShells_KeptAfterARestart()
     {
         var file = NewSettingsFile();
