@@ -46,8 +46,7 @@ internal static class SheetMapper
                     t => new SymbolTextDto
                     {
                         Shown = t.Value.Shown,
-                        X = t.Value.Offset.X == 0 ? null : t.Value.Offset.X,
-                        Y = t.Value.Offset.Y == 0 ? null : t.Value.Offset.Y,
+                        At = t.Value.At is { } at ? Map.Point(at) : null,
                         Vertical = Map.Flag(t.Value.Vertical),
                     }),
             Ext = Map.Ext(y.Ext),
@@ -121,7 +120,8 @@ internal static class SheetMapper
                 Mirrored = y.Mirrored ?? false,
                 Texts = ValueDictionary.Create((y.Texts ?? []).Select(t => new KeyValuePair<string, SymbolText>(
                     t.Key,
-                    new SymbolText { Shown = t.Value.Shown, Offset = new Point2(t.Value.X ?? 0, t.Value.Y ?? 0), Vertical = t.Value.Vertical ?? false }))),
+                    new SymbolText { Shown = t.Value.Shown, At = t.Value.At is { } at ? Map.Point(at) : null, Vertical = t.Value.Vertical ?? false }))
+                    .Where(t => !t.Value.IsDefault)),
                 Ext = Map.Ext(y.Ext),
             }.WithLegacyTexts()),
             y => y.Id,

@@ -6,21 +6,25 @@ namespace Dcad.Core.Model;
 
 /// <summary>
 /// CR-19: how one text of a placed symbol differs from its default (<see cref="SymbolInstance.Texts"/>): shown or hidden,
-/// moved by an offset from where it would sit, turned to 90°. Only what differs is kept.
+/// placed by hand, turned to 90°. Only what differs is kept.
 /// </summary>
 public sealed record SymbolText
 {
     /// <summary>Null = as the field's default (<see cref="SymbolTextFields.IsShown"/>).</summary>
     public bool? Shown { get; init; }
 
-    /// <summary>From the place the text would take, in page millimetres.</summary>
-    public Point2 Offset { get; init; }
+    /// <summary>
+    /// Where the text's centre sits in the symbol's own drawing (<see cref="SymbolInstance.ToSymbol"/>), once it is moved by
+    /// hand; null = where the field puts it. It belongs to the symbol: turned or mirrored, the symbol takes it along - beside
+    /// the same pin, on the same side of the body - and the text itself stays upright.
+    /// </summary>
+    public Point2? At { get; init; }
 
     /// <summary>Reads bottom to top; texts are otherwise upright.</summary>
     public bool Vertical { get; init; }
 
     /// <summary>True when nothing differs from the default (the entry is dropped).</summary>
-    public bool IsDefault => Shown is null && Offset == Point2.Origin && !Vertical;
+    public bool IsDefault => Shown is null && At is null && !Vertical;
 }
 
 /// <summary>

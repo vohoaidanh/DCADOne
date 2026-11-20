@@ -324,10 +324,11 @@ public sealed class CadCanvasControl : Control
             InvalidateVisual();
         }
 
-        if (InteractionState is { } state && (state.Hover is not null || state.HoverPin is not null || state.Snap is not null))
+        if (InteractionState is { } state && (state.Hover is not null || state.HoverPin is not null || state.HoverText is not null || state.Snap is not null))
         {
             state.Hover = null;
             state.HoverPin = null;
+            state.HoverText = null;
             state.Snap = null;
         }
     }

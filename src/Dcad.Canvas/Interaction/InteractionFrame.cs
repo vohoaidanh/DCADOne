@@ -27,7 +27,8 @@ public sealed record InteractionFrame(
     MoveGhost? Moving = null,
     GhostText? GhostText = null,
     IReadOnlyList<IReadOnlyList<Point2>>? ToolPreviews = null,
-    IReadOnlyList<Point2>? RingedPins = null)
+    IReadOnlyList<Point2>? RingedPins = null,
+    Rect2? HoverText = null)
 {
     public static InteractionFrame Empty { get; } = new(FrozenSet<EntityRef>.Empty, null, null);
 }

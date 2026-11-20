@@ -255,10 +255,13 @@ units where its libraries are not installed. Files written before CR-19 (`rating
 A symbol in a sheet file may hold `texts`: by text field, only what differs from the field's default -
 
 ```json
-"texts": { "tag": { "x": 2.5, "y": -1 }, "attr:power": { "shown": true, "vertical": true }, "pin.number:X1.1": { "shown": false } }
+"texts": { "tag": { "at": { "x": 12.5, "y": -5 } }, "attr:power": { "shown": true, "vertical": true }, "pin.number:X1.1": { "shown": false } }
 ```
 
 Fields: `tag`, `value`, `description`, `part`, `manufacturer`, `location`, `attr:<key>`, `pin.number:<port>.<pin>`,
 `pin.name:<port>.<pin>`; an unknown field is kept and not drawn. A symbol sits a field at its anchor `label.<field>`
-(`label.tag`, `label.attr:power`) when it has one. The `dcad.ui.text.*` extension keys of earlier files are read into
-`texts` and dropped.
+(`label.tag`, `label.attr:power`) when it has one. A text moved by hand keeps `at`: its centre in the symbol's own drawing
+(millimetres from the insertion point, before the symbol is turned or mirrored), so a turned symbol takes it along and the
+text stays upright. The `dcad.ui.text.*` extension keys of earlier files and the first form's page offsets (`x`, `y` beside
+`shown`) are read and dropped - an offset on the page cannot follow a turn, so those texts go back to their default places;
+which line showed is kept.

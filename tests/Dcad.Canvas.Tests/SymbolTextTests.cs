@@ -61,13 +61,21 @@ public sealed class SymbolTextTests
         Assert.Equal(expected, Texts(WithDrawing(OneLamp(), new DrawingSettings { TagFormat = format }), SymbolTextKind.Tag).Single().Text);
 
     [Fact]
-    public void ADraggedTag_KeepsItsOffset()
+    public void ATagPlacedByHand_HasItsCentreThere_AndTheSymbolTakesItAlongWhenItTurnsOrMirrors()
     {
-        var plain = Texts(OneLamp(), SymbolTextKind.Tag).Single().Position;
+        var symbol = OneLamp().Sheets[S(1)].Symbols[Sym(1)];
+        var placed = new SymbolText { At = new Point2(10, 5) };
 
-        var moved = Texts(With(OneLamp(), TextField.Tag, new SymbolText { Offset = new Point2(7, -2.5) }), SymbolTextKind.Tag).Single().Position;
+        foreach (var (rotation, mirrored) in new[] { (Rotation.R0, false), (Rotation.R90, false), (Rotation.R180, false), (Rotation.R270, true) })
+        {
+            var turned = symbol with { Rotation = rotation, Mirrored = mirrored, Texts = symbol.Texts.SetItem(TextField.Tag, placed) };
+            var document = OneLamp();
+            var tag = Texts(document with { Sheets = document.Sheets.SetItem(S(1), document.Sheets[S(1)] with { Symbols = document.Sheets[S(1)].Symbols.SetItem(Sym(1), turned) }) }, SymbolTextKind.Tag).Single();
 
-        Assert.Equal(new Point2(plain.X + 7, plain.Y - 2.5), moved);
+            var centre = new Point2((tag.Bounds.MinX + tag.Bounds.MaxX) / 2, (tag.Bounds.MinY + tag.Bounds.MaxY) / 2);
+            Assert.Equal(turned.ToPage(new Point2(10, 5)), centre);
+            Assert.Equal(Rotation.R0, tag.Rotation); // upright, whichever way the symbol is turned
+        }
     }
 
     [Fact]
@@ -95,9 +103,9 @@ public sealed class SymbolTextTests
         var tag = Texts(document, SymbolTextKind.Tag).Single().Position;
         var line = Texts(document, SymbolTextKind.Property).Single().Position;
 
-        var moved = With(document, TextField.Tag, new SymbolText { Offset = new Point2(5, 0) });
+        var moved = With(document, TextField.Tag, new SymbolText { At = new Point2(30, 0) });
         Assert.Equal(line, Texts(moved, SymbolTextKind.Property).Single().Position); // the description stays
-        Assert.Equal(tag + new Point2(5, 0), Texts(moved, SymbolTextKind.Tag).Single().Position);
+        Assert.NotEqual(tag, Texts(moved, SymbolTextKind.Tag).Single().Position);
 
         var vertical = With(document, TextField.Description, new SymbolText { Shown = true, Vertical = true });
         var turned = Texts(vertical, SymbolTextKind.Property).Single();
@@ -292,7 +300,7 @@ public sealed class SymbolTextTests
     }
 
     [Fact]
-    public void DraggingTheTag_StoresTheOffset_AsOneCommand()
+    public void DraggingTheTag_StoresWhereItsCentreLands_InTheSymbolsDrawing_AsOneCommand()
     {
         var document = OneLamp();
         var sheet = document.Sheets[S(1)];
@@ -309,7 +317,11 @@ public sealed class SymbolTextTests
 
         var command = Assert.IsType<SetSymbolText>(Assert.Single(context.Commands));
         Assert.Equal(TextField.Tag, command.Field);
-        Assert.Equal(new Point2(10, 0), document.Run(command).Sheets[S(1)].Symbols[Sym(1)].Texts[TextField.Tag].Offset);
+        var symbol = document.Run(command).Sheets[S(1)].Symbols[Sym(1)];
+        var centre = new Point2(((tag.Bounds.MinX + tag.Bounds.MaxX) / 2) + 10, (tag.Bounds.MinY + tag.Bounds.MaxY) / 2);
+        Assert.Equal(symbol.ToSymbol(centre), symbol.Texts[TextField.Tag].At);
+        var drawn = SceneBuilder.Build(document.Run(command).Sheets[S(1)], document.Run(command), TestParts.Catalog).Items.OfType<SymbolTextRenderItem>().Single(t => t.Kind == SymbolTextKind.Tag);
+        Assert.Equal(new Point2(tag.Position.X + 10, tag.Position.Y), drawn.Position);
         Assert.Null(context.State.ToolPreview);
     }
 

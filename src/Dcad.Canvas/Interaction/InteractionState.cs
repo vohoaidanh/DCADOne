@@ -107,6 +107,22 @@ public sealed class InteractionState
         }
     }
 
+    private Rect2? _hoverText;
+
+    /// <summary>The box of the symbol text under the pointer that a press would drag; drawn dashed, before any press.</summary>
+    public Rect2? HoverText
+    {
+        get => _hoverText;
+        set
+        {
+            if (_hoverText != value)
+            {
+                _hoverText = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
     private bool _emphasizeFreePins;
 
     /// <summary>The wire tool is running, so the page's free pins stand out (SY-03).</summary>
@@ -267,6 +283,7 @@ public sealed class InteractionState
             Moving,
             GhostText,
             ToolPreviews is { } previews ? [.. previews] : null,
-            RingedPins.Count > 0 ? RingedPins : null);
+            RingedPins.Count > 0 ? RingedPins : null,
+            HoverText);
     }
 }

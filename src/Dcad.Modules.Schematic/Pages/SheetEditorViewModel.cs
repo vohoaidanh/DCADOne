@@ -653,6 +653,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State.Snap = null;
         State.Hover = null;
         State.HoverPin = null;
+        State.HoverText = null;
         HideGhost();
     }
 
@@ -710,7 +711,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>ROTATE (SE-07): the selected symbols turn 90° counter-clockwise (<paramref name="clockwise"/>: the other way) around the
-    /// centre of their bounding box - one symbol around its insertion point - and the wires between them turn with them.</summary>
+    /// centre of their bounding box (<see cref="TurnCentre"/>) - one symbol in place - and the wires between them and their texts turn with them.</summary>
     public bool RotateSelection(bool clockwise = false) => TurnSelection(clockwise ? Rotation.R270 : Rotation.R90, mirror: false);
 
     /// <summary>SY-12, CR-19: the selected symbols' texts go back to their default places, upright; what shows stays. One step.</summary>
@@ -723,8 +724,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var commands = SelectedSymbols
             .SelectMany(id => sheet.Symbols[id].Texts
-                .Where(t => t.Value.Offset != Point2.Origin || t.Value.Vertical)
-                .Select(t => (IDocumentCommand)new SetSymbolText(sheet.Id, id, t.Key, t.Value with { Offset = Point2.Origin, Vertical = false })))
+                .Where(t => t.Value.At is not null || t.Value.Vertical)
+                .Select(t => (IDocumentCommand)new SetSymbolText(sheet.Id, id, t.Key, t.Value with { At = null, Vertical = false })))
             .ToList();
         return SelectedSymbols.Count > 0 && (commands.Count == 0 || Execute(new Transaction(SchematicStrings.UndoResetTexts, commands)));
     }
@@ -952,20 +953,28 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return ok;
     }
 
-    /// <summary>The point a group turns about: one symbol's insertion point; several, the centre of their bounding box on the 2.5 mm
-    /// grid (so every pin stays on it).</summary>
+    /// <summary>
+    /// The point symbols turn about - one symbol as well as several: the centre of their drawing's bounding box, so a symbol turns
+    /// in place and its texts stay with it. Pins must stay on the 2.5 mm grid, so the centre is taken to the nearest point a quarter
+    /// turn keeps the grid on: a grid point, or the middle of a grid square (both halves at once).
+    /// </summary>
     private Point2 TurnCentre(Sheet sheet, List<SymbolInstanceId> symbols)
     {
-        if (symbols.Count == 1)
-        {
-            return sheet.Symbols[symbols[0]].Position;
-        }
-
         var chosen = symbols.ToHashSet();
         var box = Scene.Items.OfType<SymbolRefRenderItem>().Where(i => chosen.Contains(new SymbolInstanceId(i.Owner.Id))).Select(i => i.Bounds)
             .Aggregate((Rect2?)null, (all, one) => all is { } known ? known.Union(one) : one);
-        static double OnGrid(double mm) => Math.Round(mm / DefaultGridStepMm, MidpointRounding.AwayFromZero) * DefaultGridStepMm;
-        return box is { } b ? new Point2(OnGrid((b.MinX + b.MaxX) / 2), OnGrid((b.MinY + b.MaxY) / 2)) : sheet.Symbols[symbols[0]].Position;
+        return box is { } b ? TurnPivot(new Point2((b.MinX + b.MaxX) / 2, (b.MinY + b.MaxY) / 2), DefaultGridStepMm) : sheet.Symbols[symbols[0]].Position;
+    }
+
+    /// <summary>The point nearest <paramref name="centre"/> that a quarter turn or a mirror maps the grid of <paramref name="step"/>
+    /// onto itself: a grid point, or the middle of a grid square.</summary>
+    private static Point2 TurnPivot(Point2 centre, double step)
+    {
+        static double Round(double v) => Math.Round(v, MidpointRounding.AwayFromZero);
+        var onGrid = new Point2(Round(centre.X / step) * step, Round(centre.Y / step) * step);
+        var inSquare = new Point2((Round((centre.X / step) - 0.5) + 0.5) * step, (Round((centre.Y / step) - 0.5) + 0.5) * step);
+        static double Far(Point2 a, Point2 b) => ((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y));
+        return Far(inSquare, centre) < Far(onGrid, centre) - 1e-9 ? inSquare : onGrid;
     }
 
     private static Direction TurnDirection(Direction dir, Rotation by, bool mirror)
@@ -1778,6 +1787,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State.Hover = dragging || !HoverHighlight ? null : SelectTool.HitTest(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Owner;
         var context = NewContext(modifiers);
         State.HoverPin = dragging ? null : PinHitTest.Nearest(context, worldPoint)?.Position;
+        State.HoverText = dragging || _activeTool is not SelectTool ? null : SelectTool.DraggableTextAt(Scene, worldPoint, State.Viewport.Zoom, State.IsSelectable)?.Bounds;
         action(_activeTool, context);
         if (_activeTool is PlaceSymbolTool)
         {
@@ -1790,6 +1800,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             State.Snap = null;
             State.Hover = null;
             State.HoverPin = null;
+            State.HoverText = null;
         }
 
         ApplyCommands(context);

@@ -446,6 +446,45 @@ public sealed class SheetEditorViewModelTests
     }
 
     [Fact]
+    public void OneSymbol_TurnsInPlace_AboutTheCentreOfItsDrawing_WithItsPinsOnTheGrid()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        var symbolId = s.Store.Current.Sheets[Sheet1].Symbols.Keys.Single();
+        Rect2 Body() => s.Editor.Scene.Items.OfType<SymbolRefRenderItem>().Single(i => i.Owner == EntityRef.Of(symbolId)).Bounds;
+        var before = Body();
+        s.Editor.State.ReplaceSelection([EntityRef.Of(symbolId)]);
+
+        for (var turn = 0; turn < 4; turn++)
+        {
+            Assert.True(s.Editor.RotateSelection());
+            var after = Body();
+            Assert.True(Math.Abs(((after.MinX + after.MaxX) / 2) - ((before.MinX + before.MaxX) / 2)) <= 1.25 + 1e-9);
+            Assert.True(Math.Abs(((after.MinY + after.MaxY) / 2) - ((before.MinY + before.MaxY) / 2)) <= 1.25 + 1e-9);
+            foreach (var pin in s.Editor.Scene.Items.OfType<PinMarkerRenderItem>())
+            {
+                Assert.Equal(0, Math.Round(pin.Position.X / 2.5, 9) % 1);
+                Assert.Equal(0, Math.Round(pin.Position.Y / 2.5, 9) % 1);
+            }
+        }
+    }
+
+    [Fact]
+    public void TheTextUnderThePointer_ShowsItsBox_BeforeAnyPress()
+    {
+        var s = NewSetup();
+        Place(s.Editor, s.Lamp1, new Point2(50, 100));
+        s.Editor.UseSelect();
+        var tag = s.Editor.Scene.Items.OfType<SymbolTextRenderItem>().Single(t => t.Kind == SymbolTextKind.Tag);
+
+        s.Editor.PointerMove(new Point2((tag.Bounds.MinX + tag.Bounds.MaxX) / 2, (tag.Bounds.MinY + tag.Bounds.MaxY) / 2));
+        Assert.Equal(tag.Bounds, s.Editor.State.HoverText);
+
+        s.Editor.PointerMove(new Point2(200, 200));
+        Assert.Null(s.Editor.State.HoverText);
+    }
+
+    [Fact]
     public void RotateWithNothingSelected_DoesNothing()
     {
         var s = NewSetup();

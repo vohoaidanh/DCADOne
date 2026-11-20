@@ -30,7 +30,7 @@ public sealed class SymbolTextFilesTests
         var texts = symbol with
         {
             Texts = symbol.Texts
-                .SetItem(TextField.Tag, new SymbolText { Offset = new Point2(2.5, -1) })
+                .SetItem(TextField.Tag, new SymbolText { At = new Point2(2.5, -1) })
                 .SetItem(TextField.Attribute("power"), new SymbolText { Shown = true, Vertical = true })
                 .SetItem("pin.number:X1.1", new SymbolText { Shown = false }),
         };
@@ -56,13 +56,25 @@ public sealed class SymbolTextFilesTests
 
         var read = ReadBack(With(document, sheet, old), sheet, old);
 
-        Assert.Equal(new Point2(1, 2), read.Texts[TextField.Tag].Offset);
+        Assert.False(read.Texts.ContainsKey(TextField.Tag)); // an offset on the page cannot follow a turn: the tag goes back to its place
         Assert.Equal(shown, read.Texts[field].Shown);
-        if (shown)
-        {
-            Assert.Equal(new Point2(4, 2), read.Texts[field].Offset); // it sat under the tag and moved with it
-        }
+        Assert.Null(read.Texts[field].At);
 
         Assert.DoesNotContain(read.Ext.Keys, k => k.StartsWith("dcad.ui.text.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AnOffsetOfTheFirstCr19Form_IsReadAndDropped_WhatShowsStays()
+    {
+        var (document, sheet, symbol) = Sample();
+        var shown = symbol with { Texts = symbol.Texts.SetItem(TextField.Tag, new SymbolText { Shown = false }) };
+        var files = ProjectFormat.Serialize(With(document, sheet, shown)).ToDictionary(f => f.Key, f => f.Value);
+        var sheetFile = files.Single(f => System.Text.Encoding.UTF8.GetString(f.Value).Contains("\"shown\": false", StringComparison.Ordinal));
+        var old = System.Text.Encoding.UTF8.GetString(sheetFile.Value).Replace("\"shown\": false", "\"shown\": false, \"x\": 3, \"y\": 4", StringComparison.Ordinal);
+        files[sheetFile.Key] = System.Text.Encoding.UTF8.GetBytes(old);
+
+        var read = ProjectFormat.Deserialize(files).Document.Sheets[sheet.Id].Symbols[symbol.Id].Texts[TextField.Tag];
+
+        Assert.Equal(new SymbolText { Shown = false }, read);
     }
 }

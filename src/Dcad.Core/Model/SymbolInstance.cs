@@ -64,6 +64,17 @@ public sealed record SymbolInstance
     /// </summary>
     public ValueDictionary<string, SymbolText> Texts { get; init; } = ValueDictionary<string, SymbolText>.Empty;
 
+    /// <summary>A point of the symbol's own drawing (from its insertion point, as drawn upright) on the page: mirrored, turned,
+    /// then placed. What belongs to the symbol - its pins, a text moved by hand (<see cref="SymbolText.At"/>) - goes through this.</summary>
+    public Point2 ToPage(Point2 local) => (Mirrored ? new Point2(-local.X, local.Y) : local).Rotate(Rotation) + Position;
+
+    /// <summary>The inverse of <see cref="ToPage"/>: a page point in the symbol's own drawing.</summary>
+    public Point2 ToSymbol(Point2 page)
+    {
+        var back = new Point2(page.X - Position.X, page.Y - Position.Y).Rotate((Rotation)((4 - (int)Rotation) % 4));
+        return Mirrored ? new Point2(-back.X, back.Y) : back;
+    }
+
     /// <summary>Plugin extension data keyed by <c>pluginId.type</c>, values are compact JSON (ADR 0013).</summary>
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }

@@ -655,6 +655,11 @@ public static class Renderer
 
         DrawPinEmphasis(canvas, viewport, frame, scene, options ?? RenderOptions.Default);
 
+        if (frame.HoverText is { } textBox)
+        {
+            DrawHoverText(canvas, viewport, textBox, style);
+        }
+
         if (scene is not null && frame.Selected.Count > 0)
         {
             DrawWireGrips(canvas, viewport, scene, frame, options ?? RenderOptions.Default);
@@ -831,6 +836,19 @@ public static class Renderer
 
     private static float FreePinRadius(Viewport viewport, RenderOptions options) =>
         Math.Max((float)(DrawingStyle.UnconnectedPinDiameterMm / 2 * viewport.Zoom), options.PinMarkerRadius);
+
+    /// <summary>CR-19: the dashed box of the symbol text a press would take, a little larger than the text.</summary>
+    private static void DrawHoverText(SKCanvas canvas, Viewport viewport, Rect2 box, DrawingStyle style)
+    {
+        const float margin = 2f;
+        using var dash = SKPathEffect.CreateDash([3f, 3f], 0);
+        using var paint = new SKPaint { Color = style.Hover.WithAlpha(255), StrokeWidth = 1f, IsStroke = true, IsAntialias = true, PathEffect = dash };
+        var a = viewport.WorldToScreen(new Point2(box.MinX, box.MinY));
+        var b = viewport.WorldToScreen(new Point2(box.MaxX, box.MaxY));
+        canvas.DrawRect(
+            SKRect.Create((float)Math.Min(a.X, b.X) - margin, (float)Math.Min(a.Y, b.Y) - margin, (float)Math.Abs(b.X - a.X) + (2 * margin), (float)Math.Abs(b.Y - a.Y) + (2 * margin)),
+            paint);
+    }
 
     /// <summary>SY-03: the wire tool's stronger free pins, and a ring on the pin under the pointer, at least <see cref="DrawingStyle.MinHoverPinPixels"/> across.</summary>
     private static void DrawPinEmphasis(SKCanvas canvas, Viewport viewport, InteractionFrame frame, Scene? scene, RenderOptions options)

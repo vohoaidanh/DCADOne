@@ -68,13 +68,19 @@ internal sealed class SymbolDto
     public ExtDto? Ext { get; set; }
 }
 
-/// <summary>A symbol text as it differs from its default: shown (absent = default), the offset, vertical.</summary>
+/// <summary>A symbol text as it differs from its default: shown (absent = default), where it was put by hand, vertical.</summary>
 internal sealed class SymbolTextDto
 {
     public bool? Shown { get; set; }
 
+    /// <summary>The text's centre in the symbol's own drawing, once moved by hand.</summary>
+    public PointDto? At { get; set; }
+
+    /// <summary>The first CR-19 form: an offset on the page from the default place. Read and dropped (the text goes back to
+    /// its default place: an offset on the page cannot follow the symbol when it turns); never written.</summary>
     public double? X { get; set; }
 
+    /// <summary>See <see cref="X"/>.</summary>
     public double? Y { get; set; }
 
     public bool? Vertical { get; set; }

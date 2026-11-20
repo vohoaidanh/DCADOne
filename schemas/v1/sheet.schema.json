@@ -111,11 +111,17 @@
                 "shown": {
                   "type": "boolean"
                 },
+                "at": {
+                  "$ref": "common.schema.json#/definitions/point",
+                  "description": "The text's centre in the symbol's own drawing (from its insertion point, before it is turned or mirrored), once moved by hand."
+                },
                 "x": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "The first CR-19 form (an offset on the page); read and dropped, never written."
                 },
                 "y": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "See x."
                 },
                 "vertical": {
                   "type": "boolean"

@@ -147,7 +147,8 @@ dragging and while placing. Wires re-route.
 **Ref.** Q (Space), E (rotation in 90° steps). **Layer.** Canvas/App. **Core.** none (`RotateSymbols`;
 group rotation = rotate + move per symbol in one transaction).
 **Check.** Rotate two symbols as a group: they rotate about their common centre.
-*Built in U3.5a:* **R** (the `ROTATE` command) and **Space** rotate the selection 90° counter-clockwise, in one step (`TurnSymbols`); the centre is the bounding box of the group, on the 2.5 mm grid so every pin stays on it, and a single symbol turns about its insertion point. A Manual wire with both ends on turned symbols turns with them; with one end it goes back to Auto, and Output says how many. Not built: Shift+Space (clockwise has `RotateSelection(clockwise: true)` only), rotating while a drag is running.
+*Built in U3.5a:* **R** (the `ROTATE` command) and **Space** rotate the selection 90° counter-clockwise, in one step (`TurnSymbols`); the centre is the bounding box of the group, on the 2.5 mm grid so every pin stays on it, and a single symbol turns about the centre of its own drawing (S9, owner: it turns in place, its texts with it; the centre is
+taken to the nearest grid point or grid-square middle, the points a quarter turn keeps the grid on). A Manual wire with both ends on turned symbols turns with them; with one end it goes back to Auto, and Output says how many. Not built: Shift+Space (clockwise has `RotateSelection(clockwise: true)` only), rotating while a drag is running.
 
 ### SE-08 Mirror
 **Behaviour.** **M** while placing/dragging, or the `MI` command/menu, mirrors horizontally around the

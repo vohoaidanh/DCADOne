@@ -421,8 +421,15 @@ public static class SceneBuilder
             }
 
             var own = symbol.Texts.GetValueOrDefault(field);
-            position += own?.Offset ?? Point2.Origin;
             var rotation = own?.Vertical == true ? Rotation.R90 : Rotation.R0;
+            if (own?.At is { } placed)
+            {
+                // Moved by hand: its centre is a point of the symbol's drawing, turned and mirrored with it; the text stays upright.
+                var box = TextBounds(position, text, height, rotation);
+                var target = symbol.ToPage(placed);
+                position = new Point2(position.X + target.X - ((box.MinX + box.MaxX) / 2), position.Y + target.Y - ((box.MinY + box.MaxY) / 2));
+            }
+
             items.Add(new SymbolTextRenderItem
             {
                 Owner = owner,
@@ -607,12 +614,7 @@ public static class SceneBuilder
         return WireRouter.Toward(Point2.Origin, turned);
     }
 
-    private static Point2 Transform(Point2 local, SymbolInstance symbol)
-    {
-        var p = symbol.Mirrored ? new Point2(-local.X, local.Y) : local;
-        p = p.Rotate(symbol.Rotation);
-        return p + symbol.Position;
-    }
+    private static Point2 Transform(Point2 local, SymbolInstance symbol) => symbol.ToPage(local);
 
     private static Rect2 TransformBounds(Rect2 local, SymbolInstance symbol)
     {
