@@ -581,9 +581,9 @@ public static class PageCommands
             }
 
             page.ContextPoint = null;
-            var dialog = new TextStyleViewModel(text.Text, TextField.KindOf(text.Field), page.OwnTextAt(at), text.HeightMm);
+            var dialog = new TextStyleViewModel(text.Text, TextField.KindOf(text.Field), page.OwnTextAt(at), page.DefaultHeightAt(at) ?? text.HeightMm);
             await host.ShowDialogAsync(new TextStyleDialog { DataContext = dialog }).ConfigureAwait(true);
-            if (dialog.Result is { } chosen && !page.StyleTextAt(at, chosen.Style, chosen.Rotation, chosen.SameKind))
+            if (dialog.Result is { Edit.IsEmpty: false } chosen && !page.StyleTextAt(at, chosen.Edit, chosen.SameKind))
             {
                 host.Report(SchematicStrings.TextAtNothing, MessageSeverity.Warning);
             }

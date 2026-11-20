@@ -976,13 +976,11 @@ public static class Renderer
             // DP-G3: a pin number is the smallest text beside a body; it goes at the symbol-detail threshold, before it touches it.
             case SymbolTextRenderItem { Kind: SymbolTextKind.PinNumber or SymbolTextKind.PinName } pinText when pinText.HeightMm * viewport.Zoom < options.MinSymbolDetailPixelHeight:
                 break;
-            case SymbolTextRenderItem symbolText when symbolText.Color is { } rgb:
-                {
-                    // CR-21: a colour of its own, on screen and on paper alike.
-                    using var coloured = new SKPaint { Color = new SKColor((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb), IsAntialias = true };
-                    DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation, bold: symbolText.Bold, italic: symbolText.Italic, textPaint: coloured);
-                    break;
-                }
+            // CR-21: a colour of its own, as a wire's: not in monochrome, nor where it would vanish on the paper (black on dark).
+            case SymbolTextRenderItem { Color: { } rgb } symbolText when !options.Monochrome && HasContrast(ToColour(rgb), options.Style.Paper):
+                paints.ColouredText.Color = ToColour(rgb);
+                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation, bold: symbolText.Bold, italic: symbolText.Italic, textPaint: paints.ColouredText);
+                break;
 
             case SymbolTextRenderItem symbolText:
                 DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation, bold: symbolText.Bold, italic: symbolText.Italic);
@@ -1194,6 +1192,8 @@ public static class Renderer
     }
 
     /// <summary>WR-17: a colour close to the paper's would vanish, so a wire with no other colour keeps the ordinary line.</summary>
+    private static SKColor ToColour(uint rgb) => new((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+
     private static bool HasContrast(SKColor colour, SKColor paper) =>
         Math.Abs(Luminance(colour) - Luminance(paper)) >= MinWireColourContrast;
 
@@ -1354,11 +1354,10 @@ public static class Renderer
         }
 
         paints.Font.Size = screenHeight;
-        var face = DrawingFonts.For(bold, italic);
-        paints.Font.Typeface = face;
-        // CR-21: the built-in font has one face; bold and italic are made from it, the same on every machine and in the PDF.
-        paints.Font.Embolden = bold && !face.IsBold;
-        paints.Font.SkewX = italic && !face.IsItalic ? -0.22f : 0f;
+        // CR-21: one built-in face; bold and italic are made from it, the same on every machine and in the PDF.
+        paints.Font.Typeface = DrawingFonts.Regular;
+        paints.Font.Embolden = bold;
+        paints.Font.SkewX = italic ? -0.22f : 0f;
 
         var p = viewport.WorldToScreen(position);
         var textWidthMm = SceneBuilder.TextWidth(text, heightMm);
@@ -1448,6 +1447,9 @@ public static class Renderer
 
         public SKPaint ErrorText { get; } = new() { Color = options.Style.Error, IsAntialias = true };
 
+        /// <summary>CR-21: a symbol text in a colour of its own; the colour is set per text.</summary>
+        public SKPaint ColouredText { get; } = new() { IsAntialias = true };
+
         public SKFont Font { get; } = new(DrawingFonts.Regular);
 
         public SKPath Path { get; } = new();
@@ -1500,6 +1502,7 @@ public static class Renderer
             WireStroke.Dispose();
             Text.Dispose();
             ErrorText.Dispose();
+            ColouredText.Dispose();
             Font.Dispose();
             Path.Dispose();
         }

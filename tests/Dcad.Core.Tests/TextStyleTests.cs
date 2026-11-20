@@ -77,4 +77,27 @@ public sealed class TextStyleTests
         Assert.Equal(rgb, back);
         Assert.False(TextStyle.TryParseColor("red", out _));
     }
+
+    [Fact]
+    public void AnEdit_SetsOnlyWhatItChanged_EachTextKeepsTheRestOfItsOwnLook()
+    {
+        var red270 = new SymbolText { Rotation = Rotation.R270, Style = new TextStyle { Color = 0xC00000, Bold = true } };
+        var taller = new SymbolTextEdit(new TextStyle { HeightMm = 5 }, Rotation.R0, SymbolTextMembers.Height);
+
+        Assert.Equal(new SymbolText { Rotation = Rotation.R270, Style = new TextStyle { HeightMm = 5, Color = 0xC00000, Bold = true } }, taller.ApplyTo(red270));
+
+        var notBold = new SymbolTextEdit(new TextStyle(), Rotation.R0, SymbolTextMembers.Bold | SymbolTextMembers.Color | SymbolTextMembers.Rotation);
+        Assert.True(notBold.ApplyTo(red270).IsDefault); // nothing of its own left
+    }
+
+    [Fact]
+    public void AHeightOutOfRange_IsAnInvariant_OfTheProjectAndOfAPart()
+    {
+        var document = OneLamp();
+        var bad = Collections.ValueDictionary.Create([new KeyValuePair<string, TextStyle>(TextField.KindTag, new TextStyle { HeightMm = 200 })]);
+
+        var project = document with { Settings = document.Settings with { Drawing = document.Settings.Drawing with { TextStyles = bad } } };
+        Assert.Contains(Validation.DocumentValidator.Validate(project, TestParts.Catalog), e => e.Code == "TEXT_HEIGHT_INVALID");
+        Assert.Contains(Library.PartValidator.Validate(TestParts.Lamp with { TextStyles = bad }).Errors, e => e.Code == "TEXT_HEIGHT_INVALID");
+    }
 }

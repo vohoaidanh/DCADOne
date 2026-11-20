@@ -379,24 +379,20 @@ public static class SceneBuilder
     {
         const double lineGap = 0.5;
         var owner = EntityRef.Of(symbol.Id);
+        // CR-21: each text with its style and its height - the style's, else its kind's built-in one - worked out once.
         var shown = new List<(string Field, string Text, TextStyle Style)>();
+        var heights = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var field in SymbolTextFields.Of(document, catalog, part, device, symbol))
         {
             if (SymbolTextFields.IsShown(document, catalog, part, symbol, field) && SymbolTextFields.Text(document, catalog, part, device, symbol, field) is { Length: > 0 } text)
             {
-                shown.Add((field, text, SymbolTextFields.StyleOf(document, part, symbol, field))); // CR-21
+                var style = SymbolTextFields.StyleOf(document, part, symbol, field);
+                shown.Add((field, text, style));
+                heights[field] = style.HeightMm ?? DrawingStyle.HeightOf(TextField.KindOf(field));
             }
         }
 
-        // CR-21: each text at its own height - its style's, else its kind's.
-        double HeightOf(string field) =>
-            shown.FirstOrDefault(x => x.Field == field).Style?.HeightMm ?? TextField.KindOf(field) switch
-            {
-                TextField.KindTag => DrawingStyle.TagHeightMm,
-                TextField.KindPinNumber => DrawingStyle.PinNumberHeightMm,
-                TextField.KindPinName => DrawingStyle.PinNameHeightMm,
-                _ => DrawingStyle.SecondLineHeightMm,
-            };
+        double HeightOf(string field) => heights.TryGetValue(field, out var height) ? height : DrawingStyle.HeightOf(TextField.KindOf(field));
 
         bool Anchored(string field) => symbolDef.Anchors.Any(a => a.Name == TextField.AnchorName(field));
         bool OfAPin(string field) => TextField.TryPinNumber(field, out _) || TextField.TryPinName(field, out _);
@@ -405,8 +401,16 @@ public static class SceneBuilder
         var top = AnchorOf(symbolDef, TextField.AnchorName(TextField.Tag), symbol, tagText, HeightOf(TextField.Tag))
                   ?? new Point2(worldBounds.MinX, worldBounds.MaxY + 1 + under.Sum(f => HeightOf(f) + lineGap));
 
-        // The column under the tag: each line as high as its own text.
-        double Below(string field) => under.TakeWhile(f => f != field).Sum(f => HeightOf(f) + lineGap) + HeightOf(field) + lineGap;
+        // The column under the tag: each line as high as its own text, each line's drop added up once.
+        var below = new Dictionary<string, double>(StringComparer.Ordinal);
+        var drop = 0.0;
+        foreach (var field in under)
+        {
+            drop += HeightOf(field) + lineGap;
+            below[field] = drop;
+        }
+
+        double Below(string field) => below[field];
 
         foreach (var (field, full, style) in shown)
         {

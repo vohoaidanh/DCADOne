@@ -43,6 +43,13 @@ public static class PartValidator
         CheckLinks(part, subject, errors);
         CheckSymbols(part, subject, errors);
         CheckTemplate(part, subject, errors);
+        foreach (var (key, style) in part.TextStyles)
+        {
+            if (!style.IsValid)
+            {
+                errors.Add(new("TEXT_HEIGHT_INVALID", $"The {key} texts' height {style.HeightMm} is not {Model.TextStyle.MinHeightMm}…{Model.TextStyle.MaxHeightMm} mm.", subject));
+            }
+        }
 
         var completeness = ComputeCompleteness(part, missing);
         if (completeness == Completeness.Complete && part.Completeness == Completeness.Verified)

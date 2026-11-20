@@ -297,8 +297,8 @@ public sealed class FasterDrawingTests
         dialog.Bold = true;
         dialog.RotationIndex = 2;
         dialog.AcceptCommand.Execute(null);
-        var (style, rotation, sameKind) = dialog.Result!.Value;
-        Assert.True(p.Editor.StyleTextAt(tag.Bounds.Centre, style, rotation, sameKind));
+        var (change, sameKind) = dialog.Result!.Value;
+        Assert.True(p.Editor.StyleTextAt(tag.Bounds.Centre, change, sameKind));
 
         var own = p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag];
         Assert.Equal((new TextStyle { HeightMm = 5, Color = 0xC00000, Bold = true }, Rotation.R180), (own.Style, own.Rotation));
@@ -306,7 +306,7 @@ public sealed class FasterDrawingTests
 
         var pin = texts().First(t => t.Kind == Dcad.Canvas.Rendering.SymbolTextKind.PinNumber);
         var steps = p.Store.UndoSteps.Count;
-        Assert.True(p.Editor.StyleTextAt(pin.Bounds.Centre, new TextStyle { Italic = true }, Rotation.R0, sameKind: true));
+        Assert.True(p.Editor.StyleTextAt(pin.Bounds.Centre, new SymbolTextEdit(new TextStyle { Italic = true }, Rotation.R0, SymbolTextMembers.Italic), sameKind: true));
         Assert.All(texts().Where(t => t.Kind == Dcad.Canvas.Rendering.SymbolTextKind.PinNumber), t => Assert.True(t.Italic));
         Assert.Equal(steps + 1, p.Store.UndoSteps.Count);
     }

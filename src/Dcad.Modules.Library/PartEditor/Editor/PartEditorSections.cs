@@ -575,25 +575,14 @@ public sealed class TextStylesSection : PartEditorSection
     private readonly PartEditSession _session;
     private readonly bool _symbolMode;
 
+    private string _shape = "-";
+
     public TextStylesSection(PartEditorContext context)
     {
         IsExpanded = false; // most parts take the project's look
         ArgumentNullException.ThrowIfNull(context);
         _session = context.Session;
         _symbolMode = context.IsSymbolMode;
-        FieldChoice[] heights = [new(Default, LibraryStrings.TextStyleDefault), .. Dcad.Core.Model.TextStyle.Heights.Select(h => new FieldChoice(Mm(h), Mm(h) + " mm"))];
-        FieldChoice[] colours = [new(Default, LibraryStrings.TextStyleDefault), .. Dcad.Core.Model.TextColors.Palette.Select(c => new FieldChoice(c.Code, $"{c.Code} · {LibraryStrings.ColorName(c.Code)}"))];
-        foreach (var (kind, name) in Kinds())
-        {
-            Fields.Add(new EditorField($"style:{kind}:height", LibraryStrings.Format(LibraryStrings.TextStyleHeightOf, name), FieldKind.Choice,
-                p => p.TextStyles.GetValueOrDefault(kind)?.HeightMm is { } h ? Mm(h) : Default,
-                v => PartEdits.TextStyle(kind, s => s with { HeightMm = v.Length == 0 ? null : double.Parse(v, CultureInfo.InvariantCulture) }),
-                e => _session.Apply(e), heights));
-            Fields.Add(new EditorField($"style:{kind}:color", LibraryStrings.Format(LibraryStrings.TextStyleColorOf, name), FieldKind.Choice,
-                p => p.TextStyles.GetValueOrDefault(kind)?.Color is { } rgb ? Dcad.Core.Model.TextColors.Palette.FirstOrDefault(c => c.Rgb == rgb).Code ?? Default : Default,
-                v => PartEdits.TextStyle(kind, s => s with { Color = v.Length == 0 ? null : Dcad.Core.Model.TextColors.Palette.First(c => c.Code == v).Rgb }),
-                e => _session.Apply(e), colours));
-        }
     }
 
     public override string Id => SectionId;
@@ -609,11 +598,52 @@ public sealed class TextStylesSection : PartEditorSection
     public override void Refresh(Part part, bool editable)
     {
         ArgumentNullException.ThrowIfNull(part);
+
+        // The lists hold the presets and the palette, and any other height or colour the part has (from a file), as it is.
+        var shape = string.Join("|", Kinds().Select(k => $"{HeightOf(part, k.Kind)}/{ColorOf(part, k.Kind)}"));
+        if (shape != _shape)
+        {
+            _shape = shape;
+            Fields.Clear();
+            foreach (var (kind, name) in Kinds())
+            {
+                var height = HeightOf(part, kind);
+                var colour = ColorOf(part, kind);
+                FieldChoice[] heights =
+                [
+                    new(Default, LibraryStrings.TextStyleDefault),
+                    .. Dcad.Core.Model.TextStyle.Heights.Select(h => new FieldChoice(Mm(h), Mm(h) + " mm")),
+                    .. height.Length > 0 && !Dcad.Core.Model.TextStyle.Heights.Select(Mm).Contains(height) ? [new FieldChoice(height, height + " mm")] : Array.Empty<FieldChoice>(),
+                ];
+                FieldChoice[] colours =
+                [
+                    new(Default, LibraryStrings.TextStyleDefault),
+                    .. Dcad.Core.Model.TextColors.Palette.Select(c => new FieldChoice(Dcad.Core.Model.TextStyle.ColorText(c.Rgb), $"{c.Code} · {LibraryStrings.ColorName(c.Code)}")),
+                    .. colour.Length > 0 && !Dcad.Core.Model.TextColors.Palette.Any(c => Dcad.Core.Model.TextStyle.ColorText(c.Rgb) == colour) ? [new FieldChoice(colour, colour)] : Array.Empty<FieldChoice>(),
+                ];
+                Fields.Add(new EditorField($"style:{kind}:height", LibraryStrings.Format(LibraryStrings.TextStyleHeightOf, name), FieldKind.Choice,
+                    p => HeightOf(p, kind),
+                    v => PartEdits.TextStyle(kind, s => s with { HeightMm = v.Length == 0 ? null : double.Parse(v, CultureInfo.InvariantCulture) }),
+                    e => _session.Apply(e), heights));
+                Fields.Add(new EditorField($"style:{kind}:color", LibraryStrings.Format(LibraryStrings.TextStyleColorOf, name), FieldKind.Choice,
+                    p => ColorOf(p, kind),
+                    v => PartEdits.TextStyle(kind, s => s with { Color = Dcad.Core.Model.TextStyle.TryParseColor(v, out var rgb) ? rgb : null }),
+                    e => _session.Apply(e), colours));
+            }
+        }
+
         foreach (var field in Fields)
         {
             field.Refresh(part, editable);
         }
     }
+
+    /// <summary>The part's height of <paramref name="kind"/> as a field value; empty = the project's.</summary>
+    private static string HeightOf(Part part, string kind) => part.TextStyles.GetValueOrDefault(kind)?.HeightMm is { } h ? Mm(h) : Default;
+
+    /// <summary>The part's colour of <paramref name="kind"/> as "#RRGGBB"; empty = the project's.</summary>
+    private static string ColorOf(Part part, string kind) =>
+        part.TextStyles.GetValueOrDefault(kind)?.Color is { } rgb ? Dcad.Core.Model.TextStyle.ColorText(rgb) : Default;
 
     private static (string Kind, string Name)[] Kinds() =>
     [

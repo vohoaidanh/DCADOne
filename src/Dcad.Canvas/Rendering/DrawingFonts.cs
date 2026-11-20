@@ -12,32 +12,11 @@ namespace Dcad.Canvas.Rendering;
 public static class DrawingFonts
 {
     private static readonly Lazy<SKTypeface> Loaded = new(Load);
-    private static readonly Lazy<SKTypeface> LoadedBold = new(() => SKTypeface.FromFamilyName(Regular.FamilyName, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright) ?? Regular);
-    private static readonly Lazy<SKTypeface> LoadedItalic = new(() => SKTypeface.FromFamilyName(Regular.FamilyName, SKFontStyleWeight.Normal, SKFontStyleWidth.Normal, SKFontStyleSlant.Italic) ?? Regular);
-    private static readonly Lazy<SKTypeface> LoadedBoldItalic = new(() => SKTypeface.FromFamilyName(Regular.FamilyName, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Italic) ?? Regular);
 
+    /// <summary>The one face every drawing text uses (CR-21): bold and italic are made from it by the renderer
+    /// (<see cref="SKFont.Embolden"/>, <see cref="SKFont.SkewX"/>), never taken from the system, so a page and its PDF are
+    /// the same on every machine whatever fonts it has installed.</summary>
     public static SKTypeface Regular => Loaded.Value;
-
-    public static SKTypeface Bold => LoadedBold.Value;
-
-    public static SKTypeface Italic => LoadedItalic.Value;
-
-    public static SKTypeface BoldItalic => LoadedBoldItalic.Value;
-
-    /// <summary>The face for the weight and slant: the built-in font's own when the system has that face of it, else the
-    /// regular face (the renderer makes it bold or italic itself) - never another family, which would change the drawing from
-    /// one machine to the next (CR-21).</summary>
-    public static SKTypeface For(bool bold, bool italic)
-    {
-        var face = (bold, italic) switch
-        {
-            (true, true) => BoldItalic,
-            (true, false) => Bold,
-            (false, true) => Italic,
-            _ => Regular,
-        };
-        return string.Equals(face.FamilyName, Regular.FamilyName, StringComparison.Ordinal) ? face : Regular;
-    }
 
     private static SKTypeface Load()
     {

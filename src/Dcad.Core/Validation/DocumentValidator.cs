@@ -166,6 +166,14 @@ public static class DocumentValidator
                 Add("SETTINGS_XREF_FORMAT_INVALID", $"Cross-reference format '{doc.Settings.Drawing.CrossReferenceFormat}' is not one of the supported formats.", "project");
             }
 
+            foreach (var (kind, style) in doc.Settings.Drawing.TextStyles)
+            {
+                if (!style.IsValid)
+                {
+                    Add("TEXT_HEIGHT_INVALID", $"The {kind} texts' height {style.HeightMm} is not {TextStyle.MinHeightMm}…{TextStyle.MaxHeightMm} mm.", "project");
+                }
+            }
+
             if (!GroundStyle.IsValid(doc.Settings.Drawing.GroundSymbol))
             {
                 Add("SETTINGS_GROUND_SYMBOL_INVALID", $"Ground symbol '{doc.Settings.Drawing.GroundSymbol}' is not chassis, earth or signal.", "project");
@@ -667,6 +675,14 @@ public static class DocumentValidator
 
         private void CheckSymbol(SymbolInstance symbol, string subject)
         {
+            foreach (var (field, text) in symbol.Texts)
+            {
+                if (text.Style is { IsValid: false } style)
+                {
+                    Add("TEXT_HEIGHT_INVALID", $"The text {field} is {style.HeightMm} mm high, not {TextStyle.MinHeightMm}…{TextStyle.MaxHeightMm} mm.", subject);
+                }
+            }
+
             if (!doc.Devices.TryGetValue(symbol.DeviceId, out var device))
             {
                 Add("SYMBOL_DEVICE_MISSING", $"Device '{symbol.DeviceId}' does not exist.", subject);

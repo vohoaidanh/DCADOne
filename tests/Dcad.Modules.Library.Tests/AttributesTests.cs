@@ -112,7 +112,7 @@ public sealed class AttributesTests
             Assert.IsType<TextStylesSection>(editor.VisibleSections.Single(s => s is TextStylesSection)).Fields.Single(f => f.Key == key);
 
         StyleField("style:pin.number:height").Value = "1.8";
-        StyleField("style:pin.number:color").Value = "RD";
+        StyleField("style:pin.number:color").Value = "#C00000";
         Assert.Equal(new Dcad.Core.Model.TextStyle { HeightMm = 1.8, Color = 0xC00000 }, editor.Session.Draft.TextStyles["pin.number"]);
 
         StyleField("style:pin.number:height").Value = TextStylesSection.Default;

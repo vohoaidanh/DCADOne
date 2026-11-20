@@ -134,6 +134,16 @@ public sealed record DrawingStyle
     /// <summary>A pin's name inside a box (CR-19: a text of the placed symbol, as the generator sized it).</summary>
     public const double PinNameHeightMm = 2.0;
 
+    /// <summary>CR-21: the built-in height of a kind of symbol text (<see cref="Dcad.Core.Model.TextField.Kinds"/>) - what a
+    /// text takes when no style gives it one. The one place it is decided.</summary>
+    public static double HeightOf(string kind) => kind switch
+    {
+        Dcad.Core.Model.TextField.KindTag => TagHeightMm,
+        Dcad.Core.Model.TextField.KindPinNumber => PinNumberHeightMm,
+        Dcad.Core.Model.TextField.KindPinName => PinNameHeightMm,
+        _ => SecondLineHeightMm,
+    };
+
     /// <summary>A wire's number and specification (WR-16).</summary>
     public const double WireNumberHeightMm = 2.0;
 

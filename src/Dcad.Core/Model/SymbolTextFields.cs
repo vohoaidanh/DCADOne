@@ -58,6 +58,19 @@ public static class SymbolTextFields
             .Over(document.Settings.Drawing.TextStyles.GetValueOrDefault(kind));
     }
 
+    /// <summary>CR-21: the look <paramref name="field"/> takes without a style of its own - the part's and the project's; what
+    /// Format text calls "default".</summary>
+    public static TextStyle StyleUnder(ProjectDocument document, Part part, SymbolInstance symbol, string field)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        var own = symbol.Texts.GetValueOrDefault(field);
+        return StyleOf(document, part, own is null ? symbol : symbol with { Texts = symbol.Texts.SetItem(field, own with { Style = null }) }, field);
+    }
+
+    /// <summary>CR-21: every field of <paramref name="kind"/> the symbol has (<see cref="Of"/>), shown or hidden.</summary>
+    public static IReadOnlyList<string> OfKind(ProjectDocument document, IPartCatalog catalog, Part part, Device device, SymbolInstance symbol, string kind) =>
+        [.. Of(document, catalog, part, device, symbol).Where(f => TextField.KindOf(f) == kind)];
+
     /// <summary>Whether the symbol shows <paramref name="field"/>: as it says (<see cref="SymbolInstance.Texts"/>), else by default.</summary>
     public static bool IsShown(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol, string field)
     {

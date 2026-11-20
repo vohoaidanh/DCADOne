@@ -24,11 +24,6 @@ public sealed record SetSymbolText(SheetId SheetId, SymbolInstanceId SymbolId, s
             return CommandResult.Failure("SYMBOL_TEXT_FIELD_EMPTY", "A symbol text needs a field.", $"symbol:{SymbolId}");
         }
 
-        if (Text?.Style is { IsValid: false })
-        {
-            return CommandResult.Failure("SYMBOL_TEXT_HEIGHT_INVALID", $"A text is {TextStyle.MinHeightMm}…{TextStyle.MaxHeightMm} mm high.", $"symbol:{SymbolId}");
-        }
-
         if (!document.Sheets.TryGetValue(SheetId, out var sheet))
         {
             return CommandErrors.NotFound("Sheet", SheetId);

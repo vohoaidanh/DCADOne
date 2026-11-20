@@ -87,12 +87,16 @@ public static class SchematicSettingsPages
         };
 
         // CR-21: the project's height of each kind of symbol text; a part's or a placed symbol's style goes over it.
-        ChoiceRow Height(string kind, string label, double builtIn)
+        ChoiceRow Height(string kind, string label)
         {
-            var heights = TextStyle.Heights;
+            var builtIn = Dcad.Canvas.Rendering.DrawingStyle.HeightOf(kind);
             string Mm(double mm) => mm.ToString("0.##", CultureInfo.InvariantCulture) + " mm";
+            double? Current() => host.Store?.Current.Settings.Drawing.TextStyles.GetValueOrDefault(kind)?.HeightMm;
+
+            // The presets, and a height the project has that is none of them (typed in a file), shown as it is.
+            List<double> heights = Current() is { } own && !TextStyle.Heights.Contains(own) ? [.. TextStyle.Heights, own] : [.. TextStyle.Heights];
             return new ChoiceRow(label, [SchematicStrings.Format(SchematicStrings.SettingTextHeightDefault, Mm(builtIn)), .. heights.Select(Mm)],
-                () => host.Store?.Current.Settings.Drawing.TextStyles.GetValueOrDefault(kind)?.HeightMm is { } h ? heights.ToList().IndexOf(h) + 1 : 0,
+                () => Current() is { } h ? heights.IndexOf(h) + 1 : 0,
                 i =>
                 {
                     if (host.Store is not { } store)
@@ -129,10 +133,10 @@ public static class SchematicSettingsPages
                 IsEnabled = open,
                 Note = open ? null : SchematicStrings.SettingProjectOnly,
             },
-            Height(TextField.KindTag, SchematicStrings.SettingTagHeight, Dcad.Canvas.Rendering.DrawingStyle.TagHeightMm),
-            Height(TextField.KindProperty, SchematicStrings.SettingPropertyHeight, Dcad.Canvas.Rendering.DrawingStyle.SecondLineHeightMm),
-            Height(TextField.KindPinNumber, SchematicStrings.SettingPinNumberHeight, Dcad.Canvas.Rendering.DrawingStyle.PinNumberHeightMm),
-            Height(TextField.KindPinName, SchematicStrings.SettingPinNameHeight, Dcad.Canvas.Rendering.DrawingStyle.PinNameHeightMm),
+            Height(TextField.KindTag, SchematicStrings.SettingTagHeight),
+            Height(TextField.KindProperty, SchematicStrings.SettingPropertyHeight),
+            Height(TextField.KindPinNumber, SchematicStrings.SettingPinNumberHeight),
+            Height(TextField.KindPinName, SchematicStrings.SettingPinNameHeight),
             new CheckRow(SchematicStrings.SettingCrossReferences, () => s.ShowCrossReferences, v => s.ShowCrossReferences = v),
             new ButtonRow(SchematicStrings.SettingProjectSettings, () => host.RunCommand("PROJECTPROPERTIES")) { IsEnabled = open },
         ]);

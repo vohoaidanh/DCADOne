@@ -23,6 +23,9 @@ public sealed partial class TextStyleViewModel : ObservableObject
 {
     private static readonly Rotation[] Rotations = [Rotation.R0, Rotation.R90, Rotation.R180, Rotation.R270];
 
+    private readonly TextStyle _opened;
+    private readonly Rotation _openedRotation;
+
     [ObservableProperty]
     private string _heightText = string.Empty;
 
@@ -59,6 +62,8 @@ public sealed partial class TextStyleViewModel : ObservableObject
         OffersSameKind = kind != TextField.KindTag;
         HeightHint = SchematicStrings.Format(SchematicStrings.TextStyleHeightDefault, Format(defaultHeightMm));
         var style = own?.Style ?? TextStyle.Empty;
+        _opened = style;
+        _openedRotation = own?.Rotation ?? Rotation.R0;
         _heightText = style.HeightMm is { } height ? Format(height) : string.Empty;
         _fontIndex = style.Font is { } font && TextFonts.All.Contains(font) ? TextFonts.All.ToList().IndexOf(font) + 1 : 0;
         _color = style.Color;
@@ -89,8 +94,9 @@ public sealed partial class TextStyleViewModel : ObservableObject
     /// <summary>The colour shown beside the palette: the one picked, or none.</summary>
     public IBrush ColorBrush => Color is { } rgb ? BrushOf(rgb) : Brushes.Transparent;
 
-    /// <summary>The style and rotation accepted; null until <see cref="Accept"/> succeeds (or when cancelled).</summary>
-    public (TextStyle Style, Rotation Rotation, bool SameKind)? Result { get; private set; }
+    /// <summary>What was accepted - the members changed from what the dialog opened with, and whether every text of the kind
+    /// takes them; null until <see cref="Accept"/> succeeds (or when cancelled).</summary>
+    public (SymbolTextEdit Edit, bool SameKind)? Result { get; private set; }
 
     /// <summary>Raised by a successful <see cref="Accept"/>; the dialog closes on it.</summary>
     public event EventHandler? Accepted;
@@ -122,7 +128,15 @@ public sealed partial class TextStyleViewModel : ObservableObject
             Bold = Bold,
             Italic = Italic,
         };
-        Result = (style, Rotations[Math.Clamp(RotationIndex, 0, Rotations.Length - 1)], OffersSameKind && SameKind);
+        var rotation = Rotations[Math.Clamp(RotationIndex, 0, Rotations.Length - 1)];
+        var changed = SymbolTextMembers.None;
+        changed |= style.HeightMm != _opened.HeightMm ? SymbolTextMembers.Height : 0;
+        changed |= style.Font != _opened.Font ? SymbolTextMembers.Font : 0;
+        changed |= style.Color != _opened.Color ? SymbolTextMembers.Color : 0;
+        changed |= style.Bold != _opened.Bold ? SymbolTextMembers.Bold : 0;
+        changed |= style.Italic != _opened.Italic ? SymbolTextMembers.Italic : 0;
+        changed |= rotation != _openedRotation ? SymbolTextMembers.Rotation : 0;
+        Result = (new SymbolTextEdit(style, rotation, changed), OffersSameKind && SameKind);
         Accepted?.Invoke(this, EventArgs.Empty);
     }
 

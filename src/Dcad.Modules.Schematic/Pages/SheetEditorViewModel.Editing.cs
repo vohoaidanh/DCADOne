@@ -197,15 +197,29 @@ public sealed partial class SheetEditorViewModel
             ? symbol.Texts.GetValueOrDefault(text.Field)
             : null;
 
-    /// <summary>
-    /// CR-21 Format text: the text at <paramref name="at"/> takes <paramref name="style"/> and <paramref name="rotation"/> - on
-    /// every selected symbol when its own symbol is selected, else on its own; with <paramref name="sameKind"/>, every text of its
-    /// kind those symbols draw (all their pin numbers). One step. False with no text there.
-    /// </summary>
-    public bool StyleTextAt(Point2 at, TextStyle style, Rotation rotation, bool sameKind)
+    /// <summary>CR-21: the height the text at <paramref name="at"/> takes without a height of its own (the part's, the project's or
+    /// the built-in one) - Format text's "default"; null with no text there.</summary>
+    public double? DefaultHeightAt(Point2 at)
     {
-        ArgumentNullException.ThrowIfNull(style);
-        if (SymbolTextAt(at) is not { } text || Sheet is not { } sheet)
+        if (SymbolTextAt(at) is not { } text || ResolveSymbol(new SymbolInstanceId(text.Owner.Id)) is not { } found)
+        {
+            return null;
+        }
+
+        return SymbolTextFields.StyleUnder(_store.Current, found.Part, found.Symbol, text.Field).HeightMm
+               ?? Dcad.Canvas.Rendering.DrawingStyle.HeightOf(TextField.KindOf(text.Field));
+    }
+
+    /// <summary>
+    /// CR-21 Format text: <paramref name="edit"/> on the text at <paramref name="at"/> - on every selected symbol when its own
+    /// symbol is selected, else on its own; with <paramref name="sameKind"/>, on every text of its kind those symbols have (all
+    /// their pin numbers, shown or not). Only the members the edit changed are set: each text keeps the rest of its own look.
+    /// One step. False with no text there or nothing changed.
+    /// </summary>
+    public bool StyleTextAt(Point2 at, SymbolTextEdit edit, bool sameKind)
+    {
+        ArgumentNullException.ThrowIfNull(edit);
+        if (edit.IsEmpty || SymbolTextAt(at) is not { } text)
         {
             return false;
         }
@@ -216,22 +230,30 @@ public sealed partial class SheetEditorViewModel
         var commands = new List<IDocumentCommand>();
         foreach (var id in targets)
         {
-            if (!sheet.Symbols.TryGetValue(id, out var symbol))
+            if (ResolveSymbol(id) is not { } found)
             {
                 continue;
             }
 
-            IEnumerable<string> fields = sameKind
-                ? Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().Where(t => t.Owner == EntityRef.Of(id) && TextField.KindOf(t.Field) == kind).Select(t => t.Field)
-                : [text.Field];
-            foreach (var field in fields.Distinct())
+            var fields = sameKind ? SymbolTextFields.OfKind(_store.Current, _store.Context.Parts, found.Part, found.Device, found.Symbol, kind) : [text.Field];
+            foreach (var field in fields)
             {
-                var own = symbol.Texts.GetValueOrDefault(field) ?? new SymbolText();
-                commands.Add(new SetSymbolText(SheetId, id, field, own with { Style = style.IsEmpty ? null : style, Rotation = rotation }));
+                commands.Add(new SetSymbolText(SheetId, id, field, edit.ApplyTo(found.Symbol.Texts.GetValueOrDefault(field) ?? new SymbolText())));
             }
         }
 
         return commands.Count > 0 && Execute(new Transaction(SchematicStrings.UndoTextStyle, commands));
+    }
+
+    /// <summary>A placed symbol of this page with its device and part, or null when one of them is missing.</summary>
+    private (SymbolInstance Symbol, Device Device, Part Part)? ResolveSymbol(SymbolInstanceId id)
+    {
+        var document = _store.Current;
+        return Sheet?.Symbols.GetValueOrDefault(id) is { } symbol
+               && document.Devices.TryGetValue(symbol.DeviceId, out var device)
+               && PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part)
+            ? (symbol, device, part)
+            : null;
     }
 
     /// <summary>CR-19: the text at <paramref name="at"/> is hidden on this symbol (Properties ▸ Texts shows it again); one step.</summary>
