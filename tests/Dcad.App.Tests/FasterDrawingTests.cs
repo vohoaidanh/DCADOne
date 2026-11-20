@@ -267,7 +267,7 @@ public sealed class FasterDrawingTests
         p.Editor.ContextPoint = OnTag();
         Assert.Contains(PageContextMenu.Entries(p.Shell.Host, p.Editor), e => e.CommandLine == "TURNTEXT");
         p.Shell.CommandLine.Invoke("TURNTEXT");
-        Assert.True(p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag].Vertical);
+        Assert.True(p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag].Rotation == Rotation.R90);
 
         p.Editor.ContextPoint = OnTag();
         p.Shell.CommandLine.Invoke("HIDETEXT");

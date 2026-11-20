@@ -49,6 +49,13 @@ public sealed record Part
     /// </summary>
     public ValueList<string> ShownTexts { get; init; } = [];
 
+    /// <summary>
+    /// CR-21: how the texts of this part's symbols look, by field (<c>tag</c>, <c>attr:power</c>) or by kind
+    /// (<see cref="Model.TextField.Kinds"/>: every pin number, every property); a field's own entry wins over its kind's. A
+    /// placed symbol's own style wins over both (<see cref="Model.SymbolTextFields.StyleOf"/>).
+    /// </summary>
+    public ValueDictionary<string, Model.TextStyle> TextStyles { get; init; } = ValueDictionary<string, Model.TextStyle>.Empty;
+
     public ValueList<PortDef> Ports { get; init; } = [];
 
     public ValueList<InternalLink> InternalLinks { get; init; } = [];

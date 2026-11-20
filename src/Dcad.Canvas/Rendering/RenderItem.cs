@@ -118,7 +118,7 @@ public sealed record SymbolTextRenderItem : RenderItem
     /// <summary>The text field it draws (<see cref="Dcad.Core.Model.TextField"/>).</summary>
     public string Field { get; init; } = string.Empty;
 
-    /// <summary>R0, or R90 for a text set vertical.</summary>
+    /// <summary>Which way it reads on the page (CR-21: any of the four).</summary>
     public Rotation Rotation { get; init; }
 
     public required Point2 Position { get; init; }
@@ -126,6 +126,14 @@ public sealed record SymbolTextRenderItem : RenderItem
     public required string Text { get; init; }
 
     public required double HeightMm { get; init; }
+
+    /// <summary>CR-21: its style, resolved (<see cref="Dcad.Core.Model.SymbolTextFields.StyleOf"/>).</summary>
+    public bool Bold { get; init; }
+
+    public bool Italic { get; init; }
+
+    /// <summary>0xRRGGBB, or null for the drawing's text colour.</summary>
+    public uint? Color { get; init; }
 }
 
 /// <summary>A connection point of a placed symbol, in world coordinates. Used for wire endpoints and snapping.</summary>

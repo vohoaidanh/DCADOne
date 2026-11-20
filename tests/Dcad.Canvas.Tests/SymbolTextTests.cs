@@ -106,7 +106,7 @@ public sealed class SymbolTextTests
         Assert.Equal(line, Texts(moved, SymbolTextKind.Property).Single().Position); // the description stays
         Assert.NotEqual(tag, Texts(moved, SymbolTextKind.Tag).Single().Position);
 
-        var vertical = With(document, TextField.Description, new SymbolText { Shown = true, Vertical = true });
+        var vertical = With(document, TextField.Description, new SymbolText { Shown = true, Rotation = Rotation.R90 });
         var turned = Texts(vertical, SymbolTextKind.Property).Single();
         Assert.Equal(Rotation.R90, turned.Rotation);
         Assert.True(turned.Bounds.Height > turned.Bounds.Width);
@@ -465,4 +465,19 @@ public sealed class SymbolTextTests
         Scene = scene,
         State = new InteractionState(new Viewport(Point2.Origin, 10, 800, 600)),
     };
+
+    [Fact]
+    public void CR21_ATextIsDrawnInItsStyle_AndTheColumnUnderTheTagMakesRoomForAHighLine()
+    {
+        var document = Showing(Showing(OneLamp(), TextField.Description), TextField.Part);
+        var plain = Texts(document, SymbolTextKind.Property).ToList();
+
+        var styled = With(document, TextField.Description, new SymbolText { Shown = true, Rotation = Rotation.R180, Style = new TextStyle { HeightMm = 5, Color = 0xC00000, Bold = true } });
+        var lines = Texts(styled, SymbolTextKind.Property).ToList();
+
+        var description = lines.Single(l => l.Field == TextField.Description);
+        Assert.Equal((5.0, (uint?)0xC00000, true, Rotation.R180), (description.HeightMm, description.Color, description.Bold, description.Rotation));
+        Assert.Equal(plain.Single(l => l.Field == TextField.Part).Position, lines.Single(l => l.Field == TextField.Part).Position); // the last line stays on the body
+        Assert.True(Texts(styled, SymbolTextKind.Tag).Single().Position.Y > Texts(document, SymbolTextKind.Tag).Single().Position.Y); // the higher line raises the tag
+    }
 }

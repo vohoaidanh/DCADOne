@@ -83,6 +83,13 @@ internal sealed class SymbolTextDto
     /// <summary>See <see cref="X"/>.</summary>
     public double? Y { get; set; }
 
+    /// <summary>CR-21: degrees counter-clockwise on the page, 90 / 180 / 270 (0 is omitted).</summary>
+    public int? Rotation { get; set; }
+
+    /// <summary>CR-21: its own look.</summary>
+    public TextStyleDto? Style { get; set; }
+
+    /// <summary>The CR-19 form of a 90° text; read as <see cref="Rotation"/> 90, never written.</summary>
     public bool? Vertical { get; set; }
 }
 

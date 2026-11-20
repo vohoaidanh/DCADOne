@@ -24,13 +24,20 @@ public static class DrawingFonts
 
     public static SKTypeface BoldItalic => LoadedBoldItalic.Value;
 
-    public static SKTypeface For(bool bold, bool italic) => (bold, italic) switch
+    /// <summary>The face for the weight and slant: the built-in font's own when the system has that face of it, else the
+    /// regular face (the renderer makes it bold or italic itself) - never another family, which would change the drawing from
+    /// one machine to the next (CR-21).</summary>
+    public static SKTypeface For(bool bold, bool italic)
     {
-        (true, true) => BoldItalic,
-        (true, false) => Bold,
-        (false, true) => Italic,
-        _ => Regular,
-    };
+        var face = (bold, italic) switch
+        {
+            (true, true) => BoldItalic,
+            (true, false) => Bold,
+            (false, true) => Italic,
+            _ => Regular,
+        };
+        return string.Equals(face.FamilyName, Regular.FamilyName, StringComparison.Ordinal) ? face : Regular;
+    }
 
     private static SKTypeface Load()
     {

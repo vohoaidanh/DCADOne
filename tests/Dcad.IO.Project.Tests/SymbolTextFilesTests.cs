@@ -31,7 +31,7 @@ public sealed class SymbolTextFilesTests
         {
             Texts = symbol.Texts
                 .SetItem(TextField.Tag, new SymbolText { At = new Point2(2.5, -1) })
-                .SetItem(TextField.Attribute("power"), new SymbolText { Shown = true, Vertical = true })
+                .SetItem(TextField.Attribute("power"), new SymbolText { Shown = true, Rotation = Rotation.R180, Style = new TextStyle { HeightMm = 3.5, Color = 0xC00000, Bold = true } })
                 .SetItem("pin.number:X1.1", new SymbolText { Shown = false }),
         };
 
@@ -76,5 +76,52 @@ public sealed class SymbolTextFilesTests
         var read = ProjectFormat.Deserialize(files).Document.Sheets[sheet.Id].Symbols[symbol.Id].Texts[TextField.Tag];
 
         Assert.Equal(new SymbolText { Shown = false }, read);
+    }
+
+    [Fact]
+    public void CR21_AVerticalTextOfTheCr19Form_IsReadAsTurned90()
+    {
+        var (document, sheet, symbol) = Sample();
+        var shown = symbol with { Texts = symbol.Texts.SetItem(TextField.Tag, new SymbolText { Shown = false }) };
+        var files = ProjectFormat.Serialize(With(document, sheet, shown)).ToDictionary(f => f.Key, f => f.Value);
+        var sheetFile = files.Single(f => System.Text.Encoding.UTF8.GetString(f.Value).Contains("\"shown\": false", StringComparison.Ordinal));
+        files[sheetFile.Key] = System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(sheetFile.Value).Replace("\"shown\": false", "\"shown\": false, \"vertical\": true", StringComparison.Ordinal));
+
+        var read = ProjectFormat.Deserialize(files).Document.Sheets[sheet.Id].Symbols[symbol.Id].Texts[TextField.Tag];
+
+        Assert.Equal(Rotation.R90, read.Rotation);
+    }
+
+    [Fact]
+    public void CR21_TheProjectsTextStyles_AreWrittenAndReadBack()
+    {
+        var (document, _, _) = Sample();
+        var styled = document with
+        {
+            Settings = document.Settings with
+            {
+                Drawing = document.Settings.Drawing with
+                {
+                    TextStyles = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, TextStyle>(TextField.KindPinNumber, new TextStyle { HeightMm = 1.8, Italic = true })]),
+                },
+            },
+        };
+
+        var read = ProjectFormat.Deserialize(ProjectFormat.Serialize(styled)).Document;
+
+        Assert.Equal(styled.Settings.Drawing.TextStyles, read.Settings.Drawing.TextStyles);
+    }
+
+    [Fact]
+    public void CR21_APartsTextStyles_AreWrittenAndReadBack()
+    {
+        var (document, _, _) = Sample();
+        var part = document.LocalParts.Values.First();
+        var styled = part with { TextStyles = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, TextStyle>(TextField.Tag, new TextStyle { HeightMm = 3.5, Color = 0x0050C0, Bold = true })]) };
+        var withPart = document with { LocalParts = document.LocalParts.SetItem(part.Id, styled) };
+
+        var read = ProjectFormat.Deserialize(ProjectFormat.Serialize(withPart)).Document.LocalParts[part.Id];
+
+        Assert.Equal(styled.TextStyles, read.TextStyles);
     }
 }

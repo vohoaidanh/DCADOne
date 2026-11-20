@@ -25,6 +25,7 @@ internal static class PartMapper
         Attributes = Map.Strings(p.Attributes),
         OwnAttributes = p.OwnAttributes.Count == 0 ? null : [.. p.OwnAttributes.Select(AttributeDefsFile.ToDto)],
         ShownTexts = Map.List(p.ShownTexts, s => s),
+        TextStyles = Map.Styles(p.TextStyles),
         Ports = Map.List(p.Ports, port => new PortDto
         {
             Id = port.Id,
@@ -136,6 +137,7 @@ internal static class PartMapper
         Attributes = LegacyAttributes.Keys(Map.Strings(p.Attributes)),
         OwnAttributes = [.. (p.OwnAttributes ?? []).Select(AttributeDefsFile.FromDto)],
         ShownTexts = Map.List(p.ShownTexts, s => s),
+        TextStyles = Map.Styles(p.TextStyles),
         Ports = Map.List(p.Ports, port => new PortDef
         {
             Id = port.Id,

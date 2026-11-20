@@ -650,6 +650,13 @@
         "type": "string"
       },
       "description": "CR-19: text fields a placed symbol of the part shows besides the tag, the value and the pin numbers."
+    },
+    "textStyles": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/definitions/textStyle"
+      },
+      "description": "CR-21: how the texts of the part's symbols look, by field (tag, attr:power) or kind (tag, property, pin.number, pin.name)."
     }
   }
 }

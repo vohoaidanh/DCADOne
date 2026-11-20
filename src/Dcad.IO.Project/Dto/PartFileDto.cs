@@ -33,6 +33,9 @@ internal sealed class PartFileDto : FileDto
     /// <summary>CR-19: the text fields a placed symbol of the part shows besides the defaults.</summary>
     public List<string>? ShownTexts { get; set; }
 
+    /// <summary>CR-21: how the part's symbol texts look, by field or kind.</summary>
+    public SortedDictionary<string, TextStyleDto>? TextStyles { get; set; }
+
     public List<PortDto>? Ports { get; set; }
 
     public List<InternalLinkDto>? InternalLinks { get; set; }

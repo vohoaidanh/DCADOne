@@ -141,6 +141,13 @@
                 "earth",
                 "signal"
               ]
+            },
+            "textStyles": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "common.schema.json#/definitions/textStyle"
+              },
+              "description": "CR-21: the project's look of each kind of symbol text (tag, property, pin.number, pin.name)."
             }
           }
         }

@@ -735,8 +735,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var commands = SelectedSymbols
             .SelectMany(id => sheet.Symbols[id].Texts
-                .Where(t => t.Value.At is not null || t.Value.Vertical)
-                .Select(t => (IDocumentCommand)new SetSymbolText(sheet.Id, id, t.Key, t.Value with { At = null, Vertical = false })))
+                .Where(t => t.Value.At is not null || t.Value.Rotation != Rotation.R0)
+                .Select(t => (IDocumentCommand)new SetSymbolText(sheet.Id, id, t.Key, t.Value with { At = null, Rotation = Rotation.R0 })))
             .ToList();
         return SelectedSymbols.Count > 0 && (commands.Count == 0 || Execute(new Transaction(SchematicStrings.UndoResetTexts, commands)));
     }

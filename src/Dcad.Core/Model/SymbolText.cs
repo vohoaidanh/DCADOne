@@ -5,8 +5,9 @@
 namespace Dcad.Core.Model;
 
 /// <summary>
-/// CR-19: how one text of a placed symbol differs from its default (<see cref="SymbolInstance.Texts"/>): shown or hidden,
-/// placed by hand, turned to 90°. Only what differs is kept.
+/// CR-19, CR-21: how one text of a placed symbol differs from its default (<see cref="SymbolInstance.Texts"/>): shown or
+/// hidden, placed by hand, turned (0°, 90°, 180°, 270° on the page, whatever way the symbol turns), and styled. Only what
+/// differs is kept.
 /// </summary>
 public sealed record SymbolText
 {
@@ -20,11 +21,15 @@ public sealed record SymbolText
     /// </summary>
     public Point2? At { get; init; }
 
-    /// <summary>Reads bottom to top; texts are otherwise upright.</summary>
-    public bool Vertical { get; init; }
+    /// <summary>Which way it reads on the page, counter-clockwise (R90 reads bottom to top); R0 = upright. It does not turn with
+    /// the symbol: a text stays readable however the symbol is turned.</summary>
+    public Rotation Rotation { get; init; }
+
+    /// <summary>CR-21: its own look over the part's and the project's (<see cref="SymbolTextFields.StyleOf"/>); null = theirs.</summary>
+    public TextStyle? Style { get; init; }
 
     /// <summary>True when nothing differs from the default (the entry is dropped).</summary>
-    public bool IsDefault => Shown is null && At is null && !Vertical;
+    public bool IsDefault => Shown is null && At is null && Rotation == Rotation.R0 && Style is not { IsEmpty: false };
 }
 
 /// <summary>
@@ -43,6 +48,25 @@ public static class TextField
     private const string AttributePrefix = "attr:";
     private const string PinNumberPrefix = "pin.number:";
     private const string PinNamePrefix = "pin.name:";
+
+    /// <summary>CR-21: the kinds of text, the keys of the project's text styles (<see cref="DrawingSettings.TextStyles"/>) and,
+    /// besides a field, of a part's (<see cref="Library.Part.TextStyles"/>).</summary>
+    public const string KindTag = "tag";
+    public const string KindProperty = "property";
+    public const string KindPinNumber = "pin.number";
+    public const string KindPinName = "pin.name";
+
+    public static IReadOnlyList<string> Kinds { get; } = [KindTag, KindProperty, KindPinNumber, KindPinName];
+
+    /// <summary>The kind of <paramref name="field"/>: the tag, a pin's number or name, or another text (a property).</summary>
+    public static string KindOf(string field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return field == Tag ? KindTag
+            : field.StartsWith(PinNumberPrefix, StringComparison.Ordinal) ? KindPinNumber
+            : field.StartsWith(PinNamePrefix, StringComparison.Ordinal) ? KindPinName
+            : KindProperty;
+    }
 
     /// <summary>The device's own texts, in the order a symbol lists them.</summary>
     public static IReadOnlyList<string> DeviceFields { get; } = [Tag, Value, Description, Part, Manufacturer, Location];

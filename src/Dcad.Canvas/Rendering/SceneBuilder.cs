@@ -377,43 +377,60 @@ public static class SceneBuilder
     /// </summary>
     private static void AddSymbolTexts(ProjectDocument document, IPartCatalog catalog, SymbolInstance symbol, Device device, Part part, SymbolDef symbolDef, Rect2 worldBounds, List<RenderItem> items)
     {
-        const double lineStep = DrawingStyle.SecondLineHeightMm + 0.5;
+        const double lineGap = 0.5;
         var owner = EntityRef.Of(symbol.Id);
-        var shown = new List<(string Field, string Text)>();
+        var shown = new List<(string Field, string Text, TextStyle Style)>();
         foreach (var field in SymbolTextFields.Of(document, catalog, part, device, symbol))
         {
             if (SymbolTextFields.IsShown(document, catalog, part, symbol, field) && SymbolTextFields.Text(document, catalog, part, device, symbol, field) is { Length: > 0 } text)
             {
-                shown.Add((field, text));
+                shown.Add((field, text, SymbolTextFields.StyleOf(document, part, symbol, field))); // CR-21
             }
         }
+
+        // CR-21: each text at its own height - its style's, else its kind's.
+        double HeightOf(string field) =>
+            shown.FirstOrDefault(x => x.Field == field).Style?.HeightMm ?? TextField.KindOf(field) switch
+            {
+                TextField.KindTag => DrawingStyle.TagHeightMm,
+                TextField.KindPinNumber => DrawingStyle.PinNumberHeightMm,
+                TextField.KindPinName => DrawingStyle.PinNameHeightMm,
+                _ => DrawingStyle.SecondLineHeightMm,
+            };
 
         bool Anchored(string field) => symbolDef.Anchors.Any(a => a.Name == TextField.AnchorName(field));
         bool OfAPin(string field) => TextField.TryPinNumber(field, out _) || TextField.TryPinName(field, out _);
         var tagText = SymbolTextFields.Text(document, catalog, part, device, symbol, TextField.Tag);
         var under = shown.Where(x => x.Field != TextField.Tag && !OfAPin(x.Field) && !Anchored(x.Field)).Select(x => x.Field).ToList();
-        var top = AnchorOf(symbolDef, TextField.AnchorName(TextField.Tag), symbol, tagText, DrawingStyle.TagHeightMm)
-                  ?? new Point2(worldBounds.MinX, worldBounds.MaxY + 1 + (under.Count * lineStep));
+        var top = AnchorOf(symbolDef, TextField.AnchorName(TextField.Tag), symbol, tagText, HeightOf(TextField.Tag))
+                  ?? new Point2(worldBounds.MinX, worldBounds.MaxY + 1 + under.Sum(f => HeightOf(f) + lineGap));
 
-        foreach (var (field, full) in shown)
+        // The column under the tag: each line as high as its own text.
+        double Below(string field) => under.TakeWhile(f => f != field).Sum(f => HeightOf(f) + lineGap) + HeightOf(field) + lineGap;
+
+        foreach (var (field, full, style) in shown)
         {
-            var text = symbolDef.Anchors.FirstOrDefault(a => a.Name == TextField.AnchorName(field))?.MaxWidthMm is { } most ? Fit(full, most) : full;
-            var (kind, height) = field == TextField.Tag ? (SymbolTextKind.Tag, DrawingStyle.TagHeightMm)
-                : TextField.TryPinNumber(field, out _) ? (SymbolTextKind.PinNumber, DrawingStyle.PinNumberHeightMm)
-                : TextField.TryPinName(field, out _) ? (SymbolTextKind.PinName, DrawingStyle.PinNameHeightMm)
-                : (SymbolTextKind.Property, DrawingStyle.SecondLineHeightMm);
+            var height = HeightOf(field);
+            var text = symbolDef.Anchors.FirstOrDefault(a => a.Name == TextField.AnchorName(field))?.MaxWidthMm is { } most ? Fit(full, most, height) : full;
+            var kind = TextField.KindOf(field) switch
+            {
+                TextField.KindTag => SymbolTextKind.Tag,
+                TextField.KindPinNumber => SymbolTextKind.PinNumber,
+                TextField.KindPinName => SymbolTextKind.PinName,
+                _ => SymbolTextKind.Property,
+            };
             Point2? at = kind switch
             {
                 SymbolTextKind.Tag => top,
                 SymbolTextKind.PinNumber => TextField.TryPinNumber(field, out var pin) && symbolDef.PinAnchors.FirstOrDefault(p => p.Pin == pin) is { } anchor
-                    ? PinNumberPosition(anchor, symbol, text)
+                    ? PinNumberPosition(anchor, symbol, text, height)
                     : null,
                 SymbolTextKind.PinName => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height)
                     ?? (TextField.TryPinName(field, out var named) && symbolDef.PinAnchors.FirstOrDefault(p => p.Pin == named) is { } pinAnchor
-                        ? PinNamePosition(pinAnchor, symbol, text)
+                        ? PinNamePosition(pinAnchor, symbol, text, height)
                         : null),
                 _ => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height)
-                     ?? new Point2(top.X, top.Y - ((under.IndexOf(field) + 1) * lineStep)),
+                     ?? new Point2(top.X, top.Y - Below(field)),
             };
             if (at is not { } position)
             {
@@ -421,7 +438,7 @@ public static class SceneBuilder
             }
 
             var own = symbol.Texts.GetValueOrDefault(field);
-            var rotation = own?.Vertical == true ? Rotation.R90 : Rotation.R0;
+            var rotation = own?.Rotation ?? Rotation.R0;
             if (own?.At is { } placed)
             {
                 // Moved by hand: its centre is a point of the symbol's drawing, turned and mirrored with it; the text stays upright.
@@ -440,6 +457,9 @@ public static class SceneBuilder
                 Text = text,
                 HeightMm = height,
                 Rotation = rotation,
+                Bold = style.Bold == true,
+                Italic = style.Italic == true,
+                Color = style.Color,
             });
         }
     }
@@ -465,39 +485,39 @@ public static class SceneBuilder
         };
     }
 
-    /// <summary>The text cut to <paramref name="widthMm"/> at a pin name's height (the generator's estimate of a character).</summary>
-    private static string Fit(string text, double widthMm)
+    /// <summary>The text cut to <paramref name="widthMm"/> at <paramref name="heightMm"/> (the generator's estimate of a character).</summary>
+    private static string Fit(string text, double widthMm, double heightMm)
     {
-        var chars = (int)(widthMm / (DrawingStyle.PinNameHeightMm * 0.6));
+        var chars = (int)(widthMm / (heightMm * 0.6));
         return text.Length <= chars ? text : text[..Math.Max(0, chars)];
     }
 
     /// <summary>Inside the stub's end on the body side, reading away from the pin (a pin name the drawing has no anchor for).</summary>
-    private static Point2 PinNamePosition(SymbolPinAnchor anchor, SymbolInstance symbol, string name)
+    private static Point2 PinNamePosition(SymbolPinAnchor anchor, SymbolInstance symbol, string name, double height)
     {
         const double inside = 3.5;
         var world = Transform(anchor.Position, symbol);
         var ahead = Transform(anchor.Position + WireRouter.Vector(anchor.Outward), symbol);
         var inward = new Point2(world.X - ((ahead.X - world.X) * inside), world.Y - ((ahead.Y - world.Y) * inside));
-        var width = TextBounds(Point2.Origin, name, DrawingStyle.PinNameHeightMm).Width;
-        return ahead.X > world.X + 1e-6 ? new Point2(inward.X - width, inward.Y - (DrawingStyle.PinNameHeightMm / 2))
-            : ahead.X < world.X - 1e-6 ? new Point2(inward.X, inward.Y - (DrawingStyle.PinNameHeightMm / 2))
-            : new Point2(inward.X - (width / 2), ahead.Y > world.Y ? inward.Y - DrawingStyle.PinNameHeightMm : inward.Y);
+        var width = TextBounds(Point2.Origin, name, height).Width;
+        return ahead.X > world.X + 1e-6 ? new Point2(inward.X - width, inward.Y - (height / 2))
+            : ahead.X < world.X - 1e-6 ? new Point2(inward.X, inward.Y - (height / 2))
+            : new Point2(inward.X - (width / 2), ahead.Y > world.Y ? inward.Y - height : inward.Y);
     }
 
     /// <summary>Beside the stub, within its length, whichever way the placed symbol leaves the pin.</summary>
-    private static Point2 PinNumberPosition(SymbolPinAnchor anchor, SymbolInstance symbol, string number)
+    private static Point2 PinNumberPosition(SymbolPinAnchor anchor, SymbolInstance symbol, string number, double height)
     {
         const double gap = 0.4;
         var world = Transform(anchor.Position, symbol);
         var ahead = Transform(anchor.Position + WireRouter.Vector(anchor.Outward), symbol);
-        var width = TextBounds(Point2.Origin, number, DrawingStyle.PinNumberHeightMm).Width;
+        var width = TextBounds(Point2.Origin, number, height).Width;
         if (Math.Abs(ahead.Y - world.Y) < 1e-6)
         {
             return new Point2(ahead.X < world.X ? world.X + gap : world.X - gap - width, world.Y + gap);
         }
 
-        return new Point2(world.X + gap, ahead.Y > world.Y ? world.Y - gap - DrawingStyle.PinNumberHeightMm : world.Y + gap);
+        return new Point2(world.X + gap, ahead.Y > world.Y ? world.Y - gap - height : world.Y + gap);
     }
 
     private static void BuildWire(

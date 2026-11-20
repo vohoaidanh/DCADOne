@@ -78,6 +78,9 @@ internal sealed class DrawingDto
     public bool? ShowSpareContacts { get; set; }
 
     public string? GroundSymbol { get; set; }
+
+    /// <summary>CR-21: the project's look of each kind of symbol text.</summary>
+    public SortedDictionary<string, TextStyleDto>? TextStyles { get; set; }
 }
 
 internal sealed class WireNumberingDto

@@ -12,6 +12,20 @@ namespace Dcad.IO.Project.Dto;
 // File-format types (docs/05-file-format.md). Property names become camelCase JSON names; null means "omitted"
 // and maps to the model default. Declaration order is the written property order.
 
+/// <summary>CR-21: a text style; every member optional ("color" is "#RRGGBB").</summary>
+internal sealed class TextStyleDto
+{
+    public double? Height { get; set; }
+
+    public string? Font { get; set; }
+
+    public string? Color { get; set; }
+
+    public bool? Bold { get; set; }
+
+    public bool? Italic { get; set; }
+}
+
 internal sealed class PointDto
 {
     public required double X { get; set; }

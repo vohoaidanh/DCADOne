@@ -976,8 +976,16 @@ public static class Renderer
             // DP-G3: a pin number is the smallest text beside a body; it goes at the symbol-detail threshold, before it touches it.
             case SymbolTextRenderItem { Kind: SymbolTextKind.PinNumber or SymbolTextKind.PinName } pinText when pinText.HeightMm * viewport.Zoom < options.MinSymbolDetailPixelHeight:
                 break;
+            case SymbolTextRenderItem symbolText when symbolText.Color is { } rgb:
+                {
+                    // CR-21: a colour of its own, on screen and on paper alike.
+                    using var coloured = new SKPaint { Color = new SKColor((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb), IsAntialias = true };
+                    DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation, bold: symbolText.Bold, italic: symbolText.Italic, textPaint: coloured);
+                    break;
+                }
+
             case SymbolTextRenderItem symbolText:
-                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation);
+                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation, bold: symbolText.Bold, italic: symbolText.Italic);
                 break;
             case CrossReferenceRenderItem crossReference:
                 var xrefPaint = (crossReference.IsUnresolved || crossReference.Text == "?") ? paints.ErrorText : null;
@@ -1346,7 +1354,11 @@ public static class Renderer
         }
 
         paints.Font.Size = screenHeight;
-        paints.Font.Typeface = DrawingFonts.For(bold, italic);
+        var face = DrawingFonts.For(bold, italic);
+        paints.Font.Typeface = face;
+        // CR-21: the built-in font has one face; bold and italic are made from it, the same on every machine and in the PDF.
+        paints.Font.Embolden = bold && !face.IsBold;
+        paints.Font.SkewX = italic && !face.IsItalic ? -0.22f : 0f;
 
         var p = viewport.WorldToScreen(position);
         var textWidthMm = SceneBuilder.TextWidth(text, heightMm);

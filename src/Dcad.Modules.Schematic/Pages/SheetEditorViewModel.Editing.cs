@@ -189,7 +189,7 @@ public sealed partial class SheetEditorViewModel
 
     /// <summary>CR-19: the text at <paramref name="at"/> turns to 90° or back upright; one step. False with no text there.</summary>
     public bool TurnTextAt(Point2 at) =>
-        ChangeTextAt(at, t => t with { Vertical = !t.Vertical }, SchematicStrings.UndoTurnText);
+        ChangeTextAt(at, t => t with { Rotation = t.Rotation.Add(Rotation.R90) }, SchematicStrings.UndoTurnText); // CR-21: four steps
 
     /// <summary>CR-19: the text at <paramref name="at"/> is hidden on this symbol (Properties ▸ Texts shows it again); one step.</summary>
     public bool HideTextAt(Point2 at) =>

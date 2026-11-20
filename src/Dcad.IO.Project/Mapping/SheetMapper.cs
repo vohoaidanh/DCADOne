@@ -47,7 +47,8 @@ internal static class SheetMapper
                     {
                         Shown = t.Value.Shown,
                         At = t.Value.At is { } at ? Map.Point(at) : null,
-                        Vertical = Map.Flag(t.Value.Vertical),
+                        Rotation = Map.Value(Map.Degrees(t.Value.Rotation), 0),
+                        Style = Map.Style(t.Value.Style),
                     }),
             Ext = Map.Ext(y.Ext),
         }),
@@ -120,7 +121,7 @@ internal static class SheetMapper
                 Mirrored = y.Mirrored ?? false,
                 Texts = ValueDictionary.Create((y.Texts ?? []).Select(t => new KeyValuePair<string, SymbolText>(
                     t.Key,
-                    new SymbolText { Shown = t.Value.Shown, At = t.Value.At is { } at ? Map.Point(at) : null, Vertical = t.Value.Vertical ?? false }))
+                    new SymbolText { Shown = t.Value.Shown, At = t.Value.At is { } at ? Map.Point(at) : null, Rotation = t.Value.Rotation is { } degrees ? Map.Rotation(degrees) : t.Value.Vertical == true ? Rotation.R90 : Rotation.R0, Style = Map.Style(t.Value.Style) }))
                     .Where(t => !t.Value.IsDefault)),
                 Ext = Map.Ext(y.Ext),
             }.WithLegacyTexts()),

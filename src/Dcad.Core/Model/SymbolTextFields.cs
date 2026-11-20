@@ -41,6 +41,23 @@ public static class SymbolTextFields
         return fields;
     }
 
+    /// <summary>
+    /// CR-21: how <paramref name="field"/> of the symbol looks - its own style (<see cref="SymbolText.Style"/>), over the part's
+    /// for the field, then for its kind (<see cref="Part.TextStyles"/>), over the project's for its kind
+    /// (<see cref="DrawingSettings.TextStyles"/>). What none of them says is left null for the drawing to fill.
+    /// </summary>
+    public static TextStyle StyleOf(ProjectDocument document, Part part, SymbolInstance symbol, string field)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(symbol);
+        var kind = TextField.KindOf(field);
+        return (symbol.Texts.GetValueOrDefault(field)?.Style ?? TextStyle.Empty)
+            .Over(part.TextStyles.GetValueOrDefault(field))
+            .Over(part.TextStyles.GetValueOrDefault(kind))
+            .Over(document.Settings.Drawing.TextStyles.GetValueOrDefault(kind));
+    }
+
     /// <summary>Whether the symbol shows <paramref name="field"/>: as it says (<see cref="SymbolInstance.Texts"/>), else by default.</summary>
     public static bool IsShown(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol, string field)
     {

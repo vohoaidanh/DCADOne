@@ -24,6 +24,49 @@ internal static class Map
 
     public static bool? Flag(bool value) => value ? true : null;
 
+    /// <summary>CR-21: a text style written; null when it says nothing.</summary>
+    public static TextStyleDto? Style(Dcad.Core.Model.TextStyle? style) => style is null || style.IsEmpty ? null : new TextStyleDto
+    {
+        Height = style.HeightMm,
+        Font = style.Font,
+        Color = style.Color is { } rgb ? Dcad.Core.Model.TextStyle.ColorText(rgb) : null,
+        Bold = style.Bold,
+        Italic = style.Italic,
+    };
+
+    /// <summary>CR-21: a text style read; a height out of range or a colour that is not "#RRGGBB" is left out (the level above
+    /// decides it), never a load failure.</summary>
+    public static Dcad.Core.Model.TextStyle? Style(TextStyleDto? dto)
+    {
+        if (dto is null)
+        {
+            return null;
+        }
+
+        var style = new Dcad.Core.Model.TextStyle
+        {
+            HeightMm = dto.Height is { } h && h >= Dcad.Core.Model.TextStyle.MinHeightMm && h <= Dcad.Core.Model.TextStyle.MaxHeightMm ? h : null,
+            Font = string.IsNullOrWhiteSpace(dto.Font) ? null : dto.Font,
+            Color = Dcad.Core.Model.TextStyle.TryParseColor(dto.Color, out var rgb) ? rgb : null,
+            Bold = dto.Bold,
+            Italic = dto.Italic,
+        };
+        return style.IsEmpty ? null : style;
+    }
+
+    /// <summary>CR-21: text styles by key, written in key order; null when there are none.</summary>
+    public static SortedDictionary<string, TextStyleDto>? Styles(Dcad.Core.Collections.ValueDictionary<string, Dcad.Core.Model.TextStyle> styles)
+    {
+        var written = styles.Where(s => !s.Value.IsEmpty).ToList();
+        return written.Count == 0 ? null : new SortedDictionary<string, TextStyleDto>(written.ToDictionary(s => s.Key, s => Style(s.Value)!), StringComparer.Ordinal);
+    }
+
+    public static Dcad.Core.Collections.ValueDictionary<string, Dcad.Core.Model.TextStyle> Styles(IDictionary<string, TextStyleDto>? styles) =>
+        Dcad.Core.Collections.ValueDictionary.Create((styles ?? new Dictionary<string, TextStyleDto>())
+            .Select(s => (s.Key, Style: Style(s.Value)))
+            .Where(s => s.Style is not null)
+            .Select(s => new KeyValuePair<string, Dcad.Core.Model.TextStyle>(s.Key, s.Style!)));
+
     public static T? Value<T>(T value, T @default)
         where T : struct =>
         EqualityComparer<T>.Default.Equals(value, @default) ? null : value;

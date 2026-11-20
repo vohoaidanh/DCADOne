@@ -123,8 +123,21 @@
                   "type": "number",
                   "description": "See x."
                 },
+                "rotation": {
+                  "type": "integer",
+                  "enum": [
+                    90,
+                    180,
+                    270
+                  ],
+                  "description": "CR-21: degrees counter-clockwise on the page."
+                },
+                "style": {
+                  "$ref": "common.schema.json#/definitions/textStyle"
+                },
                 "vertical": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "The CR-19 form of a 90-degree text; read, never written."
                 }
               }
             }

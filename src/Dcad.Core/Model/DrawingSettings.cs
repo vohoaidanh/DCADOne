@@ -45,6 +45,10 @@ public sealed record DrawingSettings
     /// <summary>The style every ground symbol is drawn in, unless a symbol names its own (DP-12, <see cref="GroundStyle"/>).</summary>
     public string GroundSymbol { get; init; } = GroundStyle.Chassis;
 
+    /// <summary>CR-21: the project's look of each kind of symbol text (<see cref="TextField.Kinds"/>) over the drawing's built-in
+    /// one; a part's and a placed symbol's styles go over it (<see cref="SymbolTextFields.StyleOf"/>).</summary>
+    public Collections.ValueDictionary<string, TextStyle> TextStyles { get; init; } = Collections.ValueDictionary<string, TextStyle>.Empty;
+
     public static bool IsValidTagFormat(string format) => format is TagOnly or DashTag or LocationTag;
 
     public static bool IsValidCrossReferenceFormat(string? format) =>
