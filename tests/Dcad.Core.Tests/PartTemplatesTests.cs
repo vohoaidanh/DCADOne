@@ -39,8 +39,8 @@ public sealed class PartTemplatesTests
         DefaultFor = [FuseSymbol],
         Template = new PartTemplate
         {
-            ValueAttribute = "ratingA",
-            Unit = "A",
+            ValueAttribute = "rating",
+            Quantity = "current",
             Presets = ["5", "7.5", "10", "20"],
             PinRating = true,
         },
@@ -67,7 +67,7 @@ public sealed class PartTemplatesTests
         Attributes = ValueDictionary<string, string>.Empty,
         InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Load)],
         DefaultFor = [FuseSymbol],
-        Template = new PartTemplate { ValueAttribute = "resistance", Unit = "Ω", Presets = ["120", "4.7k"] },
+        Template = new PartTemplate { ValueAttribute = "resistance", Quantity = "resistance", Presets = ["120", "4.7k"] },
     };
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class PartTemplatesTests
         Assert.Equal("Blade fuse 20 A", derived.Description);
         Assert.Equal(PartCategory.Fuse, derived.Category);
         Assert.Equal("F", derived.TagPrefix);
-        Assert.Equal("20", derived.Attributes["ratingA"]);
+        Assert.Equal("20", derived.Attributes["rating"]);
         Assert.Equal("blade", derived.Attributes["kind"]);
         Assert.All(derived.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
         Assert.Equal(FuseTemplate.InternalLinks, derived.InternalLinks);
@@ -95,10 +95,10 @@ public sealed class PartTemplatesTests
     }
 
     [Theory]
-    [InlineData("4.7k", "generic/resistor_4.7k", "Resistor 4.7 kΩ")]
-    [InlineData("1M", "generic/resistor_1mega", "Resistor 1 MΩ")]
-    [InlineData("100n", "generic/resistor_100n", "Resistor 100 nΩ")]
-    [InlineData("2G", "generic/resistor_2giga", "Resistor 2 GΩ")]
+    [InlineData("4700", "generic/resistor_4.7k", "Resistor 4.7 kΩ")]
+    [InlineData("1000000", "generic/resistor_1mega", "Resistor 1 MΩ")]
+    [InlineData("0.0000001", "generic/resistor_100n", "Resistor 100 nΩ")]
+    [InlineData("2000000000", "generic/resistor_2giga", "Resistor 2 GΩ")]
     [InlineData("10", "generic/resistor_10", "Resistor 10 Ω")]
     public void Derive_BuildsTheIdAndTheDisplayValue(string value, string id, string description)
     {
@@ -133,7 +133,6 @@ public sealed class PartTemplatesTests
     [InlineData("  20 ", "20")]
     [InlineData("20A", "20")]
     [InlineData("20 a", "20")]
-    [InlineData("A20", "20")]
     [InlineData("7.5", "7.5")]
     [InlineData("", "")]
     public void TryNormalizeValue_AcceptsANumber_AndStripsTheUnit(string text, string expected)
@@ -144,13 +143,13 @@ public sealed class PartTemplatesTests
     }
 
     [Theory]
-    [InlineData("4.7kΩ", "4.7k")]
-    [InlineData("4.7k", "4.7k")]
-    [InlineData("100 µ", "100u")]
-    [InlineData("100μ", "100u")]
-    [InlineData("1M", "1M")]
-    [InlineData("33m", "33m")]
-    public void TryNormalizeValue_KeepsThePrefix_AndWritesMicroAsU(string text, string expected)
+    [InlineData("4.7kΩ", "4700")]
+    [InlineData("4,7k", "4700")]
+    [InlineData("100 µ", "0.0001")]
+    [InlineData("100μ", "0.0001")]
+    [InlineData("1M", "1000000")]
+    [InlineData("33m", "0.033")]
+    public void TryNormalizeValue_StoresTheValueInTheBaseUnitOfItsQuantity(string text, string expected)
     {
         Assert.True(PartTemplates.TryNormalizeValue(Resistor, text, out var value, out _));
         Assert.Equal(expected, value);
@@ -160,7 +159,6 @@ public sealed class PartTemplatesTests
     [InlineData("4k7")]
     [InlineData("abc")]
     [InlineData("20 V")]
-    [InlineData("-5")]
     [InlineData("1e3")]
     [InlineData("1.")]
     public void TryNormalizeValue_RejectsAnythingElse(string text)
@@ -178,7 +176,7 @@ public sealed class PartTemplatesTests
     public void DisplayValue_IsTheNumberWithItsUnit_OrEmpty()
     {
         Assert.Equal("20 A", PartTemplates.DisplayValue(PartTemplates.Derive(FuseTemplate, "20")));
-        Assert.Equal("4.7 kΩ", PartTemplates.DisplayValue(PartTemplates.Derive(Resistor, "4.7k")));
+        Assert.Equal("4.7 kΩ", PartTemplates.DisplayValue(PartTemplates.Derive(Resistor, "4700")));
         Assert.Equal(string.Empty, PartTemplates.DisplayValue(FuseTemplate));
         Assert.Equal(string.Empty, PartTemplates.DisplayValue(FuseTemplate with { DerivedFrom = FuseTemplate.Id }));
     }
@@ -302,8 +300,8 @@ public sealed class PartTemplatesTests
         {
             "unmapped" => FuseTemplate with { DefaultFor = [SymbolRef.Parse("dcad.iec/lamp")] },
             "preset" => FuseTemplate with { Template = FuseTemplate.Template! with { Presets = ["4k7"] } },
-            "unit" => FuseTemplate with { Template = new PartTemplate { Unit = "A" } },
-            "rating" => FuseTemplate with { Template = FuseTemplate.Template! with { Unit = "V" } },
+            "unit" => FuseTemplate with { Template = new PartTemplate { Quantity = "current" } },
+            "rating" => FuseTemplate with { Template = FuseTemplate.Template! with { Quantity = "voltage" } },
             _ => FuseTemplate with { DerivedFrom = PartId.Parse("generic/other") },
         };
 

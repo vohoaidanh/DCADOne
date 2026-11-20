@@ -7,8 +7,8 @@
   "category": "generic",
   "tagPrefix": "G",
   "attributes": {
-    "ratedCurrentA": "150",
-    "voltage": "14 V"
+    "ratedCurrent": "150",
+    "voltage": "14"
   },
   "ports": [
     {

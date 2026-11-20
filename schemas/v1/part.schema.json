@@ -287,18 +287,18 @@
         "valueAttribute": {
           "type": "string"
         },
-        "unit": {
-          "type": "string"
-        },
         "presets": {
           "type": "array",
           "items": {
-            "type": "string",
-            "pattern": "^[0-9]+(\\.[0-9]+)?[pnumkMG]?$"
+            "type": "string"
           }
         },
         "pinRating": {
           "type": "boolean"
+        },
+        "quantity": {
+          "type": "string",
+          "description": "CR-19: the quantity of the value (current, voltage, resistance...)."
         }
       }
     },
@@ -592,6 +592,57 @@
     },
     "ext": {
       "$ref": "common.schema.json#/definitions/ext"
+    },
+    "ownAttributes": {
+      "type": "array",
+      "description": "CR-19: the part's own attribute definitions, for keys no library definition has.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "number",
+              "text",
+              "choice"
+            ]
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "displayUnit": {
+            "type": "string"
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   }
 }

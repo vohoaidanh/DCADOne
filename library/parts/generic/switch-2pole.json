@@ -6,7 +6,7 @@
   "description": "Switch, 2 poles, on-off",
   "category": "switch",
   "attributes": {
-    "contactRating": "10 A"
+    "contactRating": "10"
   },
   "ports": [
     {

@@ -17,12 +17,12 @@ public sealed record PartTemplate
     /// <summary>The attribute that holds the value (<c>ratingA</c>, <c>resistance</c>); null = the template takes no value.</summary>
     public string? ValueAttribute { get; init; }
 
-    /// <summary>Unit written after the value ("A", "Ω", "F"); null = a unit-less value.</summary>
-    public string? Unit { get; init; }
+    /// <summary>CR-19: what the value measures, a <see cref="Quantities"/> id (<c>current</c>); null = a plain number.</summary>
+    public string? Quantity { get; init; }
 
     /// <summary>Suggested values, in the syntax of <see cref="PartTemplates.TryNormalizeValue"/>.</summary>
     public ValueList<string> Presets { get; init; } = [];
 
-    /// <summary>True: a derived part rates every pin with the value (only for a unit of amperes).</summary>
+    /// <summary>True: a derived part rates every pin with the value (only for a current).</summary>
     public bool PinRating { get; init; }
 }

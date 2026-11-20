@@ -151,19 +151,25 @@ public static class PartValidator
             errors.Add(new("PART_DERIVED_IS_TEMPLATE", "A part cannot be both a template and derived from one.", subject));
         }
 
-        foreach (var preset in template.Presets.Where(p => !PartTemplates.IsValue(p)))
+        var quantity = Quantities.TryGet(template.Quantity, out var known) ? known : Quantities.Number;
+        foreach (var preset in template.Presets.Where(p => !QuantityValue.TryParse(quantity, p, out var read) || read.Length == 0))
         {
-            errors.Add(new("PART_TEMPLATE_PRESET_INVALID", $"Preset '{preset}' is not a value (a number with an optional p, n, u, m, k, M or G).", subject));
+            errors.Add(new("PART_TEMPLATE_PRESET_INVALID", $"Preset '{preset}' is not a value of {quantity.Id}.", subject));
         }
 
-        if (!string.IsNullOrEmpty(template.Unit) && string.IsNullOrEmpty(template.ValueAttribute))
+        if (template.Quantity is { } named && !Quantities.TryGet(named, out _))
         {
-            errors.Add(new("PART_TEMPLATE_UNIT_WITHOUT_ATTRIBUTE", "The template has a unit but no value attribute.", subject));
+            errors.Add(new("PART_TEMPLATE_QUANTITY_UNKNOWN", $"The template's quantity '{named}' is not known.", subject));
         }
 
-        if (template.PinRating && template.Unit != "A")
+        if (!string.IsNullOrEmpty(template.Quantity) && string.IsNullOrEmpty(template.ValueAttribute))
         {
-            errors.Add(new("PART_TEMPLATE_PINRATING_UNIT", "Rating the pins needs a value in amperes (unit 'A').", subject));
+            errors.Add(new("PART_TEMPLATE_UNIT_WITHOUT_ATTRIBUTE", "The template has a quantity but no value attribute.", subject));
+        }
+
+        if (template.PinRating && template.Quantity != Quantities.Current.Id)
+        {
+            errors.Add(new("PART_TEMPLATE_PINRATING_UNIT", "Rating the pins needs a value that is a current.", subject));
         }
     }
 

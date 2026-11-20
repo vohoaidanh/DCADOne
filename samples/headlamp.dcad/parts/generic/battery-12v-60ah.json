@@ -6,8 +6,8 @@
   "description": "Starter battery 12 V 60 Ah",
   "category": "battery",
   "attributes": {
-    "capacityAh": "60",
-    "voltage": "12 V"
+    "capacity": "60",
+    "voltage": "12"
   },
   "ports": [
     {

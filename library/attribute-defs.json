@@ -2,9 +2,9 @@
   "formatVersion": 1,
   "attributes": [
     {
-      "key": "ratingA",
+      "key": "rating",
       "type": "number",
-      "unit": "A",
+      "quantity": "current",
       "names": {
         "en": "Rated current",
         "vi": "Dòng định mức"
@@ -15,9 +15,9 @@
       "required": true
     },
     {
-      "key": "ratedCurrentA",
+      "key": "ratedCurrent",
       "type": "number",
-      "unit": "A",
+      "quantity": "current",
       "names": {
         "en": "Load current",
         "vi": "Dòng tải"
@@ -30,9 +30,9 @@
       "required": false
     },
     {
-      "key": "powerW",
+      "key": "power",
       "type": "number",
-      "unit": "W",
+      "quantity": "power",
       "names": {
         "en": "Power",
         "vi": "Công suất"
@@ -46,7 +46,7 @@
     {
       "key": "voltage",
       "type": "number",
-      "unit": "V",
+      "quantity": "voltage",
       "names": {
         "en": "Voltage",
         "vi": "Điện áp"
@@ -58,9 +58,9 @@
       "required": false
     },
     {
-      "key": "capacityAh",
+      "key": "capacity",
       "type": "number",
-      "unit": "Ah",
+      "quantity": "charge",
       "names": {
         "en": "Capacity",
         "vi": "Dung lượng"
@@ -72,7 +72,8 @@
     },
     {
       "key": "coilVoltage",
-      "type": "text",
+      "type": "number",
+      "quantity": "voltage",
       "names": {
         "en": "Coil voltage",
         "vi": "Điện áp cuộn"
@@ -84,7 +85,8 @@
     },
     {
       "key": "contactRating",
-      "type": "text",
+      "type": "number",
+      "quantity": "current",
       "names": {
         "en": "Contact rating",
         "vi": "Dòng tiếp điểm"
@@ -97,7 +99,7 @@
     {
       "key": "resistance",
       "type": "number",
-      "unit": "Ω",
+      "quantity": "resistance",
       "names": {
         "en": "Resistance",
         "vi": "Điện trở"
@@ -110,7 +112,7 @@
     {
       "key": "capacitance",
       "type": "number",
-      "unit": "F",
+      "quantity": "capacitance",
       "names": {
         "en": "Capacitance",
         "vi": "Điện dung"

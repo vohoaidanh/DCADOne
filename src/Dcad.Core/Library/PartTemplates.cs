@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using System.Globalization;
-using System.Text.RegularExpressions;
 using Dcad.Core.Collections;
 using Dcad.Core.Model;
 
@@ -13,22 +11,24 @@ namespace Dcad.Core.Library;
 /// Template parts for symbol-first drawing (ADR 0019, SF-03…SF-05): which part a symbol places, the part of a value
 /// ("20 A") and the plain part of a symbol no library part claims. Pure functions; nothing here touches a document.
 /// </summary>
-public static partial class PartTemplates
+public static class PartTemplates
 {
-    /// <summary>Attribute names a derived part is read with when its template is not at hand (the units of SF-08).</summary>
-    private static readonly (string Attribute, string Unit)[] KnownValues =
+    /// <summary>Attributes a derived part is read with when its template is not at hand (SF-08), with their quantity.</summary>
+    private static readonly (string Attribute, Quantity Quantity)[] KnownValues =
     [
-        ("ratingA", "A"), ("resistance", "Ω"), ("capacitance", "F"), ("voltage", "V"), ("powerW", "W"),
+        ("rating", Quantities.Current), ("ratedCurrent", Quantities.Current), ("resistance", Quantities.Resistance), ("capacitance", Quantities.Capacitance),
+        ("voltage", Quantities.Voltage), ("power", Quantities.Power),
     ];
 
-    [GeneratedRegex(@"^[0-9]+(\.[0-9]+)?[pnumkMG]?$", RegexOptions.CultureInvariant)]
-    private static partial Regex ValueRegex();
+    /// <summary>True when <paramref name="value"/> is a stored value: invariant numbers in the base unit (CR-19).</summary>
+    public static bool IsValue(string? value) => QuantityValue.Numbers(value).Count > 0;
 
-    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant)]
-    private static partial Regex WhiteSpaceRegex();
-
-    /// <summary>True when <paramref name="value"/> is a normalized value: a number with an optional p, n, u, m, k, M or G.</summary>
-    public static bool IsValue(string? value) => value is not null && ValueRegex().IsMatch(value);
+    /// <summary>The quantity of a template's value; a plain number when it names none or one not known.</summary>
+    public static Quantity QuantityOf(Part template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return Quantities.TryGet(template.Template?.Quantity, out var quantity) ? quantity : Quantities.Number;
+    }
 
     /// <summary>
     /// True for a part that stands in for a real one (SF-07): a template, a part derived from one, or a symbol's plain part.
@@ -80,8 +80,8 @@ public static partial class PartTemplates
     }
 
     /// <summary>
-    /// Reads what the user typed as a value of <paramref name="template"/>: spaces and the template's unit are removed,
-    /// <c>µ</c> becomes <c>u</c>. Empty text is accepted and means "no value" (<paramref name="value"/> is empty).
+    /// Reads what the user typed as a value of <paramref name="template"/>, in any unit of its quantity (<c>20 mA</c>,
+    /// <c>4,7k</c>), into the stored form (CR-19). Empty text is accepted and means "no value" (<paramref name="value"/> is empty).
     /// </summary>
     public static bool TryNormalizeValue(Part template, string text, out string value, out string error)
     {
@@ -95,33 +95,15 @@ public static partial class PartTemplates
             return false;
         }
 
-        var typed = text.Trim();
-        if (typed.Length == 0)
+        var quantity = QuantityOf(template);
+        if (!QuantityValue.TryParse(quantity, text, out value))
         {
-            return true;
-        }
-
-        var candidate = typed;
-        if (template.Template.Unit is { Length: > 0 } unit)
-        {
-            if (candidate.EndsWith(unit, StringComparison.OrdinalIgnoreCase))
-            {
-                candidate = candidate[..^unit.Length];
-            }
-            else if (candidate.StartsWith(unit, StringComparison.OrdinalIgnoreCase))
-            {
-                candidate = candidate[unit.Length..];
-            }
-        }
-
-        candidate = WhiteSpaceRegex().Replace(candidate, string.Empty).Replace('µ', 'u').Replace('μ', 'u');
-        if (!IsValue(candidate))
-        {
-            error = $"'{typed}' is not a value. Use a number, optionally with p, n, u, m, k, M or G (4.7k).";
+            error = quantity.BaseUnit.Length > 0
+                ? $"'{text.Trim()}' is not a value. Use a number with a unit of {quantity.Id} ({quantity.BaseUnit}), as 20 or 4.7k{quantity.BaseUnit}."
+                : $"'{text.Trim()}' is not a value. Use a number, optionally with p, n, u, m, k, M or G (4.7k).";
             return false;
         }
 
-        value = candidate;
         return true;
     }
 
@@ -139,15 +121,14 @@ public static partial class PartTemplates
             throw new ArgumentException($"'{value}' is not a normalized value.", nameof(value));
         }
 
-        var unit = template.Template.Unit;
-        var slug = value.Replace("M", "mega", StringComparison.Ordinal).Replace("G", "giga", StringComparison.Ordinal).ToLowerInvariant();
+        var quantity = QuantityOf(template);
+        var slug = QuantityValue.Compact(quantity, value).Replace("M", "mega", StringComparison.Ordinal).Replace("G", "giga", StringComparison.Ordinal).ToLowerInvariant();
         var attributes = template.Attributes.ToDictionary();
         attributes[attribute] = value;
 
         var ports = template.Ports;
-        if (template.Template.PinRating && unit == "A" && char.IsDigit(value[^1]))
+        if (template.Template.PinRating && quantity == Quantities.Current && QuantityValue.Numbers(value) is [var rating, ..])
         {
-            var rating = double.Parse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
             ports = ValueList.From(template.Ports.Select(port => port with { Pins = ValueList.From(port.Pins.Select(pin => pin with { MaxCurrentA = rating })) }));
         }
 
@@ -155,7 +136,7 @@ public static partial class PartTemplates
         {
             Id = PartId.Parse($"{template.Id.Value}_{slug}"),
             Mpn = $"{template.Mpn}_{slug}",
-            Description = $"{template.Description} {Display(value, unit)}".Trim(),
+            Description = $"{template.Description} {QuantityValue.Format(quantity, value)}".Trim(),
             Attributes = ValueDictionary.Create(attributes),
             Ports = ports,
             Template = null,
@@ -175,11 +156,11 @@ public static partial class PartTemplates
             return string.Empty;
         }
 
-        foreach (var (attribute, unit) in KnownValues)
+        foreach (var (attribute, quantity) in KnownValues)
         {
-            if (part.Attributes.TryGetValue(attribute, out var value) && IsValue(value))
+            if (part.Attributes.TryGetValue(attribute, out var value) && value.Length > 0)
             {
-                return Display(value, unit);
+                return QuantityValue.Format(quantity, value);
             }
         }
 
@@ -191,22 +172,8 @@ public static partial class PartTemplates
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(template);
-        return template.Template?.ValueAttribute is { } attribute && part.Attributes.TryGetValue(attribute, out var value) && IsValue(value)
-            ? Display(value, template.Template.Unit)
+        return template.Template?.ValueAttribute is { } attribute && part.Attributes.TryGetValue(attribute, out var value) && value.Length > 0
+            ? QuantityValue.Format(QuantityOf(template), value)
             : string.Empty;
-    }
-
-    /// <summary>Number, a space, prefix and unit; a unit-less value is shown as it is.</summary>
-    private static string Display(string value, string? unit)
-    {
-        if (string.IsNullOrEmpty(unit))
-        {
-            return value;
-        }
-
-        var last = value[^1];
-        var prefix = char.IsDigit(last) ? string.Empty : (last == 'u' ? "µ" : last.ToString());
-        var number = char.IsDigit(last) ? value : value[..^1];
-        return $"{number} {prefix}{unit}";
     }
 }

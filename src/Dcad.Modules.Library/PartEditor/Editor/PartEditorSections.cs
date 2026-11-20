@@ -450,10 +450,10 @@ public sealed class AttributesSection : PartEditorSection
             void Apply(IPartEdit edit) => _session.Apply(edit);
             foreach (var def in defs)
             {
-                var label = def.NameIn(language) + (def.Unit is { } unit ? $" ({unit})" : string.Empty) + (def.Required ? " *" : string.Empty);
+                var label = def.NameIn(language) + (def.UnitLabel() is { } unit ? $" ({unit})" : string.Empty) + (def.Required ? " *" : string.Empty);
                 IReadOnlyList<FieldChoice>? choices = def.Kind == AttributeKind.Choice ? [new FieldChoice(string.Empty, "–"), .. def.Choices.Select(c => new FieldChoice(c, c))] : null;
                 Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), label, choices is null ? FieldKind.Text : FieldKind.Choice,
-                    p => p.Attributes.GetValueOrDefault(def.Key) ?? string.Empty,
+                    p => p.Attributes.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
                     v => def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply, choices));
             }
 
@@ -543,7 +543,7 @@ public sealed class TemplateSection : PartEditorSection
 
         if (Fields.FirstOrDefault(f => f.Key == "pinRating") is { } pinRating)
         {
-            pinRating.IsEnabled = editable && part.Template?.Unit == "A";
+            pinRating.IsEnabled = editable && part.Template?.Quantity == Quantities.Current.Id;
         }
     }
 
@@ -567,7 +567,7 @@ public sealed class TemplateSection : PartEditorSection
 
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         IReadOnlyList<FieldChoice> attributes =
-            [new FieldChoice(NoAttribute, "–"), .. numbers.Select(d => new FieldChoice(d.Key, d.NameIn(language) + (d.Unit is { } u ? $" ({u})" : string.Empty)))];
+            [new FieldChoice(NoAttribute, "–"), .. numbers.Select(d => new FieldChoice(d.Key, d.NameIn(language) + (d.UnitLabel() is { } u ? $" ({u})" : string.Empty)))];
         Fields.Add(new EditorField("valueAttribute", LibraryStrings.FieldValueAttribute, FieldKind.Choice, p => p.Template?.ValueAttribute ?? NoAttribute,
             v => ValueAttribute(v, numbers), Apply, attributes));
         Fields.Add(new EditorField("presets", LibraryStrings.FieldPresets, FieldKind.Text, p => string.Join(" ", p.Template?.Presets ?? []), Presets, Apply));
@@ -585,11 +585,11 @@ public sealed class TemplateSection : PartEditorSection
 
         if (key == NoAttribute)
         {
-            return PartEdits.Template(template with { ValueAttribute = null, Unit = null, Presets = [], PinRating = false });
+            return PartEdits.Template(template with { ValueAttribute = null, Quantity = null, Presets = [], PinRating = false });
         }
 
         var def = numbers.FirstOrDefault(d => d.Key == key);
-        return def is null ? null : PartEdits.Template(template with { ValueAttribute = def.Key, Unit = def.Unit, PinRating = template.PinRating && def.Unit == "A" });
+        return def is null ? null : PartEdits.Template(template with { ValueAttribute = def.Key, Quantity = def.Quantity, PinRating = template.PinRating && def.Quantity == Quantities.Current.Id });
     }
 
     /// <summary>Each preset read as a value of the template (its unit may be typed); one that is not refuses them all.</summary>

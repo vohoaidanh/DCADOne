@@ -6,8 +6,8 @@
   "description": "Headlamp bulb H7 with 2-way socket, 12 V 55 W",
   "category": "lamp",
   "attributes": {
-    "powerW": "55",
-    "voltage": "12 V"
+    "power": "55",
+    "voltage": "12"
   },
   "ports": [
     {

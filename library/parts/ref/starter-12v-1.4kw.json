@@ -8,7 +8,7 @@
   "tagPrefix": "M",
   "attributes": {
     "powerKw": "1.4",
-    "voltage": "12 V"
+    "voltage": "12"
   },
   "ports": [
     {

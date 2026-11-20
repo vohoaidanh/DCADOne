@@ -6,6 +6,7 @@ using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.IO.Project.Dto;
+using Dcad.IO.Project.Library;
 
 namespace Dcad.IO.Project.Mapping;
 
@@ -22,6 +23,7 @@ internal static class PartMapper
         Category = p.Category,
         TagPrefix = p.TagPrefix,
         Attributes = Map.Strings(p.Attributes),
+        OwnAttributes = p.OwnAttributes.Count == 0 ? null : [.. p.OwnAttributes.Select(AttributeDefsFile.ToDto)],
         Ports = Map.List(p.Ports, port => new PortDto
         {
             Id = port.Id,
@@ -45,7 +47,7 @@ internal static class PartMapper
             ? new PartTemplateDto
             {
                 ValueAttribute = template.ValueAttribute,
-                Unit = template.Unit,
+                Quantity = template.Quantity,
                 Presets = Map.List(template.Presets, s => s),
                 PinRating = Map.Flag(template.PinRating),
             }
@@ -130,7 +132,8 @@ internal static class PartMapper
         Description = p.Description ?? string.Empty,
         Category = p.Category,
         TagPrefix = p.TagPrefix,
-        Attributes = Map.Strings(p.Attributes),
+        Attributes = LegacyAttributes.Keys(Map.Strings(p.Attributes)),
+        OwnAttributes = [.. (p.OwnAttributes ?? []).Select(AttributeDefsFile.FromDto)],
         Ports = Map.List(p.Ports, port => new PortDef
         {
             Id = port.Id,
@@ -153,8 +156,8 @@ internal static class PartMapper
         Template = p.Template is { } template
             ? new PartTemplate
             {
-                ValueAttribute = template.ValueAttribute,
-                Unit = template.Unit,
+                ValueAttribute = template.ValueAttribute is { } attribute ? LegacyAttributes.Key(attribute) : null,
+                Quantity = template.Quantity ?? (Quantities.TryGetByUnit(template.Unit, out var byUnit) ? byUnit.Id : null),
                 Presets = Map.List(template.Presets, s => s),
                 PinRating = template.PinRating ?? false,
             }

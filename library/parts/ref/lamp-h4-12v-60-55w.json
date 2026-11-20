@@ -7,8 +7,8 @@
   "category": "lamp",
   "tagPrefix": "E",
   "attributes": {
-    "powerW": "60/55",
-    "voltage": "12 V"
+    "power": "60/55",
+    "voltage": "12"
   },
   "ports": [
     {

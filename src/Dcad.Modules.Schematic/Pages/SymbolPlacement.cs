@@ -50,7 +50,8 @@ public sealed class SymbolPlacement
     /// <summary>True when the template asks for a value (SF-04).</summary>
     public bool TakesValue => Template.Template?.ValueAttribute is not null;
 
-    public string? Unit => Template.Template?.Unit;
+    /// <summary>The base unit of the template's quantity (CR-19), shown beside the value box; null for a plain number.</summary>
+    public string? Unit => PartTemplates.QuantityOf(Template).BaseUnit is { Length: > 0 } unit ? unit : null;
 
     public IReadOnlyList<string> Presets => Template.Template?.Presets ?? [];
 

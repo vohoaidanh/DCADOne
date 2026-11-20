@@ -17,6 +17,13 @@ internal sealed class AttributeDefDto
 
     public string Type { get; set; } = "text";
 
+    /// <summary>CR-19: the quantity of a number (<c>current</c>).</summary>
+    public string? Quantity { get; set; }
+
+    /// <summary>The unit a value is shown in; absent = the one that reads best.</summary>
+    public string? DisplayUnit { get; set; }
+
+    /// <summary>Read only, written before CR-19: the unit of a number, turned into its quantity.</summary>
     public string? Unit { get; set; }
 
     public Dictionary<string, string> Names { get; set; } = [];

@@ -55,8 +55,8 @@
     "dcad.iec/heater"
   ],
   "template": {
-    "valueAttribute": "powerW",
-    "unit": "W",
+    "valueAttribute": "power",
+    "quantity": "power",
     "presets": [
       "100",
       "200",

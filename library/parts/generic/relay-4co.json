@@ -6,8 +6,8 @@
   "description": "Relay, 4 changeover contacts, 12 V coil",
   "category": "relay",
   "attributes": {
-    "coilVoltage": "12 V",
-    "contactRating": "10 A"
+    "coilVoltage": "12",
+    "contactRating": "10"
   },
   "ports": [
     {

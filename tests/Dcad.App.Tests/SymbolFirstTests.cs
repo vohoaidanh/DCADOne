@@ -204,7 +204,7 @@ public sealed class SymbolFirstTests
         Assert.Equal(["F1", "F2"], store.Current.Devices.Values.Select(d => d.Tag).Order());
         Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_20"), d.PartId));
         var part = store.Current.LocalParts[PartId.Parse("generic/fuse-blade_20")];
-        Assert.Equal("20", part.Attributes["ratingA"]);
+        Assert.Equal("20", part.Attributes["rating"]);
         Assert.All(part.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
         Assert.Equal(PartId.Parse("generic/fuse-blade"), part.DerivedFrom);
         Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
@@ -786,7 +786,7 @@ public sealed class SymbolFirstTests
 
         Assert.Equal(PartId.Parse("generic/fuse-blade_25"), store.Current.Devices[f1.Id].PartId);
         Assert.Equal(PartId.Parse("generic/fuse-blade_15"), store.Current.Devices.Values.Single(d => d.Tag == "F2").PartId);
-        Assert.Equal("25", store.Current.LocalParts[PartId.Parse("generic/fuse-blade_25")].Attributes["ratingA"]);
+        Assert.Equal("25", store.Current.LocalParts[PartId.Parse("generic/fuse-blade_25")].Attributes["rating"]);
 
         Assert.True(store.Undo());
         Assert.Equal(PartId.Parse("generic/fuse-blade_15"), store.Current.Devices[f1.Id].PartId);

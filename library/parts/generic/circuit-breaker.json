@@ -54,8 +54,8 @@
     "dcad.iec/circuit-breaker"
   ],
   "template": {
-    "valueAttribute": "ratingA",
-    "unit": "A",
+    "valueAttribute": "rating",
+    "quantity": "current",
     "presets": [
       "5",
       "10",

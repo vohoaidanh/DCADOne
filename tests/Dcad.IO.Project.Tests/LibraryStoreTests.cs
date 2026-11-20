@@ -150,8 +150,8 @@ public sealed class LibraryStoreTests
     {
         var defs = LibraryStore.Load([Repo.Library]).AttributeDefs;
 
-        var rating = Assert.Single(defs, d => d.Key == "ratingA");
-        Assert.Equal((AttributeKind.Number, "A", true), (rating.Kind, rating.Unit, rating.Required));
+        var rating = Assert.Single(defs, d => d.Key == "rating");
+        Assert.Equal((AttributeKind.Number, "current", true), (rating.Kind, rating.Quantity, rating.Required));
         Assert.True(rating.AppliesTo(PartCategory.Fuse));
         Assert.Equal("Điện áp cuộn", defs.Single(d => d.Key == "coilVoltage").NameIn("vi"));
         Assert.Equal(9, defs.Count);
@@ -170,7 +170,7 @@ public sealed class LibraryStoreTests
 
         var store = LibraryStore.Load([user, bad, Repo.Library]);
 
-        Assert.False(store.AttributeDefs.Single(d => d.Key == "ratingA").Required); // the user library's
+        Assert.False(store.AttributeDefs.Single(d => d.Key == "rating").Required); // the user library's, its old key and unit read as CR-19's
         Assert.Equal(["socket", "pcb"], store.AttributeDefs.Single(d => d.Key == "mounting").Choices);
         Assert.Contains(store.Issues, i => i.Code == "ATTRIBUTE_DEFS_INVALID");
         Assert.Contains(store.AttributeDefs, d => d.Key == "coilVoltage");

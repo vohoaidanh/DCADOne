@@ -102,7 +102,7 @@ public sealed class SymbolTextTests
             Id = PartId.Parse("test/lamp_55"),
             Mpn = "lamp_55",
             DerivedFrom = TestParts.Lamp.Id,
-            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("powerW", "55")]),
+            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55")]),
         };
         return Empty()
             .Run(new Dcad.Core.Commands.Parts.AddLocalPart(derived))

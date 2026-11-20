@@ -7,7 +7,7 @@
   "category": "switch",
   "tagPrefix": "S",
   "attributes": {
-    "contactRating": "300 A"
+    "contactRating": "300"
   },
   "ports": [
     {

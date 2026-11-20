@@ -7,8 +7,8 @@
   "category": "battery",
   "tagPrefix": "G",
   "attributes": {
-    "capacityAh": "180",
-    "voltage": "24 V"
+    "capacity": "180",
+    "voltage": "24"
   },
   "ports": [
     {

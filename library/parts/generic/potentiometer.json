@@ -64,7 +64,7 @@
   ],
   "template": {
     "valueAttribute": "resistance",
-    "unit": "Ω",
+    "quantity": "resistance",
     "presets": [
       "1k",
       "5k",

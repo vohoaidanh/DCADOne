@@ -7,8 +7,8 @@
   "category": "actuator",
   "tagPrefix": "Y",
   "attributes": {
-    "ratedCurrentA": "1.5",
-    "voltage": "24 V"
+    "ratedCurrent": "1.5",
+    "voltage": "24"
   },
   "ports": [
     {

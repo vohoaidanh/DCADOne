@@ -27,6 +27,9 @@ internal sealed class PartFileDto : FileDto
 
     public SortedDictionary<string, string>? Attributes { get; set; }
 
+    /// <summary>CR-19: the part's own attribute definitions; absent when it has none.</summary>
+    public List<AttributeDefDto>? OwnAttributes { get; set; }
+
     public List<PortDto>? Ports { get; set; }
 
     public List<InternalLinkDto>? InternalLinks { get; set; }
@@ -69,6 +72,10 @@ internal sealed class PartTemplateDto
 {
     public string? ValueAttribute { get; set; }
 
+    /// <summary>CR-19: the quantity of the value (<c>current</c>).</summary>
+    public string? Quantity { get; set; }
+
+    /// <summary>Read only, written before CR-19: the unit of the value, turned into its quantity.</summary>
     public string? Unit { get; set; }
 
     public List<string>? Presets { get; set; }

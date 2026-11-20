@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using System.Globalization;
 using Dcad.Core.Collections;
 
 namespace Dcad.Core.Library;
@@ -22,8 +21,11 @@ public enum AttributeKind
 /// </summary>
 public sealed record AttributeDef(string Key, AttributeKind Kind)
 {
-    /// <summary>The unit of a number (<c>A</c>, <c>V</c>, <c>W</c>…), typed after the number or left out.</summary>
-    public string? Unit { get; init; }
+    /// <summary>CR-19: what a number measures, a <see cref="Library.Quantities"/> id (<c>current</c>); null = a plain number.</summary>
+    public string? Quantity { get; init; }
+
+    /// <summary>The unit a value is shown in (<c>mA</c>); null = the unit that reads best.</summary>
+    public string? DisplayUnit { get; init; }
 
     /// <summary>The name by language (<c>en</c>, <c>vi</c>…).</summary>
     public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
@@ -45,9 +47,9 @@ public sealed record AttributeDef(string Key, AttributeKind Kind)
         : Key;
 
     /// <summary>
-    /// The value to keep for <paramref name="typed"/>, or null when it is not one: a number is kept invariant and without
-    /// its unit (<c>7,5 A</c> → <c>7.5</c>; negative numbers are refused), a choice must be one of
-    /// <see cref="Choices"/>, a text is trimmed. Empty stays empty (the attribute is cleared).
+    /// The value to keep for <paramref name="typed"/>, or null when it is not one: a number is read in any unit of its
+    /// quantity and kept invariant in the base unit (<c>7,5 A</c> → <c>7.5</c>, <c>20 mA</c> → <c>0.02</c>, CR-19), a choice
+    /// must be one of <see cref="Choices"/>, a text is trimmed. Empty stays empty (the attribute is cleared).
     /// </summary>
     public string? ParseValue(string typed)
     {
@@ -63,16 +65,21 @@ public sealed record AttributeDef(string Key, AttributeKind Kind)
             case AttributeKind.Choice:
                 return Choices.Contains(text) ? text : null;
             case AttributeKind.Number:
-                if (Unit is { Length: > 0 } unit && text.EndsWith(unit, StringComparison.Ordinal))
-                {
-                    text = text[..^unit.Length].TrimEnd();
-                }
-
-                return double.TryParse(text.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number)
-                    ? number.ToString(CultureInfo.InvariantCulture)
-                    : null;
+                return QuantityValue.TryParse(QuantityOrNumber, text, out var value) ? value : null;
             default:
                 return text;
         }
     }
+
+    /// <summary>The quantity of a number attribute; null for a plain number or another kind.</summary>
+    public Quantity? QuantityOf() => Kind == AttributeKind.Number && Quantities.TryGet(Quantity, out var quantity) ? quantity : null;
+
+    /// <summary>The unit shown after the name in a form (<c>A</c>); null when the attribute has none.</summary>
+    public string? UnitLabel() => QuantityOf() is { } quantity ? DisplayUnit ?? quantity.BaseUnit : null;
+
+    /// <summary>A stored value as shown (<c>20 mA</c>); text and choices as they are.</summary>
+    public string FormatValue(string stored) =>
+        Kind == AttributeKind.Number ? QuantityValue.Format(QuantityOrNumber, stored, DisplayUnit) : stored;
+
+    private Quantity QuantityOrNumber => QuantityOf() ?? Quantities.Number;
 }

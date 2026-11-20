@@ -745,7 +745,7 @@ Change:            1. **Quantities** (Core `Library.Quantity`, `Quantities`, `Qu
                       prefers. A typed value is parsed with any unit of its quantity ("20 mA", "0,02 A", "20m"). The list
                       is code, open like `PartCategory` (a plugin may add one).
                    2. **Attribute definitions** lose `unit` for `quantity`; keys say what, not the unit (`ratingA` →
-                      `ratedCurrent`, `powerW` → `power`, `capacityAh` → `capacity`; `coilVoltage`, `contactRating`
+                      `rating` - a fuse's -, `ratedCurrentA` → `ratedCurrent` - a load's -, `powerW` → `power`, `capacityAh` → `capacity`; `coilVoltage`, `contactRating`
                       become numbers). The bundled library and the reference parts are converted once (no migrator, CR-04).
                    3. **Free attributes**: a part may carry its own definitions (`Part.OwnAttributes`: key, names, kind,
                       quantity) for keys no library definition has. The component editor adds one with a name (any

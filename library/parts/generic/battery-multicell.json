@@ -42,7 +42,7 @@
   ],
   "template": {
     "valueAttribute": "voltage",
-    "unit": "V",
+    "quantity": "voltage",
     "presets": [
       "12",
       "24",

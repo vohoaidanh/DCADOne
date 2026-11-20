@@ -7,7 +7,7 @@
   "category": "controller",
   "tagPrefix": "A",
   "attributes": {
-    "voltage": "12/24 V"
+    "voltage": "12/24"
   },
   "ports": [
     {

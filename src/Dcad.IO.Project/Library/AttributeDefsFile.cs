@@ -24,28 +24,48 @@ public static class AttributeDefsFile
         var defs = new List<AttributeDef>();
         foreach (var a in dto.Attributes)
         {
-            if (string.IsNullOrWhiteSpace(a.Key))
-            {
-                throw new JsonException("An attribute has no key.");
-            }
-
-            var kind = a.Type switch
-            {
-                "number" => AttributeKind.Number,
-                "text" => AttributeKind.Text,
-                "choice" => AttributeKind.Choice,
-                _ => throw new JsonException($"Attribute '{a.Key}' has the unknown type '{a.Type}' (number, text or choice)."),
-            };
-            defs.Add(new AttributeDef(a.Key, kind)
-            {
-                Unit = string.IsNullOrWhiteSpace(a.Unit) ? null : a.Unit,
-                Names = ValueDictionary.Create(a.Names),
-                Categories = [.. a.Categories.Select(PartCategory.Parse)],
-                Required = a.Required,
-                Choices = [.. a.Choices],
-            });
+            defs.Add(FromDto(a));
         }
 
         return defs;
     }
+
+    /// <exception cref="JsonException">The definition has no key or an unknown type.</exception>
+    internal static AttributeDef FromDto(AttributeDefDto a)
+    {
+        if (string.IsNullOrWhiteSpace(a.Key))
+        {
+            throw new JsonException("An attribute has no key.");
+        }
+
+        var kind = a.Type switch
+        {
+            "number" => AttributeKind.Number,
+            "text" => AttributeKind.Text,
+            "choice" => AttributeKind.Choice,
+            _ => throw new JsonException($"Attribute '{a.Key}' has the unknown type '{a.Type}' (number, text or choice)."),
+        };
+        var quantity = a.Quantity ?? (Quantities.TryGetByUnit(a.Unit, out var byUnit) ? byUnit.Id : null);
+        return new AttributeDef(LegacyAttributes.Key(a.Key), kind)
+        {
+            Quantity = string.IsNullOrWhiteSpace(quantity) ? null : quantity,
+            DisplayUnit = string.IsNullOrWhiteSpace(a.DisplayUnit) ? null : a.DisplayUnit,
+            Names = ValueDictionary.Create(a.Names),
+            Categories = [.. a.Categories.Select(PartCategory.Parse)],
+            Required = a.Required,
+            Choices = [.. a.Choices],
+        };
+    }
+
+    internal static AttributeDefDto ToDto(AttributeDef d) => new()
+    {
+        Key = d.Key,
+        Type = d.Kind switch { AttributeKind.Number => "number", AttributeKind.Choice => "choice", _ => "text" },
+        Quantity = d.Quantity,
+        DisplayUnit = d.DisplayUnit,
+        Names = d.Names.OrderBy(n => n.Key, StringComparer.Ordinal).ToDictionary(n => n.Key, n => n.Value),
+        Categories = [.. d.Categories.Select(c => c.Value)],
+        Required = d.Required,
+        Choices = [.. d.Choices],
+    };
 }

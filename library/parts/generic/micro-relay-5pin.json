@@ -6,8 +6,8 @@
   "description": "Micro relay ISO 280, 12 V, changeover",
   "category": "relay",
   "attributes": {
-    "coilVoltage": "12 V",
-    "contactRating": "20 A"
+    "coilVoltage": "12",
+    "contactRating": "20"
   },
   "ports": [
     {

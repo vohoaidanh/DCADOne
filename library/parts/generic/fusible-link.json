@@ -54,8 +54,8 @@
     "dcad.iec/fusible-link"
   ],
   "template": {
-    "valueAttribute": "ratingA",
-    "unit": "A",
+    "valueAttribute": "rating",
+    "quantity": "current",
     "presets": [
       "30",
       "40",

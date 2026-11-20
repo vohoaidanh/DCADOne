@@ -7,8 +7,8 @@
   "category": "relay",
   "tagPrefix": "K",
   "attributes": {
-    "coilVoltage": "12 V",
-    "contactRating": "40 A"
+    "coilVoltage": "12",
+    "contactRating": "40"
   },
   "ports": [
     {

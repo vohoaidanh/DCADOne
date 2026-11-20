@@ -6,7 +6,7 @@
   "description": "Blade fuse ATO 15 A",
   "category": "fuse",
   "attributes": {
-    "ratingA": "15"
+    "rating": "15"
   },
   "ports": [
     {

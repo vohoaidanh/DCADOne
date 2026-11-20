@@ -14,7 +14,7 @@ namespace Dcad.Modules.Library.Tests;
 public sealed class AttributesTests
 {
     private static AttributeDef Def(string key, AttributeKind kind, string en, PartCategory category, bool required, string? unit = null) =>
-        new(key, kind) { Unit = unit, Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", en)]), Categories = [category], Required = required };
+        new(key, kind) { Quantity = Quantities.TryGetByUnit(unit, out var quantity) ? quantity.Id : null, Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", en)]), Categories = [category], Required = required };
 
     private static PartEditorViewModel Editor(string type, PartCategory category)
     {
@@ -99,7 +99,7 @@ public sealed class AttributesTests
         TemplateField(editor, "defaultFor:dcad.iec/fuse").IsOn = true;
 
         var part = editor.Session.Draft;
-        Assert.Equal(("ratingA", "A", true), (part.Template!.ValueAttribute, part.Template.Unit, part.Template.PinRating));
+        Assert.Equal(("ratingA", "current", true), (part.Template!.ValueAttribute, part.Template.Quantity, part.Template.PinRating));
         Assert.Equal(["5", "7.5", "10"], part.Template.Presets);
         Assert.Equal([SymbolRef.Parse("dcad.iec/fuse")], part.DefaultFor);
         Assert.Empty(PartValidator.Validate(part).Errors);

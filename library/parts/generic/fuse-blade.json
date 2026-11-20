@@ -54,8 +54,8 @@
     "dcad.iec/fuse"
   ],
   "template": {
-    "valueAttribute": "ratingA",
-    "unit": "A",
+    "valueAttribute": "rating",
+    "quantity": "current",
     "presets": [
       "3",
       "5",

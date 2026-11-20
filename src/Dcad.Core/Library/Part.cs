@@ -37,6 +37,12 @@ public sealed record Part
     /// <summary>Category-specific attributes (rated current, voltage, power...).</summary>
     public ValueDictionary<string, string> Attributes { get; init; } = ValueDictionary<string, string>.Empty;
 
+    /// <summary>
+    /// CR-19: definitions the part brings for attribute keys no library definition has - a name, a kind and, for a number,
+    /// a quantity. A library definition of the same key wins (<see cref="PartAttributes.DefinitionOf"/>).
+    /// </summary>
+    public ValueList<AttributeDef> OwnAttributes { get; init; } = [];
+
     public ValueList<PortDef> Ports { get; init; } = [];
 
     public ValueList<InternalLink> InternalLinks { get; init; } = [];

@@ -7,8 +7,8 @@
   "category": "battery",
   "tagPrefix": "G",
   "attributes": {
-    "capacityAh": "100",
-    "voltage": "12 V"
+    "capacity": "100",
+    "voltage": "12"
   },
   "ports": [
     {

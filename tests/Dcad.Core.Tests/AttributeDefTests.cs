@@ -12,7 +12,7 @@ public sealed class AttributeDefTests
 {
     private static readonly AttributeDef Rating = new("ratingA", AttributeKind.Number)
     {
-        Unit = "A",
+        Quantity = "current",
         Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Rated current"), new KeyValuePair<string, string>("vi", "Dòng định mức")]),
         Categories = [PartCategory.Fuse],
         Required = true,
@@ -38,6 +38,7 @@ public sealed class AttributeDefTests
     [InlineData(" 7,5 ", "7.5")]
     [InlineData("15 A", "15")]
     [InlineData("15A", "15")]
+    [InlineData("20 mA", "0.02")]
     [InlineData("", "")]
     public void ANumber_IsStoredInvariant_WithoutItsUnit(string typed, string stored) =>
         Assert.Equal(stored, Rating.ParseValue(typed));
@@ -45,8 +46,16 @@ public sealed class AttributeDefTests
     [Theory]
     [InlineData("twenty")]
     [InlineData("15 V")]
-    [InlineData("-3")]
     public void ANumberThatIsNot_IsRefused(string typed) => Assert.Null(Rating.ParseValue(typed));
+
+    [Fact]
+    public void AStoredNumber_IsShownInTheUnitThatReadsBest_OrTheDefinitionsOwn()
+    {
+        Assert.Equal("20 mA", Rating.FormatValue("0.02"));
+        Assert.Equal("0.02 A", (Rating with { DisplayUnit = "A" }).FormatValue("0.02"));
+        Assert.Equal("A", Rating.UnitLabel());
+        Assert.Null(new AttributeDef("count", AttributeKind.Number).UnitLabel());
+    }
 
     [Fact]
     public void AChoice_TakesOnlyItsChoices_AndAText_Anything()

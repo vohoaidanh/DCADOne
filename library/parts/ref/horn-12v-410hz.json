@@ -7,7 +7,7 @@
   "category": "actuator",
   "tagPrefix": "H",
   "attributes": {
-    "voltage": "12 V"
+    "voltage": "12"
   },
   "ports": [
     {

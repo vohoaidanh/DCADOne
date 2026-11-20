@@ -7,7 +7,7 @@
   "category": "fuse",
   "tagPrefix": "F",
   "attributes": {
-    "ratingA": "60"
+    "rating": "60"
   },
   "ports": [
     {

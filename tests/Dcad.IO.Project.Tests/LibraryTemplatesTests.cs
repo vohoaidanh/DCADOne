@@ -84,7 +84,7 @@ public sealed class LibraryTemplatesTests
         var fuse = PartTemplates.Derive(template, "20");
 
         Assert.Equal(PartId.Parse("generic/fuse-blade_20"), fuse.Id);
-        Assert.Equal("20", fuse.Attributes["ratingA"]);
+        Assert.Equal("20", fuse.Attributes["rating"]);
         Assert.All(fuse.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
         Assert.Contains(fuse.InternalLinks, l => l.Kind == InternalLinkKind.Fuse);
         Assert.Equal(PartCategory.Fuse, fuse.Category);
