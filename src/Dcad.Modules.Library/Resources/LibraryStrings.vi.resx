@@ -409,7 +409,11 @@
   <data name="PinNormallyClosed" xml:space="preserve"><value>Thường đóng</value></data>
   <data name="StepAttribute" xml:space="preserve"><value>Đổi thuộc tính {0}</value></data>
   <data name="SectionAttributes" xml:space="preserve"><value>Thông số điện</value></data>
-  <data name="FieldAddAttribute" xml:space="preserve"><value>Khác (khoá = giá trị)</value></data>
+  <data name="SectionShownTexts" xml:space="preserve"><value>Chữ trên trang</value></data>
+  <data name="PropManufacturer" xml:space="preserve"><value>Nhà sản xuất</value></data>
+  <data name="PropLocation" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="StepShownText" xml:space="preserve"><value>Hiện {0} trên trang</value></data>
+  <data name="FieldAddAttribute" xml:space="preserve"><value>Thêm: tên = giá trị (Điện trở cuộn = 7,2 Ω)</value></data>
   <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} chưa có giá trị</value></data>
   <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' không phải giá trị hợp lệ</value></data>
   <data name="StepTemplate" xml:space="preserve"><value>Đổi mẫu</value></data>

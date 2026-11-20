@@ -92,6 +92,42 @@ public static class PartEdits
             : p with { Attributes = p.Attributes.SetItem(key, value) });
     }
 
+    /// <summary>CR-19: an attribute the part defines itself (a name, a kind, a quantity) with its value.</summary>
+    public static IPartEdit OwnAttribute(AttributeDef definition, string value)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(value);
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, definition.Key), p => p with
+        {
+            OwnAttributes = [.. p.OwnAttributes.Where(d => d.Key != definition.Key), definition],
+            Attributes = p.Attributes.SetItem(definition.Key, value),
+        });
+    }
+
+    /// <summary>CR-19: the attribute goes - its value, the part's own definition of it, and its text on the page.</summary>
+    public static IPartEdit RemoveAttribute(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, key), p => p with
+        {
+            Attributes = p.Attributes.Remove(key),
+            OwnAttributes = [.. p.OwnAttributes.Where(d => d.Key != key)],
+            ShownTexts = [.. p.ShownTexts.Where(f => f != Dcad.Core.Model.TextField.Attribute(key))],
+        });
+    }
+
+    /// <summary>CR-19: whether a placed symbol of the part shows <paramref name="field"/> by default.</summary>
+    public static IPartEdit ShownText(string field, bool shown)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepShownText, field), p => p with
+        {
+            ShownTexts = shown
+                ? (p.ShownTexts.Contains(field) ? p.ShownTexts : [.. p.ShownTexts, field])
+                : [.. p.ShownTexts.Where(f => f != field)],
+        });
+    }
+
     public static IPartEdit PinField(LocalPinRef pin, string field, string value, Func<PinDef, PinDef> change)
     {
         ArgumentNullException.ThrowIfNull(change);

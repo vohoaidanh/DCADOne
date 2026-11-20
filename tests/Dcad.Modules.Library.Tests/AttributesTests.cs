@@ -66,6 +66,29 @@ public sealed class AttributesTests
     }
 
     [Fact]
+    public void CR19_AnAttributeAddedByNameAndValue_IsANumberOfItsQuantity_ShownOnThePageWhenAsked_AndRemovedWhole()
+    {
+        var editor = Editor("fuse", PartCategory.Fuse);
+        editor.Select(EditorSelection.Component);
+
+        Field(editor, AttributesSection.AddKey).Value = "Coil resistance = 7,2 Ω";
+
+        var own = Assert.Single(editor.Session.Draft.OwnAttributes);
+        Assert.Equal(("coil-resistance", "resistance", "7.2"), (own.Key, own.Quantity, editor.Session.Draft.Attributes[own.Key]));
+        Assert.Equal("7.2 Ω", Field(editor, "attr:coil-resistance").Value);
+        Assert.Contains(editor.PropertyTextChoices, c => c == "label.attr:coil-resistance"); // K can place it on the drawing
+
+        var shown = Assert.IsType<ShownTextsSection>(editor.VisibleSections.Single(s => s is ShownTextsSection)).Fields.Single(f => f.Key == "shown:attr:coil-resistance");
+        shown.IsOn = true;
+        Assert.Equal(["attr:coil-resistance"], editor.Session.Draft.ShownTexts);
+
+        Field(editor, "attr:coil-resistance").Value = string.Empty;
+        Assert.Empty(editor.Session.Draft.OwnAttributes);
+        Assert.False(editor.Session.Draft.Attributes.ContainsKey("coil-resistance"));
+        Assert.Empty(editor.Session.Draft.ShownTexts);
+    }
+
+    [Fact]
     public void OtherAttributes_AreAddedAsKeyEqualsValue_AndRemovedByEmptyingThem()
     {
         var editor = Editor("fuse", PartCategory.Fuse);

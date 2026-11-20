@@ -404,9 +404,9 @@ public sealed class FunctionSection : PartEditorSection
 
 
 /// <summary>
-/// PE-09 Attributes: one row per definition of the part's category (its name and unit, a value box by type), then
-/// *Other attributes* - the keys no definition names, each editable, emptied to remove - and a row to add one as
-/// <c>key = value</c>. The rows follow the category.
+/// PE-09, CR-19 Attributes: one row per definition of the part's category (its name and unit, a value box by type), then one
+/// per attribute the part defines itself (its name, read in its quantity, emptied to remove), then the keys nothing defines,
+/// and a row to add one as <c>name = value</c> - the value says its kind and quantity (<c>Coil resistance = 7.2 Ω</c>).
 /// </summary>
 public sealed class AttributesSection : PartEditorSection
 {
@@ -440,27 +440,35 @@ public sealed class AttributesSection : PartEditorSection
     {
         ArgumentNullException.ThrowIfNull(part);
         var defs = _library.AttributeDefs.Where(d => d.AppliesTo(part.Category)).ToList();
-        var others = part.Attributes.Keys.Where(k => defs.All(d => d.Key != k)).Order(StringComparer.Ordinal).ToList();
-        var shape = string.Join("|", defs.Select(d => d.Key)) + "#" + string.Join("|", others);
+        var own = part.OwnAttributes.Where(o => defs.All(d => d.Key != o.Key)).ToList();
+        var others = part.Attributes.Keys.Where(k => defs.All(d => d.Key != k) && own.All(o => o.Key != k)).Order(StringComparer.Ordinal).ToList();
+        var shape = string.Join("|", defs.Select(d => d.Key)) + "#" + string.Join("|", own.Select(o => o.Key + ":" + o.Quantity)) + "#" + string.Join("|", others);
         if (shape != _shape)
         {
             _shape = shape;
             Fields.Clear();
             var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
             void Apply(IPartEdit edit) => _session.Apply(edit);
+            string Label(AttributeDef def) => def.NameIn(language) + (def.UnitLabel() is { } unit ? $" ({unit})" : string.Empty) + (def.Required ? " *" : string.Empty);
             foreach (var def in defs)
             {
-                var label = def.NameIn(language) + (def.UnitLabel() is { } unit ? $" ({unit})" : string.Empty) + (def.Required ? " *" : string.Empty);
                 IReadOnlyList<FieldChoice>? choices = def.Kind == AttributeKind.Choice ? [new FieldChoice(string.Empty, "–"), .. def.Choices.Select(c => new FieldChoice(c, c))] : null;
-                Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), label, choices is null ? FieldKind.Text : FieldKind.Choice,
+                Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), Label(def), choices is null ? FieldKind.Text : FieldKind.Choice,
                     p => p.Attributes.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
                     v => def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply, choices));
             }
 
+            foreach (var def in own)
+            {
+                Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), Label(def), FieldKind.Text,
+                    p => p.Attributes.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
+                    v => v.Trim().Length == 0 ? PartEdits.RemoveAttribute(def.Key) : def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply));
+            }
+
             foreach (var key in others)
             {
-                Fields.Add(new EditorField(AttributeChecks.AttributeField(key), key, FieldKind.Text,
-                    p => p.Attributes.GetValueOrDefault(key) ?? string.Empty, v => PartEdits.Attribute(key, v.Trim()), Apply));
+                Fields.Add(new EditorField(AttributeChecks.AttributeField(key), PartAttributes.NameOf(part, [], key, language), FieldKind.Text,
+                    p => PartAttributes.ValueOf(p, [], key), v => v.Trim().Length == 0 ? PartEdits.RemoveAttribute(key) : PartEdits.Attribute(key, v.Trim()), Apply));
             }
 
             Fields.Add(new EditorField(AddKey, LibraryStrings.FieldAddAttribute, FieldKind.Text, _ => string.Empty, AddAttribute, Apply));
@@ -472,7 +480,7 @@ public sealed class AttributesSection : PartEditorSection
         }
     }
 
-    /// <summary><c>key = value</c>: a key of letters, digits, '.', '_' or '-', not one the part has.</summary>
+    /// <summary><c>name = value</c>: a name in any language and a value whose unit, if any, says its quantity (CR-19).</summary>
     private IPartEdit? AddAttribute(string text)
     {
         var at = text.IndexOf('=', StringComparison.Ordinal);
@@ -481,11 +489,75 @@ public sealed class AttributesSection : PartEditorSection
             return null;
         }
 
-        var key = text[..at].Trim();
-        var value = text[(at + 1)..].Trim();
-        return key.Length > 0 && value.Length > 0 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-') && !_session.Draft.Attributes.ContainsKey(key)
-            ? PartEdits.Attribute(key, value)
+        var draft = _session.Draft;
+        var taken = draft.Attributes.Keys.Concat(draft.OwnAttributes.Select(d => d.Key)).Concat(_library.AttributeDefs.Select(d => d.Key));
+        return FreeAttributes.Read(text[..at], text[(at + 1)..], CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, taken) is var (definition, value)
+            ? PartEdits.OwnAttribute(definition, value)
             : null;
+    }
+}
+
+/// <summary>
+/// CR-19 Texts on the page: which texts a placed symbol of the part shows besides its tag, its value and its pin numbers - the
+/// description, the part number, the maker, the location and each attribute with a value. A symbol may still show or hide any.
+/// </summary>
+public sealed class ShownTextsSection : PartEditorSection
+{
+    public const string SectionId = "shownTexts";
+
+    private readonly PartEditSession _session;
+    private readonly ILibraryService _library;
+    private readonly bool _symbolMode;
+    private string _shape = string.Empty;
+
+    public ShownTextsSection(PartEditorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _session = context.Session;
+        _library = context.Library;
+        _symbolMode = context.IsSymbolMode;
+    }
+
+    public override string Id => SectionId;
+
+    public override string Title => LibraryStrings.SectionShownTexts;
+
+    public System.Collections.ObjectModel.ObservableCollection<EditorField> Fields { get; } = [];
+
+    public override bool AppliesTo(EditorSelection selection) => !_symbolMode;
+
+    public override bool Shows(string field) => field.StartsWith("shown:", StringComparison.Ordinal);
+
+    public override void Refresh(Part part, bool editable)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var attributes = PartAttributes.Keys(part, _library.AttributeDefs).Where(k => part.Attributes.TryGetValue(k, out var v) && v.Length > 0 && k != part.Template?.ValueAttribute).ToList();
+        (string Field, string Label)[] rows =
+        [
+            (Dcad.Core.Model.TextField.Description, LibraryStrings.PropDescription),
+            (Dcad.Core.Model.TextField.Part, LibraryStrings.PropPartNumber),
+            (Dcad.Core.Model.TextField.Manufacturer, LibraryStrings.PropManufacturer),
+            (Dcad.Core.Model.TextField.Location, LibraryStrings.PropLocation),
+            .. attributes.Select(k => (Dcad.Core.Model.TextField.Attribute(k), PartAttributes.NameOf(part, _library.AttributeDefs, k, language))),
+        ];
+        var shape = string.Join("|", rows.Select(r => r.Field));
+        if (shape != _shape)
+        {
+            _shape = shape;
+            Fields.Clear();
+            foreach (var (field, label) in rows)
+            {
+                Fields.Add(new EditorField("shown:" + field, label, FieldKind.Toggle,
+                    p => p.ShownTexts.Contains(field).ToString(CultureInfo.InvariantCulture),
+                    v => PartEdits.ShownText(field, bool.Parse(v)), e => _session.Apply(e)));
+            }
+        }
+
+        foreach (var field in Fields)
+        {
+            field.Refresh(part, editable);
+        }
     }
 }
 
@@ -952,6 +1024,7 @@ public static class PartEditorSections
         context => new SymbolSection(context),
         context => new GeneralSection(context),
         context => new AttributesSection(context),
+        context => new ShownTextsSection(context),
         context => new AdvancedSection(context),
         context => new TemplateSection(context),
     ];

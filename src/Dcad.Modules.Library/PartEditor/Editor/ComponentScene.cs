@@ -72,6 +72,10 @@ public static class ComponentScene
         SymbolAnchorNames.Description => part.Description.Length > 0 ? part.Description : "Description",
         SymbolAnchorNames.Part => part.Mpn,
         SymbolAnchorNames.Value => "20 A",
+        "label.manufacturer" => part.Manufacturer,
+        "label.location" => "+L1",
+        _ when anchor.StartsWith("label.attr:", StringComparison.Ordinal) =>
+            PartAttributes.ValueOf(part, [], anchor["label.attr:".Length..]) is { Length: > 0 } value ? value : anchor["label.attr:".Length..],
         SymbolAnchorNames.CrossReference => "/3.C4",
         SymbolAnchorNames.Contacts => "13 14",
         _ => anchor,

@@ -42,9 +42,19 @@ public sealed partial class PartEditorViewModel
 
     public const string LinkMode = "link";
 
-    /// <summary>The property texts in the order the K tool offers them (CE-14).</summary>
+    /// <summary>The property texts in the order the K tool offers them (CE-14); <see cref="PropertyTextChoices"/> adds the part's own.</summary>
     public static IReadOnlyList<string> PropertyTexts { get; } =
         [SymbolAnchorNames.Tag, SymbolAnchorNames.Description, SymbolAnchorNames.Part, SymbolAnchorNames.Value, SymbolAnchorNames.CrossReference, SymbolAnchorNames.Contacts];
+
+    /// <summary>CR-19: what K places - the fixed texts, the maker and the location, then an anchor for each attribute of the part.</summary>
+    public IReadOnlyList<string> PropertyTextChoices =>
+    [
+        .. PropertyTexts.Take(4),
+        TextField.AnchorName(TextField.Manufacturer),
+        TextField.AnchorName(TextField.Location),
+        .. PartAttributes.Keys(Session.Draft, _host.Library.AttributeDefs).Select(k => TextField.AnchorName(TextField.Attribute(k))),
+        .. PropertyTexts.Skip(4),
+    ];
 
     [ObservableProperty]
     private string _activeTool = SelectTool;
@@ -526,7 +536,7 @@ public sealed partial class PartEditorViewModel
                 UpdatePrompt();
                 return true;
             case "Space" when _mode is PropertyTextMode:
-                _propertyIndex = (_propertyIndex + 1) % PropertyTexts.Count;
+                _propertyIndex = (_propertyIndex + 1) % PropertyTextChoices.Count;
                 UpdatePrompt();
                 return true;
             case "Space" when (_tool is null || !_tool.IsBusy) && _mode is null:
@@ -733,7 +743,7 @@ public sealed partial class PartEditorViewModel
     {
         PinMode => LibraryStrings.Format(LibraryStrings.PromptPin, DirectionName(_pinOutward)),
         PinRowMode => LibraryStrings.Format(LibraryStrings.PromptPinRow, DirectionName(_pinOutward)),
-        PropertyTextMode => LibraryStrings.Format(LibraryStrings.PromptPropertyText, PropertyName(PropertyTexts[_propertyIndex])),
+        PropertyTextMode => LibraryStrings.Format(LibraryStrings.PromptPropertyText, PropertyName(PropertyTextChoices[_propertyIndex % PropertyTextChoices.Count])),
         LinkMode => _linkFrom is { } from ? LibraryStrings.Format(LibraryStrings.PromptLink2, from.Pin) : LibraryStrings.PromptLink1,
         _ => LibraryStrings.PromptSelect,
     };
@@ -762,7 +772,7 @@ public sealed partial class PartEditorViewModel
                 });
                 break;
             case PropertyTextMode when symbol is not null:
-                var text = PropertyTexts[_propertyIndex];
+                var text = PropertyTextChoices[_propertyIndex % PropertyTextChoices.Count];
                 ApplyDrawing((_, s) => PinEdits.PlaceText(s, text, onGrid));
                 _propertyIndex = NextPropertyIndex(_propertyIndex);
                 break;
@@ -815,17 +825,18 @@ public sealed partial class PartEditorViewModel
     /// <summary>The next property text not placed yet from <paramref name="from"/> on (the same one when all are).</summary>
     private int NextPropertyIndex(int from)
     {
+        var choices = PropertyTextChoices;
         var placed = CurrentFunction?.Symbol?.Anchors.Select(a => a.Name).ToHashSet(StringComparer.Ordinal) ?? [];
-        for (var i = 0; i < PropertyTexts.Count; i++)
+        for (var i = 0; i < choices.Count; i++)
         {
-            var index = (from + i) % PropertyTexts.Count;
-            if (!placed.Contains(PropertyTexts[index]))
+            var index = (from + i) % choices.Count;
+            if (!placed.Contains(choices[index]))
             {
                 return index;
             }
         }
 
-        return from % PropertyTexts.Count;
+        return from % choices.Count;
     }
 
     /// <summary>The kind of a new link from where it is drawn (CE-15): in a coil function a coil, else a short.</summary>
@@ -840,6 +851,9 @@ public sealed partial class PartEditorViewModel
         SymbolAnchorNames.Value => LibraryStrings.PropValue,
         SymbolAnchorNames.CrossReference => LibraryStrings.PropCrossReference,
         SymbolAnchorNames.Contacts => LibraryStrings.PropContacts,
+        "label.manufacturer" => LibraryStrings.PropManufacturer,
+        "label.location" => LibraryStrings.PropLocation,
+        _ when anchor.StartsWith("label.attr:", StringComparison.Ordinal) => anchor["label.attr:".Length..],
         _ => anchor,
     };
 

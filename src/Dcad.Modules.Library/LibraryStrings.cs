@@ -826,6 +826,14 @@ public static class LibraryStrings
 
     public static string SectionAttributes => Get(nameof(SectionAttributes));
 
+    public static string SectionShownTexts => Get(nameof(SectionShownTexts));
+
+    public static string PropManufacturer => Get(nameof(PropManufacturer));
+
+    public static string PropLocation => Get(nameof(PropLocation));
+
+    public static string StepShownText => Get(nameof(StepShownText));
+
     public static string FieldAddAttribute => Get(nameof(FieldAddAttribute));
 
     public static string CheckAttributeEmpty => Get(nameof(CheckAttributeEmpty));

@@ -409,7 +409,11 @@
   <data name="PinNormallyClosed" xml:space="preserve"><value>Normally closed</value></data>
   <data name="StepAttribute" xml:space="preserve"><value>Change attribute {0}</value></data>
   <data name="SectionAttributes" xml:space="preserve"><value>Electrical data</value></data>
-  <data name="FieldAddAttribute" xml:space="preserve"><value>Other (key = value)</value></data>
+  <data name="SectionShownTexts" xml:space="preserve"><value>Texts on the page</value></data>
+  <data name="PropManufacturer" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="PropLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="StepShownText" xml:space="preserve"><value>Show {0} on the page</value></data>
+  <data name="FieldAddAttribute" xml:space="preserve"><value>Add: name = value (Coil resistance = 7.2 Ω)</value></data>
   <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} is empty</value></data>
   <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' is not a valid value</value></data>
   <data name="StepTemplate" xml:space="preserve"><value>Change template</value></data>
