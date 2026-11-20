@@ -100,12 +100,16 @@ Tag display `K1` or `-K1` (D4).
 ### SY-13 Pin numbers and pin names
 **Behaviour.** Pin numbers (30, 87, 85, 86, 1, 2) next to each stub; pin names (e.g. "IGN") optionally
 inside the body for boxes. View ▸ Show pin numbers toggles all of them (setting saved per project).
+CR-19: each pin's number and name is a text of the placed symbol - dragged on its own, hidden per symbol (Properties ▸
+Texts ▸ Pin numbers / Pin names, or right-click ▸ Hide this text).
 **Layer.** Canvas. **Core.** none (data in PinDef). **Check.** Toggle pin numbers.
 
-### SY-14 Device description and part text (optional)
-**Behaviour.** An optional second text line under the tag: the description or part number (per-symbol
-choice in its properties).
-**Layer.** Canvas. **Core.** Ext.
+### SY-14 Device texts (CR-19: any of them, no line limit)
+**Behaviour.** Replaced by CR-19: a placed symbol shows any of its device's texts - tag, value, description, part number,
+maker, location, every attribute of its part with its unit - each one shown or hidden (Properties ▸ Texts), dragged on its
+own, turned to 90° (right-click ▸ Turn this text 90°). The part says which show by default (component editor ▸ Texts on
+the page); a text without an anchor of its own goes in a column under the tag.
+**Layer.** Canvas (`SceneBuilder` through Core `SymbolTextFields`). **Core.** `SymbolInstance.Texts`, `Part.ShownTexts`.
 
 ### SY-15 Text collision avoidance (light)
 **Behaviour.** When the default tag position overlaps a wire or another text, try the other three default

@@ -230,3 +230,35 @@ A symbol file holds `id`, `description`, `graphics`, `pins` (`id`, `position`, `
 Symbols resolve in the same priority order as parts. A map must name every pin of its symbol that is not `optional`
 and no other, with pins the part has (ADR 0020); a symbol pin may give the I/O kind it takes when bound (`ioKind`,
 ADR 0021); a library part that breaks this, or names a symbol no library has, is skipped and reported.
+
+### 7.1 Quantities and attributes (CR-19)
+
+A number attribute names its **quantity** (Core `Quantities`: `current`, `voltage`, `power`, `resistance`,
+`capacitance`, `inductance`, `frequency`, `charge`, `energy`, `time`, `length`, `area`, `temperature`, `mass`,
+`pressure`, `rotationalSpeed`, `ratio`), never a unit. Its value is written as invariant numbers in the quantity's base
+unit - A, V, W, Ω, F, H, Hz, Ah, Wh, s, mm, mm², °C, g, bar, rpm, % - several joined by `/`:
+
+```json
+"attributes": { "rating": "20", "coilVoltage": "12/24", "capacitance": "0.0000001" }
+```
+
+`attribute-defs.json` at a library's root: `{ "key", "type": "number|text|choice", "quantity"?, "displayUnit"?, "names",
+"categories", "required", "choices" }`. A part may bring its own definitions for keys no library defines
+(`ownAttributes`, same shape) and list the text fields its placed symbols show (`shownTexts`, §7.2). A template names the
+quantity of its value (`template.quantity`). The keys every library shares (`rating`, `ratedCurrent`, `power`, `voltage`,
+`capacity`, `coilVoltage`, `contactRating`, `resistance`, `capacitance`) are known in code, so a project reads with its
+units where its libraries are not installed. Files written before CR-19 (`ratingA`, `ratedCurrentA`, `powerW`,
+`capacityAh`, `unit`, values with a unit) are read under the new keys and written back in this form.
+
+### 7.2 Texts of a placed symbol (CR-19)
+
+A symbol in a sheet file may hold `texts`: by text field, only what differs from the field's default -
+
+```json
+"texts": { "tag": { "x": 2.5, "y": -1 }, "attr:power": { "shown": true, "vertical": true }, "pin.number:X1.1": { "shown": false } }
+```
+
+Fields: `tag`, `value`, `description`, `part`, `manufacturer`, `location`, `attr:<key>`, `pin.number:<port>.<pin>`,
+`pin.name:<port>.<pin>`; an unknown field is kept and not drawn. A symbol sits a field at its anchor `label.<field>`
+(`label.tag`, `label.attr:power`) when it has one. The `dcad.ui.text.*` extension keys of earlier files are read into
+`texts` and dropped.
