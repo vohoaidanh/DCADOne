@@ -58,6 +58,12 @@ public sealed record SymbolInstance
 
     public bool Mirrored { get; init; }
 
+    /// <summary>
+    /// CR-19: how the symbol's texts differ from their defaults, by field (<see cref="TextField"/>): shown or hidden, moved,
+    /// turned. What each field says and whether it shows are read through <see cref="SymbolTextFields"/>.
+    /// </summary>
+    public ValueDictionary<string, SymbolText> Texts { get; init; } = ValueDictionary<string, SymbolText>.Empty;
+
     /// <summary>Plugin extension data keyed by <c>pluginId.type</c>, values are compact JSON (ADR 0013).</summary>
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }

@@ -386,10 +386,6 @@
   <data name="PropertiesPage" xml:space="preserve"><value>page</value></data>
   <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Auto</value></data>
   <data name="PropertiesRoutingManual" xml:space="preserve"><value>Manual</value></data>
-  <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Description</value></data>
-  <data name="PropertiesSecondLineNone" xml:space="preserve"><value>None</value></data>
-  <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Part number</value></data>
-  <data name="PropertiesSecondLineValue" xml:space="preserve"><value>Value</value></data>
   <data name="PropertiesShapeKind" xml:space="preserve"><value>Kind</value></data>
   <data name="PropertiesSheet" xml:space="preserve"><value>Sheet</value></data>
   <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Checked by</value></data>
@@ -406,7 +402,6 @@
   <data name="PropertiesSymbolDevice" xml:space="preserve"><value>Device</value></data>
   <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Mirrored</value></data>
   <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Rotation (°)</value></data>
-  <data name="PropertiesSymbolSecondLine" xml:space="preserve"><value>Second line</value></data>
   <data name="PropertiesSymbolVariant" xml:space="preserve"><value>Variant</value></data>
   <data name="PropertiesText" xml:space="preserve"><value>Text</value></data>
   <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(generated, all pins)</value></data>
@@ -574,6 +569,15 @@
   <data name="GroundSignal" xml:space="preserve"><value>Signal ground</value></data>
   <data name="PropertiesGroundStyle" xml:space="preserve"><value>Ground style</value></data>
   <data name="PropertiesGroundProject" xml:space="preserve"><value>As the project ({0})</value></data>
+  <data name="PropertiesTexts" xml:space="preserve"><value>Texts</value></data>
+  <data name="TextTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="TextValue" xml:space="preserve"><value>Value</value></data>
+  <data name="TextDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="TextPart" xml:space="preserve"><value>Part number</value></data>
+  <data name="TextManufacturer" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="TextLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="TextPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
+  <data name="TextPinNames" xml:space="preserve"><value>Pin names</value></data>
   <data name="SettingPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
   <data name="SettingWireNumbers" xml:space="preserve"><value>Wire numbers</value></data>
   <data name="SettingWireColours" xml:space="preserve"><value>Wire colours</value></data>

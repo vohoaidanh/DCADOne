@@ -25,4 +25,10 @@ public interface IPartCatalog
     /// A catalog that never changes is its own revision.
     /// </summary>
     object Revision => this;
+
+    /// <summary>
+    /// CR-19: the attribute definitions of the libraries the catalog holds (names, quantities); none by default. A part's own
+    /// definitions and <see cref="StandardAttributes"/> fill in for a key no library defines.
+    /// </summary>
+    IReadOnlyList<AttributeDef> AttributeDefs => [];
 }

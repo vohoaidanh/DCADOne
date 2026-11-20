@@ -54,7 +54,6 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesSymbolDevice, d => Read(d, s => d.Devices.TryGetValue(s.DeviceId, out var device) ? device.Tag : "?")),
             VariantField(Find, Read, PerSymbol),
             .. ChannelFields(ids),
-            SecondLineField(Read, PerSymbol),
             .. GroundFields(Find, Read, PerSymbol),
             Field(Place("X"), d => Read(d, s => Mm(s.Position.X)), Movable((d, v) => Coordinate(d, v, x: true))),
             Field(Place("Y"), d => Read(d, s => Mm(s.Position.Y)), Movable((d, v) => Coordinate(d, v, x: false))),
@@ -144,43 +143,5 @@ internal sealed partial class SchematicPropertyBuilder
                 }),
                 [Label(document, null), .. GroundStyle.All.Select(SchematicStrings.GroundStyleName)]),
         ];
-    }
-
-    /// <summary>SY-14: an optional second text line under the tag.</summary>
-    private PropertyField SecondLineField(
-        Func<ProjectDocument, Func<SymbolInstance, string>, IReadOnlyList<string>> read,
-        Func<ProjectDocument, Func<SheetId, SymbolInstance, IDocumentCommand?>, PropertyEdit> perSymbol)
-    {
-        string Label(string? line) => line switch
-        {
-            SymbolTexts.SecondLineDescription => SchematicStrings.PropertiesSecondLineDescription,
-            SymbolTexts.SecondLinePart => SchematicStrings.PropertiesSecondLinePart,
-            SymbolTexts.SecondLineValue => SchematicStrings.PropertiesSecondLineValue,
-            _ => SchematicStrings.PropertiesSecondLineNone,
-        };
-
-        // A device whose part is derived from a template shows its value unless the symbol chose another line (SF-04).
-        bool DeviceHasValue(ProjectDocument d, SymbolInstance s) =>
-            d.Devices.TryGetValue(s.DeviceId, out var device) && ValueOf(d, device) is { Part.DerivedFrom: not null };
-
-        return Field(
-            SchematicStrings.PropertiesSymbolSecondLine,
-            d => read(d, s => Label(SymbolTexts.EffectiveSecondLine(s, DeviceHasValue(d, s)))),
-            (d, v) => perSymbol(d, (_, s) =>
-            {
-                var line = v == SchematicStrings.PropertiesSecondLineDescription ? SymbolTexts.SecondLineDescription
-                    : v == SchematicStrings.PropertiesSecondLinePart ? SymbolTexts.SecondLinePart
-                    : v == SchematicStrings.PropertiesSecondLineValue ? SymbolTexts.SecondLineValue
-                    : null;
-                var hasValue = DeviceHasValue(d, s);
-                if (SymbolTexts.EffectiveSecondLine(s, hasValue) == line)
-                {
-                    return null;
-                }
-
-                var stored = line ?? (hasValue ? SymbolTexts.SecondLineNone : null);
-                return new SetExtensionData(EntityRef.Of(s.Id), SymbolTexts.SecondLineKey, stored is null ? null : $"\"{stored}\"");
-            }),
-            [SchematicStrings.PropertiesSecondLineNone, SchematicStrings.PropertiesSecondLineDescription, SchematicStrings.PropertiesSecondLinePart, SchematicStrings.PropertiesSecondLineValue]);
     }
 }

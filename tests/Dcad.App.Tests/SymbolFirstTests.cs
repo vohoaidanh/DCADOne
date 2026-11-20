@@ -653,7 +653,7 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void TheSecondLine_OfAValuedDevice_OffersTheValue_AndNoneIsRemembered()
+    public void TheTexts_OfAValuedDevice_ShowTheValue_AndHidingItOrShowingAnotherIsRemembered()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
@@ -662,14 +662,23 @@ public sealed class SymbolFirstTests
         Click(editor, 50, 50);
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(symbols: [symbol.Id]), origin: null);
+        PropertyFieldViewModel Row(string label) =>
+            vm.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesTexts).Fields.Single(f => f.Label == label);
 
-        var field = vm.Properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolSecondLine);
-        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesSecondLineValue, field.Value);
-        Assert.Contains(Dcad.Modules.Schematic.SchematicStrings.PropertiesSecondLineValue, field.Options!);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesYes, Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesNo, Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value);
+        Assert.NotNull(Row(Dcad.Modules.Schematic.SchematicStrings.TextPinNumbers));
 
-        field.Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesSecondLineNone;
+        Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesNo;
+        Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
 
-        Assert.Equal("\"none\"", store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Ext[SymbolTexts.SecondLineKey]);
+        var after = store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Texts;
+        Assert.False(after[TextField.Value].Shown);
+        Assert.True(after[TextField.Part].Shown);
+        Assert.Contains(editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>(), t => t.Field == TextField.Part);
+
+        Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes; // back to its default
+        Assert.False(store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Texts.ContainsKey(TextField.Value));
     }
 
     [AvaloniaFact]

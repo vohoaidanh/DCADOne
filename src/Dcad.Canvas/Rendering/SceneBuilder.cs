@@ -366,69 +366,75 @@ public static class SceneBuilder
             });
         }
 
-        AddSymbolTexts(symbol, device, part, symbolDef, worldBounds, document.Settings.Drawing, items);
+        AddSymbolTexts(document, catalog, symbol, device, part, symbolDef, worldBounds, items);
     }
 
     /// <summary>
-    /// SY-12…SY-14. A text sits at its anchor, else at the upper left of the symbol, plus what the user dragged it by; a
-    /// second line goes under the tag, so without an anchor the tag rises to keep both clear of the drawing. A ground point
-    /// or splice is identified by its tag alone: its pin numbers are only counters.
+    /// SY-12…SY-14, CR-19: every text field the symbol shows (<see cref="SymbolTextFields"/>), each where it sits plus its own
+    /// offset. A pin's number sits beside its stub, a pin's name at the drawing's anchor for it (a generated box) or inside the
+    /// stub; another text at the drawing's anchor of its name (<see cref="TextField.AnchorName"/>), else in a column that starts
+    /// at the tag - the tag's anchor, or the upper left of the symbol raised by the lines under it - in field order.
     /// </summary>
-    private static void AddSymbolTexts(SymbolInstance symbol, Device device, Part part, SymbolDef symbolDef, Rect2 worldBounds, DrawingSettings drawing, List<RenderItem> items)
+    private static void AddSymbolTexts(ProjectDocument document, IPartCatalog catalog, SymbolInstance symbol, Device device, Part part, SymbolDef symbolDef, Rect2 worldBounds, List<RenderItem> items)
     {
-        var owner = EntityRef.Of(symbol.Id);
-        void Add(SymbolTextKind kind, Point2 position, string text, double height) => items.Add(new SymbolTextRenderItem
-        {
-            Owner = owner,
-            Bounds = TextBounds(position, text, height),
-            Kind = kind,
-            Position = position,
-            Text = text,
-            HeightMm = height,
-        });
-
         const double lineStep = DrawingStyle.SecondLineHeightMm + 0.5;
-        var second = SecondLine(symbol, device, part);
-        var secondAnchor = second is { } wanted ? AnchorOf(symbolDef, wanted.AnchorName, symbol, wanted.Text, DrawingStyle.SecondLineHeightMm) : null;
-
-        var tagText = drawing.FormatTag(device.Tag, device.Location);
-        var tagAt = AnchorOf(symbolDef, SymbolAnchorNames.Tag, symbol, tagText, DrawingStyle.TagHeightMm)
-                    ?? new Point2(worldBounds.MinX, worldBounds.MaxY + 1 + (second is not null && secondAnchor is null ? lineStep : 0));
-        tagAt += SymbolTexts.OffsetOf(symbol, SymbolTexts.TagOffsetKey);
-        Add(SymbolTextKind.Tag, tagAt, tagText, DrawingStyle.TagHeightMm);
-
-        if (second is { } line)
+        var owner = EntityRef.Of(symbol.Id);
+        var shown = new List<(string Field, string Text)>();
+        foreach (var field in SymbolTextFields.Of(document, catalog, part, device, symbol))
         {
-            var at = secondAnchor ?? new Point2(tagAt.X, tagAt.Y - lineStep);
-            Add(SymbolTextKind.SecondLine, at + SymbolTexts.OffsetOf(symbol, SymbolTexts.SecondOffsetKey), line.Text, DrawingStyle.SecondLineHeightMm);
+            if (SymbolTextFields.IsShown(document, catalog, part, symbol, field) && SymbolTextFields.Text(document, catalog, part, device, symbol, field) is { Length: > 0 } text)
+            {
+                shown.Add((field, text));
+            }
         }
 
-        if (!drawing.ShowPinNumbers || part.Category == PartCategory.GroundPoint || part.Category == PartCategory.Splice)
-        {
-            return;
-        }
+        bool Anchored(string field) => symbolDef.Anchors.Any(a => a.Name == TextField.AnchorName(field));
+        bool OfAPin(string field) => TextField.TryPinNumber(field, out _) || TextField.TryPinName(field, out _);
+        var tagText = SymbolTextFields.Text(document, catalog, part, device, symbol, TextField.Tag);
+        var under = shown.Where(x => x.Field != TextField.Tag && !OfAPin(x.Field) && !Anchored(x.Field)).Select(x => x.Field).ToList();
+        var top = AnchorOf(symbolDef, TextField.AnchorName(TextField.Tag), symbol, tagText, DrawingStyle.TagHeightMm)
+                  ?? new Point2(worldBounds.MinX, worldBounds.MaxY + 1 + (under.Count * lineStep));
 
-        foreach (var anchor in symbolDef.PinAnchors)
+        foreach (var (field, full) in shown)
         {
-            // MD-14: a bound I/O symbol says which channel it is - "12 HS_03".
-            var number = symbol.Kind == SymbolInstanceKind.Bound && PartPins.FindPinDef(part, anchor.Pin)?.Io is { ChannelName.Length: > 0 } io && io.ChannelName != anchor.Pin.Pin
-                ? $"{anchor.Pin.Pin} {io.ChannelName}"
-                : anchor.Pin.Pin;
-            Add(SymbolTextKind.PinNumber, PinNumberPosition(anchor, symbol, number), number, DrawingStyle.PinNumberHeightMm);
-        }
-    }
+            var text = symbolDef.Anchors.FirstOrDefault(a => a.Name == TextField.AnchorName(field))?.MaxWidthMm is { } most ? Fit(full, most) : full;
+            var (kind, height) = field == TextField.Tag ? (SymbolTextKind.Tag, DrawingStyle.TagHeightMm)
+                : TextField.TryPinNumber(field, out _) ? (SymbolTextKind.PinNumber, DrawingStyle.PinNumberHeightMm)
+                : TextField.TryPinName(field, out _) ? (SymbolTextKind.PinName, DrawingStyle.PinNameHeightMm)
+                : (SymbolTextKind.Property, DrawingStyle.SecondLineHeightMm);
+            Point2? at = kind switch
+            {
+                SymbolTextKind.Tag => top,
+                SymbolTextKind.PinNumber => TextField.TryPinNumber(field, out var pin) && symbolDef.PinAnchors.FirstOrDefault(p => p.Pin == pin) is { } anchor
+                    ? PinNumberPosition(anchor, symbol, text)
+                    : null,
+                SymbolTextKind.PinName => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height)
+                    ?? (TextField.TryPinName(field, out var named) && symbolDef.PinAnchors.FirstOrDefault(p => p.Pin == named) is { } pinAnchor
+                        ? PinNamePosition(pinAnchor, symbol, text)
+                        : null),
+                _ => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height)
+                     ?? new Point2(top.X, top.Y - ((under.IndexOf(field) + 1) * lineStep)),
+            };
+            if (at is not { } position)
+            {
+                continue;
+            }
 
-    /// <summary>The second line the symbol chose (SY-14), or null when it chose none or there is nothing to show.</summary>
-    private static (string Text, string AnchorName)? SecondLine(SymbolInstance symbol, Device device, Part part)
-    {
-        var (text, anchorName) = SymbolTexts.EffectiveSecondLine(symbol, part.DerivedFrom is not null) switch
-        {
-            SymbolTexts.SecondLineDescription => (device.Description, SymbolAnchorNames.Description),
-            SymbolTexts.SecondLinePart => (part.Mpn, SymbolAnchorNames.Part),
-            SymbolTexts.SecondLineValue => (PartTemplates.DisplayValue(part), SymbolAnchorNames.Value),
-            _ => (string.Empty, string.Empty),
-        };
-        return text.Length > 0 ? (text, anchorName) : null;
+            var own = symbol.Texts.GetValueOrDefault(field);
+            position += own?.Offset ?? Point2.Origin;
+            var rotation = own?.Vertical == true ? Rotation.R90 : Rotation.R0;
+            items.Add(new SymbolTextRenderItem
+            {
+                Owner = owner,
+                Bounds = TextBounds(position, text, height, rotation),
+                Kind = kind,
+                Field = field,
+                Position = position,
+                Text = text,
+                HeightMm = height,
+                Rotation = rotation,
+            });
+        }
     }
 
     /// <summary>Where a text starts to sit at the named anchor. Text stays upright, so on a drawing turned end for end
@@ -450,6 +456,26 @@ public static class SceneBuilder
             HorizontalAlign.Left when endForEnd => new Point2(at.X - width, at.Y),
             _ => at,
         };
+    }
+
+    /// <summary>The text cut to <paramref name="widthMm"/> at a pin name's height (the generator's estimate of a character).</summary>
+    private static string Fit(string text, double widthMm)
+    {
+        var chars = (int)(widthMm / (DrawingStyle.PinNameHeightMm * 0.6));
+        return text.Length <= chars ? text : text[..Math.Max(0, chars)];
+    }
+
+    /// <summary>Inside the stub's end on the body side, reading away from the pin (a pin name the drawing has no anchor for).</summary>
+    private static Point2 PinNamePosition(SymbolPinAnchor anchor, SymbolInstance symbol, string name)
+    {
+        const double inside = 3.5;
+        var world = Transform(anchor.Position, symbol);
+        var ahead = Transform(anchor.Position + WireRouter.Vector(anchor.Outward), symbol);
+        var inward = new Point2(world.X - ((ahead.X - world.X) * inside), world.Y - ((ahead.Y - world.Y) * inside));
+        var width = TextBounds(Point2.Origin, name, DrawingStyle.PinNameHeightMm).Width;
+        return ahead.X > world.X + 1e-6 ? new Point2(inward.X - width, inward.Y - (DrawingStyle.PinNameHeightMm / 2))
+            : ahead.X < world.X - 1e-6 ? new Point2(inward.X, inward.Y - (DrawingStyle.PinNameHeightMm / 2))
+            : new Point2(inward.X - (width / 2), ahead.Y > world.Y ? inward.Y - DrawingStyle.PinNameHeightMm : inward.Y);
     }
 
     /// <summary>Beside the stub, within its length, whichever way the placed symbol leaves the pin.</summary>

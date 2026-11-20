@@ -3,9 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.IO.Project.Dto;
+using Dcad.IO.Project.Library;
 
 namespace Dcad.IO.Project.Mapping;
 
@@ -37,6 +39,17 @@ internal static class SheetMapper
             Position = Map.Point(y.Position),
             Rotation = Map.Value(Map.Degrees(y.Rotation), 0),
             Mirrored = Map.Flag(y.Mirrored),
+            Texts = y.Texts.Count == 0
+                ? null
+                : y.Texts.OrderBy(t => t.Key, StringComparer.Ordinal).ToDictionary(
+                    t => t.Key,
+                    t => new SymbolTextDto
+                    {
+                        Shown = t.Value.Shown,
+                        X = t.Value.Offset.X == 0 ? null : t.Value.Offset.X,
+                        Y = t.Value.Offset.Y == 0 ? null : t.Value.Offset.Y,
+                        Vertical = Map.Flag(t.Value.Vertical),
+                    }),
             Ext = Map.Ext(y.Ext),
         }),
         WireGraphics = Map.List(s.WireGraphics.Values, g => new WireGraphicDto
@@ -106,8 +119,11 @@ internal static class SheetMapper
                 Position = Map.Point(y.Position),
                 Rotation = Map.Rotation(y.Rotation),
                 Mirrored = y.Mirrored ?? false,
+                Texts = ValueDictionary.Create((y.Texts ?? []).Select(t => new KeyValuePair<string, SymbolText>(
+                    t.Key,
+                    new SymbolText { Shown = t.Value.Shown, Offset = new Point2(t.Value.X ?? 0, t.Value.Y ?? 0), Vertical = t.Value.Vertical ?? false }))),
                 Ext = Map.Ext(y.Ext),
-            }),
+            }.WithLegacyTexts()),
             y => y.Id,
             "symbol id"),
         WireGraphics = Map.Index(

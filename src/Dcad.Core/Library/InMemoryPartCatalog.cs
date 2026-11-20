@@ -14,11 +14,14 @@ public sealed class InMemoryPartCatalog : IPartCatalog
     private readonly ValueDictionary<SymbolRef, LibrarySymbol> _symbols;
 
     /// <summary>Creates the catalog; throws on duplicate ids.</summary>
-    public InMemoryPartCatalog(IEnumerable<Part> parts, IEnumerable<LibrarySymbol>? symbols = null)
+    public InMemoryPartCatalog(IEnumerable<Part> parts, IEnumerable<LibrarySymbol>? symbols = null, IEnumerable<AttributeDef>? attributeDefs = null)
     {
         _parts = ValueDictionary.FromValues(parts, p => p.Id);
         _symbols = ValueDictionary.FromValues(symbols ?? [], s => s.Id);
+        AttributeDefs = [.. attributeDefs ?? []];
     }
+
+    public IReadOnlyList<AttributeDef> AttributeDefs { get; }
 
     public static InMemoryPartCatalog Empty { get; } = new([]);
 

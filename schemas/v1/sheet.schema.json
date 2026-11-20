@@ -100,6 +100,28 @@
                 }
               }
             }
+          },
+          "texts": {
+            "type": "object",
+            "description": "CR-19: how each text field differs from its default (tag, value, description, part, manufacturer, location, attr:<key>, pin.number:<port>.<pin>, pin.name:<port>.<pin>).",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "shown": {
+                  "type": "boolean"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "vertical": {
+                  "type": "boolean"
+                }
+              }
+            }
           }
         }
       }

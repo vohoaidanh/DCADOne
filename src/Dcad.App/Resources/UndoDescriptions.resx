@@ -68,6 +68,7 @@
   <data name="RenumberSheets" xml:space="preserve"><value>Renumber sheets</value></data>
   <data name="ReorderSheets" xml:space="preserve"><value>Reorder sheets</value></data>
   <data name="RotateSymbols" xml:space="preserve"><value>Rotate symbols</value></data>
+  <data name="SetSymbolText" xml:space="preserve"><value>Set the text {0}</value></data>
   <data name="SetSymbolPins" xml:space="preserve"><value>Set symbol pins</value></data>
   <data name="SetSymbolVariant" xml:space="preserve"><value>Change symbol variant</value></data>
   <data name="UpdateLabel" xml:space="preserve"><value>Update signal label</value></data>

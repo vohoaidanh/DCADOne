@@ -100,14 +100,26 @@ public sealed record SymbolRefRenderItem : RenderItem
 public enum SymbolTextKind
 {
     Tag,
-    SecondLine,
+
+    /// <summary>Any other text of the device or its part (value, description, an attribute…).</summary>
+    Property,
     PinNumber,
+    PinName,
 }
 
-/// <summary>A text that goes with a placed symbol (SY-12…SY-14): re-placed with the symbol, always upright.</summary>
+/// <summary>
+/// A text that goes with a placed symbol (SY-12…SY-14, CR-19): re-placed with the symbol, upright or turned to 90°, one per
+/// shown <see cref="Field"/>.
+/// </summary>
 public sealed record SymbolTextRenderItem : RenderItem
 {
     public required SymbolTextKind Kind { get; init; }
+
+    /// <summary>The text field it draws (<see cref="Dcad.Core.Model.TextField"/>).</summary>
+    public string Field { get; init; } = string.Empty;
+
+    /// <summary>R0, or R90 for a text set vertical.</summary>
+    public Rotation Rotation { get; init; }
 
     public required Point2 Position { get; init; }
 

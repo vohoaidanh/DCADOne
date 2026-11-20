@@ -114,12 +114,14 @@ public sealed class DefaultSymbolGeneratorTests
         var box = symbol.Graphics.OfType<RectanglePrimitive>().Single();
         var minX = Math.Min(box.Corner1.X, box.Corner2.X);
         var maxX = Math.Max(box.Corner1.X, box.Corner2.X);
-        var texts = symbol.Graphics.OfType<TextPrimitive>().Where(t => t.HeightMm == 2).OrderBy(t => t.Position.X).ToList();
-        Assert.Equal(2, texts.Count);
-        double End(TextPrimitive t) => t.Position.X + (t.Text.Length * t.HeightMm * 0.6);
-        Assert.True(texts[0].Position.X >= minX);
-        Assert.True(End(texts[0]) <= texts[1].Position.X + 1e-6);
-        Assert.True(End(texts[1]) <= maxX + 1e-6);
+        // CR-19: the names are texts of the placed symbol; the box gives where each goes and how wide it may be.
+        Assert.DoesNotContain(symbol.Graphics.OfType<TextPrimitive>(), t => t.HeightMm == 2);
+        var names = symbol.Anchors.Where(a => a.Name.StartsWith("pin.name:", StringComparison.Ordinal)).OrderBy(a => a.Point.X).ToList();
+        Assert.Equal(["pin.name:P.1", "pin.name:P.2"], names.Select(a => a.Name));
+        Assert.Equal(HorizontalAlign.Right, names[1].HAlign);
+        Assert.True(names[0].Point.X >= minX);
+        Assert.True(names[0].Point.X + names[0].MaxWidthMm!.Value <= names[1].Point.X - names[1].MaxWidthMm!.Value + 1e-6);
+        Assert.True(names[1].Point.X <= maxX + 1e-6);
     }
 
     [Fact]

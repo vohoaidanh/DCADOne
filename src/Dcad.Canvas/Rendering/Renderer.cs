@@ -954,10 +954,10 @@ public static class Renderer
                 DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints, text.Rotation, text.HAlign, text.VAlign, text.Bold, text.Italic, text.Framed);
                 break;
             // DP-G3: a pin number is the smallest text beside a body; it goes at the symbol-detail threshold, before it touches it.
-            case SymbolTextRenderItem { Kind: SymbolTextKind.PinNumber } pinNumber when pinNumber.HeightMm * viewport.Zoom < options.MinSymbolDetailPixelHeight:
+            case SymbolTextRenderItem { Kind: SymbolTextKind.PinNumber or SymbolTextKind.PinName } pinText when pinText.HeightMm * viewport.Zoom < options.MinSymbolDetailPixelHeight:
                 break;
             case SymbolTextRenderItem symbolText:
-                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints);
+                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation);
                 break;
             case CrossReferenceRenderItem crossReference:
                 var xrefPaint = (crossReference.IsUnresolved || crossReference.Text == "?") ? paints.ErrorText : null;

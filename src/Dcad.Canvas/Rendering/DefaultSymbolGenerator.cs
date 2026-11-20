@@ -5,6 +5,7 @@
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Rendering;
 
@@ -62,24 +63,32 @@ public sealed class DefaultSymbolGenerator : ISymbolGenerator
 
         var graphics = new List<Primitive> { new RectanglePrimitive(new Point2(0, 0), new Point2(width, height)) };
         var anchors = new Dictionary<LocalPinRef, SymbolPinAnchor>();
+
+        // CR-19: a pin's name is a text of the placed symbol (moved, shown or hidden there), so the box only says where it goes.
+        var nameAnchors = new List<SymbolAnchor>();
+        var nameWidth = (width / 2) - TextMarginMm;
         void AddPin(LocalPinRef pin, Point2 body, Point2 end, Direction outward)
         {
             graphics.Add(new LinePrimitive(body, end));
             anchors[pin] = new SymbolPinAnchor(pin, end, outward);
         }
 
-        var nameWidth = (width / 2) - TextMarginMm;
         for (var i = 0; i < left.Count; i++)
         {
             AddPin(left[i], new Point2(0, RowY(i)), new Point2(-StubMm, RowY(i)), Direction.Left);
-            AddText(graphics, Fit(nameOf[left[i]], nameWidth, NameHeightMm), TextMarginMm, RowY(i) - (NameHeightMm / 2), NameHeightMm);
+            if (nameOf[left[i]].Length > 0)
+            {
+                nameAnchors.Add(new SymbolAnchor(TextField.PinName(left[i]), new Point2(TextMarginMm, RowY(i) - (NameHeightMm / 2))) { MaxWidthMm = nameWidth });
+            }
         }
 
         for (var i = 0; i < right.Count; i++)
         {
             AddPin(right[i], new Point2(width, RowY(i)), new Point2(width + StubMm, RowY(i)), Direction.Right);
-            var name = Fit(nameOf[right[i]], nameWidth, NameHeightMm);
-            AddText(graphics, name, width - TextMarginMm - (name.Length * NameHeightMm * CharWidthRatio), RowY(i) - (NameHeightMm / 2), NameHeightMm);
+            if (nameOf[right[i]].Length > 0)
+            {
+                nameAnchors.Add(new SymbolAnchor(TextField.PinName(right[i]), new Point2(width - TextMarginMm, RowY(i) - (NameHeightMm / 2)), HorizontalAlign.Right) { MaxWidthMm = nameWidth });
+            }
         }
 
         for (var i = 0; i < top.Count; i++)
@@ -103,6 +112,7 @@ public sealed class DefaultSymbolGenerator : ISymbolGenerator
             Id = "auto",
             Graphics = ValueList.From(graphics.Select(g => Moved(g, origin))),
             PinAnchors = ValueList.From(ordered.Select(a => a with { Position = Minus(a.Position, origin) })),
+            Anchors = ValueList.From(nameAnchors.Select(a => a with { Point = Minus(a.Point, origin) })),
         };
     }
 

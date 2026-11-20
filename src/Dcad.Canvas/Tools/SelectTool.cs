@@ -524,12 +524,13 @@ public sealed class SelectTool : ITool
             .ToHashSet();
     }
 
-    /// <summary>The tag or second line a press on it would drag. Only a text that is drawn, under the pointer itself: the
-    /// pick radius is for clicks, and a drag starting beside a text, or on one too small to show, is a selection window.</summary>
+    /// <summary>The symbol text a press on it would drag (CR-19: any of them, a pin's number and name too). Only a text that
+    /// is drawn, under the pointer itself: the pick radius is for clicks, and a drag starting beside a text, or on one too small
+    /// to show, is a selection window. A press on the pin itself picks the pin (a wire from it).</summary>
     private static SymbolTextRenderItem? DraggableTextAt(ToolContext context, Point2 point)
     {
         var zoom = context.State.Viewport.Zoom;
-        return HitTest(context.Scene, point, zoom, context.State.IsSelectable) is SymbolTextRenderItem { Kind: not SymbolTextKind.PinNumber } text
+        return HitTest(context.Scene, point, zoom, context.State.IsSelectable) is SymbolTextRenderItem { Field.Length: > 0 } text
                && text.Bounds.Contains(point)
                && text.HeightMm * zoom >= RenderOptions.Default.MinTextPixelHeight
             ? text
@@ -567,9 +568,8 @@ public sealed class SelectTool : ITool
             return;
         }
 
-        var key = text.Kind == SymbolTextKind.Tag ? SymbolTexts.TagOffsetKey : SymbolTexts.SecondOffsetKey;
-        var offset = SymbolTexts.OffsetOf(symbol, key);
-        context.Commands.Add(new SetExtensionData(EntityRef.Of(id), key, SymbolTexts.OffsetJson(new Point2(offset.X + dx, offset.Y + dy))));
+        var own = symbol.Texts.GetValueOrDefault(text.Field) ?? new SymbolText();
+        context.Commands.Add(new SetSymbolText(context.SheetId, id, text.Field, own with { Offset = new Point2(own.Offset.X + dx, own.Offset.Y + dy) }));
     }
 
     /// <summary>The item a click at <paramref name="point"/> picks: the smallest-bounds item within the 0.5 mm pick

@@ -5,4 +5,8 @@
 namespace Dcad.Core.Library;
 
 /// <summary>Where a text that goes with a symbol is placed (CORE-B3); names are in <see cref="SymbolAnchorNames"/>.</summary>
-public sealed record SymbolAnchor(string Name, Point2 Point, HorizontalAlign HAlign = HorizontalAlign.Left);
+public sealed record SymbolAnchor(string Name, Point2 Point, HorizontalAlign HAlign = HorizontalAlign.Left)
+{
+    /// <summary>A text placed here is cut to this width (a generated box's pin names, CR-19); null = any width. Not stored.</summary>
+    public double? MaxWidthMm { get; init; }
+}

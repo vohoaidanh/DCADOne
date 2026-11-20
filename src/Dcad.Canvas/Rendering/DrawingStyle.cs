@@ -131,6 +131,9 @@ public sealed record DrawingStyle
 
     public const double PinNumberHeightMm = 2.0;
 
+    /// <summary>A pin's name inside a box (CR-19: a text of the placed symbol, as the generator sized it).</summary>
+    public const double PinNameHeightMm = 2.0;
+
     /// <summary>A wire's number and specification (WR-16).</summary>
     public const double WireNumberHeightMm = 2.0;
 

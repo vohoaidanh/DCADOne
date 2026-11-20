@@ -147,10 +147,15 @@ public sealed class MatchPropertiesTool(EntityRef source, Action<string> report)
             commands.Add(new TurnSymbols(sheet.Id, ValueList.From([targetId]), to.Position, by));
         }
 
-        var line = from.Ext.GetValueOrDefault(SymbolTexts.SecondLineKey);
-        if (line != to.Ext.GetValueOrDefault(SymbolTexts.SecondLineKey))
+        // CR-19: which texts show (not where): each field the source sets, and the target's own settings it does not.
+        foreach (var field in from.Texts.Keys.Union(to.Texts.Keys))
         {
-            commands.Add(new SetExtensionData(EntityRef.Of(targetId), SymbolTexts.SecondLineKey, line));
+            var shown = from.Texts.GetValueOrDefault(field)?.Shown;
+            var own = to.Texts.GetValueOrDefault(field) ?? new SymbolText();
+            if (own.Shown != shown)
+            {
+                commands.Add(new SetSymbolText(sheet.Id, targetId, field, own with { Shown = shown }));
+            }
         }
 
         return new Transaction(step, commands);

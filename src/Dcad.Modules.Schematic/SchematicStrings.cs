@@ -752,14 +752,6 @@ public static class SchematicStrings
 
     public static string PropertiesRoutingManual => Get(nameof(PropertiesRoutingManual));
 
-    public static string PropertiesSecondLineDescription => Get(nameof(PropertiesSecondLineDescription));
-
-    public static string PropertiesSecondLineNone => Get(nameof(PropertiesSecondLineNone));
-
-    public static string PropertiesSecondLinePart => Get(nameof(PropertiesSecondLinePart));
-
-    public static string PropertiesSecondLineValue => Get(nameof(PropertiesSecondLineValue));
-
     public static string PropertiesShapeKind => Get(nameof(PropertiesShapeKind));
 
     public static string PropertiesSheet => Get(nameof(PropertiesSheet));
@@ -793,8 +785,6 @@ public static class SchematicStrings
     public static string PropertiesSymbolMirrored => Get(nameof(PropertiesSymbolMirrored));
 
     public static string PropertiesSymbolRotation => Get(nameof(PropertiesSymbolRotation));
-
-    public static string PropertiesSymbolSecondLine => Get(nameof(PropertiesSymbolSecondLine));
 
     public static string PropertiesSymbolVariant => Get(nameof(PropertiesSymbolVariant));
 
@@ -1139,6 +1129,24 @@ public static class SchematicStrings
         Dcad.Core.Model.GroundStyle.Signal => GroundSignal,
         _ => GroundChassis,
     };
+
+    public static string PropertiesTexts => Get(nameof(PropertiesTexts));
+
+    public static string TextTag => Get(nameof(TextTag));
+
+    public static string TextValue => Get(nameof(TextValue));
+
+    public static string TextDescription => Get(nameof(TextDescription));
+
+    public static string TextPart => Get(nameof(TextPart));
+
+    public static string TextManufacturer => Get(nameof(TextManufacturer));
+
+    public static string TextLocation => Get(nameof(TextLocation));
+
+    public static string TextPinNumbers => Get(nameof(TextPinNumbers));
+
+    public static string TextPinNames => Get(nameof(TextPinNames));
 
     public static string SettingPinNumbers => Get(nameof(SettingPinNumbers));
 

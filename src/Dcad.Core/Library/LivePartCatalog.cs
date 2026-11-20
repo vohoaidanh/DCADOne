@@ -24,6 +24,8 @@ public sealed class LivePartCatalog(IPartCatalog initial) : IPartCatalog
 
     public object Revision => Current.Revision;
 
+    public IReadOnlyList<AttributeDef> AttributeDefs => Current.AttributeDefs;
+
     public bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part) => Current.TryGetPart(id, out part);
 
     public bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol) => Current.TryGetSymbol(id, out symbol);

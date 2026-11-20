@@ -6,7 +6,8 @@ namespace Dcad.Core.Library;
 
 /// <summary>
 /// CR-19: what an attribute of a part is - the library definition of its key (one for the part's category first), else the
-/// part's own (<see cref="Part.OwnAttributes"/>), else none (a free text) - and how its value reads.
+/// part's own (<see cref="Part.OwnAttributes"/>), else a standard one (<see cref="StandardAttributes"/>), else none (a free
+/// text) - and how its value reads. The standard ones keep a project readable where its libraries are not installed.
 /// </summary>
 public static class PartAttributes
 {
@@ -30,7 +31,7 @@ public static class PartAttributes
             any ??= def;
         }
 
-        return any ?? part.OwnAttributes.FirstOrDefault(d => d.Key == key);
+        return any ?? part.OwnAttributes.FirstOrDefault(d => d.Key == key) ?? StandardAttributes.Find(key);
     }
 
     /// <summary>

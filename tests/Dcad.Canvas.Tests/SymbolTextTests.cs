@@ -30,8 +30,11 @@ public sealed class SymbolTextTests
     private static List<SymbolTextRenderItem> Texts(ProjectDocument document, SymbolTextKind kind) =>
         SceneBuilder.Build(document.Sheets[S(1)], document, TestParts.Catalog).Items.OfType<SymbolTextRenderItem>().Where(t => t.Kind == kind).ToList();
 
-    private static ProjectDocument With(ProjectDocument document, string key, string? json) =>
-        document.Run(new SetExtensionData(EntityRef.Of(Sym(1)), key, json));
+    private static ProjectDocument With(ProjectDocument document, string field, SymbolText text) =>
+        document.Run(new SetSymbolText(S(1), Sym(1), field, text));
+
+    private static ProjectDocument Showing(ProjectDocument document, string field, bool shown = true) =>
+        With(document, field, new SymbolText { Shown = shown });
 
     private static ProjectDocument WithDrawing(ProjectDocument document, DrawingSettings drawing) =>
         document with { Settings = document.Settings with { Drawing = drawing } };
@@ -62,47 +65,65 @@ public sealed class SymbolTextTests
     {
         var plain = Texts(OneLamp(), SymbolTextKind.Tag).Single().Position;
 
-        var moved = Texts(With(OneLamp(), SymbolTexts.TagOffsetKey, SymbolTexts.OffsetJson(new Point2(7, -2.5))), SymbolTextKind.Tag).Single().Position;
+        var moved = Texts(With(OneLamp(), TextField.Tag, new SymbolText { Offset = new Point2(7, -2.5) }), SymbolTextKind.Tag).Single().Position;
 
         Assert.Equal(new Point2(plain.X + 7, plain.Y - 2.5), moved);
     }
 
-    [Theory]
-    [InlineData("[1,2]")]
-    [InlineData("\"text\"")]
-    [InlineData("{\"x\":\"a\",\"y\":1}")]
-    [InlineData("{\"x\":1e999,\"y\":1}")]
-    public void AnUnreadableOffset_CountsAsNone(string json)
+    [Fact]
+    public void ADeviceText_ShowsWhenTheSymbolShowsIt_UnderTheTag_EachOnItsOwnLine()
     {
-        var plain = Texts(OneLamp(), SymbolTextKind.Tag).Single().Position;
+        Assert.Empty(Texts(OneLamp(), SymbolTextKind.Property));
 
-        Assert.Equal(plain, Texts(With(OneLamp(), SymbolTexts.TagOffsetKey, json), SymbolTextKind.Tag).Single().Position);
+        var description = Showing(OneLamp(), TextField.Description);
+        var line = Texts(description, SymbolTextKind.Property).Single();
+        Assert.Equal(("Front", TextField.Description), (line.Text, line.Field));
+        Assert.True(line.Position.Y < Texts(description, SymbolTextKind.Tag).Single().Position.Y);
+
+        var both = Showing(description, TextField.Part);
+        var lines = Texts(both, SymbolTextKind.Property).ToList();
+        Assert.Equal(["Front", TestParts.Lamp.Mpn], lines.Select(l => l.Text)); // in field order, one under the other
+        Assert.True(lines[1].Position.Y < lines[0].Position.Y);
+
+        Assert.Empty(Texts(Showing(OneLamp(), "other"), SymbolTextKind.Property)); // a field this build does not know
     }
 
     [Fact]
-    public void TheSecondLine_ShowsWhatTheSymbolChose_UnderTheTag()
+    public void EachText_MovesOnItsOwn_AndTurnsToVertical()
     {
-        Assert.Empty(Texts(OneLamp(), SymbolTextKind.SecondLine));
+        var document = Showing(OneLamp(), TextField.Description);
+        var tag = Texts(document, SymbolTextKind.Tag).Single().Position;
+        var line = Texts(document, SymbolTextKind.Property).Single().Position;
 
-        var description = With(OneLamp(), SymbolTexts.SecondLineKey, "\"description\"");
-        var line = Texts(description, SymbolTextKind.SecondLine).Single();
-        Assert.Equal("Front", line.Text);
-        Assert.True(line.Position.Y < Texts(description, SymbolTextKind.Tag).Single().Position.Y);
+        var moved = With(document, TextField.Tag, new SymbolText { Offset = new Point2(5, 0) });
+        Assert.Equal(line, Texts(moved, SymbolTextKind.Property).Single().Position); // the description stays
+        Assert.Equal(tag + new Point2(5, 0), Texts(moved, SymbolTextKind.Tag).Single().Position);
 
-        var part = With(OneLamp(), SymbolTexts.SecondLineKey, "\"part\"");
-        Assert.Equal(TestParts.Lamp.Mpn, Texts(part, SymbolTextKind.SecondLine).Single().Text);
-
-        Assert.Empty(Texts(With(OneLamp(), SymbolTexts.SecondLineKey, "\"other\""), SymbolTextKind.SecondLine));
+        var vertical = With(document, TextField.Description, new SymbolText { Shown = true, Vertical = true });
+        var turned = Texts(vertical, SymbolTextKind.Property).Single();
+        Assert.Equal(Rotation.R90, turned.Rotation);
+        Assert.True(turned.Bounds.Height > turned.Bounds.Width);
     }
 
-    private static ProjectDocument OneDerivedLamp()
+    [Fact]
+    public void AnAttribute_ShowsWithItsUnit_WhenThePartOrTheSymbolSaysSo()
+    {
+        var shownByPart = OneDerivedLamp([TextField.Attribute("coilVoltage")]);
+        Assert.Contains(Texts(shownByPart, SymbolTextKind.Property), t => t.Text == "12 V" && t.Field == "attr:coilVoltage");
+
+        var hidden = Showing(shownByPart, TextField.Attribute("coilVoltage"), shown: false);
+        Assert.DoesNotContain(Texts(hidden, SymbolTextKind.Property), t => t.Field == "attr:coilVoltage");
+    }
+
+    private static ProjectDocument OneDerivedLamp(string[]? shownTexts = null)
     {
         var derived = TestParts.Lamp with
         {
             Id = PartId.Parse("test/lamp_55"),
             Mpn = "lamp_55",
             DerivedFrom = TestParts.Lamp.Id,
-            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55")]),
+            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55"), new KeyValuePair<string, string>("coilVoltage", "12")]),
+            ShownTexts = [.. shownTexts ?? []],
         };
         return Empty()
             .Run(new Dcad.Core.Commands.Parts.AddLocalPart(derived))
@@ -112,26 +133,25 @@ public sealed class SymbolTextTests
     }
 
     [Fact]
-    public void TheSecondLine_OfADeviceWithAValue_ShowsTheValueUnlessTheSymbolChoseOtherwise()
+    public void TheValue_OfADeviceWithOne_ShowsUnlessTheSymbolHidesIt()
     {
-        Assert.Equal("55 W", Texts(OneDerivedLamp(), SymbolTextKind.SecondLine).Single().Text);
-        Assert.Equal("55 W", Texts(With(OneDerivedLamp(), SymbolTexts.SecondLineKey, "\"value\""), SymbolTextKind.SecondLine).Single().Text);
-        Assert.Empty(Texts(With(OneDerivedLamp(), SymbolTexts.SecondLineKey, "\"none\""), SymbolTextKind.SecondLine));
-        Assert.Equal("lamp_55", Texts(With(OneDerivedLamp(), SymbolTexts.SecondLineKey, "\"part\""), SymbolTextKind.SecondLine).Single().Text);
+        Assert.Equal("55 W", Texts(OneDerivedLamp(), SymbolTextKind.Property).Single().Text);
+        Assert.Empty(Texts(Showing(OneDerivedLamp(), TextField.Value, shown: false), SymbolTextKind.Property));
+        Assert.Equal(["55 W", "lamp_55"], Texts(Showing(OneDerivedLamp(), TextField.Part), SymbolTextKind.Property).Select(t => t.Text));
     }
 
     [Fact]
-    public void TheSecondLine_OfADeviceWithoutAValue_ShowsNothingForTheValueChoice() =>
-        Assert.Empty(Texts(With(OneLamp(), SymbolTexts.SecondLineKey, "\"value\""), SymbolTextKind.SecondLine));
+    public void TheValue_OfADeviceWithoutOne_ShowsNothing() =>
+        Assert.Empty(Texts(Showing(OneLamp(), TextField.Value), SymbolTextKind.Property));
 
     [Fact]
     public void TheSecondLine_WithoutAnAnchor_StaysClearOfTheDrawing()
     {
-        var document = With(OneLamp(), SymbolTexts.SecondLineKey, "\"description\"");
+        var document = Showing(OneLamp(), TextField.Description);
         var scene = SceneBuilder.Build(document.Sheets[S(1)], document, TestParts.Catalog);
         var body = scene.Items.OfType<SymbolRefRenderItem>().Single().Bounds;
 
-        var line = Texts(document, SymbolTextKind.SecondLine).Single();
+        var line = Texts(document, SymbolTextKind.Property).Single();
         var tag = Texts(document, SymbolTextKind.Tag).Single();
 
         Assert.True(line.Bounds.MinY > body.MaxY);
@@ -287,9 +307,9 @@ public sealed class SymbolTextTests
         Assert.NotNull(context.State.ToolPreview);
         tool.PointerUp(context, new Point2(from.X + 10, from.Y));
 
-        var command = Assert.IsType<SetExtensionData>(Assert.Single(context.Commands));
-        Assert.Equal(SymbolTexts.TagOffsetKey, command.Key);
-        Assert.Equal(new Point2(10, 0), SymbolTexts.OffsetOf(document.Run(command).Sheets[S(1)].Symbols[Sym(1)], SymbolTexts.TagOffsetKey));
+        var command = Assert.IsType<SetSymbolText>(Assert.Single(context.Commands));
+        Assert.Equal(TextField.Tag, command.Field);
+        Assert.Equal(new Point2(10, 0), document.Run(command).Sheets[S(1)].Symbols[Sym(1)].Texts[TextField.Tag].Offset);
         Assert.Null(context.State.ToolPreview);
     }
 

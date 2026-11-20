@@ -61,6 +61,10 @@ internal sealed partial class SchematicPropertyBuilder
         if (symbols.Count > 0)
         {
             sections.Add(SymbolSection(symbols));
+            if (TextsSection(symbols) is { } symbolTexts)
+            {
+                sections.Add(symbolTexts); // CR-19
+            }
         }
 
         if (wires.Count > 0)

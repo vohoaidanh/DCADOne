@@ -30,6 +30,9 @@ internal sealed class PartFileDto : FileDto
     /// <summary>CR-19: the part's own attribute definitions; absent when it has none.</summary>
     public List<AttributeDefDto>? OwnAttributes { get; set; }
 
+    /// <summary>CR-19: the text fields a placed symbol of the part shows besides the defaults.</summary>
+    public List<string>? ShownTexts { get; set; }
+
     public List<PortDto>? Ports { get; set; }
 
     public List<InternalLinkDto>? InternalLinks { get; set; }

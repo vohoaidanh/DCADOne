@@ -62,7 +62,22 @@ internal sealed class SymbolDto
 
     public bool? Mirrored { get; set; }
 
+    /// <summary>CR-19: what differs from each text field's default, by field; absent when nothing does.</summary>
+    public Dictionary<string, SymbolTextDto>? Texts { get; set; }
+
     public ExtDto? Ext { get; set; }
+}
+
+/// <summary>A symbol text as it differs from its default: shown (absent = default), the offset, vertical.</summary>
+internal sealed class SymbolTextDto
+{
+    public bool? Shown { get; set; }
+
+    public double? X { get; set; }
+
+    public double? Y { get; set; }
+
+    public bool? Vertical { get; set; }
 }
 
 internal sealed class WireGraphicDto

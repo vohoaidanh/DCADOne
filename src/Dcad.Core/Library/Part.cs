@@ -43,6 +43,12 @@ public sealed record Part
     /// </summary>
     public ValueList<AttributeDef> OwnAttributes { get; init; } = [];
 
+    /// <summary>
+    /// CR-19: the text fields a symbol of this part shows when placed, besides the tag, the value and the pin numbers
+    /// (<c>description</c>, <c>attr:ratedCurrent</c>, …); a placed symbol may show or hide any of them on its own.
+    /// </summary>
+    public ValueList<string> ShownTexts { get; init; } = [];
+
     public ValueList<PortDef> Ports { get; init; } = [];
 
     public ValueList<InternalLink> InternalLinks { get; init; } = [];

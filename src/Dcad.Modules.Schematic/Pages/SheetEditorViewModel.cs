@@ -713,7 +713,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// centre of their bounding box - one symbol around its insertion point - and the wires between them turn with them.</summary>
     public bool RotateSelection(bool clockwise = false) => TurnSelection(clockwise ? Rotation.R270 : Rotation.R90, mirror: false);
 
-    /// <summary>SY-12: the selected symbols' dragged texts go back to their default places, one undo step.</summary>
+    /// <summary>SY-12, CR-19: the selected symbols' texts go back to their default places, upright; what shows stays. One step.</summary>
     public bool ResetTextsOfSelection()
     {
         if (Sheet is not { } sheet)
@@ -722,9 +722,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var commands = SelectedSymbols
-            .SelectMany(id => new[] { SymbolTexts.TagOffsetKey, SymbolTexts.SecondOffsetKey }
-                .Where(sheet.Symbols[id].Ext.ContainsKey)
-                .Select(key => (IDocumentCommand)new SetExtensionData(EntityRef.Of(id), key, null)))
+            .SelectMany(id => sheet.Symbols[id].Texts
+                .Where(t => t.Value.Offset != Point2.Origin || t.Value.Vertical)
+                .Select(t => (IDocumentCommand)new SetSymbolText(sheet.Id, id, t.Key, t.Value with { Offset = Point2.Origin, Vertical = false })))
             .ToList();
         return SelectedSymbols.Count > 0 && (commands.Count == 0 || Execute(new Transaction(SchematicStrings.UndoResetTexts, commands)));
     }

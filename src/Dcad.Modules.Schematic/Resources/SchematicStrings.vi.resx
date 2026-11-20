@@ -386,10 +386,6 @@
   <data name="PropertiesPage" xml:space="preserve"><value>trang</value></data>
   <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Tự động</value></data>
   <data name="PropertiesRoutingManual" xml:space="preserve"><value>Thủ công</value></data>
-  <data name="PropertiesSecondLineDescription" xml:space="preserve"><value>Mô tả</value></data>
-  <data name="PropertiesSecondLineNone" xml:space="preserve"><value>Không</value></data>
-  <data name="PropertiesSecondLinePart" xml:space="preserve"><value>Số hiệu</value></data>
-  <data name="PropertiesSecondLineValue" xml:space="preserve"><value>Giá trị</value></data>
   <data name="PropertiesShapeKind" xml:space="preserve"><value>Loại</value></data>
   <data name="PropertiesSheet" xml:space="preserve"><value>Trang</value></data>
   <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Người kiểm tra</value></data>
@@ -406,7 +402,6 @@
   <data name="PropertiesSymbolDevice" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="PropertiesSymbolMirrored" xml:space="preserve"><value>Lật gương</value></data>
   <data name="PropertiesSymbolRotation" xml:space="preserve"><value>Góc xoay (°)</value></data>
-  <data name="PropertiesSymbolSecondLine" xml:space="preserve"><value>Dòng thứ hai</value></data>
   <data name="PropertiesSymbolVariant" xml:space="preserve"><value>Biến thể</value></data>
   <data name="PropertiesText" xml:space="preserve"><value>Chữ</value></data>
   <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(tự sinh, mọi chân)</value></data>
@@ -574,6 +569,15 @@
   <data name="GroundSignal" xml:space="preserve"><value>Mass tín hiệu</value></data>
   <data name="PropertiesGroundStyle" xml:space="preserve"><value>Kiểu mass</value></data>
   <data name="PropertiesGroundProject" xml:space="preserve"><value>Theo dự án ({0})</value></data>
+  <data name="PropertiesTexts" xml:space="preserve"><value>Chữ hiển thị</value></data>
+  <data name="TextTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="TextValue" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="TextDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="TextPart" xml:space="preserve"><value>Mã linh kiện</value></data>
+  <data name="TextManufacturer" xml:space="preserve"><value>Nhà sản xuất</value></data>
+  <data name="TextLocation" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="TextPinNumbers" xml:space="preserve"><value>Số chân</value></data>
+  <data name="TextPinNames" xml:space="preserve"><value>Tên chân</value></data>
   <data name="SettingPinNumbers" xml:space="preserve"><value>Số chân</value></data>
   <data name="SettingWireNumbers" xml:space="preserve"><value>Số dây</value></data>
   <data name="SettingWireColours" xml:space="preserve"><value>Màu dây</value></data>
