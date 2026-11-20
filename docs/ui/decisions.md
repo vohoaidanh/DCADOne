@@ -730,3 +730,55 @@ Reason:            The owner put data structure and workflow before style. The o
                    S7 is drawing speed on a model that is already right; it loses nothing by coming second.
 Affected items:    PLAN.md section S order (step table status, §4); nothing else.
 Decision (owner):  Approved 2026-11-15 with the proposal ("làm theo ý bạn đề xuất").
+
+### CR-19  Physical quantities, free attributes, and every text of a placed symbol placed and shown on its own    Status: Approved
+Requested by / date: owner, 2026-11-20, from the S9 run: "các attribute thuộc tính của nó có thể add tuỳ ý lúc thiết kế;
+                   mỗi 1 thông tin hiển thị ra đều cho phép kéo chuột để di chuyển độc lập (bao gồm cả số, tên của pin),
+                   cho phép tuỳ ý hiển thị hoặc ẩn từng thuộc tính chứ không giới hạn ở 1,2 dòng"; and "các đơn vị vật lý ta
+                   cũng phải có cấu trúc riêng chứ không thể ghi thẳng 12 A, 12 V".
+Change:            1. **Quantities** (Core `Library.Quantity`, `Quantities`, `QuantityValue`), as IEC 61360 / ECLASS: a
+                      quantity (current, voltage, power, resistance, capacitance, inductance, frequency, charge, energy,
+                      time, length, area, temperature, mass, ratio) has its SI unit and the units a user types or reads
+                      (mA, A, kA; mm², …; °C). A number attribute names its quantity, not a unit; its value is stored as an
+                      invariant number in the quantity's unit (`"0.02"` for 20 mA; several values joined by `/`, as
+                      `"12/24"` for a 12/24 V part) and shown with the unit that reads best, or the one the definition
+                      prefers. A typed value is parsed with any unit of its quantity ("20 mA", "0,02 A", "20m"). The list
+                      is code, open like `PartCategory` (a plugin may add one).
+                   2. **Attribute definitions** lose `unit` for `quantity`; keys say what, not the unit (`ratingA` →
+                      `ratedCurrent`, `powerW` → `power`, `capacityAh` → `capacity`; `coilVoltage`, `contactRating`
+                      become numbers). The bundled library and the reference parts are converted once (no migrator, CR-04).
+                   3. **Free attributes**: a part may carry its own definitions (`Part.OwnAttributes`: key, names, kind,
+                      quantity) for keys no library definition has. The component editor adds one with a name (any
+                      language), a kind and, for a number, a quantity; rows can be removed. The library definition wins
+                      when both exist.
+                   4. **Texts of a placed symbol** (replaces SY-14's one second line and the `dcad.ui.text.*` keys):
+                      `SymbolInstance.Texts` maps a *text field* (Core `TextField`: `tag`, `description`, `part`,
+                      `manufacturer`, `value`, `location`, `attr:<key>`, `pin.number:<port>.<pin>`,
+                      `pin.name:<port>.<pin>`) to what differs from its default - shown or hidden, an offset, a rotation
+                      (0° / 90°). Only differences are written. Defaults: the tag, the value of a templated part, the pin
+                      numbers (Drawing ▸ pin numbers) and pin names of a generated box are shown, plus the fields the part
+                      lists in `Part.ShownTexts`; a field sits at the symbol's anchor of its name (`label.<field>`), else in
+                      a column under the tag in field order. Files written with the old keys are read into `Texts` once.
+                   5. **On the page**: each text is picked and dragged on its own (a pin's number and name too; the body
+                      drags the symbol); Properties ▸ *Texts* lists every field the device has, with a check to show it,
+                      for one or many symbols; *Reset text positions*. The PDF draws what the page draws.
+                   6. The generated box gives its pin names as anchors `pin.name:<port>.<pin>`, not as graphics, so they are
+                      texts of the placed symbol like any other.
+Reason:            A schematic is read from its texts; the user must be able to show what a reader needs (rating, voltage,
+                   maker) and keep it clear of wires, as in EPLAN (property placements) and Capital. A value without a
+                   quantity cannot be compared, sorted, checked or converted, so "12 V", "12V" and "12/24 V" were three
+                   different strings; numbers in SI with a known quantity make reports, DRC and the harness (U4: wire
+                   current, voltage drop) possible.
+Affected items:    symbol-first.md SF-04, SF-05; schematic items SY-12…SY-14; component-editor.md §7 (Attributes, Template);
+                   05-file-format.md (attribute defs, part `ownAttributes` / `shownTexts`, symbol `texts`).
+Affected code/tests: Core `AttributeDef`, `Part`, `PartTemplates`, `SymbolInstance`, `SymbolTexts` (removed); IO mappers and
+                   schemas; library/attribute-defs.json and parts; Canvas `SceneBuilder`, `DefaultSymbolGenerator`,
+                   `SelectTool`; Schematic Properties; Library editor sections; golden files regenerated.
+Slices:            **a** quantities, attribute definitions, free attributes (Core, IO, library data) · **b** `Texts`, text
+                   fields, layout in the scene, pin names as anchors · **c** Properties ▸ Texts · **d** drag every text,
+                   reset, rotation · **e** component editor: attributes rows, *Shown on the page*, anchors for any field ·
+                   **f** docs, samples.
+Decision (owner):  Approved 2026-11-20 ("Đồng ý, hãy thực hiện theo ý bạn. Quan trọng nhất là phải xây dựng cấu trúc sạch,
+                   linh hoạt không bị gò bó trong tương lai"); the three open points as proposed: the part sets which texts
+                   show, a symbol overrides; a free attribute has a name, a kind and a quantity; per text only offset,
+                   shown and 0° / 90°.
