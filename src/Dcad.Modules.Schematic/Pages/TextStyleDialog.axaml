@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dcad.Modules.Schematic.Pages"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Pages.TextStyleDialog"
+        x:DataType="vm:TextStyleViewModel"
+        Title="{x:Static loc:SchematicStrings.TextStyleTitle}"
+        Width="440" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="10">
+    <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+      <TextBlock Text="{x:Static loc:SchematicStrings.TextStyleHeight}" VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBox x:Name="HeightBox" Text="{Binding HeightText}" PlaceholderText="{Binding HeightHint}" />
+        <ItemsControl ItemsSource="{Binding Heights}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Button Content="{Binding}" Margin="0,0,4,0" Padding="6,1"
+                      Command="{Binding $parent[Window].((vm:TextStyleViewModel)DataContext).PickHeightCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <TextBlock Grid.Row="1" Text="{x:Static loc:SchematicStrings.TextStyleFont}" VerticalAlignment="Center" />
+      <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Fonts}" SelectedIndex="{Binding FontIndex}" />
+
+      <TextBlock Grid.Row="2" Text="{x:Static loc:SchematicStrings.TextStyleColor}" VerticalAlignment="Center" />
+      <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Colors}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TextColorChoice">
+            <Button Command="{Binding Choose}" ToolTip.Tip="{Binding Label}" Padding="2" Margin="0,0,3,3">
+              <Border Width="20" Height="20" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Grid.Row="3" Text="{x:Static loc:SchematicStrings.TextStyleRotation}" VerticalAlignment="Center" />
+      <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding RotationNames}" SelectedIndex="{Binding RotationIndex}" />
+
+      <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+        <CheckBox IsThreeState="True" IsChecked="{Binding Bold}" Content="{x:Static loc:SchematicStrings.TextStyleBold}" />
+        <CheckBox IsThreeState="True" IsChecked="{Binding Italic}" Content="{x:Static loc:SchematicStrings.TextStyleItalic}" />
+        <Border Width="20" Height="20" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding ColorBrush}" />
+      </StackPanel>
+
+      <CheckBox Grid.Row="5" Grid.Column="1" IsVisible="{Binding OffersSameKind}" IsChecked="{Binding SameKind}"
+                Content="{x:Static loc:SchematicStrings.TextStyleSameKind}" />
+    </Grid>
+    <TextBlock Text="{Binding Error}" Foreground="#C00000" TextWrapping="Wrap"
+               IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:SchematicStrings.PinPickerOk}" Command="{Binding AcceptCommand}" IsDefault="True" />
+      <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

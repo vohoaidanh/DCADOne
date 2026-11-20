@@ -585,6 +585,20 @@
   <data name="TextLocation" xml:space="preserve"><value>Location</value></data>
   <data name="TextPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
   <data name="TextPinNames" xml:space="preserve"><value>Pin names</value></data>
+  <data name="ContextTextStyle" xml:space="preserve"><value>Format this text</value></data>
+  <data name="UndoTextStyle" xml:space="preserve"><value>Format text</value></data>
+  <data name="TextStyleTitle" xml:space="preserve"><value>Format text</value></data>
+  <data name="TextStyleHeight" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="TextStyleHeightDefault" xml:space="preserve"><value>default: {0}</value></data>
+  <data name="TextStyleFont" xml:space="preserve"><value>Font</value></data>
+  <data name="TextStyleColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="TextStyleColorDefault" xml:space="preserve"><value>Default (follows the theme)</value></data>
+  <data name="TextStyleRotation" xml:space="preserve"><value>Turned</value></data>
+  <data name="TextStyleBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="TextStyleItalic" xml:space="preserve"><value>Italic</value></data>
+  <data name="TextStyleSameKind" xml:space="preserve"><value>Every text of this kind on the symbol</value></data>
+  <data name="TextStyleDefaultChoice" xml:space="preserve"><value>(default)</value></data>
+  <data name="TextStyleBadHeight" xml:space="preserve"><value>'{0}' is not a height: {1}…{2} mm.</value></data>
   <data name="ContextTurnText" xml:space="preserve"><value>Turn this text 90°</value></data>
   <data name="ContextHideText" xml:space="preserve"><value>Hide this text</value></data>
   <data name="UndoTurnText" xml:space="preserve"><value>Turn text</value></data>

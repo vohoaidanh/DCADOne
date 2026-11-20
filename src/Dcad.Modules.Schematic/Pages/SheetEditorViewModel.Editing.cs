@@ -191,6 +191,49 @@ public sealed partial class SheetEditorViewModel
     public bool TurnTextAt(Point2 at) =>
         ChangeTextAt(at, t => t with { Rotation = t.Rotation.Add(Rotation.R90) }, SchematicStrings.UndoTurnText); // CR-21: four steps
 
+    /// <summary>The own entry of the symbol text at <paramref name="at"/> (what Format text starts from), or null.</summary>
+    public SymbolText? OwnTextAt(Point2 at) =>
+        SymbolTextAt(at) is { } text && Sheet?.Symbols.GetValueOrDefault(new SymbolInstanceId(text.Owner.Id)) is { } symbol
+            ? symbol.Texts.GetValueOrDefault(text.Field)
+            : null;
+
+    /// <summary>
+    /// CR-21 Format text: the text at <paramref name="at"/> takes <paramref name="style"/> and <paramref name="rotation"/> - on
+    /// every selected symbol when its own symbol is selected, else on its own; with <paramref name="sameKind"/>, every text of its
+    /// kind those symbols draw (all their pin numbers). One step. False with no text there.
+    /// </summary>
+    public bool StyleTextAt(Point2 at, TextStyle style, Rotation rotation, bool sameKind)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        if (SymbolTextAt(at) is not { } text || Sheet is not { } sheet)
+        {
+            return false;
+        }
+
+        var clicked = new SymbolInstanceId(text.Owner.Id);
+        IReadOnlyList<SymbolInstanceId> targets = SelectedSymbols.Contains(clicked) ? SelectedSymbols : [clicked];
+        var kind = TextField.KindOf(text.Field);
+        var commands = new List<IDocumentCommand>();
+        foreach (var id in targets)
+        {
+            if (!sheet.Symbols.TryGetValue(id, out var symbol))
+            {
+                continue;
+            }
+
+            IEnumerable<string> fields = sameKind
+                ? Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().Where(t => t.Owner == EntityRef.Of(id) && TextField.KindOf(t.Field) == kind).Select(t => t.Field)
+                : [text.Field];
+            foreach (var field in fields.Distinct())
+            {
+                var own = symbol.Texts.GetValueOrDefault(field) ?? new SymbolText();
+                commands.Add(new SetSymbolText(SheetId, id, field, own with { Style = style.IsEmpty ? null : style, Rotation = rotation }));
+            }
+        }
+
+        return commands.Count > 0 && Execute(new Transaction(SchematicStrings.UndoTextStyle, commands));
+    }
+
     /// <summary>CR-19: the text at <paramref name="at"/> is hidden on this symbol (Properties ▸ Texts shows it again); one step.</summary>
     public bool HideTextAt(Point2 at) =>
         ChangeTextAt(at, t => t with { Shown = false }, SchematicStrings.UndoHideText);

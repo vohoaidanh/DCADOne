@@ -472,6 +472,7 @@ public static class PageCommands
             OnPage("EDITTEXT", [], EditText),
             OnPage("ADDBEND", [], (host, p) => Bend(host, p, remove: false)),
             OnPage("TURNTEXT", [], (host, p) => TextAt(host, p, hide: false)),
+            OnPage("TEXTSTYLE", [], (host, p) => _ = TextStyleAsync(host, p)),
             OnPage("HIDETEXT", [], (host, p) => TextAt(host, p, hide: true)),
             OnPage("REMOVEBEND", [], (host, p) => Bend(host, p, remove: true)),
             OnPage("TEXTBOLD", [], (host, p) => TextStyle(host, p, frame: false, "TEXTBOLD")),
@@ -565,6 +566,32 @@ public static class PageCommands
         }
 
         page.ContextPoint = null;
+    }
+
+    /// <summary>TEXTSTYLE (CR-21): Format text - the dialog for the symbol text the context menu was opened on.</summary>
+    private static async Task TextStyleAsync(IUiHost host, SheetEditorViewModel page)
+    {
+        try
+        {
+            if (page.ContextPoint is not { } at || page.SymbolTextAt(at) is not { } text)
+            {
+                host.Report(SchematicStrings.TextAtNothing, MessageSeverity.Warning);
+                page.ContextPoint = null;
+                return;
+            }
+
+            page.ContextPoint = null;
+            var dialog = new TextStyleViewModel(text.Text, TextField.KindOf(text.Field), page.OwnTextAt(at), text.HeightMm);
+            await host.ShowDialogAsync(new TextStyleDialog { DataContext = dialog }).ConfigureAwait(true);
+            if (dialog.Result is { } chosen && !page.StyleTextAt(at, chosen.Style, chosen.Rotation, chosen.SameKind))
+            {
+                host.Report(SchematicStrings.TextAtNothing, MessageSeverity.Warning);
+            }
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            host.Report(SchematicStrings.Said("TEXTSTYLE", ex.Message), MessageSeverity.Error);
+        }
     }
 
     /// <summary>ADDBEND / REMOVEBEND (WR-13): at once where the context menu was opened on a wire, else the next click picks.</summary>

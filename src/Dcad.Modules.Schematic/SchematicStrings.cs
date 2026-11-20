@@ -1164,6 +1164,34 @@ public static class SchematicStrings
 
     public static string ContextTurnText => Get(nameof(ContextTurnText));
 
+    public static string ContextTextStyle => Get(nameof(ContextTextStyle));
+
+    public static string UndoTextStyle => Get(nameof(UndoTextStyle));
+
+    public static string TextStyleTitle => Get(nameof(TextStyleTitle));
+
+    public static string TextStyleHeight => Get(nameof(TextStyleHeight));
+
+    public static string TextStyleHeightDefault => Get(nameof(TextStyleHeightDefault));
+
+    public static string TextStyleFont => Get(nameof(TextStyleFont));
+
+    public static string TextStyleColor => Get(nameof(TextStyleColor));
+
+    public static string TextStyleColorDefault => Get(nameof(TextStyleColorDefault));
+
+    public static string TextStyleRotation => Get(nameof(TextStyleRotation));
+
+    public static string TextStyleBold => Get(nameof(TextStyleBold));
+
+    public static string TextStyleItalic => Get(nameof(TextStyleItalic));
+
+    public static string TextStyleSameKind => Get(nameof(TextStyleSameKind));
+
+    public static string TextStyleDefaultChoice => Get(nameof(TextStyleDefaultChoice));
+
+    public static string TextStyleBadHeight => Get(nameof(TextStyleBadHeight));
+
     public static string ContextHideText => Get(nameof(ContextHideText));
 
     public static string UndoTurnText => Get(nameof(UndoTurnText));

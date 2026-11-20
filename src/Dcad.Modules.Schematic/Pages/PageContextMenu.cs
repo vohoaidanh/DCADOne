@@ -64,6 +64,7 @@ public static class PageContextMenu
 
             if (page.ContextPoint is { } onText && page.SymbolTextAt(onText) is not null)
             {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextTextStyle + "…", null, "TEXTSTYLE"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextTurnText, null, "TURNTEXT"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextHideText, null, "HIDETEXT"));
             }
