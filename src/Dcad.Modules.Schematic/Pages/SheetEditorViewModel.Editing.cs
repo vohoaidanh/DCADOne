@@ -177,6 +177,35 @@ public sealed partial class SheetEditorViewModel
         return best;
     }
 
+    /// <summary>CR-19: the text of a placed symbol drawn at <paramref name="at"/> (the smallest when they overlap), or null.</summary>
+    public Dcad.Canvas.Rendering.SymbolTextRenderItem? SymbolTextAt(Point2 at)
+    {
+        BuildScene();
+        return Scene.Index.Query(new Rect2(at.X, at.Y, at.X, at.Y))
+            .OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>()
+            .Where(t => t.Field.Length > 0 && t.Bounds.Contains(at))
+            .MinBy(t => t.Bounds.Width * t.Bounds.Height);
+    }
+
+    /// <summary>CR-19: the text at <paramref name="at"/> turns to 90° or back upright; one step. False with no text there.</summary>
+    public bool TurnTextAt(Point2 at) =>
+        ChangeTextAt(at, t => t with { Vertical = !t.Vertical }, SchematicStrings.UndoTurnText);
+
+    /// <summary>CR-19: the text at <paramref name="at"/> is hidden on this symbol (Properties ▸ Texts shows it again); one step.</summary>
+    public bool HideTextAt(Point2 at) =>
+        ChangeTextAt(at, t => t with { Shown = false }, SchematicStrings.UndoHideText);
+
+    private bool ChangeTextAt(Point2 at, Func<SymbolText, SymbolText> change, string step)
+    {
+        if (SymbolTextAt(at) is not { } text || Sheet is not { } sheet || !sheet.Symbols.TryGetValue(new SymbolInstanceId(text.Owner.Id), out var symbol))
+        {
+            return false;
+        }
+
+        var own = symbol.Texts.GetValueOrDefault(text.Field) ?? new SymbolText();
+        return Execute(new Transaction(step, [new SetSymbolText(SheetId, symbol.Id, text.Field, change(own))]));
+    }
+
     /// <summary>Whether <see cref="AddBendAt"/> / <see cref="RemoveBendAt"/> have something at <paramref name="at"/> (the context menu).</summary>
     public bool HasWireAt(Point2 at) => WireSegmentAt(at) is not null;
 

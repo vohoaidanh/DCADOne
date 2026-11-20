@@ -62,6 +62,12 @@ public static class PageContextMenu
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextGoToRelated, null, "GOTORELATED"));
             }
 
+            if (page.ContextPoint is { } onText && page.SymbolTextAt(onText) is not null)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextTurnText, null, "TURNTEXT"));
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextHideText, null, "HIDETEXT"));
+            }
+
             entries.Add(new PageMenuEntry(SchematicStrings.ContextResetTexts, null, "RESETTEXTS"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextSelectDevice, null, "SELECTDEVICE", IsSeparatorBefore: true));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextSelectPart, null, "SELECTSAME"));

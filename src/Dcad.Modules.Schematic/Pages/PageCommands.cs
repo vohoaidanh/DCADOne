@@ -451,6 +451,8 @@ public static class PageCommands
             }),
             OnPage("EDITTEXT", [], EditText),
             OnPage("ADDBEND", [], (host, p) => Bend(host, p, remove: false)),
+            OnPage("TURNTEXT", [], (host, p) => TextAt(host, p, hide: false)),
+            OnPage("HIDETEXT", [], (host, p) => TextAt(host, p, hide: true)),
             OnPage("REMOVEBEND", [], (host, p) => Bend(host, p, remove: true)),
             OnPage("TEXTBOLD", [], (host, p) => TextStyle(host, p, frame: false, "TEXTBOLD")),
             OnPage("TEXTFRAME", [], (host, p) => TextStyle(host, p, frame: true, "TEXTFRAME")),
@@ -532,6 +534,17 @@ public static class PageCommands
         {
             host.Report(SchematicStrings.Format(SchematicStrings.SelectSymbolsFirst, command), MessageSeverity.Warning);
         }
+    }
+
+    /// <summary>TURNTEXT / HIDETEXT (CR-19): the symbol text the context menu was opened on.</summary>
+    private static void TextAt(IUiHost host, SheetEditorViewModel page, bool hide)
+    {
+        if (page.ContextPoint is not { } at || !(hide ? page.HideTextAt(at) : page.TurnTextAt(at)))
+        {
+            host.Report(SchematicStrings.TextAtNothing, MessageSeverity.Warning);
+        }
+
+        page.ContextPoint = null;
     }
 
     /// <summary>ADDBEND / REMOVEBEND (WR-13): at once where the context menu was opened on a wire, else the next click picks.</summary>

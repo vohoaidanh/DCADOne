@@ -1148,6 +1148,16 @@ public static class SchematicStrings
 
     public static string TextPinNames => Get(nameof(TextPinNames));
 
+    public static string ContextTurnText => Get(nameof(ContextTurnText));
+
+    public static string ContextHideText => Get(nameof(ContextHideText));
+
+    public static string UndoTurnText => Get(nameof(UndoTurnText));
+
+    public static string UndoHideText => Get(nameof(UndoHideText));
+
+    public static string TextAtNothing => Get(nameof(TextAtNothing));
+
     public static string SettingPinNumbers => Get(nameof(SettingPinNumbers));
 
     public static string SettingWireNumbers => Get(nameof(SettingWireNumbers));

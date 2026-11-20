@@ -578,6 +578,11 @@
   <data name="TextLocation" xml:space="preserve"><value>Location</value></data>
   <data name="TextPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
   <data name="TextPinNames" xml:space="preserve"><value>Pin names</value></data>
+  <data name="ContextTurnText" xml:space="preserve"><value>Turn this text 90°</value></data>
+  <data name="ContextHideText" xml:space="preserve"><value>Hide this text</value></data>
+  <data name="UndoTurnText" xml:space="preserve"><value>Turn text</value></data>
+  <data name="UndoHideText" xml:space="preserve"><value>Hide text</value></data>
+  <data name="TextAtNothing" xml:space="preserve"><value>Right-click a text of a symbol first.</value></data>
   <data name="SettingPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
   <data name="SettingWireNumbers" xml:space="preserve"><value>Wire numbers</value></data>
   <data name="SettingWireColours" xml:space="preserve"><value>Wire colours</value></data>

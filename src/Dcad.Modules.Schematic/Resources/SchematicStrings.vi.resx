@@ -578,6 +578,11 @@
   <data name="TextLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="TextPinNumbers" xml:space="preserve"><value>Số chân</value></data>
   <data name="TextPinNames" xml:space="preserve"><value>Tên chân</value></data>
+  <data name="ContextTurnText" xml:space="preserve"><value>Xoay chữ này 90°</value></data>
+  <data name="ContextHideText" xml:space="preserve"><value>Ẩn chữ này</value></data>
+  <data name="UndoTurnText" xml:space="preserve"><value>Xoay chữ</value></data>
+  <data name="UndoHideText" xml:space="preserve"><value>Ẩn chữ</value></data>
+  <data name="TextAtNothing" xml:space="preserve"><value>Hãy nhấp chuột phải vào một chữ của ký hiệu trước.</value></data>
   <data name="SettingPinNumbers" xml:space="preserve"><value>Số chân</value></data>
   <data name="SettingWireNumbers" xml:space="preserve"><value>Số dây</value></data>
   <data name="SettingWireColours" xml:space="preserve"><value>Màu dây</value></data>

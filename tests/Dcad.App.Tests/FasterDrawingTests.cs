@@ -254,6 +254,31 @@ public sealed class FasterDrawingTests
     }
 
     [AvaloniaFact]
+    public void ARightClickOnASymbolText_TurnsOrHidesThatTextAlone_EachOneStep()
+    {
+        var p = NewProject();
+        p.Editor.State.ReplaceSelection([EntityRef.Of(p.S1)]);
+        Point2 OnTag()
+        {
+            var tag = p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().Single(t => t.Owner == EntityRef.Of(p.S1) && t.Field == TextField.Tag);
+            return new Point2((tag.Bounds.MinX + tag.Bounds.MaxX) / 2, (tag.Bounds.MinY + tag.Bounds.MaxY) / 2);
+        }
+
+        p.Editor.ContextPoint = OnTag();
+        Assert.Contains(PageContextMenu.Entries(p.Shell.Host, p.Editor), e => e.CommandLine == "TURNTEXT");
+        p.Shell.CommandLine.Invoke("TURNTEXT");
+        Assert.True(p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag].Vertical);
+
+        p.Editor.ContextPoint = OnTag();
+        p.Shell.CommandLine.Invoke("HIDETEXT");
+        Assert.False(p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag].Shown);
+        Assert.DoesNotContain(p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>(), t => t.Owner == EntityRef.Of(p.S1) && t.Field == TextField.Tag);
+
+        p.Store.Undo();
+        Assert.Null(p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag].Shown);
+    }
+
+    [AvaloniaFact]
     public void EditInPlace_AWireNumber_ARefusedValueKeepsTheBoxOpen()
     {
         var p = NewProject();
