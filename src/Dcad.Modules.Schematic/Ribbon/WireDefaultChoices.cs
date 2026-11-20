@@ -179,12 +179,16 @@ internal sealed class CsaChoices(IUiHost host, bool ofSelection = false) : WireD
 
 /// <summary>SR-WIRE-05: the colour for new wires (and the selected ones) from the project's colour table; "Type…" asks
 /// for any code or BASE/STRIPE pair on the command line (WIRECOLOR). SR-WT-02 (<paramref name="ofSelection"/>) shows the selected wires' colour instead.</summary>
-internal sealed class ColorChoices(IUiHost host, bool ofSelection = false) : WireDefaultChoices(host, followsDocument: true, followsSelection: ofSelection)
+internal sealed class ColorChoices(IUiHost host, bool ofSelection = false) : WireDefaultChoices(host, followsDocument: true, followsSelection: ofSelection), IRibbonChoices
 {
     public override string Current => FollowsSelection ? CommonOfSelected(w => w.Color) : Defaults.LastColor;
 
     public override IReadOnlyList<string> Options =>
         [.. (Host.Store?.Current.ColorTable.Keys ?? []).Order(StringComparer.Ordinal), SchematicStrings.RibbonTypeOption];
+
+    /// <summary>S9: each colour shows its swatch.</summary>
+    public uint? ColourOf(string choice) =>
+        Host.Store?.Current.ColorTable.TryGetValue(choice, out var colour) == true ? colour.Rgb : null;
 
     public override void Choose(string choice)
     {

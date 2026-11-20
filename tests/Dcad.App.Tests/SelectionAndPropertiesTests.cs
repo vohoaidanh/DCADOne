@@ -322,6 +322,21 @@ public sealed class SelectionAndPropertiesTests
     }
 
     [Fact]
+    public void S9_TheWireColour_IsPickedFromThePalette_OfTheProjectsColours()
+    {
+        var s = NewSetup();
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Project.SetColor(new ColorDefinition("GN", 0x00A000))).Succeeded);
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+        var colour = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireColor);
+
+        Assert.True(colour.HasSwatches);
+        colour.Swatches.Single(c => c.Value == "GN").Choose.Execute(null);
+
+        Assert.Equal("GN", s.Store.Current.Wires[s.Wire].Color);
+        Assert.NotNull(colour.ValueSwatch); // the button shows the colour picked
+    }
+
+    [Fact]
     public void SymbolFields_RotateMirrorAndMoveTheSelectedSymbols()
     {
         var s = NewSetup();

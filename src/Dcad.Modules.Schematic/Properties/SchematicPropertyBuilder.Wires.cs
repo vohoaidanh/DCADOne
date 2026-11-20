@@ -134,10 +134,13 @@ internal sealed partial class SchematicPropertyBuilder
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0
                     ? Update(d, w => w with { CsaMm2 = csa }) with { Applied = () => SetLastCsa(csa) }
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCsa, v))),
-            Field(SchematicStrings.PropertiesWireColor, d => Read(d, w => w.Color),
+            new PropertyField(SchematicStrings.PropertiesWireColor, d => Read(d, w => w.Color),
                 (d, v) => string.IsNullOrWhiteSpace(v)
                     ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsColor)
-                    : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() }) with { Applied = () => SetLastColor(v.Trim().ToUpperInvariant()) }),
+                    : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() }) with { Applied = () => SetLastColor(v.Trim().ToUpperInvariant()) })
+            {
+                Swatches = ColourSwatches,
+            },
             Field(SchematicStrings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
                 (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
             Field(SchematicStrings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
@@ -155,5 +158,15 @@ internal sealed partial class SchematicPropertyBuilder
                 [SchematicStrings.PropertiesRoutingAuto, SchematicStrings.PropertiesRoutingManual]),
             Field(SchematicStrings.PropertiesWireSegments, d => Read(d, w => SegmentsOf(d, w.Id))),
         ]);
+    }
+
+    /// <summary>S9: the project's colour table as a palette, in code order, named in the UI language when it has a name.</summary>
+    internal static IReadOnlyList<ColourSwatch> ColourSwatches(ProjectDocument document) =>
+        [.. document.ColorTable.Values.OrderBy(c => c.Code, StringComparer.Ordinal).Select(c => new ColourSwatch(c.Code, c.Rgb, NameOf(c)))];
+
+    private static string NameOf(ColorDefinition colour)
+    {
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return colour.Names.TryGetValue(language, out var name) || colour.Names.TryGetValue("en", out name) ? $"{colour.Code} · {name}" : colour.Code;
     }
 }

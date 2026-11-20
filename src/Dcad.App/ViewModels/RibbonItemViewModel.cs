@@ -172,7 +172,7 @@ public sealed partial class RibbonItemViewModel : ObservableObject
     }
 
     private static IReadOnlyList<RibbonChoice> SourceChoices(IRibbonChoices source) =>
-        [.. source.Options.Select(o => new RibbonChoice(o, new RelayCommand(() => source.Choose(o))))];
+        [.. source.Options.Select(o => new RibbonChoice(o, new RelayCommand(() => source.Choose(o))) { Swatch = SwatchBrush.Of(source.ColourOf(o)) })];
 
     /// <summary>Re-reads the toggle state when the state source changed one of its properties.</summary>
     internal void OnStateChanged(string? propertyName)

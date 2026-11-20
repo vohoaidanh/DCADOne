@@ -45,6 +45,14 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
 
     public bool IsReadOnly => _field.Write is null;
 
+    /// <summary>S9: the colours the value can be picked from (empty = no palette).</summary>
+    public IReadOnlyList<SwatchViewModel> Swatches { get; private set; } = [];
+
+    public bool HasSwatches => Swatches.Count > 0;
+
+    /// <summary>The colour of the current value, when it is one of <see cref="Swatches"/>: the palette button shows it.</summary>
+    public Avalonia.Media.IBrush? ValueSwatch => Swatches.FirstOrDefault(s => string.Equals(s.Value, Value, StringComparison.OrdinalIgnoreCase))?.Brush;
+
     public bool IsEditable => _field.Write is not null;
 
     /// <summary>Shown in an empty editor when the selected entities differ.</summary>
@@ -56,6 +64,13 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     public void Refresh(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        if (_field.Swatches is { } palette && _field.Write is not null)
+        {
+            Swatches = [.. palette(document).Select(s => new SwatchViewModel(s.Value, s.Label, SwatchBrush.Of(s.Rgb)!, new CommunityToolkit.Mvvm.Input.RelayCommand(() => Value = s.Value)))];
+            OnPropertyChanged(nameof(Swatches));
+            OnPropertyChanged(nameof(HasSwatches));
+        }
+
         var values = _field.Read(document).Distinct(StringComparer.Ordinal).ToList();
         _refreshing = true;
         try
@@ -71,6 +86,7 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
 
     partial void OnValueChanged(string? value)
     {
+        OnPropertyChanged(nameof(ValueSwatch));
         // A mixed field left empty (or a cleared drop-down) means "leave each as it is", not "set all to empty".
         if (_refreshing || value is null || (IsMixed && value.Length == 0))
         {

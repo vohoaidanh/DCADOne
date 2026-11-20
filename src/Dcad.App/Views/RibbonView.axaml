@@ -132,6 +132,14 @@
                                         <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="rb:RibbonChoice">
                                           <Setter Property="Header" Value="{Binding Label}" />
                                           <Setter Property="Command" Value="{Binding Run}" />
+                                          <!-- S9: a wire colour shows its swatch. -->
+                                          <Setter Property="Icon">
+                                            <Template>
+                                              <Border Width="14" Height="14" CornerRadius="2" BorderThickness="1"
+                                                      BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Swatch}"
+                                                      IsVisible="{Binding HasSwatch}" />
+                                            </Template>
+                                          </Setter>
                                         </ControlTheme>
                                       </MenuFlyout.ItemContainerTheme>
                                     </MenuFlyout>

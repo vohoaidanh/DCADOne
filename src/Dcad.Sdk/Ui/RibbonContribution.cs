@@ -136,6 +136,9 @@ public interface IRibbonChoices
 
     void Choose(string choice);
 
+    /// <summary>S9: the colour an option stands for (0xRRGGBB), shown beside it - a wire colour; null = none.</summary>
+    uint? ColourOf(string choice) => null;
+
     event EventHandler? Changed;
 }
 

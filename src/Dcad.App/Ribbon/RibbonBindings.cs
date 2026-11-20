@@ -134,6 +134,8 @@ internal static class RibbonBindings
 
         public IReadOnlyList<string> Options => Guard(() => _inner.Options, []);
 
+        public uint? ColourOf(string choice) => Guard(() => _inner.ColourOf(choice), null);
+
         public void Choose(string choice) => Guard(() =>
         {
             _inner.Choose(choice);

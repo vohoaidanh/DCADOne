@@ -228,6 +228,8 @@ public static class Strings
 
     public static string QuestionOk => Get(nameof(QuestionOk));
 
+    public static string PropertiesPickColour => Get(nameof(PropertiesPickColour));
+
     public static string QuestionCancel => Get(nameof(QuestionCancel));
 
     public static string MenuEditSettings => Get(nameof(MenuEditSettings));

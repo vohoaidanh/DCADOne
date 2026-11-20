@@ -42,7 +42,14 @@ public sealed class PropertyField(
     public Func<ProjectDocument, string, PropertyEdit>? Write { get; } = write;
 
     public IReadOnlyList<string>? Choices { get; } = choices;
+
+    /// <summary>S9: colours the value can be picked from (a wire's colour from the project's colour table); the field keeps its
+    /// text box for anything else (a striped "BU/WH"). Null = none.</summary>
+    public Func<ProjectDocument, IReadOnlyList<ColourSwatch>>? Swatches { get; init; }
 }
+
+/// <summary>One colour of a palette: the value it writes, its RGB (0xRRGGBB) and its name.</summary>
+public sealed record ColourSwatch(string Value, uint Rgb, string Label);
 
 /// <summary>A titled group of fields in the Properties column.</summary>
 public sealed record PropertySection(string Title, IReadOnlyList<PropertyField> Fields);

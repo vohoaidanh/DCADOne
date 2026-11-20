@@ -651,6 +651,14 @@ public static class Renderer
         if (frame.Hover is { } hover && scene is not null)
         {
             DrawHover(canvas, viewport, scene, hover, options ?? RenderOptions.Default);
+            if (hover.Kind == EntityKind.Symbol && frame.HoverText is null)
+            {
+                // S9 (owner): the box of the symbol under the pointer, so it is clear what a press takes.
+                foreach (var body in scene.ItemsOf(hover).OfType<SymbolRefRenderItem>())
+                {
+                    DrawTextBox(canvas, viewport, body.Bounds, style.Hover.WithAlpha(255), 3f);
+                }
+            }
         }
 
         DrawPinEmphasis(canvas, viewport, frame, scene, options ?? RenderOptions.Default);
