@@ -106,6 +106,16 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _activeToolName = "SELECT";
 
+    /// <summary>CR-20: the command whose tool runs here - the one the user picked (PLACEPART, GROUND, RECTANGLE...), which the
+    /// ribbon shows pressed; <see cref="ActiveToolName"/> names the tool itself.</summary>
+    [ObservableProperty]
+    private string _toolCommand = "SELECT";
+
+    partial void OnActiveToolNameChanged(string value) => ToolCommand = CommandOfTool(value);
+
+    /// <summary>The command a tool's name stands for where the two differ.</summary>
+    private static string CommandOfTool(string name) => name == "RECT" ? "RECTANGLE" : name;
+
     /// <param name="selection">The shared selection (M5-T9, <see cref="IUiHost.Selection"/>) this canvas publishes to and
     /// mirrors; null for an isolated editor.</param>
     public SheetEditorViewModel(DocumentStore store, SheetId sheetId, WireDefaults wireDefaults, IUiSelection? selection = null)
@@ -195,7 +205,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// PLACEDEVICE: the next click places one symbol of <paramref name="deviceId"/>, then SELECT resumes. With no role named
     /// it takes the first one the device has not placed yet (SY-17), so PD K1 twice gives the coil, then the contact.
     /// </summary>
-    public void UsePlaceDevice(DeviceId deviceId, string? symbolId = null)
+    /// <param name="command">The command the ribbon shows pressed while it is in hand (GROUND places a ground point this way).</param>
+    public void UsePlaceDevice(DeviceId deviceId, string? symbolId = null, string command = "PLACEDEVICE")
     {
         var document = _store.Current;
         var parts = _store.Context.Parts;
@@ -214,7 +225,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             Variants = roles,
             Drawing = variant => DrawingOf(deviceId, variant),
         };
-        UseTool(tool, "PLACEDEVICE", singleShot: true);
+        UseTool(tool, "PLACEDEVICE", singleShot: true, command);
         PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => _store.Current.Devices.TryGetValue(deviceId, out var shown) ? shown.Tag : string.Empty, repeats: false);
         ClaimPlacementKeys();
     }
@@ -274,7 +285,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
             },
         };
-        UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement);
+        UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement, "PLACEPART");
         PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextTag()), repeats: RepeatPlacement);
         ClaimPlacementKeys();
         return true;
@@ -1731,7 +1742,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return symbols.Count > 0 && Execute(command(ValueList.From(symbols)));
     }
 
-    private void UseTool(ITool tool, string name, bool singleShot)
+    private void UseTool(ITool tool, string name, bool singleShot, string? command = null)
     {
         LeaveZoomWindow();
         if (!ReferenceEquals(_activeTool, tool))
@@ -1759,6 +1770,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool or OffSheetWireTool;
         _singleShot = singleShot;
         ActiveToolName = name;
+        ToolCommand = command ?? CommandOfTool(name);
         if (!ReferenceEquals(_activeTool, tool))
         {
             State.ToolPreview = null;

@@ -79,6 +79,20 @@ public static class SchematicStrings
 
     public static string PinPickerNotDrawn => Get(nameof(PinPickerNotDrawn));
 
+    public static string DevicePickerTitle => Get(nameof(DevicePickerTitle));
+
+    public static string DevicePickerSearch => Get(nameof(DevicePickerSearch));
+
+    public static string DevicePickerPlace => Get(nameof(DevicePickerPlace));
+
+    public static string DevicePickerNotPlaced => Get(nameof(DevicePickerNotPlaced));
+
+    public static string DevicePickerPlaced => Get(nameof(DevicePickerPlaced));
+
+    public static string DevicePickerPlacedOf => Get(nameof(DevicePickerPlacedOf));
+
+    public static string MsgNoDevicesYet => Get(nameof(MsgNoDevicesYet));
+
     public static string ContextRepeat => Get(nameof(ContextRepeat));
 
     public static string ContextFit => Get(nameof(ContextFit));

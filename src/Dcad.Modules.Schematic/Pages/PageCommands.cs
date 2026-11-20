@@ -148,7 +148,27 @@ public static class PageCommands
             // The prompt runs only with a project open (WithProjectAsking checks first).
             WithProjectAsking("WIRENUMBER", host => SchematicStrings.Format(SchematicStrings.PromptNextWireNumber, SchematicPages.For(host).WireDefaults.NumberFor(host.Store!.Current)),
                 SetNextNumber),
-            Asking("PLACEDEVICE", ["PD"], SchematicStrings.PromptDeviceTag, PlaceDevice),
+            // CR-20: PD K1 [coil] places by tag; with nothing typed (the ribbon's Place device) the device is picked in a list.
+            new PageCommand("PLACEDEVICE", ["PD"], host => new ArgumentSession(arguments =>
+            {
+                if (Page(host, "PLACEDEVICE") is not { } page)
+                {
+                    return;
+                }
+
+                if (arguments.Trim().Length > 0)
+                {
+                    PlaceDevice(host, page, arguments.Trim());
+                }
+                else if (host.Store?.Current.Devices.Count is null or 0)
+                {
+                    host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgNoDevicesYet), MessageSeverity.Warning);
+                }
+                else
+                {
+                    _ = PickDeviceAsync(host, SchematicPages.For(host), page);
+                }
+            })),
             WithProject("NEWSHEET", pages => pages.NewPage()),
             WithProject("NEWPAGEDLG", pages => _ = pages.ShowNewPageDialogAsync()) with { Aliases = ["NEWPAGE", "NP"] },
             WithProject("DUPSHEET", pages => pages.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
@@ -815,6 +835,18 @@ public static class PageCommands
     /// line's fault barrier no longer covers it: a failure is reported here, under <paramref name="name"/>, instead of
     /// vanishing in a discarded task.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a step that outlives its command.")]
+    private static async Task PickDeviceAsync(IUiHost host, SchematicPages pages, SheetEditorViewModel target)
+    {
+        try
+        {
+            await pages.PickDeviceAsync(target).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            host.Report(SchematicStrings.Said("PLACEDEVICE", ex.Message), MessageSeverity.Error);
+        }
+    }
+
     private static async Task PickPinAsync(IUiHost host, string name, SchematicPages pages, SheetEditorViewModel target)
     {
         try
@@ -903,7 +935,7 @@ public static class PageCommands
                 }
 
                 // The page active now: NEXTPAGE / PREVPAGE run beside this prompt, so it may not be the one that asked.
-                (SchematicPages.For(host).Active ?? page!).UsePlaceDevice(device.Id);
+                (SchematicPages.For(host).Active ?? page!).UsePlaceDevice(device.Id, command: "GROUND");
                 host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgClickToPlace, device.Tag));
                 return null;
             });

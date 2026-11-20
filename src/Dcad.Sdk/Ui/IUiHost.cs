@@ -57,6 +57,13 @@ public interface IUiHost
     {
     }
 
+    /// <summary>CR-20 (SH-05): the command whose tool runs on the active document now (WIRE, PLACEPART, TEXT...), null = the
+    /// default Select. The ribbon shows that command's items pressed, so the user sees which tool is in hand. A host without a
+    /// ribbon ignores it.</summary>
+    void SetActiveTool(string? commandName)
+    {
+    }
+
     /// <summary>The status bar's cursor field (SH-13): the pointer's position on a page, formatted by whoever knows its
     /// units; null when the pointer is not over one. A host without a status bar ignores it.</summary>
     void SetCursorStatus(string? text)

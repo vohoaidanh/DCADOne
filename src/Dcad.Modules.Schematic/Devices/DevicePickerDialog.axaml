@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dcad.Modules.Schematic.Devices"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Devices.DevicePickerDialog"
+        x:DataType="vm:DevicePickerViewModel"
+        Title="{x:Static loc:SchematicStrings.DevicePickerTitle}"
+        Width="620" Height="480"
+        MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <TextBox DockPanel.Dock="Top" x:Name="FilterBox" Text="{Binding Filter}"
+             PlaceholderText="{x:Static loc:SchematicStrings.DevicePickerSearch}" Margin="0,0,0,8" />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button Content="{x:Static loc:SchematicStrings.DevicePickerPlace}" Command="{Binding AcceptCommand}" IsDefault="True" />
+      <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" />
+    </StackPanel>
+    <ListBox x:Name="DeviceList" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:DeviceChoice">
+          <Grid ColumnDefinitions="90,*,170,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding Tag}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2" Text="{Binding Part}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3" Text="{Binding Placed}" Opacity="0.7" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

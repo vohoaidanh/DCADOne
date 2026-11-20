@@ -28,6 +28,9 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _cadCommandTyping;
 
+    [ObservableProperty]
+    private bool _commandLine;
+
     private readonly MainWindowViewModel? _shell;
 
     /// <summary>ST-01: the UI languages (applied at the next start).</summary>
@@ -43,6 +46,7 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
         _autosaveMinutes = settings.AutosaveMinutes;
         _undoLimit = settings.UndoLimit;
         _cadCommandTyping = settings.CadCommandTyping;
+        _commandLine = settings.CommandLine;
     }
 
     /// <summary>0 English, 1 Vietnamese (ST-01).</summary>
@@ -71,6 +75,7 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
             AutosaveMinutes = defaults.AutosaveMinutes,
             UndoLimit = defaults.UndoLimit,
             CadCommandTyping = defaults.CadCommandTyping,
+            CommandLine = defaults.CommandLine,
         });
     }
 
@@ -85,6 +90,9 @@ public sealed partial class GeneralSettingsViewModel : ObservableObject
 
     partial void OnCadCommandTypingChanged(bool value) =>
         _settingsStore.Save(_settingsStore.Load() with { CadCommandTyping = value });
+
+    partial void OnCommandLineChanged(bool value) =>
+        _settingsStore.Save(_settingsStore.Load() with { CommandLine = value });
 
     partial void OnUndoLimitChanged(decimal? value)
     {

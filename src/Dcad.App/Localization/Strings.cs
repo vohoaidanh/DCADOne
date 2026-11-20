@@ -224,6 +224,12 @@ public static class Strings
 
     public static string SettingsCadTyping => Get(nameof(SettingsCadTyping));
 
+    public static string SettingsCommandLine => Get(nameof(SettingsCommandLine));
+
+    public static string QuestionOk => Get(nameof(QuestionOk));
+
+    public static string QuestionCancel => Get(nameof(QuestionCancel));
+
     public static string MenuEditSettings => Get(nameof(MenuEditSettings));
 
     public static string MenuViewViews => Get(nameof(MenuViewViews));

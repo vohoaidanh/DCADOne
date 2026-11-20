@@ -195,6 +195,10 @@ public sealed class SchematicPages
             {
                 ShowToolOptions();
             }
+            else if (e.PropertyName == nameof(SheetEditorViewModel.ToolCommand) && ReferenceEquals(Active, editor))
+            {
+                ShowActiveTool();
+            }
         };
         if (_closedViews.Remove(sheetId, out var view))
         {
@@ -1548,6 +1552,29 @@ public sealed class SchematicPages
         }
     }
 
+    /// <summary>CR-20: Place device picks its device in a list (<see cref="Devices.DevicePickerDialog"/>); the chosen one goes
+    /// in hand on <paramref name="target"/>, as PD &lt;tag&gt; does. False when nothing was chosen.</summary>
+    public async Task<bool> PickDeviceAsync(SheetEditorViewModel target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (_host.Store is not { } store)
+        {
+            return false;
+        }
+
+        var viewModel = new Devices.DevicePickerViewModel(store.Current, store.Context.Parts);
+        await _host.ShowDialogAsync(new Devices.DevicePickerDialog { DataContext = viewModel }).ConfigureAwait(true);
+        if (viewModel.Result is not { } device || !ReferenceEquals(_host.Store, store) || !IsOpen(target) || !store.Current.Devices.TryGetValue(device, out var chosen))
+        {
+            return false;
+        }
+
+        target.UsePlaceDevice(device);
+        _host.RepeatWith("PLACEDEVICE " + chosen.Tag); // DP-02: Enter takes the same device again
+        _host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgClickToPlace, chosen.Tag));
+        return true;
+    }
+
     /// <summary>Whether <paramref name="editor"/> is the editor of an open page tab of the current project.</summary>
     private bool IsOpen(SheetEditorViewModel editor) =>
         !editor.IsRemoved && _editors.TryGetValue(editor.SheetId, out var open) && ReferenceEquals(open, editor);
@@ -1602,7 +1629,12 @@ public sealed class SchematicPages
 
         ActivePageChanged?.Invoke(this, EventArgs.Empty);
         ShowToolOptions();
+        ShowActiveTool();
     }
+
+    /// <summary>CR-20: the ribbon shows the active page's tool pressed (Select is the default: none named).</summary>
+    private void ShowActiveTool() =>
+        _host.SetActiveTool(Active?.ToolCommand is { } command && command != "SELECT" ? command : null);
 
     private void OnPageViewChanged(SheetEditorViewModel editor)
     {

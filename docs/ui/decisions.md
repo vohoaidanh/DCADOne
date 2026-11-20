@@ -782,3 +782,24 @@ Decision (owner):  Approved 2026-11-20 ("Đồng ý, hãy thực hiện theo ý 
                    linh hoạt không bị gò bó trong tương lai"); the three open points as proposed: the part sets which texts
                    show, a symbol overrides; a free attribute has a name, a kind and a quantity; per text only offset,
                    shown and 0° / 90°.
+
+### CR-20  Commands start from their buttons: no command typing for now, questions in dialogs, the tool in hand pressed    Status: Approved
+Raised:            2026-11-20, owner's S9 run: "Hiện tại ta tạm thời off cách gõ lệnh vì chưa cần thiết. Các nút lệnh bên trên
+                   như Place Device khi kích vào thì nên hiện ra dialog trực tiếp để chọn device ... Khi chọn công cụ thì
+                   button tương ứng phải thành focus".
+Change:            1. **Command input off by default** (`AppSettings.CommandLine`, Settings ▸ General ▸ *Command input*): `/`
+                      opens nothing and nothing shows by the pointer; the one-letter shortcuts stay (CR-05). Turning it on, or
+                      CAD-style typing, brings the input back as it was.
+                   2. **A command's question is a dialog** while the input is off (App `CommandQuestionDialog` over
+                      `CommandQuestionViewModel`): typed text with OK (empty = the command's default), or one button per
+                      one-letter answer, named from its prompt (`[S]plice` → *Splice*); closing it cancels the command. Every
+                      command keeps its one way of asking (`StepSession`, `IUiHost.Ask`) - the shell decides where it is asked.
+                   3. **Place device picks from a list** (Schematic `Devices.DevicePickerDialog`): `PLACEDEVICE` with nothing
+                      typed shows the devices - still to draw first, searchable by tag, description, part - and the chosen one
+                      goes in hand; `PD K1 [coil]` still places by tag.
+                   4. **The tool in hand is pressed on the ribbon**: Sdk `IUiHost.SetActiveTool` (default member) - the page
+                      says which command's tool runs (`SheetEditorViewModel.ToolCommand`: PLACEPART, GROUND, RECTANGLE... as
+                      picked), and the ribbon shows that command's items pressed after the command itself has ended.
+Affected code/tests: Sdk `IUiHost`; App `AppSettings`, `MainWindow`, `CommandLineViewModel.Answer`, `CommandInputViewModel`,
+                   General settings; Schematic `PageCommands` (PLACEDEVICE, GROUND), `SchematicPages`, `SheetEditorViewModel`.
+Decision (owner):  Requested 2026-11-20 ("hãy kiểm tra và chỉnh sửa").

@@ -34,6 +34,13 @@
   <data name="PinPickerOk" xml:space="preserve"><value>Đồng ý</value></data>
   <data name="PinPickerCancel" xml:space="preserve"><value>Hủy</value></data>
   <data name="PinPickerNotDrawn" xml:space="preserve"><value>chưa vẽ</value></data>
+  <data name="DevicePickerTitle" xml:space="preserve"><value>Đặt thiết bị</value></data>
+  <data name="DevicePickerSearch" xml:space="preserve"><value>Tìm theo tag, mô tả hoặc linh kiện</value></data>
+  <data name="DevicePickerPlace" xml:space="preserve"><value>Đặt</value></data>
+  <data name="DevicePickerNotPlaced" xml:space="preserve"><value>chưa đặt</value></data>
+  <data name="DevicePickerPlaced" xml:space="preserve"><value>đã đặt</value></data>
+  <data name="DevicePickerPlacedOf" xml:space="preserve"><value>đã đặt {0}/{1}</value></data>
+  <data name="MsgNoDevicesYet" xml:space="preserve"><value>dự án chưa có thiết bị nào - dùng Thiết bị mới hoặc Chèn linh kiện.</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Lặp lại {0}</value></data>
   <data name="TooltipWire" xml:space="preserve"><value>Dây</value></data>
   <data name="TooltipWires" xml:space="preserve"><value>dây</value></data>

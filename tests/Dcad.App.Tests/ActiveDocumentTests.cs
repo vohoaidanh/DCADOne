@@ -346,13 +346,13 @@ public sealed class ActiveDocumentTests
     public void ThePageKeys_WhileACommandWaits_ChangePageAndKeepTheCommand()
     {
         var s = NewSetup();
-        s.Shell.CommandLine.Invoke("PD");
-        Assert.Equal("PLACEDEVICE", s.Shell.CommandLine.ActiveCommandName);
+        s.Shell.CommandLine.Invoke("GOTOPAGE");
+        Assert.Equal("GOTOPAGE", s.Shell.CommandLine.ActiveCommandName);
 
         s.Shell.NextSheetCommand.Execute(null);
 
         Assert.Equal(s.Sheet2, s.Shell.ActiveSheet?.SheetId);
-        Assert.Equal("PLACEDEVICE", s.Shell.CommandLine.ActiveCommandName);
+        Assert.Equal("GOTOPAGE", s.Shell.CommandLine.ActiveCommandName);
     }
 
     [AvaloniaFact]

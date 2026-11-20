@@ -75,7 +75,22 @@ public sealed partial class CommandInputViewModel : ObservableObject
     }
 
     /// <summary>The prompt shows near the cursor while a command runs and nothing is being typed.</summary>
-    public bool IsPromptVisible => ShowsPrompt && !IsOpen && Prompt is not null;
+    public bool IsPromptVisible => ShowsPrompt && !AsksInDialog && !IsOpen && Prompt is not null;
+
+    private bool _asksInDialog;
+
+    /// <summary>CR-20: the command input is off and the window asks a command's question in a dialog: nothing by the pointer.</summary>
+    public bool AsksInDialog
+    {
+        get => _asksInDialog;
+        set
+        {
+            if (SetProperty(ref _asksInDialog, value))
+            {
+                OnPropertyChanged(nameof(IsPromptVisible));
+            }
+        }
+    }
 
     /// <summary>A key was typed on the canvas: open the box with it.</summary>
     public void Open(string initialText)

@@ -153,14 +153,19 @@ public sealed class HotkeyTests
     }
 
     [AvaloniaFact]
-    public void AKeyWithoutAShortcut_OpensNothing_AndTheSlashOpensTheInput()
+    public void AKeyWithoutAShortcut_OpensNothing_AndTheSlashOpensTheInput_OnlyWithTheCommandInputOn()
     {
-        var (shell, _, _) = TwoLamps(NewShell());
+        var settings = new AppSettingsStore(NewSettingsPath());
+        var (shell, _, _) = TwoLamps(new MainWindowViewModel(settings));
         using var host = new Keys(shell);
 
         host.Press(PhysicalKey.Q, "q");
         Assert.False(shell.CommandInput.IsOpen);
 
+        host.Window.KeyTextInput("/");
+        Assert.False(shell.CommandInput.IsOpen); // CR-20: off by default - commands start from their buttons
+
+        settings.Save(settings.Load() with { CommandLine = true });
         host.Window.KeyTextInput("/");
         Assert.True(shell.CommandInput.IsOpen);
         Assert.Equal(string.Empty, shell.CommandInput.Text);

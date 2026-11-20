@@ -126,8 +126,8 @@ public sealed class RibbonTests
     {
         var vm = NewViewModelWithProject();
         vm.NewSheetCommand.Execute(null); // page 2, now active
-        vm.CommandLine.Invoke("PLACEDEVICE"); // waits for a device tag
-        Assert.Equal("PLACEDEVICE", vm.CommandLine.ActiveCommandName);
+        vm.CommandLine.Invoke("GOTOPAGE"); // waits for a page number
+        Assert.Equal("GOTOPAGE", vm.CommandLine.ActiveCommandName);
         var changes = 0;
         vm.Host.ActiveCommandChanged += (_, _) => changes++;
 
@@ -135,8 +135,29 @@ public sealed class RibbonTests
 
         Assert.Equal(0, changes); // the waiting command stayed the active one throughout
         Assert.Equal(1, vm.ActiveSheet!.Sheet!.Number); // wrapped round to page 1
-        Assert.Equal("PLACEDEVICE", vm.CommandLine.ActiveCommandName);
+        Assert.Equal("GOTOPAGE", vm.CommandLine.ActiveCommandName);
         Assert.NotNull(vm.CommandLine.ActivePrompt);
+    }
+
+    [AvaloniaFact]
+    public void CR20_TheToolInHand_IsPressedOnTheRibbon_AfterItsCommandHasEnded()
+    {
+        var vm = NewViewModelWithProject();
+        Assert.True(vm.Ribbon.FindItem("SR-HOME-05")!.IsActive); // Select by default
+
+        vm.Ribbon.FindItem("SR-INS-05")!.Command.Execute(null); // Wire
+        Assert.Null(vm.CommandLine.ActiveCommandName); // WIRE has ended: the tool is in hand
+        Assert.True(vm.Ribbon.FindItem("SR-INS-05")!.IsActive);
+        Assert.True(vm.Ribbon.FindItem("SR-WIRE-01")!.IsActive);
+        Assert.False(vm.Ribbon.FindItem("SR-HOME-05")!.IsActive);
+
+        vm.Ribbon.FindItem("SR-INS-12")!.Command.Execute(null); // Rectangle: its tool is RECT, its command RECTANGLE
+        Assert.True(vm.Ribbon.FindItem("SR-INS-12")!.IsActive);
+        Assert.False(vm.Ribbon.FindItem("SR-INS-05")!.IsActive);
+
+        vm.ActiveSheet!.UseSelect();
+        Assert.True(vm.Ribbon.FindItem("SR-HOME-05")!.IsActive);
+        Assert.False(vm.Ribbon.FindItem("SR-INS-12")!.IsActive);
     }
 
     [AvaloniaFact]

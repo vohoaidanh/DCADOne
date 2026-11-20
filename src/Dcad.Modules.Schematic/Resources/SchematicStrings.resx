@@ -34,6 +34,13 @@
   <data name="PinPickerOk" xml:space="preserve"><value>OK</value></data>
   <data name="PinPickerCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="PinPickerNotDrawn" xml:space="preserve"><value>not drawn</value></data>
+  <data name="DevicePickerTitle" xml:space="preserve"><value>Place device</value></data>
+  <data name="DevicePickerSearch" xml:space="preserve"><value>Search tag, description or part</value></data>
+  <data name="DevicePickerPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="DevicePickerNotPlaced" xml:space="preserve"><value>not placed</value></data>
+  <data name="DevicePickerPlaced" xml:space="preserve"><value>placed</value></data>
+  <data name="DevicePickerPlacedOf" xml:space="preserve"><value>{0}/{1} placed</value></data>
+  <data name="MsgNoDevicesYet" xml:space="preserve"><value>the project has no devices yet - use New device or Insert part.</value></data>
   <data name="ContextRepeat" xml:space="preserve"><value>Repeat {0}</value></data>
   <data name="TooltipWire" xml:space="preserve"><value>Wire</value></data>
   <data name="TooltipWires" xml:space="preserve"><value>wires</value></data>

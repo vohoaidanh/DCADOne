@@ -113,6 +113,9 @@
   <data name="SettingsUndoLimit" xml:space="preserve"><value>Undo steps</value></data>
   <data name="SettingsAppliesLater" xml:space="preserve"><value>The autosave interval applies from the next start; the undo limit to the next project opened.</value></data>
   <data name="SettingsCadTyping" xml:space="preserve"><value>CAD-style command typing (a letter on the drawing opens the command input; the one-key shortcuts are off)</value></data>
+  <data name="SettingsCommandLine" xml:space="preserve"><value>Command input (a command's question is typed by the pointer and / opens the input; off: it is asked in a dialog)</value></data>
+  <data name="QuestionOk" xml:space="preserve"><value>OK</value></data>
+  <data name="QuestionCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="MenuEditSettings" xml:space="preserve"><value>Settings...</value></data>
   <data name="MenuViewViews" xml:space="preserve"><value>Views</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Tools</value></data>

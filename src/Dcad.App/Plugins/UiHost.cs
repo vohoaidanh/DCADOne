@@ -48,6 +48,11 @@ public interface IShellViews
 
     /// <summary>The status bar's zoom field (SH-13); null clears it.</summary>
     void ShowZoomStatus(string? text);
+
+    /// <summary>CR-20: the command whose tool runs on the active document (<see cref="IUiHost.SetActiveTool"/>).</summary>
+    void ShowActiveTool(string? commandName)
+    {
+    }
 }
 
 /// <summary>
@@ -173,6 +178,8 @@ public sealed class UiHost : IUiHost, IUiSelection
     public void SetSnapStatus(string? text) => _shell.ShowSnapStatus(text);
 
     public void SetGridStatus(double stepMm) => _shell.ShowGridStatus(stepMm);
+
+    public void SetActiveTool(string? commandName) => _shell.ShowActiveTool(commandName);
 
     public void SetZoomStatus(string? text) => _shell.ShowZoomStatus(text);
 

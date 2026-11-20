@@ -113,6 +113,9 @@
   <data name="SettingsUndoLimit" xml:space="preserve"><value>Số bước hoàn tác</value></data>
   <data name="SettingsAppliesLater" xml:space="preserve"><value>Khoảng tự động lưu áp dụng từ lần khởi động sau; số bước hoàn tác áp dụng cho dự án mở tiếp theo.</value></data>
   <data name="SettingsCadTyping" xml:space="preserve"><value>Gõ lệnh kiểu CAD (phím chữ trên bản vẽ mở ô lệnh; các phím tắt một chữ bị tắt)</value></data>
+  <data name="SettingsCommandLine" xml:space="preserve"><value>Gõ lệnh (câu hỏi của lệnh được gõ cạnh con trỏ, phím / mở ô lệnh; tắt: hỏi bằng hộp thoại)</value></data>
+  <data name="QuestionOk" xml:space="preserve"><value>Đồng ý</value></data>
+  <data name="QuestionCancel" xml:space="preserve"><value>Hủy</value></data>
   <data name="MenuEditSettings" xml:space="preserve"><value>Cài đặt...</value></data>
   <data name="MenuViewViews" xml:space="preserve"><value>Khung xem</value></data>
   <data name="MenuTools" xml:space="preserve"><value>Công cụ</value></data>

@@ -238,6 +238,20 @@ public sealed partial class CommandLineViewModel : ObservableObject
         return true;
     }
 
+    /// <summary>CR-20: the waiting command's question answered (from its dialog): the same as typing <paramref name="answer"/>
+    /// and pressing Enter; an empty answer takes the command's default.</summary>
+    public void Answer(string answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        if (_activeSession is null)
+        {
+            return;
+        }
+
+        InputText = answer;
+        Submit();
+    }
+
     /// <summary>Registers plugin commands (M5-T13); a name or alias clash with an existing command throws.</summary>
     public void RegisterContributions(IEnumerable<ICommandContribution> commands, IUiHost host)
     {

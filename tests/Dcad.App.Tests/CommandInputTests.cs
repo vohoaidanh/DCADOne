@@ -78,6 +78,7 @@ public sealed class CommandInputTests
     public void WhileACommandRuns_ItsPromptShows_TypedTextAnswersIt_AndEscCancelsIt()
     {
         var vm = NewViewModel();
+        vm.CommandInput.AsksInDialog = false; // the command input on (CR-20: off by default, the question is a dialog)
         string? answered = null;
         vm.CommandLine.Ask("WIRE", "[S]plice / [A]llow / [C]ancel", a =>
         {

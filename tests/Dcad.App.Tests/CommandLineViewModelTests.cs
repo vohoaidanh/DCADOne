@@ -74,18 +74,38 @@ public sealed class CommandLineViewModelTests
         return (shell.CommandLine, shell.ActiveSheet!, store);
     }
 
-    [Fact]
-    public void PlaceDevice_AsksForTheTag_ThenArmsThePlaceToolOnTheActiveSheet()
+    /// <summary>The device picker answered by searching <paramref name="filter"/> and accepting.</summary>
+    private sealed class FakeDevicePicker(string filter) : IDialogService
     {
-        var (commandLine, sheet, _) = WithAnOpenSheet();
+        public int Shown { get; private set; }
 
-        commandLine.Invoke("PD");
-        Assert.Equal("Device tag [symbol]:", commandLine.ActivePrompt);
-        commandLine.InputText = "e1";
-        commandLine.SubmitCommand.Execute(null);
+        public Task ShowAsync(object dialog)
+        {
+            var picker = Assert.IsType<Dcad.Modules.Schematic.Devices.DevicePickerViewModel>(Assert.IsType<Dcad.Modules.Schematic.Devices.DevicePickerDialog>(dialog).DataContext);
+            Shown++;
+            picker.Filter = filter;
+            picker.AcceptCommand.Execute(null);
+            return Task.CompletedTask;
+        }
+    }
 
-        Assert.Equal("PLACEDEVICE", sheet.ActiveToolName);
-        Assert.Null(commandLine.ActivePrompt);
+    [Avalonia.Headless.XUnit.AvaloniaFact]
+    public void CR20_PlaceDevice_WithNothingTyped_PicksTheDeviceInADialog_AndPutsItInHand()
+    {
+        var picker = new FakeDevicePicker("e1");
+        var context = new CommandContext(TestParts.Catalog);
+        var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
+        document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }).Apply(document, context).Document!;
+        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }).Apply(document, context).Document!;
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")), dialogs: picker);
+        shell.Session.Store = new DocumentStore(document, context);
+
+        shell.CommandLine.Invoke("PD");
+
+        Assert.Equal(1, picker.Shown);
+        Assert.Null(shell.CommandLine.ActivePrompt); // nothing to type
+        Assert.Equal("PLACEDEVICE", shell.ActiveSheet!.ActiveToolName);
+        Assert.Equal("PLACEDEVICE E1", shell.CommandLine.LastCommand); // Enter takes it again
     }
 
     [Fact]

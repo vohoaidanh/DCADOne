@@ -50,6 +50,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     /// <summary>CR-05: letters on a drawing open the command input (CAD-style typing) instead of running their shortcut. Follows Settings at once.</summary>
     public bool CadCommandTyping { get; private set; }
+
+    /// <summary>CR-20: whether a command's question is typed in the input by the pointer (and / opens it); off, the window asks
+    /// it in a dialog. Follows Settings at once.</summary>
+    public bool UsesCommandInput => _commandLine || CadCommandTyping;
+
+    private bool _commandLine;
     private readonly IDialogService _dialogs;
     private readonly UiHost _host;
     private readonly Dictionary<IDockable, DocumentRef> _openDocuments = [];
@@ -351,7 +357,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
         var settings = _settingsStore.Load();
         CadCommandTyping = settings.CadCommandTyping;
-        _settingsStore.Saved += (_, saved) => CadCommandTyping = saved.CadCommandTyping;
+        _commandLine = settings.CommandLine;
+        _settingsStore.Saved += (_, saved) =>
+        {
+            CadCommandTyping = saved.CadCommandTyping;
+            _commandLine = saved.CommandLine;
+            if (CommandInput is { } input)
+            {
+                input.AsksInDialog = !UsesCommandInput;
+            }
+        };
         Theme = settings.Theme;
         Language = settings.Language;
         IsProjectPaneVisible = settings.ShowProjectPane;
@@ -392,7 +407,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         Selection.Changed += (_, _) => Ribbon.SetContext(SelectedKinds());
         _ribbonItemsByCommand = RibbonItemsByCommand();
         UpdateDocumentChrome(); // the running tool is marked on the ribbon, which exists only now
-        CommandInput = new CommandInputViewModel(CommandLine, name => _ribbonItemsByCommand.GetValueOrDefault(name)?.Label);
+        CommandInput = new CommandInputViewModel(CommandLine, name => _ribbonItemsByCommand.GetValueOrDefault(name)?.Label) { AsksInDialog = !UsesCommandInput };
         Palette = new CommandPaletteViewModel(
             Ribbon,
             CommandLine,
@@ -507,6 +522,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     void IShellViews.ShowZoomStatus(string? text) => ZoomStatus = text;
 
     void IShellViews.ShowGridStatus(double stepMm) => GridStatus = GridStatusText(stepMm);
+
+    /// <summary>CR-20: the tool a module says runs on the active document; the ribbon shows it pressed.</summary>
+    void IShellViews.ShowActiveTool(string? commandName)
+    {
+        if (!string.Equals(_activeTool, commandName, StringComparison.OrdinalIgnoreCase))
+        {
+            _activeTool = commandName;
+            UpdateActiveTool();
+        }
+    }
 
     private static string GridStatusText(double stepMm) =>
         Strings.StatusGridSize.Replace("{0}", stepMm.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
@@ -1060,8 +1085,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         UpdateHistoryShown();
     }
 
-    /// <summary>The running tool is pressed on the ribbon (SH-05; D-65: there is no tool strip).</summary>
-    private void UpdateActiveTool() => Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName);
+    /// <summary>The running tool is pressed on the ribbon (SH-05; D-65: there is no tool strip): the command waiting for an
+    /// answer, else the tool the active document runs (CR-20) - a command that put a tool in hand has ended by then.</summary>
+    private void UpdateActiveTool() => Ribbon?.SetActiveCommand(CommandLine.ActiveCommandName ?? _activeTool);
+
+    private string? _activeTool;
 
     /// <summary>The start-up checks of the contributed ribbon (REP-12): a broken item (a command that cannot be typed in
     /// its workspace, an unknown state, a missing label) is reported on the command line, not fatal - its button just

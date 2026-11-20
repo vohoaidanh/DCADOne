@@ -55,6 +55,11 @@ public sealed record AppSettings
     /// opens the command input as in a CAD program and the shortcuts are off.</summary>
     public bool CadCommandTyping { get; init; }
 
+    /// <summary>CR-20 (owner, 2026-11-20): true, a command's question is typed in the input by the pointer and / opens it; false
+    /// (the default for now), the question is asked in a dialog and every command starts from its button.
+    /// <see cref="CadCommandTyping"/> on keeps the input as well.</summary>
+    public bool CommandLine { get; init; }
+
     /// <summary>Opened project folders, most recent first, capped at <see cref="ProjectSessionViewModel.MaxRecentProjects"/>.</summary>
     public IReadOnlyList<string> RecentProjects { get; init; } = [];
 

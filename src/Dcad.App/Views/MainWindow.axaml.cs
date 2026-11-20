@@ -266,6 +266,12 @@ public sealed partial class MainWindow : Window
     {
         if (e.PropertyName == nameof(CommandLineViewModel.ActivePrompt))
         {
+            if (ViewModel is { UsesCommandInput: false } asking && asking.CommandLine.ActivePrompt is not null)
+            {
+                Dispatcher.UIThread.Post(() => _ = AskInDialogAsync()); // after the step that asked has ended (its choice keys set)
+                return;
+            }
+
             if (ViewModel is { } vm && vm.CommandLine.ActivePrompt is not null && vm.CommandLine.ActiveChoiceKeys is null && !vm.CommandInput.IsOpen)
             {
                 Dispatcher.UIThread.Post(() =>
@@ -278,6 +284,42 @@ public sealed partial class MainWindow : Window
                     }
                 });
             }
+        }
+    }
+
+    private bool _askingInDialog;
+
+    /// <summary>
+    /// CR-20: with the command input off, the waiting command's question is a dialog - typed text, or a button per one-letter
+    /// answer - and each follow-up question another one, until the command is done; closing it cancels the command.
+    /// </summary>
+    private async Task AskInDialogAsync()
+    {
+        if (_askingInDialog || ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        _askingInDialog = true;
+        try
+        {
+            while (!vm.UsesCommandInput && vm.CommandLine.ActivePrompt is { } prompt)
+            {
+                var question = new CommandQuestionViewModel(vm.CommandLine.ActiveCommandName, prompt, vm.CommandLine.ActiveChoiceKeys);
+                await new CommandQuestionDialog { DataContext = question }.ShowDialog(this).ConfigureAwait(true);
+                if (question.Answer is not { } answer)
+                {
+                    vm.CommandLine.CancelCommand.Execute(null);
+                    break;
+                }
+
+                vm.CommandLine.Answer(answer);
+            }
+        }
+        finally
+        {
+            _askingInDialog = false;
+            ActiveCanvas()?.Focus();
         }
     }
 
@@ -419,6 +461,12 @@ public sealed partial class MainWindow : Window
         }
 
         if (ViewModel is not { } vm || vm.CommandInput.IsOpen || IsTypingInTextBox() || ActiveCanvas() is null || string.IsNullOrEmpty(e.Text))
+        {
+            return;
+        }
+
+        // CR-20: with the command input off nothing opens it - a command starts from its button or its letter.
+        if (!vm.UsesCommandInput)
         {
             return;
         }
