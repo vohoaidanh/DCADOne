@@ -166,6 +166,14 @@ public static class DocumentValidator
                 Add("SETTINGS_XREF_FORMAT_INVALID", $"Cross-reference format '{doc.Settings.Drawing.CrossReferenceFormat}' is not one of the supported formats.", "project");
             }
 
+            foreach (var (quantityId, unit) in doc.Settings.Units)
+            {
+                if (!Quantities.TryGet(quantityId, out var quantity) || !DisplayUnits.IsChoice(quantity, unit))
+                {
+                    Add("UNIT_UNKNOWN", $"'{unit}' is not a unit the project can show {quantityId} in.", "project"); // CR-24
+                }
+            }
+
             foreach (var (kind, style) in doc.Settings.Drawing.TextStyles)
             {
                 if (!style.IsValid)

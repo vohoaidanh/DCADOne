@@ -113,6 +113,18 @@ public sealed class SymbolTextFilesTests
     }
 
     [Fact]
+    public void CR24_TheProjectsUnits_AreWrittenAndReadBack()
+    {
+        var (document, _, _) = Sample();
+        var units = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("power", "kW"), new KeyValuePair<string, string>("temperature", "°F")]);
+        var set = document with { Settings = document.Settings with { Units = units, WireSizeDisplay = WireSizeDisplay.Awg } };
+
+        var read = ProjectFormat.Deserialize(ProjectFormat.Serialize(set)).Document.Settings;
+
+        Assert.Equal((units, WireSizeDisplay.Awg), (read.Units, read.WireSizeDisplay));
+    }
+
+    [Fact]
     public void CR21_APartsTextStyles_AreWrittenAndReadBack()
     {
         var (document, _, _) = Sample();

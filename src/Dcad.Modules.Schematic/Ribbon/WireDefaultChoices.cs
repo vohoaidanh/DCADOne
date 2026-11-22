@@ -18,26 +18,22 @@ namespace Dcad.Modules.Schematic.Ribbon;
 /// </summary>
 public static class WireDefaultEdits
 {
-    /// <summary>The usual automotive cross-sections (mm²) the CSA combo offers.</summary>
-    public static IReadOnlyList<double> StandardCsas { get; } = [0.35, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50];
-
-    public static string FormatCsa(double csa) => csa.ToString("0.###", CultureInfo.InvariantCulture) + " mm²";
-
-    /// <summary>A CSA as <see cref="FormatCsa"/> writes it, or a bare number; false unless it is above zero.</summary>
-    public static bool TryParseCsa(string? text, out double csa)
+    /// <summary>CR-24: how the open project shows wire sizes (mm² without one).</summary>
+    public static WireSizeDisplay DisplayOf(IUiHost host)
     {
-        csa = 0;
-        return text is not null
-            && double.TryParse(text.Replace("mm²", string.Empty, StringComparison.Ordinal).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out csa)
-            && csa > 0;
+        ArgumentNullException.ThrowIfNull(host);
+        return host.Store?.Current.Settings.WireSizeDisplay ?? WireSizeDisplay.Mm2;
     }
+
+    /// <summary>The cross-sections a CSA combo offers, as the project shows them (<see cref="WireSizes.Standard"/>).</summary>
+    public static IReadOnlyList<string> Csas(WireSizeDisplay display) => [.. WireSizes.Standard(display).Select(c => WireSizes.Format(c, display))];
 
     /// <summary>The CSA for new wires, and for the selected wires.</summary>
     public static void SetCsa(IUiHost host, double csa)
     {
         ArgumentNullException.ThrowIfNull(host);
         SchematicPages.For(host).WireDefaults.LastCsaMm2 = csa;
-        ApplyToSelectedWires(host, "WIRECSA", $"Wire CSA {FormatCsa(csa)}", w => w with { CsaMm2 = csa });
+        ApplyToSelectedWires(host, "WIRECSA", $"Wire CSA {WireSizes.Format(csa, DisplayOf(host))}", w => w with { CsaMm2 = csa });
     }
 
     /// <summary>The colour for new wires, and for the selected wires; false (and a report) when it is not one colour or a
@@ -161,16 +157,18 @@ internal abstract class WireDefaultChoices : IRibbonChoices
 }
 
 /// <summary>SR-WIRE-04: the CSA for new wires (and the selected ones). SR-WT-01 (<paramref name="ofSelection"/>) shows the selected wires' CSA instead.</summary>
-internal sealed class CsaChoices(IUiHost host, bool ofSelection = false) : WireDefaultChoices(host, followsDocument: ofSelection, followsSelection: ofSelection)
+internal sealed class CsaChoices(IUiHost host, bool ofSelection = false) : WireDefaultChoices(host, followsDocument: true, followsSelection: ofSelection)
 {
-    public override string Current => FollowsSelection ? CommonOfSelected(w => WireDefaultEdits.FormatCsa(w.CsaMm2)) : WireDefaultEdits.FormatCsa(Defaults.LastCsaMm2);
+    private WireSizeDisplay Display => WireDefaultEdits.DisplayOf(Host);
 
-    public override IReadOnlyList<string> Options => [.. WireDefaultEdits.StandardCsas.Select(WireDefaultEdits.FormatCsa)];
+    public override string Current => FollowsSelection ? CommonOfSelected(w => WireSizes.Format(w.CsaMm2, Display)) : WireSizes.Format(Defaults.LastCsaMm2, Display);
+
+    public override IReadOnlyList<string> Options => WireDefaultEdits.Csas(Display);
 
     public override void Choose(string choice)
     {
         ArgumentNullException.ThrowIfNull(choice);
-        if (WireDefaultEdits.TryParseCsa(choice, out var csa))
+        if (WireSizes.TryParse(choice, out var csa, Display))
         {
             WireDefaultEdits.SetCsa(Host, csa);
         }

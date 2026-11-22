@@ -48,6 +48,9 @@ internal sealed class SettingsDto
 
     public WireSizeDisplay? WireSizeDisplay { get; set; }
 
+    /// <summary>CR-24: the unit each quantity is shown in, by quantity id.</summary>
+    public SortedDictionary<string, string>? Units { get; set; }
+
     public double? DefaultWireEndAllowanceMm { get; set; }
 
     public double? BundleFactor { get; set; }

@@ -209,4 +209,18 @@ public sealed class DataRulesTests
 
         Assert.Single(Check(doc, "DATA006"));
     }
+
+    [Fact]
+    public void Data007_ADeviceWithoutALocation_IsANote_OneEach()
+    {
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([NewDevice(1, "E1", TestParts.Lamp.Id), NewDevice(2, "E2", TestParts.Lamp.Id) with { Location = "engine_bay" }], d => d.Id),
+        };
+
+        var issue = Assert.Single(Check(doc, "DATA007"));
+
+        Assert.Equal(DrcSeverity.Info, issue.Severity);
+        Assert.Equal([$"device:{D(1)}"], issue.Subjects);
+    }
 }

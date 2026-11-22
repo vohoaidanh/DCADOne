@@ -147,8 +147,9 @@ public static class PartTemplates
         };
     }
 
-    /// <summary>The value of a derived part as shown ("20 A", "4.7 kΩ"); empty when the part has none.</summary>
-    public static string DisplayValue(Part part)
+    /// <summary>The value of a derived part as shown ("20 A", "4.7 kΩ"; in the unit <paramref name="settings"/> give, CR-24);
+    /// empty when the part has none.</summary>
+    public static string DisplayValue(Part part, ProjectSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(part);
         if (part.DerivedFrom is null)
@@ -160,7 +161,7 @@ public static class PartTemplates
         {
             if (part.Attributes.TryGetValue(attribute, out var value) && value.Length > 0)
             {
-                return QuantityValue.Format(quantity, value);
+                return QuantityValue.Format(quantity, value, settings is null ? null : DisplayUnits.For(settings, quantity));
             }
         }
 
@@ -168,12 +169,12 @@ public static class PartTemplates
     }
 
     /// <summary>The value of <paramref name="part"/> as shown, read with its <paramref name="template"/>'s attribute and unit.</summary>
-    public static string DisplayValue(Part part, Part template)
+    public static string DisplayValue(Part part, Part template, ProjectSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(template);
         return template.Template?.ValueAttribute is { } attribute && part.Attributes.TryGetValue(attribute, out var value) && value.Length > 0
-            ? QuantityValue.Format(QuantityOf(template), value)
+            ? QuantityValue.Format(QuantityOf(template), value, settings is null ? null : DisplayUnits.For(settings, QuantityOf(template)))
             : string.Empty;
     }
 }

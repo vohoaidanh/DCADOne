@@ -106,6 +106,7 @@ Layout and print rules for these reports: [13-shop-documents.md](13-shop-documen
 | `DATA003` | Warning | Wire color code not in project `ColorTable` |
 | `DATA004` | Warning | Device location code not in project `Locations` |
 | `DATA005` | Info | Embedded part has a newer revision in its source library |
+| `DATA007` | Info | A device has no location; harness work splits wires by location (CR-23) |
 | `DATA006` | Warning | A piece of a device is drawn twice: a role placed by two symbols, or a pin shown by two symbols (MD-06, `Dcad.Engine.Devices.DeviceFunctions`) |
 | `ELEC001` | Warning | Wire CSA below `RecommendedCsaMm2` of either pin |
 | `ELEC002` | Warning | Signal name conflict within one net |

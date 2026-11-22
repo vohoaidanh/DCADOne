@@ -122,7 +122,7 @@ public sealed partial class DevicePropertiesViewModel : ObservableObject
                 Connections.Add(new DevicePinConnectionRow(
                     pin.ToString(),
                     wire.Number,
-                    $"{wire.CsaMm2} mm²",
+                    WireSizes.Format(wire.CsaMm2, doc.Settings.WireSizeDisplay),
                     wire.Color,
                     farEndText,
                     wire.Id));

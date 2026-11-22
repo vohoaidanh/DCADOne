@@ -4,7 +4,7 @@
 
 namespace Dcad.Core.Model;
 
-/// <summary>Unit used to display wire sizes (storage is always mm2).</summary>
+/// <summary>Unit used to display wire sizes (storage is always mm2; <see cref="WireSizes"/>).</summary>
 public enum WireSizeDisplay
 {
     Mm2,

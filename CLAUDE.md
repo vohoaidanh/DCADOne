@@ -20,6 +20,11 @@ for automotive electrical schematics and wiring harness design.
    `FreeAttributes`; a placed symbol's texts by field - `SymbolInstance.Texts`, `TextField`, `SymbolTextFields` (the one
    place that decides what a symbol shows), command `SetSymbolText`; old keys and `dcad.ui.text.*` read once in IO
    (`LegacyAttributes`, `LegacySymbolTexts`).
+   CR-22 (2026-11-22): a picked symbol text turns with R, a double click opens Text properties (preview, scopes); fonts
+   Inter, Roboto Condensed, JetBrains Mono (OFL); `TextStyle.Frame` / `Mask`. CR-23: Locations dialog (edit in place, move
+   devices on removal), `NewProjectDefaults` (company locations and units for new projects, `IUiHost.NewProjectDefaults`),
+   DRC DATA007. CR-24: `ProjectSettings.Units` / `DisplayUnits`, Core `WireSizes` (mm² / AWG - format and read wire sizes only
+   through it), Settings ▸ Units.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

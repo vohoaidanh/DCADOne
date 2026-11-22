@@ -518,12 +518,13 @@ public sealed class SchematicRibbonCommandsTests
         vm.AddCommand.Execute(null);
         Assert.NotNull(vm.ErrorMessage);
 
-        // Cannot remove location in use
+        // A location in use asks where its devices go first (CR-23); cancelled, it stays
         s.Store.Execute(new Dcad.Core.Commands.Devices.UpdateDevice(s.Store.Current.Devices[s.E1] with { Location = "ENG" }));
         var row = vm.Locations.First(l => l.Code == "ENG");
         vm.RemoveCommand.Execute(row);
-        Assert.NotNull(vm.ErrorMessage);
-        Assert.Contains("E1", vm.ErrorMessage);
+        Assert.True(vm.IsRemoving);
+        Assert.Contains("ENG", vm.RemovingText, StringComparison.Ordinal);
+        vm.CancelRemoveCommand.Execute(null);
         Assert.True(s.Store.Current.Locations.ContainsKey("ENG"));
 
         // Disassociate device and remove successfully

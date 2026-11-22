@@ -10,6 +10,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
 using Dcad.Engine;
+using Dcad.Modules.Schematic.Ribbon;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
@@ -44,8 +45,12 @@ public sealed partial class WirePropertiesViewModel : ObservableObject
     [ObservableProperty]
     private string? _errorMessage;
 
-    public IReadOnlyList<string> CsaOptions { get; } =
-        ["0.35", "0.5", "0.75", "1.0", "1.5", "2.5", "4.0", "6.0", "10.0", "16.0", "25.0", "35.0"];
+    /// <summary>CR-24: the usual sizes, as the project shows them (mm² or AWG).</summary>
+    public IReadOnlyList<string> CsaOptions { get; }
+
+    private readonly WireSizeDisplay _display;
+    private readonly string _openedCsa;
+    private readonly double _openedCsaMm2;
 
     public event EventHandler? Applied;
 
@@ -61,7 +66,10 @@ public sealed partial class WirePropertiesViewModel : ObservableObject
 
         _number = wire.Number;
         _signalName = wire.SignalName ?? string.Empty;
-        _csa = wire.CsaMm2.ToString(CultureInfo.InvariantCulture);
+        _display = doc.Settings.WireSizeDisplay;
+        CsaOptions = WireDefaultEdits.Csas(_display);
+        _csa = _openedCsa = WireSizes.Format(wire.CsaMm2, _display);
+        _openedCsaMm2 = wire.CsaMm2;
         _color = wire.Color;
 
         _endA = FormatPin(doc, wire.A);
@@ -119,7 +127,9 @@ public sealed partial class WirePropertiesViewModel : ObservableObject
             return;
         }
 
-        if (!double.TryParse(Csa.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csaValue) || csaValue <= 0)
+        // CR-24: read in the project's unit; left as opened, the stored size stays exactly as it was (an AWG name is rounded).
+        var csaValue = _openedCsaMm2;
+        if (Csa.Trim() != _openedCsa && !WireSizes.TryParse(Csa, out csaValue, _display))
         {
             ErrorMessage = SchematicStrings.Format(SchematicStrings.ErrWireCsa, Csa);
             return;

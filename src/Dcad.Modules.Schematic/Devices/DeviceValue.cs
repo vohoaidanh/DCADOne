@@ -44,7 +44,7 @@ internal static class DeviceValue
 
     /// <summary>The value as shown, or null when the device's part takes none.</summary>
     public static string? Display(ProjectDocument document, IPartCatalog catalog, Device device) =>
-        Of(document, catalog, device) is var (part, template) ? PartTemplates.DisplayValue(part, template) : null;
+        Of(document, catalog, device) is var (part, template) ? PartTemplates.DisplayValue(part, template, document.Settings) : null;
 
     /// <summary>
     /// The steps that give <paramref name="devices"/> the value <paramref name="text"/> (empty: back to the template);

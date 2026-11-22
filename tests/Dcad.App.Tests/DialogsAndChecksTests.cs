@@ -147,7 +147,7 @@ public sealed class DialogsAndChecksTests
         Assert.Equal("101", vm.Number);
         Assert.Equal("RD", vm.Color);
         Assert.Equal("+12V", vm.SignalName);
-        Assert.Equal("1.5", vm.Csa);
+        Assert.Equal("1.5 mm²", vm.Csa); // CR-24: as the project shows wire sizes
         Assert.Contains("G1", vm.EndA);
         Assert.Contains("F1", vm.EndB);
 

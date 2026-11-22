@@ -213,8 +213,8 @@ public static class ReportBuilder
                 return string.Empty;
             }
 
-            var read = part.DerivedFrom is { } template && Of(template) is { } source ? PartTemplates.DisplayValue(part, source) : string.Empty;
-            return read.Length > 0 ? read : PartTemplates.DisplayValue(part);
+            var read = part.DerivedFrom is { } template && Of(template) is { } source ? PartTemplates.DisplayValue(part, source, document.Settings) : string.Empty;
+            return read.Length > 0 ? read : PartTemplates.DisplayValue(part, document.Settings);
         }
 
         // SF-07: a template, a part derived from one, a symbol's plain part, or a built-in generic placeholder.

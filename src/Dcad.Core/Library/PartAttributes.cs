@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core.Model;
+
 namespace Dcad.Core.Library;
 
 /// <summary>
@@ -73,8 +75,9 @@ public static class PartAttributes
     public static string NameOf(Part part, IEnumerable<AttributeDef> library, string key, string language) =>
         DefinitionOf(part, library, key)?.NameIn(language) ?? key;
 
-    /// <summary>The part's value of <paramref name="key"/> as shown (<c>20 mA</c>); empty when it has none.</summary>
-    public static string ValueOf(Part part, IEnumerable<AttributeDef> library, string key)
+    /// <summary>The part's value of <paramref name="key"/> as shown (<c>20 mA</c>) - in the unit <paramref name="settings"/>
+    /// give its quantity (CR-24); empty when it has none.</summary>
+    public static string ValueOf(Part part, IEnumerable<AttributeDef> library, string key, ProjectSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(part);
         if (!part.Attributes.TryGetValue(key, out var stored) || stored.Length == 0)
@@ -82,6 +85,8 @@ public static class PartAttributes
             return string.Empty;
         }
 
-        return DefinitionOf(part, library, key)?.FormatValue(stored) ?? stored;
+        return DefinitionOf(part, library, key) is { } definition
+            ? definition.FormatValue(stored, settings is not null && definition.QuantityOf() is { } quantity ? DisplayUnits.For(settings, quantity) : null)
+            : stored;
     }
 }

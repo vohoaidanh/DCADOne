@@ -75,7 +75,7 @@ internal sealed partial class SchematicPropertyBuilder
             d => ids.Where(d.Devices.ContainsKey)
                 .Select(id => ValueOf(d, d.Devices[id]))
                 .OfType<(Part Part, Part Template)>()
-                .Select(v => PartTemplates.DisplayValue(v.Part, v.Template))
+                .Select(v => PartTemplates.DisplayValue(v.Part, v.Template, d.Settings))
                 .ToList(),
             (d, text) => UpdateValue(d, ids, text));
     }

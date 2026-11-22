@@ -1116,9 +1116,12 @@ public sealed class SchematicPages
             return;
         }
 
-        var viewModel = new LocationsViewModel(store);
+        var viewModel = new LocationsViewModel(store, _host);
         await _host.ShowDialogAsync(new LocationsDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
+
+    /// <summary>CR-23: the location the last device made with New device took; the next one is offered it.</summary>
+    public string? LastLocation { get; set; }
 
     /// <summary>PR-05, SR-DEV-14: Shows the Wire colours editor dialog.</summary>
     public async Task ShowWireColoursDialogAsync()
@@ -1309,7 +1312,7 @@ public sealed class SchematicPages
 
         try
         {
-            var dialog = new NewDeviceViewModel(store);
+            var dialog = new NewDeviceViewModel(store, LastLocation);
             if (!string.IsNullOrWhiteSpace(partText) && !(PartId.TryParse(partText.Trim(), out var id) && dialog.Select(id)))
             {
                 _host.Report(SchematicStrings.Format(SchematicStrings.UnknownLibraryId, "NEWDEVICE", partText.Trim()), MessageSeverity.Warning);
@@ -1318,6 +1321,11 @@ public sealed class SchematicPages
             while (true)
             {
                 await _host.ShowDialogAsync(new NewDeviceDialog { DataContext = dialog }).ConfigureAwait(true);
+                if (dialog.CreatedDeviceId is not null)
+                {
+                    LastLocation = dialog.SelectedLocation?.Code; // CR-23: the next new device starts there
+                }
+
                 if (!dialog.WantsPart)
                 {
                     return;

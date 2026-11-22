@@ -28,7 +28,7 @@ internal sealed partial class SchematicPropertyBuilder
             SchematicStrings.PropertiesSpliceWires,
             [.. Enumerable.Range(0, count).Select(i => Field(
                 SchematicStrings.PropertiesWire,
-                d => d.Wires.Values.Where(w => w.Touches(splice)).OrderBy(w => w.Number, StringComparer.Ordinal).Select(WireSpec).Skip(i).Take(1).ToList()))]);
+                d => d.Wires.Values.Where(w => w.Touches(splice)).OrderBy(w => w.Number, StringComparer.Ordinal).Select(w => WireSpec(d, w)).Skip(i).Take(1).ToList()))]);
     }
 
     /// <summary>SC-PROP-05: an off-sheet arrow: its wire, the other end, and the way it points.</summary>

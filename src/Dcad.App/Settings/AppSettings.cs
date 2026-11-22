@@ -69,6 +69,9 @@ public sealed record AppSettings
     /// </summary>
     public IReadOnlyList<LibrarySourceSetting>? LibrarySources { get; init; }
 
+    /// <summary>CR-23, CR-24: what a new project starts with (a company's locations and units); null = the built-in defaults.</summary>
+    public NewProjectSetting? NewProject { get; init; }
+
     /// <summary>Ribbon collapsed to its tab row (SH-05, Ctrl+F1), kept across restarts (SH-18).</summary>
     public bool RibbonCollapsed { get; init; }
 
@@ -123,6 +126,31 @@ public sealed record OpenDocument(string Kind, string? Key, string? View = null)
 
 /// <summary>A dialog's last position (screen pixels) and client size (logical pixels).</summary>
 public sealed record DialogBounds(int X, int Y, double Width, double Height);
+
+/// <summary>CR-23, CR-24: a new project's defaults as the settings file keeps them (<see cref="Dcad.Core.Model.NewProjectDefaults"/>).</summary>
+public sealed record NewProjectSetting(IReadOnlyList<LocationSetting>? Locations = null, IReadOnlyDictionary<string, string>? Units = null, Dcad.Core.Model.WireSizeDisplay? WireSize = null)
+{
+    public Dcad.Core.Model.NewProjectDefaults ToDefaults() => new()
+    {
+        Locations = Locations is null ? null : Dcad.Core.Collections.ValueList.From(Locations.Where(l => l is { Code.Length: > 0 }).Select(l => new Dcad.Core.Model.Location(l.Code, l.Name ?? string.Empty))),
+        Units = Units is null ? null : Dcad.Core.Collections.ValueDictionary.Create(Units),
+        WireSizeDisplay = WireSize,
+    };
+
+    public static NewProjectSetting? Of(Dcad.Core.Model.NewProjectDefaults defaults)
+    {
+        ArgumentNullException.ThrowIfNull(defaults);
+        return defaults == Dcad.Core.Model.NewProjectDefaults.BuiltIn
+            ? null
+            : new NewProjectSetting(
+                defaults.Locations?.Select(l => new LocationSetting(l.Code, l.Name)).ToList(),
+                defaults.Units?.ToDictionary(u => u.Key, u => u.Value),
+                defaults.WireSizeDisplay);
+    }
+}
+
+/// <summary>One location of <see cref="NewProjectSetting"/>.</summary>
+public sealed record LocationSetting(string Code, string? Name);
 
 /// <summary>LB-01: one user library source - its folder and the user's switches.</summary>
 public sealed record LibrarySourceSetting(string Path, bool Enabled = true, bool ReadOnly = false);

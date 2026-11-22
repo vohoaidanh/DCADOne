@@ -59,7 +59,9 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
-    public NewDeviceViewModel(DocumentStore store)
+    /// <param name="store">The open project.</param>
+    /// <param name="location">CR-23: the location the last new device took, offered again (the project still has it).</param>
+    public NewDeviceViewModel(DocumentStore store, string? location = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
@@ -68,7 +70,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             new LocationOption(null, SchematicStrings.NewDeviceLocationNone),
             .. store.Current.Locations.Values.OrderBy(l => l.Name, StringComparer.CurrentCulture).Select(l => new LocationOption(l.Code, $"{l.Name} ({l.Code})")),
         ];
-        SelectedLocation = Locations[0];
+        SelectedLocation = Locations.FirstOrDefault(l => l.Code is not null && l.Code == location) ?? Locations[0];
     }
 
     /// <summary>Raised after the device was created; the dialog closes on it.</summary>

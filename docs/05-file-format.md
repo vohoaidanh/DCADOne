@@ -98,7 +98,9 @@ violations are listed as issues, so the user can repair it with normal commands.
   ]
 }
 ```
-`settings` is omitted when all settings have their defaults. So is each value inside it. (Category default symbols
+`settings` is omitted when all settings have their defaults. So is each value inside it. CR-24: `wireSizeDisplay` (`Mm2`,
+`Awg`) says how wire sizes read (stored in mm² always); `units` maps a quantity id to the unit its values are shown in
+(`{ "power": "kW", "temperature": "°F" }`), one of `Dcad.Core.Library.DisplayUnits.Choices`; values stay stored in base units. (Category default symbols
 were removed by ADR 0020; a file with `defaultSymbols` no longer reads.)
 
 `devices.json`

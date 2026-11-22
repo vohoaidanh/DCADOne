@@ -77,9 +77,10 @@ public sealed record AttributeDef(string Key, AttributeKind Kind)
     /// <summary>The unit shown after the name in a form (<c>A</c>); null when the attribute has none.</summary>
     public string? UnitLabel() => QuantityOf() is { } quantity ? DisplayUnit ?? quantity.BaseUnit : null;
 
-    /// <summary>A stored value as shown (<c>20 mA</c>); text and choices as they are.</summary>
-    public string FormatValue(string stored) =>
-        Kind == AttributeKind.Number ? QuantityValue.Format(QuantityOrNumber, stored, DisplayUnit) : stored;
+    /// <summary>A stored value as shown (<c>20 mA</c>) - in <paramref name="unit"/> when given (the project's, CR-24), else in
+    /// the definition's <see cref="DisplayUnit"/>, else in the unit that reads best; text and choices as they are.</summary>
+    public string FormatValue(string stored, string? unit = null) =>
+        Kind == AttributeKind.Number ? QuantityValue.Format(QuantityOrNumber, stored, unit ?? DisplayUnit) : stored;
 
     private Quantity QuantityOrNumber => QuantityOf() ?? Quantities.Number;
 }

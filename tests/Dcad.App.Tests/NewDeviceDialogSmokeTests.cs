@@ -85,4 +85,13 @@ public sealed class NewDeviceDialogSmokeTests
             dialog.Close();
         }
     }
+
+    [AvaloniaFact]
+    public void CR23_TheLastLocation_IsOfferedAgain_WhileTheProjectHasIt()
+    {
+        var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+
+        Assert.Equal("dash", new NewDeviceViewModel(store, "dash").SelectedLocation?.Code);
+        Assert.Null(new NewDeviceViewModel(store, "gone").SelectedLocation?.Code);
+    }
 }

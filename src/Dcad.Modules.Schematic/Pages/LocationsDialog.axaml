@@ -5,33 +5,59 @@
         x:Class="Dcad.Modules.Schematic.Pages.LocationsDialog"
         x:DataType="vm:LocationsViewModel"
         Title="{x:Static loc:SchematicStrings.UiLocationsTitle}"
-        Width="500" Height="400"
-        MinWidth="400" MinHeight="300"
+        Width="560" Height="520"
+        MinWidth="440" MinHeight="360"
         WindowStartupLocation="CenterOwner">
+  <!-- CR-23: the project's locations - code and name edited in place, devices using each, removal that moves its devices. -->
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
-      <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap"
+      <!-- A location in use being removed: where its devices go. -->
+      <Border IsVisible="{Binding IsRemoving}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,8">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding RemovingText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox ItemsSource="{Binding MoveToChoices}" SelectedIndex="{Binding MoveToIndex}" MinWidth="160" />
+            <Button Content="{x:Static loc:SchematicStrings.LocationsRemove}" Command="{Binding ConfirmRemoveCommand}" />
+            <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Command="{Binding CancelRemoveCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding ErrorMessage}" Foreground="#C00000" TextWrapping="Wrap"
                  IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Content="{x:Static loc:SchematicStrings.UiClose}" Click="OnClose" IsDefault="True" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
-      </StackPanel>
+      <TextBlock Text="{Binding Notice}" Opacity="0.8" TextWrapping="Wrap"
+                 IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+        <Button Content="{x:Static loc:SchematicStrings.LocationsUseForNewProjects}" Command="{Binding UseForNewProjectsCommand}" IsVisible="{Binding CanUseDefaults}" />
+        <Button Grid.Column="1" Content="{x:Static loc:SchematicStrings.LocationsAddDefaults}" Command="{Binding AddDefaultsCommand}" />
+        <Button Grid.Column="3" Content="{x:Static loc:SchematicStrings.UiClose}" Click="OnClose" IsDefault="True" IsCancel="True" MinWidth="80" HorizontalContentAlignment="Center" />
+      </Grid>
     </StackPanel>
 
-    <!-- Top add controls -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="100,*,Auto" Margin="0,0,0,12" RowSpacing="4" ColumnSpacing="8">
-      <TextBox Grid.Column="0" Text="{Binding NewCode}" PlaceholderText="{x:Static loc:SchematicStrings.UiLocationCodeHint}" />
+    <!-- Add -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="110,*,Auto" Margin="0,0,0,10" ColumnSpacing="8">
+      <TextBox Text="{Binding NewCode}" PlaceholderText="{x:Static loc:SchematicStrings.UiLocationCodeHint}" />
       <TextBox Grid.Column="1" Text="{Binding NewName}" PlaceholderText="{x:Static loc:SchematicStrings.UiLocationNameHint}" />
       <Button Grid.Column="2" Content="{x:Static loc:SchematicStrings.UiAdd}" Command="{Binding AddCommand}" Padding="16,6" />
+    </Grid>
+
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:SchematicStrings.LocationsEditHint}" Opacity="0.6" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap" />
+
+    <!-- Header -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="110,*,70,32" Margin="6,0,6,4" ColumnSpacing="8">
+      <TextBlock Text="{x:Static loc:SchematicStrings.LocationsColumnCode}" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="1" Text="{x:Static loc:SchematicStrings.LocationsColumnName}" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="2" Text="{x:Static loc:SchematicStrings.LocationsColumnDevices}" FontWeight="SemiBold" HorizontalAlignment="Right" />
     </Grid>
 
     <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="4">
       <ListBox ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation, Mode=TwoWay}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LocationRow">
-            <Grid ColumnDefinitions="100,*,Auto">
-              <TextBlock Grid.Column="0" Text="{Binding Code}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-              <Button Grid.Column="2" Content="✕"
+            <Grid ColumnDefinitions="110,*,70,32" ColumnSpacing="8">
+              <TextBox Text="{Binding Code, UpdateSourceTrigger=LostFocus}" FontWeight="SemiBold" />
+              <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+              <TextBlock Grid.Column="2" Text="{Binding Devices}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+              <Button Grid.Column="3" Content="✕"
                       Command="{Binding $parent[ListBox].((vm:LocationsViewModel)DataContext).RemoveCommand}"
                       CommandParameter="{Binding}"
                       Padding="6,2" FontSize="11" />
@@ -42,4 +68,3 @@
     </Border>
   </DockPanel>
 </Window>
-

@@ -549,7 +549,7 @@ public static class SceneBuilder
         if (drawing.ShowWireNumbers && wire is not null)
         {
             var text = drawing.ShowWireSpecs
-                ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{wire.Number} {wire.CsaMm2:0.##} {wire.Color}")
+                ? $"{wire.Number} {WireSizes.Label(wire.CsaMm2, document.Settings.WireSizeDisplay)} {wire.Color}" // CR-24
                 : wire.Number;
             var (position, vertical, bounds) = WireLabels.Place(points, WireTexts.LabelOffsetOf(graphic), text, DrawingStyle.WireNumberHeightMm);
             items.Add(new WireLabelRenderItem

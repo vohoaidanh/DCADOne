@@ -33,14 +33,16 @@ public sealed partial class WireToolOptionsViewModel : ObservableObject, IDispos
         defaults.Changed += OnDefaultsChanged;
     }
 
-    public IReadOnlyList<string> Csas { get; } = [.. WireDefaultEdits.StandardCsas.Select(WireDefaultEdits.FormatCsa)];
+    private WireSizeDisplay Display => _document().Settings.WireSizeDisplay;
+
+    public IReadOnlyList<string> Csas => WireDefaultEdits.Csas(Display);
 
     public string Csa
     {
-        get => WireDefaultEdits.FormatCsa(_defaults.LastCsaMm2);
+        get => WireSizes.Format(_defaults.LastCsaMm2, Display);
         set
         {
-            if (WireDefaultEdits.TryParseCsa(value, out var csa))
+            if (value != Csa && WireSizes.TryParse(value, out var csa, Display))
             {
                 _defaults.LastCsaMm2 = csa;
             }

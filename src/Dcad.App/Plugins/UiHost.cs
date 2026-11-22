@@ -127,6 +127,12 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public IModuleSettings Settings { get; }
 
+    public NewProjectDefaults NewProjectDefaults
+    {
+        get => _session.NewProjectDefaults;
+        set => _session.NewProjectDefaults = value;
+    }
+
     public IReadOnlySet<EntityRef> Entities => _selection.Current.Items;
 
     public IReadOnlySet<DeviceId> Devices => _selection.Current.Devices;

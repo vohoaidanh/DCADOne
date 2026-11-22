@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core.Collections;
+
 namespace Dcad.Core.Model;
 
 public sealed record ProjectSettings
@@ -11,7 +13,12 @@ public sealed record ProjectSettings
 
     public WireNumbering WireNumbering { get; init; } = new();
 
+    /// <summary>CR-24: wire sizes shown in mm² or as AWG gauges (<see cref="WireSizes"/>); stored in mm² always.</summary>
     public WireSizeDisplay WireSizeDisplay { get; init; }
+
+    /// <summary>CR-24: the unit each quantity is shown in, by quantity id (<see cref="Library.DisplayUnits"/>); a quantity not
+    /// listed is shown in the unit that reads best.</summary>
+    public ValueDictionary<string, string> Units { get; init; } = ValueDictionary<string, string>.Empty;
 
     public double DefaultWireEndAllowanceMm { get; init; } = 30;
 

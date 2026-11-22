@@ -266,8 +266,8 @@ internal sealed partial class SchematicPropertyBuilder
     private static string PinText(ProjectDocument document, PinRef pin) =>
         document.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";
 
-    private static string WireSpec(Wire wire) =>
-        string.Create(CultureInfo.InvariantCulture, $"{wire.Number} · {wire.CsaMm2:0.##} {wire.Color}");
+    private static string WireSpec(ProjectDocument document, Wire wire) =>
+        $"{wire.Number} · {WireSizes.Label(wire.CsaMm2, document.Settings.WireSizeDisplay)} {wire.Color}";
 
     /// <summary>"K1.X1.87 → E1.X1.1 · 1.5 RD" for one wire, "Splice · 3 wires" for one splice.</summary>
     private string? DetailOf(ProjectDocument document, Selected selection)

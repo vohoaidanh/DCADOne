@@ -55,9 +55,9 @@ public static class PageTooltip
             return null;
         }
 
-        var csa = wire.CsaMm2.ToString("0.###", CultureInfo.InvariantCulture);
+        var csa = WireSizes.Format(wire.CsaMm2, document.Settings.WireSizeDisplay);
         var signal = string.IsNullOrEmpty(wire.SignalName) ? string.Empty : $" · {wire.SignalName}";
-        return $"{SchematicStrings.TooltipWire} {wire.Number}: {PinText(document, wire.A)} → {PinText(document, wire.B)} · {csa} mm² · {wire.Color}{signal}";
+        return $"{SchematicStrings.TooltipWire} {wire.Number}: {PinText(document, wire.A)} → {PinText(document, wire.B)} · {csa} · {wire.Color}{signal}";
     }
 
     /// <summary>An off-sheet arrow: where its wire goes on, then the wire (XR-04).</summary>

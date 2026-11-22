@@ -24,6 +24,29 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
 {
     public const int MaxRecentProjects = 8;
 
+    /// <summary>CR-23, CR-24: what a new project starts with, kept in the settings file (the built-in defaults when it has none
+    /// or it cannot be read).</summary>
+    public NewProjectDefaults NewProjectDefaults
+    {
+        get
+        {
+            try
+            {
+                return _settingsStore.Load().NewProject?.ToDefaults() ?? NewProjectDefaults.BuiltIn;
+            }
+            catch (ArgumentException)
+            {
+                return NewProjectDefaults.BuiltIn; // a damaged list (two equal keys) never stops a new project
+            }
+        }
+
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _settingsStore.TryUpdate(settings => settings with { NewProject = NewProjectSetting.Of(value) });
+        }
+    }
+
     private readonly IProjectDialogService _dialogs;
     private readonly AppSettingsStore _settingsStore;
     private readonly ProjectStorage _storage;
@@ -260,7 +283,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             return;
         }
 
-        var document = ProjectDocument.Create(ProjectNameFor(folder), _time.GetUtcNow());
+        var document = NewProjectDefaults.ApplyTo(ProjectDocument.Create(ProjectNameFor(folder), _time.GetUtcNow())); // CR-23, CR-24
 
         await WriteAsync(folder, document, replace, onSaved: () =>
         {

@@ -153,6 +153,75 @@ public sealed class SettingsPagesTests
     }
 
     [AvaloniaFact]
+    public void CR24_TheUnitsPage_SetsTheWireSizeUnit_AndAUnitPerQuantity_OneStepEach()
+    {
+        var shell = Shell(NewSettingsFile(), withProject: true);
+        var form = SchematicSettingsPages.FormOf(SchematicSettingsPages.UnitsId, shell.Host);
+        var store = shell.Session.Store!;
+        var steps = store.UndoSteps.Count;
+
+        form.Row<ChoiceRow>(SchematicStrings.SettingWireSize).SelectedIndex = 1;
+        var power = form.Row<ChoiceRow>(Dcad.Core.Library.Quantities.Power.NameIn(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName));
+        power.SelectedIndex = power.Options.ToList().IndexOf("kW");
+
+        Assert.Equal(Dcad.Core.Model.WireSizeDisplay.Awg, store.Current.Settings.WireSizeDisplay);
+        Assert.Equal("kW", store.Current.Settings.Units["power"]);
+        Assert.Equal(steps + 2, store.UndoSteps.Count);
+        Assert.Contains("18 AWG", Dcad.Modules.Schematic.Ribbon.WireDefaultEdits.Csas(store.Current.Settings.WireSizeDisplay));
+
+        power.SelectedIndex = 0; // automatic again
+        Assert.Empty(store.Current.Settings.Units);
+    }
+
+    [AvaloniaFact]
+    public void CR23_TheLocationsDialog_EditsInPlace_MovesDevicesOnRemoval_AndKeepsTheListForNewProjects()
+    {
+        var file = NewSettingsFile();
+        var shell = Shell(file, withProject: true);
+        var store = shell.Session.Store!;
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Dcad.Core.Model.Device { Id = Dcad.Core.DeviceId.New(), Tag = "K1", PartId = TestParts.Relay.Id, Location = "dash" })).Succeeded);
+        var dialog = new Dcad.Modules.Schematic.Pages.LocationsViewModel(store, shell.Host);
+
+        // A code edited in place: the device follows; a name: one step.
+        var dash = dialog.Locations.Single(l => l.OriginalCode == "dash");
+        Assert.Equal(1, dash.Devices);
+        dash.Code = "DASH";
+        Assert.Equal("DASH", store.Current.Devices.Values.Single().Location);
+        dialog.Locations.Single(l => l.OriginalCode == "DASH").Name = "Instrument panel";
+        Assert.Equal("Instrument panel", store.Current.Locations["DASH"].Name);
+
+        // Removing one in use asks where its devices go; one step.
+        var steps = store.UndoSteps.Count;
+        dialog.RemoveCommand.Execute(dialog.Locations.Single(l => l.OriginalCode == "DASH"));
+        Assert.True(dialog.IsRemoving);
+        dialog.MoveToIndex = dialog.MoveToChoices.ToList().IndexOf("cabin");
+        dialog.ConfirmRemoveCommand.Execute(null);
+        Assert.False(store.Current.Locations.ContainsKey("DASH"));
+        Assert.Equal("cabin", store.Current.Devices.Values.Single().Location);
+        Assert.Equal(steps + 1, store.UndoSteps.Count);
+
+        // The list for new projects, kept by the app.
+        dialog.UseForNewProjectsCommand.Execute(null);
+        var restarted = Shell(file);
+        Assert.Equal(store.Current.Locations.Keys.Order(StringComparer.OrdinalIgnoreCase), restarted.Host.NewProjectDefaults.Locations!.Select(l => l.Code));
+        Assert.DoesNotContain("DASH", restarted.Session.NewProjectDefaults.ApplyTo(Dcad.Core.Model.ProjectDocument.Create("n", DateTimeOffset.UnixEpoch)).Locations.Keys);
+    }
+
+    [AvaloniaFact]
+    public void CR24_TheUnitsOfAProject_CanBeKeptForNewProjects()
+    {
+        var file = NewSettingsFile();
+        var shell = Shell(file, withProject: true);
+        var form = SchematicSettingsPages.FormOf(SchematicSettingsPages.UnitsId, shell.Host);
+        form.Row<ChoiceRow>(SchematicStrings.SettingWireSize).SelectedIndex = 1;
+
+        form.Row<ButtonRow>(SchematicStrings.UnitsUseForNewProjects).Run.Execute(null);
+
+        var created = Shell(file).Session.NewProjectDefaults.ApplyTo(Dcad.Core.Model.ProjectDocument.Create("n", DateTimeOffset.UnixEpoch));
+        Assert.Equal(Dcad.Core.Model.WireSizeDisplay.Awg, created.Settings.WireSizeDisplay);
+    }
+
+    [AvaloniaFact]
     public void Appearance_AndLanguage_AreTheShells_KeptAfterARestart()
     {
         var file = NewSettingsFile();

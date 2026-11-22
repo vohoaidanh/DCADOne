@@ -847,3 +847,40 @@ Not in this CR:    editing the content here (owner, 2026-11-22: read only); a 9-
                    layer (dcad has no layers); the smart-field buttons of the sketch (free texts, later).
 Decision (owner):  2026-11-22: content read only; "thêm bộ font free vào cho DCAD"; the further members as the agent finds
                    useful ("chỉ cần bạn thấy cần thiết chuyên nghiệp thân thiện thì làm").
+
+### CR-23  Locations: a list to set up, a company list for new projects, quicker to assign    Status: Approved
+Raised:            2026-11-22, owner: "Phần Location hình như ta đang fix cứng 1 số khu vực" … "Chưa có phần thiết lập danh sách
+                   location" … "Ok, tiến hành".
+Discussed:         IEC 81346 (=function +location -product). For vehicle wiring a page is a circuit that runs through several
+                   locations, and one ECU page drives many functions; a page-level location or function would be wrong for most
+                   devices. Function (=) is left out (owner agreed: it repeats what signal names, channels and descriptions say);
+                   location stays per device, and harness work (U4) will need it.
+Change:            1. Locations dialog (Devices ▸ Project ▸ Locations, LOC): code and name edited in place (a new code takes its
+                      devices, `RenameLocation`; a name `UpdateLocation`), the number of devices using each, removing one in use
+                      asks where its devices go (another location or none) - one step.
+                   2. A company list: *Use for new projects* keeps the project's list in the app settings
+                      (`AppSettings.NewProject`, Core `NewProjectDefaults`, Sdk `IUiHost.NewProjectDefaults`); every new project
+                      starts with it instead of the built-in nine; *Add the default list* adds the ones a project lacks.
+                   3. New device offers the location the last new device took. Several devices take one location at once in
+                      Properties (multi-select) or by pasting in the Devices table, as before.
+                   4. DRC DATA007 (Info): a device with no location.
+Not in this CR:    hierarchical locations (CAB.DASH), zone data for harness work (environment, temperature class) - with U4;
+                   the function aspect (=).
+
+### CR-24  Units: the project chooses how quantities and wire sizes read    Status: Approved
+Raised:            2026-11-22, owner: "thiết lập các dạng đơn vị đo vật lý cũng chưa có, ví dụ công suất, dòng điện… hãy kiểm tra
+                   và xem còn thiếu các tính năng gì cần thiết thì bổ sung luôn".
+Found:             values are stored in base units and read in any unit (CR-19), but nothing let a project choose how they read;
+                   `ProjectSettings.WireSizeDisplay` (mm² / AWG) was stored and never used - eight places wrote "mm²" by hand;
+                   no °F.
+Change:            1. Core `ProjectSettings.Units` (quantity id → unit; none = the unit that reads best), `DisplayUnits` (the
+                      units offered per quantity: the usual SI prefixes, or the units a listed quantity has); the project's unit
+                      wins over a library's `AttributeDef.DisplayUnit`. Attribute values, a derived part's value (on the page, in
+                      Properties, in the BOM) read in it. Invariant `UNIT_UNKNOWN`. File: `settings.units`.
+                   2. Core `WireSizes`: the one place a wire size becomes text or is read - mm² or the nearest automotive AWG
+                      gauge (SAE J1128 sizes, ASTM B258 areas), typed in either (`0,5`, `0.5 mm²`, `20 AWG`, `1/0 AWG`); the
+                      wire labels on the page, tooltips, Properties, the CSA combos and Wire properties follow the project's
+                      choice. A size left as it was is not rounded to a gauge. Reports keep CSA as a number in mm².
+                   3. °F for temperature.
+                   4. Settings ▸ Units (project): wire cross-section mm² / AWG, a unit per quantity, *Use these units for new
+                      projects* (with CR-23's defaults).

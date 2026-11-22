@@ -274,7 +274,7 @@
   <data name="UiGoToSymbol" xml:space="preserve"><value>Go to symbol</value></data>
   <data name="UiOk" xml:space="preserve"><value>OK</value></data>
   <data name="UiCancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="UiLocationsTitle" xml:space="preserve"><value>Locations Manager</value></data>
+  <data name="UiLocationsTitle" xml:space="preserve"><value>Locations</value></data>
   <data name="UiLocationCodeHint" xml:space="preserve"><value>Code (e.g. ENG)</value></data>
   <data name="UiLocationNameHint" xml:space="preserve"><value>Location Name (e.g. Engine bay)</value></data>
   <data name="UiAdd" xml:space="preserve"><value>Add</value></data>
@@ -341,7 +341,6 @@
   <data name="ErrTagTaken" xml:space="preserve"><value>Tag '{0}' is already taken.</value></data>
   <data name="ErrLocationCodeEmpty" xml:space="preserve"><value>Location code cannot be empty.</value></data>
   <data name="ErrLocationExists" xml:space="preserve"><value>Location '{0}' already exists.</value></data>
-  <data name="ErrLocationInUse" xml:space="preserve"><value>Location '{0}' is used by devices: {1}</value></data>
   <data name="ErrPresetMissing" xml:space="preserve"><value>Preset '{0}' not found.</value></data>
   <data name="ErrColourCodeEmpty" xml:space="preserve"><value>Colour code cannot be empty.</value></data>
   <data name="ErrColourHex" xml:space="preserve"><value>Invalid hex colour (use #RRGGBB).</value></data>
@@ -628,6 +627,22 @@
   <data name="TextKindProperty" xml:space="preserve"><value>property text</value></data>
   <data name="TextKindPinNumber" xml:space="preserve"><value>pin number</value></data>
   <data name="TextKindPinName" xml:space="preserve"><value>pin name</value></data>
+  <data name="SettingsUnitsTitle" xml:space="preserve"><value>Units</value></data>
+  <data name="SettingWireSize" xml:space="preserve"><value>Wire cross-section</value></data>
+  <data name="UnitAuto" xml:space="preserve"><value>Automatic (reads best)</value></data>
+  <data name="LocationsColumnCode" xml:space="preserve"><value>Code</value></data>
+  <data name="LocationsColumnName" xml:space="preserve"><value>Name</value></data>
+  <data name="LocationsColumnDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="LocationsEditHint" xml:space="preserve"><value>Edit a code or a name in its row; the devices follow a new code.</value></data>
+  <data name="LocationsMoveTo" xml:space="preserve"><value>{0} device(s) use {1}. Move them to:</value></data>
+  <data name="LocationsRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="LocationsUseForNewProjects" xml:space="preserve"><value>Use for new projects</value></data>
+  <data name="LocationsAddDefaults" xml:space="preserve"><value>Add the default list</value></data>
+  <data name="LocationsSavedDefault" xml:space="preserve"><value>New projects will start with these {0} locations.</value></data>
+  <data name="LocationsNothingMissing" xml:space="preserve"><value>The project has every location of the default list.</value></data>
+  <data name="UndoRemoveLocation" xml:space="preserve"><value>Remove location {0}</value></data>
+  <data name="UndoAddDefaultLocations" xml:space="preserve"><value>Add the default locations</value></data>
+  <data name="UnitsUseForNewProjects" xml:space="preserve"><value>Use these units for new projects</value></data>
   <data name="TextStyleBadHeight" xml:space="preserve"><value>'{0}' is not a height: {1}…{2} mm.</value></data>
   <data name="SettingTextHeightDefault" xml:space="preserve"><value>built in ({0})</value></data>
   <data name="SettingTagHeight" xml:space="preserve"><value>Tag text height</value></data>

@@ -661,8 +661,6 @@ public static class SchematicStrings
 
     public static string ErrLocationExists => Get(nameof(ErrLocationExists));
 
-    public static string ErrLocationInUse => Get(nameof(ErrLocationInUse));
-
     public static string ErrPresetMissing => Get(nameof(ErrPresetMissing));
 
     public static string ErrColourCodeEmpty => Get(nameof(ErrColourCodeEmpty));
@@ -1199,6 +1197,38 @@ public static class SchematicStrings
     public static string TextStyleDefaultChoice => Get(nameof(TextStyleDefaultChoice));
 
     public static string TextStyleBadHeight => Get(nameof(TextStyleBadHeight));
+
+    public static string UnitsUseForNewProjects => Get(nameof(UnitsUseForNewProjects));
+
+    public static string LocationsColumnCode => Get(nameof(LocationsColumnCode));
+
+    public static string LocationsColumnName => Get(nameof(LocationsColumnName));
+
+    public static string LocationsColumnDevices => Get(nameof(LocationsColumnDevices));
+
+    public static string LocationsEditHint => Get(nameof(LocationsEditHint));
+
+    public static string LocationsMoveTo => Get(nameof(LocationsMoveTo));
+
+    public static string LocationsRemove => Get(nameof(LocationsRemove));
+
+    public static string LocationsUseForNewProjects => Get(nameof(LocationsUseForNewProjects));
+
+    public static string LocationsAddDefaults => Get(nameof(LocationsAddDefaults));
+
+    public static string LocationsSavedDefault => Get(nameof(LocationsSavedDefault));
+
+    public static string LocationsNothingMissing => Get(nameof(LocationsNothingMissing));
+
+    public static string UndoRemoveLocation => Get(nameof(UndoRemoveLocation));
+
+    public static string UndoAddDefaultLocations => Get(nameof(UndoAddDefaultLocations));
+
+    public static string SettingsUnitsTitle => Get(nameof(SettingsUnitsTitle));
+
+    public static string SettingWireSize => Get(nameof(SettingWireSize));
+
+    public static string UnitAuto => Get(nameof(UnitAuto));
 
     public static string TextPropsSource => Get(nameof(TextPropsSource));
 

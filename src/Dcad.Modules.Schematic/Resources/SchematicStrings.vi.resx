@@ -274,7 +274,7 @@
   <data name="UiGoToSymbol" xml:space="preserve"><value>Đi tới ký hiệu</value></data>
   <data name="UiOk" xml:space="preserve"><value>OK</value></data>
   <data name="UiCancel" xml:space="preserve"><value>Huỷ</value></data>
-  <data name="UiLocationsTitle" xml:space="preserve"><value>Quản lý vị trí</value></data>
+  <data name="UiLocationsTitle" xml:space="preserve"><value>Vị trí lắp</value></data>
   <data name="UiLocationCodeHint" xml:space="preserve"><value>Mã (vd. ENG)</value></data>
   <data name="UiLocationNameHint" xml:space="preserve"><value>Tên vị trí (vd. Khoang máy)</value></data>
   <data name="UiAdd" xml:space="preserve"><value>Thêm</value></data>
@@ -341,7 +341,6 @@
   <data name="ErrTagTaken" xml:space="preserve"><value>Tag '{0}' đã có thiết bị dùng.</value></data>
   <data name="ErrLocationCodeEmpty" xml:space="preserve"><value>Mã vị trí không được để trống.</value></data>
   <data name="ErrLocationExists" xml:space="preserve"><value>Vị trí '{0}' đã có.</value></data>
-  <data name="ErrLocationInUse" xml:space="preserve"><value>Vị trí '{0}' đang được thiết bị dùng: {1}</value></data>
   <data name="ErrPresetMissing" xml:space="preserve"><value>Không tìm thấy mẫu '{0}'.</value></data>
   <data name="ErrColourCodeEmpty" xml:space="preserve"><value>Mã màu không được để trống.</value></data>
   <data name="ErrColourHex" xml:space="preserve"><value>Mã màu hex sai (dùng #RRGGBB).</value></data>
@@ -628,6 +627,22 @@
   <data name="TextKindProperty" xml:space="preserve"><value>chữ thuộc tính</value></data>
   <data name="TextKindPinNumber" xml:space="preserve"><value>số chân</value></data>
   <data name="TextKindPinName" xml:space="preserve"><value>tên chân</value></data>
+  <data name="SettingsUnitsTitle" xml:space="preserve"><value>Đơn vị</value></data>
+  <data name="SettingWireSize" xml:space="preserve"><value>Tiết diện dây</value></data>
+  <data name="UnitAuto" xml:space="preserve"><value>Tự động (dễ đọc nhất)</value></data>
+  <data name="LocationsColumnCode" xml:space="preserve"><value>Mã</value></data>
+  <data name="LocationsColumnName" xml:space="preserve"><value>Tên</value></data>
+  <data name="LocationsColumnDevices" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="LocationsEditHint" xml:space="preserve"><value>Sửa mã hoặc tên ngay trên dòng; thiết bị đi theo mã mới.</value></data>
+  <data name="LocationsMoveTo" xml:space="preserve"><value>{0} thiết bị đang dùng {1}. Chuyển sang:</value></data>
+  <data name="LocationsRemove" xml:space="preserve"><value>Xoá</value></data>
+  <data name="LocationsUseForNewProjects" xml:space="preserve"><value>Dùng cho mọi dự án mới</value></data>
+  <data name="LocationsAddDefaults" xml:space="preserve"><value>Thêm từ danh sách mặc định</value></data>
+  <data name="LocationsSavedDefault" xml:space="preserve"><value>Dự án mới sẽ bắt đầu với {0} vị trí này.</value></data>
+  <data name="LocationsNothingMissing" xml:space="preserve"><value>Dự án đã có đủ các vị trí của danh sách mặc định.</value></data>
+  <data name="UndoRemoveLocation" xml:space="preserve"><value>Xoá vị trí {0}</value></data>
+  <data name="UndoAddDefaultLocations" xml:space="preserve"><value>Thêm các vị trí mặc định</value></data>
+  <data name="UnitsUseForNewProjects" xml:space="preserve"><value>Dùng các đơn vị này cho mọi dự án mới</value></data>
   <data name="TextStyleBadHeight" xml:space="preserve"><value>'{0}' không phải cỡ chữ: {1}…{2} mm.</value></data>
   <data name="SettingTextHeightDefault" xml:space="preserve"><value>có sẵn ({0})</value></data>
   <data name="SettingTagHeight" xml:space="preserve"><value>Cỡ chữ tag</value></data>

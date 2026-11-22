@@ -75,7 +75,8 @@ public static class Quantities
         new QuantityUnit("mm²", 1) { Aliases = ["mm2", "sqmm"] }, new QuantityUnit("cm²", 100, Shown: false) { Aliases = ["cm2"] });
 
     public static Quantity Temperature { get; } = Listed("temperature", "Temperature", "Nhiệt độ",
-        new QuantityUnit("°C", 1) { Aliases = ["C", "degC", "ºC"] }, new QuantityUnit("K", 1, -273.15, Shown: false));
+        new QuantityUnit("°C", 1) { Aliases = ["C", "degC", "ºC"] }, new QuantityUnit("K", 1, -273.15, Shown: false),
+        new QuantityUnit("°F", 5.0 / 9, -160.0 / 9, Shown: false) { Aliases = ["F", "degF", "ºF"] }); // CR-24
 
     public static Quantity Mass { get; } = Listed("mass", "Mass", "Khối lượng",
         new QuantityUnit("g", 1), new QuantityUnit("kg", 1000));

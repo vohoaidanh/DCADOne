@@ -135,7 +135,7 @@ public static class SymbolTextFields
 
         if (TextField.TryAttribute(field, out var key))
         {
-            return PartAttributes.ValueOf(part, catalog.AttributeDefs, key);
+            return PartAttributes.ValueOf(part, catalog.AttributeDefs, key, document.Settings);
         }
 
         if (TextField.TryPinNumber(field, out var pin))
@@ -154,14 +154,14 @@ public static class SymbolTextFields
     {
         if (part.DerivedFrom is { } from && PartResolver.TryResolve(document, catalog, from, out var template))
         {
-            var read = PartTemplates.DisplayValue(part, template);
+            var read = PartTemplates.DisplayValue(part, template, document.Settings);
             if (read.Length > 0)
             {
                 return read;
             }
         }
 
-        return PartTemplates.DisplayValue(part);
+        return PartTemplates.DisplayValue(part, document.Settings);
     }
 
     private static string? ValueAttributeOf(ProjectDocument document, IPartCatalog catalog, Part part) =>

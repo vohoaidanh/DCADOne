@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using Dcad.Core.Commands.Project;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
@@ -23,6 +24,7 @@ public static class SchematicSettingsPages
     public const string DrawingId = "schematic.drawing";
     public const string WireToolId = "schematic.wiretool";
     public const string PlacementId = "schematic.placement";
+    public const string UnitsId = "schematic.units";
 
     public static IReadOnlyList<ISettingsPage> All { get; } =
     [
@@ -32,6 +34,7 @@ public static class SchematicSettingsPages
             [SchematicSettings.GridLinesKey, SchematicSettings.DefaultGridStepKey, SchematicSettings.SnapPinKey, SchematicSettings.SnapEndpointKey,
              SchematicSettings.SnapSegmentKey, SchematicSettings.SnapRadiusKey]),
         new Page(DrawingId, () => SchematicStrings.SettingsDrawingTitle, Drawing, [SchematicSettings.ShowCrossReferencesKey]),
+        new Page(UnitsId, () => SchematicStrings.SettingsUnitsTitle, Units, []),
         new Page(WireToolId, () => SchematicStrings.SettingsWireToolTitle, WireTool,
             [SchematicSettings.WireContinuousKey, SchematicSettings.WireChainKey, SchematicSettings.SecondWireKey, SchematicSettings.AutoConnectKey,
              SchematicSettings.InsertIntoWireKey]),
@@ -139,6 +142,58 @@ public static class SchematicSettingsPages
             Height(TextField.KindPinName, SchematicStrings.SettingPinNameHeight),
             new CheckRow(SchematicStrings.SettingCrossReferences, () => s.ShowCrossReferences, v => s.ShowCrossReferences = v),
             new ButtonRow(SchematicStrings.SettingProjectSettings, () => host.RunCommand("PROJECTPROPERTIES")) { IsEnabled = open },
+        ]);
+    }
+
+    /// <summary>
+    /// CR-24: how the project shows its quantities - wire sizes in mm² or AWG, and each quantity in one unit or the one that reads
+    /// best (<see cref="DisplayUnits"/>). Values are stored in base units whatever is chosen, so a change only changes the text.
+    /// </summary>
+    private static SettingsForm Units(IUiHost host, SchematicSettings s)
+    {
+        var open = host.Store is not null;
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        void Change(Func<ProjectSettings, ProjectSettings> change)
+        {
+            if (host.Store is { } store && change(store.Current.Settings) is var next && next != store.Current.Settings)
+            {
+                store.Execute(new UpdateSettings(next));
+            }
+        }
+
+        ChoiceRow Quantity(Quantity quantity)
+        {
+            var choices = DisplayUnits.Choices(quantity);
+            return new ChoiceRow(quantity.NameIn(language), [SchematicStrings.UnitAuto, .. choices],
+                () => host.Store?.Current.Settings.Units.GetValueOrDefault(quantity.Id) is { } unit ? choices.ToList().IndexOf(unit) + 1 : 0,
+                i => Change(p => p with { Units = i == 0 ? p.Units.Remove(quantity.Id) : p.Units.SetItem(quantity.Id, choices[i - 1]) }))
+            {
+                IsEnabled = open,
+                Note = open ? null : SchematicStrings.SettingProjectOnly,
+            };
+        }
+
+        return new(
+        [
+            new ChoiceRow(SchematicStrings.SettingWireSize, ["mm²", "AWG"],
+                () => host.Store?.Current.Settings.WireSizeDisplay == WireSizeDisplay.Awg ? 1 : 0,
+                i => Change(p => p with { WireSizeDisplay = i == 1 ? WireSizeDisplay.Awg : WireSizeDisplay.Mm2 }))
+            {
+                IsEnabled = open,
+                Note = open ? null : SchematicStrings.SettingProjectOnly,
+            },
+            .. Quantities.All.Select(Quantity),
+            new ButtonRow(SchematicStrings.UnitsUseForNewProjects, () =>
+            {
+                if (host.Store?.Current.Settings is { } settings)
+                {
+                    host.NewProjectDefaults = host.NewProjectDefaults with { Units = settings.Units, WireSizeDisplay = settings.WireSizeDisplay };
+                }
+            })
+            {
+                IsEnabled = open,
+            },
         ]);
     }
 

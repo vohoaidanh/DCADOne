@@ -132,6 +132,7 @@ internal static class ProjectFileMapper
                     Prefix = Map.Text(s.WireNumbering.Prefix),
                 },
             WireSizeDisplay = Map.Value(s.WireSizeDisplay, d.WireSizeDisplay),
+            Units = s.Units.Count == 0 ? null : new SortedDictionary<string, string>(s.Units.ToDictionary(u => u.Key, u => u.Value), StringComparer.Ordinal),
             DefaultWireEndAllowanceMm = Map.Number(s.DefaultWireEndAllowanceMm, d.DefaultWireEndAllowanceMm),
             BundleFactor = Map.Number(s.BundleFactor, d.BundleFactor),
             DefaultSegmentToleranceMm = Map.Number(s.DefaultSegmentToleranceMm, d.DefaultSegmentToleranceMm),
@@ -181,6 +182,7 @@ internal static class ProjectFileMapper
                 }
                 : d.WireNumbering,
             WireSizeDisplay = s.WireSizeDisplay ?? d.WireSizeDisplay,
+            Units = s.Units is { } units ? Dcad.Core.Collections.ValueDictionary.Create(units) : d.Units,
             DefaultWireEndAllowanceMm = s.DefaultWireEndAllowanceMm ?? d.DefaultWireEndAllowanceMm,
             BundleFactor = s.BundleFactor ?? d.BundleFactor,
             DefaultSegmentToleranceMm = s.DefaultSegmentToleranceMm ?? d.DefaultSegmentToleranceMm,

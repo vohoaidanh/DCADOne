@@ -33,6 +33,16 @@ public interface IUiHost
     /// <summary>Small values a module keeps between runs (D-71); a host without a settings file keeps them in memory.</summary>
     IModuleSettings Settings => NoSettings;
 
+    /// <summary>CR-23, CR-24: what a new project starts with (a company's locations and units), kept by the app; a host that
+    /// keeps none gives the built-in defaults and ignores a change.</summary>
+    Dcad.Core.Model.NewProjectDefaults NewProjectDefaults
+    {
+        get => Dcad.Core.Model.NewProjectDefaults.BuiltIn;
+        set
+        {
+        }
+    }
+
     private static IModuleSettings NoSettings { get; } = new InMemoryModuleSettings();
 
     /// <summary>Feedback shown in the command line history.</summary>

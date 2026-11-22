@@ -21,6 +21,7 @@ public static class BasicDrcRules
         new Data004DeviceLocationUnknown(),
         new Data005PartNewerRevision(),
         new Data006PieceDrawnTwice(),
+        new Data007DeviceWithoutLocation(),
         new Elec001CsaBelowRecommended(),
         new Elec002SignalConflict(),
         new Elec003LoadExceedsRating(),
