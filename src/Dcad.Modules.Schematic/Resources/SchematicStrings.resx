@@ -602,12 +602,10 @@
   <data name="TextSourcePart" xml:space="preserve"><value>from the component</value></data>
   <data name="TextSourceProject" xml:space="preserve"><value>the project's</value></data>
   <data name="TextSourceDefault" xml:space="preserve"><value>built in</value></data>
-  <data name="TextPropsContent" xml:space="preserve"><value>CONTENT</value></data>
   <data name="TextPropsContentHint" xml:space="preserve"><value>It comes from the device and its part: change it in Properties.</value></data>
   <data name="TextPropsTypography" xml:space="preserve"><value>TYPOGRAPHY</value></data>
   <data name="TextPropsPlacement" xml:space="preserve"><value>PLACEMENT &amp; DIRECTION</value></data>
   <data name="TextPropsAppearance" xml:space="preserve"><value>APPEARANCE</value></data>
-  <data name="TextPropsPreview" xml:space="preserve"><value>PREVIEW</value></data>
   <data name="TextPropsScope" xml:space="preserve"><value>APPLY TO</value></data>
   <data name="TextPropsOffsetX" xml:space="preserve"><value>Offset X (mm)</value></data>
   <data name="TextPropsOffsetY" xml:space="preserve"><value>Offset Y (mm)</value></data>

@@ -1210,8 +1210,6 @@ public static class SchematicStrings
 
     public static string TextSourceDefault => Get(nameof(TextSourceDefault));
 
-    public static string TextPropsContent => Get(nameof(TextPropsContent));
-
     public static string TextPropsContentHint => Get(nameof(TextPropsContentHint));
 
     public static string TextPropsTypography => Get(nameof(TextPropsTypography));
@@ -1219,8 +1217,6 @@ public static class SchematicStrings
     public static string TextPropsPlacement => Get(nameof(TextPropsPlacement));
 
     public static string TextPropsAppearance => Get(nameof(TextPropsAppearance));
-
-    public static string TextPropsPreview => Get(nameof(TextPropsPreview));
 
     public static string TextPropsScope => Get(nameof(TextPropsScope));
 

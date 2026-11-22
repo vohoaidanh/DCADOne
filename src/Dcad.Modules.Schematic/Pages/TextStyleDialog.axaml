@@ -48,13 +48,13 @@
       <TextBlock Text="{Binding Source}" VerticalAlignment="Center" Opacity="0.75" />
     </StackPanel>
 
-    <!-- Content: read only - it comes from the device and its part. -->
-    <Border Classes="card">
-      <StackPanel>
-        <TextBlock Classes="head" Text="{x:Static loc:SchematicStrings.TextPropsContent}" />
-        <TextBox Text="{Binding Content, Mode=OneWay}" IsReadOnly="True" />
-        <TextBlock Text="{x:Static loc:SchematicStrings.TextPropsContentHint}" Opacity="0.6" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" />
-      </StackPanel>
+    <!-- The text itself, drawn as it will look by the page's own renderer (content and preview in one: the content is read
+         only - it comes from the device and its part). -->
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <Grid RowDefinitions="90,Auto">
+        <canvas:CadCanvasControl x:Name="Preview" Scene="{Binding PreviewScene}" IsBoard="True" IsHitTestVisible="False" Focusable="False" />
+        <TextBlock Grid.Row="1" Text="{x:Static loc:SchematicStrings.TextPropsContentHint}" Opacity="0.6" FontSize="11" Margin="12,4,12,6" TextWrapping="Wrap" />
+      </Grid>
     </Border>
 
     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
@@ -136,14 +136,6 @@
           </StackPanel>
         </Grid>
       </StackPanel>
-    </Border>
-
-    <!-- Preview: the drawing's own renderer, a wire running under the text. -->
-    <Border Classes="card" Padding="0" ClipToBounds="True">
-      <Grid RowDefinitions="Auto,130">
-        <TextBlock Classes="head" Text="{x:Static loc:SchematicStrings.TextPropsPreview}" Margin="12,8,12,0" />
-        <canvas:CadCanvasControl x:Name="Preview" Grid.Row="1" Scene="{Binding PreviewScene}" IsBoard="True" IsHitTestVisible="False" Focusable="False" />
-      </Grid>
     </Border>
 
     <!-- Apply to -->

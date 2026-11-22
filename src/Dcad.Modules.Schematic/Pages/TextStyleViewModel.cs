@@ -267,7 +267,7 @@ public sealed partial class TextStyleViewModel : ObservableObject
         Mask = Mask == (_under.Mask == true) ? null : Mask,
     };
 
-    /// <summary>The text drawn as it will look, a wire running under it (to show the mask), by the drawing's own renderer.</summary>
+    /// <summary>The text drawn as it will look, by the drawing's own renderer: the dialog's content and preview in one.</summary>
     private void UpdatePreview()
     {
         var height = TryRead(HeightText, out var typed) && typed >= TextStyle.MinHeightMm && typed <= TextStyle.MaxHeightMm ? typed : _defaultHeight;
@@ -278,17 +278,13 @@ public sealed partial class TextStyleViewModel : ObservableObject
         Point2[] corners = [new(0, 0), new(width, 0), new(width, height), new(0, height)];
         var turned = corners.Select(c => c.Rotate(rotation)).ToList();
         var box = new Rect2(turned.Min(c => c.X), turned.Min(c => c.Y), turned.Max(c => c.X), turned.Max(c => c.Y));
-        var reach = (Math.Max(box.Width, box.Height) / 2) + (4 * height); // the wire runs well past the text on both sides
+        // Room around it, and never less than a dozen characters wide, so a short tag is not blown up to fill the box.
         var middle = box.Centre;
-        PreviewExtent = new Rect2(middle.X - reach, box.MinY - height, middle.X + reach, box.MaxY + height);
+        var halfWidth = Math.Max(box.Width / 2 + height, 6 * height);
+        var halfHeight = box.Height / 2 + height;
+        PreviewExtent = new Rect2(middle.X - halfWidth, middle.Y - halfHeight, middle.X + halfWidth, middle.Y + halfHeight);
         PreviewScene = new Scene(
         [
-            new WireRenderItem
-            {
-                Owner = new EntityRef(EntityKind.Wire, Guid.Empty),
-                Bounds = new Rect2(middle.X - reach, middle.Y, middle.X + reach, middle.Y),
-                Points = Dcad.Core.Collections.ValueList.From([new Point2(middle.X - reach, middle.Y), new Point2(middle.X + reach, middle.Y)]),
-            },
             new SymbolTextRenderItem
             {
                 Owner = new EntityRef(EntityKind.Symbol, Guid.Empty),

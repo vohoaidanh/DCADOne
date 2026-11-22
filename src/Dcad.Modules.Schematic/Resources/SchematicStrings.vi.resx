@@ -602,12 +602,10 @@
   <data name="TextSourcePart" xml:space="preserve"><value>theo linh kiện</value></data>
   <data name="TextSourceProject" xml:space="preserve"><value>theo dự án</value></data>
   <data name="TextSourceDefault" xml:space="preserve"><value>mặc định</value></data>
-  <data name="TextPropsContent" xml:space="preserve"><value>NỘI DUNG</value></data>
   <data name="TextPropsContentHint" xml:space="preserve"><value>Lấy từ thiết bị và linh kiện: muốn đổi thì sửa trong bảng Properties.</value></data>
   <data name="TextPropsTypography" xml:space="preserve"><value>KIỂU CHỮ</value></data>
   <data name="TextPropsPlacement" xml:space="preserve"><value>VỊ TRÍ &amp; HƯỚNG</value></data>
   <data name="TextPropsAppearance" xml:space="preserve"><value>HIỂN THỊ</value></data>
-  <data name="TextPropsPreview" xml:space="preserve"><value>XEM TRƯỚC</value></data>
   <data name="TextPropsScope" xml:space="preserve"><value>ÁP DỤNG CHO</value></data>
   <data name="TextPropsOffsetX" xml:space="preserve"><value>Lệch X (mm)</value></data>
   <data name="TextPropsOffsetY" xml:space="preserve"><value>Lệch Y (mm)</value></data>
