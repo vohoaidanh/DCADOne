@@ -267,7 +267,7 @@ text stays upright. The `dcad.ui.text.*` extension keys of earlier files and the
 which line showed is kept.
 
 CR-21: a text may also hold `rotation` (90 / 180 / 270, counter-clockwise on the page; it does not turn with the symbol -
-`"vertical": true` of earlier files reads as 90) and `style` - `{ "height", "font", "color": "#RRGGBB", "bold", "italic" }`,
+`"vertical": true` of earlier files reads as 90) and `style` - `{ "height", "font", "color": "#RRGGBB", "bold", "italic", "frame", "mask" }`,
 each optional. A missing member comes from the part (`textStyles` by field, then by kind), then from the project
 (`settings.drawing.textStyles` by kind: `tag`, `property`, `pin.number`, `pin.name`), then from the drawing's built-in look. A
 height out of 0.5…50 mm or a colour not in `#RRGGBB` is dropped when read. Fonts are the app's built-in ones (`Inter`); an

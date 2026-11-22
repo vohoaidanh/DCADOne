@@ -24,6 +24,10 @@ internal sealed class TextStyleDto
     public bool? Bold { get; set; }
 
     public bool? Italic { get; set; }
+
+    public bool? Frame { get; set; }
+
+    public bool? Mask { get; set; }
 }
 
 internal sealed class PointDto

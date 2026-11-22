@@ -102,7 +102,7 @@ public sealed class SymbolTextFilesTests
             {
                 Drawing = document.Settings.Drawing with
                 {
-                    TextStyles = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, TextStyle>(TextField.KindPinNumber, new TextStyle { HeightMm = 1.8, Italic = true })]),
+                    TextStyles = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, TextStyle>(TextField.KindPinNumber, new TextStyle { HeightMm = 1.8, Italic = true, Frame = true, Mask = false, Font = TextFonts.JetBrainsMono })]),
                 },
             },
         };

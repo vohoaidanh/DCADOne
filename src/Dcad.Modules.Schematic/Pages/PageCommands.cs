@@ -568,12 +568,13 @@ public static class PageCommands
         page.ContextPoint = null;
     }
 
-    /// <summary>TEXTSTYLE (CR-21): Format text - the dialog for the symbol text the context menu was opened on.</summary>
+    /// <summary>TEXTSTYLE (CR-21, CR-22): Text properties - the dialog for the symbol text the context menu was opened on, or the
+    /// one double-clicked.</summary>
     private static async Task TextStyleAsync(IUiHost host, SheetEditorViewModel page)
     {
         try
         {
-            if (page.ContextPoint is not { } at || page.SymbolTextAt(at) is not { } text)
+            if (page.ContextPoint is not { } at || page.TextPropertiesAt(at) is not { } input)
             {
                 host.Report(SchematicStrings.TextAtNothing, MessageSeverity.Warning);
                 page.ContextPoint = null;
@@ -581,11 +582,11 @@ public static class PageCommands
             }
 
             page.ContextPoint = null;
-            var dialog = new TextStyleViewModel(text.Text, TextField.KindOf(text.Field), page.OwnTextAt(at), page.DefaultHeightAt(at) ?? text.HeightMm);
+            var dialog = new TextStyleViewModel(input);
             await host.ShowDialogAsync(new TextStyleDialog { DataContext = dialog }).ConfigureAwait(true);
-            if (dialog.Result is { Edit.IsEmpty: false } chosen && !page.StyleTextAt(at, chosen.Edit, chosen.SameKind))
+            if (dialog.Result is { } chosen)
             {
-                host.Report(SchematicStrings.TextAtNothing, MessageSeverity.Warning);
+                page.ApplyTextProperties(at, chosen.Edit, chosen.Scope, chosen.Offset); // nothing to do is no error
             }
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))

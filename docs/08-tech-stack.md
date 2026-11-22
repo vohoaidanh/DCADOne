@@ -57,6 +57,11 @@ the allowlist above.
 The drawings' font is the one exception (docs/ui VS-02, which allows OFL for a font, not a code dependency): Inter Regular,
 SIL OFL 1.1, © The Inter Project Authors, taken unchanged from the Avalonia.Fonts.Inter 12.1.4 package and embedded in
 `Dcad.Canvas` with its licence (`Assets/Fonts/OFL.txt`), since a PDF needs the font inside it.
+The same exception covers the other drawing fonts (docs/ui CR-22, 2026-11-22), each SIL OFL 1.1 with Vietnamese, taken
+unchanged and embedded with its licence: Roboto Condensed (variable `RobotoCondensed[wght].ttf` from google/fonts, read at its
+default weight 400; © The Roboto Project Authors; `Assets/Fonts/RobotoCondensed-VF.ttf`, `RobotoCondensed-OFL.txt`) and
+JetBrains Mono 2.305 Regular (© The JetBrains Mono Project Authors; `Assets/Fonts/JetBrainsMono-Regular.ttf`,
+`JetBrainsMono-OFL.txt`). The licences are copied to `Licenses/` next to the executable.
 
 **Banned** (license changed to commercial / maintenance-fee, or controversial): FluentAssertions,
 MediatR, AutoMapper, Moq, JsonSchema.Net, Avalonia `TreeDataGrid`. Use xUnit `Assert`, plain code, NSubstitute.

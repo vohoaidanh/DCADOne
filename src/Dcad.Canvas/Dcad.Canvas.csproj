@@ -12,5 +12,10 @@
     <!-- Docs/ui VS-02: the drawings' font travels with the code that draws them, so the screen and the PDF match. OFL 1.1. -->
     <EmbeddedResource Include="Assets/Fonts/Inter-Regular.ttf" LogicalName="Dcad.Canvas.Fonts.Inter-Regular.ttf" />
     <None Include="Assets/Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="Licenses/Inter-OFL.txt" />
+    <!-- CR-22: the other drawing fonts (Dcad.Core.Model.TextFonts), unchanged from their projects, each with its licence. -->
+    <EmbeddedResource Include="Assets/Fonts/RobotoCondensed-VF.ttf" LogicalName="Dcad.Canvas.Fonts.RobotoCondensed-VF.ttf" />
+    <None Include="Assets/Fonts/RobotoCondensed-OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="Licenses/RobotoCondensed-OFL.txt" />
+    <EmbeddedResource Include="Assets/Fonts/JetBrainsMono-Regular.ttf" LogicalName="Dcad.Canvas.Fonts.JetBrainsMono-Regular.ttf" />
+    <None Include="Assets/Fonts/JetBrainsMono-OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="Licenses/JetBrainsMono-OFL.txt" />
   </ItemGroup>
 </Project>

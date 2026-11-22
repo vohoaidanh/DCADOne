@@ -1196,11 +1196,75 @@ public static class SchematicStrings
 
     public static string TextStyleItalic => Get(nameof(TextStyleItalic));
 
-    public static string TextStyleSameKind => Get(nameof(TextStyleSameKind));
-
     public static string TextStyleDefaultChoice => Get(nameof(TextStyleDefaultChoice));
 
     public static string TextStyleBadHeight => Get(nameof(TextStyleBadHeight));
+
+    public static string TextPropsSource => Get(nameof(TextPropsSource));
+
+    public static string TextSourceOwn => Get(nameof(TextSourceOwn));
+
+    public static string TextSourcePart => Get(nameof(TextSourcePart));
+
+    public static string TextSourceProject => Get(nameof(TextSourceProject));
+
+    public static string TextSourceDefault => Get(nameof(TextSourceDefault));
+
+    public static string TextPropsContent => Get(nameof(TextPropsContent));
+
+    public static string TextPropsContentHint => Get(nameof(TextPropsContentHint));
+
+    public static string TextPropsTypography => Get(nameof(TextPropsTypography));
+
+    public static string TextPropsPlacement => Get(nameof(TextPropsPlacement));
+
+    public static string TextPropsAppearance => Get(nameof(TextPropsAppearance));
+
+    public static string TextPropsPreview => Get(nameof(TextPropsPreview));
+
+    public static string TextPropsScope => Get(nameof(TextPropsScope));
+
+    public static string TextPropsOffsetX => Get(nameof(TextPropsOffsetX));
+
+    public static string TextPropsOffsetY => Get(nameof(TextPropsOffsetY));
+
+    public static string TextPropsOffsetHint => Get(nameof(TextPropsOffsetHint));
+
+    public static string TextPropsBadOffset => Get(nameof(TextPropsBadOffset));
+
+    public static string TextPropsFrame => Get(nameof(TextPropsFrame));
+
+    public static string TextPropsMask => Get(nameof(TextPropsMask));
+
+    public static string TextPropsFontDefault => Get(nameof(TextPropsFontDefault));
+
+    public static string TextPropsReset => Get(nameof(TextPropsReset));
+
+    public static string TextPropsApply => Get(nameof(TextPropsApply));
+
+    public static string TextScopeText => Get(nameof(TextScopeText));
+
+    public static string TextScopeSymbol => Get(nameof(TextScopeSymbol));
+
+    public static string TextScopePage => Get(nameof(TextScopePage));
+
+    public static string TextScopeProject => Get(nameof(TextScopeProject));
+
+    public static string TextScopeTextHint => Get(nameof(TextScopeTextHint));
+
+    public static string TextScopeSymbolHint => Get(nameof(TextScopeSymbolHint));
+
+    public static string TextScopePageHint => Get(nameof(TextScopePageHint));
+
+    public static string TextScopeProjectHint => Get(nameof(TextScopeProjectHint));
+
+    public static string TextKindTag => Get(nameof(TextKindTag));
+
+    public static string TextKindProperty => Get(nameof(TextKindProperty));
+
+    public static string TextKindPinNumber => Get(nameof(TextKindPinNumber));
+
+    public static string TextKindPinName => Get(nameof(TextKindPinName));
 
     public static string ContextHideText => Get(nameof(ContextHideText));
 

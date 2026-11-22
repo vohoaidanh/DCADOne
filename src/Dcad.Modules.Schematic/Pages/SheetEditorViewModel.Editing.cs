@@ -9,6 +9,7 @@ using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
+using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
@@ -191,42 +192,75 @@ public sealed partial class SheetEditorViewModel
     public bool TurnTextAt(Point2 at) =>
         ChangeTextAt(at, t => t with { Rotation = t.Rotation.Add(Rotation.R90) }, SchematicStrings.UndoTurnText); // CR-21: four steps
 
-    /// <summary>The own entry of the symbol text at <paramref name="at"/> (what Format text starts from), or null.</summary>
-    public SymbolText? OwnTextAt(Point2 at) =>
-        SymbolTextAt(at) is { } text && Sheet?.Symbols.GetValueOrDefault(new SymbolInstanceId(text.Owner.Id)) is { } symbol
-            ? symbol.Texts.GetValueOrDefault(text.Field)
-            : null;
-
-    /// <summary>CR-21: the height the text at <paramref name="at"/> takes without a height of its own (the part's, the project's or
-    /// the built-in one) - Format text's "default"; null with no text there.</summary>
-    public double? DefaultHeightAt(Point2 at)
+    /// <summary>
+    /// CR-22: what the Text properties dialog opens with for the symbol text at <paramref name="at"/> - what it says, its own entry,
+    /// its look without that, where that look comes from and how far it sits from its default place; null with no text there.
+    /// </summary>
+    public TextPropertiesInput? TextPropertiesAt(Point2 at)
     {
         if (SymbolTextAt(at) is not { } text || ResolveSymbol(new SymbolInstanceId(text.Owner.Id)) is not { } found)
         {
             return null;
         }
 
-        return SymbolTextFields.StyleUnder(_store.Current, found.Part, found.Symbol, text.Field).HeightMm
-               ?? Dcad.Canvas.Rendering.DrawingStyle.HeightOf(TextField.KindOf(text.Field));
+        var document = _store.Current;
+        var kind = TextField.KindOf(text.Field);
+        var own = found.Symbol.Texts.GetValueOrDefault(text.Field);
+        var under = SymbolTextFields.StyleUnder(document, found.Part, found.Symbol, text.Field);
+        var source = own?.Style is { IsEmpty: false } ? SchematicStrings.TextSourceOwn
+            : found.Part.TextStyles.ContainsKey(text.Field) || found.Part.TextStyles.ContainsKey(kind) ? SchematicStrings.TextSourcePart
+            : document.Settings.Drawing.TextStyles.ContainsKey(kind) ? SchematicStrings.TextSourceProject
+            : SchematicStrings.TextSourceDefault;
+        var offset = own?.At is not null && DefaultCentreOf(found.Symbol, text.Field) is { } home
+            ? new Point2(Math.Round(text.Bounds.Centre.X - home.X, 2), Math.Round(text.Bounds.Centre.Y - home.Y, 2))
+            : Point2.Origin;
+        return new TextPropertiesInput(text.Text, kind, found.Device.Tag, own, under,
+            under.HeightMm ?? Dcad.Canvas.Rendering.DrawingStyle.HeightOf(kind), offset, source);
+    }
+
+    /// <summary>Where the centre of a symbol's text sits on the page when it is not moved by hand (its direction kept).</summary>
+    private Point2? DefaultCentreOf(SymbolInstance symbol, string field)
+    {
+        if (Sheet is not { } sheet)
+        {
+            return null;
+        }
+
+        var own = symbol.Texts.GetValueOrDefault(field) ?? new SymbolText();
+        var home = sheet with { Symbols = sheet.Symbols.SetItem(symbol.Id, symbol with { Texts = symbol.Texts.SetItem(field, own with { At = null }) }) };
+        return SceneBuilder.Build(home, _store.Current, _store.Context.Parts).ItemsOf(EntityRef.Of(symbol.Id))
+            .OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().FirstOrDefault(t => t.Field == field)?.Bounds.Centre;
     }
 
     /// <summary>
-    /// CR-21 Format text: <paramref name="edit"/> on the text at <paramref name="at"/> - on every selected symbol when its own
-    /// symbol is selected, else on its own; with <paramref name="sameKind"/>, on every text of its kind those symbols have (all
-    /// their pin numbers, shown or not). Only the members the edit changed are set: each text keeps the rest of its own look.
-    /// One step. False with no text there or nothing changed.
+    /// CR-21, CR-22 Text properties: <paramref name="edit"/> on the text at <paramref name="at"/>, to <paramref name="scope"/> -
+    /// the text (on every selected symbol when its own symbol is selected), every text of its kind on those symbols (all their
+    /// pin numbers, shown or not) or on the page, or the project's look of the kind (direction and place stay per text). Only
+    /// the members the edit changed are set: each text keeps the rest of its own. <paramref name="offset"/>, when given, puts
+    /// this one text that far from its default place (0, 0 = back there). One step; false with no text there or nothing to do.
     /// </summary>
-    public bool StyleTextAt(Point2 at, SymbolTextEdit edit, bool sameKind)
+    public bool ApplyTextProperties(Point2 at, SymbolTextEdit edit, TextScope scope, Point2? offset = null)
     {
         ArgumentNullException.ThrowIfNull(edit);
-        if (edit.IsEmpty || SymbolTextAt(at) is not { } text)
+        if ((edit.IsEmpty && offset is null) || SymbolTextAt(at) is not { } text || Sheet is not { } sheet)
         {
             return false;
         }
 
-        var clicked = new SymbolInstanceId(text.Owner.Id);
-        IReadOnlyList<SymbolInstanceId> targets = SelectedSymbols.Contains(clicked) ? SelectedSymbols : [clicked];
+        var document = _store.Current;
         var kind = TextField.KindOf(text.Field);
+        if (scope == TextScope.Project)
+        {
+            var styles = document.Settings.Drawing.TextStyles;
+            var style = ReferenceEquals(edit, SymbolTextEdit.Reset) ? TextStyle.Empty : edit.StyleOver(styles.GetValueOrDefault(kind) ?? TextStyle.Empty);
+            var next = style.IsEmpty ? styles.Remove(kind) : styles.SetItem(kind, style);
+            return !next.Equals(styles)
+                && Execute(new UpdateSettings(document.Settings with { Drawing = document.Settings.Drawing with { TextStyles = next } }));
+        }
+
+        var clicked = new SymbolInstanceId(text.Owner.Id);
+        IReadOnlyList<SymbolInstanceId> targets = scope == TextScope.Page ? [.. sheet.Symbols.Keys]
+            : SelectedSymbols.Contains(clicked) ? SelectedSymbols : [clicked];
         var commands = new List<IDocumentCommand>();
         foreach (var id in targets)
         {
@@ -235,14 +269,42 @@ public sealed partial class SheetEditorViewModel
                 continue;
             }
 
-            var fields = sameKind ? SymbolTextFields.OfKind(_store.Current, _store.Context.Parts, found.Part, found.Device, found.Symbol, kind) : [text.Field];
+            IReadOnlyList<string> fields = scope == TextScope.Text ? [text.Field] : SymbolTextFields.OfKind(document, _store.Context.Parts, found.Part, found.Device, found.Symbol, kind);
             foreach (var field in fields)
             {
-                commands.Add(new SetSymbolText(SheetId, id, field, edit.ApplyTo(found.Symbol.Texts.GetValueOrDefault(field) ?? new SymbolText())));
+                var own = found.Symbol.Texts.GetValueOrDefault(field) ?? new SymbolText();
+                var changed = edit.ApplyTo(own);
+                if (id == clicked && field == text.Field && offset is { } by)
+                {
+                    changed = changed with { At = Math.Abs(by.X) < 1e-6 && Math.Abs(by.Y) < 1e-6 ? null : PlaceAt(found.Symbol with { Texts = found.Symbol.Texts.SetItem(field, changed) }, field, by) }; // from its default place in its new look
+                }
+
+                if (changed != own)
+                {
+                    commands.Add(new SetSymbolText(SheetId, id, field, changed));
+                }
             }
         }
 
         return commands.Count > 0 && Execute(new Transaction(SchematicStrings.UndoTextStyle, commands));
+    }
+
+    /// <summary>The point of the symbol's drawing a text's centre goes to, <paramref name="offset"/> from its default place on the
+    /// page (for the text as <paramref name="symbol"/> has it: its height, font and direction decide that place).</summary>
+    private Point2? PlaceAt(SymbolInstance symbol, string field, Point2 offset) =>
+        DefaultCentreOf(symbol, field) is { } home ? symbol.ToSymbol(new Point2(home.X + offset.X, home.Y + offset.Y)) : null;
+
+    /// <summary>CR-22: R on a picked text (<see cref="Dcad.Canvas.Interaction.InteractionState.PickedText"/>) turns that text, not its
+    /// symbol - a quarter turn the way <paramref name="step"/> says; one step. False with no text picked.</summary>
+    public bool TurnPickedText(Rotation step)
+    {
+        if (State.PickedText is not { } pick || Sheet is not { } sheet || !sheet.Symbols.TryGetValue(new SymbolInstanceId(pick.Owner.Id), out var symbol))
+        {
+            return false;
+        }
+
+        var own = symbol.Texts.GetValueOrDefault(pick.Field) ?? new SymbolText();
+        return Execute(new Transaction(SchematicStrings.UndoTurnText, [new SetSymbolText(SheetId, symbol.Id, pick.Field, own with { Rotation = own.Rotation.Add(step) })]));
     }
 
     /// <summary>A placed symbol of this page with its device and part, or null when one of them is missing.</summary>

@@ -307,6 +307,55 @@ public sealed class ShellScreenshotTests
         }
     }
 
+    /// <summary>CR-22: the Text properties dialog over a tag of the sample, light and dark, with its preview.</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheTextPropertiesDialog_IsCaptured(bool dark)
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "CR22")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "headlamp.dcad");
+        CopyFolder(Path.Combine(root, "samples", "headlamp.dcad"), project);
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var application = Avalonia.Application.Current!;
+        application.RequestedThemeVariant = dark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+        var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
+        Window? dialog = null;
+        try
+        {
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            Dispatcher.UIThread.RunJobs();
+            var page = SchematicPages.For(shell.Host).Active!;
+            var tag = page.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().First(t => t.Kind == Dcad.Canvas.Rendering.SymbolTextKind.Tag);
+            var model = new Dcad.Modules.Schematic.Pages.TextStyleViewModel(page.TextPropertiesAt(tag.Bounds.Centre)!)
+            {
+                HeightText = "3.5",
+                FontIndex = 3,
+                Bold = true,
+                Mask = true,
+                Frame = true,
+                Color = 0x0050C0,
+            };
+            dialog = new Dcad.Modules.Schematic.Pages.TextStyleDialog { DataContext = model };
+            dialog.Show();
+            Dispatcher.UIThread.RunJobs();
+            Save(dialog, Path.Combine(output, dark ? "text-properties-dark.png" : "text-properties-light.png"));
+        }
+        finally
+        {
+            dialog?.Close();
+            window.Close();
+            application.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Default;
+        }
+    }
+
     private static void Save(Window window, string path)
     {
         Dispatcher.UIThread.RunJobs();

@@ -32,6 +32,8 @@ internal static class Map
         Color = style.Color is { } rgb ? Dcad.Core.Model.TextStyle.ColorText(rgb) : null,
         Bold = style.Bold,
         Italic = style.Italic,
+        Frame = style.Frame,
+        Mask = style.Mask,
     };
 
     /// <summary>CR-21: a text style read; a height out of range or a colour that is not "#RRGGBB" is left out (the level above
@@ -50,6 +52,8 @@ internal static class Map
             Color = Dcad.Core.Model.TextStyle.TryParseColor(dto.Color, out var rgb) ? rgb : null,
             Bold = dto.Bold,
             Italic = dto.Italic,
+            Frame = dto.Frame,
+            Mask = dto.Mask,
         };
         return style.IsEmpty ? null : style;
     }

@@ -822,3 +822,28 @@ Not in this CR:    a second built-in font (monospace) - a new font file and lice
                    signal labels moving onto `TextStyle` (they keep their own height / bold / frame for now).
 Decision (owner):  "Phần 1 làm theo bạn đề xuất" (2026-11-21): built-in fonts only, a chosen colour kept as is, heights from a
                    list or typed.
+
+### CR-22  Text properties: a picked text turns with R, a double click opens its dialog; three built-in fonts, frame and mask    Status: Approved
+Raised:            2026-11-22, owner: "các text hiển thị thuộc từng linh kiện cũng có thể nhấn R để xoay, click đúp vào thì hiển ra
+                   dialog tuỳ chỉnh text. Tham khảo màn hình dialog tôi gợi ý, có cả khung preview".
+Change:            1. Canvas: a click on a symbol's text picks that text (`InteractionState.PickedText`, a `TextPick` of the symbol and
+                      the field; drawn in the selection colour; any new selection drops it). R / Space / ROTATE turn a picked text
+                      instead of its symbol (`SheetEditorViewModel.TurnPickedText`).
+                   2. A double click on a symbol's text opens *Text properties* (TEXTSTYLE; right-click ▸ Text properties…):
+                      content (read only - it comes from the device and its part), font, height, bold, italic, direction (four, and
+                      ↻ 90°), offset X / Y from its default place, colour, frame, mask, a preview drawn by the page's own renderer
+                      with a wire under the text, and where it applies - this text, the same kind on the symbol, the same kind on
+                      the page, or the project's look of the kind (Settings ▸ Drawing; direction and place stay per text).
+                      *Reset to default* takes back the text's own look, direction and place. The header says where its look
+                      comes from (its own, the component's, the project's, built in). One undo step each.
+                   3. Core `TextStyle.Frame` and `Mask` (inherited like every member); `SymbolTextEdit` also sets `At` and has
+                      `Reset` and `StyleOver` (a level above takes only the changed members). File: `"frame"`, `"mask"` in a
+                      style (formatVersion 1, CR-04).
+                   4. Fonts: `TextFonts` = Inter, Roboto Condensed (narrow), JetBrains Mono (monospace), all SIL OFL 1.1 with
+                      Vietnamese, embedded in `Dcad.Canvas` unchanged with their licences (docs/08). The layout reserves each
+                      font's width (`DrawingFonts.WidthFactor`); a masking text is drawn after everything else.
+Not in this CR:    editing the content here (owner, 2026-11-22: read only); a 9-point anchor, underline / overline, keep-readable
+                   (a text's direction is on the page, so it never reads upside down unless chosen); named text styles; colour by
+                   layer (dcad has no layers); the smart-field buttons of the sketch (free texts, later).
+Decision (owner):  2026-11-22: content read only; "thêm bộ font free vào cho DCAD"; the further members as the agent finds
+                   useful ("chỉ cần bạn thấy cần thiết chuyên nghiệp thân thiện thì làm").

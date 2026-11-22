@@ -35,7 +35,13 @@ public sealed record TextStyle
 
     public bool? Italic { get; init; }
 
-    public bool IsEmpty => HeightMm is null && Font is null && Color is null && Bold is null && Italic is null;
+    /// <summary>CR-22: a frame drawn around the text.</summary>
+    public bool? Frame { get; init; }
+
+    /// <summary>CR-22: the paper shows behind the text - a wire or a line under it is hidden there.</summary>
+    public bool? Mask { get; init; }
+
+    public bool IsEmpty => HeightMm is null && Font is null && Color is null && Bold is null && Italic is null && Frame is null && Mask is null;
 
     /// <summary>Whether its height, when it has one, is in range.</summary>
     public bool IsValid => HeightMm is not { } height || (height >= MinHeightMm && height <= MaxHeightMm);
@@ -48,6 +54,8 @@ public sealed record TextStyle
         Color = Color ?? under.Color,
         Bold = Bold ?? under.Bold,
         Italic = Italic ?? under.Italic,
+        Frame = Frame ?? under.Frame,
+        Mask = Mask ?? under.Mask,
     };
 
     /// <summary>"#RRGGBB", as files write a colour.</summary>
@@ -62,12 +70,19 @@ public sealed record TextStyle
     }
 }
 
-/// <summary>CR-21: the fonts a drawing can use - built into the app, so a page and its PDF look the same on every machine.</summary>
+/// <summary>CR-21, CR-22: the fonts a drawing can use - built into the app (all SIL OFL 1.1, with Vietnamese), so a page and
+/// its PDF look the same on every machine. The first is the default.</summary>
 public static class TextFonts
 {
     public const string Inter = "Inter";
 
-    public static IReadOnlyList<string> All { get; } = [Inter];
+    /// <summary>CR-22: narrow, for crowded pages.</summary>
+    public const string RobotoCondensed = "Roboto Condensed";
+
+    /// <summary>CR-22: every character as wide as the next - the technical look (signal names, codes).</summary>
+    public const string JetBrainsMono = "JetBrains Mono";
+
+    public static IReadOnlyList<string> All { get; } = [Inter, RobotoCondensed, JetBrainsMono];
 }
 
 /// <summary>CR-21: the few colours a text is given from a palette (black, red, blue, green, brown, orange, grey, violet).</summary>

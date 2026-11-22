@@ -170,6 +170,13 @@ public sealed partial class SheetView : UserControl
                 return;
             }
 
+            if (Editor?.ActiveTool is SelectTool && Editor.SymbolTextAt(world) is not null && Host is not null)
+            {
+                Editor.ContextPoint = world; // CR-22: a double click on a symbol's text opens its Text properties
+                Host.RunCommand("TEXTSTYLE");
+                return;
+            }
+
             if (Editor?.ActiveTool is SelectTool && Editor.State.Selected.Count > 0)
             {
                 if ((Editor.SelectedTexts.Count == 1 && Editor.SelectedLabels.Count == 0) || (Editor.SelectedLabels.Count == 1 && Editor.SelectedTexts.Count == 0))

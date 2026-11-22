@@ -134,6 +134,15 @@ public sealed record SymbolTextRenderItem : RenderItem
 
     /// <summary>0xRRGGBB, or null for the drawing's text colour.</summary>
     public uint? Color { get; init; }
+
+    /// <summary>CR-22: one of <see cref="Dcad.Core.Model.TextFonts"/>, or null for the default.</summary>
+    public string? Font { get; init; }
+
+    /// <summary>CR-22: a frame around it.</summary>
+    public bool Frame { get; init; }
+
+    /// <summary>CR-22: the paper behind it hides what is drawn under it.</summary>
+    public bool Mask { get; init; }
 }
 
 /// <summary>A connection point of a placed symbol, in world coordinates. Used for wire endpoints and snapping.</summary>

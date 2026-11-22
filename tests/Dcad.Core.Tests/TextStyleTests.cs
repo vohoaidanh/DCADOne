@@ -91,6 +91,35 @@ public sealed class TextStyleTests
     }
 
     [Fact]
+    public void CR22_FrameAndMask_ComeFromTheLevelAbove_LikeEveryOtherMember()
+    {
+        var own = new TextStyle { Frame = false };
+        var part = new TextStyle { Frame = true, Mask = true };
+
+        Assert.Equal(new TextStyle { Frame = false, Mask = true }, own.Over(part));
+        Assert.False(new TextStyle { Mask = false }.IsEmpty);
+    }
+
+    [Fact]
+    public void CR22_AnEdit_MovesTheText_AndResetTakesBackEverything()
+    {
+        var own = new SymbolText { Rotation = Rotation.R90, Style = new TextStyle { HeightMm = 5, Frame = true } };
+        var moved = new SymbolTextEdit(TextStyle.Empty, Rotation.R0, SymbolTextMembers.At) { At = new Point2(4, -2) };
+
+        Assert.Equal(own with { At = new Point2(4, -2) }, moved.ApplyTo(own));
+        Assert.Equal(new SymbolText { Shown = own.Shown }, SymbolTextEdit.Reset.ApplyTo(moved.ApplyTo(own)));
+    }
+
+    [Fact]
+    public void CR22_TheProjectsLookOfAKind_TakesOnlyTheChangedMembers()
+    {
+        var project = new TextStyle { HeightMm = 2.5, Color = 0xC00000 };
+        var masked = new SymbolTextEdit(new TextStyle { Mask = true, HeightMm = 7 }, Rotation.R90, SymbolTextMembers.Mask | SymbolTextMembers.Rotation);
+
+        Assert.Equal(project with { Mask = true }, masked.StyleOver(project));
+    }
+
+    [Fact]
     public void AHeightOutOfRange_IsAnInvariant_OfTheProjectAndOfAPart()
     {
         var document = OneLamp();

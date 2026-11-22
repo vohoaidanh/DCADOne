@@ -342,6 +342,40 @@ public sealed class SymbolTextTests
         Assert.Equal(EntityRef.Of(Sym(1)), Assert.Single(context.State.Selected));
     }
 
+    [Fact]
+    public void CR22_AClickOnAText_PicksThatText_UntilTheSelectionChanges()
+    {
+        var document = OneLamp();
+        var sheet = document.Sheets[S(1)];
+        var scene = SceneBuilder.Build(sheet, document, TestParts.Catalog);
+        var tag = scene.Items.OfType<SymbolTextRenderItem>().Single(t => t.Kind == SymbolTextKind.Tag);
+        var context = NewContext(document, sheet, scene);
+        var tool = new SelectTool();
+        var at = new Point2(tag.Position.X + 0.5, tag.Position.Y + 1);
+
+        tool.PointerDown(context, at);
+        tool.PointerUp(context, at);
+
+        Assert.Equal(new TextPick(EntityRef.Of(Sym(1)), TextField.Tag), context.State.PickedText);
+        Assert.Equal(context.State.PickedText, context.State.Snapshot().PickedText);
+        context.State.ReplaceSelection([EntityRef.Of(Sym(1))]);
+        Assert.Null(context.State.PickedText);
+    }
+
+    [Fact]
+    public void CR22_AText_TakesItsFont_FrameAndMask_AndANarrowFontTakesLessRoom()
+    {
+        var document = OneLamp();
+        var wide = Texts(With(document, TextField.Tag, new SymbolText { Style = new TextStyle { Font = TextFonts.JetBrainsMono, Frame = true, Mask = true } }), SymbolTextKind.Tag).Single();
+        var narrow = Texts(With(document, TextField.Tag, new SymbolText { Style = new TextStyle { Font = TextFonts.RobotoCondensed } }), SymbolTextKind.Tag).Single();
+
+        Assert.Equal((TextFonts.JetBrainsMono, true, true), (wide.Font, wide.Frame, wide.Mask));
+        Assert.True(narrow.Bounds.Width < wide.Bounds.Width);
+        Assert.NotSame(DrawingFonts.Regular, DrawingFonts.For(TextFonts.JetBrainsMono));
+        Assert.True(DrawingFonts.For(TextFonts.RobotoCondensed).ContainsGlyphs("Đèn pha ỡ"));
+        Assert.Same(DrawingFonts.Regular, DrawingFonts.For("No such font"));
+    }
+
     [Theory]
     [InlineData(10, -0.3)] // beside the text, within the pick radius
     [InlineData(1, 0.5)] // on the text, too small to be drawn at this zoom

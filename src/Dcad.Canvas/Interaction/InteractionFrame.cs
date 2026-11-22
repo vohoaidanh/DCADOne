@@ -9,6 +9,9 @@ using Dcad.Core.Model;
 
 namespace Dcad.Canvas.Interaction;
 
+/// <summary>CR-22: one text of a placed symbol - the symbol (its owner on the page) and the text field.</summary>
+public readonly record struct TextPick(EntityRef Owner, string Field);
+
 /// <summary>
 /// An immutable copy of what <see cref="InteractionState"/> shows in one frame (<see cref="InteractionState.Snapshot"/>).
 /// A draw operation may be replayed on the render thread while the UI thread keeps changing the state, so it must
@@ -28,7 +31,8 @@ public sealed record InteractionFrame(
     GhostText? GhostText = null,
     IReadOnlyList<IReadOnlyList<Point2>>? ToolPreviews = null,
     IReadOnlyList<Point2>? RingedPins = null,
-    Rect2? HoverText = null)
+    Rect2? HoverText = null,
+    TextPick? PickedText = null)
 {
     public static InteractionFrame Empty { get; } = new(FrozenSet<EntityRef>.Empty, null, null);
 }

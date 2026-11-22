@@ -585,9 +585,9 @@
   <data name="TextLocation" xml:space="preserve"><value>Location</value></data>
   <data name="TextPinNumbers" xml:space="preserve"><value>Pin numbers</value></data>
   <data name="TextPinNames" xml:space="preserve"><value>Pin names</value></data>
-  <data name="ContextTextStyle" xml:space="preserve"><value>Format this text</value></data>
+  <data name="ContextTextStyle" xml:space="preserve"><value>Text properties</value></data>
   <data name="UndoTextStyle" xml:space="preserve"><value>Format text</value></data>
-  <data name="TextStyleTitle" xml:space="preserve"><value>Format text</value></data>
+  <data name="TextStyleTitle" xml:space="preserve"><value>Text properties</value></data>
   <data name="TextStyleHeight" xml:space="preserve"><value>Height (mm)</value></data>
   <data name="TextStyleHeightDefault" xml:space="preserve"><value>default: {0}</value></data>
   <data name="TextStyleFont" xml:space="preserve"><value>Font</value></data>
@@ -596,8 +596,40 @@
   <data name="TextStyleRotation" xml:space="preserve"><value>Turned</value></data>
   <data name="TextStyleBold" xml:space="preserve"><value>Bold</value></data>
   <data name="TextStyleItalic" xml:space="preserve"><value>Italic</value></data>
-  <data name="TextStyleSameKind" xml:space="preserve"><value>Every text of this kind on the symbol</value></data>
   <data name="TextStyleDefaultChoice" xml:space="preserve"><value>(default)</value></data>
+  <data name="TextPropsSource" xml:space="preserve"><value>Style: {0}</value></data>
+  <data name="TextSourceOwn" xml:space="preserve"><value>its own</value></data>
+  <data name="TextSourcePart" xml:space="preserve"><value>from the component</value></data>
+  <data name="TextSourceProject" xml:space="preserve"><value>the project's</value></data>
+  <data name="TextSourceDefault" xml:space="preserve"><value>built in</value></data>
+  <data name="TextPropsContent" xml:space="preserve"><value>CONTENT</value></data>
+  <data name="TextPropsContentHint" xml:space="preserve"><value>It comes from the device and its part: change it in Properties.</value></data>
+  <data name="TextPropsTypography" xml:space="preserve"><value>TYPOGRAPHY</value></data>
+  <data name="TextPropsPlacement" xml:space="preserve"><value>PLACEMENT &amp; DIRECTION</value></data>
+  <data name="TextPropsAppearance" xml:space="preserve"><value>APPEARANCE</value></data>
+  <data name="TextPropsPreview" xml:space="preserve"><value>PREVIEW</value></data>
+  <data name="TextPropsScope" xml:space="preserve"><value>APPLY TO</value></data>
+  <data name="TextPropsOffsetX" xml:space="preserve"><value>Offset X (mm)</value></data>
+  <data name="TextPropsOffsetY" xml:space="preserve"><value>Offset Y (mm)</value></data>
+  <data name="TextPropsOffsetHint" xml:space="preserve"><value>From its default place; 0, 0 puts it back. Or drag the text on the page.</value></data>
+  <data name="TextPropsBadOffset" xml:space="preserve"><value>The offset is two numbers in millimetres.</value></data>
+  <data name="TextPropsFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="TextPropsMask" xml:space="preserve"><value>Mask what is under</value></data>
+  <data name="TextPropsFontDefault" xml:space="preserve"><value>(default: {0})</value></data>
+  <data name="TextPropsReset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="TextPropsApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="TextScopeText" xml:space="preserve"><value>This text</value></data>
+  <data name="TextScopeSymbol" xml:space="preserve"><value>Same kind on the symbol</value></data>
+  <data name="TextScopePage" xml:space="preserve"><value>Same kind on the page</value></data>
+  <data name="TextScopeProject" xml:space="preserve"><value>Project default</value></data>
+  <data name="TextScopeTextHint" xml:space="preserve"><value>This text only (the same text of every selected symbol when its symbol is selected).</value></data>
+  <data name="TextScopeSymbolHint" xml:space="preserve"><value>Every {0} of this symbol (of each selected symbol when it is selected).</value></data>
+  <data name="TextScopePageHint" xml:space="preserve"><value>Every {0} on this page.</value></data>
+  <data name="TextScopeProjectHint" xml:space="preserve"><value>The look every {0} in the project takes unless it has its own; direction and place stay per text.</value></data>
+  <data name="TextKindTag" xml:space="preserve"><value>tag</value></data>
+  <data name="TextKindProperty" xml:space="preserve"><value>property text</value></data>
+  <data name="TextKindPinNumber" xml:space="preserve"><value>pin number</value></data>
+  <data name="TextKindPinName" xml:space="preserve"><value>pin name</value></data>
   <data name="TextStyleBadHeight" xml:space="preserve"><value>'{0}' is not a height: {1}…{2} mm.</value></data>
   <data name="SettingTextHeightDefault" xml:space="preserve"><value>built in ({0})</value></data>
   <data name="SettingTagHeight" xml:space="preserve"><value>Tag text height</value></data>

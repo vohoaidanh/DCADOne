@@ -112,6 +112,9 @@ the page); a text without an anchor of its own goes in a column under the tag.
 CR-21: each text has a style - height, font (built in), colour, bold, italic - and a direction (0°/90°/180°/270° on the page):
 right-click ▸ *Format this text…* for the selection or every text of its kind; the part sets its look per kind (component editor
 ▸ Text styles), the project its heights (Settings ▸ Drawing); `SymbolTextFields.StyleOf` resolves the three.
+CR-22: a click on a text picks it (R turns it, not its symbol); a double click opens *Text properties* - font (Inter, Roboto
+Condensed, JetBrains Mono), height, bold, italic, colour, frame, mask, direction, offset from its default place, a preview, and
+where it applies (this text, its kind on the symbol or the page, the project's look of the kind); *Reset to default*.
 **Layer.** Canvas (`SceneBuilder` through Core `SymbolTextFields`). **Core.** `SymbolInstance.Texts`, `Part.ShownTexts`, `Part.TextStyles`, `DrawingSettings.TextStyles`, `TextStyle`.
 
 ### SY-15 Text collision avoidance (light)

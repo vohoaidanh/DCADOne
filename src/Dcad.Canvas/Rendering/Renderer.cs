@@ -566,9 +566,21 @@ public static class Renderer
         var opts = options ?? RenderOptions.Default;
 
         using var paints = new BasePaints(opts, viewport);
+        List<SymbolTextRenderItem>? masked = null;
         foreach (var item in scene.Index.Query(VisibleWorldRect(viewport, opts)))
         {
+            if (item is SymbolTextRenderItem { Mask: true } over)
+            {
+                (masked ??= []).Add(over); // CR-22: over everything else, so the paper behind it hides what it covers
+                continue;
+            }
+
             DrawItem(canvas, viewport, item, opts, paints);
+        }
+
+        foreach (var over in masked ?? [])
+        {
+            DrawItem(canvas, viewport, over, opts, paints);
         }
     }
 
@@ -662,6 +674,12 @@ public static class Renderer
         }
 
         DrawPinEmphasis(canvas, viewport, frame, scene, options ?? RenderOptions.Default);
+
+        if (frame.PickedText is { } pick && scene is not null
+            && scene.ItemsOf(pick.Owner).OfType<SymbolTextRenderItem>().FirstOrDefault(t => t.Field == pick.Field) is { } picked)
+        {
+            DrawTextBox(canvas, viewport, picked.Bounds, style.Selection, 2f); // CR-22: the text R turns
+        }
 
         if (frame.HoverText is { } textBox)
         {
@@ -976,14 +994,8 @@ public static class Renderer
             // DP-G3: a pin number is the smallest text beside a body; it goes at the symbol-detail threshold, before it touches it.
             case SymbolTextRenderItem { Kind: SymbolTextKind.PinNumber or SymbolTextKind.PinName } pinText when pinText.HeightMm * viewport.Zoom < options.MinSymbolDetailPixelHeight:
                 break;
-            // CR-21: a colour of its own, as a wire's: not in monochrome, nor where it would vanish on the paper (black on dark).
-            case SymbolTextRenderItem { Color: { } rgb } symbolText when !options.Monochrome && HasContrast(ToColour(rgb), options.Style.Paper):
-                paints.ColouredText.Color = ToColour(rgb);
-                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation, bold: symbolText.Bold, italic: symbolText.Italic, textPaint: paints.ColouredText);
-                break;
-
             case SymbolTextRenderItem symbolText:
-                DrawTextIfVisible(canvas, viewport, symbolText.Position, symbolText.Text, symbolText.HeightMm, options, paints, symbolText.Rotation, bold: symbolText.Bold, italic: symbolText.Italic);
+                DrawSymbolText(canvas, viewport, symbolText, options, paints);
                 break;
             case CrossReferenceRenderItem crossReference:
                 var xrefPaint = (crossReference.IsUnresolved || crossReference.Text == "?") ? paints.ErrorText : null;
@@ -1331,6 +1343,38 @@ public static class Renderer
         }
     }
 
+    /// <summary>
+    /// A symbol's text in its style (CR-21, CR-22): its font, weight and slant; a colour of its own as a wire's - not in monochrome,
+    /// nor where it would vanish on the paper (black on dark); a frame around it; the paper behind it when it masks what is under.
+    /// </summary>
+    private static void DrawSymbolText(SKCanvas canvas, Viewport viewport, SymbolTextRenderItem text, RenderOptions options, BasePaints paints)
+    {
+        if (text.HeightMm * viewport.Zoom < options.MinTextPixelHeight)
+        {
+            return;
+        }
+
+        if (text.Mask)
+        {
+            var a = viewport.WorldToScreen(new Point2(text.Bounds.MinX, text.Bounds.MinY));
+            var b = viewport.WorldToScreen(new Point2(text.Bounds.MaxX, text.Bounds.MaxY));
+            var pad = (float)Math.Max(1, text.HeightMm * 0.15 * viewport.Zoom);
+            var box = SkRectFromCorners(new Point2(a.X, a.Y), new Point2(b.X, b.Y));
+            box.Inflate(pad, pad);
+            paints.Paper.Color = options.Style.Paper;
+            canvas.DrawRect(box, paints.Paper);
+        }
+
+        SKPaint? textPaint = null;
+        if (text.Color is { } rgb && !options.Monochrome && HasContrast(ToColour(rgb), options.Style.Paper))
+        {
+            paints.ColouredText.Color = ToColour(rgb);
+            textPaint = paints.ColouredText;
+        }
+
+        DrawTextIfVisible(canvas, viewport, text.Position, text.Text, text.HeightMm, options, paints, text.Rotation, bold: text.Bold, italic: text.Italic, framed: text.Frame, textPaint: textPaint, font: text.Font);
+    }
+
     private static void DrawTextIfVisible(
         SKCanvas canvas,
         Viewport viewport,
@@ -1345,7 +1389,8 @@ public static class Renderer
         bool bold = false,
         bool italic = false,
         bool framed = false,
-        SKPaint? textPaint = null)
+        SKPaint? textPaint = null,
+        string? font = null)
     {
         var screenHeight = (float)(heightMm * viewport.Zoom);
         if (screenHeight < options.MinTextPixelHeight || text.Length == 0)
@@ -1355,12 +1400,12 @@ public static class Renderer
 
         paints.Font.Size = screenHeight;
         // CR-21: one built-in face; bold and italic are made from it, the same on every machine and in the PDF.
-        paints.Font.Typeface = DrawingFonts.Regular;
+        paints.Font.Typeface = DrawingFonts.For(font); // CR-22: one of the built-in fonts
         paints.Font.Embolden = bold;
         paints.Font.SkewX = italic ? -0.22f : 0f;
 
         var p = viewport.WorldToScreen(position);
-        var textWidthMm = SceneBuilder.TextWidth(text, heightMm);
+        var textWidthMm = SceneBuilder.TextWidth(text, heightMm, font);
         var screenWidth = (float)(textWidthMm * viewport.Zoom);
 
         var ox = hAlign switch
@@ -1450,6 +1495,9 @@ public static class Renderer
         /// <summary>CR-21: a symbol text in a colour of its own; the colour is set per text.</summary>
         public SKPaint ColouredText { get; } = new() { IsAntialias = true };
 
+        /// <summary>CR-22: the paper behind a masking text.</summary>
+        public SKPaint Paper { get; } = new() { Style = SKPaintStyle.Fill };
+
         public SKFont Font { get; } = new(DrawingFonts.Regular);
 
         public SKPath Path { get; } = new();
@@ -1503,6 +1551,7 @@ public static class Renderer
             Text.Dispose();
             ErrorText.Dispose();
             ColouredText.Dispose();
+            Paper.Dispose();
             Font.Dispose();
             Path.Dispose();
         }

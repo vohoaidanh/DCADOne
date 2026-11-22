@@ -107,6 +107,23 @@ public sealed class InteractionState
         }
     }
 
+    private TextPick? _pickedText;
+
+    /// <summary>CR-22: the one text of a selected symbol that a click picked - R turns it, a double click formats it - drawn in
+    /// the selection colour; null when the selection changes. Only meant while its symbol is selected.</summary>
+    public TextPick? PickedText
+    {
+        get => _pickedText is { } pick && Selected.Contains(pick.Owner) ? pick : null;
+        set
+        {
+            if (_pickedText != value)
+            {
+                _pickedText = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
     private Rect2? _hoverText;
 
     /// <summary>The box of the symbol text under the pointer that a press would drag; drawn dashed, before any press.</summary>
@@ -243,6 +260,7 @@ public sealed class InteractionState
     {
         Selected.Clear();
         Selected.UnionWith(owners);
+        _pickedText = null; // a new selection picks no text; a click on one picks it after (SelectTool)
         Changed?.Invoke();
     }
 
@@ -254,6 +272,7 @@ public sealed class InteractionState
         }
 
         Selected.Clear();
+        _pickedText = null;
         Changed?.Invoke();
     }
 
@@ -284,6 +303,7 @@ public sealed class InteractionState
             GhostText,
             ToolPreviews is { } previews ? [.. previews] : null,
             RingedPins.Count > 0 ? RingedPins : null,
-            HoverText);
+            HoverText,
+            PickedText);
     }
 }

@@ -723,7 +723,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>ROTATE (SE-07): the selected symbols turn 90° counter-clockwise (<paramref name="clockwise"/>: the other way) around the
     /// centre of their bounding box (<see cref="TurnCentre"/>) - one symbol in place - and the wires between them and their texts turn with them.</summary>
-    public bool RotateSelection(bool clockwise = false) => TurnSelection(clockwise ? Rotation.R270 : Rotation.R90, mirror: false);
+    public bool RotateSelection(bool clockwise = false) =>
+        TurnPickedText(clockwise ? Rotation.R270 : Rotation.R90) // CR-22: a text picked on its symbol turns by itself
+        || TurnSelection(clockwise ? Rotation.R270 : Rotation.R90, mirror: false);
 
     /// <summary>SY-12, CR-19: the selected symbols' texts go back to their default places, upright; what shows stays. One step.</summary>
     public bool ResetTextsOfSelection()

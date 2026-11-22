@@ -398,7 +398,7 @@ public static class SceneBuilder
         bool OfAPin(string field) => TextField.TryPinNumber(field, out _) || TextField.TryPinName(field, out _);
         var tagText = SymbolTextFields.Text(document, catalog, part, device, symbol, TextField.Tag);
         var under = shown.Where(x => x.Field != TextField.Tag && !OfAPin(x.Field) && !Anchored(x.Field)).Select(x => x.Field).ToList();
-        var top = AnchorOf(symbolDef, TextField.AnchorName(TextField.Tag), symbol, tagText, HeightOf(TextField.Tag))
+        var top = AnchorOf(symbolDef, TextField.AnchorName(TextField.Tag), symbol, tagText, HeightOf(TextField.Tag), shown.FirstOrDefault(x => x.Field == TextField.Tag).Style?.Font)
                   ?? new Point2(worldBounds.MinX, worldBounds.MaxY + 1 + under.Sum(f => HeightOf(f) + lineGap));
 
         // The column under the tag: each line as high as its own text, each line's drop added up once.
@@ -415,7 +415,7 @@ public static class SceneBuilder
         foreach (var (field, full, style) in shown)
         {
             var height = HeightOf(field);
-            var text = symbolDef.Anchors.FirstOrDefault(a => a.Name == TextField.AnchorName(field))?.MaxWidthMm is { } most ? Fit(full, most, height) : full;
+            var text = symbolDef.Anchors.FirstOrDefault(a => a.Name == TextField.AnchorName(field))?.MaxWidthMm is { } most ? Fit(full, most, height, style.Font) : full;
             var kind = TextField.KindOf(field) switch
             {
                 TextField.KindTag => SymbolTextKind.Tag,
@@ -427,13 +427,13 @@ public static class SceneBuilder
             {
                 SymbolTextKind.Tag => top,
                 SymbolTextKind.PinNumber => TextField.TryPinNumber(field, out var pin) && symbolDef.PinAnchors.FirstOrDefault(p => p.Pin == pin) is { } anchor
-                    ? PinNumberPosition(anchor, symbol, text, height)
+                    ? PinNumberPosition(anchor, symbol, text, height, style.Font)
                     : null,
-                SymbolTextKind.PinName => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height)
+                SymbolTextKind.PinName => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height, style.Font)
                     ?? (TextField.TryPinName(field, out var named) && symbolDef.PinAnchors.FirstOrDefault(p => p.Pin == named) is { } pinAnchor
-                        ? PinNamePosition(pinAnchor, symbol, text, height)
+                        ? PinNamePosition(pinAnchor, symbol, text, height, style.Font)
                         : null),
-                _ => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height)
+                _ => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height, style.Font)
                      ?? new Point2(top.X, top.Y - Below(field)),
             };
             if (at is not { } position)
@@ -446,7 +446,7 @@ public static class SceneBuilder
             if (own?.At is { } placed)
             {
                 // Moved by hand: its centre is a point of the symbol's drawing, turned and mirrored with it; the text stays upright.
-                var centre = TextBounds(position, text, height, rotation).Centre;
+                var centre = TextBounds(position, text, height, rotation, font: style.Font).Centre;
                 var target = symbol.ToPage(placed);
                 position = new Point2(position.X + target.X - centre.X, position.Y + target.Y - centre.Y);
             }
@@ -454,7 +454,7 @@ public static class SceneBuilder
             items.Add(new SymbolTextRenderItem
             {
                 Owner = owner,
-                Bounds = TextBounds(position, text, height, rotation),
+                Bounds = TextBounds(position, text, height, rotation, font: style.Font),
                 Kind = kind,
                 Field = field,
                 Position = position,
@@ -464,13 +464,16 @@ public static class SceneBuilder
                 Bold = style.Bold == true,
                 Italic = style.Italic == true,
                 Color = style.Color,
+                Font = style.Font,
+                Frame = style.Frame == true,
+                Mask = style.Mask == true,
             });
         }
     }
 
     /// <summary>Where a text starts to sit at the named anchor. Text stays upright, so on a drawing turned end for end
     /// (mirrored, or at 180 degrees) the alignment reverses, or the text would run off the part of the drawing it belongs to.</summary>
-    private static Point2? AnchorOf(SymbolDef symbolDef, string name, SymbolInstance symbol, string text, double height)
+    private static Point2? AnchorOf(SymbolDef symbolDef, string name, SymbolInstance symbol, string text, double height, string? font = null)
     {
         if (symbolDef.Anchors.FirstOrDefault(a => a.Name == name) is not { } anchor)
         {
@@ -478,7 +481,7 @@ public static class SceneBuilder
         }
 
         var at = Transform(anchor.Point, symbol);
-        var width = TextBounds(Point2.Origin, text, height).Width;
+        var width = TextBounds(Point2.Origin, text, height, font: font).Width;
         var endForEnd = symbol.Mirrored != (symbol.Rotation == Rotation.R180);
         return anchor.HAlign switch
         {
@@ -490,32 +493,32 @@ public static class SceneBuilder
     }
 
     /// <summary>The text cut to <paramref name="widthMm"/> at <paramref name="heightMm"/> (the generator's estimate of a character).</summary>
-    private static string Fit(string text, double widthMm, double heightMm)
+    private static string Fit(string text, double widthMm, double heightMm, string? font)
     {
-        var chars = (int)(widthMm / (heightMm * 0.6));
+        var chars = (int)(widthMm / (heightMm * DrawingFonts.WidthFactor(font)));
         return text.Length <= chars ? text : text[..Math.Max(0, chars)];
     }
 
     /// <summary>Inside the stub's end on the body side, reading away from the pin (a pin name the drawing has no anchor for).</summary>
-    private static Point2 PinNamePosition(SymbolPinAnchor anchor, SymbolInstance symbol, string name, double height)
+    private static Point2 PinNamePosition(SymbolPinAnchor anchor, SymbolInstance symbol, string name, double height, string? font)
     {
         const double inside = 3.5;
         var world = Transform(anchor.Position, symbol);
         var ahead = Transform(anchor.Position + WireRouter.Vector(anchor.Outward), symbol);
         var inward = new Point2(world.X - ((ahead.X - world.X) * inside), world.Y - ((ahead.Y - world.Y) * inside));
-        var width = TextBounds(Point2.Origin, name, height).Width;
+        var width = TextBounds(Point2.Origin, name, height, font: font).Width;
         return ahead.X > world.X + 1e-6 ? new Point2(inward.X - width, inward.Y - (height / 2))
             : ahead.X < world.X - 1e-6 ? new Point2(inward.X, inward.Y - (height / 2))
             : new Point2(inward.X - (width / 2), ahead.Y > world.Y ? inward.Y - height : inward.Y);
     }
 
     /// <summary>Beside the stub, within its length, whichever way the placed symbol leaves the pin.</summary>
-    private static Point2 PinNumberPosition(SymbolPinAnchor anchor, SymbolInstance symbol, string number, double height)
+    private static Point2 PinNumberPosition(SymbolPinAnchor anchor, SymbolInstance symbol, string number, double height, string? font)
     {
         const double gap = 0.4;
         var world = Transform(anchor.Position, symbol);
         var ahead = Transform(anchor.Position + WireRouter.Vector(anchor.Outward), symbol);
-        var width = TextBounds(Point2.Origin, number, height).Width;
+        var width = TextBounds(Point2.Origin, number, height, font: font).Width;
         if (Math.Abs(ahead.Y - world.Y) < 1e-6)
         {
             return new Point2(ahead.X < world.X ? world.X + gap : world.X - gap - width, world.Y + gap);
@@ -736,9 +739,10 @@ public static class SceneBuilder
         double heightMm,
         Rotation rotation = Rotation.R0,
         HorizontalAlign hAlign = HorizontalAlign.Left,
-        VerticalAlign vAlign = VerticalAlign.Baseline)
+        VerticalAlign vAlign = VerticalAlign.Baseline,
+        string? font = null)
     {
-        var width = TextWidth(text, heightMm);
+        var width = TextWidth(text, heightMm, font);
         var x0 = hAlign switch
         {
             HorizontalAlign.Center => -width / 2,
@@ -765,6 +769,7 @@ public static class SceneBuilder
         return PointsBounds([c1, c2, c3, c4]);
     }
 
-    /// <summary>Monospace-ish width estimate; exact glyph metrics are a rendering (Skia) concern, not a layout one.</summary>
-    internal static double TextWidth(string text, double heightMm) => Math.Max(1, text.Length) * heightMm * 0.6;
+    /// <summary>Width estimate of a text in a font (<see cref="DrawingFonts.WidthFactor"/>); exact glyph metrics are a rendering
+    /// (Skia) concern, not a layout one.</summary>
+    internal static double TextWidth(string text, double heightMm, string? font = null) => Math.Max(1, text.Length) * heightMm * DrawingFonts.WidthFactor(font);
 }

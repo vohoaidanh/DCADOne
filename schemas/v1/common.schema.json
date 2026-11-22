@@ -24,6 +24,12 @@
         },
         "italic": {
           "type": "boolean"
+        },
+        "frame": {
+          "type": "boolean"
+        },
+        "mask": {
+          "type": "boolean"
         }
       }
     },

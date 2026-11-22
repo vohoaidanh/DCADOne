@@ -585,9 +585,9 @@
   <data name="TextLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="TextPinNumbers" xml:space="preserve"><value>Số chân</value></data>
   <data name="TextPinNames" xml:space="preserve"><value>Tên chân</value></data>
-  <data name="ContextTextStyle" xml:space="preserve"><value>Định dạng chữ này</value></data>
+  <data name="ContextTextStyle" xml:space="preserve"><value>Thuộc tính chữ</value></data>
   <data name="UndoTextStyle" xml:space="preserve"><value>Định dạng chữ</value></data>
-  <data name="TextStyleTitle" xml:space="preserve"><value>Định dạng chữ</value></data>
+  <data name="TextStyleTitle" xml:space="preserve"><value>Thuộc tính chữ</value></data>
   <data name="TextStyleHeight" xml:space="preserve"><value>Cỡ chữ (mm)</value></data>
   <data name="TextStyleHeightDefault" xml:space="preserve"><value>mặc định: {0}</value></data>
   <data name="TextStyleFont" xml:space="preserve"><value>Phông</value></data>
@@ -596,8 +596,40 @@
   <data name="TextStyleRotation" xml:space="preserve"><value>Hướng</value></data>
   <data name="TextStyleBold" xml:space="preserve"><value>Đậm</value></data>
   <data name="TextStyleItalic" xml:space="preserve"><value>Nghiêng</value></data>
-  <data name="TextStyleSameKind" xml:space="preserve"><value>Mọi chữ cùng loại trên ký hiệu</value></data>
   <data name="TextStyleDefaultChoice" xml:space="preserve"><value>(mặc định)</value></data>
+  <data name="TextPropsSource" xml:space="preserve"><value>Kiểu: {0}</value></data>
+  <data name="TextSourceOwn" xml:space="preserve"><value>riêng của chữ</value></data>
+  <data name="TextSourcePart" xml:space="preserve"><value>theo linh kiện</value></data>
+  <data name="TextSourceProject" xml:space="preserve"><value>theo dự án</value></data>
+  <data name="TextSourceDefault" xml:space="preserve"><value>mặc định</value></data>
+  <data name="TextPropsContent" xml:space="preserve"><value>NỘI DUNG</value></data>
+  <data name="TextPropsContentHint" xml:space="preserve"><value>Lấy từ thiết bị và linh kiện: muốn đổi thì sửa trong bảng Properties.</value></data>
+  <data name="TextPropsTypography" xml:space="preserve"><value>KIỂU CHỮ</value></data>
+  <data name="TextPropsPlacement" xml:space="preserve"><value>VỊ TRÍ &amp; HƯỚNG</value></data>
+  <data name="TextPropsAppearance" xml:space="preserve"><value>HIỂN THỊ</value></data>
+  <data name="TextPropsPreview" xml:space="preserve"><value>XEM TRƯỚC</value></data>
+  <data name="TextPropsScope" xml:space="preserve"><value>ÁP DỤNG CHO</value></data>
+  <data name="TextPropsOffsetX" xml:space="preserve"><value>Lệch X (mm)</value></data>
+  <data name="TextPropsOffsetY" xml:space="preserve"><value>Lệch Y (mm)</value></data>
+  <data name="TextPropsOffsetHint" xml:space="preserve"><value>Tính từ chỗ mặc định; 0, 0 là về chỗ cũ. Hoặc kéo chữ trên trang.</value></data>
+  <data name="TextPropsBadOffset" xml:space="preserve"><value>Độ lệch là hai số, tính bằng mm.</value></data>
+  <data name="TextPropsFrame" xml:space="preserve"><value>Khung viền</value></data>
+  <data name="TextPropsMask" xml:space="preserve"><value>Nền che dây</value></data>
+  <data name="TextPropsFontDefault" xml:space="preserve"><value>(mặc định: {0})</value></data>
+  <data name="TextPropsReset" xml:space="preserve"><value>Về mặc định</value></data>
+  <data name="TextPropsApply" xml:space="preserve"><value>Áp dụng</value></data>
+  <data name="TextScopeText" xml:space="preserve"><value>Chỉ chữ này</value></data>
+  <data name="TextScopeSymbol" xml:space="preserve"><value>Cùng loại trên ký hiệu</value></data>
+  <data name="TextScopePage" xml:space="preserve"><value>Cùng loại trên trang</value></data>
+  <data name="TextScopeProject" xml:space="preserve"><value>Mặc định dự án</value></data>
+  <data name="TextScopeTextHint" xml:space="preserve"><value>Chỉ chữ này (cùng chữ đó trên mọi ký hiệu đang chọn, nếu ký hiệu của nó đang được chọn).</value></data>
+  <data name="TextScopeSymbolHint" xml:space="preserve"><value>Mọi {0} của ký hiệu này (của từng ký hiệu đang chọn, nếu nó đang được chọn).</value></data>
+  <data name="TextScopePageHint" xml:space="preserve"><value>Mọi {0} trên trang này.</value></data>
+  <data name="TextScopeProjectHint" xml:space="preserve"><value>Kiểu mà mọi {0} trong dự án dùng khi không có kiểu riêng; hướng và vị trí vẫn theo từng chữ.</value></data>
+  <data name="TextKindTag" xml:space="preserve"><value>tag</value></data>
+  <data name="TextKindProperty" xml:space="preserve"><value>chữ thuộc tính</value></data>
+  <data name="TextKindPinNumber" xml:space="preserve"><value>số chân</value></data>
+  <data name="TextKindPinName" xml:space="preserve"><value>tên chân</value></data>
   <data name="TextStyleBadHeight" xml:space="preserve"><value>'{0}' không phải cỡ chữ: {1}…{2} mm.</value></data>
   <data name="SettingTextHeightDefault" xml:space="preserve"><value>có sẵn ({0})</value></data>
   <data name="SettingTagHeight" xml:space="preserve"><value>Cỡ chữ tag</value></data>

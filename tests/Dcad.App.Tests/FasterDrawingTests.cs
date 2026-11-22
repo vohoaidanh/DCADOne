@@ -279,13 +279,16 @@ public sealed class FasterDrawingTests
     }
 
     [AvaloniaFact]
-    public void CR21_FormatText_StylesAndTurnsTheText_OrEveryTextOfItsKind_InOneStep()
+    public void CR22_TextProperties_StylesTurnsAndMovesTheText_OrEveryTextOfItsKind_InOneStep()
     {
         var p = NewProject();
         var texts = () => p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().Where(t => t.Owner == EntityRef.Of(p.S1)).ToList();
         var tag = texts().Single(t => t.Field == TextField.Tag);
-        var dialog = new TextStyleViewModel(tag.Text, TextField.KindTag, p.Editor.OwnTextAt(tag.Bounds.Centre), tag.HeightMm);
-        Assert.False(dialog.OffersSameKind); // a symbol has one tag
+        var input = p.Editor.TextPropertiesAt(tag.Bounds.Centre)!;
+        Assert.Equal((tag.Text, SchematicStrings.TextSourceDefault, Point2.Origin), (input.Text, input.Source, input.Offset));
+        var dialog = new TextStyleViewModel(input);
+        Assert.Equal(3, dialog.Scopes.Count); // a symbol has one tag: no "on the symbol"
+        Assert.Single(dialog.PreviewScene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>());
 
         dialog.HeightText = "0,1";
         dialog.AcceptCommand.Execute(null);
@@ -295,20 +298,57 @@ public sealed class FasterDrawingTests
         dialog.HeightText = "5";
         dialog.Colors.Single(c => c.Rgb == 0xC00000).Choose.Execute(null);
         dialog.Bold = true;
+        dialog.Mask = true;
+        dialog.FontIndex = 3;
         dialog.RotationIndex = 2;
+        dialog.OffsetXText = "4";
+        var previewed = dialog.PreviewScene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().Single();
+        Assert.Equal((5.0, true, TextFonts.JetBrainsMono), (previewed.HeightMm, previewed.Mask, previewed.Font));
         dialog.AcceptCommand.Execute(null);
-        var (change, sameKind) = dialog.Result!.Value;
-        Assert.True(p.Editor.StyleTextAt(tag.Bounds.Centre, change, sameKind));
+        var (change, scope, offset) = dialog.Result!.Value;
+        Assert.Equal(TextScope.Text, scope);
+        Assert.True(p.Editor.ApplyTextProperties(tag.Bounds.Centre, change, scope, offset));
 
         var own = p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag];
-        Assert.Equal((new TextStyle { HeightMm = 5, Color = 0xC00000, Bold = true }, Rotation.R180), (own.Style, own.Rotation));
-        Assert.Equal(5, texts().Single(t => t.Field == TextField.Tag).HeightMm);
+        Assert.Equal(new TextStyle { HeightMm = 5, Color = 0xC00000, Bold = true, Mask = true, Font = TextFonts.JetBrainsMono }, own.Style);
+        Assert.Equal(Rotation.R180, own.Rotation);
+        var moved = texts().Single(t => t.Field == TextField.Tag);
+        Assert.Equal(4, p.Editor.TextPropertiesAt(moved.Bounds.Centre)!.Offset.X, 2);
+        Assert.Equal(SchematicStrings.TextSourceOwn, p.Editor.TextPropertiesAt(moved.Bounds.Centre)!.Source);
 
+        // Every pin number of the symbol, then the project's look of them, each one step.
         var pin = texts().First(t => t.Kind == Dcad.Canvas.Rendering.SymbolTextKind.PinNumber);
         var steps = p.Store.UndoSteps.Count;
-        Assert.True(p.Editor.StyleTextAt(pin.Bounds.Centre, new SymbolTextEdit(new TextStyle { Italic = true }, Rotation.R0, SymbolTextMembers.Italic), sameKind: true));
+        Assert.True(p.Editor.ApplyTextProperties(pin.Bounds.Centre, new SymbolTextEdit(new TextStyle { Italic = true }, Rotation.R0, SymbolTextMembers.Italic), TextScope.Symbol));
         Assert.All(texts().Where(t => t.Kind == Dcad.Canvas.Rendering.SymbolTextKind.PinNumber), t => Assert.True(t.Italic));
         Assert.Equal(steps + 1, p.Store.UndoSteps.Count);
+        Assert.True(p.Editor.ApplyTextProperties(pin.Bounds.Centre, new SymbolTextEdit(new TextStyle { Frame = true }, Rotation.R90, SymbolTextMembers.Frame), TextScope.Project));
+        Assert.Equal(new TextStyle { Frame = true }, p.Store.Current.Settings.Drawing.TextStyles[TextField.KindPinNumber]);
+        Assert.All(texts().Where(t => t.Kind == Dcad.Canvas.Rendering.SymbolTextKind.PinNumber), t => Assert.True(t.Frame));
+
+        // Reset to default: the tag's own look, direction and place go.
+        moved = texts().Single(t => t.Field == TextField.Tag);
+        Assert.True(p.Editor.ApplyTextProperties(moved.Bounds.Centre, SymbolTextEdit.Reset, TextScope.Text));
+        Assert.False(p.Store.Current.Sheets[Page].Symbols[p.S1].Texts.ContainsKey(TextField.Tag)); // nothing of its own left
+    }
+
+    [AvaloniaFact]
+    public void CR22_R_TurnsAPickedText_NotItsSymbol()
+    {
+        var p = NewProject();
+        var tag = p.Editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>().Single(t => t.Owner == EntityRef.Of(p.S1) && t.Field == TextField.Tag);
+        p.Editor.State.ReplaceSelection([EntityRef.Of(p.S1)]);
+        p.Editor.State.PickedText = new Dcad.Canvas.Interaction.TextPick(EntityRef.Of(p.S1), TextField.Tag);
+        var symbolTurned = p.Store.Current.Sheets[Page].Symbols[p.S1].Rotation;
+
+        Assert.True(p.Editor.RotateSelection());
+
+        Assert.Equal(Rotation.R90, p.Store.Current.Sheets[Page].Symbols[p.S1].Texts[TextField.Tag].Rotation);
+        Assert.Equal(symbolTurned, p.Store.Current.Sheets[Page].Symbols[p.S1].Rotation);
+        p.Editor.State.ReplaceSelection([EntityRef.Of(p.S1)]); // a new selection picks no text: R turns the symbol again
+        Assert.True(p.Editor.RotateSelection());
+        Assert.NotEqual(symbolTurned, p.Store.Current.Sheets[Page].Symbols[p.S1].Rotation);
+        Assert.NotNull(tag);
     }
 
     [AvaloniaFact]

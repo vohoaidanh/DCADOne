@@ -169,6 +169,10 @@ public sealed class SelectTool : ITool
                 else
                 {
                     Click(context, text.Owner);
+                    if (context.State.Selected.Contains(text.Owner))
+                    {
+                        context.State.PickedText = new TextPick(text.Owner, text.Field); // CR-22: R turns it, a double click formats it
+                    }
                 }
 
                 break;
