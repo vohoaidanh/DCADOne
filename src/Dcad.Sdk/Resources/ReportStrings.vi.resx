@@ -37,4 +37,50 @@
   <data name="InfoApp" xml:space="preserve"><value>Phiên bản dcad</value></data>
   <data name="FormatCsv" xml:space="preserve"><value>Tệp CSV (.csv)</value></data>
   <data name="FormatXlsx" xml:space="preserve"><value>Sổ Excel (.xlsx)</value></data>
+  <data name="Title_io-list" xml:space="preserve"><value>Danh sách I/O</value></data>
+  <data name="Title_pinout" xml:space="preserve"><value>Sơ đồ chân ECU</value></data>
+  <data name="Title_networks" xml:space="preserve"><value>Mạng truyền thông</value></data>
+  <data name="Column_device" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="Column_pin" xml:space="preserve"><value>Chân</value></data>
+  <data name="Column_channel" xml:space="preserve"><value>Kênh</value></data>
+  <data name="Column_kind" xml:space="preserve"><value>Loại</value></data>
+  <data name="Column_load" xml:space="preserve"><value>Tải</value></data>
+  <data name="Column_loadCurrent" xml:space="preserve"><value>Dòng tải (A)</value></data>
+  <data name="Column_rating" xml:space="preserve"><value>Định mức (A)</value></data>
+  <data name="Column_status" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Column_notes" xml:space="preserve"><value>Ghi chú</value></data>
+  <data name="Column_name" xml:space="preserve"><value>Tên</value></data>
+  <data name="Column_wires" xml:space="preserve"><value>Dây</value></data>
+  <data name="Column_goesTo" xml:space="preserve"><value>Nối đến</value></data>
+  <data name="Column_network" xml:space="preserve"><value>Mạng</value></data>
+  <data name="Column_bus" xml:space="preserve"><value>Bus</value></data>
+  <data name="Column_bitrate" xml:space="preserve"><value>Tốc độ (kbit/s)</value></data>
+  <data name="Column_members" xml:space="preserve"><value>Thành viên</value></data>
+  <data name="Column_terminations" xml:space="preserve"><value>Điện trở cuối</value></data>
+  <data name="IoKind_DigitalIn" xml:space="preserve"><value>Vào số</value></data>
+  <data name="IoKind_AnalogInVoltage" xml:space="preserve"><value>Vào tương tự (V)</value></data>
+  <data name="IoKind_AnalogInCurrent" xml:space="preserve"><value>Vào tương tự (mA)</value></data>
+  <data name="IoKind_AnalogInResistive" xml:space="preserve"><value>Vào tương tự (Ω)</value></data>
+  <data name="IoKind_FrequencyIn" xml:space="preserve"><value>Vào tần số</value></data>
+  <data name="IoKind_HighSideOut" xml:space="preserve"><value>Ra high-side</value></data>
+  <data name="IoKind_LowSideOut" xml:space="preserve"><value>Ra low-side</value></data>
+  <data name="IoKind_HalfBridgeOut" xml:space="preserve"><value>Ra nửa cầu</value></data>
+  <data name="IoKind_PwmOut" xml:space="preserve"><value>Ra PWM</value></data>
+  <data name="IoKind_SensorSupply" xml:space="preserve"><value>Nguồn cảm biến</value></data>
+  <data name="IoKind_SensorGround" xml:space="preserve"><value>Mát cảm biến</value></data>
+  <data name="IoKind_PowerIn" xml:space="preserve"><value>Nguồn vào</value></data>
+  <data name="IoKind_GroundIn" xml:space="preserve"><value>Mát</value></data>
+  <data name="IoKind_Can" xml:space="preserve"><value>CAN</value></data>
+  <data name="IoKind_CanFd" xml:space="preserve"><value>CAN FD</value></data>
+  <data name="IoKind_Lin" xml:space="preserve"><value>LIN</value></data>
+  <data name="IoKind_Ethernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="IoKind_Other" xml:space="preserve"><value>Khác</value></data>
+  <data name="IoStatus_Free" xml:space="preserve"><value>Trống</value></data>
+  <data name="IoStatus_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="IoStatus_OverRating" xml:space="preserve"><value>Quá định mức</value></data>
+  <data name="IoStatus_KindNotSupported" xml:space="preserve"><value>Loại không hỗ trợ</value></data>
+  <data name="BusKind_Can" xml:space="preserve"><value>CAN</value></data>
+  <data name="BusKind_CanFd" xml:space="preserve"><value>CAN FD</value></data>
+  <data name="BusKind_Lin" xml:space="preserve"><value>LIN</value></data>
+  <data name="BusKind_Ethernet" xml:space="preserve"><value>Ethernet</value></data>
 </root>

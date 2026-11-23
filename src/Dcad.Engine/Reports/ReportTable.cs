@@ -47,6 +47,15 @@ public static class ReportIds
 
     public const string Bom = "bom";
 
+    /// <summary>CR-31: every channel of every controller (<see cref="Electrical.IoList"/>).</summary>
+    public const string IoList = "io-list";
+
+    /// <summary>CR-31: every pin of every controller (<see cref="Electrical.Pinout"/>).</summary>
+    public const string Pinout = "pinout";
+
+    /// <summary>CR-31: the vehicle networks (CAN, LIN…) with their members.</summary>
+    public const string Networks = "networks";
+
     /// <summary>dcad's reports in the order an export lists them.</summary>
-    public static IReadOnlyList<string> All { get; } = [Devices, Wires, Bom];
+    public static IReadOnlyList<string> All { get; } = [Devices, Wires, Bom, IoList, Pinout, Networks];
 }

@@ -1009,3 +1009,33 @@ Change:            1. Sdk `CommandValue(Value, Detail)`; `ICommandContribution.V
                       (next free tag) are listed, a typed name makes that one. Another answer places it again for that
                       ground point, in the same undo step (SheetEditorViewModel.PlaceGroundAgain). A brand-new first ground
                       point, and GROUND <tag>, ask nothing.
+
+### CR-31  ECU pinout, I/O list and Networks tables (SR-DEV-10…12, M6-T8 schematic scope)    Status: Approved 2026-11-23 (owner: "Ok, làm như bạn đề xuất")
+Raised:            2026-11-23, after CR-30: what to finish next in the Schematic. v1 is automotive with ECU I/O and CAN / LIN
+                   (ADR 0015); the three tables are the engineer's daily tools and the last big unbound ribbon items.
+                   Owner: a professional experience first, a clear layout, and room to extend and customise.
+Design:            Three document tabs like the Wires / BOM tables, one look:
+                   a. **I/O list** (`schematic.iolist`, SR-DEV-11): every channel of every controller (a device whose part
+                      has I/O channels), grouped by controller. Columns: Pin, Channel, Kind (configured; a drop-down of the
+                      kinds the channel supports), Signal, Load (device; found from the wiring when not set), Load A,
+                      Rating A, Status (OK / Over rating / Kind not supported / Free) as a coloured pill. Filter chips All /
+                      Used / Problems and a search box. Kind, Signal, Load, Load A and Notes are edited in the cells
+                      (AssignIo, one undo step per edit, paste of many rows = one step).
+                   b. **ECU pinout** (`schematic.pinout`, SR-DEV-10): master / detail - the controllers on the left (with
+                      used / total pins), the selected one's pins on the right grouped by connector: Pin, Name, Channel,
+                      Kind, Signal, Wire, CSA, Colour, Goes to (far end TAG.PORT.PIN), Pages. Chips All / Wired / Free.
+                      Double click shows the pin on its page.
+                   c. **Networks** (`schematic.networks`, SR-DEV-12): master / detail - networks on the left (New, Delete);
+                      on the right the network's fields (name, kind, bit rate, data bit rate for CAN FD, max stub), its
+                      members (device, high / low pin from the device's bus pins, terminated), a drawn bus line with the
+                      members and terminators, and its checks (BUS001…003) in words.
+                   Shared: the rows are built in Engine (`Dcad.Engine.Electrical`: IoList, Pinout, NetworkCheck - the one
+                   place for a channel's load and status; ELEC003 / ELEC004 / BUS rules use it), as report tables
+                   (`ReportIds.IoList`, `Pinout`, `Networks`) so Export tables, CSV / Excel and `dcad-cli` get them
+                   free; columns can be hidden and the choice is remembered per table; a status reads the same in
+                   the table, its tooltip and DRC.
+Not in this CR:    Excel import of pinouts / I/O lists (M6-T3 column mapping), Networks auto-detection from wiring,
+                   Ethernet topology. A load's current comes from `ratedCurrent` (CR-19); fixes ELEC003 still reading the
+                   pre-CR-19 key `RatedCurrentA`.
+Slices:            a Engine + rules (test first) · b I/O list · c ECU pinout · d Networks · e ribbon, navigator,
+                   help, export, screenshots.

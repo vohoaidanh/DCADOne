@@ -46,6 +46,16 @@ public static class ReportText
     /// <summary>The title of the report <paramref name="reportId"/>, e.g. "Bảng vật tư".</summary>
     public static string Title(string reportId, CultureInfo culture) => Resources.GetString("Title_" + reportId, culture) ?? reportId;
 
+    /// <summary>CR-31: the name of an I/O channel kind, e.g. "Ra high-side".</summary>
+    public static string KindName(IoKind kind, CultureInfo culture) => Resources.GetString("IoKind_" + kind, culture) ?? kind.ToString();
+
+    /// <summary>CR-31: the name of an I/O channel status, e.g. "Quá định mức".</summary>
+    public static string StatusName(Engine.Electrical.IoStatus status, CultureInfo culture) =>
+        Resources.GetString("IoStatus_" + status, culture) ?? status.ToString();
+
+    /// <summary>CR-31: the name of a bus kind, e.g. "CAN FD".</summary>
+    public static string BusName(BusKind kind, CultureInfo culture) => Resources.GetString("BusKind_" + kind, culture) ?? kind.ToString();
+
     /// <summary>The header of the column <paramref name="key"/>, e.g. "Ký hiệu".</summary>
     public static string Header(string key, CultureInfo culture) => Resources.GetString("Column_" + key, culture) ?? key;
 
@@ -63,6 +73,21 @@ public static class ReportText
                     ? (IReadOnlyList<object?>)[.. row.Select((cell, i) => i == category ? CategoryNames.InLanguage(parsed, culture) : cell)]
                     : row)],
             };
+        }
+
+        // CR-31: kinds, statuses and buses are held as their enum names; named here in the export's language.
+        foreach (var (column, prefix) in new[] { ("kind", "IoKind_"), ("status", "IoStatus_"), ("bus", "BusKind_") })
+        {
+            var index = table.ColumnIndex(column);
+            if (index >= 0)
+            {
+                table = table with
+                {
+                    Rows = [.. table.Rows.Select(row => row[index] is string { Length: > 0 } value
+                        ? (IReadOnlyList<object?>)[.. row.Select((cell, i) => i == index ? Resources.GetString(prefix + value, culture) ?? value : cell)]
+                        : row)],
+                };
+            }
         }
 
         return new LocalizedReport(table, Title(table.Id, culture), [.. table.Columns.Select(c => Header(c.Key, culture))])

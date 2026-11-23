@@ -5,6 +5,7 @@
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Engine.Electrical;
 
 namespace Dcad.Engine.Reports;
 
@@ -50,8 +51,74 @@ public static class ReportBuilder
         ReportIds.Devices => DeviceList(document, catalog),
         ReportIds.Wires => WireList(document, catalog),
         ReportIds.Bom => Bom(document, catalog),
+        ReportIds.IoList => IoListReport(document, catalog),
+        ReportIds.Pinout => PinoutReport(document, catalog),
+        ReportIds.Networks => NetworksReport(document),
         _ => null,
     };
+
+    // CR-31: the kind and status cells hold the enum names (IoKind, IoStatus); ReportText names them in a language.
+    private static readonly ReportColumn[] IoColumns =
+    [
+        new("device", ReportValueKind.Text), new("pin", ReportValueKind.Text), new("channel", ReportValueKind.Text),
+        new("kind", ReportValueKind.Text), new("signal", ReportValueKind.Text), new("load", ReportValueKind.Text),
+        new("loadCurrent", ReportValueKind.Number), new("rating", ReportValueKind.Number), new("status", ReportValueKind.Text),
+        new("notes", ReportValueKind.Text),
+    ];
+
+    private static readonly ReportColumn[] PinoutColumns =
+    [
+        new("device", ReportValueKind.Text), new("pin", ReportValueKind.Text), new("name", ReportValueKind.Text),
+        new("channel", ReportValueKind.Text), new("kind", ReportValueKind.Text), new("signal", ReportValueKind.Text),
+        new("wires", ReportValueKind.Text), new("goesTo", ReportValueKind.Text), new("csa", ReportValueKind.Number),
+        new("color", ReportValueKind.Text), new("pages", ReportValueKind.Text),
+    ];
+
+    private static readonly ReportColumn[] NetworkColumns =
+    [
+        new("network", ReportValueKind.Text), new("bus", ReportValueKind.Text), new("bitrate", ReportValueKind.Count),
+        new("members", ReportValueKind.Text), new("terminations", ReportValueKind.Text),
+    ];
+
+    /// <summary>CR-31: the I/O list - every channel of every controller, its load and status.</summary>
+    public static ReportTable IoListReport(ProjectDocument document, IPartCatalog catalog) =>
+        new(ReportIds.IoList, IoColumns, [.. Electrical.IoList.Build(document, catalog).Select(r => (IReadOnlyList<object?>)
+        [
+            r.DeviceTag, $"{r.Pin.Port}.{r.Pin.Pin}", r.Channel.ChannelName, r.Kind.ToString(), r.Signal, r.LoadTag,
+            r.LoadCurrentA, r.RatingA, r.Status.ToString(), r.Notes,
+        ])]);
+
+    /// <summary>CR-31: the pinout of every controller, one after the other.</summary>
+    public static ReportTable PinoutReport(ProjectDocument document, IPartCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var rows = new List<IReadOnlyList<object?>>();
+        foreach (var device in Electrical.IoList.Controllers(document, catalog))
+        {
+            rows.AddRange(Electrical.Pinout.Build(document, catalog, device.Id).Select(r => (IReadOnlyList<object?>)
+            [
+                device.Tag, $"{r.Pin.Port}.{r.Pin.Pin}", r.Name, r.ChannelName, r.Kind?.ToString() ?? string.Empty, r.Signal,
+                r.Wires, r.GoesTo, r.CsaMm2, r.Colour, r.Pages,
+            ]));
+        }
+
+        return new ReportTable(ReportIds.Pinout, PinoutColumns, rows);
+    }
+
+    /// <summary>CR-31: the networks by name, with their members' tags and where they are terminated.</summary>
+    public static ReportTable NetworksReport(ProjectDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        string Tag(DeviceId? id) => id is { } d && document.Devices.TryGetValue(d, out var device) ? device.Tag : "—";
+        return new ReportTable(ReportIds.Networks, NetworkColumns, [.. document.Networks.Values
+            .OrderBy(n => n.Name, NaturalOrder.Instance)
+            .Select(n => (IReadOnlyList<object?>)
+            [
+                n.Name, n.Kind.ToString(), n.BitrateKbps,
+                string.Join(", ", n.Members.Select(m => Tag(m.Device))),
+                string.Join(", ", n.Terminations.Select(t => $"{Tag(t.Device)} {t.ResistanceOhm.ToString(System.Globalization.CultureInfo.InvariantCulture)} Ω")),
+            ])]);
+    }
 
     /// <summary>Every device by tag (natural order): what it is, where it is and the pages that draw it ("1, 3").</summary>
     public static ReportTable DeviceList(ProjectDocument document, IPartCatalog catalog)
