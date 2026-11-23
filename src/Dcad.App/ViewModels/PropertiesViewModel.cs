@@ -226,12 +226,29 @@ public sealed partial class PropertiesViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
     }
 
+    // True while an edit is written and the fields re-read: a field's editor answering that re-read is not a new edit.
+    private bool _committing;
+
     private void Commit(PropertyFieldViewModel field, string value)
     {
-        if (_attachedStore is not { } store)
+        if (_attachedStore is not { } store || _committing)
         {
             return;
         }
+
+        _committing = true;
+        try
+        {
+            CommitCore(store, field, value);
+        }
+        finally
+        {
+            _committing = false;
+        }
+    }
+
+    private void CommitCore(DocumentStore store, PropertyFieldViewModel field, string value)
+    {
 
         var edit = Safely(() => field.Write(store.Current, value)) ?? PropertyEdit.None;
         if (edit.Error is null && edit.Commands.Count > 0)

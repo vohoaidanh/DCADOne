@@ -651,6 +651,9 @@ public sealed class SchematicPages
             return false;
         }
 
+        // A double click's second press has started a press on the select tool already: ended here, or the view moving
+        // under the still-held button reads as a drag and carries the selection to where the jump lands.
+        Active?.PointerCaptureLost();
         if (recordHistory)
         {
             RecordCurrentLocation();

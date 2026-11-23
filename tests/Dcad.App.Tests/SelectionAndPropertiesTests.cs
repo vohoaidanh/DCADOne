@@ -543,6 +543,29 @@ public sealed class SelectionAndPropertiesTests
     }
 
     [Fact]
+    public void ASuggestionDropDown_WritingItsValueBackOnANewList_IsNoNewEdit_AndCannotLoop()
+    {
+        // The editable drop-down re-syncs its selection to a new item list and writes Value back; that once committed,
+        // refreshed, gave a new list again - a stack overflow that closed the app on renaming a signal.
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+        var signal = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireSignal);
+        var writes = 0;
+        signal.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PropertyFieldViewModel.SuggestionList) && writes++ < 50)
+            {
+                signal.Value = $"SIG_{writes}"; // as the drop-down does with the item it picks again
+            }
+        };
+
+        signal.Value = "SIG_A";
+
+        Assert.Equal("SIG_A", s.Store.Current.Wires[s.Wire].SignalName);
+        Assert.True(writes <= 1, $"{writes} write-backs");
+    }
+
+    [Fact]
     public void CR25_TheWireSize_FollowsTheProjectsUnit_AndTheSignal_SuggestsTheProjectsNames()
     {
         var s = NewSetup();

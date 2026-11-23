@@ -124,6 +124,23 @@ public sealed class CrossReferenceNavigationTests
     }
 
     [AvaloniaFact]
+    public void AJumpOnTheSecondPressOfADoubleClick_EndsThatPress_SoTheSelectionStaysWhereItWas()
+    {
+        var setup = CreateSetup();
+        var pages = SchematicPages.For(setup.Shell.Host);
+        var editor = pages.Open(setup.Sheet1)!;
+        editor.Select(EntityRef.Of(setup.K1Coil));
+        var before = setup.Store.Current.Sheets[setup.Sheet1].Symbols[setup.K1Coil].Position;
+
+        editor.PointerDown(before); // the second press of the double click, on the selected coil
+        Assert.True(pages.NavigateTo(setup.Sheet1, new Point2(350, 250)));
+        editor.PointerMove(new Point2(before.X + 120, before.Y + 60)); // the view moved: the held button is far off now
+        editor.PointerUp(new Point2(before.X + 120, before.Y + 60));
+
+        Assert.Equal(before, setup.Store.Current.Sheets[setup.Sheet1].Symbols[setup.K1Coil].Position);
+    }
+
+    [AvaloniaFact]
     public void XR07_DeviceLocationsViewModel_ListsAllSymbolsWithPageAndZone()
     {
         var setup = CreateSetup();

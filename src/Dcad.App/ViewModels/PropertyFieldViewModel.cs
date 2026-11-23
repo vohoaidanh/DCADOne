@@ -126,6 +126,21 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     public void Refresh(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        // Everything a refresh changes is the document's value, not an edit: a drop-down that re-syncs its selection to a
+        // new item list writes Value back, and committing that would refresh again - for ever (a stack overflow).
+        _refreshing = true;
+        try
+        {
+            RefreshFrom(document);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
+    private void RefreshFrom(ProjectDocument document)
+    {
         // CR-29: the swatches are rebuilt only when the palette changes - a new list would make a drop-down drop its
         // selected colour (a stripe picked, then the colour box shown empty).
         if (_field.Swatches is { } palette && _field.Write is not null && palette(document) is var colours && !colours.SequenceEqual(_palette))
@@ -140,24 +155,20 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
 
         if (_field.Suggestions is { } suggestions)
         {
-            SuggestionList = suggestions(document);
+            // Replaced only when it changes, as the swatches: a new list makes the editable drop-down pick its item again.
+            if (suggestions(document) is var list && !list.SequenceEqual(SuggestionList, StringComparer.Ordinal))
+            {
+                SuggestionList = list;
+            }
         }
 
         UnitText = _field.Unit?.Invoke(document);
         var values = _field.Read(document).Distinct(StringComparer.Ordinal).ToList();
-        _refreshing = true;
-        try
-        {
-            IsMixed = values.Count > 1;
-            Value = values.Count == 1 ? values[0] : IsChoice ? null : string.Empty;
-            OnPropertyChanged(nameof(Checked));
-            OnPropertyChanged(nameof(ShownValue));
-            OnPropertyChanged(nameof(SelectedSwatch));
-        }
-        finally
-        {
-            _refreshing = false;
-        }
+        IsMixed = values.Count > 1;
+        Value = values.Count == 1 ? values[0] : IsChoice ? null : string.Empty;
+        OnPropertyChanged(nameof(Checked));
+        OnPropertyChanged(nameof(ShownValue));
+        OnPropertyChanged(nameof(SelectedSwatch));
     }
 
     partial void OnValueChanged(string? value)
