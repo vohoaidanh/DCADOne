@@ -91,6 +91,26 @@ public sealed class ElectricalTablesViewTests
     }
 
     [AvaloniaFact]
+    public void ThePinout_ListsTheControllers_AndEveryPinOfTheSelectedOne_ByConnector()
+    {
+        var (shell, _) = Machine();
+        using var pinout = new PinoutViewModel(shell.Host);
+
+        var a1 = Assert.Single(pinout.Controllers);
+        Assert.Equal(("A1", a1), (a1.Tag, pinout.SelectedController));
+        Assert.Equal(a1.Pins, pinout.Rows.Count);
+        Assert.Equal(a1.Wired, pinout.Rows.Count(r => r.IsWired));
+        Assert.All(pinout.Rows, r => Assert.StartsWith("Connector A1.", r.Connector, StringComparison.Ordinal));
+        var wired = pinout.Rows.First(r => r.IsWired);
+        Assert.NotEmpty(wired.GoesTo);
+
+        pinout.ShowFree = true;
+        Assert.False(pinout.Matches(wired));
+        pinout.ShowWired = true;
+        Assert.True(pinout.Matches(wired));
+    }
+
+    [AvaloniaFact]
     public void TheSearch_KeepsOnlyTheMatchingChannels()
     {
         var (shell, _) = Machine();

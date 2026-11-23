@@ -858,4 +858,11 @@
   <data name="IoTipOk" xml:space="preserve"><value>Within the channel rating.</value></data>
   <data name="IoUnknownLoad" xml:space="preserve"><value>No device {0} in the project.</value></data>
   <data name="IoInvalidCurrent" xml:space="preserve"><value>{0} is not a current (e.g. 2.5 or 500 mA).</value></data>
+  <data name="PinoutTitle" xml:space="preserve"><value>ECU pinout</value></data>
+  <data name="PinoutControllers" xml:space="preserve"><value>CONTROLLERS</value></data>
+  <data name="PinoutUsage" xml:space="preserve"><value>{0}/{1} wired</value></data>
+  <data name="PinoutConnector" xml:space="preserve"><value>Connector {0}.{1}</value></data>
+  <data name="PinoutHint" xml:space="preserve"><value>The settings of a channel (kind, signal, load) are edited in the I/O list. Double click a pin to see it on its page.</value></data>
+  <data name="ChipWired" xml:space="preserve"><value>Wired</value></data>
+  <data name="ChipFree" xml:space="preserve"><value>Free</value></data>
 </root>

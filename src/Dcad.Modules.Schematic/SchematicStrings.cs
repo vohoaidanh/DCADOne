@@ -1711,4 +1711,18 @@ public static class SchematicStrings
     public static string IoUnknownLoad => Get(nameof(IoUnknownLoad));
 
     public static string IoInvalidCurrent => Get(nameof(IoInvalidCurrent));
+
+    public static string PinoutTitle => Get(nameof(PinoutTitle));
+
+    public static string PinoutControllers => Get(nameof(PinoutControllers));
+
+    public static string PinoutUsage => Get(nameof(PinoutUsage));
+
+    public static string PinoutConnector => Get(nameof(PinoutConnector));
+
+    public static string PinoutHint => Get(nameof(PinoutHint));
+
+    public static string ChipWired => Get(nameof(ChipWired));
+
+    public static string ChipFree => Get(nameof(ChipFree));
 }

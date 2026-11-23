@@ -858,4 +858,11 @@
   <data name="IoTipOk" xml:space="preserve"><value>Trong định mức của kênh.</value></data>
   <data name="IoUnknownLoad" xml:space="preserve"><value>Dự án không có thiết bị {0}.</value></data>
   <data name="IoInvalidCurrent" xml:space="preserve"><value>{0} không phải dòng điện (ví dụ 2.5 hoặc 500 mA).</value></data>
+  <data name="PinoutTitle" xml:space="preserve"><value>Sơ đồ chân ECU</value></data>
+  <data name="PinoutControllers" xml:space="preserve"><value>BỘ ĐIỀU KHIỂN</value></data>
+  <data name="PinoutUsage" xml:space="preserve"><value>{0}/{1} có dây</value></data>
+  <data name="PinoutConnector" xml:space="preserve"><value>Giắc {0}.{1}</value></data>
+  <data name="PinoutHint" xml:space="preserve"><value>Cài đặt của kênh (loại, tín hiệu, tải) sửa trong danh sách I/O. Nhấp đúp một chân để xem trên trang.</value></data>
+  <data name="ChipWired" xml:space="preserve"><value>Có dây</value></data>
+  <data name="ChipFree" xml:space="preserve"><value>Còn trống</value></data>
 </root>

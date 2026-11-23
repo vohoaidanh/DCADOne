@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:e="using:Dcad.Modules.Schematic.Electrical"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Electrical.PinoutView"
+             x:DataType="e:PinoutViewModel">
+  <!-- CR-31 (SR-DEV-10): master / detail - the controllers on the left (with wired / total pins), the selected one's pins
+       on the right grouped by connector. Chips All / Wired / Free, a search, Export; a double click shows the pin. -->
+  <Panel Margin="{DynamicResource ShPanelPadding}">
+    <TextBlock Classes="emptyState" Text="{x:Static loc:SchematicStrings.IoEmpty}" IsVisible="{Binding !HasControllers}" />
+    <Grid ColumnDefinitions="240,6,*" IsVisible="{Binding HasControllers}">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="groupHeader" Text="{x:Static loc:SchematicStrings.PinoutControllers}" Margin="2,4,0,6" />
+        <Border Classes="listFrame">
+          <ListBox ItemsSource="{Binding Controllers}" SelectedItem="{Binding SelectedController}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="e:PinoutControllerViewModel">
+                <StackPanel Spacing="1" Margin="2,3">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Classes="caption muted" Text="{Binding Usage}" VerticalAlignment="Center" />
+                    <TextBlock Classes="sectionTitle" Text="{Binding Tag}" Margin="0" />
+                  </DockPanel>
+                  <TextBlock Classes="small muted" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+      </DockPanel>
+      <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+      <DockPanel Grid.Column="2">
+        <DockPanel Classes="tableBar" DockPanel.Dock="Top">
+          <Button DockPanel.Dock="Right" Content="{x:Static loc:SchematicStrings.TableExport}"
+                  ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBox Width="220" Text="{Binding Search}" PlaceholderText="{x:Static loc:SchematicStrings.TableSearch}" />
+            <RadioButton Classes="chip" GroupName="pinFilter" Content="{x:Static loc:SchematicStrings.ChipAll}" IsChecked="{Binding ShowAll}" />
+            <RadioButton Classes="chip" GroupName="pinFilter" Content="{x:Static loc:SchematicStrings.ChipWired}" IsChecked="{Binding ShowWired}" />
+            <RadioButton Classes="chip" GroupName="pinFilter" Content="{x:Static loc:SchematicStrings.ChipFree}" IsChecked="{Binding ShowFree}" />
+          </StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Classes="hint" Text="{x:Static loc:SchematicStrings.PinoutHint}" Margin="0,4,0,0" />
+        <DataGrid x:Name="Grid"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  CanUserSortColumns="False"
+                  CanUserResizeColumns="True"
+                  CanUserReorderColumns="True"
+                  SelectionChanged="OnSelectionChanged"
+                  DoubleTapped="OnDoubleTapped">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Pin}" Width="64" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Name}" Width="130" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Channel}" Width="90" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Kind}" Width="120" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Signal}" Width="120" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Wires}" Width="70" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding GoesTo}" Width="120" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Csa}" Width="70" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Colour}" Width="70" />
+            <DataGridTextColumn x:DataType="e:PinoutRowViewModel" Binding="{Binding Pages}" Width="80" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+    </Grid>
+  </Panel>
+</UserControl>

@@ -35,6 +35,7 @@ public sealed class SchematicModule : IDcadPlugin
         registry.DocumentKinds.Add(new WiresDocumentKind());
         registry.DocumentKinds.Add(new BomDocumentKind());
         registry.DocumentKinds.Add(new Electrical.IoListDocumentKind()); // CR-31
+        registry.DocumentKinds.Add(new Electrical.PinoutDocumentKind());
         registry.Ribbons.Add(new SchematicRibbon());
         registry.NavigationTabs.Add(new ProjectTab());
         registry.NavigationTabs.Add(new DesignTab());
@@ -62,7 +63,8 @@ public sealed class SchematicModule : IDcadPlugin
         public int Order => 0;
 
         public IReadOnlyList<string> DocumentKinds =>
-            [PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId, BomDocumentKind.KindId, Electrical.IoListDocumentKind.KindId];
+            [PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId, BomDocumentKind.KindId, Electrical.IoListDocumentKind.KindId,
+                Electrical.PinoutDocumentKind.KindId];
 
         /// <summary>The navigators of the left column (CR-10, D-63): Project, then the device tree.</summary>
         public IReadOnlyList<string> NavigationTabs => [ProjectTab.TabId, DesignTab.TabId];
