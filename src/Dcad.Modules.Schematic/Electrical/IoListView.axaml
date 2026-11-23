@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:e="using:Dcad.Modules.Schematic.Electrical"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Electrical.IoListView"
+             x:DataType="e:IoListViewModel">
+  <!-- CR-31 (SR-DEV-11): every channel of every controller, grouped by controller. A toolbar (search, chips All / Used /
+       Problems, the count, Export); Kind, Signal, Load, Load (A) and Notes are edited in the cells; a found load or current
+       shows fainter; the status pill reads as DRC does; a double click shows the pin on its page. -->
+  <DockPanel Margin="{DynamicResource ShPanelPadding}">
+    <DockPanel Classes="tableBar" DockPanel.Dock="Top">
+      <Button DockPanel.Dock="Right" Content="{x:Static loc:SchematicStrings.TableExport}"
+              ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBox Width="220" Text="{Binding Search}" PlaceholderText="{x:Static loc:SchematicStrings.TableSearch}" />
+        <RadioButton Classes="chip" GroupName="ioFilter" Content="{x:Static loc:SchematicStrings.ChipAll}" IsChecked="{Binding ShowAll}" />
+        <RadioButton Classes="chip" GroupName="ioFilter" Content="{x:Static loc:SchematicStrings.ChipUsed}" IsChecked="{Binding ShowUsed}" />
+        <RadioButton Classes="chip" GroupName="ioFilter" Content="{x:Static loc:SchematicStrings.ChipProblems}" IsChecked="{Binding ShowProblems}" />
+        <TextBlock Classes="muted" Text="{Binding CountText}" VerticalAlignment="Center" Margin="6,0" />
+      </StackPanel>
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
+      <TextBlock Classes="error" Text="{Binding LastError}"
+                 IsVisible="{Binding LastError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="hint" Text="{x:Static loc:SchematicStrings.IoHint}" />
+    </StackPanel>
+    <Panel>
+      <TextBlock Classes="emptyState" Text="{x:Static loc:SchematicStrings.IoEmpty}" IsVisible="{Binding !HasControllers}" />
+      <DataGrid x:Name="Grid"
+                IsVisible="{Binding HasControllers}"
+                AutoGenerateColumns="False"
+                SelectionMode="Single"
+                CanUserSortColumns="False"
+                CanUserResizeColumns="True"
+                CanUserReorderColumns="True"
+                SelectionChanged="OnSelectionChanged"
+                DoubleTapped="OnDoubleTapped">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:DataType="e:IoRowViewModel" Binding="{Binding Pin}" IsReadOnly="True" Width="70" />
+          <DataGridTextColumn x:DataType="e:IoRowViewModel" Binding="{Binding PinName}" IsReadOnly="True" Width="140" />
+          <DataGridTextColumn x:DataType="e:IoRowViewModel" Binding="{Binding Channel}" IsReadOnly="True" Width="80" />
+          <DataGridTemplateColumn Width="120">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <TextBlock Text="{Binding Kind.Name}" VerticalAlignment="Center" Margin="6,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <ComboBox ItemsSource="{Binding KindOptions}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Width="120" IsReadOnly="True">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <Border Classes="pill" Classes.ok="{Binding IsOk}" Classes.err="{Binding IsOver}" Classes.warn="{Binding IsKindWrong}"
+                        Margin="6,0" ToolTip.Tip="{Binding StatusTip}">
+                  <TextBlock Text="{Binding StatusName}" />
+                </Border>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn x:DataType="e:IoRowViewModel" Binding="{Binding Signal}" Width="150" />
+          <DataGridTemplateColumn Width="80">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <TextBlock Text="{Binding Load}" Classes.faint="{Binding LoadIsFound}" VerticalAlignment="Center" Margin="6,0"
+                           ToolTip.Tip="{x:Static loc:SchematicStrings.IoLoadFound}" ToolTip.IsEnabled="{Binding LoadIsFound}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <AutoCompleteBox Text="{Binding Load}" FilterMode="ContainsOrdinal" MinimumPrefixLength="0"
+                                 ItemsSource="{Binding $parent[DataGrid].((e:IoListViewModel)DataContext).DeviceTags}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Width="80">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <TextBlock Text="{Binding LoadCurrent}" Classes.faint="{Binding CurrentIsFound}" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" Margin="6,0"
+                           ToolTip.Tip="{x:Static loc:SchematicStrings.IoCurrentFound}" ToolTip.IsEnabled="{Binding CurrentIsFound}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <TextBox Text="{Binding LoadCurrent}" HorizontalContentAlignment="Right" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Width="90" IsReadOnly="True">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="e:IoRowViewModel">
+                <TextBlock Text="{Binding Rating}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn x:DataType="e:IoRowViewModel" Binding="{Binding Notes}" Width="*" MinWidth="120" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Panel>
+  </DockPanel>
+</UserControl>

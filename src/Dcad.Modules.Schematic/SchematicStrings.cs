@@ -1677,4 +1677,38 @@ public static class SchematicStrings
     public static string UndoRetag => Get(nameof(UndoRetag));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+
+    public static string IoListTitle => Get(nameof(IoListTitle));
+
+    public static string TableSearch => Get(nameof(TableSearch));
+
+    public static string ChipAll => Get(nameof(ChipAll));
+
+    public static string ChipUsed => Get(nameof(ChipUsed));
+
+    public static string ChipProblems => Get(nameof(ChipProblems));
+
+    public static string IoCount => Get(nameof(IoCount));
+
+    public static string IoHint => Get(nameof(IoHint));
+
+    public static string IoEmpty => Get(nameof(IoEmpty));
+
+    public static string IoLoadFound => Get(nameof(IoLoadFound));
+
+    public static string IoCurrentFound => Get(nameof(IoCurrentFound));
+
+    public static string IoTipOver => Get(nameof(IoTipOver));
+
+    public static string IoTipKind => Get(nameof(IoTipKind));
+
+    public static string IoTipFree => Get(nameof(IoTipFree));
+
+    public static string IoTipNoCurrent => Get(nameof(IoTipNoCurrent));
+
+    public static string IoTipOk => Get(nameof(IoTipOk));
+
+    public static string IoUnknownLoad => Get(nameof(IoUnknownLoad));
+
+    public static string IoInvalidCurrent => Get(nameof(IoInvalidCurrent));
 }

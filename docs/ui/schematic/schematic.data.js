@@ -108,9 +108,9 @@ ribbon: [
   { id:'tables', en:'Tables', vi:'Bảng', items:[
    { id:'SR-DEV-08', en:'Devices', vi:'Thiết bị', icon:'devices-table', size:'L', step:'U2.5', does:'Open the Devices table (M5-T5).' },
    { id:'SR-DEV-09', en:'Wires', vi:'Dây', icon:'wires-table', size:'S', step:'U2.5', does:'Open the Wires table (bulk edit in M6-T1).' },
-   { id:'SR-DEV-10', en:'ECU pinout', vi:'Sơ đồ chân ECU', icon:'ecu-pinout', size:'S', step:'M6', does:'M6-T8.' },
-   { id:'SR-DEV-11', en:'I/O list', vi:'Danh sách I/O', icon:'io-list', size:'S', step:'M6', does:'M6-T8.' },
-   { id:'SR-DEV-12', en:'Networks', vi:'Mạng CAN/LIN', icon:'networks', size:'S', step:'M6', does:'M6-T8.' } ]},
+   { id:'SR-DEV-10', en:'ECU pinout', vi:'Sơ đồ chân ECU', icon:'ecu-pinout', size:'S', step:'S9', does:'CR-31: ECU pinout - controllers on the left, the pins of one by connector (channel, signal, wire, CSA, colour, goes to, pages).' },
+   { id:'SR-DEV-11', en:'I/O list', vi:'Danh sách I/O', icon:'io-list', size:'S', step:'S9', does:'CR-31: I/O list - every channel of every controller; kind, signal, load, current edited in cells; status OK / over rating / kind not supported / free.' },
+   { id:'SR-DEV-12', en:'Networks', vi:'Mạng CAN/LIN', icon:'networks', size:'S', step:'S9', does:'CR-31: Networks - CAN / LIN networks, members with their bus pins, terminations, a drawn bus and its checks.' } ]},
   { id:'project', en:'Project data', vi:'Dữ liệu dự án', items:[
    { id:'SR-DEV-13', en:'Locations', vi:'Vị trí lắp', icon:'locations', size:'S', step:'U3.7', spec:'PR-04', does:'Location manager.' },
    { id:'SR-DEV-14', en:'Colour table', vi:'Bảng màu dây', icon:'colour-table', size:'S', step:'U3.7', spec:'PR-05', does:'Wire colour codes.' },

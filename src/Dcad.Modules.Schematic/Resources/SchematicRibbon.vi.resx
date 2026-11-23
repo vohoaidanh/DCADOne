@@ -186,8 +186,11 @@
   <data name="SR_DEV_09" xml:space="preserve"><value>Dây</value></data>
   <data name="SR_DEV_09_Help" xml:space="preserve"><value>Mở bảng Dây: mọi dây với hai đầu, tiết diện, màu và số; sửa từng ô hoặc dán nhiều ô một lần.</value></data>
   <data name="SR_DEV_10" xml:space="preserve"><value>Sơ đồ chân ECU</value></data>
+  <data name="SR_DEV_10_Help" xml:space="preserve"><value>Mở sơ đồ chân ECU: chọn bộ điều khiển bên trái, xem mọi chân theo giắc - kênh, tín hiệu, dây, tiết diện, màu và nối đến đâu. Nhấp đúp một chân để xem trên trang.</value></data>
   <data name="SR_DEV_11" xml:space="preserve"><value>Danh sách I/O</value></data>
+  <data name="SR_DEV_11_Help" xml:space="preserve"><value>Mở danh sách I/O: mọi kênh của mọi bộ điều khiển với tải và dòng so với định mức của kênh; trạng thái đỏ là quá định mức. Sửa loại, tín hiệu, tải và dòng ngay trong ô.</value></data>
   <data name="SR_DEV_12" xml:space="preserve"><value>Mạng CAN/LIN</value></data>
+  <data name="SR_DEV_12_Help" xml:space="preserve"><value>Mở mạng truyền thông (CAN, LIN…): tạo mạng, thêm các thiết bị thành viên và chân bus, đánh dấu chỗ có điện trở cuối; các lỗi kiểm tra hiện ngay bên dưới.</value></data>
   <data name="RibbonGroup_devices_project" xml:space="preserve"><value>Dữ liệu dự án</value></data>
   <data name="SR_DEV_13" xml:space="preserve"><value>Vị trí lắp</value></data>
   <data name="SR_DEV_13_Help" xml:space="preserve"><value>Thiết lập các vị trí lắp đặt của dự án (khoang máy, táp-lô, cabin…) để gán cho thiết bị.</value></data>

@@ -177,9 +177,9 @@ internal static class SchematicRibbonLayout
             [
                 new("SR-DEV-08", null, "devices-table", RibbonItemKind.Large, "SR_DEV_08") { AvailableIn = "U2.5" },
                 new("SR-DEV-09", null, "wires-table", RibbonItemKind.Small, "SR_DEV_09") { AvailableIn = "U2.5" },
-                new("SR-DEV-10", null, "ecu-pinout", RibbonItemKind.Small, "SR_DEV_10") { AvailableIn = "M6" },
-                new("SR-DEV-11", null, "io-list", RibbonItemKind.Small, "SR_DEV_11") { AvailableIn = "M6" },
-                new("SR-DEV-12", null, "networks", RibbonItemKind.Small, "SR_DEV_12") { AvailableIn = "M6" },
+                new("SR-DEV-10", null, "ecu-pinout", RibbonItemKind.Small, "SR_DEV_10") { AvailableIn = "S9" },
+                new("SR-DEV-11", null, "io-list", RibbonItemKind.Small, "SR_DEV_11") { AvailableIn = "S9" },
+                new("SR-DEV-12", null, "networks", RibbonItemKind.Small, "SR_DEV_12") { AvailableIn = "S9" },
             ]),
             new("devices.project", "RibbonGroup_devices_project", 40,
             [

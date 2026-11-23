@@ -186,8 +186,11 @@
   <data name="SR_DEV_09" xml:space="preserve"><value>Wires</value></data>
   <data name="SR_DEV_09_Help" xml:space="preserve"><value>Open the Wires table: every wire with its ends, CSA, colour and number; edit cells or paste many at once.</value></data>
   <data name="SR_DEV_10" xml:space="preserve"><value>ECU pinout</value></data>
+  <data name="SR_DEV_10_Help" xml:space="preserve"><value>Open the ECU pinout: pick a controller on the left, see every pin of it by connector - channel, signal, wire, CSA, colour and where it goes. Double click a pin to see it on its page.</value></data>
   <data name="SR_DEV_11" xml:space="preserve"><value>I/O list</value></data>
+  <data name="SR_DEV_11_Help" xml:space="preserve"><value>Open the I/O list: every channel of every controller with its load and current against the channel rating; a red status is over rating. Kind, signal, load and current are edited in the cells.</value></data>
   <data name="SR_DEV_12" xml:space="preserve"><value>Networks</value></data>
+  <data name="SR_DEV_12_Help" xml:space="preserve"><value>Open the networks (CAN, LIN…): make a network, add its members and their bus pins, mark where it is terminated; its checks are said under it.</value></data>
   <data name="RibbonGroup_devices_project" xml:space="preserve"><value>Project data</value></data>
   <data name="SR_DEV_13" xml:space="preserve"><value>Locations</value></data>
   <data name="SR_DEV_13_Help" xml:space="preserve"><value>Set up the locations of the project (engine bay, dashboard, cab…) that devices are placed in.</value></data>

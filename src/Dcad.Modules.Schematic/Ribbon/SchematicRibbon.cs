@@ -102,6 +102,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-DEV-07"] = "GOTORELATED",
         ["SR-DEV-08"] = "DEVICES",
         ["SR-DEV-09"] = "WIRES",
+        ["SR-DEV-11"] = "IOLIST",
         ["SR-DEV-13"] = "LOCATIONS",
         ["SR-DEV-14"] = "COLORTABLE",
         ["SR-DEV-15"] = "PROJECTPROPERTIES",

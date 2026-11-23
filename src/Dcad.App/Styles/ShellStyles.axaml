@@ -379,6 +379,74 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Margin" Value="0,6,0,2" />
   </Style>
+  <!-- CR-31: a status pill in a table cell (ok, warn, err, neutral) and the filter chips of a table toolbar. -->
+  <Style Selector="Border.pill">
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ShNeutralSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShNeutralLineBrush}" />
+  </Style>
+  <Style Selector="Border.pill TextBlock">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShNeutralInkBrush}" />
+  </Style>
+  <Style Selector="Border.pill.ok">
+    <Setter Property="Background" Value="{DynamicResource ShOkSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShOkLineBrush}" />
+  </Style>
+  <Style Selector="Border.pill.ok TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ShOkInkBrush}" />
+  </Style>
+  <Style Selector="Border.pill.warn">
+    <Setter Property="Background" Value="{DynamicResource ShWarnSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShWarnLineBrush}" />
+  </Style>
+  <Style Selector="Border.pill.warn TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ShWarnInkBrush}" />
+  </Style>
+  <Style Selector="Border.pill.err">
+    <Setter Property="Background" Value="{DynamicResource ShErrSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShErrLineBrush}" />
+  </Style>
+  <Style Selector="Border.pill.err TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+  </Style>
+  <Style Selector="RadioButton.chip">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="chipBorder" CornerRadius="12" Padding="10,3" BorderThickness="1"
+                Background="{TemplateBinding Background}" BorderBrush="{DynamicResource ShLineBrush}">
+          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="RadioButton.chip:pointerover /template/ Border#chipBorder">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
+  </Style>
+  <Style Selector="RadioButton.chip:checked /template/ Border#chipBorder">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
+  </Style>
+  <!-- A table toolbar: search, chips, count, then its actions on the right. -->
+  <Style Selector="DockPanel.tableBar">
+    <Setter Property="Margin" Value="0,0,0,6" />
+  </Style>
+  <Style Selector="TextBlock.emptyState">
+    <Setter Property="Opacity" Value="{DynamicResource ShMutedOpacity}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="MaxWidth" Value="420" />
+  </Style>
   <!-- CR-29: a ribbon item's tooltip (name and shortcut, then how to use it). -->
   <Style Selector="StackPanel.ribbonTip">
     <Setter Property="Spacing" Value="4" />

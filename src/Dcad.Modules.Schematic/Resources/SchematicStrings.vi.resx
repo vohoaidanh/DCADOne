@@ -841,4 +841,21 @@
   <data name="RetagNothing" xml:space="preserve"><value>Các tag đã theo đúng thứ tự này.</value></data>
   <data name="RetagDone" xml:space="preserve"><value>RETAG: đã đánh số lại {0} tag.</value></data>
   <data name="UndoRetag" xml:space="preserve"><value>Đánh số lại {0} tag</value></data>
+  <data name="IoListTitle" xml:space="preserve"><value>Danh sách I/O</value></data>
+  <data name="TableSearch" xml:space="preserve"><value>Tìm…</value></data>
+  <data name="ChipAll" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="ChipUsed" xml:space="preserve"><value>Đang dùng</value></data>
+  <data name="ChipProblems" xml:space="preserve"><value>Có vấn đề</value></data>
+  <data name="IoCount" xml:space="preserve"><value>{0} kênh · {1} đang dùng · {2} có vấn đề</value></data>
+  <data name="IoHint" xml:space="preserve"><value>Loại, Tín hiệu, Tải, Dòng tải và Ghi chú sửa ngay trong ô; tải hoặc dòng màu xám là tự tìm từ dây nối hoặc linh kiện tải. Nhấp đúp một dòng để xem chân trên trang.</value></data>
+  <data name="IoEmpty" xml:space="preserve"><value>Dự án chưa có bộ điều khiển. Đặt một ECU hoặc bộ điều khiển (linh kiện có kênh I/O) thì các kênh của nó hiện ở đây.</value></data>
+  <data name="IoLoadFound" xml:space="preserve"><value>Tìm từ dây nối. Gõ tên thiết bị để đặt tải khác; xoá để quay lại tự tìm.</value></data>
+  <data name="IoCurrentFound" xml:space="preserve"><value>Lấy từ dòng định mức của linh kiện tải. Gõ giá trị để đặt; xoá để quay lại.</value></data>
+  <data name="IoTipOver" xml:space="preserve"><value>Tải dùng {0} A, kênh chỉ cho {1} A.</value></data>
+  <data name="IoTipKind" xml:space="preserve"><value>Kênh không đặt được loại này (linh kiện đã đổi?). Chọn một loại kênh hỗ trợ.</value></data>
+  <data name="IoTipFree" xml:space="preserve"><value>Không có dây và chưa đặt gì: kênh còn trống.</value></data>
+  <data name="IoTipNoCurrent" xml:space="preserve"><value>Chưa biết dòng của tải nên chưa kiểm tra định mức. Hãy gõ dòng tải.</value></data>
+  <data name="IoTipOk" xml:space="preserve"><value>Trong định mức của kênh.</value></data>
+  <data name="IoUnknownLoad" xml:space="preserve"><value>Dự án không có thiết bị {0}.</value></data>
+  <data name="IoInvalidCurrent" xml:space="preserve"><value>{0} không phải dòng điện (ví dụ 2.5 hoặc 500 mA).</value></data>
 </root>

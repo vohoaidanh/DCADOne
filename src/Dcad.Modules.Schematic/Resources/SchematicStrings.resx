@@ -841,4 +841,21 @@
   <data name="RetagNothing" xml:space="preserve"><value>The tags already follow this order.</value></data>
   <data name="RetagDone" xml:space="preserve"><value>RETAG: {0} tag(s) renumbered.</value></data>
   <data name="UndoRetag" xml:space="preserve"><value>Renumber {0} tag(s)</value></data>
+  <data name="IoListTitle" xml:space="preserve"><value>I/O list</value></data>
+  <data name="TableSearch" xml:space="preserve"><value>Search…</value></data>
+  <data name="ChipAll" xml:space="preserve"><value>All</value></data>
+  <data name="ChipUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="ChipProblems" xml:space="preserve"><value>Problems</value></data>
+  <data name="IoCount" xml:space="preserve"><value>{0} channels · {1} used · {2} with problems</value></data>
+  <data name="IoHint" xml:space="preserve"><value>Kind, Signal, Load, Load (A) and Notes are edited in the cells; a grey load or current is found from the wiring or the load part. Double click a row to see the pin on its page.</value></data>
+  <data name="IoEmpty" xml:space="preserve"><value>No controller in the project yet. Place an ECU or controller (a part with I/O channels) and its channels are listed here.</value></data>
+  <data name="IoLoadFound" xml:space="preserve"><value>Found from the wiring. Type a tag to set another load; clear it to go back.</value></data>
+  <data name="IoCurrentFound" xml:space="preserve"><value>From the rated current of the load part. Type a value to set it; clear it to go back.</value></data>
+  <data name="IoTipOver" xml:space="preserve"><value>The load draws {0} A, the channel gives {1} A.</value></data>
+  <data name="IoTipKind" xml:space="preserve"><value>The channel cannot be set to this kind (its part changed?). Pick one of the kinds it has.</value></data>
+  <data name="IoTipFree" xml:space="preserve"><value>No wire and nothing set: the channel is free.</value></data>
+  <data name="IoTipNoCurrent" xml:space="preserve"><value>The current of the load is not known, so the rating is not checked. Type the load current.</value></data>
+  <data name="IoTipOk" xml:space="preserve"><value>Within the channel rating.</value></data>
+  <data name="IoUnknownLoad" xml:space="preserve"><value>No device {0} in the project.</value></data>
+  <data name="IoInvalidCurrent" xml:space="preserve"><value>{0} is not a current (e.g. 2.5 or 500 mA).</value></data>
 </root>

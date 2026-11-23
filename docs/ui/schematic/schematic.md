@@ -152,9 +152,9 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-DEV-07 | Navigate | Go to related | Tới phần liên quan |  | small | U3.8 | From a coil to its contacts and back. | XR-05 |
 | SR-DEV-08 | Tables | Devices | Thiết bị |  | large | U2.5 | Open the Devices table (M5-T5). |  |
 | SR-DEV-09 | Tables | Wires | Dây |  | small | U2.5 | Open the Wires table (bulk edit in M6-T1). |  |
-| SR-DEV-10 | Tables | ECU pinout | Sơ đồ chân ECU |  | small | M6 | M6-T8. |  |
-| SR-DEV-11 | Tables | I/O list | Danh sách I/O |  | small | M6 | M6-T8. |  |
-| SR-DEV-12 | Tables | Networks | Mạng CAN/LIN |  | small | M6 | M6-T8. |  |
+| SR-DEV-10 | Tables | ECU pinout | Sơ đồ chân ECU |  | small | S9 | CR-31: ECU pinout - controllers on the left, the pins of one by connector (channel, signal, wire, CSA, colour, goes to, pages). |  |
+| SR-DEV-11 | Tables | I/O list | Danh sách I/O |  | small | S9 | CR-31: I/O list - every channel of every controller; kind, signal, load, current edited in cells; status OK / over rating / kind not supported / free. |  |
+| SR-DEV-12 | Tables | Networks | Mạng CAN/LIN |  | small | S9 | CR-31: Networks - CAN / LIN networks, members with their bus pins, terminations, a drawn bus and its checks. |  |
 | SR-DEV-13 | Project data | Locations | Vị trí lắp |  | small | U3.7 | Location manager. | PR-04 |
 | SR-DEV-14 | Project data | Colour table | Bảng màu dây |  | small | U3.7 | Wire colour codes. | PR-05 |
 | SR-DEV-15 | Project data | Project properties | Thuộc tính dự án |  | small | U3.7 | Company, customer, number, vehicle, revisions. | PR-02 |

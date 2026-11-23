@@ -109,7 +109,8 @@ public static class IoList
         var net = nets.TryGetByPin(reference);
         var kind = assignment?.ConfiguredKind ?? channel.Kind;
         var signal = assignment is { SignalName.Length: > 0 } ? assignment.SignalName : wires.Count > 0 && net is not null ? net.SignalName : string.Empty;
-        var load = assignment?.LoadDeviceId is { } given && document.Devices.ContainsKey(given) ? given : LoadByWiring(document, net, device.Id);
+        var load = assignment?.LoadDeviceId is { } given && document.Devices.ContainsKey(given) ? given
+            : IsOutput(kind) ? LoadByWiring(document, net, device.Id) : null;
         var fromWiring = assignment?.LoadDeviceId is null && load is not null;
         var current = assignment?.LoadCurrentA ?? (load is { } l ? RatedCurrent(document, catalog, document.Devices[l]) : null);
         var status = wires.Count == 0 && assignment is null ? IoStatus.Free
@@ -121,6 +122,11 @@ public static class IoList
             load, load is { } id ? document.Devices[id].Tag : string.Empty, fromWiring,
             current, assignment?.LoadCurrentA is not null, channel.MaxCurrentA, assignment?.Notes ?? string.Empty, wires, status);
     }
+
+    /// <summary>Whether a channel of <paramref name="kind"/> drives a load (an output or a sensor supply): only those are
+    /// given a load from the wiring - the far end of an input or a supply pin is not its load.</summary>
+    public static bool IsOutput(IoKind kind) =>
+        kind is IoKind.HighSideOut or IoKind.LowSideOut or IoKind.HalfBridgeOut or IoKind.PwmOut or IoKind.SensorSupply;
 
     /// <summary>The device a channel drives: the first (by tag) other device on its net, past splices, ground points and
     /// inline connectors; null when the net reaches none.</summary>
