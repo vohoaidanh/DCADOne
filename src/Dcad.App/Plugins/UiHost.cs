@@ -37,6 +37,9 @@ public interface IShellViews
     /// <summary>File ▸ Settings on one page (D-71); none by default (a shell without a window).</summary>
     Task ShowSettingsAsync(string? pageId) => Task.CompletedTask;
 
+    /// <summary>D-109: the Properties dialog; none by default (a shell without a window).</summary>
+    Task ShowPropertiesAsync(IReadOnlyCollection<EntityRef> items) => Task.CompletedTask;
+
     /// <summary>The status bar's cursor field (SH-13); null clears it.</summary>
     void ShowCursorStatus(string? text);
 
@@ -210,6 +213,20 @@ public sealed class UiHost : IUiHost, IUiSelection
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
             _commandLine.Report(string.Format(CultureInfo.CurrentCulture, DialogFailedFormat, "Settings", ex.Message), MessageSeverity.Error);
+        }
+    }
+
+    /// <summary>D-109: behind the same fault barrier as <see cref="ShowDialogAsync"/>.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around contributed property sections.")]
+    public async Task ShowPropertiesAsync(IReadOnlyCollection<EntityRef> items)
+    {
+        try
+        {
+            await _shell.ShowPropertiesAsync(items).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            _commandLine.Report(string.Format(CultureInfo.CurrentCulture, DialogFailedFormat, "Properties", ex.Message), MessageSeverity.Error);
         }
     }
 

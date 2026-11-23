@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             xmlns:vm="using:Dcad.Modules.Schematic.Properties"
+             x:Class="Dcad.Modules.Schematic.Properties.WireEndsView"
+             x:DataType="vm:WireEndsViewModel">
+  <!-- D-109: a wire's two ends; Go to shows where the device is drawn. -->
+  <Grid ColumnDefinitions="118,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8">
+    <TextBlock Text="{x:Static loc:SchematicStrings.PropertiesWireFrom}" VerticalAlignment="Center" FontSize="12" Opacity="0.75" />
+    <SelectableTextBlock Grid.Column="1" Text="{Binding EndA}" VerticalAlignment="Center" FontWeight="SemiBold" />
+    <Button Grid.Column="2" Content="{x:Static loc:SchematicStrings.UiGoTo}" Command="{Binding GoToEndACommand}" />
+    <TextBlock Grid.Row="1" Text="{x:Static loc:SchematicStrings.PropertiesWireTo}" VerticalAlignment="Center" FontSize="12" Opacity="0.75" />
+    <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EndB}" VerticalAlignment="Center" FontWeight="SemiBold" />
+    <Button Grid.Row="1" Grid.Column="2" Content="{x:Static loc:SchematicStrings.UiGoTo}" Command="{Binding GoToEndBCommand}" />
+  </Grid>
+</UserControl>

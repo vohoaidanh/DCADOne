@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:loc="using:Dcad.App.Localization"
+             x:Class="Dcad.App.Views.PropertyFieldList"
+             x:DataType="x:Object">
+  <!-- CR-25 (D-110): property rows - the editor each field asks for; shared by the Properties column and dialog. -->
+  <UserControl.Styles>
+    <Style Selector="TextBox.prop, ComboBox.prop">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="CheckBox.prop">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="TextBlock.propLabel">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="SelectableTextBlock.propValue">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.propUnit">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+  </UserControl.Styles>
+  <ItemsControl ItemsSource="{Binding}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+          <Grid ColumnDefinitions="118,*,Auto" Margin="0,1" MinHeight="26">
+            <TextBlock Classes="propLabel" Text="{Binding Label}" ToolTip.Tip="{Binding Label}" />
+            <TextBox Grid.Column="1" Classes="prop"
+                     IsVisible="{Binding IsText}"
+                     Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                     PlaceholderText="{Binding Placeholder}">
+              <TextBox.InnerRightContent>
+                <TextBlock Classes="propUnit" Text="{Binding UnitText}" Margin="0,0,6,0"
+                           IsVisible="{Binding UnitText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </TextBox.InnerRightContent>
+            </TextBox>
+            <!-- D-110: an editable drop-down of the project's values (signal names, groups, sizes). -->
+            <ComboBox Grid.Column="1" Classes="prop" IsEditable="True" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding IsSuggest}"
+                      ItemsSource="{Binding SuggestionList}"
+                      Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                      SelectedItem="{Binding Value, Mode=TwoWay}"
+                      PlaceholderText="{Binding Placeholder}" />
+            <TextBlock Grid.Column="2" Classes="propUnit" Text="{Binding UnitText}"
+                       IsVisible="{Binding IsSuggest}" />
+            <ComboBox Grid.Column="1" Classes="prop"
+                      HorizontalAlignment="Stretch"
+                      IsVisible="{Binding IsChoice}"
+                      ItemsSource="{Binding Options}"
+                      SelectedItem="{Binding Value, Mode=TwoWay}"
+                      PlaceholderText="{Binding Placeholder}" />
+            <!-- D-110: a check box (indeterminate while the selected entities differ). -->
+            <CheckBox Grid.Column="1" Classes="prop" IsVisible="{Binding IsToggle}" IsEnabled="{Binding IsEditable}"
+                      IsChecked="{Binding Checked, Mode=TwoWay}" />
+            <SelectableTextBlock Grid.Column="1" Classes="propValue" IsVisible="{Binding IsReadOnlyText}"
+                                 Text="{Binding ShownValue}" />
+            <!-- S9: a palette (the project's wire colours) beside the text; the text still takes a striped BU/WH. -->
+            <Button Grid.Column="2" IsVisible="{Binding HasSwatches}" Margin="4,0,0,0" Padding="3"
+                    ToolTip.Tip="{x:Static loc:Strings.PropertiesPickColour}">
+              <Border Width="16" Height="16" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}"
+                      Background="{Binding ValueSwatch, FallbackValue={x:Null}}" />
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ItemsControl ItemsSource="{Binding Swatches}" MaxWidth="220">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SwatchViewModel">
+                        <Button Command="{Binding Choose}" ToolTip.Tip="{Binding Label}" Padding="2" Margin="2"
+                                Background="Transparent" BorderThickness="0">
+                          <Border Width="22" Height="22" CornerRadius="3" BorderThickness="1"
+                                  BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

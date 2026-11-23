@@ -98,6 +98,10 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private SheetTemplate? _template;
 
+    /// <summary>CR-25: the project the page is drawn from - the title block shows its fields as printed.</summary>
+    [ObservableProperty]
+    private ProjectDocument? _document;
+
     private Scene _scene = new([]);
 
     [ObservableProperty]
@@ -2314,6 +2318,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         Sheet = sheet;
+        Document = document;
         Template = document.SheetTemplates.GetValueOrDefault(sheet.TemplateId);
         Title = PageDocumentKind.TitleOf(sheet);
         if (_isShown)

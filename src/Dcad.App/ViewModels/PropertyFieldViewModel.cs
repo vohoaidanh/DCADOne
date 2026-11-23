@@ -22,7 +22,16 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     private bool _refreshing;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Checked), nameof(ShownValue))]
     private string? _value;
+
+    /// <summary>D-110: the values offered while typing (refreshed with the document).</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _suggestionList = [];
+
+    /// <summary>D-110: the unit after the value ("mm", "AWG"); null = none.</summary>
+    [ObservableProperty]
+    private string? _unitText;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Placeholder))]
@@ -39,11 +48,37 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
 
     public IReadOnlyList<string>? Options => _field.Choices;
 
-    public bool IsChoice => Options is not null;
+    /// <summary>D-110: a check box.</summary>
+    public bool IsToggle => _field.IsToggle;
 
-    public bool IsText => Options is null;
+    /// <summary>D-110: an editable drop-down of the project's values.</summary>
+    public bool IsSuggest => !IsToggle && Options is null && _field.Suggestions is not null && IsEditable;
+
+    public bool IsChoice => !IsToggle && Options is not null && IsEditable;
+
+    public bool IsText => !IsToggle && Options is null && !IsSuggest && IsEditable;
+
+    /// <summary>CR-25: a value that cannot be edited is shown as text, not as a dimmed box.</summary>
+    public bool IsReadOnlyText => !IsToggle && !IsEditable;
 
     public bool IsReadOnly => _field.Write is null;
+
+    /// <summary>A read-only value as shown: the value and its unit, "(varies)" when they differ.</summary>
+    public string ShownValue => IsMixed ? Strings.PropertiesMixed : string.IsNullOrEmpty(Value) ? "—" : UnitText is { } unit ? $"{Value} {unit}" : Value;
+
+    /// <summary>D-110: the check box - null while the selected entities differ; checking writes <see cref="PropertyField.True"/> / <see cref="PropertyField.False"/>.</summary>
+    public bool? Checked
+    {
+        get => IsMixed ? null : Value == PropertyField.True;
+        set
+        {
+            if (value is { } on)
+            {
+                IsMixed = false;
+                Value = on ? PropertyField.True : PropertyField.False;
+            }
+        }
+    }
 
     /// <summary>S9: the colours the value can be picked from (empty = no palette).</summary>
     public IReadOnlyList<SwatchViewModel> Swatches { get; private set; } = [];
@@ -71,12 +106,20 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
             OnPropertyChanged(nameof(HasSwatches));
         }
 
+        if (_field.Suggestions is { } suggestions)
+        {
+            SuggestionList = suggestions(document);
+        }
+
+        UnitText = _field.Unit?.Invoke(document);
         var values = _field.Read(document).Distinct(StringComparer.Ordinal).ToList();
         _refreshing = true;
         try
         {
             IsMixed = values.Count > 1;
             Value = values.Count == 1 ? values[0] : IsChoice ? null : string.Empty;
+            OnPropertyChanged(nameof(Checked));
+            OnPropertyChanged(nameof(ShownValue));
         }
         finally
         {

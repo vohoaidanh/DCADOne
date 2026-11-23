@@ -51,20 +51,19 @@ internal sealed partial class SchematicPropertyBuilder
 
         return new PropertySection(Title(SchematicStrings.PropertiesSymbol, ids.Count),
         [
-            Field(SchematicStrings.PropertiesSymbolDevice, d => Read(d, s => d.Devices.TryGetValue(s.DeviceId, out var device) ? device.Tag : "?")),
             VariantField(Find, Read, PerSymbol),
             .. ChannelFields(ids),
             .. GroundFields(Find, Read, PerSymbol),
-            Field(Place("X"), d => Read(d, s => Mm(s.Position.X)), Movable((d, v) => Coordinate(d, v, x: true))),
-            Field(Place("Y"), d => Read(d, s => Mm(s.Position.Y)), Movable((d, v) => Coordinate(d, v, x: false))),
+            Field(Place("X"), d => Read(d, s => Mm(s.Position.X)), Movable((d, v) => Coordinate(d, v, x: true)), unit: "mm"),
+            Field(Place("Y"), d => Read(d, s => Mm(s.Position.Y)), Movable((d, v) => Coordinate(d, v, x: false)), unit: "mm"),
             Field(Place(SchematicStrings.PropertiesSymbolRotation), d => Read(d, s => s.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
                 Movable((d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
                     ? PerSymbol(d, (sheet, s) => (target - (int)s.Rotation + 4) % 4 is var by and > 0 ? new RotateSymbols(sheet, [s.Id], (Rotation)by) : null)
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidRotation, v))),
                 Rotations),
             Field(Place(SchematicStrings.PropertiesSymbolMirrored), d => Read(d, s => YesNo(s.Mirrored)),
-                Movable((d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == SchematicStrings.PropertiesYes) ? new MirrorSymbols(sheet, [s.Id]) : null)),
-                [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),
+                Movable((d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == PropertyField.True) ? new MirrorSymbols(sheet, [s.Id]) : null)),
+                Toggle),
         ]);
     }
 

@@ -30,6 +30,12 @@ public static class WireSizes
         ? GaugeName(NearestAwg(mm2)) + "AWG"
         : mm2.ToString("0.##", CultureInfo.InvariantCulture);
 
+    /// <summary>CR-25: the size without its unit, for an editor that shows the unit beside it - <c>0.5</c> in mm², <c>20</c> or
+    /// <c>1/0</c> in AWG; <see cref="TryParse"/> with the same <paramref name="display"/> reads it back.</summary>
+    public static string Number(double mm2, WireSizeDisplay display) => display == WireSizeDisplay.Awg
+        ? GaugeName(NearestAwg(mm2))
+        : mm2.ToString("0.###", CultureInfo.InvariantCulture);
+
     /// <summary>The area of an AWG gauge (ASTM B258): d = 0.127 mm · 92^((36 − n) / 39); 1/0 is n = 0, 2/0 is −1.</summary>
     public static double AwgToMm2(int awg)
     {

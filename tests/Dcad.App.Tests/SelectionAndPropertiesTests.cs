@@ -343,7 +343,7 @@ public sealed class SelectionAndPropertiesTests
         s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1), EntityRef.Of(s.E1SecondOnSheet1)]);
 
         s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolRotation).Value = "180";
-        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolMirrored).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolMirrored).Value = Dcad.Sdk.Ui.PropertyField.True;
         s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, "X").Value = "120";
 
         var symbols = s.Store.Current.Sheets[s.Editor1.SheetId].Symbols;
@@ -407,8 +407,8 @@ public sealed class SelectionAndPropertiesTests
         s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesText).Value = "Updated Note";
         s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesHeight).Value = "5.0";
         s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesAlign).Value = "Center";
-        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesBold).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
-        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesFrame).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesBold).Value = Dcad.Sdk.Ui.PropertyField.True;
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, Dcad.Modules.Schematic.SchematicStrings.PropertiesFrame).Value = Dcad.Sdk.Ui.PropertyField.True;
         s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesText, "X").Value = "60";
 
         var note = s.Store.Current.Sheets[s.Editor1.SheetId].Texts[textId];
@@ -506,5 +506,88 @@ public sealed class SelectionAndPropertiesTests
         Assert.Equal("Lead Y", sheet.TitleBlock["CheckedBy"]);
         Assert.Equal("2026-11-08", sheet.TitleBlock["DateOfIssue"]);
         Assert.Equal("B", sheet.TitleBlock["Revision"]);
+    }
+
+    // CR-25: property editors told by the field (D-110), folding sections, the title block on screen
+
+    [Fact]
+    public void CR25_YesNoFields_AreCheckBoxes_IndeterminateWhileTheyDiffer()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1)]);
+        var mirrored = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolMirrored);
+        Assert.True(mirrored.IsToggle);
+        Assert.False(mirrored.IsChoice);
+        Assert.False(mirrored.Checked);
+
+        mirrored.Checked = true;
+        Assert.True(s.Store.Current.Sheets[s.Editor1.SheetId].Symbols[s.E1OnSheet1].Mirrored);
+
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1), EntityRef.Of(s.E1SecondOnSheet1)]);
+        mirrored = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolMirrored);
+        Assert.Null(mirrored.Checked); // one is mirrored, one is not
+        mirrored.Checked = true;
+        Assert.All(new[] { s.E1OnSheet1, s.E1SecondOnSheet1 }, id => Assert.True(s.Store.Current.Sheets[s.Editor1.SheetId].Symbols[id].Mirrored));
+    }
+
+    [Fact]
+    public void CR25_ThePlaceFields_ShowTheirUnit_AndTheSymbolSection_NoLongerRepeatsTheDevice()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1)]);
+
+        Assert.Equal("mm", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, "X").UnitText);
+        var symbol = s.Properties.Sections.Single(x => x.Title.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, StringComparison.Ordinal));
+        Assert.DoesNotContain(symbol.Fields, f => f.Label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolDevice);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.DeviceChangePart, Assert.Single(s.Properties.Actions).Label); // E1 has a real part
+    }
+
+    [Fact]
+    public void CR25_TheWireSize_FollowsTheProjectsUnit_AndTheSignal_SuggestsTheProjectsNames()
+    {
+        var s = NewSetup();
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Project.UpdateSettings(s.Store.Current.Settings with { WireSizeDisplay = WireSizeDisplay.Awg })).Succeeded);
+        var other = s.Store.Current.Wires[s.Wire] with { Id = WireId.New(), Number = "2", SignalName = "CAN_H" };
+        Assert.True(s.Store.Execute(new AddWire(other)).Succeeded);
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+
+        var csa = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireCsa);
+        Assert.Equal(("20", "AWG"), (csa.Value, csa.UnitText));
+        Assert.True(csa.IsSuggest);
+        csa.Value = "18";
+        Assert.Equal(WireSizes.AwgToMm2(18), s.Store.Current.Wires[s.Wire].CsaMm2, 6);
+
+        var signal = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireSignal);
+        Assert.True(signal.IsSuggest);
+        Assert.Contains("CAN_H", signal.SuggestionList);
+    }
+
+    [Fact]
+    public void CR25_AFoldedSection_StaysFolded_ForTheNextSelection()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+        var wire = s.Properties.Sections.Single(x => x.Title.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, StringComparison.Ordinal));
+        Assert.True(wire.IsExpanded);
+        try
+        {
+            wire.IsExpanded = false;
+            s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1)]);
+            s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+            Assert.False(s.Properties.Sections.Single(x => x.Title.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, StringComparison.Ordinal)).IsExpanded);
+        }
+        finally
+        {
+            s.Properties.Sections.Single(x => x.Title.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, StringComparison.Ordinal)).IsExpanded = true; // session-wide
+        }
+    }
+
+    [Fact]
+    public void CR25_APage_IsDrawnWithItsProject_SoTheTitleBlockShowsItsFields()
+    {
+        var s = NewSetup();
+        Assert.Same(s.Store.Current, s.Editor1.Document);
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Project.UpdateMeta(s.Store.Current.Meta with { Name = "Truck" })).Succeeded);
+        Assert.Equal("Truck", s.Editor1.Document!.Meta.Name);
     }
 }

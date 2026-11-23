@@ -86,6 +86,11 @@
   <data name="PartSourceBuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
   <data name="PropertiesNothingSelected" xml:space="preserve"><value>Chưa chọn đối tượng nào.</value></data>
   <data name="PropertiesMixed" xml:space="preserve"><value>(khác nhau)</value></data>
+  <data name="PropertiesDialogTitle" xml:space="preserve"><value>Thuộc tính</value></data>
+  <data name="PropertiesDialogUndo" xml:space="preserve"><value>Thuộc tính {0}</value></data>
+  <data name="PropertiesDialogOk" xml:space="preserve"><value>OK</value></data>
+  <data name="PropertiesDialogCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="PropertiesDialogApply" xml:space="preserve"><value>Áp dụng</value></data>
   <data name="DrcRun" xml:space="preserve"><value>Chạy DRC</value></data>
   <data name="DrcSummary" xml:space="preserve"><value>{0} lỗi, {1} cảnh báo, {2} thông tin</value></data>
   <data name="DrcStale" xml:space="preserve"><value>Dự án đã thay đổi sau lần chạy này.</value></data>
@@ -106,6 +111,9 @@
   <data name="SettingsTitle" xml:space="preserve"><value>Cài đặt</value></data>
   <data name="SettingsGeneralTitle" xml:space="preserve"><value>Chung</value></data>
   <data name="SettingsClose" xml:space="preserve"><value>Đóng</value></data>
+  <data name="SettingsGroupApplication" xml:space="preserve"><value>ỨNG DỤNG</value></data>
+  <data name="SettingsGroupProject" xml:space="preserve"><value>DỰ ÁN NÀY</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Tìm cài đặt</value></data>
   <data name="SettingsResetPage" xml:space="preserve"><value>Đặt lại trang này</value></data>
   <data name="SettingsResetAll" xml:space="preserve"><value>Đặt lại tất cả</value></data>
   <data name="SettingsResetFailed" xml:space="preserve"><value>Không đặt lại được trang cài đặt {0}: {1}</value></data>

@@ -123,6 +123,10 @@ public interface IUiHost
     /// when the id is null or unknown (D-71). Completes when the dialog closes; a host without one does nothing.</summary>
     Task ShowSettingsAsync(string? pageId = null) => Task.CompletedTask;
 
+    /// <summary>D-109: the Properties dialog for <paramref name="items"/> - the same property contributions as the column, as
+    /// pages, applied on OK / Apply as one undo step. None by default (a host without a window).</summary>
+    Task ShowPropertiesAsync(IReadOnlyCollection<EntityRef> items) => Task.CompletedTask;
+
     /// <summary>SH-09: while a tool runs, the Properties panel shows its options (null = none). A factory, because a control is
     /// made only when the panel shows it; the content is an Avalonia control in the app.</summary>
     void ShowToolOptions(Func<object>? content);

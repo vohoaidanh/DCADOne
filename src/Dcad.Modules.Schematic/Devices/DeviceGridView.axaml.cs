@@ -2,7 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -19,6 +21,7 @@ namespace Dcad.Modules.Schematic.Devices;
 public sealed partial class DeviceGridView : UserControl, IDisposable
 {
     private DeviceGridViewModel? _viewModel;
+    private DataGridCollectionView? _rows;
     private bool _mirroring;
 
     public DeviceGridView()
@@ -43,15 +46,59 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
             if (_viewModel is not null)
             {
                 _viewModel.SelectionMirrored -= OnSelectionMirrored;
+                _viewModel.PropertyChanged -= OnViewModelChanged;
             }
 
             _viewModel = DataContext as DeviceGridViewModel;
             if (_viewModel is not null)
             {
+                // CR-25: the rows through a view - filtered by the box, grouped by location on request.
+                var model = _viewModel;
+                _rows = new DataGridCollectionView(model.Rows) { Filter = row => row is DeviceRowViewModel r && model.Matches(r) };
+                Grid.ItemsSource = _rows;
                 _viewModel.SelectionMirrored += OnSelectionMirrored;
+                _viewModel.PropertyChanged += OnViewModelChanged;
                 OnSelectionMirrored(_viewModel, EventArgs.Empty);
             }
         };
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_rows is null || _viewModel is null)
+        {
+            return;
+        }
+
+        if (e.PropertyName == nameof(DeviceGridViewModel.FilterText))
+        {
+            _rows.Refresh();
+        }
+        else if (e.PropertyName == nameof(DeviceGridViewModel.GroupByLocation))
+        {
+            _rows.GroupDescriptions.Clear();
+            if (_viewModel.GroupByLocation)
+            {
+                _rows.GroupDescriptions.Add(new DataGridPathGroupDescription(nameof(DeviceRowViewModel.Location)));
+            }
+        }
+    }
+
+    /// <summary>CR-25: the column chooser - a check box per named column.</summary>
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        if (ColumnChoices.Children.Count > 0)
+        {
+            return;
+        }
+
+        foreach (var column in Grid.Columns.Where(c => c.Header is string { Length: > 0 }))
+        {
+            var choice = new CheckBox { Content = column.Header, IsChecked = column.IsVisible };
+            choice.IsCheckedChanged += (_, _) => column.IsVisible = choice.IsChecked == true;
+            ColumnChoices.Children.Add(choice);
+        }
     }
 
     /// <summary>Called by the host when the tab closes: releases the view model's subscriptions.</summary>

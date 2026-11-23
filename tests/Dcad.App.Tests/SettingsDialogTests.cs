@@ -72,16 +72,18 @@ public sealed class SettingsDialogTests
 
         using var dialog = shell.CreateSettingsDialog();
 
-        // The shell's pages first (General, Appearance), then the modules' (Schematic ST-03 to ST-07, Libraries), then the plugin's.
+        // The shell's pages first (General, Appearance), then the modules' (Schematic ST-03 to ST-07, Libraries), then the plugin's;
+        // CR-25: the project's pages (Drawing defaults, Units) after the application's.
         Assert.Equal(["General", "Appearance"], dialog.Pages.Take(2).Select(p => p.Title));
-        Assert.Equal(["Libraries", "Plugin"], dialog.Pages.TakeLast(2).Select(p => p.Title));
+        Assert.Equal(["Libraries", "Plugin"], dialog.Pages.Where(p => p.Scope == Dcad.Sdk.Ui.SettingsScope.Application).TakeLast(2).Select(p => p.Title));
         Assert.Same(dialog.Pages[0], dialog.SelectedPage);
         Assert.NotNull(dialog.Pages[0].Content);
         Assert.Equal(0, plugin.Created);
 
-        dialog.SelectedPage = dialog.Pages[^1];
+        var pluginPage = dialog.Pages.Single(p => p.Title == "Plugin");
+        dialog.SelectedPage = pluginPage;
         dialog.SelectedPage = dialog.Pages[0];
-        dialog.SelectedPage = dialog.Pages[^1];
+        dialog.SelectedPage = pluginPage;
 
         Assert.Equal(1, plugin.Created); // shown twice, created once
     }
@@ -199,7 +201,7 @@ public sealed class SettingsDialogTests
             Assert.Equal(settings.Pages.Count, list.ItemCount); // General, Appearance, the module pages, Plugin
             Assert.Contains(window.GetVisualDescendants().OfType<Views.GeneralSettingsView>(), _ => true);
 
-            list.SelectedIndex = list.ItemCount - 1;
+            list.SelectedItem = settings.Pages.Single(p => p.Title == "Plugin");
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Plugin" && t.FindAncestorOfType<ListBox>() is null);

@@ -5,26 +5,39 @@
         x:Class="Dcad.App.Views.SettingsDialog"
         x:DataType="vm:SettingsDialogViewModel"
         Title="{x:Static loc:Strings.SettingsTitle}"
-        Width="640" Height="420"
-        MinWidth="480" MinHeight="300"
+        Width="860" Height="580"
+        MinWidth="620" MinHeight="400"
         WindowStartupLocation="CenterOwner">
-  <!-- SH-21: pages listed on the left, the selected page beside them; changes apply at once, so only Close. -->
-  <DockPanel Margin="12">
-    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="0,12,0,0">
-      <Button Grid.Column="0" Content="{x:Static loc:Strings.SettingsResetPage}" Command="{Binding ResetPageCommand}" />
-      <Button Grid.Column="1" Content="{x:Static loc:Strings.SettingsResetAll}" Command="{Binding ResetAllCommand}" />
-      <Button Grid.Column="3" Content="{x:Static loc:Strings.SettingsClose}" Click="OnClose" IsDefault="True" IsCancel="True" />
-    </Grid>
-    <ListBox DockPanel.Dock="Left" Width="160" Margin="0,0,12,0" SelectionMode="Single,AlwaysSelected"
-             ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="vm:SettingsPageViewModel">
-          <TextBlock Text="{Binding Title}" />
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
-    <ScrollViewer>
-      <ContentControl Content="{Binding SelectedPage.Content}" />
+  <!-- SH-21, CR-25: a search box and the pages on the left - the application's, then this project's -, the selected page
+       beside them; changes apply at once, so only Close. -->
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="dlgFooter">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+        <Button Grid.Column="0" Content="{x:Static loc:Strings.SettingsResetPage}" Command="{Binding ResetPageCommand}" />
+        <Button Grid.Column="1" Content="{x:Static loc:Strings.SettingsResetAll}" Command="{Binding ResetAllCommand}" />
+        <Button Grid.Column="3" Classes="primary" Content="{x:Static loc:Strings.SettingsClose}" Click="OnClose" IsDefault="True" IsCancel="True" />
+      </Grid>
+    </Border>
+    <DockPanel DockPanel.Dock="Left" Width="220" Background="{DynamicResource ShChrome2Brush}">
+      <TextBox DockPanel.Dock="Top" Margin="10,10,10,6" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:Strings.SettingsSearchHint}" />
+      <ListBox Classes="dlgNav" BorderThickness="0" SelectionMode="Single"
+               ItemsSource="{Binding VisiblePages}" SelectedItem="{Binding SelectedPage}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SettingsPageViewModel">
+            <StackPanel>
+              <TextBlock Text="{Binding GroupHeader}" FontSize="11" FontWeight="SemiBold" Opacity="0.6" Margin="0,4,0,4"
+                         IsVisible="{Binding GroupHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Text="{Binding Title}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+    <Border DockPanel.Dock="Top" Classes="dlgHeader">
+      <TextBlock Classes="dlgTitle" Text="{Binding SelectedPage.Title, FallbackValue={x:Null}}" />
+    </Border>
+    <ScrollViewer Padding="18,12" HorizontalScrollBarVisibility="Disabled">
+      <ContentControl Content="{Binding SelectedPage.Content, FallbackValue={x:Null}}" />
     </ScrollViewer>
   </DockPanel>
 </Window>

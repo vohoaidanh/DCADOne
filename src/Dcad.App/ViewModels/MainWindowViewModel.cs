@@ -1300,6 +1300,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     Task IShellViews.ShowSettingsAsync(string? pageId) => ShowSettingsAsync(pageId);
 
+    /// <summary>D-109: the Properties dialog over the same contributions as the Properties column.</summary>
+    public async Task ShowPropertiesAsync(IReadOnlyCollection<EntityRef> items)
+    {
+        if (Session.Store is not { } store || items.Count == 0)
+        {
+            return;
+        }
+
+        var dialog = new PropertiesDialogViewModel(store, _host, Plugins.PropertySections, items);
+        if (dialog.Pages.Count > 0)
+        {
+            await ShowDialogAsync(new Views.PropertiesDialog { DataContext = dialog }).ConfigureAwait(true);
+        }
+    }
+
+    Task IShellViews.ShowPropertiesAsync(IReadOnlyCollection<EntityRef> items) => ShowPropertiesAsync(items);
+
     /// <summary>The selection shared by the Project panel, Devices grid, every sheet canvas and Properties (M5-T9).</summary>
     public SelectionModel Selection { get; } = new();
 

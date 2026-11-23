@@ -6,20 +6,26 @@
         x:Class="Dcad.Modules.Schematic.Pages.ProjectPropertiesDialog"
         x:DataType="vm:ProjectPropertiesViewModel"
         Title="{x:Static loc:SchematicStrings.UiProjectPropertiesTitle}"
-        Width="600" Height="480"
+        Width="740" Height="500"
         MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="16">
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
-      <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
-                 IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
-        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
-      </StackPanel>
-    </StackPanel>
+  <!-- CR-25: the one dialog look - header, pages on the left, footer with the primary button. -->
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="dlgHeader">
+      <TextBlock Classes="dlgTitle" Text="{x:Static loc:SchematicStrings.UiProjectPropertiesTitle}" />
+    </Border>
+    <Border DockPanel.Dock="Bottom" Classes="dlgFooter">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
+                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
+          <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+      </Grid>
+    </Border>
 
-    <TabControl>
+    <TabControl Classes="dlg" Margin="0,10,12,0">
       <!-- General Tab -->
       <TabItem Header="{x:Static loc:SchematicStrings.UiGeneral}">
         <ScrollViewer Margin="8">

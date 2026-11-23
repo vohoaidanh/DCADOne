@@ -689,7 +689,8 @@ public sealed class SamplePluginTests
 
         using (var settings = shell.CreateSettingsDialog())
         {
-            Assert.Equal(["Libraries", "Hello"], settings.Pages.TakeLast(2).Select(p => p.Title)); // the plugin's page after the bundled ones
+            // the plugin's page after the bundled application pages (CR-25: the project's pages come last)
+            Assert.Equal(["Libraries", "Hello"], settings.Pages.Where(p => p.Scope == Dcad.Sdk.Ui.SettingsScope.Application).TakeLast(2).Select(p => p.Title));
         }
 
         Assert.Empty(shell.Properties.Editors);

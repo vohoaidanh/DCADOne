@@ -165,6 +165,8 @@ on them.
 | D-106 | **Undo steps are named in the UI language at the shell, Core stays English.** `IDocumentCommand.DescriptionKey` (default the type name; a command whose words depend on what it does names a sub-key: `TurnSymbols.Rotate.One`, `MoveSheetItems.label`, `SetWireRouting.Auto`) and `DescriptionArguments` (what fills `{0}`, `{1}`); `DocumentStore.Describe` (set by the shell for an open project) gives the words, else the command's English `Description`. The App's `Resources/UndoDescriptions.resx` (en, vi) has an entry for every Core command (a test checks it); a `Transaction` has no key - its maker names it, in the module's .resx. Module messages carry the command name through `SchematicStrings.Said`; `NoUserLiteralsTests` (architecture) keeps literals out of `Report`, `Ask`, editor messages, typed-command prompts and transaction names in `Dcad.Modules.*`. | S7 d | DP-G4 |
 | D-107 | **What an empty Enter repeats is set by the module through `IUiHost.RepeatWith(commandLine)`.** The shell's "last command" was only what was typed; a part chosen in a dialog (PLACEPART), a symbol (PLACESYM) or a Quick insert row now set the full command line (`PLACEPART ref/...`, `PLACEDEVICE F4`), so Enter on the page takes the same thing in hand again (DP-02). Quick insert (DP-01) is the module's own box over the page (the shell's on-canvas input cannot hold a module's rows); its empty list shows the session's last five placements - favourites come with a favourites store. Edit in place (DP-03) edits a symbol's tag and description and a wire's number; the *Value* field of SF-04 stays in Properties for now. | S7 e | DP-01, DP-02, DP-03 |
 | D-108 | **DP-12 confirmed by the owner (2026-11-19): ground points are drawn with the library ground symbols.** `DrawingSettings.GroundSymbol` (`chassis` default, `earth`, `signal`; written only when not the default, formatVersion stays 1) names the symbol for every ground symbol of the project, on Settings ▸ Drawing defaults; Properties of a ground symbol has *Ground style* (the project's or its own, `SymbolInstance.Ext["dcad.ui.ground"]`). The one place that decides it is `SymbolResolver.ForInstance`: a generated ground symbol that shows one pin is drawn with `dcad.iec/ground-<style>`; a ground showing several pins, or one whose library symbol is missing, is drawn by the generator as before. | S9 | DP-12 |
+| D-109 | **One Properties dialog, in the shell, over the property contributions (CR-25).** `IUiHost.ShowPropertiesAsync(items)` opens it for the given entities; its pages are the contributions' sections plus `PropertyContent.Pages` (a module's own page: a device's connections and symbols). Edits wait for OK / Apply and then run in field order as one undo step (each field writes against the document the previous one left; `DocumentStore.ExecuteMerged`). The column and the dialog can never disagree, since they are one list of fields. Device properties and Wire properties dialogs are removed. | CR-25 | DL-02, DL-03 |
+| D-110 | **Property editors are told by the field, not guessed by the shell (CR-25).** `PropertyField.IsToggle` = a check box (values `PropertyField.True` / `False`), `Suggestions` = an editable drop-down of the values the project has, `Unit` = a unit shown after the value; `Choices` stays a fixed drop-down and anything else a text box. | CR-25 | PN-01 |
 
 ## 2. Open questions (answer at gate U0.1)
 
@@ -884,3 +886,43 @@ Change:            1. Core `ProjectSettings.Units` (quantity id → unit; none =
                    3. °F for temperature.
                    4. Settings ▸ Units (project): wire cross-section mm² / AWG, a unit per quantity, *Use these units for new
                       projects* (with CR-23's defaults).
+
+### CR-25  The app's dialogs and Properties made professional    Status: Built 2026-11-23
+Raised:            2026-11-23, owner: "rà soát … cách thao tác, vẽ, tùy chỉnh thuộc tính … chỗ nào cần thay đổi để thân thiện
+                   người dùng hơn. Tham khảo các dialog của các phần mềm chuyên nghiệp … lên kế hoạch chi tiết, tự review ý
+                   tưởng, chỉnh sửa lại sau đó code theo trình tự".
+Found (review of   1. The title block on screen shows "PROJECT", "DCAD", "001", "Page 1 / 1": the base layer draws the frame
+the real screens): without the project (`BaseLayerCache`); the PDF has it.
+                   2. Properties: the wire CSA reads and takes a bare mm² number (CR-24 missed it).
+                   3. Device / Wire properties dialogs are a second copy of the Properties fields with fewer of them and their
+                      own mistakes (Location typed with "=CABIN", CSA empty for 70 mm², "Wire {0}" in English).
+                   4. Properties knows two editors only (text, drop-down): Yes / No drop-downs, X / Y without a unit, free
+                      text where the project already has the values (signal, twist, shield); no collapsing; the symbol's
+                      device repeated; *Assign part…* on a device that has one.
+                   5. Dialogs have no common look: default 24 px tabs, grey OK / Cancel, no Apply, empty space.
+                   6. Devices table: larger type than the app, Part cut, a nameless column, no filter, no grouping.
+                   7. Settings: app and project pages mixed, no search, opens at 640 × 420 and cuts its text.
+Self-review of the first plan (what changed and why):
+                   - "Rebuild the four property dialogs by hand" → dropped: a third copy of the same fields is how finding 3
+                     happened. One Properties dialog in the shell over the same contributions instead (D-109).
+                   - "A … button field that opens a picker" → dropped: the only candidates (wire ends) are read-only on
+                     purpose (changing an end is rewiring); no other field needs it now.
+                   - "Per-column filters in the tables" → one filter box over all columns, grouping by location and a
+                     column chooser: finding a device fast is the need; per-column filter UI is heavy for little more.
+                   - "Hide the drawing groups of the ribbon over a table" → dropped here: the ribbon is generated from its
+                     spec; the commands already say "open a page". Properties no longer shows the page's sheet over a table.
+                   - Page and Project properties keep their own pages (title block, revisions, variables are tables, not
+                     field rows); they only take the common dialog look.
+                   - The Wire / Device dialog bugs of finding 3 are not fixed one by one: the dialogs are replaced (step 3).
+Change, in order:  1. Bugs: the title block on screen from the project (as printed); the CSA field through `WireSizes`.
+                   2. Property editors (D-110): Sdk `PropertyField.IsToggle` (check box; mixed = indeterminate),
+                      `Suggestions` (an editable drop-down of the project's values), `Unit` (shown after the value);
+                      sections fold (remembered per title for the session); read-only values as text; the symbol section
+                      drops its device row; the part action says *Change part…* when the device has a real part.
+                   3. Dialogs: one look (`Classes="dialog"`: header with title and detail, left page list, footer with a
+                      primary button, OK / Apply / Cancel). The shell's Properties dialog (D-109) replaces Device properties
+                      and Wire properties; Page and Project properties take the look.
+                   4. Devices table: the app's type size, columns sized to content, the nameless column named, a filter box,
+                      group by location, a column chooser.
+                   5. Settings: pages grouped *Application* / *This project* (`ISettingsPage.Scope`), a search box, a larger
+                      window.

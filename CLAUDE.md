@@ -25,6 +25,12 @@ for automotive electrical schematics and wiring harness design.
    devices on removal), `NewProjectDefaults` (company locations and units for new projects, `IUiHost.NewProjectDefaults`),
    DRC DATA007. CR-24: `ProjectSettings.Units` / `DisplayUnits`, Core `WireSizes` (mm² / AWG - format and read wire sizes only
    through it), Settings ▸ Units.
+   CR-25 (2026-11-23, built): one Properties dialog in the shell over the property contributions (D-109,
+   `IUiHost.ShowPropertiesAsync`, `PropertyContent.Pages`; Device / Wire properties dialogs removed - add fields to the
+   contributions, never a second dialog); editors told by the field (D-110: `PropertyField.IsToggle` / `Suggestions` / `Unit`,
+   shared `Views.PropertyFieldList`); the dialog look `Border.dlgHeader` / `dlgFooter`, `Button.primary`, `ListBox.dlgNav`,
+   `TabControl.dlg` (ShellStyles); the on-screen title block from the project; Devices table filter / group / columns;
+   Settings grouped by `ISettingsPage.Scope` with search (`SearchTerms`).
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

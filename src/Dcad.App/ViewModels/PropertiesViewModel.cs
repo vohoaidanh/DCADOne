@@ -14,8 +14,40 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
-/// <summary>A titled group of fields in the Properties column, as a contribution gave it.</summary>
-public sealed record PropertySectionViewModel(string Title, IReadOnlyList<PropertyFieldViewModel> Fields);
+/// <summary>A titled group of fields in the Properties column, as a contribution gave it; CR-25: it folds, and a folded
+/// section stays folded for the session (by its title without a count).</summary>
+public sealed partial class PropertySectionViewModel : ObservableObject
+{
+    private static readonly HashSet<string> Folded = new(StringComparer.Ordinal);
+
+    [ObservableProperty]
+    private bool _isExpanded;
+
+    public PropertySectionViewModel(string title, IReadOnlyList<PropertyFieldViewModel> fields)
+    {
+        Title = title;
+        Fields = fields;
+        _isExpanded = !Folded.Contains(Key);
+    }
+
+    public string Title { get; }
+
+    public IReadOnlyList<PropertyFieldViewModel> Fields { get; }
+
+    private string Key => Title.Split(" (", 2)[0];
+
+    partial void OnIsExpandedChanged(bool value)
+    {
+        if (value)
+        {
+            Folded.Remove(Key);
+        }
+        else
+        {
+            Folded.Add(Key);
+        }
+    }
+}
 
 /// <summary>A button over the sections (Change part…): runs its command by name.</summary>
 public sealed record PropertyActionViewModel(string Label, ICommand Run);
@@ -76,6 +108,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
         _editors = editors?.ToList() ?? [];
         _session.PropertyChanged += OnSessionPropertyChanged;
         _selection.Changed += (_, _) => Rebuild();
+        _host.ActiveDocumentChanged += (_, _) => Rebuild(); // CR-25: what a page shows (its sheet) is not shown over a table
         Attach(_session.Store);
     }
 

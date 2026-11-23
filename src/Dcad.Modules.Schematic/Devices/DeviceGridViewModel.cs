@@ -122,6 +122,23 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
     [ObservableProperty]
     private string? _lastError;
 
+    /// <summary>CR-25: the filter box - a row shows when any of its texts contains it (case ignored); empty = all.</summary>
+    [ObservableProperty]
+    private string _filterText = string.Empty;
+
+    /// <summary>CR-25: rows grouped by their location.</summary>
+    [ObservableProperty]
+    private bool _groupByLocation;
+
+    /// <summary>Whether <paramref name="row"/> passes <see cref="FilterText"/>.</summary>
+    public bool Matches(DeviceRowViewModel row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        var text = FilterText.Trim();
+        return text.Length == 0
+            || new[] { row.Tag, row.Description, row.Part, row.Location, row.Parent }.Any(v => v.Contains(text, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>
     /// Applies TSV text (one line per row, columns in grid order: Tag, Description, Part, Location,
     /// Parent) starting at <paramref name="startRowIndex"/>. Every cell is validated first; if any is

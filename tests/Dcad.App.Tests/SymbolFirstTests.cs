@@ -665,19 +665,19 @@ public sealed class SymbolFirstTests
         PropertyFieldViewModel Row(string label) =>
             vm.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesTexts).Fields.Single(f => f.Label == label);
 
-        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesYes, Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value);
-        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PropertiesNo, Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value);
+        Assert.Equal(Dcad.Sdk.Ui.PropertyField.True, Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value);
+        Assert.Equal(Dcad.Sdk.Ui.PropertyField.False, Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value);
         Assert.NotNull(Row(Dcad.Modules.Schematic.SchematicStrings.TextPinNumbers));
 
-        Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesNo;
-        Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes;
+        Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Sdk.Ui.PropertyField.False;
+        Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value = Dcad.Sdk.Ui.PropertyField.True;
 
         var after = store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Texts;
         Assert.False(after[TextField.Value].Shown);
         Assert.True(after[TextField.Part].Shown);
         Assert.Contains(editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>(), t => t.Field == TextField.Part);
 
-        Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Modules.Schematic.SchematicStrings.PropertiesYes; // back to its default
+        Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Sdk.Ui.PropertyField.True; // back to its default
         Assert.False(store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Texts.ContainsKey(TextField.Value));
     }
 

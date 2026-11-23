@@ -68,7 +68,7 @@ internal sealed partial class SchematicPropertyBuilder
             d => [.. Find(d).SelectMany(x => FieldsOf(d, x, row).Select(f => YesNo(SymbolTextFields.IsShown(d, catalog, x.Part, x.Symbol, f))))],
             (d, v) =>
             {
-                var show = v == SchematicStrings.PropertiesYes;
+                var show = v == PropertyField.True;
                 var commands = new List<IDocumentCommand>();
                 foreach (var x in Find(d))
                 {
@@ -85,7 +85,7 @@ internal sealed partial class SchematicPropertyBuilder
 
                 return PropertyEdit.Of(commands);
             },
-            [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]);
+            Toggle);
 
         return new PropertySection(SchematicStrings.PropertiesTexts, [.. rows.Select(Row)]);
     }

@@ -64,7 +64,7 @@ internal sealed partial class SchematicPropertyBuilder
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var h) && h > 0
                     ? PerText(d, (sheet, t) => Math.Abs(t.HeightMm - h) < 1e-6 ? null : new UpdateText(sheet, t with { HeightMm = h }))
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidHeight, v)),
-                TextHeights),
+                suggestions: _ => TextHeights, unit: "mm"),
             Field(SchematicStrings.PropertiesAlign, d => Read(d, t => LabelOf(Alignments, t.HAlign)),
                 (d, v) => ValueOf(Alignments, v) is { } a
                     ? PerText(d, (sheet, t) => t.HAlign == a ? null : new UpdateText(sheet, t with { HAlign = a }))
@@ -76,16 +76,16 @@ internal sealed partial class SchematicPropertyBuilder
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidRotation, v)),
                 Rotations),
             Field(SchematicStrings.PropertiesBold, d => Read(d, t => YesNo(t.Bold)),
-                (d, v) => PerText(d, (sheet, t) => t.Bold == (v == SchematicStrings.PropertiesYes) ? null : new UpdateText(sheet, t with { Bold = v == SchematicStrings.PropertiesYes })),
-                [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),
+                (d, v) => PerText(d, (sheet, t) => t.Bold == (v == PropertyField.True) ? null : new UpdateText(sheet, t with { Bold = v == PropertyField.True })),
+                Toggle),
             Field(SchematicStrings.PropertiesItalic, d => Read(d, t => YesNo(t.Italic)),
-                (d, v) => PerText(d, (sheet, t) => t.Italic == (v == SchematicStrings.PropertiesYes) ? null : new UpdateText(sheet, t with { Italic = v == SchematicStrings.PropertiesYes })),
-                [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),
+                (d, v) => PerText(d, (sheet, t) => t.Italic == (v == PropertyField.True) ? null : new UpdateText(sheet, t with { Italic = v == PropertyField.True })),
+                Toggle),
             Field(SchematicStrings.PropertiesFrame, d => Read(d, t => YesNo(t.Framed)),
-                (d, v) => PerText(d, (sheet, t) => t.Framed == (v == SchematicStrings.PropertiesYes) ? null : new UpdateText(sheet, t with { Framed = v == SchematicStrings.PropertiesYes })),
-                [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),
-            Field("X", d => Read(d, t => Mm(t.Position.X)), (d, v) => Coordinate(d, v, isX: true)),
-            Field("Y", d => Read(d, t => Mm(t.Position.Y)), (d, v) => Coordinate(d, v, isX: false)),
+                (d, v) => PerText(d, (sheet, t) => t.Framed == (v == PropertyField.True) ? null : new UpdateText(sheet, t with { Framed = v == PropertyField.True })),
+                Toggle),
+            Field("X", d => Read(d, t => Mm(t.Position.X)), (d, v) => Coordinate(d, v, isX: true), unit: "mm"),
+            Field("Y", d => Read(d, t => Mm(t.Position.Y)), (d, v) => Coordinate(d, v, isX: false), unit: "mm"),
         ]);
     }
 
@@ -122,20 +122,21 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesSignal, d => Read(d, l => l.SignalName),
                 (d, v) => string.IsNullOrWhiteSpace(v)
                     ? PropertyEdit.Invalid(SchematicStrings.PropSignalEmpty)
-                    : PerLabel(d, (sheet, l) => l.SignalName == v.Trim() ? null : new UpdateLabel(sheet, l with { SignalName = v.Trim() }))),
+                    : PerLabel(d, (sheet, l) => l.SignalName == v.Trim() ? null : new UpdateLabel(sheet, l with { SignalName = v.Trim() })),
+                suggestions: SignalNames),
             Field(SchematicStrings.PropertiesHeight, d => Read(d, l => Mm(l.HeightMm)),
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var h) && h > 0
                     ? PerLabel(d, (sheet, l) => Math.Abs(l.HeightMm - h) < 1e-6 ? null : new UpdateLabel(sheet, l with { HeightMm = h }))
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidHeight, v)),
-                LabelHeights),
+                suggestions: _ => LabelHeights, unit: "mm"),
             Field(SchematicStrings.PropertiesSymbolRotation, d => Read(d, l => l.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
                 (d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
                     ? PerLabel(d, (sheet, l) => (int)l.Rotation == target ? null : new UpdateLabel(sheet, l with { Rotation = (Rotation)target }))
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidRotation, v)),
                 Rotations),
             Field(SchematicStrings.PropertiesNet, d => Read(d, l => l.AttachedWireId is { } wid && d.Wires.TryGetValue(wid, out var w) ? (w.SignalName ?? w.Number) : "—")),
-            Field("X", d => Read(d, l => Mm(l.Position.X)), (d, v) => Coordinate(d, v, isX: true)),
-            Field("Y", d => Read(d, l => Mm(l.Position.Y)), (d, v) => Coordinate(d, v, isX: false)),
+            Field("X", d => Read(d, l => Mm(l.Position.X)), (d, v) => Coordinate(d, v, isX: true), unit: "mm"),
+            Field("Y", d => Read(d, l => Mm(l.Position.Y)), (d, v) => Coordinate(d, v, isX: false), unit: "mm"),
         ]);
     }
 
@@ -160,7 +161,7 @@ internal sealed partial class SchematicPropertyBuilder
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var w) && w > 0
                     ? PerGraphic(d, (sheet, g) => new UpdateSheetGraphic(sheet, g with { Primitive = g.Primitive with { Style = (g.Primitive.Style ?? new PrimitiveStyle()) with { StrokeWidthMm = w } } }))
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidWidth, v)),
-                LineWidths),
+                suggestions: _ => LineWidths, unit: "mm"),
             Field(SchematicStrings.PropertiesDash, d => Read(d, g => LabelOf(DashStyles, g.Primitive.Style?.Dash ?? DashStyle.Solid)),
                 (d, v) => ValueOf(DashStyles, v) is { } ds
                     ? PerGraphic(d, (sheet, g) => new UpdateSheetGraphic(sheet, g with { Primitive = g.Primitive with { Style = (g.Primitive.Style ?? new PrimitiveStyle()) with { Dash = ds == DashStyle.Solid ? null : ds } } }))

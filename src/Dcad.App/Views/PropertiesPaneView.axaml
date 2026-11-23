@@ -1,9 +1,31 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:views="using:Dcad.App.Views"
              xmlns:loc="using:Dcad.App.Localization"
              x:Class="Dcad.App.Views.PropertiesPaneView"
              x:DataType="vm:PropertiesViewModel">
+  <UserControl.Styles>
+    <!-- CR-25: Properties rows as in EPLAN / Capital - compact editors, a muted label column, a folding header. -->
+    <Style Selector="ToggleButton.propHeader">
+      <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="ToggleButton.propHeader /template/ ContentPresenter, ToggleButton.propHeader:checked /template/ ContentPresenter, ToggleButton.propHeader:pointerover /template/ ContentPresenter, ToggleButton.propHeader:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.propHeader TextBlock.chevron">
+      <Setter Property="RenderTransform" Value="rotate(0deg)" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="ToggleButton.propHeader:checked TextBlock.chevron">
+      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+  </UserControl.Styles>
   <DockPanel Margin="4">
     <TextBlock DockPanel.Dock="Top"
                Text="{Binding Error}"
@@ -19,7 +41,7 @@
                  IsVisible="{Binding SelectionDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>
     <!-- A contribution's preview (SH-09, PN-11) and its actions (Change part…), D-72. -->
-    <Border DockPanel.Dock="Top" Height="100" Margin="0,0,0,8" Background="{DynamicResource ShSurface2Brush}" CornerRadius="4"
+    <Border DockPanel.Dock="Top" Height="100" Margin="0,0,0,8" Background="{DynamicResource ShChrome2Brush}" CornerRadius="4"
             IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNotNull}}">
       <ContentControl Content="{Binding Preview}" Margin="6" />
     </Border>
@@ -38,60 +60,22 @@
                Text="{x:Static loc:Strings.PropertiesNothingSelected}"
                IsVisible="{Binding IsEmpty}"
                Opacity="0.6" />
-    <ScrollViewer>
-      <StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,12,0">
       <ItemsControl ItemsSource="{Binding Sections}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PropertySectionViewModel">
-            <StackPanel Margin="0,0,0,8" Spacing="2">
-              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,2" />
-              <ItemsControl ItemsSource="{Binding Fields}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:PropertyFieldViewModel">
-                    <Grid ColumnDefinitions="110,*,Auto" Margin="0,1">
-                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                      <TextBox Grid.Column="1"
-                               IsVisible="{Binding IsText}"
-                               IsReadOnly="{Binding IsReadOnly}"
-                               Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               PlaceholderText="{Binding Placeholder}" />
-                      <!-- S9: a palette (the project's wire colours) beside the text; the text still takes a striped BU/WH. -->
-                      <Button Grid.Column="2" IsVisible="{Binding HasSwatches}" Margin="4,0,0,0" Padding="3"
-                              ToolTip.Tip="{x:Static loc:Strings.PropertiesPickColour}">
-                        <Border Width="16" Height="16" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}"
-                                Background="{Binding ValueSwatch, FallbackValue={x:Null}}" />
-                        <Button.Flyout>
-                          <Flyout Placement="BottomEdgeAlignedRight">
-                            <ItemsControl ItemsSource="{Binding Swatches}" MaxWidth="220">
-                              <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                  <WrapPanel />
-                                </ItemsPanelTemplate>
-                              </ItemsControl.ItemsPanel>
-                              <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:SwatchViewModel">
-                                  <Button Command="{Binding Choose}" ToolTip.Tip="{Binding Label}" Padding="2" Margin="2"
-                                          Background="Transparent" BorderThickness="0">
-                                    <Border Width="22" Height="22" CornerRadius="3" BorderThickness="1"
-                                            BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
-                                  </Button>
-                                </DataTemplate>
-                              </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                          </Flyout>
-                        </Button.Flyout>
-                      </Button>
-                      <ComboBox Grid.Column="1"
-                                HorizontalAlignment="Stretch"
-                                IsVisible="{Binding IsChoice}"
-                                IsEnabled="{Binding IsEditable}"
-                                ItemsSource="{Binding Options}"
-                                SelectedItem="{Binding Value, Mode=TwoWay}"
-                                PlaceholderText="{Binding Placeholder}" />
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+            <!-- CR-25: a section folds by its header; its rows are compact, the label column fixed, read-only values as text. -->
+            <StackPanel Margin="0,0,0,6">
+              <ToggleButton Classes="propHeader" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="chevron" Text="›" />
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                </StackPanel>
+              </ToggleButton>
+              <Panel IsVisible="{Binding IsExpanded}" Margin="0,2,0,0">
+                <views:PropertyFieldList DataContext="{Binding Fields}" />
+              </Panel>
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

@@ -54,7 +54,7 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
                 (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations),
             Field(SchematicStrings.DeviceColumnParent, d => Read(d, x => x.ParentId is { } p && d.Devices.TryGetValue(p, out var parent) ? parent.Tag : string.Empty),
-                (d, v) => SetParent(d, ids, v)),
+                (d, v) => SetParent(d, ids, v), suggestions: d => [.. d.Devices.Values.Select(x => x.Tag).Order(StringComparer.OrdinalIgnoreCase)]),
         ]);
     }
 

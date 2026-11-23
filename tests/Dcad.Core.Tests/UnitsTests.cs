@@ -108,4 +108,18 @@ public sealed class UnitsTests
         Assert.Contains(Validation.DocumentValidator.Validate(bad, TestParts.Catalog), e => e.Code == "UNIT_UNKNOWN");
         Assert.DoesNotContain(Validation.DocumentValidator.Validate(document, TestParts.Catalog), e => e.Code == "UNIT_UNKNOWN");
     }
+
+    [Theory]
+    [InlineData(0.5, WireSizeDisplay.Mm2, "0.5")]
+    [InlineData(70, WireSizeDisplay.Mm2, "70")]
+    [InlineData(0.5, WireSizeDisplay.Awg, "20")]
+    [InlineData(53.5, WireSizeDisplay.Awg, "1/0")]
+    public void CR25_ASizeWithoutItsUnit_ReadsBackTheSame(double mm2, WireSizeDisplay display, string expected)
+    {
+        var number = WireSizes.Number(mm2, display);
+
+        Assert.Equal(expected, number);
+        Assert.True(WireSizes.TryParse(number, out var back, display));
+        Assert.Equal(number, WireSizes.Number(back, display));
+    }
 }

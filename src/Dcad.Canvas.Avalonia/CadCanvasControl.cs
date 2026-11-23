@@ -46,6 +46,10 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<Sheet?> SheetProperty =
         AvaloniaProperty.Register<CadCanvasControl, Sheet?>(nameof(Sheet));
 
+    /// <summary>CR-25: the project, for the title block's fields (as printed).</summary>
+    public static readonly StyledProperty<ProjectDocument?> DocumentProperty =
+        AvaloniaProperty.Register<CadCanvasControl, ProjectDocument?>(nameof(Document));
+
     public static readonly StyledProperty<InteractionState?> InteractionStateProperty =
         AvaloniaProperty.Register<CadCanvasControl, InteractionState?>(nameof(InteractionState));
 
@@ -87,7 +91,7 @@ public sealed class CadCanvasControl : Control
 
     static CadCanvasControl()
     {
-        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty, GridStepMmProperty, IsBoardProperty, GridLinesProperty, ShowCrosshairProperty);
+        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty, DocumentProperty, GridStepMmProperty, IsBoardProperty, GridLinesProperty, ShowCrosshairProperty);
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
         InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
         ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
@@ -123,6 +127,12 @@ public sealed class CadCanvasControl : Control
     {
         get => GetValue(SheetProperty);
         set => SetValue(SheetProperty, value);
+    }
+
+    public ProjectDocument? Document
+    {
+        get => GetValue(DocumentProperty);
+        set => SetValue(DocumentProperty, value);
     }
 
     /// <summary>Selection, hover, snap and tool-preview state, drawn as the overlay/interaction layers. Redraws on <see cref="Interaction.InteractionState.Changed"/>.</summary>
@@ -216,7 +226,7 @@ public sealed class CadCanvasControl : Control
         base.Render(context);
         context.Custom(new CadDrawOperation(
             new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer,
-            (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm, Board = IsBoard, GridLines = GridLines }));
+            (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm, Board = IsBoard, GridLines = GridLines }, Document));
         if (ShowCrosshair && _crosshairAt is { } at)
         {
             var pen = new Pen(new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(110, 200, 200, 200) : Color.FromArgb(110, 60, 60, 60)), 1);

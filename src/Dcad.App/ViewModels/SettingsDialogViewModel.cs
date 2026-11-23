@@ -25,6 +25,10 @@ public sealed partial class SettingsDialogViewModel : ObservableObject, IDisposa
     [NotifyCanExecuteChangedFor(nameof(ResetPageCommand))]
     private SettingsPageViewModel? _selectedPage;
 
+    /// <summary>CR-25: the search box - pages whose title or settings contain it (case ignored); empty = all.</summary>
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
     /// <param name="contentOrError">Creates a page's content behind the shell's fault barrier (an error placeholder
     /// when it throws).</param>
     /// <param name="report">Where a failed reset is reported (Output).</param>
@@ -38,11 +42,66 @@ public sealed partial class SettingsDialogViewModel : ObservableObject, IDisposa
         _contentOrError = contentOrError;
         _report = report;
         // The shell's own pages (General, Appearance) come first, then the modules' and plugins' in their order.
-        Pages = [.. pages.OrderBy(p => p.Id.StartsWith("dcad.", StringComparison.Ordinal) ? 0 : 1).Select(p => new SettingsPageViewModel(p, TitleOf(p), CanReset(p)))];
+        // CR-25: the application's pages, then the project's.
+        Pages = [.. pages.OrderBy(p => ScopeOf(p)).ThenBy(p => p.Id.StartsWith("dcad.", StringComparison.Ordinal) ? 0 : 1)
+            .Select(p => new SettingsPageViewModel(p, TitleOf(p), CanReset(p), ScopeOf(p), TermsOf(p)))];
+        VisiblePages = Pages;
+        MarkGroups();
         SelectedPage = Pages.FirstOrDefault(p => p.Id == pageId) ?? (Pages.Count > 0 ? Pages[0] : null);
     }
 
     public IReadOnlyList<SettingsPageViewModel> Pages { get; }
+
+    /// <summary>CR-25: the pages the search leaves, in order; the first of each scope carries its group header.</summary>
+    public IReadOnlyList<SettingsPageViewModel> VisiblePages { get; private set; }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        var text = value.Trim();
+        VisiblePages = text.Length == 0 ? Pages : [.. Pages.Where(p => p.Matches(text))];
+        MarkGroups();
+        OnPropertyChanged(nameof(VisiblePages));
+        if (SelectedPage is null || !VisiblePages.Contains(SelectedPage))
+        {
+            SelectedPage = VisiblePages.FirstOrDefault();
+        }
+    }
+
+    private void MarkGroups()
+    {
+        SettingsScope? previous = null;
+        foreach (var page in VisiblePages)
+        {
+            page.GroupHeader = page.Scope == previous ? null : page.Scope == SettingsScope.Project ? Strings.SettingsGroupProject : Strings.SettingsGroupApplication;
+            previous = page.Scope;
+        }
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around plugin settings pages.")]
+    private static SettingsScope ScopeOf(ISettingsPage page)
+    {
+        try
+        {
+            return page.Scope;
+        }
+        catch (Exception)
+        {
+            return SettingsScope.Application;
+        }
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around plugin settings pages.")]
+    private IReadOnlyList<string> TermsOf(ISettingsPage page)
+    {
+        try
+        {
+            return page.SearchTerms(_host);
+        }
+        catch (Exception)
+        {
+            return [];
+        }
+    }
 
     /// <summary>Puts the selected page's settings back to their defaults and shows them.</summary>
     [RelayCommand(CanExecute = nameof(CanResetPage))]
@@ -144,10 +203,20 @@ public sealed partial class SettingsDialogViewModel : ObservableObject, IDisposa
 }
 
 /// <summary>One page in the Settings dialog's list: its title, whether it can be reset, and its content once shown.</summary>
-public sealed partial class SettingsPageViewModel(ISettingsPage page, string title, bool canReset) : ObservableObject
+public sealed partial class SettingsPageViewModel(ISettingsPage page, string title, bool canReset, SettingsScope scope = SettingsScope.Application, IReadOnlyList<string>? terms = null) : ObservableObject
 {
     [ObservableProperty]
     private object? _content;
+
+    /// <summary>CR-25: "Application" / "This project" over the first page of its group in the list; null for the others.</summary>
+    [ObservableProperty]
+    private string? _groupHeader;
+
+    public SettingsScope Scope { get; } = scope;
+
+    /// <summary>CR-25: the page's title or one of its settings contains <paramref name="text"/> (case ignored).</summary>
+    public bool Matches(string text) =>
+        Title.Contains(text, StringComparison.OrdinalIgnoreCase) || (terms ?? []).Any(t => t.Contains(text, StringComparison.OrdinalIgnoreCase));
 
     internal ISettingsPage Page { get; } = page;
 

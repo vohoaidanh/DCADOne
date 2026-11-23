@@ -9,8 +9,8 @@
   <data name="WireNumber" xml:space="preserve"><value>Number</value></data>
   <data name="WireFrom" xml:space="preserve"><value>From</value></data>
   <data name="WireTo" xml:space="preserve"><value>To</value></data>
-  <data name="WireCsa" xml:space="preserve"><value>CSA (mm²)</value></data>
-  <data name="WireColor" xml:space="preserve"><value>Color</value></data>
+  <data name="WireCsa" xml:space="preserve"><value>CSA</value></data>
+  <data name="WireColor" xml:space="preserve"><value>Colour</value></data>
   <data name="WireSignal" xml:space="preserve"><value>Signal</value></data>
   <data name="DevicesTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="DeviceColumnTag" xml:space="preserve"><value>Tag</value></data>
@@ -328,7 +328,7 @@
   <data name="UiPresetColon" xml:space="preserve"><value>Preset:</value></data>
   <data name="UiApplyPreset" xml:space="preserve"><value>Apply Preset</value></data>
   <data name="UiColourCodeHint" xml:space="preserve"><value>Code (BU)</value></data>
-  <data name="UiColourNameHint" xml:space="preserve"><value>Color name (Blue)</value></data>
+  <data name="UiColourNameHint" xml:space="preserve"><value>Colour name (Blue)</value></data>
   <data name="UiWirePropertiesTitle" xml:space="preserve"><value>Wire Properties</value></data>
   <data name="UiWireNumberColon" xml:space="preserve"><value>Wire number:</value></data>
   <data name="UiSignalNameColon" xml:space="preserve"><value>Signal name:</value></data>
@@ -412,8 +412,8 @@
   <data name="PropertiesText" xml:space="preserve"><value>Text</value></data>
   <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(generated, all pins)</value></data>
   <data name="PropertiesWire" xml:space="preserve"><value>Wire</value></data>
-  <data name="PropertiesWireColor" xml:space="preserve"><value>Color</value></data>
-  <data name="PropertiesWireCsa" xml:space="preserve"><value>CSA (mm²)</value></data>
+  <data name="PropertiesWireColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="PropertiesWireCsa" xml:space="preserve"><value>CSA</value></data>
   <data name="PropertiesWireFrom" xml:space="preserve"><value>From</value></data>
   <data name="PropertiesWireMarker" xml:space="preserve"><value>Marker text</value></data>
   <data name="PropertiesWireNumber" xml:space="preserve"><value>Number</value></data>
@@ -427,6 +427,20 @@
   <data name="PropertiesWireType" xml:space="preserve"><value>Wire type</value></data>
   <data name="PropertiesYes" xml:space="preserve"><value>Yes</value></data>
   <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Assign part...</value></data>
+  <data name="DeviceChangePart" xml:space="preserve"><value>Change part…</value></data>
+  <data name="TableFilterHint" xml:space="preserve"><value>Filter (tag, description, part, location...)</value></data>
+  <data name="TableGroupByLocation" xml:space="preserve"><value>Group by location</value></data>
+  <data name="TableColumns" xml:space="preserve"><value>Columns</value></data>
+  <data name="LinksPage" xml:space="preserve"><value>Page {0} - {1}</value></data>
+  <data name="LinksColumnPin" xml:space="preserve"><value>Pin</value></data>
+  <data name="LinksColumnWire" xml:space="preserve"><value>Wire</value></data>
+  <data name="LinksColumnSize" xml:space="preserve"><value>Size</value></data>
+  <data name="LinksColumnColour" xml:space="preserve"><value>Colour</value></data>
+  <data name="LinksColumnTo" xml:space="preserve"><value>To</value></data>
+  <data name="LinksColumnPage" xml:space="preserve"><value>Page</value></data>
+  <data name="LinksColumnZone" xml:space="preserve"><value>Zone</value></data>
+  <data name="LinksColumnRole" xml:space="preserve"><value>Drawn as</value></data>
+  <data name="PropertiesWireEnds" xml:space="preserve"><value>Ends</value></data>
   <data name="NewDeviceTitle" xml:space="preserve"><value>New Device</value></data>
   <data name="NewDeviceTag" xml:space="preserve"><value>Tag</value></data>
   <data name="NewDeviceLocation" xml:space="preserve"><value>Location</value></data>

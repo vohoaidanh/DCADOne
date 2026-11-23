@@ -33,8 +33,8 @@ public static class SchematicSettingsPages
         new Page(GridId, () => SchematicStrings.SettingsGridTitle, Grid,
             [SchematicSettings.GridLinesKey, SchematicSettings.DefaultGridStepKey, SchematicSettings.SnapPinKey, SchematicSettings.SnapEndpointKey,
              SchematicSettings.SnapSegmentKey, SchematicSettings.SnapRadiusKey]),
-        new Page(DrawingId, () => SchematicStrings.SettingsDrawingTitle, Drawing, [SchematicSettings.ShowCrossReferencesKey]),
-        new Page(UnitsId, () => SchematicStrings.SettingsUnitsTitle, Units, []),
+        new Page(DrawingId, () => SchematicStrings.SettingsDrawingTitle, Drawing, [SchematicSettings.ShowCrossReferencesKey], SettingsScope.Project),
+        new Page(UnitsId, () => SchematicStrings.SettingsUnitsTitle, Units, [], SettingsScope.Project),
         new Page(WireToolId, () => SchematicStrings.SettingsWireToolTitle, WireTool,
             [SchematicSettings.WireContinuousKey, SchematicSettings.WireChainKey, SchematicSettings.SecondWireKey, SchematicSettings.AutoConnectKey,
              SchematicSettings.InsertIntoWireKey]),
@@ -214,11 +214,15 @@ public static class SchematicSettingsPages
         new CheckRow(SchematicStrings.SettingPropertiesAfterPlacing, () => s.PropertiesAfterPlacing, v => s.PropertiesAfterPlacing = v),
     ]);
 
-    private sealed class Page(string id, Func<string> title, Func<IUiHost, SchematicSettings, SettingsForm> rows, IReadOnlyList<string> keys) : ISettingsPage
+    private sealed class Page(string id, Func<string> title, Func<IUiHost, SchematicSettings, SettingsForm> rows, IReadOnlyList<string> keys, SettingsScope scope = SettingsScope.Application) : ISettingsPage
     {
         public string Id => id;
 
         public string Title => title();
+
+        public SettingsScope Scope => scope;
+
+        public IReadOnlyList<string> SearchTerms(IUiHost host) => [.. Form(host).Rows.Select(r => r.Label)];
 
         public bool CanReset => true;
 

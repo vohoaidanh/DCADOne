@@ -26,8 +26,9 @@ public sealed record PropertyEdit(IReadOnlyList<IDocumentCommand> Commands, stri
 
 /// <summary>
 /// One row of a property section: a label, how to read the value of each selected entity from a snapshot (the shell
-/// shows the common value or <i>(varies)</i>), and how an edit becomes commands. No <see cref="Write"/> = read only;
-/// <see cref="Choices"/> not null = a drop-down, else a text box.
+/// shows the common value or <i>(varies)</i>), and how an edit becomes commands. No <see cref="Write"/> = read only.
+/// The editor is told by the field (D-110): <see cref="IsToggle"/> = a check box, <see cref="Choices"/> = a fixed drop-down,
+/// <see cref="Suggestions"/> = an editable drop-down of the project's values, else a text box; <see cref="Unit"/> follows the value.
 /// </summary>
 public sealed class PropertyField(
     string label,
@@ -41,7 +42,29 @@ public sealed class PropertyField(
 
     public Func<ProjectDocument, string, PropertyEdit>? Write { get; } = write;
 
+    /// <summary>The value of a <see cref="IsToggle"/> field that is on.</summary>
+    public const string True = "true";
+
+    /// <summary>The value of a <see cref="IsToggle"/> field that is off.</summary>
+    public const string False = "false";
+
     public IReadOnlyList<string>? Choices { get; } = choices;
+
+    /// <summary>D-110: a check box; the values read and written are <see cref="True"/> / <see cref="False"/> (mixed = indeterminate).</summary>
+    public bool IsToggle { get; init; }
+
+    /// <summary>D-110: values offered while typing (the signal names the project has); anything else may still be typed. Null = none.</summary>
+    public Func<ProjectDocument, IReadOnlyList<string>>? Suggestions { get; init; }
+
+    /// <summary>D-110: the unit the value is in, shown after it ("mm", "°", "mm²" or "AWG" by the project). Null = none.</summary>
+    public Func<ProjectDocument, string?>? Unit { get; init; }
+
+    /// <summary>A check box over booleans: <paramref name="read"/> gives each selected entity's value.</summary>
+    public static PropertyField Toggle(string label, Func<ProjectDocument, IEnumerable<bool>> read, Func<ProjectDocument, bool, PropertyEdit>? write = null)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        return new PropertyField(label, d => [.. read(d).Select(b => b ? True : False)], write is null ? null : (d, v) => write(d, v == True)) { IsToggle = true };
+    }
 
     /// <summary>S9: colours the value can be picked from (a wire's colour from the project's colour table); the field keeps its
     /// text box for anything else (a striped "BU/WH"). Null = none.</summary>
@@ -53,6 +76,18 @@ public sealed record ColourSwatch(string Value, uint Rgb, string Label);
 
 /// <summary>A titled group of fields in the Properties column.</summary>
 public sealed record PropertySection(string Title, IReadOnlyList<PropertyField> Fields);
+
+/// <summary>D-109: a page of the Properties dialog that is not a list of fields (a device's connections): its title and how
+/// to make its content (an Avalonia control in the app). A content whose data context is an <see cref="IPropertyPageContent"/>
+/// can close the dialog (after a "Go to").</summary>
+public sealed record PropertyPage(string Title, Func<object> Content);
+
+/// <summary>D-109: the data context of a <see cref="PropertyPage"/> that may close the dialog it is shown in.</summary>
+public interface IPropertyPageContent
+{
+    /// <summary>Raised to close the dialog (the page took the user elsewhere).</summary>
+    event EventHandler? CloseRequested;
+}
 
 /// <summary>A button over the sections that runs a command by name (Change part…).</summary>
 public sealed record PropertyAction(string Label, string Command);
@@ -75,6 +110,9 @@ public sealed class PropertyContent
     public object? Preview { get; init; }
 
     public IReadOnlyList<PropertyAction> Actions { get; init; } = [];
+
+    /// <summary>D-109: pages the Properties dialog shows after the sections (the column does not show them).</summary>
+    public IReadOnlyList<PropertyPage> Pages { get; init; } = [];
 
     /// <summary>A document change after which the sections themselves differ (a part change gives other choices); the
     /// shell then asks again. Without it, a change only re-reads the values.</summary>

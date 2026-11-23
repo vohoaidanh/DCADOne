@@ -33,9 +33,11 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
     private readonly InteractionFrame _interaction;
     private readonly BaseLayerCache _baseLayer;
     private readonly RenderOptions _options;
+    private readonly ProjectDocument? _document;
 
-    public CadDrawOperation(Rect bounds, Scene? scene, Viewport viewport, SheetTemplate? template, Sheet? sheet, InteractionFrame interaction, BaseLayerCache baseLayer, RenderOptions options)
+    public CadDrawOperation(Rect bounds, Scene? scene, Viewport viewport, SheetTemplate? template, Sheet? sheet, InteractionFrame interaction, BaseLayerCache baseLayer, RenderOptions options, ProjectDocument? document = null)
     {
+        _document = document;
         _options = options;
         Bounds = bounds;
         _scene = scene;
@@ -57,6 +59,7 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         && o._viewport.Equals(_viewport)
         && ReferenceEquals(o._template, _template)
         && ReferenceEquals(o._sheet, _sheet)
+        && ReferenceEquals(o._document, _document)
         && ReferenceEquals(o._baseLayer, _baseLayer)
         && o._options.Equals(_options)
         && o._interaction.ToolPreviewIsBox == _interaction.ToolPreviewIsBox
@@ -90,7 +93,7 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
             canvas.DrawRect(new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height), background);
         }
 
-        _baseLayer.Draw(canvas, _viewport, _scene, _template, _sheet, _interaction.Selected, _options);
+        _baseLayer.Draw(canvas, _viewport, _scene, _template, _sheet, _interaction.Selected, _options, _document);
         Renderer.DrawInteraction(canvas, _viewport, _interaction, _options, _scene);
         canvas.Restore();
     }

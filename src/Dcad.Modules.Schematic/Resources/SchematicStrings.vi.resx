@@ -9,7 +9,7 @@
   <data name="WireNumber" xml:space="preserve"><value>Số dây</value></data>
   <data name="WireFrom" xml:space="preserve"><value>Từ</value></data>
   <data name="WireTo" xml:space="preserve"><value>Đến</value></data>
-  <data name="WireCsa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
+  <data name="WireCsa" xml:space="preserve"><value>Tiết diện</value></data>
   <data name="WireColor" xml:space="preserve"><value>Màu</value></data>
   <data name="WireSignal" xml:space="preserve"><value>Tín hiệu</value></data>
   <data name="DevicesTitle" xml:space="preserve"><value>Thiết bị</value></data>
@@ -413,7 +413,7 @@
   <data name="PropertiesVariantGenerated" xml:space="preserve"><value>(tự sinh, mọi chân)</value></data>
   <data name="PropertiesWire" xml:space="preserve"><value>Dây</value></data>
   <data name="PropertiesWireColor" xml:space="preserve"><value>Màu</value></data>
-  <data name="PropertiesWireCsa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
+  <data name="PropertiesWireCsa" xml:space="preserve"><value>Tiết diện</value></data>
   <data name="PropertiesWireFrom" xml:space="preserve"><value>Từ</value></data>
   <data name="PropertiesWireMarker" xml:space="preserve"><value>Nhãn đánh dấu</value></data>
   <data name="PropertiesWireNumber" xml:space="preserve"><value>Số dây</value></data>
@@ -427,6 +427,20 @@
   <data name="PropertiesWireType" xml:space="preserve"><value>Loại dây</value></data>
   <data name="PropertiesYes" xml:space="preserve"><value>Có</value></data>
   <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện...</value></data>
+  <data name="DeviceChangePart" xml:space="preserve"><value>Đổi linh kiện…</value></data>
+  <data name="TableFilterHint" xml:space="preserve"><value>Lọc (mã, mô tả, linh kiện, vị trí...)</value></data>
+  <data name="TableGroupByLocation" xml:space="preserve"><value>Nhóm theo vị trí</value></data>
+  <data name="TableColumns" xml:space="preserve"><value>Cột</value></data>
+  <data name="LinksPage" xml:space="preserve"><value>Trang {0} - {1}</value></data>
+  <data name="LinksColumnPin" xml:space="preserve"><value>Chân</value></data>
+  <data name="LinksColumnWire" xml:space="preserve"><value>Dây</value></data>
+  <data name="LinksColumnSize" xml:space="preserve"><value>Tiết diện</value></data>
+  <data name="LinksColumnColour" xml:space="preserve"><value>Màu</value></data>
+  <data name="LinksColumnTo" xml:space="preserve"><value>Đến</value></data>
+  <data name="LinksColumnPage" xml:space="preserve"><value>Trang</value></data>
+  <data name="LinksColumnZone" xml:space="preserve"><value>Ô lưới</value></data>
+  <data name="LinksColumnRole" xml:space="preserve"><value>Vẽ dạng</value></data>
+  <data name="PropertiesWireEnds" xml:space="preserve"><value>Hai đầu dây</value></data>
   <data name="NewDeviceTitle" xml:space="preserve"><value>Thiết bị mới</value></data>
   <data name="NewDeviceTag" xml:space="preserve"><value>Tag</value></data>
   <data name="NewDeviceLocation" xml:space="preserve"><value>Vị trí</value></data>

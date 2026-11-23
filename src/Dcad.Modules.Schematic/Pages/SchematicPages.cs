@@ -1036,8 +1036,14 @@ public sealed class SchematicPages
             return;
         }
 
-        var viewModel = new DevicePropertiesViewModel(store, targetId.Value, _host);
-        await _host.ShowDialogAsync(new DevicePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
+        // D-109: the shell's Properties dialog - the device, and the symbol it was opened from (its texts, its place).
+        var items = new List<EntityRef> { EntityRef.Of(targetId.Value) };
+        if (deviceId is null && Active is { } shown && shown.SelectedSymbols.Count == 1)
+        {
+            items.Add(EntityRef.Of(shown.SelectedSymbols[0]));
+        }
+
+        await _host.ShowPropertiesAsync(items).ConfigureAwait(true);
     }
 
     /// <summary>DL-03, SC-CTX-03: Shows the wire properties dialog.</summary>
@@ -1060,8 +1066,7 @@ public sealed class SchematicPages
             return;
         }
 
-        var viewModel = new WirePropertiesViewModel(store, targetId.Value, _host);
-        await _host.ShowDialogAsync(new WirePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
+        await _host.ShowPropertiesAsync([EntityRef.Of(targetId.Value)]).ConfigureAwait(true); // D-109
     }
 
     /// <summary>PG-04, SR-PAGE-08: Shows the page properties dialog for the active or given page.</summary>

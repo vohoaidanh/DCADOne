@@ -98,7 +98,8 @@ internal sealed partial class SchematicPropertyBuilder
         }
 
         if (devices.Count == 0 && wires.Count == 0 && symbols.Count == 0 && arrows.Count == 0 && texts.Count == 0 && labels.Count == 0 && graphics.Count == 0
-            && selection.Sheet is { } sheet && document.Sheets.ContainsKey(sheet))
+            && selection.Sheet is { } sheet && document.Sheets.ContainsKey(sheet)
+            && (_host.ActiveDocument?.Kind ?? PageDocumentKind.KindId) == PageDocumentKind.KindId) // CR-25: not over a table
         {
             sections.Add(SheetSection(sheet));
         }
@@ -116,9 +117,43 @@ internal sealed partial class SchematicPropertyBuilder
             Header = d => SummaryOf(selection.Items) ?? HeaderOf(d, selection.In(d)),
             Detail = d => DetailOf(d, selection.In(d)),
             Preview = preview is null ? null : new SymbolPreview { Symbol = preview },
-            Actions = devices.Count == 1 || symbols.Count == 1 ? [new PropertyAction(SchematicStrings.DeviceAssignCommercialPart, "CHANGEPART")] : [],
+            Actions = PartActionFor(document, devices, symbols),
+            Pages = PagesFor(document, devices, wires),
             RebuildWhen = NeedsRebuild,
         };
+    }
+
+    /// <summary>D-109: the dialog's own pages - one device's connections and symbols, one wire's ends.</summary>
+    private IReadOnlyList<PropertyPage> PagesFor(ProjectDocument document, List<DeviceId> devices, List<WireId> wires)
+    {
+        if (devices.Count == 1 && wires.Count == 0)
+        {
+            var links = new Lazy<DeviceLinksViewModel>(() => new DeviceLinksViewModel(_host, _store.Current, _store.Context.Parts, devices[0]));
+            return
+            [
+                new PropertyPage(SchematicStrings.UiConnections, () => new DeviceConnectionsView { DataContext = links.Value }),
+                new PropertyPage(SchematicStrings.UiSymbols, () => new DeviceSymbolsView { DataContext = links.Value }),
+            ];
+        }
+
+        return wires.Count == 1 && devices.Count == 0 && document.Wires.ContainsKey(wires[0])
+            ? [new PropertyPage(SchematicStrings.PropertiesWireEnds, () => new WireEndsView { DataContext = new WireEndsViewModel(_host, _store, wires[0]) })]
+            : [];
+    }
+
+    /// <summary>CR-25: one device shown - *Assign part…* while it has a temporary part, *Change part…* once it has a real one.</summary>
+    private static IReadOnlyList<PropertyAction> PartActionFor(ProjectDocument document, List<DeviceId> devices, List<SymbolInstanceId> symbols)
+    {
+        var device = devices.Count == 1 ? document.Devices[devices[0]]
+            : devices.Count == 0 && symbols.Count == 1 && document.Sheets.Values.Select(s => s.Symbols.GetValueOrDefault(symbols[0])).FirstOrDefault(s => s is not null) is { } symbol
+                && document.Devices.TryGetValue(symbol.DeviceId, out var owner) ? owner : null;
+        if (device is null)
+        {
+            return [];
+        }
+
+        var temporary = device.PartId == BuiltInParts.Generic2Pin || device.PartId == BuiltInParts.GenericDevice;
+        return [new PropertyAction(temporary ? SchematicStrings.DeviceAssignCommercialPart : SchematicStrings.DeviceChangePart, "CHANGEPART")];
     }
 
     // The sections themselves depend on more than the values: a device's part gives the Value field, the preview and a
@@ -219,8 +254,12 @@ internal sealed partial class SchematicPropertyBuilder
         string label,
         Func<ProjectDocument, IReadOnlyList<string>> read,
         Func<ProjectDocument, string, PropertyEdit>? write = null,
-        IReadOnlyList<string>? options = null) =>
-        new(label, read, write, options);
+        IReadOnlyList<string>? options = null,
+        string? unit = null,
+        Func<ProjectDocument, IReadOnlyList<string>>? suggestions = null) =>
+        ReferenceEquals(options, Toggle)
+            ? new(label, read, write) { IsToggle = true }
+            : new(label, read, write, options) { Unit = unit is null ? null : _ => unit, Suggestions = suggestions };
 
     private static string Title(string kind, int count) => count == 1 ? kind : $"{kind} ({count})";
 
@@ -235,6 +274,12 @@ internal sealed partial class SchematicPropertyBuilder
         if (selection.Devices.Count == 1 && selection.Wires.IsEmpty && IsSplice(document, document.Devices[selection.Devices.First()]))
         {
             return document.Devices[selection.Devices.First()].Tag;
+        }
+
+        // CR-25: one device (with or without its symbol picked) is named, as in the Properties dialog's title.
+        if (selection.Devices.Count == 1 && selection.Wires.IsEmpty && selection.Symbols.Count <= 1)
+        {
+            return $"{SchematicStrings.PropertiesDevice} {document.Devices[selection.Devices.First()].Tag}";
         }
 
         var texts = selection.Items.Where(i => i.Kind == EntityKind.Text).Select(i => new TextNoteId(i.Id)).ToList();
@@ -275,7 +320,14 @@ internal sealed partial class SchematicPropertyBuilder
         if (selection.Wires.Count == 1 && selection.Devices.IsEmpty && selection.Symbols.IsEmpty)
         {
             var wire = document.Wires[selection.Wires.First()];
-            return string.Create(CultureInfo.InvariantCulture, $"{PinText(document, wire.A)} → {PinText(document, wire.B)} · {wire.CsaMm2:0.##} {wire.Color}");
+            return $"{PinText(document, wire.A)} → {PinText(document, wire.B)} · {WireSizes.Label(wire.CsaMm2, document.Settings.WireSizeDisplay)} {wire.Color}"; // CR-24
+        }
+
+        if (selection.Devices.Count == 1 && selection.Wires.IsEmpty && selection.Symbols.Count <= 1
+            && !IsSplice(document, document.Devices[selection.Devices.First()])
+            && PartResolver.TryResolve(document, _store.Context.Parts, document.Devices[selection.Devices.First()].PartId, out var part))
+        {
+            return string.IsNullOrWhiteSpace(part.Description) ? part.Id.Value : $"{part.Id.Value} · {part.Description}";
         }
 
         if (selection.Devices.Count == 1 && selection.Wires.IsEmpty && IsSplice(document, document.Devices[selection.Devices.First()]))
@@ -312,7 +364,10 @@ internal sealed partial class SchematicPropertyBuilder
 
     private void SetLastColor(string color) => SchematicPages.For(_host).WireDefaults.LastColor = color;
 
-    private static string YesNo(bool value) => value ? SchematicStrings.PropertiesYes : SchematicStrings.PropertiesNo;
+    private static string YesNo(bool value) => value ? PropertyField.True : PropertyField.False;
+
+    /// <summary>D-110: passed as a field's options, it makes the field a check box.</summary>
+    private static readonly IReadOnlyList<string> Toggle = [PropertyField.False, PropertyField.True];
 
     private static string Mm(double value) => Math.Round(value, 3).ToString(CultureInfo.InvariantCulture);
 

@@ -54,6 +54,21 @@ public sealed class DeviceGridViewModelTests
     };
 
     [Fact]
+    public void CR25_TheFilter_MatchesAnyText_IgnoringCase()
+    {
+        var session = NewSession();
+        session.Store = NewStoreWithDevices(NewDevice("K2", TestParts.Relay.Id, "ENG"), NewDevice("E1", TestParts.Lamp.Id));
+        var grid = new DeviceGridViewModel(ShellTestExtensions.Host(session));
+        var (e1, k2) = (grid.Rows.Single(r => r.Tag == "E1"), grid.Rows.Single(r => r.Tag == "K2"));
+
+        Assert.True(grid.Matches(e1) && grid.Matches(k2)); // empty: all
+        grid.FilterText = "eng";
+        Assert.Equal((false, true), (grid.Matches(e1), grid.Matches(k2))); // by location
+        grid.FilterText = " e1 ";
+        Assert.Equal((true, false), (grid.Matches(e1), grid.Matches(k2))); // by tag, trimmed
+    }
+
+    [Fact]
     public void NoOpenProject_RowsAreEmpty()
     {
         var grid = new DeviceGridViewModel(ShellTestExtensions.Host(NewSession()));

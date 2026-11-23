@@ -164,6 +164,16 @@ public static class Strings
 
     public static string PropertiesMixed => Get(nameof(PropertiesMixed));
 
+    public static string PropertiesDialogTitle => Get(nameof(PropertiesDialogTitle));
+
+    public static string PropertiesDialogUndo => Get(nameof(PropertiesDialogUndo));
+
+    public static string PropertiesDialogOk => Get(nameof(PropertiesDialogOk));
+
+    public static string PropertiesDialogCancel => Get(nameof(PropertiesDialogCancel));
+
+    public static string PropertiesDialogApply => Get(nameof(PropertiesDialogApply));
+
     /// <summary>D-81: closing a dirty editor tab, the project or the app asks per document.</summary>
     public static string UnsavedDocumentMessage => Get(nameof(UnsavedDocumentMessage));
 
@@ -209,6 +219,12 @@ public static class Strings
     public static string SettingsGeneralTitle => Get(nameof(SettingsGeneralTitle));
 
     public static string SettingsClose => Get(nameof(SettingsClose));
+
+    public static string SettingsGroupApplication => Get(nameof(SettingsGroupApplication));
+
+    public static string SettingsGroupProject => Get(nameof(SettingsGroupProject));
+
+    public static string SettingsSearchHint => Get(nameof(SettingsSearchHint));
 
     public static string SettingsResetPage => Get(nameof(SettingsResetPage));
 

@@ -836,6 +836,34 @@ public static class SchematicStrings
 
     public static string DeviceAssignCommercialPart => Get(nameof(DeviceAssignCommercialPart));
 
+    public static string DeviceChangePart => Get(nameof(DeviceChangePart));
+
+    public static string TableFilterHint => Get(nameof(TableFilterHint));
+
+    public static string TableGroupByLocation => Get(nameof(TableGroupByLocation));
+
+    public static string TableColumns => Get(nameof(TableColumns));
+
+    public static string LinksPage => Get(nameof(LinksPage));
+
+    public static string LinksColumnPin => Get(nameof(LinksColumnPin));
+
+    public static string LinksColumnWire => Get(nameof(LinksColumnWire));
+
+    public static string LinksColumnSize => Get(nameof(LinksColumnSize));
+
+    public static string LinksColumnColour => Get(nameof(LinksColumnColour));
+
+    public static string LinksColumnTo => Get(nameof(LinksColumnTo));
+
+    public static string LinksColumnPage => Get(nameof(LinksColumnPage));
+
+    public static string LinksColumnZone => Get(nameof(LinksColumnZone));
+
+    public static string LinksColumnRole => Get(nameof(LinksColumnRole));
+
+    public static string PropertiesWireEnds => Get(nameof(PropertiesWireEnds));
+
     // New device (D-74, moved from the App with CR-12).
     public static string NewDeviceTitle => Get(nameof(NewDeviceTitle));
 

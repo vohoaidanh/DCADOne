@@ -76,6 +76,13 @@ public interface ISettingsPage
 
     string Title { get; }
 
+    /// <summary>CR-25: what the page sets - the application (kept for every project) or the open project (saved in it); the
+    /// Settings dialog lists them in two groups.</summary>
+    SettingsScope Scope => SettingsScope.Application;
+
+    /// <summary>CR-25: words the Settings search finds the page by, besides its title (its settings' labels).</summary>
+    IReadOnlyList<string> SearchTerms(IUiHost host) => [];
+
     /// <summary>Creates the page's content each time the dialog shows it, and again after a reset so it shows the
     /// defaults. Content that is <see cref="IDisposable"/> is disposed when it is replaced or the dialog closes.</summary>
     object CreateContent(IUiHost host);
@@ -89,6 +96,16 @@ public interface ISettingsPage
     void Reset(IUiHost host)
     {
     }
+}
+
+/// <summary>CR-25: what a settings page sets.</summary>
+public enum SettingsScope
+{
+    /// <summary>The application: kept for every project.</summary>
+    Application,
+
+    /// <summary>The open project: saved in its file.</summary>
+    Project,
 }
 
 /// <summary>An editor shown in the Properties panel below the built-in fields, for selections it applies to.</summary>

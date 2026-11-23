@@ -50,6 +50,29 @@ public sealed class SettingsPagesTests
     }
 
     [AvaloniaFact]
+    public void CR25_ThePages_AreGroupedApplicationThenProject_AndTheSearchFindsASettingsLabel()
+    {
+        var shell = Shell(NewSettingsFile());
+        using var dialog = new SettingsDialogViewModel(shell.Plugins.SettingsPages, shell.Host, (_, create) => create(), _ => { });
+
+        var units = dialog.Pages.Single(p => p.Id == SchematicSettingsPages.UnitsId);
+        Assert.Equal(Dcad.Sdk.Ui.SettingsScope.Project, units.Scope);
+        var firstProject = dialog.Pages.First(p => p.Scope == Dcad.Sdk.Ui.SettingsScope.Project);
+        Assert.Equal(Dcad.App.Localization.Strings.SettingsGroupProject, firstProject.GroupHeader);
+        Assert.All(dialog.Pages.SkipWhile(p => p != firstProject), p => Assert.Equal(Dcad.Sdk.Ui.SettingsScope.Project, p.Scope)); // project pages last
+        Assert.Equal(Dcad.App.Localization.Strings.SettingsGroupApplication, dialog.Pages[0].GroupHeader);
+
+        dialog.SearchText = "cross-SECTION"; // a label on the Units page, not its title
+        Assert.Contains(units, dialog.VisiblePages);
+        Assert.DoesNotContain(dialog.VisiblePages, p => p.Id == SchematicSettingsPages.CanvasId);
+        Assert.Same(dialog.VisiblePages[0], dialog.SelectedPage);
+        Assert.NotNull(dialog.VisiblePages[0].GroupHeader); // the first page shown carries its group's header
+
+        dialog.SearchText = string.Empty;
+        Assert.Equal(dialog.Pages.Count, dialog.VisiblePages.Count);
+    }
+
+    [AvaloniaFact]
     public void ModulePages_KeepTheirValuesAfterARestart_AndResetGivesTheDefaults()
     {
         var file = NewSettingsFile();

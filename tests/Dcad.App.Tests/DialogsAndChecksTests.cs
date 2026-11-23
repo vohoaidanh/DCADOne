@@ -22,7 +22,7 @@ using Dcad.Sdk.Ui;
 namespace Dcad.App.Tests;
 
 /// <summary>
-/// DL-01, DL-03, SR-CHECK-02..06 (U3.10): Device and wire property dialogs and verification checks.
+/// DL-01, DL-03, SR-CHECK-02..06 (U3.10): the Properties dialog of a device and a wire (D-109) and verification checks.
 /// </summary>
 public sealed class DialogsAndChecksTests
 {
@@ -55,118 +55,97 @@ public sealed class DialogsAndChecksTests
         return new ProjectSessionViewModel(new FakeProjectDialogService(), new AppSettingsStore(path)) { Store = store };
     }
 
-    [Fact]
-    public void DevicePropertiesViewModel_Populates_AndAppliesChanges()
+    private static PropertiesDialogViewModel Dialog(DocumentStore store, IUiHost host, params EntityRef[] items) =>
+        new(store, host, [new Dcad.Modules.Schematic.Properties.SchematicPropertySections()], items);
+
+    private static PropertyFieldViewModel Field(PropertiesDialogViewModel dialog, string label) =>
+        dialog.Pages.SelectMany(p => p.Fields).First(f => f.Label == label);
+
+    [Avalonia.Headless.XUnit.AvaloniaFact]
+    public void D109_TheDevicesDialog_ShowsTheColumnsFields_AndItsOwnPages_AndAppliesOnOkAsOneStep()
     {
         var session = NewSession(out var store);
         var host = ShellTestExtensions.Host(session);
-
+        Assert.True(store.Execute(new Dcad.Core.Commands.Project.AddLocation(new Location("ENG", "Engine bay"))).Succeeded);
         var devId = DeviceId.New();
-        store.Execute(new AddDevice(new Device
-        {
-            Id = devId,
-            Tag = "K1",
-            PartId = TestParts.Relay.Id,
-            Description = "Main Relay",
-            Location = "=CABIN"
-        }));
+        store.Execute(new AddDevice(new Device { Id = devId, Tag = "K1", PartId = TestParts.Relay.Id, Description = "Main Relay" }));
+        var dialog = Dialog(store, host, EntityRef.Of(devId));
 
-        var vm = new DevicePropertiesViewModel(store, devId, host);
-        Assert.Equal("K1", vm.Tag);
-        Assert.Equal("Main Relay", vm.Description);
-        Assert.Equal("=CABIN", vm.Location);
-        Assert.Equal(TestParts.Relay.Id.ToString(), vm.PartId);
-        Assert.NotEmpty(vm.Connections);
+        Assert.Contains(dialog.Pages, p => p.Title == Dcad.Modules.Schematic.SchematicStrings.UiConnections && !p.HasFields);
+        Assert.Contains(dialog.Pages, p => p.Title == Dcad.Modules.Schematic.SchematicStrings.UiSymbols && !p.HasFields);
+        var location = Field(dialog, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnLocation);
+        Assert.Contains("ENG", location.Options!); // picked from the project's locations, not typed
+        var links = Assert.IsType<Dcad.Modules.Schematic.Properties.DeviceLinksViewModel>(
+            Assert.IsAssignableFrom<Avalonia.StyledElement>(dialog.Pages.First(p => p.Title == Dcad.Modules.Schematic.SchematicStrings.UiConnections).Content).DataContext);
+        Assert.NotEmpty(links.Connections);
 
-        // Edit properties
-        vm.Tag = "K2";
-        vm.Description = "Fuel Pump Relay";
-        vm.Location = "=ENGINE";
+        var undoBefore = store.CanUndo;
+        Field(dialog, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnTag).Value = "K2";
+        Field(dialog, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnDescription).Value = "Fuel Pump Relay";
+        location.Value = "ENG";
+        Assert.Equal("K1", store.Current.Devices[devId].Tag); // nothing yet: edits wait for OK / Apply
+        Assert.True(dialog.HasChanges);
 
-        bool applied = false;
-        vm.Applied += (_, _) => applied = true;
-        vm.Apply();
+        var closed = false;
+        dialog.Closed += (_, _) => closed = true;
+        dialog.OkCommand.Execute(null);
 
-        Assert.True(applied);
+        Assert.True(closed);
         var updated = store.Current.Devices[devId];
-        Assert.Equal("K2", updated.Tag);
-        Assert.Equal("Fuel Pump Relay", updated.Description);
-        Assert.Equal("=ENGINE", updated.Location);
+        Assert.Equal(("K2", "Fuel Pump Relay", "ENG"), (updated.Tag, updated.Description, updated.Location));
+        Assert.True(store.Undo()); // one step undoes the three
+        Assert.Equal(("K1", "Main Relay", (string?)null), (store.Current.Devices[devId].Tag, store.Current.Devices[devId].Description, store.Current.Devices[devId].Location));
+        Assert.Equal(undoBefore, store.CanUndo);
     }
 
     [Fact]
-    public void DevicePropertiesViewModel_Validation_FailsOnEmptyTag()
+    public void D109_ARefusedEdit_KeepsTheDialogOpen_WithTheReason()
     {
         var session = NewSession(out var store);
         var host = ShellTestExtensions.Host(session);
+        var (k1, k2) = (DeviceId.New(), DeviceId.New());
+        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }));
+        store.Execute(new AddDevice(new Device { Id = k2, Tag = "K2", PartId = TestParts.Relay.Id }));
+        var dialog = Dialog(store, host, EntityRef.Of(k1));
 
-        var devId = DeviceId.New();
-        store.Execute(new AddDevice(new Device
-        {
-            Id = devId,
-            Tag = "K1",
-            PartId = TestParts.Relay.Id
-        }));
+        Field(dialog, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnTag).Value = "K2"; // taken
+        var closed = false;
+        dialog.Closed += (_, _) => closed = true;
+        dialog.OkCommand.Execute(null);
 
-        var vm = new DevicePropertiesViewModel(store, devId, host);
-        vm.Tag = "   ";
-
-        bool applied = false;
-        vm.Applied += (_, _) => applied = true;
-        vm.Apply();
-
-        Assert.False(applied);
-        Assert.NotNull(vm.ErrorMessage);
-        Assert.Equal("K1", store.Current.Devices[devId].Tag);
+        Assert.False(closed);
+        Assert.NotNull(dialog.Error);
+        Assert.Equal("K1", store.Current.Devices[k1].Tag);
+        Assert.True(dialog.HasChanges); // the refused edit still waits, to be corrected
     }
 
-    [Fact]
-    public void WirePropertiesViewModel_Populates_AndAppliesChanges()
+    [Avalonia.Headless.XUnit.AvaloniaFact]
+    public void D109_TheWiresDialog_ReadsTheSizeAsTheProjectShowsIt_AndApplies()
     {
         var session = NewSession(out var store);
         var host = ShellTestExtensions.Host(session);
-
         var devA = DeviceId.New();
         var devB = DeviceId.New();
         store.Execute(new AddDevice(new Device { Id = devA, Tag = "G1", PartId = TestParts.Lamp.Id }));
         store.Execute(new AddDevice(new Device { Id = devB, Tag = "F1", PartId = TestParts.Fuse.Id }));
-
         var wireId = WireId.New();
-        store.Execute(new AddWire(new Wire
-        {
-            Id = wireId,
-            Number = "101",
-            CsaMm2 = 1.5,
-            Color = "RD",
-            SignalName = "+12V",
-            A = new PinRef(devA, "X1", "1"),
-            B = new PinRef(devB, "X1", "1")
-        }));
+        store.Execute(new AddWire(new Wire { Id = wireId, Number = "101", CsaMm2 = 70, Color = "RD", SignalName = "+12V", A = new PinRef(devA, "X1", "1"), B = new PinRef(devB, "X1", "1") }));
+        var dialog = Dialog(store, host, EntityRef.Of(wireId));
 
-        var vm = new WirePropertiesViewModel(store, wireId, host);
-        Assert.Equal("101", vm.Number);
-        Assert.Equal("RD", vm.Color);
-        Assert.Equal("+12V", vm.SignalName);
-        Assert.Equal("1.5 mm²", vm.Csa); // CR-24: as the project shows wire sizes
-        Assert.Contains("G1", vm.EndA);
-        Assert.Contains("F1", vm.EndB);
+        Assert.Equal("Wire 101", dialog.Header.Replace(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, "Wire", StringComparison.Ordinal));
+        var csa = Field(dialog, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireCsa);
+        Assert.Equal(("70", "mm²"), (csa.Value, csa.UnitText)); // a size the list lacks is still shown and kept
+        var ends = Assert.IsType<Dcad.Modules.Schematic.Properties.WireEndsViewModel>(
+            Assert.IsAssignableFrom<Avalonia.StyledElement>(dialog.Pages.Single(p => p.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesWireEnds).Content).DataContext);
+        Assert.Equal(("G1.X1.1", "F1.X1.1"), (ends.EndA, ends.EndB));
 
-        // Edit
-        vm.Number = "102";
-        vm.Color = "BK";
-        vm.SignalName = "GND";
-        vm.Csa = "2.5";
+        Field(dialog, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireNumber).Value = "102";
+        Field(dialog, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireSignal).Value = "GND";
+        dialog.ApplyCommand.Execute(null);
 
-        bool applied = false;
-        vm.Applied += (_, _) => applied = true;
-        vm.Apply();
-
-        Assert.True(applied);
         var updated = store.Current.Wires[wireId];
-        Assert.Equal("102", updated.Number);
-        Assert.Equal("BK", updated.Color);
-        Assert.Equal("GND", updated.SignalName);
-        Assert.Equal(2.5, updated.CsaMm2);
+        Assert.Equal(("102", "GND", 70.0), (updated.Number, updated.SignalName, updated.CsaMm2));
+        Assert.False(dialog.HasChanges);
     }
 
     [Fact]

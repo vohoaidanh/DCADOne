@@ -127,13 +127,18 @@ internal sealed partial class SchematicPropertyBuilder
                 d => Read(d, w => w.Number),
                 ids.Count == 1 ? (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsNumber) : Update(d, w => w with { Number = v.Trim() }) : null),
             Field(SchematicStrings.PropertiesWireNumberLocked, d => Read(d, w => YesNo(w.NumberLocked)),
-                (d, v) => Update(d, w => w with { NumberLocked = v == SchematicStrings.PropertiesYes }), [SchematicStrings.PropertiesNo, SchematicStrings.PropertiesYes]),
+                (d, v) => Update(d, w => w with { NumberLocked = v == PropertyField.True }), Toggle),
             Field(SchematicStrings.PropertiesWireFrom, d => Read(d, w => Pin(d, w.A))),
             Field(SchematicStrings.PropertiesWireTo, d => Read(d, w => Pin(d, w.B))),
-            Field(SchematicStrings.PropertiesWireCsa, d => Read(d, w => w.CsaMm2.ToString(CultureInfo.InvariantCulture)),
-                (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var csa) && csa > 0
-                    ? Update(d, w => w with { CsaMm2 = csa }) with { Applied = () => SetLastCsa(csa) }
-                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCsa, v))),
+            // CR-25: read and typed in the project's wire size (mm² or AWG, CR-24); a size left as it was is not rewritten.
+            new PropertyField(SchematicStrings.PropertiesWireCsa, d => Read(d, w => WireSizes.Number(w.CsaMm2, d.Settings.WireSizeDisplay)),
+                (d, v) => WireSizes.TryParse(v, out var csa, d.Settings.WireSizeDisplay) && csa > 0
+                    ? Update(d, w => WireSizes.Number(w.CsaMm2, d.Settings.WireSizeDisplay) == v.Trim() ? w : w with { CsaMm2 = csa }) with { Applied = () => SetLastCsa(csa) }
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCsa, v)))
+            {
+                Suggestions = d => [.. WireSizes.Standard(d.Settings.WireSizeDisplay).Select(s => WireSizes.Number(s, d.Settings.WireSizeDisplay))],
+                Unit = d => d.Settings.WireSizeDisplay == WireSizeDisplay.Awg ? "AWG" : "mm²",
+            },
             new PropertyField(SchematicStrings.PropertiesWireColor, d => Read(d, w => w.Color),
                 (d, v) => string.IsNullOrWhiteSpace(v)
                     ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsColor)
@@ -142,7 +147,7 @@ internal sealed partial class SchematicPropertyBuilder
                 Swatches = ColourSwatches,
             },
             Field(SchematicStrings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
-                (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+                (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }), suggestions: SignalNames),
             Field(SchematicStrings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
                 (d, v) => Update(d, w => w with { MarkerText = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
             Field(SchematicStrings.PropertiesWireType, d => Read(d, w => w.WireTypePartId?.Value ?? string.Empty),
@@ -150,15 +155,24 @@ internal sealed partial class SchematicPropertyBuilder
                     : PartId.TryParse(v.Trim(), out var type) ? Update(d, w => w with { WireTypePartId = type })
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v))),
             Field(SchematicStrings.PropertiesWireTwist, d => Read(d, w => w.TwistGroup ?? string.Empty),
-                (d, v) => Update(d, w => w with { TwistGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+                (d, v) => Update(d, w => w with { TwistGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }),
+                suggestions: d => Distinct(d.Wires.Values.Select(w => w.TwistGroup))),
             Field(SchematicStrings.PropertiesWireShield, d => Read(d, w => w.ShieldGroup ?? string.Empty),
-                (d, v) => Update(d, w => w with { ShieldGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+                (d, v) => Update(d, w => w with { ShieldGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }),
+                suggestions: d => Distinct(d.Wires.Values.Select(w => w.ShieldGroup))),
             Field(SchematicStrings.PropertiesWireRouting, d => Read(d, w => RoutingOf(d, w.Id)),
                 (d, v) => v == SchematicStrings.PropertiesRoutingAuto ? ResetRouting(d, ids) : PropertyEdit.None,
                 [SchematicStrings.PropertiesRoutingAuto, SchematicStrings.PropertiesRoutingManual]),
             Field(SchematicStrings.PropertiesWireSegments, d => Read(d, w => SegmentsOf(d, w.Id))),
         ]);
     }
+
+    /// <summary>CR-25: the signal names the project's wires and labels have, offered while typing one.</summary>
+    internal static IReadOnlyList<string> SignalNames(ProjectDocument document) =>
+        Distinct(document.Wires.Values.Select(w => w.SignalName).Concat(document.Sheets.Values.SelectMany(s => s.Labels.Values.Select(l => (string?)l.SignalName))));
+
+    private static IReadOnlyList<string> Distinct(IEnumerable<string?> values) =>
+        [.. values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!).Distinct(StringComparer.Ordinal).Order(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>S9: the project's colour table as a palette, in code order, named in the UI language when it has a name.</summary>
     internal static IReadOnlyList<ColourSwatch> ColourSwatches(ProjectDocument document) =>
