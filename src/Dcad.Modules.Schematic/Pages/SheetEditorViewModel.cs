@@ -345,6 +345,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return false;
         }
 
+        if (_store.Current.Sheets.TryGetValue(SheetId, out var undone) && undone.Symbols.ContainsKey(placedId))
+        {
+            _store.Redo(); // the last step was not its placing (it was moved, or another symbol placed since)
+            return false;
+        }
+
         var symbol = placed with { Id = SymbolInstanceId.New(), DeviceId = deviceId, PinSubset = [] };
         if (!Execute(GroundPlacement.Expand(_store.Current, _store.Context.Parts, GroundPlacing(SheetId, symbol, deviceId, tag, partId))))
         {

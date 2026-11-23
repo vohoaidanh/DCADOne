@@ -108,6 +108,20 @@ public sealed class SchematicRibbonCommandsTests
         Assert.Null(input.SelectedSuggestion); // nothing typed: Enter keeps the question's default
     }
 
+    [AvaloniaFact]
+    public void CR30_AQuestionAskedForACommand_OffersOnlyItsOwnValues_AndAnOpenBoxFollowsIt()
+    {
+        var s = NewSetup();
+        s.Shell.CommandLine.Ask("GROUND", "Sure? [Y]es [N]o", _ => null);
+        Assert.Empty(s.Shell.CommandLine.ActiveValues); // not the ground points GROUND itself takes
+
+        var input = s.Shell.CommandInput;
+        s.Shell.CommandLine.CancelCommand.Execute(null);
+        input.Open("GO");
+        s.Shell.CommandLine.Invoke("GOTOPAGE"); // a question starts while the box is open
+        Assert.Equal("1", Assert.Single(input.Suggestions).Insert);
+    }
+
     [Fact]
     public void CR30_TheQuestionDialog_ListsTheValues_AndNarrowsThemAsYouType()
     {
@@ -141,6 +155,22 @@ public sealed class SchematicRibbonCommandsTests
         Assert.Equal(before.Devices.Count + 1, s.Store.Current.Devices.Count);
         s.Store.Undo();
         Assert.Equal(before, s.Store.Current);
+    }
+
+    [AvaloniaFact]
+    public void CR30_AGroundAnswer_AfterAnotherStep_LeavesTheSymbolAsItIs()
+    {
+        var s = NewSetup();
+        s.Shell.CommandLine.Invoke("GND");
+        s.Shell.ActiveSheet!.PointerDown(new Point2(60, 60));
+        var placed = Assert.Single(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => x.DeviceId != s.E1);
+        Assert.True(s.Store.Execute(new UpdateDevice(s.Store.Current.Devices[s.E1] with { Description = "Lamp" })).Succeeded);
+        var afterOther = s.Store.Current;
+
+        s.Shell.CommandLine.Answer("GP2"); // the last step is no longer the placing: nothing undone, nothing doubled
+
+        Assert.Equal(afterOther, s.Store.Current);
+        Assert.Equal(placed, Assert.Single(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => x.DeviceId != s.E1));
     }
 
     [AvaloniaFact]

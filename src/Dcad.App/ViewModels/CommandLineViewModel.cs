@@ -397,6 +397,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         ActiveCommandName = commandName;
         SetPromptState(new PromptSession(() => prompt, answer), prompt);
         ActiveChoiceKeys = choiceKeys.Length == 0 ? null : choiceKeys;
+        _askedValues = []; // a question asked on a command's behalf means something else than the command's own values
     }
 
     /// <summary>CR-30: <see cref="Ask(string, string, Func{string, string?})"/> with the answers to offer (<see cref="ActiveValues"/>).</summary>

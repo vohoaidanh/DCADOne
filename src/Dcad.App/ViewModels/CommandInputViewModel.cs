@@ -138,7 +138,7 @@ public sealed partial class CommandInputViewModel : ObservableObject
         {
             // CR-30: a value picked (or the only one the typed text matches) runs; what was typed runs when it is a value
             // itself or nothing was picked.
-            if (SelectedSuggestion is { } value && (_picked || (text.Length > 0 && !Suggestions.Any(s => string.Equals(s.Insert, text, StringComparison.OrdinalIgnoreCase)))))
+            if (SelectedSuggestion is { } value && (_picked || (text.Length > 0 && Suggestions.Count == 1 && !string.Equals(value.Insert, text, StringComparison.OrdinalIgnoreCase))))
             {
                 text = value.Insert;
             }
@@ -246,14 +246,22 @@ public sealed partial class CommandInputViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(Prompt));
             OnPropertyChanged(nameof(IsPromptVisible));
+            if (IsOpen)
+            {
+                // A question started (or ended) while the box is open: what was typed was for something else - its
+                // values show from scratch.
+                Text = string.Empty;
+                UpdateSuggestions();
+            }
         }
     }
 
-    /// <summary>Commands whose name or an alias starts with the first typed word: exact matches first, then
-    /// aliases, then names, alphabetically. None while a command runs (the text is its answer).</summary>
     // CR-30: the list shows values (of the waiting question, or of the command typed before a space), not commands.
     private bool _offersValues;
 
+    /// <summary>Commands whose name or an alias starts with the first typed word: exact matches first, then
+    /// aliases, then names, alphabetically. CR-30: while a command waits, or once a command and a space are typed, the
+    /// values it takes instead.</summary>
     private void UpdateSuggestions()
     {
         Suggestions.Clear();
@@ -267,7 +275,7 @@ public sealed partial class CommandInputViewModel : ObservableObject
 
         if (Text.TrimStart().Contains(' ', StringComparison.Ordinal) && _commandLine.Registry.TryResolve(token, out var typed))
         {
-            OfferValues(_commandLine.ValuesOf(token), argument, prefix: typed!.Name);
+            OfferValues(_commandLine.ValuesOf(typed!.Name), argument, prefix: typed.Name);
             return;
         }
 

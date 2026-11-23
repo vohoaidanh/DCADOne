@@ -184,15 +184,21 @@ public sealed class SchematicPages
         editor.DevicePlaced += (_, device) =>
         {
             LastPlacedDevice = device;
-            if (_groundToAsk is { } ask && ask.Editor == editor && ask.Device == device)
+            var askGround = false;
+            if (_groundToAsk is { } ask && ask.Editor == editor)
             {
-                _groundToAsk = null;
-                AskGroundPoint(editor, device);
+                _groundToAsk = null; // the first placing on that page answers it, whatever it placed
+                askGround = ask.Device == device;
             }
 
             if (Settings.PropertiesAfterPlacing)
             {
                 _host.RunCommand("PROPERTIES"); // ST-07
+            }
+
+            if (askGround)
+            {
+                AskGroundPoint(editor, device); // after PROPERTIES: a command run after the question would end it
             }
         };
         editor.PropertyChanged += (_, e) =>
