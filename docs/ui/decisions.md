@@ -1043,3 +1043,7 @@ Slices:            a Engine + rules (test first) · b I/O list · c ECU pinout �
                    (`ProjectTableViewModel` - the base of a project table tab -, the three tables, `BusDiagram`),
                    ShellStyles `Border.pill` (ok / warn / err), `RadioButton.chip`, `DockPanel.tableBar`,
                    `TextBlock.emptyState`; commands IOLIST, PINOUT, NETWORKS; Excel sheet names read "/" as "-".
+                   Column layout (owner: "Làm luôn cr31 đi"): `Electrical.TableLayout` - a Columns… chooser (a check box per
+                   column, *Default layout*) and the hidden columns, their order and widths kept per table in the module
+                   settings (`table.<id>.layout`); used by the I/O list, ECU pinout and Devices tables (the Devices chooser
+                   of CR-25 now remembers). BUS001 reads `Networks.Check`, the check the Networks table says.

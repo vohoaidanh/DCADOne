@@ -1781,4 +1781,6 @@ public static class SchematicStrings
     public static string NetworkInvalidNumber => Get(nameof(NetworkInvalidNumber));
 
     public static string NetworkNoBusPins => Get(nameof(NetworkNoBusPins));
+
+    public static string TableLayoutDefault => Get(nameof(TableLayoutDefault));
 }

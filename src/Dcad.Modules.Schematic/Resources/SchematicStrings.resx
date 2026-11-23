@@ -893,4 +893,5 @@
   <data name="NetworksEmpty" xml:space="preserve"><value>No network yet. A network (CAN, LIN…) lists the devices on one bus, their bus pins and where the bus is terminated. Click New network.</value></data>
   <data name="NetworkInvalidNumber" xml:space="preserve"><value>{0} is not a number.</value></data>
   <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} has no {1} pin.</value></data>
+  <data name="TableLayoutDefault" xml:space="preserve"><value>Default layout</value></data>
 </root>

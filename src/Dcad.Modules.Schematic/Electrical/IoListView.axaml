@@ -9,8 +9,15 @@
        shows fainter; the status pill reads as DRC does; a double click shows the pin on its page. -->
   <DockPanel Margin="{DynamicResource ShPanelPadding}">
     <DockPanel Classes="tableBar" DockPanel.Dock="Top">
-      <Button DockPanel.Dock="Right" Content="{x:Static loc:SchematicStrings.TableExport}"
+      <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="{x:Static loc:SchematicStrings.TableExport}"
               ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
+      <Button DockPanel.Dock="Right" Content="{x:Static loc:SchematicStrings.TableColumns}">
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedRight">
+            <StackPanel x:Name="ColumnChoices" Spacing="2" MinWidth="160" />
+          </Flyout>
+        </Button.Flyout>
+      </Button>
       <StackPanel Orientation="Horizontal" Spacing="6">
         <TextBox Width="220" Text="{Binding Search}" PlaceholderText="{x:Static loc:SchematicStrings.TableSearch}" />
         <RadioButton Classes="chip" GroupName="ioFilter" Content="{x:Static loc:SchematicStrings.ChipAll}" IsChecked="{Binding ShowAll}" />

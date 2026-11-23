@@ -42,6 +42,10 @@ public sealed partial class IoListView : UserControl, IDisposable
         var rows = new DataGridCollectionView(model.Rows) { Filter = row => row is IoRowViewModel r && model.Matches(r) };
         rows.GroupDescriptions.Add(new DataGridPathGroupDescription(nameof(IoRowViewModel.Controller)));
         Grid.ItemsSource = rows;
+        if (ColumnChoices.Children.Count == 0)
+        {
+            TableLayout.Attach(Grid, "iolist", Keys, model.Settings, ColumnChoices); // CR-31: the columns as the user left them
+        }
         model.FilterChanged += (_, _) => rows.Refresh();
     }
 

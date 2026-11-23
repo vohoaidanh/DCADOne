@@ -56,6 +56,11 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
                 var model = _viewModel;
                 _rows = new DataGridCollectionView(model.Rows) { Filter = row => row is DeviceRowViewModel r && model.Matches(r) };
                 Grid.ItemsSource = _rows;
+                if (ColumnChoices.Children.Count == 0)
+                {
+                    Electrical.TableLayout.Attach(Grid, "devices", LayoutKeys, model.Settings, ColumnChoices);
+                }
+
                 _viewModel.SelectionMirrored += OnSelectionMirrored;
                 _viewModel.PropertyChanged += OnViewModelChanged;
                 OnSelectionMirrored(_viewModel, EventArgs.Empty);
@@ -84,22 +89,9 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
         }
     }
 
-    /// <summary>CR-25: the column chooser - a check box per named column.</summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        if (ColumnChoices.Children.Count > 0)
-        {
-            return;
-        }
-
-        foreach (var column in Grid.Columns.Where(c => c.Header is string { Length: > 0 }))
-        {
-            var choice = new CheckBox { Content = column.Header, IsChecked = column.IsVisible };
-            choice.IsCheckedChanged += (_, _) => column.IsVisible = choice.IsChecked == true;
-            ColumnChoices.Children.Add(choice);
-        }
-    }
+    /// <summary>CR-25, CR-31: the column chooser, and the columns remembered as the user left them (the status and generic
+    /// marks stay as they are).</summary>
+    private static readonly string?[] LayoutKeys = [null, "tag", "description", null, "part", "location", "parent", "error"];
 
     /// <summary>Called by the host when the tab closes: releases the view model's subscriptions.</summary>
     public void Dispose() => (DataContext as IDisposable)?.Dispose();

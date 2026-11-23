@@ -33,6 +33,9 @@ public abstract partial class ProjectTableViewModel : ObservableObject, IDisposa
 
     protected IUiHost Host { get; }
 
+    /// <summary>The module's settings (the table's column layout, <see cref="TableLayout"/>).</summary>
+    public IModuleSettings Settings => Host.Settings;
+
     /// <summary>The open project's store; null with no project.</summary>
     protected DocumentStore? Store => _store;
 

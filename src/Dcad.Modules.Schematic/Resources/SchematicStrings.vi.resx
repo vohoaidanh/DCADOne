@@ -893,4 +893,5 @@
   <data name="NetworksEmpty" xml:space="preserve"><value>Chưa có mạng nào. Một mạng (CAN, LIN…) gồm các thiết bị trên cùng một bus, chân bus của chúng và chỗ đặt điện trở cuối. Bấm Mạng mới.</value></data>
   <data name="NetworkInvalidNumber" xml:space="preserve"><value>{0} không phải là số.</value></data>
   <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} không có chân {1}.</value></data>
+  <data name="TableLayoutDefault" xml:space="preserve"><value>Bố cục mặc định</value></data>
 </root>

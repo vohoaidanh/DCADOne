@@ -40,6 +40,9 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
     private bool _stale;
 
     /// <param name="host">The open project and the shared selection (M5-T9) the grid's row selection publishes to and mirrors.</param>
+    /// <summary>The module's settings (the table's column layout, CR-31 <see cref="Electrical.TableLayout"/>).</summary>
+    public IModuleSettings Settings => _host.Settings;
+
     public DeviceGridViewModel(IUiHost host)
     {
         ArgumentNullException.ThrowIfNull(host);

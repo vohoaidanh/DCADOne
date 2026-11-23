@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
@@ -12,6 +13,7 @@ using Dcad.Engine.Electrical;
 using Dcad.IO.Project;
 using Dcad.IO.Project.Library;
 using Dcad.Modules.Schematic.Electrical;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Tests;
 
@@ -147,6 +149,55 @@ public sealed class ElectricalTablesViewTests
         Assert.Empty(store.Current.Networks.Values.Single().Members);
 
         NetworksViewModel Networks() => networks;
+    }
+
+    [AvaloniaFact]
+    public void ATablesColumns_AreKeptAsTheUserLeftThem_AndTheDefaultLayoutComesBack()
+    {
+        var (shell, _) = Machine();
+        var settings = shell.Host.Settings;
+        settings.Set(TableLayout.SettingsKey("iolist"), new TableLayoutState { Order = ["signal", "pin"], Widths = new() { ["signal"] = 222 } });
+
+        var view = new IoListView { DataContext = new IoListViewModel(shell.Host) };
+        var grid = view.FindControl<Avalonia.Controls.DataGrid>("Grid")!;
+        var choices = view.FindControl<Avalonia.Controls.StackPanel>("ColumnChoices")!;
+        var signal = grid.Columns[5];
+        Assert.Equal((0, 222.0), (signal.DisplayIndex, signal.Width.Value)); // the stored order and width
+
+        var notes = choices.Children.OfType<Avalonia.Controls.CheckBox>().Single(c => (string?)c.Content == (string?)grid.Columns[9].Header);
+        notes.IsChecked = false;
+        Assert.False(grid.Columns[9].IsVisible);
+        Assert.Contains("notes", settings.Get(TableLayout.SettingsKey("iolist"), new TableLayoutState()).Hidden);
+        view.Dispose();
+
+        var again = new IoListView { DataContext = new IoListViewModel(shell.Host) };
+        var grid2 = again.FindControl<Avalonia.Controls.DataGrid>("Grid")!;
+        Assert.False(grid2.Columns[9].IsVisible); // remembered
+
+        again.FindControl<Avalonia.Controls.StackPanel>("ColumnChoices")!.Children.OfType<Avalonia.Controls.Button>().Single(b => b is not Avalonia.Controls.Primitives.ToggleButton)
+            .RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Assert.True(grid2.Columns[9].IsVisible);
+        Assert.Equal(0, grid2.Columns[0].DisplayIndex);
+        Assert.Null(settings.Read(TableLayout.SettingsKey("iolist")));
+        again.Dispose();
+    }
+
+    [AvaloniaFact]
+    public void TheLastVisibleColumn_CannotBeHidden()
+    {
+        var (shell, _) = Machine();
+        var keys = new[] { "pin", "name", "channel", "kind", "status", "signal", "load", "loadCurrent", "rating", "notes" };
+        shell.Host.Settings.Set(TableLayout.SettingsKey("iolist"), new TableLayoutState { Hidden = [.. keys] }); // all hidden: the first comes back
+
+        var view = new IoListView { DataContext = new IoListViewModel(shell.Host) };
+        var grid = view.FindControl<Avalonia.Controls.DataGrid>("Grid")!;
+        Assert.Single(grid.Columns, c => c.IsVisible);
+
+        var last = view.FindControl<Avalonia.Controls.StackPanel>("ColumnChoices")!.Children.OfType<Avalonia.Controls.CheckBox>().Single(c => c.IsChecked == true);
+        last.IsChecked = false;
+        Assert.Single(grid.Columns, c => c.IsVisible);
+        Assert.True(last.IsChecked);
+        view.Dispose();
     }
 
     [AvaloniaFact]

@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core.Collections;
-using Dcad.Core.Model;
+using Dcad.Engine.Electrical;
 using Dcad.Sdk.Drc;
 
 namespace Dcad.Plugins.DrcBasic;
@@ -13,15 +13,16 @@ public sealed class Bus001CanTerminationCount : IDrcRule
 {
     public string Id => "BUS001";
 
+    /// <summary>CR-31: the check the Networks table says too (<see cref="Networks.Check"/>), one place for both.</summary>
     public IEnumerable<DrcIssue> Check(DrcContext context)
     {
-        foreach (var network in context.Document.Networks.Values.Where(n => n.Kind is BusKind.Can or BusKind.CanFd))
+        ArgumentNullException.ThrowIfNull(context);
+        foreach (var network in context.Document.Networks.Values)
         {
-            var count = network.Terminations.Count(t => Math.Abs(t.ResistanceOhm - 120) < 0.5);
-            if (count != 2)
+            foreach (var issue in Networks.Check(context.Document, network).Where(i => i.Kind == NetworkIssueKind.TerminationCount))
             {
                 yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.bus001",
-                    $"Network '{network.Name}' has {count} 120 ohm termination(s); CAN requires exactly two.")
+                    $"Network '{network.Name}' has {issue.Count} 120 ohm termination(s); CAN requires exactly two.")
                 {
                     Subjects = ValueList.From([$"network:{network.Id}"]),
                 };
