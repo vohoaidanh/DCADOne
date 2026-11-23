@@ -923,58 +923,18 @@ public static class PageCommands
             });
     });
 
-    // GROUND / GND (SR-INS-07): places another symbol of a ground point - PLACEDEVICE with the ground device picked for
-    // you (M5-T11: a ground point already drawn gets a new pin for the new symbol, GroundPlacement).
-    private static PageCommand GroundCommand() => new("GROUND", ["GND"], host =>
+    // GROUND / GND (SR-INS-07, CR-29): a ground symbol in hand at once - of the ground point used last, or the one typed
+    // (GROUND G2); no question (SchematicPages.PlaceGround).
+    private static PageCommand GroundCommand() => new("GROUND", ["GND"], host => new ArgumentSession(arguments =>
     {
-        SheetEditorViewModel? page = null;
-        string? fallback = null;
-        return new StepSession(
-            () =>
-            {
-                if ((page = Page(host, "GROUND")) is null || host.Store is not { } store)
-                {
-                    return null;
-                }
+        if (host.Store is null)
+        {
+            host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
+            return;
+        }
 
-                var grounds = GroundPoints(store.Current, store.Context.Parts);
-                fallback = grounds.Count > 0
-                    ? grounds[0].Tag.Trim()
-                    : DeviceTagSuggester.Suggest(PartCategory.GroundPoint, store.Current.Devices.Values.Select(d => d.Tag));
-
-                return SchematicStrings.Format(SchematicStrings.GroundPointPrompt, fallback);
-            },
-            input =>
-            {
-                var tag = input.Trim().Length == 0 ? fallback! : input.Trim();
-                var device = host.Store is { } store
-                    ? GroundPoints(store.Current, store.Context.Parts, tag).FirstOrDefault()
-                    : null;
-                if (device is null && host.Store is { } currentStore)
-                {
-                    device = new Device { Id = DeviceId.New(), Tag = tag, PartId = BuiltInParts.GroundPoint, DynamicPinCount = 1 };
-                    currentStore.Execute(new AddDevice(device));
-                }
-
-                if (device is null)
-                {
-                    host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgGroundFailed, tag), MessageSeverity.Warning);
-                    return null;
-                }
-
-                // The page active now: NEXTPAGE / PREVPAGE run beside this prompt, so it may not be the one that asked.
-                (SchematicPages.For(host).Active ?? page!).UsePlaceDevice(device.Id, command: "GROUND");
-                host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgClickToPlace, device.Tag));
-                return null;
-            });
-    });
-
-    // The ground point devices by tag; with tag, only those whose tag matches it (checked before the part lookup).
-    private static List<Device> GroundPoints(ProjectDocument document, IPartCatalog parts, string? tag = null) =>
-        [.. document.Devices.Values
-            .Where(d => tag is null || string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase))
-            .Where(d => PartResolver.TryResolve(document, parts, d.PartId, out var part) && part.Category == PartCategory.GroundPoint)
-            .OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase)];
+        SchematicPages.For(host).PlaceGround(arguments.Trim());
+    }));
 
     // RENAMETAG (SR-DEV-02): the one selected device's new tag; its connector tags follow (RenameDeviceTag).
     private static PageCommand RenameTagCommand() => new("RENAMETAG", [], host =>

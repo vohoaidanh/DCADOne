@@ -1449,6 +1449,41 @@ public sealed class SchematicPages
     }
 
     /// <summary>A chosen (or dropped) part arms PLACEDEVICE on the active page: each click places a new device.</summary>
+    /// <summary>
+    /// GROUND / GND (SR-INS-07, CR-29): a ground symbol in hand at once, no question - as EPLAN and Capital place a
+    /// ground or potential symbol straight from the ribbon. Without <paramref name="tag"/> it belongs to the ground point
+    /// used last, else the first one, else a new one (GND1, made by the first click); <c>GROUND G2</c> picks or makes
+    /// another. Enter repeats it.
+    /// </summary>
+    public void PlaceGround(string tag)
+    {
+        if (Active is not { } page || _host.Store is not { } store)
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "GROUND"), MessageSeverity.Warning);
+            return;
+        }
+
+        var document = store.Current;
+        var grounds = GroundPoints(document, store.Context.Parts);
+        var device = tag.Length > 0
+            ? grounds.FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase))
+            : grounds.FirstOrDefault(d => d.Id == _lastGround) ?? grounds.FirstOrDefault();
+        var name = device?.Tag ?? (tag.Length > 0 ? tag : DeviceTagSuggester.Suggest(PartCategory.GroundPoint, document.Devices.Values.Select(d => d.Tag)));
+        var id = device?.Id ?? DeviceId.New();
+        _lastGround = id;
+        page.UsePlaceGround(id, name, device?.PartId ?? BuiltInParts.GroundPoint);
+        _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundClickToPlace, name));
+        _host.RepeatWith($"GROUND {name}");
+    }
+
+    private DeviceId? _lastGround;
+
+    /// <summary>The ground point devices of the project, by tag.</summary>
+    internal static List<Device> GroundPoints(ProjectDocument document, IPartCatalog parts) =>
+        [.. document.Devices.Values
+            .Where(d => PartResolver.TryResolve(document, parts, d.PartId, out var part) && part.Category == PartCategory.GroundPoint)
+            .OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase)];
+
     public void PlacePart(PartId partId)
     {
         if (Active is not { } page)

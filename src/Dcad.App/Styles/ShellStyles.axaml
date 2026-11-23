@@ -379,4 +379,12 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Margin" Value="0,6,0,2" />
   </Style>
+  <!-- CR-29: a ribbon item's tooltip (name and shortcut, then how to use it). -->
+  <Style Selector="StackPanel.ribbonTip">
+    <Setter Property="Spacing" Value="4" />
+    <Setter Property="MaxWidth" Value="{DynamicResource ShRibbonTipWidth}" />
+  </Style>
+  <Style Selector="StackPanel.ribbonTip TextBlock.sectionTitle">
+    <Setter Property="Margin" Value="0" />
+  </Style>
 </Styles>

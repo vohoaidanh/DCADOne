@@ -23,7 +23,8 @@ public sealed partial class RibbonItemViewModel : ObservableObject
 
     /// <param name="label">The label in the UI language.</param>
     /// <param name="searchText">The label in every UI language, for the command palette.</param>
-    internal RibbonItemViewModel(RibbonItemSpec spec, string label, string searchText, RibbonAction? action)
+    /// <param name="help">CR-29: what the item does and how to use it (its tooltip), in the UI language; null = none.</param>
+    internal RibbonItemViewModel(RibbonItemSpec spec, string label, string searchText, RibbonAction? action, string? help = null)
     {
         Spec = spec;
         _action = action;
@@ -61,9 +62,11 @@ public sealed partial class RibbonItemViewModel : ObservableObject
         }
 
         var tip = string.IsNullOrEmpty(spec.Shortcut) ? Label : $"{Label} ({spec.Shortcut})";
-        ToolTip = IsAvailable || string.IsNullOrEmpty(spec.AvailableIn)
-            ? tip
-            : tip + Environment.NewLine + Strings.RibbonNotAvailableYet.Replace("{0}", spec.AvailableIn, StringComparison.Ordinal);
+        var note = IsAvailable || string.IsNullOrEmpty(spec.AvailableIn)
+            ? null
+            : Strings.RibbonNotAvailableYet.Replace("{0}", spec.AvailableIn, StringComparison.Ordinal);
+        ToolTip = note is null ? tip : tip + Environment.NewLine + note;
+        Tip = new RibbonTip(Label, spec.Shortcut, help, note);
     }
 
     private bool _isRunning;
@@ -128,6 +131,9 @@ public sealed partial class RibbonItemViewModel : ObservableObject
 
     public string ToolTip { get; }
 
+    /// <summary>CR-29: the item's tooltip as shown on the ribbon - name, shortcut, how to use it.</summary>
+    public RibbonTip Tip { get; }
+
     /// <summary>Whether the item does something in this build (has a bound action).</summary>
     public bool IsAvailable => _action is not null;
 
@@ -187,4 +193,15 @@ public sealed partial class RibbonItemViewModel : ObservableObject
             OnPropertyChanged(nameof(Value));
         }
     }
+}
+
+/// <summary>CR-29: a ribbon item's tooltip - its name and shortcut, what it does and how (from the contribution's
+/// <c>&lt;label key&gt;_Help</c> text), and why it is not available yet.</summary>
+public sealed record RibbonTip(string Title, string? Shortcut, string? Help, string? Note)
+{
+    public bool HasShortcut => !string.IsNullOrEmpty(Shortcut);
+
+    public bool HasHelp => !string.IsNullOrEmpty(Help);
+
+    public bool HasNote => !string.IsNullOrEmpty(Note);
 }

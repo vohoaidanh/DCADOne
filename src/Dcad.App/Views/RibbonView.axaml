@@ -102,7 +102,7 @@
                             <DataTemplate x:DataType="vm:RibbonItemViewModel">
                               <Panel>
                                 <Button Classes="flat rb large" Classes.on="{Binding IsActive}" IsVisible="{Binding IsLarge}"
-                                        Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                                        Command="{Binding Command}" ToolTip.Tip="{Binding Tip}">
                                   <StackPanel Spacing="3">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="26" HorizontalAlignment="Center" />
                                     <TextBlock Text="{Binding Label}" TextWrapping="Wrap" TextAlignment="Center"
@@ -110,7 +110,7 @@
                                   </StackPanel>
                                 </Button>
                                 <Button Classes="flat rb small" Classes.on="{Binding IsActive}" IsVisible="{Binding IsSmall}"
-                                        Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                                        Command="{Binding Command}" ToolTip.Tip="{Binding Tip}">
                                   <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
                                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
@@ -118,14 +118,14 @@
                                 </Button>
                                 <ToggleButton Classes="flat rb small" IsVisible="{Binding IsToggle}"
                                               IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}"
-                                              ToolTip.Tip="{Binding ToolTip}">
+                                              ToolTip.Tip="{Binding Tip}">
                                   <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
                                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                                   </StackPanel>
                                 </ToggleButton>
                                 <Button Classes="flat rb small" IsVisible="{Binding IsCombo}"
-                                        Command="{Binding Command}" ToolTip.Tip="{Binding ToolTip}">
+                                        Command="{Binding Command}" ToolTip.Tip="{Binding Tip}">
                                   <Button.Flyout>
                                     <MenuFlyout ItemsSource="{Binding Choices}" Placement="BottomEdgeAlignedLeft">
                                       <MenuFlyout.ItemContainerTheme>

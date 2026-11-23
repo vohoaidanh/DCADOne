@@ -94,7 +94,7 @@ public sealed partial class RibbonViewModel : ObservableObject
         {
             var search = string.Join(' ', Languages.Select(l => FindLabel(owner, spec.LabelKey, l)).OfType<string>());
             // The same command can appear on two tabs (Wire on Insert and Wiring): one view model per placement.
-            var item = new RibbonItemViewModel(spec, Label(owner, spec.LabelKey), search, actionFor(owner, spec));
+            var item = new RibbonItemViewModel(spec, Label(owner, spec.LabelKey), search, actionFor(owner, spec), Help(owner, spec.LabelKey));
             _allItems.Add(item);
             _items.TryAdd(spec.Id, item);
             return item;
@@ -109,6 +109,12 @@ public sealed partial class RibbonViewModel : ObservableObject
         FindLabel(owner, key, CultureInfo.CurrentUICulture) is { Length: > 0 } label ? label
         : FindLabel(owner, key, CultureInfo.InvariantCulture) is { Length: > 0 } english ? english
         : key;
+
+    /// <summary>CR-29: an item's help text (<c>&lt;label key&gt;_Help</c>) in the UI language, else the English one, else null.</summary>
+    private static string? Help(IRibbonContribution owner, string key) =>
+        FindLabel(owner, key + "_Help", CultureInfo.CurrentUICulture) is { Length: > 0 } help ? help
+        : FindLabel(owner, key + "_Help", CultureInfo.InvariantCulture) is { Length: > 0 } english ? english
+        : null;
 
     /// <summary>A contribution's label behind a fault barrier: a plugin whose lookup throws shows the key instead.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a plugin's label lookup.")]

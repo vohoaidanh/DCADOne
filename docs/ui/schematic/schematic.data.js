@@ -40,7 +40,7 @@ ribbon: [
   { id:'conn', en:'Connectivity', vi:'Kết nối', items:[
    { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'wire', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
    { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'splice', size:'S', key:'S', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },
-   { id:'SR-INS-07', en:'Ground point', vi:'Điểm mass', icon:'ground', size:'S', key:'GND', step:'U2.5', does:'Place a ground point (new alias; behaviour of M5-T11).' },
+   { id:'SR-INS-07', en:'Ground point', vi:'Điểm mass', icon:'ground', size:'S', key:'GND', step:'U2.5', does:'CR-29: a ground symbol in hand at once (no question), of the ground point used last or a new GND1; GROUND <tag> picks another.' },
    { id:'SR-INS-08', en:'Off-sheet end', vi:'Đầu sang trang', icon:'off-sheet', size:'S', key:'O', step:'U2.5', spec:'XR-02', does:'End the wire being drawn at the page edge; continue on another page.' },
    { id:'SR-INS-09', en:'Signal label', vi:'Nhãn tín hiệu', icon:'signal-label', size:'S', key:'L', step:'U2.5', spec:'TX-04', does:'Signal-name label attached to a wire (no connection).' } ]},
   { id:'annot', en:'Annotation', vi:'Ghi chú', items:[

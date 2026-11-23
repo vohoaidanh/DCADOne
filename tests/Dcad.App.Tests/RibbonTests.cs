@@ -391,4 +391,21 @@ public sealed class RibbonTests
         Assert.Same(wiring, ribbon.SelectedTab);
         Assert.Single(ribbon.Tabs, t => t.IsSelected);
     }
+
+    [AvaloniaFact]
+    public void CR29_EveryBoundSchematicItem_SaysHowToUseIt_InBothLanguages()
+    {
+        var vm = NewViewModel();
+        var ribbon = new SchematicRibbon();
+        var missing = vm.Ribbon.Tabs.SelectMany(t => t.Groups).SelectMany(g => g.Items)
+            .Where(i => i.IsAvailable && i.Spec.Id.StartsWith("SR-", StringComparison.Ordinal))
+            .Where(i => ribbon.Label(i.Spec.LabelKey + "_Help", CultureInfo.InvariantCulture) is not { Length: > 0 }
+                || ribbon.Label(i.Spec.LabelKey + "_Help", new CultureInfo("vi")) is not { Length: > 0 })
+            .Select(i => i.Spec.Id).Distinct().ToList();
+        Assert.Empty(missing);
+
+        var ground = vm.Ribbon.FindItem("SR-INS-07")!;
+        Assert.Equal("GND", ground.Tip.Shortcut);
+        Assert.True(ground.Tip.HasHelp);
+    }
 }

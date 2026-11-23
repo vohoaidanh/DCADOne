@@ -974,3 +974,19 @@ Change:            1. Large ribbon labels take their natural line height (the bu
                    6. Fields say what they are for: PropertyField.Hint (an info mark and a tooltip) on Signal, Twist group,
                       Shield group, Wire type, Marker text, Number locked, Routing, Location, Parent; Wire type suggests
                       the wireType parts of the library.
+
+### CR-29  Owner's review of CR-28: the colour box empties, Ground asks a question, the ribbon does not say how    Status: Built 2026-11-23
+Raised:            2026-11-23, owner: after a Stripe is picked the Colour box shows empty (the wire is right); inserting a
+                   ground symbol opens a question that confuses ("how do professional vehicle tools do it?"); "I still do
+                   not know how to use the tools on the ribbon".
+Change:            1. A field rebuilds its swatch list only when the palette changes, and tells its drop-down the selected
+                      swatch after every refresh (a new list made the ComboBox drop its item).
+                   2. GROUND / GND puts a ground symbol in hand at once, with no question - as EPLAN and Capital place a
+                      ground / potential symbol straight from the ribbon. It belongs to the ground point used last, else
+                      the first, else a new one (GND1) that the first click makes in the same undo step (nothing is left
+                      behind on Esc); `GROUND <tag>` picks or makes another; Enter repeats; each further symbol of the
+                      ground point gets a pin of its own as before (GroundPlacement).
+                   3. Every bound Schematic ribbon item has a tooltip that says what it does and how to use it, under its
+                      name and shortcut (RibbonTip): the texts are in `docs/ui/schematic/schematic.help.js` (en, vi),
+                      generated into SchematicRibbon(.vi).resx as `<item key>_Help`; a contribution gives help the same
+                      way, by a `_Help` label key.

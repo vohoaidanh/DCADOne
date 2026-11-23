@@ -8,211 +8,354 @@
   <data name="RibbonTab_home" xml:space="preserve"><value>Home</value></data>
   <data name="RibbonGroup_home_clip" xml:space="preserve"><value>Clipboard</value></data>
   <data name="SR_HOME_01" xml:space="preserve"><value>Paste</value></data>
+  <data name="SR_HOME_01_Help" xml:space="preserve"><value>Paste what you copied: it follows the cursor, click to put it down. Pasted devices get new tags and wires new numbers.</value></data>
   <data name="SR_HOME_02" xml:space="preserve"><value>Cut</value></data>
+  <data name="SR_HOME_02_Help" xml:space="preserve"><value>Copy the selection, then delete it.</value></data>
   <data name="SR_HOME_03" xml:space="preserve"><value>Copy</value></data>
+  <data name="SR_HOME_03_Help" xml:space="preserve"><value>Copy the selected symbols, the wires between them, texts and graphics.</value></data>
   <data name="SR_HOME_04" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="SR_HOME_04_Help" xml:space="preserve"><value>Copy and paste the selection at once, a little to the right and down; the copy is selected.</value></data>
   <data name="RibbonGroup_home_select" xml:space="preserve"><value>Select</value></data>
   <data name="SR_HOME_05" xml:space="preserve"><value>Select</value></data>
+  <data name="SR_HOME_05_Help" xml:space="preserve"><value>The normal tool: click to select, Shift adds, Ctrl toggles, drag a window to select many, drag an item to move it. Esc comes back here.</value></data>
   <data name="SR_HOME_06" xml:space="preserve"><value>Select all</value></data>
+  <data name="SR_HOME_06_Help" xml:space="preserve"><value>Select everything on the page.</value></data>
   <data name="SR_HOME_07" xml:space="preserve"><value>Select same</value></data>
+  <data name="SR_HOME_07_Help" xml:space="preserve"><value>Select a symbol first: every symbol of the same part on the page is selected too.</value></data>
   <data name="SR_HOME_08" xml:space="preserve"><value>Selection filter</value></data>
+  <data name="SR_HOME_08_Help" xml:space="preserve"><value>Choose which kinds of items a click or window can select (symbols, wires, labels, texts, graphics).</value></data>
   <data name="RibbonGroup_home_modify" xml:space="preserve"><value>Modify</value></data>
   <data name="SR_HOME_09" xml:space="preserve"><value>Move</value></data>
+  <data name="SR_HOME_09_Help" xml:space="preserve"><value>Move the selection: click a base point, then where it goes. You can type a distance, e.g. @20,0.</value></data>
   <data name="SR_HOME_10" xml:space="preserve"><value>Rotate</value></data>
+  <data name="SR_HOME_10_Help" xml:space="preserve"><value>Turn the selected symbols or texts 90°. While placing a symbol, press R or Space.</value></data>
   <data name="SR_HOME_11" xml:space="preserve"><value>Mirror</value></data>
+  <data name="SR_HOME_11_Help" xml:space="preserve"><value>Mirror the selected symbols left to right. While placing a symbol, press M.</value></data>
   <data name="SR_HOME_12" xml:space="preserve"><value>Align</value></data>
+  <data name="SR_HOME_12_Help" xml:space="preserve"><value>Select two or more symbols, then pick how to line them up (left, centre, top…). One undo step.</value></data>
   <data name="SR_HOME_13" xml:space="preserve"><value>Delete</value></data>
+  <data name="SR_HOME_13_Help" xml:space="preserve"><value>Delete the selection. A device whose last symbol you delete is removed from the project too; wires to the deleted symbols go with them.</value></data>
   <data name="RibbonGroup_home_props" xml:space="preserve"><value>Properties</value></data>
   <data name="SR_HOME_14" xml:space="preserve"><value>Properties</value></data>
+  <data name="SR_HOME_14_Help" xml:space="preserve"><value>Show the Properties panel of the selection. A double click on an item opens its properties dialog.</value></data>
   <data name="SR_HOME_15" xml:space="preserve"><value>Match properties</value></data>
+  <data name="SR_HOME_15_Help" xml:space="preserve"><value>Like the Format Painter: select an item with the look you want, click this, then click other items of the same kind - wires take its CSA, colour and type, texts its style, symbols its rotation. Esc ends.</value></data>
   <data name="SR_HOME_16" xml:space="preserve"><value>Find / Replace</value></data>
+  <data name="SR_HOME_16_Help" xml:space="preserve"><value>Find tags, wire numbers, signal names and texts in the page or the whole project, and replace them.</value></data>
   <data name="RibbonGroup_home_snap" xml:space="preserve"><value>Snap</value></data>
   <data name="SR_HOME_17" xml:space="preserve"><value>Grid snap</value></data>
+  <data name="SR_HOME_17_Help" xml:space="preserve"><value>On: points you click and drag land on the grid (F7).</value></data>
   <data name="SR_HOME_18" xml:space="preserve"><value>Object snap</value></data>
+  <data name="SR_HOME_18_Help" xml:space="preserve"><value>On: the cursor catches pins, wire ends and segments nearby (F3).</value></data>
   <data name="SR_HOME_19" xml:space="preserve"><value>Ortho</value></data>
+  <data name="SR_HOME_19_Help" xml:space="preserve"><value>On: moves go only horizontally or vertically (F8).</value></data>
   <data name="SR_HOME_20" xml:space="preserve"><value>Grid</value></data>
+  <data name="SR_HOME_20_Help" xml:space="preserve"><value>The grid step of the page. Library symbols have their pins on 2.5 mm: keep 2.5 mm or a multiple so wires meet pins.</value></data>
   <data name="RibbonTab_insert" xml:space="preserve"><value>Insert</value></data>
   <data name="RibbonGroup_insert_dev" xml:space="preserve"><value>Devices</value></data>
   <data name="SR_INS_01" xml:space="preserve"><value>Place device</value></data>
+  <data name="SR_INS_01_Help" xml:space="preserve"><value>Place a symbol of a device that already exists (one not drawn yet, or another piece of it): type its tag, e.g. PD K1. Tab switches the piece.</value></data>
   <data name="SR_INS_02" xml:space="preserve"><value>New device</value></data>
+  <data name="SR_INS_02_Help" xml:space="preserve"><value>Create a device without drawing it yet: tag, part and location in a dialog. Place it later from the Devices tab.</value></data>
   <data name="SR_INS_03" xml:space="preserve"><value>Place again</value></data>
+  <data name="SR_INS_03_Help" xml:space="preserve"><value>Place another symbol of the device you placed last.</value></data>
   <data name="SR_INS_04" xml:space="preserve"><value>Part</value></data>
+  <data name="SR_INS_04_Help" xml:space="preserve"><value>Pick a part from the library (search, categories, preview); it comes in hand as a new device - click to place, each click a new one, Esc ends.</value></data>
   <data name="SR_INS_17" xml:space="preserve"><value>Symbol</value></data>
+  <data name="SR_INS_17_Help" xml:space="preserve"><value>Pick a symbol from the library (search, categories, preview); it comes in hand as a new device of its usual part. Click to place.</value></data>
   <data name="SR_INS_18" xml:space="preserve"><value>Quick insert</value></data>
+  <data name="SR_INS_18_Help" xml:space="preserve"><value>A search box at the cursor: type part of a tag, symbol or part name, Enter takes it in hand.</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Connectivity</value></data>
   <data name="SR_INS_05" xml:space="preserve"><value>Wire</value></data>
+  <data name="SR_INS_05_Help" xml:space="preserve"><value>Draw a wire from pin to pin. Click a pin, then click the other pin; the route is drawn for you. Click on empty space for a bend you want, Esc ends. A letter on the canvas: W.</value></data>
   <data name="SR_INS_06" xml:space="preserve"><value>Splice</value></data>
+  <data name="SR_INS_06_Help" xml:space="preserve"><value>Insert a splice (a joint) into a wire: click the point on the wire. The wire is split in two at the splice; a third wire can then start from it.</value></data>
   <data name="SR_INS_07" xml:space="preserve"><value>Ground point</value></data>
+  <data name="SR_INS_07_Help" xml:space="preserve"><value>Place a ground symbol at once - no question. It belongs to the ground point you used last (GND1 the first time); each symbol is another connection to it. For another ground point type GROUND G2.</value></data>
   <data name="SR_INS_08" xml:space="preserve"><value>Off-sheet end</value></data>
+  <data name="SR_INS_08_Help" xml:space="preserve"><value>End the wire you are drawing at this point and carry it on another page: while drawing a wire press O (or this button), click where the arrow goes, then open the other page and click the target pin.</value></data>
   <data name="SR_INS_09" xml:space="preserve"><value>Signal label</value></data>
+  <data name="SR_INS_09_Help" xml:space="preserve"><value>Put a signal-name label on a wire: click the wire. Wires with the same signal name belong to one net, also on other pages.</value></data>
   <data name="RibbonGroup_insert_annot" xml:space="preserve"><value>Annotation</value></data>
   <data name="SR_INS_10" xml:space="preserve"><value>Text</value></data>
+  <data name="SR_INS_10_Help" xml:space="preserve"><value>Write a free note on the page: click where it goes, type, Enter.</value></data>
   <data name="SR_INS_11" xml:space="preserve"><value>Line</value></data>
+  <data name="SR_INS_11_Help" xml:space="preserve"><value>Draw a line: click the start, then the end.</value></data>
   <data name="SR_INS_12" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="SR_INS_12_Help" xml:space="preserve"><value>Draw a rectangle: click one corner, then the opposite one.</value></data>
   <data name="SR_INS_13" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="SR_INS_13_Help" xml:space="preserve"><value>Draw an ellipse: click one corner of its box, then the opposite one.</value></data>
   <data name="SR_INS_14" xml:space="preserve"><value>Polyline</value></data>
+  <data name="SR_INS_14_Help" xml:space="preserve"><value>Draw a polyline: click each point, Enter or a double click ends.</value></data>
   <data name="SR_INS_15" xml:space="preserve"><value>Image</value></data>
   <data name="RibbonGroup_insert_page" xml:space="preserve"><value>Page</value></data>
   <data name="SR_INS_16" xml:space="preserve"><value>New page</value></data>
+  <data name="SR_INS_16_Help" xml:space="preserve"><value>Add a page to the project after the current one and open it.</value></data>
   <data name="RibbonTab_wiring" xml:space="preserve"><value>Wiring</value></data>
   <data name="RibbonGroup_wiring_draw" xml:space="preserve"><value>Draw</value></data>
   <data name="SR_WIRE_01" xml:space="preserve"><value>Wire</value></data>
+  <data name="SR_WIRE_01_Help" xml:space="preserve"><value>Draw a wire from pin to pin. Click a pin, then click the other pin; the route is drawn for you. Click on empty space for a bend you want, Esc ends. A letter on the canvas: W.</value></data>
   <data name="SR_WIRE_02" xml:space="preserve"><value>Continue off-sheet</value></data>
+  <data name="SR_WIRE_02_Help" xml:space="preserve"><value>End the wire you are drawing at this point and carry it on another page: while drawing a wire press O (or this button), click where the arrow goes, then open the other page and click the target pin.</value></data>
   <data name="SR_WIRE_03" xml:space="preserve"><value>Pick target pin</value></data>
+  <data name="SR_WIRE_03_Help" xml:space="preserve"><value>While drawing a wire, pick the target pin from a searchable list instead of clicking it (useful for a pin on another page). Key L in WIRE.</value></data>
   <data name="RibbonGroup_wiring_defaults" xml:space="preserve"><value>Wire defaults</value></data>
   <data name="SR_WIRE_04" xml:space="preserve"><value>CSA</value></data>
+  <data name="SR_WIRE_04_Help" xml:space="preserve"><value>The CSA new wires get. With wires selected, it is set on them too.</value></data>
   <data name="SR_WIRE_05" xml:space="preserve"><value>Colour</value></data>
+  <data name="SR_WIRE_05_Help" xml:space="preserve"><value>The colour new wires get, from the project colour table. With wires selected, it is set on them too.</value></data>
   <data name="SR_WIRE_06" xml:space="preserve"><value>Number</value></data>
+  <data name="SR_WIRE_06_Help" xml:space="preserve"><value>The number the next wire gets: the next free one, or one you type.</value></data>
   <data name="RibbonGroup_wiring_routing" xml:space="preserve"><value>Routing</value></data>
   <data name="SR_WIRE_07" xml:space="preserve"><value>Reset routing</value></data>
+  <data name="SR_WIRE_07_Help" xml:space="preserve"><value>Give the selected wires back their automatic route (after you moved segments by hand). With nothing selected it asks whether to do it for the whole page.</value></data>
   <data name="SR_WIRE_08" xml:space="preserve"><value>Edit segment</value></data>
+  <data name="SR_WIRE_08_Help" xml:space="preserve"><value>The Select tool: click a wire to see its grips, drag a segment to move it parallel to itself.</value></data>
   <data name="SR_WIRE_09" xml:space="preserve"><value>Add bend</value></data>
+  <data name="SR_WIRE_09_Help" xml:space="preserve"><value>Select one wire, then click this and click a point on a segment: the segment gets a step there you can drag. The wire becomes manually routed.</value></data>
   <data name="RibbonGroup_wiring_net" xml:space="preserve"><value>Net</value></data>
   <data name="SR_WIRE_10" xml:space="preserve"><value>Highlight net</value></data>
+  <data name="SR_WIRE_10_Help" xml:space="preserve"><value>Select a wire: every wire and pin connected to it (on all pages) is highlighted, so you see the whole net.</value></data>
   <data name="SR_WIRE_11" xml:space="preserve"><value>Signal name</value></data>
+  <data name="SR_WIRE_11_Help" xml:space="preserve"><value>Name the signal of the selected wires (e.g. +12V_BAT, CAN_H). Wires with the same name are one net across pages; reports group by it.</value></data>
   <data name="SR_WIRE_12" xml:space="preserve"><value>Show connections</value></data>
+  <data name="SR_WIRE_12_Help" xml:space="preserve"><value>Select a wire: the pins of its net are listed in Output.</value></data>
   <data name="SR_WIRE_13" xml:space="preserve"><value>Apply to net</value></data>
+  <data name="SR_WIRE_13_Help" xml:space="preserve"><value>Select a wire: its CSA and colour are given to every wire of the same net.</value></data>
   <data name="RibbonGroup_wiring_cable" xml:space="preserve"><value>Cable</value></data>
   <data name="SR_WIRE_14" xml:space="preserve"><value>Twisted pair</value></data>
+  <data name="SR_WIRE_14_Help" xml:space="preserve"><value>Select two or more wires (e.g. CAN_H and CAN_L) and click: they get one twist group, so the harness keeps them twisted together.</value></data>
   <data name="SR_WIRE_15" xml:space="preserve"><value>Shield group</value></data>
+  <data name="SR_WIRE_15_Help" xml:space="preserve"><value>Select the wires that run inside one shielded cable and click: they get one shield group (a name is suggested).</value></data>
   <data name="SR_WIRE_16" xml:space="preserve"><value>Cable marker</value></data>
   <data name="RibbonGroup_wiring_numbering" xml:space="preserve"><value>Numbering</value></data>
   <data name="SR_WIRE_17" xml:space="preserve"><value>Renumber</value></data>
+  <data name="SR_WIRE_17_Help" xml:space="preserve"><value>Give the wires new numbers: choose the scope (selection, page, project), start and step. Locked numbers are kept.</value></data>
   <data name="SR_WIRE_18" xml:space="preserve"><value>Lock numbers</value></data>
+  <data name="SR_WIRE_18_Help" xml:space="preserve"><value>Lock the numbers of the selected wires so renumbering keeps them; click again to unlock.</value></data>
   <data name="RibbonTab_page" xml:space="preserve"><value>Page</value></data>
   <data name="RibbonGroup_page_pages" xml:space="preserve"><value>Pages</value></data>
   <data name="SR_PAGE_01" xml:space="preserve"><value>New page</value></data>
+  <data name="SR_PAGE_01_Help" xml:space="preserve"><value>Add a page to the project after the current one and open it.</value></data>
   <data name="SR_PAGE_02" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="SR_PAGE_02_Help" xml:space="preserve"><value>Copy this page, with new devices or showing the same devices again.</value></data>
   <data name="SR_PAGE_03" xml:space="preserve"><value>Delete</value></data>
+  <data name="SR_PAGE_03_Help" xml:space="preserve"><value>Delete this page: its drawings only, or also the devices drawn only here.</value></data>
   <data name="SR_PAGE_04" xml:space="preserve"><value>Renumber pages</value></data>
+  <data name="SR_PAGE_04_Help" xml:space="preserve"><value>Give the pages new numbers (start, step), with a preview of old and new.</value></data>
   <data name="RibbonGroup_page_nav" xml:space="preserve"><value>Navigate</value></data>
   <data name="SR_PAGE_05" xml:space="preserve"><value>Previous</value></data>
+  <data name="SR_PAGE_05_Help" xml:space="preserve"><value>Open the previous page.</value></data>
   <data name="SR_PAGE_06" xml:space="preserve"><value>Next</value></data>
+  <data name="SR_PAGE_06_Help" xml:space="preserve"><value>Open the next page.</value></data>
   <data name="SR_PAGE_07" xml:space="preserve"><value>Go to page</value></data>
+  <data name="SR_PAGE_07_Help" xml:space="preserve"><value>Go to a page by number, part of its description, or page.zone (e.g. 2.3B).</value></data>
   <data name="RibbonGroup_page_setup" xml:space="preserve"><value>Setup</value></data>
   <data name="SR_PAGE_08" xml:space="preserve"><value>Page properties</value></data>
+  <data name="SR_PAGE_08_Help" xml:space="preserve"><value>Edit the page: number, description, paper, template and title-block values.</value></data>
   <data name="SR_PAGE_09" xml:space="preserve"><value>Template</value></data>
+  <data name="SR_PAGE_09_Help" xml:space="preserve"><value>The paper and title block of this page.</value></data>
   <data name="SR_PAGE_10" xml:space="preserve"><value>Title block</value></data>
+  <data name="SR_PAGE_10_Help" xml:space="preserve"><value>Edit the page: number, description, paper, template and title-block values.</value></data>
   <data name="RibbonGroup_page_gen" xml:space="preserve"><value>Generate</value></data>
   <data name="SR_PAGE_11" xml:space="preserve"><value>Cover page</value></data>
+  <data name="SR_PAGE_11_Help" xml:space="preserve"><value>Add a cover page; its content comes from the project properties.</value></data>
   <data name="SR_PAGE_12" xml:space="preserve"><value>Contents page</value></data>
+  <data name="SR_PAGE_12_Help" xml:space="preserve"><value>Add a contents page listing the pages; it updates itself.</value></data>
   <data name="SR_PAGE_13" xml:space="preserve"><value>Device list page</value></data>
   <data name="RibbonTab_devices" xml:space="preserve"><value>Devices</value></data>
   <data name="RibbonGroup_devices_device" xml:space="preserve"><value>Device</value></data>
   <data name="SR_DEV_01" xml:space="preserve"><value>Device properties</value></data>
+  <data name="SR_DEV_01_Help" xml:space="preserve"><value>Open the properties dialog of the selected device: tag, part, location, its symbols and connections.</value></data>
   <data name="SR_DEV_02" xml:space="preserve"><value>Rename tag</value></data>
+  <data name="SR_DEV_02_Help" xml:space="preserve"><value>Give the selected device a new tag; its connector tags follow.</value></data>
   <data name="SR_DEV_03" xml:space="preserve"><value>Change part</value></data>
+  <data name="SR_DEV_03_Help" xml:space="preserve"><value>Give the selected device another part: pick the part, then say which new pin each old pin becomes. Wires on pins that go away are listed.</value></data>
   <data name="SR_DEV_04" xml:space="preserve"><value>Duplicate device</value></data>
+  <data name="SR_DEV_04_Help" xml:space="preserve"><value>Make a new device with the same part as the selected one (not drawn yet).</value></data>
   <data name="RibbonGroup_devices_navigate" xml:space="preserve"><value>Navigate</value></data>
   <data name="SR_DEV_05" xml:space="preserve"><value>Show all locations</value></data>
+  <data name="SR_DEV_05_Help" xml:space="preserve"><value>List every place the selected device is drawn (page and zone); click a row to go there.</value></data>
   <data name="SR_DEV_06" xml:space="preserve"><value>Show in Design tab</value></data>
+  <data name="SR_DEV_06_Help" xml:space="preserve"><value>Show the selected device in the Devices tab on the left.</value></data>
   <data name="SR_DEV_07" xml:space="preserve"><value>Go to related</value></data>
+  <data name="SR_DEV_07_Help" xml:space="preserve"><value>Jump between the pieces of a device drawn apart: from a relay coil to its contacts and back.</value></data>
   <data name="RibbonGroup_devices_tables" xml:space="preserve"><value>Tables</value></data>
   <data name="SR_DEV_08" xml:space="preserve"><value>Devices</value></data>
+  <data name="SR_DEV_08_Help" xml:space="preserve"><value>Open the Devices table: every device of the project, editable like a spreadsheet (paste from Excel works).</value></data>
   <data name="SR_DEV_09" xml:space="preserve"><value>Wires</value></data>
+  <data name="SR_DEV_09_Help" xml:space="preserve"><value>Open the Wires table: every wire with its ends, CSA, colour and number; edit cells or paste many at once.</value></data>
   <data name="SR_DEV_10" xml:space="preserve"><value>ECU pinout</value></data>
   <data name="SR_DEV_11" xml:space="preserve"><value>I/O list</value></data>
   <data name="SR_DEV_12" xml:space="preserve"><value>Networks</value></data>
   <data name="RibbonGroup_devices_project" xml:space="preserve"><value>Project data</value></data>
   <data name="SR_DEV_13" xml:space="preserve"><value>Locations</value></data>
+  <data name="SR_DEV_13_Help" xml:space="preserve"><value>Set up the locations of the project (engine bay, dashboard, cab…) that devices are placed in.</value></data>
   <data name="SR_DEV_14" xml:space="preserve"><value>Colour table</value></data>
+  <data name="SR_DEV_14_Help" xml:space="preserve"><value>The wire colour codes of the project (RD, BK, YE…) with their names and screen colours.</value></data>
   <data name="SR_DEV_15" xml:space="preserve"><value>Project properties</value></data>
+  <data name="SR_DEV_15_Help" xml:space="preserve"><value>Company, customer, project number, vehicle and revisions; they fill the title blocks.</value></data>
   <data name="RibbonGroup_devices_library" xml:space="preserve"><value>Library</value></data>
   <data name="SR_DEV_16" xml:space="preserve"><value>Update from library</value></data>
+  <data name="SR_DEV_16_Help" xml:space="preserve"><value>List the parts and symbols of the project that have a newer version in the library, show what changed and update the ones you pick.</value></data>
   <data name="SR_DEV_17" xml:space="preserve"><value>Promote to library</value></data>
   <data name="SR_DEV_18" xml:space="preserve"><value>Renumber tags</value></data>
+  <data name="SR_DEV_18_Help" xml:space="preserve"><value>Renumber device tags by their position on the page (left to right, top to bottom): selection, page or project. One undo step.</value></data>
   <data name="RibbonTab_check" xml:space="preserve"><value>Check</value></data>
   <data name="RibbonGroup_check_drc" xml:space="preserve"><value>DRC</value></data>
   <data name="SR_CHECK_01" xml:space="preserve"><value>Run DRC</value></data>
+  <data name="SR_CHECK_01_Help" xml:space="preserve"><value>Check the project (open pins, duplicate tags, wires without CSA…); the issues are listed in Output - click one to see it.</value></data>
   <data name="SR_CHECK_02" xml:space="preserve"><value>Rules</value></data>
+  <data name="SR_CHECK_02_Help" xml:space="preserve"><value>Turn check rules on or off and set how serious each one is, for this project.</value></data>
   <data name="SR_CHECK_03" xml:space="preserve"><value>Show markers</value></data>
+  <data name="SR_CHECK_03_Help" xml:space="preserve"><value>Show red and orange marks on the items that have issues.</value></data>
   <data name="RibbonGroup_check_find" xml:space="preserve"><value>Find problems</value></data>
   <data name="SR_CHECK_04" xml:space="preserve"><value>Open pins</value></data>
+  <data name="SR_CHECK_04_Help" xml:space="preserve"><value>Show only the devices that have pins without a wire, in the Devices tab.</value></data>
   <data name="SR_CHECK_05" xml:space="preserve"><value>Unplaced devices</value></data>
+  <data name="SR_CHECK_05_Help" xml:space="preserve"><value>Show only the devices not drawn on any page, in the Devices tab.</value></data>
   <data name="SR_CHECK_06" xml:space="preserve"><value>Dangling off-sheet</value></data>
+  <data name="SR_CHECK_06_Help" xml:space="preserve"><value>List the off-sheet wire ends whose other end is not drawn yet.</value></data>
   <data name="RibbonGroup_check_reports" xml:space="preserve"><value>Reports</value></data>
   <data name="SR_CHECK_07" xml:space="preserve"><value>Device list</value></data>
+  <data name="SR_CHECK_07_Help" xml:space="preserve"><value>Open the Devices table: every device of the project, editable like a spreadsheet (paste from Excel works).</value></data>
   <data name="SR_CHECK_08" xml:space="preserve"><value>Wire list</value></data>
+  <data name="SR_CHECK_08_Help" xml:space="preserve"><value>Open the Wires table: every wire with its ends, CSA, colour and number; edit cells or paste many at once.</value></data>
   <data name="SR_CHECK_09" xml:space="preserve"><value>BOM</value></data>
+  <data name="SR_CHECK_09_Help" xml:space="preserve"><value>Open the bill of materials: the parts of the project with their quantities.</value></data>
   <data name="SR_CHECK_10" xml:space="preserve"><value>Export Excel</value></data>
+  <data name="SR_CHECK_10_Help" xml:space="preserve"><value>Write the device list, wire list and BOM to an Excel workbook or CSV files.</value></data>
   <data name="SR_CHECK_11" xml:space="preserve"><value>Generic parts</value></data>
+  <data name="SR_CHECK_11_Help" xml:space="preserve"><value>Select every device that still has a temporary (generic) part instead of a real one.</value></data>
   <data name="RibbonTab_library" xml:space="preserve"><value>Library</value></data>
   <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Library</value></data>
   <data name="SR_LIB_01" xml:space="preserve"><value>Library Manager</value></data>
+  <data name="SR_LIB_01_Help" xml:space="preserve"><value>Open the Library Manager: every part and symbol of the project and the libraries, with search, filters and details.</value></data>
   <data name="SR_LIB_05" xml:space="preserve"><value>Sources</value></data>
+  <data name="SR_LIB_05_Help" xml:space="preserve"><value>Choose the library folders dcad reads, their order, and which are locked.</value></data>
   <data name="SR_LIB_06" xml:space="preserve"><value>Reload</value></data>
+  <data name="SR_LIB_06_Help" xml:space="preserve"><value>Read every library folder again (after files changed outside dcad).</value></data>
   <data name="RibbonGroup_library_libnew" xml:space="preserve"><value>Create</value></data>
   <data name="SR_LIB_02" xml:space="preserve"><value>New part</value></data>
+  <data name="SR_LIB_02_Help" xml:space="preserve"><value>Make a new part (from blank, a symbol or a copy) in the component editor.</value></data>
   <data name="SR_LIB_03" xml:space="preserve"><value>New symbol</value></data>
+  <data name="SR_LIB_03_Help" xml:space="preserve"><value>Draw a new symbol in the symbol editor.</value></data>
   <data name="SR_LIB_04" xml:space="preserve"><value>Connector wizard</value></data>
+  <data name="SR_LIB_04_Help" xml:space="preserve"><value>Make a connector part from rows, columns and a numbering pattern.</value></data>
   <data name="SR_LIB_07" xml:space="preserve"><value>Edit part</value></data>
+  <data name="SR_LIB_07_Help" xml:space="preserve"><value>Open the part of the selected device in the component editor.</value></data>
   <data name="RibbonGroup_library_libproj" xml:space="preserve"><value>Project library</value></data>
   <data name="SR_LIB_09" xml:space="preserve"><value>Update from library</value></data>
+  <data name="SR_LIB_09_Help" xml:space="preserve"><value>List the parts and symbols of the project that have a newer version in the library, show what changed and update the ones you pick.</value></data>
   <data name="SR_LIB_10" xml:space="preserve"><value>Promote to library</value></data>
   <data name="SR_LIB_08" xml:space="preserve"><value>Purge unused</value></data>
+  <data name="SR_LIB_08_Help" xml:space="preserve"><value>Remove the parts and symbols the project carries but nothing uses.</value></data>
   <data name="RibbonGroup_library_libx" xml:space="preserve"><value>Exchange</value></data>
   <data name="SR_LIB_11" xml:space="preserve"><value>Export package</value></data>
+  <data name="SR_LIB_11_Help" xml:space="preserve"><value>Save a library as one .dcadlib file to give to someone.</value></data>
   <data name="SR_LIB_12" xml:space="preserve"><value>Import package</value></data>
+  <data name="SR_LIB_12_Help" xml:space="preserve"><value>Check and install a .dcadlib file as a library.</value></data>
   <data name="RibbonTab_output" xml:space="preserve"><value>Output</value></data>
   <data name="RibbonGroup_output_outdoc" xml:space="preserve"><value>Document</value></data>
   <data name="SR_OUT_01" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="SR_OUT_01_Help" xml:space="preserve"><value>Make a PDF of all pages, this page or a range, in colour or black and white.</value></data>
   <data name="SR_OUT_02" xml:space="preserve"><value>Print</value></data>
+  <data name="SR_OUT_02_Help" xml:space="preserve"><value>Make a PDF and open it in the system viewer to print.</value></data>
   <data name="RibbonGroup_output_outtab" xml:space="preserve"><value>Tables</value></data>
   <data name="SR_OUT_03" xml:space="preserve"><value>Export tables</value></data>
+  <data name="SR_OUT_03_Help" xml:space="preserve"><value>Write the device list, wire list and BOM to an Excel workbook or CSV files.</value></data>
   <data name="SR_OUT_04" xml:space="preserve"><value>BOM</value></data>
+  <data name="SR_OUT_04_Help" xml:space="preserve"><value>Open the bill of materials: the parts of the project with their quantities.</value></data>
   <data name="SR_OUT_05" xml:space="preserve"><value>Renumber wires</value></data>
+  <data name="SR_OUT_05_Help" xml:space="preserve"><value>Give the wires new numbers: choose the scope (selection, page, project), start and step. Locked numbers are kept.</value></data>
   <data name="RibbonTab_view" xml:space="preserve"><value>View</value></data>
   <data name="RibbonGroup_view_zoom" xml:space="preserve"><value>Zoom</value></data>
   <data name="SR_VIEW_01" xml:space="preserve"><value>Fit page</value></data>
+  <data name="SR_VIEW_01_Help" xml:space="preserve"><value>Show the whole page.</value></data>
   <data name="SR_VIEW_02" xml:space="preserve"><value>Fit content</value></data>
+  <data name="SR_VIEW_02_Help" xml:space="preserve"><value>Show everything drawn on the page.</value></data>
   <data name="SR_VIEW_03" xml:space="preserve"><value>Zoom selection</value></data>
+  <data name="SR_VIEW_03_Help" xml:space="preserve"><value>Zoom to the selection.</value></data>
   <data name="SR_VIEW_04" xml:space="preserve"><value>Zoom window</value></data>
+  <data name="SR_VIEW_04_Help" xml:space="preserve"><value>Drag a rectangle to zoom into it.</value></data>
   <data name="SR_VIEW_05" xml:space="preserve"><value>100 %</value></data>
+  <data name="SR_VIEW_05_Help" xml:space="preserve"><value>Show the page at its real size.</value></data>
   <data name="RibbonGroup_view_show" xml:space="preserve"><value>Show</value></data>
   <data name="SR_VIEW_06" xml:space="preserve"><value>Pin numbers</value></data>
+  <data name="SR_VIEW_06_Help" xml:space="preserve"><value>Show or hide pin numbers.</value></data>
   <data name="SR_VIEW_07" xml:space="preserve"><value>Wire numbers</value></data>
+  <data name="SR_VIEW_07_Help" xml:space="preserve"><value>Show or hide wire numbers.</value></data>
   <data name="SR_VIEW_08" xml:space="preserve"><value>Wire colours</value></data>
+  <data name="SR_VIEW_08_Help" xml:space="preserve"><value>Draw wires in their own colours.</value></data>
   <data name="SR_VIEW_09" xml:space="preserve"><value>Cross-references</value></data>
+  <data name="SR_VIEW_09_Help" xml:space="preserve"><value>Show or hide the cross-references (where the other end or piece is drawn).</value></data>
   <data name="SR_VIEW_10" xml:space="preserve"><value>Grid</value></data>
+  <data name="SR_VIEW_10_Help" xml:space="preserve"><value>Show or hide the grid; snapping is set apart (F7).</value></data>
   <data name="SR_VIEW_11" xml:space="preserve"><value>DRC markers</value></data>
+  <data name="SR_VIEW_11_Help" xml:space="preserve"><value>Show the check marks on the items that have issues.</value></data>
   <data name="RibbonTab_wiretools" xml:space="preserve"><value>Wire Tools</value></data>
   <data name="RibbonCaption_wiretools" xml:space="preserve"><value>Wire</value></data>
   <data name="RibbonGroup_wiretools_wire" xml:space="preserve"><value>Wire</value></data>
   <data name="SR_WT_01" xml:space="preserve"><value>CSA</value></data>
+  <data name="SR_WT_01_Help" xml:space="preserve"><value>The CSA of the selected wires.</value></data>
   <data name="SR_WT_02" xml:space="preserve"><value>Colour</value></data>
+  <data name="SR_WT_02_Help" xml:space="preserve"><value>The colour of the selected wires.</value></data>
   <data name="SR_WT_03" xml:space="preserve"><value>Number</value></data>
+  <data name="SR_WT_03_Help" xml:space="preserve"><value>The number of the selected wire.</value></data>
   <data name="RibbonGroup_wiretools_routing" xml:space="preserve"><value>Routing</value></data>
   <data name="SR_WT_04" xml:space="preserve"><value>Reset routing</value></data>
+  <data name="SR_WT_04_Help" xml:space="preserve"><value>Give the selected wires back their automatic route (after you moved segments by hand). With nothing selected it asks whether to do it for the whole page.</value></data>
   <data name="SR_WT_05" xml:space="preserve"><value>Add bend</value></data>
+  <data name="SR_WT_05_Help" xml:space="preserve"><value>Select one wire, then click this and click a point on a segment: the segment gets a step there you can drag. The wire becomes manually routed.</value></data>
   <data name="SR_WT_06" xml:space="preserve"><value>Edit segment</value></data>
+  <data name="SR_WT_06_Help" xml:space="preserve"><value>The Select tool: click a wire to see its grips, drag a segment to move it parallel to itself.</value></data>
   <data name="RibbonGroup_wiretools_connect" xml:space="preserve"><value>Connect</value></data>
   <data name="SR_WT_07" xml:space="preserve"><value>Insert splice</value></data>
+  <data name="SR_WT_07_Help" xml:space="preserve"><value>Insert a splice (a joint) into a wire: click the point on the wire. The wire is split in two at the splice; a third wire can then start from it.</value></data>
   <data name="SR_WT_08" xml:space="preserve"><value>Highlight net</value></data>
+  <data name="SR_WT_08_Help" xml:space="preserve"><value>Select a wire: every wire and pin connected to it (on all pages) is highlighted, so you see the whole net.</value></data>
   <data name="SR_WT_09" xml:space="preserve"><value>Go to other end</value></data>
+  <data name="SR_WT_09_Help" xml:space="preserve"><value>For a wire that goes to another page: open that page and show the other end.</value></data>
   <data name="RibbonGroup_wiretools_harness" xml:space="preserve"><value>Harness</value></data>
   <data name="SR_WT_10" xml:space="preserve"><value>Assign to harness</value></data>
   <data name="RibbonTab_symtools" xml:space="preserve"><value>Symbol Tools</value></data>
   <data name="RibbonCaption_symtools" xml:space="preserve"><value>Symbol</value></data>
   <data name="RibbonGroup_symtools_arrange" xml:space="preserve"><value>Arrange</value></data>
   <data name="SR_SYM_01" xml:space="preserve"><value>Rotate</value></data>
+  <data name="SR_SYM_01_Help" xml:space="preserve"><value>Turn the selected symbols or texts 90°. While placing a symbol, press R or Space.</value></data>
   <data name="SR_SYM_02" xml:space="preserve"><value>Mirror</value></data>
+  <data name="SR_SYM_02_Help" xml:space="preserve"><value>Mirror the selected symbols left to right. While placing a symbol, press M.</value></data>
   <data name="SR_SYM_03" xml:space="preserve"><value>Align</value></data>
+  <data name="SR_SYM_03_Help" xml:space="preserve"><value>Select two or more symbols, then pick how to line them up (left, centre, top…). One undo step.</value></data>
   <data name="SR_SYM_04" xml:space="preserve"><value>Lock position</value></data>
+  <data name="SR_SYM_04_Help" xml:space="preserve"><value>Lock the selected symbols so they cannot be moved by accident; click again to unlock.</value></data>
   <data name="RibbonGroup_symtools_symbol" xml:space="preserve"><value>Symbol</value></data>
   <data name="SR_SYM_05" xml:space="preserve"><value>Variant</value></data>
+  <data name="SR_SYM_05_Help" xml:space="preserve"><value>Which drawing the symbol uses (e.g. coil, NO or NC contact).</value></data>
   <data name="SR_SYM_06" xml:space="preserve"><value>Pins shown…</value></data>
+  <data name="SR_SYM_06_Help" xml:space="preserve"><value>Tick the pins this symbol draws. A device drawn in pieces (an ECU over several pages) draws some pins here and the rest elsewhere; the list shows the wires and the pages of each pin.</value></data>
   <data name="SR_SYM_07" xml:space="preserve"><value>Reset texts</value></data>
+  <data name="SR_SYM_07_Help" xml:space="preserve"><value>Put the tag and description texts of the symbol back where the symbol has them.</value></data>
   <data name="RibbonGroup_symtools_device" xml:space="preserve"><value>Device</value></data>
   <data name="SR_SYM_08" xml:space="preserve"><value>Device properties</value></data>
+  <data name="SR_SYM_08_Help" xml:space="preserve"><value>Open the properties dialog of the selected device: tag, part, location, its symbols and connections.</value></data>
   <data name="SR_SYM_09" xml:space="preserve"><value>Show all locations</value></data>
+  <data name="SR_SYM_09_Help" xml:space="preserve"><value>List every place the selected device is drawn (page and zone); click a row to go there.</value></data>
   <data name="SR_SYM_10" xml:space="preserve"><value>Go to related</value></data>
+  <data name="SR_SYM_10_Help" xml:space="preserve"><value>Jump between the pieces of a device drawn apart: from a relay coil to its contacts and back.</value></data>
   <data name="RibbonTab_texttools" xml:space="preserve"><value>Text Tools</value></data>
   <data name="RibbonCaption_texttools" xml:space="preserve"><value>Text</value></data>
   <data name="RibbonGroup_texttools_text" xml:space="preserve"><value>Text</value></data>
   <data name="SR_TXT_01" xml:space="preserve"><value>Edit text</value></data>
+  <data name="SR_TXT_01_Help" xml:space="preserve"><value>Edit the selected text in place (F2); Enter ends.</value></data>
   <data name="SR_TXT_02" xml:space="preserve"><value>Height</value></data>
+  <data name="SR_TXT_02_Help" xml:space="preserve"><value>The height of the selected texts.</value></data>
   <data name="SR_TXT_03" xml:space="preserve"><value>Align</value></data>
+  <data name="SR_TXT_03_Help" xml:space="preserve"><value>Left, centre or right alignment of the selected texts.</value></data>
   <data name="SR_TXT_04" xml:space="preserve"><value>Rotate</value></data>
+  <data name="SR_TXT_04_Help" xml:space="preserve"><value>Turn the selected texts 90°.</value></data>
   <data name="SR_TXT_05" xml:space="preserve"><value>Bold</value></data>
+  <data name="SR_TXT_05_Help" xml:space="preserve"><value>Bold on or off for the selected texts.</value></data>
   <data name="SR_TXT_06" xml:space="preserve"><value>Frame</value></data>
+  <data name="SR_TXT_06_Help" xml:space="preserve"><value>A frame around the selected texts, on or off.</value></data>
 </root>

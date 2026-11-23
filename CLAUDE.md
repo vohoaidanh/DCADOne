@@ -36,6 +36,9 @@ for automotive electrical schematics and wiring harness design.
    dialog window is); views use classes / tokens, never literal sizes or colours (`NoHardCodedStyleTests`).
    CR-27 (D-112): command icons are dcad's own, drawn in `docs/ui/tools/dcad-icons.mjs` as layers painted by role
    (`IconRole`, theme brushes `ShIcon<Role>Brush`), chosen per command id; Material Symbols only for the chrome.
+   CR-28 / CR-29 (owner's reviews): field hints (`PropertyField.Hint`), colour + stripe drop-downs, Pins shown as a pin
+   list; GROUND places at once (no question); ribbon tooltips say how to use each item - texts in
+   `docs/ui/schematic/schematic.help.js` (`<item key>_Help`), add one for every new ribbon item.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

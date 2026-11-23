@@ -717,8 +717,6 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         vm.CommandLine.Invoke("GND");
-        vm.CommandLine.InputText = string.Empty;
-        vm.CommandLine.SubmitCommand.Execute(null);
         Click(editor, 60, 60);
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(symbols: [symbol.Id]), origin: null);

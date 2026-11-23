@@ -615,6 +615,27 @@ public sealed class SelectionAndPropertiesTests
     }
 
     [Fact]
+    public void CR29_PickingAStripe_KeepsTheColourShown_InItsDropDown()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+        var colour = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireColor);
+        var stripe = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireStripe);
+        colour.SelectedSwatch = colour.Swatches.Single(c => c.Value == "YE");
+        var swatches = colour.Swatches;
+        var told = new List<string?>();
+        colour.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+
+        stripe.SelectedSwatch = stripe.Swatches.Single(c => c.Value == "PK");
+
+        Assert.Equal("YE/PK", s.Store.Current.Wires[s.Wire].Color);
+        // The same swatch list (a new one makes the drop-down drop its item), and the drop-down told to show it again.
+        Assert.Same(swatches, colour.Swatches);
+        Assert.Equal("YE", colour.SelectedSwatch?.Value);
+        Assert.Contains(nameof(colour.SelectedSwatch), told);
+    }
+
+    [Fact]
     public void CR28_TheWireFields_SayWhatTheyAreFor()
     {
         var s = NewSetup();

@@ -214,7 +214,6 @@
   <data name="JoinFailed" xml:space="preserve"><value>JOIN: {0}</value></data>
   <data name="ReplaceFindPrompt" xml:space="preserve"><value>Replace in texts, labels and signal names. Find:</value></data>
   <data name="ReplaceWithPrompt" xml:space="preserve"><value>Replace '{0}' with (nothing removes it):</value></data>
-  <data name="GroundPointPrompt" xml:space="preserve"><value>Ground point &lt;{0}&gt;:</value></data>
   <data name="NewTagPrompt" xml:space="preserve"><value>New tag for {0}:</value></data>
   <data name="PropertiesWireStripe" xml:space="preserve"><value>Stripe</value></data>
   <data name="PropertiesNoStripe" xml:space="preserve"><value>(none)</value></data>
@@ -753,11 +752,11 @@
   <data name="MsgPasteMultipleBad" xml:space="preserve"><value>expected N dx,dy (N from 1 to 500), got '{0}'.</value></data>
   <data name="MsgUnknownOption" xml:space="preserve"><value>unknown option '{0}'.</value></data>
   <data name="MsgNoDeviceTag" xml:space="preserve"><value>no device with tag '{0}'.</value></data>
+  <data name="GroundClickToPlace" xml:space="preserve"><value>click to place a ground symbol of {0}; type GROUND &lt;name&gt; for another ground point.</value></data>
   <data name="MsgClickToPlace" xml:space="preserve"><value>click to place {0}.</value></data>
   <data name="MsgExpectedTagPortPin" xml:space="preserve"><value>expected TAG.PORT.PIN, got '{0}'.</value></data>
   <data name="PromptOffSheetOtherEnd" xml:space="preserve"><value>Other end: Enter = continue on another page, [L]ist, or TAG.PORT.PIN &lt;Enter&gt;:</value></data>
   <data name="MsgOffSheetStart" xml:space="preserve"><value>click the pin the wire starts from (pin A).</value></data>
-  <data name="MsgGroundFailed" xml:space="preserve"><value>could not make a ground point with the tag '{0}'.</value></data>
   <data name="MsgSelectOneDevice" xml:space="preserve"><value>select one device first.</value></data>
   <data name="MsgSelectOneSymbol" xml:space="preserve"><value>select one symbol first.</value></data>
   <data name="MsgExpectedPortPin" xml:space="preserve"><value>expected PORT.PIN, got '{0}'.</value></data>

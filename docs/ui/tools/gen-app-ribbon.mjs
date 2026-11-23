@@ -32,7 +32,7 @@ function load(files) {
   return sandbox.window;
 }
 
-const w = load(['shell/shell.data.js', 'schematic/schematic.data.js']);
+const w = load(['shell/shell.data.js', 'schematic/schematic.data.js', 'schematic/schematic.help.js']);
 const kindName = s => ({ L: 'Large', S: 'Small', C: 'Combo', T: 'Toggle' }[s]);
 const key = id => id.replace(/[^A-Za-z0-9]/g, '_');
 const q = s => (s == null || s === '' ? 'null' : JSON.stringify(String(s)));
@@ -57,6 +57,9 @@ const itemCode = (it, table, indent) => {
   if (!kind) throw new Error(`${it.id}: unknown size ${it.size}`);
   if (!it.icon) throw new Error(`${it.id}: no icon`);
   table.add(key(it.id), it.en, it.vi);
+  // CR-29: what the item does and how, shown in its tooltip (schematic.help.js).
+  const help = w.SCHEMATIC_HELP?.[it.id];
+  if (help) table.add(`${key(it.id)}_Help`, help.en, help.vi);
   const init = [
     it.key ? `Shortcut = ${q(it.key)}` : null,
     it.value ? `Value = ${q(it.value.replace(/\s*▾$/, ''))}` : null,

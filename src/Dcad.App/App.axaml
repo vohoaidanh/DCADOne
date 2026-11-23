@@ -21,6 +21,17 @@
         <TextBlock Text="{Binding Text}" Foreground="{DynamicResource ShInk3Brush}" TextWrapping="Wrap" />
       </StackPanel>
     </DataTemplate>
+    <!-- CR-29: a ribbon item's tooltip - name and shortcut, then what it does and how to use it. -->
+    <DataTemplate DataType="vm:RibbonTip">
+      <StackPanel Classes="ribbonTip">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Classes="sectionTitle" Text="{Binding Title}" />
+          <TextBlock Classes="muted" Text="{Binding Shortcut}" IsVisible="{Binding HasShortcut}" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Text="{Binding Help}" IsVisible="{Binding HasHelp}" TextWrapping="Wrap" />
+        <TextBlock Classes="notice" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
   </Application.DataTemplates>
   <Application.Styles>
     <FluentTheme DensityStyle="Compact" />

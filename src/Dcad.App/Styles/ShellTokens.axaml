@@ -10,6 +10,8 @@
   <x:Double x:Key="ShMutedOpacity">0.7</x:Double>
   <x:Double x:Key="ShFaintOpacity">0.55</x:Double>
   <x:Double x:Key="ShRowMinHeight">26</x:Double>
+  <!-- CR-29: the width of a ribbon tooltip (name, shortcut, how to use). -->
+  <x:Double x:Key="ShRibbonTipWidth">320</x:Double>
   <x:Double x:Key="ShDialogButtonMinWidth">88</x:Double>
   <x:Double x:Key="ShDialogNavWidth">190</x:Double>
   <Thickness x:Key="ShDialogHeaderPadding">18,12</Thickness>

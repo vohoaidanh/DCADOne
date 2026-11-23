@@ -214,7 +214,6 @@
   <data name="JoinFailed" xml:space="preserve"><value>GỘP: {0}</value></data>
   <data name="ReplaceFindPrompt" xml:space="preserve"><value>Thay thế trong chữ, nhãn và tên tín hiệu. Tìm:</value></data>
   <data name="ReplaceWithPrompt" xml:space="preserve"><value>Thay '{0}' bằng (để trống là xoá):</value></data>
-  <data name="GroundPointPrompt" xml:space="preserve"><value>Điểm mát &lt;{0}&gt;:</value></data>
   <data name="NewTagPrompt" xml:space="preserve"><value>Tên mới cho {0}:</value></data>
   <data name="PropertiesWireStripe" xml:space="preserve"><value>Màu sọc</value></data>
   <data name="PropertiesNoStripe" xml:space="preserve"><value>(không)</value></data>
@@ -753,11 +752,11 @@
   <data name="MsgPasteMultipleBad" xml:space="preserve"><value>cần N dx,dy (N từ 1 đến 500), nhận được '{0}'.</value></data>
   <data name="MsgUnknownOption" xml:space="preserve"><value>không có tuỳ chọn '{0}'.</value></data>
   <data name="MsgNoDeviceTag" xml:space="preserve"><value>không có thiết bị nào mang tag '{0}'.</value></data>
+  <data name="GroundClickToPlace" xml:space="preserve"><value>nhấp để đặt ký hiệu mát của {0}; gõ GROUND &lt;tên&gt; để chọn điểm mát khác.</value></data>
   <data name="MsgClickToPlace" xml:space="preserve"><value>nhấp để đặt {0}.</value></data>
   <data name="MsgExpectedTagPortPin" xml:space="preserve"><value>cần TAG.PORT.PIN, nhận được '{0}'.</value></data>
   <data name="PromptOffSheetOtherEnd" xml:space="preserve"><value>Đầu kia: Enter = tiếp trên trang khác, [L] danh sách, hoặc TAG.PORT.PIN &lt;Enter&gt;:</value></data>
   <data name="MsgOffSheetStart" xml:space="preserve"><value>nhấp vào chân dây bắt đầu (chân A).</value></data>
-  <data name="MsgGroundFailed" xml:space="preserve"><value>không tạo được điểm mass mang tag '{0}'.</value></data>
   <data name="MsgSelectOneDevice" xml:space="preserve"><value>hãy chọn một thiết bị trước.</value></data>
   <data name="MsgSelectOneSymbol" xml:space="preserve"><value>hãy chọn một ký hiệu trước.</value></data>
   <data name="MsgExpectedPortPin" xml:space="preserve"><value>cần PORT.PIN, nhận được '{0}'.</value></data>

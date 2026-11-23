@@ -260,7 +260,6 @@ public static class SchematicStrings
 
     public static string ReplaceWithPrompt => Get(nameof(ReplaceWithPrompt));
 
-    public static string GroundPointPrompt => Get(nameof(GroundPointPrompt));
 
     public static string NewTagPrompt => Get(nameof(NewTagPrompt));
 
@@ -1498,6 +1497,8 @@ public static class SchematicStrings
 
     public static string MsgNoDeviceTag => Get(nameof(MsgNoDeviceTag));
 
+    public static string GroundClickToPlace => Get(nameof(GroundClickToPlace));
+
     public static string MsgClickToPlace => Get(nameof(MsgClickToPlace));
 
     public static string MsgExpectedTagPortPin => Get(nameof(MsgExpectedTagPortPin));
@@ -1506,7 +1507,6 @@ public static class SchematicStrings
 
     public static string MsgOffSheetStart => Get(nameof(MsgOffSheetStart));
 
-    public static string MsgGroundFailed => Get(nameof(MsgGroundFailed));
 
     public static string MsgSelectOneDevice => Get(nameof(MsgSelectOneDevice));
 

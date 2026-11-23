@@ -295,6 +295,36 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         return true;
     }
 
+    /// <summary>
+    /// GROUND (SR-INS-07, CR-29): a ground symbol in hand at once, of ground point <paramref name="deviceId"/>. A ground
+    /// point not in the project yet (<paramref name="tag"/>, part <paramref name="partId"/>) is made by the first click,
+    /// in the same undo step - nothing is written when the placing is cancelled. Each further symbol of it gets a pin of
+    /// its own (<see cref="GroundPlacement"/>).
+    /// </summary>
+    public void UsePlaceGround(DeviceId deviceId, string tag, PartId partId)
+    {
+        var document = _store.Current;
+        var parts = _store.Context.Parts;
+        if (!PartResolver.TryResolve(document, parts, partId, out var part))
+        {
+            return;
+        }
+
+        var roles = SymbolResolver.Roles(document, parts, part);
+        var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
+        {
+            Variants = roles,
+            Drawing = role => DrawingOf(partId, 1, role),
+            Placing = (sheet, symbol) => _store.Current.Devices.ContainsKey(deviceId)
+                ? new PlaceSymbol(sheet, symbol)
+                : new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag),
+                    [new AddDevice(new Device { Id = deviceId, Tag = tag, PartId = partId, DynamicPinCount = 1 }), new PlaceSymbol(sheet, symbol)]),
+        };
+        UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement, "GROUND");
+        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => tag, repeats: RepeatPlacement);
+        ClaimPlacementKeys();
+    }
+
     /// <summary>SY-18, SY-19, MD-02: a device (or one piece of it), part or symbol dragged over the page: its placement
     /// preview follows; false = not something this project can place.</summary>
     public bool DragOver(PlacementRef payload, Point2 worldPoint)

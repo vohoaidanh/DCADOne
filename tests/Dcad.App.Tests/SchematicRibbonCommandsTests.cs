@@ -70,13 +70,12 @@ public sealed class SchematicRibbonCommandsTests
     }
 
     [AvaloniaFact]
-    public void Gnd_OffersTheFirstGroundPoint_AndPlacesItWhereClicked()
+    public void CR29_Gnd_PutsTheGroundPointInHandAtOnce_WithNoQuestion()
     {
         var s = NewSetup();
 
         s.Shell.CommandLine.Invoke("GND");
-        Assert.Equal("Ground point <GP1>:", s.Shell.CommandLine.ActivePrompt);
-        Type(s.Shell, string.Empty); // the default
+        Assert.Null(s.Shell.CommandLine.ActivePrompt); // no question: the symbol is in hand
         s.Shell.ActiveSheet!.PointerDown(new Point2(60, 60));
 
         var placed = Assert.Single(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => x.DeviceId != s.E1);
@@ -84,20 +83,29 @@ public sealed class SchematicRibbonCommandsTests
     }
 
     [AvaloniaFact]
-    public void Gnd_TakesATypedTag_AndAutoCreatesWhenThereIsNoGroundPoint()
+    public void CR29_Gnd_TakesATypedTag_AndMakesANewGroundPointOnlyWhenPlaced()
     {
         var s = NewSetup();
-        s.Shell.CommandLine.Invoke("GROUND");
-        Type(s.Shell, "gp2");
+        s.Shell.CommandLine.Invoke("GROUND GP2");
         s.Shell.ActiveSheet!.PointerDown(new Point2(60, 60));
         Assert.Contains(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => s.Store.Current.Devices[x.DeviceId].Tag == "GP2");
 
         var none = NewSetup(withGround: false);
+        var devices = none.Store.Current.Devices.Count;
         none.Shell.CommandLine.Invoke("GND");
-        Assert.Equal("Ground point <GP1>:", none.Shell.CommandLine.ActivePrompt);
-        Type(none.Shell, "");
+        none.Shell.ActiveSheet!.Cancel(); // Esc
+        Assert.Equal(devices, none.Store.Current.Devices.Count); // cancelled: no ground point left behind
+
+        none.Shell.CommandLine.Invoke("GND");
         none.Shell.ActiveSheet!.PointerDown(new Point2(60, 60));
-        Assert.Contains(none.Store.Current.Sheets[none.Sheet].Symbols.Values, x => none.Store.Current.Devices[x.DeviceId].Tag == "GP1");
+        var ground = Assert.Single(none.Store.Current.Devices.Values, d => d.Tag == "GP1");
+        Assert.Equal(devices + 1, none.Store.Current.Devices.Count);
+
+        // Placed again: another symbol of the same ground point, with a pin of its own.
+        none.Shell.CommandLine.Invoke("GND");
+        none.Shell.ActiveSheet!.PointerDown(new Point2(90, 60));
+        Assert.Equal(devices + 1, none.Store.Current.Devices.Count);
+        Assert.Equal(2, none.Store.Current.Sheets[none.Sheet].Symbols.Values.Count(x => x.DeviceId == ground.Id));
     }
 
     [AvaloniaFact]

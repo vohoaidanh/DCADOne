@@ -108,6 +108,8 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     /// <summary>S9: the colours the value can be picked from (empty = no palette).</summary>
     public IReadOnlyList<SwatchViewModel> Swatches { get; private set; } = [];
 
+    private IReadOnlyList<ColourSwatch> _palette = [];
+
     public bool HasSwatches => Swatches.Count > 0;
 
     /// <summary>The colour of the current value, when it is one of <see cref="Swatches"/>: the palette button shows it.</summary>
@@ -124,9 +126,12 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     public void Refresh(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (_field.Swatches is { } palette && _field.Write is not null)
+        // CR-29: the swatches are rebuilt only when the palette changes - a new list would make a drop-down drop its
+        // selected colour (a stripe picked, then the colour box shown empty).
+        if (_field.Swatches is { } palette && _field.Write is not null && palette(document) is var colours && !colours.SequenceEqual(_palette))
         {
-            Swatches = [.. palette(document).Select(s => new SwatchViewModel(s.Value, s.Label,
+            _palette = colours;
+            Swatches = [.. colours.Select(s => new SwatchViewModel(s.Value, s.Label,
                 s.Value.Length == 0 ? Avalonia.Media.Brushes.Transparent : SwatchBrush.Of(s.Rgb)!, new CommunityToolkit.Mvvm.Input.RelayCommand(() => Value = s.Value)))];
             OnPropertyChanged(nameof(Swatches));
             OnPropertyChanged(nameof(HasSwatches));
@@ -147,6 +152,7 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
             Value = values.Count == 1 ? values[0] : IsChoice ? null : string.Empty;
             OnPropertyChanged(nameof(Checked));
             OnPropertyChanged(nameof(ShownValue));
+            OnPropertyChanged(nameof(SelectedSwatch));
         }
         finally
         {
