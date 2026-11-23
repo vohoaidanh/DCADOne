@@ -112,6 +112,37 @@ public sealed class ElectricalTablesTests
     }
 
     [Fact]
+    public void ADevicesBusPins_AreItsCanChannels_AndItsDefaultMemberTakesTheirPair()
+    {
+        var document = Project();
+        var ecu = document.Devices[D(1)];
+
+        Assert.Equal(["3", "4"], Networks.BusPins(document, Catalog, ecu).Select(p => p.Pin.Pin));
+        Assert.Equal([D(1)], Networks.Candidates(document, Catalog, BusKind.CanFd).Select(d => d.Id)); // CAN pins fit CAN FD
+        Assert.Empty(Networks.Candidates(document, Catalog, BusKind.Lin));
+        Assert.Equal(new BusMember(D(1), new("X1", "3"), new("X1", "4")), Networks.DefaultMember(document, Catalog, ecu, BusKind.Can));
+    }
+
+    [Fact]
+    public void ANetworksChecks_SayTheTerminationsItLacks_AndItsUnwiredPins()
+    {
+        var document = Project();
+        var network = new BusNetwork { Id = Nw(1), Name = "CAN1", Kind = BusKind.Can };
+
+        Assert.Equal([NetworkIssueKind.NoMembers, NetworkIssueKind.TerminationCount], Networks.Check(document, network).Select(i => i.Kind));
+
+        network = network with
+        {
+            Members = [new BusMember(D(1), new("X1", "3"), new("X1", "4"))],
+            Terminations = [new BusTermination(D(1), 120), new BusTermination(null, 120)],
+        };
+        var issues = Networks.Check(document, network);
+
+        Assert.Equal([("A1", "X1.3"), ("A1", "X1.4")], issues.Select(i => (i.Device, i.Pin)));
+        Assert.All(issues, i => Assert.Equal(NetworkIssueKind.PinNotWired, i.Kind));
+    }
+
+    [Fact]
     public void Controllers_AreTheDevicesWhosePartHasChannels()
     {
         Assert.Equal([D(1)], IoList.Controllers(Project(), Catalog).Select(d => d.Id));

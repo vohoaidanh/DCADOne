@@ -1725,4 +1725,60 @@ public static class SchematicStrings
     public static string ChipWired => Get(nameof(ChipWired));
 
     public static string ChipFree => Get(nameof(ChipFree));
+
+    public static string NetworksTitle => Get(nameof(NetworksTitle));
+
+    public static string NetworksList => Get(nameof(NetworksList));
+
+    public static string NetworkNew => Get(nameof(NetworkNew));
+
+    public static string NetworkDelete => Get(nameof(NetworkDelete));
+
+    public static string NetworkSection => Get(nameof(NetworkSection));
+
+    public static string NetworkName => Get(nameof(NetworkName));
+
+    public static string NetworkKind => Get(nameof(NetworkKind));
+
+    public static string NetworkBitrate => Get(nameof(NetworkBitrate));
+
+    public static string NetworkDataBitrate => Get(nameof(NetworkDataBitrate));
+
+    public static string NetworkMaxStub => Get(nameof(NetworkMaxStub));
+
+    public static string NetworkMembers => Get(nameof(NetworkMembers));
+
+    public static string NetworkMemberDevice => Get(nameof(NetworkMemberDevice));
+
+    public static string NetworkHigh => Get(nameof(NetworkHigh));
+
+    public static string NetworkLow => Get(nameof(NetworkLow));
+
+    public static string NetworkTerminated => Get(nameof(NetworkTerminated));
+
+    public static string NetworkRemove => Get(nameof(NetworkRemove));
+
+    public static string NetworkPickDevice => Get(nameof(NetworkPickDevice));
+
+    public static string NetworkAddMember => Get(nameof(NetworkAddMember));
+
+    public static string NetworkChecks => Get(nameof(NetworkChecks));
+
+    public static string NetworkChecksOk => Get(nameof(NetworkChecksOk));
+
+    public static string NetworkIssueTermination => Get(nameof(NetworkIssueTermination));
+
+    public static string NetworkIssueNoMembers => Get(nameof(NetworkIssueNoMembers));
+
+    public static string NetworkIssuePin => Get(nameof(NetworkIssuePin));
+
+    public static string NetworkIssueLin => Get(nameof(NetworkIssueLin));
+
+    public static string NetworkSummary => Get(nameof(NetworkSummary));
+
+    public static string NetworksEmpty => Get(nameof(NetworksEmpty));
+
+    public static string NetworkInvalidNumber => Get(nameof(NetworkInvalidNumber));
+
+    public static string NetworkNoBusPins => Get(nameof(NetworkNoBusPins));
 }

@@ -1010,7 +1010,7 @@ Change:            1. Sdk `CommandValue(Value, Detail)`; `ICommandContribution.V
                       ground point, in the same undo step (SheetEditorViewModel.PlaceGroundAgain). A brand-new first ground
                       point, and GROUND <tag>, ask nothing.
 
-### CR-31  ECU pinout, I/O list and Networks tables (SR-DEV-10…12, M6-T8 schematic scope)    Status: Approved 2026-11-23 (owner: "Ok, làm như bạn đề xuất")
+### CR-31  ECU pinout, I/O list and Networks tables (SR-DEV-10…12, M6-T8 schematic scope)    Status: Built 2026-11-23 (owner: "Ok, làm như bạn đề xuất")
 Raised:            2026-11-23, after CR-30: what to finish next in the Schematic. v1 is automotive with ECU I/O and CAN / LIN
                    (ADR 0015); the three tables are the engineer's daily tools and the last big unbound ribbon items.
                    Owner: a professional experience first, a clear layout, and room to extend and customise.
@@ -1038,4 +1038,8 @@ Not in this CR:    Excel import of pinouts / I/O lists (M6-T3 column mapping), N
                    Ethernet topology. A load's current comes from `ratedCurrent` (CR-19); fixes ELEC003 still reading the
                    pre-CR-19 key `RatedCurrentA`.
 Slices:            a Engine + rules (test first) · b I/O list · c ECU pinout · d Networks · e ribbon, navigator,
-                   help, export, screenshots.
+                   help, export, screenshots. Built: `Dcad.Engine.Electrical` (IoList, Pinout, Networks - a load is
+                   found from the wiring only for an output or a sensor supply), `Dcad.Modules.Schematic.Electrical`
+                   (`ProjectTableViewModel` - the base of a project table tab -, the three tables, `BusDiagram`),
+                   ShellStyles `Border.pill` (ok / warn / err), `RadioButton.chip`, `DockPanel.tableBar`,
+                   `TextBlock.emptyState`; commands IOLIST, PINOUT, NETWORKS; Excel sheet names read "/" as "-".

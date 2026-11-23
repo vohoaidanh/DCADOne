@@ -111,6 +111,45 @@ public sealed class ElectricalTablesViewTests
     }
 
     [AvaloniaFact]
+    public void ANewNetwork_TakesAController_WithItsBusPins_AndSaysWhatItLacks_EachStepOneUndo()
+    {
+        var (shell, store) = Machine();
+        using var networks = new NetworksViewModel(shell.Host);
+        Assert.False(networks.HasNetworks);
+
+        networks.NewNetworkCommand.Execute(null);
+        Assert.Equal("CAN1", networks.Selected?.Name);
+        Assert.Contains(Dcad.Modules.Schematic.SchematicStrings.NetworkIssueNoMembers, networks.Issues);
+        Assert.Contains("A1", networks.Candidates);
+
+        networks.MemberToAdd = "A1";
+        networks.AddMemberCommand.Execute(null);
+        var member = Assert.Single(networks.Members);
+        Assert.NotNull(member.High);
+        Assert.NotNull(member.Low);
+        Assert.DoesNotContain("A1", networks.Candidates);
+
+        Networks().Members[0].IsTerminated = true;
+        var network = store.Current.Networks.Values.Single();
+        Assert.Equal(A1(store).Id, Assert.Single(network.Terminations).Device);
+        Assert.Contains(networks.Issues, i => i.Contains('1', StringComparison.Ordinal)); // one 120 Ω of the two CAN needs
+        Assert.Single(networks.Diagram, n => n.Terminated);
+
+        networks.Bitrate = "250";
+        Assert.Equal(250, store.Current.Networks.Values.Single().BitrateKbps);
+        networks.Bitrate = "fast";
+        Assert.NotNull(networks.LastError);
+        Assert.Equal("250", networks.Bitrate);
+
+        store.Undo(); // the bit rate
+        store.Undo(); // the termination
+        store.Undo(); // the member
+        Assert.Empty(store.Current.Networks.Values.Single().Members);
+
+        NetworksViewModel Networks() => networks;
+    }
+
+    [AvaloniaFact]
     public void TheSearch_KeepsOnlyTheMatchingChannels()
     {
         var (shell, _) = Machine();

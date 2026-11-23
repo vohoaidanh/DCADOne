@@ -710,7 +710,11 @@ public sealed class SamplePluginTests
         Assert.Equal(BasicDrcRules.All.Count, shell.Plugins.DrcRules.Count);
         Assert.IsType<DeviceGridView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + DevicesDocumentKind.KindId))); // open on start
         Assert.Equal(
-            [Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId, Dcad.Modules.Schematic.Bom.BomDocumentKind.KindId],
+            [
+                Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId, Dcad.Modules.Schematic.Bom.BomDocumentKind.KindId,
+                Dcad.Modules.Schematic.Electrical.IoListDocumentKind.KindId, Dcad.Modules.Schematic.Electrical.PinoutDocumentKind.KindId,
+                Dcad.Modules.Schematic.Electrical.NetworksDocumentKind.KindId,
+            ],
             shell.Plugins.DocumentKinds.Where(k => k.Workspace == Dcad.Modules.Schematic.SchematicModule.WorkspaceId).Select(k => k.Id)); // the Schematic module's (U2.5)
         shell.OpenView(WiresDocumentKind.KindId);
         Assert.IsType<WireListView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + WiresDocumentKind.KindId)));

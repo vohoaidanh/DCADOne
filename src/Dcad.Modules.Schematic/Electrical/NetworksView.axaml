@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:e="using:Dcad.Modules.Schematic.Electrical"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Electrical.NetworksView"
+             x:DataType="e:NetworksViewModel">
+  <!-- CR-31 (SR-DEV-12): master / detail - the networks on the left (New, Delete); the selected one's fields, the drawn
+       bus, its members (bus pins, 120 Ω here, remove; add a device) and its checks on the right. -->
+  <Grid Margin="{DynamicResource ShPanelPadding}" ColumnDefinitions="240,12,*">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Classes="groupHeader" Text="{x:Static loc:SchematicStrings.NetworksList}" Margin="2,4,0,6" />
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+        <Button Classes="primary small" Content="{x:Static loc:SchematicStrings.NetworkNew}" Command="{Binding NewNetworkCommand}" />
+        <Button Classes="small" Content="{x:Static loc:SchematicStrings.NetworkDelete}" Command="{Binding DeleteNetworkCommand}"
+                IsEnabled="{Binding HasSelection}" />
+      </StackPanel>
+      <Border Classes="listFrame">
+        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="e:NetworkItemViewModel">
+              <StackPanel Spacing="1" Margin="2,3">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Classes="pill warn" IsVisible="{Binding HasIssues}">
+                    <TextBlock Text="!" />
+                  </Border>
+                  <TextBlock Classes="sectionTitle" Text="{Binding Name}" Margin="0" />
+                </DockPanel>
+                <TextBlock Classes="small muted" Text="{Binding Summary}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+    </DockPanel>
+
+    <Panel Grid.Column="2">
+      <TextBlock Classes="emptyState" Text="{x:Static loc:SchematicStrings.NetworksEmpty}" IsVisible="{Binding !HasNetworks}" />
+      <ScrollViewer IsVisible="{Binding HasSelection}" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="14" Margin="0,0,8,8">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{x:Static loc:SchematicStrings.TableExport}"
+                    ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" VerticalAlignment="Top" />
+            <TextBlock Classes="groupHeader" Text="{x:Static loc:SchematicStrings.NetworkSection}" VerticalAlignment="Center" />
+          </DockPanel>
+          <Grid ColumnDefinitions="Auto,200,24,Auto,200" RowDefinitions="Auto,Auto,Auto" Margin="0,-6,0,0">
+            <TextBlock Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.NetworkName}" />
+            <TextBox Grid.Column="1" Margin="8,2" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+            <TextBlock Grid.Column="3" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.NetworkKind}" />
+            <ComboBox Grid.Column="4" Margin="8,2" HorizontalAlignment="Stretch" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding Kind}" />
+            <TextBlock Grid.Row="1" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.NetworkBitrate}" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Margin="8,2" HorizontalAlignment="Stretch" IsEditable="True"
+                      ItemsSource="{Binding BitrateOptions}" Text="{Binding Bitrate, UpdateSourceTrigger=LostFocus}" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.NetworkDataBitrate}"
+                       IsVisible="{Binding IsCanFd}" />
+            <ComboBox Grid.Row="1" Grid.Column="4" Margin="8,2" HorizontalAlignment="Stretch" IsEditable="True" IsVisible="{Binding IsCanFd}"
+                      ItemsSource="{x:Static e:NetworksViewModel.DataBitrateOptions}" Text="{Binding DataBitrate, UpdateSourceTrigger=LostFocus}" />
+            <TextBlock Grid.Row="2" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.NetworkMaxStub}" />
+            <TextBox Grid.Row="2" Grid.Column="1" Margin="8,2" Text="{Binding MaxStub, UpdateSourceTrigger=LostFocus}" />
+          </Grid>
+
+          <Border Classes="listFrame" Padding="8">
+            <e:BusDiagram Nodes="{Binding Diagram}" IsPair="{Binding IsPair}" />
+          </Border>
+
+          <TextBlock Classes="groupHeader" Text="{x:Static loc:SchematicStrings.NetworkMembers}" />
+          <Grid ColumnDefinitions="110,220,220,110,Auto" Margin="0,-8,0,0">
+            <TextBlock Classes="colHeader" Text="{x:Static loc:SchematicStrings.NetworkMemberDevice}" />
+            <TextBlock Grid.Column="1" Classes="colHeader" Text="{x:Static loc:SchematicStrings.NetworkHigh}" Margin="8,0" />
+            <TextBlock Grid.Column="2" Classes="colHeader" Text="{x:Static loc:SchematicStrings.NetworkLow}" Margin="8,0" IsVisible="{Binding IsPair}" />
+            <TextBlock Grid.Column="3" Classes="colHeader" Text="{x:Static loc:SchematicStrings.NetworkTerminated}" Margin="8,0" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Members}" Margin="0,-10,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="e:NetworkMemberViewModel">
+                <Grid ColumnDefinitions="110,220,220,110,Auto" Margin="0,2">
+                  <TextBlock Text="{Binding Tag}" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" Margin="8,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Pins}" SelectedItem="{Binding High}" />
+                  <ComboBox Grid.Column="2" Margin="8,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Pins}" SelectedItem="{Binding Low}"
+                            IsVisible="{Binding ShowsLow}" />
+                  <CheckBox Grid.Column="3" Margin="8,0" IsChecked="{Binding IsTerminated}" />
+                  <Button Grid.Column="4" Classes="small" Content="{x:Static loc:SchematicStrings.NetworkRemove}" Command="{Binding RemoveCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox Width="200" ItemsSource="{Binding Candidates}" SelectedItem="{Binding MemberToAdd}"
+                      PlaceholderText="{x:Static loc:SchematicStrings.NetworkPickDevice}" />
+            <Button Content="{x:Static loc:SchematicStrings.NetworkAddMember}" Command="{Binding AddMemberCommand}" />
+          </StackPanel>
+
+          <TextBlock Classes="groupHeader" Text="{x:Static loc:SchematicStrings.NetworkChecks}" />
+          <StackPanel Spacing="4" Margin="0,-8,0,0">
+            <Border Classes="pill ok" IsVisible="{Binding !HasIssues}">
+              <TextBlock Text="{x:Static loc:SchematicStrings.NetworkChecksOk}" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Issues}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Classes="pill warn" Margin="0,2">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <TextBlock Classes="error" Text="{Binding LastError}"
+                     IsVisible="{Binding LastError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </Grid>
+</UserControl>

@@ -41,6 +41,9 @@ for automotive electrical schematics and wiring harness design.
    `docs/ui/schematic/schematic.help.js` (`<item key>_Help`), add one for every new ribbon item.
    CR-30: a command that asks for something the project has offers it - `ICommandContribution.Values` / `IUiHost.Ask(...,
    values, ...)` (Sdk `CommandValue`), listed in the "/" box and the question dialog; give values to every new such command.
+   CR-31: ECU pinout, I/O list, Networks tables (PINOUT, IOLIST, NETWORKS); rows built in `Dcad.Engine.Electrical` (the one
+   place for a channel's load and status - ELEC003 reads it), reports `io-list` / `pinout` / `networks`; a new project table
+   derives from `Electrical.ProjectTableViewModel` and uses the table look (`tableBar`, `chip`, `pill`, `emptyState`).
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

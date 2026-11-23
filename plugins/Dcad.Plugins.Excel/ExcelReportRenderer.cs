@@ -115,7 +115,8 @@ public sealed class ExcelReportRenderer : IReportRenderer
     /// <summary>A sheet name Excel takes: no <c>: \ / ? * [ ]</c>, at most 31 characters, unique in the workbook.</summary>
     private static string SheetName(string title, HashSet<string> taken)
     {
-        var name = new string([.. title.Select(c => c is ':' or '\\' or '/' or '?' or '*' or '[' or ']' ? '_' : c)]).Trim('\'', ' ');
+        // A slash reads as a dash ("I/O list" → "I-O list"); the other characters Excel refuses become "_".
+        var name = new string([.. title.Select(c => c is '\\' or '/' ? '-' : c is ':' or '?' or '*' or '[' or ']' ? '_' : c)]).Trim('\'', ' ');
         if (name.Length == 0)
         {
             name = "Sheet";

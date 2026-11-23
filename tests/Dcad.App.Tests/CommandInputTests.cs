@@ -193,7 +193,7 @@ public sealed class CommandInputTests
         var palette = NewViewModel().Palette;
         palette.OpenCommand.Execute(null);
 
-        palette.Query = "pinout"; // SR-DEV-10, plan step M6
+        palette.Query = "assign to harness"; // SR-WT-10, plan step U4
 
         Assert.Empty(palette.Results);
     }

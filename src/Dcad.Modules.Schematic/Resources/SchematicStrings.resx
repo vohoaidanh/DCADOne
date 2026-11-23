@@ -865,4 +865,32 @@
   <data name="PinoutHint" xml:space="preserve"><value>The settings of a channel (kind, signal, load) are edited in the I/O list. Double click a pin to see it on its page.</value></data>
   <data name="ChipWired" xml:space="preserve"><value>Wired</value></data>
   <data name="ChipFree" xml:space="preserve"><value>Free</value></data>
+  <data name="NetworksTitle" xml:space="preserve"><value>Networks</value></data>
+  <data name="NetworksList" xml:space="preserve"><value>NETWORKS</value></data>
+  <data name="NetworkNew" xml:space="preserve"><value>New network</value></data>
+  <data name="NetworkDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="NetworkSection" xml:space="preserve"><value>NETWORK</value></data>
+  <data name="NetworkName" xml:space="preserve"><value>Name</value></data>
+  <data name="NetworkKind" xml:space="preserve"><value>Bus</value></data>
+  <data name="NetworkBitrate" xml:space="preserve"><value>Bit rate (kbit/s)</value></data>
+  <data name="NetworkDataBitrate" xml:space="preserve"><value>Data bit rate (kbit/s)</value></data>
+  <data name="NetworkMaxStub" xml:space="preserve"><value>Max stub (mm)</value></data>
+  <data name="NetworkMembers" xml:space="preserve"><value>MEMBERS</value></data>
+  <data name="NetworkMemberDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="NetworkHigh" xml:space="preserve"><value>Bus pin (H)</value></data>
+  <data name="NetworkLow" xml:space="preserve"><value>Low pin (L)</value></data>
+  <data name="NetworkTerminated" xml:space="preserve"><value>120 Ω here</value></data>
+  <data name="NetworkRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="NetworkPickDevice" xml:space="preserve"><value>Device with a bus pin…</value></data>
+  <data name="NetworkAddMember" xml:space="preserve"><value>Add member</value></data>
+  <data name="NetworkChecks" xml:space="preserve"><value>CHECKS</value></data>
+  <data name="NetworkChecksOk" xml:space="preserve"><value>No problem found.</value></data>
+  <data name="NetworkIssueTermination" xml:space="preserve"><value>{0} termination(s) of 120 Ω - CAN needs exactly two, one at each end of the bus.</value></data>
+  <data name="NetworkIssueNoMembers" xml:space="preserve"><value>No member yet - add the devices on this bus.</value></data>
+  <data name="NetworkIssuePin" xml:space="preserve"><value>{0} pin {1} has no wire.</value></data>
+  <data name="NetworkIssueLin" xml:space="preserve"><value>{0} nodes - LIN allows 16.</value></data>
+  <data name="NetworkSummary" xml:space="preserve"><value>{0} · {1} kbit/s · {2} members</value></data>
+  <data name="NetworksEmpty" xml:space="preserve"><value>No network yet. A network (CAN, LIN…) lists the devices on one bus, their bus pins and where the bus is terminated. Click New network.</value></data>
+  <data name="NetworkInvalidNumber" xml:space="preserve"><value>{0} is not a number.</value></data>
+  <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} has no {1} pin.</value></data>
 </root>

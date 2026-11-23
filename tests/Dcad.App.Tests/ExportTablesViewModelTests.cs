@@ -58,11 +58,11 @@ public sealed class ExportTablesViewModelTests
             Assert.Null(vm.Error);
             var path = Path.Combine(folder.FullName, ExportPdfViewModel.SafeName(document.Meta.Name) + "-tables.xlsx");
             Assert.Equal(path, exported);
-            Assert.Contains(reports, r => r.Item2 == MessageSeverity.Success && r.Item1 == Strings.Format(Strings.TablesExported, path, 3));
+            Assert.Contains(reports, r => r.Item2 == MessageSeverity.Success && r.Item1 == Strings.Format(Strings.TablesExported, path, ReportIds.All.Count));
             Assert.Equal([path], Directory.GetFiles(folder.FullName)); // no temp file left
 
             using var book = new XLWorkbook(path);
-            Assert.Equal(["Danh sách thiết bị", "Danh sách dây", "Bảng kê vật tư", "Info"], book.Worksheets.Select(w => w.Name));
+            Assert.Equal(["Danh sách thiết bị", "Danh sách dây", "Bảng kê vật tư", "Danh sách I-O", "Sơ đồ chân ECU", "Mạng truyền thông", "Info"], book.Worksheets.Select(w => w.Name));
             var wires = book.Worksheet("Danh sách dây");
             Assert.Equal("Số dây", wires.Cell(1, 1).GetString());
             Assert.True(wires.Cell(1, 1).Style.Font.Bold);
@@ -106,7 +106,7 @@ public sealed class ExportTablesViewModelTests
 
             Assert.Null(vm.Error);
             var name = ExportPdfViewModel.SafeName(document.Meta.Name);
-            Assert.Equal([$"{name}-bom.csv", $"{name}-wires.csv"], Directory.GetFiles(folder.FullName).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+            Assert.Equal([$"{name}-bom.csv", $"{name}-io-list.csv", $"{name}-networks.csv", $"{name}-pinout.csv", $"{name}-wires.csv"], Directory.GetFiles(folder.FullName).Select(Path.GetFileName).Order(StringComparer.Ordinal));
             var bom = File.ReadAllText(Path.Combine(folder.FullName, $"{name}-bom.csv"));
             Assert.StartsWith("Item,Qty,Maker", bom, StringComparison.Ordinal);
         }

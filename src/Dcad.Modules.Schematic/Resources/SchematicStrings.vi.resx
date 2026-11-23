@@ -865,4 +865,32 @@
   <data name="PinoutHint" xml:space="preserve"><value>Cài đặt của kênh (loại, tín hiệu, tải) sửa trong danh sách I/O. Nhấp đúp một chân để xem trên trang.</value></data>
   <data name="ChipWired" xml:space="preserve"><value>Có dây</value></data>
   <data name="ChipFree" xml:space="preserve"><value>Còn trống</value></data>
+  <data name="NetworksTitle" xml:space="preserve"><value>Mạng truyền thông</value></data>
+  <data name="NetworksList" xml:space="preserve"><value>MẠNG</value></data>
+  <data name="NetworkNew" xml:space="preserve"><value>Mạng mới</value></data>
+  <data name="NetworkDelete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="NetworkSection" xml:space="preserve"><value>MẠNG</value></data>
+  <data name="NetworkName" xml:space="preserve"><value>Tên</value></data>
+  <data name="NetworkKind" xml:space="preserve"><value>Bus</value></data>
+  <data name="NetworkBitrate" xml:space="preserve"><value>Tốc độ (kbit/s)</value></data>
+  <data name="NetworkDataBitrate" xml:space="preserve"><value>Tốc độ dữ liệu (kbit/s)</value></data>
+  <data name="NetworkMaxStub" xml:space="preserve"><value>Nhánh tối đa (mm)</value></data>
+  <data name="NetworkMembers" xml:space="preserve"><value>THÀNH VIÊN</value></data>
+  <data name="NetworkMemberDevice" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="NetworkHigh" xml:space="preserve"><value>Chân bus (H)</value></data>
+  <data name="NetworkLow" xml:space="preserve"><value>Chân L</value></data>
+  <data name="NetworkTerminated" xml:space="preserve"><value>Có 120 Ω</value></data>
+  <data name="NetworkRemove" xml:space="preserve"><value>Bỏ</value></data>
+  <data name="NetworkPickDevice" xml:space="preserve"><value>Thiết bị có chân bus…</value></data>
+  <data name="NetworkAddMember" xml:space="preserve"><value>Thêm thành viên</value></data>
+  <data name="NetworkChecks" xml:space="preserve"><value>KIỂM TRA</value></data>
+  <data name="NetworkChecksOk" xml:space="preserve"><value>Không thấy lỗi.</value></data>
+  <data name="NetworkIssueTermination" xml:space="preserve"><value>{0} điện trở cuối 120 Ω - CAN cần đúng hai, ở hai đầu bus.</value></data>
+  <data name="NetworkIssueNoMembers" xml:space="preserve"><value>Chưa có thành viên - thêm các thiết bị trên bus này.</value></data>
+  <data name="NetworkIssuePin" xml:space="preserve"><value>Chân {1} của {0} chưa có dây.</value></data>
+  <data name="NetworkIssueLin" xml:space="preserve"><value>{0} nút - LIN tối đa 16.</value></data>
+  <data name="NetworkSummary" xml:space="preserve"><value>{0} · {1} kbit/s · {2} thành viên</value></data>
+  <data name="NetworksEmpty" xml:space="preserve"><value>Chưa có mạng nào. Một mạng (CAN, LIN…) gồm các thiết bị trên cùng một bus, chân bus của chúng và chỗ đặt điện trở cuối. Bấm Mạng mới.</value></data>
+  <data name="NetworkInvalidNumber" xml:space="preserve"><value>{0} không phải là số.</value></data>
+  <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} không có chân {1}.</value></data>
 </root>
