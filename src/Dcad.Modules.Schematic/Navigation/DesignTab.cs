@@ -17,7 +17,7 @@ public sealed class DesignTab : INavigationTabContribution
 
     public string Title => SchematicStrings.DesignTabTitle;
 
-    public string Icon => "account_tree";
+    public string Icon => "show-in-design";
 
     public int Order => 5;
 

@@ -56,7 +56,7 @@ public sealed class SchematicModule : IDcadPlugin
 
         public string Title => SchematicStrings.WorkspaceTitle;
 
-        public string Icon => "schema";
+        public string Icon => "wire";
 
         public int Order => 0;
 

@@ -18,7 +18,7 @@ internal sealed class LibraryManagerDocumentKind : IDocumentKind
 
     public string Title => LibraryStrings.ManagerTitle;
 
-    public string Icon => "local_library";
+    public string Icon => "library";
 
     public bool IsPerItem => false;
 

@@ -54,7 +54,7 @@ public interface IDocumentKind
 
     string Title { get; }
 
-    string Icon => "description";
+    string Icon => "page";
 
     /// <summary>True when one tab is opened per item (a page per sheet); the item key is then passed to
     /// <see cref="CreateContent"/>. False for a single-instance document (key null).</summary>

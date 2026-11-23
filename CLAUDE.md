@@ -34,6 +34,8 @@ for automotive electrical schematics and wiring harness design.
    CR-26 (D-111): restyle in four files only - `Styles/ShellTokens.axaml` (sizes), `ShellTheme.axaml` (colours),
    `ShellStyles.axaml` (classes), `DialogTheme.axaml` (the template of `Dcad.Canvas.Avalonia.DialogFrame`, which every
    dialog window is); views use classes / tokens, never literal sizes or colours (`NoHardCodedStyleTests`).
+   CR-27 (D-112): command icons are dcad's own, drawn in `docs/ui/tools/dcad-icons.mjs` as layers painted by role
+   (`IconRole`, theme brushes `ShIcon<Role>Brush`), chosen per command id; Material Symbols only for the chrome.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

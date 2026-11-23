@@ -17,7 +17,7 @@ public sealed class ProjectTab : INavigationTabContribution
 
     public string Title => SchematicStrings.ProjectTabTitle;
 
-    public string Icon => "folder_open";
+    public string Icon => "page";
 
     public int Order => 0;
 

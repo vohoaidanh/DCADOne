@@ -43,8 +43,14 @@
   `Resources/Ribbon*.resx`). What an item runs is bound by hand: a Schematic item to its typed command or state in
   `src/Dcad.Modules.Schematic/Ribbon/SchematicRibbon.cs`, a shell item in `src/Dcad.App/Ribbon/RibbonBindings.cs` —
   a step that delivers a ribbon item adds its binding there. Both generators have `--check`.
-- Icons are Material Symbols SVGs in `src/Dcad.App/Assets/Icons/` (CR-02): a new icon name in a `*.data.js`
-  file or in the shell needs `node docs/ui/tools/fetch-icons.mjs` once (downloads it), then gen-app-ribbon.
+- Icons (CR-27, D-112): every command icon is dcad's own, drawn in `docs/ui/tools/dcad-icons.mjs` (24 grid, layers
+  painted by role - ink, paper, white, blue, green, orange, red, yellow, purple, teal - never by colour; the colours are
+  `ShIcon<Role>Brush` in `Styles/ShellTheme.axaml`). Draw for an electrical CAD app, in its visual language (device =
+  soft box with pins, wire = blue line between pins, page = sheet with a blue title strip, a corner badge for the
+  action: green +, red ×, orange pencil, blue sync); never a consumer metaphor (a map pin for a location). A new icon:
+  add it there, `node docs/ui/tools/dcad-icons.mjs` (preview `docs/ui/assets/dcad-icons.html`), then gen-app-ribbon.
+  Only the shell's chrome (arrows, close, pin, search, status) keeps Material Symbols SVGs in
+  `src/Dcad.App/Assets/Icons/` (CR-02; `fetch-icons.mjs`).
   Shell colours and sizes live in `src/Dcad.App/Styles/` (from `docs/ui/assets/spec.css`); never hard-code colours.
 - Styling (CR-26, D-111): sizes are tokens in `Styles/ShellTokens.axaml`, colours in `ShellTheme.axaml`, looks are classes
   in `ShellStyles.axaml` (text: `error`, `notice`, `hint`, `muted`, `faint`, `small`, `caption`, `fieldLabel`,

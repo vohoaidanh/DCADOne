@@ -26,7 +26,7 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
 
     public string Title => SchematicStrings.PageTitle;
 
-    public string Icon => "description";
+    public string Icon => "page";
 
     public bool IsPerItem => true;
 

@@ -37,6 +37,16 @@
       <SolidColorBrush x:Key="ShPrimarySoftBrush" Color="#eff6ff" />
       <SolidColorBrush x:Key="ShPrimaryLineBrush" Color="#bfdbfe" />
       <SolidColorBrush x:Key="ShPrimaryInkBrush" Color="#ffffff" />
+      <!-- CR-27 (D-112): the colours dcad's icons are painted with, by role (docs/ui/tools/dcad-icons.mjs). -->
+      <SolidColorBrush x:Key="ShIconPaperBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShIconWhiteBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShIconBlueBrush" Color="#2563eb" />
+      <SolidColorBrush x:Key="ShIconGreenBrush" Color="#16a34a" />
+      <SolidColorBrush x:Key="ShIconOrangeBrush" Color="#ea7b1c" />
+      <SolidColorBrush x:Key="ShIconRedBrush" Color="#dc2626" />
+      <SolidColorBrush x:Key="ShIconYellowBrush" Color="#e9b300" />
+      <SolidColorBrush x:Key="ShIconPurpleBrush" Color="#7c3aed" />
+      <SolidColorBrush x:Key="ShIconTealBrush" Color="#0d9488" />
       <SolidColorBrush x:Key="ShStrongBrush" Color="#0f172a" />
       <SolidColorBrush x:Key="ShStrongHoverBrush" Color="#1e293b" />
       <SolidColorBrush x:Key="ShStrongInkBrush" Color="#ffffff" />
@@ -105,6 +115,16 @@
       <SolidColorBrush x:Key="ShPrimarySoftBrush" Color="#172554" />
       <SolidColorBrush x:Key="ShPrimaryLineBrush" Color="#1e40af" />
       <SolidColorBrush x:Key="ShPrimaryInkBrush" Color="#ffffff" />
+      <!-- CR-27 (D-112): the colours dcad's icons are painted with, by role (docs/ui/tools/dcad-icons.mjs). -->
+      <SolidColorBrush x:Key="ShIconPaperBrush" Color="#2b3240" />
+      <SolidColorBrush x:Key="ShIconWhiteBrush" Color="#ffffff" />
+      <SolidColorBrush x:Key="ShIconBlueBrush" Color="#5b9bff" />
+      <SolidColorBrush x:Key="ShIconGreenBrush" Color="#3ccf72" />
+      <SolidColorBrush x:Key="ShIconOrangeBrush" Color="#ff9a45" />
+      <SolidColorBrush x:Key="ShIconRedBrush" Color="#ff5c5c" />
+      <SolidColorBrush x:Key="ShIconYellowBrush" Color="#f5c832" />
+      <SolidColorBrush x:Key="ShIconPurpleBrush" Color="#a78bfa" />
+      <SolidColorBrush x:Key="ShIconTealBrush" Color="#2dd4bf" />
       <SolidColorBrush x:Key="ShStrongBrush" Color="#e2e8f0" />
       <SolidColorBrush x:Key="ShStrongHoverBrush" Color="#cbd5e1" />
       <SolidColorBrush x:Key="ShStrongInkBrush" Color="#0f172a" />

@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { ICONS } from './dcad-icons.mjs';
 
 const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(uiRoot, '..', '..');
@@ -169,22 +170,37 @@ ${backstage.join('\n')}
 }
 `;
 
-// Icon geometry: every SVG in src/Dcad.App/Assets/Icons (fetched by fetch-icons.mjs). Current symbols use
-// viewBox 0 -960 960 960; a few older ones have no viewBox and draw in width × height (20 × 20).
+// Icon geometry. CR-27 (D-112): dcad's own command icons (dcad-icons.mjs: layers painted by role on a 24 grid) and
+// the Material Symbols the shell's chrome keeps (every SVG in src/Dcad.App/Assets/Icons, fetched by fetch-icons.mjs:
+// viewBox 0 -960 960 960, or no viewBox and width × height). A name is one or the other, never both.
 const iconDir = path.join(repoRoot, 'src', 'Dcad.App', 'Assets', 'Icons');
-const iconRows = fs.readdirSync(iconDir).filter(f => f.endsWith('.svg')).sort().map(f => {
+const materialRows = fs.readdirSync(iconDir).filter(f => f.endsWith('.svg')).sort().map(f => {
+  if (ICONS[f.slice(0, -4)]) throw new Error(`${f}: the name is a dcad icon too`);
   const svg = fs.readFileSync(path.join(iconDir, f), 'utf8');
   const vb = svg.match(/viewBox="([^"]+)"/)?.[1] ?? `0 0 ${svg.match(/width="(\d+)"/)[1]} ${svg.match(/height="(\d+)"/)[1]}`;
   const [minX, minY, size] = vb.split(/\s+/).map(Number);
   const paths = [...svg.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
   if (paths.length !== 1) throw new Error(`${f}: expected one path, found ${paths.length}`);
-  return `        [${q(f.slice(0, -4))}] = new(${q(paths[0])}, ${minX}, ${minY}, ${size}),`;
+  return [f.slice(0, -4), `new(${q(paths[0])}, ${minX}, ${minY}, ${size})`];
 });
-const icons = `${header.replace('from docs/ui/shell/shell.data.js and\n// docs/ui/schematic/schematic.data.js', 'from the SVG files in\n// src/Dcad.App/Assets/Icons (Material Symbols Outlined, Apache-2.0, see LICENSE.txt there)')}
+const role = r => (r ? `IconRole.${r[0].toUpperCase()}${r.slice(1)}` : 'null');
+const num = v => String(+(+v).toFixed(3));
+const dcadRows = Object.keys(ICONS).sort().map(name => {
+  const layers = ICONS[name].map(l => {
+    if (!l.fill && !l.stroke) throw new Error(`${name}: a layer with neither fill nor stroke`);
+    const args = [q(l.d), role(l.fill), role(l.stroke), num(l.w ?? 0), num(l.o ?? 1),
+      l.dash ? `[${l.dash.map(num).join(', ')}]` : 'null', l.cap === 'round' ? 'true' : 'false', l.join === 'round' ? 'true' : 'false'];
+    return `new(${args.join(', ')})`;
+  });
+  return [name, `new([\n            ${layers.join(',\n            ')}], 0, 0, 24)`];
+});
+const iconRows = [...materialRows, ...dcadRows].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([k, v]) => `        [${q(k)}] = ${v},`);
+const icons = `${header.replace('from docs/ui/shell/shell.data.js and\n// docs/ui/schematic/schematic.data.js', 'from docs/ui/tools/dcad-icons.mjs (dcad\'s own icons,\n// MPL-2.0) and the SVG files in src/Dcad.App/Assets/Icons (Material Symbols Outlined, Apache-2.0, see LICENSE.txt there)')}
 namespace Dcad.App.Controls;
 
-/// <summary>Path data of the Material Symbols icons the app uses, by icon name, each with the square it is
-/// drawn in (its SVG viewBox). Drawn by <see cref="SymbolIcon"/>.</summary>
+/// <summary>The icons the app uses, by name (CR-27, D-112): dcad's command icons as layers painted by role, and the
+/// Material Symbols of the shell's chrome as one ink layer; each with the square it is drawn in. Drawn by
+/// <see cref="SymbolIcon"/>.</summary>
 public static class IconData
 {
     public static IReadOnlyDictionary<string, IconGeometry> Paths { get; } = new Dictionary<string, IconGeometry>(StringComparer.Ordinal)

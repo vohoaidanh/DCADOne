@@ -25,21 +25,21 @@ internal static class ShellRibbonLayout
     [
         new("view.panels", "RibbonGroup_view_panels", 1010,
         [
-            new("SH-VIEW-01", null, "left_panel_open", RibbonItemKind.Toggle, "SH_VIEW_01") { Shortcut = "Ctrl+B", AvailableIn = "U2.3" },
-            new("SH-VIEW-02", null, "tune", RibbonItemKind.Toggle, "SH_VIEW_02") { Shortcut = "Ctrl+E", AvailableIn = "S3" },
-            new("SH-VIEW-03", null, "terminal", RibbonItemKind.Toggle, "SH_VIEW_03") { Shortcut = "Ctrl+J", AvailableIn = "U2.3" },
+            new("SH-VIEW-01", null, "panel-left", RibbonItemKind.Toggle, "SH_VIEW_01") { Shortcut = "Ctrl+B", AvailableIn = "U2.3" },
+            new("SH-VIEW-02", null, "panel-right", RibbonItemKind.Toggle, "SH_VIEW_02") { Shortcut = "Ctrl+E", AvailableIn = "S3" },
+            new("SH-VIEW-03", null, "panel-bottom", RibbonItemKind.Toggle, "SH_VIEW_03") { Shortcut = "Ctrl+J", AvailableIn = "U2.3" },
         ]),
         new("view.window", "RibbonGroup_view_window", 1020,
         [
-            new("SH-VIEW-05", null, "fullscreen", RibbonItemKind.Toggle, "SH_VIEW_05") { Shortcut = "Ctrl+Shift+F", AvailableIn = "U2.3" },
-            new("SH-VIEW-06", null, "open_in_full", RibbonItemKind.Toggle, "SH_VIEW_06") { Shortcut = "F11", AvailableIn = "U2.3" },
-            new("SH-VIEW-07", null, "restart_alt", RibbonItemKind.Small, "SH_VIEW_07") { AvailableIn = "U2.3" },
-            new("SH-VIEW-10", null, "open_in_new", RibbonItemKind.Small, "SH_VIEW_10") { AvailableIn = "Deferred" },
+            new("SH-VIEW-05", null, "focus-mode", RibbonItemKind.Toggle, "SH_VIEW_05") { Shortcut = "Ctrl+Shift+F", AvailableIn = "U2.3" },
+            new("SH-VIEW-06", null, "full-screen", RibbonItemKind.Toggle, "SH_VIEW_06") { Shortcut = "F11", AvailableIn = "U2.3" },
+            new("SH-VIEW-07", null, "reset-layout", RibbonItemKind.Small, "SH_VIEW_07") { AvailableIn = "U2.3" },
+            new("SH-VIEW-10", null, "new-window", RibbonItemKind.Small, "SH_VIEW_10") { AvailableIn = "Deferred" },
         ]),
         new("view.appearance", "RibbonGroup_view_appearance", 1030,
         [
-            new("SH-VIEW-08", null, "contrast", RibbonItemKind.Combo, "SH_VIEW_08") { Value = "System", AvailableIn = "U2.3" },
-            new("SH-VIEW-09", null, "translate", RibbonItemKind.Combo, "SH_VIEW_09") { Value = "English", AvailableIn = "U2.3" },
+            new("SH-VIEW-08", null, "theme", RibbonItemKind.Combo, "SH_VIEW_08") { Value = "System", AvailableIn = "U2.3" },
+            new("SH-VIEW-09", null, "language", RibbonItemKind.Combo, "SH_VIEW_09") { Value = "English", AvailableIn = "U2.3" },
         ]),
     ];
 
@@ -48,11 +48,11 @@ internal static class ShellRibbonLayout
             [
             new("help.help", "RibbonGroup_help_help", 10,
             [
-                new("SH-HELP-01", null, "menu_book", RibbonItemKind.Large, "SH_HELP_01") { Shortcut = "F1", AvailableIn = "U2.4" },
-                new("SH-HELP-02", null, "keyboard", RibbonItemKind.Small, "SH_HELP_02") { AvailableIn = "U2.4" },
-                new("SH-HELP-03", null, "terminal", RibbonItemKind.Small, "SH_HELP_03") { AvailableIn = "U2.4" },
+                new("SH-HELP-01", null, "user-guide", RibbonItemKind.Large, "SH_HELP_01") { Shortcut = "F1", AvailableIn = "U2.4" },
+                new("SH-HELP-02", null, "shortcuts", RibbonItemKind.Small, "SH_HELP_02") { AvailableIn = "U2.4" },
+                new("SH-HELP-03", null, "command-reference", RibbonItemKind.Small, "SH_HELP_03") { AvailableIn = "U2.4" },
                 new("SH-HELP-04", null, "info", RibbonItemKind.Small, "SH_HELP_04") { AvailableIn = "U2.4" },
-                new("SH-HELP-05", null, "dashboard", RibbonItemKind.Small, "SH_HELP_05") { AvailableIn = "U2.5" },
+                new("SH-HELP-05", null, "welcome", RibbonItemKind.Small, "SH_HELP_05") { AvailableIn = "U2.5" },
             ]),
             ]);
 
@@ -60,19 +60,19 @@ internal static class ShellRibbonLayout
     public static IReadOnlyList<RibbonItemSpec?> Backstage { get; } =
     [
         new("SH-FILE-01", null, "info", RibbonItemKind.Large, "SH_FILE_01") { AvailableIn = "U2.5" },
-        new("SH-FILE-02", null, "note_add", RibbonItemKind.Large, "SH_FILE_02") { AvailableIn = "U2.5" },
-        new("SH-FILE-03", null, "folder_open", RibbonItemKind.Large, "SH_FILE_03") { AvailableIn = "U2.5" },
-        new("SH-FILE-04", null, "history", RibbonItemKind.Large, "SH_FILE_04") { AvailableIn = "U2.5" },
+        new("SH-FILE-02", null, "project-new", RibbonItemKind.Large, "SH_FILE_02") { AvailableIn = "U2.5" },
+        new("SH-FILE-03", null, "open", RibbonItemKind.Large, "SH_FILE_03") { AvailableIn = "U2.5" },
+        new("SH-FILE-04", null, "recent", RibbonItemKind.Large, "SH_FILE_04") { AvailableIn = "U2.5" },
         null,
         new("SH-FILE-05", null, "save", RibbonItemKind.Large, "SH_FILE_05") { AvailableIn = "U2.5" },
-        new("SH-FILE-06", null, "save_as", RibbonItemKind.Large, "SH_FILE_06") { AvailableIn = "U2.5" },
-        new("SH-FILE-07", null, "close", RibbonItemKind.Large, "SH_FILE_07") { AvailableIn = "U2.5" },
+        new("SH-FILE-06", null, "save-as", RibbonItemKind.Large, "SH_FILE_06") { AvailableIn = "U2.5" },
+        new("SH-FILE-07", null, "close-project", RibbonItemKind.Large, "SH_FILE_07") { AvailableIn = "U2.5" },
         null,
-        new("SH-FILE-08", null, "download", RibbonItemKind.Large, "SH_FILE_08") { AvailableIn = "M6" },
-        new("SH-FILE-09", null, "upload", RibbonItemKind.Large, "SH_FILE_09") { AvailableIn = "M6" },
+        new("SH-FILE-08", null, "import", RibbonItemKind.Large, "SH_FILE_08") { AvailableIn = "M6" },
+        new("SH-FILE-09", null, "export", RibbonItemKind.Large, "SH_FILE_09") { AvailableIn = "M6" },
         new("SH-FILE-10", null, "print", RibbonItemKind.Large, "SH_FILE_10") { AvailableIn = "M6" },
         null,
         new("SH-FILE-11", null, "settings", RibbonItemKind.Large, "SH_FILE_11") { AvailableIn = "U2.5" },
-        new("SH-FILE-12", null, "logout", RibbonItemKind.Large, "SH_FILE_12") { AvailableIn = "U2.5" },
+        new("SH-FILE-12", null, "exit", RibbonItemKind.Large, "SH_FILE_12") { AvailableIn = "U2.5" },
     ];
 }

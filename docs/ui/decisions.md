@@ -168,6 +168,7 @@ on them.
 | D-109 | **One Properties dialog, in the shell, over the property contributions (CR-25).** `IUiHost.ShowPropertiesAsync(items)` opens it for the given entities; its pages are the contributions' sections plus `PropertyContent.Pages` (a module's own page: a device's connections and symbols). Edits wait for OK / Apply and then run in field order as one undo step (each field writes against the document the previous one left; `DocumentStore.ExecuteMerged`). The column and the dialog can never disagree, since they are one list of fields. Device properties and Wire properties dialogs are removed. | CR-25 | DL-02, DL-03 |
 | D-110 | **Property editors are told by the field, not guessed by the shell (CR-25).** `PropertyField.IsToggle` = a check box (values `PropertyField.True` / `False`), `Suggestions` = an editable drop-down of the values the project has, `Unit` = a unit shown after the value; `Choices` stays a fixed drop-down and anything else a text box. | CR-25 | PN-01 |
 | D-111 | **The look of the app is in four style files; views name, they do not style (CR-26).** `ShellTokens.axaml` (type sizes, opacities, paddings), `ShellTheme.axaml` (colours per theme), `ShellStyles.axaml` (semantic classes), `DialogTheme.axaml` (the one template of `DialogFrame`, a look-less control in `Dcad.Canvas.Avalonia` so modules and plugins use it too). An architecture test keeps literal sizes, opacities and colours out of the shell and Schematic views and every dialog window in a `DialogFrame`. | CR-26 | SH-20 |
+| D-112 | **dcad draws its own command icons, in colour, by role (CR-27).** `docs/ui/tools/dcad-icons.mjs` holds every command icon as layers of path data filled / stroked by a role; `gen-app-ribbon.mjs` writes them into `IconData.g.cs` (`IconGeometry` of `IconLayer`s, `IconRole`), `SymbolIcon` paints a role with the theme's `ShIcon<Role>Brush` (ink = the text colour; a disabled icon is drawn in its foreground). Icons are chosen per command id, not shared by look-alike names. Material Symbols stay for the chrome only. | CR-27 | SH-22 |
 
 ## 2. Open questions (answer at gate U0.1)
 
@@ -940,3 +941,18 @@ Change:            D-111. Tokens (`ShellTokens.axaml`), semantic classes (ShellS
                    Locations: the dialog says what a location is and where a device takes one.
 Not in this CR:    the shell chrome (main window, ribbon, welcome page) and the Library module (StudioStyles, CR-17) keep
                    their own sizes for now.
+
+### CR-27  dcad's own icons: CAD meanings, in colour    Status: Built 2026-11-23
+Raised:            2026-11-23, owner: "làm lại bộ Icon chuyên nghiệp hơn, màu sắc hơn … các Icon phải phù hợp với phần mềm CAD
+                   chứ không phải lựa chọn icon phổ thông. Ví dụ location ta đang dùng biểu tượng hệt như định vị trên Map".
+Found:             116 one-colour Material Symbols, chosen by look-alike name and shared across meanings (one icon for
+                   "Grid" and "Wire numbers", a map pin for Locations, a memory chip for Place device).
+Change:            D-112. 162 icons drawn for dcad (docs/ui/tools/dcad-icons.mjs, MPL-2.0): devices, parts (chips), IEC
+                   symbols (a contact), wires between pins, splices, ground in green / yellow, off-sheet arrows, signal
+                   labels, CSA as a conductor cross-section, twisted pairs, shields, cable markers, pages with title
+                   strips, reports, the library; Locations = a vehicle split into zones with the IEC 81346 location sign
+                   "+". A corner badge says the action (add, delete, edit, sync, import / export, renumber). Every command
+                   of the Schematic, shell and component-editor ribbons, the backstage, the document kinds and the panel
+                   tabs takes one by its id. Role colours per theme (ShIcon*Brush), disabled = grey.
+Not in this CR:    the HTML mockups under docs/ui still draw icons with the Material web font (their names no longer
+                   match); the Library module's own glyphs (tree, cards).

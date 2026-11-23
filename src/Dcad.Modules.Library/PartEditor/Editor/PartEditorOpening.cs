@@ -283,7 +283,7 @@ internal sealed class PartEditorDocumentKind : IDocumentKind
 
     public string Title => LibraryStrings.EditorTitle;
 
-    public string Icon => "memory";
+    public string Icon => "part";
 
     public bool IsPerItem => true;
 
@@ -321,7 +321,7 @@ internal sealed class SymbolEditorDocumentKind : IDocumentKind
 
     public string Title => LibraryStrings.SymbolEditorTitle;
 
-    public string Icon => "label";
+    public string Icon => "symbol";
 
     public bool IsPerItem => true;
 

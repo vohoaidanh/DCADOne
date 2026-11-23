@@ -18,7 +18,7 @@ public sealed class BomDocumentKind : IDocumentKind
 
     public string Title => SchematicStrings.BomTitle;
 
-    public string Icon => "inventory_2";
+    public string Icon => "bom";
 
     public bool IsPerItem => false;
 

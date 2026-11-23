@@ -30,12 +30,12 @@ public sealed partial class OutputViewModel : ObservableObject
     public OutputViewModel(CommandLineViewModel commandLine, DrcPanelViewModel drc, IEnumerable<PanelTabViewModel> extraTabs)
     {
         _commandLine = commandLine;
-        var drcTab = new PanelTabViewModel(DrcTabId, "DRC", "fact_check", drc);
+        var drcTab = new PanelTabViewModel(DrcTabId, "DRC", "run-drc", drc);
         Tabs =
         [
-            new PanelTabViewModel(OutputTabId, Localization.Strings.OutputTabOutput, "terminal", commandLine),
+            new PanelTabViewModel(OutputTabId, Localization.Strings.OutputTabOutput, "command-reference", commandLine),
             drcTab,
-            new PanelTabViewModel("history", Localization.Strings.OutputTabHistory, "history", commandLine.CommandLog),
+            new PanelTabViewModel("history", Localization.Strings.OutputTabHistory, "recent", commandLine.CommandLog),
             .. extraTabs,
         ];
         _selectedTab = Tabs[0];

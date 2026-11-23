@@ -47,8 +47,8 @@ public sealed partial class BackstageViewModel : ObservableObject
         _runCommand = runCommand;
         ExportChoices =
         [
-            new(Strings.BackstageExportPdf, Strings.BackstageExportPdfNote, "article", Typed("EXPORTPDF"), null),
-            new(Strings.BackstageExportTables, Strings.BackstageExportTablesNote, "table_view", Typed("EXPORTTABLES"), null),
+            new(Strings.BackstageExportPdf, Strings.BackstageExportPdfNote, "export-pdf", Typed("EXPORTPDF"), null),
+            new(Strings.BackstageExportTables, Strings.BackstageExportTablesNote, "export-tables", Typed("EXPORTTABLES"), null),
             new(Strings.BackstageExportDxf, Strings.BackstageExportDxfNote, "image", null, Strings.Format(Strings.BackstageExportLater, "M8")),
             new(Strings.BackstageExportSvg, Strings.BackstageExportSvgNote, "image", null, Strings.Format(Strings.BackstageExportLater, "U4.8")),
         ];

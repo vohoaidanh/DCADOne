@@ -12,17 +12,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { ICONS } from './dcad-icons.mjs';
 
 const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.resolve(uiRoot, '..', '..', 'src', 'Dcad.App', 'Assets', 'Icons');
 
 // Icons the shell chrome uses directly (title bar, left column, document tabs, tool strip, Output, toasts).
+// CR-27 (D-112): only the chrome keeps Material Symbols (arrows, close, pin, search, status); every command icon is
+// dcad's own (dcad-icons.mjs) and is never fetched.
 export const SHELL_ICONS = [
-  'cable', 'save', 'undo', 'redo', 'expand_more', 'expand_less', 'search', 'close', 'keep',
-  'folder_open', 'account_tree', 'local_library', 'tune', 'left_panel_close', 'left_panel_open', 'filter_alt',
-  'description', 'table', 'table_view', 'check_circle', 'error', 'warning', 'info', 'history', 'terminal',
-  'keyboard_arrow_up', 'keyboard_arrow_down', 'arrow_selector_tool', 'timeline', 'memory', 'title', 'fit_screen',
-  'chevron_right', 'unfold_less', 'arrow_back', 'dashboard',
+  'cable', 'expand_more', 'expand_less', 'search', 'close', 'keep', 'left_panel_close', 'check_circle', 'error',
+  'chevron_right', 'unfold_less', 'arrow_back',
 ];
 
 function load(files) {
@@ -40,7 +40,7 @@ export function iconNames() {
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) k === 'icon' && typeof x === 'string' ? names.add(x) : walk(x);
   };
   walk(w.SHELL); walk(w.SCHEMATIC);
-  return [...names].sort();
+  return [...names].filter(n => !ICONS[n]).sort(); // dcad's own icons are drawn, not fetched (CR-27)
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

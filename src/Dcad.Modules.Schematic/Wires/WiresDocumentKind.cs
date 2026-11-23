@@ -18,7 +18,7 @@ public sealed class WiresDocumentKind : IDocumentKind
 
     public string Title => SchematicStrings.WiresTitle;
 
-    public string Icon => "table_view";
+    public string Icon => "wires-table";
 
     public bool IsPerItem => false;
 

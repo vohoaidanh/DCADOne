@@ -61,9 +61,11 @@ public sealed class RibbonTests
     [AvaloniaFact]
     public void EveryRibbonAndShellIcon_Exists_AndItsPathParses()
     {
-        var shellIcons = new[] { "cable", "save", "undo", "redo", "expand_more", "expand_less", "search", "close", "tune",
-            "keep", "left_panel_close", "filter_alt", "check_circle", "error", "unfold_less", "folder_open", "account_tree",
-            "local_library", "arrow_selector_tool", "timeline", "memory", "title", "zoom_out_map" };
+        // The chrome's own (Material, one ink layer) and the views', document kinds' and tabs' dcad icons (CR-27).
+        var shellIcons = new[] { "cable", "save", "undo", "redo", "expand_more", "expand_less", "search", "close", "properties",
+            "keep", "left_panel_close", "check_circle", "error", "unfold_less", "open", "project-new", "welcome", "user-guide",
+            "page", "devices-table", "wires-table", "bom", "library", "part", "symbol", "show-in-design", "wire", "run-drc",
+            "command-reference", "recent", "export-pdf", "export-tables", "image" };
         var vm = NewViewModel();
         var ribbon = vm.Ribbon.Tabs.Concat(vm.Ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items).Select(i => i.Icon);
         var names = ribbon.Concat(vm.Backstage.Items.Select(i => i.Icon)).Concat(shellIcons).Where(n => !string.IsNullOrEmpty(n)).Distinct();
@@ -71,7 +73,29 @@ public sealed class RibbonTests
         foreach (var name in names)
         {
             Assert.True(Dcad.App.Controls.IconData.Paths.TryGetValue(name, out var icon), $"missing icon {name}");
-            Assert.NotNull(Avalonia.Media.StreamGeometry.Parse(icon.PathData));
+            Assert.All(icon.Layers, layer => Assert.NotNull(Avalonia.Media.StreamGeometry.Parse(layer.PathData)));
+        }
+    }
+
+    /// <summary>CR-27 (D-112): every layer of every icon parses, and is painted by a role the themes define.</summary>
+    [AvaloniaFact]
+    public void EveryIconLayer_Parses_AndItsColourRoles_AreInBothThemes()
+    {
+        var app = Avalonia.Application.Current!;
+        foreach (var (name, icon) in Dcad.App.Controls.IconData.Paths)
+        {
+            foreach (var layer in icon.Layers)
+            {
+                Assert.NotNull(Avalonia.Media.StreamGeometry.Parse(layer.PathData));
+                Assert.True(layer.Fill is not null || layer.Stroke is not null, name);
+                foreach (var role in new[] { layer.Fill, layer.Stroke }.OfType<Dcad.App.Controls.IconRole>().Where(r => r != Dcad.App.Controls.IconRole.Ink))
+                {
+                    foreach (var theme in new[] { Avalonia.Styling.ThemeVariant.Light, Avalonia.Styling.ThemeVariant.Dark })
+                    {
+                        Assert.True(app.Resources.TryGetResource($"ShIcon{role}Brush", theme, out _), $"{name}: ShIcon{role}Brush ({theme})");
+                    }
+                }
+            }
         }
     }
 

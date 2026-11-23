@@ -18,7 +18,7 @@ public sealed class DevicesDocumentKind : IDocumentKind
 
     public string Title => SchematicStrings.DevicesTitle;
 
-    public string Icon => "table";
+    public string Icon => "devices-table";
 
     public bool IsPerItem => false;
 
