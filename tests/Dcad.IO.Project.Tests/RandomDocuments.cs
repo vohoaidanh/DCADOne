@@ -278,6 +278,7 @@ internal sealed class RandomDocuments(int seed)
         TagFormat = _r.Next(3) switch { 0 => DrawingSettings.TagOnly, 1 => DrawingSettings.DashTag, _ => DrawingSettings.LocationTag },
         ShowPinNumbers = Bool(),
         ShowWireNumbers = Bool(),
+        ShowSignalNames = Bool(),
         ShowWireColours = Bool(),
         ShowWireSpecs = Bool(),
         GroundSymbol = GroundStyle.All[_r.Next(GroundStyle.All.Count)],

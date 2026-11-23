@@ -11,6 +11,10 @@
   const offSheet = H(
     'End the wire you are drawing at this point and carry it on another page: while drawing a wire press O (or this button), click where the arrow goes, then open the other page and click the target pin.',
     'Kết thúc dây đang vẽ tại đây và nối tiếp ở trang khác: khi đang vẽ dây nhấn O (hoặc nút này), nhấp chỗ đặt mũi tên, rồi mở trang kia và nhấp chân đích.');
+  // CR-32: one item on two tabs (Insert, Wiring).
+  const signalName = H(
+    'Name a signal (e.g. +12V_BAT, CAN_H) so people reading the drawing and the tables know what the wire carries. With wires selected they are named at once; else click the wire. The name is drawn on the wire on every page it is on (View ▸ Signal names shows or hides it) and goes to the Wires table, I/O list, ECU pinout and exports. It does not connect anything: use Off-sheet end to carry a wire to another page. Pick (none) in Properties or delete its labels to take the name away. Key L.',
+    'Đặt tên tín hiệu (ví dụ +12V_BAT, CAN_H) để người đọc bản vẽ và các bảng biết dây mang gì. Đang chọn dây thì đặt tên ngay cho các dây đó; nếu không thì nhấp vào dây. Tên được vẽ trên dây ở mọi trang có dây đó (View ▸ Tên tín hiệu để hiện hoặc ẩn) và có trong bảng dây, I/O list, sơ đồ chân ECU, file xuất. Tên không nối dây nào cả: muốn nối sang trang khác dùng Đầu sang trang. Chọn (không có) trong Properties hoặc xoá các nhãn của nó để bỏ tên. Phím L.');
   const newPage = H(
     'Add a page to the project after the current one and open it.',
     'Thêm một trang mới vào dự án sau trang hiện tại và mở nó.');
@@ -119,8 +123,7 @@
     'SR-INS-07': H('Place a ground symbol: click where it goes. Then pick which ground point it is on from the list (Enter keeps the one shown, or pick a new one). Each symbol is another connection to that ground point. The first time, GND1 is made with no question.',
       'Đặt ký hiệu mát: nhấp chỗ đặt. Sau đó chọn ký hiệu thuộc điểm mát nào trong danh sách (Enter giữ điểm đang hiện, hoặc chọn điểm mới). Mỗi ký hiệu là thêm một điểm nối vào điểm mát đó. Lần đầu tự tạo GND1, không hỏi.'),
     'SR-INS-08': offSheet,
-    'SR-INS-09': H('Put a signal-name label on a wire: click the wire. Wires with the same signal name belong to one net, also on other pages.',
-      'Gắn nhãn tên tín hiệu lên dây: nhấp vào dây. Các dây cùng tên tín hiệu thuộc một net, kể cả ở trang khác.'),
+    'SR-INS-09': signalName,
     'SR-INS-10': H('Write a free note on the page: click where it goes, type, Enter.', 'Viết ghi chú tự do trên trang: nhấp chỗ đặt, gõ chữ, Enter.'),
     'SR-INS-11': H('Draw a line: click the start, then the end.', 'Vẽ đường thẳng: nhấp điểm đầu, rồi điểm cuối.'),
     'SR-INS-12': H('Draw a rectangle: click one corner, then the opposite one.', 'Vẽ hình chữ nhật: nhấp một góc, rồi góc đối diện.'),
@@ -145,14 +148,11 @@
     'SR-WIRE-08': editSegment,
     'SR-WIRE-09': addBend,
     'SR-WIRE-10': highlightNet,
-    'SR-WIRE-11': H('Name the signal of the selected wires (e.g. +12V_BAT, CAN_H). Wires with the same name are one net across pages; reports group by it.',
-      'Đặt tên tín hiệu cho dây đang chọn (ví dụ +12V_BAT, CAN_H). Các dây cùng tên là một net xuyên trang; báo cáo gom theo tên này.'),
+    'SR-WIRE-11': signalName,
     'SR-WIRE-12': H('Select a wire: the pins of its net are listed in Output.', 'Chọn một dây: các chân của net đó được liệt kê ở bảng Output.'),
     'SR-WIRE-13': H('Select a wire: its CSA and colour are given to every wire of the same net.', 'Chọn một dây: tiết diện và màu của nó được áp cho mọi dây cùng net.'),
     'SR-WIRE-14': H('Select two or more wires (e.g. CAN_H and CAN_L) and click: they get one twist group, so the harness keeps them twisted together.',
       'Chọn từ hai dây trở lên (ví dụ CAN_H và CAN_L) rồi bấm: chúng vào cùng một nhóm xoắn, bó dây sẽ giữ chúng xoắn với nhau.'),
-    'SR-WIRE-15': H('Select the wires that run inside one shielded cable and click: they get one shield group (a name is suggested).',
-      'Chọn các dây nằm trong cùng một cáp có lưới chống nhiễu rồi bấm: chúng vào cùng một nhóm chống nhiễu (tên được gợi ý).'),
     'SR-WIRE-17': renumber,
     'SR-WIRE-18': H('Lock the numbers of the selected wires so renumbering keeps them; click again to unlock.',
       'Khoá số của các dây đang chọn để khi đánh số lại vẫn giữ nguyên; bấm lại để mở khoá.'),
@@ -252,6 +252,8 @@
     'SR-VIEW-06': H('Show or hide pin numbers.', 'Hiện hoặc ẩn số chân.'),
     'SR-VIEW-07': H('Show or hide wire numbers.', 'Hiện hoặc ẩn số dây.'),
     'SR-VIEW-08': H('Draw wires in their own colours.', 'Vẽ dây theo màu thật của dây.'),
+    'SR-VIEW-12': H('Show or hide the signal names drawn on the wires, on screen and in print. The names stay in the tables either way.',
+      'Hiện hoặc ẩn tên tín hiệu vẽ trên dây, cả trên màn hình và bản in. Tên vẫn có trong các bảng dù hiện hay ẩn.'),
     'SR-VIEW-09': H('Show or hide the cross-references (where the other end or piece is drawn).', 'Hiện hoặc ẩn tham chiếu chéo (nơi vẽ đầu dây hoặc phần còn lại).'),
     'SR-VIEW-10': H('Show or hide the grid; snapping is set apart (F7).', 'Hiện hoặc ẩn lưới; bám lưới bật riêng (F7).'),
     'SR-VIEW-11': H('Show the check marks on the items that have issues.', 'Hiện dấu lỗi kiểm tra trên các mục có lỗi.'),

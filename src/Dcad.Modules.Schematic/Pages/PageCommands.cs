@@ -331,6 +331,7 @@ public static class PageCommands
             WithProjectAsking("SIGNALNAME", host => WireNetEdits.Selected(host, "SIGNALNAME") is null ? null : SchematicStrings.SignalNamePrompt, WireNetEdits.SetSignalName, emptyIsAnswer: true) with { ValuesFrom = SignalValues },
             WithProjectAsking("WIRENO", host => WireNetEdits.OneSelected(host, "WIRENO") is null ? null : SchematicStrings.WireNumberPrompt, WireNetEdits.SetNumber),
             OnPage("WIRENUMBERS", [], (_, p) => p.ToggleWireNumbers()),
+            OnPage("SIGNALNAMES", [], (_, p) => p.ToggleSignalNames()),
             OnPage("WIRECOLOURS", [], (_, p) => p.ToggleWireColours()),
             OnPage("WIRESPECS", [], (_, p) => p.ToggleWireSpecs()),
             // DELETE (CR-06): deletes what is selected on the page for real, with no question - a device goes with its last
@@ -390,7 +391,18 @@ public static class PageCommands
                 });
             }),
             OnPage("SPLICE", ["SP"], (_, p) => p.UseSplice()) with { Hotkey = "S" },
-            Asking("LABEL", ["L"], SchematicStrings.EditSignalPrompt, (_, p, name) => p.UseLabel(name)) with { Hotkey = "L" },
+            // CR-32: one way to name a signal - the selected wires at once, else the wire clicked next; drawn as their labels.
+            Asking("LABEL", ["L"], SchematicStrings.EditSignalPrompt, (host, p, name) =>
+            {
+                if (p.SelectedWires.Count > 0)
+                {
+                    WireNetEdits.SetSignalName(host, name);
+                }
+                else
+                {
+                    p.UseLabel(name);
+                }
+            }) with { Hotkey = "L", ValuesFrom = SignalValues },
             Asking("TEXT", ["T"], SchematicStrings.EditTextPrompt, (_, p, text) => p.UseText(text)) with { Hotkey = "T" },
             OnPage("LINE", ["LI"], (_, p) => p.UseLine()),
             OnPage("RECTANGLE", ["RECT", "REC"], (_, p) => p.UseRectangle()),
@@ -677,7 +689,7 @@ public static class PageCommands
             {
                 if (!string.IsNullOrWhiteSpace(answer) && answer.Trim() != label.SignalName)
                 {
-                    page.Execute(new UpdateLabel(page.SheetId, label with { SignalName = answer.Trim() }));
+                    page.RenameLabel(label, answer); // CR-32: the wire and its other labels with it
                 }
 
                 return null;

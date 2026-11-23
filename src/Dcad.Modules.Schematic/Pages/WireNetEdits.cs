@@ -87,8 +87,9 @@ internal static class WireNetEdits
             return;
         }
 
-        var signal = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
-        Run(host, "SIGNALNAME", new Transaction(SchematicStrings.UndoSignalName, [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { SignalName = signal }))]));
+        // CR-32: the name is drawn as labels on the wires' pages (SignalNames), and an empty answer takes it away.
+        var store = host.Store!;
+        Run(host, "SIGNALNAME", new Transaction(SchematicStrings.UndoSignalName, SignalNames.Set(store.Current, store.Context.Parts, selected.Select(w => w.Id), name)));
     }
 
     /// <summary>SR-WIRE-14: the selected wires become one twisted group, under the next free name.</summary>

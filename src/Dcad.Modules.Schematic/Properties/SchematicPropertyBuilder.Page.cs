@@ -95,7 +95,7 @@ internal sealed partial class SchematicPropertyBuilder
 
     private static readonly string[] LabelHeights = ["1.8", "2.5", "3.5"];
 
-    private static PropertySection LabelSection(List<SignalLabelId> ids)
+    private PropertySection LabelSection(List<SignalLabelId> ids)
     {
         List<(SheetId Sheet, SignalLabel Label)> Find(ProjectDocument d) =>
             d.Sheets.Values.SelectMany(s => s.Labels.Values.Where(x => ids.Contains(x.Id)).Select(x => (s.Id, x))).ToList();
@@ -123,11 +123,25 @@ internal sealed partial class SchematicPropertyBuilder
 
         return new PropertySection(Title(SchematicStrings.PropertiesLabel, ids.Count),
         [
+            // CR-32: a label shows its wire's signal name: renamed, the wire and all its labels follow; "(none)" takes the name
+            // and the labels away. A label on no wire is only its own text, which cannot be empty.
             Field(SchematicStrings.PropertiesSignal, d => Read(d, l => l.SignalName),
-                (d, v) => string.IsNullOrWhiteSpace(v)
-                    ? PropertyEdit.Invalid(SchematicStrings.PropSignalEmpty)
-                    : PerLabel(d, (sheet, l) => l.SignalName == v.Trim() ? null : new UpdateLabel(sheet, l with { SignalName = v.Trim() })),
-                suggestions: SignalNames),
+                (d, v) =>
+                {
+                    var found = Find(d);
+                    var unattached = found.Where(x => x.Label.AttachedWireId is null).ToList();
+                    if (string.IsNullOrWhiteSpace(v) && unattached.Count > 0)
+                    {
+                        return PropertyEdit.Invalid(SchematicStrings.PropSignalEmpty);
+                    }
+
+                    var wires = found.Select(x => x.Label.AttachedWireId).OfType<WireId>().Distinct().ToList();
+                    return PropertyEdit.Of([
+                        .. Pages.SignalNames.Set(d, _store.Context.Parts, wires, v),
+                        .. unattached.Where(x => x.Label.SignalName != v.Trim()).Select(IDocumentCommand (x) => new UpdateLabel(x.Sheet, x.Label with { SignalName = v.Trim() })),
+                    ]);
+                },
+                suggestions: SignalNames, clearable: true),
             Field(SchematicStrings.PropertiesHeight, d => Read(d, l => Mm(l.HeightMm)),
                 (d, v) => double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var h) && h > 0
                     ? PerLabel(d, (sheet, l) => Math.Abs(l.HeightMm - h) < 1e-6 ? null : new UpdateLabel(sheet, l with { HeightMm = h }))

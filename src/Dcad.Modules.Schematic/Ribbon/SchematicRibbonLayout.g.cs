@@ -96,7 +96,7 @@ internal static class SchematicRibbonLayout
             new("wiring.draw", "RibbonGroup_wiring_draw", 10,
             [
                 new("SR-WIRE-01", null, "wire", RibbonItemKind.Large, "SR_WIRE_01") { Shortcut = "W", AvailableIn = "U2.5" },
-                new("SR-WIRE-02", null, "continue-off-sheet", RibbonItemKind.Small, "SR_WIRE_02") { AvailableIn = "U2.5" },
+                new("SR-WIRE-02", null, "off-sheet", RibbonItemKind.Small, "SR_WIRE_02") { Shortcut = "O", AvailableIn = "U2.5" },
                 new("SR-WIRE-03", null, "pick-pin", RibbonItemKind.Small, "SR_WIRE_03") { Shortcut = "L (in WIRE)", AvailableIn = "U2.5" },
             ]),
             new("wiring.defaults", "RibbonGroup_wiring_defaults", 20,
@@ -114,15 +114,13 @@ internal static class SchematicRibbonLayout
             new("wiring.net", "RibbonGroup_wiring_net", 40,
             [
                 new("SR-WIRE-10", null, "highlight-net", RibbonItemKind.Large, "SR_WIRE_10") { AvailableIn = "U3.4" },
-                new("SR-WIRE-11", null, "signal-name", RibbonItemKind.Small, "SR_WIRE_11") { AvailableIn = "U3.4" },
+                new("SR-WIRE-11", null, "signal-label", RibbonItemKind.Small, "SR_WIRE_11") { Shortcut = "L", AvailableIn = "U3.4" },
                 new("SR-WIRE-12", null, "show-connections", RibbonItemKind.Small, "SR_WIRE_12") { AvailableIn = "U3.4" },
                 new("SR-WIRE-13", null, "apply-to-net", RibbonItemKind.Small, "SR_WIRE_13") { AvailableIn = "U3.4" },
             ]),
             new("wiring.cable", "RibbonGroup_wiring_cable", 50,
             [
                 new("SR-WIRE-14", null, "twisted-pair", RibbonItemKind.Small, "SR_WIRE_14") { AvailableIn = "U3.4" },
-                new("SR-WIRE-15", null, "shield", RibbonItemKind.Small, "SR_WIRE_15") { AvailableIn = "U3.4" },
-                new("SR-WIRE-16", null, "cable-marker", RibbonItemKind.Small, "SR_WIRE_16") { AvailableIn = "M6" },
             ]),
             new("wiring.numbering", "RibbonGroup_wiring_numbering", 60,
             [
@@ -274,6 +272,7 @@ internal static class SchematicRibbonLayout
                 new("SR-VIEW-07", null, "wire-number", RibbonItemKind.Toggle, "SR_VIEW_07") { AvailableIn = "U3.4" },
                 new("SR-VIEW-08", null, "wire-colour", RibbonItemKind.Toggle, "SR_VIEW_08") { AvailableIn = "U3.4" },
                 new("SR-VIEW-09", null, "cross-references", RibbonItemKind.Toggle, "SR_VIEW_09") { AvailableIn = "U3.8" },
+                new("SR-VIEW-12", null, "signal-name", RibbonItemKind.Toggle, "SR_VIEW_12") { AvailableIn = "S9" },
                 new("SR-VIEW-10", null, "grid", RibbonItemKind.Toggle, "SR_VIEW_10") { AvailableIn = "U3.1" },
                 new("SR-VIEW-11", null, "drc-markers", RibbonItemKind.Toggle, "SR_VIEW_11") { AvailableIn = "U3.10" },
             ]),

@@ -164,6 +164,8 @@ public static class Strings
 
     public static string PropertiesMixed => Get(nameof(PropertiesMixed));
 
+    public static string PropertiesNone => Get(nameof(PropertiesNone));
+
     public static string PropertiesDialogTitle => Get(nameof(PropertiesDialogTitle));
 
     public static string PropertiesDialogUndo => Get(nameof(PropertiesDialogUndo));

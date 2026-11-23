@@ -664,7 +664,7 @@ public sealed class SelectionAndPropertiesTests
         var s = NewSetup();
         s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
         foreach (var label in new[] { Dcad.Modules.Schematic.SchematicStrings.PropertiesWireSignal, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireTwist,
-            Dcad.Modules.Schematic.SchematicStrings.PropertiesWireShield, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireType })
+            Dcad.Modules.Schematic.SchematicStrings.PropertiesWireType })
         {
             Assert.True(s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, label).HasHint, label);
         }

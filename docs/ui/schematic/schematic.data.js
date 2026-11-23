@@ -42,7 +42,7 @@ ribbon: [
    { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'splice', size:'S', key:'S', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },
    { id:'SR-INS-07', en:'Ground point', vi:'Điểm mass', icon:'ground', size:'S', key:'GND', step:'U2.5', does:'CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question.' },
    { id:'SR-INS-08', en:'Off-sheet end', vi:'Đầu sang trang', icon:'off-sheet', size:'S', key:'O', step:'U2.5', spec:'XR-02', does:'End the wire being drawn at the page edge; continue on another page.' },
-   { id:'SR-INS-09', en:'Signal label', vi:'Nhãn tín hiệu', icon:'signal-label', size:'S', key:'L', step:'U2.5', spec:'TX-04', does:'Signal-name label attached to a wire (no connection).' } ]},
+   { id:'SR-INS-09', en:'Signal name', vi:'Tên tín hiệu', icon:'signal-label', size:'S', key:'L', step:'U2.5', spec:'TX-04', does:'CR-32: name the signal of the selected wires, or of the wire clicked next; the name is drawn as labels on the wire (no connection).' } ]},
   { id:'annot', en:'Annotation', vi:'Ghi chú', items:[
    { id:'SR-INS-10', en:'Text', vi:'Chữ', icon:'text', size:'L', key:'T', step:'U2.5', spec:'TX-01', does:'Free text note.' },
    { id:'SR-INS-11', en:'Line', vi:'Đường thẳng', icon:'line', size:'S', key:'LI', step:'U3.6', spec:'TX-05', does:'Line with snapping, width and dash style.' },
@@ -55,7 +55,7 @@ ribbon: [
  { id:'wiring', en:'Wiring', vi:'Đi dây', groups:[
   { id:'draw', en:'Draw', vi:'Vẽ', items:[
    { id:'SR-WIRE-01', en:'Wire', vi:'Dây', icon:'wire', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Same command as Insert ▸ Wire.' },
-   { id:'SR-WIRE-02', en:'Continue off-sheet', vi:'Nối tiếp sang trang', icon:'continue-off-sheet', size:'S', step:'U2.5', spec:'WR-23', does:'Continue the pending off-sheet wire on the active page.' },
+   { id:'SR-WIRE-02', en:'Off-sheet end', vi:'Đầu sang trang', icon:'off-sheet', size:'S', key:'O', step:'U2.5', spec:'WR-23', does:'CR-32: the same item as Insert ▸ Off-sheet end (OFFSHEET).' },
    { id:'SR-WIRE-03', en:'Pick target pin', vi:'Chọn chân đích', icon:'pick-pin', size:'S', key:'L (in WIRE)', step:'U2.5', does:'Searchable pin list (M5-T11).' } ]},
   { id:'defaults', en:'Wire defaults', vi:'Mặc định dây', items:[
    { id:'SR-WIRE-04', en:'CSA', vi:'Tiết diện', icon:'csa', size:'C', value:'1.5 mm² ▾', step:'U2.5', does:'CSA for new wires; with wires selected, also applied to them.' },
@@ -67,13 +67,12 @@ ribbon: [
    { id:'SR-WIRE-09', en:'Add bend', vi:'Thêm điểm gấp', icon:'add-bend', size:'S', step:'U3.4', spec:'WR-13', does:'Split a segment into a step at the clicked point.' } ]},
   { id:'net', en:'Net', vi:'Mạng', items:[
    { id:'SR-WIRE-10', en:'Highlight net', vi:'Tô sáng mạng', icon:'highlight-net', size:'L', step:'U3.4', does:'Highlight every wire and pin of the net on all pages.' },
-   { id:'SR-WIRE-11', en:'Signal name', vi:'Tên tín hiệu', icon:'signal-name', size:'S', step:'U3.4', does:'Set Wire.SignalName.' },
+   { id:'SR-WIRE-11', en:'Signal name', vi:'Tên tín hiệu', icon:'signal-label', size:'S', key:'L', step:'U3.4', does:'CR-32: the same item as Insert ▸ Signal name (LABEL).' },
    { id:'SR-WIRE-12', en:'Show connections', vi:'Xem kết nối', icon:'show-connections', size:'S', step:'U3.4', does:'List the pins of the net in Output.' },
    { id:'SR-WIRE-13', en:'Apply to net', vi:'Áp cho cả mạng', icon:'apply-to-net', size:'S', step:'U3.4', spec:'WR-20', does:'Apply CSA / colour of this wire to all wires of the net.' } ]},
   { id:'cable', en:'Cable', vi:'Cáp', items:[
-   { id:'SR-WIRE-14', en:'Twisted pair', vi:'Xoắn đôi', icon:'twisted-pair', size:'S', step:'U3.4', does:'Set the same TwistGroup on the selected wires.' },
-   { id:'SR-WIRE-15', en:'Shield group', vi:'Nhóm chống nhiễu', icon:'shield', size:'S', step:'U3.4', does:'Set ShieldGroup on the selected wires.' },
-   { id:'SR-WIRE-16', en:'Cable marker', vi:'Ký hiệu cáp', icon:'cable-marker', size:'S', step:'M6', does:'Cable marker around the cores (Ext).' } ]},
+   { id:'SR-WIRE-14', en:'Twisted pair', vi:'Xoắn đôi', icon:'twisted-pair', size:'S', step:'U3.4', does:'Set the same TwistGroup on the selected wires.' } ]},
+  // CR-32: SR-WIRE-15 (Shield group) and SR-WIRE-16 (Cable marker) come back with the cable work (multi-core, shielded cables).
   { id:'numbering', en:'Numbering', vi:'Đánh số', items:[
    { id:'SR-WIRE-17', en:'Renumber', vi:'Đánh lại số', icon:'renumber-wires', size:'L', key:'RN', step:'S8', spec:'RP-07', does:'Renumber dialog: scope, start, step, order; locked numbers are kept.' },
    { id:'SR-WIRE-18', en:'Lock numbers', vi:'Khoá số', icon:'lock-numbers', size:'S', step:'S8', spec:'RP-07', does:'Lock / unlock numbers of the selected wires.' } ]} ]},
@@ -171,6 +170,7 @@ ribbon: [
    { id:'SR-VIEW-07', en:'Wire numbers', vi:'Số dây', icon:'wire-number', size:'T', step:'U3.4', spec:'WR-16', does:'Show / hide wire numbers.' },
    { id:'SR-VIEW-08', en:'Wire colours', vi:'Màu dây', icon:'wire-colour', size:'T', step:'U3.4', spec:'WR-17', does:'Draw wires in their colour (0.5 mm).' },
    { id:'SR-VIEW-09', en:'Cross-references', vi:'Tham chiếu chéo', icon:'cross-references', size:'T', step:'U3.8', spec:'XR-03', does:'Show / hide cross-reference texts.' },
+   { id:'SR-VIEW-12', en:'Signal names', vi:'Tên tín hiệu', icon:'signal-name', size:'T', step:'S9', does:'CR-32: show / hide the signal names (project setting, print too).' },
    { id:'SR-VIEW-10', en:'Grid', vi:'Lưới', icon:'grid', size:'T', step:'U3.1', spec:'CV-04', does:'Show / hide the grid (snap independent).' },
    { id:'SR-VIEW-11', en:'DRC markers', vi:'Dấu lỗi DRC', icon:'drc-markers', size:'T', step:'U3.10', does:'Same setting as Check ▸ Show markers.' } ]} ]}
 ],

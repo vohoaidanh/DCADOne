@@ -56,6 +56,10 @@ public sealed class PropertyField(
     /// <summary>D-110: values offered while typing (the signal names the project has); anything else may still be typed. Null = none.</summary>
     public Func<ProjectDocument, IReadOnlyList<string>>? Suggestions { get; init; }
 
+    /// <summary>CR-32: the value may be taken away - a <see cref="Suggestions"/> drop-down lists "(none)" first, and picking it
+    /// writes an empty value (also over a mixed selection).</summary>
+    public bool Clearable { get; init; }
+
     /// <summary>CR-28: what the field is for and how to use it, said beside its label (an info mark with a tooltip).</summary>
     public string? Hint { get; init; }
 

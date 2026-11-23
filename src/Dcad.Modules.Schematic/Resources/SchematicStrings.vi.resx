@@ -894,4 +894,5 @@
   <data name="NetworkInvalidNumber" xml:space="preserve"><value>{0} không phải là số.</value></data>
   <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} không có chân {1}.</value></data>
   <data name="TableLayoutDefault" xml:space="preserve"><value>Bố cục mặc định</value></data>
+  <data name="SettingSignalNames" xml:space="preserve"><value>Tên tín hiệu</value></data>
 </root>

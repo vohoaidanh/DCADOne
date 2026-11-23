@@ -85,6 +85,7 @@
   <data name="PartSourceLibrary" xml:space="preserve"><value>Thư viện</value></data>
   <data name="PartSourceBuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
   <data name="PropertiesNothingSelected" xml:space="preserve"><value>Chưa chọn đối tượng nào.</value></data>
+  <data name="PropertiesNone" xml:space="preserve"><value>(không có)</value></data>
   <data name="PropertiesMixed" xml:space="preserve"><value>(khác nhau)</value></data>
   <data name="PropertiesDialogTitle" xml:space="preserve"><value>Thuộc tính</value></data>
   <data name="PropertiesDialogUndo" xml:space="preserve"><value>Thuộc tính {0}</value></data>

@@ -156,7 +156,8 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
         if (_field.Suggestions is { } suggestions)
         {
             // Replaced only when it changes, as the swatches: a new list makes the editable drop-down pick its item again.
-            if (suggestions(document) is var list && !list.SequenceEqual(SuggestionList, StringComparer.Ordinal))
+            if ((_field.Clearable ? [Strings.PropertiesNone, .. suggestions(document)] : suggestions(document)) is IReadOnlyList<string> list
+                && !list.SequenceEqual(SuggestionList, StringComparer.Ordinal))
             {
                 SuggestionList = list;
             }
@@ -175,8 +176,20 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(ValueSwatch));
         OnPropertyChanged(nameof(SelectedSwatch));
+        if (_refreshing || value is null)
+        {
+            return;
+        }
+
+        // CR-32: "(none)" picked takes the value away, over a mixed selection too.
+        if (_field.Clearable && value == Strings.PropertiesNone)
+        {
+            _commit?.Invoke(this, string.Empty);
+            return;
+        }
+
         // A mixed field left empty (or a cleared drop-down) means "leave each as it is", not "set all to empty".
-        if (_refreshing || value is null || (IsMixed && value.Length == 0))
+        if (IsMixed && value.Length == 0)
         {
             return;
         }

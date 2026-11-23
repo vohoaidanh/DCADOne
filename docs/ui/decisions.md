@@ -1047,3 +1047,29 @@ Slices:            a Engine + rules (test first) · b I/O list · c ECU pinout �
                    column, *Default layout*) and the hidden columns, their order and widths kept per table in the module
                    settings (`table.<id>.layout`); used by the I/O list, ECU pinout and Devices tables (the Devices chooser
                    of CR-25 now remembers). BUS001 reads `Networks.Check`, the check the Networks table says.
+
+### CR-32  One signal name, drawn; page shapes that can be edited; duplicate ribbon items    Status: Built 2026-11-23 (owner: "ok, làm như bạn đề xuất")
+Raised:            2026-11-23, owner's review: "Off-sheet end" and "Continue off-sheet" are one tool under two names; "Signal
+                   name" and "Signal label" are two ways to the same thing, and a signal name set on a wire was not drawn and
+                   could not be taken away (no "None"); Wire type, Shield group, Marker text have no visible effect; the page
+                   shapes (rectangle, ellipse ...) could not be resized or deleted.
+Design:            a. **One signal name.** The name lives on the wire (`Wire.SignalName`); a label attached to the wire is
+                      where it is drawn. Every edit goes through `Pages.SignalNames.Set` - Properties (wire and label),
+                      the Wires table, LABEL, SIGNALNAME, EDITTEXT: the wire takes the name, its labels are renamed, and
+                      each page that draws the wire with no label of it gets one beside its longest leg. "(none)" (Sdk
+                      `PropertyField.Clearable`) takes the name and its labels away; deleting the last label of a wire
+                      takes its name away (`SignalNames.AfterLabelsRemoved`). A name does not connect wires (the old
+                      tooltip said it did); Off-sheet does. Insert ▸ Signal name and Wiring ▸ Signal name are one item
+                      (LABEL: the selected wires at once, else the wire clicked next).
+                   b. **Show / hide**: `DrawingSettings.ShowSignalNames` (project, print too; default on), View ▸ Signal
+                      names (SR-VIEW-12, `SIGNALNAMES`), Settings ▸ Drawing. Hidden, the names stay in the tables.
+                   c. **Same tool, same name**: Wiring ▸ Off-sheet end (SR-WIRE-02) is named as Insert's.
+                   d. **Not offered until they do something**: Shield group (SR-WIRE-15, Properties field), Cable marker
+                      (SR-WIRE-16), Marker text (Properties field) - kept in the file, back with the cable work
+                      (SR-WIRE-16, multi-core and shielded cables). SHIELD stays a typed command.
+                   e. **Page shapes**: a selected line / rectangle / ellipse / circle / polyline shows grips
+                      (`Dcad.Canvas.Rendering.ShapeHandles`): a corner resizes with the opposite one fixed, an end or a
+                      point moves alone, on the grid / snap; Del deletes shapes; an unfilled shape is picked on its edge
+                      only, so a frame drawn round a group does not catch the clicks inside it. Shapes are for frames
+                      (a dashed box round an ECU's inside or a module), separators and notes on the drawing - no
+                      electrical meaning.

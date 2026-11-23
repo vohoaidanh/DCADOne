@@ -74,8 +74,8 @@
   <data name="SR_INS_07_Help" xml:space="preserve"><value>Place a ground symbol: click where it goes. Then pick which ground point it is on from the list (Enter keeps the one shown, or pick a new one). Each symbol is another connection to that ground point. The first time, GND1 is made with no question.</value></data>
   <data name="SR_INS_08" xml:space="preserve"><value>Off-sheet end</value></data>
   <data name="SR_INS_08_Help" xml:space="preserve"><value>End the wire you are drawing at this point and carry it on another page: while drawing a wire press O (or this button), click where the arrow goes, then open the other page and click the target pin.</value></data>
-  <data name="SR_INS_09" xml:space="preserve"><value>Signal label</value></data>
-  <data name="SR_INS_09_Help" xml:space="preserve"><value>Put a signal-name label on a wire: click the wire. Wires with the same signal name belong to one net, also on other pages.</value></data>
+  <data name="SR_INS_09" xml:space="preserve"><value>Signal name</value></data>
+  <data name="SR_INS_09_Help" xml:space="preserve"><value>Name a signal (e.g. +12V_BAT, CAN_H) so people reading the drawing and the tables know what the wire carries. With wires selected they are named at once; else click the wire. The name is drawn on the wire on every page it is on (View ▸ Signal names shows or hides it) and goes to the Wires table, I/O list, ECU pinout and exports. It does not connect anything: use Off-sheet end to carry a wire to another page. Pick (none) in Properties or delete its labels to take the name away. Key L.</value></data>
   <data name="RibbonGroup_insert_annot" xml:space="preserve"><value>Annotation</value></data>
   <data name="SR_INS_10" xml:space="preserve"><value>Text</value></data>
   <data name="SR_INS_10_Help" xml:space="preserve"><value>Write a free note on the page: click where it goes, type, Enter.</value></data>
@@ -95,7 +95,7 @@
   <data name="RibbonGroup_wiring_draw" xml:space="preserve"><value>Draw</value></data>
   <data name="SR_WIRE_01" xml:space="preserve"><value>Wire</value></data>
   <data name="SR_WIRE_01_Help" xml:space="preserve"><value>Draw a wire from pin to pin. Click a pin, then click the other pin; the route is drawn for you. Click on empty space for a bend you want, Esc ends. A letter on the canvas: W.</value></data>
-  <data name="SR_WIRE_02" xml:space="preserve"><value>Continue off-sheet</value></data>
+  <data name="SR_WIRE_02" xml:space="preserve"><value>Off-sheet end</value></data>
   <data name="SR_WIRE_02_Help" xml:space="preserve"><value>End the wire you are drawing at this point and carry it on another page: while drawing a wire press O (or this button), click where the arrow goes, then open the other page and click the target pin.</value></data>
   <data name="SR_WIRE_03" xml:space="preserve"><value>Pick target pin</value></data>
   <data name="SR_WIRE_03_Help" xml:space="preserve"><value>While drawing a wire, pick the target pin from a searchable list instead of clicking it (useful for a pin on another page). Key L in WIRE.</value></data>
@@ -117,7 +117,7 @@
   <data name="SR_WIRE_10" xml:space="preserve"><value>Highlight net</value></data>
   <data name="SR_WIRE_10_Help" xml:space="preserve"><value>Select a wire: every wire and pin connected to it (on all pages) is highlighted, so you see the whole net.</value></data>
   <data name="SR_WIRE_11" xml:space="preserve"><value>Signal name</value></data>
-  <data name="SR_WIRE_11_Help" xml:space="preserve"><value>Name the signal of the selected wires (e.g. +12V_BAT, CAN_H). Wires with the same name are one net across pages; reports group by it.</value></data>
+  <data name="SR_WIRE_11_Help" xml:space="preserve"><value>Name a signal (e.g. +12V_BAT, CAN_H) so people reading the drawing and the tables know what the wire carries. With wires selected they are named at once; else click the wire. The name is drawn on the wire on every page it is on (View ▸ Signal names shows or hides it) and goes to the Wires table, I/O list, ECU pinout and exports. It does not connect anything: use Off-sheet end to carry a wire to another page. Pick (none) in Properties or delete its labels to take the name away. Key L.</value></data>
   <data name="SR_WIRE_12" xml:space="preserve"><value>Show connections</value></data>
   <data name="SR_WIRE_12_Help" xml:space="preserve"><value>Select a wire: the pins of its net are listed in Output.</value></data>
   <data name="SR_WIRE_13" xml:space="preserve"><value>Apply to net</value></data>
@@ -125,9 +125,6 @@
   <data name="RibbonGroup_wiring_cable" xml:space="preserve"><value>Cable</value></data>
   <data name="SR_WIRE_14" xml:space="preserve"><value>Twisted pair</value></data>
   <data name="SR_WIRE_14_Help" xml:space="preserve"><value>Select two or more wires (e.g. CAN_H and CAN_L) and click: they get one twist group, so the harness keeps them twisted together.</value></data>
-  <data name="SR_WIRE_15" xml:space="preserve"><value>Shield group</value></data>
-  <data name="SR_WIRE_15_Help" xml:space="preserve"><value>Select the wires that run inside one shielded cable and click: they get one shield group (a name is suggested).</value></data>
-  <data name="SR_WIRE_16" xml:space="preserve"><value>Cable marker</value></data>
   <data name="RibbonGroup_wiring_numbering" xml:space="preserve"><value>Numbering</value></data>
   <data name="SR_WIRE_17" xml:space="preserve"><value>Renumber</value></data>
   <data name="SR_WIRE_17_Help" xml:space="preserve"><value>Give the wires new numbers: choose the scope (selection, page, project), start and step. Locked numbers are kept.</value></data>
@@ -292,6 +289,8 @@
   <data name="SR_VIEW_08_Help" xml:space="preserve"><value>Draw wires in their own colours.</value></data>
   <data name="SR_VIEW_09" xml:space="preserve"><value>Cross-references</value></data>
   <data name="SR_VIEW_09_Help" xml:space="preserve"><value>Show or hide the cross-references (where the other end or piece is drawn).</value></data>
+  <data name="SR_VIEW_12" xml:space="preserve"><value>Signal names</value></data>
+  <data name="SR_VIEW_12_Help" xml:space="preserve"><value>Show or hide the signal names drawn on the wires, on screen and in print. The names stay in the tables either way.</value></data>
   <data name="SR_VIEW_10" xml:space="preserve"><value>Grid</value></data>
   <data name="SR_VIEW_10_Help" xml:space="preserve"><value>Show or hide the grid; snapping is set apart (F7).</value></data>
   <data name="SR_VIEW_11" xml:space="preserve"><value>DRC markers</value></data>

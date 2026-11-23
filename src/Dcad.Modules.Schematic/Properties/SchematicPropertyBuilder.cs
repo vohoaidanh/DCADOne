@@ -257,10 +257,11 @@ internal sealed partial class SchematicPropertyBuilder
         IReadOnlyList<string>? options = null,
         string? unit = null,
         Func<ProjectDocument, IReadOnlyList<string>>? suggestions = null,
-        string? hint = null) =>
+        string? hint = null,
+        bool clearable = false) =>
         ReferenceEquals(options, Toggle)
             ? new(label, read, write) { IsToggle = true, Hint = hint }
-            : new(label, read, write, options) { Unit = unit is null ? null : _ => unit, Suggestions = suggestions, Hint = hint };
+            : new(label, read, write, options) { Unit = unit is null ? null : _ => unit, Suggestions = suggestions, Hint = hint, Clearable = clearable };
 
     private static string Title(string kind, int count) => count == 1 ? kind : $"{kind} ({count})";
 

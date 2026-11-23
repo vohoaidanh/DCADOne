@@ -158,11 +158,10 @@ internal sealed partial class SchematicPropertyBuilder
                 Swatches = d => [new ColourSwatch(string.Empty, 0, SchematicStrings.PropertiesNoStripe), .. ColourSwatches(d)],
                 Hint = SchematicStrings.HintWireStripe,
             },
+            // CR-32: the name is drawn as the wire's labels (Pages.SignalNames); "(none)" takes it and them away.
             Field(SchematicStrings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
-                (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }), suggestions: SignalNames,
-                hint: SchematicStrings.HintWireSignal),
-            Field(SchematicStrings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
-                (d, v) => Update(d, w => w with { MarkerText = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }), hint: SchematicStrings.HintWireMarker),
+                (d, v) => PropertyEdit.Of(Pages.SignalNames.Set(d, _store.Context.Parts, ids, v)), suggestions: SignalNames,
+                hint: SchematicStrings.HintWireSignal, clearable: true),
             Field(SchematicStrings.PropertiesWireType, d => Read(d, w => w.WireTypePartId?.Value ?? string.Empty),
                 (d, v) => string.IsNullOrWhiteSpace(v) ? Update(d, w => w with { WireTypePartId = null })
                     : PartId.TryParse(v.Trim(), out var type) ? Update(d, w => w with { WireTypePartId = type })
@@ -170,10 +169,9 @@ internal sealed partial class SchematicPropertyBuilder
                 suggestions: WireTypes, hint: SchematicStrings.HintWireType),
             Field(SchematicStrings.PropertiesWireTwist, d => Read(d, w => w.TwistGroup ?? string.Empty),
                 (d, v) => Update(d, w => w with { TwistGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }),
-                suggestions: d => Distinct(d.Wires.Values.Select(w => w.TwistGroup)), hint: SchematicStrings.HintWireTwist),
-            Field(SchematicStrings.PropertiesWireShield, d => Read(d, w => w.ShieldGroup ?? string.Empty),
-                (d, v) => Update(d, w => w with { ShieldGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }),
-                suggestions: d => Distinct(d.Wires.Values.Select(w => w.ShieldGroup)), hint: SchematicStrings.HintWireShield),
+                suggestions: d => Distinct(d.Wires.Values.Select(w => w.TwistGroup)), hint: SchematicStrings.HintWireTwist, clearable: true),
+            // CR-32: the shield group and the marker text wait for the cable work (multi-core and shielded cables): kept in the
+            // file, not offered until they do something.
             Field(SchematicStrings.PropertiesWireRouting, d => Read(d, w => RoutingOf(d, w.Id)),
                 (d, v) => v == SchematicStrings.PropertiesRoutingAuto ? ResetRouting(d, ids) : PropertyEdit.None,
                 [SchematicStrings.PropertiesRoutingAuto, SchematicStrings.PropertiesRoutingManual], hint: SchematicStrings.HintWireRouting),

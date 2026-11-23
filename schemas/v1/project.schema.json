@@ -131,6 +131,9 @@
             "showWireNumbers": {
               "type": "boolean"
             },
+            "showSignalNames": {
+              "type": "boolean"
+            },
             "showWireColours": {
               "type": "boolean"
             },

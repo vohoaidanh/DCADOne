@@ -47,7 +47,7 @@ public static class SceneBuilder
             BuildWire(graphic, pinWorldPositions, items, document);
         }
 
-        foreach (var (_, label) in sheet.Labels)
+        foreach (var (_, label) in sheet.Labels.Where(_ => document.Settings.Drawing.ShowSignalNames)) // CR-32: signal names on or off
         {
             items.Add(new LabelRenderItem
             {

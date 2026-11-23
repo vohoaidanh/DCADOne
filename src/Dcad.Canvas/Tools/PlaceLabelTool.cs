@@ -18,6 +18,9 @@ public sealed class PlaceLabelTool(string signalName, Func<SignalLabelId> nextId
 {
     public Rotation Rotation { get; private set; } = Rotation.R0;
 
+    /// <summary>CR-32: the one step the label placed becomes (the wire named with it); null = the label is added alone.</summary>
+    public Func<SheetId, SignalLabel, Core.Commands.IDocumentCommand>? Naming { get; init; }
+
     public void Rotate(ToolContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -36,14 +39,15 @@ public sealed class PlaceLabelTool(string signalName, Func<SignalLabelId> nextId
             return;
         }
 
-        context.Commands.Add(new AddLabel(context.SheetId, new SignalLabel
+        var label = new SignalLabel
         {
             Id = nextId(),
             SignalName = signalName,
             Position = hit.PointOnWire,
             AttachedWireId = hit.Wire,
             Rotation = Rotation,
-        }));
+        };
+        context.Commands.Add(Naming?.Invoke(context.SheetId, label) ?? new AddLabel(context.SheetId, label));
         Cancel(context);
     }
 

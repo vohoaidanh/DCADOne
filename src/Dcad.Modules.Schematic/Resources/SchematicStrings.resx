@@ -894,4 +894,5 @@
   <data name="NetworkInvalidNumber" xml:space="preserve"><value>{0} is not a number.</value></data>
   <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} has no {1} pin.</value></data>
   <data name="TableLayoutDefault" xml:space="preserve"><value>Default layout</value></data>
+  <data name="SettingSignalNames" xml:space="preserve"><value>Signal names</value></data>
 </root>

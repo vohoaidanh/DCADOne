@@ -48,6 +48,7 @@ public sealed class SelectTool : ITool
 
     private WireTool? _wire;
     private WireHandle _handle;
+    private ShapeHandle _shapeHandle;
     private IReadOnlyList<Point2>? _reshaped;
 
     private enum Gesture
@@ -61,6 +62,7 @@ public sealed class SelectTool : ITool
         Segment,
         WireEnd,
         WireLabel,
+        ShapeGrip,
     }
 
     /// <summary>Makes the tool a drag from a free pin draws with (WR-07); null: such a drag moves the symbol.</summary>
@@ -97,6 +99,14 @@ public sealed class SelectTool : ITool
             return;
         }
 
+        // CR-32: a corner or point of a selected shape resizes or reshapes it.
+        if ((context.Modifiers & (ToolModifiers.Shift | ToolModifiers.Ctrl)) == 0 && ShapeHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is { } grip)
+        {
+            _shapeHandle = grip;
+            _gesture = Gesture.ShapeGrip;
+            return;
+        }
+
         _draggedText = DraggableTextAt(context, worldPoint);
         _hit = HitTest(context.Scene, worldPoint, context.State.Viewport.Zoom, context.State.IsSelectable);
         if (_draggedText is not null)
@@ -117,8 +127,10 @@ public sealed class SelectTool : ITool
     public void PointerMove(ToolContext context, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(context);
-        IsOverHandle = _gesture is Gesture.Segment or Gesture.WireEnd or Gesture.WireLabel
-            || (_gesture == Gesture.None && (WireHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is not null || DraggableLabelAt(context, worldPoint) is not null));
+        IsOverHandle = _gesture is Gesture.Segment or Gesture.WireEnd or Gesture.WireLabel or Gesture.ShapeGrip
+            || (_gesture == Gesture.None && (WireHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is not null
+                || ShapeHandles.At(context.Scene, context.State.Selected, worldPoint, context.State.Viewport.Zoom) is not null
+                || DraggableLabelAt(context, worldPoint) is not null));
         switch (_gesture)
         {
             case Gesture.Segment when IsGripDragged(context, worldPoint):
@@ -129,6 +141,9 @@ public sealed class SelectTool : ITool
                 break;
             case Gesture.WireEnd when IsGripDragged(context, worldPoint):
                 ShowEnd(context, worldPoint);
+                break;
+            case Gesture.ShapeGrip when HasTravelled(context, worldPoint):
+                context.State.ToolPreview = ShapeHandles.Outline(Reshaped(context, worldPoint) ?? _shapeHandle.Shape.Graphic.Primitive);
                 break;
             case Gesture.Pressed when HasTravelled(context, worldPoint):
                 Begin(context, worldPoint);
@@ -206,6 +221,12 @@ public sealed class SelectTool : ITool
             case Gesture.WireEnd:
                 Reconnect(context, worldPoint);
                 break;
+            case Gesture.ShapeGrip when !HasTravelled(context, worldPoint):
+                Click(context, _shapeHandle.Shape.Owner);
+                break;
+            case Gesture.ShapeGrip when Reshaped(context, worldPoint) is { } reshaped:
+                context.Commands.Add(new UpdateSheetGraphic(context.SheetId, _shapeHandle.Shape.Graphic with { Primitive = reshaped }));
+                break;
             case Gesture.WireLabel when _hit is WireLabelRenderItem label:
                 if (!HasTravelled(context, worldPoint))
                 {
@@ -223,6 +244,13 @@ public sealed class SelectTool : ITool
         }
 
         Cancel(context);
+    }
+
+    /// <summary>CR-32: the shape with the held grip at the pointer (on the grid or a snap point, as the drawing tools are).</summary>
+    private Primitive? Reshaped(ToolContext context, Point2 worldPoint)
+    {
+        var to = context.State.Snap?.WorldPoint ?? context.SnapToGrid?.Invoke(worldPoint) ?? worldPoint;
+        return ShapeHandles.Moved(_shapeHandle.Shape.Graphic.Primitive, _shapeHandle.Index, to);
     }
 
     public void Cancel(ToolContext context)
@@ -624,6 +652,11 @@ public sealed class SelectTool : ITool
                 }
 
                 continue;
+            }
+
+            if (item is SheetGraphicRenderItem shape && !ShapeHandles.IsPickedInside(shape) && !ShapeHandles.IsNearOutline(shape, point, radius))
+            {
+                continue; // CR-32: a frame round a group is picked on its edge, not by every click inside it
             }
 
             if (area < bestArea && (item is not WireRenderItem wire || IsNearLine(wire, point, radius)))

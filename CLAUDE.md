@@ -44,6 +44,9 @@ for automotive electrical schematics and wiring harness design.
    CR-31: ECU pinout, I/O list, Networks tables (PINOUT, IOLIST, NETWORKS); rows built in `Dcad.Engine.Electrical` (the one
    place for a channel's load and status - ELEC003 reads it), reports `io-list` / `pinout` / `networks`; a new project table
    derives from `Electrical.ProjectTableViewModel` and uses the table look (`tableBar`, `chip`, `pill`, `emptyState`).
+   CR-32: a signal name lives on the wire and is drawn as its labels - change it only through `Pages.SignalNames`
+   (Properties, Wires table, LABEL, SIGNALNAME); `DrawingSettings.ShowSignalNames`; `PropertyField.Clearable` = "(none)";
+   page shapes have grips (`Dcad.Canvas.Rendering.ShapeHandles`) and are picked on their edge when unfilled.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

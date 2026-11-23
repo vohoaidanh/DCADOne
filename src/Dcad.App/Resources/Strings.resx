@@ -85,6 +85,7 @@
   <data name="PartSourceLibrary" xml:space="preserve"><value>Library</value></data>
   <data name="PartSourceBuiltIn" xml:space="preserve"><value>Built-in</value></data>
   <data name="PropertiesNothingSelected" xml:space="preserve"><value>Nothing selected.</value></data>
+  <data name="PropertiesNone" xml:space="preserve"><value>(none)</value></data>
   <data name="PropertiesMixed" xml:space="preserve"><value>(varies)</value></data>
   <data name="PropertiesDialogTitle" xml:space="preserve"><value>Properties</value></data>
   <data name="PropertiesDialogUndo" xml:space="preserve"><value>Properties of {0}</value></data>

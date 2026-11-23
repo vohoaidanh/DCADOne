@@ -74,6 +74,8 @@ internal sealed class DrawingDto
 
     public bool? ShowWireNumbers { get; set; }
 
+    public bool? ShowSignalNames { get; set; }
+
     public bool? ShowWireColours { get; set; }
 
     public bool? ShowWireSpecs { get; set; }

@@ -331,6 +331,10 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
         }
 
         var commands = drafts.Where(d => d.Value != document.Wires[d.Key]).Select(IDocumentCommand (d) => new UpdateWire(d.Value)).ToList();
+
+        // CR-32: a signal name typed here is drawn too - its labels follow first, the rows' own updates (with the name) after.
+        var renamed = drafts.Where(d => d.Value.SignalName != document.Wires[d.Key].SignalName).GroupBy(d => d.Value.SignalName, d => d.Key);
+        commands.InsertRange(0, renamed.SelectMany(g => Pages.SignalNames.Set(document, store.Context.Parts, g, g.Key)));
         if (commands.Count == 0)
         {
             return true;

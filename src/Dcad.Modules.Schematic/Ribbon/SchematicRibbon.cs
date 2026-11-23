@@ -65,11 +65,10 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-WIRE-08"] = "SELECT",
         ["SR-WIRE-09"] = "ADDBEND",
         ["SR-WIRE-10"] = "HIGHLIGHTNET",
-        ["SR-WIRE-11"] = "SIGNALNAME",
+        ["SR-WIRE-11"] = "LABEL",
         ["SR-WIRE-12"] = "NETPINS",
         ["SR-WIRE-13"] = "APPLYTONET",
         ["SR-WIRE-14"] = "TWIST",
-        ["SR-WIRE-15"] = "SHIELD",
         ["SR-WIRE-17"] = "RENUMBER",
         ["SR-WIRE-18"] = "LOCKNUMBERS",
         ["SR-WT-04"] = "RESETROUTING",
@@ -151,6 +150,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-VIEW-07"] = "WIRENUMBERS",
         ["SR-VIEW-08"] = "WIRECOLOURS",
         ["SR-VIEW-09"] = "XREFS",
+        ["SR-VIEW-12"] = "SIGNALNAMES",
 
         // Symbol Tools (contextual)
         ["SR-SYM-01"] = "ROTATE",
@@ -211,6 +211,7 @@ public sealed class SchematicRibbon : IRibbonContribution
     {
         "SR-VIEW-06" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowPinNumbers == true),
         "SR-VIEW-07" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowWireNumbers == true),
+        "SR-VIEW-12" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowSignalNames == true),
         "SR-VIEW-08" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowWireColours == true),
         "SR-VIEW-09" => new PageToggle(host, (p, _) => p.ShowCrossReferences),
         "SR-SYM-04" => new PageToggle(host, (p, _) => p.Active?.SelectionIsLocked == true),

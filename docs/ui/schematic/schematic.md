@@ -89,7 +89,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
 | SR-INS-07 | Connectivity | Ground point | Điểm mass | `GND` | small | U2.5 | CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question. |  |
 | SR-INS-08 | Connectivity | Off-sheet end | Đầu sang trang | `O` | small | U2.5 | End the wire being drawn at the page edge; continue on another page. | XR-02 |
-| SR-INS-09 | Connectivity | Signal label | Nhãn tín hiệu | `L` | small | U2.5 | Signal-name label attached to a wire (no connection). | TX-04 |
+| SR-INS-09 | Connectivity | Signal name | Tên tín hiệu | `L` | small | U2.5 | CR-32: name the signal of the selected wires, or of the wire clicked next; the name is drawn as labels on the wire (no connection). | TX-04 |
 | SR-INS-10 | Annotation | Text | Chữ | `T` | large | U2.5 | Free text note. | TX-01 |
 | SR-INS-11 | Annotation | Line | Đường thẳng | `LI` | small | U3.6 | Line with snapping, width and dash style. | TX-05 |
 | SR-INS-12 | Annotation | Rectangle | Hình chữ nhật | `REC` | small | U3.6 | Click-drag; fill none / solid / hatched. | TX-06 |
@@ -103,7 +103,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
 |---|---|---|---|---|---|---|---|---|
 | SR-WIRE-01 | Draw | Wire | Dây | `W` | large | U2.5 | Same command as Insert ▸ Wire. | WR-06 |
-| SR-WIRE-02 | Draw | Continue off-sheet | Nối tiếp sang trang |  | small | U2.5 | Continue the pending off-sheet wire on the active page. | WR-23 |
+| SR-WIRE-02 | Draw | Off-sheet end | Đầu sang trang | `O` | small | U2.5 | CR-32: the same item as Insert ▸ Off-sheet end (OFFSHEET). | WR-23 |
 | SR-WIRE-03 | Draw | Pick target pin | Chọn chân đích | `L (in WIRE)` | small | U2.5 | Searchable pin list (M5-T11). |  |
 | SR-WIRE-04 | Wire defaults | CSA `1.5 mm² ▾` | Tiết diện |  | combo | U2.5 | CSA for new wires; with wires selected, also applied to them. |  |
 | SR-WIRE-05 | Wire defaults | Colour `RD ▾` | Màu |  | combo | U2.5 | Colour code from the project colour table (two colours BASE/STRIPE). |  |
@@ -112,12 +112,10 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-WIRE-08 | Routing | Edit segment | Sửa đoạn |  | small | U3.4 | Show segment handles; drag moves a segment parallel to itself (wire becomes Manual). | WR-10 |
 | SR-WIRE-09 | Routing | Add bend | Thêm điểm gấp |  | small | U3.4 | Split a segment into a step at the clicked point. | WR-13 |
 | SR-WIRE-10 | Net | Highlight net | Tô sáng mạng |  | large | U3.4 | Highlight every wire and pin of the net on all pages. |  |
-| SR-WIRE-11 | Net | Signal name | Tên tín hiệu |  | small | U3.4 | Set Wire.SignalName. |  |
+| SR-WIRE-11 | Net | Signal name | Tên tín hiệu | `L` | small | U3.4 | CR-32: the same item as Insert ▸ Signal name (LABEL). |  |
 | SR-WIRE-12 | Net | Show connections | Xem kết nối |  | small | U3.4 | List the pins of the net in Output. |  |
 | SR-WIRE-13 | Net | Apply to net | Áp cho cả mạng |  | small | U3.4 | Apply CSA / colour of this wire to all wires of the net. | WR-20 |
 | SR-WIRE-14 | Cable | Twisted pair | Xoắn đôi |  | small | U3.4 | Set the same TwistGroup on the selected wires. |  |
-| SR-WIRE-15 | Cable | Shield group | Nhóm chống nhiễu |  | small | U3.4 | Set ShieldGroup on the selected wires. |  |
-| SR-WIRE-16 | Cable | Cable marker | Ký hiệu cáp |  | small | M6 | Cable marker around the cores (Ext). |  |
 | SR-WIRE-17 | Numbering | Renumber | Đánh lại số | `RN` | large | S8 | Renumber dialog: scope, start, step, order; locked numbers are kept. | RP-07 |
 | SR-WIRE-18 | Numbering | Lock numbers | Khoá số |  | small | S8 | Lock / unlock numbers of the selected wires. | RP-07 |
 
@@ -218,6 +216,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-VIEW-07 | Show | Wire numbers | Số dây |  | toggle | U3.4 | Show / hide wire numbers. | WR-16 |
 | SR-VIEW-08 | Show | Wire colours | Màu dây |  | toggle | U3.4 | Draw wires in their colour (0.5 mm). | WR-17 |
 | SR-VIEW-09 | Show | Cross-references | Tham chiếu chéo |  | toggle | U3.8 | Show / hide cross-reference texts. | XR-03 |
+| SR-VIEW-12 | Show | Signal names | Tên tín hiệu |  | toggle | S9 | CR-32: show / hide the signal names (project setting, print too). |  |
 | SR-VIEW-10 | Show | Grid | Lưới |  | toggle | U3.1 | Show / hide the grid (snap independent). | CV-04 |
 | SR-VIEW-11 | Show | DRC markers | Dấu lỗi DRC |  | toggle | U3.10 | Same setting as Check ▸ Show markers. |  |
 

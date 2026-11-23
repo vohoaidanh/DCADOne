@@ -33,6 +33,9 @@ public sealed record DrawingSettings
     /// <summary>Wire numbers are drawn along the wires (WR-16).</summary>
     public bool ShowWireNumbers { get; init; } = true;
 
+    /// <summary>CR-32: the signal names (the labels on the wires) are drawn, on screen and in print.</summary>
+    public bool ShowSignalNames { get; init; } = true;
+
     /// <summary>A wire's line is drawn in its colour (WR-17).</summary>
     public bool ShowWireColours { get; init; }
 

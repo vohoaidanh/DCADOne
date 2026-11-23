@@ -590,7 +590,31 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>The symbol in hand goes until the pointer next moves over the page; a key meanwhile turns it unseen.</summary>
     public void HideGhost() => (_activeTool as PlaceSymbolTool)?.Cancel(SceneFreeContext());
 
-    public void UseLabel(string signalName) => UseTool(new PlaceLabelTool(signalName, SignalLabelId.New), "LABEL", singleShot: true);
+    /// <summary>LABEL: the next click on a wire names its signal and draws the name there (CR-32: through <see cref="SignalNames"/>,
+    /// so the wire takes the name and its other pages show it too).</summary>
+    public void UseLabel(string signalName) => UseTool(
+        new PlaceLabelTool(signalName, SignalLabelId.New)
+        {
+            Naming = (sheet, label) => label.AttachedWireId is { } wire
+                ? new Transaction(SchematicStrings.UndoSignalName, SignalNames.Set(_store.Current, _store.Context.Parts, [wire], label.SignalName, (sheet, label)))
+                : new AddLabel(sheet, label),
+        },
+        "LABEL",
+        singleShot: true);
+
+    /// <summary>CR-32: a label renamed renames its wire's signal, and so every label of it; a label on no wire only itself.</summary>
+    public bool RenameLabel(SignalLabel label, string name)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        if (SignalNames.Clean(name) is not { } signal)
+        {
+            return false;
+        }
+
+        return label.AttachedWireId is { } wire
+            ? Execute(new Transaction(SchematicStrings.UndoSignalName, SignalNames.Set(_store.Current, _store.Context.Parts, [wire], signal)))
+            : Execute(new UpdateLabel(SheetId, label with { SignalName = signal }));
+    }
 
     public void UseOffSheetWire(OffSheetWireTool? existingTool = null)
     {
@@ -823,6 +847,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>WR-16: wire numbers on or off for the whole project, one undo step.</summary>
     public void ToggleWireNumbers() => ChangeDrawing(d => d with { ShowWireNumbers = !d.ShowWireNumbers });
+
+    /// <summary>CR-32: the signal names (labels) drawn or not, for the whole project and its print, one undo step.</summary>
+    public void ToggleSignalNames() => ChangeDrawing(d => d with { ShowSignalNames = !d.ShowSignalNames });
 
     /// <summary>WR-17: wires in their colours, on or off for the whole project, one undo step.</summary>
     public void ToggleWireColours() => ChangeDrawing(d => d with { ShowWireColours = !d.ShowWireColours });
@@ -1200,7 +1227,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var labels = State.Selected.Where(o => o.Kind == EntityKind.Label).Select(o => new SignalLabelId(o.Id)).Where(sheet.Labels.ContainsKey).ToList();
         var texts = State.Selected.Where(o => o.Kind == EntityKind.Text).Select(o => new TextNoteId(o.Id)).Where(sheet.Texts.ContainsKey).ToList();
-        if (symbols.Count == 0 && wires.Count == 0 && labels.Count == 0 && texts.Count == 0)
+        var shapes = SelectedGraphics.Where(sheet.Graphics.ContainsKey).ToList();
+        if (symbols.Count == 0 && wires.Count == 0 && labels.Count == 0 && texts.Count == 0 && shapes.Count == 0)
         {
             return false;
         }
@@ -1208,6 +1236,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var commands = new List<IDocumentCommand>();
         commands.AddRange(labels.Select(l => new RemoveLabel(SheetId, l)));
         commands.AddRange(texts.Select(t => new RemoveText(SheetId, t)));
+        commands.AddRange(shapes.Select(g => new RemoveSheetGraphic(SheetId, g))); // CR-32: lines, rectangles, ellipses, polylines
         var devices = symbols.Select(s => sheet.Symbols[s].DeviceId).Distinct().ToList();
         var removed = symbols.ToHashSet();
         var stillDrawn = _store.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(v => !removed.Contains(v.Id)).Select(v => v.DeviceId).ToHashSet();
@@ -1221,6 +1250,10 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         doomed.UnionWith(WiresDrawnTo(sheet, kept));
         var cascaded = _store.Current.Wires.Values.Where(w => deleted.Contains(w.A.Device) || deleted.Contains(w.B.Device)).Select(w => w.Id).ToHashSet();
         commands.AddRange(doomed.Where(w => !cascaded.Contains(w) && _store.Current.Wires.ContainsKey(w)).Select(w => new DeleteWire(w)));
+
+        // CR-32: a wire whose last label goes loses its signal name - no name is kept that the drawing does not show.
+        doomed.UnionWith(cascaded);
+        commands.AddRange(SignalNames.AfterLabelsRemoved(_store.Current, labels, doomed));
 
         var ok = Execute(new Transaction(SchematicStrings.UndoDelete, commands));
         if (ok)

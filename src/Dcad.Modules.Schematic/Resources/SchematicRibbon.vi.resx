@@ -74,8 +74,8 @@
   <data name="SR_INS_07_Help" xml:space="preserve"><value>Đặt ký hiệu mát: nhấp chỗ đặt. Sau đó chọn ký hiệu thuộc điểm mát nào trong danh sách (Enter giữ điểm đang hiện, hoặc chọn điểm mới). Mỗi ký hiệu là thêm một điểm nối vào điểm mát đó. Lần đầu tự tạo GND1, không hỏi.</value></data>
   <data name="SR_INS_08" xml:space="preserve"><value>Đầu sang trang</value></data>
   <data name="SR_INS_08_Help" xml:space="preserve"><value>Kết thúc dây đang vẽ tại đây và nối tiếp ở trang khác: khi đang vẽ dây nhấn O (hoặc nút này), nhấp chỗ đặt mũi tên, rồi mở trang kia và nhấp chân đích.</value></data>
-  <data name="SR_INS_09" xml:space="preserve"><value>Nhãn tín hiệu</value></data>
-  <data name="SR_INS_09_Help" xml:space="preserve"><value>Gắn nhãn tên tín hiệu lên dây: nhấp vào dây. Các dây cùng tên tín hiệu thuộc một net, kể cả ở trang khác.</value></data>
+  <data name="SR_INS_09" xml:space="preserve"><value>Tên tín hiệu</value></data>
+  <data name="SR_INS_09_Help" xml:space="preserve"><value>Đặt tên tín hiệu (ví dụ +12V_BAT, CAN_H) để người đọc bản vẽ và các bảng biết dây mang gì. Đang chọn dây thì đặt tên ngay cho các dây đó; nếu không thì nhấp vào dây. Tên được vẽ trên dây ở mọi trang có dây đó (View ▸ Tên tín hiệu để hiện hoặc ẩn) và có trong bảng dây, I/O list, sơ đồ chân ECU, file xuất. Tên không nối dây nào cả: muốn nối sang trang khác dùng Đầu sang trang. Chọn (không có) trong Properties hoặc xoá các nhãn của nó để bỏ tên. Phím L.</value></data>
   <data name="RibbonGroup_insert_annot" xml:space="preserve"><value>Ghi chú</value></data>
   <data name="SR_INS_10" xml:space="preserve"><value>Chữ</value></data>
   <data name="SR_INS_10_Help" xml:space="preserve"><value>Viết ghi chú tự do trên trang: nhấp chỗ đặt, gõ chữ, Enter.</value></data>
@@ -95,7 +95,7 @@
   <data name="RibbonGroup_wiring_draw" xml:space="preserve"><value>Vẽ</value></data>
   <data name="SR_WIRE_01" xml:space="preserve"><value>Dây</value></data>
   <data name="SR_WIRE_01_Help" xml:space="preserve"><value>Vẽ dây từ chân đến chân. Nhấp một chân, rồi nhấp chân kia; đường đi tự vẽ. Nhấp vào chỗ trống để đặt điểm gấp theo ý, Esc để kết thúc. Phím tắt trên trang: W.</value></data>
-  <data name="SR_WIRE_02" xml:space="preserve"><value>Nối tiếp sang trang</value></data>
+  <data name="SR_WIRE_02" xml:space="preserve"><value>Đầu sang trang</value></data>
   <data name="SR_WIRE_02_Help" xml:space="preserve"><value>Kết thúc dây đang vẽ tại đây và nối tiếp ở trang khác: khi đang vẽ dây nhấn O (hoặc nút này), nhấp chỗ đặt mũi tên, rồi mở trang kia và nhấp chân đích.</value></data>
   <data name="SR_WIRE_03" xml:space="preserve"><value>Chọn chân đích</value></data>
   <data name="SR_WIRE_03_Help" xml:space="preserve"><value>Khi đang vẽ dây, chọn chân đích từ danh sách có tìm kiếm thay vì nhấp (tiện khi chân ở trang khác). Phím L trong lệnh WIRE.</value></data>
@@ -117,7 +117,7 @@
   <data name="SR_WIRE_10" xml:space="preserve"><value>Tô sáng mạng</value></data>
   <data name="SR_WIRE_10_Help" xml:space="preserve"><value>Chọn một dây: mọi dây và chân nối với nó (trên mọi trang) được tô sáng để thấy cả net.</value></data>
   <data name="SR_WIRE_11" xml:space="preserve"><value>Tên tín hiệu</value></data>
-  <data name="SR_WIRE_11_Help" xml:space="preserve"><value>Đặt tên tín hiệu cho dây đang chọn (ví dụ +12V_BAT, CAN_H). Các dây cùng tên là một net xuyên trang; báo cáo gom theo tên này.</value></data>
+  <data name="SR_WIRE_11_Help" xml:space="preserve"><value>Đặt tên tín hiệu (ví dụ +12V_BAT, CAN_H) để người đọc bản vẽ và các bảng biết dây mang gì. Đang chọn dây thì đặt tên ngay cho các dây đó; nếu không thì nhấp vào dây. Tên được vẽ trên dây ở mọi trang có dây đó (View ▸ Tên tín hiệu để hiện hoặc ẩn) và có trong bảng dây, I/O list, sơ đồ chân ECU, file xuất. Tên không nối dây nào cả: muốn nối sang trang khác dùng Đầu sang trang. Chọn (không có) trong Properties hoặc xoá các nhãn của nó để bỏ tên. Phím L.</value></data>
   <data name="SR_WIRE_12" xml:space="preserve"><value>Xem kết nối</value></data>
   <data name="SR_WIRE_12_Help" xml:space="preserve"><value>Chọn một dây: các chân của net đó được liệt kê ở bảng Output.</value></data>
   <data name="SR_WIRE_13" xml:space="preserve"><value>Áp cho cả mạng</value></data>
@@ -125,9 +125,6 @@
   <data name="RibbonGroup_wiring_cable" xml:space="preserve"><value>Cáp</value></data>
   <data name="SR_WIRE_14" xml:space="preserve"><value>Xoắn đôi</value></data>
   <data name="SR_WIRE_14_Help" xml:space="preserve"><value>Chọn từ hai dây trở lên (ví dụ CAN_H và CAN_L) rồi bấm: chúng vào cùng một nhóm xoắn, bó dây sẽ giữ chúng xoắn với nhau.</value></data>
-  <data name="SR_WIRE_15" xml:space="preserve"><value>Nhóm chống nhiễu</value></data>
-  <data name="SR_WIRE_15_Help" xml:space="preserve"><value>Chọn các dây nằm trong cùng một cáp có lưới chống nhiễu rồi bấm: chúng vào cùng một nhóm chống nhiễu (tên được gợi ý).</value></data>
-  <data name="SR_WIRE_16" xml:space="preserve"><value>Ký hiệu cáp</value></data>
   <data name="RibbonGroup_wiring_numbering" xml:space="preserve"><value>Đánh số</value></data>
   <data name="SR_WIRE_17" xml:space="preserve"><value>Đánh lại số</value></data>
   <data name="SR_WIRE_17_Help" xml:space="preserve"><value>Đánh số lại dây: chọn phạm vi (đang chọn, trang, dự án), số bắt đầu và bước nhảy. Số đã khoá được giữ nguyên.</value></data>
@@ -292,6 +289,8 @@
   <data name="SR_VIEW_08_Help" xml:space="preserve"><value>Vẽ dây theo màu thật của dây.</value></data>
   <data name="SR_VIEW_09" xml:space="preserve"><value>Tham chiếu chéo</value></data>
   <data name="SR_VIEW_09_Help" xml:space="preserve"><value>Hiện hoặc ẩn tham chiếu chéo (nơi vẽ đầu dây hoặc phần còn lại).</value></data>
+  <data name="SR_VIEW_12" xml:space="preserve"><value>Tên tín hiệu</value></data>
+  <data name="SR_VIEW_12_Help" xml:space="preserve"><value>Hiện hoặc ẩn tên tín hiệu vẽ trên dây, cả trên màn hình và bản in. Tên vẫn có trong các bảng dù hiện hay ẩn.</value></data>
   <data name="SR_VIEW_10" xml:space="preserve"><value>Lưới</value></data>
   <data name="SR_VIEW_10_Help" xml:space="preserve"><value>Hiện hoặc ẩn lưới; bám lưới bật riêng (F7).</value></data>
   <data name="SR_VIEW_11" xml:space="preserve"><value>Dấu lỗi DRC</value></data>

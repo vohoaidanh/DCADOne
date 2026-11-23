@@ -689,6 +689,7 @@ public static class Renderer
         if (scene is not null && frame.Selected.Count > 0)
         {
             DrawWireGrips(canvas, viewport, scene, frame, options ?? RenderOptions.Default);
+            DrawShapeGrips(canvas, viewport, scene, frame, options ?? RenderOptions.Default);
         }
 
         if (scene is not null)
@@ -798,6 +799,30 @@ public static class Renderer
                         canvas.DrawRect(box, border);
                     }
                 }
+            }
+        }
+        finally
+        {
+            fill?.Dispose();
+            border?.Dispose();
+        }
+    }
+
+    /// <summary>CR-32: a selected shape's grips - white squares on its corners, ends or points - at the same size at any zoom.</summary>
+    private static void DrawShapeGrips(SKCanvas canvas, Viewport viewport, Scene scene, InteractionFrame frame, RenderOptions options)
+    {
+        SKPaint? fill = null;
+        SKPaint? border = null;
+        try
+        {
+            foreach (var handle in ShapeHandles.SelectedShapes(scene, frame.Selected).SelectMany(ShapeHandles.Of))
+            {
+                fill ??= new SKPaint { Color = SKColors.White, IsAntialias = true };
+                border ??= new SKPaint { Color = options.Style.Selection, StrokeWidth = 1, IsStroke = true, IsAntialias = true };
+                var at = viewport.WorldToScreen(handle.Position);
+                var box = SKRect.Create((float)at.X - (SegmentGripPixels / 2), (float)at.Y - (SegmentGripPixels / 2), SegmentGripPixels, SegmentGripPixels);
+                canvas.DrawRect(box, fill);
+                canvas.DrawRect(box, border);
             }
         }
         finally
