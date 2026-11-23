@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        xmlns:vm="using:Dcad.Modules.Schematic.Pages"
+        x:Class="Dcad.Modules.Schematic.Pages.PinsShownDialog"
+        x:DataType="vm:PinsShownViewModel"
+        Title="{Binding Title}"
+        Width="620" Height="520" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+  <!-- SR-SYM-06 (CR-28): the pins this symbol draws, picked with check boxes; where else each pin is drawn, its wires. -->
+  <cav:DialogFrame Title="{Binding Title}" Detail="{x:Static loc:SchematicStrings.PinsShownAbout}" Error="{Binding Error}" Scrolls="False">
+    <cav:DialogFrame.FooterStart>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Classes="small" Content="{x:Static loc:SchematicStrings.PinsShownAll}" Command="{Binding AllCommand}" />
+        <Button Classes="small" Content="{x:Static loc:SchematicStrings.PinsShownWired}" Command="{Binding WiredCommand}" />
+        <Button Classes="small" Content="{x:Static loc:SchematicStrings.PinsShownNotElsewhere}" Command="{Binding NotElsewhereCommand}" />
+        <Button Classes="small" Content="{x:Static loc:SchematicStrings.PinsShownClear}" Command="{Binding NoneCommand}" />
+      </StackPanel>
+    </cav:DialogFrame.FooterStart>
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="40,90,*,60,110" Margin="10,0,10,4">
+        <TextBlock Grid.Column="1" Classes="colHeader" Text="{x:Static loc:SchematicStrings.LinksColumnPin}" />
+        <TextBlock Grid.Column="2" Classes="colHeader" Text="{x:Static loc:SchematicStrings.PinsShownColumnName}" />
+        <TextBlock Grid.Column="3" Classes="colHeader" Text="{x:Static loc:SchematicStrings.LinksColumnWire}" />
+        <TextBlock Grid.Column="4" Classes="colHeader" Text="{x:Static loc:SchematicStrings.PinsShownColumnElsewhere}" />
+      </Grid>
+      <Border Classes="listFrame">
+        <ListBox Classes="compact" ItemsSource="{Binding Rows}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PinShownRow">
+              <Grid ColumnDefinitions="40,90,*,60,110">
+                <CheckBox IsChecked="{Binding IsShown}" />
+                <TextBlock Grid.Column="1" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Classes="muted" Text="{Binding WiresText}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Classes="muted" Text="{Binding Elsewhere}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+    </DockPanel>
+  </cav:DialogFrame>
+</Window>

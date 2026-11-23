@@ -216,6 +216,28 @@
   <data name="ReplaceWithPrompt" xml:space="preserve"><value>Thay '{0}' bằng (để trống là xoá):</value></data>
   <data name="GroundPointPrompt" xml:space="preserve"><value>Điểm mát &lt;{0}&gt;:</value></data>
   <data name="NewTagPrompt" xml:space="preserve"><value>Tên mới cho {0}:</value></data>
+  <data name="PropertiesWireStripe" xml:space="preserve"><value>Màu sọc</value></data>
+  <data name="PropertiesNoStripe" xml:space="preserve"><value>(không)</value></data>
+  <data name="HintWireColour" xml:space="preserve"><value>Màu vỏ dây, lấy từ bảng màu của dự án (Devices > Colour table).</value></data>
+  <data name="HintWireStripe" xml:space="preserve"><value>Màu thứ hai của dây hai màu (sọc). Vàng sọc xanh lá là YE/GN.</value></data>
+  <data name="HintWireSignal" xml:space="preserve"><value>Dây mang tín hiệu gì (+12V_BAT, CAN_H, LAMP_L). Dây và nhãn cùng tên tín hiệu là một net, kể cả khác trang; báo cáo và bó dây gom theo tên này.</value></data>
+  <data name="HintWireMarker" xml:space="preserve"><value>Chữ in trên ống lồng đánh dấu dây, khi khác với số dây.</value></data>
+  <data name="HintWireType" xml:space="preserve"><value>Loại dây trong thư viện (part loại wireType, ví dụ FLRY-B): vỏ cách điện, cấp nhiệt; phần bó dây lấy đường kính ngoài từ đây.</value></data>
+  <data name="HintWireTwist" xml:space="preserve"><value>Đặt cùng một tên nhóm (T1) cho hai dây trở lên để thành cặp xoắn; bó dây giữ chúng xoắn với nhau.</value></data>
+  <data name="HintWireShield" xml:space="preserve"><value>Đặt cùng một tên nhóm (S1) cho các dây nằm chung một lớp chống nhiễu (cáp có vỏ chống nhiễu, lưới bọc).</value></data>
+  <data name="HintWireNumberLocked" xml:space="preserve"><value>Số dây đã khoá được giữ nguyên khi đánh số lại.</value></data>
+  <data name="HintWireRouting" xml:space="preserve"><value>Auto: đường dây tự đi theo khi di chuyển ký hiệu. Manual: giữ các điểm gấp bạn đã vẽ; chọn Auto để đi lại tự động.</value></data>
+  <data name="HintDeviceLocation" xml:space="preserve"><value>Vị trí lắp thiết bị trên xe (Devices > Locations).</value></data>
+  <data name="HintDeviceParent" xml:space="preserve"><value>Thiết bị chứa thiết bị này: rơ-le trong hộp cầu chì, module trong vỏ ECU.</value></data>
+  <data name="PinsShownTitle" xml:space="preserve"><value>Chân hiển thị - {0}</value></data>
+  <data name="PinsShownAbout" xml:space="preserve"><value>Ký hiệu này vẽ những chân nào của thiết bị. Thiết bị vẽ thành nhiều mảnh thì trang này hiện một số chân, các chân khác ở trang khác (ví dụ ECU: chân nguồn một trang, chân ra một trang).</value></data>
+  <data name="PinsShownAll" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="PinsShownWired" xml:space="preserve"><value>Chân có dây</value></data>
+  <data name="PinsShownNotElsewhere" xml:space="preserve"><value>Chưa vẽ ở đâu</value></data>
+  <data name="PinsShownClear" xml:space="preserve"><value>Bỏ hết</value></data>
+  <data name="PinsShownColumnName" xml:space="preserve"><value>Tên</value></data>
+  <data name="PinsShownColumnElsewhere" xml:space="preserve"><value>Cũng ở trang</value></data>
+  <data name="PinsShownNone" xml:space="preserve"><value>Chọn ít nhất một chân.</value></data>
   <data name="PinsShownPrompt" xml:space="preserve"><value>Chân hiển thị (PORT.PIN, ... hoặc * là tất cả) &lt;{0}&gt;:</value></data>
   <data name="DevicesFilterHint" xml:space="preserve"><value>Lọc: tag, mô tả, linh kiện…</value></data>
   <data name="DevicesGroupBy" xml:space="preserve"><value>Nhóm theo</value></data>

@@ -56,6 +56,9 @@ public sealed class PropertyField(
     /// <summary>D-110: values offered while typing (the signal names the project has); anything else may still be typed. Null = none.</summary>
     public Func<ProjectDocument, IReadOnlyList<string>>? Suggestions { get; init; }
 
+    /// <summary>CR-28: what the field is for and how to use it, said beside its label (an info mark with a tooltip).</summary>
+    public string? Hint { get; init; }
+
     /// <summary>D-110: the unit the value is in, shown after it ("mm", "°", "mm²" or "AWG" by the project). Null = none.</summary>
     public Func<ProjectDocument, string?>? Unit { get; init; }
 
@@ -66,8 +69,9 @@ public sealed class PropertyField(
         return new PropertyField(label, d => [.. read(d).Select(b => b ? True : False)], write is null ? null : (d, v) => write(d, v == True)) { IsToggle = true };
     }
 
-    /// <summary>S9: colours the value can be picked from (a wire's colour from the project's colour table); the field keeps its
-    /// text box for anything else (a striped "BU/WH"). Null = none.</summary>
+    /// <summary>S9: colours the value can be picked from (a wire's colour from the project's colour table). CR-28: with
+    /// <see cref="Choices"/> the field is a drop-down of these swatches; without, a text box with a palette button. A swatch
+    /// with an empty value is "none". Null = none.</summary>
     public Func<ProjectDocument, IReadOnlyList<ColourSwatch>>? Swatches { get; init; }
 }
 

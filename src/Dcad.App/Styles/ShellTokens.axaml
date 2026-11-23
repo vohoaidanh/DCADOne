@@ -16,5 +16,7 @@
   <Thickness x:Key="ShDialogBodyPadding">18,14</Thickness>
   <Thickness x:Key="ShDialogFooterPadding">18,10</Thickness>
   <Thickness x:Key="ShEditorPadding">6,3</Thickness>
+  <!-- The inside of the left and right columns: their content keeps clear of the column edges and the scroll bar. -->
+  <Thickness x:Key="ShPanelPadding">10,8,14,8</Thickness>
   <CornerRadius x:Key="ShFrameCornerRadius">4</CornerRadius>
 </ResourceDictionary>

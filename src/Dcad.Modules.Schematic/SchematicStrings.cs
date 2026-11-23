@@ -264,6 +264,50 @@ public static class SchematicStrings
 
     public static string NewTagPrompt => Get(nameof(NewTagPrompt));
 
+    public static string PropertiesWireStripe => Get(nameof(PropertiesWireStripe));
+
+    public static string PropertiesNoStripe => Get(nameof(PropertiesNoStripe));
+
+    public static string HintWireColour => Get(nameof(HintWireColour));
+
+    public static string HintWireStripe => Get(nameof(HintWireStripe));
+
+    public static string HintWireSignal => Get(nameof(HintWireSignal));
+
+    public static string HintWireMarker => Get(nameof(HintWireMarker));
+
+    public static string HintWireType => Get(nameof(HintWireType));
+
+    public static string HintWireTwist => Get(nameof(HintWireTwist));
+
+    public static string HintWireShield => Get(nameof(HintWireShield));
+
+    public static string HintWireNumberLocked => Get(nameof(HintWireNumberLocked));
+
+    public static string HintWireRouting => Get(nameof(HintWireRouting));
+
+    public static string HintDeviceLocation => Get(nameof(HintDeviceLocation));
+
+    public static string HintDeviceParent => Get(nameof(HintDeviceParent));
+
+    public static string PinsShownTitle => Get(nameof(PinsShownTitle));
+
+    public static string PinsShownAbout => Get(nameof(PinsShownAbout));
+
+    public static string PinsShownAll => Get(nameof(PinsShownAll));
+
+    public static string PinsShownWired => Get(nameof(PinsShownWired));
+
+    public static string PinsShownNotElsewhere => Get(nameof(PinsShownNotElsewhere));
+
+    public static string PinsShownClear => Get(nameof(PinsShownClear));
+
+    public static string PinsShownColumnName => Get(nameof(PinsShownColumnName));
+
+    public static string PinsShownColumnElsewhere => Get(nameof(PinsShownColumnElsewhere));
+
+    public static string PinsShownNone => Get(nameof(PinsShownNone));
+
     public static string PinsShownPrompt => Get(nameof(PinsShownPrompt));
 
     public static string IoKindName(Dcad.Core.Library.IoKind kind) => Get("IoKind" + kind.ToString());

@@ -51,10 +51,35 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     /// <summary>D-110: a check box.</summary>
     public bool IsToggle => _field.IsToggle;
 
+    /// <summary>CR-28: a drop-down of colour swatches (a wire's colour, its stripe).</summary>
+    public bool IsSwatchChoice => !IsToggle && Options is not null && _field.Swatches is not null && IsEditable;
+
+    /// <summary>The palette button beside a text box (a colour that may also be typed).</summary>
+    public bool HasSwatchButton => HasSwatches && !IsSwatchChoice;
+
+    /// <summary>CR-28: what the field is for (tooltip of its info mark); null = none.</summary>
+    public string? Hint => _field.Hint;
+
+    public bool HasHint => !string.IsNullOrEmpty(_field.Hint);
+
+    /// <summary>The swatch of the value, for <see cref="IsSwatchChoice"/>; picking one writes its value.</summary>
+    public SwatchViewModel? SelectedSwatch
+    {
+        get => Swatches.FirstOrDefault(s => string.Equals(s.Value, Value ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+        set
+        {
+            if (value is not null && !string.Equals(value.Value, Value, StringComparison.OrdinalIgnoreCase))
+            {
+                IsMixed = false;
+                Value = value.Value;
+            }
+        }
+    }
+
     /// <summary>D-110: an editable drop-down of the project's values.</summary>
     public bool IsSuggest => !IsToggle && Options is null && _field.Suggestions is not null && IsEditable;
 
-    public bool IsChoice => !IsToggle && Options is not null && IsEditable;
+    public bool IsChoice => !IsToggle && Options is not null && _field.Swatches is null && IsEditable;
 
     public bool IsText => !IsToggle && Options is null && !IsSuggest && IsEditable;
 
@@ -101,9 +126,11 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(document);
         if (_field.Swatches is { } palette && _field.Write is not null)
         {
-            Swatches = [.. palette(document).Select(s => new SwatchViewModel(s.Value, s.Label, SwatchBrush.Of(s.Rgb)!, new CommunityToolkit.Mvvm.Input.RelayCommand(() => Value = s.Value)))];
+            Swatches = [.. palette(document).Select(s => new SwatchViewModel(s.Value, s.Label,
+                s.Value.Length == 0 ? Avalonia.Media.Brushes.Transparent : SwatchBrush.Of(s.Rgb)!, new CommunityToolkit.Mvvm.Input.RelayCommand(() => Value = s.Value)))];
             OnPropertyChanged(nameof(Swatches));
             OnPropertyChanged(nameof(HasSwatches));
+            OnPropertyChanged(nameof(HasSwatchButton));
         }
 
         if (_field.Suggestions is { } suggestions)
@@ -130,6 +157,7 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     partial void OnValueChanged(string? value)
     {
         OnPropertyChanged(nameof(ValueSwatch));
+        OnPropertyChanged(nameof(SelectedSwatch));
         // A mixed field left empty (or a cleared drop-down) means "leave each as it is", not "set all to empty".
         if (_refreshing || value is null || (IsMixed && value.Length == 0))
         {

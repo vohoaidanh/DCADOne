@@ -256,10 +256,11 @@ internal sealed partial class SchematicPropertyBuilder
         Func<ProjectDocument, string, PropertyEdit>? write = null,
         IReadOnlyList<string>? options = null,
         string? unit = null,
-        Func<ProjectDocument, IReadOnlyList<string>>? suggestions = null) =>
+        Func<ProjectDocument, IReadOnlyList<string>>? suggestions = null,
+        string? hint = null) =>
         ReferenceEquals(options, Toggle)
-            ? new(label, read, write) { IsToggle = true }
-            : new(label, read, write, options) { Unit = unit is null ? null : _ => unit, Suggestions = suggestions };
+            ? new(label, read, write) { IsToggle = true, Hint = hint }
+            : new(label, read, write, options) { Unit = unit is null ? null : _ => unit, Suggestions = suggestions, Hint = hint };
 
     private static string Title(string kind, int count) => count == 1 ? kind : $"{kind} ({count})";
 
@@ -369,7 +370,14 @@ internal sealed partial class SchematicPropertyBuilder
     /// <summary>D-110: passed as a field's options, it makes the field a check box.</summary>
     private static readonly IReadOnlyList<string> Toggle = [PropertyField.False, PropertyField.True];
 
-    private static string Mm(double value) => Math.Round(value, 3).ToString(CultureInfo.InvariantCulture);
+    private static string Mm(double value) => Math.Round(value, 2).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>CR-28: the step a typed position lands on - 0.5 mm, a fifth of the 2.5 mm grid pins sit on.</summary>
+    internal const double PositionStepMm = 0.5;
+
+    /// <summary>CR-28: a typed X or Y on <see cref="PositionStepMm"/> (30.26 → 30.5), so a symbol typed into place stays
+    /// on the drawing's raster and its pins keep lining up with wires.</summary>
+    internal static double OnPositionStep(double mm) => Math.Round(mm / PositionStepMm, MidpointRounding.AwayFromZero) * PositionStepMm;
 
     /// <summary>The selection by kind, as the sections read it.</summary>
     private sealed class Selected

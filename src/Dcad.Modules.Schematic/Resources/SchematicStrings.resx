@@ -216,6 +216,28 @@
   <data name="ReplaceWithPrompt" xml:space="preserve"><value>Replace '{0}' with (nothing removes it):</value></data>
   <data name="GroundPointPrompt" xml:space="preserve"><value>Ground point &lt;{0}&gt;:</value></data>
   <data name="NewTagPrompt" xml:space="preserve"><value>New tag for {0}:</value></data>
+  <data name="PropertiesWireStripe" xml:space="preserve"><value>Stripe</value></data>
+  <data name="PropertiesNoStripe" xml:space="preserve"><value>(none)</value></data>
+  <data name="HintWireColour" xml:space="preserve"><value>Insulation colour, from the project colour table (Devices > Colour table).</value></data>
+  <data name="HintWireStripe" xml:space="preserve"><value>Second colour of a two-colour wire: a tracer stripe. YE with a GN stripe is YE/GN.</value></data>
+  <data name="HintWireSignal" xml:space="preserve"><value>What the wire carries (+12V_BAT, CAN_H, LAMP_L). Wires and labels with the same signal name are one net, also across pages; reports and the harness group by it.</value></data>
+  <data name="HintWireMarker" xml:space="preserve"><value>Text printed on the wire marker sleeve when it differs from the wire number.</value></data>
+  <data name="HintWireType" xml:space="preserve"><value>The cable material from the library (a wireType part, e.g. FLRY-B): insulation and temperature class; the harness takes its outer diameter from it.</value></data>
+  <data name="HintWireTwist" xml:space="preserve"><value>Give two or more wires the same group name (T1) to make them a twisted pair; the harness keeps them twisted together.</value></data>
+  <data name="HintWireShield" xml:space="preserve"><value>Give wires the same group name (S1) to put them in one shield (a screened cable or a braid).</value></data>
+  <data name="HintWireNumberLocked" xml:space="preserve"><value>A locked number is kept when wires are renumbered.</value></data>
+  <data name="HintWireRouting" xml:space="preserve"><value>Auto: the route follows the symbols when they move. Manual: the bends you drew stay; choose Auto to route it again.</value></data>
+  <data name="HintDeviceLocation" xml:space="preserve"><value>Where the device is mounted on the vehicle (Devices > Locations).</value></data>
+  <data name="HintDeviceParent" xml:space="preserve"><value>The device this one sits in: a relay in a fuse box, a module in an ECU housing.</value></data>
+  <data name="PinsShownTitle" xml:space="preserve"><value>Pins shown - {0}</value></data>
+  <data name="PinsShownAbout" xml:space="preserve"><value>Which pins of the device this symbol draws. A device drawn in pieces shows some pins here and the others on other pages (an ECU: its supply on one page, its outputs on another).</value></data>
+  <data name="PinsShownAll" xml:space="preserve"><value>All</value></data>
+  <data name="PinsShownWired" xml:space="preserve"><value>With wires</value></data>
+  <data name="PinsShownNotElsewhere" xml:space="preserve"><value>Not drawn elsewhere</value></data>
+  <data name="PinsShownClear" xml:space="preserve"><value>None</value></data>
+  <data name="PinsShownColumnName" xml:space="preserve"><value>Name</value></data>
+  <data name="PinsShownColumnElsewhere" xml:space="preserve"><value>Also on page</value></data>
+  <data name="PinsShownNone" xml:space="preserve"><value>Choose at least one pin.</value></data>
   <data name="PinsShownPrompt" xml:space="preserve"><value>Pins shown (PORT.PIN, ... or * for all) &lt;{0}&gt;:</value></data>
   <data name="DevicesFilterHint" xml:space="preserve"><value>Filter: tag, description, part…</value></data>
   <data name="DevicesGroupBy" xml:space="preserve"><value>Group by</value></data>

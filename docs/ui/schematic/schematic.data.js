@@ -198,7 +198,7 @@ ctxTabs: [
    { id:'SR-SYM-04', en:'Lock position', vi:'Khoá vị trí', icon:'lock', size:'T', step:'U3.5', spec:'SE-16', does:'Locked items move only when unlocked.' } ]},
   { id:'symbol', en:'Symbol', vi:'Ký hiệu', items:[
    { id:'SR-SYM-05', en:'Variant', vi:'Biến thể', icon:'variant', size:'C', value:'coil ▾', step:'U3.2', spec:'SY-22', does:'SetSymbolVariant: coil / contact NO / NC / changeover.' },
-   { id:'SR-SYM-06', en:'Pins shown', vi:'Chân hiển thị', icon:'pins-shown', size:'S', step:'U2.5', does:'SetSymbolPins: pins drawn by this symbol.' },
+   { id:'SR-SYM-06', en:'Pins shown…', vi:'Chân hiển thị…', icon:'pins-shown', size:'S', step:'U2.5', does:'CR-28: a list of the pins of the device with check boxes, their wires and the pages that draw them already - tick the pins this symbol draws (a device in pieces draws the others on other pages). SetSymbolPins, one undo step.' },
    { id:'SR-SYM-07', en:'Reset texts', vi:'Đặt lại chữ', icon:'reset-texts', size:'S', step:'U3.2', spec:'SY-12', does:'Tag / description back to their default anchors.' } ]},
   { id:'device', en:'Device', vi:'Thiết bị', items:[
    { id:'SR-SYM-08', en:'Device properties', vi:'Thuộc tính thiết bị', icon:'device-properties', size:'L', step:'U2.5', does:'As Devices ▸ Device properties.' },

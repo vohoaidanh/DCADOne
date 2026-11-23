@@ -106,7 +106,7 @@
                                   <StackPanel Spacing="3">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="26" HorizontalAlignment="Center" />
                                     <TextBlock Text="{Binding Label}" TextWrapping="Wrap" TextAlignment="Center"
-                                               FontSize="11" LineHeight="12" MaxWidth="54" />
+                                               FontSize="11" MaxWidth="54" />
                                   </StackPanel>
                                 </Button>
                                 <Button Classes="flat rb small" Classes.on="{Binding IsActive}" IsVisible="{Binding IsSmall}"

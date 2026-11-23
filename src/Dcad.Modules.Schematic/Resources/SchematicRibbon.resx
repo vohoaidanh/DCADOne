@@ -200,7 +200,7 @@
   <data name="SR_SYM_04" xml:space="preserve"><value>Lock position</value></data>
   <data name="RibbonGroup_symtools_symbol" xml:space="preserve"><value>Symbol</value></data>
   <data name="SR_SYM_05" xml:space="preserve"><value>Variant</value></data>
-  <data name="SR_SYM_06" xml:space="preserve"><value>Pins shown</value></data>
+  <data name="SR_SYM_06" xml:space="preserve"><value>Pins shown…</value></data>
   <data name="SR_SYM_07" xml:space="preserve"><value>Reset texts</value></data>
   <data name="RibbonGroup_symtools_device" xml:space="preserve"><value>Device</value></data>
   <data name="SR_SYM_08" xml:space="preserve"><value>Device properties</value></data>

@@ -52,9 +52,9 @@ internal sealed partial class SchematicPropertyBuilder
             .. ValueFields(ids),
             Field(SchematicStrings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),
             Field(SchematicStrings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
-                (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations),
+                (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations, hint: SchematicStrings.HintDeviceLocation),
             Field(SchematicStrings.DeviceColumnParent, d => Read(d, x => x.ParentId is { } p && d.Devices.TryGetValue(p, out var parent) ? parent.Tag : string.Empty),
-                (d, v) => SetParent(d, ids, v), suggestions: d => [.. d.Devices.Values.Select(x => x.Tag).Order(StringComparer.OrdinalIgnoreCase)]),
+                (d, v) => SetParent(d, ids, v), hint: SchematicStrings.HintDeviceParent, suggestions: d => [.. d.Devices.Values.Select(x => x.Tag).Order(StringComparer.OrdinalIgnoreCase)]),
         ]);
     }
 

@@ -237,7 +237,7 @@
                 </ItemsControl>
               </DockPanel>
             </Border>
-            <ContentControl Content="{Binding SelectedNavTab.Content}" />
+            <ContentControl Content="{Binding SelectedNavTab.Content}" Padding="{DynamicResource ShPanelPadding}" />
           </DockPanel>
       </Border>
 
@@ -371,7 +371,7 @@
                   </StackPanel>
                 </DockPanel>
               </Border>
-              <Panel>
+              <Panel Margin="{DynamicResource ShPanelPadding}">
                 <ContentControl Content="{Binding SelectedRightTab.Content}" IsVisible="{Binding !ShowsPropertiesContent}" />
                 <Panel IsVisible="{Binding ShowsPropsTab}">
                   <Panel IsVisible="{Binding !HasToolOptions}">

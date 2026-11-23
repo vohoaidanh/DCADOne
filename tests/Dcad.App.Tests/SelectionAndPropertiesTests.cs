@@ -590,4 +590,52 @@ public sealed class SelectionAndPropertiesTests
         Assert.True(s.Store.Execute(new Dcad.Core.Commands.Project.UpdateMeta(s.Store.Current.Meta with { Name = "Truck" })).Succeeded);
         Assert.Equal("Truck", s.Editor1.Document!.Meta.Name);
     }
+
+    // CR-28: colours picked from drop-downs, two-colour wires, hints, typed positions on 0.5 mm
+
+    [Fact]
+    public void CR28_TheWireColour_AndItsStripe_ArePickedFromTheColourTable_AndMakeATwoColourWire()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+        var colour = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireColor);
+        var stripe = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireStripe);
+        Assert.True(colour.IsSwatchChoice && stripe.IsSwatchChoice);
+        Assert.False(colour.IsText);
+        Assert.Equal(string.Empty, stripe.Swatches[0].Value); // "(none)" first
+
+        colour.SelectedSwatch = colour.Swatches.Single(c => c.Value == "YE");
+        stripe.SelectedSwatch = stripe.Swatches.Single(c => c.Value == "GN");
+        Assert.Equal("YE/GN", s.Store.Current.Wires[s.Wire].Color);
+
+        colour.SelectedSwatch = colour.Swatches.Single(c => c.Value == "BU"); // the stripe stays
+        Assert.Equal("BU/GN", s.Store.Current.Wires[s.Wire].Color);
+        stripe.SelectedSwatch = stripe.Swatches[0];
+        Assert.Equal("BU", s.Store.Current.Wires[s.Wire].Color);
+    }
+
+    [Fact]
+    public void CR28_TheWireFields_SayWhatTheyAreFor()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
+        foreach (var label in new[] { Dcad.Modules.Schematic.SchematicStrings.PropertiesWireSignal, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireTwist,
+            Dcad.Modules.Schematic.SchematicStrings.PropertiesWireShield, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireType })
+        {
+            Assert.True(s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, label).HasHint, label);
+        }
+    }
+
+    [Fact]
+    public void CR28_ATypedPosition_LandsOnHalfAMillimetre()
+    {
+        var s = NewSetup();
+        s.Editor1.State.ReplaceSelection([EntityRef.Of(s.E1OnSheet1)]);
+
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, "X").Value = "30.26";
+        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, "Y").Value = "71.74";
+
+        var at = s.Store.Current.Sheets[s.Editor1.SheetId].Symbols[s.E1OnSheet1].Position;
+        Assert.Equal((30.5, 71.5), (at.X, at.Y));
+    }
 }

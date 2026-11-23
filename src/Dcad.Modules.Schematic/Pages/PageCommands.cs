@@ -1056,59 +1056,31 @@ public static class PageCommands
             });
     });
 
-    private static PageCommand PinsShownCommand() => new("PINS", [], host =>
-    {
-        SheetEditorViewModel? page = null;
-        SymbolInstanceId symbol = default;
-        return new StepSession(
-            () =>
+    // SR-SYM-06 (CR-28): the pins this symbol draws, chosen in a list of the device's pins (no PORT.PIN typing).
+    private static PageCommand PinsShownCommand() => new("PINS", [], host => new StepSession(
+        () =>
+        {
+            if (Page(host, "PINS") is not { } page)
             {
-                if ((page = Page(host, "PINS")) is null)
-                {
-                    return null;
-                }
-
-                if (page.SelectedSymbols is not [var only] || page.Sheet?.Symbols.GetValueOrDefault(only) is not { } instance)
-                {
-                    host.Report(SchematicStrings.Said("PINS", SchematicStrings.MsgSelectOneSymbol), MessageSeverity.Warning);
-                    return null;
-                }
-
-                if (instance.Kind == SymbolInstanceKind.Bound)
-                {
-                    host.Report(SchematicStrings.PinsBound, MessageSeverity.Warning);
-                    return null;
-                }
-
-                symbol = only;
-                var current = instance.PinSubset.Count == 0 ? "*" : string.Join(", ", instance.PinSubset.Select(p => $"{p.Port}.{p.Pin}"));
-                return SchematicStrings.Format(SchematicStrings.PinsShownPrompt, current);
-            },
-            input =>
-            {
-                var text = input.Trim();
-                if (text.Length == 0)
-                {
-                    return null; // the current pins stay
-                }
-
-                var pins = new List<LocalPinRef>();
-                foreach (var item in text == "*" ? [] : text.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries))
-                {
-                    var dot = item.LastIndexOf('.');
-                    if (dot <= 0 || dot == item.Length - 1)
-                    {
-                        host.Report(SchematicStrings.Said("PINS", SchematicStrings.MsgExpectedPortPin, item), MessageSeverity.Warning);
-                        return null;
-                    }
-
-                    pins.Add(new LocalPinRef(item[..dot], item[(dot + 1)..]));
-                }
-
-                Run(host, "PINS", new SetSymbolPins(page!.SheetId, symbol, ValueList.From(pins.Distinct())));
                 return null;
-            });
-    });
+            }
+
+            if (page.SelectedSymbols is not [var only] || page.Sheet?.Symbols.GetValueOrDefault(only) is not { } instance)
+            {
+                host.Report(SchematicStrings.Said("PINS", SchematicStrings.MsgSelectOneSymbol), MessageSeverity.Warning);
+                return null;
+            }
+
+            if (instance.Kind == SymbolInstanceKind.Bound)
+            {
+                host.Report(SchematicStrings.PinsBound, MessageSeverity.Warning);
+                return null;
+            }
+
+            _ = host.ShowDialogAsync(new PinsShownDialog { DataContext = new PinsShownViewModel(host.Store!, page.SheetId, only) });
+            return null;
+        },
+        _ => null));
 
     // WIRENUMBER (SR-WIRE-06's "Type…"): the number of the next new wire, or A for the next free one again.
     private static void SetNextNumber(IUiHost host, string input)

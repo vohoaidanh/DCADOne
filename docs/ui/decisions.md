@@ -956,3 +956,21 @@ Change:            D-112. 162 icons drawn for dcad (docs/ui/tools/dcad-icons.mjs
                    tabs takes one by its id. Role colours per theme (ShIcon*Brush), disabled = grey.
 Not in this CR:    the HTML mockups under docs/ui still draw icons with the Material web font (their names no longer
                    match); the Library module's own glyphs (tree, cards).
+
+### CR-28  Owner's review of CR-25 / CR-27: clipped labels, Pins shown, panel padding, positions, wire colours    Status: Built 2026-11-23
+Raised:            2026-11-23, owner: large ribbon labels lose their descenders ("New page"); "Pins shown" is complicated and
+                   unclear; the side columns' content runs past their edges; X / Y are free real numbers - quantise to
+                   0.5 mm?; a wire colour should be picked from a list, and two-colour wires are missing; Signal name,
+                   Twist group, Shield group, Wire type and Match properties are not understood.
+Change:            1. Large ribbon labels take their natural line height (the button is 68 high).
+                   2. Pins shown (SR-SYM-06, PINS) opens a list of the pins of the device with check boxes, each with its
+                      name, its wires and the pages that draw it already; All / With wires / Not drawn elsewhere / None;
+                      one undo step (SetSymbolPins). No PORT.PIN typing.
+                   3. The side columns' content has a padding token (ShPanelPadding) clear of the edges and the scroll bar.
+                   4. A typed X / Y lands on 0.5 mm (OnPositionStep; the pins of library symbols are on 2.5 mm); positions
+                      read with up to 2 decimals. Dragging still snaps to the grid / objects as before.
+                   5. Wire colour and Stripe are drop-downs of the colour table with swatches (PropertyField with Choices
+                      and Swatches); a two-colour wire is a colour with a stripe, stored "YE/GN" as before.
+                   6. Fields say what they are for: PropertyField.Hint (an info mark and a tooltip) on Signal, Twist group,
+                      Shield group, Wire type, Marker text, Number locked, Routing, Location, Parent; Wire type suggests
+                      the wireType parts of the library.

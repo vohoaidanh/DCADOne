@@ -8,6 +8,7 @@ using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Ui;
@@ -127,7 +128,7 @@ internal sealed partial class SchematicPropertyBuilder
                 d => Read(d, w => w.Number),
                 ids.Count == 1 ? (d, v) => string.IsNullOrWhiteSpace(v) ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsNumber) : Update(d, w => w with { Number = v.Trim() }) : null),
             Field(SchematicStrings.PropertiesWireNumberLocked, d => Read(d, w => YesNo(w.NumberLocked)),
-                (d, v) => Update(d, w => w with { NumberLocked = v == PropertyField.True }), Toggle),
+                (d, v) => Update(d, w => w with { NumberLocked = v == PropertyField.True }), Toggle, hint: SchematicStrings.HintWireNumberLocked),
             Field(SchematicStrings.PropertiesWireFrom, d => Read(d, w => Pin(d, w.A))),
             Field(SchematicStrings.PropertiesWireTo, d => Read(d, w => Pin(d, w.B))),
             // CR-25: read and typed in the project's wire size (mm² or AWG, CR-24); a size left as it was is not rewritten.
@@ -139,33 +140,63 @@ internal sealed partial class SchematicPropertyBuilder
                 Suggestions = d => [.. WireSizes.Standard(d.Settings.WireSizeDisplay).Select(s => WireSizes.Number(s, d.Settings.WireSizeDisplay))],
                 Unit = d => d.Settings.WireSizeDisplay == WireSizeDisplay.Awg ? "AWG" : "mm²",
             },
-            new PropertyField(SchematicStrings.PropertiesWireColor, d => Read(d, w => w.Color),
+            // CR-28: the insulation colour and a tracer stripe, each picked from the project's colour table (two-colour
+            // wires: YE/GN = yellow with a green stripe); stored as one colour text, "YE" or "YE/GN".
+            new PropertyField(SchematicStrings.PropertiesWireColor, d => Read(d, w => BaseOf(w.Color)),
                 (d, v) => string.IsNullOrWhiteSpace(v)
                     ? PropertyEdit.Invalid(SchematicStrings.PropWireNeedsColor)
-                    : Update(d, w => w with { Color = v.Trim().ToUpperInvariant() }) with { Applied = () => SetLastColor(v.Trim().ToUpperInvariant()) })
+                    : Update(d, w => w with { Color = Compose(v, StripeOf(w.Color)) }) with { Applied = () => SetLastColor(v.Trim().ToUpperInvariant()) },
+                [])
             {
                 Swatches = ColourSwatches,
+                Hint = SchematicStrings.HintWireColour,
+            },
+            new PropertyField(SchematicStrings.PropertiesWireStripe, d => Read(d, w => StripeOf(w.Color)),
+                (d, v) => Update(d, w => w with { Color = Compose(BaseOf(w.Color), v) }),
+                [])
+            {
+                Swatches = d => [new ColourSwatch(string.Empty, 0, SchematicStrings.PropertiesNoStripe), .. ColourSwatches(d)],
+                Hint = SchematicStrings.HintWireStripe,
             },
             Field(SchematicStrings.PropertiesWireSignal, d => Read(d, w => w.SignalName ?? string.Empty),
-                (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }), suggestions: SignalNames),
+                (d, v) => Update(d, w => w with { SignalName = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }), suggestions: SignalNames,
+                hint: SchematicStrings.HintWireSignal),
             Field(SchematicStrings.PropertiesWireMarker, d => Read(d, w => w.MarkerText ?? string.Empty),
-                (d, v) => Update(d, w => w with { MarkerText = string.IsNullOrWhiteSpace(v) ? null : v.Trim() })),
+                (d, v) => Update(d, w => w with { MarkerText = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }), hint: SchematicStrings.HintWireMarker),
             Field(SchematicStrings.PropertiesWireType, d => Read(d, w => w.WireTypePartId?.Value ?? string.Empty),
                 (d, v) => string.IsNullOrWhiteSpace(v) ? Update(d, w => w with { WireTypePartId = null })
                     : PartId.TryParse(v.Trim(), out var type) ? Update(d, w => w with { WireTypePartId = type })
-                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v))),
+                    : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v)),
+                suggestions: WireTypes, hint: SchematicStrings.HintWireType),
             Field(SchematicStrings.PropertiesWireTwist, d => Read(d, w => w.TwistGroup ?? string.Empty),
                 (d, v) => Update(d, w => w with { TwistGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }),
-                suggestions: d => Distinct(d.Wires.Values.Select(w => w.TwistGroup))),
+                suggestions: d => Distinct(d.Wires.Values.Select(w => w.TwistGroup)), hint: SchematicStrings.HintWireTwist),
             Field(SchematicStrings.PropertiesWireShield, d => Read(d, w => w.ShieldGroup ?? string.Empty),
                 (d, v) => Update(d, w => w with { ShieldGroup = string.IsNullOrWhiteSpace(v) ? null : v.Trim() }),
-                suggestions: d => Distinct(d.Wires.Values.Select(w => w.ShieldGroup))),
+                suggestions: d => Distinct(d.Wires.Values.Select(w => w.ShieldGroup)), hint: SchematicStrings.HintWireShield),
             Field(SchematicStrings.PropertiesWireRouting, d => Read(d, w => RoutingOf(d, w.Id)),
                 (d, v) => v == SchematicStrings.PropertiesRoutingAuto ? ResetRouting(d, ids) : PropertyEdit.None,
-                [SchematicStrings.PropertiesRoutingAuto, SchematicStrings.PropertiesRoutingManual]),
+                [SchematicStrings.PropertiesRoutingAuto, SchematicStrings.PropertiesRoutingManual], hint: SchematicStrings.HintWireRouting),
             Field(SchematicStrings.PropertiesWireSegments, d => Read(d, w => SegmentsOf(d, w.Id))),
         ]);
     }
+
+    /// <summary>CR-28: a wire colour's base ("YE" of "YE/GN").</summary>
+    internal static string BaseOf(string colour) => colour.Split('/', 2)[0].Trim();
+
+    /// <summary>CR-28: a wire colour's tracer stripe ("GN" of "YE/GN"); empty for a one-colour wire.</summary>
+    internal static string StripeOf(string colour) => colour.Split('/', 2) is [_, var stripe] ? stripe.Trim() : string.Empty;
+
+    /// <summary>CR-28: a colour from its base and stripe; no stripe (or the same colour) = the base alone.</summary>
+    internal static string Compose(string baseColour, string stripe)
+    {
+        var (b, s) = (baseColour.Trim().ToUpperInvariant(), stripe.Trim().ToUpperInvariant());
+        return s.Length == 0 || s == b ? b : $"{b}/{s}";
+    }
+
+    /// <summary>CR-28: the wire types (cable materials) the library and the project have, by part id.</summary>
+    private IReadOnlyList<string> WireTypes(ProjectDocument document) =>
+        Distinct(_store.Context.Parts.Parts.Concat(document.LocalParts.Values).Where(p => p.Category == PartCategory.WireType).Select(p => (string?)p.Id.Value));
 
     /// <summary>CR-25: the signal names the project's wires and labels have, offered while typing one.</summary>
     internal static IReadOnlyList<string> SignalNames(ProjectDocument document) =>

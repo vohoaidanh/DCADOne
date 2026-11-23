@@ -44,10 +44,12 @@ internal sealed partial class SchematicPropertyBuilder
 
         PropertyEdit Coordinate(ProjectDocument d, string v, bool isX)
         {
-            if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var target))
+            if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var typed))
             {
                 return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCoordinate, v));
             }
+
+            var target = OnPositionStep(typed);
 
             return PerText(d, (sheet, t) =>
             {
@@ -105,10 +107,12 @@ internal sealed partial class SchematicPropertyBuilder
 
         PropertyEdit Coordinate(ProjectDocument d, string v, bool isX)
         {
-            if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var target))
+            if (!double.TryParse(v.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var typed))
             {
                 return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidCoordinate, v));
             }
+
+            var target = OnPositionStep(typed);
 
             return PerLabel(d, (sheet, l) =>
             {

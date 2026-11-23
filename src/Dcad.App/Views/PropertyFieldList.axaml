@@ -22,6 +22,20 @@
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
       <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
+    <Style Selector="Border.hintMark">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="13" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="{DynamicResource ShIconBlueBrush}" />
+      <Setter Property="Cursor" Value="Help" />
+    </Style>
+    <Style Selector="Border.hintMark TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ShIconWhiteBrush}" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="SelectableTextBlock.propValue">
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
@@ -39,7 +53,13 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:PropertyFieldViewModel">
           <Grid ColumnDefinitions="118,*,Auto" Margin="0,1" MinHeight="26">
-            <TextBlock Classes="propLabel" Text="{Binding Label}" ToolTip.Tip="{Binding Label}" />
+            <!-- CR-28: the label, and an info mark whose tooltip says what the field is for. -->
+          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="{Binding Hint}">
+            <TextBlock Classes="propLabel" Text="{Binding Label}" MaxWidth="96" />
+            <Border Classes="hintMark" IsVisible="{Binding HasHint}">
+              <TextBlock Text="i" />
+            </Border>
+          </StackPanel>
             <TextBox Grid.Column="1" Classes="prop"
                      IsVisible="{Binding IsText}"
                      Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
@@ -70,7 +90,23 @@
             <SelectableTextBlock Grid.Column="1" Classes="propValue" IsVisible="{Binding IsReadOnlyText}"
                                  Text="{Binding ShownValue}" />
             <!-- S9: a palette (the project's wire colours) beside the text; the text still takes a striped BU/WH. -->
-            <Button Grid.Column="2" IsVisible="{Binding HasSwatches}" Margin="4,0,0,0" Padding="3"
+            <!-- CR-28: a colour picked from a drop-down of the project's colours, each with its swatch. -->
+            <ComboBox Grid.Column="1" Classes="prop" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding IsSwatchChoice}"
+                      ItemsSource="{Binding Swatches}"
+                      SelectedItem="{Binding SelectedSwatch, Mode=TwoWay}"
+                      PlaceholderText="{Binding Placeholder}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SwatchViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Width="14" Height="14" CornerRadius="2" BorderThickness="1"
+                            BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="2" IsVisible="{Binding HasSwatchButton}" Margin="4,0,0,0" Padding="3"
                     ToolTip.Tip="{x:Static loc:Strings.PropertiesPickColour}">
               <Border Width="16" Height="16" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}"
                       Background="{Binding ValueSwatch, FallbackValue={x:Null}}" />

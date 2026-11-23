@@ -26,7 +26,7 @@
       <Setter Property="RenderTransform" Value="rotate(90deg)" />
     </Style>
   </UserControl.Styles>
-  <DockPanel Margin="4">
+  <DockPanel>
     <TextBlock Classes="error" DockPanel.Dock="Top"
                Text="{Binding Error}"
                IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
@@ -59,7 +59,7 @@
                Text="{x:Static loc:Strings.PropertiesNothingSelected}"
                IsVisible="{Binding IsEmpty}" />
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="0,0,12,0">
+      <StackPanel Margin="0,0,6,0">
       <ItemsControl ItemsSource="{Binding Sections}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PropertySectionViewModel">
