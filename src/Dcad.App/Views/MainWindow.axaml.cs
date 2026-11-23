@@ -305,7 +305,7 @@ public sealed partial class MainWindow : Window
         {
             while (!vm.UsesCommandInput && vm.CommandLine.ActivePrompt is { } prompt)
             {
-                var question = new CommandQuestionViewModel(vm.CommandLine.ActiveCommandName, prompt, vm.CommandLine.ActiveChoiceKeys);
+                var question = new CommandQuestionViewModel(vm.CommandLine.ActiveCommandName, prompt, vm.CommandLine.ActiveChoiceKeys, vm.CommandLine.ActiveValues);
                 await new CommandQuestionDialog { DataContext = question }.ShowDialog(this).ConfigureAwait(true);
                 if (question.Answer is not { } answer)
                 {

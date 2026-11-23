@@ -184,6 +184,12 @@ public sealed class SchematicPages
         editor.DevicePlaced += (_, device) =>
         {
             LastPlacedDevice = device;
+            if (_groundToAsk is { } ask && ask.Editor == editor && ask.Device == device)
+            {
+                _groundToAsk = null;
+                AskGroundPoint(editor, device);
+            }
+
             if (Settings.PropertiesAfterPlacing)
             {
                 _host.RunCommand("PROPERTIES"); // ST-07
@@ -1450,10 +1456,11 @@ public sealed class SchematicPages
 
     /// <summary>A chosen (or dropped) part arms PLACEDEVICE on the active page: each click places a new device.</summary>
     /// <summary>
-    /// GROUND / GND (SR-INS-07, CR-29): a ground symbol in hand at once, no question - as EPLAN and Capital place a
-    /// ground or potential symbol straight from the ribbon. Without <paramref name="tag"/> it belongs to the ground point
-    /// used last, else the first one, else a new one (GND1, made by the first click); <c>GROUND G2</c> picks or makes
-    /// another. Enter repeats it.
+    /// GROUND / GND (SR-INS-07, CR-29, CR-30): a ground symbol in hand at once - as EPLAN and Capital place a ground or
+    /// potential symbol straight from the ribbon. Without <paramref name="tag"/> it belongs to the ground point used last,
+    /// else the first one, else a new one (GND1, made by the first click); when the project had ground points, the first
+    /// click then asks which one it belongs to, with them listed and a new one offered (<see cref="AskGroundPoint"/>).
+    /// <c>GROUND G2</c> picks or makes another with no question. Enter repeats it.
     /// </summary>
     public void PlaceGround(string tag)
     {
@@ -1471,12 +1478,62 @@ public sealed class SchematicPages
         var name = device?.Tag ?? (tag.Length > 0 ? tag : DeviceTagSuggester.Suggest(PartCategory.GroundPoint, document.Devices.Values.Select(d => d.Tag)));
         var id = device?.Id ?? DeviceId.New();
         _lastGround = id;
+        _groundToAsk = tag.Length == 0 && device is not null ? (page, id) : null;
         page.UsePlaceGround(id, name, device?.PartId ?? BuiltInParts.GroundPoint);
         _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundClickToPlace, name));
         _host.RepeatWith($"GROUND {name}");
     }
 
     private DeviceId? _lastGround;
+
+    // CR-30: the ground placing whose first click asks which ground point the symbol belongs to.
+    private (SheetEditorViewModel Editor, DeviceId Device)? _groundToAsk;
+
+    /// <summary>
+    /// CR-30: after a ground symbol is placed: which ground point it belongs to - Enter keeps <paramref name="device"/>, the
+    /// project's other ground points and a new one are listed to pick (typing a new name makes that one). Another answer
+    /// places it again for that ground point, in the same undo step.
+    /// </summary>
+    private void AskGroundPoint(SheetEditorViewModel editor, DeviceId device)
+    {
+        if (_host.Store is not { } store || editor.LastPlacedSymbol is not { } placed || !store.Current.Devices.TryGetValue(device, out var current))
+        {
+            return;
+        }
+
+        var document = store.Current;
+        var fresh = DeviceTagSuggester.Suggest(PartCategory.GroundPoint, document.Devices.Values.Select(d => d.Tag));
+        var values = GroundValues(document, store.Context.Parts, device).Append(new CommandValue(fresh, SchematicStrings.GroundNewPoint)).ToList();
+        _host.Ask("GROUND", SchematicStrings.Format(SchematicStrings.GroundWhichPoint, current.Tag), values, answer =>
+        {
+            var tag = answer.Trim();
+            if (tag.Length == 0 || string.Equals(tag, current.Tag, StringComparison.OrdinalIgnoreCase) || _host.Store is not { } now)
+            {
+                return null;
+            }
+
+            var target = GroundPoints(now.Current, now.Context.Parts).FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase));
+            var id = target?.Id ?? DeviceId.New();
+            if (editor.PlaceGroundAgain(placed, id, target?.Tag ?? tag, target?.PartId ?? BuiltInParts.GroundPoint))
+            {
+                _lastGround = id;
+                _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundMovedTo, target?.Tag ?? tag));
+            }
+
+            return null;
+        });
+    }
+
+    /// <summary>CR-30: the project's ground points to pick from - tag, then how many symbols draw it (and its description);
+    /// <paramref name="inUse"/> is said to be the one in use.</summary>
+    internal static IEnumerable<CommandValue> GroundValues(ProjectDocument document, IPartCatalog parts, DeviceId? inUse = null) =>
+        GroundPoints(document, parts).Select(d =>
+        {
+            var symbols = document.Sheets.Values.Sum(s => s.Symbols.Values.Count(x => x.DeviceId == d.Id));
+            var detail = SchematicStrings.Format(SchematicStrings.GroundSymbolCount, symbols);
+            detail = string.IsNullOrWhiteSpace(d.Description) ? detail : $"{d.Description} · {detail}";
+            return new CommandValue(d.Tag, d.Id == inUse ? $"{SchematicStrings.GroundInUse} · {detail}" : detail);
+        });
 
     /// <summary>The ground point devices of the project, by tag.</summary>
     internal static List<Device> GroundPoints(ProjectDocument document, IPartCatalog parts) =>

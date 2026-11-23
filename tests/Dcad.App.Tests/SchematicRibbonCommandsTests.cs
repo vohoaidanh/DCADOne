@@ -80,6 +80,67 @@ public sealed class SchematicRibbonCommandsTests
 
         var placed = Assert.Single(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => x.DeviceId != s.E1);
         Assert.Equal("GP1", s.Store.Current.Devices[placed.DeviceId].Tag);
+
+        // CR-30: placed - then which ground point it is on, the project's listed with a new one; Enter keeps GP1.
+        Assert.NotNull(s.Shell.CommandLine.ActivePrompt);
+        Assert.Equal(["GP1", "GP2", "GP3"], s.Shell.CommandLine.ActiveValues.Select(v => v.Value)); // GP3 = a new one
+        s.Shell.CommandLine.Answer(string.Empty);
+        Assert.Equal("GP1", s.Store.Current.Devices[Assert.Single(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => x.DeviceId != s.E1).DeviceId].Tag);
+    }
+
+    [AvaloniaFact]
+    public void CR30_TheCommandInput_OffersTheValuesACommandTakes()
+    {
+        var s = NewSetup();
+        var input = s.Shell.CommandInput!;
+
+        input.Open("GROUND G");
+        Assert.Equal(["GROUND GP1", "GROUND GP2"], input.Suggestions.Select(x => x.Insert));
+
+        input.Text = "GROUND P2";
+        input.Submit(); // the one value the text matches runs
+        s.Shell.ActiveSheet!.PointerDown(new Point2(60, 60));
+        Assert.Contains(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => s.Store.Current.Devices[x.DeviceId].Tag == "GP2");
+
+        s.Shell.CommandLine.Invoke("GOTOPAGE");
+        input.Open(string.Empty);
+        Assert.Equal("1", Assert.Single(input.Suggestions).Insert);
+        Assert.Null(input.SelectedSuggestion); // nothing typed: Enter keeps the question's default
+    }
+
+    [Fact]
+    public void CR30_TheQuestionDialog_ListsTheValues_AndNarrowsThemAsYouType()
+    {
+        var question = new CommandQuestionViewModel("SIGNALNAME", "Signal name:", null,
+            [new Dcad.Sdk.Ui.CommandValue("+12V_BAT"), new Dcad.Sdk.Ui.CommandValue("CAN_H"), new Dcad.Sdk.Ui.CommandValue("CAN_L")]);
+        Assert.True(question.HasValues);
+        Assert.Equal(3, question.ShownValues.Count);
+
+        question.Text = "can";
+        Assert.Equal(["CAN_H", "CAN_L"], question.ShownValues.Select(v => v.Value));
+
+        question.SelectedValue = question.ShownValues[1];
+        Assert.Equal("CAN_L", question.Text);
+        Assert.Equal(2, question.ShownValues.Count); // picking does not narrow the list
+        question.AcceptCommand.Execute(null);
+        Assert.Equal("CAN_L", question.Answer);
+    }
+
+    [AvaloniaFact]
+    public void CR30_AGroundSymbolPlaced_MovesToTheGroundPointPicked_InOneUndoStep()
+    {
+        var s = NewSetup();
+        var before = s.Store.Current;
+        s.Shell.CommandLine.Invoke("GND");
+        s.Shell.ActiveSheet!.PointerDown(new Point2(60, 60));
+
+        s.Shell.CommandLine.Answer("GP9"); // a new ground point by its name
+
+        var placed = Assert.Single(s.Store.Current.Sheets[s.Sheet].Symbols.Values, x => x.DeviceId != s.E1);
+        Assert.Equal("GP9", s.Store.Current.Devices[placed.DeviceId].Tag);
+        Assert.Equal(before.Devices.Count + 1, s.Store.Current.Devices.Count);
+        s.Store.Undo();
+        Assert.Equal(before, s.Store.Current);
     }
 
     [AvaloniaFact]
@@ -104,6 +165,7 @@ public sealed class SchematicRibbonCommandsTests
         // Placed again: another symbol of the same ground point, with a pin of its own.
         none.Shell.CommandLine.Invoke("GND");
         none.Shell.ActiveSheet!.PointerDown(new Point2(90, 60));
+        none.Shell.CommandLine.Answer(string.Empty); // CR-30: on GP1
         Assert.Equal(devices + 1, none.Store.Current.Devices.Count);
         Assert.Equal(2, none.Store.Current.Sheets[none.Sheet].Symbols.Values.Count(x => x.DeviceId == ground.Id));
     }

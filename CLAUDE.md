@@ -39,6 +39,8 @@ for automotive electrical schematics and wiring harness design.
    CR-28 / CR-29 (owner's reviews): field hints (`PropertyField.Hint`), colour + stripe drop-downs, Pins shown as a pin
    list; GROUND places at once (no question); ribbon tooltips say how to use each item - texts in
    `docs/ui/schematic/schematic.help.js` (`<item key>_Help`), add one for every new ribbon item.
+   CR-30: a command that asks for something the project has offers it - `ICommandContribution.Values` / `IUiHost.Ask(...,
+   values, ...)` (Sdk `CommandValue`), listed in the "/" box and the question dialog; give values to every new such command.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

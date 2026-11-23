@@ -1497,6 +1497,16 @@ public static class SchematicStrings
 
     public static string MsgNoDeviceTag => Get(nameof(MsgNoDeviceTag));
 
+    public static string GroundNewPoint => Get(nameof(GroundNewPoint));
+
+    public static string GroundWhichPoint => Get(nameof(GroundWhichPoint));
+
+    public static string GroundMovedTo => Get(nameof(GroundMovedTo));
+
+    public static string GroundSymbolCount => Get(nameof(GroundSymbolCount));
+
+    public static string GroundInUse => Get(nameof(GroundInUse));
+
     public static string GroundClickToPlace => Get(nameof(GroundClickToPlace));
 
     public static string MsgClickToPlace => Get(nameof(MsgClickToPlace));

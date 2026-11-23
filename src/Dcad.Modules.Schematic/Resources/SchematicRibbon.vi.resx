@@ -71,7 +71,7 @@
   <data name="SR_INS_06" xml:space="preserve"><value>Mối nối</value></data>
   <data name="SR_INS_06_Help" xml:space="preserve"><value>Chèn mối nối (splice) vào dây: nhấp vào điểm trên dây. Dây được cắt đôi tại mối nối; có thể vẽ dây thứ ba từ đó.</value></data>
   <data name="SR_INS_07" xml:space="preserve"><value>Điểm mass</value></data>
-  <data name="SR_INS_07_Help" xml:space="preserve"><value>Đặt ký hiệu mát ngay - không hỏi gì. Ký hiệu thuộc điểm mát dùng gần nhất (lần đầu là GND1); mỗi ký hiệu là thêm một điểm nối vào điểm mát đó. Muốn điểm mát khác thì gõ GROUND G2.</value></data>
+  <data name="SR_INS_07_Help" xml:space="preserve"><value>Đặt ký hiệu mát: nhấp chỗ đặt. Sau đó chọn ký hiệu thuộc điểm mát nào trong danh sách (Enter giữ điểm đang hiện, hoặc chọn điểm mới). Mỗi ký hiệu là thêm một điểm nối vào điểm mát đó. Lần đầu tự tạo GND1, không hỏi.</value></data>
   <data name="SR_INS_08" xml:space="preserve"><value>Đầu sang trang</value></data>
   <data name="SR_INS_08_Help" xml:space="preserve"><value>Kết thúc dây đang vẽ tại đây và nối tiếp ở trang khác: khi đang vẽ dây nhấn O (hoặc nút này), nhấp chỗ đặt mũi tên, rồi mở trang kia và nhấp chân đích.</value></data>
   <data name="SR_INS_09" xml:space="preserve"><value>Nhãn tín hiệu</value></data>

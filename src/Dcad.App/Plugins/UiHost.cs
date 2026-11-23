@@ -197,6 +197,9 @@ public sealed class UiHost : IUiHost, IUiSelection
     public void Ask(string commandName, string prompt, string choiceKeys, Func<string, string?> answer) =>
         _commandLine.Ask(commandName, prompt, choiceKeys, answer);
 
+    public void Ask(string commandName, string prompt, IReadOnlyList<CommandValue> values, Func<string, string?> answer) =>
+        _commandLine.Ask(commandName, prompt, values, answer);
+
     public void RunCommand(string commandLine) => _commandLine.Invoke(commandLine);
 
     public void RepeatWith(string commandLine) => _commandLine.RepeatWith(commandLine);

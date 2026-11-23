@@ -110,6 +110,10 @@ public interface IUiHost
     /// A host without that keeps the typed answer.</summary>
     void Ask(string commandName, string prompt, string choiceKeys, Func<string, string?> answer) => Ask(commandName, prompt, answer);
 
+    /// <summary>CR-30: <see cref="Ask(string, string, Func{string, string?})"/> with the answers the project already has,
+    /// offered in a list to pick from (the user may still type another). A host without a list keeps the typed answer.</summary>
+    void Ask(string commandName, string prompt, IReadOnlyList<CommandValue> values, Func<string, string?> answer) => Ask(commandName, prompt, answer);
+
     /// <summary>Runs a command line as if typed ("ROTATE", "ZOOM E"): a menu item or button of a module reaches the
     /// same command objects the command line does (docs/07-ui-ux.md section 4).</summary>
     void RunCommand(string commandLine);

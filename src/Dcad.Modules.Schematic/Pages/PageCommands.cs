@@ -144,7 +144,7 @@ public static class PageCommands
             RenameTagCommand(),
             PinsShownCommand(),
             WithProjectAsking("WIRECOLOR", host => SchematicStrings.Format(SchematicStrings.PromptWireColour, SchematicPages.For(host).WireDefaults.LastColor),
-                (host, color) => WireDefaultEdits.SetColor(host, color)),
+                (host, color) => WireDefaultEdits.SetColor(host, color)) with { ValuesFrom = ColourValues },
             // The prompt runs only with a project open (WithProjectAsking checks first).
             WithProjectAsking("WIRENUMBER", host => SchematicStrings.Format(SchematicStrings.PromptNextWireNumber, SchematicPages.For(host).WireDefaults.NumberFor(host.Store!.Current)),
                 SetNextNumber),
@@ -168,7 +168,7 @@ public static class PageCommands
                 {
                     _ = PickDeviceAsync(host, SchematicPages.For(host), page);
                 }
-            })),
+            })) with { ValuesFrom = DeviceTags },
             WithProject("NEWSHEET", pages => pages.NewPage()),
             WithProject("NEWPAGEDLG", pages => _ = pages.ShowNewPageDialogAsync()) with { Aliases = ["NEWPAGE", "NP"] },
             WithProject("DUPSHEET", pages => pages.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
@@ -325,7 +325,7 @@ public static class PageCommands
             Immediate("APPLYTONET", [], WireNetEdits.ApplyToNet),
             Immediate("NETPINS", [], WireNetEdits.ShowConnections),
             Immediate("TWIST", [], WireNetEdits.TwistTogether),
-            WithProjectAsking("SIGNALNAME", host => WireNetEdits.Selected(host, "SIGNALNAME") is null ? null : SchematicStrings.SignalNamePrompt, WireNetEdits.SetSignalName, emptyIsAnswer: true),
+            WithProjectAsking("SIGNALNAME", host => WireNetEdits.Selected(host, "SIGNALNAME") is null ? null : SchematicStrings.SignalNamePrompt, WireNetEdits.SetSignalName, emptyIsAnswer: true) with { ValuesFrom = SignalValues },
             WithProjectAsking("WIRENO", host => WireNetEdits.OneSelected(host, "WIRENO") is null ? null : SchematicStrings.WireNumberPrompt, WireNetEdits.SetNumber),
             OnPage("WIRENUMBERS", [], (_, p) => p.ToggleWireNumbers()),
             OnPage("WIRECOLOURS", [], (_, p) => p.ToggleWireColours()),
@@ -417,7 +417,7 @@ public static class PageCommands
                     {
                         host.Report(SchematicStrings.Said("GOTOPAGE", SchematicStrings.MsgPageNotFound, input), MessageSeverity.Warning);
                     }
-                }) with { Aliases = ["GP", "G"] },
+                }) with { Aliases = ["GP", "G"], ValuesFrom = PageValues },
             WithProject("NEWCOVER", pages => pages.CreateCoverPage()) with { Aliases = ["COVERPAGE"] },
             WithProject("NEWCONTENTS", pages => pages.CreateContentsPage()) with { Aliases = ["CONTENTSPAGE"] },
             WithProject("LOCATIONS", pages => _ = pages.ShowLocationsDialogAsync()) with { Aliases = ["LOC", "LOCATIONSMANAGER"] },
@@ -461,7 +461,7 @@ public static class PageCommands
                     host.Report(SchematicStrings.MatchSelectFirst, MessageSeverity.Warning);
                 }
             }),
-            WithProjectAsking("SHIELD", WireNetEdits.ShieldPrompt, WireNetEdits.SetShieldGroup, emptyIsAnswer: true),
+            WithProjectAsking("SHIELD", WireNetEdits.ShieldPrompt, WireNetEdits.SetShieldGroup, emptyIsAnswer: true) with { ValuesFrom = ShieldValues },
             OnPage("LOCKPOSITION", [], (host, p) => LockSelection(host, p, locked: !p.SelectionIsLocked, "LOCKPOSITION")),
             Immediate("XREFS", [], host =>
             {
@@ -670,7 +670,7 @@ public static class PageCommands
         }
         else if (page.SelectedSignalLabels is [var label] && page.SelectedTexts.Count == 0)
         {
-            host.Ask("EDITTEXT", SchematicStrings.EditSignalPrompt, answer =>
+            host.Ask("EDITTEXT", SchematicStrings.EditSignalPrompt, SignalValues(host.Store!.Current, host.Store.Context.Parts), answer =>
             {
                 if (!string.IsNullOrWhiteSpace(answer) && answer.Trim() != label.SignalName)
                 {
@@ -923,18 +923,22 @@ public static class PageCommands
             });
     });
 
-    // GROUND / GND (SR-INS-07, CR-29): a ground symbol in hand at once - of the ground point used last, or the one typed
-    // (GROUND G2); no question (SchematicPages.PlaceGround).
-    private static PageCommand GroundCommand() => new("GROUND", ["GND"], host => new ArgumentSession(arguments =>
+    // GROUND / GND (SR-INS-07, CR-29, CR-30): a ground symbol in hand at once - of the ground point used last (the first
+    // click then asks which one it is on) or the one typed (GROUND G2, offered in a list); SchematicPages.PlaceGround.
+    private static PageCommand GroundCommand()
     {
-        if (host.Store is null)
+        var command = new PageCommand("GROUND", ["GND"], host => new ArgumentSession(arguments =>
         {
-            host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
-            return;
-        }
+            if (host.Store is null)
+            {
+                host.Report(SchematicStrings.Said("GROUND", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
+                return;
+            }
 
-        SchematicPages.For(host).PlaceGround(arguments.Trim());
-    }));
+            SchematicPages.For(host).PlaceGround(arguments.Trim());
+        }));
+        return command with { ValuesFrom = GroundValues };
+    }
 
     // RENAMETAG (SR-DEV-02): the one selected device's new tag; its connector tags follow (RenameDeviceTag).
     private static PageCommand RenameTagCommand() => new("RENAMETAG", [], host =>
@@ -1083,7 +1087,40 @@ public static class PageCommands
         public string? Scope => IsGlobal ? null : SchematicModule.WorkspaceId;
 
         public ICommandSession CreateSession(IUiHost host) => Start(host);
+
+        /// <summary>CR-30: the values its argument or question takes, from the open project.</summary>
+        public Func<ProjectDocument, IPartCatalog, IReadOnlyList<CommandValue>>? ValuesFrom { get; init; }
+
+        public IReadOnlyList<CommandValue> Values(IUiHost host) =>
+            ValuesFrom is { } values && host.Store is { } store ? values(store.Current, store.Context.Parts) : [];
     }
+
+    // CR-30: what the project already has, offered instead of typing it.
+    private static IReadOnlyList<CommandValue> DeviceTags(ProjectDocument document, IPartCatalog parts)
+    {
+        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(s => s.DeviceId).ToHashSet();
+        return [.. document.Devices.Values
+            .OrderBy(d => placed.Contains(d.Id))
+            .ThenBy(d => d.Tag, StringComparer.OrdinalIgnoreCase)
+            .Select(d => new CommandValue(d.Tag, string.IsNullOrWhiteSpace(d.Description) ? null : d.Description))];
+    }
+
+    private static IReadOnlyList<CommandValue> SignalValues(ProjectDocument document, IPartCatalog parts) =>
+        [.. Properties.SchematicPropertyBuilder.SignalNames(document).Select(n => new CommandValue(n))];
+
+    private static IReadOnlyList<CommandValue> ColourValues(ProjectDocument document, IPartCatalog parts) =>
+        [.. Properties.SchematicPropertyBuilder.ColourSwatches(document).Select(c => new CommandValue(c.Value, c.Label))];
+
+    private static IReadOnlyList<CommandValue> ShieldValues(ProjectDocument document, IPartCatalog parts) =>
+        [.. document.Wires.Values.Select(w => w.ShieldGroup).OfType<string>().Where(g => g.Length > 0).Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.OrdinalIgnoreCase).Select(g => new CommandValue(g))];
+
+    private static IReadOnlyList<CommandValue> PageValues(ProjectDocument document, IPartCatalog parts) =>
+        [.. document.Sheets.Values.OrderBy(s => s.Number)
+            .Select(s => new CommandValue(s.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), string.IsNullOrWhiteSpace(s.Title) ? null : s.Title))];
+
+    private static IReadOnlyList<CommandValue> GroundValues(ProjectDocument document, IPartCatalog parts) =>
+        [.. SchematicPages.GroundValues(document, parts)];
 
     /// <summary>Runs once with the text typed after the command's name (empty when none) and ends.</summary>
     private sealed class ArgumentSession(Action<string> run) : ICommandSession

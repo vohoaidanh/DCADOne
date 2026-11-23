@@ -122,7 +122,7 @@ public sealed partial class CommandInputViewModel : ObservableObject
     {
         if ((SelectedSuggestion ?? Suggestions.FirstOrDefault()) is { } suggestion)
         {
-            Text = suggestion.Name;
+            Text = suggestion.Insert;
         }
     }
 
@@ -134,7 +134,16 @@ public sealed partial class CommandInputViewModel : ObservableObject
     public void Submit()
     {
         var text = Text.Trim();
-        if (_commandLine.ActiveCommandName is null && text.Length > 0 && SelectedSuggestion is { } suggestion)
+        if (_offersValues)
+        {
+            // CR-30: a value picked (or the only one the typed text matches) runs; what was typed runs when it is a value
+            // itself or nothing was picked.
+            if (SelectedSuggestion is { } value && (_picked || (text.Length > 0 && !Suggestions.Any(s => string.Equals(s.Insert, text, StringComparison.OrdinalIgnoreCase)))))
+            {
+                text = value.Insert;
+            }
+        }
+        else if (_commandLine.ActiveCommandName is null && text.Length > 0 && SelectedSuggestion is { } suggestion)
         {
             var (token, argument) = CommandLineViewModel.SplitFirstToken(text);
             if (_picked || !_commandLine.Registry.TryResolve(token, out _))
@@ -242,11 +251,27 @@ public sealed partial class CommandInputViewModel : ObservableObject
 
     /// <summary>Commands whose name or an alias starts with the first typed word: exact matches first, then
     /// aliases, then names, alphabetically. None while a command runs (the text is its answer).</summary>
+    // CR-30: the list shows values (of the waiting question, or of the command typed before a space), not commands.
+    private bool _offersValues;
+
     private void UpdateSuggestions()
     {
         Suggestions.Clear();
-        var (token, _) = CommandLineViewModel.SplitFirstToken(Text);
-        if (_commandLine.ActiveCommandName is null && token.Length > 0)
+        _offersValues = false;
+        var (token, argument) = CommandLineViewModel.SplitFirstToken(Text);
+        if (_commandLine.ActiveCommandName is not null)
+        {
+            OfferValues(_commandLine.ActiveValues, Text.Trim(), prefix: null);
+            return;
+        }
+
+        if (Text.TrimStart().Contains(' ', StringComparison.Ordinal) && _commandLine.Registry.TryResolve(token, out var typed))
+        {
+            OfferValues(_commandLine.ValuesOf(token), argument, prefix: typed!.Name);
+            return;
+        }
+
+        if (token.Length > 0)
         {
             var ranked = _commandLine.Registry.VisibleCommands
                 .Select(c => (Command: c, Rank: Rank(c, token)))
@@ -262,6 +287,23 @@ public sealed partial class CommandInputViewModel : ObservableObject
         }
 
         SelectedSuggestion = Suggestions.FirstOrDefault();
+        OnPropertyChanged(nameof(HasSuggestions));
+    }
+
+    /// <summary>CR-30: the values that contain the typed text, those that start with it first; none picked while nothing
+    /// is typed (Enter keeps the question's default).</summary>
+    private void OfferValues(IReadOnlyList<Dcad.Sdk.Ui.CommandValue> values, string typed, string? prefix)
+    {
+        _offersValues = values.Count > 0;
+        foreach (var value in values
+            .Where(v => typed.Length == 0 || v.Value.Contains(typed, StringComparison.OrdinalIgnoreCase) || (v.Detail?.Contains(typed, StringComparison.OrdinalIgnoreCase) ?? false))
+            .OrderBy(v => v.Value.StartsWith(typed, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .Take(MaxSuggestions))
+        {
+            Suggestions.Add(new CommandSuggestion(value.Value, string.Empty, value.Detail, prefix is null ? value.Value : $"{prefix} {value.Value}"));
+        }
+
+        SelectedSuggestion = typed.Length == 0 ? null : Suggestions.FirstOrDefault();
         OnPropertyChanged(nameof(HasSuggestions));
     }
 

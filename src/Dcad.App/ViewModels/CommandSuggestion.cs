@@ -7,7 +7,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace Dcad.App.ViewModels;
 
 /// <summary>One autocomplete row of the on-canvas command input (SH-14): <c>WIRE · W — Wire</c>.</summary>
-public sealed partial class CommandSuggestion(string name, string aliases, string? label) : ObservableObject
+/// <param name="insert">CR-30: the text Enter / Tab puts in the box for it (a value, or "GROUND GND1"); null = <paramref name="name"/>.</param>
+public sealed partial class CommandSuggestion(string name, string aliases, string? label, string? insert = null) : ObservableObject
 {
     [ObservableProperty]
     private bool _isSelected;
@@ -20,6 +21,9 @@ public sealed partial class CommandSuggestion(string name, string aliases, strin
 
     /// <summary>The ribbon label of the command in the UI language, when the ribbon has it.</summary>
     public string? Label { get; } = label;
+
+    /// <summary>CR-30: the text that runs for it.</summary>
+    public string Insert { get; } = insert ?? name;
 
     public string Text => (Aliases.Length == 0 ? Name : $"{Name} · {Aliases}") + (Label is null ? string.Empty : $" — {Label}");
 }

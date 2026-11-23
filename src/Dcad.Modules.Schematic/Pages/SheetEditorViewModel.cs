@@ -315,15 +315,50 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             Variants = roles,
             Drawing = role => DrawingOf(partId, 1, role),
-            Placing = (sheet, symbol) => _store.Current.Devices.ContainsKey(deviceId)
-                ? new PlaceSymbol(sheet, symbol)
-                : new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag),
-                    [new AddDevice(new Device { Id = deviceId, Tag = tag, PartId = partId, DynamicPinCount = 1 }), new PlaceSymbol(sheet, symbol)]),
+            Placing = (sheet, symbol) =>
+            {
+                _deviceFromPart = deviceId; // DevicePlaced names the ground point
+                return GroundPlacing(sheet, symbol, deviceId, tag, partId);
+            },
         };
         UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement, "GROUND");
         PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => tag, repeats: RepeatPlacement);
         ClaimPlacementKeys();
     }
+
+    // A ground symbol placed for ground point deviceId: a new one (not in the project yet) is made in the same step.
+    private IDocumentCommand GroundPlacing(SheetId sheet, SymbolInstance symbol, DeviceId deviceId, string tag, PartId partId) =>
+        _store.Current.Devices.ContainsKey(deviceId)
+            ? new PlaceSymbol(sheet, symbol)
+            : new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag),
+                [new AddDevice(new Device { Id = deviceId, Tag = tag, PartId = partId, DynamicPinCount = 1 }), new PlaceSymbol(sheet, symbol)]);
+
+    /// <summary>
+    /// CR-30: the ground symbol just placed (<paramref name="placedId"/>, the last undo step) belongs to another ground
+    /// point: its placing is undone and done again, at the same place, for <paramref name="deviceId"/> (made when the
+    /// project does not have it), with what placing does after (DP-04 / DP-05). False when it is no longer the last step.
+    /// </summary>
+    public bool PlaceGroundAgain(SymbolInstanceId placedId, DeviceId deviceId, string tag, PartId partId)
+    {
+        if (!_store.Current.Sheets.TryGetValue(SheetId, out var sheet) || !sheet.Symbols.TryGetValue(placedId, out var placed) || !_store.Undo())
+        {
+            return false;
+        }
+
+        var symbol = placed with { Id = SymbolInstanceId.New(), DeviceId = deviceId, PinSubset = [] };
+        if (!Execute(GroundPlacement.Expand(_store.Current, _store.Context.Parts, GroundPlacing(SheetId, symbol, deviceId, tag, partId))))
+        {
+            _store.Redo(); // the first placing stays
+            return false;
+        }
+
+        AfterPlaced(symbol.Id, alt: false);
+        LastPlacedSymbol = symbol.Id;
+        return true;
+    }
+
+    /// <summary>CR-30: the symbol the last click placed (the ground question asks about it).</summary>
+    public SymbolInstanceId? LastPlacedSymbol { get; private set; }
 
     /// <summary>SY-18, SY-19, MD-02: a device (or one piece of it), part or symbol dragged over the page: its placement
     /// preview follows; false = not something this project can place.</summary>
@@ -1962,6 +1997,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
                 foreach (var added in after.Symbols.Keys.Where(id => !symbolsBefore.Contains(id)).ToList())
                 {
                     AfterPlaced(added, context.Modifiers.HasFlag(ToolModifiers.Alt));
+                    LastPlacedSymbol = added;
                 }
             }
 

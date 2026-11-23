@@ -990,3 +990,22 @@ Change:            1. A field rebuilds its swatch list only when the palette cha
                       name and shortcut (RibbonTip): the texts are in `docs/ui/schematic/schematic.help.js` (en, vi),
                       generated into SchematicRibbon(.vi).resx as `<item key>_Help`; a contribution gives help the same
                       way, by a `_Help` label key.
+
+### CR-30  Values to pick instead of typing; the ground point asked after placing    Status: Built 2026-11-23
+Raised:            2026-11-23, owner: typing commands is off - "/" should open a box to type a command (it does, CR-05);
+                   Ground should ask after the symbol is placed whether it makes a new ground point; commands that ask for a
+                   tag or other information the project already has should offer a drop-down list instead of exact typing.
+Change:            1. Sdk `CommandValue(Value, Detail)`; `ICommandContribution.Values(host)` = what its argument or question
+                      takes; `IUiHost.Ask(command, prompt, values, answer)` for a question with values. The shell offers them:
+                      the "/" box lists the values of the waiting question (and after "COMMAND "), narrowed as you type;
+                      the question dialog lists them under its text box (type to narrow, click to pick, double click = OK).
+                      Nothing is picked while nothing is typed: Enter keeps the question's default. Typing another value
+                      still works.
+                   2. Values given: GROUND (ground points, how many symbols), PLACEDEVICE (device tags, unplaced first),
+                      SIGNALNAME and a label's signal (signal names), WIRECOLOR (colour table), SHIELD (shield groups),
+                      GOTOPAGE (pages).
+                   3. GROUND: the symbol is placed at once (CR-29); when the project already had ground points, the first
+                      click then asks which ground point it is on - Enter keeps the one shown, the others and a new one
+                      (next free tag) are listed, a typed name makes that one. Another answer places it again for that
+                      ground point, in the same undo step (SheetEditorViewModel.PlaceGroundAgain). A brand-new first ground
+                      point, and GROUND <tag>, ask nothing.

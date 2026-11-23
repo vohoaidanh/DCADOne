@@ -58,6 +58,33 @@ public sealed partial class CommandLineViewModel : ObservableObject
     /// Enter (<see cref="AnswerChoice"/>). Null when the waiting prompt is not such a question.</summary>
     public string? ActiveChoiceKeys { get; private set; }
 
+    // CR-30: the answers offered by the question asked last (Ask with values); null = the running command's own.
+    private IReadOnlyList<CommandValue>? _askedValues;
+
+    /// <summary>CR-30: the answers the waiting command or question offers (empty when none or nothing waits).</summary>
+    public IReadOnlyList<CommandValue> ActiveValues =>
+        ActiveCommandName is null ? [] : _askedValues ?? ValuesOf(ActiveCommandName);
+
+    /// <summary>CR-30: the values the command named <paramref name="token"/> (a name or alias) takes, behind the fault barrier
+    /// (a plugin whose list throws offers none).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a contribution's value list.")]
+    public IReadOnlyList<CommandValue> ValuesOf(string token)
+    {
+        if (!_registry.TryResolve(token, out var command) || command?.Values is null)
+        {
+            return [];
+        }
+
+        try
+        {
+            return command.Values();
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            return [];
+        }
+    }
+
     public ObservableCollection<string> History { get; } = [];
 
     /// <summary>The Output tab (SH-12): what <see cref="History"/> says, with time, source, severity and links.</summary>
@@ -261,7 +288,8 @@ public sealed partial class CommandLineViewModel : ObservableObject
         {
             // A blank scope means global, as everywhere else in the registry (VisibleCommands tests Scope for null).
             var scope = string.IsNullOrWhiteSpace(command.Scope) ? null : command.Scope;
-            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => command.CreateSession(host), scope, command.IsTransparent, command.Hotkey));
+            _registry.Register(new CommandDescriptor(command.Name, command.Aliases, () => command.CreateSession(host), scope, command.IsTransparent, command.Hotkey,
+                () => command.Values(host)));
         }
     }
 
@@ -315,6 +343,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
     private void SetPromptState(ICommandSession? session, string? prompt)
     {
         ActiveChoiceKeys = null;
+        _askedValues = null;
         ActivePrompt = prompt;
         if (prompt is null || session is null)
         {
@@ -368,6 +397,14 @@ public sealed partial class CommandLineViewModel : ObservableObject
         ActiveCommandName = commandName;
         SetPromptState(new PromptSession(() => prompt, answer), prompt);
         ActiveChoiceKeys = choiceKeys.Length == 0 ? null : choiceKeys;
+    }
+
+    /// <summary>CR-30: <see cref="Ask(string, string, Func{string, string?})"/> with the answers to offer (<see cref="ActiveValues"/>).</summary>
+    public void Ask(string commandName, string prompt, IReadOnlyList<CommandValue> values, Func<string, string?> answer)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        Ask(commandName, prompt, answer);
+        _askedValues = values;
     }
 
     /// <summary>What the user typed, or a prompt answered: said back as it is. An empty Enter at a prompt leaves no line

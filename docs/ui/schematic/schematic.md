@@ -87,7 +87,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-INS-18 | Devices | Quick insert | Chèn nhanh | `I` | small | S7 | Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand. | DP-01 |
 | SR-INS-05 | Connectivity | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
 | SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
-| SR-INS-07 | Connectivity | Ground point | Điểm mass | `GND` | small | U2.5 | CR-29: a ground symbol in hand at once (no question), of the ground point used last or a new GND1; GROUND <tag> picks another. |  |
+| SR-INS-07 | Connectivity | Ground point | Điểm mass | `GND` | small | U2.5 | CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question. |  |
 | SR-INS-08 | Connectivity | Off-sheet end | Đầu sang trang | `O` | small | U2.5 | End the wire being drawn at the page edge; continue on another page. | XR-02 |
 | SR-INS-09 | Connectivity | Signal label | Nhãn tín hiệu | `L` | small | U2.5 | Signal-name label attached to a wire (no connection). | TX-04 |
 | SR-INS-10 | Annotation | Text | Chữ | `T` | large | U2.5 | Free text note. | TX-01 |

@@ -752,6 +752,11 @@
   <data name="MsgPasteMultipleBad" xml:space="preserve"><value>expected N dx,dy (N from 1 to 500), got '{0}'.</value></data>
   <data name="MsgUnknownOption" xml:space="preserve"><value>unknown option '{0}'.</value></data>
   <data name="MsgNoDeviceTag" xml:space="preserve"><value>no device with tag '{0}'.</value></data>
+  <data name="GroundNewPoint" xml:space="preserve"><value>new ground point</value></data>
+  <data name="GroundWhichPoint" xml:space="preserve"><value>Which ground point is this symbol on? Enter = {0}</value></data>
+  <data name="GroundMovedTo" xml:space="preserve"><value>the symbol is now on {0}.</value></data>
+  <data name="GroundSymbolCount" xml:space="preserve"><value>{0} symbol(s)</value></data>
+  <data name="GroundInUse" xml:space="preserve"><value>in use</value></data>
   <data name="GroundClickToPlace" xml:space="preserve"><value>click to place a ground symbol of {0}; type GROUND &lt;name&gt; for another ground point.</value></data>
   <data name="MsgClickToPlace" xml:space="preserve"><value>click to place {0}.</value></data>
   <data name="MsgExpectedTagPortPin" xml:space="preserve"><value>expected TAG.PORT.PIN, got '{0}'.</value></data>

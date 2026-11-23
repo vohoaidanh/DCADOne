@@ -42,10 +42,19 @@ public interface ICommandContribution
     /// <summary>Runs the command; <paramref name="arguments"/> is the text typed after the name or at the prompt. Returns feedback for the command line, or null.</summary>
     string? Execute(IUiHost host, string arguments) => null;
 
+    /// <summary>CR-30: the values the command's argument or question takes that the project already has (device tags, signal
+    /// names, pages), offered in a list to pick from instead of typing them; the user may still type another. Asked each
+    /// time the list shows; empty = nothing to offer.</summary>
+    IReadOnlyList<CommandValue> Values(IUiHost host) => [];
+
     /// <summary>Starts one run of the command, each time it is typed or picked. The default asks <see cref="Prompt"/>
     /// and runs <see cref="Execute"/> once.</summary>
     ICommandSession CreateSession(IUiHost host) => new PromptedCommandSession(this, host);
 }
+
+/// <summary>CR-30: one value offered for a command's argument or question - what is typed (<see cref="Value"/>, "GND1")
+/// and what it is (<see cref="Detail"/>, "Chassis ground, 3 symbols").</summary>
+public sealed record CommandValue(string Value, string? Detail = null);
 
 public enum PanelPlacement
 {

@@ -752,6 +752,11 @@
   <data name="MsgPasteMultipleBad" xml:space="preserve"><value>cần N dx,dy (N từ 1 đến 500), nhận được '{0}'.</value></data>
   <data name="MsgUnknownOption" xml:space="preserve"><value>không có tuỳ chọn '{0}'.</value></data>
   <data name="MsgNoDeviceTag" xml:space="preserve"><value>không có thiết bị nào mang tag '{0}'.</value></data>
+  <data name="GroundNewPoint" xml:space="preserve"><value>điểm mát mới</value></data>
+  <data name="GroundWhichPoint" xml:space="preserve"><value>Ký hiệu mát này thuộc điểm mát nào? Enter = {0}</value></data>
+  <data name="GroundMovedTo" xml:space="preserve"><value>ký hiệu đã chuyển sang {0}.</value></data>
+  <data name="GroundSymbolCount" xml:space="preserve"><value>{0} ký hiệu</value></data>
+  <data name="GroundInUse" xml:space="preserve"><value>đang dùng</value></data>
   <data name="GroundClickToPlace" xml:space="preserve"><value>nhấp để đặt ký hiệu mát của {0}; gõ GROUND &lt;tên&gt; để chọn điểm mát khác.</value></data>
   <data name="MsgClickToPlace" xml:space="preserve"><value>nhấp để đặt {0}.</value></data>
   <data name="MsgExpectedTagPortPin" xml:space="preserve"><value>cần TAG.PORT.PIN, nhận được '{0}'.</value></data>

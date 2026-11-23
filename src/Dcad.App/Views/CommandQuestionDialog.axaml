@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:cav="using:Dcad.Canvas.Avalonia"
         xmlns:vm="using:Dcad.App.ViewModels"
+        xmlns:sdk="using:Dcad.Sdk.Ui"
         xmlns:loc="using:Dcad.App.Localization"
         x:Class="Dcad.App.Views.CommandQuestionDialog"
         x:DataType="vm:CommandQuestionViewModel"
@@ -20,6 +21,20 @@
     <StackPanel Spacing="12">
       <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" />
       <TextBox x:Name="AnswerBox" Text="{Binding Text}" IsVisible="{Binding TakesText}" />
+      <!-- CR-30: what the project already has - pick one instead of typing it (double click = OK). -->
+      <Border Classes="listFrame" IsVisible="{Binding HasValues}">
+        <ListBox x:Name="ValueList" Classes="compact" ItemsSource="{Binding ShownValues}" SelectedItem="{Binding SelectedValue}"
+                 MaxHeight="{DynamicResource ShQuestionListHeight}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="sdk:CommandValue">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding Value}" />
+                <TextBlock Classes="muted" Text="{Binding Detail}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
       <ItemsControl ItemsSource="{Binding Choices}" IsVisible="{Binding HasChoices}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>

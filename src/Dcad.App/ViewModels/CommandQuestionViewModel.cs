@@ -2,8 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
 
@@ -23,12 +25,74 @@ public sealed partial class CommandQuestionViewModel : ObservableObject
     /// <param name="command">The command asking (the dialog's title).</param>
     /// <param name="prompt">Its prompt.</param>
     /// <param name="choiceKeys">The one-letter answers ("SAC"), or null for a typed answer.</param>
-    public CommandQuestionViewModel(string? command, string prompt, string? choiceKeys)
+    /// <param name="values">CR-30: the answers the project already has, listed to pick from; null or empty = none.</param>
+    public CommandQuestionViewModel(string? command, string prompt, string? choiceKeys, IReadOnlyList<CommandValue>? values = null)
     {
+        _values = values ?? [];
         ArgumentNullException.ThrowIfNull(prompt);
         Title = command ?? string.Empty;
         Prompt = prompt;
         Choices = [.. (choiceKeys ?? string.Empty).Select(key => new CommandChoice(key, LabelOf(prompt, key), new RelayCommand(() => Finish(key.ToString()))))];
+        Filter();
+    }
+
+    private readonly IReadOnlyList<CommandValue> _values;
+
+    // A value picked in the list writes the text: the list must not narrow to it.
+    private bool _picking;
+
+    /// <summary>Most values the list shows at once (type to narrow).</summary>
+    public const int MaxValues = 200;
+
+    /// <summary>CR-30: the values that contain the typed text (all while nothing is typed).</summary>
+    public ObservableCollection<CommandValue> ShownValues { get; } = [];
+
+    public bool HasValues => TakesText && _values.Count > 0;
+
+    [ObservableProperty]
+    private CommandValue? _selectedValue;
+
+    partial void OnSelectedValueChanged(CommandValue? value)
+    {
+        if (value is not null)
+        {
+            _picking = true;
+            try
+            {
+                Text = value.Value;
+            }
+            finally
+            {
+                _picking = false;
+            }
+        }
+    }
+
+    partial void OnTextChanged(string value)
+    {
+        if (!_picking)
+        {
+            Filter();
+        }
+    }
+
+    /// <summary>A value double-clicked: it is the answer.</summary>
+    public void Pick(CommandValue value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        Finish(value.Value);
+    }
+
+    private void Filter()
+    {
+        var typed = Text.Trim();
+        ShownValues.Clear();
+        foreach (var value in _values
+            .Where(v => typed.Length == 0 || v.Value.Contains(typed, StringComparison.OrdinalIgnoreCase) || (v.Detail?.Contains(typed, StringComparison.OrdinalIgnoreCase) ?? false))
+            .Take(MaxValues))
+        {
+            ShownValues.Add(value);
+        }
     }
 
     public string Title { get; }

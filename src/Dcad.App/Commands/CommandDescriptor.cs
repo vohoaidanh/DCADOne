@@ -17,10 +17,12 @@ namespace Dcad.App.Commands;
 /// global command that every workspace can type (docs/ui SH-25).</param>
 /// <param name="IsTransparent">Runs beside a command waiting for input (<see cref="ICommandContribution.IsTransparent"/>).</param>
 /// <param name="Hotkey">The letter that runs the command at once on a drawing (<see cref="ICommandContribution.Hotkey"/>), or null.</param>
+/// <param name="Values">CR-30: the values its argument or question takes (<see cref="ICommandContribution.Values"/>), or null.</param>
 public sealed record CommandDescriptor(
     string Name,
     IReadOnlyList<string> Aliases,
     Func<ICommandSession> CreateSession,
     string? Scope = null,
     bool IsTransparent = false,
-    string? Hotkey = null);
+    string? Hotkey = null,
+    Func<IReadOnlyList<CommandValue>>? Values = null);

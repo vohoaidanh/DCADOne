@@ -71,7 +71,7 @@
   <data name="SR_INS_06" xml:space="preserve"><value>Splice</value></data>
   <data name="SR_INS_06_Help" xml:space="preserve"><value>Insert a splice (a joint) into a wire: click the point on the wire. The wire is split in two at the splice; a third wire can then start from it.</value></data>
   <data name="SR_INS_07" xml:space="preserve"><value>Ground point</value></data>
-  <data name="SR_INS_07_Help" xml:space="preserve"><value>Place a ground symbol at once - no question. It belongs to the ground point you used last (GND1 the first time); each symbol is another connection to it. For another ground point type GROUND G2.</value></data>
+  <data name="SR_INS_07_Help" xml:space="preserve"><value>Place a ground symbol: click where it goes. Then pick which ground point it is on from the list (Enter keeps the one shown, or pick a new one). Each symbol is another connection to that ground point. The first time, GND1 is made with no question.</value></data>
   <data name="SR_INS_08" xml:space="preserve"><value>Off-sheet end</value></data>
   <data name="SR_INS_08_Help" xml:space="preserve"><value>End the wire you are drawing at this point and carry it on another page: while drawing a wire press O (or this button), click where the arrow goes, then open the other page and click the target pin.</value></data>
   <data name="SR_INS_09" xml:space="preserve"><value>Signal label</value></data>
