@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         xmlns:loc="using:Dcad.Modules.Schematic"
         x:Class="Dcad.Modules.Schematic.Pages.PinPickerDialog"
@@ -8,23 +9,28 @@
         Width="560" Height="480"
         MinWidth="400" MinHeight="300"
         WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="12">
-    <TextBox DockPanel.Dock="Top" x:Name="FilterBox" Text="{Binding Filter}"
-             PlaceholderText="{x:Static loc:SchematicStrings.PinPickerSearch}" Margin="0,0,0,8" />
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
-      <Button Content="{x:Static loc:SchematicStrings.PinPickerOk}" Command="{Binding AcceptCommand}" IsDefault="True" />
-      <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" />
-    </StackPanel>
-    <ListBox x:Name="PinList" ItemsSource="{Binding Pins}" SelectedItem="{Binding SelectedPin}">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="vm:PinChoice">
-          <Grid ColumnDefinitions="160,*,Auto" ColumnSpacing="8">
-            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-            <TextBlock Grid.Column="1" Text="{Binding Name}" />
-            <TextBlock Grid.Column="2" Text="{Binding Sheets}" Opacity="0.7" />
-          </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
-  </DockPanel>
+  <!-- CR-26: the dialog frame (DialogTheme.axaml). -->
+  <cav:DialogFrame Title="{x:Static loc:SchematicStrings.PinPickerTitle}" Scrolls="False">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.PinPickerOk}" Command="{Binding AcceptCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.PinPickerCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <DockPanel>
+      <TextBox DockPanel.Dock="Top" x:Name="FilterBox" Text="{Binding Filter}"
+               PlaceholderText="{x:Static loc:SchematicStrings.PinPickerSearch}" Margin="0,0,0,8" />
+      <ListBox x:Name="PinList" ItemsSource="{Binding Pins}" SelectedItem="{Binding SelectedPin}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PinChoice">
+            <Grid ColumnDefinitions="160,*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding Name}" />
+              <TextBlock Classes="muted" Grid.Column="2" Text="{Binding Sheets}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </cav:DialogFrame>
 </Window>

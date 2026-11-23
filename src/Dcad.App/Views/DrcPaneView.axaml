@@ -9,7 +9,7 @@
       <Button Content="{x:Static loc:Strings.DrcRun}" Command="{Binding RunDrcCommand}" />
       <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" />
       <TextBlock Text="{x:Static loc:Strings.DrcStale}" IsVisible="{Binding IsStale}" VerticalAlignment="Center" Foreground="DarkOrange" />
-      <TextBlock Text="{Binding Notice}" VerticalAlignment="Center" Opacity="0.7" />
+      <TextBlock Classes="muted" Text="{Binding Notice}" VerticalAlignment="Center" />
     </StackPanel>
     <DataGrid x:Name="Grid"
               ItemsSource="{Binding Issues}"

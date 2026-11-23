@@ -167,6 +167,7 @@ on them.
 | D-108 | **DP-12 confirmed by the owner (2026-11-19): ground points are drawn with the library ground symbols.** `DrawingSettings.GroundSymbol` (`chassis` default, `earth`, `signal`; written only when not the default, formatVersion stays 1) names the symbol for every ground symbol of the project, on Settings ▸ Drawing defaults; Properties of a ground symbol has *Ground style* (the project's or its own, `SymbolInstance.Ext["dcad.ui.ground"]`). The one place that decides it is `SymbolResolver.ForInstance`: a generated ground symbol that shows one pin is drawn with `dcad.iec/ground-<style>`; a ground showing several pins, or one whose library symbol is missing, is drawn by the generator as before. | S9 | DP-12 |
 | D-109 | **One Properties dialog, in the shell, over the property contributions (CR-25).** `IUiHost.ShowPropertiesAsync(items)` opens it for the given entities; its pages are the contributions' sections plus `PropertyContent.Pages` (a module's own page: a device's connections and symbols). Edits wait for OK / Apply and then run in field order as one undo step (each field writes against the document the previous one left; `DocumentStore.ExecuteMerged`). The column and the dialog can never disagree, since they are one list of fields. Device properties and Wire properties dialogs are removed. | CR-25 | DL-02, DL-03 |
 | D-110 | **Property editors are told by the field, not guessed by the shell (CR-25).** `PropertyField.IsToggle` = a check box (values `PropertyField.True` / `False`), `Suggestions` = an editable drop-down of the values the project has, `Unit` = a unit shown after the value; `Choices` stays a fixed drop-down and anything else a text box. | CR-25 | PN-01 |
+| D-111 | **The look of the app is in four style files; views name, they do not style (CR-26).** `ShellTokens.axaml` (type sizes, opacities, paddings), `ShellTheme.axaml` (colours per theme), `ShellStyles.axaml` (semantic classes), `DialogTheme.axaml` (the one template of `DialogFrame`, a look-less control in `Dcad.Canvas.Avalonia` so modules and plugins use it too). An architecture test keeps literal sizes, opacities and colours out of the shell and Schematic views and every dialog window in a `DialogFrame`. | CR-26 | SH-20 |
 
 ## 2. Open questions (answer at gate U0.1)
 
@@ -926,3 +927,16 @@ Change, in order:  1. Bugs: the title block on screen from the project (as print
                       group by location, a column chooser.
                    5. Settings: pages grouped *Application* / *This project* (`ISettingsPage.Scope`), a search box, a larger
                       window.
+
+### CR-26  One place to restyle the app    Status: Built 2026-11-23
+Raised:            2026-11-23, owner: "dialog vậy tạm được rồi. bạn hãy làm code để sau này đổi style đơn giản".
+Found:             47 view files wrote their own font sizes, opacities or colours (Red, #C00000, #C0392B, #555555); every
+                   dialog laid out its own header, footer, margins and button sizes.
+Change:            D-111. Tokens (`ShellTokens.axaml`), semantic classes (ShellStyles), `DialogFrame` + `DialogTheme.axaml`;
+                   all 26 dialog windows of the shell and the Schematic module moved onto the frame (Properties,
+                   Settings, Page / Project properties, Locations, New page, New device, Wire colours, Renumber, Retag,
+                   Find and replace, Paste multiple, Pin / Device pickers, Device locations, Change part, Part / Symbol
+                   selection, Text properties, New project, Export PDF / tables and the prompts); `NoHardCodedStyleTests`.
+                   Locations: the dialog says what a location is and where a device takes one.
+Not in this CR:    the shell chrome (main window, ribbon, welcome page) and the Library module (StudioStyles, CR-17) keep
+                   their own sizes for now.

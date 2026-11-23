@@ -250,32 +250,37 @@
     </Setter>
   </Style>
 
-  <!-- CR-25: the one dialog look. A dialog = Border.dlgHeader (title, detail), the body, Border.dlgFooter (buttons, the
-       default one Button.primary). Pages: ListBox.dlgNav on the left, or TabControl.dlg (tabs on the left, small type). -->
+  <!-- CR-25 / CR-26 (D-111): the parts DialogFrame's template (DialogTheme.axaml) is made of, and the classes views use
+       instead of writing a size, an opacity or a colour: sizes from ShellTokens.axaml, colours from ShellTheme.axaml. -->
   <Style Selector="Border.dlgHeader">
     <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Padding" Value="18,12" />
+    <Setter Property="Padding" Value="{DynamicResource ShDialogHeaderPadding}" />
   </Style>
   <Style Selector="TextBlock.dlgTitle">
-    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeTitle}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="TextBlock.dlgDetail">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="Opacity" Value="{DynamicResource ShMutedOpacity}" />
     <Setter Property="Margin" Value="0,2,0,0" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
   <Style Selector="Border.dlgFooter">
     <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
     <Setter Property="BorderThickness" Value="0,1,0,0" />
-    <Setter Property="Padding" Value="18,10" />
+    <Setter Property="Padding" Value="{DynamicResource ShDialogFooterPadding}" />
   </Style>
   <Style Selector="Border.dlgFooter Button">
-    <Setter Property="MinWidth" Value="88" />
+    <Setter Property="MinWidth" Value="{DynamicResource ShDialogButtonMinWidth}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.dlgNav">
+    <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
   </Style>
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource ShPrimaryBrush}" />
@@ -286,16 +291,16 @@
     <Setter Property="Background" Value="{DynamicResource ShPrimaryHoverBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ShPrimaryInkBrush}" />
   </Style>
+  <!-- A dialog's page list (DialogFrame.Navigation). -->
   <Style Selector="ListBox.dlgNav">
-    <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
-    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0,6" />
   </Style>
   <Style Selector="ListBox.dlgNav ListBoxItem">
     <Setter Property="Padding" Value="16,7" />
     <Setter Property="MinHeight" Value="30" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeBody}" />
   </Style>
   <Style Selector="ListBox.dlgNav ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
@@ -307,12 +312,71 @@
     <Setter Property="Padding" Value="16,4,4,4" />
   </Style>
   <Style Selector="TabControl.dlg TabItem">
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeBody}" />
     <Setter Property="MinHeight" Value="32" />
     <Setter Property="Padding" Value="12,6" />
     <Setter Property="Margin" Value="0" />
   </Style>
   <Style Selector="TabControl.dlg TabItem:selected /template/ Border#PART_LayoutRoot">
     <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+  </Style>
+  <!-- A framed list or table inside a dialog. -->
+  <Style Selector="Border.listFrame">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ShFrameCornerRadius}" />
+  </Style>
+  <Style Selector="ListBox.compact ListBoxItem">
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="MinHeight" Value="{DynamicResource ShRowMinHeight}" />
+  </Style>
+  <!-- Text by what it says, never by a size or colour written in the view. -->
+  <Style Selector="TextBlock.error, SelectableTextBlock.error">
+    <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.notice">
+    <Setter Property="Opacity" Value="{DynamicResource ShMutedOpacity}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.hint">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
+    <Setter Property="Opacity" Value="{DynamicResource ShFaintOpacity}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.faint, SelectableTextBlock.faint">
+    <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+  </Style>
+  <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
+    <Setter Property="Opacity" Value="{DynamicResource ShMutedOpacity}" />
+  </Style>
+  <Style Selector="TextBlock.small, SelectableTextBlock.small">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+  </Style>
+  <Style Selector="Button.small">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="Padding" Value="8,2" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
+  </Style>
+  <Style Selector="TextBlock.fieldLabel">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="Opacity" Value="{DynamicResource ShMutedOpacity}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.colHeader">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.groupHeader">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Opacity" Value="{DynamicResource ShFaintOpacity}" />
+  </Style>
+  <Style Selector="TextBlock.sectionTitle">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,6,0,2" />
   </Style>
 </Styles>

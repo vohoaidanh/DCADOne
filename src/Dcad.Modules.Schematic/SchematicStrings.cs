@@ -1228,6 +1228,10 @@ public static class SchematicStrings
 
     public static string UnitsUseForNewProjects => Get(nameof(UnitsUseForNewProjects));
 
+    public static string NewDeviceOrTemporary => Get(nameof(NewDeviceOrTemporary));
+
+    public static string LocationsAbout => Get(nameof(LocationsAbout));
+
     public static string LocationsColumnCode => Get(nameof(LocationsColumnCode));
 
     public static string LocationsColumnName => Get(nameof(LocationsColumnName));

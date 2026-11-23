@@ -21,6 +21,6 @@
       <TextBlock Grid.Row="6" Text="{x:Static loc:SchematicStrings.ToolOptionContinuous}" VerticalAlignment="Center" />
       <CheckBox Grid.Row="6" Grid.Column="1" IsChecked="{Binding Continuous}" Click="OnClicked" />
     </Grid>
-    <TextBlock Text="{x:Static loc:SchematicStrings.ToolOptionWireKeys}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
+    <TextBlock Classes="hint" Text="{x:Static loc:SchematicStrings.ToolOptionWireKeys}" TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>

@@ -9,7 +9,7 @@
       <Setter Property="Padding" Value="6,3" />
     </Style>
     <Style Selector="Button.step.redo">
-      <Setter Property="Opacity" Value="0.55" />
+      <Setter Property="Opacity" Value="{DynamicResource ShFaintOpacity}" />
     </Style>
     <Style Selector="Button.step.current">
       <Setter Property="FontWeight" Value="SemiBold" />

@@ -7,14 +7,14 @@
   <!-- CR-25: a toolbar (filter, group by location, columns, export) over a compact table. -->
   <UserControl.Styles>
     <Style Selector="DataGrid#Grid">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
       <Setter Property="RowHeight" Value="26" />
     </Style>
     <Style Selector="DataGrid#Grid DataGridCell TextBlock">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
     </Style>
     <Style Selector="DataGrid#Grid DataGridColumnHeader">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
       <Setter Property="MinHeight" Value="28" />
     </Style>
   </UserControl.Styles>
@@ -32,10 +32,9 @@
       <Button Grid.Column="4" Content="{x:Static loc:SchematicStrings.TableExport}"
               ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
     </Grid>
-    <TextBlock DockPanel.Dock="Top"
+    <TextBlock Classes="error" DockPanel.Dock="Top"
                Text="{Binding LastError}"
                IsVisible="{Binding LastError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-               Foreground="Red"
                Margin="0,0,0,4" />
     <DataGrid x:Name="Grid"
               AutoGenerateColumns="False"

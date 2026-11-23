@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         xmlns:loc="using:Dcad.Modules.Schematic"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         x:Class="Dcad.Modules.Schematic.Pages.DeviceLocationsDialog"
@@ -8,36 +9,40 @@
         Width="550" Height="380"
         MinWidth="450" MinHeight="250"
         WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="16">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-      <Button Content="{x:Static loc:SchematicStrings.UiGoTo}" Command="{Binding GoToCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
-      <Button Content="{x:Static loc:SchematicStrings.UiClose}" Click="OnClose" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
-    </StackPanel>
-
-    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12" Spacing="4">
+  <!-- CR-26: the dialog frame (DialogTheme.axaml). -->
+  <cav:DialogFrame Title="{x:Static loc:SchematicStrings.UiDeviceLocationsTitle}" Scrolls="False">
+    <cav:DialogFrame.Footer>
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{x:Static loc:SchematicStrings.UiDeviceColon}" FontWeight="SemiBold" />
-        <TextBlock Text="{Binding DeviceTag}" FontWeight="Bold" />
-        <TextBlock Text="—" Foreground="{DynamicResource ShInk2Brush}" />
-        <TextBlock Text="{Binding PartDescription}" Foreground="{DynamicResource ShInk2Brush}" />
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiGoTo}" Command="{Binding GoToCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.UiClose}" Click="OnClose" IsCancel="True" />
       </StackPanel>
-      <TextBlock Text="{x:Static loc:SchematicStrings.UiLocationsHelp}" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
-    </StackPanel>
+    </cav:DialogFrame.Footer>
+    <DockPanel>
 
-    <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="4">
-      <ListBox ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation, Mode=TwoWay}" DoubleTapped="OnRowDoubleTapped">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:DeviceLocationRow">
-            <Grid ColumnDefinitions="60,*,70,90">
-              <TextBlock Grid.Column="0" Text="{Binding SheetNumber, StringFormat='Page {0}'}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{Binding SheetTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0" />
-              <TextBlock Grid.Column="2" Text="{Binding Zone, StringFormat='Zone {0}'}" VerticalAlignment="Center" Foreground="{DynamicResource ShInk2Brush}" />
-              <TextBlock Grid.Column="3" Text="{Binding Role}" VerticalAlignment="Center" HorizontalAlignment="Right" />
-            </Grid>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
-    </Border>
-  </DockPanel>
+      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12" Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{x:Static loc:SchematicStrings.UiDeviceColon}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding DeviceTag}" FontWeight="Bold" />
+          <TextBlock Classes="muted" Text="—" />
+          <TextBlock Classes="muted" Text="{Binding PartDescription}" />
+        </StackPanel>
+        <TextBlock Classes="muted caption" Text="{x:Static loc:SchematicStrings.UiLocationsHelp}" />
+      </StackPanel>
+
+      <Border Classes="listFrame">
+        <ListBox ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation, Mode=TwoWay}" DoubleTapped="OnRowDoubleTapped">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:DeviceLocationRow">
+              <Grid ColumnDefinitions="60,*,70,90">
+                <TextBlock Grid.Column="0" Text="{Binding SheetNumber, StringFormat='Page {0}'}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding SheetTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0" />
+                <TextBlock Classes="muted" Grid.Column="2" Text="{Binding Zone, StringFormat='Zone {0}'}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding Role}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+    </DockPanel>
+  </cav:DialogFrame>
 </Window>
-

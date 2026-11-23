@@ -16,13 +16,13 @@
       <TextBox Width="140" Text="{Binding FilterType}" PlaceholderText="{x:Static loc:SchematicStrings.WireType}" />
       <TextBox Width="160" Text="{Binding FilterSignal}" PlaceholderText="{x:Static loc:SchematicStrings.WireSignal}" />
       <ToggleButton Content="{x:Static loc:SchematicStrings.WireNotDrawn}" IsChecked="{Binding OnlyNotDrawn}" Margin="6,0,0,0" />
-      <TextBlock Text="{Binding ShownText}" VerticalAlignment="Center" Margin="8,0" Opacity="0.7" />
+      <TextBlock Classes="muted" Text="{Binding ShownText}" VerticalAlignment="Center" Margin="8,0" />
       <Button Content="{x:Static loc:SchematicStrings.TableExport}" ToolTip.Tip="{x:Static loc:SchematicStrings.TableExportTip}" Click="OnExport" />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
-      <TextBlock Text="{Binding LastError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap"
+      <TextBlock Classes="error" Text="{Binding LastError}" TextWrapping="Wrap"
                  IsVisible="{Binding LastError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <TextBlock Text="{x:Static loc:SchematicStrings.WireFillHint}" Opacity="0.6" FontSize="11" />
+      <TextBlock Classes="hint" Text="{x:Static loc:SchematicStrings.WireFillHint}" />
     </StackPanel>
     <DataGrid x:Name="Grid"
               ItemsSource="{Binding Rows}"
@@ -37,7 +37,7 @@
             <DataTemplate x:DataType="w:WireRowViewModel">
               <StackPanel Orientation="Horizontal" Margin="4,0" VerticalAlignment="Center" ToolTip.Tip="{Binding Error}">
                 <TextBlock Text="{Binding Number}" />
-                <TextBlock Text="{Binding LockGlyph}" FontSize="10" Margin="3,0,0,0" />
+                <TextBlock Classes="caption" Text="{Binding LockGlyph}" Margin="3,0,0,0" />
               </StackPanel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>

@@ -19,7 +19,7 @@
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
     </Style>
     <Style Selector="ListBox.chips ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
@@ -34,7 +34,7 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
       <Setter Property="Margin" Value="0,0,4,4" />
     </Style>
     <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
@@ -129,8 +129,8 @@
             <DataTemplate x:DataType="nav:DesignGroupNode">
               <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="8,4,8,2">
-                  <TextBlock Text="{Binding Title}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource ShInk3Brush}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}" />
+                  <TextBlock Classes="faint caption" Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Classes="faint caption" Grid.Column="1" Text="{Binding Count}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Devices}">
                   <ItemsControl.ItemTemplate>
@@ -160,12 +160,12 @@
                               <Ellipse Stroke="{DynamicResource ShInk3Brush}" StrokeThickness="1.5" IsVisible="{Binding IsNotPlaced}" />
                             </Panel>
                             <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Tag}" FontWeight="SemiBold" Margin="4,0,0,0" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="3" Text="{Binding Description}" Foreground="{DynamicResource ShInk2Brush}" Margin="8,0,0,0"
+                            <TextBlock Classes="muted" Grid.Column="3" Text="{Binding Description}" Margin="8,0,0,0"
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                              <TextBlock Text="⚠" Foreground="{DynamicResource ShWarnBrush}" IsVisible="{Binding HasOpenPins}" FontSize="11" />
-                              <TextBlock Text="◇" Foreground="{DynamicResource ShInk3Brush}" IsVisible="{Binding IsGeneric}" FontSize="11" />
-                              <TextBlock Text="{Binding FreeText}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}" />
+                              <TextBlock Classes="caption" Text="⚠" Foreground="{DynamicResource ShWarnBrush}" IsVisible="{Binding HasOpenPins}" />
+                              <TextBlock Classes="faint caption" Text="◇" IsVisible="{Binding IsGeneric}" />
+                              <TextBlock Classes="faint caption" Text="{Binding FreeText}" />
                             </StackPanel>
                           </Grid>
                         </Border>
@@ -174,14 +174,13 @@
                             <DataTemplate x:DataType="nav:DesignFunctionNode">
                               <Border Classes="piece" Classes.free="{Binding IsFree}">
                                 <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" VerticalAlignment="Center">
-                                  <TextBlock Classes="name" Text="{Binding Name}" FontSize="11.5" VerticalAlignment="Center" />
-                                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding PinText}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}"
+                                  <TextBlock Classes="name caption" Text="{Binding Name}" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Classes="mono faint caption" Text="{Binding PinText}"
                                              Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                  <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Where}" FontSize="10.5" Margin="6,0,0,0" VerticalAlignment="Center"
+                                  <TextBlock Grid.Column="3" Classes="mono caption" Text="{Binding Where}" Margin="6,0,0,0" VerticalAlignment="Center"
                                              Foreground="{DynamicResource ShAccentBrush}" IsVisible="{Binding !IsFree}" />
-                                  <TextBlock Grid.Column="3" Text="{Binding Where}" FontSize="10.5" Margin="6,0,0,0" VerticalAlignment="Center"
-                                             Foreground="{DynamicResource ShInk3Brush}" IsVisible="{Binding IsFree}" />
-                                  <TextBlock Grid.Column="4" Text="⠿" Foreground="{DynamicResource ShInk3Brush}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                  <TextBlock Classes="faint caption" Grid.Column="3" Text="{Binding Where}" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFree}" />
+                                  <TextBlock Classes="faint" Grid.Column="4" Text="⠿" Margin="6,0,0,0" VerticalAlignment="Center"
                                              IsVisible="{Binding CanDrag}" ToolTip.Tip="{x:Static loc:SchematicStrings.DevicesDragTip}" />
                                 </Grid>
                               </Border>
@@ -209,7 +208,7 @@
           <DataTemplate x:DataType="nav:DesignSignalNode">
             <StackPanel Spacing="2">
               <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding PinListText}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="hint" Text="{Binding PinListText}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>

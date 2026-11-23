@@ -2,29 +2,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         xmlns:loc="using:Dcad.Modules.Schematic"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         x:Class="Dcad.Modules.Schematic.Pages.PagePropertiesDialog"
         x:DataType="vm:PagePropertiesViewModel"
         Title="{x:Static loc:SchematicStrings.UiPagePropertiesTitle}"
         Width="740" Height="500"
         MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterOwner">
-  <!-- CR-25: the one dialog look - header, pages on the left, footer with the primary button. -->
-  <DockPanel>
-    <Border DockPanel.Dock="Top" Classes="dlgHeader">
-      <TextBlock Classes="dlgTitle" Text="{x:Static loc:SchematicStrings.UiPagePropertiesTitle}" />
-    </Border>
-    <Border DockPanel.Dock="Bottom" Classes="dlgFooter">
-      <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
-                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-          <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
-          <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
-        </StackPanel>
-      </Grid>
-    </Border>
-
-    <TabControl Classes="dlg" Margin="0,10,12,0">
+  <!-- CR-25 / CR-26: the dialog frame (DialogTheme.axaml) around the tabs. -->
+  <cav:DialogFrame Title="{x:Static loc:SchematicStrings.UiPagePropertiesTitle}" Error="{Binding Error}" Scrolls="False">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <TabControl Classes="dlg">
       <!-- General Tab -->
       <TabItem Header="{x:Static loc:SchematicStrings.UiGeneral}">
         <ScrollViewer Margin="8">
@@ -42,14 +35,14 @@
               <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiTemplateColon}" VerticalAlignment="Center" Margin="0,4" />
               <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailableTemplates}" SelectedItem="{Binding SelectedTemplateId}" HorizontalAlignment="Stretch" Margin="0,4" />
 
-              <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiOrientationColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
-              <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Orientation}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+              <TextBlock Classes="muted" Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiOrientationColon}" VerticalAlignment="Center" Margin="0,4" />
+              <TextBlock Classes="muted" Grid.Row="4" Grid.Column="1" Text="{Binding Orientation}" VerticalAlignment="Center" Margin="0,4" />
 
-              <TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDimensionsColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
-              <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Dimensions}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+              <TextBlock Classes="muted" Grid.Row="5" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDimensionsColon}" VerticalAlignment="Center" Margin="0,4" />
+              <TextBlock Classes="muted" Grid.Row="5" Grid.Column="1" Text="{Binding Dimensions}" VerticalAlignment="Center" Margin="0,4" />
 
-              <TextBlock Grid.Row="6" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiZoneGridColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
-              <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ZoneGrid}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+              <TextBlock Classes="muted" Grid.Row="6" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiZoneGridColon}" VerticalAlignment="Center" Margin="0,4" />
+              <TextBlock Classes="muted" Grid.Row="6" Grid.Column="1" Text="{Binding ZoneGrid}" VerticalAlignment="Center" Margin="0,4" />
             </Grid>
           </StackPanel>
         </ScrollViewer>
@@ -91,18 +84,18 @@
       <TabItem Header="{x:Static loc:SchematicStrings.UiInfo}">
         <ScrollViewer Margin="8">
           <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiSymbolsPlacedColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiSymbolsPlacedColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SymbolCount}" VerticalAlignment="Center" Margin="0,4" />
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiWireDrawingsColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiWireDrawingsColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding WireCount}" VerticalAlignment="Center" Margin="0,4" />
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiTotalSheetItemsColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiTotalSheetItemsColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ItemCount}" VerticalAlignment="Center" Margin="0,4" FontWeight="SemiBold" />
           </Grid>
         </ScrollViewer>
       </TabItem>
     </TabControl>
-  </DockPanel>
+  </cav:DialogFrame>
 </Window>
 

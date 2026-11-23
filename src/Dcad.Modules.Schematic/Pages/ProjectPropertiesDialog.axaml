@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Dcad.Modules.Schematic"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
         xmlns:model="using:Dcad.Core.Model"
         x:Class="Dcad.Modules.Schematic.Pages.ProjectPropertiesDialog"
@@ -9,23 +10,15 @@
         Width="740" Height="500"
         MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterOwner">
-  <!-- CR-25: the one dialog look - header, pages on the left, footer with the primary button. -->
-  <DockPanel>
-    <Border DockPanel.Dock="Top" Classes="dlgHeader">
-      <TextBlock Classes="dlgTitle" Text="{x:Static loc:SchematicStrings.UiProjectPropertiesTitle}" />
-    </Border>
-    <Border DockPanel.Dock="Bottom" Classes="dlgFooter">
-      <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
-                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-          <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
-          <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
-        </StackPanel>
-      </Grid>
-    </Border>
-
-    <TabControl Classes="dlg" Margin="0,10,12,0">
+  <!-- CR-25 / CR-26: the dialog frame (DialogTheme.axaml) around the tabs. -->
+  <cav:DialogFrame Title="{x:Static loc:SchematicStrings.UiProjectPropertiesTitle}" Error="{Binding Error}" Scrolls="False">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiOk}" Command="{Binding ApplyCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <TabControl Classes="dlg">
       <!-- General Tab -->
       <TabItem Header="{x:Static loc:SchematicStrings.UiGeneral}">
         <ScrollViewer Margin="8">
@@ -54,8 +47,8 @@
             <TextBlock Grid.Row="7" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiApprovedByColon}" VerticalAlignment="Center" Margin="0,4" />
             <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding ApprovedBy}" Margin="0,4" />
 
-            <TextBlock Grid.Row="8" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCreatedAtColon}" VerticalAlignment="Center" Margin="0,4" Opacity="0.7" />
-            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding CreatedAt}" VerticalAlignment="Center" Margin="0,4" Opacity="0.8" />
+            <TextBlock Classes="muted" Grid.Row="8" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCreatedAtColon}" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Classes="muted" Grid.Row="8" Grid.Column="1" Text="{Binding CreatedAt}" VerticalAlignment="Center" Margin="0,4" />
           </Grid>
         </ScrollViewer>
       </TabItem>
@@ -90,8 +83,8 @@
               <DataTemplate x:DataType="model:Revision">
                 <Grid ColumnDefinitions="40,90,120,*" ColumnSpacing="8" Margin="0,2">
                   <TextBlock Text="{Binding Rev}" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="1" Text="{Binding Date, StringFormat='yyyy-MM-dd'}" Opacity="0.8" />
-                  <TextBlock Grid.Column="2" Text="{Binding Author}" Opacity="0.8" />
+                  <TextBlock Classes="muted" Grid.Column="1" Text="{Binding Date, StringFormat='yyyy-MM-dd'}" />
+                  <TextBlock Classes="muted" Grid.Column="2" Text="{Binding Author}" />
                   <TextBlock Grid.Column="3" Text="{Binding Description}" />
                 </Grid>
               </DataTemplate>
@@ -104,23 +97,23 @@
       <TabItem Header="{x:Static loc:SchematicStrings.UiStatistics}">
         <ScrollViewer Margin="8">
           <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,4">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiPagesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiPagesColon}" VerticalAlignment="Center" Margin="0,6" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PageCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDevicesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDevicesColon}" VerticalAlignment="Center" Margin="0,6" />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DeviceCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiWiresColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiWiresColon}" VerticalAlignment="Center" Margin="0,6" />
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WireCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCablesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCablesColon}" VerticalAlignment="Center" Margin="0,6" />
             <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CableCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiHarnessesColon}" VerticalAlignment="Center" Margin="0,6" Opacity="0.7" />
+            <TextBlock Classes="muted" Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiHarnessesColon}" VerticalAlignment="Center" Margin="0,6" />
             <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding HarnessCount}" VerticalAlignment="Center" Margin="0,6" FontWeight="SemiBold" />
           </Grid>
         </ScrollViewer>
       </TabItem>
     </TabControl>
-  </DockPanel>
+  </cav:DialogFrame>
 </Window>

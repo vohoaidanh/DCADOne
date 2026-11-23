@@ -644,6 +644,8 @@
   <data name="SettingsUnitsTitle" xml:space="preserve"><value>Đơn vị</value></data>
   <data name="SettingWireSize" xml:space="preserve"><value>Tiết diện dây</value></data>
   <data name="UnitAuto" xml:space="preserve"><value>Tự động (dễ đọc nhất)</value></data>
+  <data name="NewDeviceOrTemporary" xml:space="preserve"><value>hoặc dùng linh kiện tạm:</value></data>
+  <data name="LocationsAbout" xml:space="preserve"><value>Nơi lắp thiết bị trên xe (khoang máy, cabin, khung gầm...). Mỗi thiết bị chọn một vị trí trong Properties hoặc New device; phần bó dây sẽ chia nhánh theo vị trí.</value></data>
   <data name="LocationsColumnCode" xml:space="preserve"><value>Mã</value></data>
   <data name="LocationsColumnName" xml:space="preserve"><value>Tên</value></data>
   <data name="LocationsColumnDevices" xml:space="preserve"><value>Thiết bị</value></data>

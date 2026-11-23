@@ -9,28 +9,28 @@
     <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0"
             Content="{x:Static loc:SchematicStrings.UiGoToWire}" Command="{Binding GoToWireCommand}" />
     <Grid DockPanel.Dock="Top" ColumnDefinitions="90,70,90,70,*" Margin="10,0,10,4">
-      <TextBlock Text="{x:Static loc:SchematicStrings.LinksColumnPin}" FontWeight="SemiBold" FontSize="12" />
-      <TextBlock Grid.Column="1" Text="{x:Static loc:SchematicStrings.LinksColumnWire}" FontWeight="SemiBold" FontSize="12" />
-      <TextBlock Grid.Column="2" Text="{x:Static loc:SchematicStrings.LinksColumnSize}" FontWeight="SemiBold" FontSize="12" />
-      <TextBlock Grid.Column="3" Text="{x:Static loc:SchematicStrings.LinksColumnColour}" FontWeight="SemiBold" FontSize="12" />
-      <TextBlock Grid.Column="4" Text="{x:Static loc:SchematicStrings.LinksColumnTo}" FontWeight="SemiBold" FontSize="12" />
+      <TextBlock Classes="small" Text="{x:Static loc:SchematicStrings.LinksColumnPin}" FontWeight="SemiBold" />
+      <TextBlock Classes="small" Grid.Column="1" Text="{x:Static loc:SchematicStrings.LinksColumnWire}" FontWeight="SemiBold" />
+      <TextBlock Classes="small" Grid.Column="2" Text="{x:Static loc:SchematicStrings.LinksColumnSize}" FontWeight="SemiBold" />
+      <TextBlock Classes="small" Grid.Column="3" Text="{x:Static loc:SchematicStrings.LinksColumnColour}" FontWeight="SemiBold" />
+      <TextBlock Classes="small" Grid.Column="4" Text="{x:Static loc:SchematicStrings.LinksColumnTo}" FontWeight="SemiBold" />
     </Grid>
     <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="3">
       <ListBox ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}" DoubleTapped="OnDoubleTapped">
         <ListBox.Styles>
           <Style Selector="ListBoxItem">
             <Setter Property="Padding" Value="10,4" />
-            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="MinHeight" Value="{DynamicResource ShRowMinHeight}" />
           </Style>
         </ListBox.Styles>
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:DevicePinConnectionRow">
             <Grid ColumnDefinitions="90,70,90,70,*">
-              <TextBlock Text="{Binding Pin}" FontWeight="SemiBold" FontSize="12" />
-              <TextBlock Grid.Column="1" Text="{Binding WireNumber}" FontSize="12" />
-              <TextBlock Grid.Column="2" Text="{Binding Size}" FontSize="12" Opacity="0.8" />
-              <TextBlock Grid.Column="3" Text="{Binding Colour}" FontSize="12" Opacity="0.8" />
-              <TextBlock Grid.Column="4" Text="{Binding FarEnd}" FontSize="12" />
+              <TextBlock Classes="small" Text="{Binding Pin}" FontWeight="SemiBold" />
+              <TextBlock Classes="small" Grid.Column="1" Text="{Binding WireNumber}" />
+              <TextBlock Classes="small muted" Grid.Column="2" Text="{Binding Size}" />
+              <TextBlock Classes="small muted" Grid.Column="3" Text="{Binding Colour}" />
+              <TextBlock Classes="small" Grid.Column="4" Text="{Binding FarEnd}" />
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>

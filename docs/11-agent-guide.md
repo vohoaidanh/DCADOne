@@ -46,6 +46,13 @@
 - Icons are Material Symbols SVGs in `src/Dcad.App/Assets/Icons/` (CR-02): a new icon name in a `*.data.js`
   file or in the shell needs `node docs/ui/tools/fetch-icons.mjs` once (downloads it), then gen-app-ribbon.
   Shell colours and sizes live in `src/Dcad.App/Styles/` (from `docs/ui/assets/spec.css`); never hard-code colours.
+- Styling (CR-26, D-111): sizes are tokens in `Styles/ShellTokens.axaml`, colours in `ShellTheme.axaml`, looks are classes
+  in `ShellStyles.axaml` (text: `error`, `notice`, `hint`, `muted`, `faint`, `small`, `caption`, `fieldLabel`,
+  `colHeader`, `groupHeader`, `sectionTitle`; `Button.primary` / `small`; `Border.listFrame`; `ListBox.compact` /
+  `dlgNav`; `TabControl.dlg`). Every dialog window is a `Dcad.Canvas.Avalonia.DialogFrame` (Title, Detail, Error,
+  Navigation, FooterStart, Footer, Scrolls; class `flush` for a body with its own panes) drawn by the one template in
+  `Styles/DialogTheme.axaml`. A view never writes a FontSize, an Opacity or a colour: `NoHardCodedStyleTests` fails it
+  (the shell chrome - MainWindow, RibbonView, WelcomeView - and the Library module's StudioStyles are outside it for now).
 
 ## 3. Coding conventions
 

@@ -2,37 +2,30 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Dcad.Modules.Schematic"
         xmlns:vm="using:Dcad.Modules.Schematic.Pages"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         x:Class="Dcad.Modules.Schematic.Pages.NewPageDialog"
         x:DataType="vm:NewPageViewModel"
         Title="{x:Static loc:SchematicStrings.UiNewPageTitle}"
-        Width="520" Height="360"
+        Width="540" Height="380"
         MinWidth="420" MinHeight="300"
         WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="16">
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
-      <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap"
-                 IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+  <cav:DialogFrame Title="{x:Static loc:SchematicStrings.UiNewPageTitle}" Error="{Binding Error}">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
         <Button Content="{x:Static loc:SchematicStrings.UiCreateAndNext}" Command="{Binding CreateAndNextCommand}" />
-        <Button Content="{x:Static loc:SchematicStrings.UiCreate}" Command="{Binding CreateCommand}" IsDefault="True" Width="80" HorizontalContentAlignment="Center" />
-        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" Width="80" HorizontalContentAlignment="Center" />
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiCreate}" Command="{Binding CreateCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
       </StackPanel>
-    </StackPanel>
-
-    <ScrollViewer Margin="0,4">
-      <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4">
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiPageNumberColon}" VerticalAlignment="Center" Margin="0,6" />
-        <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding Number}" Minimum="1" Maximum="9999" FormatString="0" Margin="0,6" />
-
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiPageTypeColon}" VerticalAlignment="Center" Margin="0,6" />
-        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" Margin="0,6" />
-
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDescriptionColon}" VerticalAlignment="Center" Margin="0,6" />
-        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Description}" PlaceholderText="{x:Static loc:SchematicStrings.UiPageDescriptionHint}" Margin="0,6" />
-
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiTemplateColon}" VerticalAlignment="Center" Margin="0,6" />
-        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailableTemplates}" SelectedItem="{Binding SelectedTemplateId}" HorizontalAlignment="Stretch" Margin="0,6" />
-      </Grid>
-    </ScrollViewer>
-  </DockPanel>
+    </cav:DialogFrame.Footer>
+    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+      <TextBlock Grid.Row="0" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.UiPageNumberColon}" />
+      <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding Number}" Minimum="1" Maximum="9999" FormatString="0" />
+      <TextBlock Grid.Row="1" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.UiPageTypeColon}" />
+      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" />
+      <TextBlock Grid.Row="2" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.UiDescriptionColon}" />
+      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Description}" PlaceholderText="{x:Static loc:SchematicStrings.UiPageDescriptionHint}" />
+      <TextBlock Grid.Row="3" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.UiTemplateColon}" />
+      <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailableTemplates}" SelectedItem="{Binding SelectedTemplateId}" HorizontalAlignment="Stretch" />
+    </Grid>
+  </cav:DialogFrame>
 </Window>

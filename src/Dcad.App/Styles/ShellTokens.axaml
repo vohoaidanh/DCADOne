@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- CR-26 (D-111): the sizes the app's look is made of - type, spacing, emphasis. Colours are in ShellTheme.axaml (per
+       theme). Styles and views take these by key ({DynamicResource ShFontSizeBody}); a view never writes a size or a
+       colour itself (NoHardCodedStyleTests), so the whole app changes here and in ShellStyles / DialogTheme. -->
+  <x:Double x:Key="ShFontSizeCaption">11</x:Double>
+  <x:Double x:Key="ShFontSizeSmall">12</x:Double>
+  <x:Double x:Key="ShFontSizeBody">13</x:Double>
+  <x:Double x:Key="ShFontSizeTitle">16</x:Double>
+  <x:Double x:Key="ShMutedOpacity">0.7</x:Double>
+  <x:Double x:Key="ShFaintOpacity">0.55</x:Double>
+  <x:Double x:Key="ShRowMinHeight">26</x:Double>
+  <x:Double x:Key="ShDialogButtonMinWidth">88</x:Double>
+  <x:Double x:Key="ShDialogNavWidth">190</x:Double>
+  <Thickness x:Key="ShDialogHeaderPadding">18,12</Thickness>
+  <Thickness x:Key="ShDialogBodyPadding">18,14</Thickness>
+  <Thickness x:Key="ShDialogFooterPadding">18,10</Thickness>
+  <Thickness x:Key="ShEditorPadding">6,3</Thickness>
+  <CornerRadius x:Key="ShFrameCornerRadius">4</CornerRadius>
+</ResourceDictionary>

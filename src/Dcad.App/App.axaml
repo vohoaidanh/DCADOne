@@ -8,6 +8,8 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Dcad/Styles/ShellTheme.axaml" />
+        <ResourceInclude Source="avares://Dcad/Styles/ShellTokens.axaml" />
+        <ResourceInclude Source="avares://Dcad/Styles/DialogTheme.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

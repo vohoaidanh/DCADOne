@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cav="using:Dcad.Canvas.Avalonia">
+  <!-- CR-26 (D-111): how every dialog looks - the one template of DialogFrame. Change the header, the page list, the
+       body's padding or where the buttons sit here, and every dialog of the shell, the modules and the plugins follows. -->
+  <ControlTheme x:Key="{x:Type cav:DialogFrame}" TargetType="cav:DialogFrame">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="dlgHeader"
+                  IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <StackPanel>
+              <TextBlock Classes="dlgTitle" Text="{TemplateBinding Title}" />
+              <TextBlock Classes="dlgDetail" Text="{TemplateBinding Detail}"
+                         IsVisible="{TemplateBinding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </Border>
+          <Border DockPanel.Dock="Bottom" Classes="dlgFooter"
+                  IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <ContentPresenter Content="{TemplateBinding FooterStart}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="error" Text="{TemplateBinding Error}" VerticalAlignment="Center"
+                         IsVisible="{TemplateBinding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <ContentPresenter Grid.Column="2" Content="{TemplateBinding Footer}" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <Border DockPanel.Dock="Left" Classes="dlgNav" Width="{DynamicResource ShDialogNavWidth}"
+                  IsVisible="{TemplateBinding Navigation, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ContentPresenter Content="{TemplateBinding Navigation}" />
+          </Border>
+          <ScrollViewer Name="PART_Body" Padding="{DynamicResource ShDialogBodyPadding}" HorizontalScrollBarVisibility="Disabled">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </ScrollViewer>
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+    <!-- A dialog with its own panes (a search bar, columns) reaches the frame's edges. -->
+    <Style Selector="^.flush /template/ ScrollViewer#PART_Body">
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <!-- A body that holds its own list or grid fills the space instead of scrolling as a whole. -->
+    <Style Selector="^[Scrolls=False] /template/ ScrollViewer#PART_Body">
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

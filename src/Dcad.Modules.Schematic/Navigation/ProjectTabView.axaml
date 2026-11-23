@@ -6,7 +6,7 @@
              x:DataType="nav:ProjectTabViewModel">
   <!-- The Project navigator (SC-NAV-01, CR-10): the project's pages; devices are in the Devices navigator. -->
   <Grid RowDefinitions="Auto,*" Margin="4" RowSpacing="4">
-    <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" Margin="4,4,0,0" />
+    <TextBlock Classes="muted caption" Grid.Row="0" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" FontWeight="SemiBold" Margin="4,4,0,0" />
     <ListBox Grid.Row="1" Background="Transparent" x:Name="SheetList" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}">
       <ListBox.ContextMenu>
         <ContextMenu>

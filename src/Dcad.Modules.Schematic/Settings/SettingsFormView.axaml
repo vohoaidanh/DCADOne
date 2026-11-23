@@ -15,14 +15,14 @@
         <DataTemplate DataType="vm:CheckRow">
           <StackPanel Spacing="2" IsEnabled="{Binding IsEnabled}">
             <CheckBox Content="{Binding Label}" IsChecked="{Binding Value}" />
-            <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" Opacity="0.7" FontSize="11" Margin="26,0,0,0" TextWrapping="Wrap" />
+            <TextBlock Classes="hint" Text="{Binding Note}" IsVisible="{Binding HasNote}" Margin="26,0,0,0" TextWrapping="Wrap" />
           </StackPanel>
         </DataTemplate>
         <DataTemplate DataType="vm:ChoiceRow">
           <Grid ColumnDefinitions="220,180" RowDefinitions="Auto,Auto" IsEnabled="{Binding IsEnabled}">
             <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
             <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedIndex="{Binding SelectedIndex}" HorizontalAlignment="Stretch" />
-            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Note}" IsVisible="{Binding HasNote}" Opacity="0.7" FontSize="11" TextWrapping="Wrap" />
+            <TextBlock Classes="hint" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" />
           </Grid>
         </DataTemplate>
         <DataTemplate DataType="vm:NumberRow">

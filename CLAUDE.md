@@ -31,6 +31,9 @@ for automotive electrical schematics and wiring harness design.
    shared `Views.PropertyFieldList`); the dialog look `Border.dlgHeader` / `dlgFooter`, `Button.primary`, `ListBox.dlgNav`,
    `TabControl.dlg` (ShellStyles); the on-screen title block from the project; Devices table filter / group / columns;
    Settings grouped by `ISettingsPage.Scope` with search (`SearchTerms`).
+   CR-26 (D-111): restyle in four files only - `Styles/ShellTokens.axaml` (sizes), `ShellTheme.axaml` (colours),
+   `ShellStyles.axaml` (classes), `DialogTheme.axaml` (the template of `Dcad.Canvas.Avalonia.DialogFrame`, which every
+   dialog window is); views use classes / tokens, never literal sizes or colours (`NoHardCodedStyleTests`).
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

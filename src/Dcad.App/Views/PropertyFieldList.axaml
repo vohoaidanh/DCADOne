@@ -7,9 +7,9 @@
   <!-- CR-25 (D-110): property rows - the editor each field asks for; shared by the Properties column and dialog. -->
   <UserControl.Styles>
     <Style Selector="TextBox.prop, ComboBox.prop">
-      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="MinHeight" Value="{DynamicResource ShRowMinHeight}" />
       <Setter Property="Padding" Value="6,3" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
     </Style>
     <Style Selector="CheckBox.prop">
       <Setter Property="MinHeight" Value="24" />
@@ -17,21 +17,21 @@
     </Style>
     <Style Selector="TextBlock.propLabel">
       <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+      <Setter Property="Opacity" Value="{DynamicResource ShMutedOpacity}" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
       <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
     <Style Selector="SelectableTextBlock.propValue">
       <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
       <Setter Property="Margin" Value="6,0,0,0" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style Selector="TextBlock.propUnit">
       <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+      <Setter Property="Opacity" Value="{DynamicResource ShMutedOpacity}" />
       <Setter Property="Margin" Value="6,0,0,0" />
     </Style>
   </UserControl.Styles>

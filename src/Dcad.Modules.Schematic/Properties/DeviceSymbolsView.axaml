@@ -9,24 +9,24 @@
     <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0"
             Content="{x:Static loc:SchematicStrings.UiGoToSymbol}" Command="{Binding GoToSymbolCommand}" />
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,70,140" Margin="10,0,10,4">
-      <TextBlock Text="{x:Static loc:SchematicStrings.LinksColumnPage}" FontWeight="SemiBold" FontSize="12" />
-      <TextBlock Grid.Column="1" Text="{x:Static loc:SchematicStrings.LinksColumnZone}" FontWeight="SemiBold" FontSize="12" />
-      <TextBlock Grid.Column="2" Text="{x:Static loc:SchematicStrings.LinksColumnRole}" FontWeight="SemiBold" FontSize="12" />
+      <TextBlock Classes="small" Text="{x:Static loc:SchematicStrings.LinksColumnPage}" FontWeight="SemiBold" />
+      <TextBlock Classes="small" Grid.Column="1" Text="{x:Static loc:SchematicStrings.LinksColumnZone}" FontWeight="SemiBold" />
+      <TextBlock Classes="small" Grid.Column="2" Text="{x:Static loc:SchematicStrings.LinksColumnRole}" FontWeight="SemiBold" />
     </Grid>
     <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="3">
       <ListBox ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}" DoubleTapped="OnDoubleTapped">
         <ListBox.Styles>
           <Style Selector="ListBoxItem">
             <Setter Property="Padding" Value="10,4" />
-            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="MinHeight" Value="{DynamicResource ShRowMinHeight}" />
           </Style>
         </ListBox.Styles>
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:DeviceSymbolRow">
             <Grid ColumnDefinitions="*,70,140">
-              <TextBlock Text="{Binding Page}" FontSize="12" TextTrimming="CharacterEllipsis" />
-              <TextBlock Grid.Column="1" Text="{Binding Zone}" FontSize="12" />
-              <TextBlock Grid.Column="2" Text="{Binding Role}" FontSize="12" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="small" Text="{Binding Page}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="small" Grid.Column="1" Text="{Binding Zone}" />
+              <TextBlock Classes="small muted" Grid.Column="2" Text="{Binding Role}" TextTrimming="CharacterEllipsis" />
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>

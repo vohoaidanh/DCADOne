@@ -1,17 +1,23 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         xmlns:loc="using:Dcad.App.Localization"
         x:Class="Dcad.App.Views.ReplaceProjectDialog"
         Title="{x:Static loc:Strings.ReplaceProjectTitle}"
         Width="420" SizeToContent="Height"
         CanResize="False"
         WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="16" Spacing="16">
-    <TextBlock x:Name="Message" TextWrapping="Wrap" />
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="{x:Static loc:Strings.ReplaceProjectReplace}" Click="OnReplace" />
-      <!-- Cancel is the default: Enter must never overwrite another project. -->
-      <Button Content="{x:Static loc:Strings.ReplaceProjectCancel}" Click="OnCancel" IsDefault="True" IsCancel="True" />
+  <!-- CR-26: the dialog frame (DialogTheme.axaml). -->
+  <cav:DialogFrame Title="{x:Static loc:Strings.ReplaceProjectTitle}">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{x:Static loc:Strings.ReplaceProjectReplace}" Click="OnReplace" />
+        <!-- Cancel is the default: Enter must never overwrite another project. -->
+        <Button Content="{x:Static loc:Strings.ReplaceProjectCancel}" Click="OnCancel" IsDefault="True" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <StackPanel Spacing="16">
+      <TextBlock x:Name="Message" TextWrapping="Wrap" />
     </StackPanel>
-  </StackPanel>
+  </cav:DialogFrame>
 </Window>

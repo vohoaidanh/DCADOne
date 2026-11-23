@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         xmlns:vm="using:Dcad.App.ViewModels"
         xmlns:loc="using:Dcad.App.Localization"
         x:Class="Dcad.App.Views.NewProjectDialog"
@@ -8,22 +9,27 @@
         Width="520" SizeToContent="Height"
         CanResize="False"
         WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="16" Spacing="12">
-    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
-      <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:Strings.NewProjectName}" VerticalAlignment="Center" />
-      <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NameBox" Text="{Binding Name}" />
-      <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:Strings.NewProjectFolder}" VerticalAlignment="Center" />
-      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ParentFolder}" />
-      <Button Grid.Row="1" Grid.Column="2" Content="{x:Static loc:Strings.NewProjectBrowse}" Click="OnBrowse" />
-    </Grid>
-    <TextBlock Text="{Binding TargetFolder}" Opacity="0.7" TextWrapping="Wrap"
-               IsVisible="{Binding CanCreate}" />
-    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap"
-               IsVisible="{Binding !CanCreate}" />
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="{x:Static loc:Strings.NewProjectCreate}" Click="OnCreate" IsDefault="True"
-              IsEnabled="{Binding CanCreate}" />
-      <Button Content="{x:Static loc:Strings.NewDeviceCancel}" Click="OnCancel" IsCancel="True" />
+  <!-- CR-26: the dialog frame (DialogTheme.axaml). -->
+  <cav:DialogFrame Title="{x:Static loc:Strings.NewProjectTitle}">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{x:Static loc:Strings.NewProjectCreate}" Click="OnCreate" IsDefault="True"
+                IsEnabled="{Binding CanCreate}" />
+        <Button Content="{x:Static loc:Strings.NewDeviceCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:Strings.NewProjectName}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NameBox" Text="{Binding Name}" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:Strings.NewProjectFolder}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ParentFolder}" />
+        <Button Grid.Row="1" Grid.Column="2" Content="{x:Static loc:Strings.NewProjectBrowse}" Click="OnBrowse" />
+      </Grid>
+      <TextBlock Classes="muted" Text="{Binding TargetFolder}" TextWrapping="Wrap"
+                 IsVisible="{Binding CanCreate}" />
+      <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap"
+                 IsVisible="{Binding !CanCreate}" />
     </StackPanel>
-  </StackPanel>
+  </cav:DialogFrame>
 </Window>

@@ -16,7 +16,7 @@
                              Sheet="{Binding Sheet}"
                              Document="{Binding Document}"
                              InteractionState="{Binding State}" />
-    <Border IsVisible="{Binding ShowEmptyHint}"
+    <Border Classes="muted" IsVisible="{Binding ShowEmptyHint}"
             IsHitTestVisible="False"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
@@ -24,12 +24,9 @@
             Background="{DynamicResource ShSurface2Brush}"
             BorderBrush="{DynamicResource ShLineBrush}"
             BorderThickness="1"
-            CornerRadius="4"
-            Opacity="0.7">
-      <TextBlock Text="{x:Static loc:SchematicStrings.UiDropHint}"
-                 FontSize="12"
-                 FontWeight="Medium"
-                 Foreground="{DynamicResource ShInk3Brush}" />
+            CornerRadius="4">
+      <TextBlock Classes="faint small" Text="{x:Static loc:SchematicStrings.UiDropHint}"
+                 FontWeight="Medium" />
     </Border>
     <!-- DP-01 Quick insert: a search box at the cursor (placed by the code-behind). -->
     <Canvas x:Name="QuickInsertLayer" IsVisible="{Binding QuickInsert, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -44,7 +41,7 @@
                 <Grid ColumnDefinitions="18,*,Auto">
                   <TextBlock Text="{Binding Glyph}" />
                   <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="2" Text="{Binding Detail}" Opacity="0.6" Margin="8,0,0,0" />
+                  <TextBlock Classes="muted" Grid.Column="2" Text="{Binding Detail}" Margin="8,0,0,0" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -62,13 +59,13 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="pages:InPlaceField">
                 <Grid ColumnDefinitions="80,*" Margin="0,1">
-                  <TextBlock Text="{Binding Caption}" VerticalAlignment="Center" Opacity="0.7" />
+                  <TextBlock Classes="muted" Text="{Binding Caption}" VerticalAlignment="Center" />
                   <TextBox Grid.Column="1" Text="{Binding Text}" MinWidth="140" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" MaxWidth="260" />
+          <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" MaxWidth="260" />
         </StackPanel>
       </Border>
     </Canvas>

@@ -644,6 +644,8 @@
   <data name="SettingsUnitsTitle" xml:space="preserve"><value>Units</value></data>
   <data name="SettingWireSize" xml:space="preserve"><value>Wire cross-section</value></data>
   <data name="UnitAuto" xml:space="preserve"><value>Automatic (reads best)</value></data>
+  <data name="NewDeviceOrTemporary" xml:space="preserve"><value>or a temporary part:</value></data>
+  <data name="LocationsAbout" xml:space="preserve"><value>Where devices are mounted on the vehicle (engine bay, cabin, chassis...). Each device takes one, in Properties or New device; harness work groups wires by them.</value></data>
   <data name="LocationsColumnCode" xml:space="preserve"><value>Code</value></data>
   <data name="LocationsColumnName" xml:space="preserve"><value>Name</value></data>
   <data name="LocationsColumnDevices" xml:space="preserve"><value>Devices</value></data>

@@ -41,8 +41,8 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Text="{Binding LastMessage}" IsVisible="{Binding !IsOpen}" Margin="12,0,8,0" VerticalAlignment="Center"
-                   FontFamily="{DynamicResource ShMonoFont}" FontSize="10.5" Foreground="{DynamicResource ShInk3Brush}"
+        <TextBlock Classes="faint caption" Text="{Binding LastMessage}" IsVisible="{Binding !IsOpen}" Margin="12,0,8,0" VerticalAlignment="Center"
+                   FontFamily="{DynamicResource ShMonoFont}"
                    TextTrimming="CharacterEllipsis" />
       </DockPanel>
     </Border>

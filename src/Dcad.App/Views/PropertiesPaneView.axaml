@@ -27,17 +27,16 @@
     </Style>
   </UserControl.Styles>
   <DockPanel Margin="4">
-    <TextBlock DockPanel.Dock="Top"
+    <TextBlock Classes="error" DockPanel.Dock="Top"
                Text="{Binding Error}"
                IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-               Foreground="Red"
                TextWrapping="Wrap"
                Margin="0,0,0,4" />
     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8"
                 IsVisible="{Binding SelectionSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
       <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" />
-      <TextBlock Text="{x:Static loc:Strings.PropertiesMixedSelection}" Opacity="0.6" IsVisible="{Binding IsMixedSelection}" />
-      <TextBlock Text="{Binding SelectionDetail}" Opacity="0.6" TextWrapping="Wrap"
+      <TextBlock Classes="muted" Text="{x:Static loc:Strings.PropertiesMixedSelection}" IsVisible="{Binding IsMixedSelection}" />
+      <TextBlock Classes="muted" Text="{Binding SelectionDetail}" TextWrapping="Wrap"
                  IsVisible="{Binding SelectionDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>
     <!-- A contribution's preview (SH-09, PN-11) and its actions (Change part…), D-72. -->
@@ -56,10 +55,9 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock DockPanel.Dock="Top"
+    <TextBlock Classes="muted" DockPanel.Dock="Top"
                Text="{x:Static loc:Strings.PropertiesNothingSelected}"
-               IsVisible="{Binding IsEmpty}"
-               Opacity="0.6" />
+               IsVisible="{Binding IsEmpty}" />
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="0,0,12,0">
       <ItemsControl ItemsSource="{Binding Sections}">
