@@ -17,7 +17,13 @@ public static partial class VariableResolver
     [GeneratedRegex(@"\{([^{}]+)\}")]
     private static partial Regex VariableRegex();
 
-    public static string Resolve(string? template, ProjectDocument? document, Sheet? sheet, DateTimeOffset? now = null)
+    /// <param name="template">The text with <c>{variables}</c>.</param>
+    /// <param name="document">The project, or null.</param>
+    /// <param name="sheet">The page, or null.</param>
+    /// <param name="now">The date <c>{Date}</c> says; today when null.</param>
+    /// <param name="lookup">CR-34: asked for every variable first; a non-null answer is the value (how a template block adds
+    /// <c>{page}</c>, <c>{row.description}</c> and translated captions without this class knowing them).</param>
+    public static string Resolve(string? template, ProjectDocument? document, Sheet? sheet, DateTimeOffset? now = null, Func<string, string?>? lookup = null)
     {
         if (string.IsNullOrEmpty(template))
         {
@@ -32,6 +38,11 @@ public static partial class VariableResolver
         var resolved = VariableRegex().Replace(working, match =>
         {
             var varName = match.Groups[1].Value.Trim();
+            if (lookup?.Invoke(varName) is { } given)
+            {
+                return given;
+            }
+
             if (TryResolve(varName, document, sheet, now, out var value))
             {
                 return value;

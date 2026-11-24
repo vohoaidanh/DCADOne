@@ -1086,7 +1086,7 @@ Decision:          Brand **DCAD** (logo, short name), product **DCAD One** - "on
                    `%AppData%/dcad` settings folder, library namespaces. Before a public release: check `dcad` domain /
                    GitHub name and the official registers (WIPO, EUIPO, USPTO, IP Vietnam; classes 9 and 42).
 
-### CR-34  Page templates: managed, created and designed per company (TB-04, TB-11, TB-13)    Status: Approved 2026-11-24 (owner: "Có cần Logo, mọi thứ khác như bạn đề xuất")
+### CR-34  Page templates: managed, created and designed per company (TB-04, TB-11, TB-13)    Status: Approved 2026-11-24 (owner: "Có cần Logo, mọi thứ khác như bạn đề xuất"); T1 built 2026-11-24
 Raised:            2026-11-24, owner: "làm phần quản lý, tạo template". A page template is the paper, margins, zone grid and
                    the title block. Today the title block is drawn by code (`Renderer.DrawTitleBlock`, 180 x 40 mm), so a
                    template cannot say what it holds; there are 11 shipped templates, no user templates, no screen to manage them.
@@ -1111,3 +1111,10 @@ Order:             T1 blocks / cells / repeating tables as data, renderer, shipp
                    properties, preview with project data, Undo, checks); T5 change template with the "N items leave the frame"
                    warning (TB-12), default for new projects (TB-13); T6 cover and contents pages (TB-10).
 Not here:          project-wide templates (units, locations, libraries) - NewProjectDefaults already covers part of that.
+T1 built:          Core `Model/Pages` (`PageBlock` > `CellBlock` / `TableBlock`, `StandardTitleBlock`, `SheetTemplate.Blocks` /
+                   `EffectiveBlocks` / `BoundsOf` / `BlockAt`); Canvas `Rendering/Blocks` (`BlockContent` - the one place a cell's
+                   text is made, `{a|b}` = first with a value, `{page}`, `{caption.X}`, `{row.x}` -, `IBlockTableSource` /
+                   `BlockTableSources`, `IPageBlockPainter` / `PageBlockPainters`); IO `SheetTemplateMapper` + `PageBlockMapper`
+                   (`kind` = cells / table; the template's file form lives there, T2 reuses it). The shipped title block renders
+                   byte-identical to the old drawing (checked on all 11 shipped templates before `DrawTitleBlock` was removed).
+                   Extend by adding a block type (subtype + painter + DTO/mapper case) or a table source - nothing else changes.

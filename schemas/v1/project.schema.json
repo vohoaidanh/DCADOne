@@ -254,6 +254,37 @@
             "items": {
               "type": "string"
             }
+          },
+          "marginLeftMm": {
+            "type": "number"
+          },
+          "marginTopMm": {
+            "type": "number"
+          },
+          "marginRightMm": {
+            "type": "number"
+          },
+          "marginBottomMm": {
+            "type": "number"
+          },
+          "zoneStripWidthMm": {
+            "type": "number"
+          },
+          "titleBlockWidthMm": {
+            "type": "number"
+          },
+          "titleBlockHeightMm": {
+            "type": "number"
+          },
+          "hasTitleBlock": {
+            "type": "boolean"
+          },
+          "blocks": {
+            "type": "array",
+            "description": "CR-34: the blocks drawn on the page (title block, revision table, ...). None = the standard title block.",
+            "items": {
+              "$ref": "#/definitions/pageBlock"
+            }
           }
         }
       }
@@ -325,6 +356,235 @@
               "$ref": "common.schema.json#/definitions/uuid"
             }
           }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "pageBlock": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/cellBlock"
+        },
+        {
+          "$ref": "#/definitions/tableBlock"
+        }
+      ]
+    },
+    "cellBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "anchor": {
+          "enum": [
+            "bottomRight",
+            "bottomLeft",
+            "topRight",
+            "topLeft"
+          ]
+        },
+        "offsetXMm": {
+          "type": "number"
+        },
+        "offsetYMm": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "cells"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "frame": {
+          "type": "boolean"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x1",
+              "y1",
+              "x2",
+              "y2"
+            ],
+            "properties": {
+              "x1": {
+                "type": "number"
+              },
+              "y1": {
+                "type": "number"
+              },
+              "x2": {
+                "type": "number"
+              },
+              "y2": {
+                "type": "number"
+              },
+              "weight": {
+                "enum": [
+                  "thin",
+                  "medium",
+                  "heavy"
+                ]
+              }
+            }
+          }
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              },
+              "captionKey": {
+                "type": "string"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "fallback": {
+                "type": "string"
+              },
+              "size": {
+                "enum": [
+                  "normal",
+                  "large"
+                ]
+              },
+              "fontSizeMm": {
+                "type": "number"
+              },
+              "align": {
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "tableBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "anchor": {
+          "enum": [
+            "bottomRight",
+            "bottomLeft",
+            "topRight",
+            "topLeft"
+          ]
+        },
+        "offsetXMm": {
+          "type": "number"
+        },
+        "offsetYMm": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "table"
+        },
+        "source": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "widthMm",
+              "value"
+            ],
+            "properties": {
+              "widthMm": {
+                "type": "number"
+              },
+              "headerKey": {
+                "type": "string"
+              },
+              "header": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "align": {
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ]
+              }
+            }
+          }
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "rowHeightMm": {
+          "type": "number"
+        },
+        "headerHeightMm": {
+          "type": "number"
+        },
+        "newestFirst": {
+          "type": "boolean"
+        },
+        "fillFromBottom": {
+          "type": "boolean"
         }
       }
     }

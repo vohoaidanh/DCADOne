@@ -16,4 +16,6 @@
   <data name="Sheet" xml:space="preserve"><value>TRANG</value></data>
   <data name="PageOf" xml:space="preserve"><value>Trang {0} / {1}</value></data>
   <data name="DefaultTitle" xml:space="preserve"><value>Sơ đồ</value></data>
+  <data name="Author" xml:space="preserve"><value>NGƯỜI SỬA</value></data>
+  <data name="Description" xml:space="preserve"><value>MÔ TẢ</value></data>
 </root>

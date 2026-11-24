@@ -75,6 +75,49 @@ internal sealed class RandomDocuments(int seed)
         ZoneColumns = _r.Next(1, 20),
         ZoneRows = _r.Next(1, 20),
         TitleBlockFields = List(3, Text),
+        Blocks = [RandomCellBlock(), RandomTableBlock()],
+    };
+
+    private CellBlock RandomCellBlock() => new()
+    {
+        Id = Key(),
+        Role = _r.Next(2) == 0 ? string.Empty : PageBlockRoles.TitleBlock,
+        Anchor = Pick<BlockAnchor>(),
+        OffsetXMm = Number(),
+        OffsetYMm = Number(),
+        Width = Number(),
+        Height = Number(),
+        Frame = _r.Next(2) == 0,
+        Lines = List(3, () => new BlockLine(Number(), Number(), Number(), Number(), Pick<BlockLineWeight>())),
+        Cells = List(3, () => new BlockCell
+        {
+            X = Number(),
+            Y = Number(),
+            Width = Number(),
+            Height = Number(),
+            CaptionKey = Text(),
+            Caption = Text(),
+            Value = Text(),
+            Fallback = Text(),
+            Size = Pick<CellTextSize>(),
+            FontSizeMm = _r.Next(2) == 0 ? null : Number(),
+            Align = Pick<BlockTextAlign>(),
+        }),
+    };
+
+    private TableBlock RandomTableBlock() => new()
+    {
+        Id = Key(),
+        Anchor = Pick<BlockAnchor>(),
+        OffsetXMm = Number(),
+        OffsetYMm = Number(),
+        Source = _r.Next(2) == 0 ? TableBlock.RevisionsSource : TableBlock.SheetsSource,
+        Columns = List(3, () => new TableColumn { WidthMm = Number(), HeaderKey = Text(), Header = Text(), Value = Text(), Align = Pick<BlockTextAlign>() }),
+        Rows = _r.Next(1, 12),
+        RowHeightMm = Number(),
+        HeaderHeightMm = Number(),
+        NewestFirst = _r.Next(2) == 0,
+        FillFromBottom = _r.Next(2) == 0,
     };
 
     private Device Device() => new()

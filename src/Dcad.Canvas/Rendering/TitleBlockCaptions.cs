@@ -67,6 +67,10 @@ public sealed record TitleBlockCaptions
         };
     }
 
+    /// <summary>The fixed text named <paramref name="key"/> in this language ("Revision", "Author", ...); the key itself when
+    /// there is none, so a misspelt key shows as what it is (CR-34: a template cell names its caption).</summary>
+    public string Text(string key) => Resources.GetString(key, CultureOf(Language)) ?? key;
+
     public string Page(int number, int count) =>
         string.Format(CultureInfo.InvariantCulture, PageOf, number, count);
 

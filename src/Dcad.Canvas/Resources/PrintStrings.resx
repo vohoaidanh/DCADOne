@@ -16,4 +16,6 @@
   <data name="Sheet" xml:space="preserve"><value>SHEET</value></data>
   <data name="PageOf" xml:space="preserve"><value>Page {0} / {1}</value></data>
   <data name="DefaultTitle" xml:space="preserve"><value>Schematic</value></data>
+  <data name="Author" xml:space="preserve"><value>AUTHOR</value></data>
+  <data name="Description" xml:space="preserve"><value>DESCRIPTION</value></data>
 </root>

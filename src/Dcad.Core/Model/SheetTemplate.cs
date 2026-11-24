@@ -67,8 +67,35 @@ public sealed record SheetTemplate
     /// <summary>Height of the active drawing area in mm.</summary>
     public double DrawingHeightMm => DrawingTopMm - DrawingBottomMm;
 
-    /// <summary>The world bounding rectangle of the title block in mm.</summary>
-    public Rect2 TitleBlockBoundsMm => HasTitleBlock
-        ? new Rect2(DrawingRightMm - TitleBlockWidthMm, DrawingBottomMm, DrawingRightMm, DrawingBottomMm + TitleBlockHeightMm)
-        : default;
+    /// <summary>
+    /// CR-34: the blocks this template puts on the page (title block, revision table, ...). Empty = the standard title block
+    /// when <see cref="HasTitleBlock"/> (sized by <see cref="TitleBlockWidthMm"/> / <see cref="TitleBlockHeightMm"/>), so a
+    /// template that says nothing about blocks looks as it always did; a template with blocks of its own is drawn from them alone.
+    /// </summary>
+    public ValueList<PageBlock> Blocks { get; init; } = [];
+
+    /// <summary>The blocks drawn on a page of this template, in drawing order.</summary>
+    public IReadOnlyList<PageBlock> EffectiveBlocks =>
+        Blocks.Count > 0 ? Blocks : HasTitleBlock ? [StandardTitleBlock.Create(TitleBlockWidthMm, TitleBlockHeightMm)] : [];
+
+    /// <summary>The place of <paramref name="block"/> on the paper, in world mm (its anchor corner of the drawing area, moved
+    /// inside by the block's offsets).</summary>
+    public Rect2 BoundsOf(PageBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        var minX = block.Anchor is BlockAnchor.BottomRight or BlockAnchor.TopRight
+            ? DrawingRightMm - block.OffsetXMm - block.WidthMm
+            : DrawingLeftMm + block.OffsetXMm;
+        var minY = block.Anchor is BlockAnchor.BottomRight or BlockAnchor.BottomLeft
+            ? DrawingBottomMm + block.OffsetYMm
+            : DrawingTopMm - block.OffsetYMm - block.HeightMm;
+        return new Rect2(minX, minY, minX + block.WidthMm, minY + block.HeightMm);
+    }
+
+    /// <summary>The block under <paramref name="point"/> (the last drawn, so the one on top), or null.</summary>
+    public PageBlock? BlockAt(Point2 point) => EffectiveBlocks.LastOrDefault(b => BoundsOf(b).Contains(point));
+
+    /// <summary>The world bounding rectangle of the title block in mm (the block with the title block role); empty when there is none.</summary>
+    public Rect2 TitleBlockBoundsMm =>
+        EffectiveBlocks.FirstOrDefault(b => b.Role == PageBlockRoles.TitleBlock) is { } block ? BoundsOf(block) : default;
 }

@@ -164,7 +164,7 @@ public sealed partial class SheetView : UserControl
                 return;
             }
 
-            if (Editor?.Template is { HasTitleBlock: true } template && template.TitleBlockBoundsMm.Contains(world))
+            if (Editor?.Template?.BlockAt(world) is { Role: PageBlockRoles.TitleBlock })
             {
                 Host?.RunCommand("PAGEPROPERTIES");
                 return;
@@ -486,7 +486,7 @@ public sealed partial class SheetView : UserControl
                     }
                 }
 
-                if (Editor is { Template: { HasTitleBlock: true } tpl } editor && tpl.TitleBlockBoundsMm.Contains(e.WorldPoint))
+                if (Editor is { Template: { } tpl } editor && tpl.BlockAt(e.WorldPoint) is not null)
                 {
                     editor.ClearSelection();
                     Host?.Selection.SelectEntities(new SelectionTarget { Sheet = editor.SheetId });

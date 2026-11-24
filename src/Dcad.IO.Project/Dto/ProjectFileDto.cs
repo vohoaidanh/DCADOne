@@ -158,6 +158,9 @@ internal sealed class SheetTemplateDto
     public double? TitleBlockHeightMm { get; set; }
 
     public bool? HasTitleBlock { get; set; }
+
+    /// <summary>CR-34: the blocks of the page (title block, revision table, ...); none = the standard title block.</summary>
+    public List<PageBlockDto>? Blocks { get; set; }
 }
 
 internal sealed class OptionDto

@@ -47,6 +47,10 @@ for automotive electrical schematics and wiring harness design.
    CR-32: a signal name lives on the wire and is drawn as its labels - change it only through `Pages.SignalNames`
    (Properties, Wires table, LABEL, SIGNALNAME); `DrawingSettings.ShowSignalNames`; `PropertyField.Clearable` = "(none)";
    page shapes have grips (`Dcad.Canvas.Rendering.ShapeHandles`) and are picked on their edge when unfilled.
+   CR-34 (2026-11-24, page templates managed / designed per company, owner approved; order T1 blocks → T2 library → T3
+   management page → Image → T4 visual editor → T5 → T6): T1 built - a page template's title block and any revision table are
+   data (`SheetTemplate.Blocks`, Core `Model/Pages`; empty = the standard title block), drawn by `Canvas/Rendering/Blocks`
+   painters, file form in IO `SheetTemplateMapper` / `PageBlockMapper`; a cell's text is made only by `BlockContent`.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
