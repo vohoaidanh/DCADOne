@@ -22,6 +22,9 @@ public static class ProjectLayout
     public const string HarnessesFolder = "harnesses";
     public const string PartsFolder = "parts";
     public const string SymbolsFolder = "symbols";
+
+    /// <summary>CR-34: the page templates of a library, <c>templates/&lt;namespace&gt;/&lt;name&gt;.json</c> (a project keeps its own in project.json).</summary>
+    public const string TemplatesFolder = "templates";
     public const string ExtFolder = "ext";
     public const string BackupFolder = ".backup";
     public const string AutosaveFolder = ".autosave";
@@ -43,6 +46,14 @@ public static class ProjectLayout
 
     /// <summary><c>symbols/&lt;namespace&gt;/&lt;id&gt;.json</c>; names Windows cannot store are wrapped in <c>~</c>.</summary>
     public static string SymbolPath(SymbolRef id) => $"{SymbolsFolder}/{Slug(id.Namespace)}/{Slug(id.Id)}{JsonExtension}";
+
+    /// <summary><c>templates/&lt;namespace&gt;/&lt;name&gt;.json</c> of a library template id (<c>namespace/name</c>).</summary>
+    public static string TemplatePath(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        var parts = id.Split('/');
+        return parts.Length == 2 ? $"{TemplatesFolder}/{Slug(parts[0])}/{Slug(parts[1])}{JsonExtension}" : $"{TemplatesFolder}/{Slug(id)}{JsonExtension}";
+    }
 
     /// <summary>Path of a plugin-owned file (<see cref="Core.Model.ProjectDocument.ExtFiles"/> key).</summary>
     public static string ExtFilePath(string extFile) => $"{ExtFolder}/{extFile}";
@@ -78,6 +89,7 @@ public static class ProjectLayout
             [HarnessesFolder, _] => ProjectFileKind.Harness,
             [PartsFolder, _, _] => ProjectFileKind.Part,
             [SymbolsFolder, _, _] => ProjectFileKind.Symbol,
+            [TemplatesFolder, _, _] => ProjectFileKind.Template,
             [ExtFolder, ..] when ExtensionKeys.IsValidFilePath(path[(ExtFolder.Length + 1)..]) => ProjectFileKind.Extension,
             _ => ProjectFileKind.None,
         };

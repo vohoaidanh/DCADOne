@@ -4,6 +4,7 @@
 
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 
 namespace Dcad.Sdk.Library;
 
@@ -29,10 +30,18 @@ public sealed record LibrarySource(
     bool Missing,
     int PartCount,
     int SymbolCount,
-    int ProblemCount);
+    int ProblemCount)
+{
+    /// <summary>CR-34: the page templates this source holds.</summary>
+    public int TemplateCount { get; init; }
+}
 
 /// <summary>What a <c>.dcadlib</c> package holds (LB-33), read before anything is written.</summary>
-public sealed record LibraryPackageInfo(string Id, string Name, string? Version, int Parts, int Symbols);
+public sealed record LibraryPackageInfo(string Id, string Name, string? Version, int Parts, int Symbols)
+{
+    /// <summary>CR-34: the page templates in the package.</summary>
+    public int Templates { get; init; }
+}
 
 /// <summary>Something wrong found while loading a source (a file skipped, a shadowed copy, a duplicate id).</summary>
 public sealed record LibraryProblem(string SourceId, string Code, string Message, string? File);
@@ -62,6 +71,12 @@ public interface ILibraryService
     IReadOnlyList<AttributeDef> AttributeDefs => [];
 
     IReadOnlyList<LibraryProblem> Problems { get; }
+
+    /// <summary>CR-34: the page templates of the enabled sources, by id, the highest-priority copy of each (<see cref="SheetTemplate.SourceLibrary"/> names its source).</summary>
+    IReadOnlyList<SheetTemplate> Templates => [];
+
+    /// <summary>CR-34: every source holding a copy of the template, shadowed ones too, in priority order.</summary>
+    IReadOnlyList<string> SourcesHavingTemplate(string id) => [];
 
     /// <summary>On the UI thread, after a reload or any source change.</summary>
     event EventHandler? Changed;
@@ -115,6 +130,11 @@ public interface ILibraryService
     LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol);
 
     LibraryResult DeleteSymbol(string sourceId, SymbolRef id);
+
+    /// <summary>CR-34: a page template saved to a writable source (its id must be a library id, <c>namespace/name</c>).</summary>
+    LibraryResult SaveTemplate(string sourceId, SheetTemplate page) => LibraryResult.Fail("Templates are not supported here.");
+
+    LibraryResult DeleteTemplate(string sourceId, string templateId) => LibraryResult.Fail("Templates are not supported here.");
 
     /// <summary>
     /// Several saves or deletes in a row (a part and the symbols it maps): until the returned object is disposed they do

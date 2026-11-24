@@ -18,6 +18,8 @@ internal static class SheetTemplateMapper
     public static SheetTemplateDto ToDto(SheetTemplate t) => new()
     {
         Id = t.Id,
+        Description = Map.Text(t.Description),
+        Names = Map.Strings(t.Names),
         Paper = t.Paper,
         Orientation = Map.Value(t.Orientation, PaperOrientation.Landscape),
         WidthMm = t.WidthMm,
@@ -39,6 +41,8 @@ internal static class SheetTemplateMapper
     public static SheetTemplate FromDto(SheetTemplateDto t) => new()
     {
         Id = t.Id,
+        Description = t.Description ?? string.Empty,
+        Names = Map.Strings(t.Names),
         Paper = t.Paper,
         Orientation = t.Orientation ?? PaperOrientation.Landscape,
         WidthMm = t.WidthMm,

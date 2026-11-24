@@ -29,6 +29,7 @@ public enum PageInsertPosition
 public sealed partial class NewPageViewModel : ObservableObject
 {
     private readonly DocumentStore _store;
+    private readonly IReadOnlyList<SheetTemplate> _library;
     private readonly SheetId? _activeSheetId;
 
     [ObservableProperty]
@@ -49,10 +50,11 @@ public sealed partial class NewPageViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
-    public NewPageViewModel(DocumentStore store, SheetId? activeSheetId = null)
+    public NewPageViewModel(DocumentStore store, SheetId? activeSheetId = null, IEnumerable<SheetTemplate>? libraryTemplates = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
+        _library = [.. libraryTemplates ?? []];
         _activeSheetId = activeSheetId;
 
         // Prefill from current page if active, else defaults
@@ -67,8 +69,7 @@ public sealed partial class NewPageViewModel : ObservableObject
             _selectedTemplateId = store.Current.Settings.DefaultSheetTemplateId;
         }
 
-        var templateIds = store.Current.SheetTemplates.Keys.Concat(SheetTemplateDefaults.Shipped.Keys).Distinct().Order().ToList();
-        AvailableTemplates = new ReadOnlyCollection<string>(templateIds);
+        AvailableTemplates = new ReadOnlyCollection<string>([.. PageTemplates.Ids(store.Current, _library)]);
 
         _number = NextFreeNumber();
     }
@@ -119,17 +120,10 @@ public sealed partial class NewPageViewModel : ObservableObject
         }
 
         // Ensure template in project
-        if (!_store.Current.SheetTemplates.ContainsKey(SelectedTemplateId))
+        if (PageTemplates.EnsureInProject(_store, SelectedTemplateId, _library) is { } templateError)
         {
-            if (SheetTemplateDefaults.Shipped.TryGetValue(SelectedTemplateId, out var templateDef))
-            {
-                var addRes = _store.Execute(new SetSheetTemplate(templateDef));
-                if (!addRes.Succeeded)
-                {
-                    Error = string.Join("; ", addRes.Errors.Select(e => e.Message));
-                    return;
-                }
-            }
+            Error = templateError;
+            return;
         }
 
         var newId = SheetId.New();

@@ -11,6 +11,16 @@ public sealed record SheetTemplate
 {
     public required string Id { get; init; }
 
+    /// <summary>CR-34: what the template is for, one line (a library template is listed with it).</summary>
+    public string Description { get; init; } = string.Empty;
+
+    /// <summary>CR-34: display names by two-letter language code; <see cref="NameFor"/> falls back to English, then to the id.</summary>
+    public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
+
+    /// <summary>CR-34: the id of the library this copy came from; null for a template made in the project. Never written to a
+    /// library file (the file's place says it).</summary>
+    public string? SourceLibrary { get; init; }
+
     public required string Paper { get; init; }
 
     public PaperOrientation Orientation { get; init; }
@@ -48,6 +58,15 @@ public sealed record SheetTemplate
 
     /// <summary>Whether this template renders an ISO 7200 title block.</summary>
     public bool HasTitleBlock { get; init; } = true;
+
+    /// <summary>The name to list the template under in <paramref name="language"/> (two letters): its own, else English, else the id.</summary>
+    public string NameFor(string? language)
+    {
+        var code = string.IsNullOrWhiteSpace(language) ? "en" : language.Trim().ToLowerInvariant();
+        return Names.TryGetValue(code, out var own) && own.Length > 0 ? own
+            : Names.TryGetValue("en", out var english) && english.Length > 0 ? english
+            : Id;
+    }
 
     /// <summary>Left X coordinate of the active drawing area.</summary>
     public double DrawingLeftMm => MarginLeftMm + ZoneStripWidthMm;

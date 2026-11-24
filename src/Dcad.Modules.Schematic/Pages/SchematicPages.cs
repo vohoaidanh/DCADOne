@@ -1099,7 +1099,7 @@ public sealed class SchematicPages
             return;
         }
 
-        var viewModel = new PagePropertiesViewModel(store, targetId.Value);
+        var viewModel = new PagePropertiesViewModel(store, targetId.Value, _host.Library.Templates);
         await _host.ShowDialogAsync(new PagePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
@@ -1111,7 +1111,7 @@ public sealed class SchematicPages
             return;
         }
 
-        var viewModel = new NewPageViewModel(store, Active?.SheetId);
+        var viewModel = new NewPageViewModel(store, Active?.SheetId, _host.Library.Templates);
         viewModel.PageCreated += (sheetId, _) => Open(sheetId);
         await _host.ShowDialogAsync(new NewPageDialog { DataContext = viewModel }).ConfigureAwait(true);
     }

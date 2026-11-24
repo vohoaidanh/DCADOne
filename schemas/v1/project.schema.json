@@ -213,80 +213,7 @@
     "sheetTemplates": {
       "type": "array",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "paper",
-          "widthMm",
-          "heightMm",
-          "zoneColumns",
-          "zoneRows"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "paper": {
-            "type": "string"
-          },
-          "orientation": {
-            "type": "string",
-            "enum": [
-              "landscape",
-              "portrait"
-            ]
-          },
-          "widthMm": {
-            "type": "number"
-          },
-          "heightMm": {
-            "type": "number"
-          },
-          "zoneColumns": {
-            "type": "integer"
-          },
-          "zoneRows": {
-            "type": "integer"
-          },
-          "titleBlockFields": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "marginLeftMm": {
-            "type": "number"
-          },
-          "marginTopMm": {
-            "type": "number"
-          },
-          "marginRightMm": {
-            "type": "number"
-          },
-          "marginBottomMm": {
-            "type": "number"
-          },
-          "zoneStripWidthMm": {
-            "type": "number"
-          },
-          "titleBlockWidthMm": {
-            "type": "number"
-          },
-          "titleBlockHeightMm": {
-            "type": "number"
-          },
-          "hasTitleBlock": {
-            "type": "boolean"
-          },
-          "blocks": {
-            "type": "array",
-            "description": "CR-34: the blocks drawn on the page (title block, revision table, ...). None = the standard title block.",
-            "items": {
-              "$ref": "#/definitions/pageBlock"
-            }
-          }
-        }
+        "$ref": "#/definitions/sheetTemplate"
       }
     },
     "options": {
@@ -361,6 +288,95 @@
     }
   },
   "definitions": {
+    "sheetTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "paper",
+        "widthMm",
+        "heightMm",
+        "zoneColumns",
+        "zoneRows"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "paper": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "landscape",
+            "portrait"
+          ]
+        },
+        "widthMm": {
+          "type": "number"
+        },
+        "heightMm": {
+          "type": "number"
+        },
+        "zoneColumns": {
+          "type": "integer"
+        },
+        "zoneRows": {
+          "type": "integer"
+        },
+        "titleBlockFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "marginLeftMm": {
+          "type": "number"
+        },
+        "marginTopMm": {
+          "type": "number"
+        },
+        "marginRightMm": {
+          "type": "number"
+        },
+        "marginBottomMm": {
+          "type": "number"
+        },
+        "zoneStripWidthMm": {
+          "type": "number"
+        },
+        "titleBlockWidthMm": {
+          "type": "number"
+        },
+        "titleBlockHeightMm": {
+          "type": "number"
+        },
+        "hasTitleBlock": {
+          "type": "boolean"
+        },
+        "blocks": {
+          "type": "array",
+          "description": "CR-34: the blocks drawn on the page (title block, revision table, ...). None = the standard title block.",
+          "items": {
+            "$ref": "#/definitions/pageBlock"
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "names": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z]{2}$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Display names by language code."
+        }
+      }
+    },
     "pageBlock": {
       "oneOf": [
         {

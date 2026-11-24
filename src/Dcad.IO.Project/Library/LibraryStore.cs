@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dcad.IO.Project.Dto;
 using Dcad.IO.Project.Json;
 using Dcad.IO.Project.Migrations;
@@ -24,16 +25,19 @@ public sealed class LibraryStore : IPartCatalog
 {
     private readonly Dictionary<PartId, Part> _parts;
     private readonly Dictionary<SymbolRef, LibrarySymbol> _symbols;
+    private readonly Dictionary<string, SheetTemplate> _templates;
 
-    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
+    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, SheetTemplate> templates, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
     {
         _parts = parts;
         _symbols = symbols;
+        _templates = templates;
         AttributeDefs = attributeDefs;
         Libraries = libraries;
         Issues = issues;
         PartHolders = holders.Parts.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
         SymbolHolders = holders.Symbols.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
+        TemplateHolders = holders.Templates.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
     }
 
     /// <summary>Every library (by id, in priority order) that holds a valid copy of a part - the used one and the shadowed ones.</summary>
@@ -41,6 +45,9 @@ public sealed class LibraryStore : IPartCatalog
 
     /// <summary>Every library (by id, in priority order) that holds a valid copy of a symbol.</summary>
     public IReadOnlyDictionary<SymbolRef, IReadOnlyList<string>> SymbolHolders { get; }
+
+    /// <summary>CR-34: every library (by id, in priority order) that holds a valid copy of a page template.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TemplateHolders { get; }
 
     public IReadOnlyList<LibraryInfo> Libraries { get; }
 
@@ -54,6 +61,9 @@ public sealed class LibraryStore : IPartCatalog
 
     /// <summary>All symbols, by id.</summary>
     public IEnumerable<LibrarySymbol> Symbols => _symbols.Values.OrderBy(s => s.Id);
+
+    /// <summary>CR-34: all page templates, by id; each carries the library it came from.</summary>
+    public IEnumerable<SheetTemplate> Templates => _templates.Values.OrderBy(t => t.Id, StringComparer.Ordinal);
 
     /// <param name="rootsInPriorityOrder">Library folders, highest priority first (each with <c>library.json</c>, <c>parts/</c> and <c>symbols/</c>).</param>
     /// <param name="migrations">Format migrations; the built-in ones by default.</param>
@@ -95,7 +105,13 @@ public sealed class LibraryStore : IPartCatalog
             LoadParts(library, parts, symbols, issues, migrations, holders);
         }
 
-        return new LibraryStore(parts, symbols, libraries, issues, holders, LoadAttributeDefs(libraries, issues));
+        var templates = new Dictionary<string, SheetTemplate>(StringComparer.Ordinal);
+        foreach (var library in libraries)
+        {
+            LoadTemplates(library, templates, issues, migrations, holders);
+        }
+
+        return new LibraryStore(parts, symbols, templates, libraries, issues, holders, LoadAttributeDefs(libraries, issues));
     }
 
     private static List<AttributeDef> LoadAttributeDefs(List<LibraryInfo> libraries, List<LibraryIssue> issues)
@@ -136,6 +152,8 @@ public sealed class LibraryStore : IPartCatalog
     public bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part) => _parts.TryGetValue(id, out part);
 
     public bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol) => _symbols.TryGetValue(id, out symbol);
+
+    public bool TryGetTemplate(string id, [NotNullWhen(true)] out SheetTemplate? template) => _templates.TryGetValue(id, out template);
 
     private static LibraryInfo? ReadManifest(string root, List<LibraryIssue> issues, MigrationRunner migrations)
     {
@@ -240,6 +258,82 @@ public sealed class LibraryStore : IPartCatalog
         }
     }
 
+    private static void LoadTemplates(LibraryInfo library, Dictionary<string, SheetTemplate> templates, List<LibraryIssue> issues, MigrationRunner migrations, Holders holders)
+    {
+        var root = Path.Combine(library.Root, ProjectLayout.TemplatesFolder);
+        if (!Directory.Exists(root))
+        {
+            return;
+        }
+
+        var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        var seenHere = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(root, "*", options).Order(StringComparer.Ordinal))
+        {
+            var relative = Path.GetRelativePath(library.Root, file).Replace(Path.DirectorySeparatorChar, '/');
+            var template = ReadTemplate(library, file, relative, issues, migrations);
+            if (template is null)
+            {
+                continue;
+            }
+
+            if (!seenHere.Add(template.Id))
+            {
+                issues.Add(new("TEMPLATE_DUPLICATE", $"Template '{template.Id}' is defined twice in library '{library.Id}'; the first file wins.", file));
+                continue;
+            }
+
+            Holders.Add(holders.Templates, template.Id, library.Id);
+            if (!templates.TryAdd(template.Id, template) && templates[template.Id] with { SourceLibrary = null } != template with { SourceLibrary = null })
+            {
+                issues.Add(new(
+                    "TEMPLATE_SHADOWED",
+                    $"Template '{template.Id}' differs from the copy in higher-priority library '{templates[template.Id].SourceLibrary}', which is used.",
+                    file));
+            }
+        }
+    }
+
+    private static SheetTemplate? ReadTemplate(LibraryInfo library, string file, string relative, List<LibraryIssue> issues, MigrationRunner migrations)
+    {
+        if (ProjectLayout.Classify(relative) != ProjectFileKind.Template)
+        {
+            issues.Add(new("FILE_IGNORED", "Not a template file (expected templates/<namespace>/<name>.json).", file));
+            return null;
+        }
+
+        if (new FileInfo(file).Length > ProjectFormat.MaxFileBytes)
+        {
+            issues.Add(new("TEMPLATE_TOO_LARGE", "File is too large.", file));
+            return null;
+        }
+
+        SheetTemplate template;
+        try
+        {
+            template = TemplateFile.Read(File.ReadAllBytes(file), relative, migrations) with { SourceLibrary = library.Id };
+        }
+        catch (ProjectFormatException ex)
+        {
+            issues.Add(new("TEMPLATE_INVALID", ex.Message, file));
+            return null;
+        }
+
+        var errors = TemplateValidator.Validate(template, forLibrary: true);
+        if (errors.Count > 0)
+        {
+            issues.Add(new("TEMPLATE_INVALID", string.Join(" ", errors.Select(e => e.Message)), file));
+            return null;
+        }
+
+        if (relative != ProjectLayout.TemplatePath(template.Id))
+        {
+            issues.Add(new("TEMPLATE_PATH_MISMATCH", $"Template '{template.Id}' should be stored as {ProjectLayout.TemplatePath(template.Id)}.", file));
+        }
+
+        return template;
+    }
+
     private static LibrarySymbol? ReadSymbol(LibraryInfo library, string file, string relative, List<LibraryIssue> issues, MigrationRunner migrations)
     {
         if (ProjectLayout.Classify(relative) != ProjectFileKind.Symbol)
@@ -325,6 +419,8 @@ public sealed class LibraryStore : IPartCatalog
         public Dictionary<PartId, List<string>> Parts { get; } = [];
 
         public Dictionary<SymbolRef, List<string>> Symbols { get; } = [];
+
+        public Dictionary<string, List<string>> Templates { get; } = new(StringComparer.Ordinal);
 
         public static void Add<TKey>(Dictionary<TKey, List<string>> map, TKey id, string library)
             where TKey : notnull

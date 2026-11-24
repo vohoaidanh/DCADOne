@@ -8,6 +8,7 @@ using Dcad.App.Localization;
 using Dcad.App.Settings;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dcad.IO.Project;
 using Dcad.IO.Project.Library;
 using Dcad.Sdk.Library;
@@ -85,6 +86,10 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
     public IReadOnlyList<LibraryProblem> Problems => _loaded.Problems;
 
+    public IReadOnlyList<SheetTemplate> Templates => [.. _loaded.Store?.Templates ?? []];
+
+    public IReadOnlyList<string> SourcesHavingTemplate(string id) => _loaded.Store?.TemplateHolders.GetValueOrDefault(id) ?? [];
+
     public string? SourceOf(PartId id) => _catalog.TryGetPart(id, out var part) ? part.SourceLibrary : null;
 
     public string? SourceOf(SymbolRef id) => _catalog.TryGetSymbol(id, out var symbol) ? symbol.SourceLibrary : null;
@@ -138,7 +143,8 @@ public sealed class LibraryService : ILibraryService, IDisposable
         return Packaged(() => LibraryPackage.Export(output, source.Id, source.Name, source.Version,
             _catalog.Parts.Where(p => p.SourceLibrary == sourceId && include(p)),
             _catalog.Symbols.Where(s => s.SourceLibrary == sourceId),
-            File.Exists(defs) ? File.ReadAllBytes(defs) : null));
+            File.Exists(defs) ? File.ReadAllBytes(defs) : null,
+            Templates.Where(t => t.SourceLibrary == sourceId)));
     }
 
     public LibraryResult ExportPackage(Stream output, string id, string name, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols) =>
@@ -150,7 +156,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
         try
         {
             var info = LibraryPackage.Inspect(package);
-            return (new LibraryPackageInfo(info.Id, info.Name, info.Version, info.Parts, info.Symbols), null);
+            return (new LibraryPackageInfo(info.Id, info.Name, info.Version, info.Parts, info.Symbols) { Templates = info.Templates }, null);
         }
         catch (InvalidDataException ex)
         {
@@ -338,6 +344,33 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
             return Write(path, SymbolFile.Write(content));
         });
+    }
+
+    public LibraryResult SaveTemplate(string sourceId, SheetTemplate page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return WithWritableSource(sourceId, source =>
+        {
+            if (TemplateValidator.Validate(page, forLibrary: true) is [var error, ..])
+            {
+                return LibraryResult.Fail(error.Message);
+            }
+
+            var path = FileOf(source, ProjectLayout.TemplatePath(page.Id));
+            var bytes = TemplateFile.Write(page);
+            if (File.Exists(path) && TryRead(() => File.ReadAllBytes(path)) is { } stored && stored.AsSpan().SequenceEqual(bytes))
+            {
+                return LibraryResult.Ok;
+            }
+
+            return Write(path, bytes);
+        });
+    }
+
+    public LibraryResult DeleteTemplate(string sourceId, string templateId)
+    {
+        ArgumentNullException.ThrowIfNull(templateId);
+        return WithWritableSource(sourceId, source => Delete(FileOf(source, ProjectLayout.TemplatePath(templateId)), templateId));
     }
 
     public LibraryResult DeletePart(string sourceId, PartId id) =>
@@ -626,7 +659,10 @@ public sealed class LibraryService : ILibraryService, IDisposable
                 missing,
                 store.PartHolders.Count(h => h.Value.Contains(id)),
                 store.SymbolHolders.Count(h => h.Value.Contains(id)),
-                problems.Count(p => p.SourceId == id)));
+                problems.Count(p => p.SourceId == id))
+            {
+                TemplateCount = store.TemplateHolders.Count(h => h.Value.Contains(id)),
+            });
         }
 
         return new Loaded(store, list, problems, roots);

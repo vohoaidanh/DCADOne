@@ -12,11 +12,15 @@ using Dcad.IO.Project.Json;
 namespace Dcad.IO.Project.Library;
 
 /// <summary>What a package holds, read before anything is written (LB-33).</summary>
-public sealed record PackageInfo(string Id, string Name, string? Version, int Parts, int Symbols);
+public sealed record PackageInfo(string Id, string Name, string? Version, int Parts, int Symbols)
+{
+    /// <summary>CR-34: the page templates in the package.</summary>
+    public int Templates { get; init; }
+}
 
 /// <summary>
 /// <c>.dcadlib</c> (14-library-sharing.md §2, §4; LB-32, LB-33): a zip of a library folder - <c>library.json</c>, an
-/// optional <c>attribute-defs.json</c>, <c>parts/</c> and <c>symbols/</c>. Export writes every file in canonical form;
+/// optional <c>attribute-defs.json</c>, <c>parts/</c>, <c>symbols/</c> and <c>templates/</c>. Export writes every file in canonical form;
 /// import checks the whole package first (no absolute path, no <c>..</c>, at most 20 000 entries and 200 MB unpacked,
 /// every JSON file a valid manifest, part or symbol) and writes nothing when one check fails.
 /// </summary>
@@ -29,7 +33,7 @@ public static class LibraryPackage
     public const long MaxUnpackedBytes = 200L * 1024 * 1024;
 
     /// <summary>Writes a package of <paramref name="parts"/> and <paramref name="symbols"/> under a manifest.</summary>
-    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null)
+    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null, IEnumerable<SheetTemplate>? templates = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(parts);
@@ -55,6 +59,11 @@ public static class LibraryPackage
         foreach (var symbol in symbols.OrderBy(s => s.Id))
         {
             Add(zip, ProjectLayout.SymbolPath(symbol.Id), SymbolFile.Write(symbol with { SourceLibrary = null }));
+        }
+
+        foreach (var template in (templates ?? []).OrderBy(t => t.Id, StringComparer.Ordinal))
+        {
+            Add(zip, ProjectLayout.TemplatePath(template.Id), TemplateFile.Write(template));
         }
     }
 
@@ -122,7 +131,7 @@ public static class LibraryPackage
             var files = new List<(string Path, byte[] Bytes)>();
             long total = 0;
             LibraryManifestDto? manifest = null;
-            var (parts, symbols) = (0, 0);
+            var (parts, symbols, templates) = (0, 0, 0);
             foreach (var entry in zip.Entries)
             {
                 var path = entry.FullName.Replace('\\', '/');
@@ -161,6 +170,15 @@ public static class LibraryPackage
                             SymbolFile.Read(bytes, path);
                             symbols++;
                             break;
+                        case ProjectFileKind.Template:
+                            var template = TemplateFile.Read(bytes, path);
+                            if (TemplateValidator.Validate(template, forLibrary: true) is [var invalid, ..])
+                            {
+                                throw new InvalidDataException(invalid.Message);
+                            }
+
+                            templates++;
+                            break;
                         default:
                             if (path == ProjectLayout.LibraryManifestFile)
                             {
@@ -172,7 +190,7 @@ public static class LibraryPackage
                             }
                             else
                             {
-                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, attribute-defs.json, parts/, symbols/).");
+                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, attribute-defs.json, parts/, symbols/, templates/).");
                             }
 
                             break;
@@ -196,7 +214,7 @@ public static class LibraryPackage
                 file(path, bytes);
             }
 
-            done(new PackageInfo(manifest.Id, manifest.Name, manifest.Version, parts, symbols));
+            done(new PackageInfo(manifest.Id, manifest.Name, manifest.Version, parts, symbols) { Templates = templates });
         }
     }
 

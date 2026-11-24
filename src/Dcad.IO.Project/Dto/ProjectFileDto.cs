@@ -129,6 +129,11 @@ internal sealed class SheetTemplateDto
 {
     public required string Id { get; set; }
 
+    public string? Description { get; set; }
+
+    /// <summary>CR-34: display names by language code.</summary>
+    public SortedDictionary<string, string>? Names { get; set; }
+
     public required string Paper { get; set; }
 
     public PaperOrientation? Orientation { get; set; }
@@ -188,4 +193,10 @@ internal sealed class RevisionDto
     public string? Description { get; set; }
 
     public List<Guid>? ReleasedHarnesses { get; set; }
+}
+
+/// <summary>CR-34: a library template file (<c>templates/&lt;namespace&gt;/&lt;name&gt;.json</c>): the template in the same form the project file uses.</summary>
+internal sealed class TemplateFileDto : FileDto
+{
+    public required SheetTemplateDto Template { get; set; }
 }

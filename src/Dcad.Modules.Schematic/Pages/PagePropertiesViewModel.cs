@@ -22,6 +22,7 @@ namespace Dcad.Modules.Schematic.Pages;
 public sealed partial class PagePropertiesViewModel : ObservableObject
 {
     private readonly DocumentStore _store;
+    private readonly IReadOnlyList<SheetTemplate> _library;
     private readonly SheetId _sheetId;
     private readonly Sheet _sheet;
 
@@ -76,10 +77,11 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
-    public PagePropertiesViewModel(DocumentStore store, SheetId sheetId)
+    public PagePropertiesViewModel(DocumentStore store, SheetId sheetId, IEnumerable<SheetTemplate>? libraryTemplates = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
+        _library = [.. libraryTemplates ?? []];
         _sheetId = sheetId;
         _sheet = store.Current.Sheets[sheetId];
 
@@ -117,8 +119,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         _itemCount = _sheet.Symbols.Count + _sheet.WireGraphics.Count + _sheet.Labels.Count + _sheet.Texts.Count + _sheet.Graphics.Count;
 
         // Templates
-        var templateIds = store.Current.SheetTemplates.Keys.Concat(SheetTemplateDefaults.Shipped.Keys).Distinct().Order().ToList();
-        AvailableTemplates = new ReadOnlyCollection<string>(templateIds);
+        AvailableTemplates = new ReadOnlyCollection<string>([.. PageTemplates.Ids(store.Current, _library)]);
 
         UpdateTemplateInfo();
     }
@@ -140,15 +141,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
 
     private void UpdateTemplateInfo()
     {
-        SheetTemplate? tmpl = null;
-        if (_store.Current.SheetTemplates.TryGetValue(SelectedTemplateId, out var existing))
-        {
-            tmpl = existing;
-        }
-        else if (SheetTemplateDefaults.Shipped.TryGetValue(SelectedTemplateId, out var shipped))
-        {
-            tmpl = shipped;
-        }
+        var tmpl = PageTemplates.Find(SelectedTemplateId, _store.Current, _library);
 
         if (tmpl is not null)
         {
@@ -182,17 +175,10 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         }
 
         // Ensure template is in project
-        if (!_store.Current.SheetTemplates.ContainsKey(SelectedTemplateId))
+        if (PageTemplates.EnsureInProject(_store, SelectedTemplateId, _library) is { } templateError)
         {
-            if (SheetTemplateDefaults.Shipped.TryGetValue(SelectedTemplateId, out var templateDef))
-            {
-                var addRes = _store.Execute(new SetSheetTemplate(templateDef));
-                if (!addRes.Succeeded)
-                {
-                    Error = string.Join("; ", addRes.Errors.Select(e => e.Message));
-                    return;
-                }
-            }
+            Error = templateError;
+            return;
         }
 
         // Title block
