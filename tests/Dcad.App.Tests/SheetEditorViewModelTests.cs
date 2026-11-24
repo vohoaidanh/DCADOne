@@ -988,7 +988,7 @@ public sealed class SheetEditorViewModelTests
         var target = PinPosition(s.Editor, s.Lamp2, "1");
 
         s.Editor.UseZoomWindow();
-        Assert.Equal("ZOOM", s.Editor.ActiveToolName);
+        Assert.Equal("ZOOM W", s.Editor.ActiveToolName);
         s.Editor.PointerDown(new Point2(100, 90));
         s.Editor.PointerUp(new Point2(200, 110));
 

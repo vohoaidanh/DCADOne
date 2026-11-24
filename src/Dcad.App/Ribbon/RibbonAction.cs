@@ -15,8 +15,10 @@ public abstract record RibbonAction
     }
 
     /// <summary>Runs <paramref name="Run"/> (a view-model command, or the command line for typed commands). A tool
-    /// item names its typed command in <paramref name="CommandName"/> so the ribbon shows it pressed while it runs.</summary>
-    public sealed record Command(ICommand Run, string? CommandName = null) : RibbonAction;
+    /// item names its typed command in <paramref name="CommandName"/> so the ribbon shows it pressed while it runs. An item that
+    /// runs the command with an option (<c>ZOOM W</c>) gives the whole <paramref name="Line"/>: it is pressed for that tool only, not
+    /// for every item of the same command.</summary>
+    public sealed record Command(ICommand Run, string? CommandName = null, string? Line = null) : RibbonAction;
 
     /// <summary>An on/off item: <paramref name="Get"/> / <paramref name="Set"/> read and write the state; the
     /// item refreshes when the state source raises PropertyChanged for one of <paramref name="PropertyNames"/>.</summary>

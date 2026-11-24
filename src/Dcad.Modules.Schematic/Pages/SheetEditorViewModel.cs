@@ -1444,7 +1444,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             State.Viewport = State.Viewport.FitToRect(window, MarginFraction);
             EndZoomWindow();
         });
-        ActiveToolName = "ZOOM";
+        ActiveToolName = "ZOOM W"; // the ribbon presses Zoom window only, not every Zoom item
     }
 
     /// <summary>Whatever ends or replaces the running tool must reach the tool waiting behind a zoom window, not the window.</summary>

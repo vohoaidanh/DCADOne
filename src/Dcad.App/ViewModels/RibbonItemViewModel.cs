@@ -91,6 +91,9 @@ public sealed partial class RibbonItemViewModel : ObservableObject
     /// <summary>The KeyTip of the item within its tab (Alt, tab letter, then this runs it - SH-05).</summary>
     public string KeyTip { get; internal set; } = string.Empty;
 
+    /// <summary>The whole line of an item that runs a command with an option ("ZOOM W"); null when it is the command alone.</summary>
+    public string? OptionLine => _action is RibbonAction.Command { Line: { } line } && !string.Equals(line, CommandName, StringComparison.OrdinalIgnoreCase) ? line : null;
+
     /// <summary>The typed command a tool item runs (WIRE, SELECT, …), or null.</summary>
     public string? CommandName => _action switch
     {

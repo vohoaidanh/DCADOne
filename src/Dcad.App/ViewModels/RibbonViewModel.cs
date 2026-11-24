@@ -210,7 +210,10 @@ public sealed partial class RibbonViewModel : ObservableObject
         var running = commandName ?? "SELECT";
         foreach (var item in _allItems)
         {
-            item.IsActive = item.CommandName is { } name && string.Equals(name, running, StringComparison.OrdinalIgnoreCase);
+            // An item with an option (ZOOM W) is the tool "ZOOM W" only; the others of its command are one-shot and never pressed.
+            item.IsActive = item.OptionLine is { } line
+                ? string.Equals(line, running, StringComparison.OrdinalIgnoreCase)
+                : item.CommandName is { } name && string.Equals(name, running, StringComparison.OrdinalIgnoreCase);
         }
     }
 

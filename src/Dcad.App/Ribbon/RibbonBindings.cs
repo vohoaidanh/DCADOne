@@ -43,7 +43,7 @@ internal static class RibbonBindings
             : spec.CommandName is { Length: > 0 } line
                 ? ToggleOf(owner, spec, vm) is { } pressed
                     ? new RibbonAction.Pressed(new RelayCommand(() => vm.CommandLine.Invoke(line)), CommandLineViewModel.SplitFirstToken(line).Token, pressed)
-                    : new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(line)), CommandLineViewModel.SplitFirstToken(line).Token)
+                    : new RibbonAction.Command(new RelayCommand(() => vm.CommandLine.Invoke(line)), CommandLineViewModel.SplitFirstToken(line).Token, line.Trim())
             : spec.Kind == RibbonItemKind.Combo && ChoicesOf(owner, spec, vm) is { } choices ? new RibbonAction.Source(choices)
             : null;
     }

@@ -164,6 +164,22 @@ public sealed class RibbonTests
     }
 
     [AvaloniaFact]
+    public void ZoomWindow_PressesItsOwnButtonOnly_NotEveryItemOfTheZoomGroup()
+    {
+        var vm = NewViewModelWithProject();
+        var zoom = new[] { "SR-VIEW-01", "SR-VIEW-02", "SR-VIEW-03", "SR-VIEW-04", "SR-VIEW-05" };
+
+        vm.Ribbon.FindItem("SR-VIEW-04")!.Command.Execute(null); // Zoom window waits for its rectangle
+
+        Assert.Equal(["SR-VIEW-04"], zoom.Where(id => vm.Ribbon.FindItem(id)!.IsActive));
+        Assert.False(vm.Ribbon.FindItem("SR-HOME-05")!.IsActive);
+
+        vm.ActiveSheet!.Cancel(); // Esc ends it: Select is in hand again
+        Assert.All(zoom, id => Assert.False(vm.Ribbon.FindItem(id)!.IsActive));
+        Assert.True(vm.Ribbon.FindItem("SR-HOME-05")!.IsActive);
+    }
+
+    [AvaloniaFact]
     public void CR20_TheToolInHand_IsPressedOnTheRibbon_AfterItsCommandHasEnded()
     {
         var vm = NewViewModelWithProject();
