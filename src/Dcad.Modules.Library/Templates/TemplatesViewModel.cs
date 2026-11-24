@@ -236,8 +236,8 @@ public sealed partial class TemplatesViewModel : ObservableObject, IVisibilityAw
 
         var draft = TemplateDraft.From(card.Entry.Template);
         draft.Id = TemplateFormViewModel.SuggestId(card.Id.Replace('/', '-') + "-copy", FirstTarget(), card.Id + "-copy");
-        draft.NameEn = draft.NameEn.Length > 0 ? draft.NameEn + " (copy)" : string.Empty;
-        draft.NameVi = draft.NameVi.Length > 0 ? draft.NameVi + " (bản sao)" : string.Empty;
+        draft.NameEn = draft.NameEn.Length > 0 ? draft.NameEn + TemplateStrings.NameCopyEn : string.Empty;
+        draft.NameVi = draft.NameVi.Length > 0 ? draft.NameVi + TemplateStrings.NameCopyVi : string.Empty;
         await TemplateFormViewModel.ShowAsync(_host, draft, isNew: true, fixedTarget: null).ConfigureAwait(true);
         Refresh();
     }
@@ -256,7 +256,8 @@ public sealed partial class TemplatesViewModel : ObservableObject, IVisibilityAw
             return;
         }
 
-        await TemplateFormViewModel.ShowAsync(_host, TemplateDraft.From(card.Entry.Template), isNew: false, target).ConfigureAwait(true);
+        // What is edited is the copy of the place it is saved to: the library's own file, or the project's copy - never the one for the other.
+        await TemplateFormViewModel.ShowAsync(_host, TemplateDraft.From(TemplateOperations.EditedCopy(_host, card.Entry, target)), isNew: false, target).ConfigureAwait(true);
         Refresh();
     }
 

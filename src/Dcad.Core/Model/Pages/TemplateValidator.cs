@@ -89,7 +89,8 @@ public static partial class TemplateValidator
             return;
         }
 
-        if (block.WidthMm > template.DrawingWidthMm + 1e-6 || block.HeightMm > template.DrawingHeightMm + 1e-6)
+        if (block.OffsetXMm < 0 || block.OffsetYMm < 0
+            || block.OffsetXMm + block.WidthMm > template.DrawingWidthMm + 1e-6 || block.OffsetYMm + block.HeightMm > template.DrawingHeightMm + 1e-6)
         {
             add("TEMPLATE_BLOCK_TOO_BIG", $"{name} does not fit inside the drawing area.");
         }
@@ -109,7 +110,7 @@ public static partial class TemplateValidator
                     add("TEMPLATE_TABLE_COLUMNS", $"{name} has no columns.");
                 }
 
-                if (table.Rows < 1 || table.RowHeightMm <= 0 || table.HeaderHeightMm < 0)
+                if (table.Rows is < 1 or > TableBlock.MaxRows || table.RowHeightMm <= 0 || table.HeaderHeightMm < 0)
                 {
                     add("TEMPLATE_TABLE_ROWS", $"{name} needs at least one row of a height.");
                 }

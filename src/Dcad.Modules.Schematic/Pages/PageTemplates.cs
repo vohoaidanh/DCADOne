@@ -41,7 +41,7 @@ public static class PageTemplates
             return null;
         }
 
-        var result = store.Execute(new SetSheetTemplate(template));
+        var result = store.Execute(new SetSheetTemplate(template with { SourceLibrary = null }));
         return result.Succeeded ? null : string.Join("; ", result.Errors.Select(e => e.Message));
     }
 }

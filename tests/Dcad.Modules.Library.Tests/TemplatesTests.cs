@@ -419,4 +419,69 @@ public sealed class TemplatesTests
         Assert.Equal(("acme/a3-revisions", "edited"), (saved.Id, saved.Description));
         Assert.Equal(9, saved.Blocks.OfType<TableBlock>().Single().Rows);
     }
+
+    // Review fixes ----------------------------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Edit_StartsFromTheCopyOfThePlaceItIsSavedTo_NotFromTheOtherOne()
+    {
+        var (host, library, store) = Project();
+        library.TemplateList.Add(Revisions() with { Description = "from the library" });
+        Assert.True(store.Execute(new Dcad.Core.Commands.Project.SetSheetTemplate(Revisions() with { SourceLibrary = null, Description = "from the project" })).Succeeded);
+        var entry = TemplateCatalog.Build(store.Current, library.Templates, "en").Single(e => e.Id == "acme/a3-revisions");
+
+        Assert.Equal("from the project", entry.Template.Description); // the project copy is the one that applies
+        Assert.Equal("from the library", TemplateOperations.EditedCopy(host, entry, new TemplateTarget("user.local", "My library")).Description);
+        Assert.Equal("from the project", TemplateOperations.EditedCopy(host, entry, new TemplateTarget(null, "This project only")).Description);
+    }
+
+    [Fact]
+    public void AnIdTakenInAShadowedSource_IsStillTaken_ForSaveAndImport()
+    {
+        var library = new FakeLibraryService(FakeLibraryService.User("a", "A"), FakeLibraryService.User("b", "B"), FakeLibraryService.Bundled());
+        var host = new TestHost(library);
+        library.TemplateList.Add(Revisions("x/foo", "a")); // A wins; B holds one too
+        library.TemplateList.Add(Revisions("x/foo", "b"));
+        var inB = new TemplateTarget("b", "B");
+
+        var draft = TemplateDraft.Blank();
+        draft.Id = "x/foo";
+        using var form = new TemplateFormViewModel(host, draft, isNew: true, inB, "en", (_, _, _, _) => null);
+        form.SaveCommand.Execute(null);
+        Assert.Equal(TemplateStrings.Format(TemplateStrings.FormIdTaken, "x/foo", "B"), form.Error);
+
+        var (template, error) = TemplateOperations.Import(host, library.WriteTemplateFile(Revisions("x/foo", "a")), inB);
+        Assert.Null(template);
+        Assert.Equal(TemplateStrings.Format(TemplateStrings.ImportExists, "x/foo", "B"), error);
+    }
+
+    [Fact]
+    public void TheNamesOfOtherLanguages_SurviveAnEditOfTheForm()
+    {
+        var template = Revisions() with
+        {
+            Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "A3"), new("vi", "A3 vi"), new("de", "A3 de"), new("fr", "A3 fr")]),
+        };
+        var draft = TemplateDraft.From(template);
+        draft.MarginLeftMm = 30;
+        draft.NameEn = "A3 renamed";
+
+        var made = draft.ToTemplate();
+
+        Assert.Equal(["A3 de", "A3 fr", "A3 renamed", "A3 vi"], [made.Names["de"], made.Names["fr"], made.Names["en"], made.Names["vi"]]);
+    }
+
+    [Fact]
+    public void ChoosingCustomPaper_NamesItCustom_ExceptForAPaperTheFormDoesNotKnow()
+    {
+        var a3 = TemplateDraft.From(SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapeId]);
+        a3.Paper = TemplateDraft.CustomPaperName;
+        a3.WidthMm = 500;
+        Assert.Equal("Custom", a3.ToTemplate().Paper);
+
+        var a0 = TemplateDraft.From(SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapeId] with { Paper = "A0" });
+        Assert.Equal("Custom", a0.Paper);
+        Assert.Equal("A0", a0.ToTemplate().Paper); // its own name is kept while nothing chose another
+    }
 }
+

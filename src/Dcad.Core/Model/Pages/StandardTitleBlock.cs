@@ -16,8 +16,23 @@ public static class StandardTitleBlock
     private const double DesignWidth = 180.0;
     private const double DesignHeight = 40.0;
 
-    /// <summary>The standard block sized to <paramref name="widthMm"/> x <paramref name="heightMm"/>.</summary>
+    private const int CacheLimit = 32;
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(double, double), CellBlock> Made = new();
+
+    /// <summary>The standard block sized to <paramref name="widthMm"/> x <paramref name="heightMm"/>. A block is immutable, so one is made
+    /// per size and shared: a page draws it on every frame.</summary>
     public static CellBlock Create(double widthMm = DesignWidth, double heightMm = DesignHeight)
+    {
+        if (Made.Count >= CacheLimit)
+        {
+            Made.Clear();
+        }
+
+        return Made.GetOrAdd((widthMm, heightMm), size => Build(size.Item1, size.Item2));
+    }
+
+    private static CellBlock Build(double widthMm, double heightMm)
     {
         var sx = widthMm / DesignWidth;
         var sy = heightMm / DesignHeight;

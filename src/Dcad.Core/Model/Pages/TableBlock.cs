@@ -33,6 +33,9 @@ public sealed record TableBlock : PageBlock
     public const string RevisionsSource = "revisions";
     public const string SheetsSource = "sheets";
 
+    /// <summary>The most rows a table may have; a form has a handful, and a file that says billions would hang every repaint.</summary>
+    public const int MaxRows = 200;
+
     public required string Source { get; init; }
 
     public ValueList<TableColumn> Columns { get; init; } = [];

@@ -111,4 +111,41 @@ public sealed class PageBlockTests
 
         Assert.Equal((100.0, 27.0), (table.WidthMm, table.HeightMm));
     }
+
+    [Fact]
+    public void TheValidator_RefusesABlockOffThePaper_AndATableWithTooManyRows()
+    {
+        var offPaper = A3(Box(BlockAnchor.BottomRight, y: 5000));
+        var negative = A3(Box(BlockAnchor.BottomRight, x: -10));
+        var huge = A3(new TableBlock { Id = "t", Source = TableBlock.RevisionsSource, Rows = 2_000_000_000, Columns = [new TableColumn { WidthMm = 50, Value = "x" }] });
+        var fine = A3(Box(BlockAnchor.BottomRight, y: 40));
+
+        Assert.Contains(TemplateValidator.Validate(offPaper), e => e.Code == "TEMPLATE_BLOCK_TOO_BIG");
+        Assert.Contains(TemplateValidator.Validate(negative), e => e.Code == "TEMPLATE_BLOCK_TOO_BIG");
+        Assert.Contains(TemplateValidator.Validate(huge), e => e.Code is "TEMPLATE_TABLE_ROWS" or "TEMPLATE_BLOCK_TOO_BIG");
+        Assert.Empty(TemplateValidator.Validate(fine));
+    }
+
+    [Fact]
+    public void SetSheetTemplate_RefusesATemplateThatCannotBeDrawn_AndKeepsTheProject()
+    {
+        var store = new Dcad.Core.Commands.DocumentStore(ProjectDocument.Create("T", DateTimeOffset.UnixEpoch), new Dcad.Core.Commands.CommandContext(TestParts.Catalog));
+        var before = store.Current;
+
+        var refused = store.Execute(new Dcad.Core.Commands.Project.SetSheetTemplate(A3(Box(BlockAnchor.BottomRight, y: 5000))));
+
+        Assert.False(refused.Succeeded);
+        Assert.Same(before, store.Current);
+        Assert.True(store.Execute(new Dcad.Core.Commands.Project.SetSheetTemplate(A3(Box(BlockAnchor.BottomRight, y: 40)))).Succeeded);
+    }
+
+    [Fact]
+    public void TheStandardTitleBlock_IsMadeOncePerSize()
+    {
+        Assert.Same(StandardTitleBlock.Create(180, 40), StandardTitleBlock.Create(180, 40));
+        Assert.NotSame(StandardTitleBlock.Create(180, 40), StandardTitleBlock.Create(175, 35));
+        var template = SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapeId];
+        Assert.Same(template.EffectiveBlocks[0], template.EffectiveBlocks[0]);
+    }
 }
+

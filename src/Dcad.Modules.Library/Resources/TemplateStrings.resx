@@ -90,4 +90,6 @@
   <data name="ActionRemoveProject" xml:space="preserve"><value>Remove from project</value></data>
   <data name="ActionClose" xml:space="preserve"><value>Close</value></data>
   <data name="UndoDefault" xml:space="preserve"><value>Default template {0}</value></data>
+  <data name="NameCopyEn" xml:space="preserve"><value> (copy)</value></data>
+  <data name="NameCopyVi" xml:space="preserve"><value> (bản sao)</value></data>
 </root>

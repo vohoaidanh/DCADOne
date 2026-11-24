@@ -139,13 +139,27 @@ public static class TemplateOperations
             return (null, TemplateStrings.Format(TemplateStrings.ImportFailed, error ?? string.Empty));
         }
 
-        if (target.IsProject ? host.Store?.Current.SheetTemplates.ContainsKey(template.Id) == true : host.Library.Templates.Any(t => t.Id == template.Id && t.SourceLibrary == target.SourceId))
+        if (target.IsProject ? host.Store?.Current.SheetTemplates.ContainsKey(template.Id) == true : host.Library.SourcesHavingTemplate(template.Id).Contains(target.SourceId!))
         {
             return (null, TemplateStrings.Format(TemplateStrings.ImportExists, template.Id, target.Label));
         }
 
         var saved = Save(host, template, target);
         return saved is null ? (template, null) : (null, saved);
+    }
+
+    /// <summary>
+    /// The template an edit starts from: the copy held where the edit is saved - the library's own file, or the project's copy. Never
+    /// the other one: the project's copy may be older or changed, and saving it over the library's file would overwrite that.
+    /// </summary>
+    public static SheetTemplate EditedCopy(IUiHost host, TemplateEntry entry, TemplateTarget target)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(target);
+        return target.IsProject
+            ? host.Store?.Current.SheetTemplates.GetValueOrDefault(entry.Id) ?? entry.Template
+            : host.Library.Templates.FirstOrDefault(t => t.Id == entry.Id && t.SourceLibrary == target.SourceId) ?? entry.Template;
     }
 
     /// <summary>The targets a template can be saved to: each writable library source, then the project when one is open.</summary>

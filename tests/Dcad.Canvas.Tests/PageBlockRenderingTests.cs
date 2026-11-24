@@ -187,6 +187,18 @@ public sealed class PageBlockRenderingTests
     }
 
     [Fact]
+    public void ATableWithBillionsOfRows_IsDrawnWithTheMostItMayHave_AndReturns()
+    {
+        var table = RevisionTable() with { Rows = 2_000_000_000, RowHeightMm = 0.001 };
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        using var bitmap = Render(A3 with { Blocks = [table] }, Project());
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"took {clock.Elapsed}");
+        Assert.Contains(bitmap.Pixels, p => p != SKColors.White);
+    }
+
+    [Fact]
     public void ABlockNoPainterKnows_IsSkipped_NotAnError()
     {
         var template = A3 with { Blocks = [new UnknownBlock { Id = "x" }] };

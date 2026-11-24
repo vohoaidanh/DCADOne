@@ -184,7 +184,7 @@ public sealed partial class TemplateFormViewModel : ObservableObject, IDisposabl
     private string? Taken(string id, TemplateTarget target) =>
         target.IsProject
             ? _host.Store?.Current.SheetTemplates.ContainsKey(id) == true ? TemplateStrings.Format(TemplateStrings.FormIdProjectTaken, id) : null
-            : _host.Library.Templates.Any(t => t.Id == id && t.SourceLibrary == target.SourceId) ? TemplateStrings.Format(TemplateStrings.FormIdTaken, id, target.Label) : null;
+            : _host.Library.SourcesHavingTemplate(id).Contains(target.SourceId!) ? TemplateStrings.Format(TemplateStrings.FormIdTaken, id, target.Label) : null;
 
     private void OnDraftChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

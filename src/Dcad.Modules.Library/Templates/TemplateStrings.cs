@@ -185,6 +185,10 @@ public static class TemplateStrings
 
     public static string UndoDefault => Get(nameof(UndoDefault));
 
+    public static string NameCopyEn => Get(nameof(NameCopyEn));
+
+    public static string NameCopyVi => Get(nameof(NameCopyVi));
+
     public static string Format(string text, params object[] values) => string.Format(CultureInfo.CurrentCulture, text, values);
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;

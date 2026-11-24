@@ -170,7 +170,8 @@ public sealed partial class TemplateDraft : ObservableObject
     /// <summary>The template the form describes: the original with the form's fields applied (or a new one).</summary>
     public SheetTemplate ToTemplate()
     {
-        var names = new List<KeyValuePair<string, string>>();
+        // The names of other languages (de, fr, ...) are not on the form; they stay as the template has them.
+        var names = (Basis?.Names ?? ValueDictionary<string, string>.Empty).Where(n => n.Key is not ("en" or "vi")).ToList();
         if (!string.IsNullOrWhiteSpace(NameEn))
         {
             names.Add(new("en", NameEn.Trim()));
@@ -196,7 +197,7 @@ public sealed partial class TemplateDraft : ObservableObject
             Id = Id.Trim(),
             Description = Description.Trim(),
             Names = ValueDictionary.Create(names),
-            Paper = Paper == CustomPaper && Basis is { } own && own.Paper != CustomPaper ? own.Paper : Paper,
+            Paper = Paper == CustomPaper && Basis is { } own && !PaperNames.Contains(own.Paper, StringComparer.Ordinal) ? own.Paper : Paper,
             Orientation = Orientation,
             WidthMm = WidthMm,
             HeightMm = HeightMm,

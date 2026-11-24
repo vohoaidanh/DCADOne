@@ -17,19 +17,26 @@ namespace Dcad.Canvas.Avalonia;
 /// </summary>
 public static class TemplateThumbnail
 {
+    private const int MaxWidthPixels = 2000;
+    private const double MaxAspect = 3.0;
+
     /// <summary>A bitmap <paramref name="widthPixels"/> wide with the template's proportions.</summary>
     public static Bitmap Render(SheetTemplate template, ProjectDocument? document, int widthPixels, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(template);
-        var width = Math.Max(16, widthPixels);
-        var height = Math.Max(16, (int)Math.Round(width * template.HeightMm / Math.Max(1.0, template.WidthMm)));
+        // A half-typed or broken paper size must not ask for a huge picture: the height is at most MaxAspect times the width.
+        var paperWidth = Math.Max(1.0, template.WidthMm);
+        var paperHeight = Math.Max(1.0, template.HeightMm);
+        var width = Math.Clamp(widthPixels, 16, MaxWidthPixels);
+        var height = Math.Clamp((int)Math.Round(width * paperHeight / paperWidth), 16, (int)(width * MaxAspect));
+        var scale = Math.Min(width / paperWidth, height / paperHeight);
         using var surface = new SKBitmap(width, height);
         using (var canvas = new SKCanvas(surface))
         {
             canvas.Clear(SKColors.White);
             var shown = document ?? Sample();
             var sheet = new Sheet { Id = SheetId.New(), Number = 1, Title = "Sample page", TemplateId = template.Id };
-            var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), width / template.WidthMm, width, height);
+            var viewport = new Viewport(new Point2(paperWidth / 2, paperHeight / 2), scale, width, height);
             Renderer.DrawFrame(canvas, viewport, template, sheet, RenderOptions.Default with { Captions = TitleBlockCaptions.For(language) }, shown);
         }
 

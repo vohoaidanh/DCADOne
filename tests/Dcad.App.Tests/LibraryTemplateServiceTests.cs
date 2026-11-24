@@ -123,6 +123,7 @@ public sealed class LibraryTemplateServiceTests : IDisposable
         Assert.Contains("acme/ours", PageTemplates.Ids(store.Current, library));
         Assert.Null(PageTemplates.EnsureInProject(store, "acme/ours", library));
         Assert.Equal("ours", store.Current.SheetTemplates["acme/ours"].Description);
+        Assert.Null(store.Current.SheetTemplates["acme/ours"].SourceLibrary); // the file never says where it came from, so neither does the copy
 
         var changed = new[] { Ours() with { Description = "changed in the library" } };
         Assert.Null(PageTemplates.EnsureInProject(store, "acme/ours", changed));

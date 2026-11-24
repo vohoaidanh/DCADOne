@@ -16,6 +16,11 @@ public sealed record SetSheetTemplate(SheetTemplate Template) : DocumentCommand
     protected internal override CommandResult Execute(ProjectDocument document, CommandContext context)
     {
         ArgumentNullException.ThrowIfNull(document);
+        if (TemplateValidator.Validate(Template) is [var invalid, ..])
+        {
+            return CommandResult.Failure("TEMPLATE_INVALID", invalid.Message, invalid.Subject);
+        }
+
         return CommandResult.Success(document with { SheetTemplates = document.SheetTemplates.SetItem(Template.Id, Template) });
     }
 }

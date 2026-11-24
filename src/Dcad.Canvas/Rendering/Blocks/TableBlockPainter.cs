@@ -23,7 +23,7 @@ public sealed class TableBlockPainter : IPageBlockPainter
     public void Paint(BlockPaintContext context, PageBlock block, Rect2 bounds)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var table = (TableBlock)block;
+        var table = (TableBlock)block with { Rows = Math.Clamp(((TableBlock)block).Rows, 0, TableBlock.MaxRows) };
         context.DrawFrame(bounds, fill: true, BlockLineWeight.Heavy);
 
         var width = table.WidthMm;

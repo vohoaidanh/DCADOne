@@ -1131,3 +1131,12 @@ T3 built:          Page `TEMPLATES` (document kind `library.templates`, ribbon L
                    returns the refusal as a sentence), `TemplateDraft` (the form's data and rules; a template whose blocks the
                    form cannot say keeps them), cards with a picture (`Dcad.Canvas.Avalonia.TemplateThumbnail`), the New / Edit
                    form with a live preview. Next: Image (CORE-B6), then T4 (visual block editor), T5, T6.
+Review of T1-T3:   fixed - Edit starts from the copy of the place it saves to (`TemplateOperations.EditedCopy`), a taken id is looked up in
+                   every source (`SourcesHavingTemplate`), names of other languages and a non-preset paper name survive the form,
+                   `TemplateValidator` checks a block's place and caps a table at `TableBlock.MaxRows` (the painter caps it too),
+                   `SetSheetTemplate` refuses what cannot be drawn, the standard title block is made once per size, a thumbnail has
+                   a bounded size, a library copy in a project carries no `SourceLibrary`. Known limits, kept on purpose: the
+                   block kinds and table sources are closed lists (a file with an unknown `kind` is refused as a whole, as any file
+                   of a newer format is; plugin-made kinds need an Sdk registry, a later CR); inside a block, coordinates and
+                   sizes are millimetres named `x` / `y` / `width` / `height`, a block's placement and a table's metrics carry `Mm`.
+

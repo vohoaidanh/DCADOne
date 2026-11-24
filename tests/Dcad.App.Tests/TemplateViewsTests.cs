@@ -66,4 +66,18 @@ public sealed class TemplateViewsTests
         Assert.Equal(400, picture.PixelSize.Width);
         Assert.Equal((int)Math.Round(400 * a4.HeightMm / a4.WidthMm), picture.PixelSize.Height);
     }
+
+    [AvaloniaFact]
+    public void ABrokenPaperSize_GetsABoundedPicture()
+    {
+        var thin = SheetTemplateDefaults.Shipped[SheetTemplateDefaults.DcadA3LandscapeId] with { WidthMm = 4, HeightMm = 297 };
+        var zero = thin with { WidthMm = 0, HeightMm = 0 };
+
+        using var a = TemplateThumbnail.Render(thin, null, 420);
+        using var b = TemplateThumbnail.Render(zero, null, 420);
+
+        Assert.True(a.PixelSize.Height <= 420 * 3);
+        Assert.True(b.PixelSize.Width > 0 && b.PixelSize.Height > 0);
+    }
 }
+
