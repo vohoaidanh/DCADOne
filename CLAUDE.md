@@ -51,6 +51,9 @@ for automotive electrical schematics and wiring harness design.
    management page → Image → T4 visual editor → T5 → T6): T1 built - a page template's title block and any revision table are
    data (`SheetTemplate.Blocks`, Core `Model/Pages`; empty = the standard title block), drawn by `Canvas/Rendering/Blocks`
    painters, file form in IO `SheetTemplateMapper` / `PageBlockMapper`; a cell's text is made only by `BlockContent`.
+   T2 + T3 built 2026-11-24: library `templates/<ns>/<name>.json` (`TemplateFile`, `ILibraryService.Templates` / `SaveTemplate`,
+   `TemplateValidator`), a page takes a copy into its project (`Pages.PageTemplates`); page `TEMPLATES` / `NEWTEMPLATE` in
+   `Dcad.Modules.Library/Templates` (`TemplateCatalog`, `TemplateOperations`, `TemplateDraft`, form + cards, `TemplateThumbnail`).
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

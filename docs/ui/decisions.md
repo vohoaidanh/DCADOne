@@ -1086,7 +1086,7 @@ Decision:          Brand **DCAD** (logo, short name), product **DCAD One** - "on
                    `%AppData%/dcad` settings folder, library namespaces. Before a public release: check `dcad` domain /
                    GitHub name and the official registers (WIPO, EUIPO, USPTO, IP Vietnam; classes 9 and 42).
 
-### CR-34  Page templates: managed, created and designed per company (TB-04, TB-11, TB-13)    Status: Approved 2026-11-24 (owner: "Có cần Logo, mọi thứ khác như bạn đề xuất"); T1 built 2026-11-24
+### CR-34  Page templates: managed, created and designed per company (TB-04, TB-11, TB-13)    Status: Approved 2026-11-24 (owner: "Có cần Logo, mọi thứ khác như bạn đề xuất"); T1, T2, T3 built 2026-11-24
 Raised:            2026-11-24, owner: "làm phần quản lý, tạo template". A page template is the paper, margins, zone grid and
                    the title block. Today the title block is drawn by code (`Renderer.DrawTitleBlock`, 180 x 40 mm), so a
                    template cannot say what it holds; there are 11 shipped templates, no user templates, no screen to manage them.
@@ -1118,3 +1118,16 @@ T1 built:          Core `Model/Pages` (`PageBlock` > `CellBlock` / `TableBlock`,
                    (`kind` = cells / table; the template's file form lives there, T2 reuses it). The shipped title block renders
                    byte-identical to the old drawing (checked on all 11 shipped templates before `DrawTitleBlock` was removed).
                    Extend by adding a block type (subtype + painter + DTO/mapper case) or a table source - nothing else changes.
+T2 built:          Library folders hold `templates/<namespace>/<name>.json` (`TemplateFile`, schema `template.schema.json`; the
+                   template's file form is `SheetTemplateMapper`'s, shared with project.json); `LibraryStore` loads them with
+                   the same priority / shadowing rules as parts; `ILibraryService.Templates` / `SaveTemplate` / `DeleteTemplate`
+                   (default members, so other services need nothing); `TemplateValidator` refuses what cannot be drawn; packages
+                   carry templates; two bundled templates with a revision history table (`dcad/a3-landscape-revisions`, `a4-`).
+                   A page takes a template from the project, else a library, else the shipped ones and puts a **copy** into the
+                   project (`Pages.PageTemplates`); a later change of a library never reaches a finished drawing by itself.
+T3 built:          Page `TEMPLATES` (document kind `library.templates`, ribbon Library ▸ SR-LIB-13) in the Library module,
+                   `Templates/`: `TemplateCatalog` (project + libraries + shipped merged by id, pure), `TemplateOperations`
+                   (save / remove from project / delete from library / set default / use library version / import / export, each
+                   returns the refusal as a sentence), `TemplateDraft` (the form's data and rules; a template whose blocks the
+                   form cannot say keeps them), cards with a picture (`Dcad.Canvas.Avalonia.TemplateThumbnail`), the New / Edit
+                   form with a live preview. Next: Image (CORE-B6), then T4 (visual block editor), T5, T6.

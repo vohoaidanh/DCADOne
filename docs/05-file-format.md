@@ -208,7 +208,8 @@ A library is a folder with a manifest and parts ([14-library-sharing.md](14-libr
 my-library/
 ├─ library.json              # formatVersion, id, name, version, author, license
 ├─ parts/<mfr-slug>/<mpn-slug>.json
-└─ symbols/<namespace>/<id>.json
+├─ symbols/<namespace>/<id>.json
+└─ templates/<namespace>/<name>.json   # page templates (CR-34): { formatVersion, template }
 ```
 
 Part files use the same `Part` format as project `parts/` ([04-domain-model.md](04-domain-model.md));

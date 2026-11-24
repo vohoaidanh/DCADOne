@@ -367,6 +367,22 @@ public sealed class LibraryService : ILibraryService, IDisposable
         });
     }
 
+    public byte[] WriteTemplateFile(SheetTemplate page) => TemplateFile.Write(page);
+
+    public (SheetTemplate? Template, string? Error) ReadTemplateFile(byte[] file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        try
+        {
+            var template = TemplateFile.Read(file, "template.json");
+            return TemplateValidator.Validate(template, forLibrary: true) is [var error, ..] ? (null, error.Message) : (template, null);
+        }
+        catch (ProjectFormatException ex)
+        {
+            return (null, ex.Message);
+        }
+    }
+
     public LibraryResult DeleteTemplate(string sourceId, string templateId)
     {
         ArgumentNullException.ThrowIfNull(templateId);

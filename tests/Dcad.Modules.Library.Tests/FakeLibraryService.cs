@@ -137,6 +137,45 @@ internal sealed class FakeLibraryService : ILibraryService
         return new LibraryResult(true, null);
     }
 
+    /// <summary>The page templates the sources hold (CR-34); each carries the source it is saved in.</summary>
+    public List<SheetTemplate> TemplateList { get; } = [];
+
+    public IReadOnlyList<SheetTemplate> Templates => TemplateList;
+
+    public IReadOnlyList<string> SourcesHavingTemplate(string id) => [.. TemplateList.Where(t => t.Id == id).Select(t => t.SourceLibrary!)];
+
+    public LibraryResult SaveTemplate(string sourceId, SheetTemplate page)
+    {
+        if (_sources.FirstOrDefault(s => s.Id == sourceId) is not { ReadOnly: false })
+        {
+            return new LibraryResult(false, "This library is read-only.");
+        }
+
+        TemplateList.RemoveAll(t => t.Id == page.Id && t.SourceLibrary == sourceId);
+        TemplateList.Add(page with { SourceLibrary = sourceId });
+        Raise();
+        return new LibraryResult(true, null);
+    }
+
+    public LibraryResult DeleteTemplate(string sourceId, string templateId)
+    {
+        var removed = TemplateList.RemoveAll(t => t.Id == templateId && t.SourceLibrary == sourceId);
+        Raise();
+        return removed > 0 ? new LibraryResult(true, null) : new LibraryResult(false, "not in this library");
+    }
+
+    private readonly Dictionary<string, SheetTemplate> _files = [];
+
+    /// <summary>A file of a template is its id; the real format is the IO tests' business.</summary>
+    public byte[] WriteTemplateFile(SheetTemplate page)
+    {
+        _files[page.Id] = page;
+        return System.Text.Encoding.UTF8.GetBytes(page.Id);
+    }
+
+    public (SheetTemplate? Template, string? Error) ReadTemplateFile(byte[] file) =>
+        _files.TryGetValue(System.Text.Encoding.UTF8.GetString(file), out var page) ? (page, null) : (null, "not a template file");
+
     public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
 
     private LibraryResult Change(string id, Func<LibrarySource, LibrarySource> change) => Done(() =>

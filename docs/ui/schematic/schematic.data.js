@@ -136,6 +136,7 @@ ribbon: [
  { id:'library', en:'Library', vi:'Thư viện', groups:[
   { id:'libmain', en:'Library', vi:'Thư viện', items:[
    { id:'SR-LIB-01', en:'Library Manager', vi:'Quản lý thư viện', icon:'library', size:'L', key:'Ctrl+Shift+L', step:'S3', spec:'LB-04', does:'Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details.' },
+   { id:'SR-LIB-13', en:'Page templates', vi:'Template trang', icon:'page', size:'S', step:'S9', spec:'TB-11', does:'Open the page of templates: every template of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export.' },
    { id:'SR-LIB-05', en:'Sources', vi:'Nguồn thư viện', icon:'sources', size:'S', step:'S3', spec:'LB-03', does:'Settings ▸ Libraries: add a folder, create a library, order, enable, lock.' },
    { id:'SR-LIB-06', en:'Reload', vi:'Nạp lại', icon:'reload', size:'S', step:'S3', spec:'LB-02', does:'Read all library sources again.' } ]},
   { id:'libnew', en:'Create', vi:'Tạo mới', items:[

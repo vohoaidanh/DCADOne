@@ -136,6 +136,12 @@ public interface ILibraryService
 
     LibraryResult DeleteTemplate(string sourceId, string templateId) => LibraryResult.Fail("Templates are not supported here.");
 
+    /// <summary>CR-34: the file form of a page template (what a library holds, what Export writes).</summary>
+    byte[] WriteTemplateFile(SheetTemplate page) => [];
+
+    /// <summary>CR-34: a template read from its file form; the error is localized, ready to show.</summary>
+    (SheetTemplate? Template, string? Error) ReadTemplateFile(byte[] file) => (null, "Templates are not supported here.");
+
     /// <summary>
     /// Several saves or deletes in a row (a part and the symbols it maps): until the returned object is disposed they do
     /// not each reload the libraries; the dispose reloads once. Nothing to defer by default.

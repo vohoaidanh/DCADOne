@@ -232,6 +232,7 @@
     // Library
     'SR-LIB-01': H('Open the Library Manager: every part and symbol of the project and the libraries, with search, filters and details.',
       'Mở Quản lý thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện, có tìm kiếm, bộ lọc và chi tiết.'),
+    'SR-LIB-13': H('Open the page of templates: the paper, frame and title block of every template, with the ones in your libraries. Make a company template with its own revision history table.', 'Mở trang template: khổ giấy, khung và khung tên của mọi template, kể cả của thư viện. Tạo template riêng của công ty, có bảng lịch sử sửa đổi.'),
     'SR-LIB-02': H('Make a new part (from blank, a symbol or a copy) in the component editor.', 'Tạo linh kiện mới (từ trống, từ ký hiệu hoặc bản sao) trong trình soạn linh kiện.'),
     'SR-LIB-03': H('Draw a new symbol in the symbol editor.', 'Vẽ ký hiệu mới trong trình soạn ký hiệu.'),
     'SR-LIB-04': H('Make a connector part from rows, columns and a numbering pattern.', 'Tạo linh kiện giắc từ số hàng, số cột và kiểu đánh số.'),

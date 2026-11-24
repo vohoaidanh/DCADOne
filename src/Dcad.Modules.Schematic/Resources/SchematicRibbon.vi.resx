@@ -231,6 +231,8 @@
   <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Thư viện</value></data>
   <data name="SR_LIB_01" xml:space="preserve"><value>Quản lý thư viện</value></data>
   <data name="SR_LIB_01_Help" xml:space="preserve"><value>Mở Quản lý thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện, có tìm kiếm, bộ lọc và chi tiết.</value></data>
+  <data name="SR_LIB_13" xml:space="preserve"><value>Template trang</value></data>
+  <data name="SR_LIB_13_Help" xml:space="preserve"><value>Mở trang template: khổ giấy, khung và khung tên của mọi template, kể cả của thư viện. Tạo template riêng của công ty, có bảng lịch sử sửa đổi.</value></data>
   <data name="SR_LIB_05" xml:space="preserve"><value>Nguồn thư viện</value></data>
   <data name="SR_LIB_05_Help" xml:space="preserve"><value>Chọn các thư mục thư viện dcad đọc, thứ tự và thư mục nào bị khoá.</value></data>
   <data name="SR_LIB_06" xml:space="preserve"><value>Nạp lại</value></data>

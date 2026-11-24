@@ -7,6 +7,7 @@ my-company-lib/
 ├─ library.json                 # manifest
 ├─ parts/<mfr-slug>/<mpn-slug>.json
 ├─ symbols/<namespace>/<id>.json  # shared symbols (optional, ADR 0018)
+├─ templates/<namespace>/<name>.json  # page templates: paper, frame, title block, revision table (optional, CR-34)
 └─ images/                      # pictures, face drawings (optional)
 ```
 
