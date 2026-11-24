@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Drawing;
 using Dcad.Modules.Library.PartEditor.Editing;
 
 namespace Dcad.Modules.Library.PartEditor.Editor;

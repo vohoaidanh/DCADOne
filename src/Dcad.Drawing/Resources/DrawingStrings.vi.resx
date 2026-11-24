@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="PromptLine1" xml:space="preserve"><value>Đường thẳng · bấm điểm đầu · Shift = 45° · Esc để thôi</value></data>
+  <data name="PromptLine2" xml:space="preserve"><value>Đường thẳng · bấm điểm cuối · Shift = 45° · Esc để huỷ nét này</value></data>
+  <data name="PromptPolyline" xml:space="preserve"><value>Đa tuyến · bấm các điểm · Enter hoặc bấm đúp để xong · C để khép kín · Backspace bỏ điểm cuối</value></data>
+  <data name="PromptRect1" xml:space="preserve"><value>Hình chữ nhật · bấm một góc</value></data>
+  <data name="PromptRect2" xml:space="preserve"><value>Hình chữ nhật · bấm góc đối diện</value></data>
+  <data name="PromptCircle1" xml:space="preserve"><value>Hình tròn · bấm tâm</value></data>
+  <data name="PromptCircle2" xml:space="preserve"><value>Hình tròn · bấm một điểm trên đường tròn</value></data>
+  <data name="PromptEllipse1" xml:space="preserve"><value>Elip · bấm tâm</value></data>
+  <data name="PromptEllipse2" xml:space="preserve"><value>Elip · bấm bán kính ngang</value></data>
+  <data name="PromptEllipse3" xml:space="preserve"><value>Elip · bấm bán kính dọc</value></data>
+  <data name="PromptArc1" xml:space="preserve"><value>Cung · bấm điểm đầu</value></data>
+  <data name="PromptArc2" xml:space="preserve"><value>Cung · bấm điểm cuối</value></data>
+  <data name="PromptArc3" xml:space="preserve"><value>Cung · bấm một điểm trên cung</value></data>
+  <data name="PromptText" xml:space="preserve"><value>Chữ · bấm chỗ đặt chữ (chỉ chữ cố định; dữ liệu thiết bị là văn bản thuộc tính)</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>đường thẳng</value></data>
+  <data name="ShapePolyline" xml:space="preserve"><value>đa tuyến</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>hình chữ nhật</value></data>
+  <data name="ShapeCircle" xml:space="preserve"><value>hình tròn</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>hình elip</value></data>
+  <data name="ShapeArc" xml:space="preserve"><value>cung tròn</value></data>
+  <data name="ShapeText" xml:space="preserve"><value>chữ</value></data>
+  <data name="SvgTooLarge" xml:space="preserve"><value>Tệp SVG lớn hơn 1 MB.</value></data>
+  <data name="SvgInvalid" xml:space="preserve"><value>Không đọc được tệp SVG (không cho phép DTD hay entity).</value></data>
+  <data name="SvgNothing" xml:space="preserve"><value>Tệp SVG không có hình nào để nhập ({0} bị bỏ qua).</value></data>
+</root>

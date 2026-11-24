@@ -5,7 +5,7 @@
 using Dcad.Core;
 using Dcad.Core.Library;
 
-namespace Dcad.Modules.Library.PartEditor.Editing;
+namespace Dcad.Drawing;
 
 [Flags]
 public enum ToolModifiers
@@ -73,9 +73,9 @@ public static class DrawTools
     {
         Line => new LineTool(),
         Polyline => new PolylineTool(),
-        Rectangle => new TwoPointTool(Rectangle, LibraryStrings.ShapeRectangle, LibraryStrings.PromptRect1, LibraryStrings.PromptRect2,
+        Rectangle => new TwoPointTool(Rectangle, DrawingStrings.ShapeRectangle, DrawingStrings.PromptRect1, DrawingStrings.PromptRect2,
             (a, b) => new RectanglePrimitive(a, b), (a, b) => [a, new(b.X, a.Y), b, new(a.X, b.Y), a]),
-        Circle => new TwoPointTool(Circle, LibraryStrings.ShapeCircle, LibraryStrings.PromptCircle1, LibraryStrings.PromptCircle2,
+        Circle => new TwoPointTool(Circle, DrawingStrings.ShapeCircle, DrawingStrings.PromptCircle1, DrawingStrings.PromptCircle2,
             (c, p) => Distance(c, p) > 0 ? new CirclePrimitive(c, Distance(c, p)) : null, (c, p) => Ring(c, Distance(c, p), Distance(c, p))),
         Ellipse => new EllipseTool(),
         Arc => new ArcTool(),
@@ -96,11 +96,13 @@ public static class DrawTools
         _ => null,
     };
 
-    internal static double Distance(Point2 a, Point2 b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
+    /// <summary>The distance between two points.</summary>
+    public static double Distance(Point2 a, Point2 b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
 
     internal static Point2 SnapGraphic(Point2 at, ToolModifiers modifiers) => DrawSnap.Snap(at, DrawSnap.Step(modifiers.HasFlag(ToolModifiers.Alt)));
 
-    internal static IReadOnlyList<Point2> Ring(Point2 c, double rx, double ry, double startDeg = 0, double sweepDeg = 360)
+    /// <summary>An ellipse (or a part of one) as a polyline, for a rubber band.</summary>
+    public static IReadOnlyList<Point2> Ring(Point2 c, double rx, double ry, double startDeg = 0, double sweepDeg = 360)
     {
         var steps = Math.Max(4, (int)Math.Ceiling(Math.Abs(sweepDeg) / 10));
         return [.. Enumerable.Range(0, steps + 1).Select(i =>
@@ -117,7 +119,7 @@ public static class DrawTools
 
         public string Id => Line;
 
-        public string Prompt => _start is null ? LibraryStrings.PromptLine1 : LibraryStrings.PromptLine2;
+        public string Prompt => _start is null ? DrawingStrings.PromptLine1 : DrawingStrings.PromptLine2;
 
         public IReadOnlyList<IReadOnlyList<Point2>> Preview => _start is { } s ? [[s, _at]] : [];
 
@@ -134,7 +136,7 @@ public static class DrawTools
             }
 
             _start = null;
-            return start == p ? null : new ToolResult(new LinePrimitive(start, p), LibraryStrings.ShapeLine);
+            return start == p ? null : new ToolResult(new LinePrimitive(start, p), DrawingStrings.ShapeLine);
         }
 
         public void Hover(Point2 at, ToolModifiers modifiers) => _at = End(at, modifiers);
@@ -157,7 +159,7 @@ public static class DrawTools
 
         public string Id => Polyline;
 
-        public string Prompt => LibraryStrings.PromptPolyline;
+        public string Prompt => DrawingStrings.PromptPolyline;
 
         public IReadOnlyList<IReadOnlyList<Point2>> Preview => _points.Count == 0 ? [] : [[.. _points, _at]];
 
@@ -199,7 +201,7 @@ public static class DrawTools
         {
             var shape = new PolylinePrimitive([.. _points], closed);
             _points.Clear();
-            return new ToolResult(shape, LibraryStrings.ShapePolyline);
+            return new ToolResult(shape, DrawingStrings.ShapePolyline);
         }
 
         private Point2 Next(Point2 at, ToolModifiers modifiers)
@@ -255,9 +257,9 @@ public static class DrawTools
 
         public string Prompt => _points.Count switch
         {
-            0 => LibraryStrings.PromptEllipse1,
-            1 => LibraryStrings.PromptEllipse2,
-            _ => LibraryStrings.PromptEllipse3,
+            0 => DrawingStrings.PromptEllipse1,
+            1 => DrawingStrings.PromptEllipse2,
+            _ => DrawingStrings.PromptEllipse3,
         };
 
         public IReadOnlyList<IReadOnlyList<Point2>> Preview => _points.Count switch
@@ -283,7 +285,7 @@ public static class DrawTools
 
             var (center, rx, ry) = (_points[0], Rx, Math.Abs(p.Y - _points[0].Y));
             _points.Clear();
-            return rx > 0 && ry > 0 ? new ToolResult(new EllipsePrimitive(center, rx, ry), LibraryStrings.ShapeEllipse) : null;
+            return rx > 0 && ry > 0 ? new ToolResult(new EllipsePrimitive(center, rx, ry), DrawingStrings.ShapeEllipse) : null;
         }
 
         public void Hover(Point2 at, ToolModifiers modifiers) => _at = SnapGraphic(at, modifiers);
@@ -303,9 +305,9 @@ public static class DrawTools
 
         public string Prompt => _points.Count switch
         {
-            0 => LibraryStrings.PromptArc1,
-            1 => LibraryStrings.PromptArc2,
-            _ => LibraryStrings.PromptArc3,
+            0 => DrawingStrings.PromptArc1,
+            1 => DrawingStrings.PromptArc2,
+            _ => DrawingStrings.PromptArc3,
         };
 
         public IReadOnlyList<IReadOnlyList<Point2>> Preview => _points.Count switch
@@ -329,7 +331,7 @@ public static class DrawTools
 
             var arc = Through(_points[0], _points[1], p);
             _points.Clear();
-            return arc is null ? null : new ToolResult(arc, LibraryStrings.ShapeArc);
+            return arc is null ? null : new ToolResult(arc, DrawingStrings.ShapeArc);
         }
 
         public void Hover(Point2 at, ToolModifiers modifiers) => _at = SnapGraphic(at, modifiers);
@@ -372,13 +374,13 @@ public static class DrawTools
     {
         public string Id => Text;
 
-        public string Prompt => LibraryStrings.PromptText;
+        public string Prompt => DrawingStrings.PromptText;
 
         public IReadOnlyList<IReadOnlyList<Point2>> Preview => [];
 
         public bool IsBusy => false;
 
-        public ToolResult? Press(Point2 at, ToolModifiers modifiers) => new(null, LibraryStrings.ShapeText, SnapGraphic(at, modifiers));
+        public ToolResult? Press(Point2 at, ToolModifiers modifiers) => new(null, DrawingStrings.ShapeText, SnapGraphic(at, modifiers));
 
         public void Hover(Point2 at, ToolModifiers modifiers)
         {

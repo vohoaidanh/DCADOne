@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Text;
 using Dcad.Core;
 
-namespace Dcad.Modules.Library.PartEditor.Editing;
+namespace Dcad.Drawing;
 
 /// <summary>One segment of a path in absolute form: M, L, C (two controls then the end), Q (one control), A or Z.</summary>
 public sealed record PathSegment(char Op, IReadOnlyList<Point2> Points)

@@ -19,6 +19,7 @@ public sealed partial class DependencyRulesTests
     private const string IoProject = "Dcad.IO.Project";
     private const string Canvas = "Dcad.Canvas";
     private const string CanvasAvalonia = "Dcad.Canvas.Avalonia";
+    private const string Drawing = "Dcad.Drawing";
 
     private static readonly string[] Plugins =
     [
@@ -30,6 +31,7 @@ public sealed partial class DependencyRulesTests
     {
         [Core] = [],
         [Engine] = [Core],
+        [Drawing] = [Core], // ADR 0022: the free drawing kit knows the model's primitives and nothing else
         [IoProject] = [Core],
         [Canvas] = [Core, Engine],
         [Sdk] = [Core, Engine, Canvas],
@@ -47,6 +49,7 @@ public sealed partial class DependencyRulesTests
     {
         [Core] = [],
         [Engine] = [],
+        [Drawing] = [],
         [IoProject] = [],
         [Canvas] = ["SkiaSharp"],
         [Sdk] = [],
@@ -66,7 +69,7 @@ public sealed partial class DependencyRulesTests
     /// </summary>
     private const string ModulePrefix = "Dcad.Modules.";
 
-    private static readonly string[] ModuleProjectReferences = [Core, Engine, Canvas, CanvasAvalonia, Sdk];
+    private static readonly string[] ModuleProjectReferences = [Core, Engine, Canvas, CanvasAvalonia, Sdk, Drawing];
 
     private static readonly string[] ModulePackagePrefixes = ["Avalonia", "CommunityToolkit.Mvvm", "ProDataGrid"];
 

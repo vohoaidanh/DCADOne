@@ -58,6 +58,9 @@ for automotive electrical schematics and wiring harness design.
    (paper, margins, reference grid), title blocks (library items of their own) and drawn elements (line, polyline, rectangle,
    circle, arc, text with `{expressions}`, image) edited in a drawing editor; `CellBlock` / `TableBlock` go away. Steps 1 and 2 built (CR,
    `Core/Model/Frames`, `Canvas/Rendering/Frames`, IO `PlotFrameMapper`, `plotframes/`); Image, the editor and the title block library follow.
+   ADR 0022 (2026-11-25): free 2D drawing is the shared kit `Dcad.Drawing` (Core only) - `IDrawTool` / `DrawTools`, `DrawSnap`,
+   `PrimitiveGeometry`, `PathGeometry`, `SvgImport`, `DrawingStrings`; mechanism only, the host decides what an edit means. Use it,
+   never a module's own copy; the symbol-only bounds are the Library's `SymbolGeometry`. D1 built; D2 (controller, plot frame host) next.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

@@ -8,6 +8,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Parts;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Drawing;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.PartEditor.Editor;

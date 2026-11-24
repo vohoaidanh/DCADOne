@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Dcad.Canvas.Avalonia;
+using Dcad.Drawing;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.PartEditor.Editor;
 

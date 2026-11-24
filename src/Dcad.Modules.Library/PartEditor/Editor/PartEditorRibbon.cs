@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
+using Dcad.Drawing;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Sdk.Ui;
 

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ADR 0022: the shared kit of free 2D drawing - tools as gesture state machines, snapping, geometry of primitives, SVG import.
+       Mechanism only: no pin, wire, device, part, project, page, expression or file format. References Dcad.Core only
+       (architecture tests); every module may use it. -->
+  <PropertyGroup>
+    <SatelliteResourceLanguages>vi</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dcad.Drawing.Tests" />
+  </ItemGroup>
+</Project>

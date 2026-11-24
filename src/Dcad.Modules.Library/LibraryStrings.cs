@@ -492,47 +492,9 @@ public static class LibraryStrings
 
     public static string StepStyle => Get(nameof(StepStyle));
 
-    public static string ShapeLine => Get(nameof(ShapeLine));
-
-    public static string ShapePolyline => Get(nameof(ShapePolyline));
-
     public static string ShapeRectangle => Get(nameof(ShapeRectangle));
 
-    public static string ShapeCircle => Get(nameof(ShapeCircle));
-
-    public static string ShapeEllipse => Get(nameof(ShapeEllipse));
-
-    public static string ShapeArc => Get(nameof(ShapeArc));
-
     public static string ShapeText => Get(nameof(ShapeText));
-
-    public static string PromptLine1 => Get(nameof(PromptLine1));
-
-    public static string PromptLine2 => Get(nameof(PromptLine2));
-
-    public static string PromptPolyline => Get(nameof(PromptPolyline));
-
-    public static string PromptRect1 => Get(nameof(PromptRect1));
-
-    public static string PromptRect2 => Get(nameof(PromptRect2));
-
-    public static string PromptCircle1 => Get(nameof(PromptCircle1));
-
-    public static string PromptCircle2 => Get(nameof(PromptCircle2));
-
-    public static string PromptEllipse1 => Get(nameof(PromptEllipse1));
-
-    public static string PromptEllipse2 => Get(nameof(PromptEllipse2));
-
-    public static string PromptEllipse3 => Get(nameof(PromptEllipse3));
-
-    public static string PromptArc1 => Get(nameof(PromptArc1));
-
-    public static string PromptArc2 => Get(nameof(PromptArc2));
-
-    public static string PromptArc3 => Get(nameof(PromptArc3));
-
-    public static string PromptText => Get(nameof(PromptText));
 
     public static string AskText => Get(nameof(AskText));
 
@@ -882,8 +844,6 @@ public static class LibraryStrings
     public static string SvgTooLarge => Get(nameof(SvgTooLarge));
 
     public static string SvgInvalid => Get(nameof(SvgInvalid));
-
-    public static string SvgNothing => Get(nameof(SvgNothing));
 
     public static string SvgImported => Get(nameof(SvgImported));
 

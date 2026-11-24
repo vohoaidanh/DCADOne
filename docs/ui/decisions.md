@@ -1234,6 +1234,9 @@ Step 4 built:      Library module `PlotFrames/Editing` (`IFrameEdit`, `FrameEdit
                    Design button of the page of plot frames). Page format only for now; the elements, tools and the title block editor
                    plug into the same session and table (steps 5 to 7). Image (step 3) is deferred: it is a project asset store
                    (CORE-B6: `assets/<sha256>.<ext>`, a binary file kind, the library and packages) and is built with the first tool that needs it.
+ADR 0022:          (2026-11-25) the free drawing tools, snaps and primitive geometry move out of the component editor into the shared
+                   kit `Dcad.Drawing` (Core only; every module may use it); CR-35's elements become primitives and the plot frame and title
+                   block editors are its hosts (D2, D3). D1 built: the kit, `DrawingStrings`, `Dcad.Drawing.Tests`, the architecture rule.
 Not here:          DXF / DWG import of a title block or logo (worth a CR after step 7), groups and layers inside a frame, the
                    repeating element and revision management, plugin element kinds, project templates, a mockup (owner: not needed).
 

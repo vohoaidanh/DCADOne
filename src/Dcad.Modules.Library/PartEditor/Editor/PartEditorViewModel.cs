@@ -11,6 +11,7 @@ using Dcad.Canvas.Interaction;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Drawing;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Sdk.Library;

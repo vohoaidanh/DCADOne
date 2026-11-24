@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Drawing;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Sdk.Ui;
 

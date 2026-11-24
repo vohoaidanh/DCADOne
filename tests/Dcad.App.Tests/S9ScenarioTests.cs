@@ -36,7 +36,7 @@ namespace Dcad.App.Tests;
 /// </summary>
 public sealed class S9ScenarioTests : IDisposable
 {
-    private const Dcad.Modules.Library.PartEditor.Editing.ToolModifiers None = Dcad.Modules.Library.PartEditor.Editing.ToolModifiers.None;
+    private const Dcad.Drawing.ToolModifiers None = Dcad.Drawing.ToolModifiers.None;
 
     private readonly string _folder = Directory.CreateTempSubdirectory("dcad-s9-").FullName;
 
@@ -94,7 +94,7 @@ public sealed class S9ScenarioTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         var valve = EditorOf(shell, "acme/sv-12");
         valve.Run("drawnew");
-        valve.SetTool(DrawTools.Rectangle);
+        valve.SetTool(Dcad.Drawing.DrawTools.Rectangle);
         Press(valve, -5, -2.5);
         Press(valve, 5, 2.5);
         valve.KeyPressed("N", None);

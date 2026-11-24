@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="PromptLine1" xml:space="preserve"><value>Line · click the start point · Shift = 45° · Esc ends</value></data>
+  <data name="PromptLine2" xml:space="preserve"><value>Line · click the end point · Shift = 45° · Esc cancels it</value></data>
+  <data name="PromptPolyline" xml:space="preserve"><value>Polyline · click points · Enter or double-click ends · C closes · Backspace removes a point</value></data>
+  <data name="PromptRect1" xml:space="preserve"><value>Rectangle · click a corner</value></data>
+  <data name="PromptRect2" xml:space="preserve"><value>Rectangle · click the opposite corner</value></data>
+  <data name="PromptCircle1" xml:space="preserve"><value>Circle · click the centre</value></data>
+  <data name="PromptCircle2" xml:space="preserve"><value>Circle · click a point on it</value></data>
+  <data name="PromptEllipse1" xml:space="preserve"><value>Ellipse · click the centre</value></data>
+  <data name="PromptEllipse2" xml:space="preserve"><value>Ellipse · click the X radius</value></data>
+  <data name="PromptEllipse3" xml:space="preserve"><value>Ellipse · click the Y radius</value></data>
+  <data name="PromptArc1" xml:space="preserve"><value>Arc · click the start point</value></data>
+  <data name="PromptArc2" xml:space="preserve"><value>Arc · click the end point</value></data>
+  <data name="PromptArc3" xml:space="preserve"><value>Arc · click a point on the arc</value></data>
+  <data name="PromptText" xml:space="preserve"><value>Text · click where the text goes (fixed text only: device data is a property text)</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>line</value></data>
+  <data name="ShapePolyline" xml:space="preserve"><value>polyline</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>rectangle</value></data>
+  <data name="ShapeCircle" xml:space="preserve"><value>circle</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>ellipse</value></data>
+  <data name="ShapeArc" xml:space="preserve"><value>arc</value></data>
+  <data name="ShapeText" xml:space="preserve"><value>text</value></data>
+  <data name="SvgTooLarge" xml:space="preserve"><value>The SVG file is larger than 1 MB.</value></data>
+  <data name="SvgInvalid" xml:space="preserve"><value>Not an SVG file that can be read (no DTD or entities are allowed).</value></data>
+  <data name="SvgNothing" xml:space="preserve"><value>The SVG has no shape to import ({0} skipped).</value></data>
+</root>

@@ -42,6 +42,7 @@
 | `Dcad.Core` | BCL only (incl. `System.Collections.Immutable`) | anything else |
 | `Dcad.Engine` | Core | IO, Canvas, App, Avalonia, Skia |
 | `Dcad.IO.Project` | Core | Engine, Canvas, App |
+| `Dcad.Drawing` | Core (ADR 0022: free 2D drawing - tools, snaps, geometry of primitives) | Engine, Canvas, Sdk, IO, App, Avalonia, Skia, any module |
 | `Dcad.Sdk` | Core, Engine, Canvas | Canvas.Avalonia, App, Avalonia (see open-questions D1) |
 | `Dcad.Canvas` | Core, Engine, SkiaSharp | Avalonia, App |
 | `Dcad.Canvas.Avalonia` | Canvas, Avalonia | App |

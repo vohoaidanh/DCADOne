@@ -6,6 +6,7 @@ using System.Globalization;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
+using Dcad.Drawing;
 
 namespace Dcad.Modules.Library.PartEditor.Editing;
 

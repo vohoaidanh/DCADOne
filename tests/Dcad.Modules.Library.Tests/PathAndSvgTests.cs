@@ -5,6 +5,7 @@
 using System.Text;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Drawing;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.PartEditor.Editor;
 

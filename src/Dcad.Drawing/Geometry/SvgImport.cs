@@ -8,7 +8,7 @@ using System.Xml.Linq;
 using Dcad.Core;
 using Dcad.Core.Library;
 
-namespace Dcad.Modules.Library.PartEditor.Editing;
+namespace Dcad.Drawing;
 
 /// <summary>What an SVG import read: the shapes in millimetres, how many elements were skipped, or why nothing was.</summary>
 public sealed record SvgImportResult(IReadOnlyList<Primitive> Shapes, int Skipped, string? Error);
@@ -34,7 +34,7 @@ public static class SvgImport
         ArgumentNullException.ThrowIfNull(bytes);
         if (bytes.Length > MaxBytes)
         {
-            return new SvgImportResult([], 0, LibraryStrings.SvgTooLarge);
+            return new SvgImportResult([], 0, DrawingStrings.SvgTooLarge);
         }
 
         XDocument document;
@@ -47,12 +47,12 @@ public static class SvgImport
         }
         catch (XmlException)
         {
-            return new SvgImportResult([], 0, LibraryStrings.SvgInvalid);
+            return new SvgImportResult([], 0, DrawingStrings.SvgInvalid);
         }
 
         if (document.Root?.Name.LocalName != "svg")
         {
-            return new SvgImportResult([], 0, LibraryStrings.SvgInvalid);
+            return new SvgImportResult([], 0, DrawingStrings.SvgInvalid);
         }
 
         var raw = new List<Primitive>();
@@ -75,7 +75,7 @@ public static class SvgImport
 
         if (raw.Count == 0)
         {
-            return new SvgImportResult([], skipped, LibraryStrings.Format(LibraryStrings.SvgNothing, skipped));
+            return new SvgImportResult([], skipped, DrawingStrings.Format(DrawingStrings.SvgNothing, skipped));
         }
 
         var points = raw.SelectMany(PrimitiveGeometry.PointsOf).ToList();
