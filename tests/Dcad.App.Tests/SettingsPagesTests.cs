@@ -29,7 +29,7 @@ public sealed class SettingsPagesTests
         if (withProject)
         {
             var store = new DocumentStore(ProjectDocument.Create("Settings", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-            Assert.True(store.Execute(new AddSheet(new Sheet { Id = Page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+            Assert.True(store.Execute(new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
             shell.Session.Store = store;
         }
 

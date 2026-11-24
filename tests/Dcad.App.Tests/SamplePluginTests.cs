@@ -300,7 +300,7 @@ public sealed class SamplePluginTests
         var (shell, e1) = NewShell();
         var sheet = SheetId.New();
         Assert.True(shell.Session.Store!.Execute(
-            new AddSheet(new Sheet { Id = sheet, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+            new AddSheet(new Sheet { Id = sheet, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var tab = shell.ProjectTab;
 
         tab.OpenSheetCommand.Execute(tab.Sheets.Single());
@@ -706,7 +706,7 @@ public sealed class SamplePluginTests
         var (shell, _) = NewShell();
 
         // One contract for every document tab (SH-26): the plugin's own view is a document kind of every workspace.
-        Assert.Equal(["library.manager", "library.part", "library.symbol", "test.hello-view"], shell.Plugins.DocumentKinds.Where(k => k.Workspace == UiScopes.AllWorkspaces).Select(k => k.Id));
+        Assert.Equal(["library.manager", "library.plotframes", "library.part", "library.symbol", "test.hello-view"], shell.Plugins.DocumentKinds.Where(k => k.Workspace == UiScopes.AllWorkspaces).Select(k => k.Id));
         Assert.Equal(BasicDrcRules.All.Count, shell.Plugins.DrcRules.Count);
         Assert.IsType<DeviceGridView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + DevicesDocumentKind.KindId))); // open on start
         Assert.Equal(

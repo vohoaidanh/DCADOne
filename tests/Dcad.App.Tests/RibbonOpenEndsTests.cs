@@ -37,7 +37,7 @@ public sealed class RibbonOpenEndsTests
         var label = SignalLabelId.New();
         Assert.True(store.Execute(new Transaction("Set up",
         [
-            new AddSheet(new Sheet { Id = Page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s1, DeviceId = e1, Position = new Point2(50, 100) }),
@@ -182,12 +182,12 @@ public sealed class RibbonOpenEndsTests
     {
         var p = NewProject();
         var template = p.Shell.Ribbon.FindItem("SR-PAGE-09")!;
-        Assert.Equal(SheetTemplateDefaults.A3LandscapeId, template.Value);
-        var other = template.Choices.Select(c => c.Label).First(l => l != SheetTemplateDefaults.A3LandscapeId);
+        Assert.Equal(PlotFrameDefaults.A3LandscapeId, template.Value);
+        var other = template.Choices.Select(c => c.Label).First(l => l != PlotFrameDefaults.A3LandscapeId);
 
         template.Choices.Single(c => c.Label == other).Run.Execute(null);
 
-        Assert.Equal(other, p.Store.Current.Sheets[Page].TemplateId);
+        Assert.Equal(other, p.Store.Current.Sheets[Page].PlotFrameId);
         Assert.Equal(other, template.Value);
     }
 

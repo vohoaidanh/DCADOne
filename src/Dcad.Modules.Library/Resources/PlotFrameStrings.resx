@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+    <data name="Title" xml:space="preserve"><value>Plot frames</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Search plot frames</value></data>
+  <data name="ChipAll" xml:space="preserve"><value>All</value></data>
+  <data name="ChipProject" xml:space="preserve"><value>In this project</value></data>
+  <data name="ChipLibrary" xml:space="preserve"><value>Libraries</value></data>
+  <data name="ChipShipped" xml:space="preserve"><value>Built in</value></data>
+  <data name="ActionNew" xml:space="preserve"><value>New plot frame</value></data>
+  <data name="ActionEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="ActionDuplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ActionSetDefault" xml:space="preserve"><value>Set as default</value></data>
+  <data name="ActionUseLibrary" xml:space="preserve"><value>Use the library version here</value></data>
+  <data name="ActionImport" xml:space="preserve"><value>Import…</value></data>
+  <data name="ActionExport" xml:space="preserve"><value>Export…</value></data>
+  <data name="PillProject" xml:space="preserve"><value>Project</value></data>
+  <data name="PillLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="PillShipped" xml:space="preserve"><value>Built in</value></data>
+  <data name="PillDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="PillRevisions" xml:space="preserve"><value>Revision table</value></data>
+  <data name="PillOutdated" xml:space="preserve"><value>Project copy differs</value></data>
+  <data name="UsedPages" xml:space="preserve"><value>Used on {0} page(s)</value></data>
+  <data name="NotUsed" xml:space="preserve"><value>Not used by a page</value></data>
+  <data name="PaperLine" xml:space="preserve"><value>{0} {1} · {2} × {3} mm</value></data>
+  <data name="OrientationLandscape" xml:space="preserve"><value>landscape</value></data>
+  <data name="OrientationPortrait" xml:space="preserve"><value>portrait</value></data>
+  <data name="Empty" xml:space="preserve"><value>No plot frame matches.</value></data>
+  <data name="DeleteLibraryQuestion" xml:space="preserve"><value>Delete "{0}" from the library "{1}"? Projects that use it keep their own copy.</value></data>
+  <data name="DeleteProjectQuestion" xml:space="preserve"><value>Remove "{0}" from this project?</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeleteCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DeletedLibrary" xml:space="preserve"><value>Plot frame {0} deleted from {1}.</value></data>
+  <data name="RemovedProject" xml:space="preserve"><value>Plot frame {0} removed from the project.</value></data>
+  <data name="BlockedUsed" xml:space="preserve"><value>{0} is used by {1} page(s) of this project; give those pages another plot frame first.</value></data>
+  <data name="BlockedDefault" xml:space="preserve"><value>{0} is the default for new pages; choose another default first.</value></data>
+  <data name="NothingToDelete" xml:space="preserve"><value>{0} is only built in; there is nothing to delete.</value></data>
+  <data name="NoProject" xml:space="preserve"><value>Open a project first.</value></data>
+  <data name="DefaultDone" xml:space="preserve"><value>{0} is now the default for new pages.</value></data>
+  <data name="UseLibraryDone" xml:space="preserve"><value>{0} in this project is now the library version.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Plot frame {0} saved to {1}.</value></data>
+  <data name="SavedProject" xml:space="preserve"><value>Plot frame {0} saved in this project.</value></data>
+  <data name="EditBuiltIn" xml:space="preserve"><value>A built-in plot frame cannot be edited; duplicate it and edit the copy.</value></data>
+  <data name="NoWritableLibrary" xml:space="preserve"><value>No library can be written to. Add one in Settings ▸ Libraries.</value></data>
+  <data name="Exported" xml:space="preserve"><value>Plot frame {0} exported to {1}.</value></data>
+  <data name="Imported" xml:space="preserve"><value>Plot frame {0} imported into {1}.</value></data>
+  <data name="ImportExists" xml:space="preserve"><value>{0} is already in {1}. Delete it there first or change the id.</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>Not a plot frame file: {0}</value></data>
+  <data name="FormTitleNew" xml:space="preserve"><value>New plot frame</value></data>
+  <data name="FormTitleEdit" xml:space="preserve"><value>Edit plot frame</value></data>
+  <data name="FormId" xml:space="preserve"><value>Id</value></data>
+  <data name="FormIdHint" xml:space="preserve"><value>namespace/name, lower case</value></data>
+  <data name="FormName" xml:space="preserve"><value>Name</value></data>
+  <data name="FormNameVi" xml:space="preserve"><value>Name (Vietnamese)</value></data>
+  <data name="FormDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="FormSaveTo" xml:space="preserve"><value>Save to</value></data>
+  <data name="FormThisProject" xml:space="preserve"><value>This project only</value></data>
+  <data name="FormPaper" xml:space="preserve"><value>Paper</value></data>
+  <data name="FormCustomPaper" xml:space="preserve"><value>Custom</value></data>
+  <data name="FormOrientation" xml:space="preserve"><value>Orientation</value></data>
+  <data name="FormWidth" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="FormHeight" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="FormMargins" xml:space="preserve"><value>Margins (mm)</value></data>
+  <data name="FormMarginLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="FormMarginTop" xml:space="preserve"><value>Top</value></data>
+  <data name="FormMarginRight" xml:space="preserve"><value>Right</value></data>
+  <data name="FormMarginBottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="FormStrip" xml:space="preserve"><value>Zone strip (mm)</value></data>
+  <data name="FormZones" xml:space="preserve"><value>Zones</value></data>
+  <data name="FormZoneColumns" xml:space="preserve"><value>Columns</value></data>
+  <data name="FormZoneRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="FormTitleBlock" xml:space="preserve"><value>Title block</value></data>
+  <data name="FormTitleBlockSize" xml:space="preserve"><value>Size (mm)</value></data>
+  <data name="FormRevisionTable" xml:space="preserve"><value>Revision history table above the title block</value></data>
+  <data name="FormRevisionRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="FormBlocksKept" xml:space="preserve"><value>This plot frame has blocks this form cannot show. They are kept as they are; only the paper, margins and zones change here.</value></data>
+  <data name="FormPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="FormSave" xml:space="preserve"><value>Save</value></data>
+  <data name="FormCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="FormIdTaken" xml:space="preserve"><value>{0} already exists in {1}.</value></data>
+  <data name="FormIdProjectTaken" xml:space="preserve"><value>{0} already exists in this project.</value></data>
+  <data name="FormIdEmpty" xml:space="preserve"><value>Give the plot frame an id.</value></data>
+  <data name="FormIdInvalid" xml:space="preserve"><value>The id is lower case, namespace/name (for example acme/a3-revisions).</value></data>
+  <data name="FormRevisionRowsInvalid" xml:space="preserve"><value>The revision table needs at least one row.</value></data>
+  <data name="FormEditProjectNote" xml:space="preserve"><value>Pages of this project that use this plot frame change with it.</value></data>
+  <data name="ActionRemoveProject" xml:space="preserve"><value>Remove from project</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Close</value></data>
+  <data name="UndoDefault" xml:space="preserve"><value>Default plot frame {0}</value></data>
+  <data name="NameCopyEn" xml:space="preserve"><value> (copy)</value></data>
+  <data name="NameCopyVi" xml:space="preserve"><value> (bản sao)</value></data>
+</root>

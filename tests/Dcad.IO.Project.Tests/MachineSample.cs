@@ -210,7 +210,7 @@ internal static class MachineSample
         }
 
         void Page(int n, string title) =>
-            Run(new AddSheet(new Sheet { Id = S(n), Number = n, Title = title, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+            Run(new AddSheet(new Sheet { Id = S(n), Number = n, Title = title, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
 
         void Note(int sheet, int symbol)
         {

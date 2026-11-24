@@ -3,7 +3,7 @@
   "id": "0192f7c5-0003-7000-8000-000000000003",
   "number": 3,
   "title": "Hydraulics and work lights",
-  "template": "A3-landscape",
+  "plotFrame": "A3-landscape",
   "symbols": [
     {
       "id": "0192f7c5-0005-7000-8000-000000000021",

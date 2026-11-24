@@ -24,7 +24,7 @@ public sealed class PdfExporterTests
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(40, 60) }));
 
         var sheet = doc.Sheets[S(1)];
-        var template = SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+        var template = PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId];
         var scene = SceneBuilder.Build(sheet, doc, TestParts.Catalog);
 
         using var stream = new MemoryStream();
@@ -43,7 +43,7 @@ public sealed class PdfExporterTests
             .Run(new AddSheet(NewSheet(1, 1)))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(40, 60) }));
         var sheet = doc.Sheets[S(1)];
-        var template = SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+        var template = PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId];
         var scene = SceneBuilder.Build(sheet, doc, TestParts.Catalog);
 
         byte[] Export(RenderOptions? options)

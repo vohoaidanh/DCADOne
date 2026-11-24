@@ -24,7 +24,7 @@ internal static class SheetMapper
         Kind = s.Kind == SheetKind.Schematic ? null : s.Kind.ToString().ToLowerInvariant(),
         Harness = s.HarnessId?.Value,
         Title = Map.Text(s.Title),
-        Template = s.TemplateId,
+        PlotFrame = s.PlotFrameId,
         TitleBlock = Map.Strings(s.TitleBlock),
         Symbols = Map.List(s.Symbols.Values, y => new SymbolDto
         {
@@ -103,7 +103,7 @@ internal static class SheetMapper
         Kind = ParseKind(s.Kind),
         HarnessId = s.Harness is { } hid ? new HarnessId(hid) : null,
         Title = s.Title ?? string.Empty,
-        TemplateId = s.Template,
+        PlotFrameId = s.PlotFrame,
         TitleBlock = Map.Strings(s.TitleBlock),
         Symbols = Map.Index(
             (s.Symbols ?? []).Select(y => new SymbolInstance

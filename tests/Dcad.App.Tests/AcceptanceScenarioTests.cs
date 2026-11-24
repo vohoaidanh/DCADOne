@@ -88,7 +88,7 @@ public sealed class AcceptanceScenarioTests
             Id = SheetPower,
             Number = 1,
             Title = "Power Distribution & Starter Circuit",
-            TemplateId = SheetTemplateDefaults.A3LandscapeId,
+            PlotFrameId = PlotFrameDefaults.A3LandscapeId,
         }));
 
         Run(new AddSheet(new Sheet
@@ -96,7 +96,7 @@ public sealed class AcceptanceScenarioTests
             Id = SheetAccessories,
             Number = 2,
             Title = "Vehicle Accessories (A/C & Headlamps)",
-            TemplateId = SheetTemplateDefaults.A3LandscapeId,
+            PlotFrameId = PlotFrameDefaults.A3LandscapeId,
         }));
 
         // 2. Add Devices - Sheet 1 (Power & Starting)

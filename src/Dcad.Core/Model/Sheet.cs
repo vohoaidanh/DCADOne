@@ -19,7 +19,7 @@ public sealed record Sheet
 
     public string Title { get; init; } = string.Empty;
 
-    public required string TemplateId { get; init; }
+    public required string PlotFrameId { get; init; }
 
     public ValueDictionary<string, string> TitleBlock { get; init; } = ValueDictionary<string, string>.Empty;
 

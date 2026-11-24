@@ -22,7 +22,7 @@ internal sealed class SheetFileDto : FileDto
 
     public string? Title { get; set; }
 
-    public required string Template { get; set; }
+    public required string PlotFrame { get; set; }
 
     public SortedDictionary<string, string>? TitleBlock { get; set; }
 

@@ -57,9 +57,9 @@ public sealed class ExportSampleSchematicTests
 
         foreach (var sheet in doc.Sheets.Values.OrderBy(s => s.Number))
         {
-            var template = SheetTemplateDefaults.All.TryGetValue(sheet.TemplateId, out var t)
+            var template = PlotFrameDefaults.All.TryGetValue(sheet.PlotFrameId, out var t)
                 ? t
-                : SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+                : PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId];
 
             var scene = SceneBuilder.Build(sheet, doc, catalog);
 
@@ -124,7 +124,7 @@ public sealed class ExportSampleSchematicTests
 
         foreach (var sheet in doc.Sheets.Values.OrderBy(s => s.Number))
         {
-            var template = SheetTemplateDefaults.All.TryGetValue(sheet.TemplateId, out var t) ? t : SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+            var template = PlotFrameDefaults.All.TryGetValue(sheet.PlotFrameId, out var t) ? t : PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId];
             var scene = SceneBuilder.Build(sheet, doc, catalog, crossReferences: references);
             using (var pdf = File.Create(Path.Combine(outputDir, $"machine-24v-sheet{sheet.Number}.pdf")))
             {

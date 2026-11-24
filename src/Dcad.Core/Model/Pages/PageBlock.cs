@@ -14,13 +14,13 @@ public enum BlockAnchor
 }
 
 /// <summary>
-/// CR-34: one block of a page template - the title block, a revision table, a notes box. A template is the paper, the zone
+/// CR-34: one block of a plot frame - the title block, a revision table, a notes box. A template is the paper, the zone
 /// grid and a list of blocks; what a block holds is the block's own business (<see cref="CellBlock"/>, <see cref="TableBlock"/>),
 /// so a new kind of block is a new subtype, a painter and a mapper entry - nothing else changes.
 /// <para>
 /// Placement is data too: the block's <see cref="Anchor"/> corner sits <see cref="OffsetXMm"/> / <see cref="OffsetYMm"/>
 /// inside the same corner of the drawing area. Inside a block, coordinates are in mm from its top left corner, y down
-/// (how a form is laid out); <see cref="SheetTemplate.BoundsOf"/> gives the block's place on the paper.
+/// (how a form is laid out); <see cref="PlotFrame.BoundsOf"/> gives the block's place on the paper.
 /// </para>
 /// </summary>
 public abstract record PageBlock

@@ -35,7 +35,7 @@ public sealed class SheetEditorViewModelTests
         {
             new AddDevice(new Device { Id = lamp1, Tag = "E1", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = lamp2, Tag = "E2", PartId = TestParts.Lamp.Id }),
-            new AddSheet(new Sheet { Id = Sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = Sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
         })
         {
             var result = command.Apply(document, context);
@@ -321,7 +321,7 @@ public sealed class SheetEditorViewModelTests
         var store = new DocumentStore(document, new CommandContext(new InMemoryPartCatalog([relay], drawings)));
         var k1 = DeviceId.New();
         Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = relay.Id })).Succeeded);
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = Sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = Sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var editor = new SheetEditorViewModel(store, Sheet1, new WireDefaults());
 
         Place(editor, k1, new Point2(50, 100));
@@ -564,7 +564,7 @@ public sealed class SheetEditorViewModelTests
         s.Editor.SheetRemoved += (_, _) => raised++;
 
         s.Store.Execute(new DeleteSheet(Sheet1));
-        s.Store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        s.Store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
 
         Assert.Equal(1, raised);
         Assert.True(s.Editor.IsRemoved);

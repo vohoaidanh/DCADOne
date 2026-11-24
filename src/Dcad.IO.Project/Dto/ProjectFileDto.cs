@@ -18,7 +18,7 @@ internal sealed class ProjectFileDto : FileDto
 
     public List<ColorDto>? ColorTable { get; set; }
 
-    public List<SheetTemplateDto>? SheetTemplates { get; set; }
+    public List<PlotFrameDto>? PlotFrames { get; set; }
 
     public List<OptionDto>? Options { get; set; }
 
@@ -59,7 +59,7 @@ internal sealed class SettingsDto
 
     public PrintDto? Print { get; set; }
 
-    public string? DefaultSheetTemplateId { get; set; }
+    public string? DefaultPlotFrameId { get; set; }
 
     public DrawingDto? Drawing { get; set; }
 }
@@ -125,7 +125,7 @@ internal sealed class ColorDto
     public SortedDictionary<string, string>? Names { get; set; }
 }
 
-internal sealed class SheetTemplateDto
+internal sealed class PlotFrameDto
 {
     public required string Id { get; set; }
 
@@ -195,8 +195,8 @@ internal sealed class RevisionDto
     public List<Guid>? ReleasedHarnesses { get; set; }
 }
 
-/// <summary>CR-34: a library template file (<c>templates/&lt;namespace&gt;/&lt;name&gt;.json</c>): the template in the same form the project file uses.</summary>
-internal sealed class TemplateFileDto : FileDto
+/// <summary>CR-34 / CR-35: a library plot frame file (<c>plotframes/&lt;namespace&gt;/&lt;name&gt;.json</c>): the plot frame in the same form the project file uses.</summary>
+internal sealed class PlotFrameFileDto : FileDto
 {
-    public required SheetTemplateDto Template { get; set; }
+    public required PlotFrameDto PlotFrame { get; set; }
 }

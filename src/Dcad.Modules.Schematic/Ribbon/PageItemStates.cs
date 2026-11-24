@@ -178,20 +178,20 @@ internal sealed class TextAlignChoices(IUiHost host) : PageItemState(host), IRib
 }
 
 /// <summary>SR-PAGE-09: the active page's template; choosing one runs <see cref="UpdateSheet"/> (one step).</summary>
-internal sealed class TemplateChoices(IUiHost host) : PageItemState(host), IRibbonChoices
+internal sealed class PlotFrameChoices(IUiHost host) : PageItemState(host), IRibbonChoices
 {
-    public string Current => Pages.Active?.Sheet?.TemplateId ?? string.Empty;
+    public string Current => Pages.Active?.Sheet?.PlotFrameId ?? string.Empty;
 
     public IReadOnlyList<string> Options =>
-        Host.Store?.Current.SheetTemplates.Keys.Order(StringComparer.OrdinalIgnoreCase).ToList() ?? [];
+        Host.Store?.Current.PlotFrames.Keys.Order(StringComparer.OrdinalIgnoreCase).ToList() ?? [];
 
     public void Choose(string choice)
     {
-        if (Pages.Active is not { Sheet: { } sheet } page || sheet.TemplateId == choice || Host.Store?.Current.SheetTemplates.ContainsKey(choice) != true)
+        if (Pages.Active is not { Sheet: { } sheet } page || sheet.PlotFrameId == choice || Host.Store?.Current.PlotFrames.ContainsKey(choice) != true)
         {
             return;
         }
 
-        page.Execute(new UpdateSheet(sheet with { TemplateId = choice }));
+        page.Execute(new UpdateSheet(sheet with { PlotFrameId = choice }));
     }
 }

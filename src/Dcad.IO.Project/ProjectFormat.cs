@@ -91,6 +91,7 @@ public static class ProjectFormat
         var issues = new List<ProjectIssue>();
         var versioned = new SortedDictionary<string, JsonNode>(StringComparer.Ordinal);
         var extFiles = new List<KeyValuePair<string, string>>();
+        var legacy = false;
         foreach (var (path, bytes) in files.OrderBy(f => f.Key, StringComparer.Ordinal))
         {
             var kind = ProjectLayout.Classify(path);
@@ -106,7 +107,9 @@ public static class ProjectFormat
             }
             else
             {
-                versioned.Add(path, Parse(path, bytes));
+                var node = Parse(path, bytes);
+                legacy |= Library.LegacyPlotFrames.Upgrade(path, node);
+                versioned.Add(path, node);
             }
         }
 
@@ -116,7 +119,7 @@ public static class ProjectFormat
         }
 
         var originalVersion = options.Migrations.Migrate(versioned);
-        var reader = new FileReader(files, versioned, migrated: originalVersion != options.Migrations.CurrentVersion);
+        var reader = new FileReader(files, versioned, migrated: originalVersion != options.Migrations.CurrentVersion, fromNodes: legacy);
         if (reader.Migrated)
         {
             issues.Add(new ProjectIssue(
@@ -228,7 +231,7 @@ public static class ProjectFormat
     }
 
     /// <summary>Deserializes file DTOs: from the original bytes (exact line numbers) unless migrations changed the content.</summary>
-    private sealed class FileReader(IReadOnlyDictionary<string, byte[]> bytes, IReadOnlyDictionary<string, JsonNode> nodes, bool migrated)
+    private sealed class FileReader(IReadOnlyDictionary<string, byte[]> bytes, IReadOnlyDictionary<string, JsonNode> nodes, bool migrated, bool fromNodes)
     {
         public bool Migrated => migrated;
 
@@ -237,7 +240,7 @@ public static class ProjectFormat
         {
             try
             {
-                var dto = migrated
+                var dto = migrated || fromNodes
                     ? nodes[path].Deserialize<TDto>(DcadJson.Options)
                     : JsonSerializer.Deserialize<TDto>(WithoutBom(bytes[path]), DcadJson.Options);
                 return map(dto ?? throw new JsonException("The file is empty."));

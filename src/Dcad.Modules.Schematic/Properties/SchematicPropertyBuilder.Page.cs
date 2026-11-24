@@ -264,7 +264,7 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.PropertiesSheetNumber, d => Read(d, s => s.Number.ToString(CultureInfo.InvariantCulture))),
             Field(SchematicStrings.PropertiesSheetTitle, d => Read(d, s => s.Title),
                 (d, v) => d.Sheets.TryGetValue(id, out var sheet) && sheet.Title != v.Trim() ? PropertyEdit.Of([new RenameSheet(id, v.Trim())]) : PropertyEdit.None),
-            Field(SchematicStrings.PropertiesSheetTemplate, d => Read(d, s => s.TemplateId)),
+            Field(SchematicStrings.PropertiesPlotFrame, d => Read(d, s => s.PlotFrameId)),
             Field(SchematicStrings.PropertiesSheetDrawnBy, d => Read(d, s => s.TitleBlock.TryGetValue("CreatedBy", out var v) ? v : string.Empty),
                 (d, v) => UpdateTbField(d, "CreatedBy", v)),
             Field(SchematicStrings.PropertiesSheetCheckedBy, d => Read(d, s => s.TitleBlock.TryGetValue("CheckedBy", out var v) ? v : string.Empty),

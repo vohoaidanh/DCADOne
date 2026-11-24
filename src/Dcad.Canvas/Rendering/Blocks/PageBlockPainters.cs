@@ -17,19 +17,19 @@ public interface IPageBlockPainter
     void Paint(BlockPaintContext context, PageBlock block, Rect2 bounds);
 }
 
-/// <summary>The painters of the page blocks, and the one call that draws a template's blocks onto a page.</summary>
+/// <summary>The painters of the page blocks, and the one call that draws a frame's blocks onto a page.</summary>
 public static class PageBlockPainters
 {
     public static IReadOnlyList<IPageBlockPainter> All { get; } = [new CellBlockPainter(), new TableBlockPainter()];
 
-    /// <summary>Draws every block of <paramref name="template"/>, in order. A block no painter knows is skipped, never an error.</summary>
-    public static void PaintAll(BlockPaintContext context, SheetTemplate template)
+    /// <summary>Draws every block of <paramref name="frame"/>, in order. A block no painter knows is skipped, never an error.</summary>
+    public static void PaintAll(BlockPaintContext context, PlotFrame frame)
     {
         ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(template);
-        foreach (var block in template.EffectiveBlocks)
+        ArgumentNullException.ThrowIfNull(frame);
+        foreach (var block in frame.EffectiveBlocks)
         {
-            var bounds = template.BoundsOf(block);
+            var bounds = frame.BoundsOf(block);
             if (bounds.Width <= 0 || bounds.Height <= 0)
             {
                 continue;

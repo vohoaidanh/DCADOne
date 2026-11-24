@@ -11,9 +11,9 @@ namespace Dcad.Engine.CrossReferences;
 
 /// <summary>
 /// Computes device and off-sheet cross-references (docs/06-harness-engine.md section 3). Zones use the
-/// sheet template zone grid; a symbol position (not its full geometry) is used as its location, and a
+/// sheet frame zone grid; a symbol position (not its full geometry) is used as its location, and a
 /// wire graphic start anchor position approximates the graphic position when pairing off-sheet breaks.
-/// Sheets whose template is missing are ignored (reported separately by DocumentValidator).
+/// Sheets whose frame is missing are ignored (reported separately by DocumentValidator).
 /// </summary>
 public static class CrossReferenceBuilder
 {
@@ -22,43 +22,43 @@ public static class CrossReferenceBuilder
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
 
-        var templates = document.Sheets.Values
-            .Where(s => document.SheetTemplates.ContainsKey(s.TemplateId))
-            .ToDictionary(s => s.Id, s => document.SheetTemplates[s.TemplateId]);
+        var frames = document.Sheets.Values
+            .Where(s => document.PlotFrames.ContainsKey(s.PlotFrameId))
+            .ToDictionary(s => s.Id, s => document.PlotFrames[s.PlotFrameId]);
 
-        var locations = BuildLocations(document, templates);
+        var locations = BuildLocations(document, frames);
         return new CrossReferenceSet
         {
             DeviceReferences = BuildDeviceReferences(document, catalog, locations),
-            OffSheetReferences = BuildOffSheetReferences(document, catalog, templates, locations),
+            OffSheetReferences = BuildOffSheetReferences(document, catalog, frames, locations),
         };
     }
 
     /// <summary>Zone = column number (1-based) plus row letter (A at the top), per docs/06 section 3.</summary>
-    public static string ComputeZone(SheetTemplate template, Point2 position)
+    public static string ComputeZone(PlotFrame frame, Point2 position)
     {
-        var columnWidth = template.WidthMm / template.ZoneColumns;
-        var rowHeight = template.HeightMm / template.ZoneRows;
+        var columnWidth = frame.WidthMm / frame.ZoneColumns;
+        var rowHeight = frame.HeightMm / frame.ZoneRows;
         var column = columnWidth > 0 ? (int)Math.Floor(position.X / columnWidth) + 1 : 1;
-        column = Math.Clamp(column, 1, template.ZoneColumns);
-        var rowFromTop = rowHeight > 0 ? (int)Math.Floor((template.HeightMm - position.Y) / rowHeight) : 0;
-        rowFromTop = Math.Clamp(rowFromTop, 0, template.ZoneRows - 1);
+        column = Math.Clamp(column, 1, frame.ZoneColumns);
+        var rowFromTop = rowHeight > 0 ? (int)Math.Floor((frame.HeightMm - position.Y) / rowHeight) : 0;
+        rowFromTop = Math.Clamp(rowFromTop, 0, frame.ZoneRows - 1);
         return $"{column}{(char)('A' + rowFromTop)}";
     }
 
-    private static Dictionary<SymbolInstanceId, Loc> BuildLocations(ProjectDocument document, Dictionary<SheetId, SheetTemplate> templates)
+    private static Dictionary<SymbolInstanceId, Loc> BuildLocations(ProjectDocument document, Dictionary<SheetId, PlotFrame> frames)
     {
         var result = new Dictionary<SymbolInstanceId, Loc>();
         foreach (var sheet in document.Sheets.Values)
         {
-            if (!templates.TryGetValue(sheet.Id, out var template))
+            if (!frames.TryGetValue(sheet.Id, out var frame))
             {
                 continue;
             }
 
             foreach (var symbol in sheet.Symbols.Values)
             {
-                var zone = new SheetZone(sheet.Number, ComputeZone(template, symbol.Position));
+                var zone = new SheetZone(sheet.Number, ComputeZone(frame, symbol.Position));
                 result[symbol.Id] = new Loc(symbol, zone);
             }
         }
@@ -210,12 +210,12 @@ public static class CrossReferenceBuilder
         };
 
     private static ValueList<OffSheetCrossReference> BuildOffSheetReferences(
-        ProjectDocument document, IPartCatalog catalog, Dictionary<SheetId, SheetTemplate> templates, Dictionary<SymbolInstanceId, Loc> locations)
+        ProjectDocument document, IPartCatalog catalog, Dictionary<SheetId, PlotFrame> frames, Dictionary<SymbolInstanceId, Loc> locations)
     {
         var breaks = new List<(SheetId Sheet, WireGraphicId Graphic, bool AtStart, WireId Wire, SheetZone Zone)>();
         foreach (var sheet in document.Sheets.Values)
         {
-            if (!templates.TryGetValue(sheet.Id, out var template))
+            if (!frames.TryGetValue(sheet.Id, out var frame))
             {
                 continue;
             }
@@ -224,12 +224,12 @@ public static class CrossReferenceBuilder
             {
                 if (graphic.Start is OffSheetAnchor start)
                 {
-                    breaks.Add((sheet.Id, graphic.Id, true, graphic.WireId, new SheetZone(sheet.Number, ComputeZone(template, start.Position))));
+                    breaks.Add((sheet.Id, graphic.Id, true, graphic.WireId, new SheetZone(sheet.Number, ComputeZone(frame, start.Position))));
                 }
 
                 if (graphic.End is OffSheetAnchor end)
                 {
-                    breaks.Add((sheet.Id, graphic.Id, false, graphic.WireId, new SheetZone(sheet.Number, ComputeZone(template, end.Position))));
+                    breaks.Add((sheet.Id, graphic.Id, false, graphic.WireId, new SheetZone(sheet.Number, ComputeZone(frame, end.Position))));
                 }
             }
         }

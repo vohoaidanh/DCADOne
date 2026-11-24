@@ -16,6 +16,6 @@ public enum ProjectFileKind
     Harness,
     Part,
     Symbol,
-    Template,
+    PlotFrame,
     Extension,
 }

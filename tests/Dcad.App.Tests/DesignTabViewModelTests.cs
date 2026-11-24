@@ -82,7 +82,7 @@ public sealed class DesignTabViewModelTests
         var host = ShellTestExtensions.Host(session);
 
         var sheetId = SheetId.New();
-        store.Execute(new AddSheet(new Sheet { Id = sheetId, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = sheetId, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
 
         var k1 = DeviceId.New();
         var e1 = DeviceId.New();
@@ -126,7 +126,7 @@ public sealed class DesignTabViewModelTests
         var host = ShellTestExtensions.Host(session);
 
         var sheetId = SheetId.New();
-        store.Execute(new AddSheet(new Sheet { Id = sheetId, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = sheetId, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
 
         var k1 = DeviceId.New();
         var e1 = DeviceId.New();

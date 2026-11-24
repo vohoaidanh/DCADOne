@@ -38,7 +38,7 @@ public sealed class CopyPasteTests
         var wire = WireId.New();
         Assert.True(store.Execute(new Transaction("Set up",
         [
-            new AddSheet(new Sheet { Id = Page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }),
             new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = e3, Tag = "E3", PartId = TestParts.Lamp.Id }),

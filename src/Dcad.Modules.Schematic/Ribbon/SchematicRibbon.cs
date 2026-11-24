@@ -138,7 +138,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-LIB-11"] = "LIBEXPORT",
         ["SR-LIB-12"] = "LIBIMPORT",
         ["SR-LIB-05"] = "LIBSOURCES",
-        ["SR-LIB-13"] = "TEMPLATES",
+        ["SR-LIB-13"] = "PLOTFRAMES",
         ["SR-LIB-06"] = "LIBRELOAD",
 
         // View
@@ -203,7 +203,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         "SR-HOME-08" => new SelectionFilterChoices(host),
         "SR-TXT-02" => new TextHeightChoices(host),
         "SR-TXT-03" => new TextAlignChoices(host),
-        "SR-PAGE-09" => new TemplateChoices(host),
+        "SR-PAGE-09" => new PlotFrameChoices(host),
         _ => null,
     };
 

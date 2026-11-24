@@ -25,7 +25,7 @@ public sealed class WireToolFlowTests
     private static Setup NewSetup()
     {
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UnixEpoch), new CommandContext(TestParts.Catalog));
-        store.Execute(new AddSheet(new Sheet { Id = Page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         var ids = new List<DeviceId>();
         var x = 50.0;
         foreach (var tag in new[] { "E1", "E2", "E3" })

@@ -32,7 +32,7 @@ public sealed class FindReplaceTests
         var (label, text) = (SignalLabelId.New(), TextNoteId.New());
         Assert.True(store.Execute(new Transaction("Set up",
         [
-            new AddSheet(new Sheet { Id = Page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Headlamp left" }),
             new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s1, DeviceId = e1, Position = new Point2(50, 100) }),

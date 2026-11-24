@@ -101,7 +101,7 @@ public sealed class SettingsAndWireListTests
         using var list = new WireListViewModel(new TestHost { Store = store });
         var row = Assert.Single(list.Rows);
 
-        store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A4LandscapeId }));
+        store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A4LandscapeId }));
         Assert.Same(row, Assert.Single(list.Rows)); // a sheet is not shown in the table
 
         list.IsShown = false;

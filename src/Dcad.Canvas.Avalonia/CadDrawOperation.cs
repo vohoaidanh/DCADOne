@@ -28,14 +28,14 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
 {
     private readonly Scene? _scene;
     private readonly Viewport _viewport;
-    private readonly SheetTemplate? _template;
+    private readonly PlotFrame? _template;
     private readonly Sheet? _sheet;
     private readonly InteractionFrame _interaction;
     private readonly BaseLayerCache _baseLayer;
     private readonly RenderOptions _options;
     private readonly ProjectDocument? _document;
 
-    public CadDrawOperation(Rect bounds, Scene? scene, Viewport viewport, SheetTemplate? template, Sheet? sheet, InteractionFrame interaction, BaseLayerCache baseLayer, RenderOptions options, ProjectDocument? document = null)
+    public CadDrawOperation(Rect bounds, Scene? scene, Viewport viewport, PlotFrame? template, Sheet? sheet, InteractionFrame interaction, BaseLayerCache baseLayer, RenderOptions options, ProjectDocument? document = null)
     {
         _document = document;
         _options = options;

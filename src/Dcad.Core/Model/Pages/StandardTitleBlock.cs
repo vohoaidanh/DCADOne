@@ -7,7 +7,7 @@ namespace Dcad.Core.Model;
 /// <summary>
 /// The title block every shipped template has (ISO 7200 fields, 180 x 40 mm), as the same data a company's own block is made
 /// of (CR-34). Drawn in a 180 x 40 design space and scaled to the template's title block size, so the 175 x 35 block of
-/// an A4 portrait page keeps its proportions. A template with no <see cref="SheetTemplate.Blocks"/> of its own gets this one.
+/// an A4 portrait page keeps its proportions. A template with no <see cref="PlotFrame.Blocks"/> of its own gets this one.
 /// </summary>
 public static class StandardTitleBlock
 {

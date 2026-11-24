@@ -50,7 +50,7 @@ public sealed class LibrarySymbolSceneTests
         {
             Id = SheetId.New(),
             Number = 1,
-            TemplateId = SheetTemplateDefaults.A3LandscapeId,
+            PlotFrameId = PlotFrameDefaults.A3LandscapeId,
             Symbols = ValueDictionary.FromValues([symbol], s => s.Id),
         };
         var document = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch) with
@@ -103,7 +103,7 @@ public sealed class LibrarySymbolSceneTests
     public void BuildIncremental_ReusesASheetThatDoesNotDrawTheChangedSymbol()
     {
         var (before, sheet) = Document("body");
-        var other = new Sheet { Id = SheetId.New(), Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+        var other = new Sheet { Id = SheetId.New(), Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId };
         before = before with
         {
             Sheets = ValueDictionary.FromValues([sheet, other], s => s.Id),

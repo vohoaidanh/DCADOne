@@ -40,8 +40,8 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<Viewport> ViewportProperty =
         AvaloniaProperty.Register<CadCanvasControl, Viewport>(nameof(Viewport), new Viewport(Point2.Origin, 1, 1, 1));
 
-    public static readonly StyledProperty<SheetTemplate?> TemplateProperty =
-        AvaloniaProperty.Register<CadCanvasControl, SheetTemplate?>(nameof(Template));
+    public static readonly StyledProperty<PlotFrame?> PlotFrameProperty =
+        AvaloniaProperty.Register<CadCanvasControl, PlotFrame?>(nameof(PlotFrame));
 
     public static readonly StyledProperty<Sheet?> SheetProperty =
         AvaloniaProperty.Register<CadCanvasControl, Sheet?>(nameof(Sheet));
@@ -91,7 +91,7 @@ public sealed class CadCanvasControl : Control
 
     static CadCanvasControl()
     {
-        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, TemplateProperty, SheetProperty, DocumentProperty, GridStepMmProperty, IsBoardProperty, GridLinesProperty, ShowCrosshairProperty);
+        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, PlotFrameProperty, SheetProperty, DocumentProperty, GridStepMmProperty, IsBoardProperty, GridLinesProperty, ShowCrosshairProperty);
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
         InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
         ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
@@ -117,10 +117,10 @@ public sealed class CadCanvasControl : Control
     }
 
     /// <summary>The sheet border, zone grid and title block are drawn when both this and <see cref="Sheet"/> are set.</summary>
-    public SheetTemplate? Template
+    public PlotFrame? PlotFrame
     {
-        get => GetValue(TemplateProperty);
-        set => SetValue(TemplateProperty, value);
+        get => GetValue(PlotFrameProperty);
+        set => SetValue(PlotFrameProperty, value);
     }
 
     public Sheet? Sheet
@@ -225,7 +225,7 @@ public sealed class CadCanvasControl : Control
         ArgumentNullException.ThrowIfNull(context);
         base.Render(context);
         context.Custom(new CadDrawOperation(
-            new Rect(Bounds.Size), Scene, Viewport, Template, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer,
+            new Rect(Bounds.Size), Scene, Viewport, PlotFrame, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer,
             (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm, Board = IsBoard, GridLines = GridLines }, Document));
         if (ShowCrosshair && _crosshairAt is { } at)
         {

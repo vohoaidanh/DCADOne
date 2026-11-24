@@ -126,7 +126,7 @@ public sealed class S9ScenarioTests : IDisposable
         // 5. A new project; two fuses of 20 A, a relay coil and its contact, a lamp, the valve, a switch; wired.
         var store = new DocumentStore(ProjectDocument.Create("S9", DateTimeOffset.UnixEpoch), new CommandContext(library.Catalog));
         var sheet = SheetId.New();
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         shell.Session.Store = store;
         var page = SchematicPages.For(shell.Host).Open(sheet)!;
 

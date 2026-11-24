@@ -164,7 +164,7 @@ public sealed partial class SheetView : UserControl
                 return;
             }
 
-            if (Editor?.Template?.BlockAt(world) is { Role: PageBlockRoles.TitleBlock })
+            if (Editor?.PlotFrame?.BlockAt(world) is { Role: PageBlockRoles.TitleBlock })
             {
                 Host?.RunCommand("PAGEPROPERTIES");
                 return;
@@ -264,7 +264,7 @@ public sealed partial class SheetView : UserControl
                 OnViewMoved();
             }
 
-            if (e.Property == CadCanvasControl.ViewportProperty || e.Property == CadCanvasControl.TemplateProperty)
+            if (e.Property == CadCanvasControl.ViewportProperty || e.Property == CadCanvasControl.PlotFrameProperty)
             {
                 ShowViewOnScrollBars();
             }
@@ -451,12 +451,12 @@ public sealed partial class SheetView : UserControl
 
     private void ShowViewOnScrollBars()
     {
-        if (Canvas.Template is not { } template)
+        if (Canvas.PlotFrame is not { } frame)
         {
             return;
         }
 
-        var page = new Rect2(0, 0, template.WidthMm, template.HeightMm);
+        var page = new Rect2(0, 0, frame.WidthMm, frame.HeightMm);
         Show(HorizontalBar, ViewScroll.Horizontal(Canvas.Viewport, page));
         Show(VerticalBar, ViewScroll.Vertical(Canvas.Viewport, page));
 
@@ -486,7 +486,7 @@ public sealed partial class SheetView : UserControl
                     }
                 }
 
-                if (Editor is { Template: { } tpl } editor && tpl.BlockAt(e.WorldPoint) is not null)
+                if (Editor is { PlotFrame: { } tpl } editor && tpl.BlockAt(e.WorldPoint) is not null)
                 {
                     editor.ClearSelection();
                     Host?.Selection.SelectEntities(new SelectionTarget { Sheet = editor.SheetId });

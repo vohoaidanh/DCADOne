@@ -67,7 +67,7 @@ public sealed class CommandLineViewModelTests
         var context = new CommandContext(TestParts.Catalog);
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
         document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }).Apply(document, context).Document!;
-        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }).Apply(document, context).Document!;
+        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }).Apply(document, context).Document!;
         var store = new DocumentStore(document, context);
         var shell = new MainWindowViewModel(new AppSettingsStore(path));
         shell.Session.Store = store; // opens the first page
@@ -96,7 +96,7 @@ public sealed class CommandLineViewModelTests
         var context = new CommandContext(TestParts.Catalog);
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
         document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }).Apply(document, context).Document!;
-        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }).Apply(document, context).Document!;
+        document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }).Apply(document, context).Document!;
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")), dialogs: picker);
         shell.Session.Store = new DocumentStore(document, context);
 

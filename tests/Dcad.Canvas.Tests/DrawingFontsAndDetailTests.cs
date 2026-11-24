@@ -16,8 +16,8 @@ namespace Dcad.Canvas.Tests;
 /// <summary>U3.1 slice e: the embedded font and the level of detail (docs/ui VS-02, VS-10, CV-08, CV-09).</summary>
 public sealed class DrawingFontsAndDetailTests
 {
-    private static readonly SheetTemplate Template = SheetTemplateDefaults.All[SheetTemplateDefaults.A4LandscapeId];
-    private static readonly Sheet Sheet = new() { Id = SheetId.New(), Number = 1, TemplateId = Template.Id };
+    private static readonly PlotFrame Template = PlotFrameDefaults.All[PlotFrameDefaults.A4LandscapeId];
+    private static readonly Sheet Sheet = new() { Id = SheetId.New(), Number = 1, PlotFrameId = Template.Id };
     private static readonly EntityRef Owner = new(EntityKind.Symbol, Guid.NewGuid());
 
     private static byte[] Pixels(Viewport viewport, Action<SKCanvas> draw)
@@ -178,7 +178,7 @@ public sealed class DrawingFontsAndDetailTests
         }
 
         var scene = new Scene(items);
-        var a3 = SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+        var a3 = PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId];
         var options = RenderOptions.Default with { GridStepMm = 2.5 };
         using var bitmap = new SKBitmap(1920, 1080);
         using var canvas = new SKCanvas(bitmap);

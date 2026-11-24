@@ -49,7 +49,7 @@ public sealed class RoundTripTests
         Assert.Equal(expected.Settings, actual.Settings);
         Assert.Equal(expected.Locations, actual.Locations);
         Assert.Equal(expected.ColorTable, actual.ColorTable);
-        Assert.Equal(expected.SheetTemplates, actual.SheetTemplates);
+        Assert.Equal(expected.PlotFrames, actual.PlotFrames);
         Assert.Equal(expected.Options, actual.Options);
         Assert.Equal(expected.Configurations, actual.Configurations);
         Assert.Equal(expected.Revisions, actual.Revisions);

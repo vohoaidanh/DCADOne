@@ -29,7 +29,7 @@ public enum PageInsertPosition
 public sealed partial class NewPageViewModel : ObservableObject
 {
     private readonly DocumentStore _store;
-    private readonly IReadOnlyList<SheetTemplate> _library;
+    private readonly IReadOnlyList<PlotFrame> _library;
     private readonly SheetId? _activeSheetId;
 
     [ObservableProperty]
@@ -42,7 +42,7 @@ public sealed partial class NewPageViewModel : ObservableObject
     private string _description = string.Empty;
 
     [ObservableProperty]
-    private string _selectedTemplateId = string.Empty;
+    private string _selectedPlotFrameId = string.Empty;
 
     [ObservableProperty]
     private PageInsertPosition _insertPosition = PageInsertPosition.AtEnd;
@@ -50,11 +50,11 @@ public sealed partial class NewPageViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
-    public NewPageViewModel(DocumentStore store, SheetId? activeSheetId = null, IEnumerable<SheetTemplate>? libraryTemplates = null)
+    public NewPageViewModel(DocumentStore store, SheetId? activeSheetId = null, IEnumerable<PlotFrame>? libraryPlotFrames = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
-        _library = [.. libraryTemplates ?? []];
+        _library = [.. libraryPlotFrames ?? []];
         _activeSheetId = activeSheetId;
 
         // Prefill from current page if active, else defaults
@@ -62,14 +62,14 @@ public sealed partial class NewPageViewModel : ObservableObject
         if (activeSheet is not null)
         {
             _selectedKind = activeSheet.Kind;
-            _selectedTemplateId = activeSheet.TemplateId;
+            _selectedPlotFrameId = activeSheet.PlotFrameId;
         }
         else
         {
-            _selectedTemplateId = store.Current.Settings.DefaultSheetTemplateId;
+            _selectedPlotFrameId = store.Current.Settings.DefaultPlotFrameId;
         }
 
-        AvailableTemplates = new ReadOnlyCollection<string>([.. PageTemplates.Ids(store.Current, _library)]);
+        AvailablePlotFrames = new ReadOnlyCollection<string>([.. PagePlotFrames.Ids(store.Current, _library)]);
 
         _number = NextFreeNumber();
     }
@@ -90,7 +90,7 @@ public sealed partial class NewPageViewModel : ObservableObject
         PageInsertPosition.BeforeCurrent,
     ];
 
-    public ReadOnlyCollection<string> AvailableTemplates { get; }
+    public ReadOnlyCollection<string> AvailablePlotFrames { get; }
 
     /// <summary>Invoked when a page is created: (SheetId, closeDialog).</summary>
     public event Action<SheetId, bool>? PageCreated;
@@ -120,7 +120,7 @@ public sealed partial class NewPageViewModel : ObservableObject
         }
 
         // Ensure template in project
-        if (PageTemplates.EnsureInProject(_store, SelectedTemplateId, _library) is { } templateError)
+        if (PagePlotFrames.EnsureInProject(_store, SelectedPlotFrameId, _library) is { } templateError)
         {
             Error = templateError;
             return;
@@ -133,7 +133,7 @@ public sealed partial class NewPageViewModel : ObservableObject
             Number = Number,
             Kind = SelectedKind,
             Title = Description.Trim(),
-            TemplateId = SelectedTemplateId,
+            PlotFrameId = SelectedPlotFrameId,
         };
 
         var result = _store.Execute(new AddSheet(sheet));

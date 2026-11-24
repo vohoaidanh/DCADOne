@@ -131,7 +131,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-PAGE-06 | Navigate | Next | Trang sau | `Ctrl+PgDn` | small | U2.5 | Next page by number. |  |
 | SR-PAGE-07 | Navigate | Go to page | Tới trang | `Ctrl+G` | small | U3.7 | Type a number, part of a description, or page.zone (2.3B). | PG-10 |
 | SR-PAGE-08 | Setup | Page properties | Thuộc tính trang | `Ctrl+L` | large | U3.7 | Dialog: general, title block, defaults, info. | PG-04 |
-| SR-PAGE-09 | Setup | Template `A3 landscape ▾` | Mẫu trang |  | combo | U3.7 | Change the page template (warns about content outside). | TB-12 |
+| SR-PAGE-09 | Setup | Template `A3 landscape ▾` | Mẫu trang |  | combo | U3.7 | Change the plot frame (warns about content outside). | TB-12 |
 | SR-PAGE-10 | Setup | Title block | Khung tên |  | small | U3.7 | Edit page title-block values. | TB-07 |
 | SR-PAGE-11 | Generate | Cover page | Trang bìa |  | small | U3.7 | Insert a Cover page (derived content). | PG-14 |
 | SR-PAGE-12 | Generate | Contents page | Trang mục lục |  | small | U3.7 | Insert a Contents page (derived). | PG-15 |

@@ -37,7 +37,7 @@ public sealed class RendererTests
             }));
 
         var sheet = doc.Sheets[S(1)];
-        var template = SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+        var template = PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId];
         var scene = SceneBuilder.Build(sheet, doc, TestParts.Catalog);
 
         using var bitmap = new SKBitmap(420, 297);

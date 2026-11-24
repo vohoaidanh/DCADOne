@@ -14,7 +14,7 @@ namespace Dcad.Canvas.Tests;
 /// <summary>CR-34 T1: the expressions of a block, its lists, and the blocks painted onto a page.</summary>
 public sealed class PageBlockRenderingTests
 {
-    private static readonly SheetTemplate A3 = SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapeId];
+    private static readonly PlotFrame A3 = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId];
 
     private static ProjectDocument Project() => ProjectDocument.Create("Harness 7", new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero)) with
     {
@@ -31,7 +31,7 @@ public sealed class PageBlockRenderingTests
         Id = SheetId.New(),
         Number = number,
         Title = title,
-        TemplateId = A3.Id,
+        PlotFrameId = A3.Id,
         TitleBlock = ValueDictionary.Create(titleBlock.Select(t => new KeyValuePair<string, string>(t.Key, t.Value))),
     };
 
@@ -120,13 +120,13 @@ public sealed class PageBlockRenderingTests
         ],
     };
 
-    private static SKBitmap Render(SheetTemplate template, ProjectDocument? document, Sheet? sheet = null)
+    private static SKBitmap Render(PlotFrame frame, ProjectDocument? document, Sheet? sheet = null)
     {
         var bitmap = new SKBitmap(1200, 900);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
-        var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), 2.5, 1200, 900);
-        Renderer.DrawFrame(canvas, viewport, template, sheet ?? Page(), null, document);
+        var viewport = new Viewport(new Point2(frame.WidthMm / 2, frame.HeightMm / 2), 2.5, 1200, 900);
+        Renderer.DrawFrame(canvas, viewport, frame, sheet ?? Page(), null, document);
         return bitmap;
     }
 
@@ -148,13 +148,13 @@ public sealed class PageBlockRenderingTests
     [Fact]
     public void ARevisionTable_ShowsTheProjectsRevisions_AndGrowsWithThem()
     {
-        var template = A3 with { Blocks = [StandardTitleBlock.Create(), RevisionTable()] };
+        var frame = A3 with { Blocks = [StandardTitleBlock.Create(), RevisionTable()] };
         var sheet = Page();
         var one = Project() with { Revisions = [Project().Revisions[0]] };
 
-        using var none = Render(template, Project() with { Revisions = [] }, sheet);
-        using var first = Render(template, one, sheet);
-        using var all = Render(template, Project(), sheet);
+        using var none = Render(frame, Project() with { Revisions = [] }, sheet);
+        using var first = Render(frame, one, sheet);
+        using var all = Render(frame, Project(), sheet);
 
         Assert.False(SameBitmap(none, first));
         Assert.False(SameBitmap(first, all));
@@ -201,9 +201,9 @@ public sealed class PageBlockRenderingTests
     [Fact]
     public void ABlockNoPainterKnows_IsSkipped_NotAnError()
     {
-        var template = A3 with { Blocks = [new UnknownBlock { Id = "x" }] };
+        var frame = A3 with { Blocks = [new UnknownBlock { Id = "x" }] };
 
-        using var bitmap = Render(template, Project());
+        using var bitmap = Render(frame, Project());
 
         Assert.Contains(bitmap.Pixels, p => p != SKColors.White); // the frame is still drawn
     }

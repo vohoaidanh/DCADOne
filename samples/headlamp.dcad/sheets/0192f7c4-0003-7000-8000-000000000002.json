@@ -3,7 +3,7 @@
   "id": "0192f7c4-0003-7000-8000-000000000002",
   "number": 2,
   "title": "Headlamps",
-  "template": "A3-landscape",
+  "plotFrame": "A3-landscape",
   "symbols": [
     {
       "id": "0192f7c4-0005-7000-8000-000000000007",

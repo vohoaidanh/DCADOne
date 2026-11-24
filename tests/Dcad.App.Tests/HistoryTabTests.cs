@@ -35,7 +35,7 @@ public sealed class HistoryTabTests
     }
 
     private static void AddPage(DocumentStore store, int number) =>
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = number, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
 
     private static int[] Offsets(MainWindowViewModel shell) => [.. shell.History.Steps.Select(step => step.Offset)];
 

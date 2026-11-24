@@ -163,7 +163,7 @@
       }
     }
   ],
-  "sheetTemplates": [
+  "plotFrames": [
     {
       "id": "A1-landscape",
       "paper": "A1",

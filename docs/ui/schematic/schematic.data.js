@@ -88,7 +88,7 @@ ribbon: [
    { id:'SR-PAGE-07', en:'Go to page', vi:'Tới trang', icon:'go-to-page', size:'S', key:'Ctrl+G', step:'U3.7', spec:'PG-10', does:'Type a number, part of a description, or page.zone (2.3B).' } ]},
   { id:'setup', en:'Setup', vi:'Thiết lập', items:[
    { id:'SR-PAGE-08', en:'Page properties', vi:'Thuộc tính trang', icon:'page-properties', size:'L', key:'Ctrl+L', step:'U3.7', spec:'PG-04', does:'Dialog: general, title block, defaults, info.' },
-   { id:'SR-PAGE-09', en:'Template', vi:'Mẫu trang', icon:'template', size:'C', value:'A3 landscape ▾', step:'U3.7', spec:'TB-12', does:'Change the page template (warns about content outside).' },
+   { id:'SR-PAGE-09', en:'Plot frame', vi:'Khung bản vẽ', icon:'template', size:'C', value:'A3 landscape ▾', step:'U3.7', spec:'TB-12', does:'Change the plot frame (warns about content outside).' },
    { id:'SR-PAGE-10', en:'Title block', vi:'Khung tên', icon:'title-block', size:'S', step:'U3.7', spec:'TB-07', does:'Edit page title-block values.' } ]},
   { id:'gen', en:'Generate', vi:'Tạo trang', items:[
    { id:'SR-PAGE-11', en:'Cover page', vi:'Trang bìa', icon:'cover-page', size:'S', step:'U3.7', spec:'PG-14', does:'Insert a Cover page (derived content).' },
@@ -136,7 +136,7 @@ ribbon: [
  { id:'library', en:'Library', vi:'Thư viện', groups:[
   { id:'libmain', en:'Library', vi:'Thư viện', items:[
    { id:'SR-LIB-01', en:'Library Manager', vi:'Quản lý thư viện', icon:'library', size:'L', key:'Ctrl+Shift+L', step:'S3', spec:'LB-04', does:'Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details.' },
-   { id:'SR-LIB-13', en:'Page templates', vi:'Template trang', icon:'page', size:'S', step:'S9', spec:'TB-11', does:'Open the page of templates: every template of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export.' },
+   { id:'SR-LIB-13', en:'Plot frames', vi:'Khung bản vẽ (Plot frame)', icon:'page', size:'S', step:'S9', spec:'TB-11', does:'Open the page of plot frames: every plot frame of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export.' },
    { id:'SR-LIB-05', en:'Sources', vi:'Nguồn thư viện', icon:'sources', size:'S', step:'S3', spec:'LB-03', does:'Settings ▸ Libraries: add a folder, create a library, order, enable, lock.' },
    { id:'SR-LIB-06', en:'Reload', vi:'Nạp lại', icon:'reload', size:'S', step:'S3', spec:'LB-02', does:'Read all library sources again.' } ]},
   { id:'libnew', en:'Create', vi:'Tạo mới', items:[
@@ -224,7 +224,7 @@ nav: [
 ],
 props: [
  { id:'SC-PROP-01', en:'Page (nothing selected)', vi:'Trang (không chọn gì)', step:'U3.7', icon:'page', t:'Page 2 · Lights', s:'Schematic page · A3 landscape',
-   secs:[['Page',[['Number','2'],['Description','Lights'],['Kind','Schematic ▾'],['Template','A3 landscape ▾'],['Grid','2.5 mm ▾']]],['Title block',[['Drawn by','(designer)'],['Checked by',''],['Revision','B'],['Date','2026-10-23']]]] },
+   secs:[['Page',[['Number','2'],['Description','Lights'],['Kind','Schematic ▾'],['Plot frame','A3 landscape ▾'],['Grid','2.5 mm ▾']]],['Title block',[['Drawn by','(designer)'],['Checked by',''],['Revision','B'],['Date','2026-10-23']]]] },
  { id:'SC-PROP-02', en:'Symbol / device', vi:'Ký hiệu / thiết bị', step:'U3.2', icon:'device-properties', t:'K1 · coil', s:'Device K1 · relay-5p-iso280',
    secs:[['Device',[['Tag','K1'],['Description','Headlamp relay'],['Part','relay-5p-iso280 …'],['Value','—'],['Location','+engine_bay ▾'],['Parent','A1']]],['Symbol',[['Variant','coil ▾'],['Rotation','0° ▾'],['Mirrored','no'],['Pins shown','85, 86'],['Second text','none ▾']]],['Placement',[['Page · zone','2 · 3C'],['Position','220.0, 140.0 mm']]]] },
  { id:'SC-PROP-03', en:'Wire', vi:'Dây', step:'U3.4', icon:'wire', t:'Wire 14', s:'K1.X1.87 → E1.X1.1 · 1.5 RD/YE',

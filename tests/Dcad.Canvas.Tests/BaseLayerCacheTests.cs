@@ -16,21 +16,21 @@ namespace Dcad.Canvas.Tests;
 /// <summary>The cached base layer (frame, scene, selection) and the interaction snapshot the render thread reads.</summary>
 public sealed class BaseLayerCacheTests
 {
-    private static readonly SheetTemplate Template = SheetTemplateDefaults.All[SheetTemplateDefaults.A4LandscapeId];
+    private static readonly PlotFrame PlotFrame = PlotFrameDefaults.All[PlotFrameDefaults.A4LandscapeId];
 
     private static (Sheet Sheet, Scene Scene) TwoLamps()
     {
         var doc = Empty()
             .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
             .Run(new AddDevice(NewDevice(2, "E2", TestParts.Lamp.Id)))
-            .Run(new AddSheet(NewSheet(1, 1) with { TemplateId = SheetTemplateDefaults.A4LandscapeId }))
+            .Run(new AddSheet(NewSheet(1, 1) with { PlotFrameId = PlotFrameDefaults.A4LandscapeId }))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(40, 60) }))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new Point2(120, 60) }));
         var sheet = doc.Sheets[S(1)];
         return (sheet, SceneBuilder.Build(sheet, doc, TestParts.Catalog));
     }
 
-    private static Viewport View(double zoom = 2) => new(new Point2(Template.WidthMm / 2, Template.HeightMm / 2), zoom, 640, 460);
+    private static Viewport View(double zoom = 2) => new(new Point2(PlotFrame.WidthMm / 2, PlotFrame.HeightMm / 2), zoom, 640, 460);
 
     private static byte[] Pixels(Action<SKCanvas> draw)
     {
@@ -51,10 +51,10 @@ public sealed class BaseLayerCacheTests
         using var cache = new BaseLayerCache();
         var selection = InteractionFrame.Empty.Selected;
 
-        Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
-        Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
-        Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
-        Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
+        Pixels(c => cache.Draw(c, View(), scene, PlotFrame, sheet, selection));
+        Pixels(c => cache.Draw(c, View(), scene, PlotFrame, sheet, selection));
+        Pixels(c => cache.Draw(c, View(), scene, PlotFrame, sheet, selection));
+        Pixels(c => cache.Draw(c, View(), scene, PlotFrame, sheet, selection));
 
         Assert.Equal(1, cache.Recordings);
     }
@@ -65,7 +65,7 @@ public sealed class BaseLayerCacheTests
         var (sheet, scene) = TwoLamps();
         using var cache = new BaseLayerCache();
         var state = new InteractionState(View());
-        void Frame(double zoom) => Pixels(c => cache.Draw(c, View(zoom), scene, Template, sheet, state.Snapshot().Selected));
+        void Frame(double zoom) => Pixels(c => cache.Draw(c, View(zoom), scene, PlotFrame, sheet, state.Snapshot().Selected));
 
         Frame(2);
         Frame(2); // repeated: recorded
@@ -87,7 +87,7 @@ public sealed class BaseLayerCacheTests
 
         for (var i = 0; i < 10; i++)
         {
-            Pixels(c => cache.Draw(c, View(2 + i * 0.1), scene, Template, sheet, selection));
+            Pixels(c => cache.Draw(c, View(2 + i * 0.1), scene, PlotFrame, sheet, selection));
         }
 
         Assert.Equal(0, cache.Recordings);
@@ -100,9 +100,9 @@ public sealed class BaseLayerCacheTests
         using var cache = new BaseLayerCache();
         IReadOnlySet<EntityRef> selection = new HashSet<EntityRef> { EntityRef.Of(Sym(2)) };
 
-        var direct = Pixels(c => BaseLayerCache.DrawLayers(c, View(), scene, Template, sheet, selection));
-        var first = Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
-        var replayed = Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
+        var direct = Pixels(c => BaseLayerCache.DrawLayers(c, View(), scene, PlotFrame, sheet, selection));
+        var first = Pixels(c => cache.Draw(c, View(), scene, PlotFrame, sheet, selection));
+        var replayed = Pixels(c => cache.Draw(c, View(), scene, PlotFrame, sheet, selection));
 
         Assert.Equal(direct, first);
         Assert.Equal(direct, replayed);
@@ -116,9 +116,9 @@ public sealed class BaseLayerCacheTests
         cache.Dispose();
         var selection = InteractionFrame.Empty.Selected;
 
-        var drawn = Pixels(c => cache.Draw(c, View(), scene, Template, sheet, selection));
+        var drawn = Pixels(c => cache.Draw(c, View(), scene, PlotFrame, sheet, selection));
 
-        Assert.Equal(Pixels(c => BaseLayerCache.DrawLayers(c, View(), scene, Template, sheet, selection)), drawn);
+        Assert.Equal(Pixels(c => BaseLayerCache.DrawLayers(c, View(), scene, PlotFrame, sheet, selection)), drawn);
         Assert.Equal(0, cache.Recordings);
     }
 

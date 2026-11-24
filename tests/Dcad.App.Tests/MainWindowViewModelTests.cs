@@ -172,7 +172,7 @@ public sealed class MainWindowViewModelTests
     public void TheRibbon_MarksSelectActive_WhenNoCommandRuns()
     {
         var viewModel = new MainWindowViewModel(new AppSettingsStore(NewTempPath()));
-        var sheet = new Dcad.Core.Model.Sheet { Id = Dcad.Core.SheetId.New(), Number = 1, TemplateId = Dcad.Core.Model.SheetTemplateDefaults.A3LandscapeId };
+        var sheet = new Dcad.Core.Model.Sheet { Id = Dcad.Core.SheetId.New(), Number = 1, PlotFrameId = Dcad.Core.Model.PlotFrameDefaults.A3LandscapeId };
         var store = new Dcad.Core.Commands.DocumentStore(Dcad.Core.Model.ProjectDocument.Create("Test", DateTimeOffset.UtcNow), Dcad.Core.Commands.CommandContext.Default);
         Assert.True(store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(sheet)).Succeeded);
         viewModel.Session.Store = store; // opens the first page
@@ -243,7 +243,7 @@ public sealed class MainWindowViewModelTests
         await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
         Assert.False(viewModel.UndoCommand.CanExecute(null));
 
-        viewModel.Session.Store!.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A4LandscapeId }));
+        viewModel.Session.Store!.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A4LandscapeId }));
 
         Assert.True(viewModel.UndoCommand.CanExecute(null));
         Assert.False(viewModel.RedoCommand.CanExecute(null));

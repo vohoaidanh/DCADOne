@@ -96,7 +96,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         && s.Texts.Count == 0;
 
     [ObservableProperty]
-    private SheetTemplate? _template;
+    private PlotFrame? _plotFrame;
 
     /// <summary>CR-25: the project the page is drawn from - the title block shows its fields as printed.</summary>
     [ObservableProperty]
@@ -134,9 +134,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         State = new InteractionState(new Viewport(Point2.Origin, DefaultZoom, 800, 600));
         _store.DocumentChanged += OnDocumentChanged;
         Rebuild();
-        if (Template is { } template)
+        if (PlotFrame is { } frame)
         {
-            State.Viewport = State.Viewport with { Center = new Point2(template.WidthMm / 2, template.HeightMm / 2) };
+            State.Viewport = State.Viewport with { Center = new Point2(frame.WidthMm / 2, frame.HeightMm / 2) };
         }
 
         if (_selection is not null)
@@ -1365,7 +1365,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private (Point2 At, Direction Direction) OffSheetPoint()
     {
         var at = State.Snap?.WorldPoint ?? _lastPointer;
-        return (at, Template is { } template && at.X < template.WidthMm / 2 ? Direction.Left : Direction.Right);
+        return (at, PlotFrame is { } frame && at.X < frame.WidthMm / 2 ? Direction.Left : Direction.Right);
     }
 
     /// <summary>Whether the item a click at <paramref name="worldPoint"/> would pick (the select tool's own hit test) is
@@ -1641,9 +1641,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     private void FitPage()
     {
-        if (Template is { } template)
+        if (PlotFrame is { } frame)
         {
-            State.Viewport = State.Viewport.FitToRect(new Rect2(0, 0, template.WidthMm, template.HeightMm), MarginFraction / 2);
+            State.Viewport = State.Viewport.FitToRect(new Rect2(0, 0, frame.WidthMm, frame.HeightMm), MarginFraction / 2);
         }
     }
 
@@ -2424,7 +2424,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         Sheet = sheet;
         Document = document;
-        Template = document.SheetTemplates.GetValueOrDefault(sheet.TemplateId);
+        PlotFrame = document.PlotFrames.GetValueOrDefault(sheet.PlotFrameId);
         Title = PageDocumentKind.TitleOf(sheet);
         if (_isShown)
         {

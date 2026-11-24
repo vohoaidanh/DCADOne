@@ -31,7 +31,7 @@ public sealed class MoveAndNudgeTests
         var device = new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id };
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UnixEpoch), new CommandContext(TestParts.Catalog));
         store.Execute(new AddDevice(device));
-        store.Execute(new AddSheet(new Sheet { Id = Page, Number = 1, Title = "1", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = Page, Number = 1, Title = "1", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         store.Execute(new PlaceSymbol(Page, new SymbolInstance { Id = Lamp, DeviceId = device.Id, Position = Start }));
         var time = new Clock();
         return (store, new SheetEditorViewModel(store, Page, new WireDefaults()) { Time = time }, time);

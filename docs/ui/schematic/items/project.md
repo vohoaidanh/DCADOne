@@ -41,7 +41,7 @@ Revisions already exist (`AddRevision`).
 
 ### PR-03 Project settings dialog (per project)
 **Behaviour.** File ▸ Project properties ▸ *Settings* tab with defaults used by new items in this project:
-- default page template and paper;
+- default plot frame and paper;
 - default grid for new pages;
 - wire defaults (CSA, colour, number scheme) — today in `ProjectSettings`/`WireNumbering`;
 - cross-reference format (XR-01);

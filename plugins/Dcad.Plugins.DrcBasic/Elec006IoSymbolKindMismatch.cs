@@ -26,7 +26,7 @@ public sealed class Elec006IoSymbolKindMismatch : IDrcRule
         var document = context.Document;
         foreach (var sheet in document.Sheets.Values.OrderBy(s => s.Number))
         {
-            document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template);
+            document.PlotFrames.TryGetValue(sheet.PlotFrameId, out var template);
             foreach (var symbol in sheet.Symbols.Values.Where(s => s.Library is not null).OrderBy(s => s.Id.Value))
             {
                 if (!document.Devices.TryGetValue(symbol.DeviceId, out var device)

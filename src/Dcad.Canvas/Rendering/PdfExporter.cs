@@ -30,7 +30,7 @@ public sealed record PdfOptions
 }
 
 /// <summary>
-/// Pages to a PDF via <see cref="SKDocument"/> (RP-01): one page per sheet in the order given, each at its template's paper
+/// Pages to a PDF via <see cref="SKDocument"/> (RP-01): one page per sheet in the order given, each at its frame's paper
 /// size, vector, text as text in the embedded font, drawn by the same <see cref="Renderer"/> as the screen with
 /// <see cref="RenderOptions.Print"/> - light style, no grid, no free-pin markers, no selection. Works on an immutable
 /// snapshot, so it can run off the UI thread. See docs/03-architecture.md section 4.
@@ -65,7 +65,7 @@ public static class PdfExporter
             options.Progress?.Report((i + 1, pages.Count));
             var sheet = pages[i];
             var scene = SceneBuilder.Build(sheet, document, options.Catalog, extraItems: options.ExtraItems?.Invoke(sheet), crossReferences: crossReferences);
-            WritePage(pdf, TemplateOf(document, sheet), sheet, scene, print, document);
+            WritePage(pdf, PlotFrameOf(document, sheet), sheet, scene, print, document);
         }
 
         pdf.Close();
@@ -102,10 +102,10 @@ public static class PdfExporter
     }
 
     /// <summary>One sheet, its scene already built, to a single-page PDF (the screen's own scene, a test's).</summary>
-    public static void Export(Stream destination, SheetTemplate template, Sheet sheet, Scene scene, RenderOptions? options = null, ProjectDocument? document = null)
+    public static void Export(Stream destination, PlotFrame frame, Sheet sheet, Scene scene, RenderOptions? options = null, ProjectDocument? document = null)
     {
         ArgumentNullException.ThrowIfNull(destination);
-        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(scene);
 
@@ -122,31 +122,31 @@ public static class PdfExporter
             GridStepMm = null,
         };
         using var pdf = SKDocument.CreatePdf(destination);
-        WritePage(pdf, template, sheet, scene, print, document);
+        WritePage(pdf, frame, sheet, scene, print, document);
         pdf.Close();
     }
 
-    /// <summary>The template a sheet is drawn on: the project's, then the shipped one, then A3 landscape.</summary>
-    public static SheetTemplate TemplateOf(ProjectDocument document, Sheet sheet)
+    /// <summary>The frame a sheet is drawn on: the project's, then the shipped one, then A3 landscape.</summary>
+    public static PlotFrame PlotFrameOf(ProjectDocument document, Sheet sheet)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(sheet);
-        return document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template) || SheetTemplateDefaults.Shipped.TryGetValue(sheet.TemplateId, out template)
-            ? template
-            : SheetTemplateDefaults.All[SheetTemplateDefaults.A3LandscapeId];
+        return document.PlotFrames.TryGetValue(sheet.PlotFrameId, out var frame) || PlotFrameDefaults.Shipped.TryGetValue(sheet.PlotFrameId, out frame)
+            ? frame
+            : PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId];
     }
 
     /// <summary>The options a page is printed with (RP-01): <see cref="RenderOptions.Print"/> in the light style, or black and white.</summary>
     public static RenderOptions PrintOptions(bool blackAndWhite) =>
         RenderOptions.Print with { Style = blackAndWhite ? DrawingStyle.Monochrome : DrawingStyle.Light, Monochrome = blackAndWhite };
 
-    private static void WritePage(SKDocument pdf, SheetTemplate template, Sheet sheet, Scene scene, RenderOptions print, ProjectDocument? document)
+    private static void WritePage(SKDocument pdf, PlotFrame frame, Sheet sheet, Scene scene, RenderOptions print, ProjectDocument? document)
     {
-        var widthPt = (float)(template.WidthMm * PointsPerMm);
-        var heightPt = (float)(template.HeightMm * PointsPerMm);
+        var widthPt = (float)(frame.WidthMm * PointsPerMm);
+        var heightPt = (float)(frame.HeightMm * PointsPerMm);
         var canvas = pdf.BeginPage(widthPt, heightPt);
-        var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), PointsPerMm, widthPt, heightPt);
-        Renderer.DrawFrame(canvas, viewport, template, sheet, print, document);
+        var viewport = new Viewport(new Point2(frame.WidthMm / 2, frame.HeightMm / 2), PointsPerMm, widthPt, heightPt);
+        Renderer.DrawFrame(canvas, viewport, frame, sheet, print, document);
         Renderer.DrawBase(canvas, viewport, scene, print);
         pdf.EndPage();
     }

@@ -179,8 +179,8 @@ public sealed class DialogsAndChecksTests
         // Dangling off-sheet
         var sheet1 = SheetId.New();
         var sheet2 = SheetId.New();
-        store.Execute(new AddSheet(new Sheet { Id = sheet1, Number = 1, Title = "P1", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
-        store.Execute(new AddSheet(new Sheet { Id = sheet2, Number = 2, Title = "P2", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = sheet1, Number = 1, Title = "P1", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = sheet2, Number = 2, Title = "P2", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
 
         var wireId = WireId.New();
         store.Execute(new AddWire(new Wire

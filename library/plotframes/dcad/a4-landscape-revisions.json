@@ -1,0 +1,218 @@
+{
+  "formatVersion": 1,
+  "plotFrame": {
+    "id": "dcad/a4-landscape-revisions",
+    "description": "ISO 7200 title block and a revision table (Rev, Date, Author, Description) above it.",
+    "names": {
+      "en": "A4 landscape with revision history",
+      "vi": "A4 ngang có bảng lịch sử sửa đổi"
+    },
+    "paper": "A4",
+    "widthMm": 297,
+    "heightMm": 210,
+    "zoneColumns": 8,
+    "zoneRows": 5,
+    "titleBlockFields": [
+      "LegalOwner",
+      "Title",
+      "DocumentNumber",
+      "Revision",
+      "SheetNumber",
+      "DateOfIssue",
+      "CreatedBy",
+      "CheckedBy",
+      "ApprovedBy",
+      "Language",
+      "DocumentType"
+    ],
+    "titleBlockHeightMm": 35,
+    "blocks": [
+      {
+        "kind": "cells",
+        "width": 180,
+        "height": 35,
+        "lines": [
+          {
+            "x1": 40,
+            "y1": 35,
+            "x2": 40,
+            "y2": 0
+          },
+          {
+            "x1": 125,
+            "y1": 35,
+            "x2": 125,
+            "y2": 0
+          },
+          {
+            "x1": 0,
+            "y1": 21.875,
+            "x2": 40,
+            "y2": 21.875
+          },
+          {
+            "x1": 20,
+            "y1": 35,
+            "x2": 20,
+            "y2": 21.875,
+            "weight": "thin"
+          },
+          {
+            "x1": 40,
+            "y1": 10.5,
+            "x2": 125,
+            "y2": 10.5
+          },
+          {
+            "x1": 40,
+            "y1": 23.625,
+            "x2": 125,
+            "y2": 23.625
+          },
+          {
+            "x1": 82.5,
+            "y1": 35,
+            "x2": 82.5,
+            "y2": 23.625,
+            "weight": "thin"
+          },
+          {
+            "x1": 125,
+            "y1": 10.5,
+            "x2": 180,
+            "y2": 10.5
+          },
+          {
+            "x1": 125,
+            "y1": 21,
+            "x2": 180,
+            "y2": 21
+          }
+        ],
+        "cells": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 40,
+            "height": 21.875,
+            "captionKey": "LegalOwner",
+            "value": "{LegalOwner|Company}",
+            "fallback": "DCAD",
+            "size": "large"
+          },
+          {
+            "x": 0,
+            "y": 21.875,
+            "width": 20,
+            "height": 13.125,
+            "captionKey": "Revision",
+            "value": "{Revision|Rev.Index}",
+            "fallback": "—"
+          },
+          {
+            "x": 20,
+            "y": 21.875,
+            "width": 20,
+            "height": 13.125,
+            "captionKey": "Date",
+            "value": "{DateOfIssue|Rev.Date|Date}"
+          },
+          {
+            "x": 40,
+            "y": 0,
+            "width": 85,
+            "height": 10.5,
+            "captionKey": "Project",
+            "value": "{ProjectName|Project.Name}",
+            "fallback": "PROJECT",
+            "size": "large"
+          },
+          {
+            "x": 40,
+            "y": 10.5,
+            "width": 85,
+            "height": 13.125,
+            "captionKey": "Title",
+            "value": "{Sheet.Title|Title|caption.DefaultTitle}",
+            "size": "large"
+          },
+          {
+            "x": 40,
+            "y": 23.625,
+            "width": 42.5,
+            "height": 11.375,
+            "captionKey": "DrawnBy",
+            "value": "{CreatedBy|Sheet.DrawnBy|Project.Author}"
+          },
+          {
+            "x": 82.5,
+            "y": 23.625,
+            "width": 42.5,
+            "height": 11.375,
+            "captionKey": "CheckedBy",
+            "value": "{CheckedBy|Sheet.CheckedBy}"
+          },
+          {
+            "x": 125,
+            "y": 0,
+            "width": 55,
+            "height": 10.5,
+            "captionKey": "DocumentNumber",
+            "value": "{DocumentNumber|Project.Number}",
+            "fallback": "001",
+            "size": "large"
+          },
+          {
+            "x": 125,
+            "y": 10.5,
+            "width": 55,
+            "height": 10.5,
+            "captionKey": "Customer",
+            "value": "{Customer}",
+            "fallback": "AUTOMOTIVE"
+          },
+          {
+            "x": 125,
+            "y": 21,
+            "width": 55,
+            "height": 14,
+            "captionKey": "Sheet",
+            "value": "{page}",
+            "size": "large"
+          }
+        ],
+        "id": "titleblock",
+        "role": "titleblock"
+      },
+      {
+        "kind": "table",
+        "source": "revisions",
+        "columns": [
+          {
+            "widthMm": 15,
+            "headerKey": "Revision",
+            "value": "{row.rev}"
+          },
+          {
+            "widthMm": 25,
+            "headerKey": "Date",
+            "value": "{row.date}"
+          },
+          {
+            "widthMm": 30,
+            "headerKey": "Author",
+            "value": "{row.author}"
+          },
+          {
+            "widthMm": 110,
+            "headerKey": "Description",
+            "value": "{row.description}"
+          }
+        ],
+        "fillFromBottom": true,
+        "id": "revisions",
+        "offsetYMm": 35
+      }
+    ]
+  }
+}

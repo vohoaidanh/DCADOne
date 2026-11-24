@@ -200,7 +200,7 @@ public sealed class SymbolResolverTests
             {
                 Id = sheetId,
                 Number = 1,
-                TemplateId = SheetTemplateDefaults.A3LandscapeId,
+                PlotFrameId = PlotFrameDefaults.A3LandscapeId,
                 Symbols = Dict((symbol.Id, symbol)),
             })),
         };

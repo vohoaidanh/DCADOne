@@ -139,7 +139,7 @@ public sealed class ShellEditRoutingTests
             dialogs,
             plugins: [new EditorPlugin(editor)]);
         shell.Session.Store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), CommandContext.Default);
-        Assert.True(shell.Session.Store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(shell.Session.Store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         shell.OpenView("test.editor");
         var tab = Tabs(shell.Layout).Single(d => d.Id == "View:test.editor");
         _ = Assert.IsType<Func<IServiceProvider, object>>(((Dock.Model.Avalonia.Controls.Document)tab).Content)(null!); // shown: content made

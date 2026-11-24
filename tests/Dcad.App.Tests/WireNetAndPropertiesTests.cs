@@ -38,7 +38,7 @@ public sealed class WireNetAndPropertiesTests
         var (s1, s2, s3) = (SymbolInstanceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New());
         Assert.True(store.Execute(new Transaction("Set up",
         [
-            new AddSheet(new Sheet { Id = Page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = sp, Tag = "SP1", PartId = BuiltInParts.Splice, DynamicPinCount = 3 }),
             new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
@@ -318,7 +318,7 @@ public sealed class WireNetAndPropertiesTests
         var e3 = DeviceId.New();
         Assert.True(p.Store.Execute(new Transaction("Far page",
         [
-            new AddSheet(new Sheet { Id = far, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = far, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e3, Tag = "E3", PartId = TestParts.Lamp.Id }),
             new PlaceSymbol(far, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e3, Position = new Point2(50, 100) }),
             new AddWire(new Wire { Id = wire, Number = "9", A = new PinRef(p.E1, "X1", "1"), B = new PinRef(e3, "X1", "1"), CsaMm2 = 0.5, Color = "BK" }),

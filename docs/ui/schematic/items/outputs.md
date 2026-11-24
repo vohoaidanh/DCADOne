@@ -40,7 +40,7 @@ Export PDF                                                     480 × auto
 coloured stroke (render to bitmap and sample), the text "Đèn pha trái" is extractable, a locked target reports and
 leaves no file.
 Built (S8 b, D-101): `Dcad.Canvas.Rendering` - `PdfExporter.Export(stream, document, sheets, PdfOptions)` /
-`ExportToFile` (temp file, then moved into place) / `TemplateOf` / `PrintOptions`, `PdfOptions` (catalog, black and
+`ExportToFile` (temp file, then moved into place) / `PlotFrameOf` / `PrintOptions`, `PdfOptions` (catalog, black and
 white, language, extra render items, progress), `PageRanges`, `TitleBlockCaptions` (`Resources/PrintStrings*.resx`;
 null `RenderOptions.Captions` = the project's print language, on screen too), `DrawingStyle.Monochrome` +
 `RenderOptions.Monochrome`. The shell's `Output.ExportPdfViewModel` / `ExportPdfDialog` (progress and Cancel in the

@@ -14,8 +14,8 @@ namespace Dcad.IO.Project.Library;
 /// <summary>What a package holds, read before anything is written (LB-33).</summary>
 public sealed record PackageInfo(string Id, string Name, string? Version, int Parts, int Symbols)
 {
-    /// <summary>CR-34: the page templates in the package.</summary>
-    public int Templates { get; init; }
+    /// <summary>CR-34: the plot frames in the package.</summary>
+    public int PlotFrames { get; init; }
 }
 
 /// <summary>
@@ -33,7 +33,7 @@ public static class LibraryPackage
     public const long MaxUnpackedBytes = 200L * 1024 * 1024;
 
     /// <summary>Writes a package of <paramref name="parts"/> and <paramref name="symbols"/> under a manifest.</summary>
-    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null, IEnumerable<SheetTemplate>? templates = null)
+    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null, IEnumerable<PlotFrame>? templates = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(parts);
@@ -63,7 +63,7 @@ public static class LibraryPackage
 
         foreach (var template in (templates ?? []).OrderBy(t => t.Id, StringComparer.Ordinal))
         {
-            Add(zip, ProjectLayout.TemplatePath(template.Id), TemplateFile.Write(template));
+            Add(zip, ProjectLayout.PlotFramePath(template.Id), PlotFrameFile.Write(template));
         }
     }
 
@@ -170,9 +170,9 @@ public static class LibraryPackage
                             SymbolFile.Read(bytes, path);
                             symbols++;
                             break;
-                        case ProjectFileKind.Template:
-                            var template = TemplateFile.Read(bytes, path);
-                            if (TemplateValidator.Validate(template, forLibrary: true) is [var invalid, ..])
+                        case ProjectFileKind.PlotFrame:
+                            var template = PlotFrameFile.Read(bytes, path);
+                            if (FrameValidator.Validate(template, forLibrary: true) is [var invalid, ..])
                             {
                                 throw new InvalidDataException(invalid.Message);
                             }
@@ -214,7 +214,7 @@ public static class LibraryPackage
                 file(path, bytes);
             }
 
-            done(new PackageInfo(manifest.Id, manifest.Name, manifest.Version, parts, symbols) { Templates = templates });
+            done(new PackageInfo(manifest.Id, manifest.Name, manifest.Version, parts, symbols) { PlotFrames = templates });
         }
     }
 

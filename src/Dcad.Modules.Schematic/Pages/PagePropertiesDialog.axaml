@@ -33,7 +33,7 @@
               <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Description}" Margin="0,4" />
 
               <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiTemplateColon}" VerticalAlignment="Center" Margin="0,4" />
-              <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailableTemplates}" SelectedItem="{Binding SelectedTemplateId}" HorizontalAlignment="Stretch" Margin="0,4" />
+              <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailablePlotFrames}" SelectedItem="{Binding SelectedPlotFrameId}" HorizontalAlignment="Stretch" Margin="0,4" />
 
               <TextBlock Classes="muted" Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiOrientationColon}" VerticalAlignment="Center" Margin="0,4" />
               <TextBlock Classes="muted" Grid.Row="4" Grid.Column="1" Text="{Binding Orientation}" VerticalAlignment="Center" Margin="0,4" />

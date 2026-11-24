@@ -33,7 +33,7 @@ public sealed record ProjectDocument
 
     public ValueDictionary<SheetId, Sheet> Sheets { get; init; } = ValueDictionary<SheetId, Sheet>.Empty;
 
-    public ValueDictionary<string, SheetTemplate> SheetTemplates { get; init; } = ValueDictionary<string, SheetTemplate>.Empty;
+    public ValueDictionary<string, PlotFrame> PlotFrames { get; init; } = ValueDictionary<string, PlotFrame>.Empty;
 
     public ValueDictionary<HarnessId, Harness> Harnesses { get; init; } = ValueDictionary<HarnessId, Harness>.Empty;
 
@@ -65,6 +65,6 @@ public sealed record ProjectDocument
             Meta = new ProjectMeta { Name = name, CreatedAt = createdAt },
             Locations = DefaultLocations.All,
             ColorTable = ColorPresets.Iec60757,
-            SheetTemplates = SheetTemplateDefaults.All,
+            PlotFrames = PlotFrameDefaults.All,
         };
 }

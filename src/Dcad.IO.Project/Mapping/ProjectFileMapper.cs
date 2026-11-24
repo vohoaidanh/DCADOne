@@ -29,7 +29,7 @@ internal static class ProjectFileMapper
         Settings = Settings(doc.Settings),
         Locations = Map.List(doc.Locations.Values, l => new LocationDto { Code = l.Code, Name = l.Name, Harness = l.HarnessId?.Value }),
         ColorTable = Map.List(doc.ColorTable.Values, c => new ColorDto { Code = c.Code, Rgb = Map.Rgb(c.Rgb), Names = Map.Strings(c.Names) }),
-        SheetTemplates = Map.List(doc.SheetTemplates.Values, SheetTemplateMapper.ToDto),
+        PlotFrames = Map.List(doc.PlotFrames.Values, PlotFrameMapper.ToDto),
         Options = Map.List(doc.Options.Values, o => new OptionDto { Code = o.Code, Description = Map.Text(o.Description) }),
         Configurations = Map.List(doc.Configurations.Values, c => new ConfigurationDto { Name = c.Name, Options = Map.List(c.OptionCodes, o => o) }),
         Revisions = Map.List(doc.Revisions, r => new RevisionDto
@@ -61,7 +61,7 @@ internal static class ProjectFileMapper
             (dto.ColorTable ?? []).Select(c => new ColorDefinition(c.Code, Map.Rgb(c.Rgb)) { Names = Map.Strings(c.Names) }),
             c => c.Code,
             "color"),
-        SheetTemplates = Map.Index((dto.SheetTemplates ?? []).Select(SheetTemplateMapper.FromDto), t => t.Id, "sheet template"),
+        PlotFrames = Map.Index((dto.PlotFrames ?? []).Select(PlotFrameMapper.FromDto), t => t.Id, "sheet template"),
         Options = Map.Index((dto.Options ?? []).Select(o => new VariantOption(o.Code, o.Description ?? string.Empty)), o => o.Code, "option"),
         Configurations = Map.Index(
             (dto.Configurations ?? []).Select(c => new VariantConfiguration(c.Name) { OptionCodes = Map.List(c.Options, o => o) }),
@@ -105,7 +105,7 @@ internal static class ProjectFileMapper
                     Paper = s.Print.Paper == d.Print.Paper ? null : s.Print.Paper,
                     TileOverlapMm = Map.Number(s.Print.TileOverlapMm, d.Print.TileOverlapMm),
                 },
-            DefaultSheetTemplateId = s.DefaultSheetTemplateId == d.DefaultSheetTemplateId ? null : s.DefaultSheetTemplateId,
+            DefaultPlotFrameId = s.DefaultPlotFrameId == d.DefaultPlotFrameId ? null : s.DefaultPlotFrameId,
             Drawing = s.Drawing == d.Drawing
                 ? null
                 : new DrawingDto
@@ -156,7 +156,7 @@ internal static class ProjectFileMapper
                     TileOverlapMm = p.TileOverlapMm ?? d.Print.TileOverlapMm,
                 }
                 : d.Print,
-            DefaultSheetTemplateId = s.DefaultSheetTemplateId ?? d.DefaultSheetTemplateId,
+            DefaultPlotFrameId = s.DefaultPlotFrameId ?? d.DefaultPlotFrameId,
             Drawing = s.Drawing is { } drawing
                 ? new DrawingSettings
                 {

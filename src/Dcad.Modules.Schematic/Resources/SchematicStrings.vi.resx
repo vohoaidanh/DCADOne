@@ -305,7 +305,7 @@
   <data name="UiPageNumberColon" xml:space="preserve"><value>Số trang:</value></data>
   <data name="UiPageTypeColon" xml:space="preserve"><value>Loại trang:</value></data>
   <data name="UiPageDescriptionHint" xml:space="preserve"><value>vd. Chiếu sáng, Phân phối nguồn</value></data>
-  <data name="UiTemplateColon" xml:space="preserve"><value>Mẫu khung:</value></data>
+  <data name="UiTemplateColon" xml:space="preserve"><value>Khung bản vẽ:</value></data>
   <data name="UiPagePropertiesTitle" xml:space="preserve"><value>Thuộc tính trang</value></data>
   <data name="UiGeneral" xml:space="preserve"><value>Chung</value></data>
   <data name="UiTypeColon" xml:space="preserve"><value>Loại:</value></data>
@@ -420,7 +420,7 @@
   <data name="PropertiesSheetDrawnBy" xml:space="preserve"><value>Người vẽ</value></data>
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Số trang</value></data>
   <data name="PropertiesSheetRevision" xml:space="preserve"><value>Phiên bản</value></data>
-  <data name="PropertiesSheetTemplate" xml:space="preserve"><value>Khung bản vẽ</value></data>
+  <data name="PropertiesPlotFrame" xml:space="preserve"><value>Khung bản vẽ</value></data>
   <data name="PropertiesSheetTitle" xml:space="preserve"><value>Tiêu đề</value></data>
   <data name="PropertiesSpliceDetail" xml:space="preserve"><value>Mối nối · {0} dây</value></data>
   <data name="PropertiesSpliceWires" xml:space="preserve"><value>Các dây</value></data>

@@ -54,7 +54,7 @@ public sealed partial class DeviceLinksViewModel : ObservableObject, IPropertyPa
             s.Id,
             s.Position,
             SchematicStrings.Format(SchematicStrings.LinksPage, sheet.Number, sheet.Title),
-            document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template) ? CrossReferenceBuilder.ComputeZone(template, s.Position) : "?",
+            document.PlotFrames.TryGetValue(sheet.PlotFrameId, out var template) ? CrossReferenceBuilder.ComputeZone(template, s.Position) : "?",
             s.Role ?? s.SymbolId ?? string.Empty)))];
     }
 

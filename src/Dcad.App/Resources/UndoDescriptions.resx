@@ -40,10 +40,10 @@
   <data name="ApplyColorPreset" xml:space="preserve"><value>Apply color preset {0}</value></data>
   <data name="RemoveColor" xml:space="preserve"><value>Remove color {0}</value></data>
   <data name="RemoveLocation" xml:space="preserve"><value>Remove location {0}</value></data>
-  <data name="RemoveSheetTemplate" xml:space="preserve"><value>Remove sheet template {0}</value></data>
+  <data name="RemovePlotFrame" xml:space="preserve"><value>Remove plot frame {0}</value></data>
   <data name="RenameLocation" xml:space="preserve"><value>Rename location {0} to {1}</value></data>
   <data name="SetColor" xml:space="preserve"><value>Set color {0}</value></data>
-  <data name="SetSheetTemplate" xml:space="preserve"><value>Set sheet template {0}</value></data>
+  <data name="SetPlotFrame" xml:space="preserve"><value>Set plot frame {0}</value></data>
   <data name="UpdateLocation" xml:space="preserve"><value>Edit location {0}</value></data>
   <data name="UpdateMeta" xml:space="preserve"><value>Edit project properties</value></data>
   <data name="UpdateSettings" xml:space="preserve"><value>Edit project settings</value></data>

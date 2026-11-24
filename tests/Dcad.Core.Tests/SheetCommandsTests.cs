@@ -23,7 +23,7 @@ public sealed class SheetCommandsTests
         Assert.Equal(2, doc.Sheets.Count);
         doc.Fails(new AddSheet(NewSheet(3, 2)), "SHEET_NUMBER_DUPLICATE");
         doc.Fails(new AddSheet(NewSheet(3, 0)), "SHEET_NUMBER_INVALID");
-        doc.Fails(new AddSheet(NewSheet(3, 3) with { TemplateId = "B9" }), "SHEET_TEMPLATE_MISSING");
+        doc.Fails(new AddSheet(NewSheet(3, 3) with { PlotFrameId = "B9" }), "SHEET_TEMPLATE_MISSING");
         doc.Fails(new AddSheet(NewSheet(2, 5)), "SHEET_ALREADY_EXISTS");
     }
 
@@ -416,14 +416,14 @@ public sealed class SheetCommandsTests
         var updated = original with
         {
             Title = "Updated Page Title",
-            TemplateId = SheetTemplateDefaults.A4LandscapeId,
+            PlotFrameId = PlotFrameDefaults.A4LandscapeId,
             Kind = SheetKind.Graphic,
             TitleBlock = original.TitleBlock.SetItem("Customer", "Acme"),
         };
 
         doc = doc.Run(new UpdateSheet(updated));
         Assert.Equal("Updated Page Title", doc.Sheets[S(1)].Title);
-        Assert.Equal(SheetTemplateDefaults.A4LandscapeId, doc.Sheets[S(1)].TemplateId);
+        Assert.Equal(PlotFrameDefaults.A4LandscapeId, doc.Sheets[S(1)].PlotFrameId);
         Assert.Equal(SheetKind.Graphic, doc.Sheets[S(1)].Kind);
         Assert.Equal("Acme", doc.Sheets[S(1)].TitleBlock["Customer"]);
 

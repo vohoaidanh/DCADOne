@@ -62,8 +62,8 @@ public sealed partial class DeviceLocationsViewModel : ObservableObject
 
         var rows = new List<DeviceLocationRow>();
         var templates = doc.Sheets.Values
-            .Where(s => doc.SheetTemplates.ContainsKey(s.TemplateId))
-            .ToDictionary(s => s.Id, s => doc.SheetTemplates[s.TemplateId]);
+            .Where(s => doc.PlotFrames.ContainsKey(s.PlotFrameId))
+            .ToDictionary(s => s.Id, s => doc.PlotFrames[s.PlotFrameId]);
 
         foreach (var sheet in doc.Sheets.Values.OrderBy(s => s.Number))
         {

@@ -25,7 +25,7 @@ public sealed class ProjectSessionViewModelTests
     {
         Id = SheetId.New(),
         Number = 1,
-        TemplateId = SheetTemplateDefaults.A4LandscapeId,
+        PlotFrameId = PlotFrameDefaults.A4LandscapeId,
     });
 
     private sealed class FakeProjectDialogService : IProjectDialogService
@@ -417,7 +417,7 @@ public sealed class ProjectSessionViewModelTests
         session.Store!.Execute(AddASheet());
 
         var save = session.SaveProjectCommand.ExecuteAsync(null);
-        session.Store!.Execute(AddASheet() with { Sheet = new Sheet { Id = SheetId.New(), Number = 2, TemplateId = SheetTemplateDefaults.A4LandscapeId } });
+        session.Store!.Execute(AddASheet() with { Sheet = new Sheet { Id = SheetId.New(), Number = 2, PlotFrameId = PlotFrameDefaults.A4LandscapeId } });
         await save;
 
         Assert.True(session.IsDirty);

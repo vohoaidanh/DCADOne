@@ -31,7 +31,7 @@ public sealed class SchematicRibbonCommandsTests
         var commands = new List<IDocumentCommand>
         {
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
-            new AddSheet(new Sheet { Id = sheet, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = sheet, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(sheet, new SymbolInstance { Id = symbol, DeviceId = e1, Position = new Point2(100, 150) }),
         };
         if (withGround)
@@ -460,7 +460,7 @@ public sealed class SchematicRibbonCommandsTests
 
         Assert.Equal(1, vm.Number);
         Assert.Equal(SheetKind.Schematic, vm.SelectedKind);
-        Assert.NotEmpty(vm.AvailableTemplates);
+        Assert.NotEmpty(vm.AvailablePlotFrames);
 
         vm.Number = 5;
         vm.Description = "Power Supply Unit";
@@ -495,7 +495,7 @@ public sealed class SchematicRibbonCommandsTests
         // Next number is 2 (since sheet 1 exists)
         Assert.Equal(2, vm.Number);
         Assert.Equal(SheetKind.Schematic, vm.SelectedKind);
-        Assert.NotEmpty(vm.AvailableTemplates);
+        Assert.NotEmpty(vm.AvailablePlotFrames);
 
         // Duplicate number validation
         vm.Number = 1;
@@ -693,7 +693,7 @@ public sealed class SchematicRibbonCommandsTests
         var s = NewSetup();
         var sheetWithSymbol = s.Store.Current.Sheets[s.Sheet];
         var emptySheetId = SheetId.New();
-        s.Store.Execute(new AddSheet(new Sheet { Id = emptySheetId, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        s.Store.Execute(new AddSheet(new Sheet { Id = emptySheetId, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         var emptySheet = s.Store.Current.Sheets[emptySheetId];
 
         var editorEmpty = new Dcad.Modules.Schematic.Pages.SheetEditorViewModel(s.Store, emptySheetId, new Dcad.Modules.Schematic.Pages.WireDefaults());

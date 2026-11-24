@@ -25,9 +25,9 @@ public sealed class LibraryStore : IPartCatalog
 {
     private readonly Dictionary<PartId, Part> _parts;
     private readonly Dictionary<SymbolRef, LibrarySymbol> _symbols;
-    private readonly Dictionary<string, SheetTemplate> _templates;
+    private readonly Dictionary<string, PlotFrame> _templates;
 
-    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, SheetTemplate> templates, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
+    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, PlotFrame> templates, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
     {
         _parts = parts;
         _symbols = symbols;
@@ -37,7 +37,7 @@ public sealed class LibraryStore : IPartCatalog
         Issues = issues;
         PartHolders = holders.Parts.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
         SymbolHolders = holders.Symbols.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
-        TemplateHolders = holders.Templates.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
+        PlotFrameHolders = holders.PlotFrames.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
     }
 
     /// <summary>Every library (by id, in priority order) that holds a valid copy of a part - the used one and the shadowed ones.</summary>
@@ -46,8 +46,8 @@ public sealed class LibraryStore : IPartCatalog
     /// <summary>Every library (by id, in priority order) that holds a valid copy of a symbol.</summary>
     public IReadOnlyDictionary<SymbolRef, IReadOnlyList<string>> SymbolHolders { get; }
 
-    /// <summary>CR-34: every library (by id, in priority order) that holds a valid copy of a page template.</summary>
-    public IReadOnlyDictionary<string, IReadOnlyList<string>> TemplateHolders { get; }
+    /// <summary>CR-34: every library (by id, in priority order) that holds a valid copy of a plot frame.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> PlotFrameHolders { get; }
 
     public IReadOnlyList<LibraryInfo> Libraries { get; }
 
@@ -62,8 +62,8 @@ public sealed class LibraryStore : IPartCatalog
     /// <summary>All symbols, by id.</summary>
     public IEnumerable<LibrarySymbol> Symbols => _symbols.Values.OrderBy(s => s.Id);
 
-    /// <summary>CR-34: all page templates, by id; each carries the library it came from.</summary>
-    public IEnumerable<SheetTemplate> Templates => _templates.Values.OrderBy(t => t.Id, StringComparer.Ordinal);
+    /// <summary>CR-34: all plot frames, by id; each carries the library it came from.</summary>
+    public IEnumerable<PlotFrame> PlotFrames => _templates.Values.OrderBy(t => t.Id, StringComparer.Ordinal);
 
     /// <param name="rootsInPriorityOrder">Library folders, highest priority first (each with <c>library.json</c>, <c>parts/</c> and <c>symbols/</c>).</param>
     /// <param name="migrations">Format migrations; the built-in ones by default.</param>
@@ -105,10 +105,10 @@ public sealed class LibraryStore : IPartCatalog
             LoadParts(library, parts, symbols, issues, migrations, holders);
         }
 
-        var templates = new Dictionary<string, SheetTemplate>(StringComparer.Ordinal);
+        var templates = new Dictionary<string, PlotFrame>(StringComparer.Ordinal);
         foreach (var library in libraries)
         {
-            LoadTemplates(library, templates, issues, migrations, holders);
+            LoadPlotFrames(library, templates, issues, migrations, holders);
         }
 
         return new LibraryStore(parts, symbols, templates, libraries, issues, holders, LoadAttributeDefs(libraries, issues));
@@ -153,7 +153,7 @@ public sealed class LibraryStore : IPartCatalog
 
     public bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol) => _symbols.TryGetValue(id, out symbol);
 
-    public bool TryGetTemplate(string id, [NotNullWhen(true)] out SheetTemplate? template) => _templates.TryGetValue(id, out template);
+    public bool TryGetTemplate(string id, [NotNullWhen(true)] out PlotFrame? template) => _templates.TryGetValue(id, out template);
 
     private static LibraryInfo? ReadManifest(string root, List<LibraryIssue> issues, MigrationRunner migrations)
     {
@@ -258,9 +258,9 @@ public sealed class LibraryStore : IPartCatalog
         }
     }
 
-    private static void LoadTemplates(LibraryInfo library, Dictionary<string, SheetTemplate> templates, List<LibraryIssue> issues, MigrationRunner migrations, Holders holders)
+    private static void LoadPlotFrames(LibraryInfo library, Dictionary<string, PlotFrame> templates, List<LibraryIssue> issues, MigrationRunner migrations, Holders holders)
     {
-        var root = Path.Combine(library.Root, ProjectLayout.TemplatesFolder);
+        var root = Path.Combine(library.Root, ProjectLayout.PlotFramesFolder);
         if (!Directory.Exists(root))
         {
             return;
@@ -283,7 +283,7 @@ public sealed class LibraryStore : IPartCatalog
                 continue;
             }
 
-            Holders.Add(holders.Templates, template.Id, library.Id);
+            Holders.Add(holders.PlotFrames, template.Id, library.Id);
             if (!templates.TryAdd(template.Id, template) && templates[template.Id] with { SourceLibrary = null } != template with { SourceLibrary = null })
             {
                 issues.Add(new(
@@ -294,9 +294,9 @@ public sealed class LibraryStore : IPartCatalog
         }
     }
 
-    private static SheetTemplate? ReadTemplate(LibraryInfo library, string file, string relative, List<LibraryIssue> issues, MigrationRunner migrations)
+    private static PlotFrame? ReadTemplate(LibraryInfo library, string file, string relative, List<LibraryIssue> issues, MigrationRunner migrations)
     {
-        if (ProjectLayout.Classify(relative) != ProjectFileKind.Template)
+        if (ProjectLayout.Classify(relative) != ProjectFileKind.PlotFrame)
         {
             issues.Add(new("FILE_IGNORED", "Not a template file (expected templates/<namespace>/<name>.json).", file));
             return null;
@@ -308,10 +308,10 @@ public sealed class LibraryStore : IPartCatalog
             return null;
         }
 
-        SheetTemplate template;
+        PlotFrame template;
         try
         {
-            template = TemplateFile.Read(File.ReadAllBytes(file), relative, migrations) with { SourceLibrary = library.Id };
+            template = PlotFrameFile.Read(File.ReadAllBytes(file), relative, migrations) with { SourceLibrary = library.Id };
         }
         catch (ProjectFormatException ex)
         {
@@ -319,16 +319,16 @@ public sealed class LibraryStore : IPartCatalog
             return null;
         }
 
-        var errors = TemplateValidator.Validate(template, forLibrary: true);
+        var errors = FrameValidator.Validate(template, forLibrary: true);
         if (errors.Count > 0)
         {
             issues.Add(new("TEMPLATE_INVALID", string.Join(" ", errors.Select(e => e.Message)), file));
             return null;
         }
 
-        if (relative != ProjectLayout.TemplatePath(template.Id))
+        if (relative != ProjectLayout.PlotFramePath(template.Id))
         {
-            issues.Add(new("TEMPLATE_PATH_MISMATCH", $"Template '{template.Id}' should be stored as {ProjectLayout.TemplatePath(template.Id)}.", file));
+            issues.Add(new("TEMPLATE_PATH_MISMATCH", $"Template '{template.Id}' should be stored as {ProjectLayout.PlotFramePath(template.Id)}.", file));
         }
 
         return template;
@@ -420,7 +420,7 @@ public sealed class LibraryStore : IPartCatalog
 
         public Dictionary<SymbolRef, List<string>> Symbols { get; } = [];
 
-        public Dictionary<string, List<string>> Templates { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, List<string>> PlotFrames { get; } = new(StringComparer.Ordinal);
 
         public static void Add<TKey>(Dictionary<TKey, List<string>> map, TKey id, string library)
             where TKey : notnull

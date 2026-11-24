@@ -53,8 +53,8 @@ public sealed class CrossSheetWiringTests
         {
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
-            new AddSheet(new Sheet { Id = sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
-            new AddSheet(new Sheet { Id = sheet2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = sheet2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(sheet1, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e1, Position = new Point2(100, 150) }),
             new PlaceSymbol(sheet2, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e2, Position = new Point2(200, 150) }),
         })
@@ -204,7 +204,7 @@ public sealed class CrossSheetWiringTests
 
         // The shell opens the new project's first page before the host announces the new project.
         var other = new DocumentStore(ProjectDocument.Create("Other", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(other.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(other.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         s.Shell.Session.Store = other;
 
         Assert.Null(s.Shell.PendingWire);
@@ -327,7 +327,7 @@ public sealed class CrossSheetWiringTests
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }));
         store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id, Description = "Right" }));
-        store.Execute(new AddSheet(new Sheet { Id = sheet, Number = 3, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = sheet, Number = 3, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         store.Execute(new PlaceSymbol(sheet, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e2 }));
 
         var picker = new PinPickerViewModel(store.Current, TestParts.Catalog);

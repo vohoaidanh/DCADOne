@@ -80,7 +80,7 @@ public sealed class LibraryManagerViewModelTests
         vm.State.Selected = placeable[0].Entry;
         vm.PlaceAction.Run();
         Assert.Empty(vm.State.Recent.Keys); // no page to place on: PLACEPART is refused, nothing counted
-        Assert.True(host.Store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(host.Store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
 
         vm.PlaceAction.Run();
         vm.State.RecentOnly = true;

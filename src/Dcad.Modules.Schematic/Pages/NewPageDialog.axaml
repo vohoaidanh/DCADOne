@@ -25,7 +25,7 @@
       <TextBlock Grid.Row="2" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.UiDescriptionColon}" />
       <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Description}" PlaceholderText="{x:Static loc:SchematicStrings.UiPageDescriptionHint}" />
       <TextBlock Grid.Row="3" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.UiTemplateColon}" />
-      <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailableTemplates}" SelectedItem="{Binding SelectedTemplateId}" HorizontalAlignment="Stretch" />
+      <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AvailablePlotFrames}" SelectedItem="{Binding SelectedPlotFrameId}" HorizontalAlignment="Stretch" />
     </Grid>
   </cav:DialogFrame>
 </Window>

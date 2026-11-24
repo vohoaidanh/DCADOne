@@ -28,7 +28,7 @@ public sealed class PageViewLifetimeTests
         var page = SheetId.New();
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")));
         var store = new DocumentStore(ProjectDocument.Create("Lifetime", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         shell.Session.Store = store;
         var window = new MainWindow { DataContext = shell, Width = 1366, Height = 768 };
         window.Show();

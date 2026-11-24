@@ -32,8 +32,8 @@ public sealed class ActiveDocumentTests
         var sheet1 = SheetId.New();
         var sheet2 = SheetId.New();
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")));
         shell.Session.Store = store;
         return new Setup(shell, store, sheet1, sheet2);
@@ -389,7 +389,7 @@ public sealed class ActiveDocumentTests
     {
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         var sheet1 = SheetId.New();
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var shell = new MainWindowViewModel(
             new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")),
             plugins: [new UnlistedKindPlugin()]);

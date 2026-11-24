@@ -91,7 +91,7 @@ public static class DeviceFunctions
         var placedBy = new Dictionary<DeviceId, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)>>();
         foreach (var sheet in document.Sheets.Values)
         {
-            document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template);
+            document.PlotFrames.TryGetValue(sheet.PlotFrameId, out var template);
             foreach (var symbol in sheet.Symbols.Values)
             {
                 var zone = new SheetZone(sheet.Number, template is null ? "?" : CrossReferenceBuilder.ComputeZone(template, symbol.Position));

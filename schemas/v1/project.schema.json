@@ -96,7 +96,7 @@
             }
           }
         },
-        "defaultSheetTemplateId": {
+        "defaultPlotFrameId": {
           "type": "string"
         },
         "units": {
@@ -210,10 +210,10 @@
         }
       }
     },
-    "sheetTemplates": {
+    "plotFrames": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/sheetTemplate"
+        "$ref": "#/definitions/plotFrame"
       }
     },
     "options": {
@@ -288,7 +288,7 @@
     }
   },
   "definitions": {
-    "sheetTemplate": {
+    "plotFrame": {
       "type": "object",
       "additionalProperties": false,
       "required": [

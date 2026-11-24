@@ -7,7 +7,7 @@ using Dcad.Core.Model;
 
 namespace Dcad.IO.Project.Dto;
 
-/// <summary>CR-34: a block of a page template in the file. One DTO per kind of block, told apart by <c>kind</c>; a new kind of block
+/// <summary>CR-34: a block of a plot frame in the file. One DTO per kind of block, told apart by <c>kind</c>; a new kind of block
 /// is a new DTO here and an entry in <c>PageBlockMapper</c>.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
 [JsonDerivedType(typeof(CellBlockDto), "cells")]

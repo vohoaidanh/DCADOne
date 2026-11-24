@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Modules.Library.PartEditor.Editor;
+using Dcad.Modules.Library.PlotFrames;
 using Dcad.Modules.Library.Sources;
-using Dcad.Modules.Library.Templates;
 using Dcad.Sdk.Plugins;
 using Dcad.Sdk.Ui;
 
@@ -18,11 +18,11 @@ public sealed class LibraryModule : IDcadPlugin
 {
     public string Id => "dcad.modules.library";
 
-    private static Task NewTemplateAsync(IUiHost host)
+    private static Task NewPlotFrameAsync(IUiHost host)
     {
-        var draft = TemplateDraft.Blank();
+        var draft = PlotFrameDraft.Blank();
         draft.UsePaper("A3", Dcad.Core.Model.PaperOrientation.Landscape);
-        return TemplateFormViewModel.ShowAsync(host, draft, isNew: true, fixedTarget: null);
+        return PlotFrameFormViewModel.ShowAsync(host, draft, isNew: true, fixedTarget: null);
     }
 
     public void Register(IPluginRegistry registry)
@@ -33,10 +33,10 @@ public sealed class LibraryModule : IDcadPlugin
         registry.Commands.Add(new LibraryCommand("LIBRARY", ["LIB"], host => host.OpenView(LibraryManagerDocumentKind.KindId)));
         registry.Commands.Add(new LibraryCommand("LIBSOURCES", [], host => _ = host.ShowSettingsAsync(SourcesSettingsPage.PageId)));
 
-        // CR-34 T3: the page templates - the page that manages them, and the form that makes one.
-        registry.DocumentKinds.Add(new TemplatesDocumentKind());
-        registry.Commands.Add(new LibraryCommand("TEMPLATES", ["TPL"], host => host.OpenView(TemplatesDocumentKind.KindId)));
-        registry.Commands.Add(new LibraryCommand("NEWTEMPLATE", [], host => _ = NewTemplateAsync(host)));
+        // CR-34 T3: the plot frames - the page that manages them, and the form that makes one.
+        registry.DocumentKinds.Add(new PlotFramesDocumentKind());
+        registry.Commands.Add(new LibraryCommand("PLOTFRAMES", ["PF"], host => host.OpenView(PlotFramesDocumentKind.KindId)));
+        registry.Commands.Add(new LibraryCommand("NEWPLOTFRAME", [], host => _ = NewPlotFrameAsync(host)));
 
         // S4 (PE-01): the part editor, opened by name from any module (D-70).
         registry.DocumentKinds.Add(new PartEditorDocumentKind());

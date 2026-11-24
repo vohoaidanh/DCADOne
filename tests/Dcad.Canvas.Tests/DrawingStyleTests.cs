@@ -16,7 +16,7 @@ namespace Dcad.Canvas.Tests;
 public sealed class DrawingStyleTests
 {
     private const int Size = 200;
-    private static readonly SheetTemplate Template = SheetTemplateDefaults.All[SheetTemplateDefaults.A4LandscapeId];
+    private static readonly PlotFrame Template = PlotFrameDefaults.All[PlotFrameDefaults.A4LandscapeId];
     private static readonly EntityRef Owner = new(EntityKind.Wire, Guid.NewGuid());
 
     /// <summary>World and screen differ only by the zoom: the world point (0,0) is at the screen's centre.</summary>
@@ -69,7 +69,7 @@ public sealed class DrawingStyleTests
         var style = options.Style;
         var viewport = new Viewport(new Point2(Template.WidthMm / 2, Template.HeightMm / 2), Size * 0.8 / Template.WidthMm, Size, Size);
 
-        using var bitmap = Draw(style.Outside, c => Renderer.DrawFrame(c, viewport, Template, new Sheet { Id = SheetId.New(), Number = 1, TemplateId = Template.Id }, options));
+        using var bitmap = Draw(style.Outside, c => Renderer.DrawFrame(c, viewport, Template, new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = Template.Id }, options));
 
         Assert.Equal(style.Outside, bitmap.GetPixel(2, 2));
         var paper = viewport.WorldToScreen(new Point2(Template.WidthMm / 2 + 3, Template.HeightMm / 2 + 3));
@@ -165,7 +165,7 @@ public sealed class DrawingStyleTests
     public void ALabel_IsBoundedByItsText_ForTheBoxOfItsHighlight()
     {
         var label = new SignalLabel { Id = SignalLabelId.New(), SignalName = "CAN_H", Position = new Point2(-5, 0) };
-        var sheet = new Sheet { Id = SheetId.New(), Number = 1, TemplateId = Template.Id, Labels = ValueDictionary.FromValues([label], l => l.Id) };
+        var sheet = new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = Template.Id, Labels = ValueDictionary.FromValues([label], l => l.Id) };
 
         var scene = SceneBuilder.Build(sheet, Fixture.Empty(), TestParts.Catalog);
 

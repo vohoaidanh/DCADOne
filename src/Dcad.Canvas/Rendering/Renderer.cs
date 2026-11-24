@@ -27,18 +27,18 @@ public static class Renderer
 
     /// <summary>
     /// The paper, the grid on it (when <see cref="RenderOptions.GridStepMm"/> is set), then the sheet borders, zone
-    /// headers with boundary tick marks, and an ISO 7200 title block, per the sheet's <see cref="SheetTemplate"/> (IEC 61082-1 / ISO 5457).
+    /// headers with boundary tick marks, and an ISO 7200 title block, per the sheet's <see cref="PlotFrame"/> (IEC 61082-1 / ISO 5457).
     /// </summary>
     public static void DrawFrame(
         SKCanvas canvas,
         Viewport viewport,
-        SheetTemplate template,
+        PlotFrame frame,
         Sheet sheet,
         RenderOptions? options = null,
         ProjectDocument? document = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
-        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sheet);
         var opts = options ?? RenderOptions.Default;
         var style = opts.Style;
@@ -51,22 +51,22 @@ public static class Renderer
         var showText = font.Size >= opts.MinTextPixelHeight;
 
         var corner1 = viewport.WorldToScreen(Point2.Origin);
-        var corner2 = viewport.WorldToScreen(new Point2(template.WidthMm, template.HeightMm));
+        var corner2 = viewport.WorldToScreen(new Point2(frame.WidthMm, frame.HeightMm));
         var paper = SkRectFromCorners(corner1, corner2);
         canvas.DrawRect(paper, paperPaint);
-        DrawGrid(canvas, viewport, template, opts);
+        DrawGrid(canvas, viewport, frame, opts);
         canvas.DrawRect(paper, framePaint);
 
         // Drawing borders (IEC 61082-1 / ISO 5457)
-        var xMin = template.MarginLeftMm;
-        var yMin = template.MarginBottomMm;
-        var xMax = template.WidthMm - template.MarginRightMm;
-        var yMax = template.HeightMm - template.MarginTopMm;
+        var xMin = frame.MarginLeftMm;
+        var yMin = frame.MarginBottomMm;
+        var xMax = frame.WidthMm - frame.MarginRightMm;
+        var yMax = frame.HeightMm - frame.MarginTopMm;
 
-        var drawLeft = template.DrawingLeftMm;
-        var drawBottom = template.DrawingBottomMm;
-        var drawRight = template.DrawingRightMm;
-        var drawTop = template.DrawingTopMm;
+        var drawLeft = frame.DrawingLeftMm;
+        var drawBottom = frame.DrawingBottomMm;
+        var drawRight = frame.DrawingRightMm;
+        var drawTop = frame.DrawingTopMm;
 
         // Outer margin border (0.5 mm)
         var outerBorderRect = SkRectFromCorners(
@@ -81,8 +81,8 @@ public static class Renderer
         canvas.DrawRect(innerBorderRect, innerBorderPaint);
 
         // Zone boundary ticks in the margin strip (no lines cutting through the drawing area)
-        var columnWidth = template.ZoneColumns > 0 ? (drawRight - drawLeft) / template.ZoneColumns : 0;
-        for (var c = 1; c < template.ZoneColumns; c++)
+        var columnWidth = frame.ZoneColumns > 0 ? (drawRight - drawLeft) / frame.ZoneColumns : 0;
+        for (var c = 1; c < frame.ZoneColumns; c++)
         {
             var x = drawLeft + c * columnWidth;
             // Bottom zone strip tick
@@ -97,8 +97,8 @@ public static class Renderer
                 gridPaint);
         }
 
-        var rowHeight = template.ZoneRows > 0 ? (drawTop - drawBottom) / template.ZoneRows : 0;
-        for (var r = 1; r < template.ZoneRows; r++)
+        var rowHeight = frame.ZoneRows > 0 ? (drawTop - drawBottom) / frame.ZoneRows : 0;
+        for (var r = 1; r < frame.ZoneRows; r++)
         {
             var y = drawBottom + r * rowHeight;
             // Left zone strip tick
@@ -114,14 +114,14 @@ public static class Renderer
         }
 
         // Zone header labels
-        if (showText && template.ZoneColumns > 0 && template.ZoneRows > 0)
+        if (showText && frame.ZoneColumns > 0 && frame.ZoneRows > 0)
         {
             using var zoneFont = new SKFont(DrawingFonts.Regular, 2.2f * (float)viewport.Zoom);
             var metrics = zoneFont.Metrics;
             var textYOffset = (metrics.Ascent + metrics.Descent) / 2f;
 
             // Columns (1..N) along bottom and top strips
-            for (var c = 0; c < template.ZoneColumns; c++)
+            for (var c = 0; c < frame.ZoneColumns; c++)
             {
                 var label = (c + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 var cx = drawLeft + (c + 0.5) * columnWidth;
@@ -135,7 +135,7 @@ public static class Renderer
             }
 
             // Rows (A..Z) top-to-bottom along left and right strips (IEC 61082)
-            for (var r = 0; r < template.ZoneRows; r++)
+            for (var r = 0; r < frame.ZoneRows; r++)
             {
                 var label = ((char)('A' + r)).ToString();
                 var cy = drawTop - (r + 0.5) * rowHeight;
@@ -149,10 +149,10 @@ public static class Renderer
             }
         }
 
-        // CR-34: the title block and any other blocks of the template (revision table, ...) are data, drawn by their painters.
+        // CR-34: the title block and any other blocks of the frame (revision table, ...) are data, drawn by their painters.
         var captions = opts.Captions ?? TitleBlockCaptions.For(document?.Settings.Print.Language);
         using var blocks = new BlockPaintContext(canvas, viewport, opts, new BlockContent(document, sheet, captions), showText);
-        PageBlockPainters.PaintAll(blocks, template);
+        PageBlockPainters.PaintAll(blocks, frame);
     }
 
     /// <summary>
@@ -160,10 +160,10 @@ public static class Renderer
     /// tenth steps stronger. Dots closer than <see cref="MinGridSpacingPixels"/> are thinned to every 2nd, 5th, 10th, 20th…,
     /// so the grid never turns into a fog and a frame never holds more dots than the screen has room for.
     /// </summary>
-    public static void DrawGrid(SKCanvas canvas, Viewport viewport, SheetTemplate template, RenderOptions? options = null)
+    public static void DrawGrid(SKCanvas canvas, Viewport viewport, PlotFrame frame, RenderOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(template);
-        DrawGrid(canvas, viewport, new Rect2(0, 0, template.WidthMm, template.HeightMm), options);
+        ArgumentNullException.ThrowIfNull(frame);
+        DrawGrid(canvas, viewport, new Rect2(0, 0, frame.WidthMm, frame.HeightMm), options);
     }
 
     /// <summary>The grid dots inside <paramref name="area"/> (a page: its paper; a drawing with no paper, such as the

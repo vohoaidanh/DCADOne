@@ -120,8 +120,8 @@ internal static class HeadlampSample
         }
 
         // Sheet 1: supply, fuse, relay and switch. Sheet 2: splice, lamps and ground.
-        Run(new AddSheet(new Sheet { Id = S(1), Number = 1, Title = "Supply and relay", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
-        Run(new AddSheet(new Sheet { Id = S(2), Number = 2, Title = "Headlamps", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        Run(new AddSheet(new Sheet { Id = S(1), Number = 1, Title = "Supply and relay", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
+        Run(new AddSheet(new Sheet { Id = S(2), Number = 2, Title = "Headlamps", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         Symbol(1, 1, Battery, null, 40, 120);
         Symbol(1, 2, Fuse, null, 100, 120);
         Symbol(1, 3, Relay, "contact", 180, 140);

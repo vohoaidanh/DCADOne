@@ -30,7 +30,7 @@ public sealed class SymbolFirstTests
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
         var store = new DocumentStore(ProjectDocument.Create("test-proj", DateTimeOffset.UnixEpoch), new CommandContext(library));
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var vm = new MainWindowViewModel(new AppSettingsStore(path));
         vm.Session.Store = store;
         return vm;

@@ -7,7 +7,7 @@
     "formatVersion",
     "id",
     "number",
-    "template"
+    "plotFrame"
   ],
   "properties": {
     "formatVersion": {
@@ -24,7 +24,7 @@
     "title": {
       "type": "string"
     },
-    "template": {
+    "plotFrame": {
       "type": "string"
     },
     "titleBlock": {

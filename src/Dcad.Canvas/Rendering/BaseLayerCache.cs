@@ -30,20 +30,20 @@ public sealed class BaseLayerCache : IDisposable
     /// <summary>How many times the layers were recorded (a cache miss); for tests and diagnostics.</summary>
     public int Recordings { get; private set; }
 
-    /// <summary>Draws the frame (when <paramref name="template"/> and <paramref name="sheet"/> are set), the scene and the
+    /// <summary>Draws the frame (when <paramref name="frame"/> and <paramref name="sheet"/> are set), the scene and the
     /// highlight of <paramref name="selected"/>, from the cached picture when nothing they depend on changed. CR-25: the
     /// <paramref name="document"/> fills the title block as it is printed (project name, page count, author).</summary>
-    public void Draw(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<EntityRef> selected, RenderOptions? options = null, ProjectDocument? document = null)
+    public void Draw(SKCanvas canvas, Viewport viewport, Scene? scene, PlotFrame? frame, Sheet? sheet, IReadOnlySet<EntityRef> selected, RenderOptions? options = null, ProjectDocument? document = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(selected);
         var opts = options ?? RenderOptions.Default;
-        var key = new Key(viewport, scene, template, sheet, selected, opts, document);
+        var key = new Key(viewport, scene, frame, sheet, selected, opts, document);
         lock (_lock)
         {
             if (_disposed)
             {
-                DrawLayers(canvas, viewport, scene, template, sheet, selected, opts, document);
+                DrawLayers(canvas, viewport, scene, frame, sheet, selected, opts, document);
                 return;
             }
 
@@ -53,7 +53,7 @@ public sealed class BaseLayerCache : IDisposable
                 {
                     // A new view (pan, zoom, edit): draw it directly; record only if the next frame repeats it.
                     _lastUncached = key;
-                    DrawLayers(canvas, viewport, scene, template, sheet, selected, opts, document);
+                    DrawLayers(canvas, viewport, scene, frame, sheet, selected, opts, document);
                     return;
                 }
 
@@ -61,7 +61,7 @@ public sealed class BaseLayerCache : IDisposable
                 _picture?.Dispose();
                 using var recorder = new SKPictureRecorder();
                 var recording = recorder.BeginRecording(new SKRect(0, 0, (float)viewport.ScreenWidth, (float)viewport.ScreenHeight));
-                DrawLayers(recording, viewport, scene, template, sheet, selected, opts, document);
+                DrawLayers(recording, viewport, scene, frame, sheet, selected, opts, document);
                 _picture = recorder.EndRecording();
                 _key = key;
                 Recordings++;
@@ -72,15 +72,15 @@ public sealed class BaseLayerCache : IDisposable
     }
 
     /// <summary>The same layers drawn directly, without caching (also what a disposed cache does).</summary>
-    public static void DrawLayers(SKCanvas canvas, Viewport viewport, Scene? scene, SheetTemplate? template, Sheet? sheet, IReadOnlySet<EntityRef> selected, RenderOptions? options = null, ProjectDocument? document = null)
+    public static void DrawLayers(SKCanvas canvas, Viewport viewport, Scene? scene, PlotFrame? frame, Sheet? sheet, IReadOnlySet<EntityRef> selected, RenderOptions? options = null, ProjectDocument? document = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(selected);
-        if (template is not null && sheet is not null)
+        if (frame is not null && sheet is not null)
         {
-            Renderer.DrawFrame(canvas, viewport, template, sheet, options, document);
+            Renderer.DrawFrame(canvas, viewport, frame, sheet, options, document);
         }
-        else if (template is null && options?.GridStepMm is > 0)
+        else if (frame is null && options?.GridStepMm is > 0)
         {
             // A drawing with no paper (the component editor, CE-03): the grid everywhere it is seen (D-94: on a board).
             if (options.Board)
@@ -115,13 +115,13 @@ public sealed class BaseLayerCache : IDisposable
 
     /// <summary>What the cached picture depends on. The model objects are immutable, so identity is enough and avoids a
     /// deep comparison of the scene or sheet on every frame.</summary>
-    private sealed record Key(Viewport Viewport, Scene? Scene, SheetTemplate? Template, Sheet? Sheet, IReadOnlySet<EntityRef> Selected, RenderOptions Options, ProjectDocument? Document)
+    private sealed record Key(Viewport Viewport, Scene? Scene, PlotFrame? PlotFrame, Sheet? Sheet, IReadOnlySet<EntityRef> Selected, RenderOptions Options, ProjectDocument? Document)
     {
         public bool Matches(Key? other) =>
             other is not null
             && Viewport.Equals(other.Viewport)
             && ReferenceEquals(Scene, other.Scene)
-            && ReferenceEquals(Template, other.Template)
+            && ReferenceEquals(PlotFrame, other.PlotFrame)
             && ReferenceEquals(Sheet, other.Sheet)
             && ReferenceEquals(Selected, other.Selected)
             && ReferenceEquals(Document, other.Document)

@@ -43,8 +43,8 @@ public sealed class ProjectTabViewModelTests
         var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { });
         Assert.Empty(tree.Sheets);
 
-        store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 2, Title = "Lamps", TemplateId = SheetTemplateDefaults.A3LandscapeId }));
-        store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 2, Title = "Lamps", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
 
         Assert.Equal(["1", "2  Lamps"], tree.Sheets.Select(s => s.Label));
     }
@@ -53,7 +53,7 @@ public sealed class ProjectTabViewModelTests
     public void AnEditOfNoShownField_LeavesTheListAlone()
     {
         var session = NewSession(out var store);
-        store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), _ => { });
         var changes = 0;
         tree.Sheets.CollectionChanged += (_, _) => changes++;
@@ -68,7 +68,7 @@ public sealed class ProjectTabViewModelTests
     {
         var session = NewSession(out var store);
         var sheetId = SheetId.New();
-        store.Execute(new AddSheet(new Sheet { Id = sheetId, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }));
+        store.Execute(new AddSheet(new Sheet { Id = sheetId, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         SheetId? opened = null;
         var tree = new ProjectTabViewModel(ShellTestExtensions.Host(session), id => opened = id);
 

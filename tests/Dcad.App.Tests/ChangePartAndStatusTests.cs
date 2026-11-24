@@ -381,7 +381,7 @@ public sealed class ChangePartAndStatusTests
 
     private static SheetId PlaceOnANewSheet(DocumentStore store, DeviceId device)
     {
-        var sheet = new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+        var sheet = new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId };
         Assert.True(store.Execute(new AddSheet(sheet)).Succeeded);
         Assert.True(store.Execute(new PlaceSymbol(sheet.Id, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device, Position = new Point2(0, 0) })).Succeeded);
         return sheet.Id;
@@ -393,7 +393,7 @@ public sealed class ChangePartAndStatusTests
         var store = NewStore(true, wiredPin: "1");
         Assert.Equal("○", DeviceStatus.Of(store.Current, store.Context.Parts)[K1].Glyph);
 
-        var sheet = new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+        var sheet = new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId };
         Assert.True(store.Execute(new AddSheet(sheet)).Succeeded);
         foreach (var device in new[] { K1, K2 })
         {

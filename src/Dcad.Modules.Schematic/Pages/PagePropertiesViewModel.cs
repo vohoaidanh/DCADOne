@@ -22,7 +22,7 @@ namespace Dcad.Modules.Schematic.Pages;
 public sealed partial class PagePropertiesViewModel : ObservableObject
 {
     private readonly DocumentStore _store;
-    private readonly IReadOnlyList<SheetTemplate> _library;
+    private readonly IReadOnlyList<PlotFrame> _library;
     private readonly SheetId _sheetId;
     private readonly Sheet _sheet;
 
@@ -36,7 +36,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
     private string _description = string.Empty;
 
     [ObservableProperty]
-    private string _selectedTemplateId = string.Empty;
+    private string _selectedPlotFrameId = string.Empty;
 
     [ObservableProperty]
     private string _orientation = string.Empty;
@@ -77,18 +77,18 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
-    public PagePropertiesViewModel(DocumentStore store, SheetId sheetId, IEnumerable<SheetTemplate>? libraryTemplates = null)
+    public PagePropertiesViewModel(DocumentStore store, SheetId sheetId, IEnumerable<PlotFrame>? libraryPlotFrames = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
-        _library = [.. libraryTemplates ?? []];
+        _library = [.. libraryPlotFrames ?? []];
         _sheetId = sheetId;
         _sheet = store.Current.Sheets[sheetId];
 
         _number = _sheet.Number;
         _selectedKind = _sheet.Kind;
         _description = _sheet.Title;
-        _selectedTemplateId = _sheet.TemplateId;
+        _selectedPlotFrameId = _sheet.PlotFrameId;
 
         // Title block values
         _drawnBy = _sheet.TitleBlock.TryGetValue("CreatedBy", out var db) ? db : string.Empty;
@@ -119,9 +119,9 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         _itemCount = _sheet.Symbols.Count + _sheet.WireGraphics.Count + _sheet.Labels.Count + _sheet.Texts.Count + _sheet.Graphics.Count;
 
         // Templates
-        AvailableTemplates = new ReadOnlyCollection<string>([.. PageTemplates.Ids(store.Current, _library)]);
+        AvailablePlotFrames = new ReadOnlyCollection<string>([.. PagePlotFrames.Ids(store.Current, _library)]);
 
-        UpdateTemplateInfo();
+        UpdatePlotFrameInfo();
     }
 
     public IReadOnlyList<SheetKind> Kinds { get; } =
@@ -133,15 +133,15 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         SheetKind.Graphic,
     ];
 
-    public ReadOnlyCollection<string> AvailableTemplates { get; }
+    public ReadOnlyCollection<string> AvailablePlotFrames { get; }
 
     public event EventHandler? Applied;
 
-    partial void OnSelectedTemplateIdChanged(string value) => UpdateTemplateInfo();
+    partial void OnSelectedPlotFrameIdChanged(string value) => UpdatePlotFrameInfo();
 
-    private void UpdateTemplateInfo()
+    private void UpdatePlotFrameInfo()
     {
-        var tmpl = PageTemplates.Find(SelectedTemplateId, _store.Current, _library);
+        var tmpl = PagePlotFrames.Find(SelectedPlotFrameId, _store.Current, _library);
 
         if (tmpl is not null)
         {
@@ -175,7 +175,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         }
 
         // Ensure template is in project
-        if (PageTemplates.EnsureInProject(_store, SelectedTemplateId, _library) is { } templateError)
+        if (PagePlotFrames.EnsureInProject(_store, SelectedPlotFrameId, _library) is { } templateError)
         {
             Error = templateError;
             return;
@@ -205,7 +205,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
             Number = Number,
             Kind = SelectedKind,
             Title = Description.Trim(),
-            TemplateId = SelectedTemplateId,
+            PlotFrameId = SelectedPlotFrameId,
             TitleBlock = tb,
             Ext = ext,
         };

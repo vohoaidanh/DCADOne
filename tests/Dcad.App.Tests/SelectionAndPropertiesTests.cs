@@ -90,8 +90,8 @@ public sealed class SelectionAndPropertiesTests
         {
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }),
             new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id, Description = "Right" }),
-            new AddSheet(new Sheet { Id = sheet1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
-            new AddSheet(new Sheet { Id = sheet2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = sheet2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(sheet1, new SymbolInstance { Id = s1a, DeviceId = e1, Position = new Point2(50, 50) }),
             new PlaceSymbol(sheet1, new SymbolInstance { Id = s1b, DeviceId = e1, Position = new Point2(50, 150) }),
             new PlaceSymbol(sheet1, new SymbolInstance { Id = e2s, DeviceId = e2, Position = new Point2(200, 50) }),

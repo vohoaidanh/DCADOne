@@ -39,7 +39,7 @@ public static class PageTooltip
         var part = PartResolver.TryResolve(document, context.Parts, device.PartId, out var resolved) ? resolved.Mpn : device.PartId.Value;
         var desc = string.IsNullOrEmpty(device.Description) ? string.Empty : $" · {device.Description}";
         var zoneText = string.Empty;
-        if (document.SheetTemplates.TryGetValue(sheet.TemplateId, out var template) || SheetTemplateDefaults.Shipped.TryGetValue(sheet.TemplateId, out template))
+        if (document.PlotFrames.TryGetValue(sheet.PlotFrameId, out var template) || PlotFrameDefaults.Shipped.TryGetValue(sheet.PlotFrameId, out template))
         {
             var zone = CrossReferenceBuilder.ComputeZone(template, instance.Position);
             zoneText = $" · page {sheet.Number} · zone {zone}";

@@ -53,7 +53,7 @@ public sealed class PdfExportTests
         for (var i = 0; i < ordered.Count; i++)
         {
             var page = pdf.GetPage(i + 1);
-            var template = PdfExporter.TemplateOf(document, ordered[i]);
+            var template = PdfExporter.PlotFrameOf(document, ordered[i]);
             Assert.Equal(template.WidthMm * PointsPerMm, page.Width, 1);
             Assert.Equal(template.HeightMm * PointsPerMm, page.Height, 1);
             Assert.Contains($"Trang {ordered[i].Number} / {document.Sheets.Count}", Words(page)); // vi: the project's print language
@@ -155,7 +155,7 @@ public sealed class PdfExportTests
 
     private static int ColouredPixels(ProjectDocument document, IPartCatalog catalog, Sheet sheet, RenderOptions options)
     {
-        var template = PdfExporter.TemplateOf(document, sheet);
+        var template = PdfExporter.PlotFrameOf(document, sheet);
         const float scale = 2f;
         using var bitmap = new SKBitmap((int)(template.WidthMm * scale), (int)(template.HeightMm * scale));
         using var canvas = new SKCanvas(bitmap);

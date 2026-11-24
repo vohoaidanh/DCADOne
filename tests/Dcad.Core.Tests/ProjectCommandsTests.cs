@@ -24,8 +24,8 @@ public sealed class ProjectCommandsTests
         Assert.True(doc.Locations.ContainsKey("front_L"));
         Assert.Equal(14, doc.ColorTable.Count);
         Assert.Equal("Đen", doc.ColorTable["BK"].Names["vi"]);
-        Assert.Equal(4, doc.SheetTemplates.Count);
-        var a3 = doc.SheetTemplates[SheetTemplateDefaults.A3LandscapeId];
+        Assert.Equal(4, doc.PlotFrames.Count);
+        var a3 = doc.PlotFrames[PlotFrameDefaults.A3LandscapeId];
         Assert.Equal((420.0, 297.0, 8, 6), (a3.WidthMm, a3.HeightMm, a3.ZoneColumns, a3.ZoneRows));
         Assert.Equal(11, a3.TitleBlockFields.Count);
         Assert.Equal(ProjectDocument.CurrentFormatVersion, doc.Meta.FormatVersion);
@@ -87,18 +87,18 @@ public sealed class ProjectCommandsTests
     }
 
     [Fact]
-    public void SheetTemplates_CannotRemoveUsedOrDefault()
+    public void PlotFrames_CannotRemoveUsedOrDefault()
     {
         var doc = Build();
 
-        doc.Fails(new RemoveSheetTemplate(SheetTemplateDefaults.A3LandscapeId), "TEMPLATE_IN_USE");
-        doc = doc.Run(new UpdateSettings(doc.Settings with { DefaultSheetTemplateId = SheetTemplateDefaults.A2LandscapeId }));
-        doc.Fails(new RemoveSheetTemplate(SheetTemplateDefaults.A2LandscapeId), "TEMPLATE_IS_DEFAULT");
-        doc = doc.Run(new RemoveSheetTemplate(SheetTemplateDefaults.A1LandscapeId));
-        Assert.Equal(3, doc.SheetTemplates.Count);
-        doc.Fails(new RemoveSheetTemplate(SheetTemplateDefaults.A1LandscapeId), "TEMPLATE_NOT_FOUND");
-        doc.Fails(new SetSheetTemplate(doc.SheetTemplates[SheetTemplateDefaults.A4LandscapeId] with { ZoneRows = 0 }), "TEMPLATE_INVALID");
-        doc.Fails(new UpdateSettings(doc.Settings with { DefaultSheetTemplateId = "none" }), "SETTINGS_TEMPLATE_MISSING");
+        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A3LandscapeId), "TEMPLATE_IN_USE");
+        doc = doc.Run(new UpdateSettings(doc.Settings with { DefaultPlotFrameId = PlotFrameDefaults.A2LandscapeId }));
+        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A2LandscapeId), "TEMPLATE_IS_DEFAULT");
+        doc = doc.Run(new RemovePlotFrame(PlotFrameDefaults.A1LandscapeId));
+        Assert.Equal(3, doc.PlotFrames.Count);
+        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A1LandscapeId), "TEMPLATE_NOT_FOUND");
+        doc.Fails(new SetPlotFrame(doc.PlotFrames[PlotFrameDefaults.A4LandscapeId] with { ZoneRows = 0 }), "TEMPLATE_INVALID");
+        doc.Fails(new UpdateSettings(doc.Settings with { DefaultPlotFrameId = "none" }), "SETTINGS_TEMPLATE_MISSING");
     }
 
     [Fact]

@@ -22,7 +22,7 @@ public sealed class LibraryTemplatesTests
 
     public static TheoryData<string> PaletteSymbols => new(Library.Symbols.Where(s => s.Palette).Select(s => s.Id.Value));
 
-    public static TheoryData<string> TemplateIds => new(Library.Parts.Where(p => p.Template is not null).Select(p => p.Id.Value));
+    public static TheoryData<string> PlotFrameIds => new(Library.Parts.Where(p => p.Template is not null).Select(p => p.Id.Value));
 
     [Theory]
     [MemberData(nameof(PaletteSymbols))]
@@ -45,7 +45,7 @@ public sealed class LibraryTemplatesTests
     }
 
     [Theory]
-    [MemberData(nameof(TemplateIds))]
+    [MemberData(nameof(PlotFrameIds))]
     public void ATemplate_IsValid_AndItsMapsFitItsSymbols(string id)
     {
         Assert.True(Library.TryGetPart(PartId.Parse(id), out var part));
@@ -56,7 +56,7 @@ public sealed class LibraryTemplatesTests
     }
 
     [Theory]
-    [MemberData(nameof(TemplateIds))]
+    [MemberData(nameof(PlotFrameIds))]
     public void EveryPreset_MakesAValidDerivedPart(string id)
     {
         Assert.True(Library.TryGetPart(PartId.Parse(id), out var template));

@@ -150,7 +150,7 @@
   <data name="RibbonGroup_page_setup" xml:space="preserve"><value>Thiết lập</value></data>
   <data name="SR_PAGE_08" xml:space="preserve"><value>Thuộc tính trang</value></data>
   <data name="SR_PAGE_08_Help" xml:space="preserve"><value>Sửa thông tin trang: số, mô tả, khổ giấy, khung tên và các giá trị trong khung tên.</value></data>
-  <data name="SR_PAGE_09" xml:space="preserve"><value>Mẫu trang</value></data>
+  <data name="SR_PAGE_09" xml:space="preserve"><value>Khung bản vẽ</value></data>
   <data name="SR_PAGE_09_Help" xml:space="preserve"><value>Khổ giấy và khung tên của trang này.</value></data>
   <data name="SR_PAGE_10" xml:space="preserve"><value>Khung tên</value></data>
   <data name="SR_PAGE_10_Help" xml:space="preserve"><value>Sửa thông tin trang: số, mô tả, khổ giấy, khung tên và các giá trị trong khung tên.</value></data>
@@ -231,8 +231,8 @@
   <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Thư viện</value></data>
   <data name="SR_LIB_01" xml:space="preserve"><value>Quản lý thư viện</value></data>
   <data name="SR_LIB_01_Help" xml:space="preserve"><value>Mở Quản lý thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện, có tìm kiếm, bộ lọc và chi tiết.</value></data>
-  <data name="SR_LIB_13" xml:space="preserve"><value>Template trang</value></data>
-  <data name="SR_LIB_13_Help" xml:space="preserve"><value>Mở trang template: khổ giấy, khung và khung tên của mọi template, kể cả của thư viện. Tạo template riêng của công ty, có bảng lịch sử sửa đổi.</value></data>
+  <data name="SR_LIB_13" xml:space="preserve"><value>Khung bản vẽ (Plot frame)</value></data>
+  <data name="SR_LIB_13_Help" xml:space="preserve"><value>Mở trang khung bản vẽ (Plot frame): khổ giấy, lề, lưới tham chiếu và khung tên của mọi plot frame, kể cả của thư viện. Tạo plot frame riêng của công ty, có các dòng lịch sử sửa đổi.</value></data>
   <data name="SR_LIB_05" xml:space="preserve"><value>Nguồn thư viện</value></data>
   <data name="SR_LIB_05_Help" xml:space="preserve"><value>Chọn các thư mục thư viện dcad đọc, thứ tự và thư mục nào bị khoá.</value></data>
   <data name="SR_LIB_06" xml:space="preserve"><value>Nạp lại</value></data>

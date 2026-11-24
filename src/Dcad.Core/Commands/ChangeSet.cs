@@ -51,7 +51,7 @@ public sealed record ChangeSet
             LocalSymbols = EntityChanges<SymbolRef>.Compute(before.LocalSymbols, after.LocalSymbols),
             ProjectChanged = !Equals(before.Meta, after.Meta) || !Equals(before.Settings, after.Settings)
                 || !Equals(before.Locations, after.Locations) || !Equals(before.ColorTable, after.ColorTable)
-                || !Equals(before.SheetTemplates, after.SheetTemplates) || !Equals(before.Options, after.Options)
+                || !Equals(before.PlotFrames, after.PlotFrames) || !Equals(before.Options, after.Options)
                 || !Equals(before.Configurations, after.Configurations) || !Equals(before.Revisions, after.Revisions)
                 || !Equals(before.ExtFiles, after.ExtFiles),
         };

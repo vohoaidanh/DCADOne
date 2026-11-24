@@ -6,10 +6,10 @@ using Dcad.Core.Model;
 
 namespace Dcad.Core.Tests;
 
-/// <summary>CR-34 T1: a template's blocks are data - where they sit, what the standard title block is made of.</summary>
+/// <summary>CR-34 T1: a frame's blocks are data - where they sit, what the standard title block is made of.</summary>
 public sealed class PageBlockTests
 {
-    private static SheetTemplate A3(params PageBlock[] blocks) => SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapeId] with { Blocks = [.. blocks] };
+    private static PlotFrame A3(params PageBlock[] blocks) => PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId] with { Blocks = [.. blocks] };
 
     private static CellBlock Box(BlockAnchor anchor, double x = 0, double y = 0) =>
         new() { Id = "box", Width = 60, Height = 20, Anchor = anchor, OffsetXMm = x, OffsetYMm = y };
@@ -21,8 +21,8 @@ public sealed class PageBlockTests
     [InlineData(BlockAnchor.TopLeft, 25, 267)]
     public void ABlock_SitsAgainstItsCornerOfTheDrawingArea(BlockAnchor anchor, double minX, double minY)
     {
-        var template = A3();
-        var bounds = template.BoundsOf(Box(anchor));
+        var frame = A3();
+        var bounds = frame.BoundsOf(Box(anchor));
 
         Assert.Equal((minX, minY, minX + 60, minY + 20), (bounds.MinX, bounds.MinY, bounds.MaxX, bounds.MaxY));
     }
@@ -30,10 +30,10 @@ public sealed class PageBlockTests
     [Fact]
     public void AnOffset_MovesTheBlockInsideTheDrawingArea_FromItsAnchorCorner()
     {
-        var template = A3();
+        var frame = A3();
 
-        var fromBottomRight = template.BoundsOf(Box(BlockAnchor.BottomRight, x: 10, y: 40));
-        var fromTopLeft = template.BoundsOf(Box(BlockAnchor.TopLeft, x: 10, y: 40));
+        var fromBottomRight = frame.BoundsOf(Box(BlockAnchor.BottomRight, x: 10, y: 40));
+        var fromTopLeft = frame.BoundsOf(Box(BlockAnchor.TopLeft, x: 10, y: 40));
 
         Assert.Equal((340.0, 50.0), (fromBottomRight.MinX, fromBottomRight.MinY));
         Assert.Equal((35.0, 227.0), (fromTopLeft.MinX, fromTopLeft.MinY));
@@ -42,18 +42,18 @@ public sealed class PageBlockTests
     [Fact]
     public void ATemplateWithNoBlocks_HasTheStandardTitleBlock_AtItsCorner()
     {
-        var template = SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapeId];
+        var frame = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId];
 
-        var block = Assert.Single(template.EffectiveBlocks);
+        var block = Assert.Single(frame.EffectiveBlocks);
         Assert.Equal(PageBlockRoles.TitleBlock, block.Role);
-        Assert.Equal(template.BoundsOf(block), template.TitleBlockBoundsMm);
+        Assert.Equal(frame.BoundsOf(block), frame.TitleBlockBoundsMm);
         Assert.Equal((180.0, 40.0), (block.WidthMm, block.HeightMm));
     }
 
     [Fact]
     public void APlainTemplate_HasNoBlocks_AndNoTitleBlockBounds()
     {
-        var plain = SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapePlainId];
+        var plain = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapePlainId];
 
         Assert.Empty(plain.EffectiveBlocks);
         Assert.Equal(0, plain.TitleBlockBoundsMm.Width);
@@ -62,10 +62,10 @@ public sealed class PageBlockTests
     [Fact]
     public void ATemplateWithBlocksOfItsOwn_IsDrawnFromThemAlone()
     {
-        var template = A3(Box(BlockAnchor.TopLeft));
+        var frame = A3(Box(BlockAnchor.TopLeft));
 
-        Assert.Equal(["box"], template.EffectiveBlocks.Select(b => b.Id));
-        Assert.Equal(0, template.TitleBlockBoundsMm.Width); // none of them is the title block
+        Assert.Equal(["box"], frame.EffectiveBlocks.Select(b => b.Id));
+        Assert.Equal(0, frame.TitleBlockBoundsMm.Width); // none of them is the title block
     }
 
     [Fact]
@@ -90,10 +90,10 @@ public sealed class PageBlockTests
     {
         var lower = Box(BlockAnchor.BottomLeft) with { Id = "lower" };
         var upper = Box(BlockAnchor.BottomLeft) with { Id = "upper" };
-        var template = A3(lower, upper);
+        var frame = A3(lower, upper);
 
-        Assert.Equal("upper", template.BlockAt(new Point2(30, 15))?.Id);
-        Assert.Null(template.BlockAt(new Point2(200, 150)));
+        Assert.Equal("upper", frame.BlockAt(new Point2(30, 15))?.Id);
+        Assert.Null(frame.BlockAt(new Point2(200, 150)));
     }
 
     [Fact]
@@ -120,23 +120,23 @@ public sealed class PageBlockTests
         var huge = A3(new TableBlock { Id = "t", Source = TableBlock.RevisionsSource, Rows = 2_000_000_000, Columns = [new TableColumn { WidthMm = 50, Value = "x" }] });
         var fine = A3(Box(BlockAnchor.BottomRight, y: 40));
 
-        Assert.Contains(TemplateValidator.Validate(offPaper), e => e.Code == "TEMPLATE_BLOCK_TOO_BIG");
-        Assert.Contains(TemplateValidator.Validate(negative), e => e.Code == "TEMPLATE_BLOCK_TOO_BIG");
-        Assert.Contains(TemplateValidator.Validate(huge), e => e.Code is "TEMPLATE_TABLE_ROWS" or "TEMPLATE_BLOCK_TOO_BIG");
-        Assert.Empty(TemplateValidator.Validate(fine));
+        Assert.Contains(FrameValidator.Validate(offPaper), e => e.Code == "TEMPLATE_BLOCK_TOO_BIG");
+        Assert.Contains(FrameValidator.Validate(negative), e => e.Code == "TEMPLATE_BLOCK_TOO_BIG");
+        Assert.Contains(FrameValidator.Validate(huge), e => e.Code is "TEMPLATE_TABLE_ROWS" or "TEMPLATE_BLOCK_TOO_BIG");
+        Assert.Empty(FrameValidator.Validate(fine));
     }
 
     [Fact]
-    public void SetSheetTemplate_RefusesATemplateThatCannotBeDrawn_AndKeepsTheProject()
+    public void SetPlotFrame_RefusesATemplateThatCannotBeDrawn_AndKeepsTheProject()
     {
         var store = new Dcad.Core.Commands.DocumentStore(ProjectDocument.Create("T", DateTimeOffset.UnixEpoch), new Dcad.Core.Commands.CommandContext(TestParts.Catalog));
         var before = store.Current;
 
-        var refused = store.Execute(new Dcad.Core.Commands.Project.SetSheetTemplate(A3(Box(BlockAnchor.BottomRight, y: 5000))));
+        var refused = store.Execute(new Dcad.Core.Commands.Project.SetPlotFrame(A3(Box(BlockAnchor.BottomRight, y: 5000))));
 
         Assert.False(refused.Succeeded);
         Assert.Same(before, store.Current);
-        Assert.True(store.Execute(new Dcad.Core.Commands.Project.SetSheetTemplate(A3(Box(BlockAnchor.BottomRight, y: 40)))).Succeeded);
+        Assert.True(store.Execute(new Dcad.Core.Commands.Project.SetPlotFrame(A3(Box(BlockAnchor.BottomRight, y: 40)))).Succeeded);
     }
 
     [Fact]
@@ -144,8 +144,8 @@ public sealed class PageBlockTests
     {
         Assert.Same(StandardTitleBlock.Create(180, 40), StandardTitleBlock.Create(180, 40));
         Assert.NotSame(StandardTitleBlock.Create(180, 40), StandardTitleBlock.Create(175, 35));
-        var template = SheetTemplateDefaults.Shipped[SheetTemplateDefaults.A3LandscapeId];
-        Assert.Same(template.EffectiveBlocks[0], template.EffectiveBlocks[0]);
+        var frame = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId];
+        Assert.Same(frame.EffectiveBlocks[0], frame.EffectiveBlocks[0]);
     }
 }
 

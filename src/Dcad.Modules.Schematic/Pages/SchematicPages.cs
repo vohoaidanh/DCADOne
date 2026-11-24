@@ -360,7 +360,7 @@ public sealed class SchematicPages
         }
 
         var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
-        var sheet = new Sheet { Id = SheetId.New(), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+        var sheet = new Sheet { Id = SheetId.New(), Number = number, PlotFrameId = PlotFrameDefaults.A3LandscapeId };
         var result = store.Execute(new AddSheet(sheet));
         if (!result.Succeeded)
         {
@@ -381,14 +381,14 @@ public sealed class SchematicPages
         }
 
         var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
-        var templateId = store.Current.Settings.DefaultSheetTemplateId;
+        var plotFrameId = store.Current.Settings.DefaultPlotFrameId;
         var sheet = new Sheet
         {
             Id = SheetId.New(),
             Number = number,
             Title = "Cover",
             Kind = SheetKind.Cover,
-            TemplateId = templateId,
+            PlotFrameId = plotFrameId,
         };
 
         var result = store.Execute(new AddSheet(sheet));
@@ -411,14 +411,14 @@ public sealed class SchematicPages
         }
 
         var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
-        var templateId = store.Current.Settings.DefaultSheetTemplateId;
+        var plotFrameId = store.Current.Settings.DefaultPlotFrameId;
         var sheet = new Sheet
         {
             Id = SheetId.New(),
             Number = number,
             Title = "Contents",
             Kind = SheetKind.Contents,
-            TemplateId = templateId,
+            PlotFrameId = plotFrameId,
         };
 
         var result = store.Execute(new AddSheet(sheet));
@@ -1099,7 +1099,7 @@ public sealed class SchematicPages
             return;
         }
 
-        var viewModel = new PagePropertiesViewModel(store, targetId.Value, _host.Library.Templates);
+        var viewModel = new PagePropertiesViewModel(store, targetId.Value, _host.Library.PlotFrames);
         await _host.ShowDialogAsync(new PagePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
@@ -1111,7 +1111,7 @@ public sealed class SchematicPages
             return;
         }
 
-        var viewModel = new NewPageViewModel(store, Active?.SheetId, _host.Library.Templates);
+        var viewModel = new NewPageViewModel(store, Active?.SheetId, _host.Library.PlotFrames);
         viewModel.PageCreated += (sheetId, _) => Open(sheetId);
         await _host.ShowDialogAsync(new NewPageDialog { DataContext = viewModel }).ConfigureAwait(true);
     }

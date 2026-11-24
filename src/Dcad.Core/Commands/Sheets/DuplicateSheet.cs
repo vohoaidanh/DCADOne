@@ -86,7 +86,7 @@ public sealed record DuplicateSheet(SheetId SourceSheetId, SheetId NewSheetId, i
             Title = NewTitle ?? source.Title,
             Kind = source.Kind,
             HarnessId = source.HarnessId,
-            TemplateId = source.TemplateId,
+            PlotFrameId = source.PlotFrameId,
             TitleBlock = source.TitleBlock,
             Ext = source.Ext,
             Symbols = ValueDictionary.Create(newSymbols),

@@ -86,9 +86,9 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
     public IReadOnlyList<LibraryProblem> Problems => _loaded.Problems;
 
-    public IReadOnlyList<SheetTemplate> Templates => [.. _loaded.Store?.Templates ?? []];
+    public IReadOnlyList<PlotFrame> PlotFrames => [.. _loaded.Store?.PlotFrames ?? []];
 
-    public IReadOnlyList<string> SourcesHavingTemplate(string id) => _loaded.Store?.TemplateHolders.GetValueOrDefault(id) ?? [];
+    public IReadOnlyList<string> SourcesHavingPlotFrame(string id) => _loaded.Store?.PlotFrameHolders.GetValueOrDefault(id) ?? [];
 
     public string? SourceOf(PartId id) => _catalog.TryGetPart(id, out var part) ? part.SourceLibrary : null;
 
@@ -144,7 +144,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
             _catalog.Parts.Where(p => p.SourceLibrary == sourceId && include(p)),
             _catalog.Symbols.Where(s => s.SourceLibrary == sourceId),
             File.Exists(defs) ? File.ReadAllBytes(defs) : null,
-            Templates.Where(t => t.SourceLibrary == sourceId)));
+            PlotFrames.Where(t => t.SourceLibrary == sourceId)));
     }
 
     public LibraryResult ExportPackage(Stream output, string id, string name, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols) =>
@@ -156,7 +156,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
         try
         {
             var info = LibraryPackage.Inspect(package);
-            return (new LibraryPackageInfo(info.Id, info.Name, info.Version, info.Parts, info.Symbols) { Templates = info.Templates }, null);
+            return (new LibraryPackageInfo(info.Id, info.Name, info.Version, info.Parts, info.Symbols) { PlotFrames = info.PlotFrames }, null);
         }
         catch (InvalidDataException ex)
         {
@@ -346,18 +346,18 @@ public sealed class LibraryService : ILibraryService, IDisposable
         });
     }
 
-    public LibraryResult SaveTemplate(string sourceId, SheetTemplate page)
+    public LibraryResult SavePlotFrame(string sourceId, PlotFrame page)
     {
         ArgumentNullException.ThrowIfNull(page);
         return WithWritableSource(sourceId, source =>
         {
-            if (TemplateValidator.Validate(page, forLibrary: true) is [var error, ..])
+            if (FrameValidator.Validate(page, forLibrary: true) is [var error, ..])
             {
                 return LibraryResult.Fail(error.Message);
             }
 
-            var path = FileOf(source, ProjectLayout.TemplatePath(page.Id));
-            var bytes = TemplateFile.Write(page);
+            var path = FileOf(source, ProjectLayout.PlotFramePath(page.Id));
+            var bytes = PlotFrameFile.Write(page);
             if (File.Exists(path) && TryRead(() => File.ReadAllBytes(path)) is { } stored && stored.AsSpan().SequenceEqual(bytes))
             {
                 return LibraryResult.Ok;
@@ -367,15 +367,15 @@ public sealed class LibraryService : ILibraryService, IDisposable
         });
     }
 
-    public byte[] WriteTemplateFile(SheetTemplate page) => TemplateFile.Write(page);
+    public byte[] WritePlotFrameFile(PlotFrame page) => PlotFrameFile.Write(page);
 
-    public (SheetTemplate? Template, string? Error) ReadTemplateFile(byte[] file)
+    public (PlotFrame? Frame, string? Error) ReadPlotFrameFile(byte[] file)
     {
         ArgumentNullException.ThrowIfNull(file);
         try
         {
-            var template = TemplateFile.Read(file, "template.json");
-            return TemplateValidator.Validate(template, forLibrary: true) is [var error, ..] ? (null, error.Message) : (template, null);
+            var template = PlotFrameFile.Read(file, "template.json");
+            return FrameValidator.Validate(template, forLibrary: true) is [var error, ..] ? (null, error.Message) : (template, null);
         }
         catch (ProjectFormatException ex)
         {
@@ -383,10 +383,10 @@ public sealed class LibraryService : ILibraryService, IDisposable
         }
     }
 
-    public LibraryResult DeleteTemplate(string sourceId, string templateId)
+    public LibraryResult DeletePlotFrame(string sourceId, string plotFrameId)
     {
-        ArgumentNullException.ThrowIfNull(templateId);
-        return WithWritableSource(sourceId, source => Delete(FileOf(source, ProjectLayout.TemplatePath(templateId)), templateId));
+        ArgumentNullException.ThrowIfNull(plotFrameId);
+        return WithWritableSource(sourceId, source => Delete(FileOf(source, ProjectLayout.PlotFramePath(plotFrameId)), plotFrameId));
     }
 
     public LibraryResult DeletePart(string sourceId, PartId id) =>
@@ -677,7 +677,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
                 store.SymbolHolders.Count(h => h.Value.Contains(id)),
                 problems.Count(p => p.SourceId == id))
             {
-                TemplateCount = store.TemplateHolders.Count(h => h.Value.Contains(id)),
+                PlotFrameCount = store.PlotFrameHolders.Count(h => h.Value.Contains(id)),
             });
         }
 

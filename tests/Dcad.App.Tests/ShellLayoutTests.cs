@@ -31,7 +31,7 @@ public sealed class ShellLayoutTests
     {
         var shell = NewShell();
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         shell.Session.Store = store;
         return shell;
     }
@@ -235,8 +235,8 @@ public sealed class ShellLayoutTests
         var folder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "layout.dcad");
         var (page1, page2) = (SheetId.New(), SheetId.New());
         var store = new DocumentStore(ProjectDocument.Create("Layout", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page1, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page2, Number = 2, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = page2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         new Dcad.IO.Project.ProjectStorage().Save(folder, store.Current);
         return (folder, page1, page2);
     }
@@ -747,7 +747,7 @@ public sealed class ShellLayoutTests
         var store = shell.Session.Store!;
         foreach (var number in Enumerable.Range(2, 5)) // enough tabs for one to lie beyond the slid-out column
         {
-            var sheet = new Sheet { Id = SheetId.New(), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+            var sheet = new Sheet { Id = SheetId.New(), Number = number, PlotFrameId = PlotFrameDefaults.A3LandscapeId };
             Assert.True(store.Execute(new AddSheet(sheet)).Succeeded);
             shell.OpenSheet(sheet.Id);
         }
@@ -978,7 +978,7 @@ public sealed class ShellLayoutTests
         var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json"));
         var shell = new MainWindowViewModel(settings);
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId })).Succeeded);
+        Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         shell.Session.Store = store;
         var page = Dcad.Modules.Schematic.Pages.SchematicPages.For(shell.Host).Open(store.Current.Sheets.Keys.Single())!;
 

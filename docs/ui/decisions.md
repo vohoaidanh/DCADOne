@@ -1190,6 +1190,14 @@ Extension rules:   An element kind is one registry entry bundling: model record 
                    Core / Canvas know no editor; the editor knows no file format; the management page knows neither. Limits (element
                    count, coordinate range, image size) live in the validator, not in the tools. The kinds and fields are closed lists
                    for now (an unknown `kind` refuses the file); a plugin registry is a later CR.
+Glossary:          English is the default and primary UI language (the vi satellite follows); code, docs, files, commands are English.
+                   *Page format* (vi Khổ trang; `PageFormat`): paper size, orientation, margins, border, drawing area, **reference grid**
+                   (columns, rows; each cell a **zone**, named like C4). *Title block* (Khung tên; `TitleBlock`, `titleblocks/`).
+                   *Plot frame* (Khung bản vẽ; `PlotFrame`, `plotframes/`): a page format + title block **placements** (corner + offset)
+                   + **elements**. *Element*: one drawn thing (line, polyline, rectangle, circle, arc, text, image). *Placeholder*: the
+                   tool and picker that insert a `{expression}` into a text. Not used: "page setup" (printing in CAD), "sheet format"
+                   (`Sheet` is a drawing page in the code), "template" (see Name). In the vi UI the main label may carry the English
+                   word, "Khung bản vẽ (Plot frame)", because Khung tên and Khung bản vẽ sound alike.
 Names old -> new:  `SheetTemplate` -> `PlotFrame`; `Sheet.TemplateId` -> `PlotFrameId`; `ProjectDocument.SheetTemplates` -> `PlotFrames`;
                    project.json `sheetTemplates` / `templateId` -> `plotFrames` / `plotFrameId`; library `templates/` -> `plotframes/` and
                    `titleblocks/`; `ZoneGrid` -> `ReferenceGrid`; `TemplateValidator` -> `FrameValidator`; `ILibraryService.Templates` /

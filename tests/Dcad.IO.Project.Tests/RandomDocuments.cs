@@ -35,7 +35,7 @@ internal sealed class RandomDocuments(int seed)
             Settings = Bool() ? new ProjectSettings() : Settings(),
             Locations = ValueDictionary.FromValues(Many(4, () => new Location(Key(), Text()) { HarnessId = MaybeId(h => new HarnessId(h)) }).DistinctBy(l => l.Code), l => l.Code),
             ColorTable = ValueDictionary.FromValues(Many(4, () => new ColorDefinition(Key(), (uint)_r.Next(0, 0x1000000)) { Names = Strings() }).DistinctBy(c => c.Code), c => c.Code),
-            SheetTemplates = ValueDictionary.FromValues(Many(2, Template).DistinctBy(t => t.Id), t => t.Id),
+            PlotFrames = ValueDictionary.FromValues(Many(2, Template).DistinctBy(t => t.Id), t => t.Id),
             Options = ValueDictionary.FromValues(Many(3, () => new VariantOption(Key(), Maybe(Text) ?? string.Empty)).DistinctBy(o => o.Code), o => o.Code),
             Configurations = ValueDictionary.FromValues(Many(2, () => new VariantConfiguration(Key()) { OptionCodes = List(3, Key) }).DistinctBy(c => c.Name), c => c.Name),
             Revisions = List(3, () => new Revision(Text(), Date(), Maybe(Text) ?? string.Empty, Maybe(Text) ?? string.Empty) { ReleasedHarnessIds = List(2, () => new HarnessId(Id())) }),
@@ -62,10 +62,10 @@ internal sealed class RandomDocuments(int seed)
         BundleFactor = Number(),
         DefaultSegmentToleranceMm = Number(),
         Print = new PrintSettings { Language = Text(), Paper = Text(), TileOverlapMm = Number() },
-        DefaultSheetTemplateId = Text(),
+        DefaultPlotFrameId = Text(),
     };
 
-    private SheetTemplate Template() => new()
+    private PlotFrame Template() => new()
     {
         Id = Key(),
         Paper = Text(),
@@ -213,7 +213,7 @@ internal sealed class RandomDocuments(int seed)
         Id = new SheetId(Id()),
         Number = _r.Next(1, 100),
         Title = Maybe(Text) ?? string.Empty,
-        TemplateId = Key(),
+        PlotFrameId = Key(),
         TitleBlock = Strings(),
         Symbols = ValueDictionary.FromValues(Many(3, () => new SymbolInstance
         {

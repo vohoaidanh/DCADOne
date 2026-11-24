@@ -821,7 +821,7 @@ public static class SchematicStrings
 
     public static string PropertiesSheetRevision => Get(nameof(PropertiesSheetRevision));
 
-    public static string PropertiesSheetTemplate => Get(nameof(PropertiesSheetTemplate));
+    public static string PropertiesPlotFrame => Get(nameof(PropertiesPlotFrame));
 
     public static string PropertiesSheetTitle => Get(nameof(PropertiesSheetTitle));
 

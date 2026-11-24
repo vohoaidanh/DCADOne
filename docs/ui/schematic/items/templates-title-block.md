@@ -8,7 +8,7 @@
 > model of CR-34 T1 is replaced; TB-04 reads "title block = drawn elements", TB-11 (editor) is no longer deferred. See
 > [decisions.md CR-35](../../decisions.md). Below, "template" is the old wording.
 
-Current state (M5): `SheetTemplate` has id, paper, orientation, width/height, zone columns/rows and a list
+Current state (M5): `PlotFrame` has id, paper, orientation, width/height, zone columns/rows and a list
 of title-block field *names*. The renderer draws only the page border; nothing is written in the title block.
 
 Model: a **template** describes everything printed on a page that is not schematic content: the frame,
@@ -27,7 +27,7 @@ the zone headers and the title block (EPLAN "plot frame", QElectroTech "folio si
 | `dcad/a3-landscape-plain` | 420 × 297 | 10 × 6 | none (graphic pages) |
 
 **Layer.** Canvas (template rendering) and App (picker). **Core.** ADR (TB-02 model); the built-in
-definitions live with `SheetTemplateDefaults`.
+definitions live with `PlotFrameDefaults`.
 **Check.** Create one page per template; each prints its frame and title block.
 
 ### TB-02 Frame geometry
@@ -41,7 +41,7 @@ definitions live with `SheetTemplateDefaults`.
   > [!IMPORTANT]
   > Coordinate lines must **never** cross through the interior schematic drawing area. The drawing area remains clear for schematic components and wiring.
 
-**Ref.** both (IEC 61082 drawing sheets). **Layer.** Canvas. **Core.** ADR (margins in `SheetTemplate`).
+**Ref.** both (IEC 61082 drawing sheets). **Layer.** Canvas. **Core.** ADR (margins in `PlotFrame`).
 **Tests.** Snapshot image per template. **Check.** Compare the A3 frame to a printed EPLAN-style sheet.
 
 ### TB-03 Zone headers (columns and rows)

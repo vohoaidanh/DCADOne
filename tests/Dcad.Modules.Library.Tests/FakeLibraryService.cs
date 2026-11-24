@@ -137,43 +137,43 @@ internal sealed class FakeLibraryService : ILibraryService
         return new LibraryResult(true, null);
     }
 
-    /// <summary>The page templates the sources hold (CR-34); each carries the source it is saved in.</summary>
-    public List<SheetTemplate> TemplateList { get; } = [];
+    /// <summary>The plot frames the sources hold (CR-34); each carries the source it is saved in.</summary>
+    public List<PlotFrame> PlotFrameList { get; } = [];
 
-    public IReadOnlyList<SheetTemplate> Templates => TemplateList;
+    public IReadOnlyList<PlotFrame> PlotFrames => PlotFrameList;
 
-    public IReadOnlyList<string> SourcesHavingTemplate(string id) => [.. TemplateList.Where(t => t.Id == id).Select(t => t.SourceLibrary!)];
+    public IReadOnlyList<string> SourcesHavingPlotFrame(string id) => [.. PlotFrameList.Where(t => t.Id == id).Select(t => t.SourceLibrary!)];
 
-    public LibraryResult SaveTemplate(string sourceId, SheetTemplate page)
+    public LibraryResult SavePlotFrame(string sourceId, PlotFrame page)
     {
         if (_sources.FirstOrDefault(s => s.Id == sourceId) is not { ReadOnly: false })
         {
             return new LibraryResult(false, "This library is read-only.");
         }
 
-        TemplateList.RemoveAll(t => t.Id == page.Id && t.SourceLibrary == sourceId);
-        TemplateList.Add(page with { SourceLibrary = sourceId });
+        PlotFrameList.RemoveAll(t => t.Id == page.Id && t.SourceLibrary == sourceId);
+        PlotFrameList.Add(page with { SourceLibrary = sourceId });
         Raise();
         return new LibraryResult(true, null);
     }
 
-    public LibraryResult DeleteTemplate(string sourceId, string templateId)
+    public LibraryResult DeletePlotFrame(string sourceId, string plotFrameId)
     {
-        var removed = TemplateList.RemoveAll(t => t.Id == templateId && t.SourceLibrary == sourceId);
+        var removed = PlotFrameList.RemoveAll(t => t.Id == plotFrameId && t.SourceLibrary == sourceId);
         Raise();
         return removed > 0 ? new LibraryResult(true, null) : new LibraryResult(false, "not in this library");
     }
 
-    private readonly Dictionary<string, SheetTemplate> _files = [];
+    private readonly Dictionary<string, PlotFrame> _files = [];
 
     /// <summary>A file of a template is its id; the real format is the IO tests' business.</summary>
-    public byte[] WriteTemplateFile(SheetTemplate page)
+    public byte[] WritePlotFrameFile(PlotFrame page)
     {
         _files[page.Id] = page;
         return System.Text.Encoding.UTF8.GetBytes(page.Id);
     }
 
-    public (SheetTemplate? Template, string? Error) ReadTemplateFile(byte[] file) =>
+    public (PlotFrame? Frame, string? Error) ReadPlotFrameFile(byte[] file) =>
         _files.TryGetValue(System.Text.Encoding.UTF8.GetString(file), out var page) ? (page, null) : (null, "not a template file");
 
     public void Raise() => Changed?.Invoke(this, EventArgs.Empty);

@@ -12,7 +12,7 @@
                              ShowCrosshair="{Binding ShowCrosshair}"
                              GridStepMm="{Binding ShownGridStepMm}"
                              Scene="{Binding Scene}"
-                             Template="{Binding Template}"
+                             PlotFrame="{Binding PlotFrame}"
                              Sheet="{Binding Sheet}"
                              Document="{Binding Document}"
                              InteractionState="{Binding State}" />

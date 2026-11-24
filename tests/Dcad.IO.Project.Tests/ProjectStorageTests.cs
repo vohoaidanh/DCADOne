@@ -92,7 +92,7 @@ public sealed class ProjectStorageTests
     public void RemovedEntities_DeleteTheirFiles_AndEmptyPartFolders()
     {
         using var temp = new TempFolder();
-        var doc = RandomDocuments.Create(9) with { Sheets = ValueDictionary.FromValues([new Sheet { Id = new SheetId(Guid.NewGuid()), Number = 1, TemplateId = "t" }], s => s.Id) };
+        var doc = RandomDocuments.Create(9) with { Sheets = ValueDictionary.FromValues([new Sheet { Id = new SheetId(Guid.NewGuid()), Number = 1, PlotFrameId = "t" }], s => s.Id) };
         Storage().Save(temp.Project, doc);
 
         Storage().Save(temp.Project, doc with { Sheets = ValueDictionary<SheetId, Sheet>.Empty, LocalParts = ValueDictionary<PartId, Part>.Empty });

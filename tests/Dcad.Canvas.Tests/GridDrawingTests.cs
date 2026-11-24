@@ -12,7 +12,7 @@ namespace Dcad.Canvas.Tests;
 /// <summary>U3.1 slice c: the grid on the paper (docs/ui CV-04).</summary>
 public sealed class GridDrawingTests
 {
-    private static readonly SheetTemplate Template = SheetTemplateDefaults.All[SheetTemplateDefaults.A4LandscapeId];
+    private static readonly PlotFrame Template = PlotFrameDefaults.All[PlotFrameDefaults.A4LandscapeId];
     private static readonly RenderOptions WithGrid = RenderOptions.Default with { GridStepMm = 2.5 };
 
     private static (int Minor, int Major) Dots(Viewport viewport, RenderOptions options)
@@ -115,7 +115,7 @@ public sealed class GridDrawingTests
     public void TheFrame_IsDrawnOverTheGrid()
     {
         var viewport = new Viewport(new Point2(20, 50), 4, 400, 400);
-        var sheet = new Sheet { Id = SheetId.New(), Number = 1, TemplateId = Template.Id };
+        var sheet = new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = Template.Id };
         using var bitmap = new SKBitmap(400, 400);
         using (var canvas = new SKCanvas(bitmap))
         {

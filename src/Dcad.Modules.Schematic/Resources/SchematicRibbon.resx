@@ -149,11 +149,11 @@
   <data name="SR_PAGE_07_Help" xml:space="preserve"><value>Go to a page by number, part of its description, or page.zone (e.g. 2.3B).</value></data>
   <data name="RibbonGroup_page_setup" xml:space="preserve"><value>Setup</value></data>
   <data name="SR_PAGE_08" xml:space="preserve"><value>Page properties</value></data>
-  <data name="SR_PAGE_08_Help" xml:space="preserve"><value>Edit the page: number, description, paper, template and title-block values.</value></data>
-  <data name="SR_PAGE_09" xml:space="preserve"><value>Template</value></data>
+  <data name="SR_PAGE_08_Help" xml:space="preserve"><value>Edit the page: number, description, paper, plot frame and title-block values.</value></data>
+  <data name="SR_PAGE_09" xml:space="preserve"><value>Plot frame</value></data>
   <data name="SR_PAGE_09_Help" xml:space="preserve"><value>The paper and title block of this page.</value></data>
   <data name="SR_PAGE_10" xml:space="preserve"><value>Title block</value></data>
-  <data name="SR_PAGE_10_Help" xml:space="preserve"><value>Edit the page: number, description, paper, template and title-block values.</value></data>
+  <data name="SR_PAGE_10_Help" xml:space="preserve"><value>Edit the page: number, description, paper, plot frame and title-block values.</value></data>
   <data name="RibbonGroup_page_gen" xml:space="preserve"><value>Generate</value></data>
   <data name="SR_PAGE_11" xml:space="preserve"><value>Cover page</value></data>
   <data name="SR_PAGE_11_Help" xml:space="preserve"><value>Add a cover page; its content comes from the project properties.</value></data>
@@ -231,8 +231,8 @@
   <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Library</value></data>
   <data name="SR_LIB_01" xml:space="preserve"><value>Library Manager</value></data>
   <data name="SR_LIB_01_Help" xml:space="preserve"><value>Open the Library Manager: every part and symbol of the project and the libraries, with search, filters and details.</value></data>
-  <data name="SR_LIB_13" xml:space="preserve"><value>Page templates</value></data>
-  <data name="SR_LIB_13_Help" xml:space="preserve"><value>Open the page of templates: the paper, frame and title block of every template, with the ones in your libraries. Make a company template with its own revision history table.</value></data>
+  <data name="SR_LIB_13" xml:space="preserve"><value>Plot frames</value></data>
+  <data name="SR_LIB_13_Help" xml:space="preserve"><value>Open the page of plot frames: the paper, margins, reference grid and title block of every plot frame, with the ones in your libraries. Make a company plot frame with its own revision history rows.</value></data>
   <data name="SR_LIB_05" xml:space="preserve"><value>Sources</value></data>
   <data name="SR_LIB_05_Help" xml:space="preserve"><value>Choose the library folders dcad reads, their order, and which are locked.</value></data>
   <data name="SR_LIB_06" xml:space="preserve"><value>Reload</value></data>

@@ -41,7 +41,7 @@ internal static class Fixture
     public static PinRef Pin(int device, string port, string pin) => new(D(device), port, pin);
 
     public static Sheet NewSheet(int n, int number) =>
-        new() { Id = S(n), Number = number, TemplateId = SheetTemplateDefaults.A3LandscapeId };
+        new() { Id = S(n), Number = number, PlotFrameId = PlotFrameDefaults.A3LandscapeId };
 
     /// <summary>Applies a command that must succeed.</summary>
     public static ProjectDocument Run(this ProjectDocument document, IDocumentCommand command)

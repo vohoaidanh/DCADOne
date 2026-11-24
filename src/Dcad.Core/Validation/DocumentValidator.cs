@@ -187,9 +187,9 @@ public static class DocumentValidator
                 Add("SETTINGS_GROUND_SYMBOL_INVALID", $"Ground symbol '{doc.Settings.Drawing.GroundSymbol}' is not chassis, earth or signal.", "project");
             }
 
-            if (!doc.SheetTemplates.ContainsKey(doc.Settings.DefaultSheetTemplateId))
+            if (!doc.PlotFrames.ContainsKey(doc.Settings.DefaultPlotFrameId))
             {
-                Add("SETTINGS_TEMPLATE_MISSING", $"Default sheet template '{doc.Settings.DefaultSheetTemplateId}' does not exist.", "project");
+                Add("SETTINGS_TEMPLATE_MISSING", $"Default sheet template '{doc.Settings.DefaultPlotFrameId}' does not exist.", "project");
             }
 
             Keys(doc.Locations, l => l.Code, "location");
@@ -220,8 +220,8 @@ public static class DocumentValidator
                 }
             }
 
-            Keys(doc.SheetTemplates, t => t.Id, "template");
-            foreach (var template in doc.SheetTemplates.Values)
+            Keys(doc.PlotFrames, t => t.Id, "template");
+            foreach (var template in doc.PlotFrames.Values)
             {
                 if (!(template.WidthMm > 0) || !(template.HeightMm > 0) || template.ZoneColumns < 1 || template.ZoneRows < 1)
                 {
@@ -612,9 +612,9 @@ public static class DocumentValidator
                     Add("SHEET_NUMBER_INVALID", "Sheet numbers start at 1.", subject);
                 }
 
-                if (!doc.SheetTemplates.ContainsKey(sheet.TemplateId))
+                if (!doc.PlotFrames.ContainsKey(sheet.PlotFrameId))
                 {
-                    Add("SHEET_TEMPLATE_MISSING", $"Sheet template '{sheet.TemplateId}' does not exist.", subject);
+                    Add("SHEET_TEMPLATE_MISSING", $"Sheet template '{sheet.PlotFrameId}' does not exist.", subject);
                 }
 
                 if (sheet.Kind == SheetKind.Formboard && sheet.HarnessId is null)

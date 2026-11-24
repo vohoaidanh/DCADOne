@@ -34,7 +34,7 @@ public sealed class FasterDrawingTests
         var wire = WireId.New();
         Assert.True(store.Execute(new Transaction("Set up",
         [
-            new AddSheet(new Sheet { Id = Page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = DeviceId.New(), Tag = "F3", PartId = TestParts.Fuse.Id }),
@@ -170,7 +170,7 @@ public sealed class FasterDrawingTests
         var ids = Enumerable.Range(0, 4).Select(_ => DeviceId.New()).ToArray();
         Assert.True(store.Execute(new Transaction("Set up",
         [
-            new AddSheet(new Sheet { Id = page, Number = 1, TemplateId = SheetTemplateDefaults.A3LandscapeId }),
+            new AddSheet(new Sheet { Id = page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = ids[0], Tag = "K7", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = ids[1], Tag = "K3", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = ids[2], Tag = "F12", PartId = TestParts.Fuse.Id }),

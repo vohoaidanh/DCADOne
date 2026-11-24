@@ -67,9 +67,9 @@ public sealed class SchemaTests
             await AssertValid(ProjectLayout.SymbolPath(symbol.Id), SymbolFile.Write(symbol with { SourceLibrary = null }));
         }
 
-        foreach (var template in LibraryStore.Load([Repo.Library]).Templates)
+        foreach (var template in LibraryStore.Load([Repo.Library]).PlotFrames)
         {
-            await AssertValid(ProjectLayout.TemplatePath(template.Id), TemplateFile.Write(template));
+            await AssertValid(ProjectLayout.PlotFramePath(template.Id), PlotFrameFile.Write(template));
         }
     }
 
@@ -108,7 +108,7 @@ public sealed class SchemaTests
             ProjectFileKind.Harness => "harness",
             ProjectFileKind.Part => "part",
             ProjectFileKind.Symbol => "symbol",
-            ProjectFileKind.Template => "template",
+            ProjectFileKind.PlotFrame => "plotframe",
             var kind => throw new ArgumentOutOfRangeException(nameof(path), kind, path),
         };
         return JsonSchema.FromFileAsync(Path.Combine(Repo.Schemas, name + ".schema.json"), TestContext.Current.CancellationToken);

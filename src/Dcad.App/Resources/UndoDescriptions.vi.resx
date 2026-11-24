@@ -40,10 +40,10 @@
   <data name="ApplyColorPreset" xml:space="preserve"><value>Áp dụng bộ màu {0}</value></data>
   <data name="RemoveColor" xml:space="preserve"><value>Bỏ màu {0}</value></data>
   <data name="RemoveLocation" xml:space="preserve"><value>Bỏ vị trí {0}</value></data>
-  <data name="RemoveSheetTemplate" xml:space="preserve"><value>Bỏ mẫu trang {0}</value></data>
+  <data name="RemovePlotFrame" xml:space="preserve"><value>Bỏ khung bản vẽ {0}</value></data>
   <data name="RenameLocation" xml:space="preserve"><value>Đổi vị trí {0} thành {1}</value></data>
   <data name="SetColor" xml:space="preserve"><value>Đặt màu {0}</value></data>
-  <data name="SetSheetTemplate" xml:space="preserve"><value>Đặt mẫu trang {0}</value></data>
+  <data name="SetPlotFrame" xml:space="preserve"><value>Đặt khung bản vẽ {0}</value></data>
   <data name="UpdateLocation" xml:space="preserve"><value>Sửa vị trí {0}</value></data>
   <data name="UpdateMeta" xml:space="preserve"><value>Sửa thuộc tính dự án</value></data>
   <data name="UpdateSettings" xml:space="preserve"><value>Sửa cài đặt dự án</value></data>
