@@ -1085,3 +1085,29 @@ Decision:          Brand **DCAD** (logo, short name), product **DCAD One** - "on
                    no other software found using it), `dcad-cli`, `Dcad.*` namespaces, the executable `Dcad.exe`, the
                    `%AppData%/dcad` settings folder, library namespaces. Before a public release: check `dcad` domain /
                    GitHub name and the official registers (WIPO, EUIPO, USPTO, IP Vietnam; classes 9 and 42).
+
+### CR-34  Page templates: managed, created and designed per company (TB-04, TB-11, TB-13)    Status: Approved 2026-11-24 (owner: "Có cần Logo, mọi thứ khác như bạn đề xuất")
+Raised:            2026-11-24, owner: "làm phần quản lý, tạo template". A page template is the paper, margins, zone grid and
+                   the title block. Today the title block is drawn by code (`Renderer.DrawTitleBlock`, 180 x 40 mm), so a
+                   template cannot say what it holds; there are 11 shipped templates, no user templates, no screen to manage them.
+                   The owner asked that a company can design its own template freely, e.g. a revision history with each
+                   revision's description.
+Decision:          1. A template holds **blocks** placed anywhere on the page (main title block, revision table, logo cell, notes...).
+                      A block is a grid of **cells** (rectangle, merge, border, caption, `{variable}` expression, font size,
+                      alignment, or a logo image). A **repeating table** block takes rows from a project source - first the
+                      project `revisions` (Rev, Date, Author, Description), then the sheet list - with a row limit, growth
+                      direction and "latest N". Columns are expressions, so one mechanism serves any table.
+                   2. The built-in 180 x 40 title block becomes the shipped template data and must render **identical** to today.
+                      Paper, margins and the zone grid keep their geometry (cross-references depend on it).
+                   3. Templates are library items (user folder, shared by projects, import / export); a project that uses one
+                      **embeds a copy** (like parts), so it opens right on another machine. `formatVersion` stays 1 (CR-04);
+                      `project.schema.json` is updated.
+                   4. A management page (cards with preview, filter): New, Duplicate, Edit, Delete (blocked while used, with the
+                      page count), Set as default, Import / Export. New by form first (paper, margins, zones, title block
+                      size, a shipped layout), then the visual editor.
+                   5. Logo needs Image (CORE-B6), built before the visual editor.
+Order:             T1 blocks / cells / repeating tables as data, renderer, shipped templates unchanged; T2 template library +
+                   embedding; T3 management page + new by form; Image (CORE-B6); T4 visual block editor (drag, resize, cell
+                   properties, preview with project data, Undo, checks); T5 change template with the "N items leave the frame"
+                   warning (TB-12), default for new projects (TB-13); T6 cover and contents pages (TB-10).
+Not here:          project-wide templates (units, locations, libraries) - NewProjectDefaults already covers part of that.
