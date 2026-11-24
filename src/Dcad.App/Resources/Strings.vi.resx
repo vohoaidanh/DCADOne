@@ -105,7 +105,7 @@
   <data name="DrcColumnRule" xml:space="preserve"><value>Quy tắc</value></data>
   <data name="DrcColumnMessage" xml:space="preserve"><value>Nội dung</value></data>
   <data name="RecoveryTitle" xml:space="preserve"><value>Khôi phục thay đổi chưa lưu</value></data>
-  <data name="RecoveryMessage" xml:space="preserve"><value>dcad đã đóng mà chưa lưu thay đổi của "{0}". Khôi phục các thay đổi đã tự động lưu lúc {1}?</value></data>
+  <data name="RecoveryMessage" xml:space="preserve"><value>DCAD One đã đóng mà chưa lưu thay đổi của "{0}". Khôi phục các thay đổi đã tự động lưu lúc {1}?</value></data>
   <data name="RecoveryRecover" xml:space="preserve"><value>Khôi phục</value></data>
   <data name="RecoveryDiscard" xml:space="preserve"><value>Bỏ</value></data>
   <data name="RecoveryLater" xml:space="preserve"><value>Để sau</value></data>
@@ -143,7 +143,7 @@
   <data name="PlaceholderLater" xml:space="preserve"><value>Sẽ có ở bước {0} của kế hoạch.</value></data>
   <data name="OutputTabOutput" xml:space="preserve"><value>Kết quả</value></data>
   <data name="OutputSourceCommand" xml:space="preserve"><value>Lệnh</value></data>
-  <data name="OutputSourceApp" xml:space="preserve"><value>dcad</value></data>
+  <data name="OutputSourceApp" xml:space="preserve"><value>DCAD One</value></data>
   <data name="OutputTabHistory" xml:space="preserve"><value>Lịch sử lệnh</value></data>
   <data name="OutputToggle" xml:space="preserve"><value>Mở / đóng Kết quả (Ctrl+J)</value></data>
   <data name="StatusSelected" xml:space="preserve"><value>{0} đang chọn</value></data>
@@ -184,7 +184,7 @@
   <data name="PaletteGroupView" xml:space="preserve"><value>Khung xem</value></data>
   <data name="HelpShortcutsTitle" xml:space="preserve"><value>Phím tắt</value></data>
   <data name="HelpCommandsTitle" xml:space="preserve"><value>Danh sách lệnh</value></data>
-  <data name="HelpAboutTitle" xml:space="preserve"><value>Giới thiệu dcad</value></data>
+  <data name="HelpAboutTitle" xml:space="preserve"><value>Giới thiệu DCAD One</value></data>
   <data name="HelpGroupProject" xml:space="preserve"><value>Dự án</value></data>
   <data name="HelpGroupEdit" xml:space="preserve"><value>Sửa</value></data>
   <data name="HelpGroupView" xml:space="preserve"><value>Xem</value></data>
@@ -267,7 +267,7 @@
   <data name="PdfWriteFailed" xml:space="preserve"><value>Không ghi được {0}: {1}</value></data>
   <data name="PdfExported" xml:space="preserve"><value>Đã xuất PDF: {0} ({1} trang)</value></data>
   <data name="PdfCancelled" xml:space="preserve"><value>Đã huỷ xuất; không có tệp nào được ghi.</value></data>
-  <data name="PdfPrintHint" xml:space="preserve"><value>dcad tạo file PDF rồi mở ra; hãy in từ trình xem.</value></data>
+  <data name="PdfPrintHint" xml:space="preserve"><value>DCAD One tạo file PDF rồi mở ra; hãy in từ trình xem.</value></data>
   <data name="PdfOpenFailed" xml:space="preserve"><value>Đã ghi PDF nhưng không mở được: {0}</value></data>
   <data name="TablesTitle" xml:space="preserve"><value>Xuất bảng</value></data>
   <data name="TablesReports" xml:space="preserve"><value>Bảng</value></data>

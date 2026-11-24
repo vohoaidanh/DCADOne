@@ -1073,3 +1073,15 @@ Design:            a. **One signal name.** The name lives on the wire (`Wire.Sig
                       only, so a frame drawn round a group does not catch the clicks inside it. Shapes are for frames
                       (a dashed box round an ECU's inside or a module), separators and notes on the drawing - no
                       electrical meaning.
+
+### CR-33  Product name: DCAD One    Status: Built 2026-11-24 (owner: "Chốt")
+Raised:            2026-11-23, owner: "DCAD" is shared with other (non-electrical) parties. Searched the web: no registered
+                   trademark for software named DCAD; the same word is used by EPCPROMAN's piping drafting SaaS, a web agency
+                   in Serbia ("Dcad Design") and an MIT group. Names tried and dropped: DiCAD (DICAD Systeme GmbH, Cologne,
+                   CAD since 1987), KDCAD, DCAD# (URLs, search and ACadSharp), DCAD Electrical (DDScad Electrical).
+Decision:          Brand **DCAD** (logo, short name), product **DCAD One** - "one model, from schematic to harness";
+                   subtitle "Automotive wiring design". Shown in: title bar, Welcome, About, recovery message, output source,
+                   PDF creator / producer, report info, README. NOT renamed: the `.dcad` project folder (a brand extension,
+                   no other software found using it), `dcad-cli`, `Dcad.*` namespaces, the executable `Dcad.exe`, the
+                   `%AppData%/dcad` settings folder, library namespaces. Before a public release: check `dcad` domain /
+                   GitHub name and the official registers (WIPO, EUIPO, USPTO, IP Vietnam; classes 9 and 42).

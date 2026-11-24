@@ -55,8 +55,8 @@ public static class PdfExporter
         {
             Title = document.Meta.Name,
             Author = document.Meta.Author ?? string.Empty,
-            Creator = "dcad",
-            Producer = "dcad",
+            Creator = "DCAD One",
+            Producer = "DCAD One",
             RasterDpi = 300,
         });
         for (var i = 0; i < pages.Count; i++)

@@ -105,7 +105,7 @@
   <data name="DrcColumnRule" xml:space="preserve"><value>Rule</value></data>
   <data name="DrcColumnMessage" xml:space="preserve"><value>Message</value></data>
   <data name="RecoveryTitle" xml:space="preserve"><value>Recover unsaved changes</value></data>
-  <data name="RecoveryMessage" xml:space="preserve"><value>dcad closed without saving the changes to "{0}". Recover the changes autosaved at {1}?</value></data>
+  <data name="RecoveryMessage" xml:space="preserve"><value>DCAD One closed without saving the changes to "{0}". Recover the changes autosaved at {1}?</value></data>
   <data name="RecoveryRecover" xml:space="preserve"><value>Recover</value></data>
   <data name="RecoveryDiscard" xml:space="preserve"><value>Discard</value></data>
   <data name="RecoveryLater" xml:space="preserve"><value>Later</value></data>
@@ -143,7 +143,7 @@
   <data name="PlaceholderLater" xml:space="preserve"><value>Comes with plan step {0}.</value></data>
   <data name="OutputTabOutput" xml:space="preserve"><value>Output</value></data>
   <data name="OutputSourceCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="OutputSourceApp" xml:space="preserve"><value>dcad</value></data>
+  <data name="OutputSourceApp" xml:space="preserve"><value>DCAD One</value></data>
   <data name="OutputTabHistory" xml:space="preserve"><value>Command history</value></data>
   <data name="OutputToggle" xml:space="preserve"><value>Open / close Output (Ctrl+J)</value></data>
   <data name="StatusSelected" xml:space="preserve"><value>{0} selected</value></data>
@@ -184,7 +184,7 @@
   <data name="PaletteGroupView" xml:space="preserve"><value>View</value></data>
   <data name="HelpShortcutsTitle" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="HelpCommandsTitle" xml:space="preserve"><value>Command reference</value></data>
-  <data name="HelpAboutTitle" xml:space="preserve"><value>About dcad</value></data>
+  <data name="HelpAboutTitle" xml:space="preserve"><value>About DCAD One</value></data>
   <data name="HelpGroupProject" xml:space="preserve"><value>Project</value></data>
   <data name="HelpGroupEdit" xml:space="preserve"><value>Edit</value></data>
   <data name="HelpGroupView" xml:space="preserve"><value>View</value></data>
@@ -267,7 +267,7 @@
   <data name="PdfWriteFailed" xml:space="preserve"><value>Cannot write {0}: {1}</value></data>
   <data name="PdfExported" xml:space="preserve"><value>PDF written: {0} ({1} pages)</value></data>
   <data name="PdfCancelled" xml:space="preserve"><value>The export was cancelled; no file was written.</value></data>
-  <data name="PdfPrintHint" xml:space="preserve"><value>dcad makes a PDF and opens it; print from the viewer.</value></data>
+  <data name="PdfPrintHint" xml:space="preserve"><value>DCAD One makes a PDF and opens it; print from the viewer.</value></data>
   <data name="PdfOpenFailed" xml:space="preserve"><value>The PDF was written but could not be opened: {0}</value></data>
   <data name="TablesTitle" xml:space="preserve"><value>Export tables</value></data>
   <data name="TablesReports" xml:space="preserve"><value>Tables</value></data>

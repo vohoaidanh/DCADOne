@@ -1,4 +1,6 @@
-# dcad
+# DCAD One
+
+*Brand: **DCAD**. Product: **DCAD One** - automotive wiring design. Project files are `.dcad` folders; the code, `dcad-cli` and the settings folder keep the name `dcad`.*
 
 Open-source (MPL-2.0), cross-platform desktop software for drawing **automotive electrical schematics**
 and deriving **wiring harnesses** from them.

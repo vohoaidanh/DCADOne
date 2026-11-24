@@ -68,7 +68,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     private bool _initializing = true;
 
     [ObservableProperty]
-    private string _title = "dcad";
+    private string _title = "DCAD One";
 
     /// <summary>The left column (SH-08; Ctrl+B): the workspace's navigators, docked.</summary>
     [ObservableProperty]
@@ -687,7 +687,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     public bool ShowsOrthoField => _statusFields.Contains(OrthoField, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Title bar (SH-02): project name with the unsaved marker, or the app name.</summary>
-    public string ProjectTitle => Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)}";
+    public string ProjectTitle => Session.Store is null ? "DCAD One" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)}";
 
     /// <summary>Title bar (SH-02): the active document's tab title (a page: "2 Lights"), or null - then the title bar
     /// shows no " — " separator after the project name (the Welcome page in front, no document open).</summary>
@@ -1695,7 +1695,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
 
     private void UpdateTitle()
     {
-        Title = Session.Store is null ? "dcad" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)} - dcad";
+        Title = Session.Store is null ? "DCAD One" : $"{Session.ProjectName}{(Session.IsDirty ? "*" : string.Empty)} - DCAD One";
         OnPropertyChanged(nameof(ProjectTitle));
         OnPropertyChanged(nameof(PageStatus));
     }

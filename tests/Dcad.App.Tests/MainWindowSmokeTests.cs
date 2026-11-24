@@ -28,7 +28,7 @@ public sealed class MainWindowSmokeTests
         {
             window.Show();
 
-            Assert.Equal("dcad", window.Title);
+            Assert.Equal("DCAD One", window.Title);
             Assert.Empty(window.GetVisualDescendants().OfType<Menu>()); // File opens the backstage (SH-07)
             var ribbon = Assert.Single(window.GetVisualDescendants().OfType<RibbonView>());
             var tabs = Assert.IsType<RibbonViewModel>(ribbon.DataContext).Tabs.Select(t => t.Id);

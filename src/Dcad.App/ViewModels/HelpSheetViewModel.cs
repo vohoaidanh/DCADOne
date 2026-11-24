@@ -58,7 +58,7 @@ public sealed partial class HelpSheetViewModel : ObservableObject
     [RelayCommand]
     private void ShowCommands() => Show(Strings.HelpCommandsTitle, CommandRows(), about: false);
 
-    /// <summary>Help ▸ About dcad (SH-HELP-04).</summary>
+    /// <summary>Help ▸ About DCAD One (SH-HELP-04).</summary>
     [RelayCommand]
     private void ShowAbout() => Show(Strings.HelpAboutTitle, [], about: true);
 

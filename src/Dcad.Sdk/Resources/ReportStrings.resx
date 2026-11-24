@@ -34,7 +34,7 @@
   <data name="InfoNumber" xml:space="preserve"><value>Project number</value></data>
   <data name="InfoRevision" xml:space="preserve"><value>Revision</value></data>
   <data name="InfoExported" xml:space="preserve"><value>Exported</value></data>
-  <data name="InfoApp" xml:space="preserve"><value>dcad version</value></data>
+  <data name="InfoApp" xml:space="preserve"><value>DCAD One version</value></data>
   <data name="FormatCsv" xml:space="preserve"><value>CSV files (.csv)</value></data>
   <data name="FormatXlsx" xml:space="preserve"><value>Excel workbook (.xlsx)</value></data>
   <data name="Title_io-list" xml:space="preserve"><value>I/O list</value></data>

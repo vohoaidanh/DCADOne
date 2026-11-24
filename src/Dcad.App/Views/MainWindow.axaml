@@ -82,7 +82,7 @@
       <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <ctl:SymbolIcon Kind="cable" Size="18" Foreground="{DynamicResource ShTitleInk2Brush}" />
-          <TextBlock Text="dcad" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource ShTitleInkBrush}" VerticalAlignment="Center" />
+          <TextBlock Text="DCAD One" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource ShTitleInkBrush}" VerticalAlignment="Center" />
         </StackPanel>
         <Border Grid.Column="1" Margin="10,0" Padding="6,0" BorderBrush="#1fffffff" BorderThickness="1,0" VerticalAlignment="Stretch">
           <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">

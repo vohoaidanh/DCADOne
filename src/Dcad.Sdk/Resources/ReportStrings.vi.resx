@@ -34,7 +34,7 @@
   <data name="InfoNumber" xml:space="preserve"><value>Số dự án</value></data>
   <data name="InfoRevision" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="InfoExported" xml:space="preserve"><value>Thời điểm xuất</value></data>
-  <data name="InfoApp" xml:space="preserve"><value>Phiên bản dcad</value></data>
+  <data name="InfoApp" xml:space="preserve"><value>Phiên bản DCAD One</value></data>
   <data name="FormatCsv" xml:space="preserve"><value>Tệp CSV (.csv)</value></data>
   <data name="FormatXlsx" xml:space="preserve"><value>Sổ Excel (.xlsx)</value></data>
   <data name="Title_io-list" xml:space="preserve"><value>Danh sách I/O</value></data>

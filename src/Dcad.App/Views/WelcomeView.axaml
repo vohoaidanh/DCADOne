@@ -9,7 +9,7 @@
   <ScrollViewer>
     <StackPanel Margin="32,28" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
       <StackPanel Spacing="4">
-        <TextBlock Text="dcad" FontSize="24" FontWeight="SemiBold" />
+        <TextBlock Text="DCAD One" FontSize="24" FontWeight="SemiBold" />
         <TextBlock Text="{x:Static loc:Strings.WelcomeTagline}" Foreground="{DynamicResource ShInk3Brush}" TextWrapping="Wrap" />
       </StackPanel>
 
