@@ -11,11 +11,13 @@ using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Modules.Library.PlotFrames.Editing;
+using Dcad.Modules.Library.PlotFrames.Editor;
 
 namespace Dcad.App.Tests;
 
 /// <summary>CR-34 T3: the views of the page of templates and its form load, bind and draw (the logic is tested in the module's own tests).</summary>
-public sealed class TemplateViewsTests
+public sealed class PlotFrameViewsTests
 {
     private static MainWindowViewModel Shell()
     {
@@ -54,6 +56,25 @@ public sealed class TemplateViewsTests
         Assert.True(form.Preview!.PixelSize.Height > form.Preview.PixelSize.Width);
         Assert.NotEqual(first, form.Preview.PixelSize);
         Assert.NotNull(dialog);
+    }
+
+    [AvaloniaFact]
+    public void TheEditor_LoadsItsView_AndAFieldTypedIntoChangesThePageItDraws()
+    {
+        var shell = Shell();
+        var session = PlotFrameEditorOpening.Session(shell.Host, "|" + PlotFrameDefaults.A3LandscapeId);
+        var editor = new PlotFrameEditorViewModel(shell.Host, session, "en");
+        var view = new PlotFrameEditorView { DataContext = editor };
+        var left = editor.Sections.SelectMany(section => section.Fields).Single(f => f.Key == "marginLeft");
+
+        left.Value = "30";
+        left.Commit();
+        editor.Undo();
+        editor.Redo();
+
+        Assert.Equal(30, editor.Frame.Format.MarginLeftMm);
+        Assert.True(editor.IsDirty);
+        Assert.NotNull(view);
     }
 
     [AvaloniaFact]

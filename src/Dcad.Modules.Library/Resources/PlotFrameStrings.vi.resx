@@ -92,4 +92,15 @@
   <data name="UndoDefault" xml:space="preserve"><value>Khung bản vẽ mặc định {0}</value></data>
   <data name="NameCopyEn" xml:space="preserve"><value> (copy)</value></data>
   <data name="NameCopyVi" xml:space="preserve"><value> (bản sao)</value></data>
+  <data name="ActionDesign" xml:space="preserve"><value>Thiết kế…</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="ActionRedo" xml:space="preserve"><value>Làm lại</value></data>
+  <data name="EditorTitle" xml:space="preserve"><value>Trình sửa khung bản vẽ</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>Chung</value></data>
+  <data name="SectionPageFormat" xml:space="preserve"><value>Khổ trang</value></data>
+  <data name="EditDescription" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="NotANumber" xml:space="preserve"><value>Hãy nhập một số.</value></data>
+  <data name="OutOfRange" xml:space="preserve"><value>Hãy nhập giá trị từ {0} đến {1}.</value></data>
+  <data name="SampleSheetTitle" xml:space="preserve"><value>Trang mẫu</value></data>
+  <data name="NeedAnId" xml:space="preserve"><value>Hãy nói khung bản vẽ nào: EDITPLOTFRAME &lt;mã&gt;.</value></data>
 </root>

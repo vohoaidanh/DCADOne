@@ -92,4 +92,15 @@
   <data name="UndoDefault" xml:space="preserve"><value>Default plot frame {0}</value></data>
   <data name="NameCopyEn" xml:space="preserve"><value> (copy)</value></data>
   <data name="NameCopyVi" xml:space="preserve"><value> (bản sao)</value></data>
+  <data name="ActionDesign" xml:space="preserve"><value>Design…</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="ActionRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="EditorTitle" xml:space="preserve"><value>Plot frame editor</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="SectionPageFormat" xml:space="preserve"><value>Page format</value></data>
+  <data name="EditDescription" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="NotANumber" xml:space="preserve"><value>Enter a number.</value></data>
+  <data name="OutOfRange" xml:space="preserve"><value>Enter a value from {0} to {1}.</value></data>
+  <data name="SampleSheetTitle" xml:space="preserve"><value>Sample page</value></data>
+  <data name="NeedAnId" xml:space="preserve"><value>Say which plot frame: EDITPLOTFRAME &lt;id&gt;.</value></data>
 </root>

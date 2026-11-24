@@ -1219,6 +1219,21 @@ Step 2 built:      Core `Model/Frames` (`PlotFrame` = `PageFormat` + `ReferenceG
                    eleven shipped frames render pixel-identical to the cells of CR-34 (checked on every one before the old code went). A
                    title block is held as a copy inside each plot frame; the `titleblocks/` library kind and "Update from library" come with
                    step 7. `CellBlock`, `TableBlock`, `BlockTableSources`, `{row.x}` are removed. Codes are `FRAME_*`.
+Review of step 2:  fixed - a library or file of the template time (`templates/`, `{ template }`) is still read, a frame is checked when a
+                   project is read (`FrameValidator.ValidateForLoad`), every element kind says its own `Corners` / `StyleProblem` (a new
+                   kind needs no validator change), the form owns title blocks by what it says (not by every rounded decimal), a kind this
+                   dcad does not know is a `ProjectFormatException`, a cross-reference zone is read on the drawing area as the page draws it,
+                   at most 26 grid rows (a row is a letter). Kept on purpose: CR-34's cells and tables have no equivalent and are dropped
+                   when an old frame is read (nobody could design them before this CR); the old command names `TEMPLATES` / `TPL` /
+                   `NEWTEMPLATE` have no alias (the word is kept free for a project template); a project holds a full copy of every frame
+                   it uses, the standard block included (step 7 makes the copy a reference to the library's title block).
+Step 4 built:      Library module `PlotFrames/Editing` (`IFrameEdit`, `FrameEdits`, `FrameEditSession` - undo / redo of named edits, dirty,
+                   read-only, as the part editor's session) and `PlotFrames/Editor` (`FrameEditorSections` - the Properties column is a
+                   table of `FrameField`s, so a field or a section is added there and no window changes -, `PlotFrameEditorViewModel`,
+                   `PlotFrameEditorView`, `PlotFrameEditorOpening`, document kind `library.plotframe`, command `EDITPLOTFRAME <id>`, the
+                   Design button of the page of plot frames). Page format only for now; the elements, tools and the title block editor
+                   plug into the same session and table (steps 5 to 7). Image (step 3) is deferred: it is a project asset store
+                   (CORE-B6: `assets/<sha256>.<ext>`, a binary file kind, the library and packages) and is built with the first tool that needs it.
 Not here:          DXF / DWG import of a title block or logo (worth a CR after step 7), groups and layers inside a frame, the
                    repeating element and revision management, plugin element kinds, project templates, a mockup (owner: not needed).
 

@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:canvas="using:Dcad.Canvas.Avalonia"
+             xmlns:e="using:Dcad.Modules.Library.PlotFrames.Editor"
+             xmlns:t="using:Dcad.Modules.Library.PlotFrames"
+             x:Class="Dcad.Modules.Library.PlotFrames.Editor.PlotFrameEditorView"
+             x:DataType="e:PlotFrameEditorViewModel">
+  <!-- CR-35 step 4: the plot frame editor. The page as it prints on the left; on the right the Properties column, which is the table
+       FrameEditorSections - a section or a field is added there, never here. Thin: every change is an edit of the session. -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,12,0,4" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,Auto,340">
+    <DockPanel Grid.Column="0">
+      <DockPanel DockPanel.Dock="Top" Margin="12,8">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionUndo}" Command="{Binding UndoStepCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{Binding UndoDescription}" />
+          <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionRedo}" Command="{Binding RedoStepCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{Binding RedoDescription}" />
+          <Button Classes="primary" Content="{x:Static t:PlotFrameStrings.FormSave}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="{Binding Title}" />
+          <TextBlock Classes="hint" Text="{Binding TargetLabel}" />
+        </StackPanel>
+      </DockPanel>
+      <TextBlock DockPanel.Dock="Bottom" Classes="error" Margin="12,4" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" IsBoard="True" PlotFrame="{Binding Frame}" Sheet="{Binding PreviewSheet}" Document="{Binding PreviewDocument}" />
+    </DockPanel>
+    <GridSplitter Grid.Column="1" Width="4" />
+    <ScrollViewer Grid.Column="2">
+      <ItemsControl ItemsSource="{Binding Sections}" Margin="12,4,12,12">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="e:FrameSectionViewModel">
+            <StackPanel>
+              <TextBlock Classes="sectionTitle" Text="{Binding Title}" />
+              <ItemsControl ItemsSource="{Binding Fields}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="e:FrameFieldViewModel">
+                    <Grid ColumnDefinitions="120,*,Auto" RowDefinitions="Auto,Auto" Margin="0,3">
+                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Classes="hint" />
+                      <TextBox Grid.Column="1" Text="{Binding Value}" IsVisible="{Binding IsText}" IsEnabled="{Binding IsEnabled}" LostFocus="OnFieldLostFocus" KeyDown="OnFieldKeyDown" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Value}" IsVisible="{Binding IsChoice}" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch" />
+                      <TextBlock Grid.Column="1" Text="{Binding Value}" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding Unit}" Margin="6,0,0,0" VerticalAlignment="Center" Classes="hint" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -4,6 +4,7 @@
 
 using Dcad.Modules.Library.PartEditor.Editor;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Modules.Library.Sources;
 using Dcad.Sdk.Plugins;
 using Dcad.Sdk.Ui;
@@ -37,6 +38,8 @@ public sealed class LibraryModule : IDcadPlugin
         registry.DocumentKinds.Add(new PlotFramesDocumentKind());
         registry.Commands.Add(new LibraryCommand("PLOTFRAMES", ["PF"], host => host.OpenView(PlotFramesDocumentKind.KindId)));
         registry.Commands.Add(new LibraryCommand("NEWPLOTFRAME", [], host => _ = NewPlotFrameAsync(host)));
+        registry.DocumentKinds.Add(new PlotFrameEditorDocumentKind());
+        registry.Commands.Add(new LibraryCommand("EDITPLOTFRAME", ["DESIGNFRAME"], (host, id) => PlotFrameEditorOpening.OpenById(host, id)));
 
         // S4 (PE-01): the part editor, opened by name from any module (D-70).
         registry.DocumentKinds.Add(new PartEditorDocumentKind());

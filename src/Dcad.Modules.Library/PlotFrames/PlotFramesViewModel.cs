@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
+using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.PlotFrames;
@@ -240,6 +241,23 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         draft.NameVi = draft.NameVi.Length > 0 ? draft.NameVi + PlotFrameStrings.NameCopyVi : string.Empty;
         await PlotFrameFormViewModel.ShowAsync(_host, draft, isNew: true, fixedTarget: null).ConfigureAwait(true);
         Refresh();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private void Design()
+    {
+        if (Selected is not { } card)
+        {
+            return;
+        }
+
+        if (EditTarget(card.Entry) is not { } target)
+        {
+            Say(PlotFrameStrings.EditBuiltIn, error: true);
+            return;
+        }
+
+        PlotFrameEditorOpening.Open(_host, target, card.Id);
     }
 
     [RelayCommand(CanExecute = nameof(CanEdit))]

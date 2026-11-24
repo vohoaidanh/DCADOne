@@ -15,6 +15,29 @@ public static class PlotFrameStrings
 
     public static string Title => Get(nameof(Title));
 
+    public static string ActionDesign => Get(nameof(ActionDesign));
+
+    public static string ActionUndo => Get(nameof(ActionUndo));
+
+    public static string ActionRedo => Get(nameof(ActionRedo));
+
+    public static string EditorTitle => Get(nameof(EditorTitle));
+
+    public static string SectionGeneral => Get(nameof(SectionGeneral));
+
+    public static string SectionPageFormat => Get(nameof(SectionPageFormat));
+
+    public static string EditDescription => Get(nameof(EditDescription));
+
+    public static string NotANumber => Get(nameof(NotANumber));
+
+    public static string OutOfRange => Get(nameof(OutOfRange));
+
+    public static string SampleSheetTitle => Get(nameof(SampleSheetTitle));
+
+    public static string NeedAnId => Get(nameof(NeedAnId));
+
+
     public static string SearchHint => Get(nameof(SearchHint));
 
     public static string ChipAll => Get(nameof(ChipAll));
