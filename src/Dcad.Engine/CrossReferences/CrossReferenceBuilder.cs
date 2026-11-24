@@ -37,12 +37,14 @@ public static class CrossReferenceBuilder
     /// <summary>Zone = column number (1-based) plus row letter (A at the top), per docs/06 section 3.</summary>
     public static string ComputeZone(PlotFrame frame, Point2 position)
     {
-        var columnWidth = frame.Format.WidthMm / frame.Format.Grid.Columns;
-        var rowHeight = frame.Format.HeightMm / frame.Format.Grid.Rows;
-        var column = columnWidth > 0 ? (int)Math.Floor(position.X / columnWidth) + 1 : 1;
-        column = Math.Clamp(column, 1, frame.Format.Grid.Columns);
-        var rowFromTop = rowHeight > 0 ? (int)Math.Floor((frame.Format.HeightMm - position.Y) / rowHeight) : 0;
-        rowFromTop = Math.Clamp(rowFromTop, 0, frame.Format.Grid.Rows - 1);
+        // The grid is drawn over the drawing area (inside the margins and the label strip), so it is read there.
+        var format = frame.Format;
+        var columnWidth = format.DrawingWidthMm / format.Grid.Columns;
+        var rowHeight = format.DrawingHeightMm / format.Grid.Rows;
+        var column = columnWidth > 0 ? (int)Math.Floor((position.X - format.DrawingLeftMm) / columnWidth) + 1 : 1;
+        column = Math.Clamp(column, 1, format.Grid.Columns);
+        var rowFromTop = rowHeight > 0 ? (int)Math.Floor((format.DrawingTopMm - position.Y) / rowHeight) : 0;
+        rowFromTop = Math.Clamp(rowFromTop, 0, Math.Min(format.Grid.Rows, FrameValidator.MaxRows) - 1);
         return $"{column}{(char)('A' + rowFromTop)}";
     }
 

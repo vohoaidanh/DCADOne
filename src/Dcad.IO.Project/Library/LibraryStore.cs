@@ -260,15 +260,13 @@ public sealed class LibraryStore : IPartCatalog
 
     private static void LoadPlotFrames(LibraryInfo library, Dictionary<string, PlotFrame> templates, List<LibraryIssue> issues, MigrationRunner migrations, Holders holders)
     {
-        var root = Path.Combine(library.Root, ProjectLayout.PlotFramesFolder);
-        if (!Directory.Exists(root))
-        {
-            return;
-        }
-
         var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
         var seenHere = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var file in Directory.EnumerateFiles(root, "*", options).Order(StringComparer.Ordinal))
+        var files = new[] { ProjectLayout.PlotFramesFolder, ProjectLayout.LegacyTemplatesFolder }
+            .Select(folder => Path.Combine(library.Root, folder))
+            .Where(Directory.Exists)
+            .SelectMany(root => Directory.EnumerateFiles(root, "*", options).Order(StringComparer.Ordinal));
+        foreach (var file in files)
         {
             var relative = Path.GetRelativePath(library.Root, file).Replace(Path.DirectorySeparatorChar, '/');
             var template = ReadTemplate(library, file, relative, issues, migrations);

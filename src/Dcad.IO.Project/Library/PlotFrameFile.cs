@@ -31,7 +31,7 @@ public static class PlotFrameFile
     {
         ArgumentNullException.ThrowIfNull(utf8);
         ArgumentNullException.ThrowIfNull(path);
-        var files = new Dictionary<string, JsonNode> { [path] = ProjectFormat.Parse(path, utf8) };
+        var files = new Dictionary<string, JsonNode> { [path] = LegacyPlotFrames.UpgradeFile(ProjectFormat.Parse(path, utf8)) };
         (migrations ?? MigrationRunner.Default).Migrate(files);
         try
         {

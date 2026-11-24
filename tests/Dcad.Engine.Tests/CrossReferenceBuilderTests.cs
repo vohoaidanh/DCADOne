@@ -15,6 +15,15 @@ namespace Dcad.Engine.Tests;
 /// <summary>M3-T4: device and off-sheet cross-references (docs/06-harness-engine.md section 3).</summary>
 public sealed class CrossReferenceBuilderTests
 {
+    [Theory]
+    [InlineData(26, 150, "1C")] // inside the left margin and label strip, the first column
+    [InlineData(60, 150, "1C")] // the paper's own eighths would say column 2; the drawn grid starts at 25 mm
+    [InlineData(80, 150, "2C")]
+    [InlineData(409, 286, "8A")]
+    [InlineData(5, 5, "1F")]
+    public void AZone_IsReadOnTheDrawingArea_TheWayThePageDrawsIt(double x, double y, string zone) =>
+        Assert.Equal(zone, CrossReferenceBuilder.ComputeZone(PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId], new Point2(x, y)));
+
     [Fact]
     public void Build_DeviceWithMultipleInstances_ListsOtherLocations()
     {

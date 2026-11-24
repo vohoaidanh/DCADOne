@@ -153,7 +153,7 @@ internal static class PlotFrameMapper
             MaxWidthMm = text.MaxWidthMm ?? TextDefault.MaxWidthMm,
             Role = text.Role ?? TextDefault.Role,
         },
-        _ => throw new NotSupportedException($"No frame element for the file form {dto.GetType().Name}."),
+        _ => throw new NotSupportedException($"No frame element for the file form {dto?.GetType().Name ?? "null"}."),
     };
 
     private static PenDto? PenToDto(FramePen pen) =>

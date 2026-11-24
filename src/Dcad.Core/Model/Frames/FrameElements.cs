@@ -60,6 +60,17 @@ public abstract record FrameElement
 {
     /// <summary>Unique within what holds the element.</summary>
     public required string Id { get; init; }
+
+    /// <summary>The points of the element that must lie inside what holds it (<see cref="FrameValidator"/> checks them).</summary>
+    public virtual IEnumerable<(double X, double Y)> Corners => [];
+
+    /// <summary>What is wrong with the element's own settings (a line width, the size of letters), or null. A new kind says its own
+    /// rules here, so the validator needs no change for it.</summary>
+    public virtual string? StyleProblem => null;
+
+    /// <summary>The problem of a pen, or null.</summary>
+    protected static string? PenProblem(FramePen pen) =>
+        pen.WidthMm > 0 && pen.WidthMm <= 10 ? null : "needs a line width between 0 and 10 mm";
 }
 
 public sealed record LineElement : FrameElement
@@ -73,6 +84,10 @@ public sealed record LineElement : FrameElement
     public required double Y2 { get; init; }
 
     public FramePen Pen { get; init; } = FramePen.Medium;
+
+    public override IEnumerable<(double X, double Y)> Corners => [(X1, Y1), (X2, Y2)];
+
+    public override string? StyleProblem => PenProblem(Pen);
 }
 
 public sealed record RectangleElement : FrameElement
@@ -90,6 +105,10 @@ public sealed record RectangleElement : FrameElement
 
     /// <summary>Filled with the paper colour (so a title block hides what lies under it).</summary>
     public bool Filled { get; init; }
+
+    public override IEnumerable<(double X, double Y)> Corners => [(X, Y), (X + Width, Y + Height)];
+
+    public override string? StyleProblem => PenProblem(Pen);
 }
 
 /// <summary>
@@ -117,4 +136,9 @@ public sealed record TextElement : FrameElement
     public double MaxWidthMm { get; init; }
 
     public PenRole Role { get; init; } = PenRole.Text;
+
+    public override IEnumerable<(double X, double Y)> Corners => [(X, Y)];
+
+    public override string? StyleProblem =>
+        HeightMm >= 0.2 && HeightMm <= 200 && MaxWidthMm >= 0 && !double.IsNaN(RotationDeg) ? null : "needs letters from 0.2 to 200 mm high and no negative width";
 }

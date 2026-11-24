@@ -19,6 +19,11 @@ public static partial class FrameValidator
     /// <summary>The most title blocks one plot frame may place.</summary>
     public const int MaxTitleBlocks = 8;
 
+    /// <summary>The most columns of a reference grid (numbers) and rows (letters A to Z).</summary>
+    public const int MaxColumns = 100;
+
+    public const int MaxRows = 26;
+
     private const double Reach = 5000.0;
 
     /// <summary>A library frame's id: <c>namespace/name</c>, lower case (the file is <c>plotframes/&lt;namespace&gt;/&lt;name&gt;.json</c>).</summary>
@@ -67,6 +72,13 @@ public static partial class FrameValidator
         return errors;
     }
 
+    /// <summary>
+    /// What protects the renderer when a project is read: the limits, ids, sizes and styles of <see cref="Validate"/>, not the
+    /// geometry a company may bend on purpose (a block that sticks out, an element beyond its block).
+    /// </summary>
+    public static IReadOnlyList<ValidationError> ValidateForLoad(PlotFrame frame) =>
+        [.. Validate(frame).Where(e => e.Code is not ("FRAME_BLOCK_TOO_BIG" or "FRAME_ELEMENT_OUTSIDE" or "FRAME_FORMAT_INVALID"))];
+
     private static void CheckFormat(PageFormat format, Action<string, string> add)
     {
         if (string.IsNullOrWhiteSpace(format.Paper))
@@ -79,9 +91,9 @@ public static partial class FrameValidator
             add("FRAME_SIZE_INVALID", "The paper must have a width and a height.");
         }
 
-        if (format.Grid.Columns < 1 || format.Grid.Rows < 1 || format.Grid.Columns > 100 || format.Grid.Rows > 100)
+        if (format.Grid.Columns < 1 || format.Grid.Rows < 1 || format.Grid.Columns > MaxColumns || format.Grid.Rows > MaxRows)
         {
-            add("FRAME_GRID_INVALID", "The reference grid needs at least one column and one row (at most 100).");
+            add("FRAME_GRID_INVALID", $"The reference grid needs at least one column and one row (at most {MaxColumns} columns and {MaxRows} rows, a row being a letter).");
         }
 
         if (new[] { format.MarginLeftMm, format.MarginTopMm, format.MarginRightMm, format.MarginBottomMm, format.Grid.StripWidthMm }.Any(m => m < 0 || double.IsNaN(m)))
@@ -134,7 +146,7 @@ public static partial class FrameValidator
 
         foreach (var element in elements)
         {
-            foreach (var (x, y) in Points(element))
+            foreach (var (x, y) in element.Corners)
             {
                 if (double.IsNaN(x) || double.IsNaN(y) || x < -1e-6 || y < -1e-6 || x > width + 1e-6 || y > height + 1e-6)
                 {
@@ -143,35 +155,10 @@ public static partial class FrameValidator
                 }
             }
 
-            var pen = element switch { LineElement line => line.Pen, RectangleElement rectangle => rectangle.Pen, _ => null };
-            if (pen is not null && (!(pen.WidthMm > 0) || pen.WidthMm > 10))
+            if (element.StyleProblem is { } problem)
             {
-                add("FRAME_ELEMENT_STYLE", $"{owner}: element '{element.Id}' needs a line width between 0 and 10 mm.");
+                add("FRAME_ELEMENT_STYLE", $"{owner}: element '{element.Id}' {problem}.");
             }
-
-            if (element is TextElement text && (!(text.HeightMm >= 0.2) || text.HeightMm > 200 || text.MaxWidthMm < 0 || double.IsNaN(text.RotationDeg)))
-            {
-                add("FRAME_ELEMENT_STYLE", $"{owner}: text '{element.Id}' needs letters from 0.2 to 200 mm high and no negative width.");
-            }
-        }
-    }
-
-    /// <summary>The corners an element touches, which must lie inside what holds it.</summary>
-    private static IEnumerable<(double X, double Y)> Points(FrameElement element)
-    {
-        switch (element)
-        {
-            case LineElement line:
-                yield return (line.X1, line.Y1);
-                yield return (line.X2, line.Y2);
-                break;
-            case RectangleElement rectangle:
-                yield return (rectangle.X, rectangle.Y);
-                yield return (rectangle.X + rectangle.Width, rectangle.Y + rectangle.Height);
-                break;
-            case TextElement text:
-                yield return (text.X, text.Y);
-                break;
         }
     }
 }

@@ -139,7 +139,7 @@ public sealed partial class PlotFrameDraft : ObservableObject
         read._loading = false;
 
         // The form owns the title blocks when it would make exactly them (and the frame draws nothing else).
-        return new PlotFrameDraft { Basis = frame, OwnsTitleBlocks = frame.Elements.Count == 0 && read.FormTitleBlocks().SequenceEqual(frame.TitleBlocks) }.CopyFrom(read);
+        return new PlotFrameDraft { Basis = frame, OwnsTitleBlocks = frame.Elements.Count == 0 && SamePlacements(read.FormTitleBlocks(), frame.TitleBlocks) }.CopyFrom(read);
     }
 
     /// <summary>Sets paper, orientation, size and the reference grid from a preset (a Custom paper changes nothing but its name).</summary>
@@ -260,6 +260,20 @@ public sealed partial class PlotFrameDraft : ObservableObject
 
         return ValueList.From(placements);
     }
+
+    /// <summary>
+    /// The title blocks are the form's own when they are the same blocks in the same places. They are compared by what the form says
+    /// (which block, its size, where it sits), not by every coordinate: a file writes four decimals, the block is made with more.
+    /// </summary>
+    private static bool SamePlacements(ValueList<TitleBlockPlacement> made, ValueList<TitleBlockPlacement> stored) =>
+        made.Count == stored.Count && made.Zip(stored).All(pair =>
+            pair.First.Block.Id == pair.Second.Block.Id
+            && pair.First.Block.Elements.Count == pair.Second.Block.Elements.Count
+            && pair.First.Corner == pair.Second.Corner
+            && Near(pair.First.Block.WidthMm, pair.Second.Block.WidthMm) && Near(pair.First.Block.HeightMm, pair.Second.Block.HeightMm)
+            && Near(pair.First.OffsetXMm, pair.Second.OffsetXMm) && Near(pair.First.OffsetYMm, pair.Second.OffsetYMm));
+
+    private static bool Near(double a, double b) => Math.Abs(a - b) < 1e-3;
 
     private PlotFrameDraft CopyFrom(PlotFrameDraft other)
     {

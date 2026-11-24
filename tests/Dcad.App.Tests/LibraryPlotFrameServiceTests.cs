@@ -132,6 +132,21 @@ public sealed class LibraryTemplateServiceTests : IDisposable
     }
 
     [Fact]
+    public void AFrameSavedAndReadBack_IsStillTheFormsOwn_WhenTheFileRoundedItsCoordinates()
+    {
+        var service = NewService(out _);
+        var portrait = PlotFrameDefaults.Shipped[PlotFrameDefaults.A4PortraitId] with { Id = "acme/portrait" }; // a 175 x 35 block: its cells are not round numbers
+        Assert.True(service.SavePlotFrame("acme.mine", portrait).Succeeded);
+
+        var read = service.PlotFrames.Single(t => t.Id == "acme/portrait");
+        var draft = Dcad.Modules.Library.PlotFrames.PlotFrameDraft.From(read);
+
+        Assert.NotEqual(portrait.TitleBlocks[0].Block.Elements, read.TitleBlocks[0].Block.Elements); // four decimals on disk
+        Assert.True(draft.OwnsTitleBlocks);
+        Assert.Equal((175.0, 35.0), (draft.TitleBlockWidthMm, draft.TitleBlockHeightMm));
+    }
+
+    [Fact]
     public void AnIdNobodyHas_AddsNothing_AndIsNotAnError()
     {
         var store = new DocumentStore(ProjectDocument.Create("T", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));

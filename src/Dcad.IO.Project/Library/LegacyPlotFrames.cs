@@ -20,6 +20,21 @@ namespace Dcad.IO.Project.Library;
 /// </summary>
 internal static class LegacyPlotFrames
 {
+    /// <summary>A library file of CR-34 (<c>{ formatVersion, template }</c>, the template flat) in the new form, in place.</summary>
+    public static JsonNode UpgradeFile(JsonNode node)
+    {
+        if (node is JsonObject root)
+        {
+            Rename(root, "template", "plotFrame");
+            if (root["plotFrame"] is JsonObject frame)
+            {
+                UpgradeFlat(frame);
+            }
+        }
+
+        return node;
+    }
+
     /// <summary>Renames the old keys of <paramref name="node"/> in place; true when it changed anything.</summary>
     public static bool Upgrade(string path, JsonNode node)
     {

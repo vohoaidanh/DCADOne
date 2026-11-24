@@ -223,9 +223,9 @@ public static class DocumentValidator
             Keys(doc.PlotFrames, t => t.Id, "plot frame");
             foreach (var frame in doc.PlotFrames.Values)
             {
-                if (!(frame.Format.WidthMm > 0) || !(frame.Format.HeightMm > 0) || frame.Format.Grid.Columns < 1 || frame.Format.Grid.Rows < 1)
+                foreach (var problem in FrameValidator.ValidateForLoad(frame))
                 {
-                    Add("FRAME_INVALID", "Page size and reference grid must be positive.", $"frame:{frame.Id}");
+                    Add(problem.Code, problem.Message, $"frame:{frame.Id}");
                 }
             }
 

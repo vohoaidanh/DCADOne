@@ -249,7 +249,7 @@ public static class ProjectFormat
             {
                 throw ProjectFormatException.FromJson(path, ex);
             }
-            catch (InvalidDataException ex)
+            catch (Exception ex) when (ex is InvalidDataException or NotSupportedException)
             {
                 throw new ProjectFormatException(path, ex.Message, ex);
             }

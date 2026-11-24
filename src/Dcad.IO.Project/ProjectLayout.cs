@@ -25,6 +25,10 @@ public static class ProjectLayout
 
     /// <summary>CR-34: the plot frames of a library, <c>plotframes/&lt;namespace&gt;/&lt;name&gt;.json</c> (a project keeps its own in project.json).</summary>
     public const string PlotFramesFolder = "plotframes";
+
+    /// <summary>CR-35: where a library kept its plot frames while they were page templates (CR-34); still read, never written.</summary>
+    public const string LegacyTemplatesFolder = "templates";
+
     public const string ExtFolder = "ext";
     public const string BackupFolder = ".backup";
     public const string AutosaveFolder = ".autosave";
@@ -89,7 +93,7 @@ public static class ProjectLayout
             [HarnessesFolder, _] => ProjectFileKind.Harness,
             [PartsFolder, _, _] => ProjectFileKind.Part,
             [SymbolsFolder, _, _] => ProjectFileKind.Symbol,
-            [PlotFramesFolder, _, _] => ProjectFileKind.PlotFrame,
+            [PlotFramesFolder, _, _] or [LegacyTemplatesFolder, _, _] => ProjectFileKind.PlotFrame,
             [ExtFolder, ..] when ExtensionKeys.IsValidFilePath(path[(ExtFolder.Length + 1)..]) => ProjectFileKind.Extension,
             _ => ProjectFileKind.None,
         };

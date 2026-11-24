@@ -61,7 +61,7 @@ internal static class ProjectFileMapper
             (dto.ColorTable ?? []).Select(c => new ColorDefinition(c.Code, Map.Rgb(c.Rgb)) { Names = Map.Strings(c.Names) }),
             c => c.Code,
             "color"),
-        PlotFrames = Map.Index((dto.PlotFrames ?? []).Select(PlotFrameMapper.FromDto), t => t.Id, "sheet template"),
+        PlotFrames = Map.Index((dto.PlotFrames ?? []).Select(PlotFrameMapper.FromDto), t => t.Id, "plot frame"),
         Options = Map.Index((dto.Options ?? []).Select(o => new VariantOption(o.Code, o.Description ?? string.Empty)), o => o.Code, "option"),
         Configurations = Map.Index(
             (dto.Configurations ?? []).Select(c => new VariantConfiguration(c.Name) { OptionCodes = Map.List(c.Options, o => o) }),
