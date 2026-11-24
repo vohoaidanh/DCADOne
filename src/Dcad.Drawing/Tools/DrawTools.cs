@@ -69,17 +69,21 @@ public static class DrawTools
 
     public static IReadOnlyList<string> Ids { get; } = [Line, Polyline, Rectangle, Circle, Ellipse, Arc, Text];
 
-    public static IDrawTool? Create(string id) => id switch
+    /// <param name="id">One of <see cref="Ids"/>.</param>
+    /// <param name="grid">The host's snap grid; the component editor's when null.</param>
+    public static IDrawTool? Create(string id, SnapGrid? grid = null) => Make(id, grid ?? SnapGrid.Default);
+
+    private static IDrawTool? Make(string id, SnapGrid grid) => id switch
     {
-        Line => new LineTool(),
-        Polyline => new PolylineTool(),
-        Rectangle => new TwoPointTool(Rectangle, DrawingStrings.ShapeRectangle, DrawingStrings.PromptRect1, DrawingStrings.PromptRect2,
+        Line => new LineTool(grid),
+        Polyline => new PolylineTool(grid),
+        Rectangle => new TwoPointTool(grid, Rectangle, DrawingStrings.ShapeRectangle, DrawingStrings.PromptRect1, DrawingStrings.PromptRect2,
             (a, b) => new RectanglePrimitive(a, b), (a, b) => [a, new(b.X, a.Y), b, new(a.X, b.Y), a]),
-        Circle => new TwoPointTool(Circle, DrawingStrings.ShapeCircle, DrawingStrings.PromptCircle1, DrawingStrings.PromptCircle2,
+        Circle => new TwoPointTool(grid, Circle, DrawingStrings.ShapeCircle, DrawingStrings.PromptCircle1, DrawingStrings.PromptCircle2,
             (c, p) => Distance(c, p) > 0 ? new CirclePrimitive(c, Distance(c, p)) : null, (c, p) => Ring(c, Distance(c, p), Distance(c, p))),
-        Ellipse => new EllipseTool(),
-        Arc => new ArcTool(),
-        Text => new TextTool(),
+        Ellipse => new EllipseTool(grid),
+        Arc => new ArcTool(grid),
+        Text => new TextTool(grid),
         _ => null,
     };
 
@@ -99,8 +103,6 @@ public static class DrawTools
     /// <summary>The distance between two points.</summary>
     public static double Distance(Point2 a, Point2 b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
 
-    internal static Point2 SnapGraphic(Point2 at, ToolModifiers modifiers) => DrawSnap.Snap(at, DrawSnap.Step(modifiers.HasFlag(ToolModifiers.Alt)));
-
     /// <summary>An ellipse (or a part of one) as a polyline, for a rubber band.</summary>
     public static IReadOnlyList<Point2> Ring(Point2 c, double rx, double ry, double startDeg = 0, double sweepDeg = 360)
     {
@@ -112,7 +114,7 @@ public static class DrawTools
         })];
     }
 
-    private sealed class LineTool : IDrawTool
+    private sealed class LineTool(SnapGrid grid) : IDrawTool
     {
         private Point2? _start;
         private Point2 _at;
@@ -147,12 +149,12 @@ public static class DrawTools
 
         private Point2 End(Point2 at, ToolModifiers modifiers)
         {
-            var p = SnapGraphic(at, modifiers);
+            var p = grid.Snap(at, modifiers);
             return _start is { } s && modifiers.HasFlag(ToolModifiers.Shift) ? DrawSnap.Angle45(s, p) : p;
         }
     }
 
-    private sealed class PolylineTool : IDrawTool
+    private sealed class PolylineTool(SnapGrid grid) : IDrawTool
     {
         private readonly List<Point2> _points = [];
         private Point2 _at;
@@ -206,14 +208,14 @@ public static class DrawTools
 
         private Point2 Next(Point2 at, ToolModifiers modifiers)
         {
-            var p = SnapGraphic(at, modifiers);
+            var p = grid.Snap(at, modifiers);
             return _points.Count > 0 && modifiers.HasFlag(ToolModifiers.Shift) ? DrawSnap.Angle45(_points[^1], p) : p;
         }
     }
 
     /// <summary>Two clicks: a rectangle (corner, opposite corner) or a circle (centre, a point on it).</summary>
     private sealed class TwoPointTool(
-        string id, string name, string prompt1, string prompt2, Func<Point2, Point2, Primitive?> make, Func<Point2, Point2, IReadOnlyList<Point2>> preview) : IDrawTool
+        SnapGrid grid, string id, string name, string prompt1, string prompt2, Func<Point2, Point2, Primitive?> make, Func<Point2, Point2, IReadOnlyList<Point2>> preview) : IDrawTool
     {
         private Point2? _first;
         private Point2 _at;
@@ -228,7 +230,7 @@ public static class DrawTools
 
         public ToolResult? Press(Point2 at, ToolModifiers modifiers)
         {
-            var p = SnapGraphic(at, modifiers);
+            var p = grid.Snap(at, modifiers);
             if (_first is not { } first)
             {
                 _first = p;
@@ -240,7 +242,7 @@ public static class DrawTools
             return first == p || make(first, p) is not { } shape ? null : new ToolResult(shape, name);
         }
 
-        public void Hover(Point2 at, ToolModifiers modifiers) => _at = SnapGraphic(at, modifiers);
+        public void Hover(Point2 at, ToolModifiers modifiers) => _at = grid.Snap(at, modifiers);
 
         public ToolResult? Key(ToolKey key) => null;
 
@@ -248,7 +250,7 @@ public static class DrawTools
     }
 
     /// <summary>Centre, then the X radius, then the Y radius.</summary>
-    private sealed class EllipseTool : IDrawTool
+    private sealed class EllipseTool(SnapGrid grid) : IDrawTool
     {
         private readonly List<Point2> _points = [];
         private Point2 _at;
@@ -275,7 +277,7 @@ public static class DrawTools
 
         public ToolResult? Press(Point2 at, ToolModifiers modifiers)
         {
-            var p = SnapGraphic(at, modifiers);
+            var p = grid.Snap(at, modifiers);
             _at = p;
             if (_points.Count < 2)
             {
@@ -288,7 +290,7 @@ public static class DrawTools
             return rx > 0 && ry > 0 ? new ToolResult(new EllipsePrimitive(center, rx, ry), DrawingStrings.ShapeEllipse) : null;
         }
 
-        public void Hover(Point2 at, ToolModifiers modifiers) => _at = SnapGraphic(at, modifiers);
+        public void Hover(Point2 at, ToolModifiers modifiers) => _at = grid.Snap(at, modifiers);
 
         public ToolResult? Key(ToolKey key) => null;
 
@@ -296,7 +298,7 @@ public static class DrawTools
     }
 
     /// <summary>Start, end, then a point on the arc: the circle through the three.</summary>
-    private sealed class ArcTool : IDrawTool
+    private sealed class ArcTool(SnapGrid grid) : IDrawTool
     {
         private readonly List<Point2> _points = [];
         private Point2 _at;
@@ -321,7 +323,7 @@ public static class DrawTools
 
         public ToolResult? Press(Point2 at, ToolModifiers modifiers)
         {
-            var p = SnapGraphic(at, modifiers);
+            var p = grid.Snap(at, modifiers);
             _at = p;
             if (_points.Count < 2)
             {
@@ -334,7 +336,7 @@ public static class DrawTools
             return arc is null ? null : new ToolResult(arc, DrawingStrings.ShapeArc);
         }
 
-        public void Hover(Point2 at, ToolModifiers modifiers) => _at = SnapGraphic(at, modifiers);
+        public void Hover(Point2 at, ToolModifiers modifiers) => _at = grid.Snap(at, modifiers);
 
         public ToolResult? Key(ToolKey key) => null;
 
@@ -370,7 +372,7 @@ public static class DrawTools
     }
 
     /// <summary>Text: a click says where; the editor asks the text (fixed text only, CE-11).</summary>
-    private sealed class TextTool : IDrawTool
+    private sealed class TextTool(SnapGrid grid) : IDrawTool
     {
         public string Id => Text;
 
@@ -380,7 +382,7 @@ public static class DrawTools
 
         public bool IsBusy => false;
 
-        public ToolResult? Press(Point2 at, ToolModifiers modifiers) => new(null, DrawingStrings.ShapeText, SnapGraphic(at, modifiers));
+        public ToolResult? Press(Point2 at, ToolModifiers modifiers) => new(null, DrawingStrings.ShapeText, grid.Snap(at, modifiers));
 
         public void Hover(Point2 at, ToolModifiers modifiers)
         {

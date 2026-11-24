@@ -54,6 +54,11 @@ CR-35's first element model (`LineElement`, `RectangleElement`, `TextElement`) w
 - **D2 - the controller and the host contract** (`Control/`), with the plot frame editor as its first host: CR-35's elements become
   primitives with a frame style (colour role) and a text with expressions; tools, selection, grips and the Properties of a shape
   in the plot frame editor. The component editor keeps its own pointer code meanwhile.
+  *D2a built (2026-11-25):* `SnapGrid` (the host's step; the tools take it), `PrimitiveGeometry.Bounds` / `Distance` (hit test),
+  `DrawingEdit` (`AddShapes`, `MoveShapes`, `ReplaceShapes`, `DeleteShapes`) with `DrawingEdits.Apply` for a host with a plain list,
+  `IDrawingTarget`, `DrawingController` (tools, select, Shift / Ctrl toggle, window inside / touching, drag on the grid as one edit,
+  nudge, turn, mirror, duplicate, delete, Esc in three stages, a text asked of the host). Tested in `Dcad.Drawing.Tests`. Next: D2b,
+  the Avalonia adapter and the plot frame editor as the first host.
 - **D3 - the title block editor** (CR-35 step 7) as the second host, on the same controller.
 - **D4 - the component editor on the controller**, when convenient: its pointer code shrinks to its own tools (pins, links,
   texts of fields). Its full test set runs before and after.

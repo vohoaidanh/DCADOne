@@ -61,6 +61,18 @@ public static class DrawingStrings
 
     public static string SvgNothing => Get(nameof(SvgNothing));
 
+    public static string StepAdd => Get(nameof(StepAdd));
+
+    public static string StepMove => Get(nameof(StepMove));
+
+    public static string StepTurn => Get(nameof(StepTurn));
+
+    public static string StepMirror => Get(nameof(StepMirror));
+
+    public static string StepDelete => Get(nameof(StepDelete));
+
+    public static string StepDuplicate => Get(nameof(StepDuplicate));
+
     /// <summary>Fills a text's <c>{0}</c>, <c>{1}</c> ... with <paramref name="values"/>, with the numbers of the current culture (invariant in dcad).</summary>
     public static string Format(string template, params object?[] values)
     {

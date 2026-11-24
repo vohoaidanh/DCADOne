@@ -28,4 +28,10 @@
   <data name="SvgTooLarge" xml:space="preserve"><value>The SVG file is larger than 1 MB.</value></data>
   <data name="SvgInvalid" xml:space="preserve"><value>Not an SVG file that can be read (no DTD or entities are allowed).</value></data>
   <data name="SvgNothing" xml:space="preserve"><value>The SVG has no shape to import ({0} skipped).</value></data>
+  <data name="StepAdd" xml:space="preserve"><value>Add {0}</value></data>
+  <data name="StepMove" xml:space="preserve"><value>Move {0} item(s)</value></data>
+  <data name="StepTurn" xml:space="preserve"><value>Turn {0} item(s)</value></data>
+  <data name="StepMirror" xml:space="preserve"><value>Mirror {0} item(s)</value></data>
+  <data name="StepDelete" xml:space="preserve"><value>Delete {0} item(s)</value></data>
+  <data name="StepDuplicate" xml:space="preserve"><value>Duplicate {0} item(s)</value></data>
 </root>

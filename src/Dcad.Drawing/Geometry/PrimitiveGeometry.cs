@@ -89,5 +89,60 @@ public static class PrimitiveGeometry
         _ => [],
     };
 
+    /// <summary>The box a primitive spans, or null for one with no points.</summary>
+    public static Rect2? Bounds(Primitive primitive)
+    {
+        var points = PointsOf(primitive).ToList();
+        return points.Count == 0 ? null : new Rect2(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
+    }
+
+    /// <summary>How far <paramref name="at"/> is from what is drawn of <paramref name="primitive"/> (its outline; a text's box), in mm.</summary>
+    public static double Distance(Primitive primitive, Point2 at) => primitive switch
+    {
+        LinePrimitive l => ToSegment(at, l.From, l.To),
+        RectanglePrimitive r => ToOutline(at, [r.Corner1, new(r.Corner2.X, r.Corner1.Y), r.Corner2, new(r.Corner1.X, r.Corner2.Y)], closed: true),
+        PolylinePrimitive p => p.Points.Count == 1 ? Length(at - p.Points[0]) : ToOutline(at, p.Points, p.Closed),
+        CirclePrimitive c => Math.Abs(Length(at - c.Center) - c.Radius),
+        ArcPrimitive a => ToOutline(at, DrawTools.Ring(a.Center, a.Radius, a.Radius, a.StartAngleDeg, a.SweepAngleDeg), closed: false),
+        EllipsePrimitive e => ToOutline(at, DrawTools.Ring(e.Center, e.RadiusX, e.RadiusY), closed: true),
+        PathPrimitive path => PathGeometry.Distance(path.Data, at),
+        TextPrimitive t => ToBox(at, t.Position, t.HeightMm * Math.Max(1, t.Text.Length) * 0.6, t.HeightMm),
+        _ => double.PositiveInfinity,
+    };
+
+    private static double Length(Point2 d) => Math.Sqrt((d.X * d.X) + (d.Y * d.Y));
+
+    private static double ToSegment(Point2 p, Point2 a, Point2 b)
+    {
+        var ab = b - a;
+        var lengthSquared = (ab.X * ab.X) + (ab.Y * ab.Y);
+        if (lengthSquared == 0)
+        {
+            return Length(p - a);
+        }
+
+        var t = Math.Clamp((((p.X - a.X) * ab.X) + ((p.Y - a.Y) * ab.Y)) / lengthSquared, 0, 1);
+        return Length(p - new Point2(a.X + (t * ab.X), a.Y + (t * ab.Y)));
+    }
+
+    private static double ToOutline(Point2 p, IReadOnlyList<Point2> points, bool closed)
+    {
+        var best = double.PositiveInfinity;
+        for (var i = 1; i < points.Count; i++)
+        {
+            best = Math.Min(best, ToSegment(p, points[i - 1], points[i]));
+        }
+
+        return closed && points.Count > 2 ? Math.Min(best, ToSegment(p, points[^1], points[0])) : best;
+    }
+
+    /// <summary>Zero inside the box, else the distance to it (a text is picked anywhere on it).</summary>
+    private static double ToBox(Point2 p, Point2 corner, double width, double height)
+    {
+        var dx = Math.Max(Math.Max(corner.X - p.X, 0), p.X - (corner.X + width));
+        var dy = Math.Max(Math.Max(corner.Y - p.Y, 0), p.Y - (corner.Y + height));
+        return Math.Sqrt((dx * dx) + (dy * dy));
+    }
+
     private static double Normal(double degrees) => ((degrees % 360) + 360) % 360;
 }

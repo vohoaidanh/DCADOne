@@ -28,4 +28,10 @@
   <data name="SvgTooLarge" xml:space="preserve"><value>Tệp SVG lớn hơn 1 MB.</value></data>
   <data name="SvgInvalid" xml:space="preserve"><value>Không đọc được tệp SVG (không cho phép DTD hay entity).</value></data>
   <data name="SvgNothing" xml:space="preserve"><value>Tệp SVG không có hình nào để nhập ({0} bị bỏ qua).</value></data>
+  <data name="StepAdd" xml:space="preserve"><value>Thêm {0}</value></data>
+  <data name="StepMove" xml:space="preserve"><value>Dời {0} phần tử</value></data>
+  <data name="StepTurn" xml:space="preserve"><value>Xoay {0} phần tử</value></data>
+  <data name="StepMirror" xml:space="preserve"><value>Lật {0} phần tử</value></data>
+  <data name="StepDelete" xml:space="preserve"><value>Xoá {0} phần tử</value></data>
+  <data name="StepDuplicate" xml:space="preserve"><value>Nhân đôi {0} phần tử</value></data>
 </root>
