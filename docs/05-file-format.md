@@ -210,6 +210,7 @@ my-library/
 ├─ parts/<mfr-slug>/<mpn-slug>.json
 ├─ symbols/<namespace>/<id>.json
 └─ templates/<namespace>/<name>.json   # page templates (CR-34): { formatVersion, template }
+                                         # CR-35: becomes plotframes/ and titleblocks/ (elements instead of blocks) in step 2
 ```
 
 Part files use the same `Part` format as project `parts/` ([04-domain-model.md](04-domain-model.md));

@@ -1086,7 +1086,7 @@ Decision:          Brand **DCAD** (logo, short name), product **DCAD One** - "on
                    `%AppData%/dcad` settings folder, library namespaces. Before a public release: check `dcad` domain /
                    GitHub name and the official registers (WIPO, EUIPO, USPTO, IP Vietnam; classes 9 and 42).
 
-### CR-34  Page templates: managed, created and designed per company (TB-04, TB-11, TB-13)    Status: Approved 2026-11-24 (owner: "Có cần Logo, mọi thứ khác như bạn đề xuất"); T1, T2, T3 built 2026-11-24
+### CR-34  Page templates: managed, created and designed per company (TB-04, TB-11, TB-13)    Status: Approved 2026-11-24 (owner: "Có cần Logo, mọi thứ khác như bạn đề xuất"); T1, T2, T3 built 2026-11-24; the block model and the order after T3 are replaced by CR-35
 Raised:            2026-11-24, owner: "làm phần quản lý, tạo template". A page template is the paper, margins, zone grid and
                    the title block. Today the title block is drawn by code (`Renderer.DrawTitleBlock`, 180 x 40 mm), so a
                    template cannot say what it holds; there are 11 shipped templates, no user templates, no screen to manage them.
@@ -1139,4 +1139,70 @@ Review of T1-T3:   fixed - Edit starts from the copy of the place it saves to (`
                    block kinds and table sources are closed lists (a file with an unknown `kind` is refused as a whole, as any file
                    of a newer format is; plugin-made kinds need an Sdk registry, a later CR); inside a block, coordinates and
                    sizes are millimetres named `x` / `y` / `width` / `height`, a block's placement and a table's metrics carry `Mm`.
+Superseded:        CR-35 (2026-11-24) replaces the block / cell / table model of T1 and the order after T3. What stays: the file
+                   and library mechanics (folders, priority, shadowing, packages, service members), the project's own copy, the
+                   management page, the thumbnail renderer, the validator idea, the review fixes.
+
+### CR-35  Plot frames, the EPLAN way: page format, title block and drawn elements    Status: Approved 2026-11-24 (owner: "ta sẽ làm như Eplan", "Bắt đầu làm bước 1")
+Raised:            2026-11-24, owner after T3: the template form only *declares* a frame, it does not let a company *design* one;
+                   "tôi muốn sửa mọi thứ theo cách của eplan dùng cho Plot Frame". Two more asks: tell the title block apart from
+                   the page size / rows / columns, and later fill the latest N revisions into the title block automatically.
+Name:              **Plot frame** (Khung bản vẽ) is what EPLAN calls the frame of a page - border, reference grid, title block and
+                   everything else printed on the page. "Template" is already taken twice (EPLAN's project template `.ept`, and
+                   dcad's `PartTemplate`), so it is no longer used for this. UI, docs and code say Plot frame; "template" is kept
+                   free for a project template (a later CR). The format is not released, so the names change in place (CR-04).
+Decision:          1. **Three things, each edited in its own place.**
+                      - *Page format* - paper size and orientation, margins, border line width, the **reference grid** (columns and
+                        rows: count, equal or listed widths, labels A B C / 1 2 3, start side, label height, ticks). Parameters only,
+                        nothing is drawn by hand. Part of a plot frame.
+                      - *Title block* - its own library item (`titleblocks/<ns>/<name>.json`) with its own size (width x height) and
+                        drawn elements. One design serves A4, A3, A2; it is drawn once.
+                      - *Plot frame* (`plotframes/<ns>/<name>.json`) = one page format + title block placements (a title block id,
+                        the corner of the drawing area it sits against, an offset) + free elements (logo, notes, decoration).
+                   2. **Elements are graphics, not cells.** One list of drawn elements, EPLAN's set: line, polyline, rectangle,
+                      circle, arc, text, image. A **text** holds a string that may contain `{expression}` parts (`Rev {Revision[1].Rev}`);
+                      plain text is a text with no braces, so there is no second "placeholder" type - the Placeholder tool only
+                      picks the expression and makes a text. Style = stroke (width, dash, colour), fill, and for text font (only the
+                      embedded fonts), height, bold / italic, alignment (nine points), rotation, and a maximum width with shrink or wrap.
+                   3. **Table / cell blocks go away** (T1's `CellBlock`, `TableBlock`, `BlockTableSources`, `{row.x}`). A revision
+                      history is rows of texts with indexed expressions: `{Revision[1].Rev|Date|Author|Description}`, `[1]` = newest,
+                      empty when the project has fewer. Later (with revision management, a CR of its own) a **repeating element**
+                      (source, latest N, direction) is added to the element list and replaces hand-made rows; nothing now blocks it.
+                   4. **One coordinate convention:** millimetres, origin at the lower-left corner of the paper (of the title block for
+                      its elements), y up - the page's own world. Placing a title block is a plain translation; no y flip anywhere.
+                   5. **A project keeps copies** of the plot frame *and* of the title blocks it uses (like parts), so it opens right
+                      on another machine; a library change reaches a drawing only through "Update from library". The project's copy
+                      always wins. The library file may reference a title block by id; the project copy is self-contained.
+                   6. **The standard ISO 7200 block is data**: a shipped title block (180 x 40) of lines and texts, drawn byte-identical
+                      to today (checked on all shipped frames before the old code is removed). Shipped plot frames refer to it.
+                      The reference grid keeps its geometry and zone names, so cross-references (`sheet.zone`) do not change; they
+                      read the grid through one API.
+                   7. **The editor is a drawing editor** (a document kind of the Library module, contextual ribbon tab, canvas in mm
+                      with grid and snap, Properties column, structure list). Tools are state machines like the component editor's
+                      (`Editing/DrawTools`): Line L, Rectangle R, Circle C, Arc A, Polyline P, Text T, Placeholder F, Image I, with typed
+                      length / angle, Shift = ortho, Esc ends. Select / window / crossing, grips, move, nudge by grid step, copy,
+                      duplicate, copy with a step (rows of a table), rotate, mirror, align, order, lock, Undo / Redo. Snaps: grid,
+                      end, middle, centre, intersection, border. Every edit is a named `IFrameEdit` on a `FrameEditSession` (one undo
+                      step each); nothing edits a plot frame any other way. A new plot frame starts from a blank page or a shipped one.
+Extension rules:   An element kind is one registry entry bundling: model record (Core), file form (IO), painter + bounds + hit test + grips
+                   (Canvas), property fields and tool (Library module). Adding a kind touches no existing kind. An expression field
+                   (`Revision`, `Project`, `Sheet`, ...) is one resolver entry, listed in the Placeholder picker with a sample value.
+                   Core / Canvas know no editor; the editor knows no file format; the management page knows neither. Limits (element
+                   count, coordinate range, image size) live in the validator, not in the tools. The kinds and fields are closed lists
+                   for now (an unknown `kind` refuses the file); a plugin registry is a later CR.
+Names old -> new:  `SheetTemplate` -> `PlotFrame`; `Sheet.TemplateId` -> `PlotFrameId`; `ProjectDocument.SheetTemplates` -> `PlotFrames`;
+                   project.json `sheetTemplates` / `templateId` -> `plotFrames` / `plotFrameId`; library `templates/` -> `plotframes/` and
+                   `titleblocks/`; `ZoneGrid` -> `ReferenceGrid`; `TemplateValidator` -> `FrameValidator`; `ILibraryService.Templates` /
+                   `SaveTemplate` / ... -> `PlotFrames` / `SavePlotFrame` / ... plus `TitleBlocks`; `Pages.PageTemplates` -> `PlotFrames`;
+                   module `Dcad.Modules.Library/Templates` -> `PlotFrames` (+ `TitleBlocks`); commands `TEMPLATES` / `TPL` / `NEWTEMPLATE` ->
+                   `PLOTFRAMES` / `PF` / `NEWPLOTFRAME` (+ `TITLEBLOCKS`); document kind `library.templates` -> `library.plotframes`; resx
+                   keys and ribbon SR-LIB-13 text follow. `PartTemplate` is untouched (a different thing).
+Order:             1 this CR; 2 model + file form + shipped data (elements, page format, title block, plot frame; `CellBlock` and
+                   `TableBlock` removed; the rename above; golden files regenerated); 3 Image (CORE-B6); 4 editor shell + page format
+                   panel (reference grid generated); 5 basic tools (line, rectangle, text, placeholder) + select / move / properties /
+                   undo; 6 the other tools + modify commands; 7 title block editor, insert into a plot frame, two-tab management page;
+                   8 change-frame warning (TB-12), default for new projects (TB-13), cover and contents pages (TB-10). Each step: related
+                   tests, `/code-review`, then a report; the full suite at the end of the big steps.
+Not here:          DXF / DWG import of a title block or logo (worth a CR after step 7), groups and layers inside a frame, the
+                   repeating element and revision management, plugin element kinds, project templates, a mockup (owner: not needed).
 

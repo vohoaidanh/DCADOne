@@ -2,6 +2,12 @@
 
 # 04 — Templates: paper, frame, zones, title block, variables, revisions
 
+> **CR-35 (2026-11-24):** this thing is now called a **plot frame** (EPLAN's word); "template" is no longer used for it. A plot
+> frame = page format (paper, margins, reference grid) + title blocks (library items of their own) + drawn elements (line,
+> polyline, rectangle, circle, arc, text with `{expressions}`, image), designed in an editor like EPLAN's. The cell / table block
+> model of CR-34 T1 is replaced; TB-04 reads "title block = drawn elements", TB-11 (editor) is no longer deferred. See
+> [decisions.md CR-35](../../decisions.md). Below, "template" is the old wording.
+
 Current state (M5): `SheetTemplate` has id, paper, orientation, width/height, zone columns/rows and a list
 of title-block field *names*. The renderer draws only the page border; nothing is written in the title block.
 

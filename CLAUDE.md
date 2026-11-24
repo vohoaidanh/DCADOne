@@ -54,6 +54,10 @@ for automotive electrical schematics and wiring harness design.
    T2 + T3 built 2026-11-24: library `templates/<ns>/<name>.json` (`TemplateFile`, `ILibraryService.Templates` / `SaveTemplate`,
    `TemplateValidator`), a page takes a copy into its project (`Pages.PageTemplates`); page `TEMPLATES` / `NEWTEMPLATE` in
    `Dcad.Modules.Library/Templates` (`TemplateCatalog`, `TemplateOperations`, `TemplateDraft`, form + cards, `TemplateThumbnail`).
+   CR-35 (2026-11-24, owner: "làm như Eplan"): the page template is renamed **Plot frame**; it splits into a page format
+   (paper, margins, reference grid), title blocks (library items of their own) and drawn elements (line, polyline, rectangle,
+   circle, arc, text with `{expressions}`, image) edited in a drawing editor; `CellBlock` / `TableBlock` go away. Step 1 (the CR)
+   done; step 2 (model, file form, rename) is next - until it lands the code and docs still say template / block.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

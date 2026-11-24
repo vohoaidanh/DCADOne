@@ -8,6 +8,7 @@ my-company-lib/
 ├─ parts/<mfr-slug>/<mpn-slug>.json
 ├─ symbols/<namespace>/<id>.json  # shared symbols (optional, ADR 0018)
 ├─ templates/<namespace>/<name>.json  # page templates: paper, frame, title block, revision table (optional, CR-34)
+│                                       # CR-35: becomes plotframes/ + titleblocks/ (drawn elements) in step 2
 └─ images/                      # pictures, face drawings (optional)
 ```
 
