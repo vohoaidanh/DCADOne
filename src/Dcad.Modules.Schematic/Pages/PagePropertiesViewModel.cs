@@ -145,9 +145,9 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
 
         if (tmpl is not null)
         {
-            Orientation = tmpl.Orientation.ToString();
-            Dimensions = string.Format(CultureInfo.InvariantCulture, "{0} × {1} mm ({2})", tmpl.WidthMm, tmpl.HeightMm, tmpl.Paper);
-            ZoneGrid = string.Format(CultureInfo.InvariantCulture, "{0} cols × {1} rows", tmpl.ZoneColumns, tmpl.ZoneRows);
+            Orientation = tmpl.Format.Orientation.ToString();
+            Dimensions = string.Format(CultureInfo.InvariantCulture, "{0} × {1} mm ({2})", tmpl.Format.WidthMm, tmpl.Format.HeightMm, tmpl.Format.Paper);
+            ZoneGrid = string.Format(CultureInfo.InvariantCulture, "{0} cols × {1} rows", tmpl.Format.Grid.Columns, tmpl.Format.Grid.Rows);
         }
         else
         {

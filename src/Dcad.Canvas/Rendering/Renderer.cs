@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Canvas.Interaction;
-using Dcad.Canvas.Rendering.Blocks;
+using Dcad.Canvas.Rendering.Frames;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -51,22 +51,22 @@ public static class Renderer
         var showText = font.Size >= opts.MinTextPixelHeight;
 
         var corner1 = viewport.WorldToScreen(Point2.Origin);
-        var corner2 = viewport.WorldToScreen(new Point2(frame.WidthMm, frame.HeightMm));
+        var corner2 = viewport.WorldToScreen(new Point2(frame.Format.WidthMm, frame.Format.HeightMm));
         var paper = SkRectFromCorners(corner1, corner2);
         canvas.DrawRect(paper, paperPaint);
         DrawGrid(canvas, viewport, frame, opts);
         canvas.DrawRect(paper, framePaint);
 
         // Drawing borders (IEC 61082-1 / ISO 5457)
-        var xMin = frame.MarginLeftMm;
-        var yMin = frame.MarginBottomMm;
-        var xMax = frame.WidthMm - frame.MarginRightMm;
-        var yMax = frame.HeightMm - frame.MarginTopMm;
+        var xMin = frame.Format.MarginLeftMm;
+        var yMin = frame.Format.MarginBottomMm;
+        var xMax = frame.Format.WidthMm - frame.Format.MarginRightMm;
+        var yMax = frame.Format.HeightMm - frame.Format.MarginTopMm;
 
-        var drawLeft = frame.DrawingLeftMm;
-        var drawBottom = frame.DrawingBottomMm;
-        var drawRight = frame.DrawingRightMm;
-        var drawTop = frame.DrawingTopMm;
+        var drawLeft = frame.Format.DrawingLeftMm;
+        var drawBottom = frame.Format.DrawingBottomMm;
+        var drawRight = frame.Format.DrawingRightMm;
+        var drawTop = frame.Format.DrawingTopMm;
 
         // Outer margin border (0.5 mm)
         var outerBorderRect = SkRectFromCorners(
@@ -81,8 +81,8 @@ public static class Renderer
         canvas.DrawRect(innerBorderRect, innerBorderPaint);
 
         // Zone boundary ticks in the margin strip (no lines cutting through the drawing area)
-        var columnWidth = frame.ZoneColumns > 0 ? (drawRight - drawLeft) / frame.ZoneColumns : 0;
-        for (var c = 1; c < frame.ZoneColumns; c++)
+        var columnWidth = frame.Format.Grid.Columns > 0 ? (drawRight - drawLeft) / frame.Format.Grid.Columns : 0;
+        for (var c = 1; c < frame.Format.Grid.Columns; c++)
         {
             var x = drawLeft + c * columnWidth;
             // Bottom zone strip tick
@@ -97,8 +97,8 @@ public static class Renderer
                 gridPaint);
         }
 
-        var rowHeight = frame.ZoneRows > 0 ? (drawTop - drawBottom) / frame.ZoneRows : 0;
-        for (var r = 1; r < frame.ZoneRows; r++)
+        var rowHeight = frame.Format.Grid.Rows > 0 ? (drawTop - drawBottom) / frame.Format.Grid.Rows : 0;
+        for (var r = 1; r < frame.Format.Grid.Rows; r++)
         {
             var y = drawBottom + r * rowHeight;
             // Left zone strip tick
@@ -114,14 +114,14 @@ public static class Renderer
         }
 
         // Zone header labels
-        if (showText && frame.ZoneColumns > 0 && frame.ZoneRows > 0)
+        if (showText && frame.Format.Grid.Columns > 0 && frame.Format.Grid.Rows > 0)
         {
             using var zoneFont = new SKFont(DrawingFonts.Regular, 2.2f * (float)viewport.Zoom);
             var metrics = zoneFont.Metrics;
             var textYOffset = (metrics.Ascent + metrics.Descent) / 2f;
 
             // Columns (1..N) along bottom and top strips
-            for (var c = 0; c < frame.ZoneColumns; c++)
+            for (var c = 0; c < frame.Format.Grid.Columns; c++)
             {
                 var label = (c + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 var cx = drawLeft + (c + 0.5) * columnWidth;
@@ -135,7 +135,7 @@ public static class Renderer
             }
 
             // Rows (A..Z) top-to-bottom along left and right strips (IEC 61082)
-            for (var r = 0; r < frame.ZoneRows; r++)
+            for (var r = 0; r < frame.Format.Grid.Rows; r++)
             {
                 var label = ((char)('A' + r)).ToString();
                 var cy = drawTop - (r + 0.5) * rowHeight;
@@ -149,10 +149,10 @@ public static class Renderer
             }
         }
 
-        // CR-34: the title block and any other blocks of the frame (revision table, ...) are data, drawn by their painters.
+        // CR-35: the title blocks and the other elements of the plot frame are data, drawn by their painters.
         var captions = opts.Captions ?? TitleBlockCaptions.For(document?.Settings.Print.Language);
-        using var blocks = new BlockPaintContext(canvas, viewport, opts, new BlockContent(document, sheet, captions), showText);
-        PageBlockPainters.PaintAll(blocks, frame);
+        using var context = new FramePaintContext(canvas, viewport, opts, new FrameContent(document, sheet, captions), showText);
+        FrameElementPainters.PaintFrame(context, frame);
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public static class Renderer
     public static void DrawGrid(SKCanvas canvas, Viewport viewport, PlotFrame frame, RenderOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(frame);
-        DrawGrid(canvas, viewport, new Rect2(0, 0, frame.WidthMm, frame.HeightMm), options);
+        DrawGrid(canvas, viewport, new Rect2(0, 0, frame.Format.WidthMm, frame.Format.HeightMm), options);
     }
 
     /// <summary>The grid dots inside <paramref name="area"/> (a page: its paper; a drawing with no paper, such as the

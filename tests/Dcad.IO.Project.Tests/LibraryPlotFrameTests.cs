@@ -10,7 +10,7 @@ using Dcad.IO.Project.Library;
 namespace Dcad.IO.Project.Tests;
 
 /// <summary>CR-34 T2: plot frames as library files - the file form, the sources' priority, what is refused.</summary>
-public sealed class LibraryTemplateTests
+public sealed class LibraryPlotFrameTests
 {
     private static PlotFrame Sample(string id = "acme/a3-revisions", string description = "Ours") =>
         PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with
@@ -18,17 +18,10 @@ public sealed class LibraryTemplateTests
             Id = id,
             Description = description,
             Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "A3 with revisions"), new KeyValuePair<string, string>("vi", "A3 có sửa đổi")]),
-            Blocks =
+            TitleBlocks =
             [
-                StandardTitleBlock.Create(),
-                new TableBlock
-                {
-                    Id = "revisions",
-                    Source = TableBlock.RevisionsSource,
-                    OffsetYMm = 40,
-                    Rows = 6,
-                    Columns = [new TableColumn { WidthMm = 20, HeaderKey = "Revision", Value = "{row.rev}" }, new TableColumn { WidthMm = 160, Header = "What changed", Value = "{row.description}" }],
-                },
+                new TitleBlockPlacement { Block = StandardTitleBlock.Create() },
+                new TitleBlockPlacement { Block = RevisionHistoryBlock.Create(6), OffsetYMm = 40 },
             ],
         };
 
@@ -81,7 +74,7 @@ public sealed class LibraryTemplateTests
         Assert.True(store.TryGetTemplate("acme/a3-revisions", out var used));
         Assert.Equal(("user copy", "acme.user"), (used.Description, used.SourceLibrary));
         Assert.Equal(["acme.user", "acme.company"], store.PlotFrameHolders["acme/a3-revisions"]);
-        Assert.Contains(store.Issues, i => i.Code == "TEMPLATE_SHADOWED");
+        Assert.Contains(store.Issues, i => i.Code == "FRAME_SHADOWED");
     }
 
     [Fact]
@@ -90,14 +83,14 @@ public sealed class LibraryTemplateTests
         using var temp = new TempFolder();
         var root = Library(temp, "lib", "acme.lib");
         WriteTemplate(root, Sample("acme/good"));
-        WriteTemplate(root, Sample("acme/no-room") with { ZoneColumns = 0 });
+        WriteTemplate(root, Sample("acme/no-room") with { Format = PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId].Format with { Grid = new ReferenceGrid { Columns = 0, Rows = 2 } } });
         File.WriteAllText(Path.Combine(root, "plotframes", "acme", "broken.json"), "{ not json");
         WriteTemplate(root, Sample("Upper/Case"));
 
         var store = LibraryStore.Load([root]);
 
         Assert.Equal(["acme/good"], store.PlotFrames.Select(t => t.Id));
-        Assert.Equal(3, store.Issues.Count(i => i.Code == "TEMPLATE_INVALID"));
+        Assert.Equal(3, store.Issues.Count(i => i.Code == "FRAME_INVALID"));
     }
 
     [Fact]
@@ -112,7 +105,7 @@ public sealed class LibraryTemplateTests
         var store = LibraryStore.Load([root]);
 
         Assert.Single(store.PlotFrames);
-        Assert.Contains(store.Issues, i => i.Code == "TEMPLATE_PATH_MISMATCH");
+        Assert.Contains(store.Issues, i => i.Code == "FRAME_PATH_MISMATCH");
     }
 
     [Fact]

@@ -26,8 +26,8 @@ public sealed class ProjectCommandsTests
         Assert.Equal("Đen", doc.ColorTable["BK"].Names["vi"]);
         Assert.Equal(4, doc.PlotFrames.Count);
         var a3 = doc.PlotFrames[PlotFrameDefaults.A3LandscapeId];
-        Assert.Equal((420.0, 297.0, 8, 6), (a3.WidthMm, a3.HeightMm, a3.ZoneColumns, a3.ZoneRows));
-        Assert.Equal(11, a3.TitleBlockFields.Count);
+        Assert.Equal((420.0, 297.0, 8, 6), (a3.Format.WidthMm, a3.Format.HeightMm, a3.Format.Grid.Columns, a3.Format.Grid.Rows));
+        Assert.Equal(11, a3.TitleBlocks[0].Block.Fields.Count);
         Assert.Equal(ProjectDocument.CurrentFormatVersion, doc.Meta.FormatVersion);
         Assert.Equal("vi", doc.Settings.Print.Language);
         AssertValid(doc);
@@ -91,14 +91,14 @@ public sealed class ProjectCommandsTests
     {
         var doc = Build();
 
-        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A3LandscapeId), "TEMPLATE_IN_USE");
+        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A3LandscapeId), "FRAME_IN_USE");
         doc = doc.Run(new UpdateSettings(doc.Settings with { DefaultPlotFrameId = PlotFrameDefaults.A2LandscapeId }));
-        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A2LandscapeId), "TEMPLATE_IS_DEFAULT");
+        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A2LandscapeId), "FRAME_IS_DEFAULT");
         doc = doc.Run(new RemovePlotFrame(PlotFrameDefaults.A1LandscapeId));
         Assert.Equal(3, doc.PlotFrames.Count);
-        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A1LandscapeId), "TEMPLATE_NOT_FOUND");
-        doc.Fails(new SetPlotFrame(doc.PlotFrames[PlotFrameDefaults.A4LandscapeId] with { ZoneRows = 0 }), "TEMPLATE_INVALID");
-        doc.Fails(new UpdateSettings(doc.Settings with { DefaultPlotFrameId = "none" }), "SETTINGS_TEMPLATE_MISSING");
+        doc.Fails(new RemovePlotFrame(PlotFrameDefaults.A1LandscapeId), "FRAME_NOT_FOUND");
+        doc.Fails(new SetPlotFrame(doc.PlotFrames[PlotFrameDefaults.A4LandscapeId] with { Format = doc.PlotFrames[PlotFrameDefaults.A4LandscapeId].Format with { Grid = new ReferenceGrid { Columns = 1, Rows = 0 } } }), "FRAME_INVALID");
+        doc.Fails(new UpdateSettings(doc.Settings with { DefaultPlotFrameId = "none" }), "SETTINGS_PLOTFRAME_MISSING");
     }
 
     [Fact]

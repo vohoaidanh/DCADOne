@@ -64,14 +64,14 @@ public sealed class TemplateViewsTests
         using var picture = PlotFrameThumbnail.Render(a4, null, 400);
 
         Assert.Equal(400, picture.PixelSize.Width);
-        Assert.Equal((int)Math.Round(400 * a4.HeightMm / a4.WidthMm), picture.PixelSize.Height);
+        Assert.Equal((int)Math.Round(400 * a4.Format.HeightMm / a4.Format.WidthMm), picture.PixelSize.Height);
     }
 
     [AvaloniaFact]
     public void ABrokenPaperSize_GetsABoundedPicture()
     {
-        var thin = PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with { WidthMm = 4, HeightMm = 297 };
-        var zero = thin with { WidthMm = 0, HeightMm = 0 };
+        var thin = PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with { Format = PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId].Format with { WidthMm = 4, HeightMm = 297 } };
+        var zero = thin with { Format = thin.Format with { WidthMm = 0, HeightMm = 0 } };
 
         using var a = PlotFrameThumbnail.Render(thin, null, 420);
         using var b = PlotFrameThumbnail.Render(zero, null, 420);

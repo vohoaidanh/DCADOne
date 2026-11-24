@@ -43,7 +43,7 @@ public sealed class RendererTests
         using var bitmap = new SKBitmap(420, 297);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
-        var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), 1, bitmap.Width, bitmap.Height);
+        var viewport = new Viewport(new Point2(template.Format.WidthMm / 2, template.Format.HeightMm / 2), 1, bitmap.Width, bitmap.Height);
         Renderer.DrawFrame(canvas, viewport, template, sheet);
         Renderer.DrawBase(canvas, viewport, scene);
         canvas.Flush();

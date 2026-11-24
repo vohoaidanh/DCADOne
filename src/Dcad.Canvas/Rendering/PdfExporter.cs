@@ -142,10 +142,10 @@ public static class PdfExporter
 
     private static void WritePage(SKDocument pdf, PlotFrame frame, Sheet sheet, Scene scene, RenderOptions print, ProjectDocument? document)
     {
-        var widthPt = (float)(frame.WidthMm * PointsPerMm);
-        var heightPt = (float)(frame.HeightMm * PointsPerMm);
+        var widthPt = (float)(frame.Format.WidthMm * PointsPerMm);
+        var heightPt = (float)(frame.Format.HeightMm * PointsPerMm);
         var canvas = pdf.BeginPage(widthPt, heightPt);
-        var viewport = new Viewport(new Point2(frame.WidthMm / 2, frame.HeightMm / 2), PointsPerMm, widthPt, heightPt);
+        var viewport = new Viewport(new Point2(frame.Format.WidthMm / 2, frame.Format.HeightMm / 2), PointsPerMm, widthPt, heightPt);
         Renderer.DrawFrame(canvas, viewport, frame, sheet, print, document);
         Renderer.DrawBase(canvas, viewport, scene, print);
         pdf.EndPage();

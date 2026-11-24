@@ -2,215 +2,802 @@
   "formatVersion": 1,
   "plotFrame": {
     "id": "dcad/a3-landscape-revisions",
-    "description": "ISO 7200 title block and a revision table (Rev, Date, Author, Description) above it.",
+    "description": "ISO 7200 title block and a revision history (Rev, Date, Author, Description, newest first) above it.",
     "names": {
       "en": "A3 landscape with revision history",
       "vi": "A3 ngang có bảng lịch sử sửa đổi"
     },
-    "paper": "A3",
-    "widthMm": 420,
-    "heightMm": 297,
-    "zoneColumns": 10,
-    "zoneRows": 6,
-    "titleBlockFields": [
-      "LegalOwner",
-      "Title",
-      "DocumentNumber",
-      "Revision",
-      "SheetNumber",
-      "DateOfIssue",
-      "CreatedBy",
-      "CheckedBy",
-      "ApprovedBy",
-      "Language",
-      "DocumentType"
-    ],
-    "blocks": [
+    "format": {
+      "paper": "A3",
+      "widthMm": 420,
+      "heightMm": 297,
+      "grid": {
+        "columns": 10,
+        "rows": 6
+      }
+    },
+    "titleBlocks": [
       {
-        "kind": "cells",
-        "width": 180,
-        "height": 40,
-        "lines": [
-          {
-            "x1": 40,
-            "y1": 40,
-            "x2": 40,
-            "y2": 0
-          },
-          {
-            "x1": 125,
-            "y1": 40,
-            "x2": 125,
-            "y2": 0
-          },
-          {
-            "x1": 0,
-            "y1": 25,
-            "x2": 40,
-            "y2": 25
-          },
-          {
-            "x1": 20,
-            "y1": 40,
-            "x2": 20,
-            "y2": 25,
-            "weight": "thin"
-          },
-          {
-            "x1": 40,
-            "y1": 12,
-            "x2": 125,
-            "y2": 12
-          },
-          {
-            "x1": 40,
-            "y1": 27,
-            "x2": 125,
-            "y2": 27
-          },
-          {
-            "x1": 82.5,
-            "y1": 40,
-            "x2": 82.5,
-            "y2": 27,
-            "weight": "thin"
-          },
-          {
-            "x1": 125,
-            "y1": 12,
-            "x2": 180,
-            "y2": 12
-          },
-          {
-            "x1": 125,
-            "y1": 24,
-            "x2": 180,
-            "y2": 24
-          }
-        ],
-        "cells": [
-          {
-            "x": 0,
-            "y": 0,
-            "width": 40,
-            "height": 25,
-            "captionKey": "LegalOwner",
-            "value": "{LegalOwner|Company}",
-            "fallback": "DCAD",
-            "size": "large"
-          },
-          {
-            "x": 0,
-            "y": 25,
-            "width": 20,
-            "height": 15,
-            "captionKey": "Revision",
-            "value": "{Revision|Rev.Index}",
-            "fallback": "—"
-          },
-          {
-            "x": 20,
-            "y": 25,
-            "width": 20,
-            "height": 15,
-            "captionKey": "Date",
-            "value": "{DateOfIssue|Rev.Date|Date}"
-          },
-          {
-            "x": 40,
-            "y": 0,
-            "width": 85,
-            "height": 12,
-            "captionKey": "Project",
-            "value": "{ProjectName|Project.Name}",
-            "fallback": "PROJECT",
-            "size": "large"
-          },
-          {
-            "x": 40,
-            "y": 12,
-            "width": 85,
-            "height": 15,
-            "captionKey": "Title",
-            "value": "{Sheet.Title|Title|caption.DefaultTitle}",
-            "size": "large"
-          },
-          {
-            "x": 40,
-            "y": 27,
-            "width": 42.5,
-            "height": 13,
-            "captionKey": "DrawnBy",
-            "value": "{CreatedBy|Sheet.DrawnBy|Project.Author}"
-          },
-          {
-            "x": 82.5,
-            "y": 27,
-            "width": 42.5,
-            "height": 13,
-            "captionKey": "CheckedBy",
-            "value": "{CheckedBy|Sheet.CheckedBy}"
-          },
-          {
-            "x": 125,
-            "y": 0,
-            "width": 55,
-            "height": 12,
-            "captionKey": "DocumentNumber",
-            "value": "{DocumentNumber|Project.Number}",
-            "fallback": "001",
-            "size": "large"
-          },
-          {
-            "x": 125,
-            "y": 12,
-            "width": 55,
-            "height": 12,
-            "captionKey": "Customer",
-            "value": "{Customer}",
-            "fallback": "AUTOMOTIVE"
-          },
-          {
-            "x": 125,
-            "y": 24,
-            "width": 55,
-            "height": 16,
-            "captionKey": "Sheet",
-            "value": "{page}",
-            "size": "large"
-          }
-        ],
-        "id": "titleblock",
-        "role": "titleblock"
+        "block": {
+          "id": "dcad/iso7200",
+          "description": "ISO 7200 title block",
+          "widthMm": 180,
+          "heightMm": 40,
+          "elements": [
+            {
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "width": 180,
+              "height": 40,
+              "pen": {
+                "widthMm": 0.5
+              },
+              "filled": true,
+              "id": "frame"
+            },
+            {
+              "kind": "line",
+              "x1": 40,
+              "y1": 0,
+              "x2": 40,
+              "y2": 40,
+              "id": "line-1"
+            },
+            {
+              "kind": "line",
+              "x1": 125,
+              "y1": 0,
+              "x2": 125,
+              "y2": 40,
+              "id": "line-2"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 15,
+              "x2": 40,
+              "y2": 15,
+              "id": "line-3"
+            },
+            {
+              "kind": "line",
+              "x1": 20,
+              "y1": 0,
+              "x2": 20,
+              "y2": 15,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-4"
+            },
+            {
+              "kind": "line",
+              "x1": 40,
+              "y1": 28,
+              "x2": 125,
+              "y2": 28,
+              "id": "line-5"
+            },
+            {
+              "kind": "line",
+              "x1": 40,
+              "y1": 13,
+              "x2": 125,
+              "y2": 13,
+              "id": "line-6"
+            },
+            {
+              "kind": "line",
+              "x1": 82.5,
+              "y1": 0,
+              "x2": 82.5,
+              "y2": 13,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-7"
+            },
+            {
+              "kind": "line",
+              "x1": 125,
+              "y1": 28,
+              "x2": 180,
+              "y2": 28,
+              "id": "line-8"
+            },
+            {
+              "kind": "line",
+              "x1": 125,
+              "y1": 16,
+              "x2": 180,
+              "y2": 16,
+              "id": "line-9"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 38.5,
+              "text": "{caption.LegalOwner}",
+              "heightMm": 1.6,
+              "maxWidthMm": 37,
+              "role": "caption",
+              "id": "caption-LegalOwner"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 36.7,
+              "text": "{LegalOwner|Company|'DCAD'}",
+              "heightMm": 3.2,
+              "maxWidthMm": 37,
+              "id": "value-LegalOwner"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 13.5,
+              "text": "{caption.Revision}",
+              "heightMm": 1.6,
+              "maxWidthMm": 17,
+              "role": "caption",
+              "id": "caption-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 11.7,
+              "text": "{Revision|Rev.Index|'—'}",
+              "maxWidthMm": 17,
+              "id": "value-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 21.5,
+              "y": 13.5,
+              "text": "{caption.Date}",
+              "heightMm": 1.6,
+              "maxWidthMm": 17,
+              "role": "caption",
+              "id": "caption-Date"
+            },
+            {
+              "kind": "text",
+              "x": 21.5,
+              "y": 11.7,
+              "text": "{DateOfIssue|Rev.Date|Date}",
+              "maxWidthMm": 17,
+              "id": "value-Date"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 38.5,
+              "text": "{caption.Project}",
+              "heightMm": 1.6,
+              "maxWidthMm": 82,
+              "role": "caption",
+              "id": "caption-Project"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 36.7,
+              "text": "{ProjectName|Project.Name|'PROJECT'}",
+              "heightMm": 3.2,
+              "maxWidthMm": 82,
+              "id": "value-Project"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 26.5,
+              "text": "{caption.Title}",
+              "heightMm": 1.6,
+              "maxWidthMm": 82,
+              "role": "caption",
+              "id": "caption-Title"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 24.7,
+              "text": "{Sheet.Title|Title|caption.DefaultTitle}",
+              "heightMm": 3.2,
+              "maxWidthMm": 82,
+              "id": "value-Title"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 11.5,
+              "text": "{caption.DrawnBy}",
+              "heightMm": 1.6,
+              "maxWidthMm": 39.5,
+              "role": "caption",
+              "id": "caption-DrawnBy"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 9.7,
+              "text": "{CreatedBy|Sheet.DrawnBy|Project.Author}",
+              "maxWidthMm": 39.5,
+              "id": "value-DrawnBy"
+            },
+            {
+              "kind": "text",
+              "x": 84,
+              "y": 11.5,
+              "text": "{caption.CheckedBy}",
+              "heightMm": 1.6,
+              "maxWidthMm": 39.5,
+              "role": "caption",
+              "id": "caption-CheckedBy"
+            },
+            {
+              "kind": "text",
+              "x": 84,
+              "y": 9.7,
+              "text": "{CheckedBy|Sheet.CheckedBy}",
+              "maxWidthMm": 39.5,
+              "id": "value-CheckedBy"
+            },
+            {
+              "kind": "text",
+              "x": 126.5,
+              "y": 38.5,
+              "text": "{caption.DocumentNumber}",
+              "heightMm": 1.6,
+              "maxWidthMm": 52,
+              "role": "caption",
+              "id": "caption-DocumentNumber"
+            },
+            {
+              "kind": "text",
+              "x": 126.5,
+              "y": 36.7,
+              "text": "{DocumentNumber|Project.Number|'001'}",
+              "heightMm": 3.2,
+              "maxWidthMm": 52,
+              "id": "value-DocumentNumber"
+            },
+            {
+              "kind": "text",
+              "x": 126.5,
+              "y": 26.5,
+              "text": "{caption.Customer}",
+              "heightMm": 1.6,
+              "maxWidthMm": 52,
+              "role": "caption",
+              "id": "caption-Customer"
+            },
+            {
+              "kind": "text",
+              "x": 126.5,
+              "y": 24.7,
+              "text": "{Customer|'AUTOMOTIVE'}",
+              "maxWidthMm": 52,
+              "id": "value-Customer"
+            },
+            {
+              "kind": "text",
+              "x": 126.5,
+              "y": 14.5,
+              "text": "{caption.Sheet}",
+              "heightMm": 1.6,
+              "maxWidthMm": 52,
+              "role": "caption",
+              "id": "caption-Sheet"
+            },
+            {
+              "kind": "text",
+              "x": 126.5,
+              "y": 12.7,
+              "text": "{page}",
+              "heightMm": 3.2,
+              "maxWidthMm": 52,
+              "id": "value-Sheet"
+            }
+          ],
+          "fields": [
+            "LegalOwner",
+            "Title",
+            "DocumentNumber",
+            "Revision",
+            "SheetNumber",
+            "DateOfIssue",
+            "CreatedBy",
+            "CheckedBy",
+            "ApprovedBy",
+            "Language",
+            "DocumentType"
+          ]
+        }
       },
       {
-        "kind": "table",
-        "source": "revisions",
-        "columns": [
-          {
-            "widthMm": 15,
-            "headerKey": "Revision",
-            "value": "{row.rev}"
-          },
-          {
-            "widthMm": 25,
-            "headerKey": "Date",
-            "value": "{row.date}"
-          },
-          {
-            "widthMm": 30,
-            "headerKey": "Author",
-            "value": "{row.author}"
-          },
-          {
-            "widthMm": 110,
-            "headerKey": "Description",
-            "value": "{row.description}"
-          }
-        ],
-        "rows": 8,
-        "fillFromBottom": true,
-        "id": "revisions",
+        "block": {
+          "id": "dcad/revision-history-8",
+          "description": "Revision history",
+          "widthMm": 180,
+          "heightMm": 45,
+          "elements": [
+            {
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "width": 180,
+              "height": 45,
+              "pen": {
+                "widthMm": 0.5
+              },
+              "filled": true,
+              "id": "frame"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 0,
+              "x2": 180,
+              "y2": 0,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-1"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 5,
+              "x2": 180,
+              "y2": 5,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-2"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 10,
+              "x2": 180,
+              "y2": 10,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-3"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 15,
+              "x2": 180,
+              "y2": 15,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-4"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 20,
+              "x2": 180,
+              "y2": 20,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-5"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 25,
+              "x2": 180,
+              "y2": 25,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-6"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 30,
+              "x2": 180,
+              "y2": 30,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-7"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 35,
+              "x2": 180,
+              "y2": 35,
+              "pen": {
+                "widthMm": 0.25,
+                "role": "light"
+              },
+              "id": "line-8"
+            },
+            {
+              "kind": "line",
+              "x1": 0,
+              "y1": 40,
+              "x2": 180,
+              "y2": 40,
+              "id": "line-9"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 42.5,
+              "text": "{caption.Revision}",
+              "anchor": "middleLeft",
+              "heightMm": 1.6,
+              "maxWidthMm": 12,
+              "role": "caption",
+              "id": "header-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 37.5,
+              "text": "{Revision[1].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row1-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 32.5,
+              "text": "{Revision[2].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row2-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 27.5,
+              "text": "{Revision[3].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row3-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 22.5,
+              "text": "{Revision[4].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row4-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 17.5,
+              "text": "{Revision[5].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row5-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 12.5,
+              "text": "{Revision[6].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row6-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 7.5,
+              "text": "{Revision[7].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row7-Revision"
+            },
+            {
+              "kind": "text",
+              "x": 1.5,
+              "y": 2.5,
+              "text": "{Revision[8].Rev}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 12,
+              "id": "row8-Revision"
+            },
+            {
+              "kind": "line",
+              "x1": 15,
+              "y1": 0,
+              "x2": 15,
+              "y2": 45,
+              "id": "line-19"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 42.5,
+              "text": "{caption.Date}",
+              "anchor": "middleLeft",
+              "heightMm": 1.6,
+              "maxWidthMm": 22,
+              "role": "caption",
+              "id": "header-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 37.5,
+              "text": "{Revision[1].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row1-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 32.5,
+              "text": "{Revision[2].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row2-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 27.5,
+              "text": "{Revision[3].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row3-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 22.5,
+              "text": "{Revision[4].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row4-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 17.5,
+              "text": "{Revision[5].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row5-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 12.5,
+              "text": "{Revision[6].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row6-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 7.5,
+              "text": "{Revision[7].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row7-Date"
+            },
+            {
+              "kind": "text",
+              "x": 16.5,
+              "y": 2.5,
+              "text": "{Revision[8].Date}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 22,
+              "id": "row8-Date"
+            },
+            {
+              "kind": "line",
+              "x1": 40,
+              "y1": 0,
+              "x2": 40,
+              "y2": 45,
+              "id": "line-29"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 42.5,
+              "text": "{caption.Author}",
+              "anchor": "middleLeft",
+              "heightMm": 1.6,
+              "maxWidthMm": 27,
+              "role": "caption",
+              "id": "header-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 37.5,
+              "text": "{Revision[1].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row1-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 32.5,
+              "text": "{Revision[2].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row2-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 27.5,
+              "text": "{Revision[3].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row3-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 22.5,
+              "text": "{Revision[4].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row4-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 17.5,
+              "text": "{Revision[5].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row5-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 12.5,
+              "text": "{Revision[6].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row6-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 7.5,
+              "text": "{Revision[7].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row7-Author"
+            },
+            {
+              "kind": "text",
+              "x": 41.5,
+              "y": 2.5,
+              "text": "{Revision[8].Author}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 27,
+              "id": "row8-Author"
+            },
+            {
+              "kind": "line",
+              "x1": 70,
+              "y1": 0,
+              "x2": 70,
+              "y2": 45,
+              "id": "line-39"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 42.5,
+              "text": "{caption.Description}",
+              "anchor": "middleLeft",
+              "heightMm": 1.6,
+              "maxWidthMm": 107,
+              "role": "caption",
+              "id": "header-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 37.5,
+              "text": "{Revision[1].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row1-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 32.5,
+              "text": "{Revision[2].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row2-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 27.5,
+              "text": "{Revision[3].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row3-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 22.5,
+              "text": "{Revision[4].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row4-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 17.5,
+              "text": "{Revision[5].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row5-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 12.5,
+              "text": "{Revision[6].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row6-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 7.5,
+              "text": "{Revision[7].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row7-Description"
+            },
+            {
+              "kind": "text",
+              "x": 71.5,
+              "y": 2.5,
+              "text": "{Revision[8].Description}",
+              "anchor": "middleLeft",
+              "maxWidthMm": 107,
+              "id": "row8-Description"
+            }
+          ]
+        },
         "offsetYMm": 40
       }
     ]

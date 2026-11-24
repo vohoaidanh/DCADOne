@@ -15,30 +15,32 @@ namespace Dcad.Canvas.Tests;
 /// <summary>Tests for IEC 61082-1 drawing frame, margins, and ISO 7200 title block (TB-01..TB-07).</summary>
 public sealed class PlotFrameAndTitleBlockTests
 {
+    private static Rect2 TitleBlockBounds(PlotFrame frame) => frame.BoundsOf(frame.TitleBlocks[0]);
+
     [Fact]
     public void PlotFrame_Defaults_FollowIecAndIsoMargins()
     {
         var a3 = PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId];
 
-        Assert.Equal(420, a3.WidthMm);
-        Assert.Equal(297, a3.HeightMm);
-        Assert.Equal(20, a3.MarginLeftMm); // Left binding margin
-        Assert.Equal(5, a3.MarginTopMm);
-        Assert.Equal(5, a3.MarginRightMm);
-        Assert.Equal(5, a3.MarginBottomMm);
-        Assert.Equal(5, a3.ZoneStripWidthMm);
+        Assert.Equal(420, a3.Format.WidthMm);
+        Assert.Equal(297, a3.Format.HeightMm);
+        Assert.Equal(20, a3.Format.MarginLeftMm); // Left binding margin
+        Assert.Equal(5, a3.Format.MarginTopMm);
+        Assert.Equal(5, a3.Format.MarginRightMm);
+        Assert.Equal(5, a3.Format.MarginBottomMm);
+        Assert.Equal(5, a3.Format.Grid.StripWidthMm);
 
         // Drawing area
-        Assert.Equal(25, a3.DrawingLeftMm); // 20 + 5
-        Assert.Equal(10, a3.DrawingBottomMm); // 5 + 5
-        Assert.Equal(410, a3.DrawingRightMm); // 420 - 5 - 5
-        Assert.Equal(287, a3.DrawingTopMm); // 297 - 5 - 5
-        Assert.Equal(385, a3.DrawingWidthMm);
-        Assert.Equal(277, a3.DrawingHeightMm);
+        Assert.Equal(25, a3.Format.DrawingLeftMm); // 20 + 5
+        Assert.Equal(10, a3.Format.DrawingBottomMm); // 5 + 5
+        Assert.Equal(410, a3.Format.DrawingRightMm); // 420 - 5 - 5
+        Assert.Equal(287, a3.Format.DrawingTopMm); // 297 - 5 - 5
+        Assert.Equal(385, a3.Format.DrawingWidthMm);
+        Assert.Equal(277, a3.Format.DrawingHeightMm);
 
         // Title block bounds (180 × 40 mm at bottom right)
-        Assert.True(a3.HasTitleBlock);
-        var tb = a3.TitleBlockBoundsMm;
+        Assert.Single(a3.TitleBlocks);
+        var tb = TitleBlockBounds(a3);
         Assert.Equal(410 - 180, tb.MinX);
         Assert.Equal(410, tb.MaxX);
         Assert.Equal(10, tb.MinY);
@@ -51,9 +53,7 @@ public sealed class PlotFrameAndTitleBlockTests
     public void PlotFrame_PlainTemplate_HasNoTitleBlock()
     {
         var plain = PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapePlainId];
-        Assert.False(plain.HasTitleBlock);
-        Assert.Equal(0, plain.TitleBlockBoundsMm.Width);
-        Assert.Equal(0, plain.TitleBlockBoundsMm.Height);
+        Assert.Empty(plain.TitleBlocks);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class PlotFrameAndTitleBlockTests
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
 
-        var viewport = new Viewport(new Point2(frame.WidthMm / 2, frame.HeightMm / 2), 2.0, 840, 594);
+        var viewport = new Viewport(new Point2(frame.Format.WidthMm / 2, frame.Format.HeightMm / 2), 2.0, 840, 594);
         Renderer.DrawFrame(canvas, viewport, frame, sheet);
 
         // Verify pixels were drawn
@@ -91,7 +91,7 @@ public sealed class PlotFrameAndTitleBlockTests
     public void TitleBlockBounds_ContainsPoint_InsideTitleBlock()
     {
         var frame = PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId];
-        var tb = frame.TitleBlockBoundsMm;
+        var tb = TitleBlockBounds(frame);
 
         // Point inside Title Block
         var inside = new Point2(tb.MinX + 10, tb.MinY + 10);

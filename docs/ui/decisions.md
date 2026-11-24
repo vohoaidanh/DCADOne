@@ -1211,6 +1211,14 @@ Order:             1 this CR; 2 model + file form + shipped data (elements, page
                    undo; 6 the other tools + modify commands; 7 title block editor, insert into a plot frame, two-tab management page;
                    8 change-frame warning (TB-12), default for new projects (TB-13), cover and contents pages (TB-10). Each step: related
                    tests, `/code-review`, then a report; the full suite at the end of the big steps.
+Step 2 built:      Core `Model/Frames` (`PlotFrame` = `PageFormat` + `ReferenceGrid` + `TitleBlockPlacement`s of `TitleBlock`s + `FrameElement`s:
+                   `LineElement`, `RectangleElement`, `TextElement`; `FramePen` with a colour role; `StandardTitleBlock`, `RevisionHistoryBlock`,
+                   `FrameValidator`); Canvas `Rendering/Frames` (`FrameContent` - `{a|b|'text'}`, `{Revision[n].Rev|Date|Author|Description}`,
+                   `{page}`, `{caption.X}` -, `IFrameElementPainter` / `FrameElementPainters`, `FramePaintContext`); IO `PlotFrameMapper` +
+                   `FrameDtos`, `plotframes/` library files, `LegacyPlotFrames` (old keys, flat frames and `template` read once). The
+                   eleven shipped frames render pixel-identical to the cells of CR-34 (checked on every one before the old code went). A
+                   title block is held as a copy inside each plot frame; the `titleblocks/` library kind and "Update from library" come with
+                   step 7. `CellBlock`, `TableBlock`, `BlockTableSources`, `{row.x}` are removed. Codes are `FRAME_*`.
 Not here:          DXF / DWG import of a title block or logo (worth a CR after step 7), groups and layers inside a frame, the
                    repeating element and revision management, plugin element kinds, project templates, a mockup (owner: not needed).
 

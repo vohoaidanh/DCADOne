@@ -67,12 +67,12 @@ public sealed class DrawingStyleTests
     {
         var options = dark ? RenderOptions.Dark : RenderOptions.Default;
         var style = options.Style;
-        var viewport = new Viewport(new Point2(Template.WidthMm / 2, Template.HeightMm / 2), Size * 0.8 / Template.WidthMm, Size, Size);
+        var viewport = new Viewport(new Point2(Template.Format.WidthMm / 2, Template.Format.HeightMm / 2), Size * 0.8 / Template.Format.WidthMm, Size, Size);
 
         using var bitmap = Draw(style.Outside, c => Renderer.DrawFrame(c, viewport, Template, new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = Template.Id }, options));
 
         Assert.Equal(style.Outside, bitmap.GetPixel(2, 2));
-        var paper = viewport.WorldToScreen(new Point2(Template.WidthMm / 2 + 3, Template.HeightMm / 2 + 3));
+        var paper = viewport.WorldToScreen(new Point2(Template.Format.WidthMm / 2 + 3, Template.Format.HeightMm / 2 + 3));
         Assert.Equal(style.Paper, bitmap.GetPixel((int)paper.X, (int)paper.Y));
     }
 

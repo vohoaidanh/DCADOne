@@ -51,7 +51,7 @@ public sealed record PlotFrameEntry(PlotFrame Frame, PlotFrameOrigin Origins, st
     public bool IsShipped => Origins.HasFlag(PlotFrameOrigin.Shipped);
 
     /// <summary>The frame has a revision history table.</summary>
-    public bool HasRevisionTable => Frame.EffectiveBlocks.OfType<TableBlock>().Any(t => t.Source == TableBlock.RevisionsSource);
+    public bool HasRevisionTable => Frame.TitleBlocks.Any(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id));
 }
 
 /// <summary>
@@ -110,7 +110,7 @@ public static class PlotFrameCatalog
         var words = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return entries.Where(e =>
         {
-            var haystack = $"{e.Id} {e.Frame.NameFor(language)} {e.Frame.Description} {e.Frame.Paper} {e.Frame.Orientation}";
+            var haystack = $"{e.Id} {e.Frame.NameFor(language)} {e.Frame.Description} {e.Frame.Format.Paper} {e.Frame.Format.Orientation}";
             return words.All(w => haystack.Contains(w, StringComparison.CurrentCultureIgnoreCase));
         });
     }

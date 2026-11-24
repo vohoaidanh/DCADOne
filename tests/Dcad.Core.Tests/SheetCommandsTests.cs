@@ -23,7 +23,7 @@ public sealed class SheetCommandsTests
         Assert.Equal(2, doc.Sheets.Count);
         doc.Fails(new AddSheet(NewSheet(3, 2)), "SHEET_NUMBER_DUPLICATE");
         doc.Fails(new AddSheet(NewSheet(3, 0)), "SHEET_NUMBER_INVALID");
-        doc.Fails(new AddSheet(NewSheet(3, 3) with { PlotFrameId = "B9" }), "SHEET_TEMPLATE_MISSING");
+        doc.Fails(new AddSheet(NewSheet(3, 3) with { PlotFrameId = "B9" }), "SHEET_PLOTFRAME_MISSING");
         doc.Fails(new AddSheet(NewSheet(2, 5)), "SHEET_ALREADY_EXISTS");
     }
 

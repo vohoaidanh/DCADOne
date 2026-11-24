@@ -125,49 +125,6 @@ internal sealed class ColorDto
     public SortedDictionary<string, string>? Names { get; set; }
 }
 
-internal sealed class PlotFrameDto
-{
-    public required string Id { get; set; }
-
-    public string? Description { get; set; }
-
-    /// <summary>CR-34: display names by language code.</summary>
-    public SortedDictionary<string, string>? Names { get; set; }
-
-    public required string Paper { get; set; }
-
-    public PaperOrientation? Orientation { get; set; }
-
-    public required double WidthMm { get; set; }
-
-    public required double HeightMm { get; set; }
-
-    public required int ZoneColumns { get; set; }
-
-    public required int ZoneRows { get; set; }
-
-    public List<string>? TitleBlockFields { get; set; }
-
-    public double? MarginLeftMm { get; set; }
-
-    public double? MarginTopMm { get; set; }
-
-    public double? MarginRightMm { get; set; }
-
-    public double? MarginBottomMm { get; set; }
-
-    public double? ZoneStripWidthMm { get; set; }
-
-    public double? TitleBlockWidthMm { get; set; }
-
-    public double? TitleBlockHeightMm { get; set; }
-
-    public bool? HasTitleBlock { get; set; }
-
-    /// <summary>CR-34: the blocks of the page (title block, revision table, ...); none = the standard title block.</summary>
-    public List<PageBlockDto>? Blocks { get; set; }
-}
-
 internal sealed class OptionDto
 {
     public required string Code { get; set; }

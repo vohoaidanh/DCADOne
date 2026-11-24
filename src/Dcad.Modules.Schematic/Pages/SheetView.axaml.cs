@@ -164,7 +164,7 @@ public sealed partial class SheetView : UserControl
                 return;
             }
 
-            if (Editor?.PlotFrame?.BlockAt(world) is { Role: PageBlockRoles.TitleBlock })
+            if (Editor?.PlotFrame?.PlacementAt(world) is not null)
             {
                 Host?.RunCommand("PAGEPROPERTIES");
                 return;
@@ -456,7 +456,7 @@ public sealed partial class SheetView : UserControl
             return;
         }
 
-        var page = new Rect2(0, 0, frame.WidthMm, frame.HeightMm);
+        var page = new Rect2(0, 0, frame.Format.WidthMm, frame.Format.HeightMm);
         Show(HorizontalBar, ViewScroll.Horizontal(Canvas.Viewport, page));
         Show(VerticalBar, ViewScroll.Vertical(Canvas.Viewport, page));
 
@@ -486,7 +486,7 @@ public sealed partial class SheetView : UserControl
                     }
                 }
 
-                if (Editor is { PlotFrame: { } tpl } editor && tpl.BlockAt(e.WorldPoint) is not null)
+                if (Editor is { PlotFrame: { } tpl } editor && tpl.PlacementAt(e.WorldPoint) is not null)
                 {
                     editor.ClearSelection();
                     Host?.Selection.SelectEntities(new SelectionTarget { Sheet = editor.SheetId });

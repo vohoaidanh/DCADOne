@@ -8,23 +8,19 @@ using Dcad.Core.Model;
 
 namespace Dcad.Modules.Library.PlotFrames;
 
-/// <summary>A paper size the form offers: landscape size and the zone grid of a landscape sheet (ISO 5457, 50 mm zones).</summary>
+/// <summary>A paper size the form offers: landscape size and the reference grid of a landscape sheet (ISO 5457, 50 mm zones).</summary>
 public sealed record PaperPreset(string Name, double WidthMm, double HeightMm, int ZoneColumns, int ZoneRows);
 
 /// <summary>
-/// CR-34 T3: a plot frame as the form edits it - paper, margins, zones, a standard title block and an optional
-/// revision history table. Plain data and rules, no window: <see cref="ToPlotFrame"/> makes the frame the form describes,
-/// <see cref="From"/> reads one back. A frame whose blocks are more than the form can say (a company's own title block,
-/// built in the designer) is edited here only for its paper, margins and zones: <see cref="OwnsBlocks"/> is false and
-/// its blocks are kept as they are.
+/// CR-34 T3 / CR-35: a plot frame as the form edits it - the page format (paper, margins, reference grid), the standard title
+/// block and an optional revision history. Plain data and rules, no window: <see cref="ToPlotFrame"/> makes the frame the form
+/// describes, <see cref="From"/> reads one back. A frame with more than the form can say (a company's own title block, elements
+/// drawn in the designer) is edited here only for its page format: <see cref="OwnsTitleBlocks"/> is false and its title blocks
+/// and elements are kept as they are.
 /// </summary>
 public sealed partial class PlotFrameDraft : ObservableObject
 {
-    public const string TitleBlockId = "titleblock";
-    public const string RevisionsId = "revisions";
-
     private const string CustomPaper = "Custom";
-    private const double RevisionColumnsFixed = 70;
     private const double DefaultBlockWidth = 180;
 
     private bool _loading;
@@ -106,8 +102,8 @@ public sealed partial class PlotFrameDraft : ObservableObject
     /// <summary>The frame this edits, or null for a new one; what the form cannot show is kept from it.</summary>
     public PlotFrame? Basis { get; private init; }
 
-    /// <summary>The form says every block of the frame; false keeps the frame's own blocks as they are.</summary>
-    public bool OwnsBlocks { get; private init; } = true;
+    /// <summary>The form says every title block and element of the frame; false keeps the frame's own as they are.</summary>
+    public bool OwnsTitleBlocks { get; private init; } = true;
 
     /// <summary>A blank A3 landscape frame with the standard title block.</summary>
     public static PlotFrameDraft Blank() => new();
@@ -116,40 +112,37 @@ public sealed partial class PlotFrameDraft : ObservableObject
     public static PlotFrameDraft From(PlotFrame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
-        var blocks = frame.Blocks;
-        var tableOfForm = blocks.OfType<TableBlock>().FirstOrDefault(b => b.Id == RevisionsId && b.Source == TableBlock.RevisionsSource);
-        var titleOfForm = blocks.OfType<CellBlock>().FirstOrDefault(b => b.Id == TitleBlockId);
-        var (hasTitle, width, height) = blocks.Count == 0
-            ? (frame.HasTitleBlock, frame.TitleBlockWidthMm, frame.TitleBlockHeightMm)
-            : (titleOfForm is not null, titleOfForm?.Width ?? frame.TitleBlockWidthMm, titleOfForm?.Height ?? frame.TitleBlockHeightMm);
+        var standard = frame.TitleBlocks.FirstOrDefault(p => p.Block.Id == StandardTitleBlock.Id)?.Block;
+        var history = frame.TitleBlocks.FirstOrDefault(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id))?.Block;
+        var format = frame.Format;
         var read = new PlotFrameDraft { _loading = true };
         read.Id = frame.Id;
         read.NameEn = frame.Names.GetValueOrDefault("en", string.Empty);
         read.NameVi = frame.Names.GetValueOrDefault("vi", string.Empty);
         read.Description = frame.Description;
-        read.Paper = PaperNames.Contains(frame.Paper, StringComparer.Ordinal) ? frame.Paper : CustomPaper;
-        read.Orientation = frame.Orientation;
-        read.WidthMm = frame.WidthMm;
-        read.HeightMm = frame.HeightMm;
-        read.MarginLeftMm = frame.MarginLeftMm;
-        read.MarginTopMm = frame.MarginTopMm;
-        read.MarginRightMm = frame.MarginRightMm;
-        read.MarginBottomMm = frame.MarginBottomMm;
-        read.ZoneStripMm = frame.ZoneStripWidthMm;
-        read.ZoneColumns = frame.ZoneColumns;
-        read.ZoneRows = frame.ZoneRows;
-        read.HasTitleBlock = hasTitle;
-        read.TitleBlockWidthMm = width;
-        read.TitleBlockHeightMm = height;
-        read.RevisionTable = tableOfForm is not null;
-        read.RevisionRows = tableOfForm?.Rows ?? 6;
+        read.Paper = PaperNames.Contains(format.Paper, StringComparer.Ordinal) ? format.Paper : CustomPaper;
+        read.Orientation = format.Orientation;
+        read.WidthMm = format.WidthMm;
+        read.HeightMm = format.HeightMm;
+        read.MarginLeftMm = format.MarginLeftMm;
+        read.MarginTopMm = format.MarginTopMm;
+        read.MarginRightMm = format.MarginRightMm;
+        read.MarginBottomMm = format.MarginBottomMm;
+        read.ZoneStripMm = format.Grid.StripWidthMm;
+        read.ZoneColumns = format.Grid.Columns;
+        read.ZoneRows = format.Grid.Rows;
+        read.HasTitleBlock = standard is not null;
+        read.TitleBlockWidthMm = standard?.WidthMm ?? read.TitleBlockWidthMm;
+        read.TitleBlockHeightMm = standard?.HeightMm ?? read.TitleBlockHeightMm;
+        read.RevisionTable = history is not null;
+        read.RevisionRows = history is null ? read.RevisionRows : Math.Max(1, (int)Math.Round((history.HeightMm - RevisionHistoryBlock.HeaderHeightMm) / RevisionHistoryBlock.RowHeightMm));
         read._loading = false;
 
-        // The form owns the blocks when it would make exactly them.
-        return new PlotFrameDraft { Basis = frame, OwnsBlocks = read.FormBlocks().SequenceEqual(blocks) }.CopyFrom(read);
+        // The form owns the title blocks when it would make exactly them (and the frame draws nothing else).
+        return new PlotFrameDraft { Basis = frame, OwnsTitleBlocks = frame.Elements.Count == 0 && read.FormTitleBlocks().SequenceEqual(frame.TitleBlocks) }.CopyFrom(read);
     }
 
-    /// <summary>Sets paper, orientation, size and the zone grid from a preset (a Custom paper changes nothing but its name).</summary>
+    /// <summary>Sets paper, orientation, size and the reference grid from a preset (a Custom paper changes nothing but its name).</summary>
     public void UsePaper(string name, PaperOrientation orientation)
     {
         _loading = true;
@@ -182,22 +175,10 @@ public sealed partial class PlotFrameDraft : ObservableObject
             names.Add(new("vi", NameVi.Trim()));
         }
 
-        var basis = Basis ?? new PlotFrame
+        var paper = Paper == CustomPaper && Basis is { } own && !PaperNames.Contains(own.Format.Paper, StringComparer.Ordinal) ? own.Format.Paper : Paper;
+        var format = new PageFormat
         {
-            Id = Id,
-            Paper = Paper,
-            WidthMm = WidthMm,
-            HeightMm = HeightMm,
-            ZoneColumns = ZoneColumns,
-            ZoneRows = ZoneRows,
-            TitleBlockFields = PlotFrameDefaults.Iso7200Fields,
-        };
-        return basis with
-        {
-            Id = Id.Trim(),
-            Description = Description.Trim(),
-            Names = ValueDictionary.Create(names),
-            Paper = Paper == CustomPaper && Basis is { } own && !PaperNames.Contains(own.Paper, StringComparer.Ordinal) ? own.Paper : Paper,
+            Paper = paper,
             Orientation = Orientation,
             WidthMm = WidthMm,
             HeightMm = HeightMm,
@@ -205,13 +186,16 @@ public sealed partial class PlotFrameDraft : ObservableObject
             MarginTopMm = MarginTopMm,
             MarginRightMm = MarginRightMm,
             MarginBottomMm = MarginBottomMm,
-            ZoneStripWidthMm = ZoneStripMm,
-            ZoneColumns = ZoneColumns,
-            ZoneRows = ZoneRows,
-            HasTitleBlock = OwnsBlocks ? HasTitleBlock : basis.HasTitleBlock,
-            TitleBlockWidthMm = OwnsBlocks ? TitleBlockWidthMm : basis.TitleBlockWidthMm,
-            TitleBlockHeightMm = OwnsBlocks ? TitleBlockHeightMm : basis.TitleBlockHeightMm,
-            Blocks = OwnsBlocks ? FormBlocks() : basis.Blocks,
+            Grid = new ReferenceGrid { Columns = ZoneColumns, Rows = ZoneRows, StripWidthMm = ZoneStripMm },
+        };
+        var basis = Basis ?? new PlotFrame { Id = Id, Format = format };
+        return basis with
+        {
+            Id = Id.Trim(),
+            Description = Description.Trim(),
+            Names = ValueDictionary.Create(names),
+            Format = format,
+            TitleBlocks = OwnsTitleBlocks ? FormTitleBlocks() : basis.TitleBlocks,
             SourceLibrary = null,
         };
     }
@@ -220,7 +204,7 @@ public sealed partial class PlotFrameDraft : ObservableObject
     public IReadOnlyList<string> Errors(bool forLibrary)
     {
         var errors = new List<string>();
-        if (OwnsBlocks && RevisionTable && RevisionRows < 1)
+        if (OwnsTitleBlocks && RevisionTable && RevisionRows is < 1 or > RevisionHistoryBlock.MaxRows)
         {
             errors.Add(PlotFrameStrings.FormRevisionRowsInvalid);
         }
@@ -256,37 +240,25 @@ public sealed partial class PlotFrameDraft : ObservableObject
         }
     }
 
-    /// <summary>The blocks the form makes: none when it is the plain standard title block (the frame then draws it by itself).</summary>
-    private ValueList<PageBlock> FormBlocks()
+    /// <summary>The title blocks the form makes: the standard one, and above it a revision history when asked for.</summary>
+    private ValueList<TitleBlockPlacement> FormTitleBlocks()
     {
-        if (!RevisionTable)
-        {
-            return [];
-        }
-
-        var width = HasTitleBlock ? TitleBlockWidthMm : DefaultBlockWidth;
-        var blocks = new List<PageBlock>();
+        var placements = new List<TitleBlockPlacement>();
         if (HasTitleBlock)
         {
-            blocks.Add(StandardTitleBlock.Create(TitleBlockWidthMm, TitleBlockHeightMm));
+            placements.Add(new TitleBlockPlacement { Block = StandardTitleBlock.Create(TitleBlockWidthMm, TitleBlockHeightMm) });
         }
 
-        blocks.Add(new TableBlock
+        if (RevisionTable)
         {
-            Id = RevisionsId,
-            Source = TableBlock.RevisionsSource,
-            OffsetYMm = HasTitleBlock ? TitleBlockHeightMm : 0,
-            Rows = RevisionRows,
-            FillFromBottom = true,
-            Columns =
-            [
-                new TableColumn { WidthMm = 15, HeaderKey = "Revision", Value = "{row.rev}" },
-                new TableColumn { WidthMm = 25, HeaderKey = "Date", Value = "{row.date}" },
-                new TableColumn { WidthMm = 30, HeaderKey = "Author", Value = "{row.author}" },
-                new TableColumn { WidthMm = width - RevisionColumnsFixed, HeaderKey = "Description", Value = "{row.description}" },
-            ],
-        });
-        return ValueList.From(blocks);
+            placements.Add(new TitleBlockPlacement
+            {
+                Block = RevisionHistoryBlock.Create(RevisionRows, HasTitleBlock ? TitleBlockWidthMm : DefaultBlockWidth),
+                OffsetYMm = HasTitleBlock ? TitleBlockHeightMm : 0,
+            });
+        }
+
+        return ValueList.From(placements);
     }
 
     private PlotFrameDraft CopyFrom(PlotFrameDraft other)

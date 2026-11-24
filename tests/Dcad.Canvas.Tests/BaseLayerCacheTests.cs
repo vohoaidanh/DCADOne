@@ -30,7 +30,7 @@ public sealed class BaseLayerCacheTests
         return (sheet, SceneBuilder.Build(sheet, doc, TestParts.Catalog));
     }
 
-    private static Viewport View(double zoom = 2) => new(new Point2(PlotFrame.WidthMm / 2, PlotFrame.HeightMm / 2), zoom, 640, 460);
+    private static Viewport View(double zoom = 2) => new(new Point2(PlotFrame.Format.WidthMm / 2, PlotFrame.Format.HeightMm / 2), zoom, 640, 460);
 
     private static byte[] Pixels(Action<SKCanvas> draw)
     {

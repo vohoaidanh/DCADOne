@@ -189,7 +189,7 @@ public static class DocumentValidator
 
             if (!doc.PlotFrames.ContainsKey(doc.Settings.DefaultPlotFrameId))
             {
-                Add("SETTINGS_TEMPLATE_MISSING", $"Default sheet template '{doc.Settings.DefaultPlotFrameId}' does not exist.", "project");
+                Add("SETTINGS_PLOTFRAME_MISSING", $"Default plot frame '{doc.Settings.DefaultPlotFrameId}' does not exist.", "project");
             }
 
             Keys(doc.Locations, l => l.Code, "location");
@@ -220,12 +220,12 @@ public static class DocumentValidator
                 }
             }
 
-            Keys(doc.PlotFrames, t => t.Id, "template");
-            foreach (var template in doc.PlotFrames.Values)
+            Keys(doc.PlotFrames, t => t.Id, "plot frame");
+            foreach (var frame in doc.PlotFrames.Values)
             {
-                if (!(template.WidthMm > 0) || !(template.HeightMm > 0) || template.ZoneColumns < 1 || template.ZoneRows < 1)
+                if (!(frame.Format.WidthMm > 0) || !(frame.Format.HeightMm > 0) || frame.Format.Grid.Columns < 1 || frame.Format.Grid.Rows < 1)
                 {
-                    Add("TEMPLATE_INVALID", "Sheet size and zone grid must be positive.", $"template:{template.Id}");
+                    Add("FRAME_INVALID", "Page size and reference grid must be positive.", $"frame:{frame.Id}");
                 }
             }
 
@@ -614,7 +614,7 @@ public static class DocumentValidator
 
                 if (!doc.PlotFrames.ContainsKey(sheet.PlotFrameId))
                 {
-                    Add("SHEET_TEMPLATE_MISSING", $"Sheet template '{sheet.PlotFrameId}' does not exist.", subject);
+                    Add("SHEET_PLOTFRAME_MISSING", $"Plot frame '{sheet.PlotFrameId}' does not exist.", subject);
                 }
 
                 if (sheet.Kind == SheetKind.Formboard && sheet.HarnessId is null)

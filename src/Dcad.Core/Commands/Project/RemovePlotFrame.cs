@@ -9,7 +9,7 @@ namespace Dcad.Core.Commands.Project;
 /// <summary>Removes a sheet frame that no sheet uses and that is not the default.</summary>
 public sealed record RemovePlotFrame(string PlotFrameId) : DocumentCommand
 {
-    public override string Description => $"Remove sheet frame {PlotFrameId}";
+    public override string Description => $"Remove plot frame {PlotFrameId}";
 
     public override IReadOnlyList<string> DescriptionArguments => [$"{PlotFrameId}"];
 
@@ -18,16 +18,16 @@ public sealed record RemovePlotFrame(string PlotFrameId) : DocumentCommand
         ArgumentNullException.ThrowIfNull(document);
         if (!document.PlotFrames.ContainsKey(PlotFrameId))
         {
-            return CommandErrors.NotFound("Template", PlotFrameId);
+            return CommandErrors.NotFound("Frame", PlotFrameId);
         }
 
         if (document.Sheets.Values.Any(s => s.PlotFrameId == PlotFrameId))
         {
-            return CommandResult.Failure("TEMPLATE_IN_USE", $"Template '{PlotFrameId}' is used by sheets.", $"frame:{PlotFrameId}");
+            return CommandResult.Failure("FRAME_IN_USE", $"Plot frame '{PlotFrameId}' is used by sheets.", $"frame:{PlotFrameId}");
         }
 
         return document.Settings.DefaultPlotFrameId == PlotFrameId
-            ? CommandResult.Failure("TEMPLATE_IS_DEFAULT", $"Template '{PlotFrameId}' is the project default.", $"frame:{PlotFrameId}")
+            ? CommandResult.Failure("FRAME_IS_DEFAULT", $"Plot frame '{PlotFrameId}' is the project default.", $"frame:{PlotFrameId}")
             : CommandResult.Success(document with { PlotFrames = document.PlotFrames.Remove(PlotFrameId) });
     }
 }

@@ -25,8 +25,8 @@ public static class PlotFrameThumbnail
     {
         ArgumentNullException.ThrowIfNull(frame);
         // A half-typed or broken paper size must not ask for a huge picture: the height is at most MaxAspect times the width.
-        var paperWidth = Math.Max(1.0, frame.WidthMm);
-        var paperHeight = Math.Max(1.0, frame.HeightMm);
+        var paperWidth = Math.Max(1.0, frame.Format.WidthMm);
+        var paperHeight = Math.Max(1.0, frame.Format.HeightMm);
         var width = Math.Clamp(widthPixels, 16, MaxWidthPixels);
         var height = Math.Clamp((int)Math.Round(width * paperHeight / paperWidth), 16, (int)(width * MaxAspect));
         var scale = Math.Min(width / paperWidth, height / paperHeight);

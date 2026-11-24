@@ -279,7 +279,7 @@ public sealed class LibraryStore : IPartCatalog
 
             if (!seenHere.Add(template.Id))
             {
-                issues.Add(new("TEMPLATE_DUPLICATE", $"Template '{template.Id}' is defined twice in library '{library.Id}'; the first file wins.", file));
+                issues.Add(new("FRAME_DUPLICATE", $"Plot frame '{template.Id}' is defined twice in library '{library.Id}'; the first file wins.", file));
                 continue;
             }
 
@@ -287,8 +287,8 @@ public sealed class LibraryStore : IPartCatalog
             if (!templates.TryAdd(template.Id, template) && templates[template.Id] with { SourceLibrary = null } != template with { SourceLibrary = null })
             {
                 issues.Add(new(
-                    "TEMPLATE_SHADOWED",
-                    $"Template '{template.Id}' differs from the copy in higher-priority library '{templates[template.Id].SourceLibrary}', which is used.",
+                    "FRAME_SHADOWED",
+                    $"Plot frame '{template.Id}' differs from the copy in higher-priority library '{templates[template.Id].SourceLibrary}', which is used.",
                     file));
             }
         }
@@ -304,7 +304,7 @@ public sealed class LibraryStore : IPartCatalog
 
         if (new FileInfo(file).Length > ProjectFormat.MaxFileBytes)
         {
-            issues.Add(new("TEMPLATE_TOO_LARGE", "File is too large.", file));
+            issues.Add(new("FRAME_TOO_LARGE", "File is too large.", file));
             return null;
         }
 
@@ -315,20 +315,20 @@ public sealed class LibraryStore : IPartCatalog
         }
         catch (ProjectFormatException ex)
         {
-            issues.Add(new("TEMPLATE_INVALID", ex.Message, file));
+            issues.Add(new("FRAME_INVALID", ex.Message, file));
             return null;
         }
 
         var errors = FrameValidator.Validate(template, forLibrary: true);
         if (errors.Count > 0)
         {
-            issues.Add(new("TEMPLATE_INVALID", string.Join(" ", errors.Select(e => e.Message)), file));
+            issues.Add(new("FRAME_INVALID", string.Join(" ", errors.Select(e => e.Message)), file));
             return null;
         }
 
         if (relative != ProjectLayout.PlotFramePath(template.Id))
         {
-            issues.Add(new("TEMPLATE_PATH_MISMATCH", $"Template '{template.Id}' should be stored as {ProjectLayout.PlotFramePath(template.Id)}.", file));
+            issues.Add(new("FRAME_PATH_MISMATCH", $"Plot frame '{template.Id}' should be stored as {ProjectLayout.PlotFramePath(template.Id)}.", file));
         }
 
         return template;

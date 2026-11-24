@@ -54,8 +54,8 @@ public sealed class PdfExportTests
         {
             var page = pdf.GetPage(i + 1);
             var template = PdfExporter.PlotFrameOf(document, ordered[i]);
-            Assert.Equal(template.WidthMm * PointsPerMm, page.Width, 1);
-            Assert.Equal(template.HeightMm * PointsPerMm, page.Height, 1);
+            Assert.Equal(template.Format.WidthMm * PointsPerMm, page.Width, 1);
+            Assert.Equal(template.Format.HeightMm * PointsPerMm, page.Height, 1);
             Assert.Contains($"Trang {ordered[i].Number} / {document.Sheets.Count}", Words(page)); // vi: the project's print language
         }
     }
@@ -157,9 +157,9 @@ public sealed class PdfExportTests
     {
         var template = PdfExporter.PlotFrameOf(document, sheet);
         const float scale = 2f;
-        using var bitmap = new SKBitmap((int)(template.WidthMm * scale), (int)(template.HeightMm * scale));
+        using var bitmap = new SKBitmap((int)(template.Format.WidthMm * scale), (int)(template.Format.HeightMm * scale));
         using var canvas = new SKCanvas(bitmap);
-        var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), scale, bitmap.Width, bitmap.Height);
+        var viewport = new Viewport(new Point2(template.Format.WidthMm / 2, template.Format.HeightMm / 2), scale, bitmap.Width, bitmap.Height);
         Renderer.DrawFrame(canvas, viewport, template, sheet, options, document);
         Renderer.DrawBase(canvas, viewport, SceneBuilder.Build(sheet, document, catalog), options);
         canvas.Flush();

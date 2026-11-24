@@ -37,12 +37,12 @@ public static class CrossReferenceBuilder
     /// <summary>Zone = column number (1-based) plus row letter (A at the top), per docs/06 section 3.</summary>
     public static string ComputeZone(PlotFrame frame, Point2 position)
     {
-        var columnWidth = frame.WidthMm / frame.ZoneColumns;
-        var rowHeight = frame.HeightMm / frame.ZoneRows;
+        var columnWidth = frame.Format.WidthMm / frame.Format.Grid.Columns;
+        var rowHeight = frame.Format.HeightMm / frame.Format.Grid.Rows;
         var column = columnWidth > 0 ? (int)Math.Floor(position.X / columnWidth) + 1 : 1;
-        column = Math.Clamp(column, 1, frame.ZoneColumns);
-        var rowFromTop = rowHeight > 0 ? (int)Math.Floor((frame.HeightMm - position.Y) / rowHeight) : 0;
-        rowFromTop = Math.Clamp(rowFromTop, 0, frame.ZoneRows - 1);
+        column = Math.Clamp(column, 1, frame.Format.Grid.Columns);
+        var rowFromTop = rowHeight > 0 ? (int)Math.Floor((frame.Format.HeightMm - position.Y) / rowHeight) : 0;
+        rowFromTop = Math.Clamp(rowFromTop, 0, frame.Format.Grid.Rows - 1);
         return $"{column}{(char)('A' + rowFromTop)}";
     }
 

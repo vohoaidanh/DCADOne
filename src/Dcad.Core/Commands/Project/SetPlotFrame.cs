@@ -18,7 +18,7 @@ public sealed record SetPlotFrame(PlotFrame Frame) : DocumentCommand
         ArgumentNullException.ThrowIfNull(document);
         if (FrameValidator.Validate(Frame) is [var invalid, ..])
         {
-            return CommandResult.Failure("TEMPLATE_INVALID", invalid.Message, invalid.Subject);
+            return CommandResult.Failure("FRAME_INVALID", invalid.Message, invalid.Subject);
         }
 
         return CommandResult.Success(document with { PlotFrames = document.PlotFrames.SetItem(Frame.Id, Frame) });

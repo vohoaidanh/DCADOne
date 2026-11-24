@@ -12,7 +12,7 @@ using Dcad.Modules.Library.PlotFrames;
 namespace Dcad.Modules.Library.Tests;
 
 /// <summary>CR-34 T3: the page of frames - what it lists, what the form makes, what its actions do to the project and the libraries.</summary>
-public sealed class TemplatesTests
+public sealed class PlotFramesTests
 {
     private static PlotFrame Revisions(string id = "acme/a3-revisions", string source = "user.local") =>
         PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with
@@ -20,15 +20,15 @@ public sealed class TemplatesTests
             Id = id,
             SourceLibrary = source,
             Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "A3 revisions"), new KeyValuePair<string, string>("vi", "A3 sửa đổi")]),
-            Blocks = RevisionBlocks(),
+            TitleBlocks = RevisionBlocks(),
         };
 
-    private static ValueList<PageBlock> RevisionBlocks()
+    private static ValueList<TitleBlockPlacement> RevisionBlocks()
     {
         var draft = PlotFrameDraft.Blank();
         draft.Id = "x/y";
         draft.RevisionTable = true;
-        return draft.ToPlotFrame().Blocks;
+        return draft.ToPlotFrame().TitleBlocks;
     }
 
     private static (TestHost Host, FakeLibraryService Library, DocumentStore Store) Project()
@@ -105,20 +105,21 @@ public sealed class TemplatesTests
     // The form's data ----------------------------------------------------------------------------------------------------------
 
     [Fact]
-    public void ABlankDraft_IsAnA3WithTheStandardTitleBlock_AndNoBlocksOfItsOwn()
+    public void ABlankDraft_IsAnA3WithTheStandardTitleBlock_AndNothingElse()
     {
         var draft = PlotFrameDraft.Blank();
         draft.Id = "acme/blank";
 
         var frame = draft.ToPlotFrame();
 
-        Assert.Equal(("A3", 420.0, 297.0, true), (frame.Paper, frame.WidthMm, frame.HeightMm, frame.HasTitleBlock));
-        Assert.Empty(frame.Blocks);
+        Assert.Equal(("A3", 420.0, 297.0), (frame.Format.Paper, frame.Format.WidthMm, frame.Format.HeightMm));
+        Assert.Equal([StandardTitleBlock.Id], frame.TitleBlocks.Select(p => p.Block.Id));
+        Assert.Empty(frame.Elements);
         Assert.Empty(draft.Errors(forLibrary: true));
     }
 
     [Fact]
-    public void TheRevisionTable_MakesTheTitleBlockAndAnAdjacentTable_AndReadsBackAsTheSameForm()
+    public void TheRevisionHistory_MakesTheTitleBlockAndAHistoryAboveIt_AndReadsBackAsTheSameForm()
     {
         var draft = PlotFrameDraft.Blank();
         draft.Id = "acme/with-revisions";
@@ -126,24 +127,25 @@ public sealed class TemplatesTests
         draft.RevisionRows = 7;
 
         var frame = draft.ToPlotFrame();
-        var table = frame.Blocks.OfType<TableBlock>().Single();
+        var history = frame.TitleBlocks.Single(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id));
 
-        Assert.Equal(2, frame.Blocks.Count);
-        Assert.Equal((7, 40.0, TableBlock.RevisionsSource), (table.Rows, table.OffsetYMm, table.Source));
-        Assert.Equal(180.0, table.WidthMm);
+        Assert.Equal(2, frame.TitleBlocks.Count);
+        Assert.Equal((40.0, 180.0), (history.OffsetYMm, history.Block.WidthMm));
+        Assert.Equal(RevisionHistoryBlock.HeaderHeightMm + (7 * RevisionHistoryBlock.RowHeightMm), history.Block.HeightMm);
         var again = PlotFrameDraft.From(frame);
-        Assert.True(again.OwnsBlocks);
+        Assert.True(again.OwnsTitleBlocks);
         Assert.Equal((true, 7), (again.RevisionTable, again.RevisionRows));
         Assert.Equal(frame, again.ToPlotFrame());
     }
 
     [Fact]
-    public void ATemplateWithBlocksTheFormCannotSay_KeepsThemWhenOnlyThePaperChanges()
+    public void AFrameWithMoreThanTheFormCanSay_KeepsItWhenOnlyThePaperChanges()
     {
         var custom = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId] with
         {
             Id = "acme/own",
-            Blocks = [new CellBlock { Id = "own", Width = 100, Height = 20, Frame = true }],
+            TitleBlocks = [new TitleBlockPlacement { Block = new TitleBlock { Id = "acme/own", WidthMm = 100, HeightMm = 20 } }],
+            Elements = [new TextElement { Id = "note", X = 30, Y = 100, Text = "CONFIDENTIAL" }],
         };
 
         var draft = PlotFrameDraft.From(custom);
@@ -153,9 +155,10 @@ public sealed class TemplatesTests
 
         var made = draft.ToPlotFrame();
 
-        Assert.False(draft.OwnsBlocks);
-        Assert.Equal(custom.Blocks, made.Blocks);
-        Assert.Equal(30, made.MarginLeftMm);
+        Assert.False(draft.OwnsTitleBlocks);
+        Assert.Equal(custom.TitleBlocks, made.TitleBlocks);
+        Assert.Equal(custom.Elements, made.Elements);
+        Assert.Equal(30, made.Format.MarginLeftMm);
     }
 
     [Fact]
@@ -417,7 +420,7 @@ public sealed class TemplatesTests
         Assert.Null(form.Error);
         var saved = Assert.Single(library.PlotFrames);
         Assert.Equal(("acme/a3-revisions", "edited"), (saved.Id, saved.Description));
-        Assert.Equal(9, saved.Blocks.OfType<TableBlock>().Single().Rows);
+        Assert.Equal(RevisionHistoryBlock.HeaderHeightMm + (9 * RevisionHistoryBlock.RowHeightMm), saved.TitleBlocks.Single(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id)).Block.HeightMm);
     }
 
     // Review fixes ----------------------------------------------------------------------------------------------------------------
@@ -477,11 +480,11 @@ public sealed class TemplatesTests
         var a3 = PlotFrameDraft.From(PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId]);
         a3.Paper = PlotFrameDraft.CustomPaperName;
         a3.WidthMm = 500;
-        Assert.Equal("Custom", a3.ToPlotFrame().Paper);
+        Assert.Equal("Custom", a3.ToPlotFrame().Format.Paper);
 
-        var a0 = PlotFrameDraft.From(PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId] with { Paper = "A0" });
+        var a0 = PlotFrameDraft.From(PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId] with { Format = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId].Format with { Paper = "A0" } });
         Assert.Equal("Custom", a0.Paper);
-        Assert.Equal("A0", a0.ToPlotFrame().Paper); // its own name is kept while nothing chose another
+        Assert.Equal("A0", a0.ToPlotFrame().Format.Paper); // its own name is kept while nothing chose another
     }
 }
 

@@ -288,26 +288,242 @@
     }
   },
   "definitions": {
-    "plotFrame": {
+    "pen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "widthMm": {
+          "type": "number"
+        },
+        "role": {
+          "enum": [
+            "frame",
+            "light",
+            "text",
+            "caption"
+          ]
+        }
+      }
+    },
+    "frameElement": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/lineElement"
+        },
+        {
+          "$ref": "#/definitions/rectElement"
+        },
+        {
+          "$ref": "#/definitions/textElement"
+        }
+      ]
+    },
+    "lineElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "properties": {
+        "kind": {
+          "const": "line"
+        },
+        "id": {
+          "type": "string"
+        },
+        "x1": {
+          "type": "number"
+        },
+        "y1": {
+          "type": "number"
+        },
+        "x2": {
+          "type": "number"
+        },
+        "y2": {
+          "type": "number"
+        },
+        "pen": {
+          "$ref": "#/definitions/pen"
+        }
+      }
+    },
+    "rectElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "kind": {
+          "const": "rect"
+        },
+        "id": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "pen": {
+          "$ref": "#/definitions/pen"
+        },
+        "filled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "textElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "kind": {
+          "const": "text"
+        },
+        "id": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string",
+          "description": "May hold {expressions}: {Project.Name}, {Revision[1].Rev}, {page}, {caption.Date}, {a|b|'literal'}."
+        },
+        "anchor": {
+          "enum": [
+            "topLeft",
+            "topCenter",
+            "topRight",
+            "middleLeft",
+            "center",
+            "middleRight",
+            "bottomLeft",
+            "bottomCenter",
+            "bottomRight"
+          ]
+        },
+        "heightMm": {
+          "type": "number"
+        },
+        "rotationDeg": {
+          "type": "number"
+        },
+        "maxWidthMm": {
+          "type": "number"
+        },
+        "role": {
+          "enum": [
+            "frame",
+            "light",
+            "text",
+            "caption"
+          ]
+        }
+      }
+    },
+    "titleBlock": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "paper",
         "widthMm",
-        "heightMm",
-        "zoneColumns",
-        "zoneRows"
+        "heightMm"
       ],
       "properties": {
         "id": {
           "type": "string"
         },
+        "description": {
+          "type": "string"
+        },
+        "widthMm": {
+          "type": "number"
+        },
+        "heightMm": {
+          "type": "number"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/frameElement"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "titleBlockPlacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block"
+      ],
+      "properties": {
+        "block": {
+          "$ref": "#/definitions/titleBlock"
+        },
+        "corner": {
+          "enum": [
+            "bottomRight",
+            "bottomLeft",
+            "topRight",
+            "topLeft"
+          ]
+        },
+        "offsetXMm": {
+          "type": "number"
+        },
+        "offsetYMm": {
+          "type": "number"
+        }
+      }
+    },
+    "pageFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paper",
+        "widthMm",
+        "heightMm",
+        "grid"
+      ],
+      "properties": {
         "paper": {
           "type": "string"
         },
         "orientation": {
-          "type": "string",
           "enum": [
             "landscape",
             "portrait"
@@ -318,18 +534,6 @@
         },
         "heightMm": {
           "type": "number"
-        },
-        "zoneColumns": {
-          "type": "integer"
-        },
-        "zoneRows": {
-          "type": "integer"
-        },
-        "titleBlockFields": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
         },
         "marginLeftMm": {
           "type": "number"
@@ -343,24 +547,38 @@
         "marginBottomMm": {
           "type": "number"
         },
-        "zoneStripWidthMm": {
-          "type": "number"
-        },
-        "titleBlockWidthMm": {
-          "type": "number"
-        },
-        "titleBlockHeightMm": {
-          "type": "number"
-        },
-        "hasTitleBlock": {
-          "type": "boolean"
-        },
-        "blocks": {
-          "type": "array",
-          "description": "CR-34: the blocks drawn on the page (title block, revision table, ...). None = the standard title block.",
-          "items": {
-            "$ref": "#/definitions/pageBlock"
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "properties": {
+            "columns": {
+              "type": "integer"
+            },
+            "rows": {
+              "type": "integer"
+            },
+            "stripWidthMm": {
+              "type": "number"
+            }
           }
+        }
+      }
+    },
+    "plotFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "format"
+      ],
+      "description": "CR-35: the frame of a page - a page format, the title blocks put on it and the elements drawn on it.",
+      "properties": {
+        "id": {
+          "type": "string"
         },
         "description": {
           "type": "string"
@@ -374,233 +592,21 @@
             "type": "string"
           },
           "description": "Display names by language code."
-        }
-      }
-    },
-    "pageBlock": {
-      "oneOf": [
-        {
-          "$ref": "#/definitions/cellBlock"
         },
-        {
-          "$ref": "#/definitions/tableBlock"
-        }
-      ]
-    },
-    "cellBlock": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "id",
-        "width",
-        "height"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
+        "format": {
+          "$ref": "#/definitions/pageFormat"
         },
-        "role": {
-          "type": "string"
-        },
-        "anchor": {
-          "enum": [
-            "bottomRight",
-            "bottomLeft",
-            "topRight",
-            "topLeft"
-          ]
-        },
-        "offsetXMm": {
-          "type": "number"
-        },
-        "offsetYMm": {
-          "type": "number"
-        },
-        "kind": {
-          "const": "cells"
-        },
-        "width": {
-          "type": "number"
-        },
-        "height": {
-          "type": "number"
-        },
-        "frame": {
-          "type": "boolean"
-        },
-        "lines": {
+        "titleBlocks": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "x1",
-              "y1",
-              "x2",
-              "y2"
-            ],
-            "properties": {
-              "x1": {
-                "type": "number"
-              },
-              "y1": {
-                "type": "number"
-              },
-              "x2": {
-                "type": "number"
-              },
-              "y2": {
-                "type": "number"
-              },
-              "weight": {
-                "enum": [
-                  "thin",
-                  "medium",
-                  "heavy"
-                ]
-              }
-            }
+            "$ref": "#/definitions/titleBlockPlacement"
           }
         },
-        "cells": {
+        "elements": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "x",
-              "y",
-              "width",
-              "height"
-            ],
-            "properties": {
-              "x": {
-                "type": "number"
-              },
-              "y": {
-                "type": "number"
-              },
-              "width": {
-                "type": "number"
-              },
-              "height": {
-                "type": "number"
-              },
-              "captionKey": {
-                "type": "string"
-              },
-              "caption": {
-                "type": "string"
-              },
-              "value": {
-                "type": "string"
-              },
-              "fallback": {
-                "type": "string"
-              },
-              "size": {
-                "enum": [
-                  "normal",
-                  "large"
-                ]
-              },
-              "fontSizeMm": {
-                "type": "number"
-              },
-              "align": {
-                "enum": [
-                  "left",
-                  "center",
-                  "right"
-                ]
-              }
-            }
+            "$ref": "#/definitions/frameElement"
           }
-        }
-      }
-    },
-    "tableBlock": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "id",
-        "source"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "role": {
-          "type": "string"
-        },
-        "anchor": {
-          "enum": [
-            "bottomRight",
-            "bottomLeft",
-            "topRight",
-            "topLeft"
-          ]
-        },
-        "offsetXMm": {
-          "type": "number"
-        },
-        "offsetYMm": {
-          "type": "number"
-        },
-        "kind": {
-          "const": "table"
-        },
-        "source": {
-          "type": "string"
-        },
-        "columns": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "widthMm",
-              "value"
-            ],
-            "properties": {
-              "widthMm": {
-                "type": "number"
-              },
-              "headerKey": {
-                "type": "string"
-              },
-              "header": {
-                "type": "string"
-              },
-              "value": {
-                "type": "string"
-              },
-              "align": {
-                "enum": [
-                  "left",
-                  "center",
-                  "right"
-                ]
-              }
-            }
-          }
-        },
-        "rows": {
-          "type": "integer"
-        },
-        "rowHeightMm": {
-          "type": "number"
-        },
-        "headerHeightMm": {
-          "type": "number"
-        },
-        "newestFirst": {
-          "type": "boolean"
-        },
-        "fillFromBottom": {
-          "type": "boolean"
         }
       }
     }

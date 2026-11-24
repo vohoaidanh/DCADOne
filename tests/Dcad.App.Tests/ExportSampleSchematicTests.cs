@@ -73,15 +73,15 @@ public sealed class ExportSampleSchematicTests
 
             // 2. Export High-Res PNG (4 pixels per mm)
             var scale = 4.0f;
-            var widthPx = (int)(template.WidthMm * scale);
-            var heightPx = (int)(template.HeightMm * scale);
+            var widthPx = (int)(template.Format.WidthMm * scale);
+            var heightPx = (int)(template.Format.HeightMm * scale);
 
             using var bitmap = new SKBitmap(widthPx, heightPx);
             using var canvas = new SKCanvas(bitmap);
             canvas.Clear(SKColors.White);
 
             var viewport = new Viewport(
-                new Point2(template.WidthMm / 2, template.HeightMm / 2),
+                new Point2(template.Format.WidthMm / 2, template.Format.HeightMm / 2),
                 scale,
                 widthPx,
                 heightPx);
@@ -132,10 +132,10 @@ public sealed class ExportSampleSchematicTests
             }
 
             const float scale = 4f;
-            using var bitmap = new SKBitmap((int)(template.WidthMm * scale), (int)(template.HeightMm * scale));
+            using var bitmap = new SKBitmap((int)(template.Format.WidthMm * scale), (int)(template.Format.HeightMm * scale));
             using var canvas = new SKCanvas(bitmap);
             canvas.Clear(SKColors.White);
-            var viewport = new Viewport(new Point2(template.WidthMm / 2, template.HeightMm / 2), scale, bitmap.Width, bitmap.Height);
+            var viewport = new Viewport(new Point2(template.Format.WidthMm / 2, template.Format.HeightMm / 2), scale, bitmap.Width, bitmap.Height);
             Renderer.DrawFrame(canvas, viewport, template, sheet);
             Renderer.DrawBase(canvas, viewport, scene);
             canvas.Flush();

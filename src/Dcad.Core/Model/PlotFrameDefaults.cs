@@ -6,7 +6,7 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Model;
 
-/// <summary>Default templates: ISO 216 sizes, ISO 5457 zones (50 mm), ISO 7200 title block fields (TB-01).</summary>
+/// <summary>Default plot frames: ISO 216 sizes, ISO 5457 zones, the ISO 7200 title block (TB-01).</summary>
 public static class PlotFrameDefaults
 {
     public const string A4LandscapeId = "A4-landscape";
@@ -22,42 +22,39 @@ public static class PlotFrameDefaults
     public const string DcadA2LandscapeId = "dcad/a2-landscape";
     public const string DcadA3LandscapePlainId = "dcad/a3-landscape-plain";
 
-    public static ValueList<string> Iso7200Fields { get; } =
-    [
-        "LegalOwner", "Title", "DocumentNumber", "Revision", "SheetNumber", "DateOfIssue",
-        "CreatedBy", "CheckedBy", "ApprovedBy", "Language", "DocumentType",
-    ];
+    public static ValueList<string> Iso7200Fields => StandardTitleBlock.Fields;
 
     public static ValueDictionary<string, PlotFrame> All { get; } = ValueDictionary.FromValues(
         [
-            Landscape(A4LandscapeId, "A4", 297, 210, 6, 4),
-            Landscape(A3LandscapeId, "A3", 420, 297, 8, 6),
-            Landscape(A2LandscapeId, "A2", 594, 420, 12, 8),
-            Landscape(A1LandscapeId, "A1", 841, 594, 16, 12),
+            Make(A4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 6, 4),
+            Make(A3LandscapeId, "A3", PaperOrientation.Landscape, 420, 297, 8, 6),
+            Make(A2LandscapeId, "A2", PaperOrientation.Landscape, 594, 420, 12, 8),
+            Make(A1LandscapeId, "A1", PaperOrientation.Landscape, 841, 594, 16, 12),
         ],
         t => t.Id);
 
-    /// <summary>All shipped templates available to be added to projects (TB-01).</summary>
+    /// <summary>All shipped plot frames available to be added to projects (TB-01).</summary>
     public static ValueDictionary<string, PlotFrame> Shipped { get; } = ValueDictionary.FromValues(
         [
-            Landscape(A4LandscapeId, "A4", 297, 210, 6, 4, tbWidth: 180, tbHeight: 35),
-            Landscape(A3LandscapeId, "A3", 420, 297, 8, 6),
-            Landscape(A2LandscapeId, "A2", 594, 420, 12, 8),
-            Landscape(A1LandscapeId, "A1", 841, 594, 16, 12),
-            Portrait(A4PortraitId, "A4", 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
-            Landscape(A3LandscapePlainId, "A3", 420, 297, 8, 6, hasTitleBlock: false),
+            Make(A4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 6, 4, tbWidth: 180, tbHeight: 35),
+            Make(A3LandscapeId, "A3", PaperOrientation.Landscape, 420, 297, 8, 6),
+            Make(A2LandscapeId, "A2", PaperOrientation.Landscape, 594, 420, 12, 8),
+            Make(A1LandscapeId, "A1", PaperOrientation.Landscape, 841, 594, 16, 12),
+            Make(A4PortraitId, "A4", PaperOrientation.Portrait, 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
+            Make(A3LandscapePlainId, "A3", PaperOrientation.Landscape, 420, 297, 8, 6, hasTitleBlock: false),
             // dcad/ aliases per TB-01
-            Landscape(DcadA3LandscapeId, "A3", 420, 297, 10, 6),
-            Landscape(DcadA4LandscapeId, "A4", 297, 210, 8, 5, tbWidth: 180, tbHeight: 35),
-            Portrait(DcadA4PortraitId, "A4", 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
-            Landscape(DcadA2LandscapeId, "A2", 594, 420, 12, 8),
-            Landscape(DcadA3LandscapePlainId, "A3", 420, 297, 10, 6, hasTitleBlock: false),
+            Make(DcadA3LandscapeId, "A3", PaperOrientation.Landscape, 420, 297, 10, 6),
+            Make(DcadA4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 8, 5, tbWidth: 180, tbHeight: 35),
+            Make(DcadA4PortraitId, "A4", PaperOrientation.Portrait, 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
+            Make(DcadA2LandscapeId, "A2", PaperOrientation.Landscape, 594, 420, 12, 8),
+            Make(DcadA3LandscapePlainId, "A3", PaperOrientation.Landscape, 420, 297, 10, 6, hasTitleBlock: false),
         ],
         t => t.Id);
 
-    private static PlotFrame Landscape(
+    private static PlotFrame Make(
         string id,
         string paper,
+        PaperOrientation orientation,
         double width,
         double height,
         int columns,
@@ -68,40 +65,14 @@ public static class PlotFrameDefaults
         new()
         {
             Id = id,
-            Paper = paper,
-            Orientation = PaperOrientation.Landscape,
-            WidthMm = width,
-            HeightMm = height,
-            ZoneColumns = columns,
-            ZoneRows = rows,
-            TitleBlockFields = hasTitleBlock ? Iso7200Fields : [],
-            HasTitleBlock = hasTitleBlock,
-            TitleBlockWidthMm = tbWidth,
-            TitleBlockHeightMm = tbHeight,
-        };
-
-    private static PlotFrame Portrait(
-        string id,
-        string paper,
-        double width,
-        double height,
-        int columns,
-        int rows,
-        bool hasTitleBlock = true,
-        double tbWidth = 180,
-        double tbHeight = 40) =>
-        new()
-        {
-            Id = id,
-            Paper = paper,
-            Orientation = PaperOrientation.Portrait,
-            WidthMm = width,
-            HeightMm = height,
-            ZoneColumns = columns,
-            ZoneRows = rows,
-            TitleBlockFields = hasTitleBlock ? Iso7200Fields : [],
-            HasTitleBlock = hasTitleBlock,
-            TitleBlockWidthMm = tbWidth,
-            TitleBlockHeightMm = tbHeight,
+            Format = new PageFormat
+            {
+                Paper = paper,
+                Orientation = orientation,
+                WidthMm = width,
+                HeightMm = height,
+                Grid = new ReferenceGrid { Columns = columns, Rows = rows },
+            },
+            TitleBlocks = hasTitleBlock ? [new TitleBlockPlacement { Block = StandardTitleBlock.Create(tbWidth, tbHeight) }] : [],
         };
 }

@@ -1,0 +1,120 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+namespace Dcad.Core.Model;
+
+/// <summary>
+/// CR-35: the colour a pen draws in. A frame is drawn in the colours of the drawing style (the theme on screen, always light on
+/// paper), so a role, not an RGB value, is stored: the frame follows the theme and a print never gets a light-on-light line.
+/// </summary>
+public enum PenRole
+{
+    /// <summary>The colour of the frame and of heavy and medium lines.</summary>
+    Frame,
+
+    /// <summary>The colour of the zone lines - a thin, light line.</summary>
+    Light,
+
+    /// <summary>The colour of text.</summary>
+    Text,
+
+    /// <summary>The colour of the small captions of a form.</summary>
+    Caption,
+}
+
+/// <summary>How a line is drawn: its width in mm and its colour role.</summary>
+public sealed record FramePen
+{
+    public static readonly FramePen Heavy = new() { WidthMm = 0.50 };
+
+    public static readonly FramePen Medium = new() { WidthMm = 0.35 };
+
+    public static readonly FramePen Thin = new() { WidthMm = 0.25, Role = PenRole.Light };
+
+    public double WidthMm { get; init; } = 0.35;
+
+    public PenRole Role { get; init; } = PenRole.Frame;
+}
+
+/// <summary>Which point of a text's box sits on the text's position.</summary>
+public enum TextAnchor
+{
+    TopLeft,
+    TopCenter,
+    TopRight,
+    MiddleLeft,
+    Center,
+    MiddleRight,
+    BottomLeft,
+    BottomCenter,
+    BottomRight,
+}
+
+/// <summary>
+/// CR-35: one drawn thing of a title block or a plot frame, in millimetres from the origin of what holds it (the paper's lower left
+/// corner, or the title block's), y up. A frame is a list of elements and nothing else is drawn by hand; a new kind is a subtype
+/// here, a painter in Canvas and a case in the file mapper - no existing kind changes.
+/// </summary>
+public abstract record FrameElement
+{
+    /// <summary>Unique within what holds the element.</summary>
+    public required string Id { get; init; }
+}
+
+public sealed record LineElement : FrameElement
+{
+    public required double X1 { get; init; }
+
+    public required double Y1 { get; init; }
+
+    public required double X2 { get; init; }
+
+    public required double Y2 { get; init; }
+
+    public FramePen Pen { get; init; } = FramePen.Medium;
+}
+
+public sealed record RectangleElement : FrameElement
+{
+    /// <summary>The lower left corner.</summary>
+    public required double X { get; init; }
+
+    public required double Y { get; init; }
+
+    public required double Width { get; init; }
+
+    public required double Height { get; init; }
+
+    public FramePen Pen { get; init; } = FramePen.Medium;
+
+    /// <summary>Filled with the paper colour (so a title block hides what lies under it).</summary>
+    public bool Filled { get; init; }
+}
+
+/// <summary>
+/// A text. <see cref="Text"/> may hold <c>{expressions}</c> - <c>{Project.Name}</c>, <c>{Revision[1].Rev}</c>, <c>{page}</c>,
+/// <c>{caption.Date}</c>, <c>{a|b|'literal'}</c> for the first that has a value - made into words by the renderer; a text with
+/// no braces is just that text.
+/// </summary>
+public sealed record TextElement : FrameElement
+{
+    public required double X { get; init; }
+
+    public required double Y { get; init; }
+
+    public string Text { get; init; } = string.Empty;
+
+    public TextAnchor Anchor { get; init; } = TextAnchor.TopLeft;
+
+    /// <summary>Height of the letters in mm.</summary>
+    public double HeightMm { get; init; } = 2.6;
+
+    /// <summary>Counter-clockwise, in degrees.</summary>
+    public double RotationDeg { get; init; }
+
+    /// <summary>The text is shrunk to this width when it is wider; 0 = never.</summary>
+    public double MaxWidthMm { get; init; }
+
+    public PenRole Role { get; init; } = PenRole.Text;
+}

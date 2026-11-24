@@ -33,7 +33,7 @@ public sealed class DrawingFontsAndDetailTests
     }
 
     private static Viewport WholePage(double zoom) =>
-        new(new Point2(Template.WidthMm / 2, Template.HeightMm / 2), zoom, Template.WidthMm * zoom, Template.HeightMm * zoom);
+        new(new Point2(Template.Format.WidthMm / 2, Template.Format.HeightMm / 2), zoom, Template.Format.WidthMm * zoom, Template.Format.HeightMm * zoom);
 
     private static byte[] PdfOf(IReadOnlyList<RenderItem> items, RenderOptions? options = null)
     {
@@ -113,7 +113,7 @@ public sealed class DrawingFontsAndDetailTests
 
         static Sheet WithTitle(string value) => Sheet with
         {
-            TitleBlock = ValueDictionary.Create([new KeyValuePair<string, string>(Template.TitleBlockFields[0], value)]),
+            TitleBlock = ValueDictionary.Create([new KeyValuePair<string, string>(StandardTitleBlock.Fields[0], value)]),
         };
     }
 
@@ -183,7 +183,7 @@ public sealed class DrawingFontsAndDetailTests
         using var bitmap = new SKBitmap(1920, 1080);
         using var canvas = new SKCanvas(bitmap);
         var none = new HashSet<EntityRef>();
-        var view = new Viewport(new Point2(a3.WidthMm / 2, a3.HeightMm / 2), 4, 1920, 1080);
+        var view = new Viewport(new Point2(a3.Format.WidthMm / 2, a3.Format.HeightMm / 2), 4, 1920, 1080);
         BaseLayerCache.DrawLayers(canvas, view, scene, a3, Sheet, none, options); // warm up
 
         const int frames = 30;

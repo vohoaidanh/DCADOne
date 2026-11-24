@@ -136,7 +136,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         Rebuild();
         if (PlotFrame is { } frame)
         {
-            State.Viewport = State.Viewport with { Center = new Point2(frame.WidthMm / 2, frame.HeightMm / 2) };
+            State.Viewport = State.Viewport with { Center = new Point2(frame.Format.WidthMm / 2, frame.Format.HeightMm / 2) };
         }
 
         if (_selection is not null)
@@ -1365,7 +1365,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private (Point2 At, Direction Direction) OffSheetPoint()
     {
         var at = State.Snap?.WorldPoint ?? _lastPointer;
-        return (at, PlotFrame is { } frame && at.X < frame.WidthMm / 2 ? Direction.Left : Direction.Right);
+        return (at, PlotFrame is { } frame && at.X < frame.Format.WidthMm / 2 ? Direction.Left : Direction.Right);
     }
 
     /// <summary>Whether the item a click at <paramref name="worldPoint"/> would pick (the select tool's own hit test) is
@@ -1643,7 +1643,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         if (PlotFrame is { } frame)
         {
-            State.Viewport = State.Viewport.FitToRect(new Rect2(0, 0, frame.WidthMm, frame.HeightMm), MarginFraction / 2);
+            State.Viewport = State.Viewport.FitToRect(new Rect2(0, 0, frame.Format.WidthMm, frame.Format.HeightMm), MarginFraction / 2);
         }
     }
 

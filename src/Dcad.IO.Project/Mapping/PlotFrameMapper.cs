@@ -8,56 +8,157 @@ using Dcad.IO.Project.Dto;
 namespace Dcad.IO.Project.Mapping;
 
 /// <summary>
-/// A plot frame and its blocks ↔ the file (CR-34). The one place that knows the file form of a template: the project file
-/// uses it today, a template library file (T2) uses the same.
+/// A plot frame, its title blocks and elements ↔ the file (CR-34 / CR-35). The one place that knows the file form of a plot frame:
+/// the project file uses it for its own frames and a library file for one. A new kind of element adds its DTO and a case in each
+/// direction of <see cref="ElementToDto"/> / <see cref="ElementFromDto"/>; nothing else changes.
 /// </summary>
 internal static class PlotFrameMapper
 {
-    private static readonly PlotFrame Default = new() { Id = string.Empty, Paper = string.Empty, WidthMm = 0, HeightMm = 0, ZoneColumns = 0, ZoneRows = 0 };
+    private static readonly PageFormat FormatDefault = new() { Paper = string.Empty, WidthMm = 0, HeightMm = 0, Grid = new ReferenceGrid { Columns = 0, Rows = 0 } };
+    private static readonly TitleBlockPlacement PlacementDefault = new() { Block = new TitleBlock { Id = string.Empty, WidthMm = 0, HeightMm = 0 } };
+    private static readonly TextElement TextDefault = new() { Id = string.Empty, X = 0, Y = 0 };
 
-    public static PlotFrameDto ToDto(PlotFrame t) => new()
+    public static PlotFrameDto ToDto(PlotFrame frame) => new()
     {
-        Id = t.Id,
-        Description = Map.Text(t.Description),
-        Names = Map.Strings(t.Names),
-        Paper = t.Paper,
-        Orientation = Map.Value(t.Orientation, PaperOrientation.Landscape),
-        WidthMm = t.WidthMm,
-        HeightMm = t.HeightMm,
-        ZoneColumns = t.ZoneColumns,
-        ZoneRows = t.ZoneRows,
-        TitleBlockFields = Map.List(t.TitleBlockFields, f => f),
-        MarginLeftMm = t.MarginLeftMm == Default.MarginLeftMm ? null : t.MarginLeftMm,
-        MarginTopMm = t.MarginTopMm == Default.MarginTopMm ? null : t.MarginTopMm,
-        MarginRightMm = t.MarginRightMm == Default.MarginRightMm ? null : t.MarginRightMm,
-        MarginBottomMm = t.MarginBottomMm == Default.MarginBottomMm ? null : t.MarginBottomMm,
-        ZoneStripWidthMm = t.ZoneStripWidthMm == Default.ZoneStripWidthMm ? null : t.ZoneStripWidthMm,
-        TitleBlockWidthMm = t.TitleBlockWidthMm == Default.TitleBlockWidthMm ? null : t.TitleBlockWidthMm,
-        TitleBlockHeightMm = t.TitleBlockHeightMm == Default.TitleBlockHeightMm ? null : t.TitleBlockHeightMm,
-        HasTitleBlock = t.HasTitleBlock ? null : false,
-        Blocks = Map.List(t.Blocks, PageBlockMapper.ToDto),
+        Id = frame.Id,
+        Description = Map.Text(frame.Description),
+        Names = Map.Strings(frame.Names),
+        Format = FormatToDto(frame.Format),
+        TitleBlocks = Map.List(frame.TitleBlocks, PlacementToDto),
+        Elements = Map.List(frame.Elements, ElementToDto),
     };
 
-    public static PlotFrame FromDto(PlotFrameDto t) => new()
+    public static PlotFrame FromDto(PlotFrameDto dto) => new()
     {
-        Id = t.Id,
-        Description = t.Description ?? string.Empty,
-        Names = Map.Strings(t.Names),
-        Paper = t.Paper,
-        Orientation = t.Orientation ?? PaperOrientation.Landscape,
-        WidthMm = t.WidthMm,
-        HeightMm = t.HeightMm,
-        ZoneColumns = t.ZoneColumns,
-        ZoneRows = t.ZoneRows,
-        TitleBlockFields = Map.List(t.TitleBlockFields, f => f),
-        MarginLeftMm = t.MarginLeftMm ?? Default.MarginLeftMm,
-        MarginTopMm = t.MarginTopMm ?? Default.MarginTopMm,
-        MarginRightMm = t.MarginRightMm ?? Default.MarginRightMm,
-        MarginBottomMm = t.MarginBottomMm ?? Default.MarginBottomMm,
-        ZoneStripWidthMm = t.ZoneStripWidthMm ?? Default.ZoneStripWidthMm,
-        TitleBlockWidthMm = t.TitleBlockWidthMm ?? Default.TitleBlockWidthMm,
-        TitleBlockHeightMm = t.TitleBlockHeightMm ?? Default.TitleBlockHeightMm,
-        HasTitleBlock = t.HasTitleBlock ?? true,
-        Blocks = Map.List(t.Blocks, PageBlockMapper.FromDto),
+        Id = dto.Id,
+        Description = dto.Description ?? string.Empty,
+        Names = Map.Strings(dto.Names),
+        Format = FormatFromDto(dto.Format),
+        TitleBlocks = Map.List(dto.TitleBlocks, PlacementFromDto),
+        Elements = Map.List(dto.Elements, ElementFromDto),
     };
+
+    private static PageFormatDto FormatToDto(PageFormat f) => new()
+    {
+        Paper = f.Paper,
+        Orientation = Map.Value(f.Orientation, PaperOrientation.Landscape),
+        WidthMm = f.WidthMm,
+        HeightMm = f.HeightMm,
+        MarginLeftMm = Map.Number(f.MarginLeftMm, FormatDefault.MarginLeftMm),
+        MarginTopMm = Map.Number(f.MarginTopMm, FormatDefault.MarginTopMm),
+        MarginRightMm = Map.Number(f.MarginRightMm, FormatDefault.MarginRightMm),
+        MarginBottomMm = Map.Number(f.MarginBottomMm, FormatDefault.MarginBottomMm),
+        Grid = new ReferenceGridDto { Columns = f.Grid.Columns, Rows = f.Grid.Rows, StripWidthMm = Map.Number(f.Grid.StripWidthMm, FormatDefault.Grid.StripWidthMm) },
+    };
+
+    private static PageFormat FormatFromDto(PageFormatDto f) => new()
+    {
+        Paper = f.Paper,
+        Orientation = f.Orientation ?? PaperOrientation.Landscape,
+        WidthMm = f.WidthMm,
+        HeightMm = f.HeightMm,
+        MarginLeftMm = f.MarginLeftMm ?? FormatDefault.MarginLeftMm,
+        MarginTopMm = f.MarginTopMm ?? FormatDefault.MarginTopMm,
+        MarginRightMm = f.MarginRightMm ?? FormatDefault.MarginRightMm,
+        MarginBottomMm = f.MarginBottomMm ?? FormatDefault.MarginBottomMm,
+        Grid = new ReferenceGrid { Columns = f.Grid.Columns, Rows = f.Grid.Rows, StripWidthMm = f.Grid.StripWidthMm ?? FormatDefault.Grid.StripWidthMm },
+    };
+
+    public static TitleBlockPlacementDto PlacementToDto(TitleBlockPlacement p) => new()
+    {
+        Block = BlockToDto(p.Block),
+        Corner = Map.Value(p.Corner, PlacementDefault.Corner),
+        OffsetXMm = Map.Number(p.OffsetXMm, PlacementDefault.OffsetXMm),
+        OffsetYMm = Map.Number(p.OffsetYMm, PlacementDefault.OffsetYMm),
+    };
+
+    public static TitleBlockPlacement PlacementFromDto(TitleBlockPlacementDto p) => new()
+    {
+        Block = BlockFromDto(p.Block),
+        Corner = p.Corner ?? PlacementDefault.Corner,
+        OffsetXMm = p.OffsetXMm ?? PlacementDefault.OffsetXMm,
+        OffsetYMm = p.OffsetYMm ?? PlacementDefault.OffsetYMm,
+    };
+
+    public static TitleBlockDto BlockToDto(TitleBlock b) => new()
+    {
+        Id = b.Id,
+        Description = Map.Text(b.Description),
+        WidthMm = b.WidthMm,
+        HeightMm = b.HeightMm,
+        Elements = Map.List(b.Elements, ElementToDto),
+        Fields = Map.List(b.Fields, f => f),
+    };
+
+    public static TitleBlock BlockFromDto(TitleBlockDto b) => new()
+    {
+        Id = b.Id,
+        Description = b.Description ?? string.Empty,
+        WidthMm = b.WidthMm,
+        HeightMm = b.HeightMm,
+        Elements = Map.List(b.Elements, ElementFromDto),
+        Fields = Map.List(b.Fields, f => f),
+    };
+
+    public static FrameElementDto ElementToDto(FrameElement element) => element switch
+    {
+        LineElement line => new LineElementDto { Id = line.Id, X1 = line.X1, Y1 = line.Y1, X2 = line.X2, Y2 = line.Y2, Pen = PenToDto(line.Pen) },
+        RectangleElement rectangle => new RectangleElementDto
+        {
+            Id = rectangle.Id,
+            X = rectangle.X,
+            Y = rectangle.Y,
+            Width = rectangle.Width,
+            Height = rectangle.Height,
+            Pen = PenToDto(rectangle.Pen),
+            Filled = Map.Flag(rectangle.Filled),
+        },
+        TextElement text => new TextElementDto
+        {
+            Id = text.Id,
+            X = text.X,
+            Y = text.Y,
+            Text = Map.Text(text.Text),
+            Anchor = Map.Value(text.Anchor, TextDefault.Anchor),
+            HeightMm = Map.Number(text.HeightMm, TextDefault.HeightMm),
+            RotationDeg = Map.Number(text.RotationDeg, TextDefault.RotationDeg),
+            MaxWidthMm = Map.Number(text.MaxWidthMm, TextDefault.MaxWidthMm),
+            Role = Map.Value(text.Role, TextDefault.Role),
+        },
+        _ => throw new NotSupportedException($"No file form for the frame element {element.GetType().Name}."),
+    };
+
+    public static FrameElement ElementFromDto(FrameElementDto dto) => dto switch
+    {
+        LineElementDto line => new LineElement { Id = line.Id, X1 = line.X1, Y1 = line.Y1, X2 = line.X2, Y2 = line.Y2, Pen = PenFromDto(line.Pen) },
+        RectangleElementDto rectangle => new RectangleElement
+        {
+            Id = rectangle.Id,
+            X = rectangle.X,
+            Y = rectangle.Y,
+            Width = rectangle.Width,
+            Height = rectangle.Height,
+            Pen = PenFromDto(rectangle.Pen),
+            Filled = rectangle.Filled ?? false,
+        },
+        TextElementDto text => new TextElement
+        {
+            Id = text.Id,
+            X = text.X,
+            Y = text.Y,
+            Text = text.Text ?? string.Empty,
+            Anchor = text.Anchor ?? TextDefault.Anchor,
+            HeightMm = text.HeightMm ?? TextDefault.HeightMm,
+            RotationDeg = text.RotationDeg ?? TextDefault.RotationDeg,
+            MaxWidthMm = text.MaxWidthMm ?? TextDefault.MaxWidthMm,
+            Role = text.Role ?? TextDefault.Role,
+        },
+        _ => throw new NotSupportedException($"No frame element for the file form {dto.GetType().Name}."),
+    };
+
+    private static PenDto? PenToDto(FramePen pen) =>
+        pen == FramePen.Medium ? null : new PenDto { WidthMm = Map.Number(pen.WidthMm, FramePen.Medium.WidthMm), Role = Map.Value(pen.Role, FramePen.Medium.Role) };
+
+    private static FramePen PenFromDto(PenDto? dto) =>
+        dto is null ? FramePen.Medium : new FramePen { WidthMm = dto.WidthMm ?? FramePen.Medium.WidthMm, Role = dto.Role ?? FramePen.Medium.Role };
 }

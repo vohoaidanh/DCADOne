@@ -68,57 +68,52 @@ internal sealed class RandomDocuments(int seed)
     private PlotFrame Template() => new()
     {
         Id = Key(),
-        Paper = Text(),
-        Orientation = Pick<PaperOrientation>(),
+        Description = Maybe(Text) ?? string.Empty,
+        Format = new PageFormat
+        {
+            Paper = Text(),
+            Orientation = Pick<PaperOrientation>(),
+            WidthMm = Number(),
+            HeightMm = Number(),
+            MarginLeftMm = Number(),
+            MarginTopMm = Number(),
+            MarginRightMm = Number(),
+            MarginBottomMm = Number(),
+            Grid = new ReferenceGrid { Columns = _r.Next(1, 20), Rows = _r.Next(1, 20), StripWidthMm = Number() },
+        },
+        TitleBlocks = List(2, () => new TitleBlockPlacement { Block = RandomTitleBlock(), Corner = Pick<PlacementCorner>(), OffsetXMm = Number(), OffsetYMm = Number() }),
+        Elements = RandomElements(),
+    };
+
+    private TitleBlock RandomTitleBlock() => new()
+    {
+        Id = Key(),
+        Description = Maybe(Text) ?? string.Empty,
         WidthMm = Number(),
         HeightMm = Number(),
-        ZoneColumns = _r.Next(1, 20),
-        ZoneRows = _r.Next(1, 20),
-        TitleBlockFields = List(3, Text),
-        Blocks = [RandomCellBlock(), RandomTableBlock()],
+        Elements = RandomElements(),
+        Fields = List(3, Text),
     };
 
-    private CellBlock RandomCellBlock() => new()
+    private ValueList<FrameElement> RandomElements() => ValueList.From(new FrameElement[]
     {
-        Id = Key(),
-        Role = _r.Next(2) == 0 ? string.Empty : PageBlockRoles.TitleBlock,
-        Anchor = Pick<BlockAnchor>(),
-        OffsetXMm = Number(),
-        OffsetYMm = Number(),
-        Width = Number(),
-        Height = Number(),
-        Frame = _r.Next(2) == 0,
-        Lines = List(3, () => new BlockLine(Number(), Number(), Number(), Number(), Pick<BlockLineWeight>())),
-        Cells = List(3, () => new BlockCell
+        new LineElement { Id = Key(), X1 = Number(), Y1 = Number(), X2 = Number(), Y2 = Number(), Pen = RandomPen() },
+        new RectangleElement { Id = Key() + "r", X = Number(), Y = Number(), Width = Number(), Height = Number(), Pen = RandomPen(), Filled = _r.Next(2) == 0 },
+        new TextElement
         {
+            Id = Key() + "t",
             X = Number(),
             Y = Number(),
-            Width = Number(),
-            Height = Number(),
-            CaptionKey = Text(),
-            Caption = Text(),
-            Value = Text(),
-            Fallback = Text(),
-            Size = Pick<CellTextSize>(),
-            FontSizeMm = _r.Next(2) == 0 ? null : Number(),
-            Align = Pick<BlockTextAlign>(),
-        }),
-    };
+            Text = Text(),
+            Anchor = Pick<TextAnchor>(),
+            HeightMm = Number(),
+            RotationDeg = Number(),
+            MaxWidthMm = Number(),
+            Role = Pick<PenRole>(),
+        },
+    });
 
-    private TableBlock RandomTableBlock() => new()
-    {
-        Id = Key(),
-        Anchor = Pick<BlockAnchor>(),
-        OffsetXMm = Number(),
-        OffsetYMm = Number(),
-        Source = _r.Next(2) == 0 ? TableBlock.RevisionsSource : TableBlock.SheetsSource,
-        Columns = List(3, () => new TableColumn { WidthMm = Number(), HeaderKey = Text(), Header = Text(), Value = Text(), Align = Pick<BlockTextAlign>() }),
-        Rows = _r.Next(1, 12),
-        RowHeightMm = Number(),
-        HeaderHeightMm = Number(),
-        NewestFirst = _r.Next(2) == 0,
-        FillFromBottom = _r.Next(2) == 0,
-    };
+    private FramePen RandomPen() => new() { WidthMm = Number(), Role = Pick<PenRole>() };
 
     private Device Device() => new()
     {

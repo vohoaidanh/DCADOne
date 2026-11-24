@@ -41,10 +41,10 @@ public sealed class PlotFrameCardViewModel : ObservableObject, IDisposable
 
     public string PaperLine => PlotFrameStrings.Format(
         PlotFrameStrings.PaperLine,
-        Entry.Frame.Paper,
-        Entry.Frame.Orientation == PaperOrientation.Landscape ? PlotFrameStrings.OrientationLandscape : PlotFrameStrings.OrientationPortrait,
-        Entry.Frame.WidthMm,
-        Entry.Frame.HeightMm);
+        Entry.Frame.Format.Paper,
+        Entry.Frame.Format.Orientation == PaperOrientation.Landscape ? PlotFrameStrings.OrientationLandscape : PlotFrameStrings.OrientationPortrait,
+        Entry.Frame.Format.WidthMm,
+        Entry.Frame.Format.HeightMm);
 
     public string UsedText => Entry.PagesUsing > 0 ? PlotFrameStrings.Format(PlotFrameStrings.UsedPages, Entry.PagesUsing) : PlotFrameStrings.NotUsed;
 

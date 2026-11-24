@@ -55,18 +55,18 @@
         <TextBlock Grid.Row="10" Grid.Column="2" Classes="fieldLabel" Text="{x:Static t:PlotFrameStrings.FormZoneRows}" />
         <NumericUpDown Grid.Row="10" Grid.Column="3" Minimum="1" Maximum="26" Increment="1" FormatString="0" Value="{Binding Draft.ZoneRows}" />
 
-        <CheckBox Grid.Row="11" Grid.ColumnSpan="2" Content="{x:Static t:PlotFrameStrings.FormTitleBlock}" IsChecked="{Binding Draft.HasTitleBlock}" IsEnabled="{Binding Draft.OwnsBlocks}" />
-        <StackPanel Grid.Row="11" Grid.Column="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Draft.OwnsBlocks}">
+        <CheckBox Grid.Row="11" Grid.ColumnSpan="2" Content="{x:Static t:PlotFrameStrings.FormTitleBlock}" IsChecked="{Binding Draft.HasTitleBlock}" IsEnabled="{Binding Draft.OwnsTitleBlocks}" />
+        <StackPanel Grid.Row="11" Grid.Column="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Draft.OwnsTitleBlocks}">
           <NumericUpDown Minimum="40" Maximum="1000" Increment="1" FormatString="0.##" Value="{Binding Draft.TitleBlockWidthMm}" />
           <TextBlock Text="×" VerticalAlignment="Center" />
           <NumericUpDown Minimum="10" Maximum="500" Increment="1" FormatString="0.##" Value="{Binding Draft.TitleBlockHeightMm}" />
         </StackPanel>
-        <CheckBox Grid.Row="12" Grid.ColumnSpan="2" Content="{x:Static t:PlotFrameStrings.FormRevisionTable}" IsChecked="{Binding Draft.RevisionTable}" IsEnabled="{Binding Draft.OwnsBlocks}" />
-        <StackPanel Grid.Row="12" Grid.Column="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Draft.OwnsBlocks}">
+        <CheckBox Grid.Row="12" Grid.ColumnSpan="2" Content="{x:Static t:PlotFrameStrings.FormRevisionTable}" IsChecked="{Binding Draft.RevisionTable}" IsEnabled="{Binding Draft.OwnsTitleBlocks}" />
+        <StackPanel Grid.Row="12" Grid.Column="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Draft.OwnsTitleBlocks}">
           <TextBlock Classes="fieldLabel" Text="{x:Static t:PlotFrameStrings.FormRevisionRows}" VerticalAlignment="Center" />
           <NumericUpDown Minimum="1" Maximum="40" Increment="1" FormatString="0" Value="{Binding Draft.RevisionRows}" />
         </StackPanel>
-        <TextBlock Grid.Row="13" Grid.ColumnSpan="4" Classes="hint" Text="{x:Static t:PlotFrameStrings.FormBlocksKept}" TextWrapping="Wrap" IsVisible="{Binding !Draft.OwnsBlocks}" />
+        <TextBlock Grid.Row="13" Grid.ColumnSpan="4" Classes="hint" Text="{x:Static t:PlotFrameStrings.FormBlocksKept}" TextWrapping="Wrap" IsVisible="{Binding !Draft.OwnsTitleBlocks}" />
         <TextBlock Grid.Row="14" Grid.ColumnSpan="4" Classes="hint" Text="{Binding Note}" TextWrapping="Wrap"
                    IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </Grid>
