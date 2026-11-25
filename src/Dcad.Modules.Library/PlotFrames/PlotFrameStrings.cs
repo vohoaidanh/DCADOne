@@ -37,6 +37,28 @@ public static class PlotFrameStrings
 
     public static string NeedAnId => Get(nameof(NeedAnId));
 
+    public static string TabPlotFrames => Get(nameof(TabPlotFrames));
+
+    public static string TabTitleBlocks => Get(nameof(TabTitleBlocks));
+
+    public static string TitleBlocksEmpty => Get(nameof(TitleBlocksEmpty));
+
+    public static string NewTitleBlockHint => Get(nameof(NewTitleBlockHint));
+
+    public static string ActionCreate => Get(nameof(ActionCreate));
+
+    public static string BlockSize => Get(nameof(BlockSize));
+
+    public static string PlacedByFrames => Get(nameof(PlacedByFrames));
+
+    public static string NotPlaced => Get(nameof(NotPlaced));
+
+    public static string DeleteTitleBlockQuestion => Get(nameof(DeleteTitleBlockQuestion));
+
+    public static string DeletedTitleBlock => Get(nameof(DeletedTitleBlock));
+
+    public static string DuplicatedTitleBlock => Get(nameof(DuplicatedTitleBlock));
+
     public static string SectionTitleBlocks => Get(nameof(SectionTitleBlocks));
 
     public static string FieldAddTitleBlock => Get(nameof(FieldAddTitleBlock));

@@ -132,3 +132,76 @@ public sealed class TitleBlockEditorTests
         Assert.Equal(PlotFrameStrings.NewText + "{Project.Name}", Assert.IsType<TextElement>(Assert.Single(editor.Block.Elements)).Text);
     }
 }
+
+/// <summary>CR-35 step 7: the Title blocks tab of the page of plot frames - its cards, search, and the actions on a card.</summary>
+public sealed class TitleBlocksPageTests
+{
+    private static (TestHost Host, FakeLibraryService Library) Host()
+    {
+        var library = Samples.Service();
+        library.TitleBlockList.Add(StandardTitleBlock.Create() with { SourceLibrary = "dcad.base" });
+        library.TitleBlockList.Add(StandardTitleBlock.Create() with { Id = "acme/title-a", Description = "Ours", SourceLibrary = "user.local" });
+        library.PlotFrameList.Add(PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with { SourceLibrary = "dcad.base" });
+        return (new TestHost(library), library);
+    }
+
+    private static TitleBlocksViewModel Page(TestHost host) => new(host) { IsShown = true };
+
+    [Fact]
+    public void EveryLibraryBlock_IsACard_WithItsSizeLibraryAndUse_AndTheSearchNarrowsThem()
+    {
+        var (host, _) = Host();
+        using var page = Page(host);
+
+        Assert.Equal([StandardTitleBlock.Id, "acme/title-a"], page.Cards.Select(c => c.Id));
+        var standard = page.Cards[0];
+        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.BlockSize, 180.0, 40.0), standard.SizeLine);
+        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.PlacedByFrames, 1), standard.UsedText);
+        Assert.False(standard.IsWritable);
+        Assert.True(page.Cards[1].IsWritable);
+
+        page.Search = "ours";
+        Assert.Equal(["acme/title-a"], page.Cards.Select(c => c.Id));
+    }
+
+    [Fact]
+    public void TheCardsAreRead_OnlyWhenTheTabIsShown()
+    {
+        var (host, library) = Host();
+        using var page = new TitleBlocksViewModel(host);
+        Assert.Empty(page.Cards);
+
+        page.IsShown = true;
+        Assert.Equal(2, page.Cards.Count);
+        library.TitleBlockList.Add(StandardTitleBlock.Create() with { Id = "acme/title-b", SourceLibrary = "user.local" });
+        library.Raise();
+        Assert.Equal(3, page.Cards.Count);
+    }
+
+    [Fact]
+    public void Create_Design_Duplicate_AndDelete_ActOnTheLibrary()
+    {
+        var (host, library) = Host();
+        using var page = Page(host);
+
+        page.NewId = "acme/title-new";
+        page.CreateCommand.Execute(null);
+        page.Selected = page.Cards[0];
+        page.DesignCommand.Execute(null);
+        page.DuplicateCommand.Execute(null);
+
+        Assert.Equal(
+            ["library.titleblock:user.local|acme/title-new", $"library.titleblock:dcad.base|{StandardTitleBlock.Id}", "library.titleblock:user.local|dcad/iso7200-copy"],
+            host.Opened);
+        Assert.Contains(library.TitleBlockList, b => b.Id == "dcad/iso7200-copy" && b.SourceLibrary == "user.local");
+
+        page.Selected = page.Cards.Single(c => c.Id == "acme/title-a");
+        page.DeleteCommand.Execute(null);
+        Assert.True(page.HasPendingDelete); // asked first
+        page.ConfirmDeleteCommand.Execute(null);
+        Assert.DoesNotContain(library.TitleBlockList, b => b.Id == "acme/title-a");
+
+        page.Selected = page.Cards.Single(c => c.Id == StandardTitleBlock.Id);
+        Assert.False(page.CanDelete); // the bundled library cannot be written to
+    }
+}

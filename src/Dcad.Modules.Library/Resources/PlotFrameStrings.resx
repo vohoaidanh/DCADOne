@@ -169,4 +169,15 @@
   <data name="StepUpdateTitleBlocks" xml:space="preserve"><value>Update title blocks from library</value></data>
   <data name="BlockOutsideArea" xml:space="preserve"><value>The title block would leave the drawing area.</value></data>
   <data name="TitleBlockNotTurned" xml:space="preserve"><value>A title block is moved, not turned or copied; change it in the title block editor.</value></data>
+  <data name="TabPlotFrames" xml:space="preserve"><value>Plot frames</value></data>
+  <data name="TabTitleBlocks" xml:space="preserve"><value>Title blocks</value></data>
+  <data name="TitleBlocksEmpty" xml:space="preserve"><value>No title block matches. Create one, or add a library that holds some.</value></data>
+  <data name="NewTitleBlockHint" xml:space="preserve"><value>namespace/name of a new title block</value></data>
+  <data name="ActionCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="BlockSize" xml:space="preserve"><value>{0} x {1} mm</value></data>
+  <data name="PlacedByFrames" xml:space="preserve"><value>Placed by {0} plot frame(s)</value></data>
+  <data name="NotPlaced" xml:space="preserve"><value>Placed by no plot frame</value></data>
+  <data name="DeleteTitleBlockQuestion" xml:space="preserve"><value>Delete title block {0} from {1}? Plot frames keep their copies.</value></data>
+  <data name="DeletedTitleBlock" xml:space="preserve"><value>Title block {0} deleted from {1}.</value></data>
+  <data name="DuplicatedTitleBlock" xml:space="preserve"><value>Title block {0} copied to {1}.</value></data>
 </root>

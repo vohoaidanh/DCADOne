@@ -73,9 +73,28 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         _language = language ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         _host.Library.Changed += OnSourcesChanged;
         _host.StoreChanged += OnStoreChanged;
+        TitleBlocks = new TitleBlocks.TitleBlocksViewModel(host);
         Attach(_host.Store);
         Refresh();
     }
+
+    /// <summary>CR-35 step 7: the Title blocks tab.</summary>
+    public TitleBlocks.TitleBlocksViewModel TitleBlocks { get; }
+
+    /// <summary>The tab shown: 0 plot frames, 1 title blocks.</summary>
+    public int SelectedTab
+    {
+        get => _selectedTab;
+        set
+        {
+            if (SetProperty(ref _selectedTab, value))
+            {
+                TitleBlocks.IsShown = _isShown && value == 1;
+            }
+        }
+    }
+
+    private int _selectedTab;
 
     public ObservableCollection<PlotFrameCardViewModel> Cards { get; } = [];
 
@@ -125,6 +144,8 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
             {
                 Refresh();
             }
+
+            TitleBlocks.IsShown = value && SelectedTab == 1;
         }
     }
 
@@ -197,6 +218,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
     {
         _host.Library.Changed -= OnSourcesChanged;
         _host.StoreChanged -= OnStoreChanged;
+        TitleBlocks.Dispose();
         Attach(null);
         foreach (var card in Cards)
         {
