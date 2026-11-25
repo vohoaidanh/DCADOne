@@ -145,4 +145,11 @@
   <data name="AnchorBottomLeft" xml:space="preserve"><value>Dưới trái</value></data>
   <data name="AnchorBottomCenter" xml:space="preserve"><value>Dưới giữa</value></data>
   <data name="AnchorBottomRight" xml:space="preserve"><value>Dưới phải</value></data>
+  <data name="TitleBlockEditorTitle" xml:space="preserve"><value>Trình sửa khung tên</value></data>
+  <data name="SectionSize" xml:space="preserve"><value>Kích thước</value></data>
+  <data name="SavedTitleBlock" xml:space="preserve"><value>Đã lưu khung tên {0} vào {1}.</value></data>
+  <data name="NeedATitleBlockId" xml:space="preserve"><value>Hãy nói khung tên nào: EDITTITLEBLOCK &lt;mã&gt;.</value></data>
+  <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Hãy nói mã của khung tên mới: NEWTITLEBLOCK &lt;namespace/tên&gt;.</value></data>
+  <data name="TitleBlockExists" xml:space="preserve"><value>Khung tên {0} đã có; EDITTITLEBLOCK {0} sẽ mở nó.</value></data>
+  <data name="NoSuchTitleBlock" xml:space="preserve"><value>Không thư viện nào có khung tên {0}.</value></data>
 </root>

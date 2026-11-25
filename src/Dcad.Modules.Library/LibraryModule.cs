@@ -40,6 +40,9 @@ public sealed class LibraryModule : IDcadPlugin
         registry.Commands.Add(new LibraryCommand("NEWPLOTFRAME", [], host => _ = NewPlotFrameAsync(host)));
         registry.DocumentKinds.Add(new PlotFrameEditorDocumentKind());
         registry.Commands.Add(new LibraryCommand("EDITPLOTFRAME", ["DESIGNFRAME"], (host, id) => PlotFrameEditorOpening.OpenById(host, id)));
+        registry.DocumentKinds.Add(new TitleBlocks.TitleBlockEditorDocumentKind());
+        registry.Commands.Add(new LibraryCommand("EDITTITLEBLOCK", ["DESIGNTB"], (host, id) => TitleBlocks.TitleBlockEditorOpening.OpenById(host, id)));
+        registry.Commands.Add(new LibraryCommand("NEWTITLEBLOCK", [], (host, id) => TitleBlocks.TitleBlockEditorOpening.New(host, id)));
 
         // S4 (PE-01): the part editor, opened by name from any module (D-70).
         registry.DocumentKinds.Add(new PartEditorDocumentKind());

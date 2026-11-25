@@ -1,13 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:canvas="using:Dcad.Canvas.Avalonia"
-             xmlns:e="using:Dcad.Modules.Library.PlotFrames.Editor"
              xmlns:f="using:Dcad.Modules.Library.Frames"
              xmlns:t="using:Dcad.Modules.Library.PlotFrames"
-             x:Class="Dcad.Modules.Library.PlotFrames.Editor.PlotFrameEditorView"
-             x:DataType="e:PlotFrameEditorViewModel">
-  <!-- CR-35 step 4: the plot frame editor. The page as it prints on the left; on the right the Properties column, which is the table
-       FrameEditorSections - a section or a field is added there, never here. Thin: every change is an edit of the session. -->
+             x:Class="Dcad.Modules.Library.Frames.DrawingEditorView"
+             x:DataType="f:DrawingEditorViewModel">
+  <!-- CR-35: the editor of drawn elements - a plot frame, a title block. What it edits as it prints on the left; on the right the
+       Properties column, which is the editor's tables of fields - a section or a field is added there, never here. Thin: every change
+       is an edit of the session. -->
   <UserControl.Styles>
     <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
     <Style Selector="TextBlock.sectionTitle">
@@ -62,7 +62,7 @@
         <TextBlock Classes="hint" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding Hint}" />
       </StackPanel>
       <TextBlock DockPanel.Dock="Bottom" Classes="error" Margin="12,4" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" IsBoard="True" Focusable="True" PlotFrame="{Binding Frame}" Sheet="{Binding PreviewSheet}" Document="{Binding PreviewDocument}" InteractionState="{Binding Interaction}" />
+      <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" IsBoard="True" Focusable="True" PlotFrame="{Binding Page}" Sheet="{Binding PreviewSheet}" Document="{Binding PreviewDocument}" InteractionState="{Binding Interaction}" />
     </DockPanel>
     <GridSplitter Grid.Column="1" Width="4" />
     <ScrollViewer Grid.Column="2">

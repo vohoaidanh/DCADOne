@@ -29,12 +29,34 @@ public class Edit<T>(string description, Func<T, T> apply) : IEdit<T>
     }
 }
 
+/// <summary>What a screen needs of an edit session whatever it edits: the history, dirty, read-only, and when it changes.</summary>
+public interface IEditSession
+{
+    event EventHandler? Changed;
+
+    bool IsReadOnly { get; }
+
+    bool IsDirty { get; }
+
+    bool CanUndo { get; }
+
+    bool CanRedo { get; }
+
+    string? UndoDescription { get; }
+
+    string? RedoDescription { get; }
+
+    void Undo();
+
+    void Redo();
+}
+
 /// <summary>
 /// The editing of one immutable thing apart from every screen (CR-35): the state as it is, the one it was opened or last saved as, an undo
 /// / redo stack of named <see cref="IEdit{T}"/>s, read-only and new. The editor tab, a test and a later wizard all drive the same session.
 /// <typeparamref name="T"/> is a record: equal states are equal values, so an edit that changes nothing is no step.
 /// </summary>
-public class EditSession<T>
+public class EditSession<T> : IEditSession
     where T : class
 {
     /// <summary>Steps kept for undo.</summary>

@@ -8,6 +8,7 @@ using Dcad.Canvas;
 using Dcad.Canvas.Interaction;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dcad.Drawing;
 using Dcad.Modules.Library.PlotFrames;
 using Dcad.Sdk.Ui;
@@ -15,13 +16,14 @@ using Dcad.Sdk.Ui;
 namespace Dcad.Modules.Library.Frames;
 
 /// <summary>
-/// ADR 0022: what every editor of drawn elements has - the plot frame editor and the title block editor: the session and its history,
-/// the drawing controller over an <see cref="ElementDrawing{T}"/>, the interaction the canvas shows, the tools, and the Properties of the
-/// one selected item. An editor adds its own sections, title and save.
+/// ADR 0022 / CR-35: what every editor of drawn elements has - the plot frame editor, the title block editor - and what the one view
+/// (<see cref="DrawingEditorView"/>) binds to: the session's history, the drawing controller over its host, the interaction the canvas
+/// shows, the tools, the Properties of the one selected item, and the page the canvas draws. An editor adds its sections, the section of
+/// a selected item, its title, the page and the save. Non-generic, so the view's compiled bindings can name it.
 /// </summary>
-public abstract partial class DrawingEditorViewModel<T> : ObservableObject, IEditHistory, ISaveableDocument, IDocumentTitle
-    where T : class
+public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHistory, ISaveableDocument, IDocumentTitle
 {
+    private readonly IEditSession _session;
     private string? _elementId;
 
     /// <summary>The section of the one selected item, or null.</summary>
@@ -31,16 +33,16 @@ public abstract partial class DrawingEditorViewModel<T> : ObservableObject, IEdi
     [ObservableProperty]
     private string? _message;
 
-    protected DrawingEditorViewModel(EditSession<T> session, ElementDrawing<T> drawing, IEnumerable<EditorSection<T>> sections)
+    protected DrawingEditorViewModel(IEditSession session, IDrawingTarget drawing, IReadOnlyList<SectionViewModel> sections)
     {
-        Session = session ?? throw new ArgumentNullException(nameof(session));
-        Host = drawing ?? throw new ArgumentNullException(nameof(drawing));
-        Sections = [.. sections.Select(s => SectionViewModel.For(s, session))];
+        _session = session ?? throw new ArgumentNullException(nameof(session));
+        ArgumentNullException.ThrowIfNull(drawing);
+        Sections = sections ?? throw new ArgumentNullException(nameof(sections));
         Interaction = new InteractionState(new Viewport(Point2.Origin, Viewport.FullSizeZoom, 800, 600));
         Drawing = new DrawingController(drawing);
         Drawing.Changed += OnDrawingChanged;
         Drawing.TextRequested += OnTextRequested;
-        Session.Changed += OnSessionChanged;
+        _session.Changed += OnSessionChanged;
         foreach (var section in Sections)
         {
             section.Refresh();
@@ -53,10 +55,8 @@ public abstract partial class DrawingEditorViewModel<T> : ObservableObject, IEdi
 
     public event EventHandler? TitleChanged;
 
-    public EditSession<T> Session { get; }
-
-    /// <summary>The drawing host (its items and rules).</summary>
-    public ElementDrawing<T> Host { get; }
+    /// <summary>What is drawn changed size: the view fits it again.</summary>
+    public event EventHandler? FitRequested;
 
     /// <summary>The drawing of the elements: tools, selection, drag (the view's canvas is bound to it).</summary>
     public DrawingController Drawing { get; }
@@ -69,17 +69,32 @@ public abstract partial class DrawingEditorViewModel<T> : ObservableObject, IEdi
 
     public abstract string Title { get; }
 
-    public bool IsReadOnly => Session.IsReadOnly;
+    /// <summary>Where it is saved ("My library", "This project").</summary>
+    public abstract string TargetLabel { get; }
 
-    public bool IsDirty => Session.IsDirty;
+    /// <summary>What the canvas draws: the plot frame, or a page made around a title block.</summary>
+    public abstract PlotFrame Page { get; }
 
-    public bool CanUndo => Session.CanUndo;
+    /// <summary>The page the frame's expressions are filled for.</summary>
+    public abstract Sheet PreviewSheet { get; }
 
-    public bool CanRedo => Session.CanRedo;
+    /// <summary>The project the expressions are filled from: the open one, else a small sample.</summary>
+    public abstract ProjectDocument PreviewDocument { get; }
 
-    public string? UndoDescription => Session.UndoDescription;
+    /// <summary>What the view keeps fitted in the window, in mm.</summary>
+    public abstract Rect2 Extent { get; }
 
-    public string? RedoDescription => Session.RedoDescription;
+    public bool IsReadOnly => _session.IsReadOnly;
+
+    public bool IsDirty => _session.IsDirty;
+
+    public bool CanUndo => _session.CanUndo;
+
+    public bool CanRedo => _session.CanRedo;
+
+    public string? UndoDescription => _session.UndoDescription;
+
+    public string? RedoDescription => _session.RedoDescription;
 
     /// <summary>The tool armed, or null while selecting.</summary>
     public string? ActiveTool => Drawing.Tool?.Id;
@@ -95,19 +110,21 @@ public abstract partial class DrawingEditorViewModel<T> : ObservableObject, IEdi
     /// <summary>What the next press does, or why the last change was not made.</summary>
     public string Hint => Drawing.Note is { Length: > 0 } note ? note : Drawing.Prompt;
 
-    public void Undo() => Session.Undo();
+    public void Undo() => _session.Undo();
 
-    public void Redo() => Session.Redo();
+    public void Redo() => _session.Redo();
 
     public abstract Task<bool> SaveAsync();
 
-    /// <summary>The section of a selected item; the elements' own by default (a host with items of its own adds theirs).</summary>
-    protected virtual EditorSection<T>? SectionOf(string id) => ElementFields.For(Host.Elements, Session.State, id);
+    /// <summary>The Properties section of a selected item, or null.</summary>
+    protected abstract SectionViewModel? SectionOf(string id);
 
     /// <summary>The state changed (an edit, undo, redo, a save): what the editor shows besides the shared parts.</summary>
     protected virtual void OnStateChanged()
     {
     }
+
+    protected void RequestFit() => FitRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
     private void UndoStep() => Undo();
@@ -153,7 +170,7 @@ public abstract partial class DrawingEditorViewModel<T> : ObservableObject, IEdi
         }
 
         _elementId = id;
-        Element = id is not null && SectionOf(id) is { } section ? SectionViewModel.For(section, Session) : null;
+        Element = id is null ? null : SectionOf(id);
         Element?.Refresh();
     }
 
@@ -168,6 +185,7 @@ public abstract partial class DrawingEditorViewModel<T> : ObservableObject, IEdi
         OnStateChanged();
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(Page));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
         OnPropertyChanged(nameof(UndoDescription));

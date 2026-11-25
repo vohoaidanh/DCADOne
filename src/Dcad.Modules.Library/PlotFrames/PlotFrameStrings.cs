@@ -37,6 +37,22 @@ public static class PlotFrameStrings
 
     public static string NeedAnId => Get(nameof(NeedAnId));
 
+    public static string TitleBlockEditorTitle => Get(nameof(TitleBlockEditorTitle));
+
+    public static string SectionSize => Get(nameof(SectionSize));
+
+    public static string SavedTitleBlock => Get(nameof(SavedTitleBlock));
+
+    public static string NeedATitleBlockId => Get(nameof(NeedATitleBlockId));
+
+    public static string NeedANewTitleBlockId => Get(nameof(NeedANewTitleBlockId));
+
+    public static string TitleBlockExists => Get(nameof(TitleBlockExists));
+
+    public static string NoWritableLibrary => Get(nameof(NoWritableLibrary));
+
+    public static string NoSuchTitleBlock => Get(nameof(NoSuchTitleBlock));
+
     public static string ToolSelect => Get(nameof(ToolSelect));
 
     public static string ToolLine => Get(nameof(ToolLine));
@@ -202,7 +218,6 @@ public static class PlotFrameStrings
 
     public static string EditBuiltIn => Get(nameof(EditBuiltIn));
 
-    public static string NoWritableLibrary => Get(nameof(NoWritableLibrary));
 
     public static string Exported => Get(nameof(Exported));
 

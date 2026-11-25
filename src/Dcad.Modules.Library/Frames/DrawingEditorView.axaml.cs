@@ -7,17 +7,17 @@ using Avalonia.Input;
 using Dcad.Canvas.Avalonia;
 using Dcad.Core;
 
-namespace Dcad.Modules.Library.PlotFrames.Editor;
+namespace Dcad.Modules.Library.Frames;
 
-/// <summary>The plot frame editor's view: the page on a canvas and the Properties column. It only keeps the page fitted in the window,
-/// binds the canvas to the drawing controller (<see cref="DrawingCanvasBinding"/>) and tells a field when its text is to be taken; every
-/// decision is in <see cref="PlotFrameEditorViewModel"/>.</summary>
-public sealed partial class PlotFrameEditorView : UserControl, IDisposable
+/// <summary>The view of an editor of drawn elements (a plot frame, a title block): the drawing on a canvas and the Properties column. It
+/// only keeps the drawing fitted in the window, binds the canvas to the drawing controller (<see cref="DrawingCanvasBinding"/>) and tells a
+/// field when its text is to be taken; every decision is in the <see cref="DrawingEditorViewModel"/>.</summary>
+public sealed partial class DrawingEditorView : UserControl, IDisposable
 {
-    private PlotFrameEditorViewModel? _viewModel;
+    private DrawingEditorViewModel? _viewModel;
     private DrawingCanvasBinding? _binding;
 
-    public PlotFrameEditorView()
+    public DrawingEditorView()
     {
         InitializeComponent();
         Canvas.ViewportSized += (_, _) => Fit();
@@ -54,7 +54,7 @@ public sealed partial class PlotFrameEditorView : UserControl, IDisposable
 
         _binding?.Dispose();
         _binding = null;
-        _viewModel = DataContext as PlotFrameEditorViewModel;
+        _viewModel = DataContext as DrawingEditorViewModel;
         if (_viewModel is not null)
         {
             _viewModel.FitRequested += OnFitRequested;
@@ -72,9 +72,9 @@ public sealed partial class PlotFrameEditorView : UserControl, IDisposable
             return;
         }
 
-        var format = _viewModel.Frame.Format;
+        var extent = _viewModel.Extent;
         const double Room = 12;
-        Canvas.Viewport = Canvas.Viewport.FitToRect(new Rect2(-Room, -Room, format.WidthMm + Room, format.HeightMm + Room));
+        Canvas.Viewport = Canvas.Viewport.FitToRect(new Rect2(extent.MinX - Room, extent.MinY - Room, extent.MaxX + Room, extent.MaxY + Room));
     }
 
     private void OnFieldLostFocus(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Commit(sender);
@@ -90,7 +90,7 @@ public sealed partial class PlotFrameEditorView : UserControl, IDisposable
 
     private static void Commit(object? sender)
     {
-        if (sender is Control { DataContext: Dcad.Modules.Library.Frames.FieldViewModel field })
+        if (sender is Control { DataContext: FieldViewModel field })
         {
             field.Commit();
         }

@@ -59,12 +59,25 @@ public sealed class PlotFrameViewsTests
     }
 
     [AvaloniaFact]
+    public void TheTitleBlockEditor_LoadsTheSameView()
+    {
+        var shell = Shell();
+        var key = Dcad.Modules.Library.TitleBlocks.TitleBlockEditorOpening.Key("dcad.base", StandardTitleBlock.Id);
+        var editor = new Dcad.Modules.Library.TitleBlocks.TitleBlockEditorViewModel(shell.Host, Dcad.Modules.Library.TitleBlocks.TitleBlockEditorOpening.Session(shell.Host, key));
+        var view = new Dcad.Modules.Library.Frames.DrawingEditorView { DataContext = editor };
+
+        Assert.True(editor.IsReadOnly); // the shell's fixed library service has no writable source
+        Assert.Equal((180.0, 40.0), (editor.Page.Format.WidthMm, editor.Page.Format.HeightMm));
+        Assert.NotNull(view);
+    }
+
+    [AvaloniaFact]
     public void TheEditor_LoadsItsView_AndAFieldTypedIntoChangesThePageItDraws()
     {
         var shell = Shell();
         var session = PlotFrameEditorOpening.Session(shell.Host, "|" + PlotFrameDefaults.A3LandscapeId);
         var editor = new PlotFrameEditorViewModel(shell.Host, session, "en");
-        var view = new PlotFrameEditorView { DataContext = editor };
+        var view = new Dcad.Modules.Library.Frames.DrawingEditorView { DataContext = editor };
         var left = editor.Sections.SelectMany(section => section.Fields).Single(f => f.Key == "marginLeft");
 
         left.Value = "30";

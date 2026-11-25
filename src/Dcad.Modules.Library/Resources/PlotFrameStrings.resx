@@ -145,4 +145,11 @@
   <data name="AnchorBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
   <data name="AnchorBottomCenter" xml:space="preserve"><value>Bottom centre</value></data>
   <data name="AnchorBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="TitleBlockEditorTitle" xml:space="preserve"><value>Title block editor</value></data>
+  <data name="SectionSize" xml:space="preserve"><value>Size</value></data>
+  <data name="SavedTitleBlock" xml:space="preserve"><value>Title block {0} saved to {1}.</value></data>
+  <data name="NeedATitleBlockId" xml:space="preserve"><value>Say which title block: EDITTITLEBLOCK &lt;id&gt;.</value></data>
+  <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Say the id of the new title block: NEWTITLEBLOCK &lt;namespace/name&gt;.</value></data>
+  <data name="TitleBlockExists" xml:space="preserve"><value>Title block {0} already exists; EDITTITLEBLOCK {0} opens it.</value></data>
+  <data name="NoSuchTitleBlock" xml:space="preserve"><value>No library holds title block {0}.</value></data>
 </root>

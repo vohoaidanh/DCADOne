@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Modules.Library.Frames;
 using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Sdk.Ui;
 
@@ -33,6 +34,6 @@ internal sealed class PlotFrameEditorDocumentKind : IDocumentKind
     {
         ArgumentNullException.ThrowIfNull(host);
         var editor = new PlotFrameEditorViewModel(host, PlotFrameEditorOpening.Session(host, key), PlotFrameEditorOpening.Language);
-        return new PlotFrameEditorView { DataContext = editor };
+        return new DrawingEditorView { DataContext = editor };
     }
 }
