@@ -77,6 +77,14 @@ public sealed partial class DrawingEditorView : UserControl, IDisposable
         Canvas.Viewport = Canvas.Viewport.FitToRect(new Rect2(extent.MinX - Room, extent.MinY - Room, extent.MaxX + Room, extent.MaxY + Room));
     }
 
+    private void OnFieldAction(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: FieldViewModel field })
+        {
+            field.Run();
+        }
+    }
+
     private void OnFieldLostFocus(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Commit(sender);
 
     private void OnFieldKeyDown(object? sender, KeyEventArgs e)

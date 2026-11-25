@@ -87,14 +87,14 @@ public class ElementDrawing<T> : IDrawingTarget
                 var used = Ids(elements);
                 return Add(edit.Description, [.. elements.Where(e => copy.Ids.Contains(e.Id)).Select(e => FrameShapes.Move(e, copy.By) with { Id = ElementIds.Next(elements, used) })]);
             case MoveItems move:
-                Change(edit.Description, elements.Where(e => move.Ids.Contains(e.Id)).ToDictionary(e => e.Id, e => FrameShapes.Move(e, move.By), StringComparer.Ordinal));
-                ApplyOwn(edit);
+                var moved = elements.Where(e => move.Ids.Contains(e.Id)).ToDictionary(e => e.Id, e => FrameShapes.Move(e, move.By), StringComparer.Ordinal);
+                Commit(edit.Description, moved.Count > 0 ? Elements.Change(edit.Description, moved) : null, OwnEdit(edit));
                 return [];
             case ReplaceShapes replace:
                 Change(edit.Description, elements.Where(e => replace.Shapes.ContainsKey(e.Id)).ToDictionary(e => e.Id, e => FrameShapes.Reshape(e, replace.Shapes[e.Id]), StringComparer.Ordinal));
                 return [];
             case DeleteItems delete:
-                Session.Apply(Elements.Delete(edit.Description, delete.Ids));
+                Commit(edit.Description, Elements.Delete(edit.Description, delete.Ids), OwnEdit(edit));
                 return [];
             default:
                 return [];
@@ -107,10 +107,8 @@ public class ElementDrawing<T> : IDrawingTarget
     /// <summary>The host's rules for its own items; the elements are on the area already.</summary>
     protected virtual DrawingReview ReviewOwn(DrawingEdit edit) => DrawingReview.Accept(edit);
 
-    /// <summary>A move of the host's own items (the elements of it are made already).</summary>
-    protected virtual void ApplyOwn(DrawingEdit edit)
-    {
-    }
+    /// <summary>What a move or a delete does to the host's own items, made in the same step as what it does to the elements; null for nothing.</summary>
+    protected virtual IEdit<T>? OwnEdit(DrawingEdit edit) => null;
 
     private static HashSet<string> Ids(IEnumerable<FrameElement> elements) => new(elements.Select(e => e.Id), StringComparer.Ordinal);
 
@@ -131,6 +129,19 @@ public class ElementDrawing<T> : IDrawingTarget
 
     private List<string> Add(string description, IReadOnlyList<FrameElement> made) =>
         made.Count > 0 && Session.Apply(Elements.Add(description, made)) ? [.. made.Select(e => e.Id)] : [];
+
+    /// <summary>One undo step of the elements' change and the host's own.</summary>
+    private void Commit(string description, IEdit<T>? elements, IEdit<T>? own)
+    {
+        if ((elements, own) is ({ } both, { } second))
+        {
+            Session.Apply(new Edit<T>(description, s => second.Apply(both.Apply(s))));
+        }
+        else if ((elements ?? own) is { } one)
+        {
+            Session.Apply(one);
+        }
+    }
 
     private void Change(string description, Dictionary<string, FrameElement> changed)
     {

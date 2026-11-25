@@ -53,6 +53,11 @@ public sealed partial class FieldViewModel : ObservableObject
 
     public bool IsReadOnly => _kind == FieldKind.ReadOnly;
 
+    public bool IsAction => _kind == FieldKind.Action;
+
+    /// <summary>The label beside the value; an action shows its label on its button instead.</summary>
+    public bool HasLabel => _kind != FieldKind.Action;
+
     public IReadOnlyList<string> Choices => _choices?.Invoke() ?? [];
 
     public bool HasError => Error is not null;
@@ -75,10 +80,19 @@ public sealed partial class FieldViewModel : ObservableObject
         }, () => !session.IsReadOnly && (field.IsEnabled?.Invoke(session.State) ?? true), field.Choices);
     }
 
+    /// <summary>Presses an action field's button.</summary>
+    public void Run()
+    {
+        if (_kind == FieldKind.Action && IsEnabled)
+        {
+            Error = _write(string.Empty);
+        }
+    }
+
     /// <summary>Takes what was typed: an edit of the session, or the reason it is not one (the field then keeps its text).</summary>
     public void Commit()
     {
-        if (_refreshing || _kind == FieldKind.ReadOnly || !IsEnabled)
+        if (_refreshing || _kind is FieldKind.ReadOnly or FieldKind.Action || !IsEnabled)
         {
             return;
         }

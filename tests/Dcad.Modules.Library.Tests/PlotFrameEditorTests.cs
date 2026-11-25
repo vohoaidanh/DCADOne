@@ -134,8 +134,9 @@ public sealed class PlotFrameEditorTests
         var (host, _, _) = Project();
         var editor = Editor(host, new FrameEditSession(A3(), Mine));
 
-        Assert.Equal(["general", "pageFormat"], FrameEditorSections.All.Select(s => s.Id));
-        Assert.Equal(FrameEditorSections.All.Sum(s => s.Fields.Count), editor.Sections.Sum(s => s.Fields.Count));
+        var table = FrameEditorSections.For(() => host.Library.TitleBlocks);
+        Assert.Equal(["general", "pageFormat", "titleBlocks"], table.Select(s => s.Id));
+        Assert.Equal(table.Sum(s => s.Fields.Count), editor.Sections.Sum(s => s.Fields.Count));
         Assert.True(editor.Sections.SelectMany(s => s.Fields).Single(f => f.Key == "id").IsReadOnly);
     }
 

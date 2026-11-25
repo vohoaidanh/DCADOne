@@ -102,20 +102,91 @@ public sealed class PlotFrameDrawingTests
     }
 
     [Fact]
-    public void ATitleBlock_IsPickedAndNamed_ButNotChangedOnThePage()
+    public void ATitleBlock_IsDraggedOnThePage_ItsOffsetsFollow_AndItStaysInTheDrawingArea()
     {
         var session = new FrameEditSession(A3(), Mine);
         var editor = Editor(session);
         var block = session.State.BoundsOf(session.State.TitleBlocks[0]);
+        var id = FrameDrawing.PlacementPrefix + StandardTitleBlock.Id;
 
-        Click(editor.Drawing, new Point2(block.MinX, (block.MinY + block.MaxY) / 2)); // on its left edge
-        Assert.Equal([FrameDrawing.PlacementPrefix + "0"], editor.Drawing.Selection);
+        var edge = new Point2(block.MinX, (block.MinY + block.MaxY) / 2); // on its left edge
+        editor.Drawing.Press(edge, ToolModifiers.None, Near);
+        editor.Drawing.Move(edge + new Point2(-20, 10), ToolModifiers.None);
+        editor.Drawing.Release(edge + new Point2(-20, 10), ToolModifiers.None);
+
+        Assert.Equal([id], editor.Drawing.Selection);
         Assert.Equal(PlotFrameStrings.SectionTitleBlock, editor.Element?.Title);
+        var placed = session.State.TitleBlocks[0];
+        Assert.Equal((PlacementCorner.BottomRight, 20.0, 10.0), (placed.Corner, placed.OffsetXMm, placed.OffsetYMm)); // measured from its corner
+        Assert.Equal("20", editor.Element!.Fields.Single(f => f.Key == "offsetX").Value);
+
+        editor.Drawing.Nudge(new Point2(30, 0)); // past the right border
+        Assert.Equal(20, session.State.TitleBlocks[0].OffsetXMm);
+        Assert.Equal(PlotFrameStrings.BlockOutsideArea, editor.Hint);
+
+        editor.Drawing.Turn();
+        Assert.Equal(PlotFrameStrings.TitleBlockNotTurned, editor.Hint);
+    }
+
+    [Fact]
+    public void ATitleBlockAndAnElement_DeletedTogether_AreOneStep()
+    {
+        var session = new FrameEditSession(A3(), Mine);
+        var editor = Editor(session);
+        editor.Drawing.Select([FrameDrawing.PlacementPrefix + StandardTitleBlock.Id, "rule"]);
 
         editor.Drawing.Delete();
-        Assert.Single(session.State.TitleBlocks);
-        Assert.False(session.CanUndo);
-        Assert.Equal(DrawingStrings.NoteLocked, editor.Hint);
+
+        Assert.Empty(session.State.TitleBlocks);
+        Assert.Equal(["name"], session.State.Elements.Select(e => e.Id));
+        session.Undo();
+        Assert.Equal(A3(), session.State);
+    }
+
+    [Fact]
+    public void ATitleBlockOfTheLibrary_IsAddedAboveTheBlocksInItsCorner_AndUpdatedFromTheLibraryOnlyWhenAsked()
+    {
+        var library = Samples.Service();
+        var history = RevisionHistoryBlock.Create(3) with { SourceLibrary = "user.local" };
+        library.TitleBlockList.Add(history);
+        var session = new FrameEditSession(A3(), Mine);
+        var editor = new PlotFrameEditorViewModel(new TestHost(library), session, "en");
+        var frameSection = editor.Sections.Single(s => s.Title == PlotFrameStrings.SectionTitleBlocks);
+        var updateAll = frameSection.Fields.Single(f => f.Key == "updateAll");
+        Assert.False(updateAll.IsEnabled); // nothing differs from the library
+
+        frameSection.Fields.Single(f => f.Key == "add").Value = history.Id;
+
+        var added = session.State.TitleBlocks[^1];
+        Assert.Equal((history.Id, StandardTitleBlock.Create().HeightMm), (added.Block.Id, added.OffsetYMm)); // on top of the ISO block
+        Assert.Null(added.Block.SourceLibrary); // the frame's copy says nothing of where it came from
+        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.StepAddTitleBlock, history.Id), session.UndoDescription);
+
+        library.TitleBlockList[^1] = history with { Description = "changed in the library" };
+        Assert.Equal(history.Description, session.State.TitleBlocks[^1].Block.Description); // the copy is what is drawn ...
+        updateAll.Refresh();
+        Assert.True(updateAll.IsEnabled);
+        updateAll.Run(); // ... until the library's is asked for
+        Assert.Equal("changed in the library", session.State.TitleBlocks[^1].Block.Description);
+        Assert.Equal(PlotFrameStrings.StepUpdateTitleBlocks, session.UndoDescription);
+    }
+
+    [Fact]
+    public void ASelectedTitleBlock_ChangesCorner_AndIsRemoved_FromItsFields()
+    {
+        var session = new FrameEditSession(A3(), Mine);
+        var editor = Editor(session);
+        editor.Drawing.Select([FrameDrawing.PlacementPrefix + StandardTitleBlock.Id]);
+        var fields = editor.Element!.Fields;
+
+        fields.Single(f => f.Key == "corner").Value = PlotFrameStrings.CornerTopLeft;
+        Assert.Equal(PlacementCorner.TopLeft, session.State.TitleBlocks[0].Corner);
+        var box = session.State.BoundsOf(session.State.TitleBlocks[0]);
+        Assert.Equal((session.State.Format.DrawingLeftMm, session.State.Format.DrawingTopMm), (box.MinX, box.MaxY));
+
+        editor.Element!.Fields.Single(f => f.Key == "remove").Run();
+        Assert.Empty(session.State.TitleBlocks);
+        Assert.Null(editor.Element); // what was selected is gone
     }
 
     [Fact]
@@ -191,6 +262,8 @@ public sealed class PlotFrameDrawingTests
         Assert.Equal(3, editor.Interaction.Outlines?.Count); // the title block, the line and the text
         Assert.True(DrawingCanvasBinding.Key(editor.Drawing, Key.Delete, KeyModifiers.None));
         Assert.Empty(session.State.Elements);
-        Assert.Single(session.State.TitleBlocks); // locked, so it stays
+        Assert.Empty(session.State.TitleBlocks);
+        session.Undo(); // one step brings both back
+        Assert.Equal(A3(), session.State);
     }
 }

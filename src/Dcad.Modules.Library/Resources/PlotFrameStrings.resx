@@ -114,7 +114,6 @@
   <data name="SectionRectangle" xml:space="preserve"><value>Rectangle</value></data>
   <data name="SectionText" xml:space="preserve"><value>Text</value></data>
   <data name="SectionTitleBlock" xml:space="preserve"><value>Title block</value></data>
-  <data name="TitleBlockHint" xml:space="preserve"><value>A title block is edited in its own editor.</value></data>
   <data name="FieldX" xml:space="preserve"><value>X</value></data>
   <data name="FieldY" xml:space="preserve"><value>Y</value></data>
   <data name="FieldX1" xml:space="preserve"><value>Start X</value></data>
@@ -152,4 +151,22 @@
   <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Say the id of the new title block: NEWTITLEBLOCK &lt;namespace/name&gt;.</value></data>
   <data name="TitleBlockExists" xml:space="preserve"><value>Title block {0} already exists; EDITTITLEBLOCK {0} opens it.</value></data>
   <data name="NoSuchTitleBlock" xml:space="preserve"><value>No library holds title block {0}.</value></data>
+  <data name="SectionTitleBlocks" xml:space="preserve"><value>Title blocks</value></data>
+  <data name="FieldAddTitleBlock" xml:space="preserve"><value>Add</value></data>
+  <data name="FieldBlock" xml:space="preserve"><value>Title block</value></data>
+  <data name="FieldCorner" xml:space="preserve"><value>Corner</value></data>
+  <data name="FieldOffsetX" xml:space="preserve"><value>Offset X</value></data>
+  <data name="FieldOffsetY" xml:space="preserve"><value>Offset Y</value></data>
+  <data name="CornerBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="CornerBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="CornerTopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="CornerTopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="ActionUpdateFromLibrary" xml:space="preserve"><value>Update from library</value></data>
+  <data name="ActionUpdateAllFromLibrary" xml:space="preserve"><value>Update all from library</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="StepAddTitleBlock" xml:space="preserve"><value>Add title block {0}</value></data>
+  <data name="StepRemoveTitleBlock" xml:space="preserve"><value>Remove title block {0}</value></data>
+  <data name="StepUpdateTitleBlocks" xml:space="preserve"><value>Update title blocks from library</value></data>
+  <data name="BlockOutsideArea" xml:space="preserve"><value>The title block would leave the drawing area.</value></data>
+  <data name="TitleBlockNotTurned" xml:space="preserve"><value>A title block is moved, not turned or copied; change it in the title block editor.</value></data>
 </root>

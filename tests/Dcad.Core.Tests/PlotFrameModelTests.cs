@@ -157,4 +157,21 @@ public sealed class PlotFrameModelTests
         Assert.Same(StandardTitleBlock.Create(180, 40), StandardTitleBlock.Create(180, 40));
         Assert.NotSame(StandardTitleBlock.Create(180, 40), StandardTitleBlock.Create(175, 35));
     }
+
+    [Theory]
+    [InlineData(PlacementCorner.BottomRight)]
+    [InlineData(PlacementCorner.BottomLeft)]
+    [InlineData(PlacementCorner.TopRight)]
+    [InlineData(PlacementCorner.TopLeft)]
+    public void APlacementPutAtAPlace_IsThere_MeasuredFromItsOwnCorner(PlacementCorner corner)
+    {
+        var frame = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId];
+        var placement = new TitleBlockPlacement { Block = StandardTitleBlock.Create(), Corner = corner, OffsetXMm = 3, OffsetYMm = 4 };
+        var box = frame.BoundsOf(placement);
+
+        var moved = frame.PlacedAt(placement, new Point2(box.MinX - 10, box.MinY + 5));
+
+        Assert.Equal(new Rect2(box.MinX - 10, box.MinY + 5, box.MaxX - 10, box.MaxY + 5), frame.BoundsOf(moved));
+        Assert.Equal(placement, frame.PlacedAt(placement, new Point2(box.MinX, box.MinY)));
+    }
 }

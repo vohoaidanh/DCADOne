@@ -14,6 +14,9 @@ public enum FieldKind
     Number,
     Choice,
     ReadOnly,
+
+    /// <summary>A button: pressing it writes the field (with no text) - "Update from library", "Remove".</summary>
+    Action,
 }
 
 /// <summary>What typing into a field did: the edit it makes, or why it could not.</summary>
@@ -65,6 +68,10 @@ public static class EditorFields
                 ? FieldWrites.Invalid<T>(PlotFrameStrings.Format(PlotFrameStrings.OutOfRange, Show(min), Show(max)))
                 : FieldWrites.Of(edit(value));
         }, Unit: unit, IsEnabled: enabled);
+
+    /// <summary>A button that makes <paramref name="edit"/> of the state (null when there is nothing to do); off where <paramref name="enabled"/> says.</summary>
+    public static EditorField<T> Action<T>(string key, Func<string> label, Func<T, IEdit<T>?> edit, Func<T, bool>? enabled = null) =>
+        new(key, label, FieldKind.Action, _ => string.Empty, (s, _) => FieldWrites.Of(edit(s)), IsEnabled: enabled);
 
     /// <summary>A field shown, never typed into.</summary>
     public static EditorField<T> ReadOnly<T>(string key, Func<string> label, Func<T, string> read) => new(key, label, FieldKind.ReadOnly, read, (_, _) => default);

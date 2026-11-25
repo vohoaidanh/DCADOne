@@ -37,6 +37,42 @@ public static class PlotFrameStrings
 
     public static string NeedAnId => Get(nameof(NeedAnId));
 
+    public static string SectionTitleBlocks => Get(nameof(SectionTitleBlocks));
+
+    public static string FieldAddTitleBlock => Get(nameof(FieldAddTitleBlock));
+
+    public static string FieldBlock => Get(nameof(FieldBlock));
+
+    public static string FieldCorner => Get(nameof(FieldCorner));
+
+    public static string FieldOffsetX => Get(nameof(FieldOffsetX));
+
+    public static string FieldOffsetY => Get(nameof(FieldOffsetY));
+
+    public static string CornerBottomRight => Get(nameof(CornerBottomRight));
+
+    public static string CornerBottomLeft => Get(nameof(CornerBottomLeft));
+
+    public static string CornerTopRight => Get(nameof(CornerTopRight));
+
+    public static string CornerTopLeft => Get(nameof(CornerTopLeft));
+
+    public static string ActionUpdateFromLibrary => Get(nameof(ActionUpdateFromLibrary));
+
+    public static string ActionUpdateAllFromLibrary => Get(nameof(ActionUpdateAllFromLibrary));
+
+    public static string ActionRemove => Get(nameof(ActionRemove));
+
+    public static string StepAddTitleBlock => Get(nameof(StepAddTitleBlock));
+
+    public static string StepRemoveTitleBlock => Get(nameof(StepRemoveTitleBlock));
+
+    public static string StepUpdateTitleBlocks => Get(nameof(StepUpdateTitleBlocks));
+
+    public static string BlockOutsideArea => Get(nameof(BlockOutsideArea));
+
+    public static string TitleBlockNotTurned => Get(nameof(TitleBlockNotTurned));
+
     public static string TitleBlockEditorTitle => Get(nameof(TitleBlockEditorTitle));
 
     public static string SectionSize => Get(nameof(SectionSize));
@@ -75,7 +111,6 @@ public static class PlotFrameStrings
 
     public static string SectionTitleBlock => Get(nameof(SectionTitleBlock));
 
-    public static string TitleBlockHint => Get(nameof(TitleBlockHint));
 
     public static string FieldX => Get(nameof(FieldX));
 

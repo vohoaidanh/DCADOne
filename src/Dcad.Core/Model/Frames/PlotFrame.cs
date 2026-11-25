@@ -55,6 +55,23 @@ public sealed record PlotFrame
         return new Rect2(minX, minY, minX + block.WidthMm, minY + block.HeightMm);
     }
 
+    /// <summary>
+    /// <paramref name="placement"/> with the offsets that put its block's lower left corner at <paramref name="lowerLeft"/> (world mm),
+    /// measured from its own corner - the inverse of <see cref="BoundsOf"/>.
+    /// </summary>
+    public TitleBlockPlacement PlacedAt(TitleBlockPlacement placement, Point2 lowerLeft)
+    {
+        ArgumentNullException.ThrowIfNull(placement);
+        var block = placement.Block;
+        var right = placement.Corner is PlacementCorner.BottomRight or PlacementCorner.TopRight;
+        var bottom = placement.Corner is PlacementCorner.BottomRight or PlacementCorner.BottomLeft;
+        return placement with
+        {
+            OffsetXMm = right ? Format.DrawingRightMm - block.WidthMm - lowerLeft.X : lowerLeft.X - Format.DrawingLeftMm,
+            OffsetYMm = bottom ? lowerLeft.Y - Format.DrawingBottomMm : Format.DrawingTopMm - block.HeightMm - lowerLeft.Y,
+        };
+    }
+
     /// <summary>The title block under <paramref name="point"/> (the last drawn, so the one on top), or null.</summary>
     public TitleBlockPlacement? PlacementAt(Point2 point) => TitleBlocks.LastOrDefault(p => BoundsOf(p).Contains(point));
 }

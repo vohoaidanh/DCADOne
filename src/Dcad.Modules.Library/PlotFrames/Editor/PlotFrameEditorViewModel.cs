@@ -22,7 +22,7 @@ public sealed class PlotFrameEditorViewModel : DrawingEditorViewModel
     private PlotFrame _shown;
 
     public PlotFrameEditorViewModel(IUiHost host, FrameEditSession session, string language)
-        : base(session, new FrameDrawing(session), [.. FrameEditorSections.All.Select(s => SectionViewModel.For(s, session))])
+        : base(session, new FrameDrawing(session), [.. FrameEditorSections.For(() => host.Library.TitleBlocks).Select(s => SectionViewModel.For(s, session))])
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         Session = session;
@@ -78,12 +78,11 @@ public sealed class PlotFrameEditorViewModel : DrawingEditorViewModel
         return Task.FromResult(true);
     }
 
-    /// <summary>A title block placement shows a note; an element its fields.</summary>
+    /// <summary>A title block placement shows its place and library actions; an element its fields.</summary>
     protected override SectionViewModel? SectionOf(string id)
     {
         var section = FrameDrawing.IsPlacement(id)
-            ? new EditorSection<PlotFrame>("titleBlock", () => PlotFrameStrings.SectionTitleBlock,
-                [EditorFields.ReadOnly<PlotFrame>("hint", () => PlotFrameStrings.SectionTitleBlock, _ => PlotFrameStrings.TitleBlockHint)])
+            ? TitleBlockFields.Placement(Session.State, id, () => _host.Library.TitleBlocks)
             : ElementFields.For(FrameEdits.Elements, Session.State, id);
         return section is null ? null : SectionViewModel.For(section, Session);
     }

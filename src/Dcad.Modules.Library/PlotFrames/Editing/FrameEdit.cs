@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.Frames;
@@ -78,6 +79,75 @@ public static class FrameEdits
 
     public static IFrameEdit Description(string text) =>
         new FrameEdit(Describe(PlotFrameStrings.FormDescription, text), frame => frame with { Description = text.Trim() });
+
+    /// <summary>
+    /// CR-35 step 7: a copy of a library title block placed in the frame - in the lower right corner of the drawing area, above the
+    /// blocks already there (a revision history on top of the title block).
+    /// </summary>
+    public static IFrameEdit AddTitleBlock(TitleBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        var copy = block with { SourceLibrary = null };
+        return new FrameEdit(PlotFrameStrings.Format(PlotFrameStrings.StepAddTitleBlock, block.Id), frame =>
+        {
+            var below = frame.TitleBlocks.Where(p => p.Corner == PlacementCorner.BottomRight).Sum(p => p.Block.HeightMm);
+            return frame with { TitleBlocks = [.. frame.TitleBlocks, new TitleBlockPlacement { Block = copy, OffsetYMm = below }] };
+        });
+    }
+
+    /// <summary>The placements at <paramref name="indexes"/> taken away.</summary>
+    public static IFrameEdit RemoveTitleBlocks(string description, IReadOnlyCollection<int> indexes) =>
+        new FrameEdit(description, frame => frame with { TitleBlocks = [.. frame.TitleBlocks.Where((_, i) => !indexes.Contains(i))] });
+
+    /// <summary>The placements at <paramref name="indexes"/> moved on the paper; their offsets follow, measured from their own corner.</summary>
+    public static IFrameEdit MoveTitleBlocks(string description, IReadOnlyCollection<int> indexes, Point2 by) =>
+        new FrameEdit(description, frame => frame with
+        {
+            TitleBlocks = [.. frame.TitleBlocks.Select((p, i) => indexes.Contains(i) ? Moved(frame, p, by) : p)],
+        });
+
+    /// <summary>The corner a placement sits against; its offsets stay, so it goes to the other corner.</summary>
+    public static IFrameEdit TitleBlockCorner(int index, PlacementCorner corner, string cornerName) =>
+        new FrameEdit(Describe(PlotFrameStrings.FieldCorner, cornerName), frame => WithPlacement(frame, index, p => p with { Corner = corner }));
+
+    /// <summary>
+    /// Every placement whose block the library holds differently (or only <paramref name="index"/>) takes the library's copy - the
+    /// frame's copy is the one drawn until this is asked for (CR-35 decision 5).
+    /// </summary>
+    public static IFrameEdit UpdateTitleBlocks(IReadOnlyList<TitleBlock> library, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(library);
+        return new FrameEdit(PlotFrameStrings.StepUpdateTitleBlocks, frame => frame with
+        {
+            TitleBlocks = [.. frame.TitleBlocks.Select((p, i) => (index is null || index == i) && Current(library, p.Block) is { } newer ? p with { Block = newer } : p)],
+        });
+    }
+
+    /// <summary>The placements whose block the library holds differently.</summary>
+    public static IReadOnlyList<int> Outdated(PlotFrame frame, IReadOnlyList<TitleBlock> library)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(library);
+        return [.. frame.TitleBlocks.Select((p, i) => (p, i)).Where(x => Current(library, x.p.Block) is not null).Select(x => x.i)];
+    }
+
+    /// <summary>The frame with the placement at <paramref name="index"/> changed; the frame itself for an index it lacks.</summary>
+    public static PlotFrame WithPlacement(PlotFrame frame, int index, Func<TitleBlockPlacement, TitleBlockPlacement> change)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(change);
+        return index < 0 || index >= frame.TitleBlocks.Count ? frame : frame with { TitleBlocks = [.. frame.TitleBlocks.Select((p, i) => i == index ? change(p) : p)] };
+    }
+
+    private static TitleBlockPlacement Moved(PlotFrame frame, TitleBlockPlacement placement, Point2 by)
+    {
+        var box = frame.BoundsOf(placement);
+        return frame.PlacedAt(placement, new Point2(box.MinX + by.X, box.MinY + by.Y));
+    }
+
+    /// <summary>The library's copy of a block when it differs from <paramref name="copy"/>; null when it is the same or not there.</summary>
+    private static TitleBlock? Current(IReadOnlyList<TitleBlock> library, TitleBlock copy) =>
+        library.FirstOrDefault(b => b.Id == copy.Id) is { } held && held with { SourceLibrary = null } is var plain && plain != copy ? plain : null;
 
     /// <summary>The elements of a plot frame and their named edits.</summary>
     public static ElementList<PlotFrame> Elements { get; } = new(f => f.Elements, (f, elements) => f with { Elements = elements });

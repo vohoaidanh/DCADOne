@@ -114,7 +114,6 @@
   <data name="SectionRectangle" xml:space="preserve"><value>Hình chữ nhật</value></data>
   <data name="SectionText" xml:space="preserve"><value>Chữ</value></data>
   <data name="SectionTitleBlock" xml:space="preserve"><value>Khung tên</value></data>
-  <data name="TitleBlockHint" xml:space="preserve"><value>Khung tên được sửa trong trình sửa riêng của nó.</value></data>
   <data name="FieldX" xml:space="preserve"><value>X</value></data>
   <data name="FieldY" xml:space="preserve"><value>Y</value></data>
   <data name="FieldX1" xml:space="preserve"><value>X đầu</value></data>
@@ -152,4 +151,22 @@
   <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Hãy nói mã của khung tên mới: NEWTITLEBLOCK &lt;namespace/tên&gt;.</value></data>
   <data name="TitleBlockExists" xml:space="preserve"><value>Khung tên {0} đã có; EDITTITLEBLOCK {0} sẽ mở nó.</value></data>
   <data name="NoSuchTitleBlock" xml:space="preserve"><value>Không thư viện nào có khung tên {0}.</value></data>
+  <data name="SectionTitleBlocks" xml:space="preserve"><value>Khung tên</value></data>
+  <data name="FieldAddTitleBlock" xml:space="preserve"><value>Thêm</value></data>
+  <data name="FieldBlock" xml:space="preserve"><value>Khung tên</value></data>
+  <data name="FieldCorner" xml:space="preserve"><value>Góc</value></data>
+  <data name="FieldOffsetX" xml:space="preserve"><value>Lệch X</value></data>
+  <data name="FieldOffsetY" xml:space="preserve"><value>Lệch Y</value></data>
+  <data name="CornerBottomRight" xml:space="preserve"><value>Dưới phải</value></data>
+  <data name="CornerBottomLeft" xml:space="preserve"><value>Dưới trái</value></data>
+  <data name="CornerTopRight" xml:space="preserve"><value>Trên phải</value></data>
+  <data name="CornerTopLeft" xml:space="preserve"><value>Trên trái</value></data>
+  <data name="ActionUpdateFromLibrary" xml:space="preserve"><value>Cập nhật từ thư viện</value></data>
+  <data name="ActionUpdateAllFromLibrary" xml:space="preserve"><value>Cập nhật tất cả từ thư viện</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Gỡ bỏ</value></data>
+  <data name="StepAddTitleBlock" xml:space="preserve"><value>Thêm khung tên {0}</value></data>
+  <data name="StepRemoveTitleBlock" xml:space="preserve"><value>Gỡ khung tên {0}</value></data>
+  <data name="StepUpdateTitleBlocks" xml:space="preserve"><value>Cập nhật khung tên từ thư viện</value></data>
+  <data name="BlockOutsideArea" xml:space="preserve"><value>Khung tên sẽ ra ngoài vùng vẽ.</value></data>
+  <data name="TitleBlockNotTurned" xml:space="preserve"><value>Khung tên chỉ được dời, không xoay hay nhân đôi; hãy sửa nó trong trình sửa khung tên.</value></data>
 </root>
