@@ -4,20 +4,44 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using Dcad.Canvas.Avalonia;
 using Dcad.Core;
 
 namespace Dcad.Modules.Library.PlotFrames.Editor;
 
-/// <summary>The plot frame editor's view: the page on a canvas and the Properties column. It only keeps the page fitted in the window and
-/// tells a field when its text is to be taken; every decision is in <see cref="PlotFrameEditorViewModel"/>.</summary>
-public sealed partial class PlotFrameEditorView : UserControl
+/// <summary>The plot frame editor's view: the page on a canvas and the Properties column. It only keeps the page fitted in the window,
+/// binds the canvas to the drawing controller (<see cref="DrawingCanvasBinding"/>) and tells a field when its text is to be taken; every
+/// decision is in <see cref="PlotFrameEditorViewModel"/>.</summary>
+public sealed partial class PlotFrameEditorView : UserControl, IDisposable
 {
     private PlotFrameEditorViewModel? _viewModel;
+    private DrawingCanvasBinding? _binding;
 
     public PlotFrameEditorView()
     {
         InitializeComponent();
         Canvas.ViewportSized += (_, _) => Fit();
+    }
+
+    public void Dispose()
+    {
+        _binding?.Dispose();
+        _binding = null;
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Dispose();
+    }
+
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (_binding is null && _viewModel is not null)
+        {
+            _binding = new DrawingCanvasBinding(Canvas, _viewModel.Drawing, _viewModel.Interaction);
+        }
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -28,10 +52,13 @@ public sealed partial class PlotFrameEditorView : UserControl
             _viewModel.FitRequested -= OnFitRequested;
         }
 
+        _binding?.Dispose();
+        _binding = null;
         _viewModel = DataContext as PlotFrameEditorViewModel;
         if (_viewModel is not null)
         {
             _viewModel.FitRequested += OnFitRequested;
+            _binding = new DrawingCanvasBinding(Canvas, _viewModel.Drawing, _viewModel.Interaction);
             Fit();
         }
     }

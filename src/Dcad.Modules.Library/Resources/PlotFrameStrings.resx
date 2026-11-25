@@ -103,4 +103,46 @@
   <data name="OutOfRange" xml:space="preserve"><value>Enter a value from {0} to {1}.</value></data>
   <data name="SampleSheetTitle" xml:space="preserve"><value>Sample page</value></data>
   <data name="NeedAnId" xml:space="preserve"><value>Say which plot frame: EDITPLOTFRAME &lt;id&gt;.</value></data>
+  <data name="ToolSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="ToolLine" xml:space="preserve"><value>Line</value></data>
+  <data name="ToolRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="ToolText" xml:space="preserve"><value>Text</value></data>
+  <data name="NewText" xml:space="preserve"><value>Text</value></data>
+  <data name="OutsidePaper" xml:space="preserve"><value>That would leave the paper.</value></data>
+  <data name="ReadOnlyFrame" xml:space="preserve"><value>This plot frame is read-only.</value></data>
+  <data name="SectionLine" xml:space="preserve"><value>Line</value></data>
+  <data name="SectionRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="SectionText" xml:space="preserve"><value>Text</value></data>
+  <data name="SectionTitleBlock" xml:space="preserve"><value>Title block</value></data>
+  <data name="TitleBlockHint" xml:space="preserve"><value>A title block is edited in its own editor.</value></data>
+  <data name="FieldX" xml:space="preserve"><value>X</value></data>
+  <data name="FieldY" xml:space="preserve"><value>Y</value></data>
+  <data name="FieldX1" xml:space="preserve"><value>Start X</value></data>
+  <data name="FieldY1" xml:space="preserve"><value>Start Y</value></data>
+  <data name="FieldX2" xml:space="preserve"><value>End X</value></data>
+  <data name="FieldY2" xml:space="preserve"><value>End Y</value></data>
+  <data name="FieldLineWidth" xml:space="preserve"><value>Line width</value></data>
+  <data name="FieldColour" xml:space="preserve"><value>Colour</value></data>
+  <data name="FieldFilled" xml:space="preserve"><value>Filled</value></data>
+  <data name="FieldText" xml:space="preserve"><value>Text</value></data>
+  <data name="FieldLetterHeight" xml:space="preserve"><value>Letter height</value></data>
+  <data name="FieldAnchor" xml:space="preserve"><value>Anchor</value></data>
+  <data name="FieldRotation" xml:space="preserve"><value>Rotation</value></data>
+  <data name="FieldMaxWidth" xml:space="preserve"><value>Max width</value></data>
+  <data name="FieldInsert" xml:space="preserve"><value>Insert field</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="PenFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="PenLight" xml:space="preserve"><value>Light</value></data>
+  <data name="PenText" xml:space="preserve"><value>Text</value></data>
+  <data name="PenCaption" xml:space="preserve"><value>Caption</value></data>
+  <data name="AnchorTopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="AnchorTopCenter" xml:space="preserve"><value>Top centre</value></data>
+  <data name="AnchorTopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="AnchorMiddleLeft" xml:space="preserve"><value>Middle left</value></data>
+  <data name="AnchorCenter" xml:space="preserve"><value>Centre</value></data>
+  <data name="AnchorMiddleRight" xml:space="preserve"><value>Middle right</value></data>
+  <data name="AnchorBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="AnchorBottomCenter" xml:space="preserve"><value>Bottom centre</value></data>
+  <data name="AnchorBottomRight" xml:space="preserve"><value>Bottom right</value></data>
 </root>

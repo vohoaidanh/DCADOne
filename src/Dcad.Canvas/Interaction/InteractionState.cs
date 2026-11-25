@@ -248,6 +248,35 @@ public sealed class InteractionState
     /// <summary>The preview is a selection rectangle between its two points, not a path through them.</summary>
     public bool ToolPreviewIsBox { get; private set; }
 
+    private bool _toolPreviewRefused;
+
+    /// <summary>ADR 0022: the host would refuse what the preview shows (a move out of the paper): it is drawn in the error colour.</summary>
+    public bool ToolPreviewRefused
+    {
+        get => _toolPreviewRefused;
+        set
+        {
+            if (_toolPreviewRefused != value)
+            {
+                _toolPreviewRefused = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
+    private IReadOnlyList<IReadOnlyList<Point2>>? _outlines;
+
+    /// <summary>ADR 0022: outlines of what is selected in a drawing whose items are not scene entities (a plot frame's elements), in the selection colour.</summary>
+    public IReadOnlyList<IReadOnlyList<Point2>>? Outlines
+    {
+        get => _outlines;
+        set
+        {
+            _outlines = value;
+            Changed?.Invoke();
+        }
+    }
+
     /// <summary>Shows a selection rectangle dragged from <paramref name="start"/> to <paramref name="end"/>.</summary>
     public void ShowSelectionBox(Point2 start, Point2 end)
     {
@@ -304,6 +333,8 @@ public sealed class InteractionState
             ToolPreviews is { } previews ? [.. previews] : null,
             RingedPins.Count > 0 ? RingedPins : null,
             HoverText,
-            PickedText);
+            PickedText,
+            Outlines is { Count: > 0 } outlines ? [.. outlines] : null,
+            ToolPreviewRefused);
     }
 }

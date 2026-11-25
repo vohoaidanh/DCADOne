@@ -4,8 +4,12 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.Canvas;
+using Dcad.Canvas.Interaction;
 using Dcad.Core;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Drawing;
 using Dcad.Modules.Library.PlotFrames.Editing;
 using Dcad.Sdk.Ui;
 
@@ -105,9 +109,10 @@ public sealed class FrameSectionViewModel(string title, IReadOnlyList<FrameField
 }
 
 /// <summary>
-/// The plot frame editor (CR-35 step 4): the page, drawn as it prints, with the page format in the Properties column. Thin: every
-/// change is an <see cref="IFrameEdit"/> of the <see cref="FrameEditSession"/>, the column is the table <see cref="FrameEditorSections"/>,
-/// the save is <see cref="PlotFrameOperations.Save"/>. The elements, the tools and the title block editor join in the next steps.
+/// The plot frame editor (CR-35 step 4, ADR 0022 D2b): the page, drawn as it prints, with the page format in the Properties column and
+/// the frame's elements drawn and edited on the page through the shared drawing kit (<see cref="Drawing"/> over <see cref="FrameDrawing"/>).
+/// Thin: every change is an <see cref="IFrameEdit"/> of the <see cref="FrameEditSession"/>, the column is the tables
+/// <see cref="FrameEditorSections"/> and <see cref="ElementFields"/>, the save is <see cref="PlotFrameOperations.Save"/>.
 /// </summary>
 public sealed partial class PlotFrameEditorViewModel : ObservableObject, IEditHistory, ISaveableDocument, IDocumentTitle
 {
@@ -119,6 +124,12 @@ public sealed partial class PlotFrameEditorViewModel : ObservableObject, IEditHi
     [ObservableProperty]
     private string? _message;
 
+    /// <summary>The section of the one selected item (an element's fields), or null.</summary>
+    [ObservableProperty]
+    private FrameSectionViewModel? _element;
+
+    private string? _elementId;
+
     public PlotFrameEditorViewModel(IUiHost host, FrameEditSession session, string language)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
@@ -128,10 +139,33 @@ public sealed partial class PlotFrameEditorViewModel : ObservableObject, IEditHi
         Sections = [.. FrameEditorSections.All.Select(s => new FrameSectionViewModel(s.Title(), [.. s.Fields.Select(f => new FrameFieldViewModel(f, this))]))];
         PreviewDocument = host.Store?.Current ?? Dcad.Canvas.Avalonia.PlotFrameThumbnail.Sample();
         PreviewSheet = new Sheet { Id = SheetId.New(), Number = 1, Title = PlotFrameStrings.SampleSheetTitle, PlotFrameId = session.State.Id };
+        Interaction = new InteractionState(new Viewport(Point2.Origin, Viewport.FullSizeZoom, 800, 600));
+        Drawing = new DrawingController(new FrameDrawing(session));
+        Drawing.Changed += OnDrawingChanged;
+        Drawing.TextRequested += OnTextRequested;
         Session.Changed += OnSessionChanged;
         RefreshFields();
     }
 
+    /// <summary>The drawing of the frame's elements: tools, selection, drag (the view's canvas is bound to it).</summary>
+    public DrawingController Drawing { get; }
+
+    /// <summary>What the canvas shows over the page: the rubber band, the window, the selection.</summary>
+    public InteractionState Interaction { get; }
+
+    /// <summary>The tool armed, or null while selecting.</summary>
+    public string? ActiveTool => Drawing.Tool?.Id;
+
+    public bool IsSelecting => Drawing.Tool is null;
+
+    public bool IsLineTool => ActiveTool == DrawTools.Line;
+
+    public bool IsRectangleTool => ActiveTool == DrawTools.Rectangle;
+
+    public bool IsTextTool => ActiveTool == DrawTools.Text;
+
+    /// <summary>What the next press does, or why the last change was not made.</summary>
+    public string Hint => Drawing.Note is { Length: > 0 } note ? note : Drawing.Prompt;
     public FrameEditSession Session { get; }
 
     public string Language { get; }
@@ -181,6 +215,10 @@ public sealed partial class PlotFrameEditorViewModel : ObservableObject, IEditHi
     [RelayCommand]
     private void Save() => _ = SaveAsync();
 
+    /// <summary>Arms a tool by id (<c>line</c>, <c>rect</c>, <c>text</c>), or selects with an empty id.</summary>
+    [RelayCommand]
+    private void UseTool(string? id) => Drawing.SetTool(string.IsNullOrEmpty(id) ? null : id);
+
     /// <summary>Checks the frame and writes it where it came from; false (with the reason in <see cref="Message"/>) when it could not.</summary>
     public Task<bool> SaveAsync()
     {
@@ -208,11 +246,56 @@ public sealed partial class PlotFrameEditorViewModel : ObservableObject, IEditHi
         return Task.FromResult(true);
     }
 
+    /// <summary>A text tool's press: a text "Text" goes there, selected, so its words are typed in the Properties column.</summary>
+    private void OnTextRequested(object? sender, Point2 at)
+    {
+        if (Drawing.Add(new TextPrimitive(at, PlotFrameStrings.NewText, 2.5), DrawingStrings.ShapeText) is { } id)
+        {
+            Drawing.Select([id]);
+        }
+    }
+
+    private void OnDrawingChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(ActiveTool));
+        OnPropertyChanged(nameof(IsSelecting));
+        OnPropertyChanged(nameof(IsLineTool));
+        OnPropertyChanged(nameof(IsRectangleTool));
+        OnPropertyChanged(nameof(IsTextTool));
+        OnPropertyChanged(nameof(Hint));
+        ShowElement();
+    }
+
+    /// <summary>The Properties of the one selected item; rebuilt when another item is selected, re-read when the frame changes.</summary>
+    private void ShowElement()
+    {
+        var id = Drawing.Selection.Count == 1 ? Drawing.Selection.First() : null;
+        if (id == _elementId && Element is not null)
+        {
+            foreach (var field in Element.Fields)
+            {
+                field.Refresh();
+            }
+
+            return;
+        }
+
+        _elementId = id;
+        Element = id is not null && ElementFields.For(Session.State, id) is { } section
+            ? new FrameSectionViewModel(section.Title(), [.. section.Fields.Select(f => new FrameFieldViewModel(f, this))])
+            : null;
+        foreach (var field in Element?.Fields ?? [])
+        {
+            field.Refresh();
+        }
+    }
+
     private void OnSessionChanged(object? sender, EventArgs e)
     {
         var before = Frame;
         Frame = Session.State;
         RefreshFields();
+        ShowElement();
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CanUndo));

@@ -79,6 +79,16 @@ reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before 
   `CreateTool`, `ToolForKey`, `Candidates`; `DrawingController.Note` / `DragRefused` / `Add` / `KeyTool`. `HostRulesTests` shows four
   stand-in hosts (title block area, a frame's locked block, a symbol's pin tool on N, a placement moved on a 10 mm step and not copied)
   on the same kit.
+  *D2b built (2026-11-25, owner: "Ok tiếp"):* the adapter `Dcad.Canvas.Avalonia.DrawingCanvasBinding` (pointer, keys, pick tolerance
+  6 px, nudge by the host's step; shows the rubber band, the window, the selection outlines and a refused preview through
+  `InteractionState.Outlines` / `ToolPreviewRefused`; `Dcad.Canvas.Avalonia` may now reference `Dcad.Drawing`). The plot frame editor is
+  the first host (`PlotFrames/Editing/FrameDrawing`): items are the frame's elements by their own ids and its title block placements
+  (locked); rules: on the paper, read-only takes nothing, tools line / rectangle / text (L, B, T). **Refinement of "elements become
+  primitives":** CR-35's elements stay the frame's own model (pen, colour role, expression, anchor) and the file format is unchanged;
+  `FrameShapes` maps an element to the shape the kit picks and back, keeping everything else - the rendering path did not change, so
+  the shipped frames draw as before. The Properties column shows the selected element (`ElementFields`, one table per kind) with a
+  field picker (`FrameContent.Suggestions`). Not yet: polyline / circle / arc / image elements (a new kind = a case in `FrameShapes`,
+  a painter, a mapper case, the tool in `FrameDrawing.Tools`), grips to reshape, moving a title block on the page.
 - **D3 - the title block editor** (CR-35 step 7) as the second host, on the same controller.
 - **D4 - the component editor on the controller**, when convenient: its pointer code shrinks to its own tools (pins, links,
   texts of fields). Its full test set runs before and after.

@@ -1237,6 +1237,11 @@ Step 4 built:      Library module `PlotFrames/Editing` (`IFrameEdit`, `FrameEdit
 ADR 0022:          (2026-11-25) the free drawing tools, snaps and primitive geometry move out of the component editor into the shared
                    kit `Dcad.Drawing` (Core only; every module may use it); CR-35's elements become primitives and the plot frame and title
                    block editors are its hosts (D2, D3). D1 built: the kit, `DrawingStrings`, `Dcad.Drawing.Tests`, the architecture rule.
+Step 5 built:      (2026-11-25, ADR 0022 D2a' + D2b) elements are drawn on the page: tools line, rectangle, text (L, B, T), select,
+                   window, drag, nudge, R / M, Del, through the shared drawing controller; every gesture is one named step of the
+                   session. The frame's rules are the host's (`FrameDrawing`): on the paper, title blocks locked, read-only takes
+                   nothing. The selected element's Properties (`ElementFields`) with a field picker. Elements stay CR-35's own model
+                   (no format change); `FrameShapes` maps them to the kit's shapes. Polyline, circle, arc and grips follow.
 Not here:          DXF / DWG import of a title block or logo (worth a CR after step 7), groups and layers inside a frame, the
                    repeating element and revision management, plugin element kinds, project templates, a mockup (owner: not needed).
 

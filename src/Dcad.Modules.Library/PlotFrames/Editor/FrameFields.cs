@@ -85,7 +85,7 @@ public static class FrameEditorSections
         PlotFrameDraft.Presets.Any(p => p.Name == frame.Format.Paper) ? frame.Format.Paper : PlotFrameDraft.CustomPaperName;
 
     /// <summary>A field for a number: read, checked against its range, made into an edit.</summary>
-    private static FrameField Number(string key, Func<string> label, Func<PlotFrame, double> read, Func<double, IFrameEdit> edit, double min, double max, string? unit = null, Func<PlotFrame, bool>? enabled = null, bool whole = false) =>
+    internal static FrameField Number(string key, Func<string> label, Func<PlotFrame, double> read, Func<double, IFrameEdit> edit, double min, double max, string? unit = null, Func<PlotFrame, bool>? enabled = null, bool whole = false) =>
         new(key, label, FrameFieldKind.Number, f => read(f).ToString("0.##", Invariant), (_, text) =>
         {
             if (!double.TryParse(text.Trim(), NumberStyles.Float, Invariant, out var value) || double.IsNaN(value) || (whole && value != Math.Floor(value)))

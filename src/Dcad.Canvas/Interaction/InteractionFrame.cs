@@ -32,7 +32,9 @@ public sealed record InteractionFrame(
     IReadOnlyList<IReadOnlyList<Point2>>? ToolPreviews = null,
     IReadOnlyList<Point2>? RingedPins = null,
     Rect2? HoverText = null,
-    TextPick? PickedText = null)
+    TextPick? PickedText = null,
+    IReadOnlyList<IReadOnlyList<Point2>>? Outlines = null,
+    bool ToolPreviewRefused = false)
 {
     public static InteractionFrame Empty { get; } = new(FrozenSet<EntityRef>.Empty, null, null);
 }

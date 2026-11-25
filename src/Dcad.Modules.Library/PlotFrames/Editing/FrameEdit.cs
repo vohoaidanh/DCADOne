@@ -41,7 +41,7 @@ public enum MarginSide
     Bottom,
 }
 
-/// <summary>The named edits of the page format and the general fields. The edits of elements join them in the next steps.</summary>
+/// <summary>The named edits of a plot frame: the page format, the general fields and the drawn elements (ADR 0022 D2b).</summary>
 public static class FrameEdits
 {
     private static string Describe(string label, string value) => PlotFrameStrings.Format(PlotFrameStrings.EditDescription, label, value);
@@ -96,6 +96,21 @@ public static class FrameEdits
 
     public static IFrameEdit Description(string text) =>
         new FrameEdit(Describe(PlotFrameStrings.FormDescription, text), frame => frame with { Description = text.Trim() });
+
+    /// <summary>New elements, drawn on top (a tool's shape, copies).</summary>
+    public static IFrameEdit AddElements(string description, IReadOnlyList<FrameElement> elements) =>
+        new FrameEdit(description, frame => frame with { Elements = [.. frame.Elements, .. elements] });
+
+    /// <summary>Elements replaced by id (moved, turned, mirrored); an id the frame lacks changes nothing.</summary>
+    public static IFrameEdit ChangeElements(string description, IReadOnlyDictionary<string, FrameElement> changed) =>
+        new FrameEdit(description, frame => frame with { Elements = [.. frame.Elements.Select(e => changed.TryGetValue(e.Id, out var with) ? with : e)] });
+
+    public static IFrameEdit DeleteElements(string description, IReadOnlySet<string> ids) =>
+        new FrameEdit(description, frame => frame with { Elements = [.. frame.Elements.Where(e => !ids.Contains(e.Id))] });
+
+    /// <summary>One property of one element, typed in the Properties column ("Text: {Project.Name}").</summary>
+    public static IFrameEdit Element(string id, string label, string value, Func<FrameElement, FrameElement> change) =>
+        new FrameEdit(Describe(label, value), frame => frame with { Elements = [.. frame.Elements.Select(e => e.Id == id ? change(e) : e)] });
 
     private static FrameEdit Format(string label, double value, Func<PageFormat, PageFormat> change) =>
         new(Describe(label, value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)), frame => frame with { Format = change(frame.Format) });

@@ -72,6 +72,12 @@ public sealed class DrawingController
     /// <summary>What to draw over the drawing: the tool's rubber band, or the outlines of the items being moved.</summary>
     public IReadOnlyList<IReadOnlyList<Point2>> Preview => Tool is { } tool ? tool.Preview : _dragging ? MovedOutlines() : [];
 
+    /// <summary>The host's grid (a view nudges by its step).</summary>
+    public SnapGrid Grid => _target.Grid;
+
+    /// <summary>The boxes of the selected items, as closed outlines - what a view marks as selected (hidden while they are dragged).</summary>
+    public IReadOnlyList<IReadOnlyList<Point2>> SelectionOutlines => _dragging ? [] : Outlines(Selection, Point2.Origin);
+
     /// <summary>What the next press does; empty while selecting.</summary>
     public string Prompt => Tool?.Prompt ?? string.Empty;
 
@@ -419,12 +425,14 @@ public sealed class DrawingController
         return points.Count == 0 ? null : new Rect2(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
     }
 
-    private List<IReadOnlyList<Point2>> MovedOutlines()
+    private List<IReadOnlyList<Point2>> MovedOutlines() => Outlines(Editable, DragOffset);
+
+    private List<IReadOnlyList<Point2>> Outlines(IEnumerable<string> ids, Point2 by)
     {
         var outlines = new List<IReadOnlyList<Point2>>();
-        foreach (var id in Editable)
+        foreach (var id in ids)
         {
-            if (PrimitiveGeometry.Bounds(PrimitiveGeometry.Move(_byId[id].Item.Shape, DragOffset)) is { } b)
+            if (PrimitiveGeometry.Bounds(PrimitiveGeometry.Move(_byId[id].Item.Shape, by)) is { } b)
             {
                 outlines.Add([new(b.MinX, b.MinY), new(b.MaxX, b.MinY), new(b.MaxX, b.MaxY), new(b.MinX, b.MaxY), new(b.MinX, b.MinY)]);
             }

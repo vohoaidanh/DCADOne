@@ -73,7 +73,9 @@ internal sealed class CadDrawOperation : ICustomDrawOperation
         && ReferenceEquals(o._interaction.Selected, _interaction.Selected)
         && o._interaction.Snap == _interaction.Snap
         && SamePreview(o._interaction.ToolPreview, _interaction.ToolPreview)
-        && ReferenceEquals(o._interaction.ToolPreviews, _interaction.ToolPreviews);
+        && ReferenceEquals(o._interaction.ToolPreviews, _interaction.ToolPreviews)
+        && ReferenceEquals(o._interaction.Outlines, _interaction.Outlines)
+        && o._interaction.ToolPreviewRefused == _interaction.ToolPreviewRefused;
 
     public void Render(ImmediateDrawingContext context)
     {

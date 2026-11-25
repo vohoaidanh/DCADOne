@@ -23,6 +23,17 @@ public sealed partial class FrameContent(ProjectDocument? document, Sheet sheet,
 {
     private const string UnknownMark = "?{";
 
+    /// <summary>
+    /// The expressions a frame's text is usually made of, in the order a picker offers them (the plot frame editor's field picker).
+    /// Every one is resolved here or by <see cref="VariableResolver"/>; a name added to either is added to this list.
+    /// </summary>
+    public static IReadOnlyList<string> Suggestions { get; } =
+    [
+        "{Project.Name}", "{Project.Number}", "{Project.Description}", "{Company}", "{Customer}", "{Vehicle}", "{Author}",
+        "{Sheet.Title}", "{Sheet.Number}", "{page}", "{Sheet.Count}", "{Date}", "{Sheet.DrawnBy}", "{Sheet.CheckedBy}", "{ApprovedBy}",
+        "{Revision[1].Rev}", "{Revision[1].Date}", "{Revision[1].Author}", "{Revision[1].Description}",
+    ];
+
     public ProjectDocument? Document { get; } = document;
 
     public Sheet Sheet { get; } = sheet ?? throw new ArgumentNullException(nameof(sheet));

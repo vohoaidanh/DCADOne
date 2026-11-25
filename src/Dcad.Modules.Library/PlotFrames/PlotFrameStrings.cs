@@ -37,6 +37,90 @@ public static class PlotFrameStrings
 
     public static string NeedAnId => Get(nameof(NeedAnId));
 
+    public static string ToolSelect => Get(nameof(ToolSelect));
+
+    public static string ToolLine => Get(nameof(ToolLine));
+
+    public static string ToolRectangle => Get(nameof(ToolRectangle));
+
+    public static string ToolText => Get(nameof(ToolText));
+
+    public static string NewText => Get(nameof(NewText));
+
+    public static string OutsidePaper => Get(nameof(OutsidePaper));
+
+    public static string ReadOnlyFrame => Get(nameof(ReadOnlyFrame));
+
+    public static string SectionLine => Get(nameof(SectionLine));
+
+    public static string SectionRectangle => Get(nameof(SectionRectangle));
+
+    public static string SectionText => Get(nameof(SectionText));
+
+    public static string SectionTitleBlock => Get(nameof(SectionTitleBlock));
+
+    public static string TitleBlockHint => Get(nameof(TitleBlockHint));
+
+    public static string FieldX => Get(nameof(FieldX));
+
+    public static string FieldY => Get(nameof(FieldY));
+
+    public static string FieldX1 => Get(nameof(FieldX1));
+
+    public static string FieldY1 => Get(nameof(FieldY1));
+
+    public static string FieldX2 => Get(nameof(FieldX2));
+
+    public static string FieldY2 => Get(nameof(FieldY2));
+
+    public static string FieldLineWidth => Get(nameof(FieldLineWidth));
+
+    public static string FieldColour => Get(nameof(FieldColour));
+
+    public static string FieldFilled => Get(nameof(FieldFilled));
+
+    public static string FieldText => Get(nameof(FieldText));
+
+    public static string FieldLetterHeight => Get(nameof(FieldLetterHeight));
+
+    public static string FieldAnchor => Get(nameof(FieldAnchor));
+
+    public static string FieldRotation => Get(nameof(FieldRotation));
+
+    public static string FieldMaxWidth => Get(nameof(FieldMaxWidth));
+
+    public static string FieldInsert => Get(nameof(FieldInsert));
+
+    public static string Yes => Get(nameof(Yes));
+
+    public static string No => Get(nameof(No));
+
+    public static string PenFrame => Get(nameof(PenFrame));
+
+    public static string PenLight => Get(nameof(PenLight));
+
+    public static string PenText => Get(nameof(PenText));
+
+    public static string PenCaption => Get(nameof(PenCaption));
+
+    public static string AnchorTopLeft => Get(nameof(AnchorTopLeft));
+
+    public static string AnchorTopCenter => Get(nameof(AnchorTopCenter));
+
+    public static string AnchorTopRight => Get(nameof(AnchorTopRight));
+
+    public static string AnchorMiddleLeft => Get(nameof(AnchorMiddleLeft));
+
+    public static string AnchorCenter => Get(nameof(AnchorCenter));
+
+    public static string AnchorMiddleRight => Get(nameof(AnchorMiddleRight));
+
+    public static string AnchorBottomLeft => Get(nameof(AnchorBottomLeft));
+
+    public static string AnchorBottomCenter => Get(nameof(AnchorBottomCenter));
+
+    public static string AnchorBottomRight => Get(nameof(AnchorBottomRight));
+
 
     public static string SearchHint => Get(nameof(SearchHint));
 

@@ -35,7 +35,7 @@ public sealed partial class DependencyRulesTests
         [IoProject] = [Core],
         [Canvas] = [Core, Engine],
         [Sdk] = [Core, Engine, Canvas],
-        [CanvasAvalonia] = [Canvas],
+        [CanvasAvalonia] = [Canvas, Drawing], // ADR 0022: the adapter from the canvas control to the drawing controller
         ["Dcad.Cli"] = [Core, Engine, IoProject, Sdk, Canvas, .. Plugins], // Canvas: the PDF engine (D-101, RP-08); never Avalonia
         ["Dcad.App"] = [Core, Engine, IoProject, Sdk, Canvas, CanvasAvalonia, .. Plugins], // and every Dcad.Modules.* project
         ["Dcad.Plugins.DrcBasic"] = [Core, Engine, Sdk],

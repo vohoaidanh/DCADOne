@@ -103,4 +103,46 @@
   <data name="OutOfRange" xml:space="preserve"><value>Hãy nhập giá trị từ {0} đến {1}.</value></data>
   <data name="SampleSheetTitle" xml:space="preserve"><value>Trang mẫu</value></data>
   <data name="NeedAnId" xml:space="preserve"><value>Hãy nói khung bản vẽ nào: EDITPLOTFRAME &lt;mã&gt;.</value></data>
+  <data name="ToolSelect" xml:space="preserve"><value>Chọn</value></data>
+  <data name="ToolLine" xml:space="preserve"><value>Đường</value></data>
+  <data name="ToolRectangle" xml:space="preserve"><value>Hình chữ nhật</value></data>
+  <data name="ToolText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="NewText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="OutsidePaper" xml:space="preserve"><value>Sẽ ra ngoài tờ giấy.</value></data>
+  <data name="ReadOnlyFrame" xml:space="preserve"><value>Khung bản vẽ này chỉ đọc.</value></data>
+  <data name="SectionLine" xml:space="preserve"><value>Đường</value></data>
+  <data name="SectionRectangle" xml:space="preserve"><value>Hình chữ nhật</value></data>
+  <data name="SectionText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="SectionTitleBlock" xml:space="preserve"><value>Khung tên</value></data>
+  <data name="TitleBlockHint" xml:space="preserve"><value>Khung tên được sửa trong trình sửa riêng của nó.</value></data>
+  <data name="FieldX" xml:space="preserve"><value>X</value></data>
+  <data name="FieldY" xml:space="preserve"><value>Y</value></data>
+  <data name="FieldX1" xml:space="preserve"><value>X đầu</value></data>
+  <data name="FieldY1" xml:space="preserve"><value>Y đầu</value></data>
+  <data name="FieldX2" xml:space="preserve"><value>X cuối</value></data>
+  <data name="FieldY2" xml:space="preserve"><value>Y cuối</value></data>
+  <data name="FieldLineWidth" xml:space="preserve"><value>Độ dày nét</value></data>
+  <data name="FieldColour" xml:space="preserve"><value>Màu</value></data>
+  <data name="FieldFilled" xml:space="preserve"><value>Tô nền</value></data>
+  <data name="FieldText" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="FieldLetterHeight" xml:space="preserve"><value>Cỡ chữ</value></data>
+  <data name="FieldAnchor" xml:space="preserve"><value>Điểm neo</value></data>
+  <data name="FieldRotation" xml:space="preserve"><value>Góc xoay</value></data>
+  <data name="FieldMaxWidth" xml:space="preserve"><value>Rộng tối đa</value></data>
+  <data name="FieldInsert" xml:space="preserve"><value>Chèn trường</value></data>
+  <data name="Yes" xml:space="preserve"><value>Có</value></data>
+  <data name="No" xml:space="preserve"><value>Không</value></data>
+  <data name="PenFrame" xml:space="preserve"><value>Khung</value></data>
+  <data name="PenLight" xml:space="preserve"><value>Nét mảnh</value></data>
+  <data name="PenText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="PenCaption" xml:space="preserve"><value>Chú thích</value></data>
+  <data name="AnchorTopLeft" xml:space="preserve"><value>Trên trái</value></data>
+  <data name="AnchorTopCenter" xml:space="preserve"><value>Trên giữa</value></data>
+  <data name="AnchorTopRight" xml:space="preserve"><value>Trên phải</value></data>
+  <data name="AnchorMiddleLeft" xml:space="preserve"><value>Giữa trái</value></data>
+  <data name="AnchorCenter" xml:space="preserve"><value>Chính giữa</value></data>
+  <data name="AnchorMiddleRight" xml:space="preserve"><value>Giữa phải</value></data>
+  <data name="AnchorBottomLeft" xml:space="preserve"><value>Dưới trái</value></data>
+  <data name="AnchorBottomCenter" xml:space="preserve"><value>Dưới giữa</value></data>
+  <data name="AnchorBottomRight" xml:space="preserve"><value>Dưới phải</value></data>
 </root>
