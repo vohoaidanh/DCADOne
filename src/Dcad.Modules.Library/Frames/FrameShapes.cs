@@ -7,7 +7,7 @@ using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Drawing;
 
-namespace Dcad.Modules.Library.PlotFrames.Editing;
+namespace Dcad.Modules.Library.Frames;
 
 /// <summary>
 /// ADR 0022 / CR-35: a plot frame's elements as the drawing kit sees them, and back. The frame keeps its own elements (pen, colour role,

@@ -90,7 +90,7 @@ public sealed partial class PlotFrameEditorView : UserControl, IDisposable
 
     private static void Commit(object? sender)
     {
-        if (sender is Control { DataContext: FrameFieldViewModel field })
+        if (sender is Control { DataContext: Dcad.Modules.Library.Frames.FieldViewModel field })
         {
             field.Commit();
         }

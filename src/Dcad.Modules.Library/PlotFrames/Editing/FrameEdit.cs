@@ -4,33 +4,15 @@
 
 using Dcad.Core.Collections;
 using Dcad.Core.Model;
+using Dcad.Modules.Library.Frames;
 
 namespace Dcad.Modules.Library.PlotFrames.Editing;
 
-/// <summary>
-/// One named change of a plot frame (CR-35, as <c>IPartEdit</c> is for a part): what Undo says ("Paper: A2") and how it turns the
-/// frame into the next one. Every screen - the editor's fields, a tool on the canvas, a wizard - only makes edits, so a workflow
-/// changes by changing a screen, never the rules.
-/// </summary>
-public interface IFrameEdit
-{
-    string Description { get; }
+/// <summary>One named change of a plot frame (CR-35): an <see cref="IEdit{T}"/> of a <see cref="PlotFrame"/>.</summary>
+public interface IFrameEdit : IEdit<PlotFrame>;
 
-    /// <summary>The frame after the change; an equal frame when there is nothing to change.</summary>
-    PlotFrame Apply(PlotFrame frame);
-}
-
-/// <summary>An edit made of a function.</summary>
-public sealed class FrameEdit(string description, Func<PlotFrame, PlotFrame> apply) : IFrameEdit
-{
-    public string Description { get; } = description;
-
-    public PlotFrame Apply(PlotFrame frame)
-    {
-        ArgumentNullException.ThrowIfNull(frame);
-        return apply(frame);
-    }
-}
+/// <summary>An edit of a plot frame made of a function.</summary>
+public sealed class FrameEdit(string description, Func<PlotFrame, PlotFrame> apply) : Edit<PlotFrame>(description, apply), IFrameEdit;
 
 /// <summary>The side of the page a margin is on.</summary>
 public enum MarginSide
@@ -97,20 +79,8 @@ public static class FrameEdits
     public static IFrameEdit Description(string text) =>
         new FrameEdit(Describe(PlotFrameStrings.FormDescription, text), frame => frame with { Description = text.Trim() });
 
-    /// <summary>New elements, drawn on top (a tool's shape, copies).</summary>
-    public static IFrameEdit AddElements(string description, IReadOnlyList<FrameElement> elements) =>
-        new FrameEdit(description, frame => frame with { Elements = [.. frame.Elements, .. elements] });
-
-    /// <summary>Elements replaced by id (moved, turned, mirrored); an id the frame lacks changes nothing.</summary>
-    public static IFrameEdit ChangeElements(string description, IReadOnlyDictionary<string, FrameElement> changed) =>
-        new FrameEdit(description, frame => frame with { Elements = [.. frame.Elements.Select(e => changed.TryGetValue(e.Id, out var with) ? with : e)] });
-
-    public static IFrameEdit DeleteElements(string description, IReadOnlySet<string> ids) =>
-        new FrameEdit(description, frame => frame with { Elements = [.. frame.Elements.Where(e => !ids.Contains(e.Id))] });
-
-    /// <summary>One property of one element, typed in the Properties column ("Text: {Project.Name}").</summary>
-    public static IFrameEdit Element(string id, string label, string value, Func<FrameElement, FrameElement> change) =>
-        new FrameEdit(Describe(label, value), frame => frame with { Elements = [.. frame.Elements.Select(e => e.Id == id ? change(e) : e)] });
+    /// <summary>The elements of a plot frame and their named edits.</summary>
+    public static ElementList<PlotFrame> Elements { get; } = new(f => f.Elements, (f, elements) => f with { Elements = elements });
 
     private static FrameEdit Format(string label, double value, Func<PageFormat, PageFormat> change) =>
         new(Describe(label, value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)), frame => frame with { Format = change(frame.Format) });

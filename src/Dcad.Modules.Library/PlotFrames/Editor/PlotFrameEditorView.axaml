@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:canvas="using:Dcad.Canvas.Avalonia"
              xmlns:e="using:Dcad.Modules.Library.PlotFrames.Editor"
+             xmlns:f="using:Dcad.Modules.Library.Frames"
              xmlns:t="using:Dcad.Modules.Library.PlotFrames"
              x:Class="Dcad.Modules.Library.PlotFrames.Editor.PlotFrameEditorView"
              x:DataType="e:PlotFrameEditorViewModel">
@@ -19,12 +20,12 @@
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <!-- One template for every section: the page's (FrameEditorSections) and the selected element's (ElementFields). -->
-    <DataTemplate DataType="e:FrameSectionViewModel">
+    <DataTemplate DataType="f:SectionViewModel">
       <StackPanel>
         <TextBlock Classes="sectionTitle" Text="{Binding Title}" />
         <ItemsControl ItemsSource="{Binding Fields}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="e:FrameFieldViewModel">
+            <DataTemplate x:DataType="f:FieldViewModel">
               <Grid ColumnDefinitions="120,*,Auto" RowDefinitions="Auto,Auto" Margin="0,3">
                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Classes="hint" />
                 <TextBox Grid.Column="1" Text="{Binding Value}" IsVisible="{Binding IsText}" IsEnabled="{Binding IsEnabled}" LostFocus="OnFieldLostFocus" KeyDown="OnFieldKeyDown" />
