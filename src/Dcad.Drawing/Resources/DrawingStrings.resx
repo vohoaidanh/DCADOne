@@ -34,4 +34,5 @@
   <data name="StepMirror" xml:space="preserve"><value>Mirror {0} item(s)</value></data>
   <data name="StepDelete" xml:space="preserve"><value>Delete {0} item(s)</value></data>
   <data name="StepDuplicate" xml:space="preserve"><value>Duplicate {0} item(s)</value></data>
+  <data name="NoteLocked" xml:space="preserve"><value>Locked - it cannot be changed here</value></data>
 </root>

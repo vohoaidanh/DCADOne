@@ -60,7 +60,7 @@ for automotive electrical schematics and wiring harness design.
    `Core/Model/Frames`, `Canvas/Rendering/Frames`, IO `PlotFrameMapper`, `plotframes/`); Image, the editor and the title block library follow.
    ADR 0022 (2026-11-25): free 2D drawing is the shared kit `Dcad.Drawing` (Core only) - `IDrawTool` / `DrawTools`, `DrawSnap`,
    `PrimitiveGeometry`, `PathGeometry`, `SvgImport`, `DrawingStrings`; mechanism only, the host decides what an edit means. Use it,
-   never a module's own copy; the symbol-only bounds are the Library's `SymbolGeometry`. D1 built; D2 (controller, plot frame host) next.
+   never a module's own copy; the symbol-only bounds are the Library's `SymbolGeometry`. D1, D2a, D2a' built (controller; host contract `IDrawingTarget` - items by stable id, `Review` / `Area` / tools / `Candidates` are the host's rules, never the kit's); D2b (Avalonia adapter, plot frame host) next.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

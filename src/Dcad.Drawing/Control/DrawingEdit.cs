@@ -8,54 +8,73 @@ using Dcad.Core.Library;
 namespace Dcad.Drawing;
 
 /// <summary>
-/// ADR 0022: one change the drawing controller asks of its host, named for Undo. Shapes are named by their index in
-/// <see cref="IDrawingTarget.Shapes"/>. What the change means - which document, which undo step - is the host's
-/// (<see cref="IDrawingTarget.Apply"/>); <see cref="DrawingEdits.Apply"/> does it for a host that keeps a plain list.
+/// ADR 0022: one change the drawing controller asks of its host, named for Undo. Items are named by their stable
+/// <see cref="DrawingItem.Id"/>, never by a position, so a selection survives an undo or a change made elsewhere. What the change means -
+/// which document, which undo step, how a pin or a title block placement moves - is the host's (<see cref="IDrawingTarget.Apply"/>).
 /// </summary>
 public abstract record DrawingEdit(string Description);
 
-/// <summary>New shapes, drawn on top.</summary>
+/// <summary>New shapes, drawn on top; the host gives them their ids.</summary>
 public sealed record AddShapes(IReadOnlyList<Primitive> Shapes, string Description) : DrawingEdit(Description);
 
-/// <summary>Shapes moved by one offset.</summary>
-public sealed record MoveShapes(IReadOnlySet<int> Indexes, Point2 By, string Description) : DrawingEdit(Description);
+/// <summary>Items moved by one offset.</summary>
+public sealed record MoveItems(IReadOnlySet<string> Ids, Point2 By, string Description) : DrawingEdit(Description);
 
-/// <summary>Shapes replaced in place (turned, mirrored, restyled).</summary>
-public sealed record ReplaceShapes(IReadOnlyDictionary<int, Primitive> Shapes, string Description) : DrawingEdit(Description);
+/// <summary>Items whose shape changes in place (turned, mirrored); the host maps the new shape onto its own object.</summary>
+public sealed record ReplaceShapes(IReadOnlyDictionary<string, Primitive> Shapes, string Description) : DrawingEdit(Description);
 
-/// <summary>Shapes taken away.</summary>
-public sealed record DeleteShapes(IReadOnlySet<int> Indexes, string Description) : DrawingEdit(Description);
+/// <summary>Items taken away.</summary>
+public sealed record DeleteItems(IReadOnlySet<string> Ids, string Description) : DrawingEdit(Description);
+
+/// <summary>Copies of items, moved by an offset; the host decides what copying one of its objects means and gives the copies ids.</summary>
+public sealed record DuplicateItems(IReadOnlySet<string> Ids, Point2 By, string Description) : DrawingEdit(Description);
+
+/// <summary>
+/// What the host says of an edit before it is made: accepted (as asked, or changed - an offset kept on its own grid), or refused with
+/// a reason the controller shows (<see cref="DrawingController.Note"/>). The controller asks for every edit, and for a drag while it
+/// is shown, so the view can mark a move the host would refuse.
+/// </summary>
+public sealed record DrawingReview(DrawingEdit? Edit, string? Reason)
+{
+    public bool IsRefused => Edit is null;
+
+    public static DrawingReview Accept(DrawingEdit edit) => new(edit ?? throw new ArgumentNullException(nameof(edit)), null);
+
+    public static DrawingReview Refuse(string reason) => new(null, reason ?? throw new ArgumentNullException(nameof(reason)));
+}
 
 /// <summary>
 /// ADR 0022: what the drawing controller needs of the drawing it works on - a symbol, a title block, a plot frame, a formboard. The
-/// host keeps its own document, rules and undo; the controller only reads the shapes and asks for named changes.
+/// host keeps its own document, rules, objects and undo; the controller reads the items and asks for named changes. Only
+/// <see cref="Items"/>, <see cref="Grid"/> and <see cref="Apply"/> must be written; every other member has a default that a host
+/// with rules of its own replaces.
 /// </summary>
 public interface IDrawingTarget
 {
-    /// <summary>The shapes there are, in drawing order (the last is on top).</summary>
-    IReadOnlyList<Primitive> Shapes { get; }
+    /// <summary>What can be seen and picked, in drawing order (the last is on top). A new list whenever the drawing changes.</summary>
+    IReadOnlyList<DrawingItem> Items { get; }
 
     /// <summary>The grid the drawing snaps to.</summary>
     SnapGrid Grid { get; }
 
-    /// <summary>Makes the change one undo step of the host's document (or refuses it - a read-only drawing).</summary>
-    void Apply(DrawingEdit edit);
-}
+    /// <summary>Where points may be put (the paper, a title block's box); null = anywhere. Pointer positions are kept inside it.</summary>
+    Rect2? Area => null;
 
-/// <summary>The changes on a plain list of shapes, for a host that keeps one (and for tests).</summary>
-public static class DrawingEdits
-{
-    public static IReadOnlyList<Primitive> Apply(IReadOnlyList<Primitive> shapes, DrawingEdit edit)
-    {
-        ArgumentNullException.ThrowIfNull(shapes);
-        ArgumentNullException.ThrowIfNull(edit);
-        return edit switch
-        {
-            AddShapes add => [.. shapes, .. add.Shapes],
-            MoveShapes move => [.. shapes.Select((s, i) => move.Indexes.Contains(i) ? PrimitiveGeometry.Move(s, move.By) : s)],
-            ReplaceShapes replace => [.. shapes.Select((s, i) => replace.Shapes.TryGetValue(i, out var with) ? with : s)],
-            DeleteShapes delete => [.. shapes.Where((_, i) => !delete.Indexes.Contains(i))],
-            _ => shapes,
-        };
-    }
+    /// <summary>The tools this host offers, by id - the kit's (<see cref="DrawTools.Ids"/>) and its own.</summary>
+    IReadOnlyList<string> Tools => DrawTools.Ids;
+
+    /// <summary>Makes a tool the host offers; a host's own tool (a pin, a dimension) is made here, the kit's tools by default.</summary>
+    IDrawTool? CreateTool(string id) => Tools.Contains(id) ? DrawTools.Create(id, Grid) : null;
+
+    /// <summary>The tool a letter arms on this host's canvas, if any.</summary>
+    string? ToolForKey(char key) => DrawTools.FromKey(key) is { } id && Tools.Contains(id) ? id : null;
+
+    /// <summary>The items that may be near <paramref name="region"/> (a host with many items answers from its spatial index).</summary>
+    IEnumerable<DrawingItem> Candidates(Rect2 region) => Items;
+
+    /// <summary>The host's rules: accept the edit, change it, or refuse it with a reason. Asked before every <see cref="Apply"/>.</summary>
+    DrawingReview Review(DrawingEdit edit) => DrawingReview.Accept(edit);
+
+    /// <summary>Makes an accepted edit one undo step of the host's document; returns the ids of the items it added (empty otherwise).</summary>
+    IReadOnlyList<string> Apply(DrawingEdit edit);
 }

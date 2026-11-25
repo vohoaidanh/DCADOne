@@ -7,36 +7,41 @@ using Dcad.Core.Library;
 
 namespace Dcad.Drawing.Tests;
 
-/// <summary>ADR 0022 D2: the drawing controller against a host that keeps a plain list - one named edit per gesture, selection, window,
-/// drag, the keys, and the host's grid.</summary>
+/// <summary>ADR 0022 D2: the drawing controller against a host that keeps a plain list - one named edit per gesture, selection by id,
+/// window, drag, the keys, and the host's grid.</summary>
 public sealed class DrawingControllerTests
 {
     private const double Near = 0.5;
 
-    /// <summary>A host that keeps its shapes in a list and remembers every edit it was asked for.</summary>
-    private sealed class ListTarget(SnapGrid? grid = null, params Primitive[] shapes) : IDrawingTarget
+    /// <summary>A plain list that remembers every edit it was asked to make.</summary>
+    private sealed class ListTarget(SnapGrid? grid = null, params Primitive[] shapes) : DrawingList(grid, shapes)
     {
         public List<DrawingEdit> Edits { get; } = [];
 
-        public IReadOnlyList<Primitive> Shapes { get; private set; } = shapes;
-
-        public SnapGrid Grid { get; } = grid ?? SnapGrid.Default;
-
-        public void Apply(DrawingEdit edit)
+        public override IReadOnlyList<string> Apply(DrawingEdit edit)
         {
             Edits.Add(edit);
-            Shapes = DrawingEdits.Apply(Shapes, edit);
+            return base.Apply(edit);
         }
+
+        /// <summary>A change made elsewhere (the host's undo): the list goes back to <paramref name="items"/>.</summary>
+        public void Restore(IReadOnlyList<DrawingItem> items) => Items = items;
     }
 
     private static LinePrimitive Line(double x1, double y1, double x2, double y2) => new(new Point2(x1, y1), new Point2(x2, y2));
+
+    private static void Click(DrawingController drawing, Point2 at, ToolModifiers modifiers = ToolModifiers.None)
+    {
+        drawing.Press(at, modifiers, Near);
+        drawing.Release(at, modifiers);
+    }
 
     [Fact]
     public void ALineDrawn_IsOneNamedEdit_AndTheToolStaysArmed()
     {
         var target = new ListTarget();
         var drawing = new DrawingController(target);
-        drawing.SetTool(DrawTools.Line);
+        Assert.True(drawing.SetTool(DrawTools.Line));
 
         drawing.Press(Point2.Origin, ToolModifiers.None, Near);
         drawing.Move(new Point2(5, 0), ToolModifiers.None);
@@ -63,24 +68,20 @@ public sealed class DrawingControllerTests
     }
 
     [Fact]
-    public void APress_SelectsTheShapeOnTop_ShiftAddsAndTakesAway_AndNothingClears()
+    public void APress_SelectsTheItemOnTop_ShiftAddsAndTakesAway_AndNothingClears()
     {
         var target = new ListTarget(null, Line(0, 0, 10, 0), Line(0, 0, 10, 0), Line(0, 20, 10, 20));
         var drawing = new DrawingController(target);
 
-        drawing.Press(new Point2(5, 0.2), ToolModifiers.None, Near);
-        drawing.Release(new Point2(5, 0.2), ToolModifiers.None);
-        Assert.Equal([1], drawing.Selection); // the later one is on top
+        Click(drawing, new Point2(5, 0.2));
+        Assert.Equal(["s2"], drawing.Selection); // the later one is on top
 
-        drawing.Press(new Point2(5, 20), ToolModifiers.Shift, Near);
-        drawing.Release(new Point2(5, 20), ToolModifiers.Shift);
-        Assert.Equal([1, 2], drawing.Selection.Order());
-        drawing.Press(new Point2(5, 20), ToolModifiers.Shift, Near);
-        drawing.Release(new Point2(5, 20), ToolModifiers.Shift);
-        Assert.Equal([1], drawing.Selection);
+        Click(drawing, new Point2(5, 20), ToolModifiers.Shift);
+        Assert.Equal(["s2", "s3"], drawing.Selection.Order());
+        Click(drawing, new Point2(5, 20), ToolModifiers.Shift);
+        Assert.Equal(["s2"], drawing.Selection);
 
-        drawing.Press(new Point2(50, 50), ToolModifiers.None, Near);
-        drawing.Release(new Point2(50, 50), ToolModifiers.None);
+        Click(drawing, new Point2(50, 50));
         Assert.Empty(drawing.Selection);
     }
 
@@ -99,8 +100,8 @@ public sealed class DrawingControllerTests
         touching.Move(new Point2(-1, -1), ToolModifiers.None);
         touching.Release(new Point2(-1, -1), ToolModifiers.None);
 
-        Assert.Equal([0], inside.Selection);
-        Assert.Equal([0, 1], touching.Selection.Order());
+        Assert.Equal(["s1"], inside.Selection);
+        Assert.Equal(["s1", "s2"], touching.Selection.Order());
         Assert.Null(inside.Window);
         Assert.Empty(target.Edits); // selecting changes nothing
     }
@@ -111,8 +112,7 @@ public sealed class DrawingControllerTests
         var target = new ListTarget(null, Line(0, 0, 10, 0));
         var drawing = new DrawingController(target);
 
-        drawing.Press(new Point2(5, 0), ToolModifiers.None, Near);
-        drawing.Release(new Point2(5, 0), ToolModifiers.None);
+        Click(drawing, new Point2(5, 0));
         Assert.Empty(target.Edits);
 
         drawing.Press(new Point2(5, 0), ToolModifiers.None, Near);
@@ -121,9 +121,10 @@ public sealed class DrawingControllerTests
         Assert.NotEmpty(drawing.Preview);
         drawing.Release(new Point2(8.1, 2.4), ToolModifiers.None);
 
-        var move = Assert.IsType<MoveShapes>(Assert.Single(target.Edits));
+        var move = Assert.IsType<MoveItems>(Assert.Single(target.Edits));
         Assert.Equal(new Point2(2.5, 2.5), move.By);
         Assert.Equal(Line(2.5, 2.5, 12.5, 2.5), Assert.Single(target.Shapes));
+        Assert.Equal(["s1"], drawing.Selection); // the moved item keeps its id and stays selected
     }
 
     [Fact]
@@ -131,7 +132,7 @@ public sealed class DrawingControllerTests
     {
         var target = new ListTarget(null, Line(0, 0, 10, 0));
         var drawing = new DrawingController(target);
-        drawing.Select([0]);
+        drawing.Select(["s1"]);
         drawing.SetTool(DrawTools.Line);
         drawing.Press(Point2.Origin, ToolModifiers.None, Near);
 
@@ -139,7 +140,7 @@ public sealed class DrawingControllerTests
         Assert.False(drawing.Tool!.IsBusy);
         drawing.Escape();
         Assert.Null(drawing.Tool);
-        Assert.Equal([0], drawing.Selection);
+        Assert.Equal(["s1"], drawing.Selection);
         drawing.Escape();
         Assert.Empty(drawing.Selection);
         Assert.Empty(target.Edits);
@@ -156,16 +157,16 @@ public sealed class DrawingControllerTests
         drawing.Turn();
         drawing.Mirror();
         drawing.Duplicate(new Point2(20, 0));
-        Assert.Equal([1], drawing.Selection); // the copy
+        Assert.Equal(["s2"], drawing.Selection); // the copy
         drawing.Delete();
 
-        Assert.Equal([typeof(MoveShapes), typeof(ReplaceShapes), typeof(ReplaceShapes), typeof(AddShapes), typeof(DeleteShapes)], target.Edits.Select(e => e.GetType()));
+        Assert.Equal([typeof(MoveItems), typeof(ReplaceShapes), typeof(ReplaceShapes), typeof(DuplicateItems), typeof(DeleteItems)], target.Edits.Select(e => e.GetType()));
         Assert.Single(target.Shapes);
         Assert.Empty(drawing.Selection);
     }
 
     [Fact]
-    public void AText_IsAskedOfTheHost_WhereItWasClicked()
+    public void AText_IsAskedOfTheHost_WhereItWasClicked_AndAddedThroughTheController()
     {
         var target = new ListTarget();
         var drawing = new DrawingController(target);
@@ -174,9 +175,12 @@ public sealed class DrawingControllerTests
         drawing.SetTool(DrawTools.Text);
 
         drawing.Press(new Point2(10, 10), ToolModifiers.None, Near);
-
         Assert.Equal(new Point2(10, 10), asked);
         Assert.Empty(target.Edits); // the host adds the text it is given
+
+        var id = drawing.Add(new TextPrimitive(asked!.Value, "ABC", 3), DrawingStrings.ShapeText);
+        Assert.Equal("s1", id);
+        Assert.IsType<AddShapes>(Assert.Single(target.Edits));
     }
 
     [Fact]
@@ -188,5 +192,22 @@ public sealed class DrawingControllerTests
         Assert.True(PrimitiveGeometry.Distance(box, new Point2(10, 5)) > Near);
         Assert.Equal(0, PrimitiveGeometry.Distance(new TextPrimitive(Point2.Origin, "ABC", 3), new Point2(1, 1)));
         Assert.True(PrimitiveGeometry.Distance(new CirclePrimitive(Point2.Origin, 5), new Point2(0, 5.1)) < Near);
+    }
+
+    [Fact]
+    public void TheSelection_FollowsIds_AcrossAChangeMadeElsewhere()
+    {
+        var target = new ListTarget(null, Line(0, 0, 10, 0), Line(0, 20, 10, 20));
+        var drawing = new DrawingController(target);
+        var before = target.Items;
+        drawing.Select(["s2"]);
+        target.Apply(new DeleteItems(new HashSet<string> { "s1" }, "elsewhere")); // s2 moves to position 0
+
+        Assert.Equal(["s2"], drawing.Selection);
+        drawing.Nudge(new Point2(0, 5));
+        Assert.Equal(Line(0, 25, 10, 25), Assert.Single(target.Shapes));
+
+        target.Restore([before[0]]); // an undo takes s2 away
+        Assert.Empty(drawing.Selection);
     }
 }

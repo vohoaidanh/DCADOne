@@ -45,6 +45,21 @@ CR-35's first element model (`LineElement`, `RectangleElement`, `TextElement`) w
 6. **The snap step and the drawing's size are the host's** (a symbol snaps at 1.25 mm, a formboard at 5 mm over several metres);
    the kit's constants are the defaults of the component editor, not rules.
 
+## Who answers for what
+| Part | Answers for | Never does |
+|---|---|---|
+| `Dcad.Drawing` (the kit) | the gestures of the tools, grid snap and 45°, the geometry (bounds, distance, move, turn, mirror), picking (press, Shift / Ctrl, window inside / touching), the drag with its preview, Esc / Del / R / M / arrows, its prompts; it turns a gesture into one named `DrawingEdit` and asks the host first | knows a pin, a wire, a title block, a page, a file or the undo |
+| the host (a module's editor) | what is drawn (`Items`) and what else each item carries (colour role, text expression, layer - kept by item id); its **rules** (`Review`); the area points stay in (`Area`); locked / fixed items; which tools and keys it offers, its own tools (`Tools`, `CreateTool`, `ToolForKey`); its grid; undo / redo / save; its own objects (pins, title block placements, connectors) shown as items with an id; the text box and what `{expressions}` mean; the Properties; its spatial index (`Candidates`) | writes its own tools or picking again |
+| `Dcad.Canvas.Avalonia` (the adapter, D2b) | pointer and keys to the controller, the pick tolerance from pixels to mm, drawing the rubber band, window, preview (marked when `DragRefused`) and the note | rules or data |
+| `Dcad.Canvas` | one painter of `Primitive`s for every host | gestures |
+| `Dcad.Core` | the `Primitive` kinds | what a module adds to a shape |
+
+**The host contract** (`IDrawingTarget`): only `Items`, `Grid` and `Apply` must be written; every other member has a default a host with
+rules replaces. Items are named by a stable id (`DrawingItem.Id`), never by a position: a selection survives an undo or a change made
+in another view (the controller re-reads `Items` when the list it is given is a new one, and drops ids that are gone). Every edit is
+reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before it is applied; a drag is reviewed while it is shown.
+`DrawingList` is the host for a plain list (and the tests); `DrawingEdits.Apply` / `Preview` say what an edit does to a list.
+
 ## Plan (each step builds, is tested and committed on its own)
 - **D1 - extract, no change of behaviour.** Create `src/Dcad.Drawing` and `tests/Dcad.Drawing.Tests`; move `IDrawTool`,
   `ToolModifiers`, `ToolKey`, `ToolResult`, `DrawTools`, `DrawSnap`, `PathGeometry`, `PathSegment`, `SvgImport`,
@@ -59,6 +74,11 @@ CR-35's first element model (`LineElement`, `RectangleElement`, `TextElement`) w
   `IDrawingTarget`, `DrawingController` (tools, select, Shift / Ctrl toggle, window inside / touching, drag on the grid as one edit,
   nudge, turn, mirror, duplicate, delete, Esc in three stages, a text asked of the host). Tested in `Dcad.Drawing.Tests`. Next: D2b,
   the Avalonia adapter and the plot frame editor as the first host.
+  *D2a' built (2026-11-25, owner: "Ok, code"):* selection and edits by item id (`MoveItems`, `DeleteItems`, `DuplicateItems`,
+  `ReplaceShapes` by id); `DrawingItem` with `DrawingItemAccess` (Editable, Locked, Fixed); the host's `Area`, `Review`, `Tools`,
+  `CreateTool`, `ToolForKey`, `Candidates`; `DrawingController.Note` / `DragRefused` / `Add` / `KeyTool`. `HostRulesTests` shows four
+  stand-in hosts (title block area, a frame's locked block, a symbol's pin tool on N, a placement moved on a 10 mm step and not copied)
+  on the same kit.
 - **D3 - the title block editor** (CR-35 step 7) as the second host, on the same controller.
 - **D4 - the component editor on the controller**, when convenient: its pointer code shrinks to its own tools (pins, links,
   texts of fields). Its full test set runs before and after.
@@ -76,3 +96,11 @@ CR-35's first element model (`LineElement`, `RectangleElement`, `TextElement`) w
 | Hit testing slow on a large drawing (a formboard) | `Geometry` answers per shape; a host with many shapes passes them through its own spatial index (`Dcad.Canvas.SpatialIndex`) |
 | Colours that do not follow the theme | `PrimitiveStyle` keeps an RGB colour; a semantic colour role is added where a host needs it (CR-35, D2) |
 | Public API churn for plugins | The kit is internal to dcad's modules until D4; a plugin rule is added only then |
+| A selection by position points at the wrong shape after an undo or another view's change | Items have stable ids; the controller drops ids that are gone (D2a') |
+| Each module has rules of its own (inside the block, pins on 1.25 mm, not over a connector) | `IDrawingTarget.Review` accepts, changes or refuses every edit with a reason; `Area` keeps points in; nothing of it is in the kit |
+| A host's own objects (pins, placements, connectors) are not primitives | They are items with an id and a shape to pick by; the edit carries the id, the host moves its object |
+| What a module adds to a shape (colour role, expression, layer) bloats `Primitive` in Core | Kept by the host by item id; Core gets only what every host draws |
+| The shell's letter keys (CR-05) and the tools' letters clash | The editor tab takes keys first; `ToolForKey` is the host's |
+| The preview and the real drawing are painted differently | One painter of primitives in `Dcad.Canvas` (D2b) |
+| A host with another origin (a title block's lower-left) | The host maps at its edge; the kit works in mm, y up |
+| The same drawing open in two views | One controller per view, one document and undo in the host |

@@ -9,19 +9,22 @@ using Dcad.Core.Library;
 namespace Dcad.Drawing;
 
 /// <summary>
-/// ADR 0022: the free drawing of one host, driven by pointer and keys in world millimetres. It keeps the active tool, the selection, the
-/// window being dragged and the shapes being moved, and turns each finished gesture into ONE named <see cref="DrawingEdit"/> for the host.
-/// It knows no screen (the host's view shows <see cref="Preview"/>, <see cref="Window"/> and <see cref="Prompt"/>) and no document.
+/// ADR 0022: the free drawing of one host, driven by pointer and keys in world millimetres. It keeps the active tool, the selection (by
+/// item id), the window being dragged and the items being moved, and turns each finished gesture into ONE named <see cref="DrawingEdit"/>
+/// that the host reviews (<see cref="IDrawingTarget.Review"/>) and then makes (<see cref="IDrawingTarget.Apply"/>). It knows no screen
+/// (the host's view shows <see cref="Preview"/>, <see cref="Window"/>, <see cref="Prompt"/> and <see cref="Note"/>) and no document.
 /// <para>
-/// Without a tool it selects: a press on a shape selects it (Shift or Ctrl adds or takes it away) and dragging moves the selection; a press
-/// on nothing drags a window - left to right takes the shapes inside it, right to left the shapes it touches. Esc ends what is going on:
-/// a shape being drawn, then the tool, then the selection.
+/// Without a tool it selects: a press on an item selects it (Shift or Ctrl adds or takes it away) and dragging moves the selection; a
+/// press on nothing drags a window - left to right takes the items inside it, right to left the items it touches. Esc ends what is going
+/// on: a shape being drawn, then the tool, then the selection. Locked items are selected but never changed; fixed items are never picked.
 /// </para>
 /// </summary>
 public sealed class DrawingController
 {
     private readonly IDrawingTarget _target;
-    private HashSet<int> _selection = [];
+    private HashSet<string> _selection = [];
+    private IReadOnlyList<DrawingItem>? _seen;
+    private Dictionary<string, (int Order, DrawingItem Item)> _byId = [];
     private Point2? _pressAt;
     private bool _dragging;
     private bool _windowing;
@@ -32,19 +35,33 @@ public sealed class DrawingController
         _target = target ?? throw new ArgumentNullException(nameof(target));
     }
 
-    /// <summary>Raised whenever what is shown changes (tool, selection, rubber band, window, prompt).</summary>
+    /// <summary>Raised whenever what is shown changes (tool, selection, rubber band, window, prompt, note).</summary>
     public event EventHandler? Changed;
 
-    /// <summary>A text tool asked for a text at this point: the host opens its text box there and adds the text it is given.</summary>
+    /// <summary>A text tool asked for a text at this point: the host opens its text box there and adds the text through <see cref="Add"/>.</summary>
     public event EventHandler<Point2>? TextRequested;
 
     /// <summary>The active drawing tool; null while selecting.</summary>
     public IDrawTool? Tool { get; private set; }
 
-    public IReadOnlySet<int> Selection => _selection;
+    /// <summary>The ids of the selected items that are still in the drawing (an undo or another change may have taken some away).</summary>
+    public IReadOnlySet<string> Selection
+    {
+        get
+        {
+            Sync();
+            return _selection;
+        }
+    }
 
-    /// <summary>The shapes being moved, at where they would land (a drag shows them before it ends).</summary>
+    /// <summary>The selected items the controller may change (not locked).</summary>
+    public IReadOnlySet<string> Editable => Selection.Where(id => _byId[id].Item.IsEditable).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>The items being moved, at where they would land (a drag shows them before it ends).</summary>
     public Point2 DragOffset { get; private set; }
+
+    /// <summary>The host would refuse the drag shown now (the view marks it; <see cref="Note"/> says why).</summary>
+    public bool DragRefused { get; private set; }
 
     /// <summary>The window being dragged, in world mm; null when there is none.</summary>
     public Rect2? Window { get; private set; }
@@ -52,27 +69,46 @@ public sealed class DrawingController
     /// <summary>The window takes only what is inside it (dragged left to right); else what it touches.</summary>
     public bool WindowIsInside { get; private set; }
 
-    /// <summary>What to draw over the drawing: the tool's rubber band, or the outlines of the shapes being moved.</summary>
+    /// <summary>What to draw over the drawing: the tool's rubber band, or the outlines of the items being moved.</summary>
     public IReadOnlyList<IReadOnlyList<Point2>> Preview => Tool is { } tool ? tool.Preview : _dragging ? MovedOutlines() : [];
 
     /// <summary>What the next press does; empty while selecting.</summary>
     public string Prompt => Tool?.Prompt ?? string.Empty;
 
-    /// <summary>Arms a drawing tool (one of <see cref="DrawTools.Ids"/>), or goes back to selecting with null. The host offers the tools it allows.</summary>
-    public void SetTool(string? id)
+    /// <summary>Why the last change was not made (the host's reason, or a lock); empty when nothing was refused. Cleared by the next gesture.</summary>
+    public string Note { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Arms a tool the host offers (<see cref="IDrawingTarget.Tools"/>), or goes back to selecting with null. False when the host does
+    /// not offer the tool; nothing changes then.
+    /// </summary>
+    public bool SetTool(string? id)
     {
+        var tool = id is null ? null : _target.CreateTool(id);
+        if (id is not null && tool is null)
+        {
+            return false;
+        }
+
         Tool?.Cancel();
-        Tool = id is null ? null : DrawTools.Create(id, _target.Grid);
+        Tool = tool;
+        Note = string.Empty;
         EndGesture();
         Raise();
+        return true;
     }
+
+    /// <summary>A letter typed on the canvas: arms the host's tool for it. False when the letter is no tool of this host.</summary>
+    public bool KeyTool(char key) => _target.ToolForKey(key) is { } id && SetTool(id);
 
     /// <param name="at">Where, in world mm.</param>
     /// <param name="modifiers">The keys held.</param>
-    /// <param name="tolerance">How near a press must be to a shape to pick it, in world mm (a few pixels at the current zoom).</param>
+    /// <param name="tolerance">How near a press must be to an item to pick it, in world mm (a few pixels at the current zoom).</param>
     public void Press(Point2 at, ToolModifiers modifiers, double tolerance)
     {
         _tolerance = Math.Max(tolerance, 1e-6);
+        Note = string.Empty;
+        at = Keep(at);
         if (Tool is { } tool)
         {
             Finish(tool.Press(at, modifiers));
@@ -80,28 +116,29 @@ public sealed class DrawingController
             return;
         }
 
+        Sync();
         _pressAt = at;
         var hit = HitAt(at);
         var toggles = modifiers.HasFlag(ToolModifiers.Shift) || modifiers.HasFlag(ToolModifiers.Ctrl);
-        if (hit is { } index)
+        if (hit is { } id)
         {
             if (toggles)
             {
-                if (!_selection.Remove(index))
+                if (!_selection.Remove(id))
                 {
-                    _selection.Add(index);
+                    _selection.Add(id);
                 }
             }
-            else if (!_selection.Contains(index))
+            else if (!_selection.Contains(id))
             {
-                _selection = [index];
+                _selection = new HashSet<string>(StringComparer.Ordinal) { id };
             }
         }
         else
         {
             if (!toggles)
             {
-                _selection = [];
+                _selection = new HashSet<string>(StringComparer.Ordinal);
             }
 
             _windowing = true;
@@ -112,6 +149,7 @@ public sealed class DrawingController
 
     public void Move(Point2 at, ToolModifiers modifiers)
     {
+        at = Keep(at);
         if (Tool is { } tool)
         {
             tool.Hover(at, modifiers);
@@ -129,10 +167,25 @@ public sealed class DrawingController
             Window = new Rect2(Math.Min(from.X, at.X), Math.Min(from.Y, at.Y), Math.Max(from.X, at.X), Math.Max(from.Y, at.Y));
             WindowIsInside = at.X >= from.X;
         }
-        else if (_selection.Count > 0 && (_dragging || DrawTools.Distance(from, at) > _tolerance))
+        else if (Selection.Count > 0 && (_dragging || DrawTools.Distance(from, at) > _tolerance))
         {
-            _dragging = true;
-            DragOffset = _target.Grid.Snap(at, modifiers) - _target.Grid.Snap(from, modifiers);
+            var editable = Editable;
+            if (editable.Count == 0)
+            {
+                Note = DrawingStrings.NoteLocked;
+            }
+            else
+            {
+                _dragging = true;
+                var offset = _target.Grid.Snap(at, modifiers) - _target.Grid.Snap(from, modifiers);
+                if (offset != DragOffset)
+                {
+                    DragOffset = offset;
+                    var review = offset == Point2.Origin ? null : _target.Review(MoveOf(editable, offset));
+                    DragRefused = review?.IsRefused == true;
+                    Note = review?.Reason ?? string.Empty;
+                }
+            }
         }
 
         Raise();
@@ -147,13 +200,13 @@ public sealed class DrawingController
 
         if (_dragging && DragOffset != Point2.Origin)
         {
-            _target.Apply(new MoveShapes(new HashSet<int>(_selection), DragOffset, Count(DrawingStrings.StepMove, _selection.Count)));
+            Submit(MoveOf(Editable, DragOffset));
         }
         else if (_windowing && Window is { } window)
         {
-            foreach (var index in InWindow(window, WindowIsInside))
+            foreach (var id in InWindow(window, WindowIsInside))
             {
-                _selection.Add(index);
+                _selection.Add(id);
             }
         }
 
@@ -184,42 +237,56 @@ public sealed class DrawingController
         }
         else
         {
-            _selection = [];
+            _selection = new HashSet<string>(StringComparer.Ordinal);
         }
 
+        Note = string.Empty;
         EndGesture();
         Raise();
     }
 
-    /// <summary>Selects these shapes (from a list, a search), and only these.</summary>
-    public void Select(IEnumerable<int> indexes)
+    /// <summary>Selects these items (from a list, a search), and only these; ids the drawing lacks and fixed items are dropped.</summary>
+    public void Select(IEnumerable<string> ids)
     {
-        ArgumentNullException.ThrowIfNull(indexes);
-        _selection = [.. indexes.Where(i => i >= 0 && i < _target.Shapes.Count)];
+        ArgumentNullException.ThrowIfNull(ids);
+        Sync();
+        _selection = new HashSet<string>(ids.Where(id => _byId.TryGetValue(id, out var known) && known.Item.IsPickable), StringComparer.Ordinal);
         Raise();
     }
 
-    public void SelectAll() => Select(Enumerable.Range(0, _target.Shapes.Count));
+    public void SelectAll() => Select(_target.Items.Select(i => i.Id));
+
+    /// <summary>Adds a shape the host made (the text its text box gave), reviewed like any edit; returns its id, null when refused.</summary>
+    public string? Add(Primitive shape, string shapeName)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        var added = Submit(new AddShapes([shape], DrawingStrings.Format(DrawingStrings.StepAdd, shapeName)));
+        Raise();
+        return added is { Count: > 0 } ? added[0] : null;
+    }
 
     /// <summary>Moves the selection by a step (the arrow keys; Shift ten steps, as the host decides).</summary>
     public void Nudge(Point2 by)
     {
-        if (_selection.Count > 0 && by != Point2.Origin)
+        if (by != Point2.Origin && EditableOrNote() is { } editable)
         {
-            _target.Apply(new MoveShapes(new HashSet<int>(_selection), by, Count(DrawingStrings.StepMove, _selection.Count)));
+            Submit(MoveOf(editable, by));
+            Raise();
         }
     }
 
     public void Delete()
     {
-        if (_selection.Count == 0)
+        if (EditableOrNote() is not { } editable)
         {
             return;
         }
 
-        var gone = new HashSet<int>(_selection);
-        _selection = [];
-        _target.Apply(new DeleteShapes(gone, Count(DrawingStrings.StepDelete, gone.Count)));
+        if (Submit(new DeleteItems(editable, Count(DrawingStrings.StepDelete, editable.Count))) is not null)
+        {
+            _selection.ExceptWith(editable);
+        }
+
         Raise();
     }
 
@@ -232,27 +299,56 @@ public sealed class DrawingController
     /// <summary>Copies of the selection, moved by <paramref name="by"/> (Duplicate), selected afterwards.</summary>
     public void Duplicate(Point2 by)
     {
-        if (_selection.Count == 0)
+        if (EditableOrNote() is not { } editable)
         {
             return;
         }
 
-        var first = _target.Shapes.Count;
-        var copies = _selection.Order().Select(i => PrimitiveGeometry.Move(_target.Shapes[i], by)).ToList();
-        _target.Apply(new AddShapes(copies, Count(DrawingStrings.StepDuplicate, copies.Count)));
-        Select(Enumerable.Range(first, copies.Count));
+        if (Submit(new DuplicateItems(editable, by, Count(DrawingStrings.StepDuplicate, editable.Count))) is { } copies)
+        {
+            Select(copies);
+        }
+
+        Raise();
     }
 
     private void Transform(string step, Func<Primitive, Point2, Primitive> change)
     {
-        if (_selection.Count == 0 || SelectionBox() is not { } box)
+        if (EditableOrNote() is not { } editable || Box(editable) is not { } box)
         {
             return;
         }
 
         var centre = _target.Grid.Snap(new Point2((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2), ToolModifiers.None);
-        var changed = _selection.ToDictionary(i => i, i => change(_target.Shapes[i], centre));
-        _target.Apply(new ReplaceShapes(changed, Count(step, changed.Count)));
+        var changed = editable.ToDictionary(id => id, id => change(_byId[id].Item.Shape, centre), StringComparer.Ordinal);
+        Submit(new ReplaceShapes(changed, Count(step, changed.Count)));
+        Raise();
+    }
+
+    /// <summary>The host reviews the edit, then makes it; returns the ids it added, or null when it refused (the reason is the note).</summary>
+    private IReadOnlyList<string>? Submit(DrawingEdit edit)
+    {
+        var review = _target.Review(edit);
+        Note = review.Reason ?? string.Empty;
+        return review.Edit is { } accepted ? _target.Apply(accepted) : null;
+    }
+
+    private HashSet<string>? EditableOrNote()
+    {
+        if (Selection.Count == 0)
+        {
+            return null;
+        }
+
+        var editable = Selection.Where(id => _byId[id].Item.IsEditable).ToHashSet(StringComparer.Ordinal);
+        if (editable.Count == 0)
+        {
+            Note = DrawingStrings.NoteLocked;
+            Raise();
+            return null;
+        }
+
+        return editable;
     }
 
     private void Finish(ToolResult? result)
@@ -264,7 +360,7 @@ public sealed class DrawingController
 
         if (result.Shape is { } shape)
         {
-            _target.Apply(new AddShapes([shape], DrawingStrings.Format(DrawingStrings.StepAdd, result.ShapeName)));
+            Submit(new AddShapes([shape], DrawingStrings.Format(DrawingStrings.StepAdd, result.ShapeName)));
         }
         else if (result.TextAt is { } at)
         {
@@ -272,35 +368,37 @@ public sealed class DrawingController
         }
     }
 
-    /// <summary>The top-most shape within the tolerance of <paramref name="at"/>.</summary>
-    private int? HitAt(Point2 at)
+    /// <summary>The pickable item within the tolerance of <paramref name="at"/>: the nearest wins, then the one on top.</summary>
+    private string? HitAt(Point2 at)
     {
-        var shapes = _target.Shapes;
-        int? best = null;
+        var near = new Rect2(at.X - _tolerance, at.Y - _tolerance, at.X + _tolerance, at.Y + _tolerance);
+        string? best = null;
         var bestDistance = _tolerance;
-        for (var i = shapes.Count - 1; i >= 0; i--)
+        var bestOrder = -1;
+        foreach (var item in _target.Candidates(near))
         {
-            var distance = PrimitiveGeometry.Distance(shapes[i], at);
-            if (distance < bestDistance || (best is null && distance <= bestDistance))
+            if (!item.IsPickable || !_byId.TryGetValue(item.Id, out var known))
             {
-                best = i;
+                continue;
+            }
+
+            var distance = PrimitiveGeometry.Distance(item.Shape, at);
+            if (distance < bestDistance || (distance <= bestDistance && known.Order > bestOrder))
+            {
+                best = item.Id;
                 bestDistance = distance;
-                if (distance == 0)
-                {
-                    break;
-                }
+                bestOrder = known.Order;
             }
         }
 
         return best;
     }
 
-    private IEnumerable<int> InWindow(Rect2 window, bool inside)
+    private IEnumerable<string> InWindow(Rect2 window, bool inside)
     {
-        var shapes = _target.Shapes;
-        for (var i = 0; i < shapes.Count; i++)
+        foreach (var item in _target.Candidates(window))
         {
-            if (PrimitiveGeometry.Bounds(shapes[i]) is not { } box)
+            if (!item.IsPickable || !_byId.ContainsKey(item.Id) || PrimitiveGeometry.Bounds(item.Shape) is not { } box)
             {
                 continue;
             }
@@ -310,23 +408,23 @@ public sealed class DrawingController
                 : box.MinX <= window.MaxX && box.MaxX >= window.MinX && box.MinY <= window.MaxY && box.MaxY >= window.MinY;
             if (taken)
             {
-                yield return i;
+                yield return item.Id;
             }
         }
     }
 
-    private Rect2? SelectionBox()
+    private Rect2? Box(IEnumerable<string> ids)
     {
-        var points = _selection.Where(i => i < _target.Shapes.Count).SelectMany(i => PrimitiveGeometry.PointsOf(_target.Shapes[i])).ToList();
+        var points = ids.SelectMany(id => PrimitiveGeometry.PointsOf(_byId[id].Item.Shape)).ToList();
         return points.Count == 0 ? null : new Rect2(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
     }
 
     private List<IReadOnlyList<Point2>> MovedOutlines()
     {
         var outlines = new List<IReadOnlyList<Point2>>();
-        foreach (var index in _selection.Where(i => i < _target.Shapes.Count))
+        foreach (var id in Editable)
         {
-            if (PrimitiveGeometry.Bounds(PrimitiveGeometry.Move(_target.Shapes[index], DragOffset)) is { } b)
+            if (PrimitiveGeometry.Bounds(PrimitiveGeometry.Move(_byId[id].Item.Shape, DragOffset)) is { } b)
             {
                 outlines.Add([new(b.MinX, b.MinY), new(b.MaxX, b.MinY), new(b.MaxX, b.MaxY), new(b.MinX, b.MaxY), new(b.MinX, b.MinY)]);
             }
@@ -335,12 +433,40 @@ public sealed class DrawingController
         return outlines;
     }
 
+    /// <summary>Keeps a pointer position inside the host's area.</summary>
+    private Point2 Keep(Point2 at) => _target.Area is { } area
+        ? new Point2(Math.Clamp(at.X, area.MinX, area.MaxX), Math.Clamp(at.Y, area.MinY, area.MaxY))
+        : at;
+
+    /// <summary>Re-reads the host's items when they changed (by any edit, an undo, another view) and drops ids that are gone.</summary>
+    private void Sync()
+    {
+        var items = _target.Items;
+        if (ReferenceEquals(items, _seen))
+        {
+            return;
+        }
+
+        _seen = items;
+        _byId = new Dictionary<string, (int, DrawingItem)>(items.Count, StringComparer.Ordinal);
+        for (var i = 0; i < items.Count; i++)
+        {
+            _byId[items[i].Id] = (i, items[i]);
+        }
+
+        _selection.RemoveWhere(id => !_byId.TryGetValue(id, out var known) || !known.Item.IsPickable);
+    }
+
+    private static MoveItems MoveOf(IReadOnlySet<string> ids, Point2 by) =>
+        new(new HashSet<string>(ids, StringComparer.Ordinal), by, Count(DrawingStrings.StepMove, ids.Count));
+
     private void EndGesture()
     {
         _pressAt = null;
         _dragging = false;
         _windowing = false;
         DragOffset = Point2.Origin;
+        DragRefused = false;
         Window = null;
     }
 

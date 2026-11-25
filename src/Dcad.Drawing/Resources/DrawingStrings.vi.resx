@@ -34,4 +34,5 @@
   <data name="StepMirror" xml:space="preserve"><value>Lật {0} phần tử</value></data>
   <data name="StepDelete" xml:space="preserve"><value>Xoá {0} phần tử</value></data>
   <data name="StepDuplicate" xml:space="preserve"><value>Nhân đôi {0} phần tử</value></data>
+  <data name="NoteLocked" xml:space="preserve"><value>Đã khoá - không sửa được ở đây</value></data>
 </root>
