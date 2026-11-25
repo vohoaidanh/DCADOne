@@ -26,6 +26,9 @@ public static class ProjectLayout
     /// <summary>CR-34: the plot frames of a library, <c>plotframes/&lt;namespace&gt;/&lt;name&gt;.json</c> (a project keeps its own in project.json).</summary>
     public const string PlotFramesFolder = "plotframes";
 
+    /// <summary>CR-35 step 7: the title blocks of a library, <c>titleblocks/&lt;namespace&gt;/&lt;name&gt;.json</c> (a plot frame keeps copies).</summary>
+    public const string TitleBlocksFolder = "titleblocks";
+
     /// <summary>CR-35: where a library kept its plot frames while they were page templates (CR-34); still read, never written.</summary>
     public const string LegacyTemplatesFolder = "templates";
 
@@ -57,6 +60,14 @@ public static class ProjectLayout
         ArgumentNullException.ThrowIfNull(id);
         var parts = id.Split('/');
         return parts.Length == 2 ? $"{PlotFramesFolder}/{Slug(parts[0])}/{Slug(parts[1])}{JsonExtension}" : $"{PlotFramesFolder}/{Slug(id)}{JsonExtension}";
+    }
+
+    /// <summary><c>titleblocks/&lt;namespace&gt;/&lt;name&gt;.json</c> of a library title block id (<c>namespace/name</c>).</summary>
+    public static string TitleBlockPath(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        var parts = id.Split('/');
+        return parts.Length == 2 ? $"{TitleBlocksFolder}/{Slug(parts[0])}/{Slug(parts[1])}{JsonExtension}" : $"{TitleBlocksFolder}/{Slug(id)}{JsonExtension}";
     }
 
     /// <summary>Path of a plugin-owned file (<see cref="Core.Model.ProjectDocument.ExtFiles"/> key).</summary>
@@ -94,6 +105,7 @@ public static class ProjectLayout
             [PartsFolder, _, _] => ProjectFileKind.Part,
             [SymbolsFolder, _, _] => ProjectFileKind.Symbol,
             [PlotFramesFolder, _, _] or [LegacyTemplatesFolder, _, _] => ProjectFileKind.PlotFrame,
+            [TitleBlocksFolder, _, _] => ProjectFileKind.TitleBlock,
             [ExtFolder, ..] when ExtensionKeys.IsValidFilePath(path[(ExtFolder.Length + 1)..]) => ProjectFileKind.Extension,
             _ => ProjectFileKind.None,
         };

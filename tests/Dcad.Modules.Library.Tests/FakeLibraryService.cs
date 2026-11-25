@@ -164,6 +164,33 @@ internal sealed class FakeLibraryService : ILibraryService
         return removed > 0 ? new LibraryResult(true, null) : new LibraryResult(false, "not in this library");
     }
 
+    /// <summary>The title blocks the sources hold (CR-35 step 7); each carries the source it is saved in.</summary>
+    public List<TitleBlock> TitleBlockList { get; } = [];
+
+    public IReadOnlyList<TitleBlock> TitleBlocks => TitleBlockList;
+
+    public IReadOnlyList<string> SourcesHavingTitleBlock(string id) => [.. TitleBlockList.Where(t => t.Id == id).Select(t => t.SourceLibrary!)];
+
+    public LibraryResult SaveTitleBlock(string sourceId, TitleBlock block)
+    {
+        if (_sources.FirstOrDefault(s => s.Id == sourceId) is not { ReadOnly: false })
+        {
+            return new LibraryResult(false, "This library is read-only.");
+        }
+
+        TitleBlockList.RemoveAll(t => t.Id == block.Id && t.SourceLibrary == sourceId);
+        TitleBlockList.Add(block with { SourceLibrary = sourceId });
+        Raise();
+        return new LibraryResult(true, null);
+    }
+
+    public LibraryResult DeleteTitleBlock(string sourceId, string titleBlockId)
+    {
+        var removed = TitleBlockList.RemoveAll(t => t.Id == titleBlockId && t.SourceLibrary == sourceId);
+        Raise();
+        return removed > 0 ? new LibraryResult(true, null) : new LibraryResult(false, "not in this library");
+    }
+
     private readonly Dictionary<string, PlotFrame> _files = [];
 
     /// <summary>A file of a template is its id; the real format is the IO tests' business.</summary>

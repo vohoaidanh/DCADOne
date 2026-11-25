@@ -1,0 +1,301 @@
+{
+  "formatVersion": 1,
+  "titleBlock": {
+    "id": "dcad/iso7200",
+    "description": "ISO 7200 title block",
+    "widthMm": 180,
+    "heightMm": 40,
+    "elements": [
+      {
+        "kind": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 180,
+        "height": 40,
+        "pen": {
+          "widthMm": 0.5
+        },
+        "filled": true,
+        "id": "frame"
+      },
+      {
+        "kind": "line",
+        "x1": 40,
+        "y1": 0,
+        "x2": 40,
+        "y2": 40,
+        "id": "line-1"
+      },
+      {
+        "kind": "line",
+        "x1": 125,
+        "y1": 0,
+        "x2": 125,
+        "y2": 40,
+        "id": "line-2"
+      },
+      {
+        "kind": "line",
+        "x1": 0,
+        "y1": 15,
+        "x2": 40,
+        "y2": 15,
+        "id": "line-3"
+      },
+      {
+        "kind": "line",
+        "x1": 20,
+        "y1": 0,
+        "x2": 20,
+        "y2": 15,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "line-4"
+      },
+      {
+        "kind": "line",
+        "x1": 40,
+        "y1": 28,
+        "x2": 125,
+        "y2": 28,
+        "id": "line-5"
+      },
+      {
+        "kind": "line",
+        "x1": 40,
+        "y1": 13,
+        "x2": 125,
+        "y2": 13,
+        "id": "line-6"
+      },
+      {
+        "kind": "line",
+        "x1": 82.5,
+        "y1": 0,
+        "x2": 82.5,
+        "y2": 13,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "line-7"
+      },
+      {
+        "kind": "line",
+        "x1": 125,
+        "y1": 28,
+        "x2": 180,
+        "y2": 28,
+        "id": "line-8"
+      },
+      {
+        "kind": "line",
+        "x1": 125,
+        "y1": 16,
+        "x2": 180,
+        "y2": 16,
+        "id": "line-9"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 38.5,
+        "text": "{caption.LegalOwner}",
+        "heightMm": 1.6,
+        "maxWidthMm": 37,
+        "role": "caption",
+        "id": "caption-LegalOwner"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 36.7,
+        "text": "{LegalOwner|Company|'DCAD'}",
+        "heightMm": 3.2,
+        "maxWidthMm": 37,
+        "id": "value-LegalOwner"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 13.5,
+        "text": "{caption.Revision}",
+        "heightMm": 1.6,
+        "maxWidthMm": 17,
+        "role": "caption",
+        "id": "caption-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 11.7,
+        "text": "{Revision|Rev.Index|'—'}",
+        "maxWidthMm": 17,
+        "id": "value-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 21.5,
+        "y": 13.5,
+        "text": "{caption.Date}",
+        "heightMm": 1.6,
+        "maxWidthMm": 17,
+        "role": "caption",
+        "id": "caption-Date"
+      },
+      {
+        "kind": "text",
+        "x": 21.5,
+        "y": 11.7,
+        "text": "{DateOfIssue|Rev.Date|Date}",
+        "maxWidthMm": 17,
+        "id": "value-Date"
+      },
+      {
+        "kind": "text",
+        "x": 41.5,
+        "y": 38.5,
+        "text": "{caption.Project}",
+        "heightMm": 1.6,
+        "maxWidthMm": 82,
+        "role": "caption",
+        "id": "caption-Project"
+      },
+      {
+        "kind": "text",
+        "x": 41.5,
+        "y": 36.7,
+        "text": "{ProjectName|Project.Name|'PROJECT'}",
+        "heightMm": 3.2,
+        "maxWidthMm": 82,
+        "id": "value-Project"
+      },
+      {
+        "kind": "text",
+        "x": 41.5,
+        "y": 26.5,
+        "text": "{caption.Title}",
+        "heightMm": 1.6,
+        "maxWidthMm": 82,
+        "role": "caption",
+        "id": "caption-Title"
+      },
+      {
+        "kind": "text",
+        "x": 41.5,
+        "y": 24.7,
+        "text": "{Sheet.Title|Title|caption.DefaultTitle}",
+        "heightMm": 3.2,
+        "maxWidthMm": 82,
+        "id": "value-Title"
+      },
+      {
+        "kind": "text",
+        "x": 41.5,
+        "y": 11.5,
+        "text": "{caption.DrawnBy}",
+        "heightMm": 1.6,
+        "maxWidthMm": 39.5,
+        "role": "caption",
+        "id": "caption-DrawnBy"
+      },
+      {
+        "kind": "text",
+        "x": 41.5,
+        "y": 9.7,
+        "text": "{CreatedBy|Sheet.DrawnBy|Project.Author}",
+        "maxWidthMm": 39.5,
+        "id": "value-DrawnBy"
+      },
+      {
+        "kind": "text",
+        "x": 84,
+        "y": 11.5,
+        "text": "{caption.CheckedBy}",
+        "heightMm": 1.6,
+        "maxWidthMm": 39.5,
+        "role": "caption",
+        "id": "caption-CheckedBy"
+      },
+      {
+        "kind": "text",
+        "x": 84,
+        "y": 9.7,
+        "text": "{CheckedBy|Sheet.CheckedBy}",
+        "maxWidthMm": 39.5,
+        "id": "value-CheckedBy"
+      },
+      {
+        "kind": "text",
+        "x": 126.5,
+        "y": 38.5,
+        "text": "{caption.DocumentNumber}",
+        "heightMm": 1.6,
+        "maxWidthMm": 52,
+        "role": "caption",
+        "id": "caption-DocumentNumber"
+      },
+      {
+        "kind": "text",
+        "x": 126.5,
+        "y": 36.7,
+        "text": "{DocumentNumber|Project.Number|'001'}",
+        "heightMm": 3.2,
+        "maxWidthMm": 52,
+        "id": "value-DocumentNumber"
+      },
+      {
+        "kind": "text",
+        "x": 126.5,
+        "y": 26.5,
+        "text": "{caption.Customer}",
+        "heightMm": 1.6,
+        "maxWidthMm": 52,
+        "role": "caption",
+        "id": "caption-Customer"
+      },
+      {
+        "kind": "text",
+        "x": 126.5,
+        "y": 24.7,
+        "text": "{Customer|'AUTOMOTIVE'}",
+        "maxWidthMm": 52,
+        "id": "value-Customer"
+      },
+      {
+        "kind": "text",
+        "x": 126.5,
+        "y": 14.5,
+        "text": "{caption.Sheet}",
+        "heightMm": 1.6,
+        "maxWidthMm": 52,
+        "role": "caption",
+        "id": "caption-Sheet"
+      },
+      {
+        "kind": "text",
+        "x": 126.5,
+        "y": 12.7,
+        "text": "{page}",
+        "heightMm": 3.2,
+        "maxWidthMm": 52,
+        "id": "value-Sheet"
+      }
+    ],
+    "fields": [
+      "LegalOwner",
+      "Title",
+      "DocumentNumber",
+      "Revision",
+      "SheetNumber",
+      "DateOfIssue",
+      "CreatedBy",
+      "CheckedBy",
+      "ApprovedBy",
+      "Language",
+      "DocumentType"
+    ]
+  }
+}

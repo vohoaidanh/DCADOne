@@ -7,7 +7,8 @@ my-company-lib/
 ├─ library.json                 # manifest
 ├─ parts/<mfr-slug>/<mpn-slug>.json
 ├─ symbols/<namespace>/<id>.json  # shared symbols (optional, ADR 0018)
-├─ plotframes/<namespace>/<name>.json  # plot frames: page format, title blocks, drawn elements (optional, CR-35); titleblocks/ joins in step 7
+├─ plotframes/<namespace>/<name>.json  # plot frames: page format, title blocks, drawn elements (optional, CR-35)
+├─ titleblocks/<namespace>/<name>.json # title blocks a plot frame places (optional, CR-35 step 7); packaged with the rest
 └─ images/                      # pictures, face drawings (optional)
 ```
 

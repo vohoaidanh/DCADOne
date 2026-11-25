@@ -157,3 +157,8 @@ internal sealed class PlotFrameFileDto : FileDto
 {
     public required PlotFrameDto PlotFrame { get; set; }
 }
+
+internal sealed class TitleBlockFileDto : FileDto
+{
+    public required TitleBlockDto TitleBlock { get; set; }
+}

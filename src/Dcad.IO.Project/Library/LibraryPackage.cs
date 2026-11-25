@@ -16,11 +16,14 @@ public sealed record PackageInfo(string Id, string Name, string? Version, int Pa
 {
     /// <summary>CR-34: the plot frames in the package.</summary>
     public int PlotFrames { get; init; }
+
+    /// <summary>CR-35 step 7: the title blocks in the package.</summary>
+    public int TitleBlocks { get; init; }
 }
 
 /// <summary>
 /// <c>.dcadlib</c> (14-library-sharing.md §2, §4; LB-32, LB-33): a zip of a library folder - <c>library.json</c>, an
-/// optional <c>attribute-defs.json</c>, <c>parts/</c>, <c>symbols/</c> and <c>templates/</c>. Export writes every file in canonical form;
+/// optional <c>attribute-defs.json</c>, <c>parts/</c>, <c>symbols/</c>, <c>plotframes/</c> and <c>titleblocks/</c>. Export writes every file in canonical form;
 /// import checks the whole package first (no absolute path, no <c>..</c>, at most 20 000 entries and 200 MB unpacked,
 /// every JSON file a valid manifest, part or symbol) and writes nothing when one check fails.
 /// </summary>
@@ -33,7 +36,7 @@ public static class LibraryPackage
     public const long MaxUnpackedBytes = 200L * 1024 * 1024;
 
     /// <summary>Writes a package of <paramref name="parts"/> and <paramref name="symbols"/> under a manifest.</summary>
-    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null, IEnumerable<PlotFrame>? templates = null)
+    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null, IEnumerable<PlotFrame>? templates = null, IEnumerable<TitleBlock>? titleBlocks = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(parts);
@@ -64,6 +67,11 @@ public static class LibraryPackage
         foreach (var template in (templates ?? []).OrderBy(t => t.Id, StringComparer.Ordinal))
         {
             Add(zip, ProjectLayout.PlotFramePath(template.Id), PlotFrameFile.Write(template));
+        }
+
+        foreach (var block in (titleBlocks ?? []).OrderBy(t => t.Id, StringComparer.Ordinal))
+        {
+            Add(zip, ProjectLayout.TitleBlockPath(block.Id), TitleBlockFile.Write(block));
         }
     }
 
@@ -131,7 +139,7 @@ public static class LibraryPackage
             var files = new List<(string Path, byte[] Bytes)>();
             long total = 0;
             LibraryManifestDto? manifest = null;
-            var (parts, symbols, templates) = (0, 0, 0);
+            var (parts, symbols, templates, titleBlocks) = (0, 0, 0, 0);
             foreach (var entry in zip.Entries)
             {
                 var path = entry.FullName.Replace('\\', '/');
@@ -179,6 +187,15 @@ public static class LibraryPackage
 
                             templates++;
                             break;
+                        case ProjectFileKind.TitleBlock:
+                            var block = TitleBlockFile.Read(bytes, path);
+                            if (FrameValidator.Validate(block, forLibrary: true) is [var wrong, ..])
+                            {
+                                throw new InvalidDataException(wrong.Message);
+                            }
+
+                            titleBlocks++;
+                            break;
                         default:
                             if (path == ProjectLayout.LibraryManifestFile)
                             {
@@ -190,7 +207,7 @@ public static class LibraryPackage
                             }
                             else
                             {
-                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, attribute-defs.json, parts/, symbols/, templates/).");
+                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, attribute-defs.json, parts/, symbols/, plotframes/, titleblocks/).");
                             }
 
                             break;
@@ -214,7 +231,7 @@ public static class LibraryPackage
                 file(path, bytes);
             }
 
-            done(new PackageInfo(manifest.Id, manifest.Name, manifest.Version, parts, symbols) { PlotFrames = templates });
+            done(new PackageInfo(manifest.Id, manifest.Name, manifest.Version, parts, symbols) { PlotFrames = templates, TitleBlocks = titleBlocks });
         }
     }
 

@@ -209,7 +209,9 @@ my-library/
 ├─ library.json              # formatVersion, id, name, version, author, license
 ├─ parts/<mfr-slug>/<mpn-slug>.json
 ├─ symbols/<namespace>/<id>.json
-└─ plotframes/<namespace>/<name>.json  # plot frames (CR-35): { formatVersion, plotFrame }; titleblocks/ joins it in step 7
+├─ plotframes/<namespace>/<name>.json  # plot frames (CR-35): { formatVersion, plotFrame }
+└─ titleblocks/<namespace>/<name>.json # title blocks (CR-35 step 7): { formatVersion, titleBlock }; a plot frame holds copies
+                                       # of the blocks it places, so a project never needs the library to draw a page
 ```
 
 Part files use the same `Part` format as project `parts/` ([04-domain-model.md](04-domain-model.md));

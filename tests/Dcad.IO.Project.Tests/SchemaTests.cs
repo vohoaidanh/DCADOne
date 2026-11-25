@@ -71,6 +71,11 @@ public sealed class SchemaTests
         {
             await AssertValid(ProjectLayout.PlotFramePath(template.Id), PlotFrameFile.Write(template));
         }
+
+        foreach (var block in LibraryStore.Load([Repo.Library]).TitleBlocks)
+        {
+            await AssertValid(ProjectLayout.TitleBlockPath(block.Id), TitleBlockFile.Write(block));
+        }
     }
 
     [Theory]
@@ -109,6 +114,7 @@ public sealed class SchemaTests
             ProjectFileKind.Part => "part",
             ProjectFileKind.Symbol => "symbol",
             ProjectFileKind.PlotFrame => "plotframe",
+            ProjectFileKind.TitleBlock => "titleblock",
             var kind => throw new ArgumentOutOfRangeException(nameof(path), kind, path),
         };
         return JsonSchema.FromFileAsync(Path.Combine(Repo.Schemas, name + ".schema.json"), TestContext.Current.CancellationToken);

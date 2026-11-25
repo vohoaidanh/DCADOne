@@ -34,6 +34,9 @@ public sealed record LibrarySource(
 {
     /// <summary>CR-34: the plot frames this source holds.</summary>
     public int PlotFrameCount { get; init; }
+
+    /// <summary>CR-35 step 7: the title blocks this source holds.</summary>
+    public int TitleBlockCount { get; init; }
 }
 
 /// <summary>What a <c>.dcadlib</c> package holds (LB-33), read before anything is written.</summary>
@@ -41,6 +44,9 @@ public sealed record LibraryPackageInfo(string Id, string Name, string? Version,
 {
     /// <summary>CR-34: the plot frames in the package.</summary>
     public int PlotFrames { get; init; }
+
+    /// <summary>CR-35 step 7: the title blocks in the package.</summary>
+    public int TitleBlocks { get; init; }
 }
 
 /// <summary>Something wrong found while loading a source (a file skipped, a shadowed copy, a duplicate id).</summary>
@@ -77,6 +83,12 @@ public interface ILibraryService
 
     /// <summary>CR-34: every source holding a copy of the template, shadowed ones too, in priority order.</summary>
     IReadOnlyList<string> SourcesHavingPlotFrame(string id) => [];
+
+    /// <summary>CR-35 step 7: the title blocks of the enabled sources, by id, the highest-priority copy of each (<see cref="TitleBlock.SourceLibrary"/> names its source).</summary>
+    IReadOnlyList<TitleBlock> TitleBlocks => [];
+
+    /// <summary>CR-35 step 7: every source holding a copy of the title block, shadowed ones too, in priority order.</summary>
+    IReadOnlyList<string> SourcesHavingTitleBlock(string id) => [];
 
     /// <summary>On the UI thread, after a reload or any source change.</summary>
     event EventHandler? Changed;
@@ -141,6 +153,11 @@ public interface ILibraryService
 
     /// <summary>CR-34: a template read from its file form; the error is localized, ready to show.</summary>
     (PlotFrame? Frame, string? Error) ReadPlotFrameFile(byte[] file) => (null, "Plot frames are not supported here.");
+
+    /// <summary>CR-35 step 7: a title block saved to a writable source (its id must be a library id, <c>namespace/name</c>).</summary>
+    LibraryResult SaveTitleBlock(string sourceId, TitleBlock block) => LibraryResult.Fail("Title blocks are not supported here.");
+
+    LibraryResult DeleteTitleBlock(string sourceId, string titleBlockId) => LibraryResult.Fail("Title blocks are not supported here.");
 
     /// <summary>
     /// Several saves or deletes in a row (a part and the symbols it maps): until the returned object is disposed they do

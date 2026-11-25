@@ -26,6 +26,10 @@ public sealed record TitleBlock
 
     public string Description { get; init; } = string.Empty;
 
+    /// <summary>The library a library title block was read from (as <see cref="PlotFrame.SourceLibrary"/>); null for a copy in a plot
+    /// frame or one being made. Not stored in any file.</summary>
+    public string? SourceLibrary { get; init; }
+
     public required double WidthMm { get; init; }
 
     public required double HeightMm { get; init; }

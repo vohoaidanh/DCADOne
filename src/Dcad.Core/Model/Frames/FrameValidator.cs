@@ -106,18 +106,47 @@ public static partial class FrameValidator
         }
     }
 
-    private static void CheckPlacement(PlotFrame frame, TitleBlockPlacement placement, Action<string, string> add)
+    /// <summary>CR-35 step 7: a title block on its own - a library item, or one being edited.</summary>
+    /// <param name="block">The block to check.</param>
+    /// <param name="forLibrary">It is to be stored in a library, so its id must be a library id.</param>
+    public static IReadOnlyList<ValidationError> Validate(TitleBlock block, bool forLibrary = false)
     {
-        var block = placement.Block;
+        ArgumentNullException.ThrowIfNull(block);
+        var subject = $"titleblock:{block.Id}";
+        var errors = new List<ValidationError>();
+        CheckBlock(block, forLibrary, (code, message) => errors.Add(new ValidationError(code, message, subject)));
+        return errors;
+    }
+
+    /// <summary>The id, the size and the elements of a block; false when it has no size (nothing else can be checked).</summary>
+    private static bool CheckBlock(TitleBlock block, bool forLibrary, Action<string, string> add)
+    {
         var name = $"Title block '{block.Id}'";
         if (string.IsNullOrWhiteSpace(block.Id))
         {
             add("FRAME_BLOCK_ID_INVALID", "A title block needs an id.");
         }
+        else if (forLibrary && !IsLibraryId(block.Id))
+        {
+            add("FRAME_BLOCK_ID_INVALID", $"'{block.Id}' is not a library title block id (lower case, namespace/name, e.g. 'acme/title-a').");
+        }
 
-        if (!(block.WidthMm > 0) || !(block.HeightMm > 0))
+        if (!(block.WidthMm > 0) || !(block.HeightMm > 0) || block.WidthMm > Reach || block.HeightMm > Reach)
         {
             add("FRAME_BLOCK_SIZE_INVALID", $"{name} has no size.");
+            return false;
+        }
+
+        CheckElements(name, block.Elements, block.WidthMm, block.HeightMm, add);
+        return true;
+    }
+
+    private static void CheckPlacement(PlotFrame frame, TitleBlockPlacement placement, Action<string, string> add)
+    {
+        var block = placement.Block;
+        var name = $"Title block '{block.Id}'";
+        if (!CheckBlock(block, forLibrary: false, add))
+        {
             return;
         }
 
@@ -127,8 +156,6 @@ public static partial class FrameValidator
         {
             add("FRAME_BLOCK_TOO_BIG", $"{name} does not fit inside the drawing area.");
         }
-
-        CheckElements(name, block.Elements, block.WidthMm, block.HeightMm, add);
     }
 
     private static void CheckElements(string owner, Collections.ValueList<FrameElement> elements, double width, double height, Action<string, string> add)

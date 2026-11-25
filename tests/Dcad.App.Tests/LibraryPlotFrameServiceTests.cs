@@ -92,6 +92,25 @@ public sealed class LibraryTemplateServiceTests : IDisposable
     }
 
     [Fact]
+    public void TheBundledLibrary_OffersTheStandardTitleBlocks_AndASavedOneIsListed_UntilItIsDeleted()
+    {
+        var service = NewService(out var root);
+        Assert.Contains(service.TitleBlocks, b => b.Id == StandardTitleBlock.Id && b.SourceLibrary == "dcad.base");
+        Assert.Equal(3, service.Sources[^1].TitleBlockCount);
+
+        var ours = StandardTitleBlock.Create() with { Id = "acme/title-a", Description = "ours" };
+        Assert.True(service.SaveTitleBlock("acme.mine", ours).Succeeded);
+        Assert.True(File.Exists(Path.Combine(root, "titleblocks", "acme", "title-a.json")));
+        Assert.Equal("acme.mine", service.TitleBlocks.Single(b => b.Id == "acme/title-a").SourceLibrary);
+        Assert.Equal(["acme.mine"], service.SourcesHavingTitleBlock("acme/title-a"));
+        Assert.False(service.SaveTitleBlock("acme.mine", ours with { Id = "Not An Id" }).Succeeded);
+        Assert.False(service.SaveTitleBlock("dcad.base", ours).Succeeded); // the bundled library is read-only
+
+        Assert.True(service.DeleteTitleBlock("acme.mine", "acme/title-a").Succeeded);
+        Assert.DoesNotContain(service.TitleBlocks, b => b.Id == "acme/title-a");
+    }
+
+    [Fact]
     public void ATemplate_IsRefused_WhenItsIdIsNotALibraryId_OrTheSourceIsReadOnly()
     {
         var service = NewService(out _);

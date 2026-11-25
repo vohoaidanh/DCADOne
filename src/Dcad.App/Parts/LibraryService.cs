@@ -90,6 +90,10 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
     public IReadOnlyList<string> SourcesHavingPlotFrame(string id) => _loaded.Store?.PlotFrameHolders.GetValueOrDefault(id) ?? [];
 
+    public IReadOnlyList<TitleBlock> TitleBlocks => [.. _loaded.Store?.TitleBlocks ?? []];
+
+    public IReadOnlyList<string> SourcesHavingTitleBlock(string id) => _loaded.Store?.TitleBlockHolders.GetValueOrDefault(id) ?? [];
+
     public string? SourceOf(PartId id) => _catalog.TryGetPart(id, out var part) ? part.SourceLibrary : null;
 
     public string? SourceOf(SymbolRef id) => _catalog.TryGetSymbol(id, out var symbol) ? symbol.SourceLibrary : null;
@@ -144,7 +148,8 @@ public sealed class LibraryService : ILibraryService, IDisposable
             _catalog.Parts.Where(p => p.SourceLibrary == sourceId && include(p)),
             _catalog.Symbols.Where(s => s.SourceLibrary == sourceId),
             File.Exists(defs) ? File.ReadAllBytes(defs) : null,
-            PlotFrames.Where(t => t.SourceLibrary == sourceId)));
+            PlotFrames.Where(t => t.SourceLibrary == sourceId),
+            TitleBlocks.Where(t => t.SourceLibrary == sourceId).Select(t => t with { SourceLibrary = null })));
     }
 
     public LibraryResult ExportPackage(Stream output, string id, string name, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols) =>
@@ -156,7 +161,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
         try
         {
             var info = LibraryPackage.Inspect(package);
-            return (new LibraryPackageInfo(info.Id, info.Name, info.Version, info.Parts, info.Symbols) { PlotFrames = info.PlotFrames }, null);
+            return (new LibraryPackageInfo(info.Id, info.Name, info.Version, info.Parts, info.Symbols) { PlotFrames = info.PlotFrames, TitleBlocks = info.TitleBlocks }, null);
         }
         catch (InvalidDataException ex)
         {
@@ -381,6 +386,33 @@ public sealed class LibraryService : ILibraryService, IDisposable
         {
             return (null, ex.Message);
         }
+    }
+
+    public LibraryResult SaveTitleBlock(string sourceId, TitleBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        return WithWritableSource(sourceId, source =>
+        {
+            if (FrameValidator.Validate(block, forLibrary: true) is [var error, ..])
+            {
+                return LibraryResult.Fail(error.Message);
+            }
+
+            var path = FileOf(source, ProjectLayout.TitleBlockPath(block.Id));
+            var bytes = TitleBlockFile.Write(block);
+            if (File.Exists(path) && TryRead(() => File.ReadAllBytes(path)) is { } stored && stored.AsSpan().SequenceEqual(bytes))
+            {
+                return LibraryResult.Ok;
+            }
+
+            return Write(path, bytes);
+        });
+    }
+
+    public LibraryResult DeleteTitleBlock(string sourceId, string titleBlockId)
+    {
+        ArgumentNullException.ThrowIfNull(titleBlockId);
+        return WithWritableSource(sourceId, source => Delete(FileOf(source, ProjectLayout.TitleBlockPath(titleBlockId)), titleBlockId));
     }
 
     public LibraryResult DeletePlotFrame(string sourceId, string plotFrameId)
@@ -678,6 +710,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
                 problems.Count(p => p.SourceId == id))
             {
                 PlotFrameCount = store.PlotFrameHolders.Count(h => h.Value.Contains(id)),
+                TitleBlockCount = store.TitleBlockHolders.Count(h => h.Value.Contains(id)),
             });
         }
 

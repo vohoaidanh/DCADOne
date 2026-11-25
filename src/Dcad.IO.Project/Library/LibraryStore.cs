@@ -26,18 +26,21 @@ public sealed class LibraryStore : IPartCatalog
     private readonly Dictionary<PartId, Part> _parts;
     private readonly Dictionary<SymbolRef, LibrarySymbol> _symbols;
     private readonly Dictionary<string, PlotFrame> _templates;
+    private readonly Dictionary<string, TitleBlock> _titleBlocks;
 
-    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, PlotFrame> templates, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
+    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, PlotFrame> templates, Dictionary<string, TitleBlock> titleBlocks, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
     {
         _parts = parts;
         _symbols = symbols;
         _templates = templates;
+        _titleBlocks = titleBlocks;
         AttributeDefs = attributeDefs;
         Libraries = libraries;
         Issues = issues;
         PartHolders = holders.Parts.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
         SymbolHolders = holders.Symbols.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
         PlotFrameHolders = holders.PlotFrames.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
+        TitleBlockHolders = holders.TitleBlocks.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
     }
 
     /// <summary>Every library (by id, in priority order) that holds a valid copy of a part - the used one and the shadowed ones.</summary>
@@ -48,6 +51,9 @@ public sealed class LibraryStore : IPartCatalog
 
     /// <summary>CR-34: every library (by id, in priority order) that holds a valid copy of a plot frame.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> PlotFrameHolders { get; }
+
+    /// <summary>CR-35 step 7: every library (by id, in priority order) that holds a valid copy of a title block.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TitleBlockHolders { get; }
 
     public IReadOnlyList<LibraryInfo> Libraries { get; }
 
@@ -64,6 +70,9 @@ public sealed class LibraryStore : IPartCatalog
 
     /// <summary>CR-34: all plot frames, by id; each carries the library it came from.</summary>
     public IEnumerable<PlotFrame> PlotFrames => _templates.Values.OrderBy(t => t.Id, StringComparer.Ordinal);
+
+    /// <summary>CR-35 step 7: all title blocks, by id; each carries the library it came from.</summary>
+    public IEnumerable<TitleBlock> TitleBlocks => _titleBlocks.Values.OrderBy(t => t.Id, StringComparer.Ordinal);
 
     /// <param name="rootsInPriorityOrder">Library folders, highest priority first (each with <c>library.json</c>, <c>parts/</c> and <c>symbols/</c>).</param>
     /// <param name="migrations">Format migrations; the built-in ones by default.</param>
@@ -111,7 +120,13 @@ public sealed class LibraryStore : IPartCatalog
             LoadPlotFrames(library, templates, issues, migrations, holders);
         }
 
-        return new LibraryStore(parts, symbols, templates, libraries, issues, holders, LoadAttributeDefs(libraries, issues));
+        var titleBlocks = new Dictionary<string, TitleBlock>(StringComparer.Ordinal);
+        foreach (var library in libraries)
+        {
+            LoadTitleBlocks(library, titleBlocks, issues, migrations, holders);
+        }
+
+        return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, LoadAttributeDefs(libraries, issues));
     }
 
     private static List<AttributeDef> LoadAttributeDefs(List<LibraryInfo> libraries, List<LibraryIssue> issues)
@@ -292,6 +307,82 @@ public sealed class LibraryStore : IPartCatalog
         }
     }
 
+    private static void LoadTitleBlocks(LibraryInfo library, Dictionary<string, TitleBlock> blocks, List<LibraryIssue> issues, MigrationRunner migrations, Holders holders)
+    {
+        var root = Path.Combine(library.Root, ProjectLayout.TitleBlocksFolder);
+        if (!Directory.Exists(root))
+        {
+            return;
+        }
+
+        var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        var seenHere = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(root, "*", options).Order(StringComparer.Ordinal))
+        {
+            var relative = Path.GetRelativePath(library.Root, file).Replace(Path.DirectorySeparatorChar, '/');
+            var block = ReadTitleBlock(library, file, relative, issues, migrations);
+            if (block is null)
+            {
+                continue;
+            }
+
+            if (!seenHere.Add(block.Id))
+            {
+                issues.Add(new("TITLEBLOCK_DUPLICATE", $"Title block '{block.Id}' is defined twice in library '{library.Id}'; the first file wins.", file));
+                continue;
+            }
+
+            Holders.Add(holders.TitleBlocks, block.Id, library.Id);
+            if (!blocks.TryAdd(block.Id, block) && blocks[block.Id] with { SourceLibrary = null } != block with { SourceLibrary = null })
+            {
+                issues.Add(new(
+                    "TITLEBLOCK_SHADOWED",
+                    $"Title block '{block.Id}' differs from the copy in higher-priority library '{blocks[block.Id].SourceLibrary}', which is used.",
+                    file));
+            }
+        }
+    }
+
+    private static TitleBlock? ReadTitleBlock(LibraryInfo library, string file, string relative, List<LibraryIssue> issues, MigrationRunner migrations)
+    {
+        if (ProjectLayout.Classify(relative) != ProjectFileKind.TitleBlock)
+        {
+            issues.Add(new("FILE_IGNORED", "Not a title block file (expected titleblocks/<namespace>/<name>.json).", file));
+            return null;
+        }
+
+        if (new FileInfo(file).Length > ProjectFormat.MaxFileBytes)
+        {
+            issues.Add(new("TITLEBLOCK_TOO_LARGE", "File is too large.", file));
+            return null;
+        }
+
+        TitleBlock block;
+        try
+        {
+            block = TitleBlockFile.Read(File.ReadAllBytes(file), relative, migrations);
+        }
+        catch (ProjectFormatException ex)
+        {
+            issues.Add(new("TITLEBLOCK_INVALID", ex.Message, file));
+            return null;
+        }
+
+        var errors = FrameValidator.Validate(block, forLibrary: true);
+        if (errors.Count > 0)
+        {
+            issues.Add(new("TITLEBLOCK_INVALID", string.Join(" ", errors.Select(e => e.Message)), file));
+            return null;
+        }
+
+        if (relative != ProjectLayout.TitleBlockPath(block.Id))
+        {
+            issues.Add(new("TITLEBLOCK_PATH_MISMATCH", $"Title block '{block.Id}' should be stored as {ProjectLayout.TitleBlockPath(block.Id)}.", file));
+        }
+
+        return block with { SourceLibrary = library.Id };
+    }
+
     private static PlotFrame? ReadTemplate(LibraryInfo library, string file, string relative, List<LibraryIssue> issues, MigrationRunner migrations)
     {
         if (ProjectLayout.Classify(relative) != ProjectFileKind.PlotFrame)
@@ -419,6 +510,8 @@ public sealed class LibraryStore : IPartCatalog
         public Dictionary<SymbolRef, List<string>> Symbols { get; } = [];
 
         public Dictionary<string, List<string>> PlotFrames { get; } = new(StringComparer.Ordinal);
+
+        public Dictionary<string, List<string>> TitleBlocks { get; } = new(StringComparer.Ordinal);
 
         public static void Add<TKey>(Dictionary<TKey, List<string>> map, TKey id, string library)
             where TKey : notnull

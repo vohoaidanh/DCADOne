@@ -17,5 +17,8 @@ public enum ProjectFileKind
     Part,
     Symbol,
     PlotFrame,
+
+    /// <summary>CR-35 step 7: a library title block, <c>titleblocks/&lt;namespace&gt;/&lt;name&gt;.json</c>.</summary>
+    TitleBlock,
     Extension,
 }
