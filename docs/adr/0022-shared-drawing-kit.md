@@ -90,6 +90,12 @@ reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before 
   field picker (`FrameContent.Suggestions`). Not yet: polyline / circle / arc / image elements (a new kind = a case in `FrameShapes`,
   a painter, a mapper case, the tool in `FrameDrawing.Tools`), grips to reshape, moving a title block on the page.
 - **D3 - the title block editor** (CR-35 step 7) as the second host, on the same controller.
+  *D3 built (2026-11-25, owner: "Tiếp"):* the editing of drawn elements is shared in `Dcad.Modules.Library/Frames` - `EditSession<T>` /
+  `IEditSession`, `IEdit<T>`, `EditorField<T>` tables (with an Action kind), `ElementList<T>`, the host `ElementDrawing<T>` (own items,
+  their review and their edit joined to the elements' in one step), `ElementFields`, the field view models, the non-generic
+  `DrawingEditorViewModel` and one `DrawingEditorView` for every such editor. The plot frame editor and the title block editor
+  (`TitleBlocks/`, document kind `library.titleblock`, `EDITTITLEBLOCK` / `NEWTITLEBLOCK`) are built on it; a third editor of drawn
+  elements (a cover page form, a formboard's background) is a session, a table of fields and a host on the same parts.
 - **D4 - the component editor on the controller**, when convenient: its pointer code shrinks to its own tools (pins, links,
   texts of fields). Its full test set runs before and after.
 - **Later:** object snaps, a dimension tool, layers, DXF through the plugin, the harness board as a host.

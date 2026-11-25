@@ -1242,6 +1242,14 @@ Step 5 built:      (2026-11-25, ADR 0022 D2a' + D2b) elements are drawn on the p
                    session. The frame's rules are the host's (`FrameDrawing`): on the paper, title blocks locked, read-only takes
                    nothing. The selected element's Properties (`ElementFields`) with a field picker. Elements stay CR-35's own model
                    (no format change); `FrameShapes` maps them to the kit's shapes. Polyline, circle, arc and grips follow.
+Step 7 built:      (2026-11-25, ADR 0022 D3) title blocks are library items, `titleblocks/<ns>/<name>.json` (`TitleBlockFile`, schema
+                   `titleblock.schema.json`, `LibraryStore.TitleBlocks` with priority and problems `TITLEBLOCK_*`, `ILibraryService.TitleBlocks` /
+                   `SaveTitleBlock` / `DeleteTitleBlock`, packages); dcad ships `dcad/iso7200`, `dcad/revision-history-5` and `-8`, the blocks its
+                   frames place. The title block editor draws a block's elements inside its size (`TitleBlocks/`, the shared editing of
+                   `Frames/`). In a plot frame a title block is added from the library above the blocks in its corner, dragged (offsets follow from
+                   its corner, kept in the drawing area, never turned or copied), given a corner and offsets, removed, and updated from the
+                   library only when asked - the frame's copy is what is drawn (decision 5). The page of plot frames has a Title blocks tab.
+                   Kept on purpose: a library plot frame still holds full copies of its blocks (no reference by id), so a frame file stands alone.
 Not here:          DXF / DWG import of a title block or logo (worth a CR after step 7), groups and layers inside a frame, the
                    repeating element and revision management, plugin element kinds, project templates, a mockup (owner: not needed).
 
