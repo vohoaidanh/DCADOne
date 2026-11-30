@@ -486,6 +486,40 @@ public sealed class SchematicRibbonCommandsTests
         Assert.Contains("csa=1.5;color=RD", updated.Ext["dcad.ui.wireDefaults"]);
     }
 
+    /// <summary>TB-12: a smaller frame that leaves content outside its drawing area says so first; Keep changes the frame only,
+    /// Move them inside moves the whole page content in, with the frame change as one step.</summary>
+    [AvaloniaFact]
+    public void PageProperties_ASmallerFrame_WarnsAboutContentOutside_ThenKeepsOrMovesItInside()
+    {
+        foreach (var moveInside in new[] { false, true })
+        {
+            var s = NewSetup(withGround: false);
+            Assert.True(s.Store.Execute(new MoveSheetItems(s.Sheet, [EntityRef.Of(s.E1Symbol)], new Point2(280, 0))).Succeeded); // x = 380
+            var vm = new Dcad.Modules.Schematic.Pages.PagePropertiesViewModel(s.Store, s.Sheet) { SelectedPlotFrameId = PlotFrameDefaults.A4LandscapeId };
+            var applied = false;
+            vm.Applied += (_, _) => applied = true;
+
+            vm.ApplyCommand.Execute(null);
+            Assert.False(applied);
+            Assert.True(vm.HasFrameWarning);
+            Assert.Contains("1", vm.FrameWarning, StringComparison.Ordinal);
+            Assert.True(vm.CanMoveInside);
+            Assert.Equal(PlotFrameDefaults.A3LandscapeId, s.Store.Current.Sheets[s.Sheet].PlotFrameId);
+
+            (moveInside ? vm.MoveInsideCommand : vm.KeepOutsideCommand).Execute(null);
+
+            Assert.True(applied);
+            var sheet = s.Store.Current.Sheets[s.Sheet];
+            Assert.Equal(PlotFrameDefaults.A4LandscapeId, sheet.PlotFrameId);
+            var x = sheet.Symbols[s.E1Symbol].Position.X;
+            Assert.True(moveInside ? x < 290 : x == 380, x.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+            s.Store.Undo(1); // one step
+            Assert.Equal(PlotFrameDefaults.A3LandscapeId, s.Store.Current.Sheets[s.Sheet].PlotFrameId);
+            Assert.Equal(380, s.Store.Current.Sheets[s.Sheet].Symbols[s.E1Symbol].Position.X);
+        }
+    }
+
     [AvaloniaFact]
     public void NewPageViewModel_SuggestsNumber_ValidatesAndCreates()
     {

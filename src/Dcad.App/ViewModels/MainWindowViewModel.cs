@@ -212,7 +212,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         _settingsStore = settingsStore;
         _dialogs = dialogs ?? new AvaloniaDialogService(settingsStore);
         _projectDialogs = projectDialogs ?? new AvaloniaProjectDialogService(settingsStore);
-        Session = new ProjectSessionViewModel(_projectDialogs, settingsStore, library: Library.Catalog) { ResolveOtherDocumentsAsync = ResolveUnsavedDocumentsAsync };
+        Session = new ProjectSessionViewModel(_projectDialogs, settingsStore, library: Library.Catalog) { ResolveOtherDocumentsAsync = ResolveUnsavedDocumentsAsync, LibraryFrames = () => Library.PlotFrames };
         Session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ProjectSessionViewModel.Store))

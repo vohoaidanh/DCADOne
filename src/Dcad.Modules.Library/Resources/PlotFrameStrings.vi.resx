@@ -21,6 +21,10 @@
   <data name="PillProject" xml:space="preserve"><value>Dự án</value></data>
   <data name="PillLibrary" xml:space="preserve"><value>Thư viện</value></data>
   <data name="PillShipped" xml:space="preserve"><value>Dựng sẵn</value></data>
+  <data name="ActionNewProjectDefault" xml:space="preserve"><value>Dùng cho dự án mới</value></data>
+  <data name="ActionNewProjectDefaultTip" xml:space="preserve"><value>Mọi dự án mới bắt đầu với khung này làm mặc định cho trang mới.</value></data>
+  <data name="PillNewProjects" xml:space="preserve"><value>Dự án mới</value></data>
+  <data name="NewProjectDefaultDone" xml:space="preserve"><value>Dự án mới giờ bắt đầu với {0}.</value></data>
   <data name="PillDefault" xml:space="preserve"><value>Mặc định</value></data>
   <data name="PillRevisions" xml:space="preserve"><value>Lịch sử sửa đổi</value></data>
   <data name="PillOutdated" xml:space="preserve"><value>Bản trong dự án khác</value></data>

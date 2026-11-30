@@ -293,6 +293,11 @@
   <data name="UiGoToWire" xml:space="preserve"><value>Đi tới dây</value></data>
   <data name="UiSymbols" xml:space="preserve"><value>Ký hiệu</value></data>
   <data name="UiGoToSymbol" xml:space="preserve"><value>Đi tới ký hiệu</value></data>
+  <data name="UiMoveInside" xml:space="preserve"><value>Đưa vào trong</value></data>
+  <data name="UiKeepOutside" xml:space="preserve"><value>Giữ nguyên</value></data>
+  <data name="PageFrameOutside" xml:space="preserve"><value>{0} mục nằm ngoài vùng vẽ của {1}. Đưa nội dung trang vào trong, hay giữ nguyên vị trí?</value></data>
+  <data name="PageFrameOutsideTooBig" xml:space="preserve"><value>{0} mục nằm ngoài vùng vẽ của {1}, và nội dung lớn hơn vùng vẽ - không thể đưa vào trong nguyên khối. Giữ nguyên vị trí?</value></data>
+  <data name="PageFrameUnknown" xml:space="preserve"><value>Không tìm thấy plot frame {0} trong dự án hay thư viện nào.</value></data>
   <data name="UiOk" xml:space="preserve"><value>OK</value></data>
   <data name="UiCancel" xml:space="preserve"><value>Huỷ</value></data>
   <data name="UiLocationsTitle" xml:space="preserve"><value>Vị trí lắp</value></data>

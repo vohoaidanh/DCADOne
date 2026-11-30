@@ -9,6 +9,7 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -351,7 +352,7 @@ public sealed class SchematicPages
         Open(sheets[next].Id);
     }
 
-    /// <summary>NEWSHEET: adds a page numbered after the last one, on the A3 landscape template, and opens it.</summary>
+    /// <summary>NEWSHEET: adds a page numbered after the last one, on the project's default plot frame (TB-13), and opens it.</summary>
     public void NewPage()
     {
         if (_host.Store is not { } store)
@@ -360,7 +361,7 @@ public sealed class SchematicPages
         }
 
         var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
-        var sheet = new Sheet { Id = SheetId.New(), Number = number, PlotFrameId = PlotFrameDefaults.A3LandscapeId };
+        var sheet = new Sheet { Id = SheetId.New(), Number = number, PlotFrameId = store.Current.Settings.DefaultPlotFrameId };
         var result = store.Execute(new AddSheet(sheet));
         if (!result.Succeeded)
         {
@@ -380,8 +381,9 @@ public sealed class SchematicPages
             return;
         }
 
+        // TB-10: a cover takes the frame of the project's other cover, else dcad's cover frame - copied in with the page, one step.
         var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
-        var plotFrameId = store.Current.Settings.DefaultPlotFrameId;
+        var plotFrameId = store.Current.Sheets.Values.FirstOrDefault(s => s.Kind == SheetKind.Cover)?.PlotFrameId ?? PlotFrameDefaults.DcadA3CoverId;
         var sheet = new Sheet
         {
             Id = SheetId.New(),
@@ -391,7 +393,13 @@ public sealed class SchematicPages
             PlotFrameId = plotFrameId,
         };
 
-        var result = store.Execute(new AddSheet(sheet));
+        List<IDocumentCommand> commands = [new AddSheet(sheet)];
+        if (!store.Current.PlotFrames.ContainsKey(plotFrameId) && PagePlotFrames.Find(plotFrameId, store.Current, _host.Library.PlotFrames) is { } frame)
+        {
+            commands.Insert(0, new SetPlotFrame(frame with { SourceLibrary = null }));
+        }
+
+        var result = store.Execute(commands.Count == 1 ? commands[0] : new Transaction(commands[^1].Description, commands));
         if (!result.Succeeded)
         {
             _host.Report(SchematicStrings.Said("NEWCOVER", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);

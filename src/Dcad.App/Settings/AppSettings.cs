@@ -128,13 +128,14 @@ public sealed record OpenDocument(string Kind, string? Key, string? View = null)
 public sealed record DialogBounds(int X, int Y, double Width, double Height);
 
 /// <summary>CR-23, CR-24: a new project's defaults as the settings file keeps them (<see cref="Dcad.Core.Model.NewProjectDefaults"/>).</summary>
-public sealed record NewProjectSetting(IReadOnlyList<LocationSetting>? Locations = null, IReadOnlyDictionary<string, string>? Units = null, Dcad.Core.Model.WireSizeDisplay? WireSize = null)
+public sealed record NewProjectSetting(IReadOnlyList<LocationSetting>? Locations = null, IReadOnlyDictionary<string, string>? Units = null, Dcad.Core.Model.WireSizeDisplay? WireSize = null, string? PlotFrame = null)
 {
     public Dcad.Core.Model.NewProjectDefaults ToDefaults() => new()
     {
         Locations = Locations is null ? null : Dcad.Core.Collections.ValueList.From(Locations.Where(l => l is { Code.Length: > 0 }).Select(l => new Dcad.Core.Model.Location(l.Code, l.Name ?? string.Empty))),
         Units = Units is null ? null : Dcad.Core.Collections.ValueDictionary.Create(Units),
         WireSizeDisplay = WireSize,
+        PlotFrameId = string.IsNullOrWhiteSpace(PlotFrame) ? null : PlotFrame,
     };
 
     public static NewProjectSetting? Of(Dcad.Core.Model.NewProjectDefaults defaults)
@@ -145,7 +146,8 @@ public sealed record NewProjectSetting(IReadOnlyList<LocationSetting>? Locations
             : new NewProjectSetting(
                 defaults.Locations?.Select(l => new LocationSetting(l.Code, l.Name)).ToList(),
                 defaults.Units?.ToDictionary(u => u.Key, u => u.Value),
-                defaults.WireSizeDisplay);
+                defaults.WireSizeDisplay,
+                defaults.PlotFrameId);
     }
 }
 

@@ -21,6 +21,10 @@
   <data name="PillProject" xml:space="preserve"><value>Project</value></data>
   <data name="PillLibrary" xml:space="preserve"><value>Library</value></data>
   <data name="PillShipped" xml:space="preserve"><value>Built in</value></data>
+  <data name="ActionNewProjectDefault" xml:space="preserve"><value>Use for new projects</value></data>
+  <data name="ActionNewProjectDefaultTip" xml:space="preserve"><value>Every new project starts with this frame as its default for new pages.</value></data>
+  <data name="PillNewProjects" xml:space="preserve"><value>New projects</value></data>
+  <data name="NewProjectDefaultDone" xml:space="preserve"><value>New projects now start with {0}.</value></data>
   <data name="PillDefault" xml:space="preserve"><value>Default</value></data>
   <data name="PillRevisions" xml:space="preserve"><value>Revision history</value></data>
   <data name="PillOutdated" xml:space="preserve"><value>Project copy differs</value></data>

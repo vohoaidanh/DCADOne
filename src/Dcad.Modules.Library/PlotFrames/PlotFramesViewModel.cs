@@ -124,6 +124,11 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
 
     public bool CanSetDefault => _host.Store is not null && Selected is { Entry.IsDefault: false };
 
+    /// <summary>TB-13: the frame new projects start with (the built-in one when none was chosen).</summary>
+    private string NewProjectFrame => _host.NewProjectDefaults.PlotFrameId ?? PlotFrameDefaults.A3LandscapeId;
+
+    public bool CanUseForNewProjects => Selected is { } card && card.Id != NewProjectFrame;
+
     public bool CanUseLibraryVersion => _host.Store is not null && Selected is { Entry: { InProject: true, InLibrary: true, ProjectCopyDiffers: true } };
 
     public string DeleteQuestion => PendingDelete is not { } card ? string.Empty
@@ -172,7 +177,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         Cards.Clear();
         foreach (var entry in shown)
         {
-            Cards.Add(new PlotFrameCardViewModel(entry, preview, _language, entry.SourceId is { } id && sourceNames.TryGetValue(id, out var name) ? name : entry.SourceId));
+            Cards.Add(new PlotFrameCardViewModel(entry, preview, _language, entry.SourceId is { } id && sourceNames.TryGetValue(id, out var name) ? name : entry.SourceId, entry.Id == NewProjectFrame));
         }
 
         Selected = Cards.FirstOrDefault(c => c.Id == keep);
@@ -347,6 +352,19 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         }
     }
 
+    /// <summary>TB-13: new projects start with the selected frame as their default (kept by the app, not the project).</summary>
+    [RelayCommand]
+    private void UseForNewProjects()
+    {
+        if (Selected is { } card && CanUseForNewProjects)
+        {
+            var id = card.Id;
+            _host.NewProjectDefaults = _host.NewProjectDefaults with { PlotFrameId = id };
+            Refresh();
+            Say(PlotFrameStrings.Format(PlotFrameStrings.NewProjectDefaultDone, id), error: false);
+        }
+    }
+
     [RelayCommand]
     private void UseLibraryVersion()
     {
@@ -418,6 +436,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         OnPropertyChanged(nameof(CanDeleteFromLibrary));
         OnPropertyChanged(nameof(CanRemoveFromProject));
         OnPropertyChanged(nameof(CanSetDefault));
+        OnPropertyChanged(nameof(CanUseForNewProjects));
         OnPropertyChanged(nameof(CanUseLibraryVersion));
         OnPropertyChanged(nameof(CanImport));
         OnPropertyChanged(nameof(ExportFileName));

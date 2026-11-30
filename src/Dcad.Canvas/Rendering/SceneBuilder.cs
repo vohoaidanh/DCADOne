@@ -94,6 +94,11 @@ public static class SceneBuilder
             AddCrossReferences(sheet, document, crossReferences, items);
         }
 
+        if (sheet.Kind == SheetKind.Contents)
+        {
+            items.AddRange(GeneratedPages.Contents(sheet, document)); // PG-15: derived when drawn, never stored
+        }
+
         if (extraItems is not null)
         {
             items.AddRange(extraItems);

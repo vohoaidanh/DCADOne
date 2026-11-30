@@ -20,8 +20,9 @@ public sealed class PlotFrameCardViewModel : ObservableObject, IDisposable
     private readonly string _language;
     private Bitmap? _thumbnail;
 
-    public PlotFrameCardViewModel(PlotFrameEntry entry, ProjectDocument? previewData, string language, string? sourceName)
+    public PlotFrameCardViewModel(PlotFrameEntry entry, ProjectDocument? previewData, string language, string? sourceName, bool isNewProjectDefault = false)
     {
+        IsNewProjectDefault = isNewProjectDefault;
         ArgumentNullException.ThrowIfNull(entry);
         Entry = entry;
         _preview = previewData;
@@ -49,6 +50,9 @@ public sealed class PlotFrameCardViewModel : ObservableObject, IDisposable
     public string UsedText => Entry.PagesUsing > 0 ? PlotFrameStrings.Format(PlotFrameStrings.UsedPages, Entry.PagesUsing) : PlotFrameStrings.NotUsed;
 
     public bool IsDefault => Entry.IsDefault;
+
+    /// <summary>TB-13: new projects start with this frame (the app's new project defaults).</summary>
+    public bool IsNewProjectDefault { get; }
 
     public bool IsInProject => Entry.InProject;
 

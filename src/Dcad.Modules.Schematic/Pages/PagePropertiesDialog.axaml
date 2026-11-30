@@ -44,6 +44,16 @@
               <TextBlock Classes="muted" Grid.Row="6" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiZoneGridColon}" VerticalAlignment="Center" Margin="0,4" />
               <TextBlock Classes="muted" Grid.Row="6" Grid.Column="1" Text="{Binding ZoneGrid}" VerticalAlignment="Center" Margin="0,4" />
             </Grid>
+            <!-- TB-12: content the chosen frame leaves outside, asked before the change. -->
+            <Border Classes="notice" IsVisible="{Binding HasFrameWarning}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding FrameWarning}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary" Content="{x:Static loc:SchematicStrings.UiMoveInside}" Command="{Binding MoveInsideCommand}" IsVisible="{Binding CanMoveInside}" />
+                  <Button Content="{x:Static loc:SchematicStrings.UiKeepOutside}" Command="{Binding KeepOutsideCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

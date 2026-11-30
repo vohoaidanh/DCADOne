@@ -77,6 +77,13 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
+    /// <summary>TB-12: what the chosen frame leaves outside its drawing area, asked before the change is made; empty for nothing.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFrameWarning))]
+    private string _frameWarning = string.Empty;
+
+    private PageFrameFit? _fit;
+
     public PagePropertiesViewModel(DocumentStore store, SheetId sheetId, IEnumerable<PlotFrame>? libraryPlotFrames = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -137,7 +144,25 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
 
     public event EventHandler? Applied;
 
-    partial void OnSelectedPlotFrameIdChanged(string value) => UpdatePlotFrameInfo();
+    partial void OnSelectedPlotFrameIdChanged(string value)
+    {
+        UpdatePlotFrameInfo();
+        FrameWarning = string.Empty;
+        _fit = null;
+    }
+
+    public bool HasFrameWarning => FrameWarning.Length > 0;
+
+    /// <summary>TB-12: the whole content fits the new drawing area, so Move them inside is offered.</summary>
+    public bool CanMoveInside => _fit?.MoveInside is not null;
+
+    /// <summary>TB-12: changes the frame and moves the whole page content inside its drawing area - one step.</summary>
+    [RelayCommand]
+    private void MoveInside() => Commit(_fit?.MoveInside);
+
+    /// <summary>TB-12: changes the frame and leaves the content where it is.</summary>
+    [RelayCommand]
+    private void KeepOutside() => Commit(null);
 
     private void UpdatePlotFrameInfo()
     {
@@ -174,11 +199,33 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
             return;
         }
 
-        // Ensure template is in project
-        if (PagePlotFrames.EnsureInProject(_store, SelectedPlotFrameId, _library) is { } templateError)
+        if (SelectedPlotFrameId != _sheet.PlotFrameId && PagePlotFrames.Find(SelectedPlotFrameId, _store.Current, _library) is { } frame
+            && PageFrameFit.Of(_store.Current.Sheets[_sheetId], _store.Current, _store.Context.Parts, frame) is { Outside: > 0 } fit)
         {
-            Error = templateError;
+            _fit = fit;
+            OnPropertyChanged(nameof(CanMoveInside));
+            FrameWarning = SchematicStrings.Format(
+                fit.MoveInside is null ? SchematicStrings.PageFrameOutsideTooBig : SchematicStrings.PageFrameOutside, fit.Outside, SelectedPlotFrameId);
             return;
+        }
+
+        Commit(null);
+    }
+
+    /// <summary>Makes the change: the frame's copy into the project when it has none, the page, and the move asked for - one step.</summary>
+    private void Commit(MoveSheetItems? move)
+    {
+        Error = null;
+        var commands = new List<IDocumentCommand>();
+        if (!_store.Current.PlotFrames.ContainsKey(SelectedPlotFrameId))
+        {
+            if (PagePlotFrames.Find(SelectedPlotFrameId, _store.Current, _library) is not { } frame)
+            {
+                Error = SchematicStrings.Format(SchematicStrings.PageFrameUnknown, SelectedPlotFrameId);
+                return;
+            }
+
+            commands.Add(new SetPlotFrame(frame with { SourceLibrary = null }));
         }
 
         // Title block
@@ -210,7 +257,14 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
             Ext = ext,
         };
 
-        var result = _store.Execute(new UpdateSheet(updated));
+        var update = new UpdateSheet(updated);
+        commands.Add(update);
+        if (move is not null)
+        {
+            commands.Add(move);
+        }
+
+        var result = _store.Execute(commands.Count == 1 ? update : new Transaction(update.Description, commands));
         if (!result.Succeeded)
         {
             Error = string.Join("; ", result.Errors.Select(e => e.Message));

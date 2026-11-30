@@ -228,6 +228,9 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     /// </summary>
     public IPartCatalog Library { get; }
 
+    /// <summary>TB-13: the libraries' plot frames, where a new project's default frame may come from.</summary>
+    public Func<IEnumerable<PlotFrame>>? LibraryFrames { get; init; }
+
     /// <summary>The open project's display name, or a placeholder when none is open.</summary>
     public string ProjectName => Store?.Current.Meta.Name ?? "(no project)";
 
@@ -283,7 +286,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
             return;
         }
 
-        var document = NewProjectDefaults.ApplyTo(ProjectDocument.Create(ProjectNameFor(folder), _time.GetUtcNow())); // CR-23, CR-24
+        var document = NewProjectDefaults.ApplyTo(ProjectDocument.Create(ProjectNameFor(folder), _time.GetUtcNow()), LibraryFrames?.Invoke()); // CR-23, CR-24, TB-13
 
         await WriteAsync(folder, document, replace, onSaved: () =>
         {

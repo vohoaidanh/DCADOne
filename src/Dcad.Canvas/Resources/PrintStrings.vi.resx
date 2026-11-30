@@ -18,4 +18,16 @@
   <data name="DefaultTitle" xml:space="preserve"><value>Sơ đồ</value></data>
   <data name="Author" xml:space="preserve"><value>NGƯỜI SỬA</value></data>
   <data name="Description" xml:space="preserve"><value>MÔ TẢ</value></data>
+  <data name="Company" xml:space="preserve"><value>CÔNG TY</value></data>
+  <data name="Vehicle" xml:space="preserve"><value>XE</value></data>
+  <data name="ContentsTitle" xml:space="preserve"><value>Mục lục</value></data>
+  <data name="ContentsPage" xml:space="preserve"><value>TRANG</value></data>
+  <data name="ContentsKind" xml:space="preserve"><value>LOẠI</value></data>
+  <data name="KindSchematic" xml:space="preserve"><value>Sơ đồ</value></data>
+  <data name="KindOverview" xml:space="preserve"><value>Tổng quan</value></data>
+  <data name="KindCover" xml:space="preserve"><value>Trang bìa</value></data>
+  <data name="KindContents" xml:space="preserve"><value>Mục lục</value></data>
+  <data name="KindGraphic" xml:space="preserve"><value>Hình vẽ</value></data>
+  <data name="KindFormboard" xml:space="preserve"><value>Bàn gá</value></data>
+  <data name="ContentsMore" xml:space="preserve"><value>Còn {0} trang - thêm một trang Mục lục để liệt kê</value></data>
 </root>

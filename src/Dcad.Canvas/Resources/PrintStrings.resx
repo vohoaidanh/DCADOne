@@ -18,4 +18,16 @@
   <data name="DefaultTitle" xml:space="preserve"><value>Schematic</value></data>
   <data name="Author" xml:space="preserve"><value>AUTHOR</value></data>
   <data name="Description" xml:space="preserve"><value>DESCRIPTION</value></data>
+  <data name="Company" xml:space="preserve"><value>COMPANY</value></data>
+  <data name="Vehicle" xml:space="preserve"><value>VEHICLE</value></data>
+  <data name="ContentsTitle" xml:space="preserve"><value>Contents</value></data>
+  <data name="ContentsPage" xml:space="preserve"><value>PAGE</value></data>
+  <data name="ContentsKind" xml:space="preserve"><value>KIND</value></data>
+  <data name="KindSchematic" xml:space="preserve"><value>Schematic</value></data>
+  <data name="KindOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="KindCover" xml:space="preserve"><value>Cover</value></data>
+  <data name="KindContents" xml:space="preserve"><value>Contents</value></data>
+  <data name="KindGraphic" xml:space="preserve"><value>Graphic</value></data>
+  <data name="KindFormboard" xml:space="preserve"><value>Formboard</value></data>
+  <data name="ContentsMore" xml:space="preserve"><value>{0} more page(s) - add a Contents page to list them</value></data>
 </root>

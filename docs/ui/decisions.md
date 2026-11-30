@@ -1246,6 +1246,18 @@ Step 6 built:      (2026-11-30) polyline, circle and arc elements (model with th
                    `polylineElement` / `circleElement` / `arcElement`, painters, tools P / C / A, their Properties), and grips: a
                    selected element is reshaped by its grips as one step (ADR 0022: `PrimitiveGrips` in the kit). Left of step 6: the
                    modify commands (copy with a step, align, order, lock) and typed length / angle, object snaps - each when asked.
+Step 8 built:      (2026-11-30) TB-12: Page properties measures the page against the chosen frame's drawing area (Schematic
+                   `Pages.PageFrameFit`) and, when items are outside, asks first - *Move them inside* (the whole content moves as one,
+                   on the grid, with the frame change in one step; offered only when the content fits and nothing locked must move) or
+                   *Keep*. TB-13: NEWSHEET takes the project default (it took A3 before); a company's frame for new projects is
+                   `NewProjectDefaults.PlotFrameId` (Core; the frame is copied in from the project, a library or the shipped ones),
+                   set by *Use for new projects* on the page of plot frames and kept in the app settings (`NewProjectSetting.PlotFrame`).
+                   TB-10 / PG-14 / PG-15: dcad ships the cover frame `dcad/a3-cover` (project name, description, company, customer,
+                   vehicle, number, author, date - all expressions - above a revision history and the title block); NEWCOVER takes it
+                   (or the frame of the project's other cover). A Contents page lists the pages (number, description, kind, revision,
+                   date) above its title blocks - Canvas `Rendering.GeneratedPages`, built into the page's scene, never stored, owned by
+                   the page so nothing of it is picked; a long list flows over the next Contents page and the last says how many pages
+                   no Contents page lists. Texts in the print language (`PrintStrings`).
 Step 7 built:      (2026-11-25, ADR 0022 D3) title blocks are library items, `titleblocks/<ns>/<name>.json` (`TitleBlockFile`, schema
                    `titleblock.schema.json`, `LibraryStore.TitleBlocks` with priority and problems `TITLEBLOCK_*`, `ILibraryService.TitleBlocks` /
                    `SaveTitleBlock` / `DeleteTitleBlock`, packages); dcad ships `dcad/iso7200`, `dcad/revision-history-5` and `-8`, the blocks its

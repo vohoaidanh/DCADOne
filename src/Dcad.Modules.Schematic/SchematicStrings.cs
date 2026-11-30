@@ -568,6 +568,16 @@ public static class SchematicStrings
 
     public static string UiOk => Get(nameof(UiOk));
 
+    public static string UiMoveInside => Get(nameof(UiMoveInside));
+
+    public static string UiKeepOutside => Get(nameof(UiKeepOutside));
+
+    public static string PageFrameOutside => Get(nameof(PageFrameOutside));
+
+    public static string PageFrameOutsideTooBig => Get(nameof(PageFrameOutsideTooBig));
+
+    public static string PageFrameUnknown => Get(nameof(PageFrameUnknown));
+
     public static string UiCancel => Get(nameof(UiCancel));
 
     public static string UiLocationsTitle => Get(nameof(UiLocationsTitle));

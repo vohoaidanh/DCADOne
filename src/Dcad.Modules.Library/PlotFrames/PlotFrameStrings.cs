@@ -241,6 +241,14 @@ public static class PlotFrameStrings
 
     public static string ActionSetDefault => Get(nameof(ActionSetDefault));
 
+    public static string ActionNewProjectDefault => Get(nameof(ActionNewProjectDefault));
+
+    public static string ActionNewProjectDefaultTip => Get(nameof(ActionNewProjectDefaultTip));
+
+    public static string PillNewProjects => Get(nameof(PillNewProjects));
+
+    public static string NewProjectDefaultDone => Get(nameof(NewProjectDefaultDone));
+
     public static string ActionUseLibrary => Get(nameof(ActionUseLibrary));
 
     public static string ActionImport => Get(nameof(ActionImport));

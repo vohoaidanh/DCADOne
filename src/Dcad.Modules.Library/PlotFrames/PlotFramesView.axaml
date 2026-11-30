@@ -50,6 +50,8 @@
               <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionEdit}" Command="{Binding EditCommand}" />
               <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionDuplicate}" Command="{Binding DuplicateCommand}" IsEnabled="{Binding HasSelection}" />
               <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionSetDefault}" Command="{Binding SetDefaultCommand}" IsEnabled="{Binding CanSetDefault}" />
+              <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionNewProjectDefault}" Command="{Binding UseForNewProjectsCommand}" IsEnabled="{Binding CanUseForNewProjects}"
+                      ToolTip.Tip="{x:Static t:PlotFrameStrings.ActionNewProjectDefaultTip}" />
               <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionUseLibrary}" Command="{Binding UseLibraryVersionCommand}" IsVisible="{Binding CanUseLibraryVersion}" />
               <Button Classes="ghost" Content="{x:Static t:PlotFrameStrings.ActionRemoveProject}" Command="{Binding RemoveFromProjectCommand}" IsEnabled="{Binding CanRemoveFromProject}" />
               <Button Classes="ghost" Content="{x:Static t:PlotFrameStrings.ActionDelete}" Command="{Binding DeleteFromLibraryCommand}" IsEnabled="{Binding CanDeleteFromLibrary}" />
@@ -87,6 +89,9 @@
                     <WrapPanel>
                       <Border Classes="pill primary" Margin="0,0,4,4" IsVisible="{Binding IsDefault}">
                         <TextBlock Text="{x:Static t:PlotFrameStrings.PillDefault}" />
+                      </Border>
+                      <Border Classes="pill" Margin="0,0,4,4" IsVisible="{Binding IsNewProjectDefault}">
+                        <TextBlock Text="{x:Static t:PlotFrameStrings.PillNewProjects}" />
                       </Border>
                       <Border Classes="pill project" Margin="0,0,4,4" IsVisible="{Binding IsInProject}">
                         <TextBlock Text="{x:Static t:PlotFrameStrings.PillProject}" />

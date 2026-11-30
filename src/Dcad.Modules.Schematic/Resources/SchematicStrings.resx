@@ -294,6 +294,11 @@
   <data name="UiSymbols" xml:space="preserve"><value>Symbols</value></data>
   <data name="UiGoToSymbol" xml:space="preserve"><value>Go to symbol</value></data>
   <data name="UiOk" xml:space="preserve"><value>OK</value></data>
+  <data name="UiMoveInside" xml:space="preserve"><value>Move them inside</value></data>
+  <data name="UiKeepOutside" xml:space="preserve"><value>Keep</value></data>
+  <data name="PageFrameOutside" xml:space="preserve"><value>{0} item(s) are outside the drawing area of {1}. Move the page content inside, or keep it where it is?</value></data>
+  <data name="PageFrameOutsideTooBig" xml:space="preserve"><value>{0} item(s) are outside the drawing area of {1}, and the content is larger than it - it cannot be moved inside in one piece. Keep it where it is?</value></data>
+  <data name="PageFrameUnknown" xml:space="preserve"><value>Plot frame {0} is not in the project or any library.</value></data>
   <data name="UiCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="UiLocationsTitle" xml:space="preserve"><value>Locations</value></data>
   <data name="UiLocationCodeHint" xml:space="preserve"><value>Code (e.g. ENG)</value></data>
