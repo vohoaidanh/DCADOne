@@ -184,6 +184,33 @@ public sealed class DrawingToolsTests
         Assert.Equal(LibraryStrings.Format(LibraryStrings.StepMoveItems, "1"), editor.UndoDescription);
     }
 
+    /// <summary>ADR 0022 D4: the editor draws on the shared controller, so a selected graphic shows its grips and a grip dragged
+    /// reshapes it in one step; a connection point and a property text have none (a pin keeps its stub).</summary>
+    [Fact]
+    public void ASelectedGraphic_IsReshapedByAGrip_AsOneStep_APinHasNoGrips()
+    {
+        var editor = DrawingEditor();
+        editor.SetTool(DrawTools.Line);
+        Click(editor, 0, 0);
+        Click(editor, 10, 0);
+        editor.SetTool(PartEditorViewModel.SelectTool);
+        Click(editor, 5, 0);
+        Assert.Contains(new Point2(10, 0), editor.Interaction.Grips ?? []);
+
+        editor.PointerPressed(new Point2(10, 0), None, 1, 0.5);
+        editor.PointerMoved(new Point2(15.1, 4.9), None);
+        editor.PointerReleased(new Point2(15.1, 4.9), None);
+
+        Assert.Equal(new LinePrimitive(new Point2(0, 0), new Point2(15, 5)), Drawing(editor).Graphics[0] with { Style = null, Pin = null });
+        editor.Undo();
+        Assert.Equal(new LinePrimitive(new Point2(0, 0), new Point2(10, 0)), Drawing(editor).Graphics[0] with { Style = null, Pin = null });
+
+        editor.Session.Apply(FunctionEdits.ChangeSymbol("pin", Drawing(editor), s => s with { Pins = [new LibrarySymbolPin("1", new Point2(-10, 0), Direction.Left)] }));
+        Click(editor, -10, 0);
+        Assert.Equal(["1"], editor.SelectedItems.Pins);
+        Assert.Empty(editor.Interaction.Grips ?? []);
+    }
+
     [Fact]
     public void AWindowFromLeftToRight_TakesWhatIsInside_RightToLeft_WhatItCrosses()
     {

@@ -26,6 +26,23 @@ public static class ComponentItems
     /// <summary>The symbol pin a pin item stands for, else null.</summary>
     public static string? PinOf(EntityRef item) => item.Kind == Kind && item.Sub is { } sub && sub.StartsWith("pin:", StringComparison.Ordinal) ? sub[4..] : null;
 
+    /// <summary>ADR 0022: an item's id for the drawing controller - the owner's sub text (<c>prim:0</c>, <c>pin:1</c>, <c>anchor:x</c>).</summary>
+    public static string Id(EntityRef owner) => owner.Sub ?? string.Empty;
+
+    /// <summary>The controller's ids of some drawing items.</summary>
+    public static IEnumerable<string> IdsOf(SymbolItems items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        return items.Primitives.Select(Primitive).Concat(items.Pins.Select(Pin)).Concat(items.Anchors.Select(Anchor)).Select(Id);
+    }
+
+    /// <summary>The drawing items some of the controller's ids stand for.</summary>
+    public static SymbolItems ItemsOf(IEnumerable<string> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        return ToItems(ids.Select(id => new EntityRef(Kind, Guid.Empty, id)));
+    }
+
     /// <summary>The drawing items some canvas owners stand for (owners of another kind are left out).</summary>
     public static SymbolItems ToItems(IEnumerable<EntityRef> owners)
     {

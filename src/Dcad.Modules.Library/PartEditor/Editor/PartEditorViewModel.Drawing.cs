@@ -22,12 +22,11 @@ public sealed partial class PartEditorViewModel
 {
     public const string SelectTool = "select";
 
-    private IDrawTool? _tool;
+    // ADR 0022 D4: the shared controller picks, windows, drags, reshapes and runs the kit's tools; the editor keeps its own modes.
+    private readonly DrawingController _drawing;
     private string _lastTool = DrawTools.Line;
-    private Point2? _pressAt;
-    private SymbolItems _dragItems = SymbolItems.None;
-    private bool _dragMoved;
-    private Point2? _boxStart;
+    private bool _dragShown;
+    private bool _syncingDrawing;
 
     // The connection modes (CE-13...CE-15): pin, pin row, property text, link - not shapes, so not IDrawTools.
     private string? _mode;
@@ -142,18 +141,17 @@ public sealed partial class PartEditorViewModel
         : Selection.Pin is { } pin && CurrentFunction?.SymbolPinOf(pin) is { } symbolPin ? SymbolItems.Of(pins: [symbolPin])
         : SymbolItems.None;
 
-    /// <summary>Arms a tool by id (<see cref="DrawTools"/>, or <see cref="SelectTool"/>); refused on a drawing the part
-    /// does not own.</summary>
+    /// <summary>Arms a tool by id (<see cref="DrawTools"/>, a connection mode, or <see cref="SelectTool"/>); refused on a
+    /// drawing the part cannot draw on.</summary>
     public void SetTool(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
-        EndGesture();
         _mode = null;
         _linkFrom = null;
+        Interaction.ToolPreviews = null;
+        _drawing.SetTool(null);
         if (id is PinMode or PinRowMode or PropertyTextMode or LinkMode)
         {
-            _tool = null;
-
             // A link is data of the part, drawn or not; a pin or a property text changes the drawing (D-86).
             if (id != LinkMode && !CanDraw)
             {
@@ -175,23 +173,20 @@ public sealed partial class PartEditorViewModel
             return;
         }
 
-        if (id == SelectTool || DrawTools.Create(id) is not { } tool)
+        if (id == SelectTool || !DrawTools.Ids.Contains(id))
         {
-            _tool = null;
             ActiveTool = SelectTool;
             UpdatePrompt();
             return;
         }
 
-        if (!CanDraw)
+        if (!CanDraw || !_drawing.SetTool(id))
         {
-            _tool = null;
             ActiveTool = SelectTool;
             Prompt = LibraryStrings.PromptReadOnlyDrawing;
             return;
         }
 
-        _tool = tool;
         _lastTool = id;
         ActiveTool = id;
         UpdatePrompt();

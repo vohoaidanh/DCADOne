@@ -11,8 +11,10 @@ using Dcad.Modules.Library.PartEditor.Editing;
 namespace Dcad.Modules.Library.PartEditor.Editor;
 
 /// <summary>
-/// The canvas gestures of the component editor (CE-10…CE-15): press, move and release in world millimetres, the keys
-/// (R, M, Del, nudges, the one-key tools), the select tool's click / window / crossing / drag and the connection modes.
+/// The canvas gestures of the component editor (CE-10…CE-15). ADR 0022 D4: selecting, the window, dragging, grips and the kit's tools
+/// are the shared <see cref="DrawingController"/>'s (over <see cref="DrawingHost"/>); what is left here is the editor's own - the
+/// connection modes (pin, pin row, property text, link), the keys that turn a pin with its direction (R, M), and the steps of Esc past
+/// the drawing (the function, then the component).
 /// </summary>
 public sealed partial class PartEditorViewModel
 {
@@ -24,10 +26,17 @@ public sealed partial class PartEditorViewModel
             return;
         }
 
-        if (_tool is { } tool)
+        if (_drawing.Tool is not null)
         {
-            Finish(clickCount >= 2 ? tool.Key(ToolKey.Enter) : tool.Press(at, modifiers));
-            ShowPreview();
+            if (clickCount >= 2)
+            {
+                _drawing.Key(ToolKey.Enter);
+            }
+            else
+            {
+                _drawing.Press(at, modifiers, tolerance);
+            }
+
             return;
         }
 
@@ -37,95 +46,33 @@ public sealed partial class PartEditorViewModel
             return;
         }
 
-        var hit = ComponentScene.HitTest(Scene, at, tolerance);
-        var items = hit is { } item ? ComponentItems.ToItems([item]) : SymbolItems.None;
-        if (items.IsEmpty)
-        {
-            if (!modifiers.HasFlag(ToolModifiers.Shift) && !modifiers.HasFlag(ToolModifiers.Ctrl))
-            {
-                Select(EditorSelection.Function(function.Role));
-            }
+        _drawing.Press(at, modifiers, tolerance);
 
-            _boxStart = at;
-            return;
-        }
-
-        var held = SelectedItems;
-        var next = modifiers.HasFlag(ToolModifiers.Ctrl) ? Toggle(held, items)
-            : modifiers.HasFlag(ToolModifiers.Shift) ? Union(held, items)
-            : Contains(held, items) ? held : items;
-        SelectItems(function, next);
-        if (Contains(next, items) && CanDraw)
+        // A click on nothing shows the function (Shift / Ctrl keep what is held).
+        if (_drawing.Selection.Count == 0 && !modifiers.HasFlag(ToolModifiers.Shift) && !modifiers.HasFlag(ToolModifiers.Ctrl)
+            && (Selection.Kind != SelectionKind.Function || Selection.Role != function.Role))
         {
-            _pressAt = at;
-            _dragItems = next;
-            _dragMoved = false;
+            Select(EditorSelection.Function(function.Role));
         }
     }
 
     public void PointerMoved(Point2 at, ToolModifiers modifiers)
     {
-        if (_tool is { } tool)
-        {
-            tool.Hover(at, modifiers);
-            ShowPreview();
-            return;
-        }
-
-        if (_mode is { } mode)
+        if (_drawing.Tool is null && _mode is { } mode)
         {
             HoverMode(mode, at);
             return;
         }
 
-        if (_pressAt is { } press && CurrentFunction?.Symbol is { } symbol)
-        {
-            var delta = DragDelta(press, at, modifiers);
-            _dragMoved |= delta != Point2.Origin;
-            var preview = SymbolEdits.Move(symbol, _dragItems, delta).Apply(Session.State);
-            var moved = ComponentFunctions.Of(preview, _lookup).FirstOrDefault(f => f.Role == CurrentFunction.Role);
-            Scene = ComponentScene.Build(moved, preview.Part, ShowSymbolPins);
-            return;
-        }
-
-        if (_boxStart is { } start)
-        {
-            Interaction.ShowSelectionBox(start, at);
-        }
+        _drawing.Move(at, modifiers);
     }
 
     public void PointerReleased(Point2 at, ToolModifiers modifiers)
     {
-        if (_pressAt is { } press && CurrentFunction is { Symbol: not null } function)
+        if (_drawing.Tool is null && _mode is null)
         {
-            var delta = DragDelta(press, at, modifiers);
-            var items = _dragItems;
-            var moved = _dragMoved && delta != Point2.Origin;
-            EndGesture();
-            if (!moved || !ApplyDrawing((_, s) => SymbolEdits.Move(s, items, delta)))
-            {
-                Scene = ComponentScene.Build(function, Session.Draft, ShowSymbolPins); // the drag's preview goes
-            }
-
-            return;
-        }
-
-        if (_boxStart is { } start && CurrentFunction is { } current)
-        {
-            EndGesture();
-            if (DrawTools.Distance(start, at) < 0.5)
-            {
-                return;
-            }
-
-            // CE-12: left to right takes what is inside the window, right to left what it crosses.
-            var box = new Rect2(Math.Min(start.X, at.X), Math.Min(start.Y, at.Y), Math.Max(start.X, at.X), Math.Max(start.Y, at.Y));
-            var crossing = at.X < start.X;
-            var owners = Scene.Items.GroupBy(i => i.Owner)
-                .Where(g => g.Select(i => i.Bounds).Aggregate((a, b) => a.Union(b)) is var b && (crossing ? box.Intersects(b) : Inside(box, b)))
-                .Select(g => g.Key);
-            var found = ComponentItems.ToItems(owners);
-            SelectItems(current, modifiers.HasFlag(ToolModifiers.Shift) ? Union(SelectedItems, found) : found);
+            _drawing.Move(at, modifiers); // a release where no move was seen still ends the window there
+            _drawing.Release(at, modifiers);
         }
     }
 
@@ -134,13 +81,13 @@ public sealed partial class PartEditorViewModel
     public bool KeyPressed(string key, ToolModifiers modifiers)
     {
         ArgumentNullException.ThrowIfNull(key);
+        var busy = _drawing.Tool is { IsBusy: true };
         switch (key)
         {
             case "Enter":
-                if (_tool is { IsBusy: true } busy)
+                if (busy)
                 {
-                    Finish(busy.Key(ToolKey.Enter));
-                    ShowPreview();
+                    _drawing.Key(ToolKey.Enter);
                 }
                 else
                 {
@@ -156,12 +103,11 @@ public sealed partial class PartEditorViewModel
                 _propertyIndex = (_propertyIndex + 1) % PropertyTextChoices.Count;
                 UpdatePrompt();
                 return true;
-            case "Space" when (_tool is null || !_tool.IsBusy) && _mode is null:
+            case "Space" when !busy && _mode is null:
                 SetTool(_lastTool);
                 return true;
-            case "Back" when _tool is { IsBusy: true } drawing:
-                drawing.Key(ToolKey.Backspace);
-                ShowPreview();
+            case "Back" when busy:
+                _drawing.Key(ToolKey.Backspace);
                 return true;
             case "Delete":
                 return DeleteSelection();
@@ -182,10 +128,9 @@ public sealed partial class PartEditorViewModel
         }
 
         var letter = char.ToUpperInvariant(key[0]);
-        if (letter == 'C' && _tool is { Id: DrawTools.Polyline, IsBusy: true } polyline)
+        if (letter == 'C' && busy && _drawing.Tool?.Id == DrawTools.Polyline)
         {
-            Finish(polyline.Key(ToolKey.Close));
-            ShowPreview();
+            _drawing.Key(ToolKey.Close);
             return true;
         }
 
@@ -219,7 +164,7 @@ public sealed partial class PartEditorViewModel
         return true;
     }
 
-    /// <summary>Esc (CE-11): a shape in progress goes; again, the tool goes; again, the drawing selection goes.</summary>
+    /// <summary>Esc (CE-11): a shape in progress goes; again, the tool goes; again, the drawing selection goes; then the function.</summary>
     public void Cancel()
     {
         if (_mode == LinkMode && _linkFrom is not null)
@@ -235,21 +180,18 @@ public sealed partial class PartEditorViewModel
             return;
         }
 
-        if (_tool is { IsBusy: true } busy)
+        if (_drawing.Tool is { IsBusy: true })
         {
-            busy.Cancel();
-            ShowPreview();
-            UpdatePrompt();
+            _drawing.Escape();
             return;
         }
 
-        if (_tool is not null)
+        if (_drawing.Tool is not null)
         {
             SetTool(SelectTool);
             return;
         }
 
-        EndGesture();
         if (CurrentFunction is { } function && Selection.Kind is SelectionKind.Drawing or SelectionKind.Pin)
         {
             Select(EditorSelection.Function(function.Role));
@@ -260,33 +202,97 @@ public sealed partial class PartEditorViewModel
         }
     }
 
-    private void Finish(ToolResult? result)
+    /// <summary>The controller changed what it shows or holds: its selection becomes the editor's; its rubber band, window,
+    /// grips and a drag are drawn.</summary>
+    private void OnDrawingChanged(object? sender, EventArgs e)
     {
-        if (result is null || CurrentFunction is not { Symbol: not null })
+        if (!_syncingDrawing && CurrentFunction is { } function)
         {
-            UpdatePrompt();
-            return;
-        }
-
-        if (result.Shape is { } shape)
-        {
-            ApplyDrawing((_, symbol) => SymbolEdits.Add(symbol, shape, result.ShapeName));
-        }
-        else if (result.TextAt is { } at)
-        {
-            _host.Ask("PARTTEXT", LibraryStrings.AskText, answer =>
+            var held = _drawing.Selection;
+            if (!held.SetEquals(ComponentItems.IdsOf(SelectedItems)))
             {
-                if (!string.IsNullOrWhiteSpace(answer))
+                _syncingDrawing = true;
+                try
                 {
-                    ApplyDrawing((_, symbol) => SymbolEdits.Add(symbol, new TextPrimitive(at, answer.Trim(), 2.5), LibraryStrings.ShapeText));
+                    SelectItems(function, ComponentItems.ItemsOf(held));
                 }
-
-                return null;
-            });
+                finally
+                {
+                    _syncingDrawing = false;
+                }
+            }
         }
 
+        var dragging = _drawing.Tool is null && _drawing.Window is null && _drawing.DragOffset != Point2.Origin;
+        if (_drawing.Window is { } window)
+        {
+            Interaction.ToolPreviews = null;
+            if (_drawing.WindowIsInside)
+            {
+                Interaction.ShowSelectionBox(new Point2(window.MinX, window.MinY), new Point2(window.MaxX, window.MaxY));
+            }
+            else
+            {
+                Interaction.ShowSelectionBox(new Point2(window.MaxX, window.MaxY), new Point2(window.MinX, window.MinY)); // CE-12: crossing
+            }
+        }
+        else
+        {
+            Interaction.ToolPreview = null;
+            Interaction.ToolPreviews = !dragging && _drawing.Preview is { Count: > 0 } preview ? preview : null;
+        }
+
+        Interaction.ToolPreviewRefused = _drawing.DragRefused;
+        Interaction.Grips = _drawing.Grips;
+        ShowDrag(dragging);
         UpdatePrompt();
     }
+
+    /// <summary>The editor's selection given to the controller (a pin picked in the table, a card, Esc), unless it came from there.</summary>
+    private void PushSelectionToDrawing()
+    {
+        if (!_syncingDrawing && !_drawing.Selection.SetEquals(ComponentItems.IdsOf(SelectedItems)))
+        {
+            _syncingDrawing = true;
+            try
+            {
+                _drawing.Select(ComponentItems.IdsOf(SelectedItems));
+            }
+            finally
+            {
+                _syncingDrawing = false;
+            }
+        }
+    }
+
+    /// <summary>A drag shows the drawing as it would be, pins and their stubs together; when it ends the drawing is shown again.</summary>
+    private void ShowDrag(bool dragging)
+    {
+        if (dragging && CurrentFunction is { Symbol: { } symbol } function)
+        {
+            var preview = SymbolEdits.Move(symbol, ComponentItems.ItemsOf(_drawing.Editable), _drawing.DragOffset).Apply(Session.State);
+            var moved = ComponentFunctions.Of(preview, _lookup).FirstOrDefault(f => f.Role == function.Role);
+            Scene = ComponentScene.Build(moved, preview.Part, ShowSymbolPins);
+            _dragShown = true;
+        }
+        else if (_dragShown)
+        {
+            _dragShown = false;
+            Scene = ComponentScene.Build(CurrentFunction, Session.Draft, ShowSymbolPins);
+        }
+    }
+
+    /// <summary>The text tool asked for a text: asked on the command line, added through the controller (one step).</summary>
+    private void OnTextRequested(object? sender, Point2 at) =>
+        _host.Ask("PARTTEXT", LibraryStrings.AskText, answer =>
+        {
+            if (!string.IsNullOrWhiteSpace(answer))
+            {
+                _drawing.Add(new TextPrimitive(at, answer.Trim(), 2.5), LibraryStrings.ShapeText);
+            }
+
+            return null;
+        });
 
     private void ChangeSelection(Func<LibrarySymbol, SymbolItems, IPartEdit> edit)
     {
@@ -298,17 +304,17 @@ public sealed partial class PartEditorViewModel
 
     private bool DeleteSelection()
     {
-        if (!CanDraw || CurrentFunction is not { } function || SelectedItems is not { IsEmpty: false } items)
+        if (!CanDraw || CurrentFunction is not { } function || SelectedItems.IsEmpty)
         {
             return false;
         }
 
-        ApplyDrawing((f, symbol) => SymbolEdits.Delete(symbol, items, f.Role));
+        _drawing.Delete();
         Select(EditorSelection.Function(function.Role));
         return true;
     }
 
-    /// <summary>Arrows move the selection one snap step (Alt: the fine step; a pin: the pin grid).</summary>
+    /// <summary>Arrows move the selection one snap step (Alt: the fine step; a pin or a property text: the pin grid).</summary>
     private bool Nudge(string key, ToolModifiers modifiers)
     {
         if (!CanDraw || SelectedItems is not { IsEmpty: false } items)
@@ -317,14 +323,13 @@ public sealed partial class PartEditorViewModel
         }
 
         var step = items.Pins.Count > 0 || items.Anchors.Count > 0 ? DrawSnap.PinStep : DrawSnap.Step(modifiers.HasFlag(ToolModifiers.Alt));
-        var by = key switch
+        _drawing.Nudge(key switch
         {
             "Left" => new Point2(-step, 0),
             "Right" => new Point2(step, 0),
             "Up" => new Point2(0, step),
             _ => new Point2(0, -step),
-        };
-        ApplyDrawing((_, symbol) => SymbolEdits.Move(symbol, items, by));
+        });
         return true;
     }
 
@@ -346,22 +351,13 @@ public sealed partial class PartEditorViewModel
         Select(EditorSelection.Drawing(function.Role, items));
     }
 
-    /// <summary>The snapped move of a drag: the pin grid when it holds a pin or a property text, else the graphics' step.</summary>
-    private static Point2 DragDelta(Point2 from, Point2 to, ToolModifiers modifiers) =>
-        DrawSnap.Snap(to - from, DrawSnap.Step(modifiers.HasFlag(ToolModifiers.Alt)));
-
-    private void ShowPreview()
-    {
-        Interaction.ToolPreviews = _tool is { Preview.Count: > 0 } tool ? tool.Preview : null;
-        UpdatePrompt();
-    }
-
-    private void UpdatePrompt() => Prompt = _tool?.Prompt ?? _mode switch
+    private void UpdatePrompt() => Prompt = _drawing.Tool?.Prompt ?? _mode switch
     {
         PinMode => LibraryStrings.Format(LibraryStrings.PromptPin, DirectionName(_pinOutward)),
         PinRowMode => LibraryStrings.Format(LibraryStrings.PromptPinRow, DirectionName(_pinOutward)),
         PropertyTextMode => LibraryStrings.Format(LibraryStrings.PromptPropertyText, PropertyName(PropertyTextChoices[_propertyIndex % PropertyTextChoices.Count])),
         LinkMode => _linkFrom is { } from ? LibraryStrings.Format(LibraryStrings.PromptLink2, from.Pin) : LibraryStrings.PromptLink1,
+        _ when _drawing.Note.Length > 0 => _drawing.Note,
         _ => LibraryStrings.PromptSelect,
     };
 
@@ -482,34 +478,6 @@ public sealed partial class PartEditorViewModel
         Direction.Up => LibraryStrings.DirUp,
         _ => LibraryStrings.DirDown,
     };
-
-    private void EndGesture()
-    {
-        _pressAt = null;
-        _dragItems = SymbolItems.None;
-        _dragMoved = false;
-        if (_boxStart is not null)
-        {
-            _boxStart = null;
-            Interaction.ToolPreview = null;
-        }
-
-        _tool?.Cancel();
-        Interaction.ToolPreviews = null;
-    }
-
-    private static bool Inside(Rect2 box, Rect2 b) => b.MinX >= box.MinX && b.MaxX <= box.MaxX && b.MinY >= box.MinY && b.MaxY <= box.MaxY;
-
-    private static bool Contains(SymbolItems held, SymbolItems items) =>
-        items.Primitives.All(held.Primitives.Contains) && items.Pins.All(held.Pins.Contains) && items.Anchors.All(held.Anchors.Contains);
-
-    private static SymbolItems Union(SymbolItems a, SymbolItems b) =>
-        SymbolItems.Of(a.Primitives.Concat(b.Primitives), a.Pins.Concat(b.Pins), a.Anchors.Concat(b.Anchors));
-
-    private static SymbolItems Toggle(SymbolItems a, SymbolItems b) => SymbolItems.Of(
-        a.Primitives.Except(b.Primitives).Concat(b.Primitives.Except(a.Primitives)),
-        a.Pins.Except(b.Pins).Concat(b.Pins.Except(a.Pins)),
-        a.Anchors.Except(b.Anchors).Concat(b.Anchors.Except(a.Anchors)));
 
     /// <summary>The items' owners on the canvas (what the renderer highlights).</summary>
     private static IEnumerable<EntityRef> Owners(SymbolItems items) =>

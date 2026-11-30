@@ -85,6 +85,9 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         Sections = [.. PartEditorSections.All.Select(make => make(context))];
         Actions = PartEditorActions.All(this);
         Interaction = new InteractionState(new Viewport(Point2.Origin, Viewport.FullSizeZoom * 4, 800, 600));
+        _drawing = new DrawingController(new DrawingHost(this));
+        _drawing.Changed += OnDrawingChanged;
+        _drawing.TextRequested += OnTextRequested;
         Session.Changed += OnSessionChanged;
         CopiedOnWrite += (_, text) => Notice = text;
         Refresh();
@@ -553,7 +556,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         Scene = ComponentScene.Build(CurrentFunction, Session.Draft, ShowSymbolPins);
         RefreshCards();
 
-        if (_tool is not null && !CanDraw)
+        if (_drawing.Tool is not null && !CanDraw)
         {
             SetTool(SelectTool);
         }
@@ -702,6 +705,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
 
         Interaction.ReplaceSelection(Owners(SelectedItems));
+        PushSelectionToDrawing();
         OnPropertyChanged(nameof(CanDraw));
     }
 

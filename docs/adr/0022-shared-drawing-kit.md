@@ -103,6 +103,15 @@ reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before 
   have grips (`IDrawingTarget.CanReshape` - a plot frame's title blocks have none); at most `MaxGripItems` items show them.
 - **D4 - the component editor on the controller**, when convenient: its pointer code shrinks to its own tools (pins, links,
   texts of fields). Its full test set runs before and after.
+  *D4 built (2026-12-01, owner: "tiếp tục"):* `PartEditorViewModel` drives a `DrawingController` over its host
+  `PartEditorViewModel.DrawingHost` - items are the function's graphics, connection points (picked at their point, after the graphics)
+  and property texts (picked on their sample text) by the `ComponentItems` ids (`prim:i`, `pin:x`, `anchor:y`); every edit goes through
+  `ApplyDrawing` (copy on write, D-96) as one step: add, move (a pin carries its stub), delete (a pin takes its map entry), reshape by a
+  grip (free graphics only - `CanReshape`), duplicate. The controller's selection and the editor's `EditorSelection` follow each other
+  (`OnDrawingChanged` / `PushSelectionToDrawing`); a drag still shows the drawing as it would be. Left to the editor: the connection modes
+  (N, Shift+N, K, I), R / M (a pin turns its direction, a text its alignment - `SymbolEdits.Turn` / `Mirror`), the arrows' pin step, and
+  Esc past the drawing (function, then component). The second pointer path is gone; the component editor's tests ran unchanged before
+  (235) and after, with grips added (236).
 - **Later:** object snaps, a dimension tool, layers, DXF through the plugin, the harness board as a host.
 
 ## Risks and how they are met
