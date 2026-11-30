@@ -315,6 +315,15 @@
         },
         {
           "$ref": "#/definitions/textElement"
+        },
+        {
+          "$ref": "#/definitions/polylineElement"
+        },
+        {
+          "$ref": "#/definitions/circleElement"
+        },
+        {
+          "$ref": "#/definitions/arcElement"
         }
       ]
     },
@@ -607,6 +616,124 @@
           "items": {
             "$ref": "#/definitions/frameElement"
           }
+        }
+      }
+    },
+    "polylineElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "points"
+      ],
+      "properties": {
+        "kind": {
+          "const": "polyline"
+        },
+        "id": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "filled": {
+          "type": "boolean"
+        },
+        "pen": {
+          "$ref": "#/definitions/pen"
+        }
+      }
+    },
+    "circleElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "x",
+        "y",
+        "radius"
+      ],
+      "properties": {
+        "kind": {
+          "const": "circle"
+        },
+        "id": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "filled": {
+          "type": "boolean"
+        },
+        "pen": {
+          "$ref": "#/definitions/pen"
+        }
+      }
+    },
+    "arcElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "x",
+        "y",
+        "radius",
+        "sweepDeg"
+      ],
+      "properties": {
+        "kind": {
+          "const": "arc"
+        },
+        "id": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "startDeg": {
+          "type": "number"
+        },
+        "sweepDeg": {
+          "type": "number"
+        },
+        "pen": {
+          "$ref": "#/definitions/pen"
         }
       }
     }

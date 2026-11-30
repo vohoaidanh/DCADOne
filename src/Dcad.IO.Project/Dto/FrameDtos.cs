@@ -21,6 +21,9 @@ internal sealed class PenDto
 [JsonDerivedType(typeof(LineElementDto), "line")]
 [JsonDerivedType(typeof(RectangleElementDto), "rect")]
 [JsonDerivedType(typeof(TextElementDto), "text")]
+[JsonDerivedType(typeof(PolylineElementDto), "polyline")]
+[JsonDerivedType(typeof(CircleElementDto), "circle")]
+[JsonDerivedType(typeof(ArcElementDto), "arc")]
 internal abstract class FrameElementDto
 {
     public required string Id { get; set; }
@@ -52,6 +55,45 @@ internal sealed class RectangleElementDto : FrameElementDto
     public PenDto? Pen { get; set; }
 
     public bool? Filled { get; set; }
+}
+
+internal sealed class PolylineElementDto : FrameElementDto
+{
+    public required List<PointDto> Points { get; set; }
+
+    public bool? Closed { get; set; }
+
+    public bool? Filled { get; set; }
+
+    public PenDto? Pen { get; set; }
+}
+
+internal sealed class CircleElementDto : FrameElementDto
+{
+    public required double X { get; set; }
+
+    public required double Y { get; set; }
+
+    public required double Radius { get; set; }
+
+    public bool? Filled { get; set; }
+
+    public PenDto? Pen { get; set; }
+}
+
+internal sealed class ArcElementDto : FrameElementDto
+{
+    public required double X { get; set; }
+
+    public required double Y { get; set; }
+
+    public required double Radius { get; set; }
+
+    public double? StartDeg { get; set; }
+
+    public required double SweepDeg { get; set; }
+
+    public PenDto? Pen { get; set; }
 }
 
 internal sealed class TextElementDto : FrameElementDto

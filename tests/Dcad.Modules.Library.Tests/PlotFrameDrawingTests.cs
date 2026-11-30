@@ -254,7 +254,7 @@ public sealed class PlotFrameDrawingTests
 
         Assert.True(DrawingCanvasBinding.Key(editor.Drawing, Key.B, KeyModifiers.None));
         Assert.True(editor.IsRectangleTool);
-        Assert.False(DrawingCanvasBinding.Key(editor.Drawing, Key.C, KeyModifiers.None)); // a frame has no circles yet
+        Assert.False(DrawingCanvasBinding.Key(editor.Drawing, Key.E, KeyModifiers.None)); // a frame has no ellipses
         editor.Drawing.Escape();
 
         Assert.True(DrawingCanvasBinding.Key(editor.Drawing, Key.A, KeyModifiers.Control));
@@ -265,5 +265,48 @@ public sealed class PlotFrameDrawingTests
         Assert.Empty(session.State.TitleBlocks);
         session.Undo(); // one step brings both back
         Assert.Equal(A3(), session.State);
+    }
+
+    [Fact]
+    public void ThePolyline_Circle_AndArcTools_MakeElementsOfTheirKind_WithTheirFields()
+    {
+        var session = new FrameEditSession(A3(), Mine);
+        var editor = Editor(session);
+
+        Assert.True(DrawingCanvasBinding.Key(editor.Drawing, Key.C, KeyModifiers.None));
+        Assert.True(editor.IsCircleTool);
+        editor.Drawing.Press(new Point2(200, 150), ToolModifiers.None, Near);
+        editor.Drawing.Press(new Point2(210, 150), ToolModifiers.None, Near);
+        var circle = Assert.IsType<CircleElement>(session.State.Elements[^1]);
+        Assert.Equal((200.0, 150.0, 10.0), (circle.X, circle.Y, circle.Radius));
+
+        editor.UseToolCommand.Execute(DrawTools.Polyline);
+        editor.Drawing.Press(new Point2(250, 100), ToolModifiers.None, Near);
+        editor.Drawing.Press(new Point2(270, 100), ToolModifiers.None, Near);
+        editor.Drawing.Press(new Point2(270, 120), ToolModifiers.None, Near);
+        editor.Drawing.Key(ToolKey.Close);
+        var polyline = Assert.IsType<PolylineElement>(session.State.Elements[^1]);
+        Assert.Equal((3, true), (polyline.Points.Count, polyline.Closed));
+
+        editor.UseToolCommand.Execute(DrawTools.Arc);
+        editor.Drawing.Press(new Point2(300, 100), ToolModifiers.None, Near);
+        editor.Drawing.Press(new Point2(320, 100), ToolModifiers.None, Near);
+        editor.Drawing.Press(new Point2(310, 110), ToolModifiers.None, Near);
+        Assert.IsType<ArcElement>(session.State.Elements[^1]);
+
+        editor.Drawing.Escape();
+        editor.Drawing.Select([polyline.Id]);
+        Assert.Equal(PlotFrameStrings.SectionPolyline, editor.Element?.Title);
+        editor.Element!.Fields.Single(f => f.Key == "filled").Value = PlotFrameStrings.Yes;
+        Assert.True(Assert.IsType<PolylineElement>(session.State.Elements.Single(e => e.Id == polyline.Id)).Filled);
+
+        editor.Drawing.Select([circle.Id]);
+        var radius = editor.Element!.Fields.Single(f => f.Key == "radius");
+        radius.Value = "15";
+        radius.Commit();
+        Assert.Equal(15, Assert.IsType<CircleElement>(session.State.Elements.Single(e => e.Id == circle.Id)).Radius);
+
+        editor.Drawing.Nudge(new Point2(5, 0)); // moved by the kit, mapped back onto the element
+        Assert.Equal(205, Assert.IsType<CircleElement>(session.State.Elements.Single(e => e.Id == circle.Id)).X);
     }
 }

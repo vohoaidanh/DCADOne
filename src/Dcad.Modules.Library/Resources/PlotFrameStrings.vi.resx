@@ -180,4 +180,17 @@
   <data name="DeleteTitleBlockQuestion" xml:space="preserve"><value>Xoá khung tên {0} khỏi {1}? Các khung bản vẽ vẫn giữ bản sao của chúng.</value></data>
   <data name="DeletedTitleBlock" xml:space="preserve"><value>Đã xoá khung tên {0} khỏi {1}.</value></data>
   <data name="DuplicatedTitleBlock" xml:space="preserve"><value>Đã sao chép khung tên {0} vào {1}.</value></data>
+  <data name="ToolPolyline" xml:space="preserve"><value>Đường gấp khúc</value></data>
+  <data name="ToolCircle" xml:space="preserve"><value>Tròn</value></data>
+  <data name="ToolArc" xml:space="preserve"><value>Cung</value></data>
+  <data name="SectionPolyline" xml:space="preserve"><value>Đường gấp khúc</value></data>
+  <data name="SectionCircle" xml:space="preserve"><value>Hình tròn</value></data>
+  <data name="SectionArc" xml:space="preserve"><value>Cung tròn</value></data>
+  <data name="FieldPoints" xml:space="preserve"><value>Số điểm</value></data>
+  <data name="FieldClosed" xml:space="preserve"><value>Khép kín</value></data>
+  <data name="FieldRadius" xml:space="preserve"><value>Bán kính</value></data>
+  <data name="FieldStartAngle" xml:space="preserve"><value>Góc đầu</value></data>
+  <data name="FieldSweep" xml:space="preserve"><value>Góc quét</value></data>
+  <data name="FieldCentreX" xml:space="preserve"><value>Tâm X</value></data>
+  <data name="FieldCentreY" xml:space="preserve"><value>Tâm Y</value></data>
 </root>

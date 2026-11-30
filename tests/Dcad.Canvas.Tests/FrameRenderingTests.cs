@@ -163,4 +163,23 @@ public sealed class FrameRenderingTests
     }
 
     private sealed record UnknownElement : FrameElement;
+
+    [Fact]
+    public void APolyline_ACircle_AndAnArc_AreDrawn_AndAFilledShapeHidesWhatIsUnder()
+    {
+        var under = new LineElement { Id = "under", X1 = 60, Y1 = 150, X2 = 140, Y2 = 150, Pen = FramePen.Heavy };
+        var square = new PolylineElement { Id = "p", Points = [new Point2(80, 130), new Point2(120, 130), new Point2(120, 170), new Point2(80, 170)], Closed = true };
+        using var plain = Render(A3, Project());
+        using var lined = Render(A3 with { Elements = [under] }, Project());
+        using var open = Render(A3 with { Elements = [under, square] }, Project());
+        using var hidden = Render(A3 with { Elements = [under, square with { Filled = true }] }, Project());
+        using var circle = Render(A3 with { Elements = [new CircleElement { Id = "c", X = 100, Y = 150, Radius = 20 }] }, Project());
+        using var arc = Render(A3 with { Elements = [new ArcElement { Id = "a", X = 100, Y = 150, Radius = 20, SweepDeg = 90 }] }, Project());
+
+        Assert.False(SameBitmap(lined, open));
+        Assert.False(SameBitmap(open, hidden)); // the line inside the filled square is hidden
+        Assert.False(SameBitmap(plain, circle));
+        Assert.False(SameBitmap(plain, arc));
+        Assert.False(SameBitmap(circle, arc));
+    }
 }

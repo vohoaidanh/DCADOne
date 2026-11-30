@@ -174,4 +174,38 @@ public sealed class PlotFrameModelTests
         Assert.Equal(new Rect2(box.MinX - 10, box.MinY + 5, box.MaxX - 10, box.MaxY + 5), frame.BoundsOf(moved));
         Assert.Equal(placement, frame.PlacedAt(placement, new Point2(box.MinX, box.MinY)));
     }
+
+    [Fact]
+    public void AnArc_ReachesOnlyAsFarAsItTurns_AndACircleAsFarAsItsRadius()
+    {
+        var quarter = new ArcElement { Id = "a", X = 50, Y = 50, Radius = 10, StartDeg = 0, SweepDeg = 90 };
+        var corners = quarter.Corners.ToList();
+
+        Assert.Equal(60, corners.Max(c => c.X), 6);
+        Assert.Equal(50, corners.Min(c => c.X), 6); // it never goes left of its centre
+        Assert.Equal(60, corners.Max(c => c.Y), 6);
+        Assert.Equal(-10, (quarter with { SweepDeg = -180 }).Corners.Min(c => c.Y) - 50, 6); // clockwise half: through 270 degrees
+        Assert.Equal([(40.0, 40.0), (60.0, 60.0)], new CircleElement { Id = "c", X = 50, Y = 50, Radius = 10 }.Corners);
+    }
+
+    [Fact]
+    public void TheNewKinds_SayTheirOwnStyleProblems()
+    {
+        Assert.Null(new PolylineElement { Id = "p", Points = [new Point2(0, 0), new Point2(5, 5)] }.StyleProblem);
+        Assert.NotNull(new PolylineElement { Id = "p", Points = [new Point2(0, 0)] }.StyleProblem);
+        Assert.NotNull(new CircleElement { Id = "c", X = 0, Y = 0, Radius = 0 }.StyleProblem);
+        Assert.NotNull(new ArcElement { Id = "a", X = 0, Y = 0, Radius = 5, SweepDeg = 0 }.StyleProblem);
+        Assert.NotNull(new ArcElement { Id = "a", X = 0, Y = 0, Radius = 5, SweepDeg = 400 }.StyleProblem);
+    }
+
+    [Fact]
+    public void ACircleBeyondThePaper_IsOutside_ForTheValidator()
+    {
+        var frame = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId] with
+        {
+            Elements = [new CircleElement { Id = "c", X = 5, Y = 100, Radius = 10 }],
+        };
+
+        Assert.Contains(FrameValidator.Validate(frame), e => e.Code == "FRAME_ELEMENT_OUTSIDE");
+    }
 }

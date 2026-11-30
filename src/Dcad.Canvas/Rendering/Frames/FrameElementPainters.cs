@@ -21,7 +21,8 @@ public interface IFrameElementPainter
 /// <summary>The painters of the frame elements, and the calls that draw a frame's elements and title blocks onto a page.</summary>
 public static class FrameElementPainters
 {
-    public static IReadOnlyList<IFrameElementPainter> All { get; } = [new LineElementPainter(), new RectangleElementPainter(), new TextElementPainter()];
+    public static IReadOnlyList<IFrameElementPainter> All { get; } =
+        [new LineElementPainter(), new RectangleElementPainter(), new TextElementPainter(), new PolylineElementPainter(), new CircleElementPainter(), new ArcElementPainter()];
 
     /// <summary>Draws <paramref name="elements"/> in order. An element no painter knows is skipped, never an error.</summary>
     public static void PaintAll(FramePaintContext context, IEnumerable<FrameElement> elements, Point2 origin)
@@ -80,6 +81,94 @@ internal sealed class RectangleElementPainter : IFrameElementPainter
         }
 
         context.Canvas.DrawRect(box, context.Stroke(rectangle.Pen));
+    }
+}
+
+/// <summary>CR-35 step 6: lines through points, closed (and filled with the paper) when the element says so.</summary>
+internal sealed class PolylineElementPainter : IFrameElementPainter
+{
+    public bool CanPaint(FrameElement element) => element is PolylineElement;
+
+    public void Paint(FramePaintContext context, FrameElement element, Point2 origin)
+    {
+        var polyline = (PolylineElement)element;
+        if (polyline.Points.Count < 2)
+        {
+            return;
+        }
+
+        using var path = new SKPath();
+        for (var i = 0; i < polyline.Points.Count; i++)
+        {
+            var at = context.ToScreen(origin, polyline.Points[i].X, polyline.Points[i].Y);
+            if (i == 0)
+            {
+                path.MoveTo((float)at.X, (float)at.Y);
+            }
+            else
+            {
+                path.LineTo((float)at.X, (float)at.Y);
+            }
+        }
+
+        if (polyline.Closed)
+        {
+            path.Close();
+            if (polyline.Filled)
+            {
+                context.Canvas.DrawPath(path, context.Paper);
+            }
+        }
+
+        context.Canvas.DrawPath(path, context.Stroke(polyline.Pen));
+    }
+}
+
+/// <summary>CR-35 step 6: a circle, filled with the paper when the element says so.</summary>
+internal sealed class CircleElementPainter : IFrameElementPainter
+{
+    public bool CanPaint(FrameElement element) => element is CircleElement;
+
+    public void Paint(FramePaintContext context, FrameElement element, Point2 origin)
+    {
+        var circle = (CircleElement)element;
+        var centre = context.ToScreen(origin, circle.X, circle.Y);
+        var radius = (float)(circle.Radius * context.Viewport.Zoom);
+        if (circle.Filled)
+        {
+            context.Canvas.DrawCircle((float)centre.X, (float)centre.Y, radius, context.Paper);
+        }
+
+        context.Canvas.DrawCircle((float)centre.X, (float)centre.Y, radius, context.Stroke(circle.Pen));
+    }
+}
+
+/// <summary>CR-35 step 6: a part of a circle, drawn in short straight pieces (as a symbol's arc is) so it prints the same everywhere.</summary>
+internal sealed class ArcElementPainter : IFrameElementPainter
+{
+    private const int Segments = 48;
+
+    public bool CanPaint(FrameElement element) => element is ArcElement;
+
+    public void Paint(FramePaintContext context, FrameElement element, Point2 origin)
+    {
+        var arc = (ArcElement)element;
+        using var path = new SKPath();
+        for (var i = 0; i <= Segments; i++)
+        {
+            var radians = (arc.StartDeg + (arc.SweepDeg * i / Segments)) * Math.PI / 180;
+            var at = context.ToScreen(origin, arc.X + (arc.Radius * Math.Cos(radians)), arc.Y + (arc.Radius * Math.Sin(radians)));
+            if (i == 0)
+            {
+                path.MoveTo((float)at.X, (float)at.Y);
+            }
+            else
+            {
+                path.LineTo((float)at.X, (float)at.Y);
+            }
+        }
+
+        context.Canvas.DrawPath(path, context.Stroke(arc.Pen));
     }
 }
 

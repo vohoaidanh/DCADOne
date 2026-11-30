@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core.Collections;
+
 namespace Dcad.Core.Model;
 
 /// <summary>
@@ -109,6 +111,92 @@ public sealed record RectangleElement : FrameElement
     public override IEnumerable<(double X, double Y)> Corners => [(X, Y), (X + Width, Y + Height)];
 
     public override string? StyleProblem => PenProblem(Pen);
+}
+
+/// <summary>CR-35 step 6: lines through points, closed into a shape when <see cref="Closed"/> (then it may be filled with the paper).</summary>
+public sealed record PolylineElement : FrameElement
+{
+    /// <summary>The most points one polyline holds.</summary>
+    public const int MaxPoints = 1000;
+
+    public required ValueList<Point2> Points { get; init; }
+
+    public bool Closed { get; init; }
+
+    /// <summary>A closed polyline is filled with the paper colour (it hides what lies under it).</summary>
+    public bool Filled { get; init; }
+
+    public FramePen Pen { get; init; } = FramePen.Medium;
+
+    public override IEnumerable<(double X, double Y)> Corners => Points.Select(p => (p.X, p.Y));
+
+    public override string? StyleProblem =>
+        Points.Count is < 2 or > MaxPoints ? $"needs from 2 to {MaxPoints} points" : PenProblem(Pen);
+}
+
+/// <summary>CR-35 step 6: a circle around (<see cref="X"/>, <see cref="Y"/>).</summary>
+public sealed record CircleElement : FrameElement
+{
+    public required double X { get; init; }
+
+    public required double Y { get; init; }
+
+    public required double Radius { get; init; }
+
+    /// <summary>Filled with the paper colour.</summary>
+    public bool Filled { get; init; }
+
+    public FramePen Pen { get; init; } = FramePen.Medium;
+
+    public override IEnumerable<(double X, double Y)> Corners => [(X - Radius, Y - Radius), (X + Radius, Y + Radius)];
+
+    public override string? StyleProblem => Radius > 0 ? PenProblem(Pen) : "needs a radius above 0";
+}
+
+/// <summary>
+/// CR-35 step 6: a part of a circle around (<see cref="X"/>, <see cref="Y"/>), from <see cref="StartDeg"/> (0 = to the right) turning
+/// <see cref="SweepDeg"/> degrees, counter-clockwise when positive.
+/// </summary>
+public sealed record ArcElement : FrameElement
+{
+    public required double X { get; init; }
+
+    public required double Y { get; init; }
+
+    public required double Radius { get; init; }
+
+    public double StartDeg { get; init; }
+
+    public required double SweepDeg { get; init; }
+
+    public FramePen Pen { get; init; } = FramePen.Medium;
+
+    /// <summary>Its two ends and every point of the circle at 0, 90, 180, 270 degrees it passes: its extent, no more.</summary>
+    public override IEnumerable<(double X, double Y)> Corners
+    {
+        get
+        {
+            var from = Math.Min(StartDeg, StartDeg + SweepDeg);
+            var to = Math.Max(StartDeg, StartDeg + SweepDeg);
+            yield return At(StartDeg);
+            yield return At(StartDeg + SweepDeg);
+            for (var quarter = Math.Ceiling(from / 90) * 90; quarter <= to; quarter += 90)
+            {
+                yield return At(quarter);
+            }
+        }
+    }
+
+    public override string? StyleProblem =>
+        !(Radius > 0) ? "needs a radius above 0"
+        : SweepDeg == 0 || Math.Abs(SweepDeg) > 360 || double.IsNaN(SweepDeg) || double.IsNaN(StartDeg) ? "needs a sweep from -360 to 360 degrees, not 0"
+        : PenProblem(Pen);
+
+    private (double X, double Y) At(double degrees)
+    {
+        var radians = degrees * Math.PI / 180;
+        return (X + (Radius * Math.Cos(radians)), Y + (Radius * Math.Sin(radians)));
+    }
 }
 
 /// <summary>

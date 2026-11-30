@@ -13,13 +13,13 @@ namespace Dcad.Modules.Library.Frames;
 /// <summary>
 /// ADR 0022: a thing with drawn elements (a plot frame, a title block) as a host of the drawing kit. Its items are the elements, by their
 /// own ids; its rules: what is drawn stays in <see cref="Area"/>, a read-only session takes nothing, and only the kinds there are elements
-/// for are offered (line, rectangle, text). Every edit the kit asks for becomes one named edit of the session, so Undo is the session's.
+/// for are offered (line, polyline, rectangle, circle, arc, text). Every edit the kit asks for becomes one named edit of the session, so Undo is the session's.
 /// A host with more on its drawing (a plot frame's title blocks) adds items of its own (<see cref="OwnItems"/>) and answers for them.
 /// </summary>
 public class ElementDrawing<T> : IDrawingTarget
     where T : class
 {
-    private static readonly IReadOnlyList<string> ElementTools = [DrawTools.Line, DrawTools.Rectangle, DrawTools.Text];
+    private static readonly IReadOnlyList<string> ElementTools = [DrawTools.Line, DrawTools.Polyline, DrawTools.Rectangle, DrawTools.Circle, DrawTools.Arc, DrawTools.Text];
 
     private readonly Func<T, Rect2> _area;
     private T? _shown;

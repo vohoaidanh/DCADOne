@@ -111,6 +111,16 @@ internal sealed class RandomDocuments(int seed)
             MaxWidthMm = Number(),
             Role = Pick<PenRole>(),
         },
+        new PolylineElement
+        {
+            Id = Key() + "p",
+            Points = [new Point2(Number(), Number()), new Point2(Number(), Number()), new Point2(Number(), Number())],
+            Closed = _r.Next(2) == 0,
+            Filled = _r.Next(2) == 0,
+            Pen = RandomPen(),
+        },
+        new CircleElement { Id = Key() + "c", X = Number(), Y = Number(), Radius = Number(), Filled = _r.Next(2) == 0, Pen = RandomPen() },
+        new ArcElement { Id = Key() + "a", X = Number(), Y = Number(), Radius = Number(), StartDeg = Number(), SweepDeg = Number(), Pen = RandomPen() },
     });
 
     private FramePen RandomPen() => new() { WidthMm = Number(), Role = Pick<PenRole>() };

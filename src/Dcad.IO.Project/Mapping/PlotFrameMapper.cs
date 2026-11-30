@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Core.Model;
 using Dcad.IO.Project.Dto;
 
@@ -125,6 +126,33 @@ internal static class PlotFrameMapper
             MaxWidthMm = Map.Number(text.MaxWidthMm, TextDefault.MaxWidthMm),
             Role = Map.Value(text.Role, TextDefault.Role),
         },
+        PolylineElement polyline => new PolylineElementDto
+        {
+            Id = polyline.Id,
+            Points = [.. polyline.Points.Select(p => new PointDto { X = p.X, Y = p.Y })],
+            Closed = Map.Flag(polyline.Closed),
+            Filled = Map.Flag(polyline.Filled),
+            Pen = PenToDto(polyline.Pen),
+        },
+        CircleElement circle => new CircleElementDto
+        {
+            Id = circle.Id,
+            X = circle.X,
+            Y = circle.Y,
+            Radius = circle.Radius,
+            Filled = Map.Flag(circle.Filled),
+            Pen = PenToDto(circle.Pen),
+        },
+        ArcElement arc => new ArcElementDto
+        {
+            Id = arc.Id,
+            X = arc.X,
+            Y = arc.Y,
+            Radius = arc.Radius,
+            StartDeg = Map.Number(arc.StartDeg, 0),
+            SweepDeg = arc.SweepDeg,
+            Pen = PenToDto(arc.Pen),
+        },
         _ => throw new NotSupportedException($"No file form for the frame element {element.GetType().Name}."),
     };
 
@@ -152,6 +180,33 @@ internal static class PlotFrameMapper
             RotationDeg = text.RotationDeg ?? TextDefault.RotationDeg,
             MaxWidthMm = text.MaxWidthMm ?? TextDefault.MaxWidthMm,
             Role = text.Role ?? TextDefault.Role,
+        },
+        PolylineElementDto polyline => new PolylineElement
+        {
+            Id = polyline.Id,
+            Points = [.. (polyline.Points ?? []).Select(p => new Point2(p.X, p.Y))],
+            Closed = polyline.Closed ?? false,
+            Filled = polyline.Filled ?? false,
+            Pen = PenFromDto(polyline.Pen),
+        },
+        CircleElementDto circle => new CircleElement
+        {
+            Id = circle.Id,
+            X = circle.X,
+            Y = circle.Y,
+            Radius = circle.Radius,
+            Filled = circle.Filled ?? false,
+            Pen = PenFromDto(circle.Pen),
+        },
+        ArcElementDto arc => new ArcElement
+        {
+            Id = arc.Id,
+            X = arc.X,
+            Y = arc.Y,
+            Radius = arc.Radius,
+            StartDeg = arc.StartDeg ?? 0,
+            SweepDeg = arc.SweepDeg,
+            Pen = PenFromDto(arc.Pen),
         },
         _ => throw new NotSupportedException($"No frame element for the file form {dto?.GetType().Name ?? "null"}."),
     };

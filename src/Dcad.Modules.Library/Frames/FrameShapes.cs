@@ -12,7 +12,8 @@ namespace Dcad.Modules.Library.Frames;
 /// <summary>
 /// ADR 0022 / CR-35: a plot frame's elements as the drawing kit sees them, and back. The frame keeps its own elements (pen, colour role,
 /// <c>{expressions}</c>, anchor - what the kit never knows); the kit picks and moves a shape, and the shape it gives back is mapped
-/// onto the element, keeping all the rest. A new element kind adds a case to each of the three functions.
+/// onto the element, keeping all the rest. A new element kind adds a case to each of the three functions (CR-35 step 6 added the
+/// polyline, the circle and the arc).
 /// </summary>
 public static class FrameShapes
 {
@@ -22,6 +23,9 @@ public static class FrameShapes
         LineElement l => new LinePrimitive(new Point2(l.X1, l.Y1), new Point2(l.X2, l.Y2)),
         RectangleElement r => new RectanglePrimitive(new Point2(r.X, r.Y), new Point2(r.X + r.Width, r.Y + r.Height)),
         TextElement t => new TextPrimitive(BoxCorner(t), t.Text, t.HeightMm),
+        PolylineElement p => new PolylinePrimitive(p.Points, p.Closed),
+        CircleElement c => new CirclePrimitive(new Point2(c.X, c.Y), c.Radius),
+        ArcElement a => new ArcPrimitive(new Point2(a.X, a.Y), a.Radius, a.StartDeg, a.SweepDeg),
         _ => null,
     };
 
@@ -37,6 +41,9 @@ public static class FrameShapes
             Height = Math.Abs(p.Corner2.Y - p.Corner1.Y),
         },
         (TextElement t, TextPrimitive p) => t with { X = t.X + (p.Position.X - BoxCorner(t).X), Y = t.Y + (p.Position.Y - BoxCorner(t).Y) },
+        (PolylineElement l, PolylinePrimitive p) => l with { Points = p.Points, Closed = p.Closed },
+        (CircleElement c, CirclePrimitive p) => c with { X = p.Center.X, Y = p.Center.Y, Radius = p.Radius },
+        (ArcElement a, ArcPrimitive p) => a with { X = p.Center.X, Y = p.Center.Y, Radius = p.Radius, StartDeg = p.StartAngleDeg, SweepDeg = p.SweepAngleDeg },
         _ => element,
     };
 
@@ -50,6 +57,9 @@ public static class FrameShapes
         LinePrimitive p => new LineElement { Id = id, X1 = p.From.X, Y1 = p.From.Y, X2 = p.To.X, Y2 = p.To.Y },
         RectanglePrimitive p => Reshape(new RectangleElement { Id = id, X = 0, Y = 0, Width = 0, Height = 0 }, p),
         TextPrimitive p => new TextElement { Id = id, X = p.Position.X, Y = p.Position.Y, Text = p.Text, HeightMm = p.HeightMm, Anchor = TextAnchor.BottomLeft },
+        PolylinePrimitive p => new PolylineElement { Id = id, Points = p.Points, Closed = p.Closed },
+        CirclePrimitive p => new CircleElement { Id = id, X = p.Center.X, Y = p.Center.Y, Radius = p.Radius },
+        ArcPrimitive p => new ArcElement { Id = id, X = p.Center.X, Y = p.Center.Y, Radius = p.Radius, StartDeg = p.StartAngleDeg, SweepDeg = p.SweepAngleDeg },
         _ => null,
     };
 

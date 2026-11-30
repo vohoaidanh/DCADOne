@@ -54,11 +54,14 @@
           <TextBlock Classes="hint" Text="{Binding TargetLabel}" />
         </StackPanel>
       </DockPanel>
-      <!-- ADR 0022 D2b: the drawing tools of the frame (keys L, B, T; Esc selects). -->
+      <!-- ADR 0022 D2b / CR-35 step 6: the drawing tools (keys L, P, B, C, A, T; Esc selects; Enter or C ends a polyline). -->
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="12,0,12,6" IsVisible="{Binding !IsReadOnly}">
         <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolSelect}" IsChecked="{Binding IsSelecting, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="" />
         <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolLine}" IsChecked="{Binding IsLineTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="line" />
+        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolPolyline}" IsChecked="{Binding IsPolylineTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="polyline" />
         <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolRectangle}" IsChecked="{Binding IsRectangleTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="rect" />
+        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolCircle}" IsChecked="{Binding IsCircleTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="circle" />
+        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolArc}" IsChecked="{Binding IsArcTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="arc" />
         <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolText}" IsChecked="{Binding IsTextTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="text" />
         <TextBlock Classes="hint" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding Hint}" />
       </StackPanel>

@@ -69,6 +69,33 @@ public static class ElementFields
                 Number<T, TextElement>(list, id, "maxWidth", () => PlotFrameStrings.FieldMaxWidth, e => e.MaxWidthMm, (e, v) => e with { MaxWidthMm = v }, 0),
                 Role<T, TextElement>(list, id, e => e.Role, (e, r) => e with { Role = r }),
             ]),
+            PolylineElement => new EditorSection<T>("polyline", () => PlotFrameStrings.SectionPolyline,
+            [
+                EditorFields.ReadOnly<T>("points", () => PlotFrameStrings.FieldPoints, s => Find<T, PolylineElement>(list, s, id)?.Points.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty),
+                YesNo<T, PolylineElement>(list, id, "closed", () => PlotFrameStrings.FieldClosed, e => e.Closed, (e, v) => e with { Closed = v, Filled = v && e.Filled }),
+                YesNo<T, PolylineElement>(list, id, "filled", () => PlotFrameStrings.FieldFilled, e => e.Filled, (e, v) => e with { Filled = v && e.Closed }),
+                Number<T, PolylineElement>(list, id, "lineWidth", () => PlotFrameStrings.FieldLineWidth, e => e.Pen.WidthMm, (e, v) => e with { Pen = e.Pen with { WidthMm = v } }, 0.05, 10),
+                Role<T, PolylineElement>(list, id, e => e.Pen.Role, (e, r) => e with { Pen = e.Pen with { Role = r } }),
+            ]),
+            CircleElement => new EditorSection<T>("circle", () => PlotFrameStrings.SectionCircle,
+            [
+                Number<T, CircleElement>(list, id, "x", () => PlotFrameStrings.FieldCentreX, e => e.X, (e, v) => e with { X = v }),
+                Number<T, CircleElement>(list, id, "y", () => PlotFrameStrings.FieldCentreY, e => e.Y, (e, v) => e with { Y = v }),
+                Number<T, CircleElement>(list, id, "radius", () => PlotFrameStrings.FieldRadius, e => e.Radius, (e, v) => e with { Radius = v }, 0.1),
+                YesNo<T, CircleElement>(list, id, "filled", () => PlotFrameStrings.FieldFilled, e => e.Filled, (e, v) => e with { Filled = v }),
+                Number<T, CircleElement>(list, id, "lineWidth", () => PlotFrameStrings.FieldLineWidth, e => e.Pen.WidthMm, (e, v) => e with { Pen = e.Pen with { WidthMm = v } }, 0.05, 10),
+                Role<T, CircleElement>(list, id, e => e.Pen.Role, (e, r) => e with { Pen = e.Pen with { Role = r } }),
+            ]),
+            ArcElement => new EditorSection<T>("arc", () => PlotFrameStrings.SectionArc,
+            [
+                Number<T, ArcElement>(list, id, "x", () => PlotFrameStrings.FieldCentreX, e => e.X, (e, v) => e with { X = v }),
+                Number<T, ArcElement>(list, id, "y", () => PlotFrameStrings.FieldCentreY, e => e.Y, (e, v) => e with { Y = v }),
+                Number<T, ArcElement>(list, id, "radius", () => PlotFrameStrings.FieldRadius, e => e.Radius, (e, v) => e with { Radius = v }, 0.1),
+                Number<T, ArcElement>(list, id, "start", () => PlotFrameStrings.FieldStartAngle, e => e.StartDeg, (e, v) => e with { StartDeg = v }, -360, 360, "°"),
+                Number<T, ArcElement>(list, id, "sweep", () => PlotFrameStrings.FieldSweep, e => e.SweepDeg, (e, v) => e with { SweepDeg = v == 0 ? e.SweepDeg : v }, -360, 360, "°"),
+                Number<T, ArcElement>(list, id, "lineWidth", () => PlotFrameStrings.FieldLineWidth, e => e.Pen.WidthMm, (e, v) => e with { Pen = e.Pen with { WidthMm = v } }, 0.05, 10),
+                Role<T, ArcElement>(list, id, e => e.Pen.Role, (e, r) => e with { Pen = e.Pen with { Role = r } }),
+            ]),
             _ => null,
         };
     }
@@ -83,6 +110,10 @@ public static class ElementFields
     private static EditorField<T> Choice<T, TElement>(ElementList<T> list, string id, string key, Func<string> label, Func<IReadOnlyList<string>> choices, Func<TElement, string> read, Func<TElement, string, TElement> change)
         where TElement : FrameElement => new(key, label, FieldKind.Choice, s => Find<T, TElement>(list, s, id) is { } e ? read(e) : string.Empty,
             (_, text) => FieldWrites.Of(list.Element(id, label(), text, e => e is TElement t ? change(t, text) : e)), Choices: choices);
+
+    private static EditorField<T> YesNo<T, TElement>(ElementList<T> list, string id, string key, Func<string> label, Func<TElement, bool> read, Func<TElement, bool, TElement> change)
+        where TElement : FrameElement => Choice<T, TElement>(list, id, key, label, () => [PlotFrameStrings.Yes, PlotFrameStrings.No],
+            e => read(e) ? PlotFrameStrings.Yes : PlotFrameStrings.No, (e, text) => change(e, text == PlotFrameStrings.Yes));
 
     private static EditorField<T> Role<T, TElement>(ElementList<T> list, string id, Func<TElement, PenRole> read, Func<TElement, PenRole, TElement> change)
         where TElement : FrameElement => Choice<T, TElement>(list, id, "colour", () => PlotFrameStrings.FieldColour, () => [.. Roles.Select(r => r.Name())],

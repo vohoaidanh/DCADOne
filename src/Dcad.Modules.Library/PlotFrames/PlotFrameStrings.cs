@@ -37,6 +37,32 @@ public static class PlotFrameStrings
 
     public static string NeedAnId => Get(nameof(NeedAnId));
 
+    public static string ToolPolyline => Get(nameof(ToolPolyline));
+
+    public static string ToolCircle => Get(nameof(ToolCircle));
+
+    public static string ToolArc => Get(nameof(ToolArc));
+
+    public static string SectionPolyline => Get(nameof(SectionPolyline));
+
+    public static string SectionCircle => Get(nameof(SectionCircle));
+
+    public static string SectionArc => Get(nameof(SectionArc));
+
+    public static string FieldPoints => Get(nameof(FieldPoints));
+
+    public static string FieldClosed => Get(nameof(FieldClosed));
+
+    public static string FieldRadius => Get(nameof(FieldRadius));
+
+    public static string FieldStartAngle => Get(nameof(FieldStartAngle));
+
+    public static string FieldSweep => Get(nameof(FieldSweep));
+
+    public static string FieldCentreX => Get(nameof(FieldCentreX));
+
+    public static string FieldCentreY => Get(nameof(FieldCentreY));
+
     public static string TabPlotFrames => Get(nameof(TabPlotFrames));
 
     public static string TabTitleBlocks => Get(nameof(TabTitleBlocks));

@@ -103,7 +103,13 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
 
     public bool IsLineTool => ActiveTool == DrawTools.Line;
 
+    public bool IsPolylineTool => ActiveTool == DrawTools.Polyline;
+
     public bool IsRectangleTool => ActiveTool == DrawTools.Rectangle;
+
+    public bool IsCircleTool => ActiveTool == DrawTools.Circle;
+
+    public bool IsArcTool => ActiveTool == DrawTools.Arc;
 
     public bool IsTextTool => ActiveTool == DrawTools.Text;
 
@@ -135,7 +141,7 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     [RelayCommand]
     private void Save() => _ = SaveAsync();
 
-    /// <summary>Arms a tool by id (<c>line</c>, <c>rect</c>, <c>text</c>), or selects with an empty id.</summary>
+    /// <summary>Arms a tool by id (<see cref="DrawTools.Ids"/>), or selects with an empty id.</summary>
     [RelayCommand]
     private void UseTool(string? id) => Drawing.SetTool(string.IsNullOrEmpty(id) ? null : id);
 
@@ -153,7 +159,10 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
         OnPropertyChanged(nameof(ActiveTool));
         OnPropertyChanged(nameof(IsSelecting));
         OnPropertyChanged(nameof(IsLineTool));
+        OnPropertyChanged(nameof(IsPolylineTool));
         OnPropertyChanged(nameof(IsRectangleTool));
+        OnPropertyChanged(nameof(IsCircleTool));
+        OnPropertyChanged(nameof(IsArcTool));
         OnPropertyChanged(nameof(IsTextTool));
         OnPropertyChanged(nameof(Hint));
         ShowElement();

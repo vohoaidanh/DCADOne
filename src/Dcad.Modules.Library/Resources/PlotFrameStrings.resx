@@ -180,4 +180,17 @@
   <data name="DeleteTitleBlockQuestion" xml:space="preserve"><value>Delete title block {0} from {1}? Plot frames keep their copies.</value></data>
   <data name="DeletedTitleBlock" xml:space="preserve"><value>Title block {0} deleted from {1}.</value></data>
   <data name="DuplicatedTitleBlock" xml:space="preserve"><value>Title block {0} copied to {1}.</value></data>
+  <data name="ToolPolyline" xml:space="preserve"><value>Polyline</value></data>
+  <data name="ToolCircle" xml:space="preserve"><value>Circle</value></data>
+  <data name="ToolArc" xml:space="preserve"><value>Arc</value></data>
+  <data name="SectionPolyline" xml:space="preserve"><value>Polyline</value></data>
+  <data name="SectionCircle" xml:space="preserve"><value>Circle</value></data>
+  <data name="SectionArc" xml:space="preserve"><value>Arc</value></data>
+  <data name="FieldPoints" xml:space="preserve"><value>Points</value></data>
+  <data name="FieldClosed" xml:space="preserve"><value>Closed</value></data>
+  <data name="FieldRadius" xml:space="preserve"><value>Radius</value></data>
+  <data name="FieldStartAngle" xml:space="preserve"><value>Start angle</value></data>
+  <data name="FieldSweep" xml:space="preserve"><value>Sweep</value></data>
+  <data name="FieldCentreX" xml:space="preserve"><value>Centre X</value></data>
+  <data name="FieldCentreY" xml:space="preserve"><value>Centre Y</value></data>
 </root>
