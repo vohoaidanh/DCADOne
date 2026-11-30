@@ -309,4 +309,22 @@ public sealed class PlotFrameDrawingTests
         editor.Drawing.Nudge(new Point2(5, 0)); // moved by the kit, mapped back onto the element
         Assert.Equal(205, Assert.IsType<CircleElement>(session.State.Elements.Single(e => e.Id == circle.Id)).X);
     }
+
+    [Fact]
+    public void AnElement_IsReshapedByItsGrips_AndATitleBlockHasNone()
+    {
+        var session = new FrameEditSession(A3(), Mine);
+        var editor = Editor(session);
+
+        editor.Drawing.Select([FrameDrawing.PlacementPrefix + StandardTitleBlock.Id, "rule"]);
+        Assert.Equal([new Point2(30, 100), new Point2(130, 100)], editor.Drawing.Grips); // the line's ends only
+
+        editor.Drawing.Press(new Point2(130, 100), ToolModifiers.None, Near);
+        editor.Drawing.Move(new Point2(150, 110), ToolModifiers.None);
+        editor.Drawing.Release(new Point2(150, 110), ToolModifiers.None);
+
+        var rule = Assert.IsType<LineElement>(session.State.Elements.Single(e => e.Id == "rule"));
+        Assert.Equal((30.0, 100.0, 150.0, 110.0, FramePen.Heavy), (rule.X1, rule.Y1, rule.X2, rule.Y2, rule.Pen));
+        Assert.Equal(DrawingStrings.Format(DrawingStrings.StepReshape, "1"), session.UndoDescription);
+    }
 }

@@ -242,4 +242,25 @@ public sealed class HostRulesTests
         drawing.Duplicate(new Point2(10, 0));
         Assert.Equal("A frame has one title block of this kind", drawing.Note);
     }
+
+    /// <summary>A host whose first item is moved but never reshaped (a placed block of fixed size).</summary>
+    private sealed class FixedSizeHost() : DrawingList(null, new RectanglePrimitive(Point2.Origin, new Point2(20, 10)), Line(0, 30, 10, 30)), IDrawingTarget
+    {
+        public bool CanReshape(DrawingItem item) => item.Id != "s1";
+    }
+
+    [Fact]
+    public void AHost_SaysWhichItemsHaveGrips_AndAPressOnTheirCornerPicksInsteadOfReshaping()
+    {
+        var host = new FixedSizeHost();
+        var drawing = new DrawingController(host);
+        drawing.SelectAll();
+
+        Assert.Equal([new Point2(0, 30), new Point2(10, 30)], drawing.Grips);
+        drawing.Press(new Point2(20, 10), ToolModifiers.None, Near);
+        drawing.Move(new Point2(25, 15), ToolModifiers.None);
+        drawing.Release(new Point2(25, 15), ToolModifiers.None);
+
+        Assert.Equal(new RectanglePrimitive(new Point2(5, 5), new Point2(25, 15)), host.Shapes[0]); // moved with the selection, not reshaped
+    }
 }

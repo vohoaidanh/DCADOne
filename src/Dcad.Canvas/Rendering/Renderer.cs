@@ -500,6 +500,19 @@ public static class Renderer
             }
         }
 
+        if (frame.Grips is { Count: > 0 } grips)
+        {
+            using var gripFill = new SKPaint { Color = SKColors.White, IsAntialias = true };
+            using var gripBorder = new SKPaint { Color = style.Selection, StrokeWidth = 1, IsStroke = true, IsAntialias = true };
+            foreach (var grip in grips)
+            {
+                var at = viewport.WorldToScreen(grip);
+                var box = SKRect.Create((float)at.X - (SegmentGripPixels / 2), (float)at.Y - (SegmentGripPixels / 2), SegmentGripPixels, SegmentGripPixels);
+                canvas.DrawRect(box, gripFill);
+                canvas.DrawRect(box, gripBorder);
+            }
+        }
+
         if (frame.ToolPreviews is { Count: > 0 } previews)
         {
             using var dash = SKPathEffect.CreateDash([4f, 4f], 0);

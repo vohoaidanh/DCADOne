@@ -35,4 +35,5 @@
   <data name="StepDelete" xml:space="preserve"><value>Xoá {0} phần tử</value></data>
   <data name="StepDuplicate" xml:space="preserve"><value>Nhân đôi {0} phần tử</value></data>
   <data name="NoteLocked" xml:space="preserve"><value>Đã khoá - không sửa được ở đây</value></data>
+  <data name="StepReshape" xml:space="preserve"><value>Sửa hình {0} phần tử</value></data>
 </root>

@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
-using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Drawing;
 
 namespace Dcad.Canvas.Rendering;
 
@@ -20,7 +20,6 @@ public readonly record struct ShapeHandle(SheetGraphicRenderItem Shape, int Inde
 public static class ShapeHandles
 {
     private const double ReachPixels = 6;
-    private const int EllipseSteps = 48;
 
     /// <summary>The grips of <paramref name="shape"/>; none for a shape with no editable points (an image, a path, a text).</summary>
     public static IEnumerable<ShapeHandle> Of(SheetGraphicRenderItem shape)
@@ -29,76 +28,14 @@ public static class ShapeHandles
         return Points(shape.Graphic.Primitive).Select((p, i) => new ShapeHandle(shape, i, p));
     }
 
-    /// <summary>The grip points of a primitive, in order (see <see cref="Moved"/>).</summary>
-    public static IReadOnlyList<Point2> Points(Primitive primitive) => primitive switch
-    {
-        LinePrimitive line => [line.From, line.To],
-        RectanglePrimitive rect => Corners(rect.Corner1, rect.Corner2),
-        EllipsePrimitive ellipse => Corners(new Point2(ellipse.Center.X - ellipse.RadiusX, ellipse.Center.Y - ellipse.RadiusY), new Point2(ellipse.Center.X + ellipse.RadiusX, ellipse.Center.Y + ellipse.RadiusY)),
-        CirclePrimitive circle => Corners(new Point2(circle.Center.X - circle.Radius, circle.Center.Y - circle.Radius), new Point2(circle.Center.X + circle.Radius, circle.Center.Y + circle.Radius)),
-        PolylinePrimitive polyline => [.. polyline.Points],
-        _ => [],
-    };
+    /// <summary>The grip points of a primitive, in order (see <see cref="Moved"/>): the drawing kit's <see cref="PrimitiveGrips"/>.</summary>
+    public static IReadOnlyList<Point2> Points(Primitive primitive) => PrimitiveGrips.Points(primitive);
 
-    /// <summary>The shape with grip <paramref name="index"/> dragged to <paramref name="to"/>: a corner moves with the opposite
-    /// one fixed, an end or a point moves alone. Null when that would leave nothing to see (no width or no height).</summary>
-    public static Primitive? Moved(Primitive primitive, int index, Point2 to)
-    {
-        ArgumentNullException.ThrowIfNull(primitive);
-        var points = Points(primitive);
-        if (index < 0 || index >= points.Count)
-        {
-            return null;
-        }
+    /// <summary>The shape with grip <paramref name="index"/> dragged to <paramref name="to"/> (<see cref="PrimitiveGrips.Moved"/>).</summary>
+    public static Primitive? Moved(Primitive primitive, int index, Point2 to) => PrimitiveGrips.Moved(primitive, index, to);
 
-        switch (primitive)
-        {
-            case LinePrimitive line:
-                var moved = index == 0 ? line with { From = to } : line with { To = to };
-                return moved.From == moved.To ? null : moved;
-            case PolylinePrimitive polyline:
-                return polyline with { Points = ValueList.From(polyline.Points.Select((p, i) => i == index ? to : p)) };
-        }
-
-        var fixedCorner = points[(index + 2) % 4];
-        var (width, height) = (Math.Abs(to.X - fixedCorner.X), Math.Abs(to.Y - fixedCorner.Y));
-        if (width < 1e-6 || height < 1e-6)
-        {
-            return null;
-        }
-
-        var centre = new Point2((to.X + fixedCorner.X) / 2, (to.Y + fixedCorner.Y) / 2);
-        return primitive switch
-        {
-            RectanglePrimitive rect => rect with { Corner1 = fixedCorner, Corner2 = to },
-            EllipsePrimitive ellipse => ellipse with { Center = centre, RadiusX = width / 2, RadiusY = height / 2 },
-            CirclePrimitive circle => circle with { Center = centre, Radius = Math.Max(width, height) / 2 },
-            _ => null,
-        };
-    }
-
-    /// <summary>The outline of a primitive as a polyline (closed shapes end where they start), for a drag's preview and for
-    /// picking an unfilled shape by its edge.</summary>
-    public static IReadOnlyList<Point2> Outline(Primitive primitive)
-    {
-        ArgumentNullException.ThrowIfNull(primitive);
-        switch (primitive)
-        {
-            case LinePrimitive line:
-                return [line.From, line.To];
-            case RectanglePrimitive rect:
-                var corners = Corners(rect.Corner1, rect.Corner2);
-                return [.. corners, corners[0]];
-            case PolylinePrimitive polyline:
-                return polyline.Closed && polyline.Points.Count > 2 ? [.. polyline.Points, polyline.Points[0]] : [.. polyline.Points];
-            case EllipsePrimitive ellipse:
-                return Ellipse(ellipse.Center, ellipse.RadiusX, ellipse.RadiusY);
-            case CirclePrimitive circle:
-                return Ellipse(circle.Center, circle.Radius, circle.Radius);
-            default:
-                return [];
-        }
-    }
+    /// <summary>The outline of a primitive as a polyline (<see cref="PrimitiveGrips.Outline"/>).</summary>
+    public static IReadOnlyList<Point2> Outline(Primitive primitive) => PrimitiveGrips.Outline(primitive);
 
     /// <summary>The shape is picked anywhere inside its box (filled, or with no outline to aim at), not only on its edge.</summary>
     public static bool IsPickedInside(SheetGraphicRenderItem shape)
@@ -152,14 +89,4 @@ public static class ShapeHandles
 
         return nearest;
     }
-
-    /// <summary>The four corners of the box through two opposite ones, round the box: so corner i is opposite corner i + 2.</summary>
-    private static IReadOnlyList<Point2> Corners(Point2 a, Point2 b)
-    {
-        var (minX, maxX, minY, maxY) = (Math.Min(a.X, b.X), Math.Max(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.Y, b.Y));
-        return [new Point2(minX, minY), new Point2(maxX, minY), new Point2(maxX, maxY), new Point2(minX, maxY)];
-    }
-
-    private static IReadOnlyList<Point2> Ellipse(Point2 centre, double rx, double ry) =>
-        [.. Enumerable.Range(0, EllipseSteps + 1).Select(i => i * 2 * Math.PI / EllipseSteps).Select(a => new Point2(centre.X + (rx * Math.Cos(a)), centre.Y + (ry * Math.Sin(a))))];
 }

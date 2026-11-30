@@ -75,6 +75,8 @@ public static class DrawingStrings
 
     public static string NoteLocked => Get(nameof(NoteLocked));
 
+    public static string StepReshape => Get(nameof(StepReshape));
+
     /// <summary>Fills a text's <c>{0}</c>, <c>{1}</c> ... with <paramref name="values"/>, with the numbers of the current culture (invariant in dcad).</summary>
     public static string Format(string template, params object?[] values)
     {

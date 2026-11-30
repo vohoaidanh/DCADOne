@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="../Dcad.Core/Dcad.Core.csproj" />
     <ProjectReference Include="../Dcad.Engine/Dcad.Engine.csproj" />
+    <ProjectReference Include="../Dcad.Drawing/Dcad.Drawing.csproj" />
     <PackageReference Include="SkiaSharp" />
   </ItemGroup>
   <ItemGroup>

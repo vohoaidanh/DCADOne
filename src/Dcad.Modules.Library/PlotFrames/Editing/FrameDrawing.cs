@@ -50,6 +50,9 @@ public sealed class FrameDrawing(FrameEditSession session)
         return -1;
     }
 
+    /// <summary>A title block is moved, never reshaped on the page: its size is the block's own.</summary>
+    public override bool CanReshape(DrawingItem item) => item is not null && !IsPlacement(item.Id);
+
     protected override IEnumerable<DrawingItem> OwnItems(PlotFrame state)
     {
         var access = Session.IsReadOnly ? DrawingItemAccess.Locked : DrawingItemAccess.Editable;

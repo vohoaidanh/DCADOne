@@ -126,6 +126,7 @@ public sealed class DrawingCanvasBinding : IDisposable
 
         state.ToolPreviewRefused = drawing.DragRefused;
         state.Outlines = drawing.SelectionOutlines;
+        state.Grips = drawing.Grips;
     }
 
     private bool OnKey(Key key) => Key(_drawing, key, _canvas.ToolKeyModifiers);

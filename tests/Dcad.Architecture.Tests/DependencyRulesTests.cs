@@ -33,7 +33,7 @@ public sealed partial class DependencyRulesTests
         [Engine] = [Core],
         [Drawing] = [Core], // ADR 0022: the free drawing kit knows the model's primitives and nothing else
         [IoProject] = [Core],
-        [Canvas] = [Core, Engine],
+        [Canvas] = [Core, Engine, Drawing], // ADR 0022: the page's shapes take their grips from the drawing kit
         [Sdk] = [Core, Engine, Canvas],
         [CanvasAvalonia] = [Canvas, Drawing], // ADR 0022: the adapter from the canvas control to the drawing controller
         ["Dcad.Cli"] = [Core, Engine, IoProject, Sdk, Canvas, .. Plugins], // Canvas: the PDF engine (D-101, RP-08); never Avalonia

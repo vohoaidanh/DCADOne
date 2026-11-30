@@ -34,7 +34,8 @@ public sealed record InteractionFrame(
     Rect2? HoverText = null,
     TextPick? PickedText = null,
     IReadOnlyList<IReadOnlyList<Point2>>? Outlines = null,
-    bool ToolPreviewRefused = false)
+    bool ToolPreviewRefused = false,
+    IReadOnlyList<Point2>? Grips = null)
 {
     public static InteractionFrame Empty { get; } = new(FrozenSet<EntityRef>.Empty, null, null);
 }

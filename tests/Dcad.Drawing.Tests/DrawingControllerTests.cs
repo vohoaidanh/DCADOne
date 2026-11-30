@@ -210,4 +210,44 @@ public sealed class DrawingControllerTests
         target.Restore([before[0]]); // an undo takes s2 away
         Assert.Empty(drawing.Selection);
     }
+
+    [Fact]
+    public void AGrip_OfASelectedShape_ReshapesIt_OnTheGrid_AsOneEdit()
+    {
+        var target = new ListTarget(null, Line(0, 0, 10, 0));
+        var drawing = new DrawingController(target);
+        drawing.Select(["s1"]);
+        Assert.Equal([new Point2(0, 0), new Point2(10, 0)], drawing.Grips);
+
+        drawing.Press(new Point2(10, 0), ToolModifiers.None, Near); // on the end grip, not the line's middle
+        drawing.Move(new Point2(15.1, 5.2), ToolModifiers.None);
+        Assert.Single(drawing.Preview);
+        Assert.Empty(drawing.Grips); // hidden while one is dragged
+        drawing.Release(new Point2(15.1, 5.2), ToolModifiers.None);
+
+        var edit = Assert.IsType<ReplaceShapes>(Assert.Single(target.Edits));
+        Assert.Equal(DrawingStrings.Format(DrawingStrings.StepReshape, "1"), edit.Description);
+        Assert.Equal(Line(0, 0, 15, 5), Assert.Single(target.Shapes));
+        Assert.Equal(["s1"], drawing.Selection);
+    }
+
+    [Fact]
+    public void TheGrips_OfEveryKind_ReshapeItAsItsKindDoes()
+    {
+        var box = new RectanglePrimitive(Point2.Origin, new Point2(20, 10));
+        Assert.Equal(new RectanglePrimitive(Point2.Origin, new Point2(30, 15)), PrimitiveGrips.Moved(box, 2, new Point2(30, 15))); // the opposite corner stays
+
+        var circle = new CirclePrimitive(new Point2(10, 10), 5);
+        var bigger = Assert.IsType<CirclePrimitive>(PrimitiveGrips.Moved(circle, 2, new Point2(25, 25)));
+        Assert.Equal((new Point2(15, 15), 10.0), (bigger.Center, bigger.Radius));
+
+        var arc = new ArcPrimitive(Point2.Origin, 10, 0, 90);
+        var grips = PrimitiveGrips.Points(arc);
+        Assert.Equal(3, grips.Count);
+        var opened = Assert.IsType<ArcPrimitive>(PrimitiveGrips.Moved(arc, 1, new Point2(-10, 0))); // the end dragged round to 180 degrees
+        Assert.Equal(180, opened.SweepAngleDeg, 3);
+
+        Assert.Null(PrimitiveGrips.Moved(box, 2, new Point2(30, 0))); // no height left
+        Assert.Empty(PrimitiveGrips.Points(new TextPrimitive(Point2.Origin, "A", 3)));
+    }
 }

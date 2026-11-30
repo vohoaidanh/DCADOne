@@ -69,6 +69,9 @@ public interface IDrawingTarget
     /// <summary>The tool a letter arms on this host's canvas, if any.</summary>
     string? ToolForKey(char key) => DrawTools.FromKey(key) is { } id && Tools.Contains(id) ? id : null;
 
+    /// <summary>The item may be reshaped by its grips (a host's own object - a title block placement - may say no).</summary>
+    bool CanReshape(DrawingItem item) => true;
+
     /// <summary>The items that may be near <paramref name="region"/> (a host with many items answers from its spatial index).</summary>
     IEnumerable<DrawingItem> Candidates(Rect2 region) => Items;
 

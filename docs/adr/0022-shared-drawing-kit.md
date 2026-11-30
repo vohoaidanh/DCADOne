@@ -96,6 +96,11 @@ reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before 
   `DrawingEditorViewModel` and one `DrawingEditorView` for every such editor. The plot frame editor and the title block editor
   (`TitleBlocks/`, document kind `library.titleblock`, `EDITTITLEBLOCK` / `NEWTITLEBLOCK`) are built on it; a third editor of drawn
   elements (a cover page form, a formboard's background) is a session, a table of fields and a host on the same parts.
+- *Grips (2026-11-30, CR-35 step 6b):* `Geometry/PrimitiveGrips` (the grips of a primitive, what dragging one makes of it, its
+  outline) moved into the kit from `Dcad.Canvas.Rendering.ShapeHandles`, which now reads it - so `Dcad.Canvas` may reference
+  `Dcad.Drawing` (architecture rule); arcs gained grips (both ends and the middle, the arc passes through the three), on a page too.
+  The controller drags a grip of a selected item as one `ReplaceShapes` edit, reviewed while it is shown; the host says which items
+  have grips (`IDrawingTarget.CanReshape` - a plot frame's title blocks have none); at most `MaxGripItems` items show them.
 - **D4 - the component editor on the controller**, when convenient: its pointer code shrinks to its own tools (pins, links,
   texts of fields). Its full test set runs before and after.
 - **Later:** object snaps, a dimension tool, layers, DXF through the plugin, the harness board as a host.

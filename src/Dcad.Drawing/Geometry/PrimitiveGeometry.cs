@@ -145,4 +145,30 @@ public static class PrimitiveGeometry
     }
 
     private static double Normal(double degrees) => ((degrees % 360) + 360) % 360;
+
+    /// <summary>The arc from <paramref name="start"/> to <paramref name="end"/> passing <paramref name="via"/>; null
+    /// when the three points are on one line.</summary>
+    public static ArcPrimitive? ArcThrough(Point2 start, Point2 end, Point2 via)
+    {
+        var d = 2 * ((start.X * (end.Y - via.Y)) + (end.X * (via.Y - start.Y)) + (via.X * (start.Y - end.Y)));
+        if (Math.Abs(d) < 1e-9)
+        {
+            return null;
+        }
+
+        static double Sq(Point2 p) => (p.X * p.X) + (p.Y * p.Y);
+        var cx = ((Sq(start) * (end.Y - via.Y)) + (Sq(end) * (via.Y - start.Y)) + (Sq(via) * (start.Y - end.Y))) / d;
+        var cy = ((Sq(start) * (via.X - end.X)) + (Sq(end) * (start.X - via.X)) + (Sq(via) * (end.X - start.X))) / d;
+        var center = new Point2(cx, cy);
+        double Angle(Point2 p) => Math.Atan2(p.Y - cy, p.X - cx) * 180 / Math.PI;
+        var a0 = Angle(start);
+        var sweep = Normal(Angle(end) - a0);
+        var viaSweep = Normal(Angle(via) - a0);
+        if (viaSweep > sweep)
+        {
+            sweep -= 360; // the arc goes the other way round, through the third point
+        }
+
+        return new ArcPrimitive(center, DrawTools.Distance(center, start), Normal(a0), sweep);
+    }
 }

@@ -1242,6 +1242,10 @@ Step 5 built:      (2026-11-25, ADR 0022 D2a' + D2b) elements are drawn on the p
                    session. The frame's rules are the host's (`FrameDrawing`): on the paper, title blocks locked, read-only takes
                    nothing. The selected element's Properties (`ElementFields`) with a field picker. Elements stay CR-35's own model
                    (no format change); `FrameShapes` maps them to the kit's shapes. Polyline, circle, arc and grips follow.
+Step 6 built:      (2026-11-30) polyline, circle and arc elements (model with their own extent and style rules, file form and schema
+                   `polylineElement` / `circleElement` / `arcElement`, painters, tools P / C / A, their Properties), and grips: a
+                   selected element is reshaped by its grips as one step (ADR 0022: `PrimitiveGrips` in the kit). Left of step 6: the
+                   modify commands (copy with a step, align, order, lock) and typed length / angle, object snaps - each when asked.
 Step 7 built:      (2026-11-25, ADR 0022 D3) title blocks are library items, `titleblocks/<ns>/<name>.json` (`TitleBlockFile`, schema
                    `titleblock.schema.json`, `LibraryStore.TitleBlocks` with priority and problems `TITLEBLOCK_*`, `ILibraryService.TitleBlocks` /
                    `SaveTitleBlock` / `DeleteTitleBlock`, packages); dcad ships `dcad/iso7200`, `dcad/revision-history-5` and `-8`, the blocks its

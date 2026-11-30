@@ -101,6 +101,9 @@ public class ElementDrawing<T> : IDrawingTarget
         }
     }
 
+    /// <summary>An element is reshaped by its grips; a host's own item only when the host says so.</summary>
+    public virtual bool CanReshape(DrawingItem item) => true;
+
     /// <summary>Items of the host's own (drawn under the elements), with ids no element has.</summary>
     protected virtual IEnumerable<DrawingItem> OwnItems(T state) => [];
 

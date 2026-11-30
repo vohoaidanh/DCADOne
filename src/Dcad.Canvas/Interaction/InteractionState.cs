@@ -264,6 +264,19 @@ public sealed class InteractionState
         }
     }
 
+    private IReadOnlyList<Point2>? _grips;
+
+    /// <summary>ADR 0022: the grips of the selected shapes of a drawing whose items are not scene entities, drawn as small squares.</summary>
+    public IReadOnlyList<Point2>? Grips
+    {
+        get => _grips;
+        set
+        {
+            _grips = value;
+            Changed?.Invoke();
+        }
+    }
+
     private IReadOnlyList<IReadOnlyList<Point2>>? _outlines;
 
     /// <summary>ADR 0022: outlines of what is selected in a drawing whose items are not scene entities (a plot frame's elements), in the selection colour.</summary>
@@ -335,6 +348,7 @@ public sealed class InteractionState
             HoverText,
             PickedText,
             Outlines is { Count: > 0 } outlines ? [.. outlines] : null,
-            ToolPreviewRefused);
+            ToolPreviewRefused,
+            Grips is { Count: > 0 } grips ? [.. grips] : null);
     }
 }

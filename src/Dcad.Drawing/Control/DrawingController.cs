@@ -29,6 +29,8 @@ public sealed class DrawingController
     private bool _dragging;
     private bool _windowing;
     private double _tolerance = 1;
+    private (string Id, int Index, Primitive Shape)? _grip;
+    private Primitive? _reshaped;
 
     public DrawingController(IDrawingTarget target)
     {
@@ -70,7 +72,28 @@ public sealed class DrawingController
     public bool WindowIsInside { get; private set; }
 
     /// <summary>What to draw over the drawing: the tool's rubber band, or the outlines of the items being moved.</summary>
-    public IReadOnlyList<IReadOnlyList<Point2>> Preview => Tool is { } tool ? tool.Preview : _dragging ? MovedOutlines() : [];
+    public IReadOnlyList<IReadOnlyList<Point2>> Preview =>
+        Tool is { } tool ? tool.Preview
+        : _grip is not null ? (_reshaped is { } shape ? [PrimitiveGrips.Outline(shape)] : [])
+        : _dragging ? MovedOutlines() : [];
+
+    /// <summary>The most selected items whose grips are shown (a larger selection is moved, not reshaped).</summary>
+    public const int MaxGripItems = 20;
+
+    /// <summary>The grips of the selected items the host lets be reshaped (<see cref="IDrawingTarget.CanReshape"/>), while selecting.</summary>
+    public IReadOnlyList<Point2> Grips
+    {
+        get
+        {
+            var editable = Editable;
+            if (Tool is not null || _dragging || _grip is not null || editable.Count > MaxGripItems)
+            {
+                return [];
+            }
+
+            return [.. editable.Select(id => _byId[id].Item).Where(_target.CanReshape).SelectMany(i => PrimitiveGrips.Points(i.Shape))];
+        }
+    }
 
     /// <summary>The host's grid (a view nudges by its step).</summary>
     public SnapGrid Grid => _target.Grid;
@@ -124,6 +147,14 @@ public sealed class DrawingController
 
         Sync();
         _pressAt = at;
+        if (GripAt(at) is { } grip)
+        {
+            _grip = grip;
+            _reshaped = null;
+            Raise();
+            return;
+        }
+
         var hit = HitAt(at);
         var toggles = modifiers.HasFlag(ToolModifiers.Shift) || modifiers.HasFlag(ToolModifiers.Ctrl);
         if (hit is { } id)
@@ -168,7 +199,18 @@ public sealed class DrawingController
             return;
         }
 
-        if (_windowing)
+        if (_grip is { } grip)
+        {
+            var reshaped = PrimitiveGrips.Moved(grip.Shape, grip.Index, _target.Grid.Snap(at, modifiers));
+            if (reshaped != _reshaped)
+            {
+                _reshaped = reshaped;
+                var review = reshaped is null || reshaped == grip.Shape ? null : _target.Review(ReshapeOf(grip.Id, reshaped));
+                DragRefused = review?.IsRefused == true;
+                Note = review?.Reason ?? string.Empty;
+            }
+        }
+        else if (_windowing)
         {
             Window = new Rect2(Math.Min(from.X, at.X), Math.Min(from.Y, at.Y), Math.Max(from.X, at.X), Math.Max(from.Y, at.Y));
             WindowIsInside = at.X >= from.X;
@@ -204,7 +246,14 @@ public sealed class DrawingController
             return;
         }
 
-        if (_dragging && DragOffset != Point2.Origin)
+        if (_grip is { } grip)
+        {
+            if (_reshaped is { } reshaped && reshaped != grip.Shape)
+            {
+                Submit(ReshapeOf(grip.Id, reshaped));
+            }
+        }
+        else if (_dragging && DragOffset != Point2.Origin)
         {
             Submit(MoveOf(Editable, DragOffset));
         }
@@ -465,6 +514,42 @@ public sealed class DrawingController
         _selection.RemoveWhere(id => !_byId.TryGetValue(id, out var known) || !known.Item.IsPickable);
     }
 
+    /// <summary>The grip of a selected, reshapable item nearest to <paramref name="at"/> within the tolerance.</summary>
+    private (string Id, int Index, Primitive Shape)? GripAt(Point2 at)
+    {
+        if (Grips.Count == 0)
+        {
+            return null;
+        }
+
+        (string, int, Primitive)? best = null;
+        var bestDistance = _tolerance;
+        foreach (var id in Editable)
+        {
+            var item = _byId[id].Item;
+            if (!_target.CanReshape(item))
+            {
+                continue;
+            }
+
+            var points = PrimitiveGrips.Points(item.Shape);
+            for (var i = 0; i < points.Count; i++)
+            {
+                var distance = DrawTools.Distance(points[i], at);
+                if (distance <= bestDistance)
+                {
+                    best = (id, i, item.Shape);
+                    bestDistance = distance;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    private static ReplaceShapes ReshapeOf(string id, Primitive shape) =>
+        new(new Dictionary<string, Primitive>(StringComparer.Ordinal) { [id] = shape }, Count(DrawingStrings.StepReshape, 1));
+
     private static MoveItems MoveOf(IReadOnlySet<string> ids, Point2 by) =>
         new(new HashSet<string>(ids, StringComparer.Ordinal), by, Count(DrawingStrings.StepMove, ids.Count));
 
@@ -473,6 +558,8 @@ public sealed class DrawingController
         _pressAt = null;
         _dragging = false;
         _windowing = false;
+        _grip = null;
+        _reshaped = null;
         DragOffset = Point2.Origin;
         DragRefused = false;
         Window = null;
