@@ -243,7 +243,7 @@ public sealed class MainWindowViewModelTests
         await viewModel.Session.NewProjectCommand.ExecuteAsync(null);
         Assert.False(viewModel.UndoCommand.CanExecute(null));
 
-        viewModel.Session.Store!.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A4LandscapeId }));
+        viewModel.Session.Store!.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 10, PlotFrameId = PlotFrameDefaults.A4LandscapeId }));
 
         Assert.True(viewModel.UndoCommand.CanExecute(null));
         Assert.False(viewModel.RedoCommand.CanExecute(null));
@@ -369,12 +369,11 @@ public sealed class MainWindowViewModelTests
     public async Task NewSheet_AddsTheSheet_OpensItsTab_AndMakesItTheActiveSheet()
     {
         var viewModel = await WithNewProject();
-        Assert.Null(viewModel.ActiveSheet);
+        Assert.Equal(1, viewModel.Session.Store!.Current.Sheets[viewModel.ActiveSheet!.SheetId].Number); // a new project opens on its page 1
 
         viewModel.NewSheetCommand.Execute(null);
 
-        var sheet = Assert.Single(viewModel.Session.Store!.Current.Sheets.Values);
-        Assert.Equal(1, sheet.Number);
+        var sheet = viewModel.Session.Store!.Current.Sheets.Values.Single(s => s.Number == 2);
         Assert.Equal(sheet.Id, viewModel.ActiveSheet?.SheetId);
         Assert.True(ContainsId(viewModel.Layout, "View:schematic.page:" + sheet.Id));
     }
@@ -383,7 +382,6 @@ public sealed class MainWindowViewModelTests
     public async Task OpeningAnOpenSheetAgain_ReusesItsTab()
     {
         var viewModel = await WithNewProject();
-        viewModel.NewSheetCommand.Execute(null);
         var first = viewModel.ActiveSheet!;
 
         Assert.Same(first, viewModel.OpenSheet(first.SheetId));
@@ -399,8 +397,8 @@ public sealed class MainWindowViewModelTests
 
         viewModel.Session.Undo();
 
-        Assert.Null(viewModel.ActiveSheet);
-        Assert.Empty(viewModel.OpenSheets);
+        Assert.NotEqual(sheetId, viewModel.ActiveSheet?.SheetId);
+        Assert.DoesNotContain(viewModel.OpenSheets, s => s.SheetId == sheetId);
         Assert.False(ContainsId(viewModel.Layout, "View:schematic.page:" + sheetId));
     }
 

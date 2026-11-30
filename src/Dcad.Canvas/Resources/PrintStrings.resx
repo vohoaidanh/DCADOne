@@ -30,4 +30,5 @@
   <data name="KindGraphic" xml:space="preserve"><value>Graphic</value></data>
   <data name="KindFormboard" xml:space="preserve"><value>Formboard</value></data>
   <data name="ContentsMore" xml:space="preserve"><value>{0} more page(s) - add a Contents page to list them</value></data>
+  <data name="ProjectAuthor" xml:space="preserve"><value>AUTHOR</value></data>
 </root>

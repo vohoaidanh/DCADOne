@@ -69,7 +69,7 @@ public static class PlotFrameDefaults
         (string Caption, string Value)[] rows =
         [
             ("{caption.Company}", "{Company}"), ("{caption.Customer}", "{Customer}"), ("{caption.Vehicle}", "{Vehicle}"),
-            ("{caption.DocumentNumber}", "{Project.Number}"), ("{caption.Author}", "{Author}"), ("{caption.Date}", "{Date}"),
+            ("{caption.DocumentNumber}", "{Project.Number}"), ("{caption.ProjectAuthor}", "{Author}"), ("{caption.Date}", "{Date}"),
         ];
         for (var i = 0; i < rows.Length; i++)
         {

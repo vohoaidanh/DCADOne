@@ -349,7 +349,7 @@
   <data name="UiWiresColon" xml:space="preserve"><value>Wires:</value></data>
   <data name="UiCablesColon" xml:space="preserve"><value>Cables:</value></data>
   <data name="UiHarnessesColon" xml:space="preserve"><value>Harnesses:</value></data>
-  <data name="UiDropHint" xml:space="preserve"><value>Drag a device here from the Devices navigator, or press PD</value></data>
+  <data name="UiDropHint" xml:space="preserve"><value>Press P to place a part from the library, I to insert by name, or drag a device here from the Devices navigator</value></data>
   <data name="UiWireColoursTitle" xml:space="preserve"><value>Wire Colours Editor</value></data>
   <data name="UiPresetColon" xml:space="preserve"><value>Preset:</value></data>
   <data name="UiApplyPreset" xml:space="preserve"><value>Apply Preset</value></data>

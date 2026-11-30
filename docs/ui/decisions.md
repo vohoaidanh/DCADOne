@@ -1258,6 +1258,14 @@ Step 8 built:      (2026-11-30) TB-12: Page properties measures the page against
                    date) above its title blocks - Canvas `Rendering.GeneratedPages`, built into the page's scene, never stored, owned by
                    the page so nothing of it is picked; a long list flows over the next Contents page and the last says how many pages
                    no Contents page lists. Texts in the print language (`PrintStrings`).
+Usability run:     (2026-11-30, agent as an automotive engineer, `EngineerWalkthroughTests` - new project, page, battery / fuse /
+                   relay / pump placed and wired, A3 -> A4, cover, contents, plot frames, a new Bosch relay, the component editor; every
+                   step on the real main window, captured). Fixed: a new project starts with page 1 on its default frame (it opened on
+                   an empty Devices table with no page); the empty page names P (part from the library) and I (insert by name) instead
+                   of PD, which needs a device the new project does not have; the page is shown whole after its frame changes; the
+                   cover says Author (TÁC GIẢ), not the revision table's reviser; the dialog notice is a shell style (`Border.notice` /
+                   `.warn`). Left for the owner: a cover is numbered after the pages that exist (renumbering is RENUMBERPAGES); the
+                   print language defaults to vi while the UI is en.
 Step 7 built:      (2026-11-25, ADR 0022 D3) title blocks are library items, `titleblocks/<ns>/<name>.json` (`TitleBlockFile`, schema
                    `titleblock.schema.json`, `LibraryStore.TitleBlocks` with priority and problems `TITLEBLOCK_*`, `ILibraryService.TitleBlocks` /
                    `SaveTitleBlock` / `DeleteTitleBlock`, packages); dcad ships `dcad/iso7200`, `dcad/revision-history-5` and `-8`, the blocks its

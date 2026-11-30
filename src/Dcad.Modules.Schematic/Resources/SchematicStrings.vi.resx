@@ -349,7 +349,7 @@
   <data name="UiWiresColon" xml:space="preserve"><value>Dây:</value></data>
   <data name="UiCablesColon" xml:space="preserve"><value>Cáp:</value></data>
   <data name="UiHarnessesColon" xml:space="preserve"><value>Bó dây:</value></data>
-  <data name="UiDropHint" xml:space="preserve"><value>Kéo một thiết bị từ cây Thiết bị vào đây, hoặc nhấn PD</value></data>
+  <data name="UiDropHint" xml:space="preserve"><value>Nhấn P để đặt linh kiện từ thư viện, I để chèn theo tên, hoặc kéo một thiết bị từ cây Thiết bị vào đây</value></data>
   <data name="UiWireColoursTitle" xml:space="preserve"><value>Bảng màu dây</value></data>
   <data name="UiPresetColon" xml:space="preserve"><value>Mẫu có sẵn:</value></data>
   <data name="UiApplyPreset" xml:space="preserve"><value>Áp dụng mẫu</value></data>

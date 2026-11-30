@@ -24,7 +24,7 @@ public sealed class ProjectSessionViewModelTests
     private static AddSheet AddASheet() => new(new Sheet
     {
         Id = SheetId.New(),
-        Number = 1,
+        Number = 10, // a new project has page 1 already
         PlotFrameId = PlotFrameDefaults.A4LandscapeId,
     });
 
@@ -197,7 +197,7 @@ public sealed class ProjectSessionViewModelTests
         Assert.False(session.IsDirty);
 
         var reloaded = ProjectStorage.Load(folder);
-        Assert.Single(reloaded.Document.Sheets);
+        Assert.Equal(2, reloaded.Document.Sheets.Count); // page 1 of the new project and the one added
     }
 
     [Fact]
@@ -405,7 +405,7 @@ public sealed class ProjectSessionViewModelTests
 
         Assert.Equal([true, false], savingStates);
         Assert.False(session.IsDirty);
-        Assert.Single(ProjectStorage.Load(folder).Document.Sheets);
+        Assert.Equal(2, ProjectStorage.Load(folder).Document.Sheets.Count); // page 1 of the new project and the one added
     }
 
     [Fact]
@@ -421,7 +421,7 @@ public sealed class ProjectSessionViewModelTests
         await save;
 
         Assert.True(session.IsDirty);
-        Assert.Single(ProjectStorage.Load(folder).Document.Sheets);
+        Assert.Equal(2, ProjectStorage.Load(folder).Document.Sheets.Count); // page 1 of the new project and the one added
     }
 
     [Fact]

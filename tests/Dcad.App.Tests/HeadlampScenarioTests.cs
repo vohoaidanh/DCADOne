@@ -92,9 +92,8 @@ public sealed class HeadlampScenarioTests
         shell.DeviceGrid().Rows.Single(r => r.Tag == "F1").Parent = "A1";
         shell.DeviceGrid().Rows.Single(r => r.Tag == "K1").Parent = "A1";
 
-        // Two sheets.
-        shell.CommandLine.Invoke("NEWSHEET");
-        var sheet1 = shell.ActiveSheet!.SheetId;
+        // Two sheets: the new project's page 1, and one more.
+        var sheet1 = shell.Session.Store!.Current.Sheets.Values.Single(s => s.Number == 1).Id;
         shell.CommandLine.Invoke("NEWSHEET");
         var sheet2 = shell.ActiveSheet!.SheetId;
 

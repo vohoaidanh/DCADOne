@@ -287,12 +287,21 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         }
 
         var document = NewProjectDefaults.ApplyTo(ProjectDocument.Create(ProjectNameFor(folder), _time.GetUtcNow()), LibraryFrames?.Invoke()); // CR-23, CR-24, TB-13
+        document = WithFirstPage(document);
 
         await WriteAsync(folder, document, replace, onSaved: () =>
         {
             OpenDocument(document, folder);
             AddRecentProject(folder);
         });
+    }
+
+    /// <summary>A new project starts with page 1 on its default plot frame, so it opens on a page to draw on (usability run
+    /// 2026-11-30: a project with no page opened on an empty Devices table and left the next step to be guessed).</summary>
+    private ProjectDocument WithFirstPage(ProjectDocument document)
+    {
+        var page = new Sheet { Id = Dcad.Core.SheetId.New(), Number = 1, PlotFrameId = document.Settings.DefaultPlotFrameId };
+        return new Dcad.Core.Commands.Sheets.AddSheet(page).Apply(document, new CommandContext(Library)).Document ?? document;
     }
 
     [RelayCommand]

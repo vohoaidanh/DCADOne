@@ -38,6 +38,7 @@ public sealed class WireNetAndPropertiesTests
         var (s1, s2, s3) = (SymbolInstanceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New());
         Assert.True(store.Execute(new Transaction("Set up",
         [
+            new DeleteSheet(store.Current.Sheets.Keys.Single()), // the new project's page 1, replaced by this test's own
             new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
             new AddDevice(new Device { Id = sp, Tag = "SP1", PartId = BuiltInParts.Splice, DynamicPinCount = 3 }),

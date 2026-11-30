@@ -1108,7 +1108,12 @@ public sealed class SchematicPages
         }
 
         var viewModel = new PagePropertiesViewModel(store, targetId.Value, _host.Library.PlotFrames);
+        var frameBefore = store.Current.Sheets[targetId.Value].PlotFrameId;
         await _host.ShowDialogAsync(new PagePropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
+        if (Active is { } page && page.SheetId == targetId && store.Current.Sheets.TryGetValue(targetId.Value, out var after) && after.PlotFrameId != frameBefore)
+        {
+            page.ZoomToPage(); // the new paper is shown whole
+        }
     }
 
     /// <summary>PG-01, SR-PAGE-01: Shows the New page dialog.</summary>

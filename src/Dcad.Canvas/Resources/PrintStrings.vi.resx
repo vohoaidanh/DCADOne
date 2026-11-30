@@ -30,4 +30,5 @@
   <data name="KindGraphic" xml:space="preserve"><value>Hình vẽ</value></data>
   <data name="KindFormboard" xml:space="preserve"><value>Bàn gá</value></data>
   <data name="ContentsMore" xml:space="preserve"><value>Còn {0} trang - thêm một trang Mục lục để liệt kê</value></data>
+  <data name="ProjectAuthor" xml:space="preserve"><value>TÁC GIẢ</value></data>
 </root>

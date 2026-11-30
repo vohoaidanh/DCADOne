@@ -380,6 +380,18 @@
     <Setter Property="Margin" Value="0,6,0,2" />
   </Style>
   <!-- CR-31: a status pill in a table cell (ok, warn, err, neutral) and the filter chips of a table toolbar. -->
+  <!-- A message in a dialog that asks before something is done (TB-12); .warn when it warns. -->
+  <Style Selector="Border.notice">
+    <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShCardLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+  <Style Selector="Border.notice.warn">
+    <Setter Property="Background" Value="{DynamicResource ShWarnSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShWarnLineBrush}" />
+  </Style>
   <Style Selector="Border.pill">
     <Setter Property="CornerRadius" Value="9" />
     <Setter Property="Padding" Value="8,1" />
