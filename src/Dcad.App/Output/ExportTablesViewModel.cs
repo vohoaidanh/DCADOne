@@ -109,7 +109,7 @@ public sealed partial class ExportTablesViewModel : ObservableObject
         Formats = formats;
         _format = formats.First(f => f.IsAvailable);
 
-        Languages = [new("vi", Strings.LanguageNameVietnamese), new("en", Strings.LanguageNameEnglish)];
+        Languages = [new("en", Strings.LanguageNameEnglish), new("vi", Strings.LanguageNameVietnamese)];
         _language = Languages.FirstOrDefault(l => l.Code == document.Settings.Print.Language) ?? Languages[0];
         Separators = [new(',', ","), new(';', ";"), new('\t', Strings.TablesSeparatorTab)];
         _separator = SeparatorFor(_language.Code);

@@ -43,7 +43,7 @@ public sealed class ExportPdfViewModelTests
             var path = Path.Combine(folder.FullName, "out", "machine.pdf");
             var vm = new ExportPdfViewModel(document, catalog, Page(document, 2), path, print: false, (m, s) => reports.Add((m, s)), f => remembered = f);
             vm.Exported += (_, p) => exported = p;
-            Assert.Equal("vi", vm.Language.Code); // the project's print language
+            Assert.Equal("en", vm.Language.Code); // the project's print language (English unless set)
             Assert.True(vm.IsAll);
 
             await vm.ExportCommand.ExecuteAsync(null);

@@ -56,7 +56,7 @@ public sealed class PdfExportTests
             var template = PdfExporter.PlotFrameOf(document, ordered[i]);
             Assert.Equal(template.Format.WidthMm * PointsPerMm, page.Width, 1);
             Assert.Equal(template.Format.HeightMm * PointsPerMm, page.Height, 1);
-            Assert.Contains($"Trang {ordered[i].Number} / {document.Sheets.Count}", Words(page)); // vi: the project's print language
+            Assert.Contains($"Page {ordered[i].Number} / {document.Sheets.Count}", Words(page)); // the project's print language (English unless set)
         }
     }
 
@@ -67,10 +67,10 @@ public sealed class PdfExportTests
         var range = PageRanges.Parse("2-3", document);
         Assert.True(range.IsValid);
 
-        using var pdf = PdfDocument.Open(Export(document, catalog, range.Sheets, language: "en"));
+        using var pdf = PdfDocument.Open(Export(document, catalog, range.Sheets, language: "vi"));
         Assert.Equal(2, pdf.NumberOfPages);
-        Assert.Contains($"Page 2 / {document.Sheets.Count}", Words(pdf.GetPage(1)));
-        Assert.Contains($"Page 3 / {document.Sheets.Count}", Words(pdf.GetPage(2)));
+        Assert.Contains($"Trang 2 / {document.Sheets.Count}", Words(pdf.GetPage(1)));
+        Assert.Contains($"Trang 3 / {document.Sheets.Count}", Words(pdf.GetPage(2)));
     }
 
     [Fact]

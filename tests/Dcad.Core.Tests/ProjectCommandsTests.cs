@@ -29,7 +29,7 @@ public sealed class ProjectCommandsTests
         Assert.Equal((420.0, 297.0, 8, 6), (a3.Format.WidthMm, a3.Format.HeightMm, a3.Format.Grid.Columns, a3.Format.Grid.Rows));
         Assert.Equal(11, a3.TitleBlocks[0].Block.Fields.Count);
         Assert.Equal(ProjectDocument.CurrentFormatVersion, doc.Meta.FormatVersion);
-        Assert.Equal("vi", doc.Settings.Print.Language);
+        Assert.Equal("en", doc.Settings.Print.Language);
         AssertValid(doc);
     }
 

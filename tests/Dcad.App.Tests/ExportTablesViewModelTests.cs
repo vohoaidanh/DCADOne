@@ -48,7 +48,8 @@ public sealed class ExportTablesViewModelTests
             var reports = new List<(string, MessageSeverity)>();
             var vm = Dialog(document, catalog, folder.FullName, reports: reports);
             Assert.Equal(ExcelReportRenderer.RendererId, vm.Format.Id); // the plugin's format first
-            Assert.Equal("vi", vm.Language.Code); // the project's print language
+            Assert.Equal("en", vm.Language.Code); // the project's print language (English unless set)
+            vm.Language = vm.Languages.Single(l => l.Code == "vi");
             Assert.All(vm.Tables, t => Assert.True(t.IsChecked));
             string? exported = null;
             vm.Exported += (_, p) => exported = p;
@@ -97,7 +98,9 @@ public sealed class ExportTablesViewModelTests
             vm.Format = vm.Formats.Single(f => f.Id == CsvReportRenderer.RendererId);
             Assert.True(vm.IsCsv);
             Assert.Equal(folder.FullName, vm.Target); // the file's folder
-            Assert.Equal(';', vm.Separator.Value); // vi
+            Assert.Equal(',', vm.Separator.Value); // en
+            vm.Language = vm.Languages.Single(l => l.Code == "vi");
+            Assert.Equal(';', vm.Separator.Value);
             vm.Language = vm.Languages.Single(l => l.Code == "en");
             Assert.Equal(',', vm.Separator.Value);
             vm.Tables.Single(t => t.Id == ReportIds.Devices).IsChecked = false;

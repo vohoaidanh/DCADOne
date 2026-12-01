@@ -7,7 +7,7 @@ namespace Dcad.Core.Model;
 /// <summary>Settings for shop-floor documents. The print language is independent of the UI language.</summary>
 public sealed record PrintSettings
 {
-    public string Language { get; init; } = "vi";
+    public string Language { get; init; } = "en";
 
     public string Paper { get; init; } = "A3";
 

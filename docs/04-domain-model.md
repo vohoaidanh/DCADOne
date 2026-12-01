@@ -133,7 +133,7 @@ never replaced; updates from a library are explicit.
 | `WireNumbering` | `{Scheme: Sequential, Start: 1, Prefix: ""}` — never automatic; locked on Release |
 | `WireSizeDisplay` | `mm2` (`awg` optional) |
 | `DefaultSegmentToleranceMm` | 10 |
-| `Print` | `{Language: "vi", Paper: A3, TileOverlapMm: 10}` — independent of UI language |
+| `Print` | `{Language: "en", Paper: A3, TileOverlapMm: 10}` — independent of UI language |
 | `DefaultWireEndAllowanceMm` | 30 |
 | `BundleFactor` | 1.25 |
 | `SheetDefaults` | `{Size: A3, Orientation: Landscape, ZoneColumns: 8, ZoneRows: 6}` |

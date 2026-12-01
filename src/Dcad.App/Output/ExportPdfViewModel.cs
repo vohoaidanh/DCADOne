@@ -94,7 +94,7 @@ public sealed partial class ExportPdfViewModel : ObservableObject
         _rememberFolder = rememberFolder;
         IsPrint = print;
         _filePath = suggestedPath ?? string.Empty;
-        Languages = [new("vi", Strings.LanguageNameVietnamese), new("en", Strings.LanguageNameEnglish)];
+        Languages = [new("en", Strings.LanguageNameEnglish), new("vi", Strings.LanguageNameVietnamese)];
         _language = Languages.FirstOrDefault(l => l.Code == document.Settings.Print.Language) ?? Languages[0];
         HasCoverPages = document.Sheets.Values.Any(s => s.Kind is SheetKind.Cover or SheetKind.Contents);
         _coverFirst = HasCoverPages;
