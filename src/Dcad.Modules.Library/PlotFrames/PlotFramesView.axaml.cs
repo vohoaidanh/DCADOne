@@ -17,7 +17,7 @@ public sealed partial class PlotFramesView : UserControl, IDisposable
         InitializeComponent();
         CardList.DoubleTapped += (_, _) =>
         {
-            if (DataContext is PlotFramesViewModel { EditCommand: { } edit } && edit.CanExecute(null))
+            if (DataContext is PlotFramesViewModel { DesignCommand: { } edit } && edit.CanExecute(null))
             {
                 edit.Execute(null);
             }

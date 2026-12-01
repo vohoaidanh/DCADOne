@@ -148,20 +148,6 @@ public static class PlotFrameOperations
         return saved is null ? (frame, null) : (null, saved);
     }
 
-    /// <summary>
-    /// The frame an edit starts from: the copy held where the edit is saved - the library's own file, or the project's copy. Never
-    /// the other one: the project's copy may be older or changed, and saving it over the library's file would overwrite that.
-    /// </summary>
-    public static PlotFrame EditedCopy(IUiHost host, PlotFrameEntry entry, PlotFrameTarget target)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-        ArgumentNullException.ThrowIfNull(entry);
-        ArgumentNullException.ThrowIfNull(target);
-        return target.IsProject
-            ? host.Store?.Current.PlotFrames.GetValueOrDefault(entry.Id) ?? entry.Frame
-            : host.Library.PlotFrames.FirstOrDefault(t => t.Id == entry.Id && t.SourceLibrary == target.SourceId) ?? entry.Frame;
-    }
-
     /// <summary>The targets a frame can be saved to: each writable library source, then the project when one is open.</summary>
     public static IReadOnlyList<PlotFrameTarget> Targets(IUiHost host)
     {

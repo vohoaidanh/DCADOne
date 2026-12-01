@@ -1,0 +1,103 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:n="using:Dcad.Modules.Library.PlotFrames.Creation"
+        xmlns:t="using:Dcad.Modules.Library.PlotFrames"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
+        x:Class="Dcad.Modules.Library.PlotFrames.Creation.NewPlotFrameDialog"
+        x:DataType="n:NewPlotFrameViewModel"
+        Title="{x:Static t:PlotFrameStrings.NewDialogTitle}"
+        Width="1080" Height="700"
+        MinWidth="820" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+  <!-- CR-36 b: a new plot frame in three steps with pictures (start from, title block, name and place); the frame as it will be on
+       the right. Every decision is in NewPlotFrameViewModel. -->
+  <Window.Styles>
+    <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
+  </Window.Styles>
+  <cav:DialogFrame Title="{x:Static t:PlotFrameStrings.NewDialogTitle}" Error="{Binding Error}" Scrolls="False">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{x:Static t:PlotFrameStrings.NewBack}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+        <Button Classes="primary" Content="{x:Static t:PlotFrameStrings.NewNext}" Command="{Binding NextCommand}" IsDefault="{Binding !IsLastStep}" IsVisible="{Binding !IsLastStep}" />
+        <Button Classes="primary" Content="{x:Static t:PlotFrameStrings.NewCreate}" Command="{Binding CreateCommand}" IsDefault="{Binding IsLastStep}" IsVisible="{Binding IsLastStep}" />
+        <Button Content="{x:Static t:PlotFrameStrings.FormCancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <Grid ColumnDefinitions="*,380" ColumnSpacing="20">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="title" Margin="0,0,0,10" Text="{Binding StepTitle}" />
+
+        <!-- Step 1: a blank paper or a frame to start from. -->
+        <ListBox IsVisible="{Binding IsStartStep}" ItemsSource="{Binding Starts}" SelectedItem="{Binding SelectedStart}" Background="Transparent" BorderThickness="0">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="n:FrameStartOption">
+              <Border Classes="card" Width="190" Padding="8">
+                <StackPanel Spacing="4">
+                  <Border Classes="board" Height="110">
+                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                  </Border>
+                  <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="sub" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Step 2: the title block and its corner. -->
+        <DockPanel IsVisible="{Binding IsTitleBlockStep}">
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10" Margin="0,10,0,0" IsVisible="{Binding ShowsCorner}">
+            <TextBlock Classes="sub" VerticalAlignment="Center" Text="{x:Static t:PlotFrameStrings.NewCorner}" />
+            <ComboBox ItemsSource="{Binding Corners}" SelectedItem="{Binding Corner}" MinWidth="180" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding TitleBlocks}" SelectedItem="{Binding SelectedTitleBlock}" Background="Transparent" BorderThickness="0">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="n:TitleBlockOption">
+                <Border Classes="card" Width="220" Padding="8">
+                  <StackPanel Spacing="4">
+                    <Border Classes="board" Height="90">
+                      <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="sub" Text="{Binding Detail}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+
+        <!-- Step 3: the name, where it is kept, and the id made from them. -->
+        <StackPanel IsVisible="{Binding IsNameStep}" Spacing="8" MaxWidth="520" HorizontalAlignment="Left">
+          <TextBlock Classes="sub" Text="{x:Static t:PlotFrameStrings.FormName}" />
+          <TextBox Text="{Binding Name}" />
+          <TextBlock Classes="sub" Margin="0,8,0,0" Text="{x:Static t:PlotFrameStrings.FormSaveTo}" />
+          <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" IsEnabled="{Binding CanChooseTarget}" HorizontalAlignment="Stretch" />
+          <TextBlock Classes="sub" Text="{x:Static t:PlotFrameStrings.NewSaveToHint}" TextWrapping="Wrap" />
+          <TextBlock Classes="sub" Margin="0,8,0,0" Text="{x:Static t:PlotFrameStrings.FormId}" />
+          <DockPanel IsVisible="{Binding !IsIdEditable}">
+            <Button DockPanel.Dock="Right" Classes="ghost" Content="{x:Static t:PlotFrameStrings.NewChangeId}" Command="{Binding ChangeIdCommand}" />
+            <TextBlock Classes="mono" VerticalAlignment="Center" Text="{Binding Id}" />
+          </DockPanel>
+          <TextBox Classes="mono" Text="{Binding Id}" IsVisible="{Binding IsIdEditable}" />
+        </StackPanel>
+      </DockPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <TextBlock Classes="sub" Text="{x:Static t:PlotFrameStrings.NewPreview}" />
+        <Border Classes="board">
+          <Image Source="{Binding Preview}" Stretch="Uniform" />
+        </Border>
+      </StackPanel>
+    </Grid>
+  </cav:DialogFrame>
+</Window>

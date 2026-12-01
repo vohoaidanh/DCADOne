@@ -8,6 +8,8 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Modules.Library.PlotFrames.Creation;
+using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Library.Tests;
@@ -371,73 +373,118 @@ public sealed class PlotFramesTests
         Assert.True(page.CanSetDefault);
     }
 
+    private static NewPlotFrameViewModel Wizard(TestHost host, PlotFrame? startFrom = null) => new(host, startFrom, "en", (_, _) => null);
+
+    /// <summary>CR-36 b: a new frame starts on a blank A3 with the standard block, takes an id from its name until one is typed, is saved
+    /// to the library (first), and the editor opens on it.</summary>
     [Fact]
-    public void TheForm_SuggestsAnIdFromTheName_UntilItIsTyped_AndSavesToTheLibrary()
+    public void ANewFrame_StartsOnBlankA3WithTheStandardBlock_TakesItsIdFromTheName_AndOpensTheEditorWhenCreated()
     {
         var (host, library, _) = Project();
-        using var form = new PlotFrameFormViewModel(host, PlotFrameDraft.Blank(), isNew: true, fixedTarget: null, "en", NoPicture);
+        library.TitleBlockList.Add(StandardTitleBlock.Create() with { SourceLibrary = "dcad.base" });
+        var wizard = Wizard(host);
 
-        form.Draft.NameEn = "Machine A3";
-        Assert.Equal("user/machine-a3", form.Draft.Id);
-        form.Draft.Id = "acme/mine";
-        form.Draft.NameEn = "Machine A3 v2";
-        Assert.Equal("acme/mine", form.Draft.Id); // typed by hand: left alone
+        Assert.True(wizard.SelectedStart is { IsBlank: true, Frame.Format.Paper: "A3" });
+        wizard.NextCommand.Execute(null);
+        Assert.Equal(NewFrameStep.TitleBlock, wizard.Step);
+        Assert.Equal(StandardTitleBlock.Id, wizard.SelectedTitleBlock?.Block?.Id);
+        wizard.NextCommand.Execute(null);
+        Assert.True(wizard.IsLastStep);
 
-        form.SaveCommand.Execute(null);
+        wizard.Name = "Machine A3";
+        Assert.Equal("user/machine-a3", wizard.Id);
+        wizard.Id = "acme/mine";
+        wizard.Name = "Machine A3 v2";
+        Assert.Equal("acme/mine", wizard.Id); // typed by hand: left alone
 
-        Assert.Null(form.Error);
-        Assert.Contains(library.PlotFrames, t => t.Id == "acme/mine" && t.SourceLibrary == "user.local");
+        wizard.CreateCommand.Execute(null);
+
+        Assert.Null(wizard.Error);
+        var saved = Assert.Single(library.PlotFrames, t => t.Id == "acme/mine");
+        Assert.Equal("user.local", saved.SourceLibrary);
+        Assert.Equal("Machine A3 v2", saved.NameFor("en"));
+        Assert.Equal(StandardTitleBlock.Id, Assert.Single(saved.TitleBlocks).Block.Id);
+        Assert.Contains(PlotFrameEditorDocumentKind.KindId + ":" + PlotFrameEditorOpening.Key(new PlotFrameTarget("user.local", "My library"), "acme/mine"), host.Opened);
     }
 
     [Fact]
-    public void TheForm_RefusesAnIdTheLibraryHas_AndABadOne_WithoutSavingAnything()
+    public void ANewFrame_RefusesAnIdTheLibraryHas_ABadOne_AndNoName_WithoutSavingAnything()
     {
         var (host, library, _) = Project();
         library.PlotFrameList.Add(Revisions());
-        using var form = new PlotFrameFormViewModel(host, PlotFrameDraft.Blank(), isNew: true, fixedTarget: null, "en", NoPicture);
-        form.Draft.Id = "acme/a3-revisions";
+        var wizard = Wizard(host);
 
-        form.SaveCommand.Execute(null);
-        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.FormIdTaken, "acme/a3-revisions", "My library"), form.Error);
+        wizard.CreateCommand.Execute(null);
+        Assert.Equal(PlotFrameStrings.NewNeedName, wizard.Error);
+        Assert.True(wizard.IsNameStep);
 
-        form.Draft.Id = "Bad Id";
-        form.SaveCommand.Execute(null);
-        Assert.Equal(PlotFrameStrings.FormIdInvalid, form.Error);
+        wizard.Name = "Ours";
+        wizard.Id = "acme/a3-revisions";
+        wizard.CreateCommand.Execute(null);
+        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.FormIdTaken, "acme/a3-revisions", "My library"), wizard.Error);
+
+        wizard.Id = "Bad Id";
+        wizard.CreateCommand.Execute(null);
+        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.NewBadId, "Bad Id"), wizard.Error);
         Assert.Single(library.PlotFrames);
     }
 
+    /// <summary>CR-36 b: *Design a new one* saves a copy of the standard block next to the frame, places it in the chosen corner, and
+    /// opens its editor after the frame's.</summary>
     [Fact]
-    public void EditingALibraryTemplate_KeepsItsId_AndWritesTheChangeBackToItsLibrary()
+    public void DesignANewTitleBlock_SavesItBesideTheFrame_InTheChosenCorner_AndOpensBothEditors()
     {
         var (host, library, _) = Project();
-        library.PlotFrameList.Add(Revisions());
-        var draft = PlotFrameDraft.From(library.PlotFrames[0]);
-        using var form = new PlotFrameFormViewModel(host, draft, isNew: false, new PlotFrameTarget("user.local", "My library"), "en", NoPicture);
+        var wizard = Wizard(host);
+        wizard.NextCommand.Execute(null);
+        wizard.SelectedTitleBlock = wizard.TitleBlocks.Single(o => o.Kind == TitleBlockChoiceKind.DesignNew);
+        Assert.True(wizard.ShowsCorner);
+        wizard.Corner = wizard.Corners.Single(c => c.Corner == PlacementCorner.TopLeft);
+        wizard.Name = "Pump skid";
 
-        form.Draft.Description = "edited";
-        form.Draft.RevisionRows = 9;
-        form.SaveCommand.Execute(null);
+        wizard.CreateCommand.Execute(null);
 
-        Assert.Null(form.Error);
-        var saved = Assert.Single(library.PlotFrames);
-        Assert.Equal(("acme/a3-revisions", "edited"), (saved.Id, saved.Description));
-        Assert.Equal(RevisionHistoryBlock.HeaderHeightMm + (9 * RevisionHistoryBlock.RowHeightMm), saved.TitleBlocks.Single(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id)).Block.HeightMm);
+        Assert.Null(wizard.Error);
+        var block = Assert.Single(library.TitleBlocks);
+        Assert.Equal(("user/pump-skid-title-block", "user.local"), (block.Id, block.SourceLibrary));
+        var placement = Assert.Single(library.PlotFrames.Single(f => f.Id == "user/pump-skid").TitleBlocks);
+        Assert.Equal((block.Id, PlacementCorner.TopLeft), (placement.Block.Id, placement.Corner));
+        Assert.Contains(host.Opened, o => o.EndsWith("|user/pump-skid", StringComparison.Ordinal));
+        Assert.Contains(host.Opened, o => o.EndsWith("|" + block.Id, StringComparison.Ordinal));
+    }
+
+    /// <summary>CR-36 b: Duplicate starts the three steps on the chosen frame, keeping its title blocks and naming it a copy.</summary>
+    [Fact]
+    public void Duplicate_StartsOnTheFrame_KeepsItsTitleBlocks_AndNamesItACopy()
+    {
+        var (host, _, _) = Project();
+        var frame = Revisions() with { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "A3 revisions")]) };
+
+        var wizard = Wizard(host, frame);
+
+        Assert.Equal(frame.Id, wizard.SelectedStart?.Frame.Id);
+        Assert.Equal(TitleBlockChoiceKind.Keep, wizard.SelectedTitleBlock?.Kind);
+        Assert.Equal("A3 revisions (copy)", wizard.Name);
+        Assert.Equal(frame.TitleBlocks, wizard.Build().TitleBlocks);
+    }
+
+    [Fact]
+    public void ForThisProjectOnly_ANewTitleBlockIsNotOffered_AndNoneLeavesThePageWithoutOne()
+    {
+        var (host, _, store) = Project();
+        var wizard = Wizard(host);
+        wizard.Target = wizard.Targets.Single(t => t.IsProject);
+
+        Assert.DoesNotContain(wizard.TitleBlocks, o => o.Kind == TitleBlockChoiceKind.DesignNew);
+        wizard.SelectedTitleBlock = wizard.TitleBlocks.Single(o => o.Kind == TitleBlockChoiceKind.None);
+        wizard.Name = "Plain";
+        wizard.CreateCommand.Execute(null);
+
+        Assert.Null(wizard.Error);
+        Assert.Empty(store.Current.PlotFrames["mine/plain"].TitleBlocks);
     }
 
     // Review fixes ----------------------------------------------------------------------------------------------------------------
-
-    [Fact]
-    public void Edit_StartsFromTheCopyOfThePlaceItIsSavedTo_NotFromTheOtherOne()
-    {
-        var (host, library, store) = Project();
-        library.PlotFrameList.Add(Revisions() with { Description = "from the library" });
-        Assert.True(store.Execute(new Dcad.Core.Commands.Project.SetPlotFrame(Revisions() with { SourceLibrary = null, Description = "from the project" })).Succeeded);
-        var entry = PlotFrameCatalog.Build(store.Current, library.PlotFrames, "en").Single(e => e.Id == "acme/a3-revisions");
-
-        Assert.Equal("from the project", entry.Frame.Description); // the project copy is the one that applies
-        Assert.Equal("from the library", PlotFrameOperations.EditedCopy(host, entry, new PlotFrameTarget("user.local", "My library")).Description);
-        Assert.Equal("from the project", PlotFrameOperations.EditedCopy(host, entry, new PlotFrameTarget(null, "This project only")).Description);
-    }
 
     [Fact]
     public void AnIdTakenInAShadowedSource_IsStillTaken_ForSaveAndImport()
@@ -448,11 +495,12 @@ public sealed class PlotFramesTests
         library.PlotFrameList.Add(Revisions("x/foo", "b"));
         var inB = new PlotFrameTarget("b", "B");
 
-        var draft = PlotFrameDraft.Blank();
-        draft.Id = "x/foo";
-        using var form = new PlotFrameFormViewModel(host, draft, isNew: true, inB, "en", (_, _, _, _) => null);
-        form.SaveCommand.Execute(null);
-        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.FormIdTaken, "x/foo", "B"), form.Error);
+        var wizard = Wizard(host);
+        wizard.Target = inB;
+        wizard.Name = "Foo";
+        wizard.Id = "x/foo";
+        wizard.CreateCommand.Execute(null);
+        Assert.Equal(PlotFrameStrings.Format(PlotFrameStrings.FormIdTaken, "x/foo", "B"), wizard.Error);
 
         var (frame, error) = PlotFrameOperations.Import(host, library.WritePlotFrameFile(Revisions("x/foo", "a")), inB);
         Assert.Null(frame);

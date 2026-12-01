@@ -47,7 +47,6 @@
             </DockPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Classes="strong" Content="{x:Static t:PlotFrameStrings.ActionDesign}" Command="{Binding DesignCommand}" />
-              <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionEdit}" Command="{Binding EditCommand}" />
               <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionDuplicate}" Command="{Binding DuplicateCommand}" IsEnabled="{Binding HasSelection}" />
               <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionSetDefault}" Command="{Binding SetDefaultCommand}" IsEnabled="{Binding CanSetDefault}" />
               <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionNewProjectDefault}" Command="{Binding UseForNewProjectsCommand}" IsEnabled="{Binding CanUseForNewProjects}"

@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
+using Dcad.Modules.Library.PlotFrames.Creation;
 using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Sdk.Library;
 using Dcad.Sdk.Ui;
@@ -246,15 +247,15 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
     [RelayCommand]
     private void ShowBuiltIn() => Filter = PlotFrameFilter.BuiltIn;
 
+    /// <summary>CR-36 b: a new frame in three steps; the editor opens on it.</summary>
     [RelayCommand]
     private async Task NewAsync()
     {
-        var draft = PlotFrameDraft.Blank();
-        draft.UsePaper("A3", PaperOrientation.Landscape);
-        await PlotFrameFormViewModel.ShowAsync(_host, draft, isNew: true, fixedTarget: null).ConfigureAwait(true);
+        await NewPlotFrameViewModel.ShowAsync(_host).ConfigureAwait(true);
         Refresh();
     }
 
+    /// <summary>CR-36 b: the three steps, starting from the selected frame (its title blocks kept).</summary>
     [RelayCommand]
     private async Task DuplicateAsync()
     {
@@ -263,11 +264,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
             return;
         }
 
-        var draft = PlotFrameDraft.From(card.Entry.Frame);
-        draft.Id = PlotFrameFormViewModel.SuggestId(card.Id.Replace('/', '-') + "-copy", FirstTarget(), card.Id + "-copy");
-        draft.NameEn = draft.NameEn.Length > 0 ? draft.NameEn + PlotFrameStrings.NameCopyEn : string.Empty;
-        draft.NameVi = draft.NameVi.Length > 0 ? draft.NameVi + PlotFrameStrings.NameCopyVi : string.Empty;
-        await PlotFrameFormViewModel.ShowAsync(_host, draft, isNew: true, fixedTarget: null).ConfigureAwait(true);
+        await NewPlotFrameViewModel.ShowAsync(_host, card.Entry.Frame).ConfigureAwait(true);
         Refresh();
     }
 
@@ -286,25 +283,6 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         }
 
         PlotFrameEditorOpening.Open(_host, target, card.Id);
-    }
-
-    [RelayCommand(CanExecute = nameof(CanEdit))]
-    private async Task EditAsync()
-    {
-        if (Selected is not { } card)
-        {
-            return;
-        }
-
-        if (EditTarget(card.Entry) is not { } target)
-        {
-            Say(PlotFrameStrings.EditBuiltIn, error: true);
-            return;
-        }
-
-        // What is edited is the copy of the place it is saved to: the library's own file, or the project's copy - never the one for the other.
-        await PlotFrameFormViewModel.ShowAsync(_host, PlotFrameDraft.From(PlotFrameOperations.EditedCopy(_host, card.Entry, target)), isNew: false, target).ConfigureAwait(true);
-        Refresh();
     }
 
     [RelayCommand]
@@ -441,7 +419,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         OnPropertyChanged(nameof(CanUseLibraryVersion));
         OnPropertyChanged(nameof(CanImport));
         OnPropertyChanged(nameof(ExportFileName));
-        EditCommand.NotifyCanExecuteChanged();
+        DesignCommand.NotifyCanExecuteChanged();
     }
 
     private void OnSourcesChanged(object? sender, EventArgs e) => Refresh();

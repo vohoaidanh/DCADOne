@@ -63,7 +63,7 @@ public static class PlotFrameCatalog
     public static IReadOnlyList<PlotFrameEntry> Build(ProjectDocument? project, IEnumerable<PlotFrame> library, string? language)
     {
         ArgumentNullException.ThrowIfNull(library);
-        var fromLibrary = library.ToDictionary(t => t.Id, StringComparer.Ordinal);
+        var fromLibrary = library.GroupBy(t => t.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal); // the highest-priority copy of each
         var ids = (project?.PlotFrames.Keys ?? []).Concat(fromLibrary.Keys).Concat(PlotFrameDefaults.Shipped.Keys).Distinct(StringComparer.Ordinal);
         var entries = new List<PlotFrameEntry>();
         foreach (var id in ids)

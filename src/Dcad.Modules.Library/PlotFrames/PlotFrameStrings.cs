@@ -267,8 +267,6 @@ public static class PlotFrameStrings
 
     public static string ActionNew => Get(nameof(ActionNew));
 
-    public static string ActionEdit => Get(nameof(ActionEdit));
-
     public static string ActionDuplicate => Get(nameof(ActionDuplicate));
 
     public static string ActionDelete => Get(nameof(ActionDelete));
@@ -352,10 +350,6 @@ public static class PlotFrameStrings
 
     public static string ImportFailed => Get(nameof(ImportFailed));
 
-    public static string FormTitleNew => Get(nameof(FormTitleNew));
-
-    public static string FormTitleEdit => Get(nameof(FormTitleEdit));
-
     public static string FormId => Get(nameof(FormId));
 
     public static string FormIdHint => Get(nameof(FormIdHint));
@@ -398,17 +392,9 @@ public static class PlotFrameStrings
 
     public static string FormZoneRows => Get(nameof(FormZoneRows));
 
-    public static string FormTitleBlock => Get(nameof(FormTitleBlock));
-
     public static string FormTitleBlockSize => Get(nameof(FormTitleBlockSize));
 
-    public static string FormRevisionTable => Get(nameof(FormRevisionTable));
-
     public static string FormRevisionRows => Get(nameof(FormRevisionRows));
-
-    public static string FormBlocksKept => Get(nameof(FormBlocksKept));
-
-    public static string FormPreview => Get(nameof(FormPreview));
 
     public static string FormSave => Get(nameof(FormSave));
 
@@ -424,17 +410,59 @@ public static class PlotFrameStrings
 
     public static string FormRevisionRowsInvalid => Get(nameof(FormRevisionRowsInvalid));
 
-    public static string FormEditProjectNote => Get(nameof(FormEditProjectNote));
-
     public static string ActionRemoveProject => Get(nameof(ActionRemoveProject));
 
     public static string ActionClose => Get(nameof(ActionClose));
 
     public static string UndoDefault => Get(nameof(UndoDefault));
 
-    public static string NameCopyEn => Get(nameof(NameCopyEn));
+    public static string NewDialogTitle => Get(nameof(NewDialogTitle));
 
-    public static string NameCopyVi => Get(nameof(NameCopyVi));
+    public static string NewBlankPaper => Get(nameof(NewBlankPaper));
+
+    public static string NewPaperSize => Get(nameof(NewPaperSize));
+
+    public static string NewCopySuffix => Get(nameof(NewCopySuffix));
+
+    public static string NewStepOf => Get(nameof(NewStepOf));
+
+    public static string NewStepStart => Get(nameof(NewStepStart));
+
+    public static string NewStepTitleBlock => Get(nameof(NewStepTitleBlock));
+
+    public static string NewStepName => Get(nameof(NewStepName));
+
+    public static string NewChooseStart => Get(nameof(NewChooseStart));
+
+    public static string NewNeedName => Get(nameof(NewNeedName));
+
+    public static string NewBadId => Get(nameof(NewBadId));
+
+    public static string NewKeepTitleBlocks => Get(nameof(NewKeepTitleBlocks));
+
+    public static string NewNoTitleBlock => Get(nameof(NewNoTitleBlock));
+
+    public static string NewNoTitleBlockDetail => Get(nameof(NewNoTitleBlockDetail));
+
+    public static string NewBlockSize => Get(nameof(NewBlockSize));
+
+    public static string NewDesignTitleBlock => Get(nameof(NewDesignTitleBlock));
+
+    public static string NewDesignTitleBlockDetail => Get(nameof(NewDesignTitleBlockDetail));
+
+    public static string NewCorner => Get(nameof(NewCorner));
+
+    public static string NewBack => Get(nameof(NewBack));
+
+    public static string NewNext => Get(nameof(NewNext));
+
+    public static string NewCreate => Get(nameof(NewCreate));
+
+    public static string NewChangeId => Get(nameof(NewChangeId));
+
+    public static string NewSaveToHint => Get(nameof(NewSaveToHint));
+
+    public static string NewPreview => Get(nameof(NewPreview));
 
     public static string Format(string text, params object[] values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

@@ -1366,4 +1366,13 @@ Slice a built:     (2026-12-01) Schematic `Pages.PlotFrameDialog` / `PlotFrameDi
                    content stays inside, else opens the dialog, and ends with *More plot frames…*. The frame list is one for every module:
                    `PlotFrameCatalog` moved from the Library module to `Dcad.Sdk.Library` (use it, never a module's own copy). Page
                    properties keeps its frame combo with TB-12 (unchanged).
+Slice b built:     (2026-12-01) Library `PlotFrames/Creation` (`NewPlotFrameViewModel`, `NewPlotFrameDialog`): step 1 start from a blank
+                   A4 / A3 / A2 / A1 (landscape, A4 portrait) or any frame (cards with pictures), step 2 the title block (as in the start,
+                   none, a library block, or *Design a new one* - a copy of ISO 7200 saved in the same library, its editor opened after the
+                   frame) and the corner, step 3 one name in the UI language, *Save to* (a library first) and the id made from them (*Change*
+                   for experts); a preview of the frame as it will be; *Create and design* saves and opens the editor. `NEWPLOTFRAME`,
+                   *New* and *Duplicate* (starts on the selected frame, its blocks kept) open it; a double click on a card designs it.
+                   CR-34 form (`PlotFrameFormViewModel`, `PlotFrameFormDialog`), the *Edit* action and `PlotFrameOperations.EditedCopy` are
+                   removed. `PlotFrameDraft` stays as the paper presets and the blank-frame builder (its title block fields are unused now
+                   and go with slice g).
 

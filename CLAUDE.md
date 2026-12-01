@@ -70,6 +70,8 @@ for automotive electrical schematics and wiring harness design.
    make one (three steps), design it (ribbon tab, structure list, title block gallery, Placeholder tool), one-hop library updates;
    order a…g. Slice a built: Schematic `Pages.PlotFrameDialog` over `Pages.PlotFrameChange` (one step), `PLOTFRAME [<id>]`, page
    right-click, SR-PAGE-09 *More plot frames…*; `PlotFrameCatalog` is in `Dcad.Sdk.Library` (one list for every module).
+   Slice b built: *New plot frame* in three steps (Library `PlotFrames/Creation`, `NewPlotFrameViewModel`); the CR-34 form and
+   *Edit* are gone - page format and names are edited in the editor only.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

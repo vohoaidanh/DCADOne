@@ -19,12 +19,7 @@ public sealed class LibraryModule : IDcadPlugin
 {
     public string Id => "dcad.modules.library";
 
-    private static Task NewPlotFrameAsync(IUiHost host)
-    {
-        var draft = PlotFrameDraft.Blank();
-        draft.UsePaper("A3", Dcad.Core.Model.PaperOrientation.Landscape);
-        return PlotFrameFormViewModel.ShowAsync(host, draft, isNew: true, fixedTarget: null);
-    }
+    private static Task NewPlotFrameAsync(IUiHost host) => PlotFrames.Creation.NewPlotFrameViewModel.ShowAsync(host); // CR-36 b
 
     public void Register(IPluginRegistry registry)
     {

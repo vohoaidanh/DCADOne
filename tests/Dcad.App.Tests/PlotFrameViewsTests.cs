@@ -40,21 +40,21 @@ public sealed class PlotFrameViewsTests
         Assert.NotNull(view);
     }
 
+    /// <summary>CR-36 b: the New plot frame dialog loads, and its preview follows the chosen start.</summary>
     [AvaloniaFact]
-    public void TheForm_LoadsItsDialog_AndDrawsThePreviewOfWhatItMakes()
+    public void TheNewFrameDialog_Loads_AndItsPreviewFollowsTheStart()
     {
         var shell = Shell();
-        var draft = PlotFrameDraft.Blank();
-        draft.Id = "acme/preview";
-        draft.RevisionTable = true;
-        using var form = new PlotFrameFormViewModel(shell.Host, draft, isNew: true, fixedTarget: null, "en");
-        var dialog = new PlotFrameFormDialog { DataContext = form };
+        var wizard = new Dcad.Modules.Library.PlotFrames.Creation.NewPlotFrameViewModel(shell.Host, language: "en");
+        var dialog = new Dcad.Modules.Library.PlotFrames.Creation.NewPlotFrameDialog { DataContext = wizard };
 
-        Assert.NotNull(form.Preview);
-        var first = form.Preview!.PixelSize;
-        draft.UsePaper("A4", PaperOrientation.Portrait);
-        Assert.True(form.Preview!.PixelSize.Height > form.Preview.PixelSize.Width);
-        Assert.NotEqual(first, form.Preview.PixelSize);
+        var landscape = Assert.IsType<Avalonia.Media.Imaging.Bitmap>(wizard.Preview);
+        wizard.SelectedStart = wizard.Starts.First(s => s.IsBlank && s.Frame.Format.Orientation == PaperOrientation.Portrait);
+        var portrait = Assert.IsType<Avalonia.Media.Imaging.Bitmap>(wizard.Preview);
+
+        Assert.True(landscape.PixelSize.Width > landscape.PixelSize.Height);
+        Assert.True(portrait.PixelSize.Height > portrait.PixelSize.Width);
+        Assert.All(wizard.Starts, s => Assert.NotNull(s.Thumbnail));
         Assert.NotNull(dialog);
     }
 
