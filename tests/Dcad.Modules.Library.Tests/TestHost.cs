@@ -70,7 +70,7 @@ internal sealed class TestHost(ILibraryService library) : IUiHost, IUiSelection
 
     public string? LastCommand => null;
 
-    public DocumentRef? ActiveDocument => null;
+    public DocumentRef? ActiveDocument { get; set; }
 
     public DrawingModes DrawingModes { get; set; }
 
@@ -88,9 +88,10 @@ internal sealed class TestHost(ILibraryService library) : IUiHost, IUiSelection
 
     public void Report(string message) => Reports.Add(message);
 
-    public void Ask(string commandName, string prompt, Func<string, string?> answer)
-    {
-    }
+    /// <summary>The last question asked and how it is answered (a test answers it).</summary>
+    public (string Prompt, Func<string, string?> Answer)? Asked { get; private set; }
+
+    public void Ask(string commandName, string prompt, Func<string, string?> answer) => Asked = (prompt, answer);
 
     public void RunCommand(string commandLine) => Reports.Add("run " + commandLine);
 

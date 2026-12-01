@@ -87,8 +87,6 @@
   <data name="ActionClose" xml:space="preserve"><value>Đóng</value></data>
   <data name="UndoDefault" xml:space="preserve"><value>Khung bản vẽ mặc định {0}</value></data>
   <data name="ActionDesign" xml:space="preserve"><value>Thiết kế…</value></data>
-  <data name="ActionUndo" xml:space="preserve"><value>Hoàn tác</value></data>
-  <data name="ActionRedo" xml:space="preserve"><value>Làm lại</value></data>
   <data name="EditorTitle" xml:space="preserve"><value>Trình sửa khung bản vẽ</value></data>
   <data name="SectionGeneral" xml:space="preserve"><value>Chung</value></data>
   <data name="SectionPageFormat" xml:space="preserve"><value>Khổ trang</value></data>
@@ -97,26 +95,12 @@
   <data name="OutOfRange" xml:space="preserve"><value>Hãy nhập giá trị từ {0} đến {1}.</value></data>
   <data name="SampleSheetTitle" xml:space="preserve"><value>Trang mẫu</value></data>
   <data name="NeedAnId" xml:space="preserve"><value>Hãy nói khung bản vẽ nào: EDITPLOTFRAME &lt;mã&gt;.</value></data>
-  <data name="ToolSelect" xml:space="preserve"><value>Chọn</value></data>
-  <data name="ToolLine" xml:space="preserve"><value>Đường</value></data>
-  <data name="ToolRectangle" xml:space="preserve"><value>Hình chữ nhật</value></data>
-  <data name="ToolText" xml:space="preserve"><value>Chữ</value></data>
-  <data name="ActionCopyWithStep" xml:space="preserve"><value>Chép theo bước</value></data>
-  <data name="FieldStepX" xml:space="preserve"><value>Bước X</value></data>
-  <data name="FieldStepY" xml:space="preserve"><value>Bước Y</value></data>
-  <data name="FieldCopies" xml:space="preserve"><value>Số bản</value></data>
-  <data name="ActionMakeCopies" xml:space="preserve"><value>Tạo bản chép</value></data>
-  <data name="ActionAlign" xml:space="preserve"><value>Căn hàng</value></data>
   <data name="AlignLeft" xml:space="preserve"><value>Mép trái</value></data>
   <data name="AlignCentreX" xml:space="preserve"><value>Tâm, theo chiều ngang</value></data>
   <data name="AlignRight" xml:space="preserve"><value>Mép phải</value></data>
   <data name="AlignTop" xml:space="preserve"><value>Mép trên</value></data>
   <data name="AlignCentreY" xml:space="preserve"><value>Giữa, theo chiều dọc</value></data>
   <data name="AlignBottom" xml:space="preserve"><value>Mép dưới</value></data>
-  <data name="ActionToFront" xml:space="preserve"><value>Lên trên</value></data>
-  <data name="ActionToBack" xml:space="preserve"><value>Xuống dưới</value></data>
-  <data name="ActionLock" xml:space="preserve"><value>Khoá</value></data>
-  <data name="ActionUnlock" xml:space="preserve"><value>Mở khoá</value></data>
   <data name="CopyStepInvalid" xml:space="preserve"><value>Chép theo bước cần số: bước tính bằng mm (X, Y - không cùng bằng 0) và từ 1 đến 100 bản</value></data>
   <data name="NewText" xml:space="preserve"><value>Chữ</value></data>
   <data name="OutsidePaper" xml:space="preserve"><value>Sẽ ra ngoài tờ giấy.</value></data>
@@ -191,9 +175,6 @@
   <data name="DeleteTitleBlockQuestion" xml:space="preserve"><value>Xoá khung tên {0} khỏi {1}? Các khung bản vẽ vẫn giữ bản sao của chúng.</value></data>
   <data name="DeletedTitleBlock" xml:space="preserve"><value>Đã xoá khung tên {0} khỏi {1}.</value></data>
   <data name="DuplicatedTitleBlock" xml:space="preserve"><value>Đã sao chép khung tên {0} vào {1}.</value></data>
-  <data name="ToolPolyline" xml:space="preserve"><value>Đường gấp khúc</value></data>
-  <data name="ToolCircle" xml:space="preserve"><value>Tròn</value></data>
-  <data name="ToolArc" xml:space="preserve"><value>Cung</value></data>
   <data name="SectionPolyline" xml:space="preserve"><value>Đường gấp khúc</value></data>
   <data name="SectionCircle" xml:space="preserve"><value>Hình tròn</value></data>
   <data name="SectionArc" xml:space="preserve"><value>Cung tròn</value></data>
@@ -228,4 +209,58 @@
   <data name="NewChangeId" xml:space="preserve"><value>Đổi…</value></data>
   <data name="NewSaveToHint" xml:space="preserve"><value>Thư viện giữ khung cho mọi dự án; Chỉ dự án này thì khung chỉ nằm trong dự án đang mở.</value></data>
   <data name="NewPreview" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="StructureTitle" xml:space="preserve"><value>Cấu trúc</value></data>
+  <data name="StructureElements" xml:space="preserve"><value>Phần tử</value></data>
+  <data name="StructureAsInLibrary" xml:space="preserve"><value>như trong thư viện</value></data>
+  <data name="StructureNewerInLibrary" xml:space="preserve"><value>thư viện có bản mới hơn</value></data>
+  <data name="StructureOwnCopy" xml:space="preserve"><value>bản riêng</value></data>
+  <data name="StructureBlock" xml:space="preserve"><value>Khung tên</value></data>
+  <data name="FrameEditNoEditor" xml:space="preserve"><value>Hãy mở trình vẽ khung bản vẽ hoặc khung tên trước.</value></data>
+  <data name="FrameEditUnknown" xml:space="preserve"><value>Không có thao tác {0}.</value></data>
+  <data name="FrameEditCopyStepPrompt" xml:space="preserve"><value>Bước X, bước Y và số bản (vd. 0,-5,4)</value></data>
+  <data name="FeTab" xml:space="preserve"><value>Khung</value></data>
+  <data name="FeCaption" xml:space="preserve"><value>TRÌNH VẼ KHUNG</value></data>
+  <data name="FeGroupFile" xml:space="preserve"><value>Khung</value></data>
+  <data name="FeGroupDraw" xml:space="preserve"><value>Vẽ</value></data>
+  <data name="FeGroupInsert" xml:space="preserve"><value>Chèn</value></data>
+  <data name="FeGroupModify" xml:space="preserve"><value>Sửa</value></data>
+  <data name="FeGroupView" xml:space="preserve"><value>Xem</value></data>
+  <data name="FeSave" xml:space="preserve"><value>Lưu</value></data>
+  <data name="FeSave_Help" xml:space="preserve"><value>Lưu khung bản vẽ hoặc khung tên về nơi nó thuộc về (thư viện hoặc dự án này).</value></data>
+  <data name="FeSelect" xml:space="preserve"><value>Chọn</value></data>
+  <data name="FeSelect_Help" xml:space="preserve"><value>Chọn, quét chọn và kéo những gì đã vẽ; Esc quay về đây từ mọi công cụ.</value></data>
+  <data name="FeLine" xml:space="preserve"><value>Đoạn thẳng</value></data>
+  <data name="FeLine_Help" xml:space="preserve"><value>Nhấp điểm đầu và điểm cuối; gõ chiều dài, 25&lt;90 hoặc @10,5 rồi Enter để có điểm chính xác.</value></data>
+  <data name="FePolyline" xml:space="preserve"><value>Đường gấp khúc</value></data>
+  <data name="FePolyline_Help" xml:space="preserve"><value>Nhấp từng góc; Enter để kết thúc, C để khép kín.</value></data>
+  <data name="FeRectangle" xml:space="preserve"><value>Hình chữ nhật</value></data>
+  <data name="FeRectangle_Help" xml:space="preserve"><value>Nhấp hai góc đối diện.</value></data>
+  <data name="FeCircle" xml:space="preserve"><value>Đường tròn</value></data>
+  <data name="FeCircle_Help" xml:space="preserve"><value>Nhấp tâm, rồi một điểm trên đường tròn.</value></data>
+  <data name="FeArc" xml:space="preserve"><value>Cung tròn</value></data>
+  <data name="FeArc_Help" xml:space="preserve"><value>Nhấp tâm, điểm đầu và điểm cuối.</value></data>
+  <data name="FeText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="FeText_Help" xml:space="preserve"><value>Nhấp chỗ đặt chữ; gõ nội dung trong cột Thuộc tính.</value></data>
+  <data name="FeTitleBlock" xml:space="preserve"><value>Khung tên</value></data>
+  <data name="FeTitleBlock_Help" xml:space="preserve"><value>Đưa một khung tên từ thư viện vào khung bản vẽ này.</value></data>
+  <data name="FePlaceholder" xml:space="preserve"><value>Trường dữ liệu</value></data>
+  <data name="FePlaceholder_Help" xml:space="preserve"><value>Đặt một dòng chữ lấy dữ liệu từ dự án, trang hoặc lần sửa đổi.</value></data>
+  <data name="FeCopyStep" xml:space="preserve"><value>Chép theo bước</value></data>
+  <data name="FeCopyStep_Help" xml:space="preserve"><value>Chép phần đang chọn thành nhiều bản, mỗi bản lệch một bước - như các hàng của bảng.</value></data>
+  <data name="FeAlign" xml:space="preserve"><value>Căn hàng</value></data>
+  <data name="FeAlign_Help" xml:space="preserve"><value>Đưa các mục đang chọn thẳng theo một mép hoặc theo tâm.</value></data>
+  <data name="FeFront" xml:space="preserve"><value>Lên trên</value></data>
+  <data name="FeFront_Help" xml:space="preserve"><value>Vẽ phần đang chọn đè lên mọi thứ khác.</value></data>
+  <data name="FeBack" xml:space="preserve"><value>Xuống dưới</value></data>
+  <data name="FeBack_Help" xml:space="preserve"><value>Vẽ phần đang chọn nằm dưới mọi thứ khác.</value></data>
+  <data name="FeLock" xml:space="preserve"><value>Khoá</value></data>
+  <data name="FeLock_Help" xml:space="preserve"><value>Mục bị khoá vẫn chọn được nhưng không di chuyển, sửa hay xoá được.</value></data>
+  <data name="FeUnlock" xml:space="preserve"><value>Mở khoá</value></data>
+  <data name="FeUnlock_Help" xml:space="preserve"><value>Cho phép di chuyển và sửa lại các mục đang chọn.</value></data>
+  <data name="FeDelete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="FeDelete_Help" xml:space="preserve"><value>Xoá các mục đang chọn (mục bị khoá được giữ lại).</value></data>
+  <data name="FeFit" xml:space="preserve"><value>Vừa khung nhìn</value></data>
+  <data name="FeFit_Help" xml:space="preserve"><value>Hiện toàn bộ trang.</value></data>
+  <data name="FeExpressions" xml:space="preserve"><value>Hiện biểu thức</value></data>
+  <data name="FeExpressions_Help" xml:space="preserve"><value>Hiện các {biểu thức} của chữ thay cho giá trị của chúng.</value></data>
 </root>

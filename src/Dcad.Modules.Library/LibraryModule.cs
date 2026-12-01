@@ -38,6 +38,8 @@ public sealed class LibraryModule : IDcadPlugin
         registry.DocumentKinds.Add(new TitleBlocks.TitleBlockEditorDocumentKind());
         registry.Commands.Add(new LibraryCommand("EDITTITLEBLOCK", ["DESIGNTB"], (host, id) => TitleBlocks.TitleBlockEditorOpening.OpenById(host, id)));
         registry.Commands.Add(new LibraryCommand("NEWTITLEBLOCK", [], (host, id) => TitleBlocks.TitleBlockEditorOpening.New(host, id)));
+        registry.Ribbons.Add(new Frames.FrameEditorRibbon()); // CR-36 c: the editors’ contextual tab
+        registry.Commands.Add(new LibraryCommand(Frames.FrameEditCommand.Name, [], Frames.FrameEditCommand.Run));
 
         // S4 (PE-01): the part editor, opened by name from any module (D-70).
         registry.DocumentKinds.Add(new PartEditorDocumentKind());

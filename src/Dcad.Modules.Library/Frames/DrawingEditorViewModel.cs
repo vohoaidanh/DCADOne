@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,6 +27,7 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
 {
     private readonly IEditSession _session;
     private string? _elementId;
+    private bool _syncing;
 
     /// <summary>The section of the one selected item, or null.</summary>
     [ObservableProperty]
@@ -44,6 +46,10 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     [ObservableProperty]
     private string _copyCount = "4";
 
+    /// <summary>CR-36 c: the line of the Structure list that names the selection (the one selected item), or null.</summary>
+    [ObservableProperty]
+    private StructureNode? _selectedStructure;
+
     protected DrawingEditorViewModel(IEditSession session, IDrawingTarget drawing, IReadOnlyList<SectionViewModel> sections)
     {
         _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -59,6 +65,13 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
             section.Refresh();
         }
     }
+
+    /// <summary>The actions of <see cref="Run"/>: the ribbon and the typed <c>FRAMEEDIT &lt;action&gt;</c> name them.</summary>
+    public static IReadOnlyList<string> Actions { get; } =
+    [
+        "select", .. DrawTools.Ids, "delete", "copystep", "front", "back", "lock", "unlock", "fit", "save",
+        .. Enum.GetNames<DrawingAlign>().Select(a => "align" + a.ToLowerInvariant()),
+    ];
 
     public event EventHandler? HistoryChanged;
 
@@ -77,6 +90,9 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
 
     /// <summary>The sections of the Properties column below the selected item's.</summary>
     public IReadOnlyList<SectionViewModel> Sections { get; }
+
+    /// <summary>CR-36 c: what is on the page, as a list on the left (headings, title blocks, elements); rebuilt when the state changes.</summary>
+    public ObservableCollection<StructureNode> Structure { get; } = [];
 
     public abstract string Title { get; }
 
@@ -135,6 +151,87 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     public void Redo() => _session.Redo();
 
     public abstract Task<bool> SaveAsync();
+
+    /// <summary>
+    /// CR-36 c: one action of the editor by name (<see cref="Actions"/>) - a tool, <c>select</c>, a change of the selection, <c>fit</c>,
+    /// <c>save</c>; false for a name it does not know. <c>copystep</c> uses <see cref="CopyStepX"/>, <see cref="CopyStepY"/>,
+    /// <see cref="CopyCount"/>.
+    /// </summary>
+    public bool Run(string action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        var name = action.Trim().ToLowerInvariant();
+        if (name.StartsWith("align", StringComparison.Ordinal) && Enum.GetNames<DrawingAlign>().FirstOrDefault(a => a.Equals(name[5..], StringComparison.OrdinalIgnoreCase)) is { } how)
+        {
+            Align(how);
+            return true;
+        }
+
+        switch (name)
+        {
+            case "select":
+                Drawing.SetTool(null);
+                return true;
+            case var tool when DrawTools.Ids.Contains(tool):
+                if (IsReadOnly)
+                {
+                    Message = PlotFrameStrings.ReadOnlyFrame;
+                    return true;
+                }
+
+                Drawing.SetTool(tool);
+                return true;
+            case "delete":
+                Drawing.Delete();
+                return true;
+            case "copystep":
+                CopyWithStep();
+                return true;
+            case "front":
+                BringToFront();
+                return true;
+            case "back":
+                SendToBack();
+                return true;
+            case "lock":
+                Lock("true");
+                return true;
+            case "unlock":
+                Lock("false");
+                return true;
+            case "fit":
+                RequestFit();
+                return true;
+            case "save":
+                _ = SaveAsync();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>CR-36 c: the Structure list's lines for the state as it is now.</summary>
+    protected abstract IEnumerable<StructureNode> BuildStructure();
+
+    /// <summary>Fills the Structure list again (an editor calls it once its own fields are set, then the state's changes do).</summary>
+    protected void RefreshStructure()
+    {
+        _syncing = true;
+        try
+        {
+            Structure.Clear();
+            foreach (var node in BuildStructure())
+            {
+                Structure.Add(node);
+            }
+
+            SelectedStructure = Drawing.Selection.Count == 1 ? Structure.FirstOrDefault(n => n.ItemId == Drawing.Selection.First()) : null;
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
 
     /// <summary>The Properties section of a selected item, or null.</summary>
     protected abstract SectionViewModel? SectionOf(string id);
@@ -197,6 +294,16 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     [RelayCommand]
     private void Lock(string? locked) => Drawing.Lock(locked == "true");
 
+    partial void OnSelectedStructureChanged(StructureNode? value)
+    {
+        if (_syncing)
+        {
+            return;
+        }
+
+        Drawing.Select(value?.ItemId is { } id ? [id] : []);
+    }
+
     /// <summary>A text tool's press: a text "Text" goes there, selected, so its words are typed in the Properties column.</summary>
     private void OnTextRequested(object? sender, Point2 at)
     {
@@ -219,6 +326,15 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
         OnPropertyChanged(nameof(Hint));
         OnPropertyChanged(nameof(HasSelection));
         ShowElement();
+        _syncing = true;
+        try
+        {
+            SelectedStructure = Drawing.Selection.Count == 1 ? Structure.FirstOrDefault(n => n.ItemId == Drawing.Selection.First()) : null;
+        }
+        finally
+        {
+            _syncing = false;
+        }
     }
 
     /// <summary>The Properties of the one selected item; rebuilt when another item is selected, re-read when the state changes.</summary>
@@ -245,6 +361,7 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
 
         ShowElement();
         OnStateChanged();
+        RefreshStructure();
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(Page));

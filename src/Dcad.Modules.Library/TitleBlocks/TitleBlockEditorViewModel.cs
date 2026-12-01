@@ -31,6 +31,7 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
         _extent = TitleBlockPage.Extent(session.State);
         PreviewDocument = host.Store?.Current ?? Dcad.Canvas.Avalonia.PlotFrameThumbnail.Sample();
         PreviewSheet = new Sheet { Id = SheetId.New(), Number = 1, Title = PlotFrameStrings.SampleSheetTitle, PlotFrameId = session.State.Id };
+        RefreshStructure();
     }
 
     public TitleBlockEditSession Session { get; }
@@ -90,6 +91,18 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
 
     protected override SectionViewModel? SectionOf(string id) =>
         ElementFields.For(TitleBlockEdits.Elements, Session.State, id) is { } section ? SectionViewModel.For(section, Session) : null;
+
+    /// <summary>CR-36 c: the block and its size, then its elements.</summary>
+    protected override IEnumerable<StructureNode> BuildStructure()
+    {
+        var block = Session.State;
+        yield return new StructureNode(null, PlotFrameStrings.StructureBlock,
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{block.WidthMm:0.#} × {block.HeightMm:0.#} mm"));
+        foreach (var node in StructureNode.Elements(block.Elements))
+        {
+            yield return node;
+        }
+    }
 
     protected override void OnStateChanged()
     {

@@ -1375,4 +1375,13 @@ Slice b built:     (2026-12-01) Library `PlotFrames/Creation` (`NewPlotFrameView
                    CR-34 form (`PlotFrameFormViewModel`, `PlotFrameFormDialog`), the *Edit* action and `PlotFrameOperations.EditedCopy` are
                    removed. `PlotFrameDraft` stays as the paper presets and the blank-frame builder (its title block fields are unused now
                    and go with slice g).
+Slice c built:     (2026-12-01) the plot frame and title block editors have a contextual ribbon tab, FRAME EDITOR ▸ Frame
+                   (`Frames.FrameEditorRibbon`: Save; Select, Line, Polyline, Rectangle, Circle, Arc, Text; Copy with step - asks its step on
+                   the command line -, Align (a combo of six), To front, To back, Lock, Unlock, Delete; Fit; Title block, Placeholder and Show
+                   expressions shown disabled until slices d and e). Every item runs `FRAMEEDIT <action>` on the active editor
+                   (`Frames.FrameEditors`, `DrawingEditorViewModel.Run` / `Actions` - one action table for ribbon and typing). Left of the
+                   page, a Structure list (`Frames.StructureNode`): Page format, Title blocks with their state (as in the library / newer in
+                   the library / own copy), Elements (a text shows its words, a locked one a lock); a line selects its item and a selection
+                   on the canvas chooses its line; a heading clears the selection. The rows of tool and modify buttons and the in-document
+                   Undo / Redo / Save are gone (Undo / Redo are the shell's, D-80); the tool prompt is shown beside the title.
 

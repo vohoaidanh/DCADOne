@@ -13,13 +13,12 @@ public static class PlotFrameStrings
 {
     private static readonly ResourceManager Resources = new("Dcad.Modules.Library.Resources.PlotFrameStrings", typeof(PlotFrameStrings).Assembly);
 
+    /// <summary>The ribbon labels of the frame editors (CR-36 c) are read from here.</summary>
+    internal static ResourceManager ResourceManager => Resources;
+
     public static string Title => Get(nameof(Title));
 
     public static string ActionDesign => Get(nameof(ActionDesign));
-
-    public static string ActionUndo => Get(nameof(ActionUndo));
-
-    public static string ActionRedo => Get(nameof(ActionRedo));
 
     public static string EditorTitle => Get(nameof(EditorTitle));
 
@@ -36,12 +35,6 @@ public static class PlotFrameStrings
     public static string SampleSheetTitle => Get(nameof(SampleSheetTitle));
 
     public static string NeedAnId => Get(nameof(NeedAnId));
-
-    public static string ToolPolyline => Get(nameof(ToolPolyline));
-
-    public static string ToolCircle => Get(nameof(ToolCircle));
-
-    public static string ToolArc => Get(nameof(ToolArc));
 
     public static string SectionPolyline => Get(nameof(SectionPolyline));
 
@@ -137,26 +130,6 @@ public static class PlotFrameStrings
 
     public static string NoSuchTitleBlock => Get(nameof(NoSuchTitleBlock));
 
-    public static string ToolSelect => Get(nameof(ToolSelect));
-
-    public static string ToolLine => Get(nameof(ToolLine));
-
-    public static string ToolRectangle => Get(nameof(ToolRectangle));
-
-    public static string ToolText => Get(nameof(ToolText));
-
-    public static string ActionCopyWithStep => Get(nameof(ActionCopyWithStep));
-
-    public static string FieldStepX => Get(nameof(FieldStepX));
-
-    public static string FieldStepY => Get(nameof(FieldStepY));
-
-    public static string FieldCopies => Get(nameof(FieldCopies));
-
-    public static string ActionMakeCopies => Get(nameof(ActionMakeCopies));
-
-    public static string ActionAlign => Get(nameof(ActionAlign));
-
     public static string AlignLeft => Get(nameof(AlignLeft));
 
     public static string AlignCentreX => Get(nameof(AlignCentreX));
@@ -168,14 +141,6 @@ public static class PlotFrameStrings
     public static string AlignCentreY => Get(nameof(AlignCentreY));
 
     public static string AlignBottom => Get(nameof(AlignBottom));
-
-    public static string ActionToFront => Get(nameof(ActionToFront));
-
-    public static string ActionToBack => Get(nameof(ActionToBack));
-
-    public static string ActionLock => Get(nameof(ActionLock));
-
-    public static string ActionUnlock => Get(nameof(ActionUnlock));
 
     public static string CopyStepInvalid => Get(nameof(CopyStepInvalid));
 
@@ -463,6 +428,24 @@ public static class PlotFrameStrings
     public static string NewSaveToHint => Get(nameof(NewSaveToHint));
 
     public static string NewPreview => Get(nameof(NewPreview));
+
+    public static string StructureTitle => Get(nameof(StructureTitle));
+
+    public static string StructureElements => Get(nameof(StructureElements));
+
+    public static string StructureAsInLibrary => Get(nameof(StructureAsInLibrary));
+
+    public static string StructureNewerInLibrary => Get(nameof(StructureNewerInLibrary));
+
+    public static string StructureOwnCopy => Get(nameof(StructureOwnCopy));
+
+    public static string StructureBlock => Get(nameof(StructureBlock));
+
+    public static string FrameEditNoEditor => Get(nameof(FrameEditNoEditor));
+
+    public static string FrameEditUnknown => Get(nameof(FrameEditUnknown));
+
+    public static string FrameEditCopyStepPrompt => Get(nameof(FrameEditCopyStepPrompt));
 
     public static string Format(string text, params object[] values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

@@ -72,6 +72,8 @@ for automotive electrical schematics and wiring harness design.
    right-click, SR-PAGE-09 *More plot frames…*; `PlotFrameCatalog` is in `Dcad.Sdk.Library` (one list for every module).
    Slice b built: *New plot frame* in three steps (Library `PlotFrames/Creation`, `NewPlotFrameViewModel`); the CR-34 form and
    *Edit* are gone - page format and names are edited in the editor only.
+   Slice c built: the frame editors' contextual ribbon tab (`Frames.FrameEditorRibbon`, `FRAMEEDIT <action>` over
+   `DrawingEditorViewModel.Run` / `Actions`) and a Structure list (`Frames.StructureNode`); add an editor action there, never a button.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

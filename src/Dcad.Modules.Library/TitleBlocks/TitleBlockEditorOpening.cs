@@ -118,6 +118,8 @@ internal sealed class TitleBlockEditorDocumentKind : IDocumentKind
     public object CreateContent(IUiHost host, string? key)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return new DrawingEditorView { DataContext = new TitleBlockEditorViewModel(host, TitleBlockEditorOpening.Session(host, key)) };
+        var editor = new TitleBlockEditorViewModel(host, TitleBlockEditorOpening.Session(host, key));
+        FrameEditors.Register(host, KindId, key, editor);
+        return new DrawingEditorView { DataContext = editor };
     }
 }

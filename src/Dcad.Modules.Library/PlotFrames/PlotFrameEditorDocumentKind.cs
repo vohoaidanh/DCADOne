@@ -34,6 +34,7 @@ internal sealed class PlotFrameEditorDocumentKind : IDocumentKind
     {
         ArgumentNullException.ThrowIfNull(host);
         var editor = new PlotFrameEditorViewModel(host, PlotFrameEditorOpening.Session(host, key), PlotFrameEditorOpening.Language);
+        FrameEditors.Register(host, KindId, key, editor);
         return new DrawingEditorView { DataContext = editor };
     }
 }

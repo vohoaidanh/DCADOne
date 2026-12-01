@@ -31,6 +31,7 @@ public sealed class PlotFrameEditorViewModel : DrawingEditorViewModel
         _shown = session.State;
         PreviewDocument = host.Store?.Current ?? Dcad.Canvas.Avalonia.PlotFrameThumbnail.Sample();
         PreviewSheet = new Sheet { Id = SheetId.New(), Number = 1, Title = PlotFrameStrings.SampleSheetTitle, PlotFrameId = session.State.Id };
+        RefreshStructure();
     }
 
     public FrameEditSession Session { get; }
@@ -86,6 +87,31 @@ public sealed class PlotFrameEditorViewModel : DrawingEditorViewModel
             ? TitleBlockFields.Placement(Session.State, id, () => _host.Library.TitleBlocks)
             : ElementFields.For(FrameEdits.Elements, Session.State, id);
         return section is null ? null : SectionViewModel.For(section, Session);
+    }
+
+    /// <summary>CR-36 c: page format, the title blocks with their state against the library, then the elements.</summary>
+    protected override IEnumerable<StructureNode> BuildStructure()
+    {
+        var frame = Session.State;
+        var f = frame.Format;
+        yield return new StructureNode(null, PlotFrameStrings.SectionPageFormat,
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{f.Paper} · {f.WidthMm:0.#} × {f.HeightMm:0.#} mm · {f.Grid.Columns} × {f.Grid.Rows}"));
+        yield return new StructureNode(null, PlotFrameStrings.SectionTitleBlocks, frame.TitleBlocks.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var library = _host.Library.TitleBlocks;
+        var outdated = FrameEdits.Outdated(frame, library).ToHashSet();
+        for (var i = 0; i < frame.TitleBlocks.Count; i++)
+        {
+            var block = frame.TitleBlocks[i].Block;
+            var state = outdated.Contains(i) ? PlotFrameStrings.StructureNewerInLibrary
+                : library.Any(b => b.Id == block.Id) ? PlotFrameStrings.StructureAsInLibrary
+                : PlotFrameStrings.StructureOwnCopy;
+            yield return new StructureNode(FrameDrawing.PlacementId(frame, i), string.IsNullOrWhiteSpace(block.Description) ? block.Id : block.Description, state);
+        }
+
+        foreach (var node in StructureNode.Elements(frame.Elements))
+        {
+            yield return node;
+        }
     }
 
     protected override void OnStateChanged()

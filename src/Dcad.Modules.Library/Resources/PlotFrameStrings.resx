@@ -87,8 +87,6 @@
   <data name="ActionClose" xml:space="preserve"><value>Close</value></data>
   <data name="UndoDefault" xml:space="preserve"><value>Default plot frame {0}</value></data>
   <data name="ActionDesign" xml:space="preserve"><value>Design…</value></data>
-  <data name="ActionUndo" xml:space="preserve"><value>Undo</value></data>
-  <data name="ActionRedo" xml:space="preserve"><value>Redo</value></data>
   <data name="EditorTitle" xml:space="preserve"><value>Plot frame editor</value></data>
   <data name="SectionGeneral" xml:space="preserve"><value>General</value></data>
   <data name="SectionPageFormat" xml:space="preserve"><value>Page format</value></data>
@@ -97,26 +95,12 @@
   <data name="OutOfRange" xml:space="preserve"><value>Enter a value from {0} to {1}.</value></data>
   <data name="SampleSheetTitle" xml:space="preserve"><value>Sample page</value></data>
   <data name="NeedAnId" xml:space="preserve"><value>Say which plot frame: EDITPLOTFRAME &lt;id&gt;.</value></data>
-  <data name="ToolSelect" xml:space="preserve"><value>Select</value></data>
-  <data name="ToolLine" xml:space="preserve"><value>Line</value></data>
-  <data name="ToolRectangle" xml:space="preserve"><value>Rectangle</value></data>
-  <data name="ToolText" xml:space="preserve"><value>Text</value></data>
-  <data name="ActionCopyWithStep" xml:space="preserve"><value>Copy with step</value></data>
-  <data name="FieldStepX" xml:space="preserve"><value>Step X</value></data>
-  <data name="FieldStepY" xml:space="preserve"><value>Step Y</value></data>
-  <data name="FieldCopies" xml:space="preserve"><value>Copies</value></data>
-  <data name="ActionMakeCopies" xml:space="preserve"><value>Make copies</value></data>
-  <data name="ActionAlign" xml:space="preserve"><value>Align</value></data>
   <data name="AlignLeft" xml:space="preserve"><value>Left edges</value></data>
   <data name="AlignCentreX" xml:space="preserve"><value>Centres, across</value></data>
   <data name="AlignRight" xml:space="preserve"><value>Right edges</value></data>
   <data name="AlignTop" xml:space="preserve"><value>Top edges</value></data>
   <data name="AlignCentreY" xml:space="preserve"><value>Middles, up and down</value></data>
   <data name="AlignBottom" xml:space="preserve"><value>Bottom edges</value></data>
-  <data name="ActionToFront" xml:space="preserve"><value>To front</value></data>
-  <data name="ActionToBack" xml:space="preserve"><value>To back</value></data>
-  <data name="ActionLock" xml:space="preserve"><value>Lock</value></data>
-  <data name="ActionUnlock" xml:space="preserve"><value>Unlock</value></data>
   <data name="CopyStepInvalid" xml:space="preserve"><value>Copy with step needs numbers: a step in mm (X, Y - not both 0) and 1 to 100 copies</value></data>
   <data name="NewText" xml:space="preserve"><value>Text</value></data>
   <data name="OutsidePaper" xml:space="preserve"><value>That would leave the paper.</value></data>
@@ -191,9 +175,6 @@
   <data name="DeleteTitleBlockQuestion" xml:space="preserve"><value>Delete title block {0} from {1}? Plot frames keep their copies.</value></data>
   <data name="DeletedTitleBlock" xml:space="preserve"><value>Title block {0} deleted from {1}.</value></data>
   <data name="DuplicatedTitleBlock" xml:space="preserve"><value>Title block {0} copied to {1}.</value></data>
-  <data name="ToolPolyline" xml:space="preserve"><value>Polyline</value></data>
-  <data name="ToolCircle" xml:space="preserve"><value>Circle</value></data>
-  <data name="ToolArc" xml:space="preserve"><value>Arc</value></data>
   <data name="SectionPolyline" xml:space="preserve"><value>Polyline</value></data>
   <data name="SectionCircle" xml:space="preserve"><value>Circle</value></data>
   <data name="SectionArc" xml:space="preserve"><value>Arc</value></data>
@@ -228,4 +209,58 @@
   <data name="NewChangeId" xml:space="preserve"><value>Change…</value></data>
   <data name="NewSaveToHint" xml:space="preserve"><value>A library keeps the frame for every project; This project only keeps it in the open project.</value></data>
   <data name="NewPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="StructureTitle" xml:space="preserve"><value>Structure</value></data>
+  <data name="StructureElements" xml:space="preserve"><value>Elements</value></data>
+  <data name="StructureAsInLibrary" xml:space="preserve"><value>as in the library</value></data>
+  <data name="StructureNewerInLibrary" xml:space="preserve"><value>newer in the library</value></data>
+  <data name="StructureOwnCopy" xml:space="preserve"><value>own copy</value></data>
+  <data name="StructureBlock" xml:space="preserve"><value>Block</value></data>
+  <data name="FrameEditNoEditor" xml:space="preserve"><value>Open a plot frame or title block editor first.</value></data>
+  <data name="FrameEditUnknown" xml:space="preserve"><value>Unknown action {0}.</value></data>
+  <data name="FrameEditCopyStepPrompt" xml:space="preserve"><value>Step X, step Y and copies (e.g. 0,-5,4)</value></data>
+  <data name="FeTab" xml:space="preserve"><value>Frame</value></data>
+  <data name="FeCaption" xml:space="preserve"><value>FRAME EDITOR</value></data>
+  <data name="FeGroupFile" xml:space="preserve"><value>Frame</value></data>
+  <data name="FeGroupDraw" xml:space="preserve"><value>Draw</value></data>
+  <data name="FeGroupInsert" xml:space="preserve"><value>Insert</value></data>
+  <data name="FeGroupModify" xml:space="preserve"><value>Modify</value></data>
+  <data name="FeGroupView" xml:space="preserve"><value>View</value></data>
+  <data name="FeSave" xml:space="preserve"><value>Save</value></data>
+  <data name="FeSave_Help" xml:space="preserve"><value>Save the plot frame or title block where it came from (a library or this project).</value></data>
+  <data name="FeSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="FeSelect_Help" xml:space="preserve"><value>Pick, window and drag what is drawn; Esc comes back here from any tool.</value></data>
+  <data name="FeLine" xml:space="preserve"><value>Line</value></data>
+  <data name="FeLine_Help" xml:space="preserve"><value>Click the start and the end; type a length, 25&lt;90 or @10,5 and Enter for an exact point.</value></data>
+  <data name="FePolyline" xml:space="preserve"><value>Polyline</value></data>
+  <data name="FePolyline_Help" xml:space="preserve"><value>Click each corner; Enter ends it, C closes it.</value></data>
+  <data name="FeRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="FeRectangle_Help" xml:space="preserve"><value>Click two opposite corners.</value></data>
+  <data name="FeCircle" xml:space="preserve"><value>Circle</value></data>
+  <data name="FeCircle_Help" xml:space="preserve"><value>Click the centre, then a point on the circle.</value></data>
+  <data name="FeArc" xml:space="preserve"><value>Arc</value></data>
+  <data name="FeArc_Help" xml:space="preserve"><value>Click the centre, the start and the end.</value></data>
+  <data name="FeText" xml:space="preserve"><value>Text</value></data>
+  <data name="FeText_Help" xml:space="preserve"><value>Click where the text goes; type its words in Properties.</value></data>
+  <data name="FeTitleBlock" xml:space="preserve"><value>Title block</value></data>
+  <data name="FeTitleBlock_Help" xml:space="preserve"><value>Put a title block from the library into this plot frame.</value></data>
+  <data name="FePlaceholder" xml:space="preserve"><value>Placeholder</value></data>
+  <data name="FePlaceholder_Help" xml:space="preserve"><value>Place a text filled from the project, the page or a revision.</value></data>
+  <data name="FeCopyStep" xml:space="preserve"><value>Copy with step</value></data>
+  <data name="FeCopyStep_Help" xml:space="preserve"><value>Copies of the selection, each a step further - the rows of a table.</value></data>
+  <data name="FeAlign" xml:space="preserve"><value>Align</value></data>
+  <data name="FeAlign_Help" xml:space="preserve"><value>Put the selected items on one edge or the middle of the selection.</value></data>
+  <data name="FeFront" xml:space="preserve"><value>To front</value></data>
+  <data name="FeFront_Help" xml:space="preserve"><value>Draw the selection over everything else.</value></data>
+  <data name="FeBack" xml:space="preserve"><value>To back</value></data>
+  <data name="FeBack_Help" xml:space="preserve"><value>Draw the selection under everything else.</value></data>
+  <data name="FeLock" xml:space="preserve"><value>Lock</value></data>
+  <data name="FeLock_Help" xml:space="preserve"><value>Locked items are still picked, but not moved, changed or deleted.</value></data>
+  <data name="FeUnlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="FeUnlock_Help" xml:space="preserve"><value>Let the selected items be moved and changed again.</value></data>
+  <data name="FeDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="FeDelete_Help" xml:space="preserve"><value>Delete the selected items (locked ones stay).</value></data>
+  <data name="FeFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="FeFit_Help" xml:space="preserve"><value>Show the whole page.</value></data>
+  <data name="FeExpressions" xml:space="preserve"><value>Show expressions</value></data>
+  <data name="FeExpressions_Help" xml:space="preserve"><value>Show the {expressions} of the texts instead of the values they give.</value></data>
 </root>

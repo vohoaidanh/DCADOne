@@ -41,70 +41,41 @@
       </StackPanel>
     </DataTemplate>
   </UserControl.DataTemplates>
-  <Grid ColumnDefinitions="*,Auto,340">
-    <DockPanel Grid.Column="0">
+  <!-- CR-36 c: Structure on the left (headings, title blocks, elements - a line selects its item), the page in the middle, Properties
+       on the right. The tools, the modify commands and Save are the contextual ribbon tab FRAME EDITOR (FrameEditorRibbon); Undo and
+       Redo are the shell's (IEditHistory). -->
+  <Grid ColumnDefinitions="220,Auto,*,Auto,340">
+    <DockPanel Grid.Column="0" Margin="8,8,4,8">
+      <TextBlock DockPanel.Dock="Top" Classes="sectionTitle" Margin="4,0,0,6" Text="{x:Static t:PlotFrameStrings.StructureTitle}" />
+      <ListBox ItemsSource="{Binding Structure}" SelectedItem="{Binding SelectedStructure}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="f:StructureNode">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="hint" Text="&#x1F512;" IsVisible="{Binding IsLocked}" Margin="4,0,0,0" />
+              <StackPanel>
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" IsVisible="{Binding IsHeading}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Label}" Margin="10,0,0,0" IsVisible="{Binding !IsHeading}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="hint" Text="{Binding Detail}" Margin="10,0,0,0" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+    <GridSplitter Grid.Column="1" Width="4" />
+    <DockPanel Grid.Column="2">
       <DockPanel DockPanel.Dock="Top" Margin="12,8">
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-          <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionUndo}" Command="{Binding UndoStepCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{Binding UndoDescription}" />
-          <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionRedo}" Command="{Binding RedoStepCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{Binding RedoDescription}" />
-          <Button Classes="primary" Content="{x:Static t:PlotFrameStrings.FormSave}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" />
-        </StackPanel>
-        <StackPanel Spacing="2">
-          <TextBlock Classes="title" Text="{Binding Title}" />
-          <TextBlock Classes="hint" Text="{Binding TargetLabel}" />
+        <TextBlock DockPanel.Dock="Right" Classes="hint" VerticalAlignment="Center" Text="{Binding Hint}" TextTrimming="CharacterEllipsis" MaxWidth="460" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="title" Text="{Binding Title}" VerticalAlignment="Center" />
+          <TextBlock Classes="hint" Text="{Binding TargetLabel}" VerticalAlignment="Center" />
         </StackPanel>
       </DockPanel>
-      <!-- ADR 0022 D2b / CR-35 step 6: the drawing tools (keys L, P, B, C, A, T; Esc selects; Enter or C ends a polyline). -->
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="12,0,12,6" IsVisible="{Binding !IsReadOnly}">
-        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolSelect}" IsChecked="{Binding IsSelecting, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="" />
-        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolLine}" IsChecked="{Binding IsLineTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="line" />
-        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolPolyline}" IsChecked="{Binding IsPolylineTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="polyline" />
-        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolRectangle}" IsChecked="{Binding IsRectangleTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="rect" />
-        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolCircle}" IsChecked="{Binding IsCircleTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="circle" />
-        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolArc}" IsChecked="{Binding IsArcTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="arc" />
-        <ToggleButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ToolText}" IsChecked="{Binding IsTextTool, Mode=OneWay}" Command="{Binding UseToolCommand}" CommandParameter="text" />
-        <TextBlock Classes="hint" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding Hint}" />
-      </StackPanel>
-      <!-- CR-35 step 6e: the modify commands of the selection - copy with a step (the rows of a table), align, order, lock. -->
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="12,0,12,6" IsVisible="{Binding !IsReadOnly}">
-        <DropDownButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionCopyWithStep}" IsEnabled="{Binding HasSelection}">
-          <DropDownButton.Flyout>
-            <Flyout Placement="BottomEdgeAlignedLeft">
-              <Grid ColumnDefinitions="Auto,80" RowDefinitions="Auto,Auto,Auto,Auto" Margin="4">
-                <TextBlock Classes="hint" VerticalAlignment="Center" Text="{x:Static t:PlotFrameStrings.FieldStepX}" Margin="0,0,8,4" />
-                <TextBox Grid.Column="1" Text="{Binding CopyStepX}" Margin="0,0,0,4" />
-                <TextBlock Grid.Row="1" Classes="hint" VerticalAlignment="Center" Text="{x:Static t:PlotFrameStrings.FieldStepY}" Margin="0,0,8,4" />
-                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CopyStepY}" Margin="0,0,0,4" />
-                <TextBlock Grid.Row="2" Classes="hint" VerticalAlignment="Center" Text="{x:Static t:PlotFrameStrings.FieldCopies}" Margin="0,0,8,4" />
-                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CopyCount}" Margin="0,0,0,4" />
-                <Button Grid.Row="3" Grid.ColumnSpan="2" Classes="primary" HorizontalAlignment="Right" Content="{x:Static t:PlotFrameStrings.ActionMakeCopies}" Command="{Binding CopyWithStepCommand}" />
-              </Grid>
-            </Flyout>
-          </DropDownButton.Flyout>
-        </DropDownButton>
-        <DropDownButton Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionAlign}" IsEnabled="{Binding HasSelection}">
-          <DropDownButton.Flyout>
-            <MenuFlyout Placement="BottomEdgeAlignedLeft">
-              <MenuItem Header="{x:Static t:PlotFrameStrings.AlignLeft}" Command="{Binding AlignCommand}" CommandParameter="Left" />
-              <MenuItem Header="{x:Static t:PlotFrameStrings.AlignCentreX}" Command="{Binding AlignCommand}" CommandParameter="CentreX" />
-              <MenuItem Header="{x:Static t:PlotFrameStrings.AlignRight}" Command="{Binding AlignCommand}" CommandParameter="Right" />
-              <Separator />
-              <MenuItem Header="{x:Static t:PlotFrameStrings.AlignTop}" Command="{Binding AlignCommand}" CommandParameter="Top" />
-              <MenuItem Header="{x:Static t:PlotFrameStrings.AlignCentreY}" Command="{Binding AlignCommand}" CommandParameter="CentreY" />
-              <MenuItem Header="{x:Static t:PlotFrameStrings.AlignBottom}" Command="{Binding AlignCommand}" CommandParameter="Bottom" />
-            </MenuFlyout>
-          </DropDownButton.Flyout>
-        </DropDownButton>
-        <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionToFront}" Command="{Binding BringToFrontCommand}" IsEnabled="{Binding HasSelection}" />
-        <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionToBack}" Command="{Binding SendToBackCommand}" IsEnabled="{Binding HasSelection}" />
-        <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionLock}" Command="{Binding LockCommand}" CommandParameter="true" IsEnabled="{Binding HasSelection}" />
-        <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionUnlock}" Command="{Binding LockCommand}" CommandParameter="false" IsEnabled="{Binding HasSelection}" />
-      </StackPanel>
       <TextBlock DockPanel.Dock="Bottom" Classes="error" Margin="12,4" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" IsBoard="True" Focusable="True" PlotFrame="{Binding Page}" Sheet="{Binding PreviewSheet}" Document="{Binding PreviewDocument}" InteractionState="{Binding Interaction}" />
     </DockPanel>
-    <GridSplitter Grid.Column="1" Width="4" />
-    <ScrollViewer Grid.Column="2">
+    <GridSplitter Grid.Column="3" Width="4" />
+    <ScrollViewer Grid.Column="4">
       <StackPanel Margin="12,4,12,12">
         <ContentControl Content="{Binding Element}" IsVisible="{Binding Element, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Sections}" />
