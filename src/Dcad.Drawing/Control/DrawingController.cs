@@ -27,6 +27,7 @@ public sealed class DrawingController
     private Dictionary<string, (int Order, DrawingItem Item)> _byId = [];
     private Point2? _pressAt;
     private Point2 _dragBase;
+    private Point2 _pointer;
     private Func<bool> _objectSnapsOn = static () => true;
     private bool _dragging;
     private bool _windowing;
@@ -117,8 +118,13 @@ public sealed class DrawingController
     /// <summary>The boxes of the selected items, as closed outlines - what a view marks as selected (hidden while they are dragged).</summary>
     public IReadOnlyList<IReadOnlyList<Point2>> SelectionOutlines => _dragging ? [] : Outlines(Selection, Point2.Origin);
 
-    /// <summary>What the next press does; empty while selecting.</summary>
-    public string Prompt => Tool?.Prompt ?? string.Empty;
+    /// <summary>What the next press does, with what is typed (<see cref="Typed"/>); empty while selecting.</summary>
+    public string Prompt => Tool?.Prompt is not { } prompt ? string.Empty
+        : Typed.Length > 0 ? DrawingStrings.Format(DrawingStrings.PromptTyped, prompt, Typed) : prompt;
+
+    /// <summary>A point being typed for the tool (<see cref="TypedPoint"/>: <c>25</c>, <c>25&lt;90</c>, <c>@10,5</c>, <c>120,40</c>);
+    /// Enter gives it, Backspace takes a character back, Esc drops it.</summary>
+    public string Typed { get; private set; } = string.Empty;
 
     /// <summary>Why the last change was not made (the host's reason, or a lock); empty when nothing was refused. Cleared by the next gesture.</summary>
     public string Note { get; private set; } = string.Empty;
@@ -137,6 +143,7 @@ public sealed class DrawingController
 
         Tool?.Cancel();
         Tool = tool;
+        Typed = string.Empty;
         Note = string.Empty;
         EndGesture();
         Raise();
@@ -156,6 +163,7 @@ public sealed class DrawingController
         at = Keep(at);
         if (Tool is { } tool)
         {
+            _pointer = at;
             var (point, keys) = Snap(at, modifiers, null);
             Finish(tool.Press(point, keys));
             Raise();
@@ -217,8 +225,10 @@ public sealed class DrawingController
         at = Keep(at);
         if (Tool is { } tool)
         {
+            _pointer = at;
             var (point, keys) = Snap(at, modifiers, null);
             tool.Hover(point, keys);
+            ShowTyped(tool);
             Raise();
             return;
         }
@@ -303,16 +313,56 @@ public sealed class DrawingController
     /// <summary>Enter, Backspace or Close for the tool being used.</summary>
     public void Key(ToolKey key)
     {
-        if (Tool is { } tool)
+        if (Tool is not { } tool)
+        {
+            return;
+        }
+
+        if (Typed.Length > 0 && key == ToolKey.Enter)
+        {
+            GiveTyped(tool);
+        }
+        else if (Typed.Length > 0 && key == ToolKey.Backspace)
+        {
+            Typed = Typed[..^1];
+            Note = string.Empty;
+            ShowTyped(tool);
+        }
+        else
         {
             Finish(tool.Key(key));
-            Raise();
         }
+
+        Raise();
+    }
+
+    /// <summary>A character typed on the canvas while a tool is armed: a part of a point (<see cref="TypedPoint.IsPart"/>) is added to
+    /// <see cref="Typed"/> and the tool shows where it would go; false for anything else, or while selecting.</summary>
+    public bool TypeChar(char c)
+    {
+        if (Tool is not { } tool || !TypedPoint.IsPart(c))
+        {
+            return false;
+        }
+
+        Typed += c;
+        Note = string.Empty;
+        ShowTyped(tool);
+        Raise();
+        return true;
     }
 
     /// <summary>Esc: the shape being drawn goes; else the tool; else the selection.</summary>
     public void Escape()
     {
+        if (Typed.Length > 0)
+        {
+            Typed = string.Empty; // what is typed goes first; the shape stays
+            Note = string.Empty;
+            Raise();
+            return;
+        }
+
         if (Tool is { IsBusy: true } busy)
         {
             busy.Cancel();
@@ -409,6 +459,34 @@ public sealed class DrawingController
         var changed = editable.ToDictionary(id => id, id => change(_byId[id].Item.Shape, centre), StringComparer.Ordinal);
         Submit(new ReplaceShapes(changed, Count(step, changed.Count)));
         Raise();
+    }
+
+    /// <summary>The typed point, measured from the tool's last point toward the pointer, kept in the host's area; null when it is none.</summary>
+    private Point2? TypedAt(IDrawTool tool) =>
+        TypedPoint.Parse(Typed)?.Resolve(tool.Anchor, _pointer) is { } point ? Keep(point) : null;
+
+    /// <summary>The tool's rubber band goes to the point typed so far (when it is one).</summary>
+    private void ShowTyped(IDrawTool tool)
+    {
+        if (Typed.Length > 0 && TypedAt(tool) is { } point)
+        {
+            tool.Hover(point, ToolModifiers.Snapped);
+        }
+    }
+
+    /// <summary>Enter on a typed point: the tool takes it as a press, as it is (no grid); what cannot be a point is said and kept.</summary>
+    private void GiveTyped(IDrawTool tool)
+    {
+        if (TypedAt(tool) is not { } point)
+        {
+            Note = DrawingStrings.NoteTypedPoint;
+            return;
+        }
+
+        Typed = string.Empty;
+        Note = string.Empty;
+        Finish(tool.Press(point, ToolModifiers.Snapped));
+        tool.Hover(point, ToolModifiers.Snapped);
     }
 
     /// <summary>The host reviews the edit, then makes it; returns the ids it added, or null when it refused (the reason is the note).</summary>

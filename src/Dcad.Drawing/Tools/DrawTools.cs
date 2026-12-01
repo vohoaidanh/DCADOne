@@ -48,6 +48,9 @@ public interface IDrawTool
     /// <summary>A shape is in progress (Esc then discards it rather than leaving the tool).</summary>
     bool IsBusy { get; }
 
+    /// <summary>The point a typed length or step is measured from (<see cref="TypedPoint"/>): the last point given, or null.</summary>
+    Point2? Anchor => null;
+
     ToolResult? Press(Point2 at, ToolModifiers modifiers);
 
     void Hover(Point2 at, ToolModifiers modifiers);
@@ -130,6 +133,8 @@ public static class DrawTools
 
         public bool IsBusy => _start is not null;
 
+        public Point2? Anchor => _start;
+
         public ToolResult? Press(Point2 at, ToolModifiers modifiers)
         {
             var p = End(at, modifiers);
@@ -169,6 +174,8 @@ public static class DrawTools
         public IReadOnlyList<IReadOnlyList<Point2>> Preview => _points.Count == 0 ? [] : [[.. _points, _at]];
 
         public bool IsBusy => _points.Count > 0;
+
+        public Point2? Anchor => _points.Count > 0 ? _points[^1] : null;
 
         public ToolResult? Press(Point2 at, ToolModifiers modifiers)
         {
@@ -231,6 +238,8 @@ public static class DrawTools
 
         public bool IsBusy => _first is not null;
 
+        public Point2? Anchor => _first;
+
         public ToolResult? Press(Point2 at, ToolModifiers modifiers)
         {
             var p = grid.Snap(at, modifiers);
@@ -275,6 +284,8 @@ public static class DrawTools
         };
 
         public bool IsBusy => _points.Count > 0;
+
+        public Point2? Anchor => _points.Count > 0 ? _points[0] : null; // both radii are measured from the centre
 
         private double Rx => Math.Abs(_points[1].X - _points[0].X);
 
@@ -323,6 +334,8 @@ public static class DrawTools
         };
 
         public bool IsBusy => _points.Count > 0;
+
+        public Point2? Anchor => _points.Count > 0 ? _points[^1] : null;
 
         public ToolResult? Press(Point2 at, ToolModifiers modifiers)
         {

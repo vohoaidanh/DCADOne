@@ -121,6 +121,12 @@ reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before 
   `InteractionState.Snap` (`SnapResult.Of`: triangle a middle, circle and cross a centre, X a crossing). On / off follows the status
   bar's SNAP (F3) - `FollowObjectSnaps`, read at every gesture. Hosts: the plot frame (paper and drawing area), the title block (its box),
   the component editor (its graphics, connection points and property texts).
+- *Typed points (2026-12-01, CR-35 step 6d):* while a tool is armed, digits and `. , - @ <` type a point (`Tools/TypedPoint`):
+  `25` a length toward the pointer, `25<90` a length at an angle (degrees, counter-clockwise from +X), `@10,5` a step, `120,40` a place;
+  measured from the tool's last point (`IDrawTool.Anchor`: a line's start, a polyline's last point, a circle's or an ellipse's centre, a
+  rectangle's first corner). Enter gives it to the tool as it is (no grid); Backspace and Esc edit what is typed before the shape;
+  what is no point is said (`NoteTypedPoint`) and kept to be corrected. `DrawingController.Typed` / `TypeChar`; the prompt shows it.
+  Keys to characters in one place (`DrawingCanvasBinding.TypedChar`, US layout for `@` and `<`); the component editor uses it too.
 - **Later:** a dimension tool, layers, DXF through the plugin, the harness board as a host.
 
 ## Risks and how they are met

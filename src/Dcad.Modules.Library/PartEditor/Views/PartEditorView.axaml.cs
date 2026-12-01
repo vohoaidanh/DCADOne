@@ -62,7 +62,9 @@ public sealed partial class PartEditorView : UserControl, IDisposable
 
         // CE-10: every letter is the editor's while its canvas has the focus (the window asks the canvas first), so a
         // page's one-key command never runs here.
-        Canvas.ToolKey = key => _viewModel is { } vm && KeyName(key) is { } name && vm.KeyPressed(name, ToolModifiers.None);
+        Canvas.ToolKey = key => _viewModel is { } vm
+            && ((DrawingCanvasBinding.TypedChar(key, Canvas.ToolKeyModifiers) is { } typed && vm.TypeChar(typed))
+                || (KeyName(key) is { } name && vm.KeyPressed(name, ToolModifiers.None)));
         Canvas.ViewportSized += (_, _) => Fit();
         Canvas.PropertyChanged += (_, e) =>
         {

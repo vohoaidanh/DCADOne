@@ -211,6 +211,33 @@ public sealed class DrawingToolsTests
         Assert.Empty(editor.Interaction.Grips ?? []);
     }
 
+    /// <summary>CR-35 step 6d: a length typed while drawing a line in the component editor, then Enter; Esc drops what is typed first.</summary>
+    [Fact]
+    public void ALineEnd_IsTyped_AsALengthAtAnAngle()
+    {
+        var editor = DrawingEditor();
+        editor.SetTool(DrawTools.Line);
+        Click(editor, 0, 0);
+        foreach (var c in "8.4<90")
+        {
+            Assert.True(editor.TypeChar(c));
+        }
+
+        Assert.Contains("8.4<90", editor.Prompt, StringComparison.Ordinal);
+        Assert.True(editor.KeyPressed("Enter", None));
+
+        Assert.Equal(new LinePrimitive(new Point2(0, 0), new Point2(0, 8.4)), Drawing(editor).Graphics[^1] with { Style = null, Pin = null });
+
+        Click(editor, 5, 5);
+        editor.TypeChar('3');
+        var drawing = editor.Prompt;
+        editor.Cancel();
+        Assert.NotEqual(drawing, editor.Prompt); // what is typed went
+        Assert.Equal(DrawTools.Line, editor.ActiveTool); // the line is still being drawn
+        editor.Cancel();
+        Assert.Equal(DrawTools.Line, editor.ActiveTool); // then the line went; the tool stays armed
+    }
+
     [Fact]
     public void AWindowFromLeftToRight_TakesWhatIsInside_RightToLeft_WhatItCrosses()
     {

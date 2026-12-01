@@ -35,5 +35,7 @@
   <data name="StepDelete" xml:space="preserve"><value>Xoá {0} phần tử</value></data>
   <data name="StepDuplicate" xml:space="preserve"><value>Nhân đôi {0} phần tử</value></data>
   <data name="NoteLocked" xml:space="preserve"><value>Đã khoá - không sửa được ở đây</value></data>
+  <data name="NoteTypedPoint" xml:space="preserve"><value>Không phải một điểm ở đây - gõ chiều dài (25), chiều dài và góc (25&lt;90), một bước (@10,5) hoặc toạ độ (120,40)</value></data>
+  <data name="PromptTyped" xml:space="preserve"><value>{0} · đã gõ: {1} · Enter để lấy</value></data>
   <data name="StepReshape" xml:space="preserve"><value>Sửa hình {0} phần tử</value></data>
 </root>

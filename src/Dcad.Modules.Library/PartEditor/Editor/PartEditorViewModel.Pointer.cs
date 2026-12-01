@@ -83,7 +83,7 @@ public sealed partial class PartEditorViewModel
     public bool KeyPressed(string key, ToolModifiers modifiers)
     {
         ArgumentNullException.ThrowIfNull(key);
-        var busy = _drawing.Tool is { IsBusy: true };
+        var busy = _drawing.Tool is { IsBusy: true } || _drawing.Typed.Length > 0; // a point being typed takes Enter and Backspace
         switch (key)
         {
             case "Enter":
@@ -182,7 +182,7 @@ public sealed partial class PartEditorViewModel
             return;
         }
 
-        if (_drawing.Tool is { IsBusy: true })
+        if (_drawing.Tool is { IsBusy: true } || _drawing.Typed.Length > 0)
         {
             _drawing.Escape();
             return;
@@ -354,7 +354,11 @@ public sealed partial class PartEditorViewModel
         Select(EditorSelection.Drawing(function.Role, items));
     }
 
-    private void UpdatePrompt() => Prompt = _drawing.Tool?.Prompt ?? _mode switch
+    /// <summary>A character of a point typed for the armed drawing tool (CR-35 step 6d: <c>25</c>, <c>25&lt;90</c>, <c>@10,5</c>); false when
+    /// no drawing tool is armed (a connection mode or selecting).</summary>
+    public bool TypeChar(char c) => CanDraw && _drawing.TypeChar(c);
+
+    private void UpdatePrompt() => Prompt = _drawing.Tool is not null ? _drawing.Prompt : _mode switch
     {
         PinMode => LibraryStrings.Format(LibraryStrings.PromptPin, DirectionName(_pinOutward)),
         PinRowMode => LibraryStrings.Format(LibraryStrings.PromptPinRow, DirectionName(_pinOutward)),

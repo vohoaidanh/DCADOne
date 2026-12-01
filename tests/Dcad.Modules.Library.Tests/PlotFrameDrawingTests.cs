@@ -287,6 +287,29 @@ public sealed class PlotFrameDrawingTests
     }
 
     [Fact]
+    public void TypedOnTheCanvas_ARectanglesSize_IsGivenWithEnter_AndShownInTheHint()
+    {
+        var session = new FrameEditSession(A3(), Mine);
+        var editor = Editor(session);
+        DrawingCanvasBinding.Key(editor.Drawing, Key.B, KeyModifiers.None);
+        editor.Drawing.Press(new Point2(40, 40), ToolModifiers.None, Near);
+
+        Key[] keys = [Key.D2, Key.D5, Key.OemPeriod, Key.D5, Key.OemComma, Key.NumPad1, Key.D2];
+        Assert.True(DrawingCanvasBinding.Key(editor.Drawing, Key.D2, KeyModifiers.Shift)); // @
+        foreach (var key in keys)
+        {
+            Assert.True(DrawingCanvasBinding.Key(editor.Drawing, key, KeyModifiers.None));
+        }
+
+        Assert.Equal("@25.5,12", editor.Drawing.Typed);
+        Assert.Contains("@25.5,12", editor.Hint, StringComparison.Ordinal);
+        Assert.True(DrawingCanvasBinding.Key(editor.Drawing, Key.Enter, KeyModifiers.None));
+
+        var rect = Assert.IsType<RectangleElement>(session.State.Elements[^1]);
+        Assert.Equal((40.0, 40.0, 25.5, 12.0), (rect.X, rect.Y, rect.Width, rect.Height));
+    }
+
+    [Fact]
     public void ThePolyline_Circle_AndArcTools_MakeElementsOfTheirKind_WithTheirFields()
     {
         var session = new FrameEditSession(A3(), Mine);

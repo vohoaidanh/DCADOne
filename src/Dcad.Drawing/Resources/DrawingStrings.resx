@@ -35,5 +35,7 @@
   <data name="StepDelete" xml:space="preserve"><value>Delete {0} item(s)</value></data>
   <data name="StepDuplicate" xml:space="preserve"><value>Duplicate {0} item(s)</value></data>
   <data name="NoteLocked" xml:space="preserve"><value>Locked - it cannot be changed here</value></data>
+  <data name="NoteTypedPoint" xml:space="preserve"><value>Not a point here - type a length (25), a length and an angle (25&lt;90), a step (@10,5) or a place (120,40)</value></data>
+  <data name="PromptTyped" xml:space="preserve"><value>{0} · typed: {1} · Enter takes it</value></data>
   <data name="StepReshape" xml:space="preserve"><value>Reshape {0} item(s)</value></data>
 </root>

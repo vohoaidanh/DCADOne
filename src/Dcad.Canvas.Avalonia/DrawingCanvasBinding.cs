@@ -16,7 +16,8 @@ namespace Dcad.Canvas.Avalonia;
 /// control's pointer and keys (in world mm) into the controller's gestures, and shows what the controller says - the rubber band, the
 /// window, the outlines of the selection, a preview the host would refuse, the object snap the pointer is on - through the control's <see cref="InteractionState"/>. It
 /// holds no rule and no data: a host's view makes one, and disposes it when its canvas goes.
-/// <para>Keys: a tool's letter arms the host's tool; R turns, M mirrors, Del deletes, Ctrl+A selects all, Enter / Backspace go to the
+/// <para>Keys: a tool's letter arms the host's tool; while drawing, digits, <c>.</c> <c>,</c> <c>-</c> <c>@</c> <c>&lt;</c> type a
+/// point (<see cref="TypedPoint"/>); R turns, M mirrors, Del deletes, Ctrl+A selects all, Enter / Backspace go to the
 /// tool, the arrows nudge by a grid step (Shift: ten), Esc and a right click end what is going on.</para>
 /// </summary>
 public sealed class DrawingCanvasBinding : IDisposable
@@ -63,10 +64,34 @@ public sealed class DrawingCanvasBinding : IDisposable
         | (keys.HasFlag(KeyModifiers.Alt) ? DrawModifiers.Alt : DrawModifiers.None)
         | (keys.HasFlag(KeyModifiers.Control) ? DrawModifiers.Ctrl : DrawModifiers.None);
 
+    /// <summary>The character of a typed point a key gives (digits, <c>.</c> <c>,</c> <c>-</c>, Shift+2 <c>@</c>, Shift+comma
+    /// <c>&lt;</c>), or null.</summary>
+    public static char? TypedChar(Key key, KeyModifiers modifiers)
+    {
+        var shift = modifiers.HasFlag(KeyModifiers.Shift);
+        return key switch
+        {
+            global::Avalonia.Input.Key.D2 when shift => '@',
+            global::Avalonia.Input.Key.OemComma when shift => '<',
+            _ when shift || modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Alt) => null,
+            >= global::Avalonia.Input.Key.D0 and <= global::Avalonia.Input.Key.D9 => (char)('0' + (key - global::Avalonia.Input.Key.D0)),
+            >= global::Avalonia.Input.Key.NumPad0 and <= global::Avalonia.Input.Key.NumPad9 => (char)('0' + (key - global::Avalonia.Input.Key.NumPad0)),
+            global::Avalonia.Input.Key.OemPeriod or global::Avalonia.Input.Key.Decimal => '.',
+            global::Avalonia.Input.Key.OemComma => ',',
+            global::Avalonia.Input.Key.OemMinus or global::Avalonia.Input.Key.Subtract => '-',
+            _ => null,
+        };
+    }
+
     /// <summary>What a key does on a drawing canvas; true = it was taken. Public for the tests (a key needs no window).</summary>
     public static bool Key(DrawingController drawing, Key key, KeyModifiers modifiers)
     {
         ArgumentNullException.ThrowIfNull(drawing);
+        if (TypedChar(key, modifiers) is { } typed && drawing.TypeChar(typed))
+        {
+            return true; // a length, an angle or a point for the tool (CR-35 step 6d)
+        }
+
         switch (key)
         {
             case global::Avalonia.Input.Key.Delete:
