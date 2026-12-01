@@ -66,6 +66,10 @@ for automotive electrical schematics and wiring harness design.
    `FollowObjectSnaps`), typed points (`TypedPoint`: `25`, `25<90`, `@10,5`, `120,40` + Enter), copy with a step / align / order / lock
    (`CopyWithStep`, `Align`, `BringToFront` / `SendToBack`, `Lock`; `FrameElement.Locked`). The default print language is English.
    Left of CR-35: the Image element (logo), deferred by the owner.
+   CR-36 (2026-12-01, approved "Cứ làm theo ý bạn đề xuất"): plot frames and title blocks by task - use a frame (one dialog),
+   make one (three steps), design it (ribbon tab, structure list, title block gallery, Placeholder tool), one-hop library updates;
+   order a…g. Slice a built: Schematic `Pages.PlotFrameDialog` over `Pages.PlotFrameChange` (one step), `PLOTFRAME [<id>]`, page
+   right-click, SR-PAGE-09 *More plot frames…*; `PlotFrameCatalog` is in `Dcad.Sdk.Library` (one list for every module).
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

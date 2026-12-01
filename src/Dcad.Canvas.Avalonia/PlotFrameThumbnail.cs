@@ -20,8 +20,9 @@ public static class PlotFrameThumbnail
     private const int MaxWidthPixels = 2000;
     private const double MaxAspect = 3.0;
 
-    /// <summary>A bitmap <paramref name="widthPixels"/> wide with the frame's proportions.</summary>
-    public static Bitmap Render(PlotFrame frame, ProjectDocument? document, int widthPixels, string? language = null)
+    /// <summary>A bitmap <paramref name="widthPixels"/> wide with the frame's proportions; the page's own values (number, description, title
+    /// block fields) come from <paramref name="page"/> when given, else from a sample page.</summary>
+    public static Bitmap Render(PlotFrame frame, ProjectDocument? document, int widthPixels, string? language = null, Sheet? page = null)
     {
         ArgumentNullException.ThrowIfNull(frame);
         // A half-typed or broken paper size must not ask for a huge picture: the height is at most MaxAspect times the width.
@@ -35,7 +36,9 @@ public static class PlotFrameThumbnail
         {
             canvas.Clear(SKColors.White);
             var shown = document ?? Sample();
-            var sheet = new Sheet { Id = SheetId.New(), Number = 1, Title = "Sample page", PlotFrameId = frame.Id };
+            var sheet = page is null
+                ? new Sheet { Id = SheetId.New(), Number = 1, Title = "Sample page", PlotFrameId = frame.Id }
+                : page with { PlotFrameId = frame.Id };
             var viewport = new Viewport(new Point2(paperWidth / 2, paperHeight / 2), scale, width, height);
             Renderer.DrawFrame(canvas, viewport, frame, sheet, RenderOptions.Default with { Captions = TitleBlockCaptions.For(language) }, shown);
         }

@@ -1,0 +1,77 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dcad.Modules.Schematic.Pages"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
+        x:Class="Dcad.Modules.Schematic.Pages.PlotFrameDialog"
+        x:DataType="vm:PlotFrameDialogViewModel"
+        Title="{x:Static loc:SchematicStrings.PlotFrameDialogTitle}"
+        Width="1040" Height="680"
+        MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterOwner">
+  <!-- CR-36 a: choose a plot frame for pages. Frames with pictures on the left, the chosen one large on the right (this project's
+       and this page's values), the pages it goes to below; TB-12's question in the same window before anything changes. -->
+  <cav:DialogFrame Title="{x:Static loc:SchematicStrings.PlotFrameDialogTitle}" Error="{Binding Error}" Scrolls="False">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.PlotFrameApply}" Command="{Binding ApplyCommand}" IsDefault="True"
+                IsEnabled="{Binding HasSelection}" IsVisible="{Binding !HasWarning}" />
+        <Button Classes="primary" Content="{x:Static loc:SchematicStrings.PlotFrameMoveInside}" Command="{Binding MoveInsideCommand}" IsVisible="{Binding CanMoveInside}" />
+        <Button Content="{x:Static loc:SchematicStrings.PlotFrameKeep}" Command="{Binding KeepCommand}" IsVisible="{Binding HasWarning}" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <Grid ColumnDefinitions="340,*" ColumnSpacing="16">
+      <DockPanel>
+        <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" PlaceholderText="{x:Static loc:SchematicStrings.PlotFrameSearchHint}" Text="{Binding Search}" />
+        <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PlotFrameOption">
+              <Grid ColumnDefinitions="96,*" ColumnSpacing="10" Margin="0,4">
+                <Image Source="{Binding Thumbnail}" Stretch="Uniform" MaxHeight="68" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" Text="{Binding PaperLine}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" Text="{Binding Where}" TextTrimming="CharacterEllipsis" />
+                  <WrapPanel>
+                    <Border Classes="pill ok" Margin="0,2,4,0" IsVisible="{Binding IsCurrent}">
+                      <TextBlock Text="{x:Static loc:SchematicStrings.PlotFrameCurrent}" />
+                    </Border>
+                    <Border Classes="pill warn" Margin="0,2,4,0" IsVisible="{Binding IsNewerInLibrary}">
+                      <TextBlock Text="{x:Static loc:SchematicStrings.PlotFrameNewerInLibrary}" />
+                    </Border>
+                  </WrapPanel>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <DockPanel Grid.Column="1">
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+          <Border Classes="notice warn" IsVisible="{Binding HasWarning}">
+            <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" />
+          </Border>
+          <TextBlock Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.PlotFrameApplyTo}" />
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <RadioButton GroupName="scope" Content="{Binding ThisPageLabel}" IsChecked="{Binding IsThisPage}" IsVisible="{Binding HasActivePage}" />
+            <RadioButton GroupName="scope" Content="{Binding AllPagesLabel}" IsChecked="{Binding IsAllPages}" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <RadioButton GroupName="scope" Content="{x:Static loc:SchematicStrings.PlotFramePageRange}" IsChecked="{Binding IsPageRange}" VerticalAlignment="Center" />
+              <TextBox Width="140" PlaceholderText="{x:Static loc:SchematicStrings.PlotFramePageRangeHint}" Text="{Binding RangeText}" />
+            </StackPanel>
+          </StackPanel>
+          <CheckBox Content="{x:Static loc:SchematicStrings.PlotFrameAlsoNewPages}" IsChecked="{Binding AlsoForNewPages}" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,8" DataContext="{Binding Selected}" x:DataType="vm:PlotFrameOption">
+          <TextBlock Classes="sectionTitle" Text="{Binding Name}" />
+          <TextBlock Classes="muted" Text="{Binding PaperLine}" />
+          <TextBlock Classes="muted" Text="{Binding UsedBy}" />
+        </StackPanel>
+        <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" Padding="6">
+          <Image Source="{Binding Preview}" Stretch="Uniform" />
+        </Border>
+      </DockPanel>
+    </Grid>
+  </cav:DialogFrame>
+</Window>

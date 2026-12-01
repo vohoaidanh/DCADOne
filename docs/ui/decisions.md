@@ -1284,3 +1284,86 @@ Step 7 built:      (2026-11-25, ADR 0022 D3) title blocks are library items, `ti
 Not here:          DXF / DWG import of a title block or logo (worth a CR after step 7), groups and layers inside a frame, the
                    repeating element and revision management, plugin element kinds, project templates, a mockup (owner: not needed).
 
+### CR-36  Plot frames and title blocks: a task-first workflow    Status: Approved 2026-12-01 (owner: "Cứ làm theo ý bạn đề xuất")
+Raised:            2026-12-01, owner: "Công việc tạo plot frame và title block work flow không tự nhiên, hãy đề xuất lại kịch bản
+                   chuyên nghiệp và thân thiện hơn". CR-35 built the model, the editor and the tools; this CR is only about the way
+                   through them.
+Found:             What is unnatural in the screens built by CR-34 T3 and CR-35 steps 4-8:
+                   1. Two ways into one frame. *Edit* opens CR-34's form (id, names, paper, margins, grid, and a title block size and a
+                      revision table, which CR-35 moved into title blocks - greyed for a frame that places library blocks); *Design*
+                      opens the editor, whose Properties hold the same page format. The user has to guess which one.
+                   2. *New* starts with technical questions (an id `ns/name`, an English and a Vietnamese name, a library) before anything
+                      is shown; then the new frame has to be found among the cards and opened again with *Design*.
+                   3. Nine actions in one row on the plot frame page, project and library mixed (Set default, Use for new projects, Use
+                      library version, Remove from project, Delete). Where a frame lives is told by pills and chips; what an action
+                      touches is not said.
+                   4. A change of a title block reaches a page in three hops: save the block, open each library frame and *Update from
+                      library*, open the project and *Use library version*.
+                   5. A title block goes into a frame by a raw id in a Properties drop-down, then a corner and offsets typed as numbers -
+                      no picture, no drag.
+                   6. A placeholder is a raw expression (`{Project.Name}`) from a list, appended to the end of the selected text; no
+                      Placeholder tool, no sample value in the list, no way to see the expressions instead of the values.
+                   7. The editor's tools are rows of buttons inside the document and Save is in the document; CR-35 decision 7 asked for
+                      a contextual ribbon tab, as the component editor has (CR-16).
+                   8. A schematic page gives no way to the frame it uses; the user must know its name and go through the Library.
+Decision:          Three tasks, each with one obvious way, the EPLAN / Capital way (master data is designed by one person once, used by
+                   everyone often):
+                   1. **Use a frame** (every user, often). One dialog *Plot frame* (command `PLOTFRAME`, Page ribbon, right-click on a
+                      page's frame, Page properties ▸ Plot frame ▸ *Change…*): frames on the left (This project / company library /
+                      shipped, search), a large preview on the right filled with this project's and the active page's values, *Apply
+                      to*: this page / the selected pages / all pages, and *Also for new pages* (the project default). TB-12's fit
+                      warning (`Pages.PageFrameFit`) is shown in the dialog before Apply. One undo step.
+                   2. **Make the company's frame** (an administrator, once). *New plot frame* is a short dialog of three steps with
+                      pictures: (a) *Start from* - cards of the shipped and library frames, or blank A4 / A3 / A2 / custom, landscape or
+                      portrait; (b) *Title block* - cards of the library's title blocks with pictures, *None*, or *Design a new one*
+                      (its editor opens next), and the corner chosen on a small picture of the page; (c) *Name and place* - one name in
+                      the UI language (the other language later in Properties) and *Save to* company library (default when one is
+                      writable) / this project only; the id is made from the library's namespace and the name, shown with *Change…*
+                      for experts. *Create* opens the editor at once. CR-34's form dialog and the *Edit* action are removed; page
+                      format, grid and names are the editor's Properties (as now).
+                   3. **Design** (in the editor), laid out like the component editor:
+                      - a contextual ribbon tab *Plot frame* / *Title block*: Draw (line … text), Insert (Title block, Placeholder,
+                        Image when CR-35 step 3 is built), Modify (copy with a step, align, order, lock), View (values or expressions;
+                        sample or this project's values), Save, Save as, Close; the toolbars inside the document go;
+                      - left, a Structure list: Page format, Reference grid, Title blocks (each with its state: as in the library /
+                        newer in the library / own copy), Elements (pick from the list, lock);
+                      - a title block is dragged from the *Insert ▸ Title block* gallery onto the page and snaps to a corner of the
+                        drawing area (offsets follow, as now); a double click on a placed block opens its editor, and its Save updates
+                        this frame in the same step;
+                      - *Placeholder* (F): a picker grouped Project / Page / Revision / Company, each line with its sample value and a
+                        short description, with search; a click on the page places a text holding the expression, or it is inserted at
+                        the caret of the text being edited. Texts show values by default; View ▸ *Show expressions* shows `{…}`;
+                      - a shipped frame or block opens read-only with one line, *Shipped - duplicate to change*, and that button.
+                   **Library and project changes** (CR-35 decision 5 is kept: a project keeps copies; nothing changes a drawing without
+                   asking), one hop each way:
+                   - saving a title block in a library offers, in the same save, to update the library frames that place it ("3 plot
+                     frames use this title block - update them too", checked);
+                   - a project whose frames or blocks are older than the library says so once, on the plot frame page and in the *Plot
+                     frame* dialog: "2 frames have a newer library version - Review / Update all", the way UPDATEPARTS does for parts (S6).
+                   **The plot frame page** becomes cards on the left and the selected frame on the right (large preview, one badge for
+                   where it is - This project / the library's name / Shipped -, used by N pages, its title blocks); actions: *Design*
+                   (primary), *Use…* (dialog 1 with this frame chosen), and a ⋯ menu (Duplicate, Export, Project default, Use for new
+                   projects, Remove from project / Delete from library, each saying what it touches). The Title blocks tab has the
+                   same layout and says which frames use a block.
+                   **From a page**: right-click on its frame: *Page values…* (Page properties), *Change plot frame…* (dialog 1), *Design
+                   this plot frame…* (the editor on the project's copy; its Save asks *This project only* / *Also the library copy*
+                   when the frame came from a writable library).
+Not changed:       the model and the file format (no new data, `formatVersion` 1), the drawing kit (ADR 0022), CR-35's commands
+                   (`PLOTFRAMES`, `NEWPLOTFRAME`, `EDITPLOTFRAME`, `TITLEBLOCKS` keep working), the copy rule of decision 5.
+Order:             a) the *Plot frame* dialog and the page's right-click; b) *New plot frame* in three steps, the form and *Edit* removed;
+                   c) the editor's ribbon tab and Structure list, the in-document toolbars out; d) title block gallery, drag, double-click
+                   edit, Save that updates the frame; e) Placeholder tool and picker, Show expressions; f) the update chain (library frames
+                   on a block's Save, the project notice, Update all); g) the plot frame page as cards + detail, shipped read-only. Each
+                   slice: related tests, `/code-review`, a report; the full suite after g.
+Owner's answers:   "as proposed": no mockup, built from this text; a new frame is saved to the company library by default; a block's
+                   Save updates the library frames that use it, checked by default.
+Slice a built:     (2026-12-01) Schematic `Pages.PlotFrameDialog` / `PlotFrameDialogViewModel` (frames with pictures, where each is held,
+                   *On this page* / *Newer in library*, search, a preview with the active page's values - `PlotFrameThumbnail.Render(...,
+                   page)` -, *Apply to* this page / all pages / a page range (`PageRanges`), *Also for new pages*) over `Pages.PlotFrameChange`
+                   (TB-12 measured per page; the copy into the project, the pages, the moves and the default as one step). Command `PLOTFRAME
+                   [<id>]`; the page's right-click on paper has *Page properties…*, *Change plot frame…* and *Design this plot frame…*
+                   (`EDITPLOTFRAME <id>`, the Library's command, by name); the ribbon's frame combo (SR-PAGE-09) switches at once when the
+                   content stays inside, else opens the dialog, and ends with *More plot frames…*. The frame list is one for every module:
+                   `PlotFrameCatalog` moved from the Library module to `Dcad.Sdk.Library` (use it, never a module's own copy). Page
+                   properties keeps its frame combo with TB-12 (unchanged).
+

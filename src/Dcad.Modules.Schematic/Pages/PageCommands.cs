@@ -174,6 +174,8 @@ public static class PageCommands
             WithProject("DUPSHEET", pages => pages.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
             WithProject("DELETEPAGE", pages => pages.DeletePage()) with { Aliases = ["DELPAGE"] },
             WithProject("PAGEPROPERTIES", pages => _ = pages.ShowPagePropertiesAsync()),
+            // CR-36 a: the Plot frame dialog; PLOTFRAME <id> starts on that frame.
+            WithProjectArguments("PLOTFRAME", (pages, id) => _ = pages.ShowPlotFrameDialogAsync(id.Length == 0 ? null : id)) with { ValuesFrom = ProjectFrames },
             WithProject("PROJECTPROPERTIES", pages => _ = pages.ShowProjectPropertiesAsync()) with { Aliases = ["PRJPROP"] },
             WithProject("NEXTPAGE", pages => pages.Step(+1)) with { IsTransparent = true },
             WithProject("PREVPAGE", pages => pages.Step(-1)) with { IsTransparent = true },
@@ -1111,6 +1113,9 @@ public static class PageCommands
     }
 
     // CR-30: what the project already has, offered instead of typing it.
+    private static IReadOnlyList<CommandValue> ProjectFrames(ProjectDocument document, IPartCatalog parts) =>
+        [.. document.PlotFrames.Values.OrderBy(f => f.Id, StringComparer.Ordinal).Select(f => new CommandValue(f.Id, f.NameFor(null)))];
+
     private static IReadOnlyList<CommandValue> DeviceTags(ProjectDocument document, IPartCatalog parts)
     {
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(s => s.DeviceId).ToHashSet();

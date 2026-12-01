@@ -8,6 +8,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Library.Tests;
 

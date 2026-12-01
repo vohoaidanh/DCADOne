@@ -151,7 +151,7 @@
   <data name="SR_PAGE_08" xml:space="preserve"><value>Thuộc tính trang</value></data>
   <data name="SR_PAGE_08_Help" xml:space="preserve"><value>Sửa thông tin trang: số, mô tả, khổ giấy, khung tên và các giá trị trong khung tên.</value></data>
   <data name="SR_PAGE_09" xml:space="preserve"><value>Khung bản vẽ</value></data>
-  <data name="SR_PAGE_09_Help" xml:space="preserve"><value>Khổ giấy và khung tên của trang này.</value></data>
+  <data name="SR_PAGE_09_Help" xml:space="preserve"><value>Khổ giấy và khung tên của trang này: chọn một khung của dự án, hoặc Khung bản vẽ khác… để xem mọi khung kèm hình và áp cho nhiều trang.</value></data>
   <data name="SR_PAGE_10" xml:space="preserve"><value>Khung tên</value></data>
   <data name="SR_PAGE_10_Help" xml:space="preserve"><value>Sửa thông tin trang: số, mô tả, khổ giấy, khung tên và các giá trị trong khung tên.</value></data>
   <data name="RibbonGroup_page_gen" xml:space="preserve"><value>Tạo trang</value></data>

@@ -1116,6 +1116,33 @@ public sealed class SchematicPages
         }
     }
 
+    /// <summary>CR-36 a: the *Plot frame* dialog for the active page (or, with no page open, for all pages); <paramref name="chosen"/> is
+    /// the frame it starts on. An id nobody holds is reported.</summary>
+    public async Task ShowPlotFrameDialogAsync(string? chosen = null)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var library = _host.Library.PlotFrames;
+        if (!string.IsNullOrWhiteSpace(chosen) && PagePlotFrames.Find(chosen.Trim(), store.Current, library) is null)
+        {
+            _host.Report(SchematicStrings.Said("PLOTFRAME", SchematicStrings.PlotFrameUnknownId, chosen.Trim()), MessageSeverity.Warning);
+            return;
+        }
+
+        var page = Active?.SheetId;
+        var sources = _host.Library.Sources.ToDictionary(s => s.Id, s => s.Name, StringComparer.Ordinal);
+        var viewModel = new PlotFrameDialogViewModel(store, library, sources, page, chosen: string.IsNullOrWhiteSpace(chosen) ? null : chosen.Trim());
+        var frameBefore = page is { } id ? store.Current.Sheets[id].PlotFrameId : null;
+        await _host.ShowDialogAsync(new PlotFrameDialog { DataContext = viewModel }).ConfigureAwait(true);
+        if (Active is { } active && active.SheetId == page && store.Current.Sheets.TryGetValue(active.SheetId, out var after) && after.PlotFrameId != frameBefore)
+        {
+            active.ZoomToPage(); // the new paper is shown whole
+        }
+    }
+
     /// <summary>PG-01, SR-PAGE-01: Shows the New page dialog.</summary>
     public async Task ShowNewPageDialogAsync()
     {

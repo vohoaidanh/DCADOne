@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.Canvas.Avalonia;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.TitleBlocks;

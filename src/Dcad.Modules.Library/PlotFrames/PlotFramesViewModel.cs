@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.Core.Commands;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.PlotFrames.Editor;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.PlotFrames;

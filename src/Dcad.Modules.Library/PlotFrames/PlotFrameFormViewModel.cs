@@ -51,7 +51,7 @@ public sealed partial class PlotFrameFormViewModel : ObservableObject, IDisposab
         ArgumentNullException.ThrowIfNull(draft);
         _host = host;
         _language = language ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        _render = render ?? PlotFrameThumbnail.Render;
+        _render = render ?? ((frame, document, width, language) => PlotFrameThumbnail.Render(frame, document, width, language));
         Draft = draft;
         IsNew = isNew;
         Targets = fixedTarget is null ? PlotFrameOperations.Targets(host) : [fixedTarget];

@@ -177,21 +177,45 @@ internal sealed class TextAlignChoices(IUiHost host) : PageItemState(host), IRib
     };
 }
 
-/// <summary>SR-PAGE-09: the active page's template; choosing one runs <see cref="UpdateSheet"/> (one step).</summary>
+/// <summary>
+/// SR-PAGE-09: the active page's plot frame. The project's frames switch at once when the page's content stays inside (one step);
+/// otherwise, and for *More plot frames…*, the Plot frame dialog opens on it (CR-36 a), which asks TB-12's question first.
+/// </summary>
 internal sealed class PlotFrameChoices(IUiHost host) : PageItemState(host), IRibbonChoices
 {
     public string Current => Pages.Active?.Sheet?.PlotFrameId ?? string.Empty;
 
     public IReadOnlyList<string> Options =>
-        Host.Store?.Current.PlotFrames.Keys.Order(StringComparer.OrdinalIgnoreCase).ToList() ?? [];
+        Host.Store is { } store ? [.. store.Current.PlotFrames.Keys.Order(StringComparer.OrdinalIgnoreCase), SchematicStrings.PlotFrameMore] : [];
 
     public void Choose(string choice)
     {
-        if (Pages.Active is not { Sheet: { } sheet } page || sheet.PlotFrameId == choice || Host.Store?.Current.PlotFrames.ContainsKey(choice) != true)
+        if (Host.Store is not { } store)
         {
             return;
         }
 
-        page.Execute(new UpdateSheet(sheet with { PlotFrameId = choice }));
+        if (choice == SchematicStrings.PlotFrameMore || Pages.Active is not { Sheet: { } sheet })
+        {
+            _ = Pages.ShowPlotFrameDialogAsync();
+            return;
+        }
+
+        if (sheet.PlotFrameId == choice || !store.Current.PlotFrames.TryGetValue(choice, out var frame))
+        {
+            return;
+        }
+
+        var change = PlotFrameChange.Plan(store, frame, [sheet.Id]);
+        if (change.Outside > 0)
+        {
+            _ = Pages.ShowPlotFrameDialogAsync(choice);
+            return;
+        }
+
+        if (change.Apply(store, SchematicStrings.Format(SchematicStrings.UndoPlotFrame, frame.NameFor(null)), moveInside: false, alsoForNewPages: false) is { } failed)
+        {
+            Host.Report(failed, MessageSeverity.Error);
+        }
     }
 }

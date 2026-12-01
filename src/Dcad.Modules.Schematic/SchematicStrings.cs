@@ -1686,6 +1686,66 @@ public static class SchematicStrings
 
     public static string UndoRetag => Get(nameof(UndoRetag));
 
+    public static string PlotFrameDialogTitle => Get(nameof(PlotFrameDialogTitle));
+
+    public static string PlotFrameSearchHint => Get(nameof(PlotFrameSearchHint));
+
+    public static string PlotFrameWhereProject => Get(nameof(PlotFrameWhereProject));
+
+    public static string PlotFrameWhereLibrary => Get(nameof(PlotFrameWhereLibrary));
+
+    public static string PlotFrameWhereShipped => Get(nameof(PlotFrameWhereShipped));
+
+    public static string PlotFrameCurrent => Get(nameof(PlotFrameCurrent));
+
+    public static string PlotFrameNewerInLibrary => Get(nameof(PlotFrameNewerInLibrary));
+
+    public static string PlotFrameUsedBy => Get(nameof(PlotFrameUsedBy));
+
+    public static string PlotFramePaperLine => Get(nameof(PlotFramePaperLine));
+
+    public static string PlotFrameApplyTo => Get(nameof(PlotFrameApplyTo));
+
+    public static string PlotFrameThisPage => Get(nameof(PlotFrameThisPage));
+
+    public static string PlotFramePageRange => Get(nameof(PlotFramePageRange));
+
+    public static string PlotFramePageRangeHint => Get(nameof(PlotFramePageRangeHint));
+
+    public static string PlotFrameAllPages => Get(nameof(PlotFrameAllPages));
+
+    public static string PlotFrameAlsoNewPages => Get(nameof(PlotFrameAlsoNewPages));
+
+    public static string PlotFrameApply => Get(nameof(PlotFrameApply));
+
+    public static string PlotFrameOutside => Get(nameof(PlotFrameOutside));
+
+    public static string PlotFrameStayOutside => Get(nameof(PlotFrameStayOutside));
+
+    public static string PlotFrameMoveInside => Get(nameof(PlotFrameMoveInside));
+
+    public static string PlotFrameKeep => Get(nameof(PlotFrameKeep));
+
+    public static string PlotFrameNothingToChange => Get(nameof(PlotFrameNothingToChange));
+
+    public static string PlotFrameNoPages => Get(nameof(PlotFrameNoPages));
+
+    public static string PlotFrameBadRange => Get(nameof(PlotFrameBadRange));
+
+    public static string PlotFrameChooseOne => Get(nameof(PlotFrameChooseOne));
+
+    public static string UndoPlotFrame => Get(nameof(UndoPlotFrame));
+
+    public static string PlotFrameMore => Get(nameof(PlotFrameMore));
+
+    public static string PlotFrameUnknownId => Get(nameof(PlotFrameUnknownId));
+
+    public static string ContextPageProperties => Get(nameof(ContextPageProperties));
+
+    public static string ContextChangePlotFrame => Get(nameof(ContextChangePlotFrame));
+
+    public static string ContextDesignPlotFrame => Get(nameof(ContextDesignPlotFrame));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
     public static string IoListTitle => Get(nameof(IoListTitle));

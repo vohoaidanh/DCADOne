@@ -176,7 +176,7 @@
     'SR-PAGE-06': H('Open the next page.', 'Mở trang sau.'),
     'SR-PAGE-07': H('Go to a page by number, part of its description, or page.zone (e.g. 2.3B).', 'Đến trang theo số, một phần mô tả, hoặc trang.ô (ví dụ 2.3B).'),
     'SR-PAGE-08': pageProperties,
-    'SR-PAGE-09': H('The paper and title block of this page.', 'Khổ giấy và khung tên của trang này.'),
+    'SR-PAGE-09': H("The paper and title block of this page: pick one of the project's frames, or More plot frames… to see every frame with a picture and apply it to more pages.", 'Khổ giấy và khung tên của trang này: chọn một khung của dự án, hoặc Khung bản vẽ khác… để xem mọi khung kèm hình và áp cho nhiều trang.'),
     'SR-PAGE-10': pageProperties,
     'SR-PAGE-11': H('Add a cover page; its content comes from the project properties.', 'Thêm trang bìa; nội dung lấy từ thông tin dự án.'),
     'SR-PAGE-12': H('Add a contents page listing the pages; it updates itself.', 'Thêm trang mục lục liệt kê các trang; tự cập nhật.'),

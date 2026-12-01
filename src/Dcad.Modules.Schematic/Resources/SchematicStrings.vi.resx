@@ -900,4 +900,34 @@
   <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} không có chân {1}.</value></data>
   <data name="TableLayoutDefault" xml:space="preserve"><value>Bố cục mặc định</value></data>
   <data name="SettingSignalNames" xml:space="preserve"><value>Tên tín hiệu</value></data>
+  <data name="PlotFrameDialogTitle" xml:space="preserve"><value>Khung bản vẽ (Plot frame)</value></data>
+  <data name="PlotFrameSearchHint" xml:space="preserve"><value>Tìm khung</value></data>
+  <data name="PlotFrameWhereProject" xml:space="preserve"><value>Dự án này</value></data>
+  <data name="PlotFrameWhereLibrary" xml:space="preserve"><value>Thư viện: {0}</value></data>
+  <data name="PlotFrameWhereShipped" xml:space="preserve"><value>Có sẵn trong dcad</value></data>
+  <data name="PlotFrameCurrent" xml:space="preserve"><value>Trang này đang dùng</value></data>
+  <data name="PlotFrameNewerInLibrary" xml:space="preserve"><value>Thư viện có bản mới hơn</value></data>
+  <data name="PlotFrameUsedBy" xml:space="preserve"><value>{0} trang đang dùng</value></data>
+  <data name="PlotFramePaperLine" xml:space="preserve"><value>{0} · {1} × {2} mm · {3} × {4} ô lưới</value></data>
+  <data name="PlotFrameApplyTo" xml:space="preserve"><value>Áp dụng cho</value></data>
+  <data name="PlotFrameThisPage" xml:space="preserve"><value>Trang này ({0})</value></data>
+  <data name="PlotFramePageRange" xml:space="preserve"><value>Các trang</value></data>
+  <data name="PlotFramePageRangeHint" xml:space="preserve"><value>vd. 1-3, 7</value></data>
+  <data name="PlotFrameAllPages" xml:space="preserve"><value>Tất cả các trang ({0})</value></data>
+  <data name="PlotFrameAlsoNewPages" xml:space="preserve"><value>Dùng luôn cho trang mới (mặc định của dự án)</value></data>
+  <data name="PlotFrameApply" xml:space="preserve"><value>Áp dụng</value></data>
+  <data name="PlotFrameOutside" xml:space="preserve"><value>{0} mục trên {1} trang nằm ngoài vùng vẽ của {2}.</value></data>
+  <data name="PlotFrameStayOutside" xml:space="preserve"><value>Trên {0} trang, nội dung lớn hơn vùng vẽ hoặc bị khoá nên được giữ nguyên vị trí.</value></data>
+  <data name="PlotFrameMoveInside" xml:space="preserve"><value>Đưa vào trong</value></data>
+  <data name="PlotFrameKeep" xml:space="preserve"><value>Giữ nguyên</value></data>
+  <data name="PlotFrameNothingToChange" xml:space="preserve"><value>Các trang đã chọn đang dùng khung này rồi.</value></data>
+  <data name="PlotFrameNoPages" xml:space="preserve"><value>Hãy chọn ít nhất một trang.</value></data>
+  <data name="PlotFrameBadRange" xml:space="preserve"><value>Các trang: {0}</value></data>
+  <data name="PlotFrameChooseOne" xml:space="preserve"><value>Hãy chọn một khung.</value></data>
+  <data name="UndoPlotFrame" xml:space="preserve"><value>Khung bản vẽ {0}</value></data>
+  <data name="PlotFrameMore" xml:space="preserve"><value>Khung bản vẽ khác…</value></data>
+  <data name="PlotFrameUnknownId" xml:space="preserve"><value>Không có khung bản vẽ {0}.</value></data>
+  <data name="ContextPageProperties" xml:space="preserve"><value>Thuộc tính trang…</value></data>
+  <data name="ContextChangePlotFrame" xml:space="preserve"><value>Đổi khung bản vẽ…</value></data>
+  <data name="ContextDesignPlotFrame" xml:space="preserve"><value>Thiết kế khung bản vẽ này…</value></data>
 </root>

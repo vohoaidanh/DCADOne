@@ -134,6 +134,8 @@ public sealed class AlignLockSelectTests
         var host = p.Shell.Host;
         p.Editor.State.ClearSelection();
         Assert.DoesNotContain(PageContextMenu.Entries(host, p.Editor), e => e.CommandLine == "PASTE");
+        Assert.Contains(PageContextMenu.Entries(host, p.Editor), e => e.CommandLine == "PAGEPROPERTIES"); // CR-36 a
+        Assert.Contains(PageContextMenu.Entries(host, p.Editor), e => e.CommandLine == "PLOTFRAME");
 
         Select(p, p.Lamps[0]);
         p.Shell.CommandLine.Invoke("COPY");

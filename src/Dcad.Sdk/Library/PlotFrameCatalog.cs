@@ -3,9 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core.Model;
-using Dcad.Sdk.Library;
 
-namespace Dcad.Modules.Library.PlotFrames;
+namespace Dcad.Sdk.Library;
 
 /// <summary>Where the frame a card shows is held.</summary>
 [Flags]

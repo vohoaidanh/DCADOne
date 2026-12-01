@@ -151,7 +151,7 @@
   <data name="SR_PAGE_08" xml:space="preserve"><value>Page properties</value></data>
   <data name="SR_PAGE_08_Help" xml:space="preserve"><value>Edit the page: number, description, paper, plot frame and title-block values.</value></data>
   <data name="SR_PAGE_09" xml:space="preserve"><value>Plot frame</value></data>
-  <data name="SR_PAGE_09_Help" xml:space="preserve"><value>The paper and title block of this page.</value></data>
+  <data name="SR_PAGE_09_Help" xml:space="preserve"><value>The paper and title block of this page: pick one of the project's frames, or More plot frames… to see every frame with a picture and apply it to more pages.</value></data>
   <data name="SR_PAGE_10" xml:space="preserve"><value>Title block</value></data>
   <data name="SR_PAGE_10_Help" xml:space="preserve"><value>Edit the page: number, description, paper, plot frame and title-block values.</value></data>
   <data name="RibbonGroup_page_gen" xml:space="preserve"><value>Generate</value></data>

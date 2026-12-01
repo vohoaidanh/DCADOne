@@ -37,11 +37,20 @@ public static class PageContextMenu
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextPaste, "Ctrl+V", "PASTE"));
             }
 
-            // SC-CTX-01 (entries of later steps - Page properties - arrive with them).
+            // SC-CTX-01.
             entries.Add(new PageMenuEntry(SchematicStrings.ContextPlaceDevice, PageCommands.FirstAliases.GetValueOrDefault("PLACEDEVICE"), "PLACEDEVICE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextNewDevice, "ND", "NEWDEVICE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextText, PageCommands.FirstAliases.GetValueOrDefault("TEXT"), "TEXT"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextFit, "Ctrl+8", "ZOOM E"));
+
+            // CR-36 a: the page and its frame - its values, another frame, the frame's design (the Library's editor, by command name).
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextPageProperties, null, "PAGEPROPERTIES", IsSeparatorBefore: true));
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextChangePlotFrame, null, "PLOTFRAME"));
+            if (page?.Sheet is { } sheet && host.Store?.Current.PlotFrames.ContainsKey(sheet.PlotFrameId) == true)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextDesignPlotFrame, null, "EDITPLOTFRAME " + sheet.PlotFrameId));
+            }
+
             return entries;
         }
 
