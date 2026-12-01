@@ -14,5 +14,7 @@ public sealed record SnapGrid(double Step, double FineStep)
 {
     public static SnapGrid Default { get; } = new(DrawSnap.GraphicStep, DrawSnap.FineStep);
 
-    public Point2 Snap(Point2 at, ToolModifiers modifiers) => DrawSnap.Snap(at, modifiers.HasFlag(ToolModifiers.Alt) ? FineStep : Step);
+    /// <summary>The grid point nearest to <paramref name="at"/> (Alt: the fine step); an object snap point (<see cref="ToolModifiers.Snapped"/>) as it is.</summary>
+    public Point2 Snap(Point2 at, ToolModifiers modifiers) =>
+        modifiers.HasFlag(ToolModifiers.Snapped) ? at : DrawSnap.Snap(at, modifiers.HasFlag(ToolModifiers.Alt) ? FineStep : Step);
 }

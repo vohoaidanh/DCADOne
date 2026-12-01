@@ -27,6 +27,7 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         Session = session;
+        Drawing.FollowObjectSnaps(() => host.DrawingModes.Snap); // SNAP (F3) on the status bar
         _extent = TitleBlockPage.Extent(session.State);
         PreviewDocument = host.Store?.Current ?? Dcad.Canvas.Avalonia.PlotFrameThumbnail.Sample();
         PreviewSheet = new Sheet { Id = SheetId.New(), Number = 1, Title = PlotFrameStrings.SampleSheetTitle, PlotFrameId = session.State.Id };

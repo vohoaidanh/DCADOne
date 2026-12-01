@@ -62,6 +62,25 @@ public sealed class PlotFrameDrawingTests
         Assert.Equal(2, session.State.Elements.Count);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WithSnapOn_ALineStartsOnAnElementsEnd_OffTheGrid_AndTheDrawingAreasCornerIsATarget(bool snap)
+    {
+        var frame = A3() with { Elements = [new LineElement { Id = "rule", X1 = 30.4, Y1 = 60.3, X2 = 130, Y2 = 60.3 }] };
+        var session = new FrameEditSession(frame, Mine);
+        var editor = new PlotFrameEditorViewModel(new TestHost(Samples.Service()) { DrawingModes = new Dcad.Sdk.Ui.DrawingModes(true, snap, false) }, session, "en");
+        var f = frame.Format;
+
+        editor.UseToolCommand.Execute(DrawTools.Line);
+        editor.Drawing.Press(new Point2(30.6, 60.1), ToolModifiers.None, Near);
+        editor.Drawing.Press(new Point2(f.DrawingLeftMm + 0.3, f.DrawingTopMm - 0.2), ToolModifiers.None, Near);
+
+        var line = Assert.IsType<LineElement>(session.State.Elements[^1]);
+        Assert.Equal(snap ? (30.4, 60.3) : (31.0, 60.0), (line.X1, line.Y1));
+        Assert.Equal(snap ? (f.DrawingLeftMm, f.DrawingTopMm) : (Math.Round(f.DrawingLeftMm + 0.3), Math.Round(f.DrawingTopMm - 0.2)), (line.X2, line.Y2));
+    }
+
     [Fact]
     public void AMovedElement_KeepsItsPenColourAndExpression_AndTheSelectionFollowsTheUndo()
     {

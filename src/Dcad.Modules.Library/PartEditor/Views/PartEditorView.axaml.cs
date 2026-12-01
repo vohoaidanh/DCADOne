@@ -36,7 +36,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         Canvas.CadPointerMoved += (_, e) =>
         {
             PointerText.Text = string.Create(CultureInfo.InvariantCulture, $"X {e.WorldPoint.X:0.##}  Y {e.WorldPoint.Y:0.##}");
-            _viewModel?.PointerMoved(e.WorldPoint, Modifiers(e.KeyModifiers));
+            _viewModel?.PointerMoved(e.WorldPoint, Modifiers(e.KeyModifiers), 6 / Math.Max(Canvas.Viewport.Zoom, 0.01));
         };
         Canvas.CadPointerReleased += (_, e) =>
         {

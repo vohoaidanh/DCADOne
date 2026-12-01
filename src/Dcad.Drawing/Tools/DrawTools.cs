@@ -14,6 +14,9 @@ public enum ToolModifiers
     Shift = 1,
     Alt = 2,
     Ctrl = 4,
+
+    /// <summary>The point is an object snap (<see cref="ObjectSnaps"/>): a tool takes it as it is - no grid, no 45°.</summary>
+    Snapped = 8,
 }
 
 /// <summary>The keys a drawing tool takes (CE-11).</summary>

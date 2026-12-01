@@ -18,10 +18,31 @@ public enum SnapKind
     /// <summary>On a wire: the foot of the perpendicular from the pointer, for a splice or a branch.</summary>
     OnSegment,
     Grid,
+
+    /// <summary>Free drawing (ADR 0022): the middle of an edge or an arc.</summary>
+    Middle,
+
+    /// <summary>Free drawing: the centre of a circle, an ellipse, an arc or a rectangle.</summary>
+    Centre,
+
+    /// <summary>Free drawing: where two straight edges cross.</summary>
+    Intersection,
 }
 
 /// <param name="Pin">For <see cref="SnapKind.Pin"/>: which pin of the symbol <paramref name="Owner"/> names.</param>
-public readonly record struct SnapResult(Point2 WorldPoint, SnapKind Kind, EntityRef? Owner, LocalPinRef? Pin = null);
+public readonly record struct SnapResult(Point2 WorldPoint, SnapKind Kind, EntityRef? Owner, LocalPinRef? Pin = null)
+{
+    /// <summary>The mark of a drawing kit's object snap (an end and a host's border point both look like an end).</summary>
+    public static SnapResult? Of(Dcad.Drawing.ObjectSnapPoint? point) => point is { } p
+        ? new SnapResult(p.At, p.Kind switch
+        {
+            Dcad.Drawing.ObjectSnapKind.Middle => SnapKind.Middle,
+            Dcad.Drawing.ObjectSnapKind.Centre => SnapKind.Centre,
+            Dcad.Drawing.ObjectSnapKind.Intersection => SnapKind.Intersection,
+            _ => SnapKind.Endpoint,
+        }, null)
+        : null;
+}
 
 /// <summary>
 /// Pin, wire end or vertex, on a wire and grid snapping, in that priority order (docs/ui CV-05).

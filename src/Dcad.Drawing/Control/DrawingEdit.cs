@@ -75,6 +75,10 @@ public interface IDrawingTarget
     /// <summary>The items that may be near <paramref name="region"/> (a host with many items answers from its spatial index).</summary>
     IEnumerable<DrawingItem> Candidates(Rect2 region) => Items;
 
+    /// <summary>The host's own snap points in or near <paramref name="region"/> - the corners and edge middles of its paper or drawing area -
+    /// beside the ends, middles, centres and crossings of the items (<see cref="ObjectSnaps"/>). None by default.</summary>
+    IEnumerable<ObjectSnapPoint> SnapPoints(Rect2 region) => [];
+
     /// <summary>The host's rules: accept the edit, change it, or refuse it with a reason. Asked before every <see cref="Apply"/>.</summary>
     DrawingReview Review(DrawingEdit edit) => DrawingReview.Accept(edit);
 

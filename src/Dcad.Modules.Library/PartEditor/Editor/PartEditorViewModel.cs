@@ -86,6 +86,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         Actions = PartEditorActions.All(this);
         Interaction = new InteractionState(new Viewport(Point2.Origin, Viewport.FullSizeZoom * 4, 800, 600));
         _drawing = new DrawingController(new DrawingHost(this));
+        _drawing.FollowObjectSnaps(() => host.DrawingModes.Snap); // SNAP (F3) on the status bar
         _drawing.Changed += OnDrawingChanged;
         _drawing.TextRequested += OnTextRequested;
         Session.Changed += OnSessionChanged;

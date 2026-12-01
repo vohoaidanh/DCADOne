@@ -72,7 +72,7 @@ internal sealed class TestHost(ILibraryService library) : IUiHost, IUiSelection
 
     public DocumentRef? ActiveDocument => null;
 
-    public DrawingModes DrawingModes => default;
+    public DrawingModes DrawingModes { get; set; }
 
     public IReadOnlySet<EntityRef> Entities => ImmutableHashSet<EntityRef>.Empty;
 

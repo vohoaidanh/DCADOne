@@ -101,8 +101,18 @@ public class ElementDrawing<T> : IDrawingTarget
         }
     }
 
+    /// <summary>The corners and edge middles of the area (the paper, the title block's box) and the host's own (<see cref="OwnSnapPoints"/>).</summary>
+    public IEnumerable<ObjectSnapPoint> SnapPoints(Rect2 region)
+    {
+        var state = Session.State;
+        return ObjectSnaps.Border(_area(state)).Concat(OwnSnapPoints(state));
+    }
+
     /// <summary>An element is reshaped by its grips; a host's own item only when the host says so.</summary>
     public virtual bool CanReshape(DrawingItem item) => true;
+
+    /// <summary>Snap points of the host's own (a plot frame's drawing area), beside the area's.</summary>
+    protected virtual IEnumerable<ObjectSnapPoint> OwnSnapPoints(T state) => [];
 
     /// <summary>Items of the host's own (drawn under the elements), with ids no element has.</summary>
     protected virtual IEnumerable<DrawingItem> OwnItems(T state) => [];

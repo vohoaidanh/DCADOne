@@ -33,7 +33,7 @@ CR-35's first element model (`LineElement`, `RectangleElement`, `TextElement`) w
 3. **Layers inside the kit.**
    - `Tools/` - the gesture state machines (`IDrawTool`, `DrawTools`) and a tool registry a host can add its own tools to (a pin
      tool, a dimension tool) without changing the kit.
-   - `Snapping/` - grid snap and the 45° constraint; later object snaps (end, middle, centre, intersection) from points the host gives.
+   - `Snapping/` - grid snap, the 45° constraint and object snaps (end, middle, centre, intersection, and points the host gives).
    - `Geometry/` - pure functions on primitives: points, bounds, distance (hit test), move, turn, mirror; SVG path parsing and import.
    - `Control/` (D2) - a controller that keeps the active tool, the selection, the rubber band and the hover, takes pointer and key
      events in world millimetres and emits named *drawing edits*; and the host contract `IDrawingTarget`: the shapes there are, how
@@ -112,7 +112,16 @@ reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before 
   (N, Shift+N, K, I), R / M (a pin turns its direction, a text its alignment - `SymbolEdits.Turn` / `Mirror`), the arrows' pin step, and
   Esc past the drawing (function, then component). The second pointer path is gone; the component editor's tests ran unchanged before
   (235) and after, with grips added (236).
-- **Later:** object snaps, a dimension tool, layers, DXF through the plugin, the harness board as a host.
+- *Object snaps (2026-12-01, CR-35 step 6c, owner: "Tiep tuc phan chinh sua buoc 6"):* `Snapping/ObjectSnaps` - the ends, middles and
+  centres of the shapes there are, the crossings of their straight edges (curves give no crossing: an approximation would put the point
+  off the curve), and the host's own points (`IDrawingTarget.SnapPoints`, kind Border; `ObjectSnaps.Border(box)` for a paper or a drawing
+  area). The controller takes the nearest within the pick tolerance in place of the grid for a tool (press and hover), a drag (the base
+  point on the shape pressed; the items moved are no target of their own) and a grip (the item reshaped is none); a tool is given the
+  point as it is (`ToolModifiers.Snapped` - no grid, no 45°). `SnapMark` says which point the pointer is on; the views show it through
+  `InteractionState.Snap` (`SnapResult.Of`: triangle a middle, circle and cross a centre, X a crossing). On / off follows the status
+  bar's SNAP (F3) - `FollowObjectSnaps`, read at every gesture. Hosts: the plot frame (paper and drawing area), the title block (its box),
+  the component editor (its graphics, connection points and property texts).
+- **Later:** a dimension tool, layers, DXF through the plugin, the harness board as a host.
 
 ## Risks and how they are met
 | Risk | Meeting it |

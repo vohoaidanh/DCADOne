@@ -27,6 +27,7 @@ public sealed class PlotFrameEditorViewModel : DrawingEditorViewModel
         _host = host ?? throw new ArgumentNullException(nameof(host));
         Session = session;
         Language = language;
+        Drawing.FollowObjectSnaps(() => host.DrawingModes.Snap); // SNAP (F3) on the status bar
         _shown = session.State;
         PreviewDocument = host.Store?.Current ?? Dcad.Canvas.Avalonia.PlotFrameThumbnail.Sample();
         PreviewSheet = new Sheet { Id = SheetId.New(), Number = 1, Title = PlotFrameStrings.SampleSheetTitle, PlotFrameId = session.State.Id };

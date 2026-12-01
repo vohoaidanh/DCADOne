@@ -14,7 +14,7 @@ namespace Dcad.Canvas.Avalonia;
 /// <summary>
 /// ADR 0022 decision 4: the one adapter from a <see cref="CadCanvasControl"/> to a <see cref="DrawingController"/>. It turns the
 /// control's pointer and keys (in world mm) into the controller's gestures, and shows what the controller says - the rubber band, the
-/// window, the outlines of the selection, a preview the host would refuse - through the control's <see cref="InteractionState"/>. It
+/// window, the outlines of the selection, a preview the host would refuse, the object snap the pointer is on - through the control's <see cref="InteractionState"/>. It
 /// holds no rule and no data: a host's view makes one, and disposes it when its canvas goes.
 /// <para>Keys: a tool's letter arms the host's tool; R turns, M mirrors, Del deletes, Ctrl+A selects all, Enter / Backspace go to the
 /// tool, the arrows nudge by a grid step (Shift: ten), Esc and a right click end what is going on.</para>
@@ -127,6 +127,7 @@ public sealed class DrawingCanvasBinding : IDisposable
         state.ToolPreviewRefused = drawing.DragRefused;
         state.Outlines = drawing.SelectionOutlines;
         state.Grips = drawing.Grips;
+        state.Snap = SnapResult.Of(drawing.SnapMark);
     }
 
     private bool OnKey(Key key) => Key(_drawing, key, _canvas.ToolKeyModifiers);
@@ -158,7 +159,7 @@ public sealed class DrawingCanvasBinding : IDisposable
         }
     }
 
-    private void OnMoved(object? sender, CadPointerEventArgs e) => _drawing.Move(e.WorldPoint, Modifiers(e.KeyModifiers));
+    private void OnMoved(object? sender, CadPointerEventArgs e) => _drawing.Move(e.WorldPoint, Modifiers(e.KeyModifiers), Tolerance);
 
     private void OnReleased(object? sender, CadPointerEventArgs e)
     {

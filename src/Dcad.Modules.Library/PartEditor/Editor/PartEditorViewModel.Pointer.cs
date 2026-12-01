@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Canvas.Interaction;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -56,7 +57,8 @@ public sealed partial class PartEditorViewModel
         }
     }
 
-    public void PointerMoved(Point2 at, ToolModifiers modifiers)
+    /// <param name="tolerance">How near an object snap must be, in world mm (a few pixels at the current zoom); null keeps the last.</param>
+    public void PointerMoved(Point2 at, ToolModifiers modifiers, double? tolerance = null)
     {
         if (_drawing.Tool is null && _mode is { } mode)
         {
@@ -64,7 +66,7 @@ public sealed partial class PartEditorViewModel
             return;
         }
 
-        _drawing.Move(at, modifiers);
+        _drawing.Move(at, modifiers, tolerance);
     }
 
     public void PointerReleased(Point2 at, ToolModifiers modifiers)
@@ -244,6 +246,7 @@ public sealed partial class PartEditorViewModel
 
         Interaction.ToolPreviewRefused = _drawing.DragRefused;
         Interaction.Grips = _drawing.Grips;
+        Interaction.Snap = SnapResult.Of(_drawing.SnapMark);
         ShowDrag(dragging);
         UpdatePrompt();
     }

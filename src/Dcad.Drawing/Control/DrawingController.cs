@@ -26,6 +26,8 @@ public sealed class DrawingController
     private IReadOnlyList<DrawingItem>? _seen;
     private Dictionary<string, (int Order, DrawingItem Item)> _byId = [];
     private Point2? _pressAt;
+    private Point2 _dragBase;
+    private Func<bool> _objectSnapsOn = static () => true;
     private bool _dragging;
     private bool _windowing;
     private double _tolerance = 1;
@@ -95,6 +97,20 @@ public sealed class DrawingController
         }
     }
 
+    /// <summary>Object snaps (end, middle, centre, crossing, the host's points) win over the grid near the pointer while drawing, dragging
+    /// or reshaping; off, only the grid is used (the status bar's SNAP).</summary>
+    public bool UseObjectSnaps
+    {
+        get => _objectSnapsOn();
+        set => _objectSnapsOn = value ? static () => true : static () => false;
+    }
+
+    /// <summary>Object snaps follow a switch the host keeps (the status bar's SNAP, F3), read at every gesture - nothing to unsubscribe.</summary>
+    public void FollowObjectSnaps(Func<bool> on) => _objectSnapsOn = on ?? throw new ArgumentNullException(nameof(on));
+
+    /// <summary>The object snap point the pointer is on now (a view marks it); null when the grid is used.</summary>
+    public ObjectSnapPoint? SnapMark { get; private set; }
+
     /// <summary>The host's grid (a view nudges by its step).</summary>
     public SnapGrid Grid => _target.Grid;
 
@@ -140,13 +156,17 @@ public sealed class DrawingController
         at = Keep(at);
         if (Tool is { } tool)
         {
-            Finish(tool.Press(at, modifiers));
+            var (point, keys) = Snap(at, modifiers, null);
+            Finish(tool.Press(point, keys));
             Raise();
             return;
         }
 
         Sync();
         _pressAt = at;
+        var (from, fromKeys) = Snap(at, modifiers, null); // a drag's base point: on the shape picked, else the grid
+        _dragBase = _target.Grid.Snap(from, fromKeys);
+        SnapMark = null;
         if (GripAt(at) is { } grip)
         {
             _grip = grip;
@@ -184,12 +204,21 @@ public sealed class DrawingController
         Raise();
     }
 
-    public void Move(Point2 at, ToolModifiers modifiers)
+    /// <param name="at">Where, in world mm.</param>
+    /// <param name="modifiers">The keys held.</param>
+    /// <param name="tolerance">How near an object snap point must be, in world mm; null keeps the last press's.</param>
+    public void Move(Point2 at, ToolModifiers modifiers, double? tolerance = null)
     {
+        if (tolerance is { } near)
+        {
+            _tolerance = Math.Max(near, 1e-6);
+        }
+
         at = Keep(at);
         if (Tool is { } tool)
         {
-            tool.Hover(at, modifiers);
+            var (point, keys) = Snap(at, modifiers, null);
+            tool.Hover(point, keys);
             Raise();
             return;
         }
@@ -201,7 +230,8 @@ public sealed class DrawingController
 
         if (_grip is { } grip)
         {
-            var reshaped = PrimitiveGrips.Moved(grip.Shape, grip.Index, _target.Grid.Snap(at, modifiers));
+            var (point, keys) = Snap(at, modifiers, new HashSet<string>(StringComparer.Ordinal) { grip.Id });
+            var reshaped = PrimitiveGrips.Moved(grip.Shape, grip.Index, _target.Grid.Snap(point, keys));
             if (reshaped != _reshaped)
             {
                 _reshaped = reshaped;
@@ -225,7 +255,8 @@ public sealed class DrawingController
             else
             {
                 _dragging = true;
-                var offset = _target.Grid.Snap(at, modifiers) - _target.Grid.Snap(from, modifiers);
+                var (point, keys) = Snap(at, modifiers, editable); // the items moved are no target of their own
+                var offset = _target.Grid.Snap(point, keys) - _dragBase;
                 if (offset != DragOffset)
                 {
                     DragOffset = offset;
@@ -490,6 +521,29 @@ public sealed class DrawingController
         return outlines;
     }
 
+    /// <summary>
+    /// The object snap point near <paramref name="at"/> (not on the items in <paramref name="skip"/>), marked and given to a tool as it is
+    /// (<see cref="ToolModifiers.Snapped"/>; Shift's 45° gives way to it); else the pointer and keys unchanged, for the grid.
+    /// </summary>
+    private (Point2 At, ToolModifiers Modifiers) Snap(Point2 at, ToolModifiers modifiers, IReadOnlySet<string>? skip)
+    {
+        SnapMark = null;
+        if (!UseObjectSnaps)
+        {
+            return (at, modifiers);
+        }
+
+        var near = new Rect2(at.X - _tolerance, at.Y - _tolerance, at.X + _tolerance, at.Y + _tolerance);
+        var shapes = _target.Candidates(near).Where(i => skip is null || !skip.Contains(i.Id)).Select(i => i.Shape);
+        if (ObjectSnaps.Nearest(shapes, _target.SnapPoints(near), at, _tolerance) is not { } mark)
+        {
+            return (at, modifiers);
+        }
+
+        SnapMark = mark;
+        return (Keep(mark.At), (modifiers & ~ToolModifiers.Shift) | ToolModifiers.Snapped);
+    }
+
     /// <summary>Keeps a pointer position inside the host's area.</summary>
     private Point2 Keep(Point2 at) => _target.Area is { } area
         ? new Point2(Math.Clamp(at.X, area.MinX, area.MaxX), Math.Clamp(at.Y, area.MinY, area.MaxY))
@@ -563,6 +617,7 @@ public sealed class DrawingController
         DragOffset = Point2.Origin;
         DragRefused = false;
         Window = null;
+        SnapMark = null;
     }
 
     private static string Count(string step, int count) => DrawingStrings.Format(step, count.ToString(CultureInfo.InvariantCulture));

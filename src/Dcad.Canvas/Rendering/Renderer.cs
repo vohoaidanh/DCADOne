@@ -557,6 +557,7 @@ public static class Renderer
                     canvas.DrawCircle(ToSk(screen), size, snapPaint);
                     break;
                 case SnapKind.OnSegment:
+                case SnapKind.Middle: // a triangle, as CAD marks a middle
                     {
                         using var path = new SKPath();
                         path.MoveTo((float)screen.X - size, (float)screen.Y + size);
@@ -569,6 +570,15 @@ public static class Renderer
                 case SnapKind.Grid:
                     canvas.DrawLine((float)screen.X - gridSize, (float)screen.Y, (float)screen.X + gridSize, (float)screen.Y, snapPaint);
                     canvas.DrawLine((float)screen.X, (float)screen.Y - gridSize, (float)screen.X, (float)screen.Y + gridSize, snapPaint);
+                    break;
+                case SnapKind.Centre:
+                    canvas.DrawCircle(ToSk(screen), size, snapPaint);
+                    canvas.DrawLine((float)screen.X - gridSize, (float)screen.Y, (float)screen.X + gridSize, (float)screen.Y, snapPaint);
+                    canvas.DrawLine((float)screen.X, (float)screen.Y - gridSize, (float)screen.X, (float)screen.Y + gridSize, snapPaint);
+                    break;
+                case SnapKind.Intersection:
+                    canvas.DrawLine((float)screen.X - size, (float)screen.Y - size, (float)screen.X + size, (float)screen.Y + size, snapPaint);
+                    canvas.DrawLine((float)screen.X - size, (float)screen.Y + size, (float)screen.X + size, (float)screen.Y - size, snapPaint);
                     break;
             }
         }
