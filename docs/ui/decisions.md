@@ -1250,6 +1250,9 @@ Step 6c built:     (2026-12-01, owner: "Tiep tuc phan chinh sua buoc 6") object 
                    crossing, and the paper's / drawing area's corners and edge middles, in all three drawing editors, marked on the canvas,
                    on / off with SNAP (F3).
 Step 6d built:     (2026-12-01) typed length / angle while drawing (ADR 0022 `TypedPoint`): `25`, `25<90`, `@10,5`, `120,40`, Enter.
+Step 6e built:     (2026-12-01) copy with a step, align (six ways), to front / to back, lock / unlock in the plot frame and title block
+                   editors (ADR 0022); an element's lock is kept in the file (`locked`, optional). Step 6 is complete; the Image element
+                   (step 3, the logo) is the one part of CR-35 left, deferred by the owner ("Logo chua lam").
 Step 8 built:      (2026-11-30) TB-12: Page properties measures the page against the chosen frame's drawing area (Schematic
                    `Pages.PageFrameFit`) and, when items are outside, asks first - *Move them inside* (the whole content moves as one,
                    on the grid, with the frame change in one step; offered only when the content fits and nothing locked must move) or

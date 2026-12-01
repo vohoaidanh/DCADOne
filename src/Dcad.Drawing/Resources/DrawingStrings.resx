@@ -38,4 +38,10 @@
   <data name="NoteTypedPoint" xml:space="preserve"><value>Not a point here - type a length (25), a length and an angle (25&lt;90), a step (@10,5) or a place (120,40)</value></data>
   <data name="PromptTyped" xml:space="preserve"><value>{0} · typed: {1} · Enter takes it</value></data>
   <data name="StepReshape" xml:space="preserve"><value>Reshape {0} item(s)</value></data>
+  <data name="StepCopyWithStep" xml:space="preserve"><value>Copy {0} item(s) with a step</value></data>
+  <data name="StepAlign" xml:space="preserve"><value>Align {0} item(s)</value></data>
+  <data name="StepToFront" xml:space="preserve"><value>Bring {0} item(s) to front</value></data>
+  <data name="StepToBack" xml:space="preserve"><value>Send {0} item(s) to back</value></data>
+  <data name="StepLock" xml:space="preserve"><value>Lock {0} item(s)</value></data>
+  <data name="StepUnlock" xml:space="preserve"><value>Unlock {0} item(s)</value></data>
 </root>

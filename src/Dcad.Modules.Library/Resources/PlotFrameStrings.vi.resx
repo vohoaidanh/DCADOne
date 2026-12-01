@@ -111,6 +111,23 @@
   <data name="ToolLine" xml:space="preserve"><value>Đường</value></data>
   <data name="ToolRectangle" xml:space="preserve"><value>Hình chữ nhật</value></data>
   <data name="ToolText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="ActionCopyWithStep" xml:space="preserve"><value>Chép theo bước</value></data>
+  <data name="FieldStepX" xml:space="preserve"><value>Bước X</value></data>
+  <data name="FieldStepY" xml:space="preserve"><value>Bước Y</value></data>
+  <data name="FieldCopies" xml:space="preserve"><value>Số bản</value></data>
+  <data name="ActionMakeCopies" xml:space="preserve"><value>Tạo bản chép</value></data>
+  <data name="ActionAlign" xml:space="preserve"><value>Căn hàng</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Mép trái</value></data>
+  <data name="AlignCentreX" xml:space="preserve"><value>Tâm, theo chiều ngang</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Mép phải</value></data>
+  <data name="AlignTop" xml:space="preserve"><value>Mép trên</value></data>
+  <data name="AlignCentreY" xml:space="preserve"><value>Giữa, theo chiều dọc</value></data>
+  <data name="AlignBottom" xml:space="preserve"><value>Mép dưới</value></data>
+  <data name="ActionToFront" xml:space="preserve"><value>Lên trên</value></data>
+  <data name="ActionToBack" xml:space="preserve"><value>Xuống dưới</value></data>
+  <data name="ActionLock" xml:space="preserve"><value>Khoá</value></data>
+  <data name="ActionUnlock" xml:space="preserve"><value>Mở khoá</value></data>
+  <data name="CopyStepInvalid" xml:space="preserve"><value>Chép theo bước cần số: bước tính bằng mm (X, Y - không cùng bằng 0) và từ 1 đến 100 bản</value></data>
   <data name="NewText" xml:space="preserve"><value>Chữ</value></data>
   <data name="OutsidePaper" xml:space="preserve"><value>Sẽ ra ngoài tờ giấy.</value></data>
   <data name="ReadOnlyFrame" xml:space="preserve"><value>Khung bản vẽ này chỉ đọc.</value></data>

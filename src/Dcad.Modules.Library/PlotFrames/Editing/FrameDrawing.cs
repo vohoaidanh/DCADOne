@@ -80,6 +80,8 @@ public sealed class FrameDrawing(FrameEditSession session)
             ReplaceShapes or DuplicateItems when Placements(frame, edit).Count > 0 => DrawingReview.Refuse(PlotFrameStrings.TitleBlockNotTurned),
             MoveItems move when Placements(frame, edit).Any(i => !Inside(frame, frame.BoundsOf(frame.TitleBlocks[i]), move.By)) =>
                 DrawingReview.Refuse(PlotFrameStrings.BlockOutsideArea),
+            MoveEach each when PlacementOffsets(frame, each).Any(p => !Inside(frame, frame.BoundsOf(frame.TitleBlocks[p.Index]), p.By)) =>
+                DrawingReview.Refuse(PlotFrameStrings.BlockOutsideArea),
             _ => DrawingReview.Accept(edit),
         };
     }
@@ -90,8 +92,10 @@ public sealed class FrameDrawing(FrameEditSession session)
         return indexes.Count == 0 ? null : edit switch
         {
             MoveItems move => FrameEdits.MoveTitleBlocks(edit.Description, indexes, move.By),
+            MoveEach each => new Edit<PlotFrame>(edit.Description, frame => PlacementOffsets(Session.State, each)
+                .Aggregate(frame, (state, p) => FrameEdits.MoveTitleBlocks(edit.Description, [p.Index], p.By).Apply(state))),
             DeleteItems => FrameEdits.RemoveTitleBlocks(edit.Description, indexes),
-            _ => null,
+            _ => null, // a title block is not copied, reordered or locked here: it sits under the elements, as its block draws it
         };
     }
 
@@ -100,6 +104,7 @@ public sealed class FrameDrawing(FrameEditSession session)
         IEnumerable<string> ids = edit switch
         {
             MoveItems move => move.Ids,
+            MoveEach each => each.By.Keys,
             DeleteItems delete => delete.Ids,
             DuplicateItems copy => copy.Ids,
             ReplaceShapes replace => replace.Shapes.Keys,
@@ -107,6 +112,10 @@ public sealed class FrameDrawing(FrameEditSession session)
         };
         return [.. ids.Where(IsPlacement).Select(id => PlacementIndex(frame, id)).Where(i => i >= 0)];
     }
+
+    /// <summary>The placements an align moves, with their own offsets.</summary>
+    private static List<(int Index, Point2 By)> PlacementOffsets(PlotFrame frame, MoveEach each) =>
+        [.. each.By.Where(p => IsPlacement(p.Key)).Select(p => (Index: PlacementIndex(frame, p.Key), p.Value)).Where(p => p.Index >= 0)];
 
     private static bool Inside(PlotFrame frame, Rect2 box, Point2 by)
     {

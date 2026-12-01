@@ -64,7 +64,7 @@ public sealed partial class PartEditorViewModel
                 })),
                 DuplicateItems copy => editor.ApplyDrawing((_, s) => SymbolEdits.AddMany(
                     s,
-                    [.. ComponentItems.ItemsOf(copy.Ids).Primitives.Order().Where(i => i < s.Graphics.Count).Select(i => PrimitiveGeometry.Move(s.Graphics[i], copy.By) with { Pin = null })],
+                    [.. copy.Offsets.SelectMany(by => ComponentItems.ItemsOf(copy.Ids).Primitives.Order().Where(i => i < s.Graphics.Count).Select(i => PrimitiveGeometry.Move(s.Graphics[i], by) with { Pin = null }))],
                     copy.Description)),
                 _ => false,
             };

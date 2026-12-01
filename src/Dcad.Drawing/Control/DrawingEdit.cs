@@ -26,8 +26,33 @@ public sealed record ReplaceShapes(IReadOnlyDictionary<string, Primitive> Shapes
 /// <summary>Items taken away.</summary>
 public sealed record DeleteItems(IReadOnlySet<string> Ids, string Description) : DrawingEdit(Description);
 
-/// <summary>Copies of items, moved by an offset; the host decides what copying one of its objects means and gives the copies ids.</summary>
-public sealed record DuplicateItems(IReadOnlySet<string> Ids, Point2 By, string Description) : DrawingEdit(Description);
+/// <summary>Copies of items, moved by an offset; the host decides what copying one of its objects means and gives the copies ids.
+/// <paramref name="Count"/> &gt; 1 makes that many copies, each a step further (copy with a step: the rows of a table).</summary>
+public sealed record DuplicateItems(IReadOnlySet<string> Ids, Point2 By, string Description, int Count = 1) : DrawingEdit(Description)
+{
+    /// <summary>Where each set of copies goes: <c>By</c>, <c>2 By</c> ... <c>Count By</c>.</summary>
+    public IReadOnlyList<Point2> Offsets => [.. Enumerable.Range(1, Math.Max(1, Count)).Select(k => new Point2(By.X * k, By.Y * k))];
+}
+
+/// <summary>Items moved each by its own offset, in one step (align).</summary>
+public sealed record MoveEach(IReadOnlyDictionary<string, Point2> By, string Description) : DrawingEdit(Description);
+
+/// <summary>Items drawn over the others (<paramref name="ToFront"/>) or under them, in the order they have among themselves.</summary>
+public sealed record ReorderItems(IReadOnlySet<string> Ids, bool ToFront, string Description) : DrawingEdit(Description);
+
+/// <summary>Items locked against change (still picked, never moved, reshaped or deleted), or unlocked.</summary>
+public sealed record LockItems(IReadOnlySet<string> Ids, bool Locked, string Description) : DrawingEdit(Description);
+
+/// <summary>Where <see cref="DrawingController.Align"/> puts the boxes of the selected items: on an edge or the middle of the selection box.</summary>
+public enum DrawingAlign
+{
+    Left,
+    CentreX,
+    Right,
+    Bottom,
+    CentreY,
+    Top,
+}
 
 /// <summary>
 /// What the host says of an edit before it is made: accepted (as asked, or changed - an offset kept on its own grid), or refused with

@@ -81,6 +81,54 @@ public sealed class PlotFrameDrawingTests
         Assert.Equal(snap ? (f.DrawingLeftMm, f.DrawingTopMm) : (Math.Round(f.DrawingLeftMm + 0.3), Math.Round(f.DrawingTopMm - 0.2)), (line.X2, line.Y2));
     }
 
+    /// <summary>CR-35 step 6e: the modify commands of the frame editor, each one step of the frame's session.</summary>
+    [Fact]
+    public void CopyWithAStep_Align_Order_AndLock_AreStepsOfTheFrame()
+    {
+        var session = new FrameEditSession(A3(), Mine);
+        var editor = Editor(session);
+        editor.Drawing.Select(["rule"]);
+        Assert.True(editor.HasSelection);
+
+        // The rows of a table: three copies of the rule, 5 mm apart downward, keeping their pen.
+        (editor.CopyStepX, editor.CopyStepY, editor.CopyCount) = ("0", "-5", "3");
+        editor.CopyWithStepCommand.Execute(null);
+        var rules = session.State.Elements.OfType<LineElement>().ToList();
+        Assert.Equal([100.0, 95.0, 90.0, 85.0], rules.Select(r => r.Y1));
+        Assert.All(rules, r => Assert.Equal(FramePen.Heavy, r.Pen));
+        Assert.Equal(3, editor.Drawing.Selection.Count);
+        session.Undo();
+        Assert.Single(session.State.Elements.OfType<LineElement>());
+
+        editor.CopyCount = "none";
+        editor.Drawing.Select(["rule"]);
+        editor.CopyWithStepCommand.Execute(null);
+        Assert.Equal(PlotFrameStrings.CopyStepInvalid, editor.Message);
+
+        // Align the text's right edge with the rule's (the longer one stays).
+        editor.Drawing.Select(["rule", "name"]);
+        editor.AlignCommand.Execute(nameof(DrawingAlign.Right));
+        Assert.Equal(130.0, Assert.IsType<LineElement>(session.State.Elements.Single(e => e.Id == "rule")).X2);
+        var text = Assert.IsType<TextElement>(session.State.Elements.Single(e => e.Id == "name"));
+        Assert.True(text.X > 30, "the text went right");
+        Assert.Equal(120.0, text.Y);
+
+        // Order: the rule over the text.
+        editor.Drawing.Select(["rule"]);
+        editor.BringToFrontCommand.Execute(null);
+        Assert.Equal("rule", session.State.Elements[^1].Id);
+        editor.SendToBackCommand.Execute(null);
+        Assert.Equal("rule", session.State.Elements[0].Id);
+
+        // Lock: kept in the frame, nothing moves it until it is unlocked.
+        editor.LockCommand.Execute("true");
+        Assert.True(session.State.Elements.Single(e => e.Id == "rule").Locked);
+        editor.Drawing.Nudge(new Point2(5, 0));
+        Assert.Equal(DrawingStrings.NoteLocked, editor.Drawing.Note);
+        editor.LockCommand.Execute("false");
+        Assert.False(session.State.Elements.Single(e => e.Id == "rule").Locked);
+    }
+
     [Fact]
     public void AMovedElement_KeepsItsPenColourAndExpression_AndTheSelectionFollowsTheUndo()
     {

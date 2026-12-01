@@ -101,7 +101,21 @@ internal static class PlotFrameMapper
         Fields = Map.List(b.Fields, f => f),
     };
 
-    public static FrameElementDto ElementToDto(FrameElement element) => element switch
+    public static FrameElementDto ElementToDto(FrameElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        var dto = KindToDto(element);
+        dto.Locked = Map.Flag(element.Locked);
+        return dto;
+    }
+
+    public static FrameElement ElementFromDto(FrameElementDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return KindFromDto(dto) with { Locked = dto.Locked ?? false };
+    }
+
+    private static FrameElementDto KindToDto(FrameElement element) => element switch
     {
         LineElement line => new LineElementDto { Id = line.Id, X1 = line.X1, Y1 = line.Y1, X2 = line.X2, Y2 = line.Y2, Pen = PenToDto(line.Pen) },
         RectangleElement rectangle => new RectangleElementDto
@@ -156,7 +170,7 @@ internal static class PlotFrameMapper
         _ => throw new NotSupportedException($"No file form for the frame element {element.GetType().Name}."),
     };
 
-    public static FrameElement ElementFromDto(FrameElementDto dto) => dto switch
+    private static FrameElement KindFromDto(FrameElementDto dto) => dto switch
     {
         LineElementDto line => new LineElement { Id = line.Id, X1 = line.X1, Y1 = line.Y1, X2 = line.X2, Y2 = line.Y2, Pen = PenFromDto(line.Pen) },
         RectangleElementDto rectangle => new RectangleElement

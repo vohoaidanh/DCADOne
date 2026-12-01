@@ -14,6 +14,7 @@ namespace Dcad.Modules.Library.Frames;
 /// ADR 0022: a thing with drawn elements (a plot frame, a title block) as a host of the drawing kit. Its items are the elements, by their
 /// own ids; its rules: what is drawn stays in <see cref="Area"/>, a read-only session takes nothing, and only the kinds there are elements
 /// for are offered (line, polyline, rectangle, circle, arc, text). Every edit the kit asks for becomes one named edit of the session, so Undo is the session's.
+/// A locked element (<see cref="FrameElement.Locked"/>) is a locked item: picked, never changed, until it is unlocked.
 /// A host with more on its drawing (a plot frame's title blocks) adds items of its own (<see cref="OwnItems"/>) and answers for them.
 /// </summary>
 public class ElementDrawing<T> : IDrawingTarget
@@ -85,10 +86,21 @@ public class ElementDrawing<T> : IDrawingTarget
                 return Add(edit.Description, [.. add.Shapes.Select(s => FrameShapes.Make(s, ElementIds.Next(elements, taken))).OfType<FrameElement>()]);
             case DuplicateItems copy:
                 var used = Ids(elements);
-                return Add(edit.Description, [.. elements.Where(e => copy.Ids.Contains(e.Id)).Select(e => FrameShapes.Move(e, copy.By) with { Id = ElementIds.Next(elements, used) })]);
+                var originals = elements.Where(e => copy.Ids.Contains(e.Id)).ToList();
+                return Add(edit.Description, [.. copy.Offsets.SelectMany(by => originals.Select(e => FrameShapes.Move(e, by) with { Id = ElementIds.Next(elements, used) }))]);
             case MoveItems move:
                 var moved = elements.Where(e => move.Ids.Contains(e.Id)).ToDictionary(e => e.Id, e => FrameShapes.Move(e, move.By), StringComparer.Ordinal);
                 Commit(edit.Description, moved.Count > 0 ? Elements.Change(edit.Description, moved) : null, OwnEdit(edit));
+                return [];
+            case MoveEach each:
+                var aligned = elements.Where(e => each.By.ContainsKey(e.Id)).ToDictionary(e => e.Id, e => FrameShapes.Move(e, each.By[e.Id]), StringComparer.Ordinal);
+                Commit(edit.Description, aligned.Count > 0 ? Elements.Change(edit.Description, aligned) : null, OwnEdit(edit));
+                return [];
+            case ReorderItems order when elements.Any(e => order.Ids.Contains(e.Id)):
+                Session.Apply(Elements.Reorder(edit.Description, order.Ids, order.ToFront));
+                return [];
+            case LockItems locks:
+                Change(edit.Description, elements.Where(e => locks.Ids.Contains(e.Id) && e.Locked != locks.Locked).ToDictionary(e => e.Id, e => e with { Locked = locks.Locked }, StringComparer.Ordinal));
                 return [];
             case ReplaceShapes replace:
                 Change(edit.Description, elements.Where(e => replace.Shapes.ContainsKey(e.Id)).ToDictionary(e => e.Id, e => FrameShapes.Reshape(e, replace.Shapes[e.Id]), StringComparer.Ordinal));
@@ -127,12 +139,12 @@ public class ElementDrawing<T> : IDrawingTarget
 
     private List<DrawingItem> Build(T state)
     {
-        var access = Session.IsReadOnly ? DrawingItemAccess.Locked : DrawingItemAccess.Editable;
         var items = OwnItems(state).ToList();
         foreach (var element in Elements.Of(state))
         {
             if (FrameShapes.Of(element) is { } shape)
             {
+                var access = Session.IsReadOnly || element.Locked ? DrawingItemAccess.Locked : DrawingItemAccess.Editable;
                 items.Add(new DrawingItem(element.Id, shape, access));
             }
         }

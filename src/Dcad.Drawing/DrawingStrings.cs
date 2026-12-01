@@ -81,6 +81,18 @@ public static class DrawingStrings
 
     public static string StepReshape => Get(nameof(StepReshape));
 
+    public static string StepCopyWithStep => Get(nameof(StepCopyWithStep));
+
+    public static string StepAlign => Get(nameof(StepAlign));
+
+    public static string StepToFront => Get(nameof(StepToFront));
+
+    public static string StepToBack => Get(nameof(StepToBack));
+
+    public static string StepLock => Get(nameof(StepLock));
+
+    public static string StepUnlock => Get(nameof(StepUnlock));
+
     /// <summary>Fills a text's <c>{0}</c>, <c>{1}</c> ... with <paramref name="values"/>, with the numbers of the current culture (invariant in dcad).</summary>
     public static string Format(string template, params object?[] values)
     {

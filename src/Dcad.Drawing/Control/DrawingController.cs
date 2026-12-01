@@ -448,6 +448,94 @@ public sealed class DrawingController
         Raise();
     }
 
+    /// <summary>
+    /// Copy with a step (the rows of a table): <paramref name="count"/> copies of the selection, each <paramref name="step"/> further than
+    /// the one before, as one edit; the copies are selected. Nothing for no copies or no step.
+    /// </summary>
+    public void CopyWithStep(Point2 step, int count)
+    {
+        if (count < 1 || step == Point2.Origin || EditableOrNote() is not { } editable)
+        {
+            return;
+        }
+
+        if (Submit(new DuplicateItems(editable, step, Count(DrawingStrings.StepCopyWithStep, editable.Count * count), count)) is { } copies)
+        {
+            Select(copies);
+        }
+
+        Raise();
+    }
+
+    /// <summary>The boxes of the selected items put on one edge (or the middle) of the selection box, as one edit; two items at least.</summary>
+    public void Align(DrawingAlign how)
+    {
+        if (EditableOrNote() is not { Count: >= 2 } editable || Box(editable) is not { } all)
+        {
+            return;
+        }
+
+        var by = new Dictionary<string, Point2>(StringComparer.Ordinal);
+        foreach (var id in editable)
+        {
+            if (PrimitiveGeometry.Bounds(_byId[id].Item.Shape) is not { } b)
+            {
+                continue;
+            }
+
+            var offset = how switch
+            {
+                DrawingAlign.Left => new Point2(all.MinX - b.MinX, 0),
+                DrawingAlign.Right => new Point2(all.MaxX - b.MaxX, 0),
+                DrawingAlign.CentreX => new Point2(((all.MinX + all.MaxX) / 2) - ((b.MinX + b.MaxX) / 2), 0),
+                DrawingAlign.Bottom => new Point2(0, all.MinY - b.MinY),
+                DrawingAlign.Top => new Point2(0, all.MaxY - b.MaxY),
+                _ => new Point2(0, ((all.MinY + all.MaxY) / 2) - ((b.MinY + b.MaxY) / 2)),
+            };
+            if (offset != Point2.Origin)
+            {
+                by[id] = offset;
+            }
+        }
+
+        if (by.Count > 0)
+        {
+            Submit(new MoveEach(by, Count(DrawingStrings.StepAlign, editable.Count)));
+        }
+
+        Raise();
+    }
+
+    /// <summary>The selection drawn over everything else.</summary>
+    public void BringToFront() => Reorder(toFront: true);
+
+    /// <summary>The selection drawn under everything else.</summary>
+    public void SendToBack() => Reorder(toFront: false);
+
+    /// <summary>The selected items locked (picked, never changed) or unlocked; the host keeps the lock (<see cref="DrawingItemAccess.Locked"/>).</summary>
+    public void Lock(bool locked)
+    {
+        var ids = Selection.Where(id => _byId[id].Item.IsEditable == locked).ToHashSet(StringComparer.Ordinal);
+        if (ids.Count == 0)
+        {
+            return;
+        }
+
+        Submit(new LockItems(ids, locked, Count(locked ? DrawingStrings.StepLock : DrawingStrings.StepUnlock, ids.Count)));
+        Raise();
+    }
+
+    private void Reorder(bool toFront)
+    {
+        if (EditableOrNote() is not { } editable)
+        {
+            return;
+        }
+
+        Submit(new ReorderItems(editable, toFront, Count(toFront ? DrawingStrings.StepToFront : DrawingStrings.StepToBack, editable.Count)));
+        Raise();
+    }
+
     private void Transform(string step, Func<Primitive, Point2, Primitive> change)
     {
         if (EditableOrNote() is not { } editable || Box(editable) is not { } box)

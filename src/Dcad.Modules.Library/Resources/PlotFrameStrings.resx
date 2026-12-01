@@ -111,6 +111,23 @@
   <data name="ToolLine" xml:space="preserve"><value>Line</value></data>
   <data name="ToolRectangle" xml:space="preserve"><value>Rectangle</value></data>
   <data name="ToolText" xml:space="preserve"><value>Text</value></data>
+  <data name="ActionCopyWithStep" xml:space="preserve"><value>Copy with step</value></data>
+  <data name="FieldStepX" xml:space="preserve"><value>Step X</value></data>
+  <data name="FieldStepY" xml:space="preserve"><value>Step Y</value></data>
+  <data name="FieldCopies" xml:space="preserve"><value>Copies</value></data>
+  <data name="ActionMakeCopies" xml:space="preserve"><value>Make copies</value></data>
+  <data name="ActionAlign" xml:space="preserve"><value>Align</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Left edges</value></data>
+  <data name="AlignCentreX" xml:space="preserve"><value>Centres, across</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Right edges</value></data>
+  <data name="AlignTop" xml:space="preserve"><value>Top edges</value></data>
+  <data name="AlignCentreY" xml:space="preserve"><value>Middles, up and down</value></data>
+  <data name="AlignBottom" xml:space="preserve"><value>Bottom edges</value></data>
+  <data name="ActionToFront" xml:space="preserve"><value>To front</value></data>
+  <data name="ActionToBack" xml:space="preserve"><value>To back</value></data>
+  <data name="ActionLock" xml:space="preserve"><value>Lock</value></data>
+  <data name="ActionUnlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="CopyStepInvalid" xml:space="preserve"><value>Copy with step needs numbers: a step in mm (X, Y - not both 0) and 1 to 100 copies</value></data>
   <data name="NewText" xml:space="preserve"><value>Text</value></data>
   <data name="OutsidePaper" xml:space="preserve"><value>That would leave the paper.</value></data>
   <data name="ReadOnlyFrame" xml:space="preserve"><value>This plot frame is read-only.</value></data>

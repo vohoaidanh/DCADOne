@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Canvas;
@@ -32,6 +33,16 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
 
     [ObservableProperty]
     private string? _message;
+
+    /// <summary>Copy with a step (CR-35 step 6e): the step in mm and how many copies; the rows of a table go down 5 mm.</summary>
+    [ObservableProperty]
+    private string _copyStepX = "0";
+
+    [ObservableProperty]
+    private string _copyStepY = "-5";
+
+    [ObservableProperty]
+    private string _copyCount = "4";
 
     protected DrawingEditorViewModel(IEditSession session, IDrawingTarget drawing, IReadOnlyList<SectionViewModel> sections)
     {
@@ -113,6 +124,9 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
 
     public bool IsTextTool => ActiveTool == DrawTools.Text;
 
+    /// <summary>Something is selected: the modify commands (copy with a step, align, order, lock) have something to act on.</summary>
+    public bool HasSelection => Drawing.Selection.Count > 0;
+
     /// <summary>What the next press does, or why the last change was not made.</summary>
     public string Hint => Drawing.Note is { Length: > 0 } note ? note : Drawing.Prompt;
 
@@ -145,6 +159,44 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     [RelayCommand]
     private void UseTool(string? id) => Drawing.SetTool(string.IsNullOrEmpty(id) ? null : id);
 
+    /// <summary>Copies of the selection, each a step further (the rows of a table), as one step.</summary>
+    [RelayCommand]
+    private void CopyWithStep()
+    {
+        const NumberStyles Number = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+        if (!double.TryParse(CopyStepX, Number, CultureInfo.InvariantCulture, out var x)
+            || !double.TryParse(CopyStepY, Number, CultureInfo.InvariantCulture, out var y)
+            || !int.TryParse(CopyCount, NumberStyles.None, CultureInfo.InvariantCulture, out var count)
+            || count is < 1 or > 100 || (x == 0 && y == 0) || !double.IsFinite(x) || !double.IsFinite(y))
+        {
+            Message = PlotFrameStrings.CopyStepInvalid;
+            return;
+        }
+
+        Message = null;
+        Drawing.CopyWithStep(new Point2(x, y), count);
+    }
+
+    /// <summary>The selected items put on one edge or the middle of the selection (<see cref="DrawingAlign"/> by name).</summary>
+    [RelayCommand]
+    private void Align(string? how)
+    {
+        if (Enum.TryParse<DrawingAlign>(how, out var align))
+        {
+            Drawing.Align(align);
+        }
+    }
+
+    [RelayCommand]
+    private void BringToFront() => Drawing.BringToFront();
+
+    [RelayCommand]
+    private void SendToBack() => Drawing.SendToBack();
+
+    /// <summary>Locks ("true") or unlocks the selected items.</summary>
+    [RelayCommand]
+    private void Lock(string? locked) => Drawing.Lock(locked == "true");
+
     /// <summary>A text tool's press: a text "Text" goes there, selected, so its words are typed in the Properties column.</summary>
     private void OnTextRequested(object? sender, Point2 at)
     {
@@ -165,6 +217,7 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
         OnPropertyChanged(nameof(IsArcTool));
         OnPropertyChanged(nameof(IsTextTool));
         OnPropertyChanged(nameof(Hint));
+        OnPropertyChanged(nameof(HasSelection));
         ShowElement();
     }
 

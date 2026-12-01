@@ -345,6 +345,9 @@
         "id": {
           "type": "string"
         },
+        "locked": {
+          "type": "boolean"
+        },
         "x1": {
           "type": "number"
         },
@@ -379,6 +382,9 @@
         },
         "id": {
           "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
         },
         "x": {
           "type": "number"
@@ -415,6 +421,9 @@
         },
         "id": {
           "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
         },
         "x": {
           "type": "number"
@@ -634,6 +643,9 @@
         "id": {
           "type": "string"
         },
+        "locked": {
+          "type": "boolean"
+        },
         "points": {
           "type": "array",
           "minItems": 2,
@@ -682,6 +694,9 @@
         "id": {
           "type": "string"
         },
+        "locked": {
+          "type": "boolean"
+        },
         "x": {
           "type": "number"
         },
@@ -716,6 +731,9 @@
         },
         "id": {
           "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
         },
         "x": {
           "type": "number"

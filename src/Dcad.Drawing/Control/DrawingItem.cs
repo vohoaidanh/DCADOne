@@ -76,8 +76,15 @@ public static class DrawingEdits
         return edit switch
         {
             AddShapes add => [.. items, .. add.Shapes.Select(make)],
-            DuplicateItems copy => [.. items, .. items.Where(i => copy.Ids.Contains(i.Id)).Select(i => make(PrimitiveGeometry.Move(i.Shape, copy.By)))],
+            DuplicateItems copy => [.. items, .. copy.Offsets.SelectMany(by => items.Where(i => copy.Ids.Contains(i.Id)).Select(i => make(PrimitiveGeometry.Move(i.Shape, by))))],
             MoveItems move => [.. items.Select(i => move.Ids.Contains(i.Id) ? i with { Shape = PrimitiveGeometry.Move(i.Shape, move.By) } : i)],
+            MoveEach each => [.. items.Select(i => each.By.TryGetValue(i.Id, out var by) ? i with { Shape = PrimitiveGeometry.Move(i.Shape, by) } : i)],
+            ReorderItems order => order.ToFront
+                ? [.. items.Where(i => !order.Ids.Contains(i.Id)), .. items.Where(i => order.Ids.Contains(i.Id))]
+                : [.. items.Where(i => order.Ids.Contains(i.Id)), .. items.Where(i => !order.Ids.Contains(i.Id))],
+            LockItems locks => [.. items.Select(i => locks.Ids.Contains(i.Id) && i.IsPickable
+                ? i with { Access = locks.Locked ? DrawingItemAccess.Locked : DrawingItemAccess.Editable }
+                : i)],
             ReplaceShapes replace => [.. items.Select(i => replace.Shapes.TryGetValue(i.Id, out var with) ? i with { Shape = with } : i)],
             DeleteItems delete => [.. items.Where(i => !delete.Ids.Contains(i.Id))],
             _ => items,

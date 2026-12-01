@@ -145,6 +145,40 @@ public static class PlotFrameStrings
 
     public static string ToolText => Get(nameof(ToolText));
 
+    public static string ActionCopyWithStep => Get(nameof(ActionCopyWithStep));
+
+    public static string FieldStepX => Get(nameof(FieldStepX));
+
+    public static string FieldStepY => Get(nameof(FieldStepY));
+
+    public static string FieldCopies => Get(nameof(FieldCopies));
+
+    public static string ActionMakeCopies => Get(nameof(ActionMakeCopies));
+
+    public static string ActionAlign => Get(nameof(ActionAlign));
+
+    public static string AlignLeft => Get(nameof(AlignLeft));
+
+    public static string AlignCentreX => Get(nameof(AlignCentreX));
+
+    public static string AlignRight => Get(nameof(AlignRight));
+
+    public static string AlignTop => Get(nameof(AlignTop));
+
+    public static string AlignCentreY => Get(nameof(AlignCentreY));
+
+    public static string AlignBottom => Get(nameof(AlignBottom));
+
+    public static string ActionToFront => Get(nameof(ActionToFront));
+
+    public static string ActionToBack => Get(nameof(ActionToBack));
+
+    public static string ActionLock => Get(nameof(ActionLock));
+
+    public static string ActionUnlock => Get(nameof(ActionUnlock));
+
+    public static string CopyStepInvalid => Get(nameof(CopyStepInvalid));
+
     public static string NewText => Get(nameof(NewText));
 
     public static string OutsidePaper => Get(nameof(OutsidePaper));

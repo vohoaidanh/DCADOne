@@ -127,6 +127,13 @@ reviewed (`DrawingReview`: accept, accept changed, refuse with a reason) before 
   rectangle's first corner). Enter gives it to the tool as it is (no grid); Backspace and Esc edit what is typed before the shape;
   what is no point is said (`NoteTypedPoint`) and kept to be corrected. `DrawingController.Typed` / `TypeChar`; the prompt shows it.
   Keys to characters in one place (`DrawingCanvasBinding.TypedChar`, US layout for `@` and `<`); the component editor uses it too.
+- *Modify commands (2026-12-01, CR-35 step 6e):* `DrawingController.CopyWithStep(step, count)` (one `DuplicateItems` with a `Count`:
+  copies each a step further - the rows of a table), `Align(DrawingAlign)` (each box to an edge or the middle of the selection box -
+  one `MoveEach`), `BringToFront` / `SendToBack` (`ReorderItems`), `Lock(bool)` (`LockItems`; the host keeps the lock and shows the
+  item as `Locked` - picked, never changed). New edits a host does not know are simply not made. In the frame editors: a locked element
+  is `FrameElement.Locked` (file: `"locked": true`, written only when set); title block placements follow an align but are not copied,
+  reordered or locked there; the editors show the commands in a second row (Copy with step, Align, To front, To back, Lock, Unlock).
+  The component editor copies by the count; it offers none of these commands yet.
 - **Later:** a dimension tool, layers, DXF through the plugin, the harness board as a host.
 
 ## Risks and how they are met

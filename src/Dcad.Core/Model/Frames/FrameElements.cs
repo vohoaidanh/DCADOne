@@ -63,6 +63,9 @@ public abstract record FrameElement
     /// <summary>Unique within what holds the element.</summary>
     public required string Id { get; init; }
 
+    /// <summary>CR-35 step 6e: locked against change in the editor (picked, never moved, reshaped or deleted) until unlocked.</summary>
+    public bool Locked { get; init; }
+
     /// <summary>The points of the element that must lie inside what holds it (<see cref="FrameValidator"/> checks them).</summary>
     public virtual IEnumerable<(double X, double Y)> Corners => [];
 

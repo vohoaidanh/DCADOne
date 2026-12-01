@@ -50,6 +50,27 @@ public sealed class LibraryPlotFrameTests
         Assert.DoesNotContain("acme.base", Encoding.UTF8.GetString(PlotFrameFile.Write(frame)), StringComparison.Ordinal);
     }
 
+    /// <summary>CR-35 step 6e: a locked element keeps its lock in the file (<c>"locked": true</c>); an unlocked one writes nothing.</summary>
+    [Fact]
+    public void ALockedElement_RoundTrips_AndOnlyALockIsWritten()
+    {
+        var frame = Sample() with
+        {
+            Elements =
+            [
+                new LineElement { Id = "rule", X1 = 30, Y1 = 100, X2 = 130, Y2 = 100, Locked = true },
+                new CircleElement { Id = "dot", X = 50, Y = 50, Radius = 2 },
+            ],
+        };
+
+        var bytes = PlotFrameFile.Write(frame);
+        var read = PlotFrameFile.Read(bytes, "plotframes/acme/a3-revisions.json");
+
+        Assert.Equal(frame, read);
+        Assert.True(read.Elements[0].Locked);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(Encoding.UTF8.GetString(bytes), "\"locked\""));
+    }
+
     [Fact]
     public void ATemplatePath_IsNamespaceSlashName_UnderTemplates()
     {

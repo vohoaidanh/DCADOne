@@ -26,6 +26,16 @@ public sealed class ElementList<T>(Func<T, ValueList<FrameElement>> get, Func<T,
     public IEdit<T> Change(string description, IReadOnlyDictionary<string, FrameElement> changed) =>
         new Edit<T>(description, s => set(s, [.. get(s).Select(e => changed.TryGetValue(e.Id, out var with) ? with : e)]));
 
+    /// <summary>Elements drawn over the others (<paramref name="toFront"/>) or under them, in their order among themselves.</summary>
+    public IEdit<T> Reorder(string description, IReadOnlySet<string> ids, bool toFront) =>
+        new Edit<T>(description, s =>
+        {
+            var all = get(s);
+            ValueList<FrameElement> moved = [.. all.Where(e => ids.Contains(e.Id))];
+            ValueList<FrameElement> others = [.. all.Where(e => !ids.Contains(e.Id))];
+            return set(s, toFront ? [.. others, .. moved] : [.. moved, .. others]);
+        });
+
     public IEdit<T> Delete(string description, IReadOnlySet<string> ids) =>
         new Edit<T>(description, s => set(s, [.. get(s).Where(e => !ids.Contains(e.Id))]));
 

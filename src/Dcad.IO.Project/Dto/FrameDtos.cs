@@ -27,6 +27,8 @@ internal sealed class PenDto
 internal abstract class FrameElementDto
 {
     public required string Id { get; set; }
+
+    public bool? Locked { get; set; }
 }
 
 internal sealed class LineElementDto : FrameElementDto
