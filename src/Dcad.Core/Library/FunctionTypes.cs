@@ -54,9 +54,6 @@ public sealed record FunctionDefinition
 
     public bool IsDynamic => MinPoints is not null;
 
-    /// <summary>True when a function of this type may have <paramref name="count"/> points.</summary>
-    public bool Fits(int count) => IsDynamic ? count >= MinPoints : count == Points.Count;
-
     /// <summary>
     /// True when a piece with these points is of this type: points are matched by name (a symbol's pin ids, a part function's
     /// keys) - every required point present, none unknown; a dynamic type takes any.
@@ -86,8 +83,9 @@ public sealed record FunctionDefinition
 }
 
 /// <summary>
-/// ADR 0023 §4: the one place that says what a function type is - the project's copies first, then the catalog, then the few
-/// types Core itself needs (<see cref="BuiltIn"/>). Every other type is library data.
+/// ADR 0023 §4: the one place that says what a function type is - the catalog's, then the few types Core itself needs
+/// (<see cref="BuiltIn"/>); every other type is library data. The project's own copies (<c>LocalFunctionTypes</c>) come first
+/// once the document has them (step P5), which is why the document is asked for already.
 /// </summary>
 public static class FunctionTypes
 {

@@ -37,7 +37,6 @@ public sealed class DevicePinsTests
         Assert.False(DeviceParts.TryMain(document, TestParts.Catalog, lost, out _));
         Assert.Empty(DevicePins.Of(document, TestParts.Catalog, lost));
         Assert.False(DevicePins.Has(document, TestParts.Catalog, lost, new("P", "30")));
-        Assert.Null(DevicePins.Definition(document, TestParts.Catalog, lost, new("P", "30")));
         Assert.Empty(DevicePins.Links(document, TestParts.Catalog, lost));
     }
 
@@ -50,7 +49,6 @@ public sealed class DevicePinsTests
         Assert.Equal(DevicePins.Of(document, TestParts.Catalog, Relay), DevicePins.Of(Relay, TestParts.Relay));
         Assert.True(DevicePins.Has(document, TestParts.Catalog, Relay, new("P", "87a")));
         Assert.False(DevicePins.Has(document, TestParts.Catalog, Relay, new("P", "99")));
-        Assert.Equal("30", DevicePins.Definition(document, TestParts.Catalog, Relay, new("P", "30"))?.Id);
     }
 
     [Fact]

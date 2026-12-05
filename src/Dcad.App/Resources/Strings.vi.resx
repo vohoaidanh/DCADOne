@@ -4,39 +4,10 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="MenuFile" xml:space="preserve"><value>_Tệp</value></data>
-  <data name="MenuFileNewProject" xml:space="preserve"><value>Dự án _mới...</value></data>
-  <data name="MenuFileOpen" xml:space="preserve"><value>_Mở dự án...</value></data>
-  <data name="MenuFileSave" xml:space="preserve"><value>_Lưu</value></data>
-  <data name="MenuFileSaveAs" xml:space="preserve"><value>Lưu _thành...</value></data>
-  <data name="MenuFileRecent" xml:space="preserve"><value>Dự án gần đây</value></data>
-  <data name="MenuFileRecentEmpty" xml:space="preserve"><value>(không có)</value></data>
-  <data name="MenuExit" xml:space="preserve"><value>T_hoát</value></data>
-  <data name="MenuEdit" xml:space="preserve"><value>_Sửa</value></data>
-  <data name="MenuEditUndo" xml:space="preserve"><value>_Hoàn tác</value></data>
-  <data name="MenuEditRedo" xml:space="preserve"><value>_Làm lại</value></data>
-  <data name="MenuView" xml:space="preserve"><value>_Xem</value></data>
-  <data name="MenuHelp" xml:space="preserve"><value>_Trợ giúp</value></data>
-  <data name="MenuViewTheme" xml:space="preserve"><value>Giao diện</value></data>
   <data name="MenuViewThemeLight" xml:space="preserve"><value>Sáng</value></data>
   <data name="MenuViewThemeDark" xml:space="preserve"><value>Tối</value></data>
   <data name="MenuViewThemeSystem" xml:space="preserve"><value>Theo hệ thống</value></data>
-  <data name="MenuViewLanguage" xml:space="preserve"><value>Ngôn ngữ</value></data>
-  <data name="MenuViewLanguageEnglish" xml:space="preserve"><value>Tiếng Anh</value></data>
-  <data name="MenuViewLanguageVietnamese" xml:space="preserve"><value>Tiếng Việt</value></data>
-  <data name="MenuViewPanels" xml:space="preserve"><value>Bảng điều khiển</value></data>
-  <data name="MenuViewPanelsProject" xml:space="preserve"><value>Dự án</value></data>
-  <data name="MenuViewPanelsProperties" xml:space="preserve"><value>Thuộc tính</value></data>
-  <data name="MenuViewPanelsMessages" xml:space="preserve"><value>Thông báo</value></data>
-  <data name="MenuViewPanelsCommand" xml:space="preserve"><value>Lệnh</value></data>
-  <data name="PanelProjectTitle" xml:space="preserve"><value>Dự án</value></data>
-  <data name="PanelProjectBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
   <data name="PanelPropertiesTitle" xml:space="preserve"><value>Thuộc tính</value></data>
-  <data name="PanelPropertiesBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
-  <data name="PanelMessagesTitle" xml:space="preserve"><value>Thông báo / DRC</value></data>
-  <data name="PanelMessagesBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
-  <data name="PanelCommandTitle" xml:space="preserve"><value>Lệnh</value></data>
-  <data name="PanelCommandBody" xml:space="preserve"><value>Chưa có nội dung.</value></data>
   <data name="WelcomeTitle" xml:space="preserve"><value>Chào mừng</value></data>
   <data name="WelcomeTagline" xml:space="preserve"><value>Thiết kế sơ đồ điện và bó dây ô tô.</value></data>
   <data name="WelcomeStart" xml:space="preserve"><value>Bắt đầu</value></data>
@@ -48,22 +19,16 @@
   <data name="WelcomeUserGuideLater" xml:space="preserve"><value>Hướng dẫn sử dụng chưa được phát hành.</value></data>
   <data name="StatusReady" xml:space="preserve"><value>Sẵn sàng</value></data>
   <data name="StatusSaving" xml:space="preserve"><value>Đang lưu...</value></data>
-  <data name="MenuInsert" xml:space="preserve"><value>_Chèn</value></data>
-  <data name="MenuInsertSheet" xml:space="preserve"><value>_Bản vẽ</value></data>
   <data name="StatusGrid" xml:space="preserve"><value>LƯỚI</value></data>
   <data name="StatusSnap" xml:space="preserve"><value>BẮT ĐIỂM</value></data>
   <data name="StatusOrtho" xml:space="preserve"><value>TRỰC GIAO</value></data>
-  <data name="StatusZoom" xml:space="preserve"><value>Thu phóng 100%</value></data>
   <data name="StatusLanguageRestartNotice" xml:space="preserve"><value>Khởi động lại dcad để áp dụng thay đổi ngôn ngữ.</value></data>
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Có thay đổi chưa lưu</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>Dự án này có thay đổi chưa lưu. Lưu lại trước khi tiếp tục?</value></data>
   <data name="UnsavedChangesSave" xml:space="preserve"><value>Lưu</value></data>
   <data name="UnsavedChangesDiscard" xml:space="preserve"><value>Bỏ qua</value></data>
   <data name="UnsavedChangesCancel" xml:space="preserve"><value>Hủy</value></data>
-  <data name="MenuDevice" xml:space="preserve"><value>_Thiết bị</value></data>
-  <data name="MenuDeviceNewDevice" xml:space="preserve"><value>Thiết bị _mới...</value></data>
   <data name="NewDeviceTitle" xml:space="preserve"><value>Thiết bị mới</value></data>
-  <data name="NewDeviceSearchPlaceholder" xml:space="preserve"><value>Tìm theo MPN, mô tả, nhà sản xuất...</value></data>
   <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Part tạm 2 chân</value></data>
   <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Part tạm (chọn số chân)</value></data>
   <data name="NewDeviceTag" xml:space="preserve"><value>Tag</value></data>
@@ -75,15 +40,7 @@
   <data name="NewDeviceCancel" xml:space="preserve"><value>Hủy</value></data>
   <data name="NewDeviceTagTaken" xml:space="preserve"><value>Tag '{0}' đã được thiết bị khác sử dụng.</value></data>
   <data name="NewDevicePinCountInvalid" xml:space="preserve"><value>Số chân phải là số nguyên từ 0 đến {0}.</value></data>
-  <data name="PartColumnMpn" xml:space="preserve"><value>MPN</value></data>
-  <data name="PartColumnManufacturer" xml:space="preserve"><value>Nhà sản xuất</value></data>
-  <data name="PartColumnDescription" xml:space="preserve"><value>Mô tả</value></data>
-  <data name="PartColumnCategory" xml:space="preserve"><value>Loại</value></data>
-  <data name="PartColumnSource" xml:space="preserve"><value>Nguồn</value></data>
   <data name="PartCategoryAll" xml:space="preserve"><value>Tất cả các loại</value></data>
-  <data name="PartSourceProject" xml:space="preserve"><value>Dự án</value></data>
-  <data name="PartSourceLibrary" xml:space="preserve"><value>Thư viện</value></data>
-  <data name="PartSourceBuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
   <data name="PropertiesNothingSelected" xml:space="preserve"><value>Chưa chọn đối tượng nào.</value></data>
   <data name="PropertiesNone" xml:space="preserve"><value>(không có)</value></data>
   <data name="PropertiesMixed" xml:space="preserve"><value>(khác nhau)</value></data>
@@ -126,11 +83,7 @@
   <data name="QuestionOk" xml:space="preserve"><value>Đồng ý</value></data>
   <data name="PropertiesPickColour" xml:space="preserve"><value>Chọn màu</value></data>
   <data name="QuestionCancel" xml:space="preserve"><value>Hủy</value></data>
-  <data name="MenuEditSettings" xml:space="preserve"><value>Cài đặt...</value></data>
-  <data name="MenuViewViews" xml:space="preserve"><value>Khung xem</value></data>
-  <data name="MenuTools" xml:space="preserve"><value>Công cụ</value></data>
   <data name="RibbonNotAvailableYet" xml:space="preserve"><value>Chưa có (bước {0} của kế hoạch)</value></data>
-  <data name="NavTabDesign" xml:space="preserve"><value>Thiết kế</value></data>
   <data name="NavPin" xml:space="preserve"><value>Ghim cột trái</value></data>
   <data name="OutputPin" xml:space="preserve"><value>Giữ Output luôn mở</value></data>
   <data name="NavCollapse" xml:space="preserve"><value>Thu gọn cột trái (Ctrl+B)</value></data>
@@ -140,7 +93,6 @@
   <data name="HistoryStart" xml:space="preserve"><value>Đầu lịch sử</value></data>
   <data name="CommandExpectedSteps" xml:space="preserve"><value>{0}: cần nhập số bước.</value></data>
   <data name="PropertiesTabHistory" xml:space="preserve"><value>Lịch sử</value></data>
-  <data name="PlaceholderLater" xml:space="preserve"><value>Sẽ có ở bước {0} của kế hoạch.</value></data>
   <data name="OutputTabOutput" xml:space="preserve"><value>Kết quả</value></data>
   <data name="OutputSourceCommand" xml:space="preserve"><value>Lệnh</value></data>
   <data name="OutputSourceApp" xml:space="preserve"><value>DCAD One</value></data>

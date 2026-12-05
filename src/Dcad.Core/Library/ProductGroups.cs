@@ -36,9 +36,6 @@ public readonly record struct PartKind
 
     public string Value => _value ?? string.Empty;
 
-    public static PartKind Parse(string text) =>
-        TryParse(text, out var kind) ? kind : throw new FormatException($"'{text}' is not a valid part kind.");
-
     public static bool TryParse(string? text, out PartKind kind)
     {
         kind = default;
@@ -114,10 +111,6 @@ public static class ProductGroups
     /// <summary>The technical-data fields of the group: its parents' first, then its own, each once.</summary>
     public static IReadOnlyList<string> PropertiesOf(IPartCatalog catalog, PartCategory id) =>
         [.. Path(catalog, id).SelectMany(g => g.Properties).Distinct(StringComparer.Ordinal)];
-
-    /// <summary>The functions a new part of the group starts with: the nearest group that names some.</summary>
-    public static IReadOnlyList<FunctionTypeId> FunctionsOf(IPartCatalog catalog, PartCategory id) =>
-        Path(catalog, id).LastOrDefault(g => g.Functions.Count > 0)?.Functions ?? [];
 
     /// <summary>What is wrong with the catalog's groups: an id twice, a missing parent, a parent loop, a root with no kind.</summary>
     public static IReadOnlyList<ValidationError> Validate(IPartCatalog catalog)

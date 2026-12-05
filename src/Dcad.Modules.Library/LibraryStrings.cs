@@ -50,8 +50,6 @@ public static class LibraryStrings
 
     public static string FolderNotFound => Get(nameof(FolderNotFound));
 
-    public static string CannotWrite => Get(nameof(CannotWrite));
-
     public static string LockOn => Get(nameof(LockOn));
 
     public static string LockOff => Get(nameof(LockOff));
@@ -306,11 +304,7 @@ public static class LibraryStrings
 
     public static string EditPartUnknown => Get(nameof(EditPartUnknown));
 
-    public static string EditorChecks => Get(nameof(EditorChecks));
-
     public static string EditorDuplicateToEdit => Get(nameof(EditorDuplicateToEdit));
-
-    public static string EditorPreview => Get(nameof(EditorPreview));
 
     public static string EditorRedo => Get(nameof(EditorRedo));
 
@@ -339,8 +333,6 @@ public static class LibraryStrings
     public static string NewPartNoTarget => Get(nameof(NewPartNoTarget));
 
     public static string NewPartSaveIn => Get(nameof(NewPartSaveIn));
-
-    public static string NewPartStartFrom => Get(nameof(NewPartStartFrom));
 
     public static string NewPartTitle => Get(nameof(NewPartTitle));
 
@@ -416,8 +408,6 @@ public static class LibraryStrings
 
     public static string ActionRemoveFunction => Get(nameof(ActionRemoveFunction));
 
-    public static string ActionDrawIt => Get(nameof(ActionDrawIt));
-
     public static string ActionDrawNewFunction => Get(nameof(ActionDrawNewFunction));
 
     public static string BarNoDrawing => Get(nameof(BarNoDrawing));
@@ -459,8 +449,6 @@ public static class LibraryStrings
     public static string PinFnOther => Get(nameof(PinFnOther));
 
     public static string StepPinField => Get(nameof(StepPinField));
-
-    public static string InvalidNumber => Get(nameof(InvalidNumber));
 
     public static string PromptSelect => Get(nameof(PromptSelect));
 

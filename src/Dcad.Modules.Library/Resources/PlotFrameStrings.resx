@@ -54,29 +54,22 @@
   <data name="ImportExists" xml:space="preserve"><value>{0} is already in {1}. Delete it there first or change the id.</value></data>
   <data name="ImportFailed" xml:space="preserve"><value>Not a plot frame file: {0}</value></data>
   <data name="FormId" xml:space="preserve"><value>Id</value></data>
-  <data name="FormIdHint" xml:space="preserve"><value>namespace/name, lower case</value></data>
   <data name="FormName" xml:space="preserve"><value>Name</value></data>
   <data name="FormNameVi" xml:space="preserve"><value>Name (Vietnamese)</value></data>
   <data name="FormDescription" xml:space="preserve"><value>Description</value></data>
   <data name="FormSaveTo" xml:space="preserve"><value>Save to</value></data>
   <data name="FormThisProject" xml:space="preserve"><value>This project only</value></data>
   <data name="FormPaper" xml:space="preserve"><value>Paper</value></data>
-  <data name="FormCustomPaper" xml:space="preserve"><value>Custom</value></data>
   <data name="FormOrientation" xml:space="preserve"><value>Orientation</value></data>
   <data name="FormWidth" xml:space="preserve"><value>Width (mm)</value></data>
   <data name="FormHeight" xml:space="preserve"><value>Height (mm)</value></data>
-  <data name="FormMargins" xml:space="preserve"><value>Margins (mm)</value></data>
   <data name="FormMarginLeft" xml:space="preserve"><value>Left</value></data>
   <data name="FormMarginTop" xml:space="preserve"><value>Top</value></data>
   <data name="FormMarginRight" xml:space="preserve"><value>Right</value></data>
   <data name="FormMarginBottom" xml:space="preserve"><value>Bottom</value></data>
   <data name="FormStrip" xml:space="preserve"><value>Label strip (mm)</value></data>
-  <data name="FormZones" xml:space="preserve"><value>Reference grid</value></data>
   <data name="FormZoneColumns" xml:space="preserve"><value>Columns</value></data>
   <data name="FormZoneRows" xml:space="preserve"><value>Rows</value></data>
-  <data name="FormTitleBlockSize" xml:space="preserve"><value>Size (mm)</value></data>
-  <data name="FormRevisionRows" xml:space="preserve"><value>Rows</value></data>
-  <data name="FormSave" xml:space="preserve"><value>Save</value></data>
   <data name="FormCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="FormIdTaken" xml:space="preserve"><value>{0} already exists in {1}.</value></data>
   <data name="FormIdProjectTaken" xml:space="preserve"><value>{0} already exists in this project.</value></data>
@@ -84,7 +77,6 @@
   <data name="FormIdInvalid" xml:space="preserve"><value>The id is lower case, namespace/name (for example acme/a3-revisions).</value></data>
   <data name="FormRevisionRowsInvalid" xml:space="preserve"><value>The revision history needs at least one row.</value></data>
   <data name="ActionRemoveProject" xml:space="preserve"><value>Remove from project</value></data>
-  <data name="ActionClose" xml:space="preserve"><value>Close</value></data>
   <data name="UndoDefault" xml:space="preserve"><value>Default plot frame {0}</value></data>
   <data name="ActionDesign" xml:space="preserve"><value>Design…</value></data>
   <data name="EditorTitle" xml:space="preserve"><value>Plot frame editor</value></data>

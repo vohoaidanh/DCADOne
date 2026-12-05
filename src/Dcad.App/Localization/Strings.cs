@@ -18,71 +18,13 @@ public static class Strings
 {
     private static readonly ResourceManager Resources = new("Dcad.App.Resources.Strings", typeof(Strings).Assembly);
 
-    public static string MenuFile => Get(nameof(MenuFile));
-
-    public static string MenuFileNewProject => Get(nameof(MenuFileNewProject));
-
-    public static string MenuFileOpen => Get(nameof(MenuFileOpen));
-
-    public static string MenuFileSave => Get(nameof(MenuFileSave));
-
-    public static string MenuFileSaveAs => Get(nameof(MenuFileSaveAs));
-
-    public static string MenuFileRecent => Get(nameof(MenuFileRecent));
-
-    public static string MenuFileRecentEmpty => Get(nameof(MenuFileRecentEmpty));
-
-    public static string MenuExit => Get(nameof(MenuExit));
-
-    public static string MenuEdit => Get(nameof(MenuEdit));
-
-    public static string MenuEditUndo => Get(nameof(MenuEditUndo));
-
-    public static string MenuEditRedo => Get(nameof(MenuEditRedo));
-
-    public static string MenuView => Get(nameof(MenuView));
-
-    public static string MenuHelp => Get(nameof(MenuHelp));
-
-    public static string MenuViewTheme => Get(nameof(MenuViewTheme));
-
     public static string MenuViewThemeLight => Get(nameof(MenuViewThemeLight));
 
     public static string MenuViewThemeDark => Get(nameof(MenuViewThemeDark));
 
     public static string MenuViewThemeSystem => Get(nameof(MenuViewThemeSystem));
 
-    public static string MenuViewLanguage => Get(nameof(MenuViewLanguage));
-
-    public static string MenuViewLanguageEnglish => Get(nameof(MenuViewLanguageEnglish));
-
-    public static string MenuViewLanguageVietnamese => Get(nameof(MenuViewLanguageVietnamese));
-
-    public static string MenuViewPanels => Get(nameof(MenuViewPanels));
-
-    public static string MenuViewPanelsProject => Get(nameof(MenuViewPanelsProject));
-
-    public static string MenuViewPanelsProperties => Get(nameof(MenuViewPanelsProperties));
-
-    public static string MenuViewPanelsMessages => Get(nameof(MenuViewPanelsMessages));
-
-    public static string MenuViewPanelsCommand => Get(nameof(MenuViewPanelsCommand));
-
-    public static string PanelProjectTitle => Get(nameof(PanelProjectTitle));
-
-    public static string PanelProjectBody => Get(nameof(PanelProjectBody));
-
     public static string PanelPropertiesTitle => Get(nameof(PanelPropertiesTitle));
-
-    public static string PanelPropertiesBody => Get(nameof(PanelPropertiesBody));
-
-    public static string PanelMessagesTitle => Get(nameof(PanelMessagesTitle));
-
-    public static string PanelMessagesBody => Get(nameof(PanelMessagesBody));
-
-    public static string PanelCommandTitle => Get(nameof(PanelCommandTitle));
-
-    public static string PanelCommandBody => Get(nameof(PanelCommandBody));
 
     public static string WelcomeTitle => Get(nameof(WelcomeTitle));
 
@@ -106,17 +48,11 @@ public static class Strings
 
     public static string StatusSaving => Get(nameof(StatusSaving));
 
-    public static string MenuInsert => Get(nameof(MenuInsert));
-
-    public static string MenuInsertSheet => Get(nameof(MenuInsertSheet));
-
     public static string StatusGrid => Get(nameof(StatusGrid));
 
     public static string StatusSnap => Get(nameof(StatusSnap));
 
     public static string StatusOrtho => Get(nameof(StatusOrtho));
-
-    public static string StatusZoom => Get(nameof(StatusZoom));
 
     public static string StatusLanguageRestartNotice => Get(nameof(StatusLanguageRestartNotice));
 
@@ -130,13 +66,7 @@ public static class Strings
 
     public static string UnsavedChangesCancel => Get(nameof(UnsavedChangesCancel));
 
-    public static string MenuDevice => Get(nameof(MenuDevice));
-
-    public static string MenuDeviceNewDevice => Get(nameof(MenuDeviceNewDevice));
-
     public static string NewDeviceTitle => Get(nameof(NewDeviceTitle));
-
-    public static string NewDeviceSearchPlaceholder => Get(nameof(NewDeviceSearchPlaceholder));
 
     public static string NewDeviceTemporaryTwoPin => Get(nameof(NewDeviceTemporaryTwoPin));
 
@@ -250,39 +180,14 @@ public static class Strings
 
     public static string QuestionCancel => Get(nameof(QuestionCancel));
 
-    public static string MenuEditSettings => Get(nameof(MenuEditSettings));
-
-    public static string MenuViewViews => Get(nameof(MenuViewViews));
-
-    public static string MenuTools => Get(nameof(MenuTools));
-
     /// <summary>Tooltip line of a ribbon item that a later plan step delivers; {0} = the step id (U3.5).</summary>
     public static string RibbonNotAvailableYet => Get(nameof(RibbonNotAvailableYet));
 
-    public static string PartColumnMpn => Get(nameof(PartColumnMpn));
-
-    public static string PartColumnManufacturer => Get(nameof(PartColumnManufacturer));
-
-    public static string PartColumnDescription => Get(nameof(PartColumnDescription));
-
-    public static string PartColumnCategory => Get(nameof(PartColumnCategory));
-
-    public static string PartColumnSource => Get(nameof(PartColumnSource));
-
     public static string PartCategoryAll => Get(nameof(PartCategoryAll));
-
-    public static string PartSourceProject => Get(nameof(PartSourceProject));
-
-    public static string PartSourceLibrary => Get(nameof(PartSourceLibrary));
-
-    public static string PartSourceBuiltIn => Get(nameof(PartSourceBuiltIn));
 
     /// <summary>Display name of a part category (falls back to its value for one without a translation, such as a plugin's).</summary>
     /// <summary>The category's UI name: the Sdk's one copy (<see cref="Dcad.Sdk.Library.CategoryNames"/>).</summary>
     public static string PartCategoryName(PartCategory category) => Dcad.Sdk.Library.CategoryNames.Of(category);
-
-    /// <summary>Left column navigation tab (SH-08).</summary>
-    public static string NavTabDesign => Get(nameof(NavTabDesign));
 
     public static string NavCollapse => Get(nameof(NavCollapse));
 
@@ -300,9 +205,6 @@ public static class Strings
     public static string PropertiesTabHistory => Get(nameof(PropertiesTabHistory));
 
     public static string HistoryStart => Get(nameof(HistoryStart));
-
-    /// <summary>Content of a shell tab a later plan step delivers; {0} = the step id.</summary>
-    public static string PlaceholderLater => Get(nameof(PlaceholderLater));
 
     /// <summary>Output panel tabs (SH-12).</summary>
     public static string OutputTabOutput => Get(nameof(OutputTabOutput));

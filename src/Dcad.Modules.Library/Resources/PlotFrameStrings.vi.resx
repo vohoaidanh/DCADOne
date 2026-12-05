@@ -54,29 +54,22 @@
   <data name="ImportExists" xml:space="preserve"><value>{0} đã có trong {1}. Hãy xoá nó trước hoặc đổi mã.</value></data>
   <data name="ImportFailed" xml:space="preserve"><value>Không phải tệp khung bản vẽ trang: {0}</value></data>
   <data name="FormId" xml:space="preserve"><value>Mã</value></data>
-  <data name="FormIdHint" xml:space="preserve"><value>namespace/tên, chữ thường</value></data>
   <data name="FormName" xml:space="preserve"><value>Tên</value></data>
   <data name="FormNameVi" xml:space="preserve"><value>Tên (tiếng Việt)</value></data>
   <data name="FormDescription" xml:space="preserve"><value>Mô tả</value></data>
   <data name="FormSaveTo" xml:space="preserve"><value>Lưu vào</value></data>
   <data name="FormThisProject" xml:space="preserve"><value>Chỉ dự án này</value></data>
   <data name="FormPaper" xml:space="preserve"><value>Khổ giấy</value></data>
-  <data name="FormCustomPaper" xml:space="preserve"><value>Tuỳ chọn</value></data>
   <data name="FormOrientation" xml:space="preserve"><value>Hướng giấy</value></data>
   <data name="FormWidth" xml:space="preserve"><value>Rộng (mm)</value></data>
   <data name="FormHeight" xml:space="preserve"><value>Cao (mm)</value></data>
-  <data name="FormMargins" xml:space="preserve"><value>Lề (mm)</value></data>
   <data name="FormMarginLeft" xml:space="preserve"><value>Trái</value></data>
   <data name="FormMarginTop" xml:space="preserve"><value>Trên</value></data>
   <data name="FormMarginRight" xml:space="preserve"><value>Phải</value></data>
   <data name="FormMarginBottom" xml:space="preserve"><value>Dưới</value></data>
   <data name="FormStrip" xml:space="preserve"><value>Dải nhãn (mm)</value></data>
-  <data name="FormZones" xml:space="preserve"><value>Lưới tham chiếu</value></data>
   <data name="FormZoneColumns" xml:space="preserve"><value>Cột</value></data>
   <data name="FormZoneRows" xml:space="preserve"><value>Hàng</value></data>
-  <data name="FormTitleBlockSize" xml:space="preserve"><value>Kích thước (mm)</value></data>
-  <data name="FormRevisionRows" xml:space="preserve"><value>Số dòng</value></data>
-  <data name="FormSave" xml:space="preserve"><value>Lưu</value></data>
   <data name="FormCancel" xml:space="preserve"><value>Huỷ</value></data>
   <data name="FormIdTaken" xml:space="preserve"><value>{0} đã có trong {1}.</value></data>
   <data name="FormIdProjectTaken" xml:space="preserve"><value>{0} đã có trong dự án này.</value></data>
@@ -84,7 +77,6 @@
   <data name="FormIdInvalid" xml:space="preserve"><value>Mã gồm chữ thường, dạng namespace/tên (ví dụ acme/a3-revisions).</value></data>
   <data name="FormRevisionRowsInvalid" xml:space="preserve"><value>Lịch sử sửa đổi cần ít nhất một dòng.</value></data>
   <data name="ActionRemoveProject" xml:space="preserve"><value>Bỏ khỏi dự án</value></data>
-  <data name="ActionClose" xml:space="preserve"><value>Đóng</value></data>
   <data name="UndoDefault" xml:space="preserve"><value>Khung bản vẽ mặc định {0}</value></data>
   <data name="ActionDesign" xml:space="preserve"><value>Thiết kế…</value></data>
   <data name="EditorTitle" xml:space="preserve"><value>Trình sửa khung bản vẽ</value></data>

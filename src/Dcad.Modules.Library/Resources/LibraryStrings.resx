@@ -21,7 +21,6 @@
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
   <data name="Bundled" xml:space="preserve"><value>(bundled)</value></data>
   <data name="FolderNotFound" xml:space="preserve"><value>Folder not found</value></data>
-  <data name="CannotWrite" xml:space="preserve"><value>This folder cannot be written.</value></data>
   <data name="LockOn" xml:space="preserve"><value>Read-only: click to allow writing.</value></data>
   <data name="LockOff" xml:space="preserve"><value>Click to make it read-only.</value></data>
   <data name="BundledFixed" xml:space="preserve"><value>The bundled library is always on, read-only and last.</value></data>
@@ -149,9 +148,7 @@
   <data name="StartCopy" xml:space="preserve"><value>A copy of a part</value></data>
   <data name="StartFromSymbol" xml:space="preserve"><value>A symbol</value></data>
   <data name="EditPartUnknown" xml:space="preserve"><value>EDITPART: "{0}" is not a part of the project or the libraries.</value></data>
-  <data name="EditorChecks" xml:space="preserve"><value>Checks</value></data>
   <data name="EditorDuplicateToEdit" xml:space="preserve"><value>Duplicate to edit…</value></data>
-  <data name="EditorPreview" xml:space="preserve"><value>Preview</value></data>
   <data name="EditorRedo" xml:space="preserve"><value>Redo</value></data>
   <data name="EditorRevision" xml:space="preserve"><value>revision {0}</value></data>
   <data name="EditorSave" xml:space="preserve"><value>Save</value></data>
@@ -166,7 +163,6 @@
   <data name="NewPartIdInvalid" xml:space="preserve"><value>The maker and the part number give no valid id.</value></data>
   <data name="NewPartNoTarget" xml:space="preserve"><value>No library can be written: add one in Settings ▸ Libraries, or open a project.</value></data>
   <data name="NewPartSaveIn" xml:space="preserve"><value>Save in</value></data>
-  <data name="NewPartStartFrom" xml:space="preserve"><value>Start from</value></data>
   <data name="NewPartTitle" xml:space="preserve"><value>New component</value></data>
   <data name="SectionGeneral" xml:space="preserve"><value>Component</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Open in editor</value></data>
@@ -204,7 +200,6 @@
   <data name="ActionCopyForPart" xml:space="preserve"><value>Edit a copy for this part</value></data>
   <data name="ActionAutoMap" xml:space="preserve"><value>Auto-map</value></data>
   <data name="ActionRemoveFunction" xml:space="preserve"><value>Remove function</value></data>
-  <data name="ActionDrawIt" xml:space="preserve"><value>Draw it</value></data>
   <data name="ActionDrawNewFunction" xml:space="preserve"><value>Draw a new function</value></data>
   <data name="BarNoDrawing" xml:space="preserve"><value>This function has no drawing yet.</value></data>
   <data name="BarNoFunction" xml:space="preserve"><value>This part has no function yet: draw one.</value></data>
@@ -226,7 +221,6 @@
   <data name="PinFnNotConnected" xml:space="preserve"><value>Not connected</value></data>
   <data name="PinFnOther" xml:space="preserve"><value>Other</value></data>
   <data name="StepPinField" xml:space="preserve"><value>Set {0} of pin {1} to {2}</value></data>
-  <data name="InvalidNumber" xml:space="preserve"><value>Type a number, e.g. 2.5.</value></data>
   <data name="PromptSelect" xml:space="preserve"><value>Select · click a connection point or a shape · the cards on the left switch drawings · Del deletes</value></data>
   <data name="LinkShort" xml:space="preserve"><value>short</value></data>
   <data name="LinkFuse" xml:space="preserve"><value>fuse</value></data>

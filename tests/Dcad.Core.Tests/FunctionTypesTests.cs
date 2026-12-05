@@ -33,8 +33,8 @@ public sealed class FunctionTypesTests
         Assert.False(Contact.IsDynamic);
         Assert.Equal(["11", "12", "14"], Contact.PointNames(3));
         Assert.Equal(2, Contact.LinksFor(3).Count);
-        Assert.True(Contact.Fits(3));
-        Assert.False(Contact.Fits(2));
+        Assert.True(Contact.Accepts(["11", "12", "14"]));
+        Assert.False(Contact.Accepts(["11", "12"]));
         Assert.Empty(FunctionTypes.Validate(Contact));
     }
 
@@ -66,8 +66,8 @@ public sealed class FunctionTypesTests
         Assert.Equal(["1", "2", "3", "4"], splice.PointNames(4));
         Assert.Equal(3, splice.LinksFor(4).Count);
         Assert.All(splice.LinksFor(4), l => Assert.Equal(InternalLinkKind.Short, l.Kind));
-        Assert.True(splice.Fits(2));
-        Assert.False(splice.Fits(1));
+        Assert.True(splice.Accepts(["1", "2"]));
+        Assert.False(splice.Accepts(["1"]));
     }
 
     [Fact]

@@ -158,7 +158,6 @@ public static class PlotFrameStrings
 
     public static string SectionTitleBlock => Get(nameof(SectionTitleBlock));
 
-
     public static string FieldX => Get(nameof(FieldX));
 
     public static string FieldY => Get(nameof(FieldY));
@@ -218,7 +217,6 @@ public static class PlotFrameStrings
     public static string AnchorBottomCenter => Get(nameof(AnchorBottomCenter));
 
     public static string AnchorBottomRight => Get(nameof(AnchorBottomRight));
-
 
     public static string SearchHint => Get(nameof(SearchHint));
 
@@ -306,7 +304,6 @@ public static class PlotFrameStrings
 
     public static string EditBuiltIn => Get(nameof(EditBuiltIn));
 
-
     public static string Exported => Get(nameof(Exported));
 
     public static string Imported => Get(nameof(Imported));
@@ -316,8 +313,6 @@ public static class PlotFrameStrings
     public static string ImportFailed => Get(nameof(ImportFailed));
 
     public static string FormId => Get(nameof(FormId));
-
-    public static string FormIdHint => Get(nameof(FormIdHint));
 
     public static string FormName => Get(nameof(FormName));
 
@@ -331,15 +326,11 @@ public static class PlotFrameStrings
 
     public static string FormPaper => Get(nameof(FormPaper));
 
-    public static string FormCustomPaper => Get(nameof(FormCustomPaper));
-
     public static string FormOrientation => Get(nameof(FormOrientation));
 
     public static string FormWidth => Get(nameof(FormWidth));
 
     public static string FormHeight => Get(nameof(FormHeight));
-
-    public static string FormMargins => Get(nameof(FormMargins));
 
     public static string FormMarginLeft => Get(nameof(FormMarginLeft));
 
@@ -351,17 +342,9 @@ public static class PlotFrameStrings
 
     public static string FormStrip => Get(nameof(FormStrip));
 
-    public static string FormZones => Get(nameof(FormZones));
-
     public static string FormZoneColumns => Get(nameof(FormZoneColumns));
 
     public static string FormZoneRows => Get(nameof(FormZoneRows));
-
-    public static string FormTitleBlockSize => Get(nameof(FormTitleBlockSize));
-
-    public static string FormRevisionRows => Get(nameof(FormRevisionRows));
-
-    public static string FormSave => Get(nameof(FormSave));
 
     public static string FormCancel => Get(nameof(FormCancel));
 
@@ -376,8 +359,6 @@ public static class PlotFrameStrings
     public static string FormRevisionRowsInvalid => Get(nameof(FormRevisionRowsInvalid));
 
     public static string ActionRemoveProject => Get(nameof(ActionRemoveProject));
-
-    public static string ActionClose => Get(nameof(ActionClose));
 
     public static string UndoDefault => Get(nameof(UndoDefault));
 

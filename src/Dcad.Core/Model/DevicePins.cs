@@ -41,10 +41,6 @@ public static class DevicePins
         return PartPins.Contains(part, pin, device.DynamicPinCount);
     }
 
-    /// <summary>What the part says about the pin (name, function, rating); null for a pin it does not declare one by one.</summary>
-    public static PinDef? Definition(ProjectDocument document, IPartCatalog catalog, Device device, LocalPinRef pin) =>
-        DeviceParts.TryMain(document, catalog, device, out var part) ? PartPins.FindPinDef(part, pin) : null;
-
     /// <summary>The links inside the device: its part's own, plus those of its dynamic pins (a splice shorts them all).</summary>
     public static IEnumerable<InternalLink> Links(ProjectDocument document, IPartCatalog catalog, Device device) =>
         DeviceParts.TryMain(document, catalog, device, out var part) ? Links(device, part) : [];

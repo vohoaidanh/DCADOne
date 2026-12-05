@@ -21,7 +21,6 @@
   <data name="Reload" xml:space="preserve"><value>Nạp lại</value></data>
   <data name="Bundled" xml:space="preserve"><value>(kèm theo)</value></data>
   <data name="FolderNotFound" xml:space="preserve"><value>Không thấy thư mục</value></data>
-  <data name="CannotWrite" xml:space="preserve"><value>Không ghi được vào thư mục này.</value></data>
   <data name="LockOn" xml:space="preserve"><value>Chỉ đọc: bấm để cho phép ghi.</value></data>
   <data name="LockOff" xml:space="preserve"><value>Bấm để đặt chỉ đọc.</value></data>
   <data name="BundledFixed" xml:space="preserve"><value>Thư viện kèm theo luôn bật, chỉ đọc và đứng cuối.</value></data>
@@ -149,9 +148,7 @@
   <data name="StartCopy" xml:space="preserve"><value>Bản sao của linh kiện</value></data>
   <data name="StartFromSymbol" xml:space="preserve"><value>Từ ký hiệu</value></data>
   <data name="EditPartUnknown" xml:space="preserve"><value>EDITPART: "{0}" không phải linh kiện của dự án hay thư viện.</value></data>
-  <data name="EditorChecks" xml:space="preserve"><value>Kiểm tra</value></data>
   <data name="EditorDuplicateToEdit" xml:space="preserve"><value>Nhân bản để sửa…</value></data>
-  <data name="EditorPreview" xml:space="preserve"><value>Xem trước</value></data>
   <data name="EditorRedo" xml:space="preserve"><value>Làm lại</value></data>
   <data name="EditorRevision" xml:space="preserve"><value>bản {0}</value></data>
   <data name="EditorSave" xml:space="preserve"><value>Lưu</value></data>
@@ -166,7 +163,6 @@
   <data name="NewPartIdInvalid" xml:space="preserve"><value>Hãng và mã linh kiện không tạo được mã định danh hợp lệ.</value></data>
   <data name="NewPartNoTarget" xml:space="preserve"><value>Không có thư viện nào ghi được: thêm một thư viện trong Cài đặt ▸ Thư viện, hoặc mở một dự án.</value></data>
   <data name="NewPartSaveIn" xml:space="preserve"><value>Lưu vào</value></data>
-  <data name="NewPartStartFrom" xml:space="preserve"><value>Bắt đầu từ</value></data>
   <data name="NewPartTitle" xml:space="preserve"><value>Linh kiện mới</value></data>
   <data name="SectionGeneral" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Mở trong trình sửa</value></data>
@@ -204,7 +200,6 @@
   <data name="ActionCopyForPart" xml:space="preserve"><value>Sửa bản sao cho linh kiện này</value></data>
   <data name="ActionAutoMap" xml:space="preserve"><value>Tự ghép chân</value></data>
   <data name="ActionRemoveFunction" xml:space="preserve"><value>Gỡ chức năng</value></data>
-  <data name="ActionDrawIt" xml:space="preserve"><value>Vẽ ngay</value></data>
   <data name="ActionDrawNewFunction" xml:space="preserve"><value>Vẽ chức năng mới</value></data>
   <data name="BarNoDrawing" xml:space="preserve"><value>Chức năng này chưa có hình vẽ.</value></data>
   <data name="BarNoFunction" xml:space="preserve"><value>Linh kiện chưa có chức năng nào: hãy vẽ một chức năng.</value></data>
@@ -226,7 +221,6 @@
   <data name="PinFnNotConnected" xml:space="preserve"><value>Không nối</value></data>
   <data name="PinFnOther" xml:space="preserve"><value>Khác</value></data>
   <data name="StepPinField" xml:space="preserve"><value>Đặt {0} của chân {1} thành {2}</value></data>
-  <data name="InvalidNumber" xml:space="preserve"><value>Hãy gõ một số, ví dụ 2.5.</value></data>
   <data name="PromptSelect" xml:space="preserve"><value>Chọn · bấm vào điểm nối hoặc hình · các thẻ bên trái đổi hình vẽ · Del để xoá</value></data>
   <data name="LinkShort" xml:space="preserve"><value>nối tắt</value></data>
   <data name="LinkFuse" xml:space="preserve"><value>cầu chì</value></data>
