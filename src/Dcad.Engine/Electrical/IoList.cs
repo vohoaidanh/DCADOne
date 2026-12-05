@@ -154,7 +154,7 @@ public static class IoList
     {
         ArgumentNullException.ThrowIfNull(load);
         if (!DeviceParts.TryMain(document, catalog, load, out var part)
-            || !(part.Attributes.TryGetValue(RatedCurrentKey, out var text) || part.Attributes.TryGetValue("RatedCurrentA", out text)))
+            || (PartAttributes.Stored(part, RatedCurrentKey) ?? PartAttributes.Stored(part, "RatedCurrentA")) is not { } text)
         {
             return null;
         }

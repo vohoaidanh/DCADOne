@@ -75,6 +75,23 @@ public static class PartAttributes
     public static string NameOf(Part part, IEnumerable<AttributeDef> library, string key, string language) =>
         DefinitionOf(part, library, key)?.NameIn(language) ?? key;
 
+    /// <summary>
+    /// ADR 0023 §4: the part's stored value of <paramref name="key"/> (base-unit numbers, CR-19); null when it has none. Read a
+    /// part's values here or through <see cref="ValueOf"/>, never from <see cref="Part.Attributes"/> directly.
+    /// </summary>
+    public static string? Stored(Part part, string key)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.Attributes.TryGetValue(key, out var stored) && stored.Length > 0 ? stored : null;
+    }
+
+    /// <summary>Every stored value of the part (a search looks in them).</summary>
+    public static IEnumerable<string> StoredValues(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.Attributes.Values;
+    }
+
     /// <summary>The part's value of <paramref name="key"/> as shown (<c>20 mA</c>) - in the unit <paramref name="settings"/>
     /// give its quantity (CR-24); empty when it has none.</summary>
     public static string ValueOf(Part part, IEnumerable<AttributeDef> library, string key, ProjectSettings? settings = null)

@@ -150,7 +150,7 @@ public sealed class LibraryIndex
             Part = part,
             Text = Lower(
                 part.Id.Value, part.Mpn, part.Manufacturer, part.Description, part.Category.Value, CategoryNames.Of(part.Category), value,
-                string.Join(' ', part.Attributes.Values), string.Join(' ', part.SymbolMaps.Select(m => m.Symbol.Value))),
+                string.Join(' ', PartAttributes.StoredValues(part)), string.Join(' ', part.SymbolMaps.Select(m => m.Symbol.Value))),
         };
     }
 

@@ -35,15 +35,40 @@ public sealed partial class PartsModelFunnelTests
     [GeneratedRegex(@"\.PartId\b|\bDynamicPinCount\b")]
     private static partial Regex DeviceField();
 
+    /// <summary>Where a part's values may be read raw: the funnel, the record, IO, and code P6 / P9 replace.</summary>
+    private static readonly string[] ValuesAllowed =
+    [
+        "src/Dcad.Core/Library/", "src/Dcad.IO.Project/", "src/Dcad.Core/Model/LibraryUpdates.cs",
+        "src/Dcad.Modules.Library/PartEditor/", "src/Dcad.Modules.Library/Browser/Details/",
+    ];
+
+    [GeneratedRegex(@"\.(?:Attributes|OwnAttributes)\b")]
+    private static partial Regex PartValues();
+
     [Fact]
     public void ADevicesPartsAndPins_AreReadThroughDevicePartsAndDevicePins()
+    {
+        var found = Lines(path => Allowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)) || UntilP6.Contains(path),
+            line => DeviceField().IsMatch(OtherOwner().Replace(line, string.Empty)));
+
+        Assert.True(found.Count == 0, "Read a device's parts through DeviceParts and its pins through DevicePins (ADR 0023 §4):\n" + string.Join('\n', found));
+    }
+
+    [Fact]
+    public void APartsValues_AreReadThroughPartAttributes()
+    {
+        var found = Lines(path => ValuesAllowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)), line => PartValues().IsMatch(line));
+
+        Assert.True(found.Count == 0, "Read a part's values through PartAttributes (Stored, ValueOf, Keys) (ADR 0023 §4):\n" + string.Join('\n', found));
+    }
+
+    private static List<string> Lines(Func<string, bool> skipFile, Func<string, bool> flagged)
     {
         var found = new List<string>();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoLayout.Root, "src"), "*.cs", SearchOption.AllDirectories))
         {
             var path = Path.GetRelativePath(RepoLayout.Root, file).Replace('\\', '/');
-            if (path.Contains("/obj/", StringComparison.Ordinal) || path.Contains("/bin/", StringComparison.Ordinal)
-                || Allowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)) || UntilP6.Contains(path))
+            if (path.Contains("/obj/", StringComparison.Ordinal) || path.Contains("/bin/", StringComparison.Ordinal) || skipFile(path))
             {
                 continue;
             }
@@ -52,13 +77,13 @@ public sealed partial class PartsModelFunnelTests
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = lines[i].TrimStart();
-                if (!line.StartsWith("//", StringComparison.Ordinal) && DeviceField().IsMatch(OtherOwner().Replace(line, string.Empty)))
+                if (!line.StartsWith("//", StringComparison.Ordinal) && flagged(line))
                 {
                     found.Add($"{path}:{i + 1}: {line}");
                 }
             }
         }
 
-        Assert.True(found.Count == 0, "Read a device's parts through DeviceParts and its pins through DevicePins (ADR 0023 §4):\n" + string.Join('\n', found));
+        return found;
     }
 }

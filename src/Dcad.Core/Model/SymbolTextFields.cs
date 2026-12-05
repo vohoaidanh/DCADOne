@@ -27,7 +27,7 @@ public static class SymbolTextFields
         var fields = TextField.DeviceFields.Where(f => f == TextField.Tag || Text(document, catalog, part, device, symbol, f).Length > 0).ToList();
         var valueAttribute = ValueAttributeOf(document, catalog, part);
         fields.AddRange(PartAttributes.Keys(part, catalog.AttributeDefs)
-            .Where(k => k != valueAttribute && part.Attributes.TryGetValue(k, out var v) && v.Length > 0)
+            .Where(k => k != valueAttribute && PartAttributes.Stored(part, k) is not null)
             .Select(TextField.Attribute));
         foreach (var pin in SymbolResolver.ShownPins(document, catalog, part, device, symbol))
         {
