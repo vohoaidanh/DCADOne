@@ -71,7 +71,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         Actions =
         [
             Action("place", LibraryStrings.ActionPlace, "Enter", CanPlace, Place),
-            Action("newdevice", LibraryStrings.ActionNewDevice, null, e => _store is not null && e is { IsShadowed: false, Part.Category.IsDevice: true },
+            Action("newdevice", LibraryStrings.ActionNewDevice, null, e => _store is not null && e is { IsShadowed: false, Part: { } part } && PartKinds.IsDevice(part),
                 e => _host.NewDevice(PartId.Parse(e.Id)), inToolbar: false),
             // PE-01: the part editor on this part in its source (read only for a read-only one: Duplicate to edit).
             Action("edit", LibraryStrings.ActionEditPart, "F2", e => e is { IsShadowed: false } && (e.Part is not null || e.Symbol is not null),
@@ -365,7 +365,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     private bool CanPlace(LibraryEntry entry) =>
         _store is not null && !entry.IsShadowed
-        && (entry.Part is { } part ? part.Category.IsDevice && !part.Ports.Any(p => p.IsDynamic) : entry.Symbol is { Palette: true });
+        && (entry.Part is { } part ? PartKinds.IsDevice(part) && !PartKinds.HasDynamicPins(part) : entry.Symbol is { Palette: true });
 
     /// <summary>Through the Schematic module's command by name (D-70), which brings the page back and puts it in hand.
     /// Counted as used once the command ran on a project that has a page to place on (PLACEPART opens one).</summary>

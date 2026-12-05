@@ -62,6 +62,14 @@ public sealed partial class PartsModelFunnelTests
         Assert.True(found.Count == 0, "Read a part's values through PartAttributes (Stored, ValueOf, Keys) (ADR 0023 §4):\n" + string.Join('\n', found));
     }
 
+    [Fact]
+    public void APartsKind_IsAskedOfPartKinds()
+    {
+        var found = Lines(path => path.StartsWith("src/Dcad.Core/Library/", StringComparison.Ordinal), line => line.Contains("Category.IsDevice", StringComparison.Ordinal));
+
+        Assert.True(found.Count == 0, "Ask PartKinds what a part is (ADR 0023 §4):\n" + string.Join('\n', found));
+    }
+
     private static List<string> Lines(Func<string, bool> skipFile, Func<string, bool> flagged)
     {
         var found = new List<string>();

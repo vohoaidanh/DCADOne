@@ -73,7 +73,7 @@ public static class CatalogRows
                      .Concat(catalog.Parts.OrderBy(p => p.Id))
                      .Concat(BuiltInParts.All.OrderBy(p => p.Id)))
         {
-            if (!part.Category.IsDevice || (!withDynamicPins && part.Ports.Any(p => p.IsDynamic)) || !seen.Add(part.Id))
+            if (!PartKinds.IsDevice(part) || (!withDynamicPins && PartKinds.HasDynamicPins(part)) || !seen.Add(part.Id))
             {
                 continue;
             }
