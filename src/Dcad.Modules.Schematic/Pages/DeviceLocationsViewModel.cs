@@ -57,7 +57,7 @@ public sealed partial class DeviceLocationsViewModel : ObservableObject
         if (doc.Devices.TryGetValue(deviceId, out var dev))
         {
             DeviceTag = dev.Tag;
-            PartDescription = dev.PartId.Value;
+            PartDescription = DeviceParts.MainText(dev);
         }
 
         var rows = new List<DeviceLocationRow>();

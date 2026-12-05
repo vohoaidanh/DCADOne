@@ -65,7 +65,7 @@ public static class IoList
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         return [.. document.Devices.Values
-            .Where(d => PartResolver.TryResolve(document, catalog, d.PartId, out var part) && HasChannels(part))
+            .Where(d => DeviceParts.TryMain(document, catalog, d, out var part) && HasChannels(part))
             .OrderBy(d => d.Tag, Reports.NaturalOrder.Instance)];
     }
 
@@ -85,7 +85,7 @@ public static class IoList
         var rows = new List<IoRow>();
         foreach (var device in Controllers(document, catalog))
         {
-            PartResolver.TryResolve(document, catalog, device.PartId, out var part);
+            DeviceParts.TryMain(document, catalog, device, out var part);
             foreach (var port in part!.Ports)
             {
                 foreach (var pin in port.Pins.Where(p => p.Io is not null))
@@ -142,7 +142,7 @@ public static class IoList
             .Select(m => m.Device)
             .Where(d => d != controller && document.Devices.ContainsKey(d))
             .Select(d => document.Devices[d])
-            .Where(d => d.PartId != BuiltInParts.Splice && d.PartId != BuiltInParts.GroundPoint && d.PartId != BuiltInParts.InlineConnector)
+            .Where(d => !DeviceParts.Uses(d, BuiltInParts.Splice) && !DeviceParts.Uses(d, BuiltInParts.GroundPoint) && !DeviceParts.Uses(d, BuiltInParts.InlineConnector))
             .OrderBy(d => d.Tag, Reports.NaturalOrder.Instance)
             .Select(d => (DeviceId?)d.Id)
             .FirstOrDefault();
@@ -153,7 +153,7 @@ public static class IoList
     public static double? RatedCurrent(ProjectDocument document, IPartCatalog catalog, Device load)
     {
         ArgumentNullException.ThrowIfNull(load);
-        if (!PartResolver.TryResolve(document, catalog, load.PartId, out var part)
+        if (!DeviceParts.TryMain(document, catalog, load, out var part)
             || !(part.Attributes.TryGetValue(RatedCurrentKey, out var text) || part.Attributes.TryGetValue("RatedCurrentA", out text)))
         {
             return null;

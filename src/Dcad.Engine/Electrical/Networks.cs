@@ -58,13 +58,13 @@ public static class Networks
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(device);
-        if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return [];
         }
 
         var pins = new List<BusPin>();
-        foreach (var local in PartPins.Enumerate(part, device.DynamicPinCount))
+        foreach (var local in DevicePins.Of(device, part))
         {
             var pin = PartPins.FindPinDef(part, local);
             var kind = device.IoAssignments.TryGetValue(local, out var assignment) ? assignment.ConfiguredKind : pin?.Io?.Kind;

@@ -121,7 +121,7 @@ public sealed record SheetClipboard(
             DeviceId? Load(IoAssignment assignment) => assignment.LoadDeviceId is { } load ? devices.GetValueOrDefault(load) is var copy && copy != default ? copy : null : null;
             foreach (var original in originals)
             {
-                var tag = PartResolver.TryResolve(document, catalog, original.PartId, out var part)
+                var tag = DeviceParts.TryMain(document, catalog, original, out var part)
                     ? DeviceTagSuggester.Suggest(part, tags)
                     : DeviceTagSuggester.Suggest(PartCategory.Generic, tags);
                 tags.Add(tag);

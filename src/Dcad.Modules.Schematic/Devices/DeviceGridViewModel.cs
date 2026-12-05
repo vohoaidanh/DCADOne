@@ -426,7 +426,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
             }
 
             var generic = store.Current.Devices.TryGetValue(row.Id, out var device)
-                          && PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out var part)
+                          && DeviceParts.TryMain(store.Current, store.Context.Parts, device, out var part)
                           && PartTemplates.IsGeneric(part);
             row.GenericMark = generic ? "◇" : string.Empty;
             row.GenericTip = generic ? SchematicStrings.DeviceNoRealPart : null;
@@ -487,7 +487,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
                 Rows.Insert(index, row);
             }
 
-            row.LoadFrom(device.Tag, device.Description, device.PartId.Value, device.Location ?? string.Empty, parentTag);
+            row.LoadFrom(device.Tag, device.Description, DeviceParts.MainText(device), device.Location ?? string.Empty, parentTag);
             index++;
         }
 

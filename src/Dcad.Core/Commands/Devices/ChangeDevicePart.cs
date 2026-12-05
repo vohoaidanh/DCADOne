@@ -261,7 +261,7 @@ public sealed record ChangeDevicePart(
     /// </summary>
     private CommandResult SeparateRoles(ProjectDocument document, CommandContext context, Device device, string subject)
     {
-        if (!PartResolver.TryResolve(document, context.Parts, device.PartId, out var oldPart))
+        if (!DeviceParts.TryMain(document, context.Parts, device, out var oldPart))
         {
             return CommandErrors.NotFound("Part", device.PartId);
         }

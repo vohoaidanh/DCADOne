@@ -35,7 +35,7 @@ public static class PartAssignment
         var left = new List<string>();
         foreach (var id in devices.Distinct())
         {
-            if (!document.Devices.TryGetValue(id, out var device) || device.PartId == part.Id)
+            if (!document.Devices.TryGetValue(id, out var device) || DeviceParts.Uses(device, part.Id))
             {
                 continue;
             }
@@ -63,7 +63,7 @@ public static class PartAssignment
     public static bool Fits(ProjectDocument document, IPartCatalog catalog, Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);
-        return PartResolver.TryResolve(document, catalog, device.PartId, out var old)
+        return DeviceParts.TryMain(document, catalog, device, out var old)
             && Fits(document, catalog, device, old, DeviceFunctions.Of(document, catalog, device.Id), part);
     }
 
@@ -74,7 +74,7 @@ public static class PartAssignment
         ArgumentNullException.ThrowIfNull(oldPart);
         ArgumentNullException.ThrowIfNull(part);
         return part.Category == oldPart.Category
-            && PartPins.Enumerate(part, device.DynamicPinCount).Count() >= PartPins.Enumerate(oldPart, device.DynamicPinCount).Count()
+            && DevicePins.Of(device, part).Count >= DevicePins.Of(device, oldPart).Count
             && DeviceFunctions.CanHold(pieces, DeviceFunctions.RolesOf(document, catalog, part));
     }
 

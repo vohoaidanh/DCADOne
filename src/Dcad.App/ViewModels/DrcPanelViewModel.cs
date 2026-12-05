@@ -153,7 +153,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
             if (subject.StartsWith("part:", StringComparison.Ordinal))
             {
                 var partId = subject["part:".Length..];
-                devices.UnionWith(document.Devices.Values.Where(d => d.PartId.Value == partId).Select(d => d.Id));
+                devices.UnionWith(document.Devices.Values.Where(d => DeviceParts.MainText(d) == partId).Select(d => d.Id));
             }
             else if (EntityRef.TryParse(subject, out var entity))
             {

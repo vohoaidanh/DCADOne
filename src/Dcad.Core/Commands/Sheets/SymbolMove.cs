@@ -31,12 +31,12 @@ internal static class SymbolMove
             return CommandResult.Failure($"{codePrefix}_LOCKED", "The symbol is locked.", subject);
         }
 
-        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !PartResolver.TryResolve(document, catalog, old.PartId, out var oldPart))
+        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !DeviceParts.TryMain(document, catalog, old, out var oldPart))
         {
             return CommandErrors.NotFound("Device", symbol.DeviceId);
         }
 
-        if (!document.Devices.TryGetValue(targetId, out var target) || !PartResolver.TryResolve(document, catalog, target.PartId, out var targetPart))
+        if (!document.Devices.TryGetValue(targetId, out var target) || !DeviceParts.TryMain(document, catalog, target, out var targetPart))
         {
             return CommandErrors.NotFound("Device", targetId);
         }
@@ -48,7 +48,7 @@ internal static class SymbolMove
             return CommandResult.Failure($"{codePrefix}_PIN_MISSING", $"{target.Tag} has no pin for {unmapped}.", subject);
         }
 
-        if (pinMap.Values.FirstOrDefault(p => !PartPins.Contains(targetPart, p, target.DynamicPinCount)) is { Port: not null } unknown)
+        if (pinMap.Values.FirstOrDefault(p => !DevicePins.Has(target, targetPart, p)) is { Port: not null } unknown)
         {
             return CommandResult.Failure($"{codePrefix}_PIN_MISSING", $"{target.Tag} has no pin '{unknown}'.", subject);
         }

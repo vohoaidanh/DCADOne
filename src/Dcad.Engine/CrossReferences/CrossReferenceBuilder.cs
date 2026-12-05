@@ -103,7 +103,7 @@ public static class CrossReferenceBuilder
             }
 
             if (document.Devices.TryGetValue(group.Key, out var device)
-                && PartResolver.TryResolve(document, catalog, device.PartId, out var part)
+                && DeviceParts.TryMain(document, catalog, device, out var part)
                 && TryClassifyRelay(document, catalog, part, device, instances, out var coil, out var contact))
             {
                 var image = ContactImage(document, catalog, part, device, instances, contact);
@@ -154,7 +154,7 @@ public static class CrossReferenceBuilder
         coil = [];
         contact = [];
         var shownPins = instances.ToDictionary(i => i.Symbol, i => ShownPins(document, catalog, part, device, i));
-        foreach (var link in PartPins.EffectiveInternalLinks(part, device.DynamicPinCount))
+        foreach (var link in DevicePins.Links(device, part))
         {
             if (link.Kind is not (InternalLinkKind.Coil or InternalLinkKind.ContactNO or InternalLinkKind.ContactNC))
             {
@@ -174,7 +174,7 @@ public static class CrossReferenceBuilder
     private static ValueList<ContactImageLine> ContactImage(ProjectDocument document, IPartCatalog catalog, Part part, Device device, List<Loc> instances, HashSet<SymbolInstanceId> contact)
     {
         var contacts = instances.Where(i => contact.Contains(i.Symbol)).Select(i => (Instance: i, Shown: ShownPins(document, catalog, part, device, i))).ToList();
-        var links = PartPins.EffectiveInternalLinks(part, device.DynamicPinCount).Where(l => l.Kind is InternalLinkKind.ContactNO or InternalLinkKind.ContactNC).ToList();
+        var links = DevicePins.Links(device, part).Where(l => l.Kind is InternalLinkKind.ContactNO or InternalLinkKind.ContactNC).ToList();
         var lines = new List<ContactImageLine>();
         foreach (var link in links)
         {
@@ -275,7 +275,7 @@ public static class CrossReferenceBuilder
 
         var nearPin = new PinRef(nearSymbol.DeviceId, near.Pin.Port, near.Pin.Pin);
         var far = wire.A == nearPin ? wire.B : wire.A;
-        if (!document.Devices.TryGetValue(far.Device, out var device) || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!document.Devices.TryGetValue(far.Device, out var device) || !DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return null;
         }

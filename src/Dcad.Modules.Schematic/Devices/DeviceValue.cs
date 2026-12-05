@@ -25,7 +25,7 @@ internal static class DeviceValue
     public static (Part Part, Part Template)? Of(ProjectDocument document, IPartCatalog catalog, Device device)
     {
         ArgumentNullException.ThrowIfNull(device);
-        if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return null;
         }

@@ -43,16 +43,16 @@ public static class PartMatch
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(newPart);
         var device = document.Devices[deviceId];
-        if (!PartResolver.TryResolve(document, catalog, device.PartId, out var oldPart))
+        if (!DeviceParts.TryMain(document, catalog, device, out var oldPart))
         {
             return new PartMatchResult(ValueDictionary<string, string>.Empty, [], ValueDictionary<LocalPinRef, LocalPinRef>.Empty);
         }
 
         var oldPieces = DeviceFunctions.Of(document, catalog, deviceId);
         var newRoles = DeviceFunctions.RolesOf(document, catalog, newPart).ToList();
-        var oldLinks = PartPins.EffectiveInternalLinks(oldPart, device.DynamicPinCount).ToList();
+        var oldLinks = DevicePins.Links(device, oldPart).ToList();
         // The device keeps its dynamic pin count across a part change (ChangeDevicePart), so the new part's pins use it.
-        var newLinks = PartPins.EffectiveInternalLinks(newPart, device.DynamicPinCount).ToList();
+        var newLinks = DevicePins.Links(device, newPart).ToList();
         var roleMap = new Dictionary<string, string>(StringComparer.Ordinal);
         var unmatched = new List<string>();
         var pinMap = new Dictionary<LocalPinRef, LocalPinRef>();
@@ -86,8 +86,8 @@ public static class PartMatch
 
         // The pins of a role that goes to another device are not this device's to map.
         var leaving = unmatched.SelectMany(r => oldPieces.First(p => p.Role == r).Pins).ToHashSet();
-        var oldRest = PartPins.Enumerate(oldPart, device.DynamicPinCount).Where(p => !pinMap.ContainsKey(p) && !leaving.Contains(p)).ToList();
-        var newRest = PartPins.Enumerate(newPart, device.DynamicPinCount).Where(p => !pinMap.ContainsValue(p)).ToList();
+        var oldRest = DevicePins.Of(device, oldPart).Where(p => !pinMap.ContainsKey(p) && !leaving.Contains(p)).ToList();
+        var newRest = DevicePins.Of(device, newPart).Where(p => !pinMap.ContainsValue(p)).ToList();
         void Pair(Func<LocalPinRef, LocalPinRef, bool> same)
         {
             foreach (var from in oldRest.Where(p => !pinMap.ContainsKey(p)).ToList())
@@ -132,8 +132,8 @@ public static class PartMatch
 
         if (symbol.Role is not { } role
             || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
-            || !PartResolver.TryResolve(document, catalog, oldDevice.PartId, out var oldPart)
-            || !PartResolver.TryResolve(document, catalog, targetDevice.PartId, out var targetPart)
+            || !DeviceParts.TryMain(document, catalog, oldDevice, out var oldPart)
+            || !DeviceParts.TryMain(document, catalog, targetDevice, out var targetPart)
             || oldPart.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } oldMap)
         {
             return null;
@@ -155,10 +155,10 @@ public static class PartMatch
         var pairs = PairRolePins(
             old,
             oldMap,
-            PartPins.EffectiveInternalLinks(oldPart, oldDevice.DynamicPinCount).ToList(),
+            DevicePins.Links(oldDevice, oldPart).ToList(),
             choice,
             targetPart.SymbolMaps.First(m => m.Role == choice.Role),
-            PartPins.EffectiveInternalLinks(targetPart, targetDevice.DynamicPinCount).ToList());
+            DevicePins.Links(targetDevice, targetPart).ToList());
         return (choice.Role!, ValueDictionary.Create(pairs.DistinctBy(p => p.Item1).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Item1, p.Item2))));
     }
 
@@ -168,7 +168,7 @@ public static class PartMatch
     /// </summary>
     private static (string? Role, ValueDictionary<LocalPinRef, LocalPinRef> PinMap)? ForGeneratedJoin(ProjectDocument document, IPartCatalog catalog, SymbolInstance symbol, DeviceId target)
     {
-        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !PartResolver.TryResolve(document, catalog, old.PartId, out var oldPart))
+        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !DeviceParts.TryMain(document, catalog, old, out var oldPart))
         {
             return null;
         }
@@ -194,7 +194,7 @@ public static class PartMatch
     public static IReadOnlyList<DeviceFunction> FreeChannels(ProjectDocument document, IPartCatalog catalog, DeviceId deviceId, IoKind kind)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (!document.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!document.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return [];
         }
@@ -213,7 +213,7 @@ public static class PartMatch
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(symbol);
-        if (!document.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!document.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return null;
         }

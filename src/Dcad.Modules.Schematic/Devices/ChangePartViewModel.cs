@@ -96,21 +96,21 @@ public sealed partial class ChangePartViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(offered);
         _store = store;
         _device = store.Current.Devices[deviceId];
-        if (!PartResolver.TryResolve(store.Current, store.Context.Parts, _device.PartId, out var oldPart))
+        if (!DeviceParts.TryMain(store.Current, store.Context.Parts, _device, out var oldPart))
         {
             throw new ArgumentException($"Device '{_device.Tag}' has an unknown part.", nameof(deviceId));
         }
 
         _oldPart = oldPart;
         _pieces = DeviceFunctions.Of(store.Current, store.Context.Parts, deviceId);
-        _all = offered.Where(p => p.Id != _device.PartId).ToList();
+        _all = offered.Where(p => !DeviceParts.Uses(_device, p.Id)).ToList();
         Filter();
     }
 
     /// <summary>The device's tag and part, for the title line; with the part chosen in DL-10, old → new.</summary>
     public string DeviceLabel => !ShowsList && SelectedPart is { } part
-        ? $"{_device.Tag}  ·  {_device.PartId}  →  {part.Id}"
-        : $"{_device.Tag}  ·  {_device.PartId}";
+        ? $"{_device.Tag}  ·  {DeviceParts.MainText(_device)}  →  {part.Id}"
+        : $"{_device.Tag}  ·  {DeviceParts.MainText(_device)}";
 
     /// <summary>
     /// LB-11: false when the part was chosen in the Part selection dialog (DL-10) - the dialog then only pairs the pieces
@@ -190,7 +190,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
             return;
         }
 
-        _newPins = [.. PartPins.Enumerate(value, _device.DynamicPinCount)];
+        _newPins = [.. DevicePins.Of(_device, value)];
         var suggestion = PartMatch.Suggest(_store.Current, _store.Context.Parts, _device.Id, value);
         var newRoles = value.SymbolMaps.Select(m => m.Role).Distinct(StringComparer.Ordinal).ToList();
         var roleChoices = newRoles.Append(SplitChoice).Append(DeleteChoice).ToList();
@@ -226,7 +226,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
         var choices = _newPins.Select(p => p.ToString()).Prepend(NoPin).ToList();
         _matching = true;
         Rows.Clear();
-        foreach (var old in PartPins.Enumerate(_oldPart, _device.DynamicPinCount).Where(p => !_leaving.Contains(p)))
+        foreach (var old in DevicePins.Of(_device, _oldPart).Where(p => !_leaving.Contains(p)))
         {
             var row = new PinMapRow(old, Describe(_oldPart, old), choices, UpdateDropped);
             row.SelectedNew = suggestion.PinMap.TryGetValue(old, out var pin) ? pin.ToString() : NoPin;
@@ -251,7 +251,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
         {
             var tag = DeviceTagSuggester.Suggest(_oldPart, tags);
             tags.Add(tag);
-            split.Add(new(row.OldRole, new Device { Id = DeviceId.New(), Tag = tag, PartId = _device.PartId, Location = _device.Location, Description = _device.Description }));
+            split.Add(new(row.OldRole, DeviceParts.NewLike(_device, DeviceId.New(), tag) with { ParentId = null }));
         }
 
         var command = new ChangeDevicePart(_device.Id, part.Id, PinMap(), ConfirmDrop)

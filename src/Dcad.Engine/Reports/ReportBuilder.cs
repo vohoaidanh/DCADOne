@@ -130,7 +130,7 @@ public static class ReportBuilder
         var rows = new List<IReadOnlyList<object?>>(document.Devices.Count);
         foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, NaturalOrder.Instance).ThenBy(d => d.Id))
         {
-            var part = parts.Of(device.PartId);
+            var part = DeviceParts.MainId(device) is { } partId ? parts.Of(partId) : null;
             var parent = device.ParentId is { } parentId && document.Devices.TryGetValue(parentId, out var p) ? p.Tag : string.Empty;
             rows.Add(
             [
@@ -138,7 +138,7 @@ public static class ReportBuilder
                 device.Description.Length > 0 ? device.Description : parts.DescriptionOf(part),
                 parts.ValueOf(part),
                 Parts.MakerOf(part),
-                part?.Mpn ?? device.PartId.Value,
+                part?.Mpn ?? DeviceParts.MainText(device),
                 part?.Category.Value ?? string.Empty,
                 device.Location ?? string.Empty,
                 parent,
@@ -199,8 +199,8 @@ public static class ReportBuilder
         ArgumentNullException.ThrowIfNull(catalog);
         var parts = new Parts(document, catalog);
         var groups = document.Devices.Values
-            .Where(d => !IsLeftOutOfBom(d.PartId))
-            .GroupBy(d => d.PartId)
+            .Where(d => DeviceParts.MainId(d) is { } id && !IsLeftOutOfBom(id))
+            .GroupBy(d => DeviceParts.MainId(d)!.Value)
             .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Tags: g.Select(d => d.Tag).Order(NaturalOrder.Instance).ToList()))
             .Select(g => (g.Id, g.Part, g.Tags, Category: g.Part?.Category.Value ?? string.Empty, Maker: Parts.MakerOf(g.Part), Mpn: g.Part?.Mpn ?? g.Id.Value))
             .OrderBy(g => g.Category, StringComparer.OrdinalIgnoreCase)

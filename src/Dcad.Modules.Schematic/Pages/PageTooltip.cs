@@ -18,7 +18,7 @@ public static class PageTooltip
     public static string OfPin(ProjectDocument document, CommandContext context, DeviceId deviceId, LocalPinRef pin)
     {
         var device = document.Devices.GetValueOrDefault(deviceId);
-        var definition = device is not null && PartResolver.TryResolve(document, context.Parts, device.PartId, out var part)
+        var definition = device is not null && DeviceParts.TryMain(document, context.Parts, device, out var part)
             ? part.FindPort(pin.Port)?.Pins.FirstOrDefault(p => p.Id == pin.Pin)
             : null;
         var name = string.IsNullOrEmpty(definition?.Name) ? pin.Pin : definition.Name;
@@ -36,7 +36,7 @@ public static class PageTooltip
             return null;
         }
 
-        var part = PartResolver.TryResolve(document, context.Parts, device.PartId, out var resolved) ? resolved.Mpn : device.PartId.Value;
+        var part = DeviceParts.TryMain(document, context.Parts, device, out var resolved) ? resolved.Mpn : DeviceParts.MainText(device);
         var desc = string.IsNullOrEmpty(device.Description) ? string.Empty : $" · {device.Description}";
         var zoneText = string.Empty;
         if (document.PlotFrames.TryGetValue(sheet.PlotFrameId, out var template) || PlotFrameDefaults.Shipped.TryGetValue(sheet.PlotFrameId, out template))

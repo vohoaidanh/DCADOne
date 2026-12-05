@@ -273,7 +273,7 @@ public static class SceneBuilder
         changedSymbols.UnionWith(changes.LocalSymbols.Modified);
         if (changedSymbols.Count > 0)
         {
-            foreach (var partId in after.Devices.Values.Select(d => d.PartId).Distinct())
+            foreach (var partId in after.Devices.Values.SelectMany(DeviceParts.All).Distinct())
             {
                 if (PartResolver.TryResolve(after, catalog, partId, out var part) && SymbolResolver.References(after, part).Any(changedSymbols.Contains))
                 {
@@ -291,7 +291,7 @@ public static class SceneBuilder
         {
             var affected = changes.ProjectChanged || addedOrModifiedSheets.Contains(sheetId)
                 || sheet.Symbols.Values.Any(s => changedDevices.Contains(s.DeviceId)
-                    || (after.Devices.TryGetValue(s.DeviceId, out var device) && changedParts.Contains(device.PartId)));
+                    || (after.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.All(device).Any(changedParts.Contains)));
 
             result[sheetId] = !affected && previous.TryGetValue(sheetId, out var reused) && (connected is null || !PinStatesDiffer(reused, sheet, connected))
                 ? reused
@@ -331,7 +331,7 @@ public static class SceneBuilder
         Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions)
     {
         if (!document.Devices.TryGetValue(symbol.DeviceId, out var device)
-            || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+            || !DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return;
         }

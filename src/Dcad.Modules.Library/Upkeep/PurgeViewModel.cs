@@ -131,7 +131,7 @@ public sealed partial class PurgeViewModel : ObservableObject
             return false;
         }
 
-        var devices = document.Devices.Values.Where(d => d.PartId == id).OrderBy(d => d.Tag, StringComparer.Ordinal).Select(d => d.Id).ToList();
+        var devices = document.Devices.Values.Where(d => DeviceParts.Uses(d, id)).OrderBy(d => d.Tag, StringComparer.Ordinal).Select(d => d.Id).ToList();
         if (devices.Count == 0)
         {
             host.Report(LibraryStrings.Format(LibraryStrings.WhereUsedNone, id.Value), MessageSeverity.Info);

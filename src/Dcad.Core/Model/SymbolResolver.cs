@@ -89,7 +89,7 @@ public static class SymbolResolver
             return null;
         }
 
-        IReadOnlyList<LocalPinRef> pins = instance.PinSubset.Count > 0 ? instance.PinSubset : PartPins.Enumerate(part, device.DynamicPinCount).ToList();
+        IReadOnlyList<LocalPinRef> pins = instance.PinSubset.Count > 0 ? instance.PinSubset : DevicePins.Of(device, part).ToList();
         var id = GroundStyle.SymbolOf(GroundStyle.Of(document, instance));
         if (pins.Count != 1 || !TryResolveLibrary(document, catalog, id, out var symbol) || symbol.Pins.Count != 1)
         {
@@ -117,7 +117,7 @@ public static class SymbolResolver
     public static IReadOnlySet<string> PlacedRoles(ProjectDocument document, IPartCatalog catalog, DeviceId device)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (!document.Devices.TryGetValue(device, out var owner) || !PartResolver.TryResolve(document, catalog, owner.PartId, out var part))
+        if (!document.Devices.TryGetValue(device, out var owner) || !DeviceParts.TryMain(document, catalog, owner, out var part))
         {
             return new HashSet<string>(StringComparer.Ordinal);
         }
@@ -154,7 +154,7 @@ public static class SymbolResolver
             return instance.Binding.Values.Distinct().ToList();
         }
 
-        return instance.PinSubset.Count > 0 ? instance.PinSubset : PartPins.Enumerate(part, device.DynamicPinCount).ToList();
+        return instance.PinSubset.Count > 0 ? instance.PinSubset : DevicePins.Of(device, part).ToList();
     }
 
     /// <summary>

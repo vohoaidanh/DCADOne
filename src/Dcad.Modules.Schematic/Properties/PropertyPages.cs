@@ -44,9 +44,9 @@ public sealed partial class DeviceLinksViewModel : ObservableObject, IPropertyPa
         ArgumentNullException.ThrowIfNull(catalog);
         _host = host;
         var device = document.Devices[deviceId];
-        if (PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (DeviceParts.TryMain(document, catalog, device, out var part))
         {
-            Connections = [.. PartPins.Enumerate(part, device.DynamicPinCount).Select(pin => Row(document, new PinRef(device.Id, pin.Port, pin.Pin), pin.ToString()))];
+            Connections = [.. DevicePins.Of(device, part).Select(pin => Row(document, new PinRef(device.Id, pin.Port, pin.Pin), pin.ToString()))];
         }
 
         Symbols = [.. document.Sheets.Values.OrderBy(s => s.Number).SelectMany(sheet => sheet.Symbols.Values.Where(s => s.DeviceId == device.Id).Select(s => new DeviceSymbolRow(

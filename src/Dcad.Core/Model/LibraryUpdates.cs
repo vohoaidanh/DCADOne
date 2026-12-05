@@ -73,7 +73,7 @@ public static class LibraryUpdates
     public static int PinUses(ProjectDocument document, PartId part, LocalPinRef pin)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var devices = document.Devices.Values.Where(d => d.PartId == part).ToList();
+        var devices = document.Devices.Values.Where(d => DeviceParts.Uses(d, part)).ToList();
         var ids = devices.Select(d => d.Id).ToHashSet();
         var wires = document.Wires.Values.Count(w => (ids.Contains(w.A.Device) && w.A.Local == pin) || (ids.Contains(w.B.Device) && w.B.Local == pin));
         var cavities = devices.Sum(d => d.HarnessConnectors.Values.Count(c => c.PortId == pin.Port && c.Cavities.ContainsKey(pin.Pin)));

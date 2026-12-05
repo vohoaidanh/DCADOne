@@ -100,7 +100,7 @@ public sealed class WireDefaults
     }
 
     private static double? RecommendedCsa(ProjectDocument document, IPartCatalog catalog, PinRef pin) =>
-        document.Devices.TryGetValue(pin.Device, out var device) && PartResolver.TryResolve(document, catalog, device.PartId, out var part)
+        document.Devices.TryGetValue(pin.Device, out var device) && DeviceParts.TryMain(document, catalog, device, out var part)
             ? PartPins.FindPinDef(part, pin.Local)?.RecommendedCsaMm2
             : null;
 

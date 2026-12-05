@@ -41,7 +41,7 @@ public sealed partial class PinPickerViewModel : ObservableObject
         _all = [];
         foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.Ordinal))
         {
-            if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+            if (!DeviceParts.TryMain(document, catalog, device, out var part))
             {
                 continue;
             }
@@ -50,7 +50,7 @@ public sealed partial class PinPickerViewModel : ObservableObject
                 .SelectMany(s => s.Symbols.Values.Where(x => x.DeviceId == device.Id)
                     .Select(x => (s.Number, Shown: SymbolResolver.ShownPins(document, catalog, part, device, x).ToHashSet())))
                 .ToList();
-            foreach (var local in PartPins.Enumerate(part, device.DynamicPinCount))
+            foreach (var local in DevicePins.Of(device, part))
             {
                 var pin = new PinRef(device.Id, local.Port, local.Pin);
                 if (pin == exclude)

@@ -41,14 +41,14 @@ public sealed partial class DevicePickerViewModel : ObservableObject
         foreach (var device in document.Devices.Values)
         {
             var drawn = symbols[device.Id].ToList();
-            var roles = PartResolver.TryResolve(document, catalog, device.PartId, out var part) ? SymbolResolver.Roles(document, catalog, part) : [];
+            var roles = DeviceParts.TryMain(document, catalog, device, out var part) ? SymbolResolver.Roles(document, catalog, part) : [];
             var placed = roles.Count(r => drawn.Any(s => s.SymbolId == r));
             var full = roles.Count > 0 ? placed == roles.Count : drawn.Count > 0;
             var status = drawn.Count == 0 ? SchematicStrings.DevicePickerNotPlaced
                 : roles.Count > 1 ? SchematicStrings.Format(SchematicStrings.DevicePickerPlacedOf, placed, roles.Count)
                 : SchematicStrings.DevicePickerPlaced;
-            var choice = new DeviceChoice(device.Id, device.Tag, device.Description, device.PartId.Value, status, full);
-            _all.Add((choice, $"{device.Tag} {device.Description} {device.PartId.Value}"));
+            var choice = new DeviceChoice(device.Id, device.Tag, device.Description, DeviceParts.MainText(device), status, full);
+            _all.Add((choice, $"{device.Tag} {device.Description} {DeviceParts.MainText(device)}"));
         }
 
         _all.Sort((a, b) => a.Choice.FullyPlaced != b.Choice.FullyPlaced

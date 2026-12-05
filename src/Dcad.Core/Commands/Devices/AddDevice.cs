@@ -22,7 +22,7 @@ public sealed record AddDevice(Device Device) : DocumentCommand
             return CommandErrors.AlreadyExists("Device", Device.Id);
         }
 
-        var device = PartResolver.TryResolve(document, context.Parts, Device.PartId, out var part)
+        var device = DeviceParts.TryMain(document, context.Parts, Device, out var part)
             ? DocumentEdits.SyncHarnessConnectors(Device, part)
             : Device;
         return CommandResult.Success(document with { Devices = document.Devices.Add(device.Id, device) });

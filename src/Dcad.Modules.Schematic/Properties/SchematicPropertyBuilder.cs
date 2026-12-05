@@ -152,7 +152,7 @@ internal sealed partial class SchematicPropertyBuilder
             return [];
         }
 
-        var temporary = device.PartId == BuiltInParts.Generic2Pin || device.PartId == BuiltInParts.GenericDevice;
+        var temporary = DeviceParts.Uses(device, BuiltInParts.Generic2Pin) || DeviceParts.Uses(device, BuiltInParts.GenericDevice);
         return [new PropertyAction(temporary ? SchematicStrings.DeviceAssignCommercialPart : SchematicStrings.DeviceChangePart, "CHANGEPART")];
     }
 
@@ -162,7 +162,7 @@ internal sealed partial class SchematicPropertyBuilder
     private bool NeedsRebuild(DocumentChangedEventArgs e)
     {
         var spliceChanged = _spliceShown is { } shown && !e.Changes.Wires.IsEmpty && e.After.Wires.Values.Count(w => w.Touches(shown.Splice)) != shown.Lines;
-        var partChanged = e.Changes.Devices.Modified.Any(id => e.Before.Devices[id].PartId != e.After.Devices[id].PartId
+        var partChanged = e.Changes.Devices.Modified.Any(id => !DeviceParts.SameParts(e.Before.Devices[id], e.After.Devices[id])
             && (_selection.Devices.Contains(id) || _symbols.Count > 0));
         return spliceChanged || partChanged || _symbols.Any(id => DrawnDifferently(e.Before, e.After, id));
     }
@@ -201,7 +201,7 @@ internal sealed partial class SchematicPropertyBuilder
         if (symbols.Count == 1
             && document.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(sym => sym.Id == symbols[0])).FirstOrDefault() is { } symMatch
             && document.Devices.TryGetValue(symMatch.DeviceId, out var symDevice)
-            && PartResolver.TryResolve(document, parts, symDevice.PartId, out var symPart))
+            && DeviceParts.TryMain(document, parts, symDevice, out var symPart))
         {
             // The selected symbol as drawn (ADR 0021 §2), not the part's first role.
             return SymbolResolver.ForInstance(document, parts, symPart, symMatch)
@@ -209,12 +209,12 @@ internal sealed partial class SchematicPropertyBuilder
         }
 
         if (devices.Count == 1 && symbols.Count == 0 && document.Devices.TryGetValue(devices[0], out var dev)
-            && PartResolver.TryResolve(document, parts, dev.PartId, out var devPart))
+            && DeviceParts.TryMain(document, parts, dev, out var devPart))
         {
             var roles = SymbolResolver.Roles(document, parts, devPart);
             var role = roles.Count > 0 ? roles[0] : string.Empty;
             return SymbolResolver.Find(document, parts, devPart, role)
-                ?? new DefaultSymbolGenerator().Generate(devPart, [.. PartPins.Enumerate(devPart, dev.DynamicPinCount)]);
+                ?? new DefaultSymbolGenerator().Generate(devPart, [.. DevicePins.Of(dev, devPart)]);
         }
 
         return null;
@@ -308,7 +308,7 @@ internal sealed partial class SchematicPropertyBuilder
     }
 
     private bool IsSplice(ProjectDocument document, Device device) =>
-        PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part) && part.Category == PartCategory.Splice;
+        DeviceParts.TryMain(document, _store.Context.Parts, device, out var part) && part.Category == PartCategory.Splice;
 
     private static string PinText(ProjectDocument document, PinRef pin) =>
         document.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";
@@ -327,7 +327,7 @@ internal sealed partial class SchematicPropertyBuilder
 
         if (selection.Devices.Count == 1 && selection.Wires.IsEmpty && selection.Symbols.Count <= 1
             && !IsSplice(document, document.Devices[selection.Devices.First()])
-            && PartResolver.TryResolve(document, _store.Context.Parts, document.Devices[selection.Devices.First()].PartId, out var part))
+            && DeviceParts.TryMain(document, _store.Context.Parts, document.Devices[selection.Devices.First()], out var part))
         {
             return string.IsNullOrWhiteSpace(part.Description) ? part.Id.Value : $"{part.Id.Value} · {part.Description}";
         }

@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.PartEditor.Views;
@@ -159,7 +160,7 @@ public static class PartEditorOpening
         if (string.IsNullOrWhiteSpace(text))
         {
             // SR-LIB-07: no id typed - the part of the one selected device, else ask for one.
-            if (host.Store?.Current is { } document && host.Selection.Devices.Where(document.Devices.ContainsKey).Select(d => document.Devices[d].PartId).Distinct().ToList() is [var selected])
+            if (host.Store?.Current is { } document && host.Selection.Devices.Where(document.Devices.ContainsKey).SelectMany(d => DeviceParts.All(document.Devices[d])).Distinct().ToList() is [var selected])
             {
                 return EditPart(host, selected.Value);
             }

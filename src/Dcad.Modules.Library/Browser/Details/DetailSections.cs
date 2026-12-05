@@ -351,7 +351,7 @@ public static class DetailSections
 
         var pagesOf = PagesOfDevices(project);
         var rows = new List<UsageRow>();
-        foreach (var device in project.Devices.Values.Where(d => d.PartId == part.Id).OrderBy(d => d.Tag, StringComparer.Ordinal))
+        foreach (var device in project.Devices.Values.Where(d => DeviceParts.Uses(d, part.Id)).OrderBy(d => d.Tag, StringComparer.Ordinal))
         {
             var pages = pagesOf.TryGetValue(device.Id, out var drawn) ? drawn : [];
             var where = pages.Count == 0 ? LibraryStrings.NotPlaced

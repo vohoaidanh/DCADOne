@@ -50,7 +50,7 @@ public sealed record JoinSymbolToDevice(
             return CommandResult.Failure("JOIN_SAME_DEVICE", "The symbol already belongs to this device.", subject);
         }
 
-        if (!PartResolver.TryResolve(document, context.Parts, target.PartId, out var targetPart))
+        if (!DeviceParts.TryMain(document, context.Parts, target, out var targetPart))
         {
             return CommandErrors.NotFound("Part", target.PartId);
         }

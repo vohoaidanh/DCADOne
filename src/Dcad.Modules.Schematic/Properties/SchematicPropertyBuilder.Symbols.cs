@@ -95,7 +95,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         string Label(string? role) => role ?? SchematicStrings.PropertiesVariantGenerated;
         IReadOnlyList<string> Roles(ProjectDocument d, SymbolInstance s) =>
-            d.Devices.TryGetValue(s.DeviceId, out var device) && PartResolver.TryResolve(d, _store.Context.Parts, device.PartId, out var part)
+            d.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.TryMain(d, _store.Context.Parts, device, out var part)
                 ? SymbolResolver.Roles(d, _store.Context.Parts, part)
                 : [];
 
@@ -120,7 +120,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         var document = _store.Current;
         bool IsGround(SymbolInstance s) =>
-            document.Devices.TryGetValue(s.DeviceId, out var device) && PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part)
+            document.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.TryMain(document, _store.Context.Parts, device, out var part)
             && part.Category == PartCategory.GroundPoint;
         var symbols = find(document);
         if (symbols.Count == 0 || !symbols.TrueForAll(x => IsGround(x.Symbol)))

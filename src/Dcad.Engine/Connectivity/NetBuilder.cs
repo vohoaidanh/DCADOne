@@ -72,12 +72,12 @@ public static class NetBuilder
 
         foreach (var device in document.Devices.Values)
         {
-            if (!IsPresent(device.VariantExpr) || ResolvePart(document, catalog, device.PartId, partCache) is not { } part)
+            if (!IsPresent(device.VariantExpr) || ResolvePart(document, catalog, device, partCache) is not { } part)
             {
                 continue;
             }
 
-            foreach (var link in PartPins.EffectiveInternalLinks(part, device.DynamicPinCount))
+            foreach (var link in DevicePins.Links(device, part))
             {
                 if (link.Kind == InternalLinkKind.Short)
                 {
@@ -157,8 +157,13 @@ public static class NetBuilder
     }
 
     /// <summary>Caches part resolution per part id: many devices/pins typically share a handful of parts.</summary>
-    private static Part? ResolvePart(ProjectDocument document, IPartCatalog catalog, PartId partId, Dictionary<PartId, Part?> cache)
+    private static Part? ResolvePart(ProjectDocument document, IPartCatalog catalog, Device device, Dictionary<PartId, Part?> cache)
     {
+        if (DeviceParts.MainId(device) is not { } partId)
+        {
+            return null;
+        }
+
         if (cache.TryGetValue(partId, out var cached))
         {
             return cached;
@@ -273,7 +278,7 @@ public static class NetBuilder
         foreach (var pin in members)
         {
             if (!document.Devices.TryGetValue(pin.Device, out var device)
-                || ResolvePart(document, catalog, device.PartId, partCache) is not { } part)
+                || ResolvePart(document, catalog, device, partCache) is not { } part)
             {
                 continue;
             }

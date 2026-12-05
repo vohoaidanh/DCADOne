@@ -59,7 +59,7 @@ public sealed record DeviceStatus(DeviceStatusKind Kind, string? Detail)
             || changes.Sheets.Added.Count > 0 || changes.Sheets.Removed.Count > 0
             || changes.Sheets.Modified.Any(id => !PlacedOn(before.Sheets[id]).SetEquals(PlacedOn(after.Sheets[id])))
             || changes.Devices.Added.Count > 0 || changes.Devices.Removed.Count > 0
-            || changes.Devices.Modified.Any(id => before.Devices[id].PartId != after.Devices[id].PartId || before.Devices[id].DynamicPinCount != after.Devices[id].DynamicPinCount)
+            || changes.Devices.Modified.Any(id => DevicePins.MayDiffer(before.Devices[id], after.Devices[id]))
             || !changes.LocalParts.IsEmpty;
     }
 
@@ -72,13 +72,13 @@ public sealed record DeviceStatus(DeviceStatusKind Kind, string? Detail)
             return new DeviceStatus(DeviceStatusKind.NotPlaced, SchematicStrings.DeviceNotPlaced);
         }
 
-        if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return new DeviceStatus(DeviceStatusKind.OpenPins, SchematicStrings.DevicePartUnknown);
         }
 
         // A pin id is unique only within its port.
-        var open = PartPins.Enumerate(part, device.DynamicPinCount)
+        var open = DevicePins.Of(device, part)
             .Where(p => PartPins.FindPinDef(part, p)?.Function != PinFunction.NotConnected && !wired.Contains(new PinRef(device.Id, p.Port, p.Pin)))
             .Select(p => part.Ports.Count > 1 ? p.ToString() : p.Pin)
             .ToList();

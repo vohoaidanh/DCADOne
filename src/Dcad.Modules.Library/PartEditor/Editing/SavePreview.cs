@@ -100,7 +100,7 @@ public sealed class SavePreviewStep(ISymbolLookup lookup, Func<ProjectDocument?>
     }
 
     private static HashSet<DeviceId> Devices(ProjectDocument document, PartId part) =>
-        [.. document.Devices.Values.Where(d => d.PartId == part).Select(d => d.Id)];
+        [.. document.Devices.Values.Where(d => DeviceParts.Uses(d, part)).Select(d => d.Id)];
 
     private static string Name(LocalPinRef pin) => pin.Pin;
 }

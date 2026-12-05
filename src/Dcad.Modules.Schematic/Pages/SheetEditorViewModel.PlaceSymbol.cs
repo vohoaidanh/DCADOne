@@ -252,7 +252,7 @@ public sealed partial class SheetEditorViewModel
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).GroupBy(s => s.DeviceId).ToDictionary(g => g.Key, g => g.Select(s => s.SymbolId).ToHashSet());
         foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase))
         {
-            if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+            if (!DeviceParts.TryMain(document, catalog, device, out var part))
             {
                 continue;
             }
@@ -314,7 +314,7 @@ public sealed partial class SheetEditorViewModel
         }
 
         var catalog = _store.Context.Parts;
-        var drawing = document.Devices.TryGetValue(device, out var target) && PartResolver.TryResolve(document, catalog, target.PartId, out var part)
+        var drawing = document.Devices.TryGetValue(device, out var target) && DeviceParts.TryMain(document, catalog, target, out var part)
             && PartMatch.BindFree(document, catalog, device, library, from) is { } binding
             ? SymbolResolver.ForInstance(document, catalog, part, new SymbolInstance { Id = default, DeviceId = device, Library = library.Id, Binding = binding })
             : null;

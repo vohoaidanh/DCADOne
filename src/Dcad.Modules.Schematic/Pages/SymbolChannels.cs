@@ -36,7 +36,7 @@ public static class SymbolChannels
         if (found.Symbol is not { Kind: SymbolInstanceKind.Bound, Library: { } library } symbol
             || !SymbolResolver.TryResolveLibrary(document, catalog, library, out var drawing)
             || !document.Devices.TryGetValue(symbol.DeviceId, out var device)
-            || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+            || !DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return [];
         }
@@ -50,7 +50,7 @@ public static class SymbolChannels
         foreach (var pin in drawing.Pins)
         {
             var symbolPin = pin.Id;
-            var options = PartPins.Enumerate(part, device.DynamicPinCount)
+            var options = DevicePins.Of(device, part)
                 .Where(p => (free.Contains(p) || symbol.Binding.Values.Contains(p))
                     && (pin.IoKind is not { } kind || PartPins.FindPinDef(part, p)?.Io is { } io && io.Supports(kind)))
                 .ToDictionary(Label, p => p, StringComparer.Ordinal);

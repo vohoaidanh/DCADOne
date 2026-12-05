@@ -23,7 +23,7 @@ public sealed record UpdateDevice(Device Device) : DocumentCommand
         }
 
         var device = old.Tag == Device.Tag ? Device : DocumentEdits.RetagConnectors(Device, old.Tag);
-        if (PartResolver.TryResolve(document, context.Parts, device.PartId, out var part))
+        if (DeviceParts.TryMain(document, context.Parts, device, out var part))
         {
             if (device.HarnessConnectors.Values.FirstOrDefault(c => c.Ext.Count > 0 && part.FindPort(c.PortId) is null) is { } holdsData)
             {

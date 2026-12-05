@@ -395,7 +395,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
             var search = SearchText.Trim();
             query = query.Where(d =>
                 d.Tag.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || d.PartId.Value.Contains(search, StringComparison.OrdinalIgnoreCase)
+                || DeviceParts.MainText(d).Contains(search, StringComparison.OrdinalIgnoreCase)
                 || (d.Description?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false));
         }
 
@@ -417,7 +417,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         }
         else if (Filter == DesignFilter.NoRealPart)
         {
-            query = query.Where(d => PartResolver.TryResolve(doc, catalog, d.PartId, out var generic) && PartTemplates.IsGeneric(generic));
+            query = query.Where(d => DeviceParts.TryMain(doc, catalog, d, out var generic) && PartTemplates.IsGeneric(generic));
         }
 
         var filteredDevices = query.OrderBy(d => d.Tag, StringComparer.Ordinal).ToList();
@@ -425,14 +425,14 @@ public sealed partial class DesignTabViewModel : ObservableObject
         DesignDeviceNode BuildDeviceNode(Device dev)
         {
             var status = statuses.TryGetValue(dev.Id, out var st) ? st : new DeviceStatus(DeviceStatusKind.NotPlaced, null);
-            var known = PartResolver.TryResolve(doc, catalog, dev.PartId, out var part);
+            var known = DeviceParts.TryMain(doc, catalog, dev, out var part);
             var pieces = _functions.GetValueOrDefault(dev.Id) ?? [];
             return new DesignDeviceNode
             {
                 Id = dev.Id,
                 Tag = dev.Tag,
                 Description = dev.Description ?? string.Empty,
-                PartText = known ? string.Join(" ", new[] { part!.Manufacturer, part.Mpn }.Where(t => !string.IsNullOrWhiteSpace(t))) : dev.PartId.Value,
+                PartText = known ? string.Join(" ", new[] { part!.Manufacturer, part.Mpn }.Where(t => !string.IsNullOrWhiteSpace(t))) : DeviceParts.MainText(dev),
                 Functions = new ObservableCollection<DesignFunctionNode>(FunctionNodes(doc, dev.Id, pieces)),
                 FreeCount = pieces.Count(f => f.Role is not null && f.IsFree),
                 FreePins = pieces.Count(f => f.Role is null && f.IsFree),
@@ -446,7 +446,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         {
             var groups = filteredDevices.GroupBy(d =>
             {
-                if (PartResolver.TryResolve(doc, catalog, d.PartId, out var p))
+                if (DeviceParts.TryMain(doc, catalog, d, out var p))
                 {
                     return SchematicStrings.PartCategoryName(p.Category);
                 }
@@ -694,18 +694,10 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         var catalog = store.Context.Parts;
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
-        var nextTag = PartResolver.TryResolve(doc, catalog, source.PartId, out var part)
+        var nextTag = DeviceParts.TryMain(doc, catalog, source, out var part)
             ? DeviceTagSuggester.Suggest(part, existingTags)
             : DeviceTagSuggester.Suggest(PartCategory.Generic, existingTags);
-        var newDevice = new Device
-        {
-            Id = new DeviceId(Guid.NewGuid()),
-            Tag = nextTag,
-            PartId = source.PartId,
-            Description = source.Description,
-            Location = source.Location,
-            ParentId = source.ParentId,
-        };
+        var newDevice = DeviceParts.NewLike(source, new DeviceId(Guid.NewGuid()), nextTag);
 
         if (Report(store.Execute(new AddDevice(newDevice))))
         {

@@ -107,7 +107,7 @@ public static class DeviceFunctions
         var result = new Dictionary<DeviceId, IReadOnlyList<DeviceFunction>>();
         foreach (var device in document.Devices.Values)
         {
-            if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+            if (!DeviceParts.TryMain(document, catalog, device, out var part))
             {
                 continue;
             }
@@ -154,7 +154,7 @@ public static class DeviceFunctions
 
     private static List<DeviceFunction> Pieces(Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
     {
-        var links = PartPins.EffectiveInternalLinks(part, device.DynamicPinCount).ToList();
+        var links = DevicePins.Links(device, part).ToList();
         var pieces = new List<DeviceFunction>();
         var covered = new HashSet<LocalPinRef>();
         foreach (var map in part.SymbolMaps.DistinctBy(m => m.Role))
@@ -178,7 +178,7 @@ public static class DeviceFunctions
             .Where(p => symbols.DrawnRole(part, p.Instance) is null)
             .Select(p => (p.Instance, p.Sheet, p.Zone, Pins: symbols.ShownPins(part, device, p.Instance).ToHashSet()))
             .ToList();
-        foreach (var pin in PartPins.Enumerate(part, device.DynamicPinCount).Where(p => !covered.Contains(p)))
+        foreach (var pin in DevicePins.Of(device, part).Where(p => !covered.Contains(p)))
         {
             var channel = PartPins.FindPinDef(part, pin)?.Io;
             pieces.Add(new DeviceFunction

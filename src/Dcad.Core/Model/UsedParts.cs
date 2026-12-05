@@ -16,7 +16,7 @@ public static class UsedParts
         var ids = new SortedSet<PartId>();
         foreach (var device in document.Devices.Values)
         {
-            ids.Add(device.PartId);
+            ids.UnionWith(DeviceParts.All(device));
             foreach (var connector in device.HarnessConnectors.Values)
             {
                 AddIfSet(ids, connector.HousingPartId);

@@ -36,7 +36,7 @@ public static class Pinout
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
-        if (!document.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!document.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return [];
         }
@@ -46,7 +46,7 @@ public static class Pinout
         var pages = PagesByPin(document, catalog, part, device);
         string Tag(DeviceId id) => document.Devices.TryGetValue(id, out var other) ? other.Tag : "?";
         var rows = new List<PinoutRow>();
-        foreach (var local in PartPins.Enumerate(part, device.DynamicPinCount))
+        foreach (var local in DevicePins.Of(device, part))
         {
             var pin = PartPins.FindPinDef(part, local);
             var reference = new PinRef(device.Id, local.Port, local.Pin);

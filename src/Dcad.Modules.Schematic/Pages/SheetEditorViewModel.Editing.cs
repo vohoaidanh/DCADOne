@@ -313,7 +313,7 @@ public sealed partial class SheetEditorViewModel
         var document = _store.Current;
         return Sheet?.Symbols.GetValueOrDefault(id) is { } symbol
                && document.Devices.TryGetValue(symbol.DeviceId, out var device)
-               && PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part)
+               && DeviceParts.TryMain(document, _store.Context.Parts, device, out var part)
             ? (symbol, device, part)
             : null;
     }

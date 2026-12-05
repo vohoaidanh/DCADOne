@@ -912,18 +912,10 @@ public sealed class SchematicPages
         var doc = store.Current;
         var catalog = store.Context.Parts;
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
-        var nextTag = PartResolver.TryResolve(doc, catalog, source.PartId, out var part)
+        var nextTag = DeviceParts.TryMain(doc, catalog, source, out var part)
             ? DeviceTagSuggester.Suggest(part, existingTags)
             : DeviceTagSuggester.Suggest(PartCategory.Generic, existingTags);
-        var newDev = new Device
-        {
-            Id = DeviceId.New(),
-            Tag = nextTag,
-            PartId = source.PartId,
-            Description = source.Description,
-            Location = source.Location,
-            ParentId = source.ParentId,
-        };
+        var newDev = DeviceParts.NewLike(source, DeviceId.New(), nextTag);
 
         if (store.Execute(new AddDevice(newDev)) is { Succeeded: false } rejected)
         {
@@ -967,7 +959,7 @@ public sealed class SchematicPages
 
         var document = store.Current;
         var generic = document.Devices.Values
-            .Where(d => PartResolver.TryResolve(document, store.Context.Parts, d.PartId, out var part) && PartTemplates.IsGeneric(part))
+            .Where(d => DeviceParts.TryMain(document, store.Context.Parts, d, out var part) && PartTemplates.IsGeneric(part))
             .Select(d => d.Id)
             .ToImmutableHashSet();
         if (generic.IsEmpty)
@@ -1226,7 +1218,7 @@ public sealed class SchematicPages
         }
 
         var reference = symbol.Library
-            ?? (document.Devices.TryGetValue(symbol.DeviceId, out var device) && PartResolver.TryResolve(document, store.Context.Parts, device.PartId, out var part)
+            ?? (document.Devices.TryGetValue(symbol.DeviceId, out var device) && DeviceParts.TryMain(document, store.Context.Parts, device, out var part)
                 && part.SymbolMaps.FirstOrDefault(m => m.Role == symbol.SymbolId) is { } map ? map.Symbol : (SymbolRef?)null);
         return reference is { } r && SymbolResolver.TryResolveLibrary(document, store.Context.Parts, r, out var found) ? found : null;
     }
@@ -1284,7 +1276,7 @@ public sealed class SchematicPages
 
         // The command discards this task, so what goes wrong here must be said here.
         var deviceId = _host.Selection.Devices.First();
-        if (!store.Current.Devices.TryGetValue(deviceId, out var device) || !PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out _))
+        if (!store.Current.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryMain(store.Current, store.Context.Parts, device, out _))
         {
             _host.Report(SchematicStrings.Said("CHANGEPART", SchematicStrings.MsgPartUnknown), MessageSeverity.Warning);
             return;
@@ -1321,7 +1313,7 @@ public sealed class SchematicPages
         }
 
         IReadOnlyList<CatalogRow> OtherParts(DocumentStore s) =>
-            [.. CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library).Where(r => !Equals(r.Key, device.PartId))];
+            [.. CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library).Where(r => !(r.Key is PartId id && DeviceParts.Uses(device, id)))];
     }
 
     /// <summary>
@@ -1345,7 +1337,7 @@ public sealed class SchematicPages
         }
 
         var first = store.Current.Devices.TryGetValue(devices[0], out var device)
-            && PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out var part) ? part.Category : (PartCategory?)null;
+            && DeviceParts.TryMain(store.Current, store.Context.Parts, device, out var part) ? part.Category : (PartCategory?)null;
         var selection = new CatalogSelectionViewModel(
             SchematicStrings.Format(SchematicStrings.AssignPartTitle, devices.Count),
             SchematicStrings.PartsSearch,
@@ -1657,7 +1649,7 @@ public sealed class SchematicPages
     /// <summary>The ground point devices of the project, by tag.</summary>
     internal static List<Device> GroundPoints(ProjectDocument document, IPartCatalog parts) =>
         [.. document.Devices.Values
-            .Where(d => PartResolver.TryResolve(document, parts, d.PartId, out var part) && part.Category == PartCategory.GroundPoint)
+            .Where(d => DeviceParts.TryMain(document, parts, d, out var part) && part.Category == PartCategory.GroundPoint)
             .OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase)];
 
     public void PlacePart(PartId partId)

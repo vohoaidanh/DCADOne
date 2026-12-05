@@ -70,7 +70,7 @@ public sealed partial class PinsShownViewModel : ObservableObject
         var instance = document.Sheets[sheet].Symbols[symbol];
         var device = document.Devices[instance.DeviceId];
         DeviceTag = device.Tag;
-        if (!PartResolver.TryResolve(document, catalog, device.PartId, out var part))
+        if (!DeviceParts.TryMain(document, catalog, device, out var part))
         {
             return;
         }
@@ -94,7 +94,7 @@ public sealed partial class PinsShownViewModel : ObservableObject
         }
 
         var shown = instance.PinSubset.Count == 0 ? null : instance.PinSubset.ToHashSet();
-        foreach (var pin in PartPins.Enumerate(part, device.DynamicPinCount))
+        foreach (var pin in DevicePins.Of(device, part))
         {
             var reference = new PinRef(device.Id, pin.Port, pin.Pin);
             var wires = document.Wires.Values.Count(w => w.A == reference || w.B == reference);

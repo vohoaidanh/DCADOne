@@ -38,7 +38,7 @@ public sealed record BindSymbolPins(
             return CommandErrors.NotFound("Symbol", SymbolId);
         }
 
-        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !PartResolver.TryResolve(document, context.Parts, old.PartId, out var oldPart))
+        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !DeviceParts.TryMain(document, context.Parts, old, out var oldPart))
         {
             return CommandErrors.NotFound("Device", symbol.DeviceId);
         }

@@ -214,7 +214,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         var document = _store.Current;
         var parts = _store.Context.Parts;
-        var roles = document.Devices.TryGetValue(deviceId, out var device) && PartResolver.TryResolve(document, parts, device.PartId, out var part)
+        var roles = document.Devices.TryGetValue(deviceId, out var device) && DeviceParts.TryMain(document, parts, device, out var part)
             ? SymbolResolver.Roles(document, parts, part)
             : [];
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.SymbolId).ToHashSet();
@@ -243,7 +243,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(pins);
         var document = _store.Current;
         if (pins.Count == 0 || !document.Devices.TryGetValue(deviceId, out var device)
-            || !PartResolver.TryResolve(document, _store.Context.Parts, device.PartId, out var part))
+            || !DeviceParts.TryMain(document, _store.Context.Parts, device, out var part))
         {
             return;
         }
@@ -585,7 +585,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     private SymbolDef? DrawingOf(DeviceId deviceId, string? role) =>
-        _store.Current.Devices.TryGetValue(deviceId, out var device) ? DrawingOf(device.PartId, device.DynamicPinCount, role) : null;
+        _store.Current.Devices.TryGetValue(deviceId, out var device) && DeviceParts.MainId(device) is { } partId ? DrawingOf(partId, device.DynamicPinCount, role) : null;
 
     /// <summary>The symbol in hand goes until the pointer next moves over the page; a key meanwhile turns it unseen.</summary>
     public void HideGhost() => (_activeTool as PlaceSymbolTool)?.Cancel(SceneFreeContext());
@@ -958,7 +958,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var document = _store.Current;
         object? KeyOf(SymbolInstance symbol) =>
-            byPart ? (document.Devices.TryGetValue(symbol.DeviceId, out var device) ? device.PartId : null) : symbol.DeviceId;
+            byPart ? (document.Devices.TryGetValue(symbol.DeviceId, out var device) ? DeviceParts.MainId(device) : null) : symbol.DeviceId;
         var keys = chosen.Select(id => KeyOf(sheet.Symbols[id])).OfType<object>().ToHashSet();
         State.ReplaceSelection(sheet.Symbols.Values.Where(s => KeyOf(s) is { } key && keys.Contains(key)).Select(s => EntityRef.Of(s.Id)));
         return true;

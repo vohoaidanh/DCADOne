@@ -135,7 +135,7 @@ public static class DocumentValidator
             Part? part = null;
             if (doc.Devices.TryGetValue(id, out var device))
             {
-                PartResolver.TryResolve(doc, catalog, device.PartId, out part);
+                DeviceParts.TryMain(doc, catalog, device, out part);
             }
 
             _parts[id] = part;
@@ -145,7 +145,7 @@ public static class DocumentValidator
         private bool PinExists(PinRef pin) =>
             doc.Devices.TryGetValue(pin.Device, out var device)
             && PartOf(pin.Device) is { } part
-            && PartPins.Contains(part, pin.Local, device.DynamicPinCount);
+            && DevicePins.Has(device, part, pin.Local);
 
         private bool HarnessExists(HarnessId? id) => id is null || doc.Harnesses.ContainsKey(id.Value);
 
@@ -298,7 +298,7 @@ public static class DocumentValidator
                     continue;
                 }
 
-                foreach (var pin in device.PinNotes.Keys.Where(p => !PartPins.Contains(part, p, device.DynamicPinCount)))
+                foreach (var pin in device.PinNotes.Keys.Where(p => !DevicePins.Has(device, part, p)))
                 {
                     Add("DEVICE_PIN_MISSING", $"Pin note refers to unknown pin '{pin}'.", $"{subject}:pin:{pin}");
                 }
@@ -372,7 +372,7 @@ public static class DocumentValidator
 
                 if (port is not null)
                 {
-                    foreach (var pin in connector.Cavities.Keys.Where(p => !PartPins.Contains(part, new LocalPinRef(port.Id, p), device.DynamicPinCount)))
+                    foreach (var pin in connector.Cavities.Keys.Where(p => !DevicePins.Has(device, part, new LocalPinRef(port.Id, p))))
                     {
                         Add("DEVICE_CAVITY_PIN_MISSING", $"Cavity assignment refers to unknown pin '{port.Id}.{pin}'.", connectorSubject);
                     }
@@ -386,7 +386,7 @@ public static class DocumentValidator
             foreach (var assignment in device.IoAssignments.Values)
             {
                 var ioSubject = $"{subject}:io:{assignment.Pin}";
-                if (!PartPins.Contains(part, assignment.Pin, device.DynamicPinCount))
+                if (!DevicePins.Has(device, part, assignment.Pin))
                 {
                     Add("DEVICE_IO_PIN_MISSING", $"Pin '{assignment.Pin}' does not exist.", ioSubject);
                     continue;
@@ -727,7 +727,7 @@ public static class DocumentValidator
             foreach (var pin in symbol.PinSubset)
             {
                 var available = definition is null
-                    ? PartPins.Contains(part, pin, device.DynamicPinCount)
+                    ? DevicePins.Has(device, part, pin)
                     : definition.PinAnchors.Any(a => a.Pin == pin);
                 if (!available)
                 {
@@ -760,7 +760,7 @@ public static class DocumentValidator
                 Add("SYMBOL_INSTANCE_MAP_INCOMPLETE", $"Symbol '{library}' has no pin '{key}'.", subject);
             }
 
-            foreach (var pin in symbol.Binding.Values.Distinct().Where(p => !PartPins.Contains(part, p, device.DynamicPinCount)))
+            foreach (var pin in symbol.Binding.Values.Distinct().Where(p => !DevicePins.Has(device, part, p)))
             {
                 Add("SYMBOL_INSTANCE_PIN_MISSING", $"The device has no pin '{pin}'.", subject);
             }

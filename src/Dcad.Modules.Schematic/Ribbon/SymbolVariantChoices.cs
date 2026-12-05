@@ -34,7 +34,7 @@ internal sealed class SymbolVariantChoices : IRibbonChoices
         get
         {
             if (Selected() is not { } selected || _host.Store is not { } store || !store.Current.Devices.TryGetValue(selected.Symbol.DeviceId, out var device)
-                || !PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out var part))
+                || !DeviceParts.TryMain(store.Current, store.Context.Parts, device, out var part))
             {
                 return [];
             }

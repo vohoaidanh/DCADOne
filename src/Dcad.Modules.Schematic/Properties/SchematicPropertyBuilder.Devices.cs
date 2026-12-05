@@ -45,7 +45,7 @@ internal sealed partial class SchematicPropertyBuilder
                         : JoinInstead(d, ids[0], v.Trim()) ? PropertyEdit.None
                         : PropertyEdit.Of([new RenameDeviceTag(ids[0], v)])
                     : null),
-            Field(SchematicStrings.DeviceColumnPart, d => Read(d, x => x.PartId.Value),
+            Field(SchematicStrings.DeviceColumnPart, d => Read(d, DeviceParts.MainText),
                 (d, v) => PartId.TryParse(v.Trim(), out var part)
                     ? Update(d, x => x with { PartId = part })
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v))),
