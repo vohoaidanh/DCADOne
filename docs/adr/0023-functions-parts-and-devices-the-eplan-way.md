@@ -103,6 +103,41 @@ error. `category` and the pin `ioKind` come from the type and are dropped (P5; a
 `accessory`; plugins add kinds (a panel plugin: `enclosure`). The property ids are `attribute-defs.json` definitions
 (renamed `properties.json`), each with its quantity (CR-19).
 
+**The group tree** (owner, 2026-12-05). No standard fixes a product tree for vehicle electrics: IEC 81346-2 gives the tag
+letters, ECLASS / ETIM classify products for trade, VDA 4964 (KBL) / 4968 (VEC) name the kinds of harness components;
+EPLAN ships fixed product groups under top groups (electrical, fluid power, mechanics), Capital fixes component types and
+lets each company group its parts. dcad keeps the same two layers - `PartKind` fixed-ish and driving behaviour, the group
+tree as data a company extends - with three levels:
+
+1. **Domain** - `electrical/` now; `fluid/hydraulic/`, `fluid/pneumatic/`, `mechanical/` later, each a pack with its own
+   groups, function types and symbols (ADR 0014). A pipe or hose between ports needs its own ADR then; nothing in the part
+   model changes.
+2. **Big groups of `electrical/`**, named after what a user looks for:
+
+   | Id | en | vi | Holds |
+   |---|---|---|---|
+   | `control` | Control units | Điều khiển | ECUs, controllers, I/O modules, gateways, network nodes |
+   | `sensing` | Sensors | Cảm biến | pressure, temperature, speed, position, level, proximity, current, camera |
+   | `switches` | Switches & buttons | Công tắc & nút nhấn | ignition, rocker, toggle, rotary, stalk, push, emergency stop, process switches, battery disconnect |
+   | `relays` | Relays & contactors | Rơ-le & contactor | micro, mini, power, solid-state, timer, flasher, safety relays, contactors |
+   | `protection` | Protection | Bảo vệ | Micro / Mini / ATO / Maxi / bolt-down fuses, fusible links, breakers, e-fuses |
+   | `distribution` | Distribution | Phân phối | fuse and relay boxes, PDU / PDM, bus bars |
+   | `supply` | Supply | Nguồn | batteries, alternators, DC/DC, inverters, chargers |
+   | `loads` | Loads | Phụ tải | lamps, motors, solenoid valves and actuators, heaters, horns and speakers |
+   | `display` | Displays | Hiển thị | clusters, displays, indicators, radio, antenna |
+   | `electronic` | Electronic components | Điện tử rời | resistors, capacitors, diodes, transistors, suppressors |
+   | `connection` | Connection devices | Thiết bị nối | splices, ground points, inline connectors, terminal blocks, studs |
+   | `conductors` | Wires & cables | Dây & cáp | single wires (FLRY …), multicore, twisted pair, shielded, Ethernet, coax - used by the schematic now |
+   | `harness` | Harness components | Vật tư bó dây | housings, terminals, seals, plugs, protection, locks, sockets - kept empty until the Harness module (U4) |
+
+   A later `high-voltage` group (HV battery, BMS, HV cable, HVIL connectors) is a fourteenth big group.
+3. **Detailed groups** (`electrical/relays/mini`, `electrical/protection/fuse-ato`), where the tag letter is set (IEC
+   81346-2: a relay K, a contactor Q).
+
+Group ids are paths of any depth; `PartCategory` is replaced by a path id in P4 (today an id has at most two segments).
+Optional `eclass` / `etim` codes on a group or a part are allowed for exchange with makers. `PartKind` follows the VEC
+component types where they matter (`housing`, `terminal`, `seal`, `plug`, `wire`, `cable`, `accessory`).
+
 **Parts** - one record, sections by kind:
 
 ```jsonc

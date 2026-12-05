@@ -87,6 +87,8 @@ over today's model:
   "no test reads `library/parts`").
 
 ### P4 — swap the part model
+- Group ids become paths (`electrical/relays/mini`); `library/product-groups.json` is written again as the three-level
+  tree of ADR 0023 §2 (domain, thirteen big groups, detailed groups) with each group's fields; `harness` stays empty.
 - Core `Part` takes the ADR 0023 §2 shape: `Group`, `Properties`, `FreeProperties`, `ConnectionPoints`, `Functions`,
   `InternalLinks`, `Harness` (one of housing / terminal / seal / wire / cable, by kind), `Mechanical`, `Display`.
   Removed: `Template`, `DerivedFrom`, `DefaultFor`, `DynamicLinks`, `SymbolMaps`, `Attributes`, `OwnAttributes`,
