@@ -42,6 +42,14 @@ over today's model:
   `Part.SymbolMaps` are read only inside Core's funnel classes, `Dcad.IO.Project` and the Library module's part editor
   (which edits them; it moves in P9).
 - **Done when** the suite passes with no behaviour change and the new architecture tests pass.
+- **Built 2026-12-05.** a: Core `DeviceParts` (`MainId`, `TryMain`, `All`, `Uses`, `MainText`, `SameParts`, `NewLike`) and
+  `DevicePins` (`Of`, `Has`, `Definition`, `Links`, `MayDiffer`), every reader moved; b: a part's values through
+  `PartAttributes` (`Stored`, `StoredValues`); c: `PartKinds` (`IsDevice`, `HasDynamicPins`). `PartsModelFunnelTests` keeps
+  them closed (the stand-in files are listed until P6). Not funnelled: the symbol-instance fields (`SymbolId` as role,
+  `PinSubset`, `Library`, `Binding`, `Kind`) - their meaning changes in P5, so their about fifteen readers (Core
+  `SymbolLookup`, `SymbolTextFields`, `UsedParts`; Engine `CrossReferenceBuilder`, `PartMatch`; the Schematic module's
+  `SymbolChannels`, `PinsShownViewModel`, `DeviceLocationsViewModel`, `SymbolVariantChoices`, property builders) are
+  rewritten there.
 
 ### P2 — library vocabulary (additive)
 - Core: `FunctionDefinition` (points fixed or `min`, default names, links, `main`, I/O kind), `FunctionTypes` (catalog +
