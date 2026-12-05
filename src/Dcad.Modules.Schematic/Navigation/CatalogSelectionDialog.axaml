@@ -31,9 +31,24 @@
     </cav:DialogFrame.Footer>
   <DockPanel>
 
-    <!-- Search. -->
+    <!-- Search; CR-37 a: the Insert dialog's tabs (Part, Symbol) and when to use the one shown. -->
     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ShLine2Brush}" BorderThickness="0,0,0,1" Padding="12,8">
       <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8" IsVisible="{Binding HasTabs}">
+          <ListBox Classes="dlgNav" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="nav:CatalogTab">
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="muted caption" Text="{Binding Purpose}" IsVisible="{Binding HasPurpose}" TextWrapping="Wrap" />
+        </StackPanel>
         <CheckBox DockPanel.Dock="Right" IsVisible="{Binding HasNarrow}" IsChecked="{Binding NarrowOn}" Content="{Binding NarrowLabel}" Margin="10,0,0,0" />
         <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{Binding SearchHint}" />
       </DockPanel>

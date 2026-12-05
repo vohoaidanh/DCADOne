@@ -31,11 +31,8 @@ ribbon: [
    { id:'SR-HOME-20', en:'Grid', vi:'Lưới', icon:'grid', size:'C', value:'2.5 mm ▾', step:'U3.1', spec:'CV-04', does:'Grid step of the page: 1 / 2.5 / 5 / 10 mm.' } ]} ]},
  { id:'insert', en:'Insert', vi:'Chèn', groups:[
   { id:'dev', en:'Devices', vi:'Thiết bị', items:[
-   { id:'SR-INS-01', en:'Place device', vi:'Đặt thiết bị', icon:'place-device', size:'L', key:'PD', step:'U2.5', spec:'SY-17', does:'Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2).' },
-   { id:'SR-INS-02', en:'New device', vi:'Thiết bị mới', icon:'new-device', size:'L', key:'ND', step:'U2.5', spec:'DL-02', does:'New device dialog: tag, part, location (exists since M5-T6).' },
    { id:'SR-INS-03', en:'Place again', vi:'Đặt lại', icon:'place-again', size:'S', step:'U3.2', spec:'SY-20', does:'Place another symbol of the last placed device / the next device of the same part.' },
-   { id:'SR-INS-04', en:'Part', vi:'Linh kiện', icon:'part', size:'L', key:'P', step:'S3', spec:'DL-10', does:'Part selection dialog (CR-10): search, categories, preview; OK takes the part in hand as a new device.' },
-   { id:'SR-INS-17', en:'Symbol', vi:'Ký hiệu', icon:'symbol', size:'L', key:'Y', step:'S3', spec:'DL-09', does:'Symbol selection dialog (CR-10): search, categories, preview; OK takes the symbol in hand as a new device of its default part.' },
+   { id:'SR-INS-04', en:'Insert', vi:'Chèn', icon:'part', size:'L', key:'P', step:'S3', spec:'DL-10', does:'CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; opens on the tab used last.' },
    { id:'SR-INS-18', en:'Quick insert', vi:'Chèn nhanh', icon:'quick-insert', size:'S', key:'I', step:'S7', spec:'DP-01', does:'Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand.' } ]},
   { id:'conn', en:'Connectivity', vi:'Kết nối', items:[
    { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'wire', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
@@ -97,6 +94,8 @@ ribbon: [
  { id:'devices', en:'Devices', vi:'Thiết bị', groups:[
   { id:'device', en:'Device', vi:'Thiết bị', items:[
    { id:'SR-DEV-01', en:'Device properties', vi:'Thuộc tính thiết bị', icon:'device-properties', size:'L', step:'U2.5', spec:'DL-01', does:'Properties of the device; full dialog DL-01 from U3.10.' },
+   { id:'SR-INS-01', en:'Place device', vi:'Đặt thiết bị', icon:'place-device', size:'S', key:'PD', step:'U2.5', spec:'SY-17', does:'Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2).' },
+   { id:'SR-INS-02', en:'New device', vi:'Thiết bị mới', icon:'new-device', size:'S', key:'ND', step:'U2.5', spec:'DL-02', does:'New device dialog: tag, part, location (exists since M5-T6).' },
    { id:'SR-DEV-02', en:'Rename tag', vi:'Đổi tag', icon:'rename-tag', size:'S', step:'U2.5', does:'RenameDeviceTag; connector tags follow.' },
    { id:'SR-DEV-03', en:'Change part', vi:'Đổi linh kiện', icon:'change-part', size:'S', step:'U3.2', spec:'CMD-CHGPART', does:'Pick a part, map old pins to new pins; wires on dropped pins are listed.' },
    { id:'SR-DEV-04', en:'Duplicate device', vi:'Nhân bản thiết bị', icon:'duplicate-device', size:'S', step:'U3.10', does:'New device with the same part, not placed.' } ]},

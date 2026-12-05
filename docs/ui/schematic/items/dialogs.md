@@ -55,7 +55,8 @@ differ show "(varies)"; only edited fields are applied.
 
 ### DL-09 Symbol selection dialog (CR-10, step S3 e2)
 Replaces the Symbols tab (SF-01 keeps the row model, search, favourites and recent rules; only the host changes).
-Opened by Insert ▸ *Symbol* (SR-INS-17) and `Y` / `PLACESYM`; modeless-looking but modal, resizable (DL-07,
+Since CR-37 a it is the *Symbol* tab of the Insert dialog (Insert ▸ *Insert*, SR-INS-04, on the tab used last; `Y` /
+`PLACESYM` opens it on this tab; the tab is switched inside); modeless-looking but modal, resizable (DL-07,
 SH-20: remembers size, position, the last category and search text).
 
 ```
@@ -96,7 +97,7 @@ nothing; the category entries and Recent.
 
 ### DL-10 Part selection dialog (CR-10, step S3 e3)
 Replaces the Parts tab (SC-NAV-03, LB-10 *Parts tab v2*) and is the one part picker of the app (LB-11): Insert ▸
-*Part* (SR-INS-04, `P`), New device (DL-02, its *Part…* button), Assign part (SF-07) and Change part (MD-10) open it.
+*Insert* (SR-INS-04, its *Part* tab since CR-37 a; `P`), New device (DL-02, its *Part…* button), Assign part (SF-07) and Change part (MD-10) open it.
 Same frame as DL-09 (categories · list · preview + details, search, ★, *Recent*).
 
 **Behaviour.**

@@ -53,16 +53,10 @@
   <data name="SR_HOME_20_Help" xml:space="preserve"><value>The grid step of the page. Library symbols have their pins on 2.5 mm: keep 2.5 mm or a multiple so wires meet pins.</value></data>
   <data name="RibbonTab_insert" xml:space="preserve"><value>Insert</value></data>
   <data name="RibbonGroup_insert_dev" xml:space="preserve"><value>Devices</value></data>
-  <data name="SR_INS_01" xml:space="preserve"><value>Place device</value></data>
-  <data name="SR_INS_01_Help" xml:space="preserve"><value>Place a symbol of a device that already exists (one not drawn yet, or another piece of it): type its tag, e.g. PD K1. Tab switches the piece.</value></data>
-  <data name="SR_INS_02" xml:space="preserve"><value>New device</value></data>
-  <data name="SR_INS_02_Help" xml:space="preserve"><value>Create a device without drawing it yet: tag, part and location in a dialog. Place it later from the Devices tab.</value></data>
   <data name="SR_INS_03" xml:space="preserve"><value>Place again</value></data>
   <data name="SR_INS_03_Help" xml:space="preserve"><value>Place another symbol of the device you placed last.</value></data>
-  <data name="SR_INS_04" xml:space="preserve"><value>Part</value></data>
-  <data name="SR_INS_04_Help" xml:space="preserve"><value>Pick a part from the library (search, categories, preview); it comes in hand as a new device - click to place, each click a new one, Esc ends.</value></data>
-  <data name="SR_INS_17" xml:space="preserve"><value>Symbol</value></data>
-  <data name="SR_INS_17_Help" xml:space="preserve"><value>Pick a symbol from the library (search, categories, preview); it comes in hand as a new device of its usual part. Click to place.</value></data>
+  <data name="SR_INS_04" xml:space="preserve"><value>Insert</value></data>
+  <data name="SR_INS_04_Help" xml:space="preserve"><value>Put a part or a symbol on the page. Part tab (P) when you know what will be bought: each click a new device of it. Symbol tab (Y) to draw the function first and assign the part later (Devices tab, Assign part).</value></data>
   <data name="SR_INS_18" xml:space="preserve"><value>Quick insert</value></data>
   <data name="SR_INS_18_Help" xml:space="preserve"><value>A search box at the cursor: type part of a tag, symbol or part name, Enter takes it in hand.</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Connectivity</value></data>
@@ -164,6 +158,10 @@
   <data name="RibbonGroup_devices_device" xml:space="preserve"><value>Device</value></data>
   <data name="SR_DEV_01" xml:space="preserve"><value>Device properties</value></data>
   <data name="SR_DEV_01_Help" xml:space="preserve"><value>Open the properties dialog of the selected device: tag, part, location, its symbols and connections.</value></data>
+  <data name="SR_INS_01" xml:space="preserve"><value>Place device</value></data>
+  <data name="SR_INS_01_Help" xml:space="preserve"><value>Place a symbol of a device that already exists (one not drawn yet, or another piece of it): type its tag, e.g. PD K1. Tab switches the piece.</value></data>
+  <data name="SR_INS_02" xml:space="preserve"><value>New device</value></data>
+  <data name="SR_INS_02_Help" xml:space="preserve"><value>Create a device without drawing it yet: tag, part and location in a dialog. Place it later from the Devices tab.</value></data>
   <data name="SR_DEV_02" xml:space="preserve"><value>Rename tag</value></data>
   <data name="SR_DEV_02_Help" xml:space="preserve"><value>Give the selected device a new tag; its connector tags follow.</value></data>
   <data name="SR_DEV_03" xml:space="preserve"><value>Change part</value></data>

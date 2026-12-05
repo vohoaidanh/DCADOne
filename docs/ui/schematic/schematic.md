@@ -79,11 +79,8 @@ before its step; items for later milestones are shown disabled with a tooltip na
 
 | ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
 |---|---|---|---|---|---|---|---|---|
-| SR-INS-01 | Devices | Place device | Đặt thiết bị | `PD` | large | U2.5 | Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2). | SY-17 |
-| SR-INS-02 | Devices | New device | Thiết bị mới | `ND` | large | U2.5 | New device dialog: tag, part, location (exists since M5-T6). | DL-02 |
 | SR-INS-03 | Devices | Place again | Đặt lại |  | small | U3.2 | Place another symbol of the last placed device / the next device of the same part. | SY-20 |
-| SR-INS-04 | Devices | Part | Linh kiện | `P` | large | S3 | Part selection dialog (CR-10): search, categories, preview; OK takes the part in hand as a new device. | DL-10 |
-| SR-INS-17 | Devices | Symbol | Ký hiệu | `Y` | large | S3 | Symbol selection dialog (CR-10): search, categories, preview; OK takes the symbol in hand as a new device of its default part. | DL-09 |
+| SR-INS-04 | Devices | Insert | Chèn | `P` | large | S3 | CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; opens on the tab used last. | DL-10 |
 | SR-INS-18 | Devices | Quick insert | Chèn nhanh | `I` | small | S7 | Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand. | DP-01 |
 | SR-INS-05 | Connectivity | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
 | SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
@@ -131,7 +128,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-PAGE-06 | Navigate | Next | Trang sau | `Ctrl+PgDn` | small | U2.5 | Next page by number. |  |
 | SR-PAGE-07 | Navigate | Go to page | Tới trang | `Ctrl+G` | small | U3.7 | Type a number, part of a description, or page.zone (2.3B). | PG-10 |
 | SR-PAGE-08 | Setup | Page properties | Thuộc tính trang | `Ctrl+L` | large | U3.7 | Dialog: general, title block, defaults, info. | PG-04 |
-| SR-PAGE-09 | Setup | Template `A3 landscape ▾` | Mẫu trang |  | combo | U3.7 | Change the plot frame (warns about content outside). | TB-12 |
+| SR-PAGE-09 | Setup | Plot frame `A3 landscape ▾` | Khung bản vẽ |  | combo | U3.7 | Change the plot frame (warns about content outside). | TB-12 |
 | SR-PAGE-10 | Setup | Title block | Khung tên |  | small | U3.7 | Edit page title-block values. | TB-07 |
 | SR-PAGE-11 | Generate | Cover page | Trang bìa |  | small | U3.7 | Insert a Cover page (derived content). | PG-14 |
 | SR-PAGE-12 | Generate | Contents page | Trang mục lục |  | small | U3.7 | Insert a Contents page (derived). | PG-15 |
@@ -142,6 +139,8 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
 |---|---|---|---|---|---|---|---|---|
 | SR-DEV-01 | Device | Device properties | Thuộc tính thiết bị |  | large | U2.5 | Properties of the device; full dialog DL-01 from U3.10. | DL-01 |
+| SR-INS-01 | Device | Place device | Đặt thiết bị | `PD` | small | U2.5 | Place a symbol of an existing device (PD K1 coil); Tab cycles variants (U3.2). | SY-17 |
+| SR-INS-02 | Device | New device | Thiết bị mới | `ND` | small | U2.5 | New device dialog: tag, part, location (exists since M5-T6). | DL-02 |
 | SR-DEV-02 | Device | Rename tag | Đổi tag |  | small | U2.5 | RenameDeviceTag; connector tags follow. |  |
 | SR-DEV-03 | Device | Change part | Đổi linh kiện |  | small | U3.2 | Pick a part, map old pins to new pins; wires on dropped pins are listed. | CMD-CHGPART |
 | SR-DEV-04 | Device | Duplicate device | Nhân bản thiết bị |  | small | U3.10 | New device with the same part, not placed. |  |
@@ -181,6 +180,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
 |---|---|---|---|---|---|---|---|---|
 | SR-LIB-01 | Library | Library Manager | Quản lý thư viện | `Ctrl+Shift+L` | large | S3 | Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details. | LB-04 |
+| SR-LIB-13 | Library | Plot frames | Khung bản vẽ (Plot frame) |  | small | S9 | Open the page of plot frames: every plot frame of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export. | TB-11 |
 | SR-LIB-05 | Library | Sources | Nguồn thư viện |  | small | S3 | Settings ▸ Libraries: add a folder, create a library, order, enable, lock. | LB-03 |
 | SR-LIB-06 | Library | Reload | Nạp lại |  | small | S3 | Read all library sources again. | LB-02 |
 | SR-LIB-02 | Create | New part | Linh kiện mới | `NEWPART` | large | S4 | New part from blank, a symbol or a copy; opens the part editor. | PE-01 |
@@ -285,7 +285,7 @@ is delivered; fields that depend on a later milestone are shown read-only with t
 | Page | Number | 2 |
 | Page | Description | Lights |
 | Page | Kind | Schematic ▾ |
-| Page | Template | A3 landscape ▾ |
+| Page | Plot frame | A3 landscape ▾ |
 | Page | Grid | 2.5 mm ▾ |
 | Title block | Drawn by | (designer) |
 | Title block | Checked by |  |

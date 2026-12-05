@@ -53,16 +53,10 @@
   <data name="SR_HOME_20_Help" xml:space="preserve"><value>Bước lưới của trang. Chân ký hiệu thư viện nằm trên lưới 2,5 mm: giữ 2,5 mm hoặc bội số để dây khớp chân.</value></data>
   <data name="RibbonTab_insert" xml:space="preserve"><value>Chèn</value></data>
   <data name="RibbonGroup_insert_dev" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="SR_INS_01" xml:space="preserve"><value>Đặt thiết bị</value></data>
-  <data name="SR_INS_01_Help" xml:space="preserve"><value>Đặt ký hiệu của một thiết bị đã có (chưa vẽ, hoặc một phần khác của nó): gõ tên, ví dụ PD K1. Tab để đổi phần.</value></data>
-  <data name="SR_INS_02" xml:space="preserve"><value>Thiết bị mới</value></data>
-  <data name="SR_INS_02_Help" xml:space="preserve"><value>Tạo thiết bị mà chưa vẽ: nhập tên, linh kiện, vị trí trong hộp thoại. Đặt lên trang sau từ thẻ Thiết bị.</value></data>
   <data name="SR_INS_03" xml:space="preserve"><value>Đặt lại</value></data>
   <data name="SR_INS_03_Help" xml:space="preserve"><value>Đặt thêm một ký hiệu của thiết bị vừa đặt gần nhất.</value></data>
-  <data name="SR_INS_04" xml:space="preserve"><value>Linh kiện</value></data>
-  <data name="SR_INS_04_Help" xml:space="preserve"><value>Chọn linh kiện từ thư viện (tìm kiếm, danh mục, xem trước); nó theo con trỏ như một thiết bị mới - nhấp để đặt, mỗi lần nhấp là một thiết bị mới, Esc để dừng.</value></data>
-  <data name="SR_INS_17" xml:space="preserve"><value>Ký hiệu</value></data>
-  <data name="SR_INS_17_Help" xml:space="preserve"><value>Chọn ký hiệu từ thư viện (tìm kiếm, danh mục, xem trước); nó theo con trỏ như thiết bị mới với linh kiện mặc định. Nhấp để đặt.</value></data>
+  <data name="SR_INS_04" xml:space="preserve"><value>Chèn</value></data>
+  <data name="SR_INS_04_Help" xml:space="preserve"><value>Đặt linh kiện hoặc ký hiệu lên trang. Tab Linh kiện (P) khi đã biết sẽ mua gì: mỗi lần nhấp là một thiết bị mới. Tab Ký hiệu (Y) để vẽ chức năng trước, gán linh kiện sau (tab Thiết bị, Gán linh kiện).</value></data>
   <data name="SR_INS_18" xml:space="preserve"><value>Chèn nhanh</value></data>
   <data name="SR_INS_18_Help" xml:space="preserve"><value>Ô tìm kiếm ngay tại con trỏ: gõ một phần tên thiết bị, ký hiệu hoặc linh kiện, Enter để cầm lên đặt.</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Kết nối</value></data>
@@ -164,6 +158,10 @@
   <data name="RibbonGroup_devices_device" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="SR_DEV_01" xml:space="preserve"><value>Thuộc tính thiết bị</value></data>
   <data name="SR_DEV_01_Help" xml:space="preserve"><value>Mở hộp thoại thuộc tính của thiết bị đang chọn: tên, linh kiện, vị trí, các ký hiệu và kết nối.</value></data>
+  <data name="SR_INS_01" xml:space="preserve"><value>Đặt thiết bị</value></data>
+  <data name="SR_INS_01_Help" xml:space="preserve"><value>Đặt ký hiệu của một thiết bị đã có (chưa vẽ, hoặc một phần khác của nó): gõ tên, ví dụ PD K1. Tab để đổi phần.</value></data>
+  <data name="SR_INS_02" xml:space="preserve"><value>Thiết bị mới</value></data>
+  <data name="SR_INS_02_Help" xml:space="preserve"><value>Tạo thiết bị mà chưa vẽ: nhập tên, linh kiện, vị trí trong hộp thoại. Đặt lên trang sau từ thẻ Thiết bị.</value></data>
   <data name="SR_DEV_02" xml:space="preserve"><value>Đổi tag</value></data>
   <data name="SR_DEV_02_Help" xml:space="preserve"><value>Đổi tên thiết bị đang chọn; tên các giắc của nó đổi theo.</value></data>
   <data name="SR_DEV_03" xml:space="preserve"><value>Đổi linh kiện</value></data>

@@ -930,4 +930,8 @@
   <data name="ContextPageProperties" xml:space="preserve"><value>Page properties…</value></data>
   <data name="ContextChangePlotFrame" xml:space="preserve"><value>Change plot frame…</value></data>
   <data name="ContextDesignPlotFrame" xml:space="preserve"><value>Design this plot frame…</value></data>
+  <data name="InsertTabPart" xml:space="preserve"><value>Part</value></data>
+  <data name="InsertTabSymbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="InsertPartPurpose" xml:space="preserve"><value>You know what will be bought: each click places a new device of this part, with its tag and pins.</value></data>
+  <data name="InsertSymbolPurpose" xml:space="preserve"><value>Draw the function first: the device gets a real part later (Devices ▸ Assign part).</value></data>
 </root>

@@ -62,11 +62,8 @@ internal static class SchematicRibbonLayout
             [
             new("insert.dev", "RibbonGroup_insert_dev", 10,
             [
-                new("SR-INS-01", null, "place-device", RibbonItemKind.Large, "SR_INS_01") { Shortcut = "PD", AvailableIn = "U2.5" },
-                new("SR-INS-02", null, "new-device", RibbonItemKind.Large, "SR_INS_02") { Shortcut = "ND", AvailableIn = "U2.5" },
                 new("SR-INS-03", null, "place-again", RibbonItemKind.Small, "SR_INS_03") { AvailableIn = "U3.2" },
                 new("SR-INS-04", null, "part", RibbonItemKind.Large, "SR_INS_04") { Shortcut = "P", AvailableIn = "S3" },
-                new("SR-INS-17", null, "symbol", RibbonItemKind.Large, "SR_INS_17") { Shortcut = "Y", AvailableIn = "S3" },
                 new("SR-INS-18", null, "quick-insert", RibbonItemKind.Small, "SR_INS_18") { Shortcut = "I", AvailableIn = "S7" },
             ]),
             new("insert.conn", "RibbonGroup_insert_conn", 20,
@@ -161,6 +158,8 @@ internal static class SchematicRibbonLayout
             new("devices.device", "RibbonGroup_devices_device", 10,
             [
                 new("SR-DEV-01", null, "device-properties", RibbonItemKind.Large, "SR_DEV_01") { AvailableIn = "U2.5" },
+                new("SR-INS-01", null, "place-device", RibbonItemKind.Small, "SR_INS_01") { Shortcut = "PD", AvailableIn = "U2.5" },
+                new("SR-INS-02", null, "new-device", RibbonItemKind.Small, "SR_INS_02") { Shortcut = "ND", AvailableIn = "U2.5" },
                 new("SR-DEV-02", null, "rename-tag", RibbonItemKind.Small, "SR_DEV_02") { AvailableIn = "U2.5" },
                 new("SR-DEV-03", null, "change-part", RibbonItemKind.Small, "SR_DEV_03") { AvailableIn = "U3.2" },
                 new("SR-DEV-04", null, "duplicate-device", RibbonItemKind.Small, "SR_DEV_04") { AvailableIn = "U3.10" },

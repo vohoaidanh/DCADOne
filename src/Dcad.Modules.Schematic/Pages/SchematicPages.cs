@@ -1419,13 +1419,13 @@ public sealed class SchematicPages
     private readonly CatalogMemory _newDeviceChoice = new();
 
     /// <summary>Shows a selection dialog whose rows are read again whenever the libraries change while it is open (LB-12).</summary>
-    private async Task ShowSelectionAsync(CatalogSelectionViewModel selection, Func<DocumentStore, IReadOnlyList<CatalogRow>> rows)
+    private async Task ShowSelectionAsync(CatalogSelectionViewModel selection, Func<DocumentStore, IReadOnlyList<CatalogRow>>? rows)
     {
         void OnLibraryChanged(object? sender, EventArgs e)
         {
             if (_host.Store is { } store)
             {
-                selection.Replace(rows(store));
+                selection.Reload(rows is null ? null : () => rows(store));
             }
         }
 
@@ -1440,44 +1440,66 @@ public sealed class SchematicPages
         }
     }
 
-    /// <summary>PLACEPART (P, CR-10): choose a part, then it is in hand on the active page - each click a new device, which
-    /// appears in the Devices navigator with its other pieces free.</summary>
-    public async Task ChoosePartAsync()
+    /// <summary>PLACEPART (P): the Insert dialog on its Part tab (CR-37 a).</summary>
+    public Task ChoosePartAsync() => InsertAsync(InsertPartTab);
+
+    /// <summary>PLACESYM (Y): the Insert dialog on its Symbol tab (CR-37 a).</summary>
+    public Task ChooseSymbolAsync() => InsertAsync(InsertSymbolTab);
+
+    /// <summary>The Insert dialog's tab keys.</summary>
+    public const string InsertPartTab = "part";
+
+    public const string InsertSymbolTab = "symbol";
+
+    /// <summary>
+    /// CR-37 a: the Insert dialog (EPLAN's Insert Center) - a Part tab (CR-10's DL-10: each click a new device of the part) and a Symbol
+    /// tab (DL-09: draw the function first, give it a part later), switched inside; it opens on <paramref name="tab"/>, or on the tab
+    /// used last. A part chosen is in hand as PLACEPART puts it, a symbol as PLACESYM does.
+    /// </summary>
+    public async Task InsertAsync(string? tab = null)
     {
         if (Active is null)
         {
-            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PLACEPART"), MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, tab == InsertSymbolTab ? "PLACESYM" : "PLACEPART"), MessageSeverity.Warning);
             return;
         }
 
-        if (NewPartSelection() is { } selection)
+        if (InsertSelection(tab ?? _insertTab) is not { } selection)
         {
-            await ShowSelectionAsync(selection, store => CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library)).ConfigureAwait(true);
-            if (selection.Chosen is PartId part)
-            {
-                PlacePart(part);
-            }
+            return;
+        }
+
+        await ShowSelectionAsync(selection, null).ConfigureAwait(true);
+        _insertTab = selection.SelectedTab?.Key ?? _insertTab;
+        if (selection.Chosen is PartId part)
+        {
+            PlacePart(part);
+        }
+        else if (selection.Chosen is SymbolRef symbol)
+        {
+            PlaceSymbol(symbol);
         }
     }
 
-    /// <summary>PLACESYM (Y, CR-10): choose a symbol, then it is in hand as a new device of its default part (SF-03).</summary>
-    public async Task ChooseSymbolAsync()
+    /// <summary>The Insert dialog's view model on <paramref name="tab"/>; null without a project.</summary>
+    public CatalogSelectionViewModel? InsertSelection(string tab)
     {
-        if (Active is null)
+        if (_host.Store is not { } store)
         {
-            _host.Report(SchematicStrings.PlaceSymbolOpenPage, MessageSeverity.Warning);
-            return;
+            return null;
         }
 
-        if (NewSymbolSelection() is { } selection)
-        {
-            await ShowSelectionAsync(selection, store => CatalogRows.Symbols(store.Current, store.Context.Parts)).ConfigureAwait(true);
-            if (selection.Chosen is SymbolRef symbol)
-            {
-                PlaceSymbol(symbol);
-            }
-        }
+        CatalogTab[] tabs =
+        [
+            new(InsertPartTab, SchematicStrings.InsertTabPart, SchematicStrings.PartDialogTitle, SchematicStrings.PartsSearch, SchematicStrings.PartDialogNote,
+                () => CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library), _partChoice) { Purpose = SchematicStrings.InsertPartPurpose },
+            new(InsertSymbolTab, SchematicStrings.InsertTabSymbol, SchematicStrings.SymbolDialogTitle, SchematicStrings.SymbolsSearch, SchematicStrings.SymbolDialogNote,
+                () => CatalogRows.Symbols(store.Current, store.Context.Parts), _symbolChoice) { Purpose = SchematicStrings.InsertSymbolPurpose },
+        ];
+        return new CatalogSelectionViewModel(tabs, tab);
     }
+
+    private string _insertTab = InsertPartTab;
 
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>
     public void PlaceDevice(DeviceId deviceId, string? role = null)

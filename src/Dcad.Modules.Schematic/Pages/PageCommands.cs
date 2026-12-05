@@ -279,6 +279,8 @@ public static class PageCommands
                     pages.PlaceById("PLACESYM", id, symbol: true);
                 }
             }) with { Hotkey = "Y" },
+            // CR-37 a: the Insert dialog on the tab used last (the ribbon’s Insert); P and Y open it on their tab.
+            WithProject("INSERTDIALOG", pages => _ = pages.InsertAsync()),
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
             // D-74: New device is the module's (NEWDEVICE <part id> opens it with that part; IUiHost.NewDevice lands here).
             WithProjectArguments("NEWDEVICE", (pages, id) => _ = pages.NewDeviceAsync(id)) with { Aliases = ["ND"] },

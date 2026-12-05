@@ -930,4 +930,8 @@
   <data name="ContextPageProperties" xml:space="preserve"><value>Thuộc tính trang…</value></data>
   <data name="ContextChangePlotFrame" xml:space="preserve"><value>Đổi khung bản vẽ…</value></data>
   <data name="ContextDesignPlotFrame" xml:space="preserve"><value>Thiết kế khung bản vẽ này…</value></data>
+  <data name="InsertTabPart" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="InsertTabSymbol" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="InsertPartPurpose" xml:space="preserve"><value>Đã biết sẽ mua linh kiện nào: mỗi lần nhấp đặt một thiết bị mới của linh kiện này, có sẵn tag và chân.</value></data>
+  <data name="InsertSymbolPurpose" xml:space="preserve"><value>Vẽ chức năng trước: thiết bị được gán linh kiện thật sau (Thiết bị ▸ Gán linh kiện).</value></data>
 </root>

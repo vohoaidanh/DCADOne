@@ -80,6 +80,18 @@ public sealed class CatalogMemory
 }
 
 /// <summary>
+/// CR-37 a: one tab of the Insert dialog - Part or Symbol: its own title, search hint, footer line, rows (read when the tab is
+/// shown, and again when the libraries change) and memory.
+/// </summary>
+public sealed record CatalogTab(string Key, string Label, string Title, string SearchHint, string Note, Func<IReadOnlyList<CatalogRow>> Rows, CatalogMemory Memory)
+{
+    /// <summary>One line on when to use this tab (CR-37 c).</summary>
+    public string Purpose { get; init; } = string.Empty;
+
+    public override string ToString() => Label;
+}
+
+/// <summary>
 /// The Symbol selection and Part selection dialogs (DL-09, DL-10, CR-10): categories on the left, the rows matching the
 /// search (every term must match) in the middle, the selected row's preview and details on the right. <see cref="Accept"/>
 /// sets <see cref="Chosen"/> and raises <see cref="Accepted"/>; the caller does the placing.
@@ -87,7 +99,22 @@ public sealed class CatalogMemory
 public sealed partial class CatalogSelectionViewModel : ObservableObject
 {
     private IReadOnlyList<CatalogRow> _all;
-    private readonly CatalogMemory _memory;
+    private CatalogMemory _memory;
+    private bool _switching;
+
+    /// <summary>CR-37 a: the tab shown, when the dialog has tabs (Insert: Part, Symbol); null for a one-list dialog.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Purpose), nameof(HasPurpose))]
+    private CatalogTab? _selectedTab;
+
+    [ObservableProperty]
+    private string _title;
+
+    [ObservableProperty]
+    private string _searchHint;
+
+    [ObservableProperty]
+    private string _note;
 
     [ObservableProperty]
     private string _searchText;
@@ -109,9 +136,9 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     public CatalogSelectionViewModel(string title, string searchHint, string note, IEnumerable<CatalogRow> rows, CatalogMemory? memory = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        Title = title;
-        SearchHint = searchHint;
-        Note = note;
+        _title = title;
+        _searchHint = searchHint;
+        _note = note;
         _all = [.. rows];
         _memory = memory ?? new CatalogMemory();
         _searchText = _memory.Search;
@@ -120,7 +147,23 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         ApplyFilter(_memory.Last);
     }
 
-    public string Title { get; }
+    /// <summary>CR-37 a: the Insert dialog - the tabs, opened on <paramref name="start"/> (its key); P and Y open it on theirs.</summary>
+    public CatalogSelectionViewModel(IReadOnlyList<CatalogTab> tabs, string start)
+        : this(First(tabs, start).Title, First(tabs, start).SearchHint, First(tabs, start).Note, First(tabs, start).Rows(), First(tabs, start).Memory)
+    {
+        Tabs = tabs;
+        _selectedTab = First(tabs, start);
+    }
+
+    /// <summary>The dialog's tabs; empty for a one-list dialog.</summary>
+    public IReadOnlyList<CatalogTab> Tabs { get; } = [];
+
+    public bool HasTabs => Tabs.Count > 1;
+
+    /// <summary>When to use the tab shown (CR-37 c); empty for a one-list dialog.</summary>
+    public string Purpose => SelectedTab?.Purpose ?? string.Empty;
+
+    public bool HasPurpose => Purpose.Length > 0;
 
     /// <summary>
     /// An optional filter the caller adds with its own check box (LB-11: Change part offers parts the device fits,
@@ -143,11 +186,6 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     public string AcceptLabel { get; init; } = SchematicStrings.SymbolsPlace;
 
     public bool HasNarrow => _narrow is not null;
-
-    public string SearchHint { get; }
-
-    /// <summary>The footer's line: what Place does.</summary>
-    public string Note { get; }
 
     public ObservableCollection<CatalogCategory> Categories { get; } = [];
 
@@ -200,6 +238,66 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         }
     }
 
+    /// <summary>Reads the rows again: the shown tab's, or <paramref name="rows"/> for a one-list dialog (LB-12).</summary>
+    public void Reload(Func<IReadOnlyList<CatalogRow>>? rows = null)
+    {
+        if (SelectedTab is { } tab)
+        {
+            Replace(tab.Rows());
+        }
+        else if (rows is not null)
+        {
+            Replace(rows());
+        }
+    }
+
+    private static CatalogTab First(IReadOnlyList<CatalogTab> tabs, string start)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+        if (tabs.Count == 0)
+        {
+            throw new ArgumentException("An Insert dialog needs a tab.", nameof(tabs));
+        }
+
+        return tabs.FirstOrDefault(t => t.Key == start) ?? tabs[0];
+    }
+
+    /// <summary>Another tab: the one left keeps its search and category, the new one shows its rows as it was left.</summary>
+    partial void OnSelectedTabChanged(CatalogTab? oldValue, CatalogTab? newValue)
+    {
+        if (newValue is null || ReferenceEquals(oldValue, newValue))
+        {
+            return;
+        }
+
+        if (oldValue is not null)
+        {
+            oldValue.Memory.Search = SearchText;
+            oldValue.Memory.Category = SelectedCategory?.Value;
+            oldValue.Memory.Last = SelectedRow?.Key;
+        }
+
+        _switching = true;
+        try
+        {
+            _memory = newValue.Memory;
+            Title = newValue.Title;
+            SearchHint = newValue.SearchHint;
+            Note = newValue.Note;
+            _all = [.. newValue.Rows()];
+            Categories.Clear();
+            FillCategories();
+            SearchText = _memory.Search;
+            SelectedCategory = Categories.FirstOrDefault(c => c.Value == _memory.Category) ?? Categories[0];
+        }
+        finally
+        {
+            _switching = false;
+        }
+
+        ApplyFilter(_memory.Last);
+    }
+
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void Accept()
     {
@@ -215,11 +313,23 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         Accepted?.Invoke(this, EventArgs.Empty);
     }
 
-    partial void OnSearchTextChanged(string value) => ApplyFilter(SelectedRow?.Key);
+    partial void OnSearchTextChanged(string value)
+    {
+        if (!_switching)
+        {
+            ApplyFilter(SelectedRow?.Key);
+        }
+    }
 
     partial void OnNarrowOnChanged(bool value) => ApplyFilter(SelectedRow?.Key);
 
-    partial void OnSelectedCategoryChanged(CatalogCategory? value) => ApplyFilter(SelectedRow?.Key);
+    partial void OnSelectedCategoryChanged(CatalogCategory? value)
+    {
+        if (!_switching)
+        {
+            ApplyFilter(SelectedRow?.Key);
+        }
+    }
 
     /// <summary>A search looks in every category; without one the chosen category narrows the rows. The row selected
     /// before stays selected when it still shows, else the first row is.</summary>

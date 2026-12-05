@@ -1746,6 +1746,14 @@ public static class SchematicStrings
 
     public static string ContextDesignPlotFrame => Get(nameof(ContextDesignPlotFrame));
 
+    public static string InsertTabPart => Get(nameof(InsertTabPart));
+
+    public static string InsertTabSymbol => Get(nameof(InsertTabSymbol));
+
+    public static string InsertPartPurpose => Get(nameof(InsertPartPurpose));
+
+    public static string InsertSymbolPurpose => Get(nameof(InsertSymbolPurpose));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
     public static string IoListTitle => Get(nameof(IoListTitle));
