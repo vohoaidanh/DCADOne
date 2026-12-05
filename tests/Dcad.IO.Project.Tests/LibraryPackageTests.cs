@@ -35,7 +35,7 @@ public sealed class LibraryPackageTests
         var bundled = LibraryStore.Load([Repo.Library]);
         using var package = new MemoryStream();
         LibraryPackage.Export(package, "acme.pack", "Pack", "1.2.0", bundled.Parts, bundled.Symbols,
-            File.ReadAllBytes(Path.Combine(Repo.Library, ProjectLayout.AttributeDefsFile)));
+            File.ReadAllBytes(Path.Combine(Repo.Library, ProjectLayout.AttributeDefsFile)), vocabulary: LibraryPackage.VocabularyOf(Repo.Library));
         package.Position = 0;
 
         var info = LibraryPackage.Inspect(package);

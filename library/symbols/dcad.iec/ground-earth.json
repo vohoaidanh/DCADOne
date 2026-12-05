@@ -6,6 +6,7 @@
     "en": "Earth",
     "vi": "Nối đất"
   },
+  "function": "dcad/ground-point",
   "category": "groundPoint",
   "palette": false,
   "graphics": [

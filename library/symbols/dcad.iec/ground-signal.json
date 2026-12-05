@@ -6,6 +6,7 @@
     "en": "Signal ground",
     "vi": "Mass tín hiệu"
   },
+  "function": "dcad/ground-point",
   "category": "groundPoint",
   "palette": false,
   "graphics": [

@@ -42,6 +42,12 @@ public static class ProjectLayout
     /// <summary>The attribute definitions of a library (CORE-B7, PE-09), at its root.</summary>
     public const string AttributeDefsFile = "attribute-defs.json";
 
+    /// <summary>ADR 0023: the function types of a library, one file per namespace (<c>functions/dcad.json</c>).</summary>
+    public const string FunctionsFolder = "functions";
+
+    /// <summary>ADR 0023: the product groups of a library, at its root.</summary>
+    public const string ProductGroupsFile = "product-groups.json";
+
     private const string JsonExtension = ".json";
 
     public static string SheetPath(SheetId id) => $"{SheetsFolder}/{id}{JsonExtension}";

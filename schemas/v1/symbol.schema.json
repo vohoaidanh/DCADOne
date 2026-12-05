@@ -30,6 +30,9 @@
       },
       "description": "Display names by language code; for listing and searching only."
     },
+    "function": {
+      "$ref": "common.schema.json#/definitions/functionTypeId"
+    },
     "category": {
       "type": "string",
       "anyOf": [

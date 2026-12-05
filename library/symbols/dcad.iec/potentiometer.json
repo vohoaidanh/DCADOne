@@ -6,6 +6,7 @@
     "en": "Potentiometer",
     "vi": "Biến trở"
   },
+  "function": "dcad/potentiometer",
   "category": "generic",
   "graphics": [
     {

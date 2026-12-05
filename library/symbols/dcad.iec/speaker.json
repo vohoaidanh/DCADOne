@@ -6,6 +6,7 @@
     "en": "Speaker",
     "vi": "Loa"
   },
+  "function": "dcad/speaker",
   "category": "actuator",
   "graphics": [
     {

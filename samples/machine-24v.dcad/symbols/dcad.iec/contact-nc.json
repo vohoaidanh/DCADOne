@@ -6,6 +6,7 @@
     "en": "NC contact",
     "vi": "Tiếp điểm thường đóng"
   },
+  "function": "dcad/contact-nc",
   "category": "relay",
   "graphics": [
     {

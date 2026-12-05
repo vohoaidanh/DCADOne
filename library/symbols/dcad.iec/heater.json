@@ -6,6 +6,7 @@
     "en": "Heater",
     "vi": "Bộ sấy"
   },
+  "function": "dcad/heater",
   "category": "actuator",
   "graphics": [
     {

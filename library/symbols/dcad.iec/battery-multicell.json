@@ -6,6 +6,7 @@
     "en": "Battery, several cells",
     "vi": "Ắc quy nhiều ngăn"
   },
+  "function": "dcad/battery",
   "category": "battery",
   "graphics": [
     {

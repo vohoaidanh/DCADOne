@@ -6,6 +6,7 @@
     "en": "High-side output",
     "vi": "Đầu ra high-side"
   },
+  "function": "dcad/io-do-hs",
   "category": "controller",
   "keywords": [
     "io",

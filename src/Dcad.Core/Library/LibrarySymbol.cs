@@ -19,6 +19,10 @@ public sealed record LibrarySymbol
     /// <summary>Display names by language code (<c>en</c>, <c>vi</c>); for listing and searching only (CORE-F1).</summary>
     public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
 
+    /// <summary>ADR 0023: the function type the symbol draws (<c>dcad/coil</c>); its pins are the type's points in order. Null
+    /// until every symbol names one (step P2).</summary>
+    public FunctionTypeId? Function { get; init; }
+
     /// <summary>What kind of thing the symbol draws, for filtering a list; null = not stated (listed as generic).</summary>
     public PartCategory? Category { get; init; }
 

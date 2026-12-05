@@ -6,6 +6,7 @@
     "en": "Digital input",
     "vi": "Đầu vào số"
   },
+  "function": "dcad/io-di",
   "category": "controller",
   "keywords": [
     "io",

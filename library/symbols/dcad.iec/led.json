@@ -6,6 +6,7 @@
     "en": "LED",
     "vi": "Đèn LED"
   },
+  "function": "dcad/led",
   "category": "lamp",
   "graphics": [
     {

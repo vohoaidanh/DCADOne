@@ -6,6 +6,7 @@
     "en": "Lamp",
     "vi": "Bóng đèn"
   },
+  "function": "dcad/lamp",
   "category": "lamp",
   "keywords": [
     "bulb",

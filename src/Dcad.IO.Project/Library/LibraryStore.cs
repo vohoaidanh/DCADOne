@@ -28,13 +28,15 @@ public sealed class LibraryStore : IPartCatalog
     private readonly Dictionary<string, PlotFrame> _templates;
     private readonly Dictionary<string, TitleBlock> _titleBlocks;
 
-    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, PlotFrame> templates, Dictionary<string, TitleBlock> titleBlocks, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs)
+    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, PlotFrame> templates, Dictionary<string, TitleBlock> titleBlocks, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs, List<FunctionDefinition> functionTypes, List<ProductGroup> productGroups)
     {
         _parts = parts;
         _symbols = symbols;
         _templates = templates;
         _titleBlocks = titleBlocks;
         AttributeDefs = attributeDefs;
+        FunctionTypes = functionTypes;
+        ProductGroups = productGroups;
         Libraries = libraries;
         Issues = issues;
         PartHolders = holders.Parts.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
@@ -59,6 +61,12 @@ public sealed class LibraryStore : IPartCatalog
 
     /// <summary>The attribute definitions of every library (CORE-B7), merged by key: the highest-priority library's wins.</summary>
     public IReadOnlyList<AttributeDef> AttributeDefs { get; }
+
+    /// <summary>ADR 0023: the function types of every library, merged by id - the highest-priority library's wins.</summary>
+    public IReadOnlyList<FunctionDefinition> FunctionTypes { get; }
+
+    /// <summary>ADR 0023: the product groups of every library, merged by id - the highest-priority library's wins.</summary>
+    public IReadOnlyList<ProductGroup> ProductGroups { get; }
 
     public IReadOnlyList<LibraryIssue> Issues { get; }
 
@@ -126,7 +134,67 @@ public sealed class LibraryStore : IPartCatalog
             LoadTitleBlocks(library, titleBlocks, issues, migrations, holders);
         }
 
-        return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, LoadAttributeDefs(libraries, issues));
+        var functionTypes = LoadVocabulary(libraries, issues, l => Directory.Exists(Path.Combine(l.Root, ProjectLayout.FunctionsFolder))
+            ? Directory.EnumerateFiles(Path.Combine(l.Root, ProjectLayout.FunctionsFolder), "*.json").Order(StringComparer.Ordinal) : [],
+            FunctionTypesFile.Read, t => t.Id, "FUNCTION_TYPES_INVALID");
+        foreach (var type in functionTypes)
+        {
+            issues.AddRange(Dcad.Core.Library.FunctionTypes.Validate(type).Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
+        }
+
+        CheckSymbolFunctions(symbols.Values, functionTypes, issues);
+        var productGroups = LoadVocabulary(libraries, issues, l => [Path.Combine(l.Root, ProjectLayout.ProductGroupsFile)],
+            ProductGroupsFile.Read, g => g.Id, "PRODUCT_GROUPS_INVALID");
+        issues.AddRange(Dcad.Core.Library.ProductGroups.Validate(new InMemoryPartCatalog([], productGroups: productGroups))
+            .Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
+        return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, LoadAttributeDefs(libraries, issues), functionTypes, productGroups);
+    }
+
+    /// <summary>ADR 0023: function types or product groups of every library, the first library's copy of an id kept.</summary>
+    private static List<T> LoadVocabulary<T, TKey>(
+        List<LibraryInfo> libraries,
+        List<LibraryIssue> issues,
+        Func<LibraryInfo, IEnumerable<string>> files,
+        Func<byte[], string, IReadOnlyList<T>> read,
+        Func<T, TKey> key,
+        string invalidCode)
+    {
+        var items = new List<T>();
+        var seen = new HashSet<TKey>();
+        foreach (var path in libraries.SelectMany(files).Where(File.Exists))
+        {
+            try
+            {
+                items.AddRange(read(File.ReadAllBytes(path), path).Where(item => seen.Add(key(item))));
+            }
+            catch (JsonException ex)
+            {
+                issues.Add(new(invalidCode, ex.Message, path));
+            }
+            catch (ProjectFormatException ex)
+            {
+                issues.Add(new(invalidCode, ex.Message, path));
+            }
+        }
+
+        return items;
+    }
+
+    /// <summary>ADR 0023 §2: a symbol names a function type the libraries have, and its pins are that type's points by name.</summary>
+    private static void CheckSymbolFunctions(IEnumerable<LibrarySymbol> symbols, List<FunctionDefinition> types, List<LibraryIssue> issues)
+    {
+        foreach (var symbol in symbols.Where(s => s.Function is not null))
+        {
+            var type = types.Concat(Dcad.Core.Library.FunctionTypes.BuiltIn).FirstOrDefault(t => t.Id == symbol.Function);
+            if (type is null)
+            {
+                issues.Add(new("SYMBOL_FUNCTION_UNKNOWN", $"Symbol '{symbol.Id}' draws the function type '{symbol.Function}', which no library has.", $"symbol:{symbol.Id}"));
+            }
+            else if (!type.Accepts(symbol.Pins.Select(p => p.Id)))
+            {
+                issues.Add(new("SYMBOL_FUNCTION_POINTS", $"Symbol '{symbol.Id}' has the pins {string.Join(", ", symbol.Pins.Select(p => p.Id))}; its function type '{type.Id}' has the points {string.Join(", ", type.Points)}.", $"symbol:{symbol.Id}"));
+            }
+        }
     }
 
     private static List<AttributeDef> LoadAttributeDefs(List<LibraryInfo> libraries, List<LibraryIssue> issues)

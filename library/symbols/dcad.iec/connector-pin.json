@@ -6,6 +6,7 @@
     "en": "Connector pin",
     "vi": "Chân giắc"
   },
+  "function": "dcad/inline-connector",
   "category": "inlineConnector",
   "palette": false,
   "graphics": [

@@ -6,6 +6,7 @@
     "en": "Push button",
     "vi": "Nút nhấn"
   },
+  "function": "dcad/push-button",
   "category": "switch",
   "graphics": [
     {

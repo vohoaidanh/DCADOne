@@ -6,6 +6,7 @@
     "en": "Chassis ground",
     "vi": "Mass thân xe"
   },
+  "function": "dcad/ground-point",
   "category": "groundPoint",
   "palette": false,
   "graphics": [

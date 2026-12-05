@@ -6,6 +6,7 @@
     "en": "Circuit breaker",
     "vi": "Aptomat"
   },
+  "function": "dcad/circuit-breaker",
   "category": "fuse",
   "graphics": [
     {

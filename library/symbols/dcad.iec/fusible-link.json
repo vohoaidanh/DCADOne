@@ -6,6 +6,7 @@
     "en": "Fusible link",
     "vi": "Cầu chì dây"
   },
+  "function": "dcad/fusible-link",
   "category": "fuse",
   "graphics": [
     {

@@ -6,6 +6,7 @@
     "en": "Toggle switch",
     "vi": "Công tắc gạt"
   },
+  "function": "dcad/switch-toggle",
   "category": "switch",
   "keywords": [
     "switch",

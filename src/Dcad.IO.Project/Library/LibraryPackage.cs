@@ -36,7 +36,8 @@ public static class LibraryPackage
     public const long MaxUnpackedBytes = 200L * 1024 * 1024;
 
     /// <summary>Writes a package of <paramref name="parts"/> and <paramref name="symbols"/> under a manifest.</summary>
-    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null, IEnumerable<PlotFrame>? templates = null, IEnumerable<TitleBlock>? titleBlocks = null)
+    /// <param name="vocabulary">ADR 0023: the library's function types and product groups as files (<see cref="VocabularyOf"/>).</param>
+    public static void Export(Stream output, string id, string name, string? version, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols, byte[]? attributeDefs = null, IEnumerable<PlotFrame>? templates = null, IEnumerable<TitleBlock>? titleBlocks = null, IReadOnlyDictionary<string, byte[]>? vocabulary = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(parts);
@@ -52,6 +53,11 @@ public static class LibraryPackage
         if (attributeDefs is not null)
         {
             Add(zip, ProjectLayout.AttributeDefsFile, attributeDefs);
+        }
+
+        foreach (var (path, bytes) in (vocabulary ?? new Dictionary<string, byte[]>()).OrderBy(f => f.Key, StringComparer.Ordinal))
+        {
+            Add(zip, path, bytes);
         }
 
         foreach (var part in parts.OrderBy(p => p.Id))
@@ -73,6 +79,30 @@ public static class LibraryPackage
         {
             Add(zip, ProjectLayout.TitleBlockPath(block.Id), TitleBlockFile.Write(block));
         }
+    }
+
+    /// <summary>ADR 0023: the function type files (<c>functions/*.json</c>) and the product groups file of a library folder, by
+    /// their path inside the library.</summary>
+    public static IReadOnlyDictionary<string, byte[]> VocabularyOf(string libraryRoot)
+    {
+        ArgumentNullException.ThrowIfNull(libraryRoot);
+        var files = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+        var functions = Path.Combine(libraryRoot, ProjectLayout.FunctionsFolder);
+        if (Directory.Exists(functions))
+        {
+            foreach (var file in Directory.EnumerateFiles(functions, "*.json"))
+            {
+                files[$"{ProjectLayout.FunctionsFolder}/{Path.GetFileName(file)}"] = File.ReadAllBytes(file);
+            }
+        }
+
+        var groups = Path.Combine(libraryRoot, ProjectLayout.ProductGroupsFile);
+        if (File.Exists(groups))
+        {
+            files[ProjectLayout.ProductGroupsFile] = File.ReadAllBytes(groups);
+        }
+
+        return files;
     }
 
     /// <summary>Checks the whole package; the reason names the entry that failed (nothing is written).</summary>
@@ -205,9 +235,17 @@ public static class LibraryPackage
                             {
                                 AttributeDefsFile.Read(bytes, path);
                             }
+                            else if (path == ProjectLayout.ProductGroupsFile)
+                            {
+                                ProductGroupsFile.Read(bytes, path);
+                            }
+                            else if (path.StartsWith(ProjectLayout.FunctionsFolder + "/", StringComparison.Ordinal) && path.Count(c => c == '/') == 1)
+                            {
+                                FunctionTypesFile.Read(bytes, path);
+                            }
                             else
                             {
-                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, attribute-defs.json, parts/, symbols/, plotframes/, titleblocks/).");
+                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, attribute-defs.json, product-groups.json, functions/, parts/, symbols/, plotframes/, titleblocks/).");
                             }
 
                             break;

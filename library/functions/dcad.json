@@ -1,0 +1,830 @@
+{
+  "formatVersion": 1,
+  "functions": [
+    {
+      "id": "dcad/alternator",
+      "names": {
+        "en": "Alternator",
+        "vi": "Máy phát"
+      },
+      "group": "source",
+      "points": [
+        "B+",
+        "B-",
+        "IG",
+        "S",
+        "LIN",
+        "D+",
+        "W",
+        "DF"
+      ],
+      "optional": [
+        "B-",
+        "IG",
+        "S",
+        "LIN",
+        "D+",
+        "W",
+        "DF"
+      ]
+    },
+    {
+      "id": "dcad/battery",
+      "names": {
+        "en": "Battery",
+        "vi": "Ắc quy"
+      },
+      "group": "source",
+      "points": [
+        "+",
+        "-"
+      ]
+    },
+    {
+      "id": "dcad/can-node",
+      "names": {
+        "en": "CAN node",
+        "vi": "Nút CAN"
+      },
+      "group": "network",
+      "points": [
+        "H",
+        "L"
+      ]
+    },
+    {
+      "id": "dcad/can-termination",
+      "names": {
+        "en": "CAN termination",
+        "vi": "Điện trở đầu cuối CAN"
+      },
+      "group": "network",
+      "points": [
+        "H",
+        "L"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/capacitor",
+      "names": {
+        "en": "Capacitor",
+        "vi": "Tụ điện"
+      },
+      "group": "passive",
+      "points": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "dcad/circuit-breaker",
+      "names": {
+        "en": "Circuit breaker",
+        "vi": "Aptomat"
+      },
+      "group": "protection",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "fuse"
+        }
+      ]
+    },
+    {
+      "id": "dcad/coil",
+      "names": {
+        "en": "Coil",
+        "vi": "Cuộn hút"
+      },
+      "group": "coil",
+      "points": [
+        "A1",
+        "A2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "coil"
+        }
+      ],
+      "main": true
+    },
+    {
+      "id": "dcad/contact-co",
+      "names": {
+        "en": "Changeover contact",
+        "vi": "Tiếp điểm đảo"
+      },
+      "group": "contact",
+      "points": [
+        "11",
+        "12",
+        "14"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNC"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "kind": "contactNO"
+        }
+      ]
+    },
+    {
+      "id": "dcad/contact-nc",
+      "names": {
+        "en": "Normally closed contact",
+        "vi": "Tiếp điểm thường đóng"
+      },
+      "group": "contact",
+      "points": [
+        "21",
+        "22"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNC"
+        }
+      ]
+    },
+    {
+      "id": "dcad/contact-no",
+      "names": {
+        "en": "Normally open contact",
+        "vi": "Tiếp điểm thường mở"
+      },
+      "group": "contact",
+      "points": [
+        "13",
+        "14"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNO"
+        }
+      ]
+    },
+    {
+      "id": "dcad/diode",
+      "names": {
+        "en": "Diode",
+        "vi": "Đi-ốt"
+      },
+      "group": "semiconductor",
+      "points": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "id": "dcad/diode-zener",
+      "names": {
+        "en": "Zener diode",
+        "vi": "Đi-ốt Zener"
+      },
+      "group": "semiconductor",
+      "points": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "id": "dcad/emergency-stop",
+      "names": {
+        "en": "Emergency stop",
+        "vi": "Dừng khẩn cấp"
+      },
+      "group": "switch",
+      "points": [
+        "11",
+        "12"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNC"
+        }
+      ]
+    },
+    {
+      "id": "dcad/fuse",
+      "names": {
+        "en": "Fuse",
+        "vi": "Cầu chì"
+      },
+      "group": "protection",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "fuse"
+        }
+      ]
+    },
+    {
+      "id": "dcad/fusible-link",
+      "names": {
+        "en": "Fusible link",
+        "vi": "Dây chì"
+      },
+      "group": "protection",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "fuse"
+        }
+      ]
+    },
+    {
+      "id": "dcad/heater",
+      "names": {
+        "en": "Heater",
+        "vi": "Bộ sấy"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/horn",
+      "names": {
+        "en": "Horn",
+        "vi": "Còi"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/io-ai",
+      "names": {
+        "en": "Analog input",
+        "vi": "Ngõ vào tương tự"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "io": "analogInVoltage"
+    },
+    {
+      "id": "dcad/io-block-4-ai",
+      "names": {
+        "en": "Four analog inputs",
+        "vi": "4 ngõ vào tương tự"
+      },
+      "group": "io",
+      "points": [
+        "I0",
+        "I1",
+        "I2",
+        "I3",
+        "V",
+        "G"
+      ],
+      "optional": [
+        "I1",
+        "I2",
+        "I3",
+        "V",
+        "G"
+      ]
+    },
+    {
+      "id": "dcad/io-block-8-di",
+      "names": {
+        "en": "Eight digital inputs",
+        "vi": "8 ngõ vào số"
+      },
+      "group": "io",
+      "points": [
+        "I0",
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5",
+        "I6",
+        "I7",
+        "M"
+      ],
+      "optional": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5",
+        "I6",
+        "I7",
+        "M"
+      ]
+    },
+    {
+      "id": "dcad/io-block-8-hs",
+      "names": {
+        "en": "Eight high-side outputs",
+        "vi": "8 ngõ ra high-side"
+      },
+      "group": "io",
+      "points": [
+        "L+",
+        "M",
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7"
+      ],
+      "optional": [
+        "M",
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7"
+      ]
+    },
+    {
+      "id": "dcad/io-can",
+      "names": {
+        "en": "CAN channel",
+        "vi": "Kênh CAN"
+      },
+      "group": "io",
+      "points": [
+        "H",
+        "L"
+      ],
+      "io": "can"
+    },
+    {
+      "id": "dcad/io-di",
+      "names": {
+        "en": "Digital input",
+        "vi": "Ngõ vào số"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "io": "digitalIn"
+    },
+    {
+      "id": "dcad/io-do-hb",
+      "names": {
+        "en": "Half-bridge output",
+        "vi": "Ngõ ra nửa cầu"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "halfBridgeOut"
+    },
+    {
+      "id": "dcad/io-do-hs",
+      "names": {
+        "en": "High-side output",
+        "vi": "Ngõ ra high-side"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "highSideOut"
+    },
+    {
+      "id": "dcad/io-do-ls",
+      "names": {
+        "en": "Low-side output",
+        "vi": "Ngõ ra low-side"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "lowSideOut"
+    },
+    {
+      "id": "dcad/io-power",
+      "names": {
+        "en": "Controller supply",
+        "vi": "Nguồn bộ điều khiển"
+      },
+      "group": "io",
+      "points": [
+        "L+",
+        "M"
+      ],
+      "optional": [
+        "M"
+      ],
+      "io": "powerIn"
+    },
+    {
+      "id": "dcad/io-pwm",
+      "names": {
+        "en": "PWM output",
+        "vi": "Ngõ ra PWM"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "pwmOut"
+    },
+    {
+      "id": "dcad/io-supply",
+      "names": {
+        "en": "Sensor supply",
+        "vi": "Nguồn cảm biến"
+      },
+      "group": "io",
+      "points": [
+        "V",
+        "G"
+      ],
+      "optional": [
+        "G"
+      ],
+      "io": "sensorSupply"
+    },
+    {
+      "id": "dcad/lamp",
+      "names": {
+        "en": "Lamp",
+        "vi": "Đèn"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/led",
+      "names": {
+        "en": "LED",
+        "vi": "LED"
+      },
+      "group": "load",
+      "points": [
+        "A",
+        "K"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/mosfet-n",
+      "names": {
+        "en": "N-channel MOSFET",
+        "vi": "MOSFET kênh N"
+      },
+      "group": "semiconductor",
+      "points": [
+        "G",
+        "D",
+        "S"
+      ]
+    },
+    {
+      "id": "dcad/mosfet-p",
+      "names": {
+        "en": "P-channel MOSFET",
+        "vi": "MOSFET kênh P"
+      },
+      "group": "semiconductor",
+      "points": [
+        "G",
+        "S",
+        "D"
+      ]
+    },
+    {
+      "id": "dcad/motor",
+      "names": {
+        "en": "Motor",
+        "vi": "Động cơ"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/potentiometer",
+      "names": {
+        "en": "Potentiometer",
+        "vi": "Biến trở"
+      },
+      "group": "passive",
+      "points": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "dcad/push-button",
+      "names": {
+        "en": "Push button",
+        "vi": "Nút nhấn"
+      },
+      "group": "switch",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNO"
+        }
+      ]
+    },
+    {
+      "id": "dcad/resistor",
+      "names": {
+        "en": "Resistor",
+        "vi": "Điện trở"
+      },
+      "group": "passive",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/safety-input",
+      "names": {
+        "en": "Safety relay input",
+        "vi": "Ngõ vào rơ-le an toàn"
+      },
+      "group": "safety",
+      "points": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "dcad/safety-supply",
+      "names": {
+        "en": "Safety relay supply",
+        "vi": "Nguồn rơ-le an toàn"
+      },
+      "group": "safety",
+      "points": [
+        "A1",
+        "A2"
+      ],
+      "main": true
+    },
+    {
+      "id": "dcad/sensor-2wire",
+      "names": {
+        "en": "Two-wire sensor",
+        "vi": "Cảm biến 2 dây"
+      },
+      "group": "sensor",
+      "points": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "dcad/sensor-3wire",
+      "names": {
+        "en": "Three-wire sensor",
+        "vi": "Cảm biến 3 dây"
+      },
+      "group": "sensor",
+      "points": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "dcad/solenoid",
+      "names": {
+        "en": "Solenoid",
+        "vi": "Van điện từ"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/speaker",
+      "names": {
+        "en": "Speaker",
+        "vi": "Loa"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/starter-motor",
+      "names": {
+        "en": "Starter motor",
+        "vi": "Máy khởi động"
+      },
+      "group": "load",
+      "points": [
+        "30",
+        "50",
+        "31",
+        "45"
+      ],
+      "optional": [
+        "45"
+      ]
+    },
+    {
+      "id": "dcad/switch-ignition",
+      "names": {
+        "en": "Ignition switch",
+        "vi": "Khoá điện"
+      },
+      "group": "switch",
+      "points": [
+        "30",
+        "ACC",
+        "15",
+        "50"
+      ]
+    },
+    {
+      "id": "dcad/switch-rotary",
+      "names": {
+        "en": "Rotary switch",
+        "vi": "Công tắc xoay"
+      },
+      "group": "switch",
+      "points": [
+        "C",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "dcad/switch-toggle",
+      "names": {
+        "en": "Toggle switch",
+        "vi": "Công tắc gạt"
+      },
+      "group": "switch",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNO"
+        }
+      ]
+    },
+    {
+      "id": "dcad/terminal",
+      "names": {
+        "en": "Terminal",
+        "vi": "Đầu nối"
+      },
+      "group": "connection",
+      "points": [
+        "1"
+      ]
+    },
+    {
+      "id": "dcad/transistor-npn",
+      "names": {
+        "en": "NPN transistor",
+        "vi": "Tranzito NPN"
+      },
+      "group": "semiconductor",
+      "points": [
+        "B",
+        "C",
+        "E"
+      ]
+    },
+    {
+      "id": "dcad/transistor-pnp",
+      "names": {
+        "en": "PNP transistor",
+        "vi": "Tranzito PNP"
+      },
+      "group": "semiconductor",
+      "points": [
+        "B",
+        "E",
+        "C"
+      ]
+    }
+  ]
+}

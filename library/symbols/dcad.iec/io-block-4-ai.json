@@ -6,6 +6,7 @@
     "en": "Input block, 4 analog",
     "vi": "Khối 4 đầu vào analog"
   },
+  "function": "dcad/io-block-4-ai",
   "category": "controller",
   "keywords": [
     "io",

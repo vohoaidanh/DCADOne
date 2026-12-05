@@ -6,6 +6,7 @@
     "en": "Sensor, 2 wires",
     "vi": "Cảm biến 2 dây"
   },
+  "function": "dcad/sensor-2wire",
   "category": "sensor",
   "graphics": [
     {

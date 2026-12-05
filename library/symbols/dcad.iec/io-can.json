@@ -6,6 +6,7 @@
     "en": "CAN connection",
     "vi": "Kết nối CAN"
   },
+  "function": "dcad/io-can",
   "category": "controller",
   "keywords": [
     "io",

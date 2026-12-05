@@ -6,6 +6,7 @@
     "en": "N-MOSFET",
     "vi": "N-MOSFET"
   },
+  "function": "dcad/mosfet-n",
   "category": "generic",
   "graphics": [
     {

@@ -1,0 +1,311 @@
+{
+  "formatVersion": 1,
+  "groups": [
+    {
+      "id": "actuator",
+      "names": {
+        "en": "Actuator",
+        "vi": "Cơ cấu chấp hành"
+      },
+      "kind": "device",
+      "tagPrefix": "M",
+      "properties": [
+        "ratedCurrent",
+        "power"
+      ],
+      "functions": [
+        "dcad/solenoid"
+      ]
+    },
+    {
+      "id": "battery",
+      "names": {
+        "en": "Battery",
+        "vi": "Ắc quy"
+      },
+      "kind": "device",
+      "tagPrefix": "G",
+      "properties": [
+        "voltage",
+        "capacity"
+      ],
+      "functions": [
+        "dcad/battery"
+      ]
+    },
+    {
+      "id": "cable",
+      "names": {
+        "en": "Cable",
+        "vi": "Cáp"
+      },
+      "kind": "cable"
+    },
+    {
+      "id": "connectorHousing",
+      "names": {
+        "en": "Connector housing",
+        "vi": "Vỏ giắc"
+      },
+      "kind": "housing"
+    },
+    {
+      "id": "controller",
+      "names": {
+        "en": "Controller",
+        "vi": "Bộ điều khiển"
+      },
+      "kind": "device",
+      "tagPrefix": "A",
+      "functions": [
+        "dcad/black-box"
+      ]
+    },
+    {
+      "id": "ecu",
+      "names": {
+        "en": "ECU",
+        "vi": "ECU"
+      },
+      "kind": "device",
+      "tagPrefix": "A",
+      "functions": [
+        "dcad/black-box"
+      ]
+    },
+    {
+      "id": "fuse",
+      "names": {
+        "en": "Fuse",
+        "vi": "Cầu chì"
+      },
+      "kind": "device",
+      "tagPrefix": "F",
+      "properties": [
+        "rating"
+      ],
+      "functions": [
+        "dcad/fuse"
+      ]
+    },
+    {
+      "id": "fuse/blade",
+      "parent": "fuse",
+      "names": {
+        "en": "Blade fuse",
+        "vi": "Cầu chì lưỡi"
+      }
+    },
+    {
+      "id": "fuse/breaker",
+      "parent": "fuse",
+      "names": {
+        "en": "Circuit breaker",
+        "vi": "Aptomat"
+      },
+      "functions": [
+        "dcad/circuit-breaker"
+      ]
+    },
+    {
+      "id": "fuse/fusible-link",
+      "parent": "fuse",
+      "names": {
+        "en": "Fusible link",
+        "vi": "Dây chì"
+      },
+      "functions": [
+        "dcad/fusible-link"
+      ]
+    },
+    {
+      "id": "fuseRelayBox",
+      "names": {
+        "en": "Fuse and relay box",
+        "vi": "Hộp cầu chì rơ-le"
+      },
+      "kind": "device",
+      "tagPrefix": "A",
+      "functions": [
+        "dcad/black-box"
+      ]
+    },
+    {
+      "id": "generic",
+      "names": {
+        "en": "Other device",
+        "vi": "Thiết bị khác"
+      },
+      "kind": "device",
+      "tagPrefix": "A",
+      "properties": [
+        "voltage",
+        "resistance",
+        "capacitance"
+      ],
+      "functions": [
+        "dcad/black-box"
+      ]
+    },
+    {
+      "id": "groundPoint",
+      "names": {
+        "en": "Ground point",
+        "vi": "Điểm nối mát"
+      },
+      "kind": "device",
+      "tagPrefix": "GP",
+      "functions": [
+        "dcad/ground-point"
+      ]
+    },
+    {
+      "id": "inlineConnector",
+      "names": {
+        "en": "Inline connector",
+        "vi": "Giắc nối giữa"
+      },
+      "kind": "device",
+      "tagPrefix": "X",
+      "functions": [
+        "dcad/inline-connector"
+      ]
+    },
+    {
+      "id": "lamp",
+      "names": {
+        "en": "Lamp",
+        "vi": "Đèn"
+      },
+      "kind": "device",
+      "tagPrefix": "E",
+      "properties": [
+        "ratedCurrent",
+        "power"
+      ],
+      "functions": [
+        "dcad/lamp"
+      ]
+    },
+    {
+      "id": "motor",
+      "names": {
+        "en": "Motor",
+        "vi": "Động cơ"
+      },
+      "kind": "device",
+      "tagPrefix": "M",
+      "properties": [
+        "ratedCurrent"
+      ],
+      "functions": [
+        "dcad/motor"
+      ]
+    },
+    {
+      "id": "relay",
+      "names": {
+        "en": "Relay",
+        "vi": "Rơ-le"
+      },
+      "kind": "device",
+      "tagPrefix": "K",
+      "properties": [
+        "coilVoltage",
+        "contactRating"
+      ],
+      "functions": [
+        "dcad/coil",
+        "dcad/contact-co"
+      ]
+    },
+    {
+      "id": "relay/micro",
+      "parent": "relay",
+      "names": {
+        "en": "Micro relay (ISO 7588-1)",
+        "vi": "Rơ-le micro (ISO 7588-1)"
+      }
+    },
+    {
+      "id": "relay/mini",
+      "parent": "relay",
+      "names": {
+        "en": "Mini relay (ISO 7588-1)",
+        "vi": "Rơ-le mini (ISO 7588-1)"
+      }
+    },
+    {
+      "id": "relay/safety",
+      "parent": "relay",
+      "names": {
+        "en": "Safety relay",
+        "vi": "Rơ-le an toàn"
+      },
+      "functions": [
+        "dcad/safety-supply",
+        "dcad/safety-input"
+      ]
+    },
+    {
+      "id": "seal",
+      "names": {
+        "en": "Seal",
+        "vi": "Gioăng"
+      },
+      "kind": "seal"
+    },
+    {
+      "id": "sensor",
+      "names": {
+        "en": "Sensor",
+        "vi": "Cảm biến"
+      },
+      "kind": "device",
+      "tagPrefix": "B",
+      "functions": [
+        "dcad/sensor-3wire"
+      ]
+    },
+    {
+      "id": "splice",
+      "names": {
+        "en": "Splice",
+        "vi": "Mối nối"
+      },
+      "kind": "device",
+      "tagPrefix": "SP",
+      "functions": [
+        "dcad/splice"
+      ]
+    },
+    {
+      "id": "switch",
+      "names": {
+        "en": "Switch",
+        "vi": "Công tắc"
+      },
+      "kind": "device",
+      "tagPrefix": "S",
+      "functions": [
+        "dcad/switch-toggle"
+      ]
+    },
+    {
+      "id": "terminal",
+      "names": {
+        "en": "Terminal",
+        "vi": "Đầu cos"
+      },
+      "kind": "terminal"
+    },
+    {
+      "id": "wireType",
+      "names": {
+        "en": "Wire",
+        "vi": "Dây điện"
+      },
+      "kind": "wire"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
     "en": "Fuse",
     "vi": "Cầu chì"
   },
+  "function": "dcad/fuse",
   "category": "fuse",
   "keywords": [
     "protection",

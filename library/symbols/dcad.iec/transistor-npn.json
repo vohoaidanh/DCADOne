@@ -6,6 +6,7 @@
     "en": "NPN transistor",
     "vi": "Transistor NPN"
   },
+  "function": "dcad/transistor-npn",
   "category": "generic",
   "graphics": [
     {

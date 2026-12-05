@@ -6,6 +6,7 @@
     "en": "Diode",
     "vi": "Đi-ốt"
   },
+  "function": "dcad/diode",
   "category": "generic",
   "keywords": [
     "D"

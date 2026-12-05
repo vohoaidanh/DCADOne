@@ -6,6 +6,7 @@
     "en": "NO contact",
     "vi": "Tiếp điểm thường mở"
   },
+  "function": "dcad/contact-no",
   "category": "relay",
   "graphics": [
     {

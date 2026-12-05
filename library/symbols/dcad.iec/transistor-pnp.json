@@ -6,6 +6,7 @@
     "en": "PNP transistor",
     "vi": "Transistor PNP"
   },
+  "function": "dcad/transistor-pnp",
   "category": "generic",
   "graphics": [
     {

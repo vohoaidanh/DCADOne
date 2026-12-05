@@ -6,6 +6,7 @@
     "en": "Safety relay input",
     "vi": "Mạch vào rơ-le an toàn"
   },
+  "function": "dcad/safety-input",
   "category": "relay",
   "keywords": [
     "safety",

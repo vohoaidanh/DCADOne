@@ -39,6 +39,25 @@ public sealed class FunctionTypesTests
     }
 
     [Fact]
+    public void PointsAreMatchedByName_AndAnOptionalPointMayBeLeftOut()
+    {
+        var alternator = new FunctionDefinition
+        {
+            Id = FunctionTypeId.Parse("test/alternator"),
+            Points = ["B+", "B-", "D+"],
+            Optional = ["B-", "D+"],
+        };
+
+        Assert.True(alternator.Accepts(["B+", "D+"]));
+        Assert.True(alternator.Accepts(["B+", "B-", "D+"]));
+        Assert.False(alternator.Accepts(["B-", "D+"]));
+        Assert.False(alternator.Accepts(["B+", "X"]));
+        Assert.True(Contact.Accepts(["14", "11", "12"]));
+        Assert.True(FunctionTypes.BuiltIn.Single(t => t.Id == FunctionTypes.Splice).Accepts(["1", "2", "3"]));
+        Assert.Contains("FUNCTION_OPTIONAL_UNKNOWN", FunctionTypes.Validate(alternator with { Optional = ["Z"] }).Select(e => e.Code));
+    }
+
+    [Fact]
     public void ADynamicType_NamesItsPoints1ToN_AndShortsThemAll()
     {
         var splice = FunctionTypes.BuiltIn.Single(t => t.Id == FunctionTypes.Splice);

@@ -6,6 +6,7 @@
     "en": "Starter motor",
     "vi": "Máy khởi động"
   },
+  "function": "dcad/starter-motor",
   "category": "motor",
   "graphics": [
     {

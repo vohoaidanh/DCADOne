@@ -6,6 +6,7 @@
     "en": "Controller supply",
     "vi": "Nguồn bộ điều khiển"
   },
+  "function": "dcad/io-power",
   "category": "controller",
   "keywords": [
     "io",

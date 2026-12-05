@@ -6,6 +6,7 @@
     "en": "Emergency stop",
     "vi": "Nút dừng khẩn"
   },
+  "function": "dcad/emergency-stop",
   "category": "switch",
   "graphics": [
     {

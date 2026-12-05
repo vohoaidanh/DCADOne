@@ -6,6 +6,7 @@
     "en": "Zener diode",
     "vi": "Đi-ốt Zener"
   },
+  "function": "dcad/diode-zener",
   "category": "generic",
   "graphics": [
     {

@@ -6,6 +6,7 @@
     "en": "Termination resistor",
     "vi": "Điện trở đầu cuối"
   },
+  "function": "dcad/can-termination",
   "category": "generic",
   "graphics": [
     {

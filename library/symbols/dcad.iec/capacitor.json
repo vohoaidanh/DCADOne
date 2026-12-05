@@ -6,6 +6,7 @@
     "en": "Capacitor",
     "vi": "Tụ điện"
   },
+  "function": "dcad/capacitor",
   "category": "generic",
   "keywords": [
     "C",

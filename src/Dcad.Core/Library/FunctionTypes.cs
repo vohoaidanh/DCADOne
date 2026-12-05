@@ -31,6 +31,9 @@ public sealed record FunctionDefinition
     /// <summary>The connection points in order, by their default names; empty for a dynamic type.</summary>
     public ValueList<string> Points { get; init; } = [];
 
+    /// <summary>Points a function of this type may leave out (an alternator's D+, an I/O block's spare channels).</summary>
+    public ValueList<string> Optional { get; init; } = [];
+
     /// <summary>Set for a dynamic type (a splice, a black box): any number of points from this many, named 1…n.</summary>
     public int? MinPoints { get; init; }
 
@@ -53,6 +56,19 @@ public sealed record FunctionDefinition
 
     /// <summary>True when a function of this type may have <paramref name="count"/> points.</summary>
     public bool Fits(int count) => IsDynamic ? count >= MinPoints : count == Points.Count;
+
+    /// <summary>
+    /// True when a piece with these points is of this type: points are matched by name (a symbol's pin ids, a part function's
+    /// keys) - every required point present, none unknown; a dynamic type takes any.
+    /// </summary>
+    public bool Accepts(IEnumerable<string> points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        var given = points.ToHashSet(StringComparer.Ordinal);
+        return IsDynamic
+            ? given.Count >= MinPoints
+            : given.IsSubsetOf(Points) && Points.Where(p => !Optional.Contains(p)).All(given.Contains);
+    }
 
     /// <summary>The default names of <paramref name="count"/> points: the type's own, or 1…n for a dynamic type.</summary>
     public IReadOnlyList<string> PointNames(int count) =>
@@ -124,6 +140,11 @@ public static class FunctionTypes
         foreach (var group in type.Points.GroupBy(p => p, StringComparer.Ordinal).Where(g => g.Count() > 1 || g.Key.Length == 0))
         {
             errors.Add(new("FUNCTION_POINT_DUPLICATE", $"Connection point '{group.Key}' is empty or named more than once.", subject));
+        }
+
+        foreach (var optional in type.Optional.Where(o => !type.Points.Contains(o)))
+        {
+            errors.Add(new("FUNCTION_OPTIONAL_UNKNOWN", $"Optional point '{optional}' is not one of the type's points.", subject));
         }
 
         if (!type.IsDynamic || type.Points.Count > 0)

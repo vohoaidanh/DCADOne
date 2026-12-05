@@ -6,6 +6,7 @@
     "en": "Battery",
     "vi": "Ắc quy"
   },
+  "function": "dcad/battery",
   "category": "battery",
   "keywords": [
     "accu",

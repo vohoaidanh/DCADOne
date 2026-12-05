@@ -6,6 +6,7 @@
     "en": "Terminal",
     "vi": "Đầu cốt"
   },
+  "function": "dcad/terminal",
   "category": "terminal",
   "palette": false,
   "graphics": [

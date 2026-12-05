@@ -6,6 +6,7 @@
     "en": "Low-side output",
     "vi": "Đầu ra low-side"
   },
+  "function": "dcad/io-do-ls",
   "category": "controller",
   "keywords": [
     "io",

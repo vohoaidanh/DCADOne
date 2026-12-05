@@ -6,6 +6,7 @@
     "en": "Pressure sensor",
     "vi": "Cảm biến áp suất"
   },
+  "function": "dcad/sensor-3wire",
   "category": "sensor",
   "graphics": [
     {

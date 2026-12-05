@@ -6,6 +6,7 @@
     "en": "Ignition switch",
     "vi": "Khoá điện"
   },
+  "function": "dcad/switch-ignition",
   "category": "switch",
   "graphics": [
     {

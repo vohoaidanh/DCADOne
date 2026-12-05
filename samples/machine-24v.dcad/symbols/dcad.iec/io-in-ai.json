@@ -6,6 +6,7 @@
     "en": "Analog input",
     "vi": "Đầu vào analog"
   },
+  "function": "dcad/io-ai",
   "category": "controller",
   "keywords": [
     "io",

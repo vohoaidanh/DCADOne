@@ -6,6 +6,7 @@
     "en": "Safety relay supply",
     "vi": "Nguồn rơ-le an toàn"
   },
+  "function": "dcad/safety-supply",
   "category": "relay",
   "keywords": [
     "safety",

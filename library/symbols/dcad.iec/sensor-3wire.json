@@ -6,6 +6,7 @@
     "en": "Sensor, 3 wires",
     "vi": "Cảm biến 3 dây"
   },
+  "function": "dcad/sensor-3wire",
   "category": "sensor",
   "graphics": [
     {

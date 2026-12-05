@@ -6,6 +6,7 @@
     "en": "Solenoid",
     "vi": "Van điện từ"
   },
+  "function": "dcad/solenoid",
   "category": "actuator",
   "graphics": [
     {

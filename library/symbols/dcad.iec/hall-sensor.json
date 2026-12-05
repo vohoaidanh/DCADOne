@@ -6,6 +6,7 @@
     "en": "Hall sensor",
     "vi": "Cảm biến Hall"
   },
+  "function": "dcad/sensor-3wire",
   "category": "sensor",
   "graphics": [
     {

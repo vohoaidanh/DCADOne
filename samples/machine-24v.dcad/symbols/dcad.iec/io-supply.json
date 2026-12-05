@@ -6,6 +6,7 @@
     "en": "Sensor supply",
     "vi": "Nguồn cảm biến"
   },
+  "function": "dcad/io-supply",
   "category": "controller",
   "keywords": [
     "io",

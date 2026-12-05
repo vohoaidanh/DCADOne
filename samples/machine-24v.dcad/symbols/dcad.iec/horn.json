@@ -6,6 +6,7 @@
     "en": "Horn",
     "vi": "Còi"
   },
+  "function": "dcad/horn",
   "category": "actuator",
   "keywords": [
     "kèn"

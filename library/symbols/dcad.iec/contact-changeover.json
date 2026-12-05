@@ -6,6 +6,7 @@
     "en": "Changeover contact",
     "vi": "Tiếp điểm chuyển mạch"
   },
+  "function": "dcad/contact-co",
   "category": "relay",
   "graphics": [
     {

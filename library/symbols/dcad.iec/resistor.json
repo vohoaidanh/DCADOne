@@ -6,6 +6,7 @@
     "en": "Resistor",
     "vi": "Điện trở"
   },
+  "function": "dcad/resistor",
   "category": "generic",
   "keywords": [
     "R"

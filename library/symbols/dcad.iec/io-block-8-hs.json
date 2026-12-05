@@ -6,6 +6,7 @@
     "en": "Output block, 8 high-side",
     "vi": "Khối 8 đầu ra high-side"
   },
+  "function": "dcad/io-block-8-hs",
   "category": "controller",
   "keywords": [
     "io",

@@ -6,6 +6,7 @@
     "en": "CAN node",
     "vi": "Nút CAN"
   },
+  "function": "dcad/can-node",
   "category": "controller",
   "palette": false,
   "graphics": [

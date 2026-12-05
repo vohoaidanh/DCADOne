@@ -6,6 +6,7 @@
     "en": "Motor",
     "vi": "Động cơ"
   },
+  "function": "dcad/motor",
   "category": "motor",
   "keywords": [
     "mô tơ"

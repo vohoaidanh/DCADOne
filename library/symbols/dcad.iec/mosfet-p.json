@@ -6,6 +6,7 @@
     "en": "P-MOSFET",
     "vi": "P-MOSFET"
   },
+  "function": "dcad/mosfet-p",
   "category": "generic",
   "graphics": [
     {

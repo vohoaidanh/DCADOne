@@ -149,7 +149,8 @@ public sealed class LibraryService : ILibraryService, IDisposable
             _catalog.Symbols.Where(s => s.SourceLibrary == sourceId),
             File.Exists(defs) ? File.ReadAllBytes(defs) : null,
             PlotFrames.Where(t => t.SourceLibrary == sourceId),
-            TitleBlocks.Where(t => t.SourceLibrary == sourceId).Select(t => t with { SourceLibrary = null })));
+            TitleBlocks.Where(t => t.SourceLibrary == sourceId).Select(t => t with { SourceLibrary = null }),
+            LibraryPackage.VocabularyOf(source.Path)));
     }
 
     public LibraryResult ExportPackage(Stream output, string id, string name, IEnumerable<Part> parts, IEnumerable<LibrarySymbol> symbols) =>

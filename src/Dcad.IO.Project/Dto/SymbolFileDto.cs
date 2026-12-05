@@ -16,6 +16,8 @@ internal sealed class SymbolFileDto : FileDto
 
     public SortedDictionary<string, string>? Names { get; set; }
 
+    public FunctionTypeId? Function { get; set; }
+
     public PartCategory? Category { get; set; }
 
     public List<string>? Keywords { get; set; }

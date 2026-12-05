@@ -6,6 +6,7 @@
     "en": "Rotary switch",
     "vi": "Công tắc xoay"
   },
+  "function": "dcad/switch-rotary",
   "category": "switch",
   "graphics": [
     {

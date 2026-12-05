@@ -6,6 +6,7 @@
     "en": "PWM output",
     "vi": "Đầu ra PWM"
   },
+  "function": "dcad/io-pwm",
   "category": "controller",
   "keywords": [
     "io",

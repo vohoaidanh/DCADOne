@@ -6,6 +6,7 @@
     "en": "Temperature sensor",
     "vi": "Cảm biến nhiệt độ"
   },
+  "function": "dcad/sensor-2wire",
   "category": "sensor",
   "graphics": [
     {

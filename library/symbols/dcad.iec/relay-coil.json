@@ -6,6 +6,7 @@
     "en": "Relay coil",
     "vi": "Cuộn rơ-le"
   },
+  "function": "dcad/coil",
   "category": "relay",
   "keywords": [
     "relay",

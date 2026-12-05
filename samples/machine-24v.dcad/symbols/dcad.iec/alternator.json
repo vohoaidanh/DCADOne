@@ -6,6 +6,7 @@
     "en": "Alternator",
     "vi": "Máy phát"
   },
+  "function": "dcad/alternator",
   "category": "generic",
   "keywords": [
     "generator",
