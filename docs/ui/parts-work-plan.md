@@ -1,0 +1,157 @@
+# Step P — parts, functions and devices, the EPLAN way (work plan)
+
+Status: Proposed 2026-12-05, waits for the owner (ADR 0023, CR-38). Comes before CR-36 d…g and before U4 (harness).
+Model: [ADR 0023](../adr/0023-functions-parts-and-devices-the-eplan-way.md). UI: CR-38 in [decisions.md](decisions.md).
+
+## 1. Goal and rules
+
+Goal: one meaning per word (function type, symbol, product group, part, device, function); a device with no part is
+valid; parts are managed as EPLAN manages articles (product groups, technical data, function templates, table editing,
+import / export); every question about parts has one place in Core that answers it; the app is smaller afterwards.
+
+Rules for every slice:
+- **Funnel first, swap second.** Readers are moved behind the one-place classes of ADR 0023 §4 *while the old model is
+  still there* (behaviour unchanged, tests green); then the model under the funnel is swapped. No slice changes the model
+  and its readers at the same time across more than one layer.
+- The app builds, `dotnet format` is clean and the full suite passes after every slice; one commit (or a few) per slice.
+- Core and Engine are test-first. Golden files change only in P4 and P5, with `DCAD_UPDATE_GOLDEN=1`, and the diff is read.
+- Format version stays 1 (CR-04). No migrator in the app; `tools/PartsModelConversion` is the one-off converter.
+- Each slice ends with the architecture test that keeps its funnel closed, so the old way cannot come back.
+
+## 2. Slices
+
+### P0 — decide (docs only)
+- ADR 0023, CR-38, this plan; mockup `docs/ui/schematic/parts-management.html`: the Parts page (product-group tree,
+  part table with in-place editing, detail with tabs by kind), the part form, the Devices navigator with functions, the
+  Insert dialog's Symbol tab by function type.
+- Glossary entries; `docs/04-domain-model.md` §2–§3 and `docs/05-file-format.md` drafted as "after P" sections.
+- **Done when** the owner accepts ADR 0023 and CR-38 (or changes them).
+
+### P1 — the funnel (no data change)
+Move every reader of the part / device / symbol fields behind classes that answer the questions of ADR 0023 §4, written
+over today's model:
+- Core `DevicePins` (pins of a device: today from `Part.Ports` + `DynamicPinCount`), `DeviceProperties` /
+  `PartProperties` (today over `Attributes`, `OwnAttributes`, `StandardAttributes`, `FreeAttributes`), `PartKinds` (today
+  from `PartCategory.IsDevice` and the optional blocks).
+- Engine `FunctionPlacements` (today's `DeviceFunctions` renamed; the "piece" becomes "function" in code).
+- Core `SymbolResolver.ForInstance` stays the only way to what a placed symbol draws.
+- Readers moved: about 54 files reading `Device.PartId`, 46 using `PartResolver`, 27 `PartPins`, 24 `DynamicPinCount`,
+  14 `PinSubset`, 15 `Part.Attributes`.
+- Architecture tests: `Device.PartId`, `DynamicPinCount`, `PinSubset`, `Binding`, `Part.Ports`, `Part.Attributes`,
+  `Part.SymbolMaps` are read only inside Core's funnel classes, `Dcad.IO.Project` and the Library module's part editor
+  (which edits them; it moves in P9).
+- **Done when** the suite passes with no behaviour change and the new architecture tests pass.
+
+### P2 — library vocabulary (additive)
+- Core: `FunctionDefinition` (points fixed or `min`, default names, links, `main`, I/O kind), `FunctionTypes` (catalog +
+  project copies), `ProductGroup` (id, parent, kind, tag prefix, property ids, starting functions), `PartKind` (open
+  value, known: device, housing, terminal, seal, wire, cable, accessory). Validators for each. Test-first.
+- Library data: `library/functions/dcad.json` (about 40 types: coil, contacts NO / NC / CO, fuse, breaker, lamp, motor,
+  switch kinds, sensor, resistor, capacitor, diode, splice, ground point, inline connector, black box, battery,
+  alternator, the I/O channel kinds of ADR 0015, CAN / LIN node); `library/product-groups.json` (about 30 groups from
+  today's categories and folders, with parents); `attribute-defs.json` renamed `properties.json`.
+- IO readers / writers and `LibraryStore` load them; Sdk `ILibraryService.FunctionTypes` / `ProductGroups` /
+  `Properties`; `Dcad.Sdk.Library.CategoryNames` reads group names from the data.
+- Symbols get `function` (the converter writes it; the validator checks pins against the type, warning only in P2).
+- **Done when** every bundled symbol names a type whose points match its pins, and nothing else changed.
+
+### P3 — conversion tool
+- `tools/PartsModelConversion` (console, references Core + IO; not part of a release): reads the old shape, writes the
+  new; a dry-run report (counts, every part it could not map, every role it renamed).
+- Mapping rules: `symbolMaps[role]` → `functions[id = role]` with `type` = the symbol's type and `points` in the type's
+  order through the old pin map; `symbol` kept only when it is not the type's first symbol; `category` → `group`;
+  `attributes` + `ownAttributes` → `properties` + `freeProperties`; template parts → product-group members with no value
+  (their presets become the group's suggestions); derived and plain parts in projects → devices with no part and
+  `Values`; built-in parts → functions of the built-in types; `SymbolInstance` role / bound / generated → `Function` +
+  `Symbol`.
+- Test: round-trips the bundled library and both samples; the report is empty except listed, reviewed cases.
+
+### P4 — swap the part model
+- Core `Part` takes the ADR 0023 §2 shape: `Group`, `Properties`, `FreeProperties`, `ConnectionPoints`, `Functions`,
+  `InternalLinks`, `Harness` (one of housing / terminal / seal / wire / cable, by kind), `Mechanical`, `Display`.
+  Removed: `Template`, `DerivedFrom`, `DefaultFor`, `DynamicLinks`, `SymbolMaps`, `Attributes`, `OwnAttributes`,
+  `Category`, the stand-in uses of `Provenance`.
+- `PartValidator`: functions ↔ connection points (every point once, types fit), kind ↔ harness section, properties ↔
+  group fields and quantities. `PartDiff` and `UpdateLocalPart.PinMap` follow functions.
+- IO part mapper; library converted with the tool; golden files written again and read.
+- The funnel classes are re-implemented over the new `Part`; readers do not change (that is what P1 was for).
+- The part editor gets the minimum to keep working (its Functions section edits `Part.Functions`); its redesign is P9.
+- **Done when** the library loads with no validator error and the suite passes.
+
+### P5 — swap the device and symbol model
+- Core `Device`: `Parts` (`[{ PartId, Quantity }]`), `Functions`, `Values`; removed `PartId`, `DynamicPinCount`.
+  `SymbolInstance`: `Function`, `Symbol`; removed `SymbolId`, `PinSubset`, `Library`, `Binding`, `Kind`.
+  `ProjectDocument.LocalFunctionTypes`, `LocalProductGroups`.
+- Commands (test-first): `AddDevice`, `AddFunction`, `RemoveFunction`, `PlaceFunction`, `AssignParts` (replaces
+  `ChangeDevicePart`, keeps its pin map and wire re-pinning), `SetDeviceValues`, `JoinFunctions` (replaces
+  `JoinSymbolToDevice`); `UpdateLocalPart` re-syncs device functions; `DeleteDevice`, `RenameDeviceTag`, paste, move and
+  turn follow the new fields. `DocumentValidator` gets ADR 0023 §3's invariants.
+- IO project mapper; samples converted with the tool; golden files written again and read.
+- Funnel classes re-implemented; `DevicePins` now reads functions for a device with no part.
+- **Done when** both samples open, draw and number exactly as before (scene snapshot tests) and the suite passes.
+
+### P6 — remove the stand-ins
+- Removed: `BuiltInParts`, `PartTemplate`, `PartTemplates` (`Derive`, `Plain`, `DefaultFor`, `IsGeneric`), the
+  `generic/` template parts, `GenericPartFactory` leftovers, the "plain part" path of placing a symbol.
+- Drawing a symbol first makes a device with no part and one function of the symbol's type (`PlaceFunction`); its value
+  ("20 A") is a device value; *No part* means `Device.Parts` is empty.
+- Splice, ground point and inline connector are devices whose functions are the built-in types (points added as wires
+  land, as `DynamicPinCount` did); they may take a real part later (a splice sleeve, a ring terminal) like any device.
+- `library/parts/generic/` is split: wire types, housings, terminals, seals become parts of their groups; templates go.
+- **Done when** no code names a stand-in (architecture test) and the suite passes.
+
+### P7 — Engine and Canvas by function type
+- `PartMatch` matches functions by type, then order (the `Fits` rule of CR-37 becomes "every function of the device has
+  a function of the same type in the part, with points to spare").
+- Net builder: the links of a function type plus the part's `InternalLinks`. DRC rules read `DevicePins` and types
+  (DATA006 by function; a new info rule "device with no part"; a repair rule "the part has a function the device lacks").
+- Cross-references and the contact image read `main` from the type; BOM from `Device.Parts` with quantities, devices with
+  no part listed apart; reports (`io-list`, `pinout`) through `DevicePins`.
+- Canvas: `SymbolResolver` draws a function (its symbol, else the type's first symbol, else the box of its points);
+  texts through `DeviceProperties`.
+- **Done when** the Engine and Canvas suites pass with the same outputs on the samples.
+
+### P8 — Schematic module
+- Devices navigator: device ▸ functions (placed / unplaced, by type), *Add function…*, *Assign part…* for one or many
+  devices (one dialog; the Change part dialog becomes its one-device case with the pin table).
+- Insert dialog: the Symbol tab lists by function type, then symbol; the Part tab by product group.
+- New device: with a part, or with no part (tag, functions, values).
+- Properties: a device's technical values (its own, else the part's, shown as inherited) and its parts with quantities
+  (one part on screen in P; the list is ready for accessories).
+- Help texts, ribbon items and strings for every new item (CR-28); vi strings.
+
+### P9 — Library module: parts management
+- Parts page (EPLAN parts management): product-group tree on the left; a part table in the middle with the group's
+  fields as columns, edited in place, many rows at once (paste, fill down, find / replace in a column); the selected
+  part's detail on the right with tabs by kind - General, Technical data, Functions and connection points, Harness
+  (housing / terminal / seal / wire / cable), Mechanical, Free properties.
+- *New part* asks the group (its starting functions and pins fill in), *Copy from…*, *Import* / *Export* (CSV built in,
+  xlsx through `Dcad.Plugins.Excel`), with a preview of what changes.
+- Symbols are edited on their own (the editor shows the function type, checks pins against it, says "used by N parts");
+  the part editor has **no drawing canvas** (a preview only). Copy-on-write drawings, the box generator inside the
+  editor and the drawing cards go.
+- Function types and product groups: two simple table editors (company libraries add their own).
+- Sdk `IPartSectionContribution`: the editor's sections are a contribution list, so a plugin adds a section for its kind.
+
+### P10 — clean-up and gate
+- Delete everything P superseded (one list in the slice's commit); `docs/04-domain-model.md`, `docs/05-file-format.md`,
+  glossary, CLAUDE.md; ADR 0018…0021 marked superseded where they are.
+- Scenario test: `machine-24v` rebuilt through the view models only (as `HeadlampScenarioTests`), symbol-first and
+  part-first.
+- Full suite, `dotnet format`, architecture tests; the owner's run and gate in `acceptance.md`.
+- `tools/PartsModelConversion` deleted after the owner's projects are converted (or kept until the owner says so).
+
+## 3. Risks and how they are checked
+
+| Risk | Check |
+|---|---|
+| The swap breaks drawings in ways tests do not see | Scene snapshots of every page of both samples before P4, compared after P4, P5 and P7 |
+| The converter loses data (Ext, notes, I/O assignments) | Round-trip test of every file; a field count per entity before / after; ADR 0013 test on Ext |
+| A slice grows too big to review | P1 and P5 are split by layer (Core → IO → Engine → Canvas → modules) into commits that each pass |
+| Owner projects stop opening | The tool converts them on request; a project that is not converted says so on open (format check) |
+| Matching by type finds less than matching by symbol did | `PartMatch` tests are written first from the current cases (`ChangePartAndStatusTests`, `AssignPartTests`) |
+
+## 4. Not in P
+
+Several parts per device on screen (data only), macros with value sets, part lifecycle (CR-13 §1, still deferred), the
+harness views' representations (REP-01, a later `SymbolInstance.View`), a data portal or online part source.

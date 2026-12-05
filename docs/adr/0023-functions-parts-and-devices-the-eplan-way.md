@@ -1,0 +1,209 @@
+# ADR 0023 — Functions, parts and devices, the EPLAN way
+
+- Status: Proposed (2026-12-05). Raised by the owner: "the part side of dcad may get tangled in the future"; "OK, do it as
+  EPLAN does - plan the change in detail from Core outwards; reach professional part management that stays flexible and
+  easy to extend; the data structure may be redesigned, even the whole Core; the goal is a clean app that is easy to extend".
+- Supersedes: ADR 0018 §Pin maps (`Part.SymbolMaps`), ADR 0019 §Templates (template and derived parts), ADR 0020 §1 (a part
+  draws through its role map), ADR 0021 (three kinds of symbol instance), CR-13 §2 (families), the part-own drawings of
+  CR-14 / CR-16 (D-82…D-90 as far as a part holds drawings). Keeps: ADR 0012 (project copies of library items), ADR 0013
+  (extension data is never dropped), ADR 0015 (ECU I/O and networks in Core), CR-04 (format version 1, changed in place).
+- Plan: [docs/ui/parts-work-plan.md](../ui/parts-work-plan.md) (step P, slices P0…P10). UI: CR-38 in
+  [docs/ui/decisions.md](../ui/decisions.md).
+
+## Context
+
+Read in the code on 2026-12-05.
+
+1. **"Part" means five things.** One record, `Core.Library.Part`, stands for a part a maker sells (`ref/relay-mini-12v-co-40a`),
+   a template with a value (`generic/fuse-blade`, `Part.Template`), a part derived from a template while drawing
+   (`DerivedFrom`), the plain part made when a symbol is placed (`Provenance.Source = "symbol"`) and five parts built into the
+   code (`BuiltInParts`: splice, ground point, inline connector, generic two-pin, generic device with `Device.DynamicPinCount`).
+   The four stand-ins exist only because **a device's pins come from its part** (`PinRef` → `Part.Ports`): a device with no
+   part would have no pins, so one is invented. `PartTemplates.IsGeneric` tests three flags; 23 source files ask which kind a
+   part is.
+2. **One record carries everything.** A relay, a wire type, a housing, a terminal and a cable are all `Part`, told apart by
+   `PartCategory.IsDevice` and the optional blocks `Housing`, `Terminal`, `Seal`, `WireType`, `Cable`, `Mechanical`. Values
+   live in three places (`Attributes`, `OwnAttributes`, `Ext`); display in two more (`ShownTexts`, `TextStyles`). The
+   bundled folder `library/parts/generic/` mixes templates, near-real parts, wire types, housings and I/O blocks.
+3. **What a symbol means is not data.** A part's roles are free strings (`"symbol"` 75 times, `"coil"`, `"contact-2"` …);
+   that a role is a coil or a changeover contact is known only from the symbol it maps to. Matching a part to drawn pieces
+   (`PartMatch`, `DeviceFunctions.CanHold`) works it out again from the symbols.
+4. **A placed symbol is one of three kinds** (ADR 0021: role, bound, generated with `PinSubset`), each with its own fields,
+   and a part may draw a role with a library symbol, an own drawing (copy on write in the component editor) or the
+   generated box.
+
+EPLAN Electric P8 keeps these apart:
+
+| EPLAN | What it is |
+|---|---|
+| Symbol | A drawing with connection points, tied to a **function definition** ("coil, 2 points", "N/O contact"). No maker. |
+| Function | One placed piece in a project, with the device tag (BMK). Same tag = same device; one main function, the others auxiliary. |
+| Device | The functions of one tag, **with or without a part** - a device with no part is complete and valid. |
+| Part (article) | Parts management: maker, numbers, **product group** (which decides the form and its technical data), technical data, free properties, **function templates** (the functions the part has, with the maker's pin names), mounting data, accessories. No drawing. |
+| Device ↔ parts | A device may list several parts (relay + socket + diode module, with quantities). |
+| Macro | A reusable group of symbols and parts, with value sets. |
+
+EPLAN has no part families: twenty relay variants are twenty articles, filled by the maker (Data Portal), by copy, or by
+import. The owner chose this (2026-12-05: "OK làm như EPLAN"), with table editing of many parts at once in place of families.
+
+## Decision
+
+### 1. Vocabulary - one word, one thing
+
+| Code | UI en | UI vi | Is |
+|---|---|---|---|
+| `FunctionDefinition` | Function type | Loại chức năng | What a piece *means*: its connection points, their default names, how they are linked. Library data. |
+| `LibrarySymbol` | Symbol | Ký hiệu | How a function type is *drawn*. Library data. |
+| `ProductGroup` | Product group | Nhóm linh kiện | A class of parts: its kind, tag prefix, technical-data fields. Library data. |
+| `Part` | Part | Linh kiện | A thing that is bought. Library data, copied into the project when used (ADR 0012). |
+| `Device` | Device | Thiết bị | One tagged thing in the project: its functions, its parts (none, one or several), its values. |
+| `DeviceFunction` | Function | Chức năng | One piece of a device: a function type and the device pins it uses. Stored on the device. |
+| `SymbolInstance` | Symbol (placed) | Ký hiệu (đã đặt) | Draws one function on a page. |
+
+`PartCategory` is renamed `ProductGroup`; "role" leaves the vocabulary.
+
+### 2. Library data
+
+**Function types** - `library/functions/<namespace>.json`:
+
+```jsonc
+{ "id": "dcad/contact-co", "names": { "en": "Changeover contact", "vi": "Tiếp điểm đảo" },
+  "group": "contact",                       // for lists and filters
+  "points": ["11", "12", "14"],             // ordered connection points with default names
+  "links": [{ "a": 0, "b": 1, "kind": "normallyClosed" }, { "a": 0, "b": 2, "kind": "normallyOpen" }],
+  "main": false }                           // a coil is main; contacts are auxiliary
+{ "id": "dcad/splice", "points": { "min": 2 }, "links": "all" }        // dynamic: any count (named 1..n), all shorted
+{ "id": "dcad/black-box", "points": { "min": 1 }, "links": "none" }    // an ECU, a connector, anything drawn as a box
+{ "id": "dcad/io-do-hs", "points": ["OUT"], "io": "do.hs" }           // an I/O channel (ADR 0015)
+```
+
+Built-in types replace `BuiltInParts`, `DynamicLinkRule`, the I/O kind on symbols and the free role strings. Plugins add
+types as library data (a namespace of their own); the code tests a type id only for the few Core needs (`dcad/splice`,
+`dcad/ground-point`, `dcad/inline-connector`, `dcad/black-box`), named once in `FunctionTypes`.
+
+**Symbols** - unchanged files plus `"function": "dcad/contact-co"`; its pins are the type's points **in order** (a symbol
+whose pin list does not match its type is a library error). `category` and the pin `ioKind` come from the type and are
+dropped. Any symbol of the same type can replace another (IEC ↔ another standard) with no part touched.
+
+**Product groups** - `library/product-groups.json`:
+
+```jsonc
+{ "id": "relay", "names": { … }, "kind": "device", "tagPrefix": "K",
+  "properties": ["coilVoltage", "contactRating", "contactForm"],   // technical-data fields shown and checked
+  "functions": ["dcad/coil", "dcad/contact-co"] }                   // what a new part of the group starts with
+{ "id": "relay/mini", "parent": "relay", … }
+{ "id": "wire/flry-b", "kind": "wire", "properties": ["csa", "insulation", "temperatureClass"] }
+```
+
+`kind` is the open value deciding which sections a part has: `device`, `housing`, `terminal`, `seal`, `wire`, `cable`,
+`accessory`; plugins add kinds (a panel plugin: `enclosure`). The property ids are `attribute-defs.json` definitions
+(renamed `properties.json`), each with its quantity (CR-19).
+
+**Parts** - one record, sections by kind:
+
+```jsonc
+{ "id": "ref/relay-mini-12v-co-40a", "manufacturer": "…", "partNumber": "…", "typeNumber": "…",
+  "description": "…", "group": "relay/mini",
+  "properties": { "coilVoltage": "12", "contactRating": "40;30" },   // base-unit numbers (CR-19); the group's fields
+  "freeProperties": [ …AttributeDef… ],                              // the part's own extra fields (was OwnAttributes)
+  "connectionPoints": [ { "port": "P", "kind": "blade", "pins": [ { "id": "30", "name": "Common", "maxCurrentA": 40 }, … ] } ],
+  "functions": [                                                     // EPLAN's function templates (was symbolMaps)
+    { "id": "coil", "type": "dcad/coil", "points": ["P.86", "P.85"], "main": true },
+    { "id": "contact", "type": "dcad/contact-co", "points": ["P.30", "P.87a", "P.87"], "symbol": "dcad.iec/contact-changeover" } ],
+  "internalLinks": [ … ],                                            // part-level bridges beyond the function types' links
+  "harness": { "housing": { … } | "terminal": { … } | "seal": { … } | "wire": { … } | "cable": { … } },
+  "mechanical": { … }, "display": { "shownTexts": [ … ], "textStyles": { … } },
+  "revision": 3, "completeness": "complete", "ext": { … } }
+```
+
+Removed from `Part`: `Template`, `DerivedFrom`, `DefaultFor`, `DynamicLinks`, `SymbolMaps`, `Attributes` + `OwnAttributes`
+(→ `properties` + `freeProperties`), `Provenance` for stand-ins (kept only as import origin). A part has **no drawing**: a
+function is drawn by `function.symbol` when given (an ECU's own library symbol, `palette: false`, ADR 0020 §1), else by
+the first symbol of its type in the active symbol set, else by the generated box.
+
+### 3. Project data
+
+```text
+Device       Id, Tag, Description, Location, ParentId, VariantExpr,
+             Parts: [ { PartId, Quantity } ]            // empty = no part yet; the first is the main part
+             Functions: { FunctionId → DeviceFunction }
+             Values: { property → value }               // a device's own technical values (a fuse's 20 A before it has a part);
+                                                        // read through DeviceProperties, falling back to the main part's
+             PinNotes, HarnessConnectors, IoAssignments, Ext
+DeviceFunction  Type (FunctionDefinition id), Points: [LocalPinRef] (in the type's order),
+                PartFunction (the id in the main part's functions; null without a part)
+SymbolInstance  Id, DeviceId, Function (FunctionId), Symbol (SymbolRef, null = generated box),
+                Position, Rotation, Mirrored, Texts, Ext
+```
+
+- **A device's pins** are its main part's connection points when it has a part, else the points of its functions
+  (`P.<name>`); one class, `DevicePins`, decides. Wires keep `PinRef(Device, Port, Pin)`.
+- **Functions are stored, not derived.** They are created from the part's function templates when a part is given, from
+  the symbol's type when a symbol is drawn first, by hand in the Devices navigator, or by an I/O point on an ECU channel.
+  An unplaced function is a function with no symbol instance (EPLAN's device navigator).
+- Removed: `Device.PartId` (→ `Parts`), `Device.DynamicPinCount` (a dynamic function stores its points),
+  `SymbolInstance.SymbolId` / `PinSubset` / `Library` / `Binding` / `Kind`, `SymbolInstanceKind`.
+- `LocalParts` / `LocalSymbols` stay (project copies, ADR 0012); `LocalFunctionTypes` and `LocalProductGroups` are added the
+  same way so a project opens with no library.
+
+**Invariants** (`DocumentValidator`):
+1. A function's points are pins of its device; no pin is in two functions; the count fits the type (fixed or `min`).
+2. With a part: every function names a `PartFunction` of the main part with the same type, and its points are that
+   template's points. Functions of the part missing on the device are created with the part, so a gap is a repair case
+   reported by DRC, not a rejected command.
+3. A symbol instance names a function of its device; a function has at most one schematic instance.
+4. A symbol's type equals its function's type.
+5. Parts listed on a device resolve (project copy or catalog); `Quantity ≥ 1`.
+
+### 4. One place per question
+
+| Question | Answered only by |
+|---|---|
+| What is this function type, its points, its links | Core `FunctionTypes` (library + project copies) |
+| Which pins does this device have | Core `DevicePins` |
+| What is this value of a device or a part, in which unit | Core `DeviceProperties` / `PartProperties` (over `Quantities`) |
+| Which kind and sections does this part have | Core `PartKinds` (from the product group) |
+| What draws this function | Core `SymbolResolver` (function → symbol → `SymbolDef`) |
+| Which part fits these functions, and how pins rename | Engine `PartMatch` (by type, then order) |
+| Which functions of a device are placed where | Engine `FunctionPlacements` (derived, cached per snapshot) |
+
+Architecture tests keep it so: no product-group or function-type string literal outside Core's named constants and the
+library data; no `dcad/generic*` id anywhere; `Part.ConnectionPoints`, `Device.Functions` and `Part.Properties` are read
+outside Core only through the classes above.
+
+### 5. Commands (Core)
+
+`AddDevice` (no part, one part, or functions), `AddFunction`, `RemoveFunction`, `PlaceFunction` (a symbol instance for a
+function; with a new function when drawn first), `AssignParts` (replaces `ChangeDevicePart`: function and pin map, wires
+re-pinned, one step; also clears the parts), `SetDeviceValues`, `JoinFunctions` (two devices' functions become one device;
+replaces `JoinSymbolToDevice`), and the library commands (`AddLocalPart`, `UpdateLocalPart` - which re-syncs the functions
+of the devices using the part -, `RemoveLocalPart`, the symbol counterparts) plus `UpdateLocalFunctionType`.
+
+### 6. Files and conversion
+
+Format version stays 1 and changes in place (CR-04); the app has no migrator. A one-off console tool
+(`tools/PartsModelConversion`, not shipped, deleted after P4) converts `library/`, `samples/` and, when the owner asks, the
+owner's own projects; golden files are written again with `DCAD_UPDATE_GOLDEN=1`. IO's `LegacyAttributes` /
+`LegacySymbolTexts` readers go with it.
+
+### 7. Extending
+
+- New kinds of things to buy, function types, product groups, properties: **library data**, no code.
+- A plugin's own sections of a part kind (a panel plugin's enclosure data): its data in `Part.Ext` (ADR 0013), its editor
+  through an Sdk `IPartSectionContribution` (the Library module's `PartEditorSections` list becomes one).
+- Accessories and several parts per device: in the data now (`Device.Parts` with quantities); on screen later (P keeps one
+  part per device in the UI).
+- Representations other than the schematic (harness, overview, panel): a later `SymbolInstance.View` and a function type's
+  symbol per view, as REP-01 plans; the function stays the unit every view draws.
+
+## Consequences
+
+- One stand-in mechanism instead of four: a device with no part is just that, with its functions and values; CR-37's
+  *No part* pill becomes literally true.
+- Matching, cross-references, contact images and part changes read a function type instead of guessing from symbols.
+- The part editor becomes a data form by product group (EPLAN parts management); symbols are edited on their own; a
+  part's drawing canvas, copy-on-write drawings and the box generator *inside the part editor* go.
+- A large change: Core, IO, Engine, Canvas, both modules, 114 library parts, 59 symbols, two samples and their golden
+  files. It is cheaper now than after the library and the harness module grow; the plan slices it so the app builds and
+  the suite passes after every slice.
+- Owner projects created before P4 open only after conversion with the tool.

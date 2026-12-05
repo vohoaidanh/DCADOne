@@ -1432,3 +1432,31 @@ Owner, after a:    (2026-12-05) "Quick insert is useless - not faster than P; re
                    `PLACEPART` and the Insert key does too - the dialog on its Part tab, the Symbol tab one click away; `INSERTDIALOG` and
                    the "tab used last" are gone.
 
+### CR-38  Parts, functions and devices, the EPLAN way (step P)    Status: Proposed 2026-12-05
+Raised:            2026-12-05, owner: "the part side of dcad may get tangled in the future"; asked how EPLAN organises it,
+                   then: "OK, do it as EPLAN does - plan the change in detail from Core outwards; professional part management
+                   that stays flexible and easy to extend; the data structure may be redesigned, even the whole Core; the goal
+                   is a clean app that is easy to extend". Families (CR-13 §2) are not taken: EPLAN has none; table editing of
+                   many parts and import / export take their place (owner chose "như EPLAN").
+Found:             ADR 0023 §Context: "part" means five things (four stand-ins exist because a device's pins come from its
+                   part); one record carries every kind of thing bought, with values in three places; what a symbol means is
+                   not data (free role strings); a placed symbol is one of three kinds.
+Decision:          The model of [ADR 0023](../adr/0023-functions-parts-and-devices-the-eplan-way.md) (function types,
+                   symbols, product groups, parts with function templates, devices that store their functions and may have
+                   no part), built as step P in [parts-work-plan.md](parts-work-plan.md), slices P0…P10, funnel first and
+                   swap second. On screen:
+                   a) Devices navigator: device ▸ functions (placed / unplaced), *Add function…*, *Assign part…* for one or
+                      many devices in one dialog (Change part becomes its one-device case).
+                   b) Insert dialog: Symbol tab by function type, Part tab by product group; New device with or without part.
+                   c) Properties: the device's technical values (own, else inherited from the part).
+                   d) Library: a Parts page like EPLAN parts management - product-group tree, a part table edited in place
+                      (many rows at once), detail tabs by kind; New part by group, Copy from, Import / Export (CSV, xlsx
+                      through the Excel plugin); function types and product groups edited as tables.
+                   e) The part editor has no drawing canvas; symbols are edited on their own, with their function type and
+                      "used by N parts". This withdraws the part-own drawings of CR-14 / CR-16 (D-82…D-90 as far as a part
+                      holds drawings).
+Order:             Before CR-36 d…g and before U4; CR-37's screens are kept and re-based on the new model in P8.
+Affected:          ADR 0018 §Pin maps, ADR 0019 §Templates, ADR 0020 §1, ADR 0021 superseded; docs 04, 05, glossary;
+                   component-editor.md, library.md, dialogs.md DL-09 / DL-10, items/device-functions.md.
+Rework estimate:   Large - Core, IO, Engine, Canvas, both modules, 114 parts, 59 symbols, two samples and their golden
+                   files; eleven slices, each leaving the app building and the suite green.
