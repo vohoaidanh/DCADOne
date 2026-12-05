@@ -1385,3 +1385,37 @@ Slice c built:     (2026-12-01) the plot frame and title block editors have a co
                    on the canvas chooses its line; a heading clears the selection. The rows of tool and modify buttons and the in-document
                    Undo / Redo / Save are gone (Undo / Redo are the shell's, D-80); the tool prompt is shown beside the title.
 
+### CR-37  Part, device, symbol on screen: one way in, a device that says what it lacks    Status: Approved 2026-12-05 (owner: "Ok, làm theo ý bạn")
+Raised:            2026-12-05, owner: Insert ▸ Symbol seems to do what Insert ▸ Part does; *Device* is hard to understand; "is the way we
+                   show symbol, part and device reasonable?" Compared with EPLAN (Part / Device with its BMK / Function drawn by a symbol)
+                   and Capital. The three layers stay (they are the domain model: a part is what is bought, a device is one of them in the
+                   project with a tag, a symbol draws a piece of a device); the UI words stay - en Part / Device / Symbol, vi Linh kiện /
+                   Thiết bị / Ký hiệu, the device's name is its Tag - they already match EPLAN.
+Found:             (read in the code 2026-12-05)
+                   1. Five ways onto a page in the Insert ▸ Devices group: Place device (PD), New device (ND), Part (P), Symbol (Y), Quick
+                      insert (I). EPLAN has two (Insert ▸ Symbol, Insert ▸ Device from a part). Which one to use needs the three layers
+                      understood first.
+                   2. Part and Symbol open the same dialog (`Navigation.CatalogSelectionDialog`) in two modes chosen before it opens; it
+                      cannot switch from one to the other, so a user who opened the wrong one cancels and starts again.
+                   3. A device placed from a symbol has a template part (S2b). The Devices tab says so with a faint ◇ and a tooltip, and
+                      has the filter *No real part*; but there is no action there to give it a real part - CHANGEPART works on one
+                      selected symbol on a page.
+                   Already right (no change): the Devices tab is the navigator of the project (device ▸ pieces, drag a free piece,
+                   filters *Not placed* / *Open pins* / *This page* / *No real part*); placing a symbol already offers, in its tool
+                   options, to make it a piece of an existing device (K1 · coil) and JOIN (JN) does it afterwards; the Library Manager
+                   opens on Parts, Symbols is the other toggle.
+Decision:          a) **One Insert.** The Part and Symbol items become one large *Insert* item that opens the selection dialog with two
+                      tabs, *Part* (first, the default) and *Symbol* (draw first, give it a part later), each with one line saying what it
+                      gives; P (`PLACEPART`) and Y (`PLACESYM`) open it on their tab, and the tab can be switched inside. The Devices group
+                      of the Insert tab keeps Insert, Place again and Quick insert (`INSERT`, I); Place device (PD) and New device (ND)
+                      leave the Insert tab - they stay as typed commands, on the Devices navigator (its right-click) and in the page's
+                      right-click.
+                   b) **A device says what it lacks, and is fixed where it is seen.** In the Devices tab a device with a template part
+                      shows the pill *No part* (vi *Chưa có linh kiện*) instead of the faint ◇, and its right-click has *Assign part…*:
+                      the part dialog (DL-10) for the selected devices - one part for several devices of the same kind, the pins matched
+                      as CHANGEPART does (Engine `PartMatch`), one step. The *No real part* filter is renamed *No part*.
+                   c) Help texts (CR-29) of the changed items say which way to use when: Part = "I know what I will buy", Symbol = "I
+                      draw the function first".
+Not changed:       the model, the file format, the commands (PD, ND, JOIN, CHANGEPART keep working), the Library Manager.
+Order:             a, b, c; each slice tested, reviewed, reported. CR-36 d…g wait; the owner says which goes first.
+
