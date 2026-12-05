@@ -632,6 +632,24 @@ public sealed partial class DesignTabViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// CR-37 b: *Assign part…* - the devices selected (when the row is one of them) or the row's device get a part: one device through
+    /// Change part, several at once (<see cref="SchematicPages.AssignPartAsync"/>).
+    /// </summary>
+    [RelayCommand]
+    public async Task AssignPartAsync(DesignDeviceNode? node)
+    {
+        var target = node ?? SelectedDevice;
+        if (target is null)
+        {
+            return;
+        }
+
+        var selected = _host.Selection.Devices;
+        IReadOnlyList<DeviceId> devices = selected.Contains(target.Id) && selected.Count > 1 ? [.. selected] : [target.Id];
+        await SchematicPages.For(_host).AssignPartAsync(devices).ConfigureAwait(true);
+    }
+
     [RelayCommand]
     public void SelectOnPage(DesignDeviceNode? node)
     {

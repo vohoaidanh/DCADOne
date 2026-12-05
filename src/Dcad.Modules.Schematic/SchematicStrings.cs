@@ -1754,6 +1754,22 @@ public static class SchematicStrings
 
     public static string InsertSymbolPurpose => Get(nameof(InsertSymbolPurpose));
 
+    public static string AssignPartTitle => Get(nameof(AssignPartTitle));
+
+    public static string AssignPartNote => Get(nameof(AssignPartNote));
+
+    public static string AssignPartSameKind => Get(nameof(AssignPartSameKind));
+
+    public static string AssignPartDone => Get(nameof(AssignPartDone));
+
+    public static string AssignPartLeft => Get(nameof(AssignPartLeft));
+
+    public static string UndoAssignPart => Get(nameof(UndoAssignPart));
+
+    public static string DevicesAssignPart => Get(nameof(DevicesAssignPart));
+
+    public static string DeviceNoPartPill => Get(nameof(DeviceNoPartPill));
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
     public static string IoListTitle => Get(nameof(IoListTitle));

@@ -204,7 +204,7 @@
   <data name="ToolOptionValue" xml:space="preserve"><value>Value</value></data>
   <data name="ToolOptionRemaining" xml:space="preserve"><value>Then place remaining symbols</value></data>
   <data name="ValueInvalid" xml:space="preserve"><value>'{0}' is not a value. Use a number, optionally with p, n, u, m, k, M or G (4.7k).</value></data>
-  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>No real part</value></data>
+  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>No part</value></data>
   <data name="DeviceNoRealPart" xml:space="preserve"><value>No real part assigned</value></data>
   <data name="ContextAssignPart" xml:space="preserve"><value>Assign part</value></data>
   <data name="GenericPartsNone" xml:space="preserve"><value>GENERICPARTS: every device has a real part.</value></data>
@@ -934,4 +934,12 @@
   <data name="InsertTabSymbol" xml:space="preserve"><value>Symbol</value></data>
   <data name="InsertPartPurpose" xml:space="preserve"><value>You know what will be bought: each click places a new device of this part, with its tag and pins.</value></data>
   <data name="InsertSymbolPurpose" xml:space="preserve"><value>Draw the function first: the device gets a real part later (Devices ▸ Assign part).</value></data>
+  <data name="AssignPartTitle" xml:space="preserve"><value>Assign a part to {0} devices</value></data>
+  <data name="AssignPartNote" xml:space="preserve"><value>Each device takes the part with its drawn pieces and wires; one that would lose a piece or a wire keeps its part (use Change part on it).</value></data>
+  <data name="AssignPartSameKind" xml:space="preserve"><value>Same kind only</value></data>
+  <data name="AssignPartDone" xml:space="preserve"><value>{0} device(s) now use {1}.</value></data>
+  <data name="AssignPartLeft" xml:space="preserve"><value>{0} kept their part: a drawn piece or a wired pin would not fit - use Change part on each.</value></data>
+  <data name="UndoAssignPart" xml:space="preserve"><value>Assign part {0}</value></data>
+  <data name="DevicesAssignPart" xml:space="preserve"><value>Assign part…</value></data>
+  <data name="DeviceNoPartPill" xml:space="preserve"><value>No part</value></data>
 </root>

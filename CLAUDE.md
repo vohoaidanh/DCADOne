@@ -74,6 +74,9 @@ for automotive electrical schematics and wiring harness design.
    *Edit* are gone - page format and names are edited in the editor only.
    Slice c built: the frame editors' contextual ribbon tab (`Frames.FrameEditorRibbon`, `FRAMEEDIT <action>` over
    `DrawingEditorViewModel.Run` / `Actions`) and a Structure list (`Frames.StructureNode`); add an editor action there, never a button.
+   CR-37 (2026-12-05, built): one Insert dialog with Part / Symbol tabs (`CatalogTab`, `SchematicPages.InsertAsync`, `INSERTDIALOG`);
+   Place device / New device on the Devices ribbon tab; *Assign part…* for several devices (`Devices.PartAssignment`, whose `Fits` is
+   the one compatibility rule of Change part and Assign part). CR-36 d…g are next unless the owner says otherwise.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

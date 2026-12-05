@@ -204,7 +204,7 @@
   <data name="ToolOptionValue" xml:space="preserve"><value>Giá trị</value></data>
   <data name="ToolOptionRemaining" xml:space="preserve"><value>Đặt tiếp các ký hiệu còn lại</value></data>
   <data name="ValueInvalid" xml:space="preserve"><value>'{0}' không phải giá trị. Dùng số, có thể kèm p, n, u, m, k, M hoặc G (4.7k).</value></data>
-  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>Chưa gán linh kiện</value></data>
+  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>Chưa có linh kiện</value></data>
   <data name="DeviceNoRealPart" xml:space="preserve"><value>Chưa gán linh kiện thật</value></data>
   <data name="ContextAssignPart" xml:space="preserve"><value>Gán linh kiện</value></data>
   <data name="GenericPartsNone" xml:space="preserve"><value>GENERICPARTS: mọi thiết bị đều có linh kiện thật.</value></data>
@@ -934,4 +934,12 @@
   <data name="InsertTabSymbol" xml:space="preserve"><value>Ký hiệu</value></data>
   <data name="InsertPartPurpose" xml:space="preserve"><value>Đã biết sẽ mua linh kiện nào: mỗi lần nhấp đặt một thiết bị mới của linh kiện này, có sẵn tag và chân.</value></data>
   <data name="InsertSymbolPurpose" xml:space="preserve"><value>Vẽ chức năng trước: thiết bị được gán linh kiện thật sau (Thiết bị ▸ Gán linh kiện).</value></data>
+  <data name="AssignPartTitle" xml:space="preserve"><value>Gán linh kiện cho {0} thiết bị</value></data>
+  <data name="AssignPartNote" xml:space="preserve"><value>Mỗi thiết bị nhận linh kiện cùng các phần đã vẽ và dây; thiết bị nào sẽ mất một phần hoặc một dây thì giữ nguyên linh kiện (dùng Đổi linh kiện cho nó).</value></data>
+  <data name="AssignPartSameKind" xml:space="preserve"><value>Chỉ cùng loại</value></data>
+  <data name="AssignPartDone" xml:space="preserve"><value>{0} thiết bị đã dùng {1}.</value></data>
+  <data name="AssignPartLeft" xml:space="preserve"><value>{0} giữ nguyên linh kiện: một phần đã vẽ hoặc một chân có dây sẽ không khớp - dùng Đổi linh kiện cho từng cái.</value></data>
+  <data name="UndoAssignPart" xml:space="preserve"><value>Gán linh kiện {0}</value></data>
+  <data name="DevicesAssignPart" xml:space="preserve"><value>Gán linh kiện…</value></data>
+  <data name="DeviceNoPartPill" xml:space="preserve"><value>Chưa có linh kiện</value></data>
 </root>

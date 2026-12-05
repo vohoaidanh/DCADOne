@@ -1339,6 +1339,63 @@ public sealed class SchematicPages
             [.. CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library).Where(r => !Equals(r.Key, device.PartId))];
     }
 
+    /// <summary>
+    /// CR-37 b: *Assign part…* from the Devices tab. One device: Change part (its pieces and pins paired in the dialog). Several: one part
+    /// chosen for all (parts of the first one's category first), each matched as Change part would, as one step; a device that would lose
+    /// a drawn piece or a wired pin keeps its part and is named.
+    /// </summary>
+    public async Task AssignPartAsync(IReadOnlyList<DeviceId> devices)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        if (_host.Store is not { } store || devices.Count == 0)
+        {
+            return;
+        }
+
+        if (devices.Count == 1)
+        {
+            _host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(devices[0]) });
+            await ChangePartAsync().ConfigureAwait(true);
+            return;
+        }
+
+        var first = store.Current.Devices.TryGetValue(devices[0], out var device)
+            && PartResolver.TryResolve(store.Current, store.Context.Parts, device.PartId, out var part) ? part.Category : (PartCategory?)null;
+        var selection = new CatalogSelectionViewModel(
+            SchematicStrings.Format(SchematicStrings.AssignPartTitle, devices.Count),
+            SchematicStrings.PartsSearch,
+            SchematicStrings.AssignPartNote,
+            CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library),
+            _changeChoice)
+        {
+            AcceptLabel = SchematicStrings.CatalogChoose,
+            NarrowLabel = SchematicStrings.AssignPartSameKind,
+            Narrow = first is null ? null : row => row.Category == first,
+        };
+        await ShowSelectionAsync(selection, s => CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library)).ConfigureAwait(true);
+        if (selection.Chosen is not PartId chosen || !PartResolver.TryResolve(store.Current, store.Context.Parts, chosen, out var newPart))
+        {
+            return;
+        }
+
+        var plan = PartAssignment.Plan(store.Current, store.Context.Parts, devices, newPart);
+        if (PartAssignment.Apply(store, plan, SchematicStrings.Format(SchematicStrings.UndoAssignPart, newPart.Id)) is { } failed)
+        {
+            _host.Report(SchematicStrings.Said("ASSIGNPART", failed), MessageSeverity.Error);
+            return;
+        }
+
+        if (plan.Changes.Count > 0)
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.AssignPartDone, plan.Changes.Count, newPart.Id), MessageSeverity.Success);
+        }
+
+        if (plan.NeedChangePart.Count > 0)
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.AssignPartLeft, string.Join(", ", plan.NeedChangePart)), MessageSeverity.Warning);
+        }
+    }
+
     private readonly CatalogMemory _changeChoice = new();
 
     private readonly CatalogMemory _partChoice = new();

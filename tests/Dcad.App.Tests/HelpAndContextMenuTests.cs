@@ -80,8 +80,9 @@ public sealed class HelpAndContextMenuTests
         var entries = vm.CanvasMenuEntries();
 
         Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.ContextRepeat.Replace("{0}", "ZOOM E", StringComparison.Ordinal), entries[0].Label);
-        // SC-CTX-01: Repeat, Place device, New device, Text, Fit content.
-        Assert.Equal(["PLACEDEVICE", "NEWDEVICE", "TEXT", "ZOOM E"], entries.Skip(1).Select(e => e.CommandLine));
+        // SC-CTX-01: Repeat, Place device, New device, Text, Fit content; then the page and its frame (CR-36 a).
+        Assert.Equal(["PLACEDEVICE", "NEWDEVICE", "TEXT", "ZOOM E"], entries.Skip(1).Take(4).Select(e => e.CommandLine));
+        Assert.Equal(["PAGEPROPERTIES", "PLOTFRAME"], entries.Skip(5).Take(2).Select(e => e.CommandLine));
     }
 
     [AvaloniaFact]
@@ -90,6 +91,6 @@ public sealed class HelpAndContextMenuTests
         var entries = NewViewModel().CanvasMenuEntries();
 
         Assert.DoesNotContain(entries, e => e.Label.StartsWith(Dcad.Modules.Schematic.SchematicStrings.ContextRepeat.Split(' ')[0], StringComparison.Ordinal));
-        Assert.Equal("Ctrl+8", entries[^1].Keys);
+        Assert.Equal("Ctrl+8", entries.Single(e => e.CommandLine == "ZOOM E").Keys);
     }
 }

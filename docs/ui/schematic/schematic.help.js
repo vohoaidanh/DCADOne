@@ -182,8 +182,8 @@
     // Devices
     'SR-DEV-01': deviceProperties,
     'SR-DEV-02': H('Give the selected device a new tag; its connector tags follow.', 'Đổi tên thiết bị đang chọn; tên các giắc của nó đổi theo.'),
-    'SR-DEV-03': H('Give the selected device another part: pick the part, then say which new pin each old pin becomes. Wires on pins that go away are listed.',
-      'Đổi linh kiện cho thiết bị đang chọn: chọn linh kiện, rồi ghép chân cũ sang chân mới. Dây trên các chân bị bỏ sẽ được liệt kê.'),
+    'SR-DEV-03': H('Give the selected device another part: pick the part, then say which new pin each old pin becomes. Wires on pins that go away are listed. Several devices drawn from symbols at once: Devices tab, right-click, Assign part.',
+      'Đổi linh kiện cho thiết bị đang chọn: chọn linh kiện, rồi ghép chân cũ sang chân mới. Dây trên các chân bị bỏ sẽ được liệt kê. Gán cho nhiều thiết bị vẽ từ ký hiệu cùng lúc: tab Thiết bị, chuột phải, Gán linh kiện.'),
     'SR-DEV-04': H('Make a new device with the same part as the selected one (not drawn yet).', 'Tạo thiết bị mới cùng linh kiện với thiết bị đang chọn (chưa vẽ).'),
     'SR-DEV-05': showLocations,
     'SR-DEV-06': H('Show the selected device in the Devices tab on the left.', 'Hiện thiết bị đang chọn trong thẻ Thiết bị ở bên trái.'),

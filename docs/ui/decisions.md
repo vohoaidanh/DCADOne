@@ -1418,4 +1418,13 @@ Decision:          a) **One Insert.** The Part and Symbol items become one large
                       draw the function first".
 Not changed:       the model, the file format, the commands (PD, ND, JOIN, CHANGEPART keep working), the Library Manager.
 Order:             a, b, c; each slice tested, reviewed, reported. CR-36 d…g wait; the owner says which goes first.
+Built:             (2026-12-05, owner: "ok, hãy thực hiện CR-37") a) `Navigation.CatalogSelectionViewModel` takes tabs (`CatalogTab`, each with
+                   its rows, memory and a purpose line); `SchematicPages.InsertAsync` / `InsertSelection` is the Insert dialog (P on Part, Y on
+                   Symbol, the ribbon's Insert - SR-INS-04, command `INSERTDIALOG` - on the tab used last); SR-INS-17 is gone from the ribbon,
+                   SR-INS-01 / -02 moved to the Devices tab (generated layout). b) `Devices.PartAssignment` (plain C#): one part for several
+                   devices, each by Change part's rule `PartAssignment.Fits` (now shared with `ChangePartViewModel`) and `PartMatch`; a device
+                   that would lose a drawn piece or a wired pin keeps its part and is named; one step. The Devices tab's right-click has
+                   *Assign part…* (one device = Change part); a device with a template part shows the pill *No part*; the filter is *No
+                   part*. c) help texts of SR-INS-04 and SR-DEV-03. EPLAN reference read (Insert Center, page navigator F12, special text);
+                   left as ideas: a symbol dropped below another connects its pins, F12 for the page navigator.
 

@@ -143,6 +143,7 @@
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesSelectOnPage}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).SelectOnPageCommand}" CommandParameter="{Binding}" />
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesShowLocations}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).ShowLocationsCommand}" CommandParameter="{Binding}" />
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesDuplicate}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DuplicateDeviceCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{x:Static loc:SchematicStrings.DevicesAssignPart}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).AssignPartCommand}" CommandParameter="{Binding}" />
                               <Separator />
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesDelete}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DeleteDeviceCommand}" CommandParameter="{Binding}" />
                             </ContextMenu>
@@ -164,7 +165,9 @@
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                               <TextBlock Classes="caption" Text="⚠" Foreground="{DynamicResource ShWarnBrush}" IsVisible="{Binding HasOpenPins}" />
-                              <TextBlock Classes="faint caption" Text="◇" IsVisible="{Binding IsGeneric}" />
+                              <Border Classes="pill warn" IsVisible="{Binding IsGeneric}" ToolTip.Tip="{x:Static loc:SchematicStrings.DeviceNoRealPart}">
+                                <TextBlock Text="{x:Static loc:SchematicStrings.DeviceNoPartPill}" />
+                              </Border>
                               <TextBlock Classes="faint caption" Text="{Binding FreeText}" />
                             </StackPanel>
                           </Grid>

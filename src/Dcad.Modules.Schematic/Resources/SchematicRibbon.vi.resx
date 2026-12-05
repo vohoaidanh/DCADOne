@@ -165,7 +165,7 @@
   <data name="SR_DEV_02" xml:space="preserve"><value>Đổi tag</value></data>
   <data name="SR_DEV_02_Help" xml:space="preserve"><value>Đổi tên thiết bị đang chọn; tên các giắc của nó đổi theo.</value></data>
   <data name="SR_DEV_03" xml:space="preserve"><value>Đổi linh kiện</value></data>
-  <data name="SR_DEV_03_Help" xml:space="preserve"><value>Đổi linh kiện cho thiết bị đang chọn: chọn linh kiện, rồi ghép chân cũ sang chân mới. Dây trên các chân bị bỏ sẽ được liệt kê.</value></data>
+  <data name="SR_DEV_03_Help" xml:space="preserve"><value>Đổi linh kiện cho thiết bị đang chọn: chọn linh kiện, rồi ghép chân cũ sang chân mới. Dây trên các chân bị bỏ sẽ được liệt kê. Gán cho nhiều thiết bị vẽ từ ký hiệu cùng lúc: tab Thiết bị, chuột phải, Gán linh kiện.</value></data>
   <data name="SR_DEV_04" xml:space="preserve"><value>Nhân bản thiết bị</value></data>
   <data name="SR_DEV_04_Help" xml:space="preserve"><value>Tạo thiết bị mới cùng linh kiện với thiết bị đang chọn (chưa vẽ).</value></data>
   <data name="RibbonGroup_devices_navigate" xml:space="preserve"><value>Điều hướng</value></data>
