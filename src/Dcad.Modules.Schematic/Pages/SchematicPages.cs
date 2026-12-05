@@ -84,21 +84,6 @@ public sealed class SchematicPages
 
     private FindResultsViewModel? _findResults;
 
-    private readonly List<QuickInsertRow> _recentQuickInserts = [];
-
-    /// <summary>DP-01: the last placements made through Quick insert in this session, newest first.</summary>
-    public IReadOnlyList<QuickInsertRow> RecentQuickInserts => _recentQuickInserts;
-
-    internal void RememberQuickInsert(QuickInsertRow row)
-    {
-        _recentQuickInserts.RemoveAll(r => Equals(r.Key, row.Key));
-        _recentQuickInserts.Insert(0, row);
-        if (_recentQuickInserts.Count > QuickInsertViewModel.MaxRecent)
-        {
-            _recentQuickInserts.RemoveAt(_recentQuickInserts.Count - 1);
-        }
-    }
-
     /// <summary>The device a click on any page placed last (SR-INS-03); it may have been deleted since.</summary>
     public DeviceId? LastPlacedDevice { get; private set; }
 
@@ -1510,10 +1495,9 @@ public sealed class SchematicPages
 
     /// <summary>
     /// CR-37 a: the Insert dialog (EPLAN's Insert Center) - a Part tab (CR-10's DL-10: each click a new device of the part) and a Symbol
-    /// tab (DL-09: draw the function first, give it a part later), switched inside; it opens on <paramref name="tab"/>, or on the tab
-    /// used last. A part chosen is in hand as PLACEPART puts it, a symbol as PLACESYM does.
+    /// tab (DL-09: draw the function first, give it a part later), switched inside; it opens on <paramref name="tab"/>. A part chosen is in hand as PLACEPART puts it, a symbol as PLACESYM does.
     /// </summary>
-    public async Task InsertAsync(string? tab = null)
+    public async Task InsertAsync(string tab)
     {
         if (Active is null)
         {
@@ -1521,13 +1505,12 @@ public sealed class SchematicPages
             return;
         }
 
-        if (InsertSelection(tab ?? _insertTab) is not { } selection)
+        if (InsertSelection(tab) is not { } selection)
         {
             return;
         }
 
         await ShowSelectionAsync(selection, null).ConfigureAwait(true);
-        _insertTab = selection.SelectedTab?.Key ?? _insertTab;
         if (selection.Chosen is PartId part)
         {
             PlacePart(part);
@@ -1555,8 +1538,6 @@ public sealed class SchematicPages
         ];
         return new CatalogSelectionViewModel(tabs, tab);
     }
-
-    private string _insertTab = InsertPartTab;
 
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>
     public void PlaceDevice(DeviceId deviceId, string? role = null)

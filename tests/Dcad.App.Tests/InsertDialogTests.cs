@@ -73,7 +73,8 @@ public sealed class InsertDialogTests
         var insert = ribbon.Tabs.Single(t => t.Id == "insert").Groups.SelectMany(g => g.Items).Select(i => i.Spec.Id).ToList();
         var devices = ribbon.Tabs.Single(t => t.Id == "devices").Groups.SelectMany(g => g.Items).Select(i => i.Spec.Id).ToList();
 
-        Assert.Equal("INSERTDIALOG", ribbon.FindItem("SR-INS-04")!.CommandName);
+        Assert.Equal("PLACEPART", ribbon.FindItem("SR-INS-04")!.CommandName); // the ribbon does what P does
+        Assert.Null(ribbon.FindItem("SR-INS-18")); // Quick insert removed (owner, 2026-12-05)
         Assert.Contains("SR-INS-04", insert);
         Assert.Null(ribbon.FindItem("SR-INS-17"));
         Assert.DoesNotContain("SR-INS-01", insert);

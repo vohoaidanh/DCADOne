@@ -57,8 +57,6 @@
   <data name="SR_INS_03_Help" xml:space="preserve"><value>Đặt thêm một ký hiệu của thiết bị vừa đặt gần nhất.</value></data>
   <data name="SR_INS_04" xml:space="preserve"><value>Chèn</value></data>
   <data name="SR_INS_04_Help" xml:space="preserve"><value>Đặt linh kiện hoặc ký hiệu lên trang. Tab Linh kiện (P) khi đã biết sẽ mua gì: mỗi lần nhấp là một thiết bị mới. Tab Ký hiệu (Y) để vẽ chức năng trước, gán linh kiện sau (tab Thiết bị, Gán linh kiện).</value></data>
-  <data name="SR_INS_18" xml:space="preserve"><value>Chèn nhanh</value></data>
-  <data name="SR_INS_18_Help" xml:space="preserve"><value>Ô tìm kiếm ngay tại con trỏ: gõ một phần tên thiết bị, ký hiệu hoặc linh kiện, Enter để cầm lên đặt.</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Kết nối</value></data>
   <data name="SR_INS_05" xml:space="preserve"><value>Dây</value></data>
   <data name="SR_INS_05_Help" xml:space="preserve"><value>Vẽ dây từ chân đến chân. Nhấp một chân, rồi nhấp chân kia; đường đi tự vẽ. Nhấp vào chỗ trống để đặt điểm gấp theo ý, Esc để kết thúc. Phím tắt trên trang: W.</value></data>

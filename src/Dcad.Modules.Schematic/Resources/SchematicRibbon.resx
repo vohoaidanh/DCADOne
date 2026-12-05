@@ -57,8 +57,6 @@
   <data name="SR_INS_03_Help" xml:space="preserve"><value>Place another symbol of the device you placed last.</value></data>
   <data name="SR_INS_04" xml:space="preserve"><value>Insert</value></data>
   <data name="SR_INS_04_Help" xml:space="preserve"><value>Put a part or a symbol on the page. Part tab (P) when you know what will be bought: each click a new device of it. Symbol tab (Y) to draw the function first and assign the part later (Devices tab, Assign part).</value></data>
-  <data name="SR_INS_18" xml:space="preserve"><value>Quick insert</value></data>
-  <data name="SR_INS_18_Help" xml:space="preserve"><value>A search box at the cursor: type part of a tag, symbol or part name, Enter takes it in hand.</value></data>
   <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Connectivity</value></data>
   <data name="SR_INS_05" xml:space="preserve"><value>Wire</value></data>
   <data name="SR_INS_05_Help" xml:space="preserve"><value>Draw a wire from pin to pin. Click a pin, then click the other pin; the route is drawn for you. Click on empty space for a bend you want, Esc ends. A letter on the canvas: W.</value></data>

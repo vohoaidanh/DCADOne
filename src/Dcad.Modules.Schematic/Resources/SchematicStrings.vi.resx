@@ -817,11 +817,6 @@
   <data name="UndoUnshield" xml:space="preserve"><value>Bỏ khỏi nhóm chống nhiễu</value></data>
   <data name="UndoShield" xml:space="preserve"><value>Chống nhiễu dây</value></data>
   <data name="UndoDeleteWires" xml:space="preserve"><value>Xoá {0} dây</value></data>
-  <data name="QuickInsertNotPlaced" xml:space="preserve"><value>chưa đặt</value></data>
-  <data name="QuickInsertSymbol" xml:space="preserve"><value>ký hiệu</value></data>
-  <data name="QuickInsertPart" xml:space="preserve"><value>linh kiện</value></data>
-  <data name="QuickInsertHint" xml:space="preserve"><value>Tìm thiết bị, ký hiệu hoặc linh kiện</value></data>
-  <data name="QuickInsertNone" xml:space="preserve"><value>Không có kết quả.</value></data>
   <data name="InPlaceTag" xml:space="preserve"><value>Tag</value></data>
   <data name="InPlaceDescription" xml:space="preserve"><value>Mô tả</value></data>
   <data name="InPlaceWireNumber" xml:space="preserve"><value>Số dây</value></data>

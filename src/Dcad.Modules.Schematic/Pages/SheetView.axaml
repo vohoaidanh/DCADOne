@@ -28,27 +28,6 @@
       <TextBlock Classes="faint small" Text="{x:Static loc:SchematicStrings.UiDropHint}"
                  FontWeight="Medium" />
     </Border>
-    <!-- DP-01 Quick insert: a search box at the cursor (placed by the code-behind). -->
-    <Canvas x:Name="QuickInsertLayer" IsVisible="{Binding QuickInsert, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <Border x:Name="QuickInsertBox" Width="360" DataContext="{Binding QuickInsert}" x:DataType="pages:QuickInsertViewModel"
-              Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShAccentBrush}" BorderThickness="1"
-              CornerRadius="4" Padding="4" BoxShadow="0 4 12 0 #40000000">
-        <StackPanel Spacing="4">
-          <TextBox x:Name="QuickInsertText" Text="{Binding Text}" PlaceholderText="{x:Static loc:SchematicStrings.QuickInsertHint}" />
-          <ListBox x:Name="QuickInsertList" ItemsSource="{Binding Rows}" SelectedIndex="{Binding SelectedIndex}" MaxHeight="280">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="pages:QuickInsertRow">
-                <Grid ColumnDefinitions="18,*,Auto">
-                  <TextBlock Text="{Binding Glyph}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="muted" Grid.Column="2" Text="{Binding Detail}" Margin="8,0,0,0" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </StackPanel>
-      </Border>
-    </Canvas>
     <!-- DP-03 Edit in place: the fields over the tag or the wire number (placed by the code-behind). -->
     <Canvas IsVisible="{Binding InPlaceEdit, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border x:Name="InPlaceBox" MinWidth="200" DataContext="{Binding InPlaceEdit}" x:DataType="pages:InPlaceEditViewModel"

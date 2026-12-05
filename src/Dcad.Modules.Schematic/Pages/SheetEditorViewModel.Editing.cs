@@ -395,29 +395,6 @@ public sealed partial class SheetEditorViewModel
             .Select(m => m.Position)];
     }
 
-    private QuickInsertViewModel? _quickInsert;
-
-    /// <summary>DP-01: the Quick insert box shown at the cursor, or null.</summary>
-    public QuickInsertViewModel? QuickInsert
-    {
-        get => _quickInsert;
-        private set => SetProperty(ref _quickInsert, value);
-    }
-
-    /// <summary>INSERT (I): opens Quick insert on this page; the running tool stays until a row is taken.</summary>
-    public void OpenQuickInsert(QuickInsertViewModel box)
-    {
-        ArgumentNullException.ThrowIfNull(box);
-        box.Closed += (_, _) =>
-        {
-            if (ReferenceEquals(QuickInsert, box))
-            {
-                QuickInsert = null;
-            }
-        };
-        QuickInsert = box;
-    }
-
     private InPlaceEditViewModel? _inPlaceEdit;
 
     /// <summary>DP-03: the in-place editor over the selected symbol's tag or wire's number, or null.</summary>

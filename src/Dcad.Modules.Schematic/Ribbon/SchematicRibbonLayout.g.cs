@@ -64,7 +64,6 @@ internal static class SchematicRibbonLayout
             [
                 new("SR-INS-03", null, "place-again", RibbonItemKind.Small, "SR_INS_03") { AvailableIn = "U3.2" },
                 new("SR-INS-04", null, "part", RibbonItemKind.Large, "SR_INS_04") { Shortcut = "P", AvailableIn = "S3" },
-                new("SR-INS-18", null, "quick-insert", RibbonItemKind.Small, "SR_INS_18") { Shortcut = "I", AvailableIn = "S7" },
             ]),
             new("insert.conn", "RibbonGroup_insert_conn", 20,
             [

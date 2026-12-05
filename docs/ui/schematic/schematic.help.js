@@ -130,8 +130,6 @@
     'SR-INS-13': H('Draw an ellipse: click one corner of its box, then the opposite one.', 'Vẽ hình elip: nhấp một góc khung bao, rồi góc đối diện.'),
     'SR-INS-14': H('Draw a polyline: click each point, Enter or a double click ends.', 'Vẽ đường gấp khúc: nhấp từng điểm, Enter hoặc nhấp đúp để kết thúc.'),
     'SR-INS-16': newPage,
-    'SR-INS-18': H('A search box at the cursor: type part of a tag, symbol or part name, Enter takes it in hand.',
-      'Ô tìm kiếm ngay tại con trỏ: gõ một phần tên thiết bị, ký hiệu hoặc linh kiện, Enter để cầm lên đặt.'),
 
     // Wiring
     'SR-WIRE-01': wire,

@@ -156,6 +156,9 @@ file and symbol id) and `DocumentValidator` rejects it in a project symbol; the 
 ## B. Faster drawing
 
 ### DP-01 Quick insert (`INSERT`, key `I` or `Insert`)
+> **Removed 2026-12-05 (owner):** it was not faster than P. The `Insert` key and the ribbon’s Insert item open the Insert
+> dialog on its Part tab, as P does (CR-37); `INSERT`, `I` and `QuickInsertViewModel` are gone.
+
 A search box at the cursor that puts anything placeable in hand without the left column.
 ```
         ┌───────────────────────────────────────────┐   360 px wide, at the cursor (kept inside the window)

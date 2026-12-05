@@ -42,7 +42,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-01"] = "PLACEDEVICE",
         ["SR-INS-02"] = "NEWDEVICE",
         ["SR-INS-03"] = "PLACEAGAIN",
-        ["SR-INS-04"] = "INSERTDIALOG", // CR-37 a: one dialog, Part and Symbol tabs
+        ["SR-INS-04"] = "PLACEPART", // CR-37: the Insert dialog on its Part tab, as P
         ["SR-INS-05"] = "WIRE",
         ["SR-INS-06"] = "SPLICE",
         ["SR-INS-07"] = "GROUND",
@@ -54,7 +54,6 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-13"] = "ELLIPSE",
         ["SR-INS-14"] = "POLYLINE",
         ["SR-INS-16"] = "NEWSHEET",
-        ["SR-INS-18"] = "INSERT",
 
         // Wiring
         ["SR-WIRE-01"] = "WIRE",

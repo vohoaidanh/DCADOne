@@ -1427,4 +1427,8 @@ Built:             (2026-12-05, owner: "ok, hãy thực hiện CR-37") a) `Navig
                    *Assign part…* (one device = Change part); a device with a template part shows the pill *No part*; the filter is *No
                    part*. c) help texts of SR-INS-04 and SR-DEV-03. EPLAN reference read (Insert Center, page navigator F12, special text);
                    left as ideas: a symbol dropped below another connects its pins, F12 for the page navigator.
+Owner, after a:    (2026-12-05) "Quick insert is useless - not faster than P; remove it, a ribbon item for what P does is enough." Quick
+                   insert (DP-01: `INSERT`, key I, `QuickInsertViewModel`, SR-INS-18) is removed; the ribbon's Insert (SR-INS-04) runs
+                   `PLACEPART` and the Insert key does too - the dialog on its Part tab, the Symbol tab one click away; `INSERTDIALOG` and
+                   the "tab used last" are gone.
 

@@ -32,8 +32,7 @@ ribbon: [
  { id:'insert', en:'Insert', vi:'Chèn', groups:[
   { id:'dev', en:'Devices', vi:'Thiết bị', items:[
    { id:'SR-INS-03', en:'Place again', vi:'Đặt lại', icon:'place-again', size:'S', step:'U3.2', spec:'SY-20', does:'Place another symbol of the last placed device / the next device of the same part.' },
-   { id:'SR-INS-04', en:'Insert', vi:'Chèn', icon:'part', size:'L', key:'P', step:'S3', spec:'DL-10', does:'CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; opens on the tab used last.' },
-   { id:'SR-INS-18', en:'Quick insert', vi:'Chèn nhanh', icon:'quick-insert', size:'S', key:'I', step:'S7', spec:'DP-01', does:'Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand.' } ]},
+   { id:'SR-INS-04', en:'Insert', vi:'Chèn', icon:'part', size:'L', key:'P', step:'S3', spec:'DL-10', does:'CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; the ribbon item opens it on the Part tab, as P does (Quick insert removed, owner 2026-12-05).' } ]},
   { id:'conn', en:'Connectivity', vi:'Kết nối', items:[
    { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'wire', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
    { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'splice', size:'S', key:'S', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },

@@ -80,8 +80,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
 |---|---|---|---|---|---|---|---|---|
 | SR-INS-03 | Devices | Place again | Đặt lại |  | small | U3.2 | Place another symbol of the last placed device / the next device of the same part. | SY-20 |
-| SR-INS-04 | Devices | Insert | Chèn | `P` | large | S3 | CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; opens on the tab used last. | DL-10 |
-| SR-INS-18 | Devices | Quick insert | Chèn nhanh | `I` | small | S7 | Search box at the cursor over unplaced devices, symbols and parts; Enter takes it in hand. | DP-01 |
+| SR-INS-04 | Devices | Insert | Chèn | `P` | large | S3 | CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; the ribbon item opens it on the Part tab, as P does (Quick insert removed, owner 2026-12-05). | DL-10 |
 | SR-INS-05 | Connectivity | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
 | SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
 | SR-INS-07 | Connectivity | Ground point | Điểm mass | `GND` | small | U2.5 | CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question. |  |
