@@ -6,6 +6,10 @@ Model: [ADR 0023](../adr/0023-functions-parts-and-devices-the-eplan-way.md). UI:
 
 ## 1. Goal and rules
 
+Owner, 2026-12-05 (after P1): continue, do not rebuild the app; three adjustments agreed - the part editor and the Library
+browser are **written new in P9**, not migrated; **P4 and P5 run as one stretch** on the branch (the old library is dropped,
+so nothing has to stay half old, half new for long); every slice **deletes what it replaced** before it is committed.
+
 Goal: one meaning per word (function type, symbol, product group, part, device, function); a device with no part is
 valid; parts are managed as EPLAN manages articles (product groups, technical data, function templates, table editing,
 import / export); every question about parts has one place in Core that answers it; the app is smaller afterwards.
@@ -63,6 +67,14 @@ over today's model:
   `Properties`; `Dcad.Sdk.Library.CategoryNames` reads group names from the data.
 - Symbols get `function` (the converter writes it; the validator checks pins against the type, warning only in P2).
 - **Done when** every bundled symbol names a type whose points match its pins, and nothing else changed.
+- **Built 2026-12-05.** a: Core `FunctionTypeId`, `FunctionDefinition` (points matched **by name**, `Optional` points,
+  `Accepts`, `LinksFor`), `FunctionTypes` (four built-in types, `TryFind`, `Validate`), `ProductGroup` / `ProductGroups`
+  (inherit kind, prefix, fields; loop-safe), `PartKind`; `IPartCatalog.FunctionTypes` / `ProductGroups`. b: IO
+  `FunctionTypesFile`, `ProductGroupsFile`, `LibraryStore` loads and checks them (`SYMBOL_FUNCTION_*` issues), packages
+  carry them (`LibraryPackage.VocabularyOf`); schemas `functions` / `product-groups`; data `library/functions/dcad.json`
+  (50 types) and `library/product-groups.json` (26 groups); the 59 symbols name their type. The Sdk gets no new member -
+  `ILibraryService.Catalog` already gives both lists. Not yet: `properties.json` (renamed with the part model, P4) and
+  `CategoryNames` from the groups (P9).
 
 ### P3 — tests own their parts
 - A shared test kit `tests/Dcad.TestKit` (class library, test projects only): parts built in code (relay with coil and

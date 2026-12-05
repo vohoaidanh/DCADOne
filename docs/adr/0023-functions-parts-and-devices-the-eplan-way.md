@@ -85,9 +85,9 @@ Built-in types replace `BuiltInParts`, `DynamicLinkRule`, the I/O kind on symbol
 types as library data (a namespace of their own); the code tests a type id only for the few Core needs (`dcad/splice`,
 `dcad/ground-point`, `dcad/inline-connector`, `dcad/black-box`), named once in `FunctionTypes`.
 
-**Symbols** - unchanged files plus `"function": "dcad/contact-co"`; its pins are the type's points **in order** (a symbol
-whose pin list does not match its type is a library error). `category` and the pin `ioKind` come from the type and are
-dropped. Any symbol of the same type can replace another (IEC ↔ another standard) with no part touched.
+**Symbols** - unchanged files plus `"function": "dcad/contact-co"`; its pin ids are the type's point names - **matched by
+name, not order** (P2: points may be optional, an alternator's D+); a symbol whose pins the type does not accept is a library
+error. `category` and the pin `ioKind` come from the type and are dropped (P5; an I/O block keeps a kind per point). Any symbol of the same type can replace another (IEC ↔ another standard) with no part touched.
 
 **Product groups** - `library/product-groups.json`:
 
@@ -112,8 +112,9 @@ dropped. Any symbol of the same type can replace another (IEC ↔ another standa
   "freeProperties": [ …AttributeDef… ],                              // the part's own extra fields (was OwnAttributes)
   "connectionPoints": [ { "port": "P", "kind": "blade", "pins": [ { "id": "30", "name": "Common", "maxCurrentA": 40 }, … ] } ],
   "functions": [                                                     // EPLAN's function templates (was symbolMaps)
-    { "id": "coil", "type": "dcad/coil", "points": ["P.86", "P.85"], "main": true },
-    { "id": "contact", "type": "dcad/contact-co", "points": ["P.30", "P.87a", "P.87"], "symbol": "dcad.iec/contact-changeover" } ],
+    { "id": "coil", "type": "dcad/coil", "points": { "A1": "P.86", "A2": "P.85" } },
+    { "id": "contact", "type": "dcad/contact-co", "points": { "11": "P.30", "12": "P.87a", "14": "P.87" },
+      "symbol": "dcad.iec/contact-changeover" } ],    // points: the type's point name → the part's pin
   "internalLinks": [ … ],                                            // part-level bridges beyond the function types' links
   "harness": { "housing": { … } | "terminal": { … } | "seal": { … } | "wire": { … } | "cable": { … } },
   "mechanical": { … }, "display": { "shownTexts": [ … ], "textStyles": { … } },
@@ -134,7 +135,7 @@ Device       Id, Tag, Description, Location, ParentId, VariantExpr,
              Values: { property → value }               // a device's own technical values (a fuse's 20 A before it has a part);
                                                         // read through DeviceProperties, falling back to the main part's
              PinNotes, HarnessConnectors, IoAssignments, Ext
-DeviceFunction  Type (FunctionDefinition id), Points: [LocalPinRef] (in the type's order),
+DeviceFunction  Type (FunctionDefinition id), Points: { type point name → LocalPinRef } (optional points may be absent),
                 PartFunction (the id in the main part's functions; null without a part)
 SymbolInstance  Id, DeviceId, Function (FunctionId), Symbol (SymbolRef, null = generated box),
                 Position, Rotation, Mirrored, Texts, Ext
