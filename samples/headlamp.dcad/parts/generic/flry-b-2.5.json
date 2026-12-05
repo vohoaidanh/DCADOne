@@ -11,7 +11,7 @@
   },
   "completeness": "complete",
   "revision": 1,
-  "sourceLibrary": "dcad.base",
+  "sourceLibrary": "dcad.test",
   "wireType": {
     "csaMm2": 2.5,
     "outerDiaMm": 3,

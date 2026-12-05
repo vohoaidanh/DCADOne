@@ -36,7 +36,7 @@ public sealed class ReportBuilderTests
     [MemberData(nameof(Reports))]
     public void Golden(string sample, string report)
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var document = ProjectStorage.Load(Path.Combine(Repo.Root, "samples", sample + ".dcad")).Document;
         var table = report switch
         {
@@ -85,7 +85,7 @@ public sealed class ReportBuilderTests
     [Fact]
     public void Bom_CountsDevicesPerPart_LeavesSplicesAndGroundsOut_AndAGenericPartHasNoMaker()
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var document = ProjectStorage.Load(Repo.HeadlampSample).Document;
         var bom = ReportBuilder.Bom(document, library);
         var qty = bom.ColumnIndex("qty");
@@ -104,7 +104,7 @@ public sealed class ReportBuilderTests
     [Fact]
     public void WireList_GivesEndsAsTagPortPin_CsaAsANumber_AndTheLock()
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var document = ProjectStorage.Load(Repo.HeadlampSample).Document;
         var wires = ReportBuilder.WireList(document, library);
         var wire = document.Wires.Values.Single(w => w.Number == "1009");

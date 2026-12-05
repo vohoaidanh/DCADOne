@@ -1,0 +1,107 @@
+{
+  "formatVersion": 1,
+  "id": "ref/switch-ignition-4pos",
+  "manufacturer": "Reference",
+  "mpn": "switch-ignition-4pos",
+  "description": "Ignition switch, 4 positions (0, ACC/75, ON/15, START/50), 30 A",
+  "category": "switch",
+  "tagPrefix": "S",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "30",
+          "name": "Battery",
+          "function": "power",
+          "maxCurrentA": 30
+        },
+        {
+          "id": "ACC",
+          "name": "Accessory (75)",
+          "maxCurrentA": 15
+        },
+        {
+          "id": "15",
+          "name": "Ignition",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "50",
+          "name": "Start",
+          "maxCurrentA": 20
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "ACC"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "15"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "50"
+      },
+      "kind": "contactNO"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/switch-ignition",
+      "pins": [
+        {
+          "symbolPin": "15",
+          "port": "P",
+          "pin": "15"
+        },
+        {
+          "symbolPin": "30",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "symbolPin": "50",
+          "port": "P",
+          "pin": "50"
+        },
+        {
+          "symbolPin": "ACC",
+          "port": "P",
+          "pin": "ACC"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

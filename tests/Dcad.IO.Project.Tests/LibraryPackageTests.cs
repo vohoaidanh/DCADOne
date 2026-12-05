@@ -32,7 +32,7 @@ public sealed class LibraryPackageTests
     [Fact]
     public void ExportThenImport_GivesTheSamePartsAndSymbols()
     {
-        var bundled = LibraryStore.Load([Repo.Library]);
+        var bundled = LibraryStore.Load(Repo.Libraries);
         using var package = new MemoryStream();
         LibraryPackage.Export(package, "acme.pack", "Pack", "1.2.0", bundled.Parts, bundled.Symbols,
             File.ReadAllBytes(Path.Combine(Repo.Library, ProjectLayout.AttributeDefsFile)), vocabulary: LibraryPackage.VocabularyOf(Repo.Library));

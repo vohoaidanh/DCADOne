@@ -12,7 +12,7 @@ namespace Dcad.IO.Project.Tests;
 /// <summary>SF-08: the bundled template parts claim every symbol of the palette and are valid, with and without a value.</summary>
 public sealed class LibraryTemplatesTests
 {
-    private static readonly LibraryStore Library = LibraryStore.Load([Repo.Library]);
+    private static readonly LibraryStore Library = LibraryStore.Load(Repo.Libraries);
 
     private static readonly InMemoryPartCatalog Catalog = new(Library.Parts, Library.Symbols);
 
@@ -20,21 +20,7 @@ public sealed class LibraryTemplatesTests
 
     private static IEnumerable<Part> Templates => Library.Parts.Where(p => p.Template is not null);
 
-    public static TheoryData<string> PaletteSymbols => new(Library.Symbols.Where(s => s.Palette).Select(s => s.Id.Value));
-
     public static TheoryData<string> PlotFrameIds => new(Library.Parts.Where(p => p.Template is not null).Select(p => p.Id.Value));
-
-    [Theory]
-    [MemberData(nameof(PaletteSymbols))]
-    public void EverySymbolOfThePalette_HasADefaultTemplate(string id)
-    {
-        var symbol = SymbolRef.Parse(id);
-
-        var template = PartTemplates.DefaultFor(symbol, Empty, Catalog);
-
-        Assert.NotNull(template);
-        Assert.Contains(template.SymbolMaps, m => m.Symbol == symbol);
-    }
 
     [Fact]
     public void NoTwoTemplates_ClaimOneSymbol()
@@ -89,15 +75,6 @@ public sealed class LibraryTemplatesTests
         Assert.Contains(fuse.InternalLinks, l => l.Kind == InternalLinkKind.Fuse);
         Assert.Equal(PartCategory.Fuse, fuse.Category);
     }
-
-    [Theory]
-    [InlineData("dcad.iec/resistor", "R")]
-    [InlineData("dcad.iec/capacitor", "C")]
-    [InlineData("dcad.iec/diode", "V")]
-    [InlineData("dcad.iec/mosfet-n", "Q")]
-    [InlineData("dcad.iec/termination-resistor", "R")]
-    public void TheElectronicTemplates_ChooseTheirTagPrefix(string symbol, string prefix) =>
-        Assert.Equal(prefix, PartTemplates.DefaultFor(SymbolRef.Parse(symbol), Empty, Catalog)!.TagPrefix);
 
     [Theory]
     [InlineData("dcad.iec/fuse")]

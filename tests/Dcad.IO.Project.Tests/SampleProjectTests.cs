@@ -12,7 +12,7 @@ namespace Dcad.IO.Project.Tests;
 /// <summary>M2-T6/T7: the sample is built by commands, committed as golden files, and opens without any library.</summary>
 public sealed class SampleProjectTests
 {
-    private static readonly LibraryStore Bundled = LibraryStore.Load([Repo.Library]);
+    private static readonly LibraryStore Bundled = LibraryStore.Load(Repo.Libraries);
 
     [Fact]
     public void Sample_IsValid_WithoutAnyLibrary()
@@ -56,11 +56,11 @@ public sealed class SampleProjectTests
 
         var lamp = doc.LocalParts[PartId.Parse("generic/lamp-h7-12v-55w")];
 
-        Assert.Equal("dcad.base", lamp.SourceLibrary);
+        Assert.Equal("dcad.test", lamp.SourceLibrary); // the test parts (ADR 0023 P3)
         Assert.Equal(1, lamp.Revision);
         Assert.Contains(PartId.Parse("generic/housing-2way-f"), doc.LocalParts.Keys);
         Assert.Contains(PartId.Parse("generic/flry-b-0.5"), doc.LocalParts.Keys);
         Assert.DoesNotContain(BuiltInParts.Splice, doc.LocalParts.Keys);
-        Assert.Contains("\"sourceLibrary\": \"dcad.base\"", ProjectFormat.Serialize(doc).Text("parts/generic/lamp-h7-12v-55w.json"), StringComparison.Ordinal);
+        Assert.Contains("\"sourceLibrary\": \"dcad.test\"", ProjectFormat.Serialize(doc).Text("parts/generic/lamp-h7-12v-55w.json"), StringComparison.Ordinal);
     }
 }

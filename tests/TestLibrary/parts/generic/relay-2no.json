@@ -1,0 +1,130 @@
+{
+  "formatVersion": 1,
+  "id": "generic/relay-2no",
+  "manufacturer": "Generic",
+  "mpn": "relay-2no",
+  "description": "Relay, 2 NO contacts, 12 V coil",
+  "category": "relay",
+  "attributes": {
+    "coilVoltage": "12",
+    "contactRating": "10"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "85"
+        },
+        {
+          "id": "86"
+        },
+        {
+          "id": "30"
+        },
+        {
+          "id": "87"
+        },
+        {
+          "id": "23"
+        },
+        {
+          "id": "24"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "85"
+      },
+      "b": {
+        "port": "P",
+        "pin": "86"
+      },
+      "kind": "coil"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "30"
+      },
+      "b": {
+        "port": "P",
+        "pin": "87"
+      },
+      "kind": "contactNO"
+    },
+    {
+      "a": {
+        "port": "P",
+        "pin": "23"
+      },
+      "b": {
+        "port": "P",
+        "pin": "24"
+      },
+      "kind": "contactNO"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "coil",
+      "symbol": "dcad.iec/relay-coil",
+      "pins": [
+        {
+          "symbolPin": "A1",
+          "port": "P",
+          "pin": "86"
+        },
+        {
+          "symbolPin": "A2",
+          "port": "P",
+          "pin": "85"
+        }
+      ]
+    },
+    {
+      "role": "contact-1",
+      "symbol": "dcad.iec/contact-no",
+      "pins": [
+        {
+          "symbolPin": "13",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "symbolPin": "14",
+          "port": "P",
+          "pin": "87"
+        }
+      ]
+    },
+    {
+      "role": "contact-2",
+      "symbol": "dcad.iec/contact-no",
+      "pins": [
+        {
+          "symbolPin": "13",
+          "port": "P",
+          "pin": "23"
+        },
+        {
+          "symbolPin": "14",
+          "port": "P",
+          "pin": "24"
+        }
+      ]
+    }
+  ],
+  "template": {},
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

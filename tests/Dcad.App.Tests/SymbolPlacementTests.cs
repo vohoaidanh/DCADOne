@@ -14,7 +14,7 @@ namespace Dcad.App.Tests;
 /// <summary>SF-03, SF-04: what placing a symbol creates - the template, the plain part, the part of a value.</summary>
 public sealed class SymbolPlacementTests
 {
-    private static readonly InMemoryPartCatalog Catalog = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
+    private static readonly InMemoryPartCatalog Catalog = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "tests", "TestLibrary"), Path.Combine(FindRepoRoot(), "library"));
 
     private static readonly ProjectDocument Empty = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
 

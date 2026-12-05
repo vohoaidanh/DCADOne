@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "id": "generic/fuse-ato-15a",
+  "manufacturer": "Generic",
+  "mpn": "fuse-ato-15a",
+  "description": "Blade fuse ATO 15 A",
+  "category": "fuse",
+  "attributes": {
+    "rating": "15"
+  },
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 15
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 15
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "fuse"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/fuse",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

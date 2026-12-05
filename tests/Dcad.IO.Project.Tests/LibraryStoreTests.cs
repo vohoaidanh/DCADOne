@@ -16,16 +16,16 @@ public sealed class LibraryStoreTests
     private static readonly PartId Fuse = PartId.Parse("generic/fuse-ato-10a");
 
     [Fact]
-    public void BundledLibrary_LoadsCleanly_AndEveryPartIsComplete()
+    public void TheTestParts_LoadCleanly_WithTheBundledLibrary_AndEveryPartIsComplete()
     {
-        var store = LibraryStore.Load([Repo.Library]);
+        var store = LibraryStore.Load(Repo.Libraries);
 
         Assert.Empty(store.Issues);
-        Assert.Equal("dcad.base", Assert.Single(store.Libraries).Id);
-        Assert.True(store.Parts.Count() >= 20);
-        Assert.All(store.Parts, p =>
+        Assert.Equal(["dcad.test", "dcad.base"], store.Libraries.Select(l => l.Id));
+        var testParts = store.Parts.Where(p => p.SourceLibrary == "dcad.test").ToList();
+        Assert.True(testParts.Count >= 20);
+        Assert.All(testParts, p =>
         {
-            Assert.Equal("dcad.base", p.SourceLibrary);
             var report = PartValidator.Validate(p);
             Assert.Equal(report.Completeness, p.Completeness);
 
@@ -37,15 +37,15 @@ public sealed class LibraryStoreTests
 
     [Fact]
     public void BundledSymbolFiles_AreInCanonicalForm() =>
-        AssertCanonical("symbols", (bytes, file) => SymbolFile.Write(SymbolFile.Read(bytes, file)));
+        AssertCanonical(Path.Combine(Repo.Library, "symbols"), (bytes, file) => SymbolFile.Write(SymbolFile.Read(bytes, file)));
 
     [Fact]
-    public void BundledLibraryFiles_AreInCanonicalForm() =>
-        AssertCanonical("parts", (bytes, file) => PartFile.Write(PartFile.Read(bytes, file)));
+    public void TestPartFiles_AreInCanonicalForm() =>
+        AssertCanonical(Path.Combine(Repo.TestLibrary, "parts"), (bytes, file) => PartFile.Write(PartFile.Read(bytes, file)));
 
     private static void AssertCanonical(string folder, Func<byte[], string, byte[]> rewrite)
     {
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(Repo.Library, folder), "*.json", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories))
         {
             var bytes = File.ReadAllBytes(file);
             var canonical = rewrite(bytes, file);
@@ -66,7 +66,7 @@ public sealed class LibraryStoreTests
         var user = Library(temp, "user", "com.example.user");
         WritePart(user, BundledFuse() with { Description = "Our fuse" });
 
-        var store = LibraryStore.Load([user, Repo.Library]);
+        var store = LibraryStore.Load([user, .. Repo.Libraries]);
 
         Assert.True(store.TryGetPart(Fuse, out var part));
         Assert.Equal("Our fuse", part.Description);
@@ -81,13 +81,13 @@ public sealed class LibraryStoreTests
         var user = Library(temp, "user", "com.example.user");
         WritePart(user, BundledFuse());
 
-        Assert.Empty(LibraryStore.Load([user, Repo.Library]).Issues);
+        Assert.Empty(LibraryStore.Load([user, .. Repo.Libraries]).Issues);
     }
 
     [Fact]
     public void ProjectCopy_WinsOverEveryLibrary()
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var local = BundledFuse() with { Description = "project copy" };
         var doc = Files.Minimal() with { LocalParts = Files.Minimal().LocalParts.Add(Fuse, local) };
 
@@ -176,7 +176,7 @@ public sealed class LibraryStoreTests
         Assert.Contains(store.AttributeDefs, d => d.Key == "coilVoltage");
     }
 
-    private static Part BundledFuse() => LibraryStore.Load([Repo.Library]).Parts.Single(p => p.Id == Fuse) with { SourceLibrary = null };
+    private static Part BundledFuse() => LibraryStore.Load(Repo.Libraries).Parts.Single(p => p.Id == Fuse) with { SourceLibrary = null };
 
     private static string Library(TempFolder temp, string name, string id)
     {

@@ -28,7 +28,7 @@ public sealed class ElectricalTablesViewTests
             root = root.Parent;
         }
 
-        var library = LibraryStore.Load([Path.Combine(root!.FullName, "library")]);
+        var library = LibraryStore.Load([Path.Combine(root!.FullName, "tests", "TestLibrary"), Path.Combine(root!.FullName, "library")]);
         var catalog = new InMemoryPartCatalog(library.Parts, library.Symbols);
         var document = ProjectStorage.Load(Path.Combine(root.FullName, "samples", "machine-24v.dcad")).Document;
         var store = new DocumentStore(document, new CommandContext(catalog));

@@ -1,0 +1,78 @@
+{
+  "formatVersion": 1,
+  "id": "generic/fuse-blade",
+  "manufacturer": "Generic",
+  "mpn": "fuse-blade",
+  "description": "Blade fuse",
+  "category": "fuse",
+  "ports": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "a": {
+        "port": "P",
+        "pin": "1"
+      },
+      "b": {
+        "port": "P",
+        "pin": "2"
+      },
+      "kind": "fuse"
+    }
+  ],
+  "symbolMaps": [
+    {
+      "role": "symbol",
+      "symbol": "dcad.iec/fuse",
+      "pins": [
+        {
+          "symbolPin": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "symbolPin": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "defaultFor": [
+    "dcad.iec/fuse"
+  ],
+  "template": {
+    "valueAttribute": "rating",
+    "quantity": "current",
+    "presets": [
+      "3",
+      "5",
+      "7.5",
+      "10",
+      "15",
+      "20",
+      "25",
+      "30",
+      "40"
+    ],
+    "pinRating": true
+  },
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

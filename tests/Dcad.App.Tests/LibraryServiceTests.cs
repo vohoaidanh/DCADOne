@@ -52,7 +52,7 @@ public sealed class LibraryServiceTests : IDisposable
 
     /// <summary>A bundled part (drawn by a bundled symbol) under another id, with its own description.</summary>
     private static Part Battery(string id, string description) =>
-        BundledLibrary.Load(RepoLibrary).Parts.First(p => p.Id == PartId.Parse("generic/battery")) with
+        BundledLibrary.Load(Path.Combine(RepoLibrary, "..", "tests", "TestLibrary"), RepoLibrary).Parts.First(p => p.Id == PartId.Parse("generic/battery")) with
         {
             Id = PartId.Parse(id),
             Mpn = id.Split('/')[1],
@@ -104,7 +104,7 @@ public sealed class LibraryServiceTests : IDisposable
         Assert.Equal(LibrarySourceKind.User, service.Sources[0].Kind);
         Assert.False(service.Sources[0].ReadOnly);
         Assert.Equal((LibrarySourceKind.Bundled, true), (service.Sources[^1].Kind, service.Sources[^1].ReadOnly));
-        Assert.True(service.Catalog.TryGetPart(PartId.Parse("generic/battery"), out _));
+        Assert.True(service.Catalog.TryGetSymbol(SymbolRef.Parse("dcad.iec/battery"), out _)); // the bundled library is loaded (its parts are rebuilt, ADR 0023 P11)
         Assert.Single(settings.Load().LibrarySources!);
     }
 

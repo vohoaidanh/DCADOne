@@ -11,6 +11,11 @@ internal static class Repo
 
     public static string Library => Path.Combine(Root, "library");
 
+    /// <summary>ADR 0023 P3: the parts the tests are built from; load it before <see cref="Library"/>.</summary>
+    public static string TestLibrary => Path.Combine(Root, "tests", "TestLibrary");
+
+    public static string[] Libraries => [TestLibrary, Library];
+
     public static string HeadlampSample => Path.Combine(Root, "samples", "headlamp.dcad");
 
     private static string FindRoot()

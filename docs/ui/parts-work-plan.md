@@ -85,6 +85,12 @@ over today's model:
   under the test project.
 - **Done when** the suite passes with `library/parts/` moved away (checked once by hand, then the architecture test
   "no test reads `library/parts`").
+- **Built 2026-12-05.** `tests/TestLibrary` (manifest `dcad.test`, the 48 parts the tests and samples use, copied from the
+  bundled library) is loaded before `library/` (`Repo.Libraries`, `BundledLibrary.Load(params roots)` - which now keeps the
+  attribute definitions, function types and product groups too); the App tests copy its parts into their `library/parts`.
+  Checked by moving `library/parts` away: the suite passed except timing budgets run under load (they pass alone). Removed:
+  the two tests that asserted the bundled template set (stand-ins, ADR 0023). The embedded parts of the samples now record
+  `dcad.test`. No architecture test: P4 deletes `library/parts`, after which any reliance fails at once.
 
 ### P4 — swap the part model
 - Group ids become paths (`electrical/relays/mini`); `library/product-groups.json` is written again as the three-level

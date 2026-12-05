@@ -5,4 +5,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Dcad.App/Dcad.App.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- ADR 0023 P3: the app under test finds the test parts in its bundled library folder (the shipped parts are rebuilt, P11). -->
+    <None Include="../TestLibrary/parts/**/*" LinkBase="library/parts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

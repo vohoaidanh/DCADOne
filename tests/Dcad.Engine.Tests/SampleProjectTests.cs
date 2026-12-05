@@ -18,7 +18,7 @@ public sealed class SampleProjectTests
     [Fact]
     public void Nets_ResolveExplicitSignalNameOfHeadlampWire()
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var doc = ProjectStorage.Load(Repo.HeadlampSample).Document;
 
         var nets = NetBuilder.Build(doc, library);
@@ -30,7 +30,7 @@ public sealed class SampleProjectTests
     [Fact]
     public void CrossReferences_RelayCoilAndContact_ReferenceEachOther()
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var doc = ProjectStorage.Load(Repo.HeadlampSample).Document;
 
         var crossRefs = CrossReferenceBuilder.Build(doc, library);
@@ -52,7 +52,7 @@ public sealed class SampleProjectTests
     [Fact]
     public void CrossReferences_GroundPointOnTwoSheets_ListsTheOtherLocation()
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var doc = ProjectStorage.Load(Repo.HeadlampSample).Document;
 
         var crossRefs = CrossReferenceBuilder.Build(doc, library);
@@ -71,7 +71,7 @@ public sealed class SampleProjectTests
     [Fact]
     public void CrossReferences_OffSheetWire_ResolvesTargetZoneOnTheOtherSheet()
     {
-        var library = LibraryStore.Load([Repo.Library]);
+        var library = LibraryStore.Load(Repo.Libraries);
         var doc = ProjectStorage.Load(Repo.HeadlampSample).Document;
 
         var crossRefs = CrossReferenceBuilder.Build(doc, library);

@@ -26,7 +26,7 @@ public sealed class AssignPartTests
     private static MainWindowViewModel NewViewModel()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
-        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
+        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "tests", "TestLibrary"), Path.Combine(FindRepoRoot(), "library"));
         var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(library));
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var vm = new MainWindowViewModel(new AppSettingsStore(path));

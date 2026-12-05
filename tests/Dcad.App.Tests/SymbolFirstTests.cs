@@ -28,7 +28,7 @@ public sealed class SymbolFirstTests
     private static MainWindowViewModel NewViewModel()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
-        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
+        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "tests", "TestLibrary"), Path.Combine(FindRepoRoot(), "library"));
         var store = new DocumentStore(ProjectDocument.Create("test-proj", DateTimeOffset.UnixEpoch), new CommandContext(library));
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var vm = new MainWindowViewModel(new AppSettingsStore(path));
@@ -148,7 +148,7 @@ public sealed class SymbolFirstTests
         var vm = NewViewModel();
         var fuse = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Description = "Project fuse" };
         var hidden = new LibrarySymbol { Id = SymbolRef.Parse("my.ns/hidden"), Palette = false };
-        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "library"));
+        var library = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "tests", "TestLibrary"), Path.Combine(FindRepoRoot(), "library"));
         var document = vm.Session.Store!.Current with
         {
             LocalSymbols = Dcad.Core.Collections.ValueDictionary.Create([

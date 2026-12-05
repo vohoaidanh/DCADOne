@@ -13,7 +13,7 @@ namespace Dcad.IO.Project.Tests;
 /// <summary>SY-01, SY-02: every symbol of the bundled library follows the drawing standard.</summary>
 public sealed class LibrarySymbolsTests
 {
-    private static readonly LibraryStore Library = LibraryStore.Load([Repo.Library]);
+    private static readonly LibraryStore Library = LibraryStore.Load(Repo.Libraries);
 
     public static TheoryData<string> SymbolIds => new(Library.Symbols.Select(s => s.Id.Value));
 

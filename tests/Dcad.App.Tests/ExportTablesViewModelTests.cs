@@ -30,7 +30,7 @@ public sealed class ExportTablesViewModelTests
             root = root.Parent;
         }
 
-        var library = LibraryStore.Load([Path.Combine(root!.FullName, "library")]);
+        var library = LibraryStore.Load([Path.Combine(root!.FullName, "tests", "TestLibrary"), Path.Combine(root!.FullName, "library")]);
         return (ProjectStorage.Load(Path.Combine(root.FullName, "samples", name + ".dcad")).Document, new InMemoryPartCatalog(library.Parts, library.Symbols));
     }
 

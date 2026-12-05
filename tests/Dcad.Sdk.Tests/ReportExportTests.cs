@@ -93,7 +93,7 @@ public sealed class ReportExportTests
     [Fact]
     public void Golden_TheHeadlampBillOfMaterials_InVietnamese()
     {
-        var library = LibraryStore.Load([Path.Combine(Root, "library")]);
+        var library = LibraryStore.Load([Path.Combine(Root, "tests", "TestLibrary"), Path.Combine(Root, "library")]);
         var document = ProjectStorage.Load(Path.Combine(Root, "samples", "headlamp.dcad")).Document;
         var bytes = Csv(ReportText.Localize(ReportBuilder.Bom(document, library), "vi"), CsvReportRenderer.SeparatorFor("vi"));
 

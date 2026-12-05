@@ -48,7 +48,7 @@ public sealed class ExportSampleSchematicTests
         var libraryPath = Path.Combine(root, "library");
         var outputDir = OutputDir(root);
 
-        var libraryStore = LibraryStore.Load([libraryPath]);
+        var libraryStore = LibraryStore.Load([Path.Combine(root, "tests", "TestLibrary"), libraryPath]);
         var catalog = new InMemoryPartCatalog(libraryStore.Parts, libraryStore.Symbols);
         var loaded = ProjectStorage.Load(samplePath);
         var doc = loaded.Document;
@@ -110,7 +110,7 @@ public sealed class ExportSampleSchematicTests
     {
         var root = FindRepoRoot();
         var outputDir = OutputDir(root);
-        var libraryStore = LibraryStore.Load([Path.Combine(root, "library")]);
+        var libraryStore = LibraryStore.Load([Path.Combine(root, "tests", "TestLibrary"), Path.Combine(root, "library")]);
         var catalog = new InMemoryPartCatalog(libraryStore.Parts, libraryStore.Symbols);
         var doc = ProjectStorage.Load(Path.Combine(root, "samples", "machine-24v.dcad")).Document;
 
@@ -156,7 +156,7 @@ public sealed class ExportSampleSchematicTests
         const int Columns = 6;
         const double CellWidth = 45;
         const double CellHeight = 40;
-        var symbols = LibraryStore.Load([Path.Combine(root, "library")]).Symbols.ToList();
+        var symbols = LibraryStore.Load([Path.Combine(root, "tests", "TestLibrary"), Path.Combine(root, "library")]).Symbols.ToList();
         Assert.NotEmpty(symbols);
 
         var rows = (symbols.Count + Columns - 1) / Columns;

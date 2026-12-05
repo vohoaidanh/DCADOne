@@ -12,7 +12,7 @@ namespace Dcad.IO.Project.Tests;
 /// <summary>The S2c trial drawing (24 V machine, reference parts): valid alone, committed as golden files, reopens unchanged.</summary>
 public sealed class MachineSampleTests
 {
-    private static readonly LibraryStore Bundled = LibraryStore.Load([Repo.Library]);
+    private static readonly LibraryStore Bundled = LibraryStore.Load(Repo.Libraries);
 
     [Fact]
     public void Sample_IsValid_WithoutAnyLibrary()
