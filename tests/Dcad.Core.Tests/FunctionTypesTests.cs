@@ -1,0 +1,126 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using Dcad.Core.Library;
+using Dcad.Core.Model;
+
+namespace Dcad.Core.Tests;
+
+/// <summary>ADR 0023 §2 (step P2): function types say what a piece of a device means; product groups say what kind of part it is.</summary>
+public sealed class FunctionTypesTests
+{
+    private static readonly FunctionDefinition Contact = new()
+    {
+        Id = FunctionTypeId.Parse("test/contact-co"),
+        Group = "contact",
+        Points = ["11", "12", "14"],
+        Links = [new FunctionLink(0, 1, InternalLinkKind.ContactNC), new FunctionLink(0, 2, InternalLinkKind.ContactNO)],
+    };
+
+    [Theory]
+    [InlineData("dcad/coil", true)]
+    [InlineData("acme.x/contact-co", true)]
+    [InlineData("coil", false)]
+    [InlineData("Dcad/coil", false)]
+    [InlineData("dcad/", false)]
+    public void AFunctionTypeId_IsNamespaceSlashName(string text, bool valid) =>
+        Assert.Equal(valid, FunctionTypeId.TryParse(text, out _));
+
+    [Fact]
+    public void AFixedType_HasItsPointsAndLinks_ForAnyCountAsked()
+    {
+        Assert.False(Contact.IsDynamic);
+        Assert.Equal(["11", "12", "14"], Contact.PointNames(3));
+        Assert.Equal(2, Contact.LinksFor(3).Count);
+        Assert.True(Contact.Fits(3));
+        Assert.False(Contact.Fits(2));
+        Assert.Empty(FunctionTypes.Validate(Contact));
+    }
+
+    [Fact]
+    public void ADynamicType_NamesItsPoints1ToN_AndShortsThemAll()
+    {
+        var splice = FunctionTypes.BuiltIn.Single(t => t.Id == FunctionTypes.Splice);
+
+        Assert.True(splice.IsDynamic);
+        Assert.Equal(["1", "2", "3", "4"], splice.PointNames(4));
+        Assert.Equal(3, splice.LinksFor(4).Count);
+        Assert.All(splice.LinksFor(4), l => Assert.Equal(InternalLinkKind.Short, l.Kind));
+        Assert.True(splice.Fits(2));
+        Assert.False(splice.Fits(1));
+    }
+
+    [Fact]
+    public void TheBuiltInTypes_AreTheFewCoreNeeds_AndValid()
+    {
+        Assert.Equal([FunctionTypes.Splice, FunctionTypes.GroundPoint, FunctionTypes.InlineConnector, FunctionTypes.BlackBox], FunctionTypes.BuiltIn.Select(t => t.Id));
+        Assert.All(FunctionTypes.BuiltIn, t => Assert.Empty(FunctionTypes.Validate(t)));
+        Assert.Empty(FunctionTypes.BuiltIn.Single(t => t.Id == FunctionTypes.BlackBox).LinksFor(5));
+    }
+
+    [Fact]
+    public void ATypeIsFound_InTheCatalog_ThenAmongTheBuiltIns()
+    {
+        var catalog = new InMemoryPartCatalog([], functionTypes: [Contact]);
+        var document = ProjectDocument.Create("t", Fixture.Now);
+
+        Assert.True(FunctionTypes.TryFind(document, catalog, Contact.Id, out var found));
+        Assert.Equal(Contact, found);
+        Assert.True(FunctionTypes.TryFind(document, catalog, FunctionTypes.Splice, out _));
+        Assert.False(FunctionTypes.TryFind(document, catalog, FunctionTypeId.Parse("test/missing"), out _));
+    }
+
+    [Fact]
+    public void ABadType_IsReported()
+    {
+        var bad = Contact with
+        {
+            Points = ["1", "1"],
+            MinPoints = 2,
+            Links = [new FunctionLink(0, 5, InternalLinkKind.Short)],
+            Names = Collections.ValueDictionary<string, string>.Empty.SetItem("english", "x"),
+        };
+
+        var codes = FunctionTypes.Validate(bad).Select(e => e.Code).ToList();
+
+        Assert.Contains("FUNCTION_POINT_DUPLICATE", codes);
+        Assert.Contains("FUNCTION_POINTS_FIXED_AND_DYNAMIC", codes);
+        Assert.Contains("FUNCTION_LINK_OUT_OF_RANGE", codes);
+        Assert.Contains("FUNCTION_NAME_LANGUAGE_INVALID", codes);
+        Assert.Contains("FUNCTION_POINTS_NONE", FunctionTypes.Validate(Contact with { Points = [] }).Select(e => e.Code));
+    }
+
+    [Fact]
+    public void AProductGroup_TakesWhatItLacksFromItsParent()
+    {
+        var relay = new ProductGroup { Id = PartCategory.Relay, Kind = PartKind.Device, TagPrefix = "K", Properties = ["coilVoltage"] };
+        var mini = new ProductGroup { Id = PartCategory.Parse("relay/mini"), Parent = PartCategory.Relay, Properties = ["contactRating"] };
+        var catalog = new InMemoryPartCatalog([], productGroups: [relay, mini]);
+
+        Assert.Equal(PartKind.Device, ProductGroups.KindOf(catalog, mini.Id));
+        Assert.Equal("K", ProductGroups.TagPrefixOf(catalog, mini.Id));
+        Assert.Equal(["coilVoltage", "contactRating"], ProductGroups.PropertiesOf(catalog, mini.Id));
+        Assert.Equal([relay.Id, mini.Id], ProductGroups.Path(catalog, mini.Id).Select(g => g.Id));
+        Assert.Null(ProductGroups.KindOf(catalog, PartCategory.Parse("nothing/here")));
+    }
+
+    [Fact]
+    public void AProductGroupLoop_IsReported_AndDoesNotHang()
+    {
+        var a = new ProductGroup { Id = PartCategory.Parse("x/a"), Parent = PartCategory.Parse("x/b"), Kind = PartKind.Device };
+        var b = new ProductGroup { Id = PartCategory.Parse("x/b"), Parent = PartCategory.Parse("x/a") };
+        var catalog = new InMemoryPartCatalog([], productGroups: [a, b]);
+
+        Assert.Contains("GROUP_PARENT_LOOP", ProductGroups.Validate(catalog).Select(e => e.Code));
+        Assert.Equal(2, ProductGroups.Path(catalog, a.Id).Count);
+    }
+
+    [Fact]
+    public void APartKind_IsAnOpenValue_WithTheKnownKinds()
+    {
+        Assert.Equal(["device", "housing", "terminal", "seal", "wire", "cable", "accessory"], PartKind.Known.Select(k => k.Value));
+        Assert.True(PartKind.TryParse("panel.enclosure", out _));
+        Assert.False(PartKind.TryParse("Device", out _));
+    }
+}

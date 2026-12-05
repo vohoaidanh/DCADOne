@@ -1,0 +1,153 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using Dcad.Core.Collections;
+using Dcad.Core.Model;
+using Dcad.Core.Validation;
+
+namespace Dcad.Core.Library;
+
+/// <summary>A link between two connection points of a function, by their index in the type's order.</summary>
+public sealed record FunctionLink(int A, int B, InternalLinkKind Kind);
+
+/// <summary>
+/// ADR 0023 §2: a function type - what one piece of a device means (EPLAN's function definition): its connection points with
+/// their default names, how they are linked, whether it is the main piece of its device and which I/O channel it is. Library
+/// data (<c>library/functions/&lt;namespace&gt;.json</c>); a symbol draws one, a part lists the ones it has.
+/// </summary>
+public sealed record FunctionDefinition
+{
+    public required FunctionTypeId Id { get; init; }
+
+    /// <summary>The name by language code (<c>en</c>, <c>vi</c>).</summary>
+    public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
+
+    /// <summary>What lists and filters gather it under (<c>coil</c>, <c>contact</c>, <c>protection</c>, <c>load</c>, <c>io</c>).</summary>
+    public string Group { get; init; } = string.Empty;
+
+    /// <summary>The connection points in order, by their default names; empty for a dynamic type.</summary>
+    public ValueList<string> Points { get; init; } = [];
+
+    /// <summary>Set for a dynamic type (a splice, a black box): any number of points from this many, named 1…n.</summary>
+    public int? MinPoints { get; init; }
+
+    /// <summary>The links of a fixed type, by point index.</summary>
+    public ValueList<FunctionLink> Links { get; init; } = [];
+
+    /// <summary>Every point is shorted to the first (a splice, a ground point).</summary>
+    public bool ShortAll { get; init; }
+
+    /// <summary>The main piece of its device (a coil), whose place the auxiliary pieces (contacts) refer to.</summary>
+    public bool Main { get; init; }
+
+    /// <summary>The I/O channel kind this type is (ADR 0015); null for any other piece.</summary>
+    public IoKind? Io { get; init; }
+
+    /// <summary>Plugin extension data keyed by <c>pluginId.type</c> (ADR 0013).</summary>
+    public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
+
+    public bool IsDynamic => MinPoints is not null;
+
+    /// <summary>True when a function of this type may have <paramref name="count"/> points.</summary>
+    public bool Fits(int count) => IsDynamic ? count >= MinPoints : count == Points.Count;
+
+    /// <summary>The default names of <paramref name="count"/> points: the type's own, or 1…n for a dynamic type.</summary>
+    public IReadOnlyList<string> PointNames(int count) =>
+        IsDynamic ? [.. Enumerable.Range(1, Math.Max(0, count)).Select(i => i.ToString(CultureInfo.InvariantCulture))] : Points;
+
+    /// <summary>The links of a function of this type with <paramref name="count"/> points.</summary>
+    public IReadOnlyList<FunctionLink> LinksFor(int count) =>
+        ShortAll ? [.. Enumerable.Range(1, Math.Max(0, count - 1)).Select(i => new FunctionLink(0, i, InternalLinkKind.Short))]
+        : [.. Links.Where(l => l.A < count && l.B < count)];
+
+    public string NameIn(string language) =>
+        Names.TryGetValue(language, out var name) && name.Length > 0 ? name
+        : Names.TryGetValue("en", out var english) && english.Length > 0 ? english
+        : Id.Id;
+}
+
+/// <summary>
+/// ADR 0023 §4: the one place that says what a function type is - the project's copies first, then the catalog, then the few
+/// types Core itself needs (<see cref="BuiltIn"/>). Every other type is library data.
+/// </summary>
+public static class FunctionTypes
+{
+    public static FunctionTypeId Splice { get; } = FunctionTypeId.Parse("dcad/splice");
+
+    public static FunctionTypeId GroundPoint { get; } = FunctionTypeId.Parse("dcad/ground-point");
+
+    public static FunctionTypeId InlineConnector { get; } = FunctionTypeId.Parse("dcad/inline-connector");
+
+    public static FunctionTypeId BlackBox { get; } = FunctionTypeId.Parse("dcad/black-box");
+
+    /// <summary>The types a project needs even with no library: splices, ground points, inline connectors, boxes.</summary>
+    public static IReadOnlyList<FunctionDefinition> BuiltIn { get; } =
+    [
+        Dynamic(Splice, "connection", "Splice", "Mối nối", 2, shortAll: true),
+        Dynamic(GroundPoint, "connection", "Ground point", "Điểm nối mát", 1, shortAll: true),
+        Dynamic(InlineConnector, "connection", "Inline connector", "Giắc nối giữa", 1, shortAll: false),
+        Dynamic(BlackBox, "box", "Black box", "Hộp đen", 1, shortAll: false),
+    ];
+
+    public static bool TryFind(ProjectDocument document, IPartCatalog catalog, FunctionTypeId id, [NotNullWhen(true)] out FunctionDefinition? type)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        type = catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? BuiltIn.FirstOrDefault(t => t.Id == id);
+        return type is not null;
+    }
+
+    /// <summary>What is wrong with a type: no points, a point named twice, fixed and dynamic at once, a link past the points.</summary>
+    public static IReadOnlyList<ValidationError> Validate(FunctionDefinition type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        var subject = $"function:{type.Id}";
+        var errors = new List<ValidationError>();
+        if (type.Points.Count == 0 && type.MinPoints is null)
+        {
+            errors.Add(new("FUNCTION_POINTS_NONE", "A function type needs its connection points, or a least count when it is dynamic.", subject));
+        }
+
+        if (type.Points.Count > 0 && type.MinPoints is not null)
+        {
+            errors.Add(new("FUNCTION_POINTS_FIXED_AND_DYNAMIC", "A function type lists its points or gives a least count, not both.", subject));
+        }
+
+        if (type.MinPoints is < 1)
+        {
+            errors.Add(new("FUNCTION_MIN_POINTS", "A dynamic function type needs at least one point.", subject));
+        }
+
+        foreach (var group in type.Points.GroupBy(p => p, StringComparer.Ordinal).Where(g => g.Count() > 1 || g.Key.Length == 0))
+        {
+            errors.Add(new("FUNCTION_POINT_DUPLICATE", $"Connection point '{group.Key}' is empty or named more than once.", subject));
+        }
+
+        if (!type.IsDynamic || type.Points.Count > 0)
+        {
+            foreach (var link in type.Links.Where(l => l.A < 0 || l.B < 0 || l.A >= type.Points.Count || l.B >= type.Points.Count || l.A == l.B))
+            {
+                errors.Add(new("FUNCTION_LINK_OUT_OF_RANGE", $"Link {link.A}-{link.B} does not join two of the type's points.", subject));
+            }
+        }
+
+        foreach (var language in type.Names.Keys.Where(k => !(k.Length == 2 && k.All(c => c is >= 'a' and <= 'z'))))
+        {
+            errors.Add(new("FUNCTION_NAME_LANGUAGE_INVALID", $"'{language}' is not a language code (two lower-case letters, e.g. 'en').", subject));
+        }
+
+        return errors;
+    }
+
+    private static FunctionDefinition Dynamic(FunctionTypeId id, string group, string english, string vietnamese, int min, bool shortAll) => new()
+    {
+        Id = id,
+        Group = group,
+        Names = ValueDictionary<string, string>.Empty.SetItem("en", english).SetItem("vi", vietnamese),
+        MinPoints = min,
+        ShortAll = shortAll,
+    };
+}

@@ -31,4 +31,11 @@ public interface IPartCatalog
     /// definitions and <see cref="StandardAttributes"/> fill in for a key no library defines.
     /// </summary>
     IReadOnlyList<AttributeDef> AttributeDefs => [];
+
+    /// <summary>ADR 0023: the function types of the libraries the catalog holds; none by default (Core's built-in ones are
+    /// always found through <see cref="FunctionTypes"/>).</summary>
+    IReadOnlyList<FunctionDefinition> FunctionTypes => [];
+
+    /// <summary>ADR 0023: the product groups of the libraries the catalog holds; none by default.</summary>
+    IReadOnlyList<ProductGroup> ProductGroups => [];
 }
