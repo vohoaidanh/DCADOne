@@ -78,6 +78,10 @@ for automotive electrical schematics and wiring harness design.
    Insert and the Insert key run `PLACEPART`; Quick insert DP-01 removed by the owner);
    Place device / New device on the Devices ribbon tab; *Assign part…* for several devices (`Devices.PartAssignment`, whose `Fits` is
    the one compatibility rule of Change part and Assign part). CR-36 d…g are next unless the owner says otherwise.
+   **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
+   devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
+   drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per
+   question, ADR 0023 §4), swap second; the bundled parts are dropped and rebuilt one by one (P11). It comes before CR-36 d…g.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

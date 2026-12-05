@@ -1,6 +1,7 @@
 # Step P — parts, functions and devices, the EPLAN way (work plan)
 
-Status: Proposed 2026-12-05, waits for the owner (ADR 0023, CR-38). Comes before CR-36 d…g and before U4 (harness).
+Status: Approved 2026-12-05 (ADR 0023, CR-38); branch `feat/parts-model`. The bundled parts are dropped and rebuilt one by one
+(P11); no conversion tool. Comes before CR-36 d…g and before U4 (harness).
 Model: [ADR 0023](../adr/0023-functions-parts-and-devices-the-eplan-way.md). UI: CR-38 in [decisions.md](decisions.md).
 
 ## 1. Goal and rules
@@ -15,7 +16,7 @@ Rules for every slice:
   and its readers at the same time across more than one layer.
 - The app builds, `dotnet format` is clean and the full suite passes after every slice; one commit (or a few) per slice.
 - Core and Engine are test-first. Golden files change only in P4 and P5, with `DCAD_UPDATE_GOLDEN=1`, and the diff is read.
-- Format version stays 1 (CR-04). No migrator in the app; `tools/PartsModelConversion` is the one-off converter.
+- Format version stays 1 (CR-04). No migrator and no conversion tool: the library's parts are rebuilt (P11).
 - Each slice ends with the architecture test that keeps its funnel closed, so the old way cannot come back.
 
 ## 2. Slices
@@ -55,16 +56,15 @@ over today's model:
 - Symbols get `function` (the converter writes it; the validator checks pins against the type, warning only in P2).
 - **Done when** every bundled symbol names a type whose points match its pins, and nothing else changed.
 
-### P3 — conversion tool
-- `tools/PartsModelConversion` (console, references Core + IO; not part of a release): reads the old shape, writes the
-  new; a dry-run report (counts, every part it could not map, every role it renamed).
-- Mapping rules: `symbolMaps[role]` → `functions[id = role]` with `type` = the symbol's type and `points` in the type's
-  order through the old pin map; `symbol` kept only when it is not the type's first symbol; `category` → `group`;
-  `attributes` + `ownAttributes` → `properties` + `freeProperties`; template parts → product-group members with no value
-  (their presets become the group's suggestions); derived and plain parts in projects → devices with no part and
-  `Values`; built-in parts → functions of the built-in types; `SymbolInstance` role / bound / generated → `Function` +
-  `Symbol`.
-- Test: round-trips the bundled library and both samples; the report is empty except listed, reviewed cases.
+### P3 — tests own their parts
+- A shared test kit `tests/Dcad.TestKit` (class library, test projects only): parts built in code (relay with coil and
+  changeover contact, lamp, fuse, battery, switch, ECU with I/O channels, connector housing, wire type), a test catalog,
+  document builders.
+- The 37 test files that load the bundled library or name its parts (`generic/micro-relay-5pin`, `generic/lamp-h7` …) and
+  the sample builders (`HeadlampSample`, `MachineSample`) use the kit; tests about library loading use a fixture folder
+  under the test project.
+- **Done when** the suite passes with `library/parts/` moved away (checked once by hand, then the architecture test
+  "no test reads `library/parts`").
 
 ### P4 — swap the part model
 - Core `Part` takes the ADR 0023 §2 shape: `Group`, `Properties`, `FreeProperties`, `ConnectionPoints`, `Functions`,
@@ -73,7 +73,8 @@ over today's model:
   `Category`, the stand-in uses of `Provenance`.
 - `PartValidator`: functions ↔ connection points (every point once, types fit), kind ↔ harness section, properties ↔
   group fields and quantities. `PartDiff` and `UpdateLocalPart.PinMap` follow functions.
-- IO part mapper; library converted with the tool; golden files written again and read.
+- IO part mapper; `library/parts/` emptied (a README says the library is rebuilt in P11); the test kit's parts take the
+  new shape; golden files written again and read.
 - The funnel classes are re-implemented over the new `Part`; readers do not change (that is what P1 was for).
 - The part editor gets the minimum to keep working (its Functions section edits `Part.Functions`); its redesign is P9.
 - **Done when** the library loads with no validator error and the suite passes.
@@ -86,7 +87,7 @@ over today's model:
   `ChangeDevicePart`, keeps its pin map and wire re-pinning), `SetDeviceValues`, `JoinFunctions` (replaces
   `JoinSymbolToDevice`); `UpdateLocalPart` re-syncs device functions; `DeleteDevice`, `RenameDeviceTag`, paste, move and
   turn follow the new fields. `DocumentValidator` gets ADR 0023 §3's invariants.
-- IO project mapper; samples converted with the tool; golden files written again and read.
+- IO project mapper; the samples are built again by their code builders; golden files written again and read.
 - Funnel classes re-implemented; `DevicePins` now reads functions for a device with no part.
 - **Done when** both samples open, draw and number exactly as before (scene snapshot tests) and the suite passes.
 
@@ -139,16 +140,20 @@ over today's model:
 - Scenario test: `machine-24v` rebuilt through the view models only (as `HeadlampScenarioTests`), symbol-first and
   part-first.
 - Full suite, `dotnet format`, architecture tests; the owner's run and gate in `acceptance.md`.
-- `tools/PartsModelConversion` deleted after the owner's projects are converted (or kept until the owner says so).
+
+### P11 — rebuild the library, one part at a time
+- Through the new Parts page: first the groups the samples need (relay mini / micro, blade fuse, lamp, battery, switch,
+  ECU, connector housing, wire FLRY), then the rest of the old list as the owner asks. Each part: its group's fields
+  filled, functions and pins checked against a datasheet, placed on a test page, its BOM row read - then the next.
 
 ## 3. Risks and how they are checked
 
 | Risk | Check |
 |---|---|
 | The swap breaks drawings in ways tests do not see | Scene snapshots of every page of both samples before P4, compared after P4, P5 and P7 |
-| The converter loses data (Ext, notes, I/O assignments) | Round-trip test of every file; a field count per entity before / after; ADR 0013 test on Ext |
+| A model change loses data (Ext, notes, I/O assignments) | Round-trip test of every entity kind; ADR 0013 test on Ext |
 | A slice grows too big to review | P1 and P5 are split by layer (Core → IO → Engine → Canvas → modules) into commits that each pass |
-| Owner projects stop opening | The tool converts them on request; a project that is not converted says so on open (format check) |
+| Old projects stop opening | Accepted by the owner; an old project is refused on open with a message, never half-read |
 | Matching by type finds less than matching by symbol did | `PartMatch` tests are written first from the current cases (`ChangePartAndStatusTests`, `AssignPartTests`) |
 
 ## 4. Not in P

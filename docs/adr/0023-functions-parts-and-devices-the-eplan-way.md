@@ -1,13 +1,17 @@
 # ADR 0023 — Functions, parts and devices, the EPLAN way
 
-- Status: Proposed (2026-12-05). Raised by the owner: "the part side of dcad may get tangled in the future"; "OK, do it as
+- Status: Accepted (2026-12-05, owner: "4 điểm trên như bạn đề xuất. Hãy triển khai làm … có thể bỏ hết các linh kiện,
+  device trong thư viện, ta bắt đầu xây dựng lại từ đầu, từng cái một, chậm mà chắc chắn").
+- Proposed 2026-12-05. Raised by the owner: "the part side of dcad may get tangled in the future"; "OK, do it as
   EPLAN does - plan the change in detail from Core outwards; reach professional part management that stays flexible and
   easy to extend; the data structure may be redesigned, even the whole Core; the goal is a clean app that is easy to extend".
+- Owner's choices on the four open points (2026-12-05): the part editor has no drawing canvas; several parts per device in
+  the data now, on screen later; a function is placed once on the schematic; trial projects are not converted.
 - Supersedes: ADR 0018 §Pin maps (`Part.SymbolMaps`), ADR 0019 §Templates (template and derived parts), ADR 0020 §1 (a part
   draws through its role map), ADR 0021 (three kinds of symbol instance), CR-13 §2 (families), the part-own drawings of
   CR-14 / CR-16 (D-82…D-90 as far as a part holds drawings). Keeps: ADR 0012 (project copies of library items), ADR 0013
   (extension data is never dropped), ADR 0015 (ECU I/O and networks in Core), CR-04 (format version 1, changed in place).
-- Plan: [docs/ui/parts-work-plan.md](../ui/parts-work-plan.md) (step P, slices P0…P10). UI: CR-38 in
+- Plan: [docs/ui/parts-work-plan.md](../ui/parts-work-plan.md) (step P, slices P0…P11). UI: CR-38 in
   [docs/ui/decisions.md](../ui/decisions.md).
 
 ## Context
@@ -179,12 +183,15 @@ re-pinned, one step; also clears the parts), `SetDeviceValues`, `JoinFunctions` 
 replaces `JoinSymbolToDevice`), and the library commands (`AddLocalPart`, `UpdateLocalPart` - which re-syncs the functions
 of the devices using the part -, `RemoveLocalPart`, the symbol counterparts) plus `UpdateLocalFunctionType`.
 
-### 6. Files and conversion
+### 6. Files - a fresh library, no conversion
 
-Format version stays 1 and changes in place (CR-04); the app has no migrator. A one-off console tool
-(`tools/PartsModelConversion`, not shipped, deleted after P4) converts `library/`, `samples/` and, when the owner asks, the
-owner's own projects; golden files are written again with `DCAD_UPDATE_GOLDEN=1`. IO's `LegacyAttributes` /
-`LegacySymbolTexts` readers go with it.
+Format version stays 1 and changes in place (CR-04); the app has no migrator and there is **no conversion tool** (owner,
+2026-12-05: the library's parts are dropped and rebuilt from scratch, one at a time). The bundled `library/parts/` is
+emptied when the part model is swapped (P4); the 59 symbols stay and get their function type. Tests stop depending on the
+bundled library before that: they build their parts in code from a shared test kit (P3), and the two samples are built
+in code already (`HeadlampSample`, `MachineSample`). Projects saved before P5 no longer open. IO's `LegacyAttributes` /
+`LegacySymbolTexts` readers go. The library is then rebuilt part by part through the new Parts page (P11), each part
+checked before the next.
 
 ### 7. Extending
 
@@ -206,4 +213,4 @@ owner's own projects; golden files are written again with `DCAD_UPDATE_GOLDEN=1`
 - A large change: Core, IO, Engine, Canvas, both modules, 114 library parts, 59 symbols, two samples and their golden
   files. It is cheaper now than after the library and the harness module grow; the plan slices it so the app builds and
   the suite passes after every slice.
-- Owner projects created before P4 open only after conversion with the tool.
+- Projects saved before P5 (the owner's trial projects) no longer open; they are drawn again.

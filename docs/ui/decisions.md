@@ -1432,7 +1432,7 @@ Owner, after a:    (2026-12-05) "Quick insert is useless - not faster than P; re
                    `PLACEPART` and the Insert key does too - the dialog on its Part tab, the Symbol tab one click away; `INSERTDIALOG` and
                    the "tab used last" are gone.
 
-### CR-38  Parts, functions and devices, the EPLAN way (step P)    Status: Proposed 2026-12-05
+### CR-38  Parts, functions and devices, the EPLAN way (step P)    Status: Approved 2026-12-05 (owner: "4 điểm trên như bạn đề xuất. Hãy triển khai làm")
 Raised:            2026-12-05, owner: "the part side of dcad may get tangled in the future"; asked how EPLAN organises it,
                    then: "OK, do it as EPLAN does - plan the change in detail from Core outwards; professional part management
                    that stays flexible and easy to extend; the data structure may be redesigned, even the whole Core; the goal
@@ -1443,7 +1443,7 @@ Found:             ADR 0023 §Context: "part" means five things (four stand-ins 
                    not data (free role strings); a placed symbol is one of three kinds.
 Decision:          The model of [ADR 0023](../adr/0023-functions-parts-and-devices-the-eplan-way.md) (function types,
                    symbols, product groups, parts with function templates, devices that store their functions and may have
-                   no part), built as step P in [parts-work-plan.md](parts-work-plan.md), slices P0…P10, funnel first and
+                   no part), built as step P in [parts-work-plan.md](parts-work-plan.md), slices P0…P11, funnel first and
                    swap second. On screen:
                    a) Devices navigator: device ▸ functions (placed / unplaced), *Add function…*, *Assign part…* for one or
                       many devices in one dialog (Change part becomes its one-device case).
@@ -1458,5 +1458,9 @@ Decision:          The model of [ADR 0023](../adr/0023-functions-parts-and-devic
 Order:             Before CR-36 d…g and before U4; CR-37's screens are kept and re-based on the new model in P8.
 Affected:          ADR 0018 §Pin maps, ADR 0019 §Templates, ADR 0020 §1, ADR 0021 superseded; docs 04, 05, glossary;
                    component-editor.md, library.md, dialogs.md DL-09 / DL-10, items/device-functions.md.
+Owner:             (2026-12-05) the four open points as proposed (no drawing canvas in the part editor; several parts per
+                   device in the data, on screen later; a function placed once; trial projects not converted); work on the
+                   branch `feat/parts-model`; the library's parts are dropped and rebuilt from scratch, one at a time (P11) -
+                   so there is no conversion tool.
 Rework estimate:   Large - Core, IO, Engine, Canvas, both modules, 114 parts, 59 symbols, two samples and their golden
-                   files; eleven slices, each leaving the app building and the suite green.
+                   files; twelve slices, each leaving the app building and the suite green.
