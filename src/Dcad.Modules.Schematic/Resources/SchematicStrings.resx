@@ -59,7 +59,6 @@
   <data name="PlacedDeviceGone" xml:space="preserve"><value>{0} no longer exists.</value></data>
   <data name="PlacementDragFailed" xml:space="preserve"><value>The drag could not start: {0}</value></data>
   <data name="DroppedItemUnknown" xml:space="preserve"><value>What was dropped is not in this project or its library.</value></data>
-  <data name="PartsTabTitle" xml:space="preserve"><value>Parts</value></data>
   <data name="PartsSearch" xml:space="preserve"><value>Search id, number, maker, description</value></data>
   <data name="PartsCompatibleOnly" xml:space="preserve"><value>Compatible only</value></data>
   <data name="PartCategoryAll" xml:space="preserve"><value>All categories</value></data>
@@ -139,20 +138,15 @@
   <data name="ContextGoToRelated" xml:space="preserve"><value>Go to related</value></data>
   <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Go to other end</value></data>
   <data name="DesignTabTitle" xml:space="preserve"><value>Devices</value></data>
-  <data name="DesignSubTabDevices" xml:space="preserve"><value>Devices</value></data>
-  <data name="DesignSubTabSignals" xml:space="preserve"><value>Signals</value></data>
   <data name="DesignFilterAll" xml:space="preserve"><value>All</value></data>
   <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Not fully placed</value></data>
   <data name="DesignFilterOpenPins" xml:space="preserve"><value>Open pins</value></data>
   <data name="DesignFilterThisPage" xml:space="preserve"><value>This page</value></data>
-  <data name="DesignGroupCategory" xml:space="preserve"><value>Category</value></data>
-  <data name="DesignGroupLocation" xml:space="preserve"><value>Location</value></data>
   <data name="DesignGroupNone" xml:space="preserve"><value>None</value></data>
   <data name="DesignFunctionFree" xml:space="preserve"><value>— free</value></data>
   <data name="DesignFreeCount" xml:space="preserve"><value>{0} free</value></data>
   <data name="DesignFreePins" xml:space="preserve"><value>{0} pins free</value></data>
   <data name="DesignPinRange" xml:space="preserve"><value>pins {0}</value></data>
-  <data name="DesignPieces" xml:space="preserve"><value>Pieces:</value></data>
   <data name="JoinNoFree" xml:space="preserve"><value>{0} has no free piece this symbol can join.</value></data>
   <data name="JoinQuestion" xml:space="preserve"><value>{0} exists. Join this symbol to {0}? [J]oin / [C]ancel</value></data>
   <data name="JoinChoiceKeys" xml:space="preserve"><value>JC</value></data>
@@ -187,19 +181,10 @@
   <data name="PinsBound" xml:space="preserve"><value>PINS: a bound symbol shows the pins it is bound to; change its channels in Properties.</value></data>
   <data name="OpenPageFirst" xml:space="preserve"><value>{0}: open a page first.</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
-  <data name="DesignDuplicateDevice" xml:space="preserve"><value>Duplicate device</value></data>
-  <data name="DesignSelectOnPage" xml:space="preserve"><value>Select on page</value></data>
-  <data name="SignalsWiresCount" xml:space="preserve"><value>{0} wire(s)</value></data>
-  <data name="SignalsPinsCount" xml:space="preserve"><value>{0} pin(s)</value></data>
-  <data name="ContextShowInDesign" xml:space="preserve"><value>Show in Design tab</value></data>
-  <data name="SymbolsTabTitle" xml:space="preserve"><value>Symbols</value></data>
   <data name="SymbolsSearch" xml:space="preserve"><value>Search symbols...</value></data>
   <data name="SymbolsPlace" xml:space="preserve"><value>Place</value></data>
-  <data name="SymbolsPlaceTip" xml:space="preserve"><value>Take the symbol in hand to place it on the page (Space or R to rotate, Tab for the next role)</value></data>
-  <data name="SymbolsNewDevice" xml:space="preserve"><value>New device...</value></data>
   <data name="SymbolsPins" xml:space="preserve"><value>{0} pins</value></data>
   <data name="SymbolsPin" xml:space="preserve"><value>1 pin</value></data>
-  <data name="SymbolsEmpty" xml:space="preserve"><value>No symbol matches.</value></data>
   <data name="PlaceSymbolOpenPage" xml:space="preserve"><value>PLACESYM: open a page first.</value></data>
   <data name="ToolOptionValue" xml:space="preserve"><value>Value</value></data>
   <data name="ToolOptionRemaining" xml:space="preserve"><value>Then place remaining symbols</value></data>
@@ -220,10 +205,8 @@
   <data name="HintWireColour" xml:space="preserve"><value>Insulation colour, from the project colour table (Devices > Colour table).</value></data>
   <data name="HintWireStripe" xml:space="preserve"><value>Second colour of a two-colour wire: a tracer stripe. YE with a GN stripe is YE/GN.</value></data>
   <data name="HintWireSignal" xml:space="preserve"><value>What the wire carries (+12V_BAT, CAN_H, LAMP_L). Wires and labels with the same signal name are one net, also across pages; reports and the harness group by it.</value></data>
-  <data name="HintWireMarker" xml:space="preserve"><value>Text printed on the wire marker sleeve when it differs from the wire number.</value></data>
   <data name="HintWireType" xml:space="preserve"><value>The cable material from the library (a wireType part, e.g. FLRY-B): insulation and temperature class; the harness takes its outer diameter from it.</value></data>
   <data name="HintWireTwist" xml:space="preserve"><value>Give two or more wires the same group name (T1) to make them a twisted pair; the harness keeps them twisted together.</value></data>
-  <data name="HintWireShield" xml:space="preserve"><value>Give wires the same group name (S1) to put them in one shield (a screened cable or a braid).</value></data>
   <data name="HintWireNumberLocked" xml:space="preserve"><value>A locked number is kept when wires are renumbered.</value></data>
   <data name="HintWireRouting" xml:space="preserve"><value>Auto: the route follows the symbols when they move. Manual: the bends you drew stay; choose Auto to route it again.</value></data>
   <data name="HintDeviceLocation" xml:space="preserve"><value>Where the device is mounted on the vehicle (Devices > Locations).</value></data>
@@ -237,7 +220,6 @@
   <data name="PinsShownColumnName" xml:space="preserve"><value>Name</value></data>
   <data name="PinsShownColumnElsewhere" xml:space="preserve"><value>Also on page</value></data>
   <data name="PinsShownNone" xml:space="preserve"><value>Choose at least one pin.</value></data>
-  <data name="PinsShownPrompt" xml:space="preserve"><value>Pins shown (PORT.PIN, ... or * for all) &lt;{0}&gt;:</value></data>
   <data name="DevicesFilterHint" xml:space="preserve"><value>Filter: tag, description, part…</value></data>
   <data name="DevicesGroupBy" xml:space="preserve"><value>Group by</value></data>
   <data name="DevicesSignals" xml:space="preserve"><value>Signals</value></data>
@@ -282,13 +264,7 @@
   <data name="UiClose" xml:space="preserve"><value>Close</value></data>
   <data name="UiDeviceColon" xml:space="preserve"><value>Device:</value></data>
   <data name="UiLocationsHelp" xml:space="preserve"><value>Select a symbol location and click 'Go To' to jump to it:</value></data>
-  <data name="UiDevicePropertiesTitle" xml:space="preserve"><value>Device Properties</value></data>
-  <data name="UiDevice" xml:space="preserve"><value>Device</value></data>
-  <data name="UiTagColon" xml:space="preserve"><value>Tag:</value></data>
   <data name="UiDescriptionColon" xml:space="preserve"><value>Description:</value></data>
-  <data name="UiLocationColon" xml:space="preserve"><value>Location:</value></data>
-  <data name="UiLocationHint" xml:space="preserve"><value>e.g. =CABIN</value></data>
-  <data name="UiPartColon" xml:space="preserve"><value>Part:</value></data>
   <data name="UiConnections" xml:space="preserve"><value>Connections</value></data>
   <data name="UiGoToWire" xml:space="preserve"><value>Go to wire</value></data>
   <data name="UiSymbols" xml:space="preserve"><value>Symbols</value></data>
@@ -355,24 +331,11 @@
   <data name="UiApplyPreset" xml:space="preserve"><value>Apply Preset</value></data>
   <data name="UiColourCodeHint" xml:space="preserve"><value>Code (BU)</value></data>
   <data name="UiColourNameHint" xml:space="preserve"><value>Colour name (Blue)</value></data>
-  <data name="UiWirePropertiesTitle" xml:space="preserve"><value>Wire Properties</value></data>
-  <data name="UiWireNumberColon" xml:space="preserve"><value>Wire number:</value></data>
-  <data name="UiSignalNameColon" xml:space="preserve"><value>Signal name:</value></data>
-  <data name="UiCsaColon" xml:space="preserve"><value>CSA (mm²):</value></data>
-  <data name="UiColourColon" xml:space="preserve"><value>Colour:</value></data>
-  <data name="UiColourHint" xml:space="preserve"><value>e.g. RD, BK, BU/WH</value></data>
-  <data name="UiFromEndAColon" xml:space="preserve"><value>From (End A):</value></data>
-  <data name="UiToEndBColon" xml:space="preserve"><value>To (End B):</value></data>
-  <data name="ErrTagEmpty" xml:space="preserve"><value>Tag cannot be empty.</value></data>
-  <data name="ErrTagTaken" xml:space="preserve"><value>Tag '{0}' is already taken.</value></data>
   <data name="ErrLocationCodeEmpty" xml:space="preserve"><value>Location code cannot be empty.</value></data>
   <data name="ErrLocationExists" xml:space="preserve"><value>Location '{0}' already exists.</value></data>
   <data name="ErrPresetMissing" xml:space="preserve"><value>Preset '{0}' not found.</value></data>
   <data name="ErrColourCodeEmpty" xml:space="preserve"><value>Colour code cannot be empty.</value></data>
   <data name="ErrColourHex" xml:space="preserve"><value>Invalid hex colour (use #RRGGBB).</value></data>
-  <data name="ErrWireNumberEmpty" xml:space="preserve"><value>Wire number cannot be empty.</value></data>
-  <data name="ErrWireCsa" xml:space="preserve"><value>'{0}' is not a valid CSA in mm².</value></data>
-  <data name="ErrWireColourEmpty" xml:space="preserve"><value>Wire colour cannot be empty.</value></data>
   <data name="DuplicateDeviceDone" xml:space="preserve"><value>DUPLICATEDEVICE: created {0}.</value></data>
   <data name="LibraryReloaded" xml:space="preserve"><value>Libraries reloaded: {0} source(s), {1} part(s), {2} symbol(s), {3} problem(s).</value></data>
   <data name="LibraryReloadFailed" xml:space="preserve"><value>LIBRELOAD: the libraries could not be read: {0}</value></data>
@@ -411,7 +374,6 @@
   <data name="PropertiesLabel" xml:space="preserve"><value>Signal label</value></data>
   <data name="PropertiesLineWidth" xml:space="preserve"><value>Line width</value></data>
   <data name="PropertiesNet" xml:space="preserve"><value>Net</value></data>
-  <data name="PropertiesNo" xml:space="preserve"><value>No</value></data>
   <data name="PropertiesOffSheet" xml:space="preserve"><value>Off-sheet</value></data>
   <data name="PropertiesOffSheetDirection" xml:space="preserve"><value>Direction</value></data>
   <data name="PropertiesOffSheetOther" xml:space="preserve"><value>Other end</value></data>
@@ -441,17 +403,14 @@
   <data name="PropertiesWireColor" xml:space="preserve"><value>Colour</value></data>
   <data name="PropertiesWireCsa" xml:space="preserve"><value>CSA</value></data>
   <data name="PropertiesWireFrom" xml:space="preserve"><value>From</value></data>
-  <data name="PropertiesWireMarker" xml:space="preserve"><value>Marker text</value></data>
   <data name="PropertiesWireNumber" xml:space="preserve"><value>Number</value></data>
   <data name="PropertiesWireNumberLocked" xml:space="preserve"><value>Number locked</value></data>
   <data name="PropertiesWireRouting" xml:space="preserve"><value>Routing</value></data>
   <data name="PropertiesWireSegments" xml:space="preserve"><value>Segments</value></data>
-  <data name="PropertiesWireShield" xml:space="preserve"><value>Shield group</value></data>
   <data name="PropertiesWireSignal" xml:space="preserve"><value>Signal</value></data>
   <data name="PropertiesWireTo" xml:space="preserve"><value>To</value></data>
   <data name="PropertiesWireTwist" xml:space="preserve"><value>Twist group</value></data>
   <data name="PropertiesWireType" xml:space="preserve"><value>Wire type</value></data>
-  <data name="PropertiesYes" xml:space="preserve"><value>Yes</value></data>
   <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Assign part...</value></data>
   <data name="DeviceChangePart" xml:space="preserve"><value>Change part…</value></data>
   <data name="TableFilterHint" xml:space="preserve"><value>Filter (tag, description, part, location...)</value></data>
@@ -574,7 +533,6 @@
   <data name="ShieldRemoved" xml:space="preserve"><value>SHIELD: {0} wire(s) left their shield group.</value></data>
   <data name="SelectSymbolsFirst" xml:space="preserve"><value>{0}: select symbols first.</value></data>
   <data name="SelectTextsFirst" xml:space="preserve"><value>{0}: select texts first.</value></data>
-  <data name="SelectTextsOrLabelsFirst" xml:space="preserve"><value>{0}: select texts or labels first.</value></data>
   <data name="EditTextPrompt" xml:space="preserve"><value>Text:</value></data>
   <data name="EditSignalPrompt" xml:space="preserve"><value>Signal name:</value></data>
   <data name="EditTextNothing" xml:space="preserve"><value>EDITTEXT: select one text or label first.</value></data>
@@ -630,12 +588,10 @@
   <data name="TextStyleHeight" xml:space="preserve"><value>Height (mm)</value></data>
   <data name="TextStyleHeightDefault" xml:space="preserve"><value>default: {0}</value></data>
   <data name="TextStyleFont" xml:space="preserve"><value>Font</value></data>
-  <data name="TextStyleColor" xml:space="preserve"><value>Colour</value></data>
   <data name="TextStyleColorDefault" xml:space="preserve"><value>Default (follows the theme)</value></data>
   <data name="TextStyleRotation" xml:space="preserve"><value>Turned</value></data>
   <data name="TextStyleBold" xml:space="preserve"><value>Bold</value></data>
   <data name="TextStyleItalic" xml:space="preserve"><value>Italic</value></data>
-  <data name="TextStyleDefaultChoice" xml:space="preserve"><value>(default)</value></data>
   <data name="TextPropsSource" xml:space="preserve"><value>Style: {0}</value></data>
   <data name="TextSourceOwn" xml:space="preserve"><value>its own</value></data>
   <data name="TextSourcePart" xml:space="preserve"><value>from the component</value></data>
@@ -740,7 +696,6 @@
   <data name="MsgCancelled" xml:space="preserve"><value>cancelled.</value></data>
   <data name="MsgNeedProject" xml:space="preserve"><value>open or create a project first.</value></data>
   <data name="MsgStartWireOnPin" xml:space="preserve"><value>start a wire on a pin first.</value></data>
-  <data name="PromptDeviceTag" xml:space="preserve"><value>Device tag [symbol]:</value></data>
   <data name="MsgSelectItems" xml:space="preserve"><value>select symbols, texts or labels first.</value></data>
   <data name="MsgPlaceDeviceFirst" xml:space="preserve"><value>place a device first.</value></data>
   <data name="PromptFind" xml:space="preserve"><value>Find (a tag, wire number, text or signal):</value></data>
@@ -769,7 +724,6 @@
   <data name="MsgOffSheetStart" xml:space="preserve"><value>click the pin the wire starts from (pin A).</value></data>
   <data name="MsgSelectOneDevice" xml:space="preserve"><value>select one device first.</value></data>
   <data name="MsgSelectOneSymbol" xml:space="preserve"><value>select one symbol first.</value></data>
-  <data name="MsgExpectedPortPin" xml:space="preserve"><value>expected PORT.PIN, got '{0}'.</value></data>
   <data name="MsgWireExists" xml:space="preserve"><value>wire {0} already exists.</value></data>
   <data name="PromptWireColour" xml:space="preserve"><value>Wire colour (CODE or BASE/STRIPE) &lt;{0}&gt;:</value></data>
   <data name="PromptNextWireNumber" xml:space="preserve"><value>Next wire number (A = auto) &lt;{0}&gt;:</value></data>
@@ -937,4 +891,5 @@
   <data name="UndoAssignPart" xml:space="preserve"><value>Assign part {0}</value></data>
   <data name="DevicesAssignPart" xml:space="preserve"><value>Assign part…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>No part</value></data>
+  <data name="AssignPartNothing" xml:space="preserve"><value>The selected devices already use {0} - nothing changed.</value></data>
 </root>

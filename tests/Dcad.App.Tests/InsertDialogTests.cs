@@ -67,6 +67,21 @@ public sealed class InsertDialogTests
     }
 
     [AvaloniaFact]
+    public void SwitchingTabs_ThenCancelling_RemembersNothing_ForTheNextOpening()
+    {
+        var pages = SchematicPages.For(NewViewModel().Host);
+
+        var dialog = pages.InsertSelection(SchematicPages.InsertPartTab)!;
+        dialog.SearchText = "relay";
+        dialog.SelectedTab = dialog.Tabs.Single(t => t.Key == SchematicPages.InsertSymbolTab);
+        dialog.SelectedTab = dialog.Tabs.Single(t => t.Key == SchematicPages.InsertPartTab);
+        Assert.Equal("relay", dialog.SearchText); // kept while the dialog is open
+
+        Assert.Equal(string.Empty, pages.InsertSelection(SchematicPages.InsertPartTab)!.SearchText);
+        Assert.Throws<ArgumentOutOfRangeException>(() => pages.InsertSelection("symbols"));
+    }
+
+    [AvaloniaFact]
     public void TheRibbon_HasOneInsertItem_AndPlaceDeviceAndNewDevice_AreOnTheDevicesTab()
     {
         var ribbon = NewViewModel().Ribbon;

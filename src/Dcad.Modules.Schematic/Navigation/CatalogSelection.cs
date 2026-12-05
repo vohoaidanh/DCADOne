@@ -102,6 +102,9 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     private CatalogMemory _memory;
     private bool _switching;
 
+    /// <summary>Each tab left while the dialog is open, as it was left; its memory is written only by <see cref="Accept"/>.</summary>
+    private readonly Dictionary<string, CatalogMemory> _leftTabs = [];
+
     /// <summary>CR-37 a: the tab shown, when the dialog has tabs (Insert: Part, Symbol); null for a one-list dialog.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Purpose), nameof(HasPurpose))]
@@ -262,7 +265,8 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         return tabs.FirstOrDefault(t => t.Key == start) ?? tabs[0];
     }
 
-    /// <summary>Another tab: the one left keeps its search and category, the new one shows its rows as it was left.</summary>
+    /// <summary>Another tab: the one left keeps its search and category while the dialog is open, the new one shows its rows
+    /// as it was left (or as its memory says); a cancelled dialog remembers nothing.</summary>
     partial void OnSelectedTabChanged(CatalogTab? oldValue, CatalogTab? newValue)
     {
         if (newValue is null || ReferenceEquals(oldValue, newValue))
@@ -272,10 +276,10 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
         if (oldValue is not null)
         {
-            oldValue.Memory.Search = SearchText;
-            oldValue.Memory.Category = SelectedCategory?.Value;
-            oldValue.Memory.Last = SelectedRow?.Key;
+            _leftTabs[oldValue.Key] = new CatalogMemory { Search = SearchText, Category = SelectedCategory?.Value, Last = SelectedRow?.Key };
         }
+
+        var state = _leftTabs.GetValueOrDefault(newValue.Key) ?? newValue.Memory;
 
         _switching = true;
         try
@@ -287,15 +291,15 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
             _all = [.. newValue.Rows()];
             Categories.Clear();
             FillCategories();
-            SearchText = _memory.Search;
-            SelectedCategory = Categories.FirstOrDefault(c => c.Value == _memory.Category) ?? Categories[0];
+            SearchText = state.Search;
+            SelectedCategory = Categories.FirstOrDefault(c => c.Value == state.Category) ?? Categories[0];
         }
         finally
         {
             _switching = false;
         }
 
-        ApplyFilter(_memory.Last);
+        ApplyFilter(state.Last);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]

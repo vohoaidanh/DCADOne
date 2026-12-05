@@ -169,7 +169,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
     {
         if (!_compatible.TryGetValue(part.Id, out var compatible))
         {
-            compatible = PartAssignment.Fits(_store.Current, _store.Context.Parts, _device, part); // one rule for Change part and Assign part
+            compatible = PartAssignment.Fits(_store.Current, _store.Context.Parts, _device, _oldPart, _pieces, part); // one rule for Change part and Assign part
             _compatible[part.Id] = compatible;
         }
 

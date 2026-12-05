@@ -93,6 +93,9 @@ public sealed class AssignPartTests
 
         Assert.All(fuses, id => Assert.Equal(Maxi, store.Current.Devices[id].PartId));
         Assert.Equal(symbolsBefore, store.Current.Sheets.Values.Single().Symbols.Count);
+        var again = PartAssignment.Plan(store.Current, store.Context.Parts, fuses, Resolve(store, Maxi));
+        Assert.Empty(again.Changes); // already theirs: nothing to change (the dialog says so)
+        Assert.Empty(again.NeedChangePart);
         store.Undo(1);
         Assert.All(fuses, id => Assert.NotEqual(Maxi, store.Current.Devices[id].PartId));
     }

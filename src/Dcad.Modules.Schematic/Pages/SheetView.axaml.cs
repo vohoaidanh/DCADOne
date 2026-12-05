@@ -28,7 +28,6 @@ namespace Dcad.Modules.Schematic.Pages;
 /// </summary>
 public sealed partial class SheetView : UserControl
 {
-    private Point _lastPointer;
     private SheetEditorViewModel? _watchedEditor;
 
     /// <summary>DP-03: the editor opened or closed its edit-in-place box.</summary>
@@ -87,7 +86,6 @@ public sealed partial class SheetView : UserControl
     public SheetView()
     {
         InitializeComponent();
-        Canvas.PointerMoved += (_, e) => _lastPointer = e.GetPosition(this);
         InPlaceBox.AddHandler(KeyDownEvent, OnInPlaceKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) =>
         {

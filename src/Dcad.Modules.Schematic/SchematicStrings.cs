@@ -260,7 +260,6 @@ public static class SchematicStrings
 
     public static string ReplaceWithPrompt => Get(nameof(ReplaceWithPrompt));
 
-
     public static string NewTagPrompt => Get(nameof(NewTagPrompt));
 
     public static string PropertiesWireStripe => Get(nameof(PropertiesWireStripe));
@@ -273,13 +272,9 @@ public static class SchematicStrings
 
     public static string HintWireSignal => Get(nameof(HintWireSignal));
 
-    public static string HintWireMarker => Get(nameof(HintWireMarker));
-
     public static string HintWireType => Get(nameof(HintWireType));
 
     public static string HintWireTwist => Get(nameof(HintWireTwist));
-
-    public static string HintWireShield => Get(nameof(HintWireShield));
 
     public static string HintWireNumberLocked => Get(nameof(HintWireNumberLocked));
 
@@ -306,8 +301,6 @@ public static class SchematicStrings
     public static string PinsShownColumnElsewhere => Get(nameof(PinsShownColumnElsewhere));
 
     public static string PinsShownNone => Get(nameof(PinsShownNone));
-
-    public static string PinsShownPrompt => Get(nameof(PinsShownPrompt));
 
     public static string IoKindName(Dcad.Core.Library.IoKind kind) => Get("IoKind" + kind.ToString());
 
@@ -341,8 +334,6 @@ public static class SchematicStrings
 
     public static string DesignPinRange => Get(nameof(DesignPinRange));
 
-    public static string DesignPieces => Get(nameof(DesignPieces));
-
     public static string ChangePartSplit => Get(nameof(ChangePartSplit));
 
     public static string ChangePartDeleteSymbol => Get(nameof(ChangePartDeleteSymbol));
@@ -353,23 +344,13 @@ public static class SchematicStrings
 
     public static string ChangePartConfirm => Get(nameof(ChangePartConfirm));
 
-    public static string PartsTabTitle => Get(nameof(PartsTabTitle));
-
-    public static string SymbolsTabTitle => Get(nameof(SymbolsTabTitle));
-
     public static string SymbolsSearch => Get(nameof(SymbolsSearch));
 
     public static string SymbolsPlace => Get(nameof(SymbolsPlace));
 
-    public static string SymbolsPlaceTip => Get(nameof(SymbolsPlaceTip));
-
-    public static string SymbolsNewDevice => Get(nameof(SymbolsNewDevice));
-
     public static string SymbolsPins => Get(nameof(SymbolsPins));
 
     public static string SymbolsPin => Get(nameof(SymbolsPin));
-
-    public static string SymbolsEmpty => Get(nameof(SymbolsEmpty));
 
     public static string PlaceSymbolOpenPage => Get(nameof(PlaceSymbolOpenPage));
 
@@ -438,21 +419,12 @@ public static class SchematicStrings
     public static string ContextGoToOtherEnd => Get(nameof(ContextGoToOtherEnd));
 
     public static string DesignTabTitle => Get(nameof(DesignTabTitle));
-    public static string DesignSubTabDevices => Get(nameof(DesignSubTabDevices));
-    public static string DesignSubTabSignals => Get(nameof(DesignSubTabSignals));
     public static string DesignFilterAll => Get(nameof(DesignFilterAll));
     public static string DesignFilterNotPlaced => Get(nameof(DesignFilterNotPlaced));
     public static string DesignFilterOpenPins => Get(nameof(DesignFilterOpenPins));
     public static string DesignFilterThisPage => Get(nameof(DesignFilterThisPage));
-    public static string DesignGroupCategory => Get(nameof(DesignGroupCategory));
-    public static string DesignGroupLocation => Get(nameof(DesignGroupLocation));
     public static string DesignGroupNone => Get(nameof(DesignGroupNone));
     public static string DesignNoLocation => Get(nameof(DesignNoLocation));
-    public static string DesignDuplicateDevice => Get(nameof(DesignDuplicateDevice));
-    public static string DesignSelectOnPage => Get(nameof(DesignSelectOnPage));
-    public static string SignalsWiresCount => Get(nameof(SignalsWiresCount));
-    public static string SignalsPinsCount => Get(nameof(SignalsPinsCount));
-    public static string ContextShowInDesign => Get(nameof(ContextShowInDesign));
 
     public static string ContextDelete => Get(nameof(ContextDelete));
 
@@ -544,19 +516,7 @@ public static class SchematicStrings
 
     public static string UiLocationsHelp => Get(nameof(UiLocationsHelp));
 
-    public static string UiDevicePropertiesTitle => Get(nameof(UiDevicePropertiesTitle));
-
-    public static string UiDevice => Get(nameof(UiDevice));
-
-    public static string UiTagColon => Get(nameof(UiTagColon));
-
     public static string UiDescriptionColon => Get(nameof(UiDescriptionColon));
-
-    public static string UiLocationColon => Get(nameof(UiLocationColon));
-
-    public static string UiLocationHint => Get(nameof(UiLocationHint));
-
-    public static string UiPartColon => Get(nameof(UiPartColon));
 
     public static string UiConnections => Get(nameof(UiConnections));
 
@@ -690,26 +650,6 @@ public static class SchematicStrings
 
     public static string UiColourNameHint => Get(nameof(UiColourNameHint));
 
-    public static string UiWirePropertiesTitle => Get(nameof(UiWirePropertiesTitle));
-
-    public static string UiWireNumberColon => Get(nameof(UiWireNumberColon));
-
-    public static string UiSignalNameColon => Get(nameof(UiSignalNameColon));
-
-    public static string UiCsaColon => Get(nameof(UiCsaColon));
-
-    public static string UiColourColon => Get(nameof(UiColourColon));
-
-    public static string UiColourHint => Get(nameof(UiColourHint));
-
-    public static string UiFromEndAColon => Get(nameof(UiFromEndAColon));
-
-    public static string UiToEndBColon => Get(nameof(UiToEndBColon));
-
-    public static string ErrTagEmpty => Get(nameof(ErrTagEmpty));
-
-    public static string ErrTagTaken => Get(nameof(ErrTagTaken));
-
     public static string ErrLocationCodeEmpty => Get(nameof(ErrLocationCodeEmpty));
 
     public static string ErrLocationExists => Get(nameof(ErrLocationExists));
@@ -719,12 +659,6 @@ public static class SchematicStrings
     public static string ErrColourCodeEmpty => Get(nameof(ErrColourCodeEmpty));
 
     public static string ErrColourHex => Get(nameof(ErrColourHex));
-
-    public static string ErrWireNumberEmpty => Get(nameof(ErrWireNumberEmpty));
-
-    public static string ErrWireCsa => Get(nameof(ErrWireCsa));
-
-    public static string ErrWireColourEmpty => Get(nameof(ErrWireColourEmpty));
 
     public static string DuplicateDeviceDone => Get(nameof(DuplicateDeviceDone));
 
@@ -803,8 +737,6 @@ public static class SchematicStrings
 
     public static string PropertiesNet => Get(nameof(PropertiesNet));
 
-    public static string PropertiesNo => Get(nameof(PropertiesNo));
-
     public static string PropertiesOffSheet => Get(nameof(PropertiesOffSheet));
 
     public static string PropertiesOffSheetDirection => Get(nameof(PropertiesOffSheetDirection));
@@ -865,8 +797,6 @@ public static class SchematicStrings
 
     public static string PropertiesWireFrom => Get(nameof(PropertiesWireFrom));
 
-    public static string PropertiesWireMarker => Get(nameof(PropertiesWireMarker));
-
     public static string PropertiesWireNumber => Get(nameof(PropertiesWireNumber));
 
     public static string PropertiesWireNumberLocked => Get(nameof(PropertiesWireNumberLocked));
@@ -875,8 +805,6 @@ public static class SchematicStrings
 
     public static string PropertiesWireSegments => Get(nameof(PropertiesWireSegments));
 
-    public static string PropertiesWireShield => Get(nameof(PropertiesWireShield));
-
     public static string PropertiesWireSignal => Get(nameof(PropertiesWireSignal));
 
     public static string PropertiesWireTo => Get(nameof(PropertiesWireTo));
@@ -884,8 +812,6 @@ public static class SchematicStrings
     public static string PropertiesWireTwist => Get(nameof(PropertiesWireTwist));
 
     public static string PropertiesWireType => Get(nameof(PropertiesWireType));
-
-    public static string PropertiesYes => Get(nameof(PropertiesYes));
 
     public static string DeviceAssignCommercialPart => Get(nameof(DeviceAssignCommercialPart));
 
@@ -1133,8 +1059,6 @@ public static class SchematicStrings
 
     public static string SelectTextsFirst => Get(nameof(SelectTextsFirst));
 
-    public static string SelectTextsOrLabelsFirst => Get(nameof(SelectTextsOrLabelsFirst));
-
     public static string EditTextPrompt => Get(nameof(EditTextPrompt));
 
     public static string EditSignalPrompt => Get(nameof(EditSignalPrompt));
@@ -1265,8 +1189,6 @@ public static class SchematicStrings
 
     public static string TextStyleFont => Get(nameof(TextStyleFont));
 
-    public static string TextStyleColor => Get(nameof(TextStyleColor));
-
     public static string TextStyleColorDefault => Get(nameof(TextStyleColorDefault));
 
     public static string TextStyleRotation => Get(nameof(TextStyleRotation));
@@ -1274,8 +1196,6 @@ public static class SchematicStrings
     public static string TextStyleBold => Get(nameof(TextStyleBold));
 
     public static string TextStyleItalic => Get(nameof(TextStyleItalic));
-
-    public static string TextStyleDefaultChoice => Get(nameof(TextStyleDefaultChoice));
 
     public static string TextStyleBadHeight => Get(nameof(TextStyleBadHeight));
 
@@ -1473,8 +1393,6 @@ public static class SchematicStrings
 
     public static string MsgStartWireOnPin => Get(nameof(MsgStartWireOnPin));
 
-    public static string PromptDeviceTag => Get(nameof(PromptDeviceTag));
-
     public static string MsgSelectItems => Get(nameof(MsgSelectItems));
 
     public static string MsgPlaceDeviceFirst => Get(nameof(MsgPlaceDeviceFirst));
@@ -1527,12 +1445,9 @@ public static class SchematicStrings
 
     public static string MsgOffSheetStart => Get(nameof(MsgOffSheetStart));
 
-
     public static string MsgSelectOneDevice => Get(nameof(MsgSelectOneDevice));
 
     public static string MsgSelectOneSymbol => Get(nameof(MsgSelectOneSymbol));
-
-    public static string MsgExpectedPortPin => Get(nameof(MsgExpectedPortPin));
 
     public static string MsgWireExists => Get(nameof(MsgWireExists));
 
@@ -1751,6 +1666,8 @@ public static class SchematicStrings
     public static string AssignPartSameKind => Get(nameof(AssignPartSameKind));
 
     public static string AssignPartDone => Get(nameof(AssignPartDone));
+
+    public static string AssignPartNothing => Get(nameof(AssignPartNothing));
 
     public static string AssignPartLeft => Get(nameof(AssignPartLeft));
 

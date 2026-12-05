@@ -63,11 +63,19 @@ public static class PartAssignment
     public static bool Fits(ProjectDocument document, IPartCatalog catalog, Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);
-        ArgumentNullException.ThrowIfNull(part);
         return PartResolver.TryResolve(document, catalog, device.PartId, out var old)
-            && part.Category == old.Category
-            && PartPins.Enumerate(part, device.DynamicPinCount).Count() >= PartPins.Enumerate(old, device.DynamicPinCount).Count()
-            && DeviceFunctions.CanHold(DeviceFunctions.Of(document, catalog, device.Id), DeviceFunctions.RolesOf(document, catalog, part));
+            && Fits(document, catalog, device, old, DeviceFunctions.Of(document, catalog, device.Id), part);
+    }
+
+    /// <summary>The same rule, given the device's part now and its pieces (Change part has them read once).</summary>
+    public static bool Fits(ProjectDocument document, IPartCatalog catalog, Device device, Part oldPart, IReadOnlyList<DeviceFunction> pieces, Part part)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        ArgumentNullException.ThrowIfNull(oldPart);
+        ArgumentNullException.ThrowIfNull(part);
+        return part.Category == oldPart.Category
+            && PartPins.Enumerate(part, device.DynamicPinCount).Count() >= PartPins.Enumerate(oldPart, device.DynamicPinCount).Count()
+            && DeviceFunctions.CanHold(pieces, DeviceFunctions.RolesOf(document, catalog, part));
     }
 
     /// <summary>Makes the plan as one step named <paramref name="description"/>; null when done (or nothing to do), else why not.</summary>

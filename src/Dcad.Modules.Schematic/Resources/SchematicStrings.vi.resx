@@ -59,7 +59,6 @@
   <data name="PlacedDeviceGone" xml:space="preserve"><value>{0} không còn tồn tại.</value></data>
   <data name="PlacementDragFailed" xml:space="preserve"><value>Không thể bắt đầu kéo: {0}</value></data>
   <data name="DroppedItemUnknown" xml:space="preserve"><value>Mục được thả không có trong dự án hoặc thư viện của dự án.</value></data>
-  <data name="PartsTabTitle" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="PartsSearch" xml:space="preserve"><value>Tìm mã, số hiệu, hãng, mô tả</value></data>
   <data name="PartsCompatibleOnly" xml:space="preserve"><value>Chỉ loại tương thích</value></data>
   <data name="PartCategoryAll" xml:space="preserve"><value>Tất cả các loại</value></data>
@@ -139,20 +138,15 @@
   <data name="ContextGoToRelated" xml:space="preserve"><value>Tới phần liên quan</value></data>
   <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Tới đầu kia của dây</value></data>
   <data name="DesignTabTitle" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="DesignSubTabDevices" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="DesignSubTabSignals" xml:space="preserve"><value>Tín hiệu</value></data>
   <data name="DesignFilterAll" xml:space="preserve"><value>Tất cả</value></data>
   <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Chưa đặt hết</value></data>
   <data name="DesignFilterOpenPins" xml:space="preserve"><value>Chân hở</value></data>
   <data name="DesignFilterThisPage" xml:space="preserve"><value>Trang này</value></data>
-  <data name="DesignGroupCategory" xml:space="preserve"><value>Phân loại</value></data>
-  <data name="DesignGroupLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="DesignGroupNone" xml:space="preserve"><value>Không nhóm</value></data>
   <data name="DesignFunctionFree" xml:space="preserve"><value>— trống</value></data>
   <data name="DesignFreeCount" xml:space="preserve"><value>còn {0} trống</value></data>
   <data name="DesignFreePins" xml:space="preserve"><value>còn {0} chân trống</value></data>
   <data name="DesignPinRange" xml:space="preserve"><value>chân {0}</value></data>
-  <data name="DesignPieces" xml:space="preserve"><value>Các phần:</value></data>
   <data name="JoinNoFree" xml:space="preserve"><value>{0} không còn phần trống để gộp ký hiệu này.</value></data>
   <data name="JoinQuestion" xml:space="preserve"><value>{0} đã có. Gộp ký hiệu này vào {0}? [G]ộp / [H]uỷ</value></data>
   <data name="JoinChoiceKeys" xml:space="preserve"><value>GH</value></data>
@@ -187,19 +181,10 @@
   <data name="PinsBound" xml:space="preserve"><value>PINS: ký hiệu đã gắn kênh hiện đúng các chân được gắn; đổi kênh trong Properties.</value></data>
   <data name="OpenPageFirst" xml:space="preserve"><value>{0}: hãy mở một trang trước.</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(Chưa có vị trí)</value></data>
-  <data name="DesignDuplicateDevice" xml:space="preserve"><value>Nhân bản thiết bị</value></data>
-  <data name="DesignSelectOnPage" xml:space="preserve"><value>Chọn trên trang</value></data>
-  <data name="SignalsWiresCount" xml:space="preserve"><value>{0} dây</value></data>
-  <data name="SignalsPinsCount" xml:space="preserve"><value>{0} chân</value></data>
-  <data name="ContextShowInDesign" xml:space="preserve"><value>Hiện ở tab Thiết kế</value></data>
-  <data name="SymbolsTabTitle" xml:space="preserve"><value>Ký hiệu</value></data>
   <data name="SymbolsSearch" xml:space="preserve"><value>Tìm ký hiệu...</value></data>
   <data name="SymbolsPlace" xml:space="preserve"><value>Đặt</value></data>
-  <data name="SymbolsPlaceTip" xml:space="preserve"><value>Cầm ký hiệu để đặt lên trang (Space hoặc R để xoay, Tab đổi vai trò)</value></data>
-  <data name="SymbolsNewDevice" xml:space="preserve"><value>Thiết bị mới...</value></data>
   <data name="SymbolsPins" xml:space="preserve"><value>{0} chân</value></data>
   <data name="SymbolsPin" xml:space="preserve"><value>1 chân</value></data>
-  <data name="SymbolsEmpty" xml:space="preserve"><value>Không có ký hiệu phù hợp.</value></data>
   <data name="PlaceSymbolOpenPage" xml:space="preserve"><value>PLACESYM: hãy mở một trang trước.</value></data>
   <data name="ToolOptionValue" xml:space="preserve"><value>Giá trị</value></data>
   <data name="ToolOptionRemaining" xml:space="preserve"><value>Đặt tiếp các ký hiệu còn lại</value></data>
@@ -220,10 +205,8 @@
   <data name="HintWireColour" xml:space="preserve"><value>Màu vỏ dây, lấy từ bảng màu của dự án (Devices > Colour table).</value></data>
   <data name="HintWireStripe" xml:space="preserve"><value>Màu thứ hai của dây hai màu (sọc). Vàng sọc xanh lá là YE/GN.</value></data>
   <data name="HintWireSignal" xml:space="preserve"><value>Dây mang tín hiệu gì (+12V_BAT, CAN_H, LAMP_L). Dây và nhãn cùng tên tín hiệu là một net, kể cả khác trang; báo cáo và bó dây gom theo tên này.</value></data>
-  <data name="HintWireMarker" xml:space="preserve"><value>Chữ in trên ống lồng đánh dấu dây, khi khác với số dây.</value></data>
   <data name="HintWireType" xml:space="preserve"><value>Loại dây trong thư viện (part loại wireType, ví dụ FLRY-B): vỏ cách điện, cấp nhiệt; phần bó dây lấy đường kính ngoài từ đây.</value></data>
   <data name="HintWireTwist" xml:space="preserve"><value>Đặt cùng một tên nhóm (T1) cho hai dây trở lên để thành cặp xoắn; bó dây giữ chúng xoắn với nhau.</value></data>
-  <data name="HintWireShield" xml:space="preserve"><value>Đặt cùng một tên nhóm (S1) cho các dây nằm chung một lớp chống nhiễu (cáp có vỏ chống nhiễu, lưới bọc).</value></data>
   <data name="HintWireNumberLocked" xml:space="preserve"><value>Số dây đã khoá được giữ nguyên khi đánh số lại.</value></data>
   <data name="HintWireRouting" xml:space="preserve"><value>Auto: đường dây tự đi theo khi di chuyển ký hiệu. Manual: giữ các điểm gấp bạn đã vẽ; chọn Auto để đi lại tự động.</value></data>
   <data name="HintDeviceLocation" xml:space="preserve"><value>Vị trí lắp thiết bị trên xe (Devices > Locations).</value></data>
@@ -237,7 +220,6 @@
   <data name="PinsShownColumnName" xml:space="preserve"><value>Tên</value></data>
   <data name="PinsShownColumnElsewhere" xml:space="preserve"><value>Cũng ở trang</value></data>
   <data name="PinsShownNone" xml:space="preserve"><value>Chọn ít nhất một chân.</value></data>
-  <data name="PinsShownPrompt" xml:space="preserve"><value>Chân hiển thị (PORT.PIN, ... hoặc * là tất cả) &lt;{0}&gt;:</value></data>
   <data name="DevicesFilterHint" xml:space="preserve"><value>Lọc: tag, mô tả, linh kiện…</value></data>
   <data name="DevicesGroupBy" xml:space="preserve"><value>Nhóm theo</value></data>
   <data name="DevicesSignals" xml:space="preserve"><value>Tín hiệu</value></data>
@@ -282,13 +264,7 @@
   <data name="UiClose" xml:space="preserve"><value>Đóng</value></data>
   <data name="UiDeviceColon" xml:space="preserve"><value>Thiết bị:</value></data>
   <data name="UiLocationsHelp" xml:space="preserve"><value>Chọn một vị trí ký hiệu rồi bấm "Đi tới" để nhảy đến đó:</value></data>
-  <data name="UiDevicePropertiesTitle" xml:space="preserve"><value>Thuộc tính thiết bị</value></data>
-  <data name="UiDevice" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="UiTagColon" xml:space="preserve"><value>Tag:</value></data>
   <data name="UiDescriptionColon" xml:space="preserve"><value>Mô tả:</value></data>
-  <data name="UiLocationColon" xml:space="preserve"><value>Vị trí:</value></data>
-  <data name="UiLocationHint" xml:space="preserve"><value>vd. =CABIN</value></data>
-  <data name="UiPartColon" xml:space="preserve"><value>Linh kiện:</value></data>
   <data name="UiConnections" xml:space="preserve"><value>Kết nối</value></data>
   <data name="UiGoToWire" xml:space="preserve"><value>Đi tới dây</value></data>
   <data name="UiSymbols" xml:space="preserve"><value>Ký hiệu</value></data>
@@ -355,24 +331,11 @@
   <data name="UiApplyPreset" xml:space="preserve"><value>Áp dụng mẫu</value></data>
   <data name="UiColourCodeHint" xml:space="preserve"><value>Mã (BU)</value></data>
   <data name="UiColourNameHint" xml:space="preserve"><value>Tên màu (Xanh dương)</value></data>
-  <data name="UiWirePropertiesTitle" xml:space="preserve"><value>Thuộc tính dây</value></data>
-  <data name="UiWireNumberColon" xml:space="preserve"><value>Số dây:</value></data>
-  <data name="UiSignalNameColon" xml:space="preserve"><value>Tên tín hiệu:</value></data>
-  <data name="UiCsaColon" xml:space="preserve"><value>Tiết diện (mm²):</value></data>
-  <data name="UiColourColon" xml:space="preserve"><value>Màu:</value></data>
-  <data name="UiColourHint" xml:space="preserve"><value>vd. RD, BK, BU/WH</value></data>
-  <data name="UiFromEndAColon" xml:space="preserve"><value>Từ (đầu A):</value></data>
-  <data name="UiToEndBColon" xml:space="preserve"><value>Đến (đầu B):</value></data>
-  <data name="ErrTagEmpty" xml:space="preserve"><value>Tag không được để trống.</value></data>
-  <data name="ErrTagTaken" xml:space="preserve"><value>Tag '{0}' đã có thiết bị dùng.</value></data>
   <data name="ErrLocationCodeEmpty" xml:space="preserve"><value>Mã vị trí không được để trống.</value></data>
   <data name="ErrLocationExists" xml:space="preserve"><value>Vị trí '{0}' đã có.</value></data>
   <data name="ErrPresetMissing" xml:space="preserve"><value>Không tìm thấy mẫu '{0}'.</value></data>
   <data name="ErrColourCodeEmpty" xml:space="preserve"><value>Mã màu không được để trống.</value></data>
   <data name="ErrColourHex" xml:space="preserve"><value>Mã màu hex sai (dùng #RRGGBB).</value></data>
-  <data name="ErrWireNumberEmpty" xml:space="preserve"><value>Số dây không được để trống.</value></data>
-  <data name="ErrWireCsa" xml:space="preserve"><value>'{0}' không phải tiết diện hợp lệ (mm²).</value></data>
-  <data name="ErrWireColourEmpty" xml:space="preserve"><value>Màu dây không được để trống.</value></data>
   <data name="DuplicateDeviceDone" xml:space="preserve"><value>DUPLICATEDEVICE: đã tạo {0}.</value></data>
   <data name="LibraryReloaded" xml:space="preserve"><value>Đã nạp lại thư viện: {0} nguồn, {1} linh kiện, {2} ký hiệu, {3} lỗi.</value></data>
   <data name="LibraryReloadFailed" xml:space="preserve"><value>LIBRELOAD: không đọc được thư viện: {0}</value></data>
@@ -411,7 +374,6 @@
   <data name="PropertiesLabel" xml:space="preserve"><value>Nhãn tín hiệu</value></data>
   <data name="PropertiesLineWidth" xml:space="preserve"><value>Độ dày nét</value></data>
   <data name="PropertiesNet" xml:space="preserve"><value>Net</value></data>
-  <data name="PropertiesNo" xml:space="preserve"><value>Không</value></data>
   <data name="PropertiesOffSheet" xml:space="preserve"><value>Sang trang</value></data>
   <data name="PropertiesOffSheetDirection" xml:space="preserve"><value>Hướng</value></data>
   <data name="PropertiesOffSheetOther" xml:space="preserve"><value>Đầu kia</value></data>
@@ -441,17 +403,14 @@
   <data name="PropertiesWireColor" xml:space="preserve"><value>Màu</value></data>
   <data name="PropertiesWireCsa" xml:space="preserve"><value>Tiết diện</value></data>
   <data name="PropertiesWireFrom" xml:space="preserve"><value>Từ</value></data>
-  <data name="PropertiesWireMarker" xml:space="preserve"><value>Nhãn đánh dấu</value></data>
   <data name="PropertiesWireNumber" xml:space="preserve"><value>Số dây</value></data>
   <data name="PropertiesWireNumberLocked" xml:space="preserve"><value>Khóa số dây</value></data>
   <data name="PropertiesWireRouting" xml:space="preserve"><value>Đường dây</value></data>
   <data name="PropertiesWireSegments" xml:space="preserve"><value>Số đoạn</value></data>
-  <data name="PropertiesWireShield" xml:space="preserve"><value>Nhóm chống nhiễu</value></data>
   <data name="PropertiesWireSignal" xml:space="preserve"><value>Tín hiệu</value></data>
   <data name="PropertiesWireTo" xml:space="preserve"><value>Đến</value></data>
   <data name="PropertiesWireTwist" xml:space="preserve"><value>Nhóm xoắn</value></data>
   <data name="PropertiesWireType" xml:space="preserve"><value>Loại dây</value></data>
-  <data name="PropertiesYes" xml:space="preserve"><value>Có</value></data>
   <data name="DeviceAssignCommercialPart" xml:space="preserve"><value>Gán linh kiện...</value></data>
   <data name="DeviceChangePart" xml:space="preserve"><value>Đổi linh kiện…</value></data>
   <data name="TableFilterHint" xml:space="preserve"><value>Lọc (mã, mô tả, linh kiện, vị trí...)</value></data>
@@ -574,7 +533,6 @@
   <data name="ShieldRemoved" xml:space="preserve"><value>SHIELD: {0} dây đã rời nhóm chống nhiễu.</value></data>
   <data name="SelectSymbolsFirst" xml:space="preserve"><value>{0}: hãy chọn ký hiệu trước.</value></data>
   <data name="SelectTextsFirst" xml:space="preserve"><value>{0}: hãy chọn văn bản trước.</value></data>
-  <data name="SelectTextsOrLabelsFirst" xml:space="preserve"><value>{0}: hãy chọn văn bản hoặc nhãn trước.</value></data>
   <data name="EditTextPrompt" xml:space="preserve"><value>Văn bản:</value></data>
   <data name="EditSignalPrompt" xml:space="preserve"><value>Tên tín hiệu:</value></data>
   <data name="EditTextNothing" xml:space="preserve"><value>EDITTEXT: hãy chọn một văn bản hoặc nhãn trước.</value></data>
@@ -630,12 +588,10 @@
   <data name="TextStyleHeight" xml:space="preserve"><value>Cỡ chữ (mm)</value></data>
   <data name="TextStyleHeightDefault" xml:space="preserve"><value>mặc định: {0}</value></data>
   <data name="TextStyleFont" xml:space="preserve"><value>Phông</value></data>
-  <data name="TextStyleColor" xml:space="preserve"><value>Màu</value></data>
   <data name="TextStyleColorDefault" xml:space="preserve"><value>Mặc định (theo giao diện)</value></data>
   <data name="TextStyleRotation" xml:space="preserve"><value>Hướng</value></data>
   <data name="TextStyleBold" xml:space="preserve"><value>Đậm</value></data>
   <data name="TextStyleItalic" xml:space="preserve"><value>Nghiêng</value></data>
-  <data name="TextStyleDefaultChoice" xml:space="preserve"><value>(mặc định)</value></data>
   <data name="TextPropsSource" xml:space="preserve"><value>Kiểu: {0}</value></data>
   <data name="TextSourceOwn" xml:space="preserve"><value>riêng của chữ</value></data>
   <data name="TextSourcePart" xml:space="preserve"><value>theo linh kiện</value></data>
@@ -740,7 +696,6 @@
   <data name="MsgCancelled" xml:space="preserve"><value>đã huỷ.</value></data>
   <data name="MsgNeedProject" xml:space="preserve"><value>hãy mở hoặc tạo dự án trước.</value></data>
   <data name="MsgStartWireOnPin" xml:space="preserve"><value>hãy bắt đầu một dây từ một chân trước.</value></data>
-  <data name="PromptDeviceTag" xml:space="preserve"><value>Tag thiết bị [ký hiệu]:</value></data>
   <data name="MsgSelectItems" xml:space="preserve"><value>hãy chọn ký hiệu, văn bản hoặc nhãn trước.</value></data>
   <data name="MsgPlaceDeviceFirst" xml:space="preserve"><value>hãy đặt một thiết bị trước.</value></data>
   <data name="PromptFind" xml:space="preserve"><value>Tìm (tag, số dây, văn bản hoặc tín hiệu):</value></data>
@@ -769,7 +724,6 @@
   <data name="MsgOffSheetStart" xml:space="preserve"><value>nhấp vào chân dây bắt đầu (chân A).</value></data>
   <data name="MsgSelectOneDevice" xml:space="preserve"><value>hãy chọn một thiết bị trước.</value></data>
   <data name="MsgSelectOneSymbol" xml:space="preserve"><value>hãy chọn một ký hiệu trước.</value></data>
-  <data name="MsgExpectedPortPin" xml:space="preserve"><value>cần PORT.PIN, nhận được '{0}'.</value></data>
   <data name="MsgWireExists" xml:space="preserve"><value>dây {0} đã có.</value></data>
   <data name="PromptWireColour" xml:space="preserve"><value>Màu dây (MÃ hoặc NỀN/SỌC) &lt;{0}&gt;:</value></data>
   <data name="PromptNextWireNumber" xml:space="preserve"><value>Số dây tiếp theo (A = tự động) &lt;{0}&gt;:</value></data>
@@ -937,4 +891,5 @@
   <data name="UndoAssignPart" xml:space="preserve"><value>Gán linh kiện {0}</value></data>
   <data name="DevicesAssignPart" xml:space="preserve"><value>Gán linh kiện…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>Chưa có linh kiện</value></data>
+  <data name="AssignPartNothing" xml:space="preserve"><value>Các thiết bị đã chọn đều đang dùng {0} - không có gì thay đổi.</value></data>
 </root>

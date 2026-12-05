@@ -1370,6 +1370,11 @@ public sealed class SchematicPages
             return;
         }
 
+        if (plan.Changes.Count == 0 && plan.NeedChangePart.Count == 0)
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.AssignPartNothing, newPart.Id), MessageSeverity.Info);
+        }
+
         if (plan.Changes.Count > 0)
         {
             _host.Report(SchematicStrings.Format(SchematicStrings.AssignPartDone, plan.Changes.Count, newPart.Id), MessageSeverity.Success);
@@ -1497,7 +1502,7 @@ public sealed class SchematicPages
     /// CR-37 a: the Insert dialog (EPLAN's Insert Center) - a Part tab (CR-10's DL-10: each click a new device of the part) and a Symbol
     /// tab (DL-09: draw the function first, give it a part later), switched inside; it opens on <paramref name="tab"/>. A part chosen is in hand as PLACEPART puts it, a symbol as PLACESYM does.
     /// </summary>
-    public async Task InsertAsync(string tab)
+    private async Task InsertAsync(string tab)
     {
         if (Active is null)
         {
@@ -1524,6 +1529,11 @@ public sealed class SchematicPages
     /// <summary>The Insert dialog's view model on <paramref name="tab"/>; null without a project.</summary>
     public CatalogSelectionViewModel? InsertSelection(string tab)
     {
+        if (tab is not (InsertPartTab or InsertSymbolTab))
+        {
+            throw new ArgumentOutOfRangeException(nameof(tab), tab, "Not a tab of the Insert dialog.");
+        }
+
         if (_host.Store is not { } store)
         {
             return null;
