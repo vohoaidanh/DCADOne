@@ -122,7 +122,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
         };
 
         var rotation = startIsA ? Along(drawn[segment], drawn[segment + 1]) : Along(drawn[segment + 1], drawn[segment]);
-        var tag = DeviceTagSuggester.Suggest(PartCategory.Splice, document.Devices.Values.Select(d => d.Tag));
+        var tag = DeviceTagSuggester.Suggest(ProductGroupId.Splice, document.Devices.Values.Select(d => d.Tag));
         var commands = new List<IDocumentCommand>
         {
             new AddDevice(new Device { Id = spliceId, Tag = tag, PartId = BuiltInParts.Splice, DynamicPinCount = pinCount }),

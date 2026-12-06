@@ -7,7 +7,7 @@
     "vi": "Tụ điện"
   },
   "function": "dcad/capacitor",
-  "category": "generic",
+  "category": "electrical/other",
   "keywords": [
     "C",
     "tụ"

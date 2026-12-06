@@ -7,7 +7,7 @@
     "vi": "Nút dừng khẩn"
   },
   "function": "dcad/emergency-stop",
-  "category": "switch",
+  "category": "electrical/switches",
   "graphics": [
     {
       "kind": "line",

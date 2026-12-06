@@ -7,7 +7,7 @@
     "vi": "Nối đất"
   },
   "function": "dcad/ground-point",
-  "category": "groundPoint",
+  "category": "electrical/connection/ground-point",
   "palette": false,
   "graphics": [
     {

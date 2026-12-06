@@ -30,7 +30,7 @@ public sealed record AttributeDef(string Key, AttributeKind Kind)
     /// <summary>The name by language (<c>en</c>, <c>vi</c>…).</summary>
     public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
 
-    public ValueList<PartCategory> Categories { get; init; } = [];
+    public ValueList<ProductGroupId> Categories { get; init; } = [];
 
     /// <summary>A part of these categories is not complete while the attribute is empty.</summary>
     public bool Required { get; init; }
@@ -38,7 +38,8 @@ public sealed record AttributeDef(string Key, AttributeKind Kind)
     /// <summary>The values a <see cref="AttributeKind.Choice"/> takes.</summary>
     public ValueList<string> Choices { get; init; } = [];
 
-    public bool AppliesTo(PartCategory category) => Categories.Contains(category);
+    /// <summary>True for a part of one of <see cref="Categories"/> or of a group under one of them.</summary>
+    public bool AppliesTo(ProductGroupId group) => Categories.Any(group.IsWithin);
 
     /// <summary>The name in <paramref name="language"/>, else the English one, else the key.</summary>
     public string NameIn(string language) =>

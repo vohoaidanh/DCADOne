@@ -9,7 +9,7 @@ using Dcad.Sdk.Library;
 namespace Dcad.Modules.Library.Catalog;
 
 /// <summary>What one node of the tree shows: a source (or all of them) and, under it, one category.</summary>
-public sealed record LibraryScope(string? SourceId, PartCategory? Category)
+public sealed record LibraryScope(string? SourceId, ProductGroupId? Category)
 {
     public static LibraryScope All { get; } = new(null, null);
 
@@ -55,8 +55,8 @@ public static class LibraryTree
         return new TreeNodeData(scope, label, entries.Count, source,
         [
             .. entries.Where(e => e.Category is not null).GroupBy(e => e.Category!.Value)
-                .OrderBy(g => CategoryNames.Of(g.Key), order)
-                .Select(g => new TreeNodeData(scope with { Category = g.Key }, CategoryNames.Of(g.Key), g.Count(), source, [])),
+                .OrderBy(g => g.First().CategoryName, order)
+                .Select(g => new TreeNodeData(scope with { Category = g.Key }, g.First().CategoryName, g.Count(), source, [])),
         ]);
     }
 }

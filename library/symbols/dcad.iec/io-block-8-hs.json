@@ -7,7 +7,7 @@
     "vi": "Khối 8 đầu ra high-side"
   },
   "function": "dcad/io-block-8-hs",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

@@ -11,7 +11,7 @@ namespace Dcad.Modules.Library.PartEditor.Editing;
 
 /// <summary>What the New part dialog asked (PE-01, D-88): the maker, the number, the category, the symbol or part to
 /// start from when the type needs one, and the type's own answers (<see cref="IPartStart.Options"/>).</summary>
-public sealed record PartStartInput(string Maker, string PartNumber, PartCategory Category, LibrarySymbol? Symbol = null, Part? Source = null)
+public sealed record PartStartInput(string Maker, string PartNumber, ProductGroupId Category, LibrarySymbol? Symbol = null, Part? Source = null)
 {
     /// <summary>The answers to the type's options, by key.</summary>
     public IReadOnlyDictionary<string, string> Options { get; init; } = new Dictionary<string, string>();
@@ -37,7 +37,7 @@ public interface IPartStart
     string Label { get; }
 
     /// <summary>The category the type pre-selects (null keeps the dialog's).</summary>
-    PartCategory? Category => null;
+    ProductGroupId? Category => null;
 
     /// <summary>What the type asks besides maker and number (relay contacts, connector rows…).</summary>
     IReadOnlyList<StartOption> Options => [];
@@ -61,14 +61,14 @@ public static class PartStarts
     public static IReadOnlyList<IPartStart> All { get; } =
     [
         new RelayType(),
-        new TwoPinType("fuse", LibraryStrings.TypeFuse, PartCategory.Fuse, PortKind.Blade, PartTypes.Fuse, InternalLinkKind.Fuse),
-        new TwoPinType("lamp", LibraryStrings.TypeLamp, PartCategory.Lamp, PortKind.Connector, PartTypes.Lamp, InternalLinkKind.Load),
-        new TwoPinType("motor", LibraryStrings.TypeMotor, PartCategory.Motor, PortKind.Connector, PartTypes.Motor, InternalLinkKind.Load),
-        new TwoPinType("switch", LibraryStrings.TypeSwitch, PartCategory.Switch, PortKind.Connector, PartTypes.Switch, InternalLinkKind.ContactNO),
+        new TwoPinType("fuse", LibraryStrings.TypeFuse, ProductGroupId.Fuse, PortKind.Blade, PartTypes.Fuse, InternalLinkKind.Fuse),
+        new TwoPinType("lamp", LibraryStrings.TypeLamp, ProductGroupId.Lamp, PortKind.Connector, PartTypes.Lamp, InternalLinkKind.Load),
+        new TwoPinType("motor", LibraryStrings.TypeMotor, ProductGroupId.Motor, PortKind.Connector, PartTypes.Motor, InternalLinkKind.Load),
+        new TwoPinType("switch", LibraryStrings.TypeSwitch, ProductGroupId.Switch, PortKind.Connector, PartTypes.Switch, InternalLinkKind.ContactNO),
         new ConnectorType(),
         new ModuleType(),
-        new NodeType("splice", LibraryStrings.TypeSplice, PartCategory.Splice, PortKind.Solder),
-        new NodeType("ground", LibraryStrings.TypeGround, PartCategory.GroundPoint, PortKind.Stud),
+        new NodeType("splice", LibraryStrings.TypeSplice, ProductGroupId.Splice, PortKind.Solder),
+        new NodeType("ground", LibraryStrings.TypeGround, ProductGroupId.GroundPoint, PortKind.Stud),
         new Blank(),
         new FromSymbol(),
         new CopyOf(),
@@ -128,7 +128,7 @@ public static class PartStarts
         public Part Create(PartStartInput input)
         {
             var symbol = input.Symbol ?? throw new ArgumentException("A symbol is needed.", nameof(input));
-            var kind = input.Category == PartCategory.Fuse || input.Category == PartCategory.Relay ? PortKind.Blade : PortKind.Connector;
+            var kind = input.Category == ProductGroupId.Fuse || input.Category == ProductGroupId.Relay ? PortKind.Blade : PortKind.Connector;
             return Base(input) with
             {
                 Ports = [new PortDef { Id = "P", Kind = kind, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
@@ -163,7 +163,7 @@ public static class PartStarts
                 Id = start.Id,
                 Manufacturer = start.Manufacturer,
                 Mpn = start.Mpn,
-                Category = input.Category,
+                Group = input.Category,
                 Revision = 1,
                 SourceLibrary = null,
                 Provenance = new Provenance("copy") { File = source.Id.Value, License = source.Provenance?.License },
@@ -175,11 +175,10 @@ public static class PartStarts
 /// <summary>The categories a part can take (PE-04): the device categories, then the harness ones.</summary>
 public static class PartCategories
 {
-    public static IReadOnlyList<PartCategory> Known { get; } =
-    [
-        PartCategory.Ecu, PartCategory.Controller, PartCategory.Relay, PartCategory.Fuse, PartCategory.Switch, PartCategory.Lamp,
-        PartCategory.Motor, PartCategory.Sensor, PartCategory.Battery, PartCategory.Actuator, PartCategory.FuseRelayBox,
-        PartCategory.Splice, PartCategory.GroundPoint, PartCategory.InlineConnector, PartCategory.Generic,
-        PartCategory.ConnectorHousing, PartCategory.Terminal, PartCategory.Seal, PartCategory.WireType, PartCategory.Cable,
-    ];
+    /// <summary>The product groups a part may be put in: the catalog's, and the ones dcad's code names.</summary>
+    public static IReadOnlyList<ProductGroupId> Of(IPartCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return [.. catalog.ProductGroups.Select(g => g.Id).Concat(ProductGroupId.BuiltIn).Distinct().Order()];
+    }
 }

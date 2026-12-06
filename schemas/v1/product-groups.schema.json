@@ -23,12 +23,7 @@
         ],
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "parent": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "common.schema.json#/definitions/productGroupId"
           },
           "names": {
             "type": "object",

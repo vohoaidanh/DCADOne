@@ -35,7 +35,7 @@ public sealed class PartEditorShellTests
                 Asked++;
                 viewModel.Maker = maker;
                 viewModel.PartNumber = number;
-                viewModel.SelectedCategory = viewModel.Categories.Single(c => c.Value == PartCategory.Fuse.Value);
+                viewModel.SelectedCategory = viewModel.Categories.Single(c => c.Value == ProductGroupId.Fuse.Value);
                 viewModel.SelectedTarget = viewModel.Targets.Single(t => t.Value == LibraryIndex.ProjectId);
                 viewModel.CreateCommand.Execute(null);
             }

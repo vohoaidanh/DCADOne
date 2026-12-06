@@ -16,7 +16,7 @@ internal static class TestParts
         Id = PartId.Parse("test/lamp"),
         Manufacturer = "Test",
         Mpn = "lamp",
-        Category = PartCategory.Lamp,
+        Group = ProductGroupId.Lamp,
         Ports = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 
@@ -33,7 +33,7 @@ internal static class TestParts
         Id = PartId.Parse("test/relay"),
         Manufacturer = "Test",
         Mpn = "relay",
-        Category = PartCategory.Relay,
+        Group = ProductGroupId.Relay,
         Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
         SymbolMaps =
         [

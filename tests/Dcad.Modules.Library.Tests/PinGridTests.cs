@@ -19,7 +19,7 @@ public sealed class PinGridTests
         return new PartEditorViewModel(host, new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local")));
     }
 
-    private static Part Horn() => Samples.Part("user/horn", "horn-twin", "ACME", PartCategory.Motor);
+    private static Part Horn() => Samples.Part("user/horn", "horn-twin", "ACME", ProductGroupId.Motor);
 
     [Fact]
     public void ACell_IsOneNamedEdit_AndTheRowStaysTheSameObject()

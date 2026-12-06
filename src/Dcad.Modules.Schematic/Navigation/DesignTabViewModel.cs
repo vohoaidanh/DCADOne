@@ -19,6 +19,7 @@ using Dcad.Engine.CrossReferences;
 using Dcad.Engine.Devices;
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Navigation;
@@ -448,7 +449,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
             {
                 if (DeviceParts.TryMain(doc, catalog, d, out var p))
                 {
-                    return SchematicStrings.PartCategoryName(p.Category);
+                    return CategoryNames.Of(catalog, p.Group);
                 }
 
                 return SchematicStrings.DesignGroupOther;
@@ -696,7 +697,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
         var nextTag = DeviceParts.TryMain(doc, catalog, source, out var part)
             ? DeviceTagSuggester.Suggest(part, existingTags)
-            : DeviceTagSuggester.Suggest(PartCategory.Generic, existingTags);
+            : DeviceTagSuggester.Suggest(ProductGroupId.Generic, existingTags);
         var newDevice = DeviceParts.NewLike(source, new DeviceId(Guid.NewGuid()), nextTag);
 
         if (Report(store.Execute(new AddDevice(newDevice))))

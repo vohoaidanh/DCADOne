@@ -77,7 +77,7 @@ public static class FunctionEdits
             var symbol = new LibrarySymbol
             {
                 Id = id,
-                Category = d.Part.Category,
+                Category = d.Part.Group,
                 Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", name)]),
             };
             return WithMap(d.WithSymbol(symbol), new SymbolMap { Role = role, Symbol = id });

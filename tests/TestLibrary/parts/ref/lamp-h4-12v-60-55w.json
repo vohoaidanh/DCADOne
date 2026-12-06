@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "lamp-h4-12v-60-55w",
   "description": "Headlamp bulb H4 (P43t), 12 V 60/55 W, high and low beam",
-  "category": "lamp",
+  "group": "electrical/loads/lamp",
   "tagPrefix": "E",
   "attributes": {
     "power": "60/55",

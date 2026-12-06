@@ -6,7 +6,7 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Library;
 
-/// <summary>Data of a part with category <see cref="PartCategory.ConnectorHousing"/>.</summary>
+/// <summary>Data of a part with category <see cref="ProductGroupId.ConnectorHousing"/>.</summary>
 public sealed record ConnectorHousingData
 {
     public ValueList<CavityDef> Cavities { get; init; } = [];

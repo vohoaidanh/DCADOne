@@ -18,7 +18,7 @@ public sealed class QuantityFilesTests
         Id = PartId.Parse("acme/sv-12"),
         Manufacturer = "ACME",
         Mpn = "SV-12",
-        Category = PartCategory.Parse("actuator"),
+        Group = ProductGroupId.Parse("actuator"),
         Ports = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
         Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("coilResistance", "7.2"), new KeyValuePair<string, string>("ip", "IP67")]),
         OwnAttributes =
@@ -44,7 +44,7 @@ public sealed class QuantityFilesTests
     public void APartWrittenBeforeCr19_IsReadWithTheNewKeys_AndItsTemplatesQuantity()
     {
         const string old = """
-            {"formatVersion":1,"id":"generic/fuse-x","manufacturer":"Generic","mpn":"FUSE-X","category":"fuse",
+            {"formatVersion":1,"id":"generic/fuse-x","manufacturer":"Generic","mpn":"FUSE-X","group":"electrical/protection",
              "attributes":{"ratingA":"20"},
              "ports":[{"id":"P","kind":"blade","pins":[{"id":"1"},{"id":"2"}]}],
              "template":{"valueAttribute":"ratingA","unit":"A","presets":["10","20"]},"completeness":"complete","revision":1}

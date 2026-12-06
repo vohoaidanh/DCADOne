@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "battery-switch-300a",
   "description": "Battery main disconnect switch, 300 A continuous, 12/24 V",
-  "category": "switch",
+  "group": "electrical/switches",
   "tagPrefix": "S",
   "attributes": {
     "contactRating": "300"

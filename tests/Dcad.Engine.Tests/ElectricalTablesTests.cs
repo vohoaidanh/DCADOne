@@ -23,7 +23,7 @@ public sealed class ElectricalTablesTests
         Id = PartId.Parse("test/solenoid"),
         Manufacturer = "Test",
         Mpn = "solenoid",
-        Category = PartCategory.Lamp,
+        Group = ProductGroupId.Lamp,
         Attributes = ValueDictionary.Create([new KeyValuePair<string, string>(IoList.RatedCurrentKey, "3")]),
         Ports = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };

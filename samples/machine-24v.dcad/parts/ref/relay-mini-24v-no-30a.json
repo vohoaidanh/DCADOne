@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "relay-mini-24v-no-30a",
   "description": "Mini relay ISO 7588-1, 24 V, make contact 30 A",
-  "category": "relay",
+  "group": "electrical/relays",
   "tagPrefix": "K",
   "attributes": {
     "coilVoltage": "24",

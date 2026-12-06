@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "lamp",
   "description": "Lamp",
-  "category": "lamp",
+  "group": "electrical/loads/lamp",
   "ports": [
     {
       "id": "P",

@@ -84,7 +84,7 @@ public static class SymbolResolver
     /// </summary>
     private static SymbolDef? Ground(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
     {
-        if (part.Category != PartCategory.GroundPoint || !document.Devices.TryGetValue(instance.DeviceId, out var device))
+        if (part.Group != ProductGroupId.GroundPoint || !document.Devices.TryGetValue(instance.DeviceId, out var device))
         {
             return null;
         }

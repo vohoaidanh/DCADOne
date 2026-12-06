@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "switch-ignition-4pos",
   "description": "Ignition switch, 4 positions (0, ACC/75, ON/15, START/50), 30 A",
-  "category": "switch",
+  "group": "electrical/switches",
   "tagPrefix": "S",
   "ports": [
     {

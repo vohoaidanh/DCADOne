@@ -32,7 +32,7 @@ public sealed class LibraryCatalogTests
     [Fact]
     public void TheProjectsCopy_WinsOverTheLibrarys()
     {
-        var lamp = Samples.Part("generic/lamp-h7", "lamp-h7", "Generic", PartCategory.Lamp, 2, "Project copy");
+        var lamp = Samples.Part("generic/lamp-h7", "lamp-h7", "Generic", ProductGroupId.Lamp, 2, "Project copy");
         var project = ProjectDocument.Create("p", DateTimeOffset.UnixEpoch) with
         {
             LocalParts = ValueDictionary.Create([new KeyValuePair<PartId, Part>(lamp.Id, lamp)]),
@@ -84,7 +84,7 @@ public sealed class LibraryCatalogTests
     public void Search_TenThousandParts_WithinTheBudget()
     {
         var parts = Enumerable.Range(0, 10_000).Select(i => Samples.Part(
-            $"bench/part-{i}", $"P{i}", i % 3 == 0 ? "ACME" : "Generic", i % 2 == 0 ? PartCategory.Relay : PartCategory.Fuse, 2 + (i % 12),
+            $"bench/part-{i}", $"P{i}", i % 3 == 0 ? "ACME" : "Generic", i % 2 == 0 ? ProductGroupId.Relay : ProductGroupId.Fuse, 2 + (i % 12),
             $"Part number {i} 12 V"));
         var service = new FakeLibraryService(FakeLibraryService.Bundled()) { Catalog = new InMemoryPartCatalog(parts) };
         var index = LibraryIndex.Build(service, null);

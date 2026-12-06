@@ -7,7 +7,7 @@
     "vi": "Đầu ra PWM"
   },
   "function": "dcad/io-pwm",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

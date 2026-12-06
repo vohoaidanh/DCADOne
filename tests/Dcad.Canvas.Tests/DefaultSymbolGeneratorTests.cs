@@ -19,7 +19,7 @@ public sealed class DefaultSymbolGeneratorTests
         Id = PartId.Parse("x/ecu-48"),
         Manufacturer = "X",
         Mpn = "ecu-48",
-        Category = PartCategory.Ecu,
+        Group = ProductGroupId.Ecu,
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = ValueList.From(pins) }],
     };
 
@@ -163,7 +163,7 @@ public sealed class DefaultSymbolGeneratorTests
     [Fact]
     public void AGroundPoint_DrawsTheGroundSymbolWithItsPinOnTop()
     {
-        var part = PartWith() with { Category = PartCategory.GroundPoint };
+        var part = PartWith() with { Group = ProductGroupId.GroundPoint };
 
         var symbol = _generator.Generate(part, [new LocalPinRef("D", "1")]);
 
@@ -180,7 +180,7 @@ public sealed class DefaultSymbolGeneratorTests
     [InlineData(4)]
     public void ASplice_IsADotWithAPinPerSide(int count)
     {
-        var part = PartWith() with { Category = PartCategory.Splice };
+        var part = PartWith() with { Group = ProductGroupId.Splice };
 
         var symbol = _generator.Generate(part, Enumerable.Range(1, count).Select(i => new LocalPinRef("D", $"{i}")).ToArray());
 
@@ -192,7 +192,7 @@ public sealed class DefaultSymbolGeneratorTests
     [Fact]
     public void AGroundPointShowingSeveralPins_IsStillAGround_WithAPinPerPitchOnTop()
     {
-        var part = PartWith() with { Category = PartCategory.GroundPoint };
+        var part = PartWith() with { Group = ProductGroupId.GroundPoint };
 
         var symbol = _generator.Generate(part, Enumerable.Range(1, 4).Select(i => new LocalPinRef("P", $"{i}")).ToArray());
 
@@ -208,7 +208,7 @@ public sealed class DefaultSymbolGeneratorTests
     [Fact]
     public void ASplice_IsASolidDotOfOnePointFiveMillimetres()
     {
-        var part = PartWith() with { Category = PartCategory.Splice };
+        var part = PartWith() with { Group = ProductGroupId.Splice };
         var half = DrawingStyle.Light.SymbolWidthMm / 2;
 
         var symbol = _generator.Generate(part, [new LocalPinRef("D", "1"), new LocalPinRef("D", "2")]);
@@ -222,7 +222,7 @@ public sealed class DefaultSymbolGeneratorTests
     [Fact]
     public void ASpliceWithManyPins_IsABox()
     {
-        var part = PartWith() with { Category = PartCategory.Splice };
+        var part = PartWith() with { Group = ProductGroupId.Splice };
 
         var symbol = _generator.Generate(part, Enumerable.Range(1, 5).Select(i => new LocalPinRef("D", $"{i}")).ToArray());
 

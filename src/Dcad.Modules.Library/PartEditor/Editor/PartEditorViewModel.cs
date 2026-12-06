@@ -202,7 +202,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     public string HeaderTitle => string.IsNullOrWhiteSpace(Session.Draft.Mpn) ? Session.Draft.Id.Value : Session.Draft.Mpn;
 
     /// <summary>D-92: where the part lives - "My library  ▸  Relay  ▸  acme/k-40".</summary>
-    public string Breadcrumb => string.Join("  ▸  ", Session.Target.Name, CategoryNames.Of(Session.Draft.Category), Session.Draft.Id.Value);
+    public string Breadcrumb => string.Join("  ▸  ", Session.Target.Name, CategoryNames.Of(_host.Library.Catalog, Session.Draft.Group), Session.Draft.Id.Value);
 
     public string RevisionText => LibraryStrings.Format(LibraryStrings.HeaderRevision, Session.Draft.Revision.ToString(CultureInfo.InvariantCulture));
 

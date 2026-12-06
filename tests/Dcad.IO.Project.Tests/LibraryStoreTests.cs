@@ -152,7 +152,7 @@ public sealed class LibraryStoreTests
 
         var rating = Assert.Single(defs, d => d.Key == "rating");
         Assert.Equal((AttributeKind.Number, "current", true), (rating.Kind, rating.Quantity, rating.Required));
-        Assert.True(rating.AppliesTo(PartCategory.Fuse));
+        Assert.True(rating.AppliesTo(ProductGroupId.Fuse));
         Assert.Equal("Điện áp cuộn", defs.Single(d => d.Key == "coilVoltage").NameIn("vi"));
         Assert.Equal(9, defs.Count);
     }

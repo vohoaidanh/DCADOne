@@ -73,7 +73,7 @@ public sealed class LibraryTemplatesTests
         Assert.Equal("20", fuse.Attributes["rating"]);
         Assert.All(fuse.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
         Assert.Contains(fuse.InternalLinks, l => l.Kind == InternalLinkKind.Fuse);
-        Assert.Equal(PartCategory.Fuse, fuse.Category);
+        Assert.Equal(ProductGroupId.Fuse, fuse.Group);
     }
 
     [Theory]

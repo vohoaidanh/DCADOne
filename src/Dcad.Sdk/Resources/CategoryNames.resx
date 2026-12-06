@@ -5,24 +5,4 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="All" xml:space="preserve"><value>All categories</value></data>
-  <data name="PartCategoryEcu" xml:space="preserve"><value>ECU</value></data>
-  <data name="PartCategoryController" xml:space="preserve"><value>Controller</value></data>
-  <data name="PartCategoryRelay" xml:space="preserve"><value>Relay</value></data>
-  <data name="PartCategoryFuse" xml:space="preserve"><value>Fuse</value></data>
-  <data name="PartCategorySwitch" xml:space="preserve"><value>Switch</value></data>
-  <data name="PartCategoryLamp" xml:space="preserve"><value>Lamp</value></data>
-  <data name="PartCategoryMotor" xml:space="preserve"><value>Motor</value></data>
-  <data name="PartCategorySensor" xml:space="preserve"><value>Sensor</value></data>
-  <data name="PartCategoryBattery" xml:space="preserve"><value>Battery</value></data>
-  <data name="PartCategoryActuator" xml:space="preserve"><value>Actuator</value></data>
-  <data name="PartCategoryConnectorHousing" xml:space="preserve"><value>Connector housing</value></data>
-  <data name="PartCategoryTerminal" xml:space="preserve"><value>Terminal</value></data>
-  <data name="PartCategorySeal" xml:space="preserve"><value>Seal</value></data>
-  <data name="PartCategoryWireType" xml:space="preserve"><value>Wire type</value></data>
-  <data name="PartCategoryCable" xml:space="preserve"><value>Cable</value></data>
-  <data name="PartCategorySplice" xml:space="preserve"><value>Splice</value></data>
-  <data name="PartCategoryGroundPoint" xml:space="preserve"><value>Ground point</value></data>
-  <data name="PartCategoryInlineConnector" xml:space="preserve"><value>Inline connector</value></data>
-  <data name="PartCategoryFuseRelayBox" xml:space="preserve"><value>Fuse/relay box</value></data>
-  <data name="PartCategoryGeneric" xml:space="preserve"><value>Generic</value></data>
 </root>

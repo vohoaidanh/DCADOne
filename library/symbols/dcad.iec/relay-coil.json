@@ -7,7 +7,7 @@
     "vi": "Cuộn rơ-le"
   },
   "function": "dcad/coil",
-  "category": "relay",
+  "category": "electrical/relays",
   "keywords": [
     "relay",
     "rơ-le",

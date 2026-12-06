@@ -11,7 +11,8 @@ using Dcad.Core.Model;
 namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>One row of the Symbols tab, with its symbol preview (CR-07, Step S2).</summary>
-public sealed class SymbolItem(LibrarySymbol symbol, string? defaultPart = null)
+/// <param name="categoryName">The name of the symbol's product group, from the catalog (<c>CategoryNames</c>).</param>
+public sealed class SymbolItem(LibrarySymbol symbol, string categoryName, string? defaultPart = null)
 {
     private readonly Lazy<SymbolDef> _preview = new(() => new SymbolDef
     {
@@ -37,7 +38,9 @@ public sealed class SymbolItem(LibrarySymbol symbol, string? defaultPart = null)
     public string SecondLine => DefaultPart.Length > 0 ? DefaultPart : Description;
 
     /// <summary>What the library says the symbol is; a symbol that says nothing is generic (CORE-F1).</summary>
-    public PartCategory Category => Symbol.Category ?? PartCategory.Generic;
+    public ProductGroupId Category => Symbol.Category ?? ProductGroupId.Generic;
+
+    public string CategoryName { get; } = categoryName;
 
     public int PinCount => Symbol.Pins.Count;
 
@@ -54,7 +57,7 @@ public sealed class SymbolItem(LibrarySymbol symbol, string? defaultPart = null)
                || Symbol.Id.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
                || Description.Contains(term, StringComparison.OrdinalIgnoreCase)
                || Category.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || SchematicStrings.PartCategoryName(Category).Contains(term, StringComparison.OrdinalIgnoreCase)
+               || CategoryName.Contains(term, StringComparison.OrdinalIgnoreCase)
                || Symbol.Keywords.Any(k => k.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 }

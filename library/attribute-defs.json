@@ -10,7 +10,7 @@
         "vi": "Dòng định mức"
       },
       "categories": [
-        "fuse"
+        "electrical/protection"
       ],
       "required": true
     },
@@ -23,9 +23,9 @@
         "vi": "Dòng tải"
       },
       "categories": [
-        "lamp",
-        "motor",
-        "actuator"
+        "electrical/loads/lamp",
+        "electrical/loads/motor",
+        "electrical/loads/solenoid"
       ],
       "required": false
     },
@@ -38,8 +38,8 @@
         "vi": "Công suất"
       },
       "categories": [
-        "lamp",
-        "actuator"
+        "electrical/loads/lamp",
+        "electrical/loads/solenoid"
       ],
       "required": false
     },
@@ -52,8 +52,8 @@
         "vi": "Điện áp"
       },
       "categories": [
-        "battery",
-        "generic"
+        "electrical/supply/battery",
+        "electrical/other"
       ],
       "required": false
     },
@@ -66,7 +66,7 @@
         "vi": "Dung lượng"
       },
       "categories": [
-        "battery"
+        "electrical/supply/battery"
       ],
       "required": false
     },
@@ -79,7 +79,7 @@
         "vi": "Điện áp cuộn"
       },
       "categories": [
-        "relay"
+        "electrical/relays"
       ],
       "required": true
     },
@@ -92,7 +92,7 @@
         "vi": "Dòng tiếp điểm"
       },
       "categories": [
-        "relay"
+        "electrical/relays"
       ],
       "required": true
     },
@@ -105,7 +105,7 @@
         "vi": "Điện trở"
       },
       "categories": [
-        "generic"
+        "electrical/other"
       ],
       "required": false
     },
@@ -118,7 +118,7 @@
         "vi": "Điện dung"
       },
       "categories": [
-        "generic"
+        "electrical/other"
       ],
       "required": false
     }

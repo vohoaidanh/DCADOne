@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "housing-18way-f",
   "description": "18-way sealed housing, female, controller plug B",
-  "category": "connectorHousing",
+  "group": "electrical/harness/housing",
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

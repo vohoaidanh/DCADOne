@@ -29,7 +29,7 @@ internal static class PartTypes
         Id = PartStarts.IdFor(input.Maker, input.PartNumber) ?? throw new ArgumentException("The maker and the part number give no valid id.", nameof(input)),
         Manufacturer = input.Maker.Trim(),
         Mpn = input.PartNumber.Trim(),
-        Category = input.Category,
+        Group = input.Category,
         Provenance = new Provenance("manual"),
     };
 
@@ -64,7 +64,7 @@ internal sealed class RelayType : IPartStart
 
     public string Label => LibraryStrings.TypeRelay;
 
-    public PartCategory? Category => PartCategory.Relay;
+    public ProductGroupId? Category => ProductGroupId.Relay;
 
     public IReadOnlyList<StartOption> Options { get; } =
     [
@@ -108,13 +108,13 @@ internal sealed class RelayType : IPartStart
 }
 
 /// <summary>A fuse, a lamp, a motor or a switch: two pins 1 / 2 drawn by the bundled symbol, with its link.</summary>
-internal sealed class TwoPinType(string id, string label, PartCategory category, PortKind kind, SymbolRef symbol, InternalLinkKind link) : IPartStart
+internal sealed class TwoPinType(string id, string label, ProductGroupId category, PortKind kind, SymbolRef symbol, InternalLinkKind link) : IPartStart
 {
     public string Id => id;
 
     public string Label => label;
 
-    public PartCategory? Category => category;
+    public ProductGroupId? Category => category;
 
     public Part Create(PartStartInput input) => PartTypes.TwoPin(input, kind, symbol, link);
 }
@@ -127,7 +127,7 @@ internal sealed class ConnectorType : IPartStart
 
     public string Label => LibraryStrings.TypeConnector;
 
-    public PartCategory? Category => PartCategory.InlineConnector;
+    public ProductGroupId? Category => ProductGroupId.InlineConnector;
 
     public IReadOnlyList<StartOption> Options { get; } =
     [
@@ -180,7 +180,7 @@ internal sealed class ModuleType : IPartStart
 
     public string Label => LibraryStrings.TypeModule;
 
-    public PartCategory? Category => PartCategory.Ecu;
+    public ProductGroupId? Category => ProductGroupId.Ecu;
 
     public Part Create(PartStartInput input) => PartTypes.Base(input) with
     {
@@ -197,13 +197,13 @@ internal sealed class ModuleType : IPartStart
 }
 
 /// <summary>A splice or a ground point: one dynamic port whose pins are one node, as the built-in ones.</summary>
-internal sealed class NodeType(string id, string label, PartCategory category, PortKind kind) : IPartStart
+internal sealed class NodeType(string id, string label, ProductGroupId category, PortKind kind) : IPartStart
 {
     public string Id => id;
 
     public string Label => label;
 
-    public PartCategory? Category => category;
+    public ProductGroupId? Category => category;
 
     public Part Create(PartStartInput input) => PartTypes.Base(input) with
     {

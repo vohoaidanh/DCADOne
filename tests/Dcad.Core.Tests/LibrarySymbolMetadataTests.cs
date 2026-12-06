@@ -15,7 +15,7 @@ public sealed class LibrarySymbolMetadataTests
         Id = SymbolRef.Parse("dcad.iec/fuse"),
         Description = "Fuse, blade",
         Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Fuse"), new KeyValuePair<string, string>("vi", "Cầu chì")]),
-        Category = PartCategory.Fuse,
+        Category = ProductGroupId.Fuse,
         Keywords = ["protection", "bảo vệ"],
         Pins = [new("1", new Point2(0, 0), Direction.Left), new("2", new Point2(15, 0), Direction.Right)],
     };
@@ -49,7 +49,7 @@ public sealed class LibrarySymbolMetadataTests
 
     [Fact]
     public void ADefaultCategory_IsInvalid() =>
-        Assert.Contains(SymbolValidator.Validate(Fuse with { Category = default(PartCategory) }), e => e.Code == "SYMBOL_CATEGORY_INVALID");
+        Assert.Contains(SymbolValidator.Validate(Fuse with { Category = default(ProductGroupId) }), e => e.Code == "SYMBOL_CATEGORY_INVALID");
 
     [Theory]
     [InlineData("vi", "Cầu chì")]

@@ -36,8 +36,8 @@ public sealed class ComponentEditorScenarioTests
         library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [Lamp]);
         library.AttributeDefs =
         [
-            new AttributeDef("coilVoltage", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Coil voltage")]), Categories = [PartCategory.Relay], Required = true },
-            new AttributeDef("contactRating", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Contact rating")]), Categories = [PartCategory.Relay], Required = true },
+            new AttributeDef("coilVoltage", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Coil voltage")]), Categories = [ProductGroupId.Relay], Required = true },
+            new AttributeDef("contactRating", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Contact rating")]), Categories = [ProductGroupId.Relay], Required = true },
         ];
         return (library, new TestHost(library));
     }
@@ -106,7 +106,7 @@ public sealed class ComponentEditorScenarioTests
                 new KeyValuePair<string, LocalPinRef>("R", new("P", "85")), new KeyValuePair<string, LocalPinRef>("U", new("P", "U"))]),
         };
         var function = new ComponentFunction("coil", map, symbol, DrawingSource.Own, []);
-        var part = Samples.Part("user/k", "K", "ACME", PartCategory.Relay);
+        var part = Samples.Part("user/k", "K", "ACME", ProductGroupId.Relay);
 
         var texts = ComponentScene.Build(function, part).Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>().ToList();
         foreach (var pin in symbol.Pins) // D-94: never over the connection point
@@ -210,7 +210,7 @@ public sealed class ComponentEditorScenarioTests
     public void K08_ABundledPart_OpensReadOnly_NothingChanges()
     {
         var (_, host) = Setup();
-        var bundled = Samples.Part("generic/lamp-h7", "lamp-h7", "Generic", PartCategory.Lamp, source: "dcad.base");
+        var bundled = Samples.Part("generic/lamp-h7", "lamp-h7", "Generic", ProductGroupId.Lamp, source: "dcad.base");
         var editor = new PartEditorViewModel(host, new PartEditSession(bundled, PartEditorOpening.TargetOf(host, "dcad.base")));
 
         Assert.True(editor.IsReadOnly);

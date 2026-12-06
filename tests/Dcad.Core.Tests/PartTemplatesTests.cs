@@ -20,7 +20,7 @@ public sealed class PartTemplatesTests
         Id = FuseSymbol,
         Description = "Fuse, blade",
         Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Fuse")]),
-        Category = PartCategory.Fuse,
+        Category = ProductGroupId.Fuse,
         Pins = [new("1", new Point2(0, 0), Direction.Left), new("2", new Point2(15, 0), Direction.Right)],
     };
 
@@ -30,7 +30,7 @@ public sealed class PartTemplatesTests
         Manufacturer = "Generic",
         Mpn = "fuse-blade",
         Description = "Blade fuse",
-        Category = PartCategory.Fuse,
+        Group = ProductGroupId.Fuse,
         TagPrefix = "F",
         Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("kind", "blade")]),
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
@@ -62,7 +62,7 @@ public sealed class PartTemplatesTests
         Id = PartId.Parse("generic/resistor"),
         Mpn = "resistor",
         Description = "Resistor",
-        Category = PartCategory.Generic,
+        Group = ProductGroupId.Generic,
         TagPrefix = "R",
         Attributes = ValueDictionary<string, string>.Empty,
         InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Load)],
@@ -79,7 +79,7 @@ public sealed class PartTemplatesTests
         Assert.Equal("Generic", derived.Manufacturer);
         Assert.Equal("fuse-blade_20", derived.Mpn);
         Assert.Equal("Blade fuse 20 A", derived.Description);
-        Assert.Equal(PartCategory.Fuse, derived.Category);
+        Assert.Equal(ProductGroupId.Fuse, derived.Group);
         Assert.Equal("F", derived.TagPrefix);
         Assert.Equal("20", derived.Attributes["rating"]);
         Assert.Equal("blade", derived.Attributes["kind"]);
@@ -200,7 +200,7 @@ public sealed class PartTemplatesTests
         {
             Id = SymbolRef.Parse("acme.sym/valve"),
             Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Valve")]),
-            Category = PartCategory.Actuator,
+            Category = ProductGroupId.Actuator,
             Pins = [new("1", new Point2(0, 0), Direction.Left), new("2", new Point2(5, 0), Direction.Right), new("3", new Point2(5, 5), Direction.Down)],
         };
 
@@ -210,7 +210,7 @@ public sealed class PartTemplatesTests
         Assert.Equal("Local", plain.Manufacturer);
         Assert.Equal("valve", plain.Mpn);
         Assert.Equal("Valve", plain.Description);
-        Assert.Equal(PartCategory.Actuator, plain.Category);
+        Assert.Equal(ProductGroupId.Actuator, plain.Group);
         var port = Assert.Single(plain.Ports);
         Assert.Equal("P", port.Id);
         Assert.Equal(PortKind.Connector, port.Kind);
@@ -240,7 +240,7 @@ public sealed class PartTemplatesTests
 
     [Fact]
     public void Plain_WithoutACategory_IsGeneric() =>
-        Assert.Equal(PartCategory.Generic, PartTemplates.Plain(Fuse with { Category = null, Names = ValueDictionary<string, string>.Empty }).Category);
+        Assert.Equal(ProductGroupId.Generic, PartTemplates.Plain(Fuse with { Category = null, Names = ValueDictionary<string, string>.Empty }).Group);
 
     [Fact]
     public void DefaultFor_MayBeARealPart_WhichStaysNotGeneric_AndADerivedPartClaimsNothing()

@@ -16,7 +16,7 @@ public sealed class LibrarySymbolStoreTests
     private const string Coil = """{"formatVersion":1,"id":"my.ns/coil","pins":[{"id":"A1","position":{"x":0,"y":0},"outward":"left"}],"revision":1}""";
 
     private static string PartJson(string symbol) =>
-        """{"formatVersion":1,"id":"x/relay","manufacturer":"X","mpn":"relay","category":"relay","completeness":"complete","revision":1,"ports":[{"id":"P","kind":"blade","pins":[{"id":"1"}]}],"symbolMaps":[{"role":"coil","symbol":"SYMBOL","pins":[{"symbolPin":"A1","port":"P","pin":"1"}]}]}""".Replace("SYMBOL", symbol, StringComparison.Ordinal);
+        """{"formatVersion":1,"id":"x/relay","manufacturer":"X","mpn":"relay","group":"electrical/relays","completeness":"complete","revision":1,"ports":[{"id":"P","kind":"blade","pins":[{"id":"1"}]}],"symbolMaps":[{"role":"coil","symbol":"SYMBOL","pins":[{"symbolPin":"A1","port":"P","pin":"1"}]}]}""".Replace("SYMBOL", symbol, StringComparison.Ordinal);
 
     private static void Write(string root, string relative, string text)
     {
@@ -124,7 +124,7 @@ public sealed class LibrarySymbolStoreTests
             Id = SymbolRef.Parse("my.ns/coil"),
             Description = "Coil",
             Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", "Coil"), new KeyValuePair<string, string>("vi", "Cuộn dây")]),
-            Category = PartCategory.Relay,
+            Category = ProductGroupId.Relay,
             Keywords = ["relay", "rơ-le"],
             Palette = false,
             Graphics = [new LinePrimitive(new Point2(0, 0), new Point2(5, 0))],

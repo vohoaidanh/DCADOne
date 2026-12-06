@@ -413,6 +413,10 @@
       "type": "string",
       "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"
     },
+    "productGroupId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]*(/[a-z][a-z0-9._-]*)*$"
+    },
     "symbolAnchor": {
       "type": "object",
       "additionalProperties": false,

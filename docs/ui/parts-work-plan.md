@@ -106,6 +106,15 @@ over today's model:
 - The funnel classes are re-implemented over the new `Part`; readers do not change (that is what P1 was for).
 - The part editor gets the minimum to keep working (its Functions section edits `Part.Functions`); its redesign is P9.
 - **Done when** the library loads with no validator error and the suite passes.
+- **Built (a) 2026-12-06.** Scene snapshots of every page of both samples (`SampleSceneSnapshotTests`, the §3 check); the
+  bundled parts deleted (`library/README.md` says why); `PartCategory` → `ProductGroupId` (a path, `Parent`, `Name`,
+  `IsWithin`; the twenty constants point into the tree), `Part.Category` → `Part.Group`, part files `group`;
+  `library/product-groups.json` is the three-level tree (86 groups, `electrical/other` for what fits no group yet), with no
+  `parent` field; attribute definitions, symbols and the test parts name groups by path; `PartKinds.IsDevice` and the
+  validator's completeness read the harness section; `TagPrefixes` walk up the path; group names come from the data -
+  `CategoryNames.Of(catalog, id)` and `ReportText.Localize(table, language, catalog)`, library entries and catalog rows carry
+  the name. Kept for P6: the stand-in fields of `Part` (`Template`, `DerivedFrom`, `DefaultFor`, `DynamicLinks`) - their
+  code goes with the stand-ins.
 
 ### P5 — swap the device and symbol model
 - Core `Device`: `Parts` (`[{ PartId, Quantity }]`), `Functions`, `Values`; removed `PartId`, `DynamicPinCount`.

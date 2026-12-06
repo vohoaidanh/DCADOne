@@ -153,7 +153,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         _host = host;
         _copyOf = copyOf;
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
-        Categories = [.. PartCategories.Known.Select(c => new FieldChoice(c.Value, CategoryNames.Of(c))).OrderBy(c => c.Label, order)];
+        Categories = [.. PartCategories.Of(host.Library.Catalog).Select(c => new FieldChoice(c.Value, CategoryNames.Of(host.Library.Catalog, c))).OrderBy(c => c.Label, order)];
         Starts = [.. PartStarts.All.Select(s => new StartChoice(s, chosen => Start = chosen) { Thumbnail = TypePicture(s) })];
         StartGroups = [.. Starts.GroupBy(s => s.Group).Select(g => new StartGroup(g.Key, [.. g]))];
         Symbols = [.. host.Library.Catalog.Symbols.OrderBy(s => s.Id).Select(s => new FieldChoice(s.Id.Value, string.IsNullOrWhiteSpace(s.Description) ? s.Id.Value : $"{s.Id}  ·  {s.Description}"))];
@@ -167,7 +167,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         ];
         var last = host.Settings.Read(LastTargetKey);
         SelectedTarget = Targets.FirstOrDefault(t => t.Value == last) ?? Targets.FirstOrDefault(t => t.Value == "user.local") ?? (Targets.Count > 0 ? Targets[0] : null);
-        SelectedCategory = Categories.FirstOrDefault(c => c.Value == (copyOf?.Category ?? PartCategory.Generic).Value);
+        SelectedCategory = Categories.FirstOrDefault(c => c.Value == (copyOf?.Group ?? ProductGroupId.Generic).Value);
         startId = copyOf is not null ? "copy" : Starts.Any(s => s.Start.Id == startId) ? startId : "blank";
         Starts.First(s => s.Start.Id == startId).IsSelected = true;
         if (copyOf is not null)
@@ -314,7 +314,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         else
         {
             var part = draft.Part;
-            var toFill = _host.Library.AttributeDefs.Count(d => d.Required && d.AppliesTo(part.Category) && !part.Attributes.ContainsKey(d.Key));
+            var toFill = _host.Library.AttributeDefs.Count(d => d.Required && d.AppliesTo(part.Group) && !part.Attributes.ContainsKey(d.Key));
             YouGet = LibraryStrings.Format(LibraryStrings.NewPartYouGet, part.SymbolMaps.Count, part.Ports.Sum(p => p.Pins.Count), part.InternalLinks.Count)
                 + (toFill > 0 ? "  ·  " + LibraryStrings.Format(LibraryStrings.NewPartToFill, toFill) : string.Empty);
         }
@@ -364,7 +364,7 @@ public sealed partial class NewPartViewModel : ObservableObject
 
         try
         {
-            var input = new PartStartInput("maker", "new", start.Category ?? PartCategory.Generic)
+            var input = new PartStartInput("maker", "new", start.Category ?? ProductGroupId.Generic)
             {
                 Options = start.Options.ToDictionary(o => o.Key, o => o.Default, StringComparer.Ordinal),
             };
@@ -404,7 +404,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         }
 
         var source = _copyOf ?? (NeedsPart && SelectedPart is not null ? SourcePart(SelectedPart.Value) : null);
-        var category = SelectedCategory is null ? PartCategory.Generic : PartCategory.Parse(SelectedCategory.Value);
+        var category = SelectedCategory is null ? ProductGroupId.Generic : ProductGroupId.Parse(SelectedCategory.Value);
         return new PartStartInput(Maker, PartNumber, category, symbol, source)
         {
             Options = Options.ToDictionary(o => o.Option.Key, o => o.Value, StringComparer.Ordinal),
@@ -427,7 +427,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         UpdatePreview();
         if (value is not null && SourcePart(value.Value) is { } part)
         {
-            SelectedCategory = Categories.FirstOrDefault(c => c.Value == part.Category.Value) ?? SelectedCategory;
+            SelectedCategory = Categories.FirstOrDefault(c => c.Value == part.Group.Value) ?? SelectedCategory;
         }
     }
 

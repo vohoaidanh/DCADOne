@@ -27,7 +27,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public async Task ANewPart_IsDirty_ItsIdFollowsMakerAndNumber_AndSavingMakesItClean()
     {
-        var part = PartStarts.All.Single(s => s.Id == "blank").Create(new PartStartInput("ACME", "F-20", PartCategory.Fuse));
+        var part = PartStarts.All.Single(s => s.Id == "blank").Create(new PartStartInput("ACME", "F-20", ProductGroupId.Fuse));
         var (editor, host, library) = Editor(part, "user.local", isNew: true);
         Assert.Equal("● F-20", editor.Title);
 
@@ -47,7 +47,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public void AFieldEdit_IsAnUndoStep_OfTheEditorsOwnHistory()
     {
-        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", ProductGroupId.Motor), "user.local");
         var raised = 0;
         editor.HistoryChanged += (_, _) => raised++;
 
@@ -65,7 +65,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public void TheHeader_ShowsTheGeneratedBox_ForPinsWithoutADrawing_AndTheLibraryPath()
     {
-        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", ProductGroupId.Motor), "user.local");
 
         Assert.NotNull(editor.Thumbnail); // D-92
         Assert.Equal("horn-twin", editor.HeaderTitle);
@@ -86,7 +86,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public void AClickOnACheck_OpensItsSection_AndAsksForItsField()
     {
-        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", ProductGroupId.Motor), "user.local");
         Field(editor, "mpn").Value = " ";
         var check = editor.Checks.First(c => c.IsError);
         string? focused = null;
@@ -102,7 +102,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public async Task Place_RunsPlacePart_ByName_AndSavesTheChangesFirst()
     {
-        var (editor, host, library) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+        var (editor, host, library) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", ProductGroupId.Motor), "user.local");
         host.Store = new Dcad.Core.Commands.DocumentStore(Dcad.Core.Model.ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), Dcad.Core.Commands.CommandContext.Default);
 
         Assert.True(editor.CanPlace);
@@ -127,7 +127,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public async Task D93_Changes_ListTheStepsSinceTheSave_AndThePins()
     {
-        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor), "user.local");
+        var (editor, _, _) = Editor(Samples.Part("user/horn", "horn-twin", "Bosch", ProductGroupId.Motor), "user.local");
         Assert.True(editor.HasNoChanges);
 
         Field(editor, "description").Value = "changed";
@@ -184,7 +184,7 @@ public sealed class PartEditorViewModelTests
     public void NewPart_FromASymbol_NeedsTheSymbol_AndTakesItsCategory()
     {
         var library = Samples.Service();
-        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Category = PartCategory.Fuse, Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
+        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Category = ProductGroupId.Fuse, Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
         library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [symbol]);
         var dialog = new NewPartViewModel(new TestHost(library));
         dialog.Starts.Single(s => s.Start.Id == "symbol").IsSelected = true;
@@ -194,7 +194,7 @@ public sealed class PartEditorViewModelTests
         Assert.True(dialog.NeedsSymbol);
         Assert.False(dialog.CreateCommand.CanExecute(null));
         dialog.SelectedSymbol = dialog.Symbols.Single();
-        Assert.Equal(PartCategory.Fuse.Value, dialog.SelectedCategory?.Value);
+        Assert.Equal(ProductGroupId.Fuse.Value, dialog.SelectedCategory?.Value);
         dialog.CreateCommand.Execute(null);
 
         Assert.Equal("P", dialog.Result!.Value.Part.Ports.Single().Id);

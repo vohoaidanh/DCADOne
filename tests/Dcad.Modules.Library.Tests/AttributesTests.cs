@@ -13,17 +13,17 @@ namespace Dcad.Modules.Library.Tests;
 /// <summary>CR-14 slice S4 g: attributes by the category's definitions (PE-09, CORE-B7, D-79) - K-01's last steps.</summary>
 public sealed class AttributesTests
 {
-    private static AttributeDef Def(string key, AttributeKind kind, string en, PartCategory category, bool required, string? unit = null) =>
+    private static AttributeDef Def(string key, AttributeKind kind, string en, ProductGroupId category, bool required, string? unit = null) =>
         new(key, kind) { Quantity = Quantities.TryGetByUnit(unit, out var quantity) ? quantity.Id : null, Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", en)]), Categories = [category], Required = required };
 
-    private static PartEditorViewModel Editor(string type, PartCategory category)
+    private static PartEditorViewModel Editor(string type, ProductGroupId category)
     {
         var library = Samples.Service();
         library.AttributeDefs =
         [
-            Def("coilVoltage", AttributeKind.Text, "Coil voltage", PartCategory.Relay, true),
-            Def("contactRating", AttributeKind.Text, "Contact rating", PartCategory.Relay, true),
-            Def("ratingA", AttributeKind.Number, "Rated current", PartCategory.Fuse, true, "A"),
+            Def("coilVoltage", AttributeKind.Text, "Coil voltage", ProductGroupId.Relay, true),
+            Def("contactRating", AttributeKind.Text, "Contact rating", ProductGroupId.Relay, true),
+            Def("ratingA", AttributeKind.Number, "Rated current", ProductGroupId.Fuse, true, "A"),
         ];
         var host = new TestHost(library);
         var draft = PartStarts.All.Single(s => s.Id == type).CreateDraft(new PartStartInput("Hella", "4RA 933 332", category));
@@ -37,7 +37,7 @@ public sealed class AttributesTests
     [Fact]
     public void K01_ARelay_SaysItsEmptyAttributes_AndTypingThemClearsTheChecks()
     {
-        var editor = Editor("relay", PartCategory.Relay);
+        var editor = Editor("relay", ProductGroupId.Relay);
         editor.Select(EditorSelection.Component);
 
         Assert.Equal(
@@ -55,7 +55,7 @@ public sealed class AttributesTests
     [Fact]
     public void ANumberAttribute_KeepsTheNumber_WithoutItsUnit_AndRefusesText()
     {
-        var editor = Editor("fuse", PartCategory.Fuse);
+        var editor = Editor("fuse", ProductGroupId.Fuse);
         editor.Select(EditorSelection.Component);
 
         Field(editor, "attr:ratingA").Value = "7,5 A";
@@ -68,7 +68,7 @@ public sealed class AttributesTests
     [Fact]
     public void CR19_AnAttributeAddedByNameAndValue_IsANumberOfItsQuantity_ShownOnThePageWhenAsked_AndRemovedWhole()
     {
-        var editor = Editor("fuse", PartCategory.Fuse);
+        var editor = Editor("fuse", ProductGroupId.Fuse);
         editor.Select(EditorSelection.Component);
 
         Field(editor, AttributesSection.AddKey).Value = "Coil resistance = 7,2 Ω";
@@ -91,7 +91,7 @@ public sealed class AttributesTests
     [Fact]
     public void OtherAttributes_AreAddedAsKeyEqualsValue_AndRemovedByEmptyingThem()
     {
-        var editor = Editor("fuse", PartCategory.Fuse);
+        var editor = Editor("fuse", ProductGroupId.Fuse);
         editor.Select(EditorSelection.Component);
 
         Field(editor, AttributesSection.AddKey).Value = "colour = black";
@@ -106,7 +106,7 @@ public sealed class AttributesTests
     [Fact]
     public void CR21_TheTextStylesSection_SetsTheHeightAndColourOfAKindOfText_AndDefaultRemovesIt()
     {
-        var editor = Editor("fuse", PartCategory.Fuse);
+        var editor = Editor("fuse", ProductGroupId.Fuse);
         editor.Select(EditorSelection.Component);
         EditorField StyleField(string key) =>
             Assert.IsType<TextStylesSection>(editor.VisibleSections.Single(s => s is TextStylesSection)).Fields.Single(f => f.Key == key);
@@ -126,7 +126,7 @@ public sealed class AttributesTests
     [Fact]
     public void PE04_TheTemplateFields_MakeAFuseATemplate_WithItsValueAttributeUnitPresetsAndPinRating()
     {
-        var editor = Editor("fuse", PartCategory.Fuse);
+        var editor = Editor("fuse", ProductGroupId.Fuse);
         editor.Select(EditorSelection.Component);
         Assert.Single(Assert.IsType<TemplateSection>(editor.VisibleSections.Single(s => s is TemplateSection)).Fields); // off: the switch only
 

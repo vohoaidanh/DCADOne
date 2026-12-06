@@ -7,7 +7,7 @@
     "vi": "Đầu ra low-side"
   },
   "function": "dcad/io-do-ls",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

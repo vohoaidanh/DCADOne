@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "fuse-relay-box-small",
   "description": "Small fuse and relay box (fuses and relays are child devices)",
-  "category": "fuseRelayBox",
+  "group": "electrical/distribution/fuse-relay-box",
   "ports": [
     {
       "id": "BAT",

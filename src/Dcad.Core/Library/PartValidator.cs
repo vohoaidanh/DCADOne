@@ -10,13 +10,6 @@ namespace Dcad.Core.Library;
 /// <summary>Checks a part's structure and computes how complete its data is.</summary>
 public static class PartValidator
 {
-    private static readonly HashSet<PartCategory> DeviceCategories =
-    [
-        PartCategory.Ecu, PartCategory.Controller, PartCategory.Relay, PartCategory.Fuse, PartCategory.Switch,
-        PartCategory.Lamp, PartCategory.Motor, PartCategory.Sensor, PartCategory.Battery, PartCategory.Actuator,
-        PartCategory.FuseRelayBox, PartCategory.Generic,
-    ];
-
     public static PartValidationReport Validate(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
@@ -34,9 +27,9 @@ public static class PartValidator
             errors.Add(new("PART_MPN_EMPTY", "Manufacturer part number is empty.", subject));
         }
 
-        if (part.Category == default)
+        if (part.Group == default)
         {
-            errors.Add(new("PART_CATEGORY_EMPTY", "Part category is empty.", subject));
+            errors.Add(new("PART_GROUP_EMPTY", "Part product group is empty.", subject));
         }
 
         CheckPorts(part, subject, errors);
@@ -185,7 +178,7 @@ public static class PartValidator
 
     private static Completeness ComputeCompleteness(Part part, List<string> missing)
     {
-        if (DeviceCategories.Contains(part.Category))
+        if (PartKinds.IsDevice(part))
         {
             if (part.Ports.Count == 0 || part.Ports.Any(p => !p.IsDynamic && p.Pins.Count == 0))
             {
@@ -193,7 +186,7 @@ public static class PartValidator
                 return Completeness.Stub;
             }
 
-            foreach (var port in part.Ports.Where(p => p.Kind == PortKind.Connector && p.MatingPartIds.Count == 0))
+            foreach (var port in part.Ports.Where(p => p.Kind == PortKind.Connector && !p.IsDynamic && p.MatingPartIds.Count == 0))
             {
                 missing.Add($"mating part for port {port.Id}");
             }
@@ -201,9 +194,9 @@ public static class PartValidator
             return missing.Count == 0 ? Completeness.Complete : Completeness.Partial;
         }
 
-        if (part.Category == PartCategory.ConnectorHousing)
+        if (part.Housing is not null)
         {
-            if (part.Housing is null || part.Housing.Cavities.Count == 0)
+            if (part.Housing.Cavities.Count == 0)
             {
                 missing.Add("cavities");
                 return Completeness.Stub;
@@ -217,22 +210,22 @@ public static class PartValidator
             return missing.Count == 0 ? Completeness.Complete : Completeness.Partial;
         }
 
-        if (part.Category == PartCategory.Terminal)
+        if (part.Terminal is not null)
         {
             return Require(part.Terminal is { CsaMinMm2: > 0 } t && t.CsaMaxMm2 >= t.CsaMinMm2, "terminal CSA range", missing);
         }
 
-        if (part.Category == PartCategory.Seal)
+        if (part.Seal is not null)
         {
             return Require(part.Seal is { WireDiaMinMm: > 0 } s && s.WireDiaMaxMm >= s.WireDiaMinMm, "seal wire diameter range", missing);
         }
 
-        if (part.Category == PartCategory.WireType)
+        if (part.WireType is not null)
         {
             return Require(part.WireType is { CsaMm2: > 0, OuterDiaMm: > 0 }, "wire CSA and outer diameter", missing);
         }
 
-        if (part.Category == PartCategory.Cable)
+        if (part.Cable is not null)
         {
             return Require(part.Cable is { Cores.Count: > 0 }, "cable cores", missing);
         }

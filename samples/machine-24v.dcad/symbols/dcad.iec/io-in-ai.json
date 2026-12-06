@@ -7,7 +7,7 @@
     "vi": "Đầu vào analog"
   },
   "function": "dcad/io-ai",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "relay-spst-nc",
   "description": "Relay, 1 NC contact",
-  "category": "relay",
+  "group": "electrical/relays",
   "ports": [
     {
       "id": "P",

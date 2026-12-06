@@ -30,7 +30,7 @@ public static class CatalogRows
             {
                 var part = PartTemplates.DefaultFor(symbol.Id, document, catalog);
                 var label = part is null ? null : $"{part.Mpn} · {part.Manufacturer}{(PartTemplates.IsGeneric(part) ? " ◇" : string.Empty)}";
-                items.Add(new SymbolItem(symbol, label));
+                items.Add(new SymbolItem(symbol, CategoryNames.Of(catalog, symbol.Category ?? ProductGroupId.Generic), label));
             }
         }
 
@@ -48,11 +48,12 @@ public static class CatalogRows
                 [
                     new CatalogFact(SchematicStrings.FactId, i.Id.Value),
                     new CatalogFact(SchematicStrings.FactPins, i.PinCount.ToString(CultureInfo.InvariantCulture)),
-                    new CatalogFact(SchematicStrings.FactCategory, SchematicStrings.PartCategoryName(i.Category)),
+                    new CatalogFact(SchematicStrings.FactCategory, i.CategoryName),
                     new CatalogFact(SchematicStrings.FactDefaultPart, i.DefaultPart.Length > 0 ? i.DefaultPart : "—"),
                 ])
             {
                 Note = i.PinSummary,
+                CategoryName = i.CategoryName,
             })];
     }
 
@@ -85,7 +86,7 @@ public static class CatalogRows
                 part.Id,
                 string.IsNullOrWhiteSpace(part.Mpn) ? part.Id.Value : part.Mpn,
                 maker + part.Description,
-                part.Category,
+                part.Group,
                 term => PartItem.Matches(part, term),
                 () => Previews(document, catalog, part, roles),
                 () =>
@@ -93,13 +94,14 @@ public static class CatalogRows
                     new CatalogFact(SchematicStrings.FactPartNo, part.Mpn),
                     new CatalogFact(SchematicStrings.FactMaker, string.IsNullOrWhiteSpace(part.Manufacturer) ? "—" : part.Manufacturer),
                     new CatalogFact(SchematicStrings.FactDescription, part.Description),
-                    new CatalogFact(SchematicStrings.FactCategory, SchematicStrings.PartCategoryName(part.Category)),
+                    new CatalogFact(SchematicStrings.FactCategory, CategoryNames.Of(catalog, part.Group)),
                     new CatalogFact(SchematicStrings.FactPieces, roles.Count > 0 ? string.Join(", ", roles) : "—"),
                     new CatalogFact(SchematicStrings.FactSource, source),
                     new CatalogFact(SchematicStrings.FactId, part.Id.Value),
                 ])
             {
                 Note = roles.Count > 1 ? SchematicStrings.Format(SchematicStrings.PiecesCount, roles.Count) : string.Empty,
+                CategoryName = CategoryNames.Of(catalog, part.Group),
                 Badge = badge,
                 BadgeTip = source,
             });

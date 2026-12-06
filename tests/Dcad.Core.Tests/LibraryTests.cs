@@ -97,14 +97,14 @@ public sealed class LibraryTests
         { "housing without cavities", TestParts.Housing2 with { Housing = null }, Completeness.Stub },
         { "housing cavity without terminals", TestParts.Housing2 with { Housing = new ConnectorHousingData { Cavities = [new CavityDef { Id = "1" }] } }, Completeness.Partial },
         { "complete housing", TestParts.Housing2, Completeness.Complete },
-        { "terminal without data", Typed(PartCategory.Terminal), Completeness.Stub },
-        { "terminal", Typed(PartCategory.Terminal) with { Terminal = new TerminalData { CsaMinMm2 = 0.35, CsaMaxMm2 = 0.75 } }, Completeness.Complete },
-        { "seal", Typed(PartCategory.Seal) with { Seal = new SealData(1.2, 1.6) }, Completeness.Complete },
-        { "seal with bad range", Typed(PartCategory.Seal) with { Seal = new SealData(1.6, 1.2) }, Completeness.Stub },
-        { "wire type", Typed(PartCategory.WireType) with { WireType = new WireTypeData { CsaMm2 = 0.5, OuterDiaMm = 1.6 } }, Completeness.Complete },
-        { "cable without cores", Typed(PartCategory.Cable) with { Cable = new CableData() }, Completeness.Stub },
+        { "terminal without data", Typed(ProductGroupId.Terminal), Completeness.Stub },
+        { "terminal", Typed(ProductGroupId.Terminal) with { Terminal = new TerminalData { CsaMinMm2 = 0.35, CsaMaxMm2 = 0.75 } }, Completeness.Complete },
+        { "seal", Typed(ProductGroupId.Seal) with { Seal = new SealData(1.2, 1.6) }, Completeness.Complete },
+        { "seal with bad range", Typed(ProductGroupId.Seal) with { Seal = new SealData(1.6, 1.2) }, Completeness.Stub },
+        { "wire type", Typed(ProductGroupId.WireType) with { WireType = new WireTypeData { CsaMm2 = 0.5, OuterDiaMm = 1.6 } }, Completeness.Complete },
+        { "cable without cores", Typed(ProductGroupId.Cable) with { Cable = new CableData() }, Completeness.Stub },
         { "cable", TestParts.CanCable, Completeness.Complete },
-        { "splice", Typed(PartCategory.Splice), Completeness.Complete },
+        { "splice without points", Typed(ProductGroupId.Splice), Completeness.Stub },
     };
 
     [Theory]
@@ -121,7 +121,7 @@ public sealed class LibraryTests
     {
         { "empty mpn", TestParts.Lamp with { Mpn = " " }, "PART_MPN_EMPTY" },
         { "empty id", TestParts.Lamp with { Id = default }, "PART_ID_EMPTY" },
-        { "empty category", TestParts.Lamp with { Category = default }, "PART_CATEGORY_EMPTY" },
+        { "empty category", TestParts.Lamp with { Group = default }, "PART_GROUP_EMPTY" },
         { "duplicate port", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0], TestParts.Lamp.Ports[0]] }, "PART_PORT_DUPLICATE" },
         { "empty port id", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Id = "" }] }, "PART_PORT_ID_EMPTY" },
         { "pins on dynamic port", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { IsDynamic = true }] }, "PART_PIN_ON_DYNAMIC_PORT" },
@@ -146,6 +146,6 @@ public sealed class LibraryTests
 
     private static Part Device() => TestParts.Lamp;
 
-    private static Part Typed(PartCategory category) =>
-        new() { Id = PartId.Parse("x/y"), Manufacturer = "X", Mpn = "y", Category = category };
+    private static Part Typed(ProductGroupId category) =>
+        new() { Id = PartId.Parse("x/y"), Manufacturer = "X", Mpn = "y", Group = category };
 }

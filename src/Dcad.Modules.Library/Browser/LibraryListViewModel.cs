@@ -44,7 +44,7 @@ public sealed partial class EntryRowViewModel : ObservableObject
 
     public string Description => Entry.Description;
 
-    public string CategoryName => Entry.Category is { } c ? CategoryNames.Of(c) : string.Empty;
+    public string CategoryName => Entry.CategoryName;
 
     public string Pins => Entry.Pins.ToString(CultureInfo.CurrentCulture);
 
@@ -167,7 +167,7 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
 
     /// <summary>The breadcrumb over the list: the node shown.</summary>
     public string ScopeText => (_state.Scope.SourceId is { } source ? _state.Index.SourceName(source) : LibraryStrings.AllLibraries)
-        + (_state.Scope.Category is { } category ? "  ›  " + CategoryNames.Of(category) : string.Empty);
+        + (_state.Scope.Category is { } category ? "  ›  " + _state.Index.CategoryName(category) : string.Empty);
 
     [RelayCommand]
     private void Sort(string column)

@@ -102,7 +102,7 @@ public static class SymbolTextFields
 
         if (TextField.TryPinNumber(field, out _))
         {
-            return document.Settings.Drawing.ShowPinNumbers && part.Category != PartCategory.GroundPoint && part.Category != PartCategory.Splice;
+            return document.Settings.Drawing.ShowPinNumbers && part.Group != ProductGroupId.GroundPoint && part.Group != ProductGroupId.Splice;
         }
 
         return TextField.TryPinName(field, out _) && SymbolResolver.ForInstance(document, catalog, part, symbol) is null;

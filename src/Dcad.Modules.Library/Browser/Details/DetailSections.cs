@@ -255,7 +255,7 @@ public static class DetailSections
                     part = part with { Description = field.Value.Trim() };
                     break;
                 case Category:
-                    part = part with { Category = PartCategory.Parse(field.Value) };
+                    part = part with { Group = ProductGroupId.Parse(field.Value) };
                     break;
                 default:
                     if (field.Key.StartsWith(AttributePrefix, StringComparison.Ordinal))
@@ -281,15 +281,15 @@ public static class DetailSections
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         IReadOnlyList<CategoryChoice> categories =
         [
-            .. context.Index.Parts.Select(p => p.Category).OfType<PartCategory>().Append(part.Category).Distinct()
-                .Select(c => new CategoryChoice(c.Value, CategoryNames.Of(c))).OrderBy(c => c.Label, order),
+            .. context.Index.Parts.Select(p => p.Category).OfType<ProductGroupId>().Append(part.Group).Distinct()
+                .Select(c => new CategoryChoice(c.Value, CategoryNames.Of(context.Catalog, c))).OrderBy(c => c.Label, order),
         ];
         return new GeneralSection(
         [
             new(Mpn, LibraryStrings.FieldMpn, part.Mpn, edit),
             new(Maker, LibraryStrings.FieldMaker, part.Manufacturer, edit),
             new(Description, LibraryStrings.FieldDescription, part.Description, edit),
-            new(Category, LibraryStrings.FieldCategory, edit ? part.Category.Value : CategoryNames.Of(part.Category), edit, edit ? categories : null),
+            new(Category, LibraryStrings.FieldCategory, edit ? part.Group.Value : CategoryNames.Of(context.Catalog, part.Group), edit, edit ? categories : null),
             new("value", LibraryStrings.FieldValue, Dash(entry.Value), isEditable: false),
             new("id", LibraryStrings.FieldId, part.Id.Value, isEditable: false),
             new("status", LibraryStrings.FieldStatus, StatusTexts.Of(entry.Status), isEditable: false),
@@ -368,7 +368,7 @@ public static class DetailSections
             new("name", LibraryStrings.FieldName, entry.Title, isEditable: false),
             new("id", LibraryStrings.FieldId, symbol.Id.Value, isEditable: false),
             new(Description, LibraryStrings.FieldDescription, Dash(symbol.Description), isEditable: false),
-            new(Category, LibraryStrings.FieldCategory, symbol.Category is { } c ? CategoryNames.Of(c) : "—", isEditable: false),
+            new(Category, LibraryStrings.FieldCategory, symbol.Category is { } c ? CategoryNames.Of(context.Catalog, c) : "—", isEditable: false),
             new("pins", LibraryStrings.FieldPins, symbol.Pins.Count.ToString(CultureInfo.CurrentCulture), isEditable: false),
             new("keywords", LibraryStrings.FieldKeywords, symbol.Keywords.Count == 0 ? "—" : string.Join(", ", symbol.Keywords), isEditable: false),
             new("revision", LibraryStrings.FieldRevision, symbol.Revision.ToString(CultureInfo.CurrentCulture), isEditable: false),

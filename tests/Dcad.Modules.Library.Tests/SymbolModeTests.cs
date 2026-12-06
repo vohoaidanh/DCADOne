@@ -29,7 +29,7 @@ public sealed class SymbolModeTests
         Pins = [new LibrarySymbolPin("1", new Point2(-7.5, 0), Direction.Left), new LibrarySymbolPin("2", new Point2(7.5, 0), Direction.Right)],
     };
 
-    private static Part HornPart(string? source) => Samples.Part("bosch/horn-twin", "horn-twin", "Bosch", PartCategory.Motor, source: source) with
+    private static Part HornPart(string? source) => Samples.Part("bosch/horn-twin", "horn-twin", "Bosch", ProductGroupId.Motor, source: source) with
     {
         SymbolMaps =
         [

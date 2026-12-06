@@ -7,7 +7,7 @@
     "vi": "Cầu chì dây"
   },
   "function": "dcad/fusible-link",
-  "category": "fuse",
+  "category": "electrical/protection",
   "graphics": [
     {
       "kind": "line",

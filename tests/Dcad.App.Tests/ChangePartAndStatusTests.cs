@@ -36,7 +36,7 @@ public sealed class ChangePartAndStatusTests
         Id = PartId.Parse(id),
         Manufacturer = "X",
         Mpn = id[2..],
-        Category = PartCategory.Generic,
+        Group = ProductGroupId.Generic,
         Ports = [new PortDef { Id = port, Kind = PortKind.Blade, Pins = ValueList.From(pins.Select(p => new PinDef { Id = p.Id, Name = p.Name })) }],
     };
 
@@ -45,7 +45,7 @@ public sealed class ChangePartAndStatusTests
         Id = PartId.Parse(id),
         Manufacturer = "X",
         Mpn = id[2..],
-        Category = PartCategory.Generic,
+        Group = ProductGroupId.Generic,
         Ports = ValueList.From(pins.Select(p => new PortDef { Id = p.Port, Kind = PortKind.Blade, Pins = [new PinDef { Id = p.Pin }] })),
     };
 

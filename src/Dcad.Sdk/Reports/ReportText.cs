@@ -59,18 +59,22 @@ public static class ReportText
     /// <summary>The header of the column <paramref name="key"/>, e.g. "Ký hiệu".</summary>
     public static string Header(string key, CultureInfo culture) => Resources.GetString("Column_" + key, culture) ?? key;
 
-    /// <summary><paramref name="table"/> in <paramref name="language"/>: its title, headers, yes / no, and the category cells named.</summary>
-    public static LocalizedReport Localize(ReportTable table, string? language)
+    /// <summary>
+    /// <paramref name="table"/> in <paramref name="language"/>: its title, headers, yes / no, and the product group cells named
+    /// from <paramref name="catalog"/>'s groups.
+    /// </summary>
+    public static LocalizedReport Localize(ReportTable table, string? language, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(catalog);
         var culture = CultureOf(language);
         var category = table.ColumnIndex("category");
         if (category >= 0)
         {
             table = table with
             {
-                Rows = [.. table.Rows.Select(row => row[category] is string value && PartCategory.TryParse(value, out var parsed)
-                    ? (IReadOnlyList<object?>)[.. row.Select((cell, i) => i == category ? CategoryNames.InLanguage(parsed, culture) : cell)]
+                Rows = [.. table.Rows.Select(row => row[category] is string value && ProductGroupId.TryParse(value, out var parsed)
+                    ? (IReadOnlyList<object?>)[.. row.Select((cell, i) => i == category ? CategoryNames.InLanguage(catalog, parsed, culture) : cell)]
                     : row)],
             };
         }

@@ -24,7 +24,7 @@ public sealed record LibrarySymbol
     public FunctionTypeId? Function { get; init; }
 
     /// <summary>What kind of thing the symbol draws, for filtering a list; null = not stated (listed as generic).</summary>
-    public PartCategory? Category { get; init; }
+    public ProductGroupId? Category { get; init; }
 
     /// <summary>Words a user may type that the name does not hold.</summary>
     public ValueList<string> Keywords { get; init; } = [];

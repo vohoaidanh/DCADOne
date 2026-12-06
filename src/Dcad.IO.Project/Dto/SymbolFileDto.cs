@@ -18,7 +18,7 @@ internal sealed class SymbolFileDto : FileDto
 
     public FunctionTypeId? Function { get; set; }
 
-    public PartCategory? Category { get; set; }
+    public ProductGroupId? Category { get; set; }
 
     public List<string>? Keywords { get; set; }
 

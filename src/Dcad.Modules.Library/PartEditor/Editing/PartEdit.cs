@@ -50,8 +50,8 @@ public static class PartEdits
     public static IPartEdit Description(string value) =>
         new PartEdit(Describe(LibraryStrings.FieldDescription, value), p => p with { Description = value.Trim() });
 
-    public static IPartEdit Category(PartCategory category) =>
-        new PartEdit(Describe(LibraryStrings.FieldCategory, category.Value), p => p with { Category = category });
+    public static IPartEdit Category(ProductGroupId category) =>
+        new PartEdit(Describe(LibraryStrings.FieldCategory, category.Value), p => p with { Group = category });
 
     /// <summary>Empty = the category's prefix.</summary>
     public static IPartEdit TagPrefix(string value) =>

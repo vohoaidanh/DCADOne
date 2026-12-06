@@ -39,7 +39,7 @@ public sealed class LibraryManagerViewModelTests
         Assert.Equal("cat:relay status:complete", vm.State.SearchText);
         Assert.True(complete.IsOn);
         Assert.False(vm.IsAllStatus);
-        Assert.All(vm.List.RowsShown, r => Assert.Equal(PartCategory.Relay, r.Entry.Category));
+        Assert.All(vm.List.RowsShown, r => Assert.Equal(ProductGroupId.Relay, r.Entry.Category));
 
         vm.ToggleChipCommand.Execute(draft); // one status at a time
         Assert.Equal("cat:relay status:draft", vm.State.SearchText);
@@ -63,7 +63,7 @@ public sealed class LibraryManagerViewModelTests
         Assert.All(vm.List.RowsShown, r => Assert.Null(vm.DragTextOf(r))); // no project open: nothing to place on
         host.Store = new DocumentStore(Dcad.Core.Model.ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), CommandContext.Default);
 
-        var row = vm.List.RowsShown.First(r => r.Entry.Part is { } p && p.Category.IsDevice && !p.Ports.Any(x => x.IsDynamic) && !r.IsShadowed);
+        var row = vm.List.RowsShown.First(r => r.Entry.Part is { } p && PartKinds.IsDevice(p) && !PartKinds.HasDynamicPins(p) && !r.IsShadowed);
         Assert.Equal("dcad-part:" + row.Entry.Id, vm.DragTextOf(row));
         Assert.Equal(row.Entry.Id, Dcad.Sdk.Ui.PlacementText.Read(vm.DragTextOf(row)).Part?.Value);
         Assert.Null(vm.DragTextOf(null));
@@ -102,7 +102,7 @@ public sealed class LibraryManagerViewModelTests
     {
         var (vm, _, _) = New();
 
-        vm.Tree.SelectedNode = vm.Tree.Nodes.Single(n => n.Label == "ACME vehicle").Children.Single(c => c.Data.Scope.Category == PartCategory.Relay);
+        vm.Tree.SelectedNode = vm.Tree.Nodes.Single(n => n.Label == "ACME vehicle").Children.Single(c => c.Data.Scope.Category == ProductGroupId.Relay);
 
         var row = Assert.Single(vm.List.RowsShown);
         Assert.Equal("RX-12-5", row.Title);
@@ -110,7 +110,7 @@ public sealed class LibraryManagerViewModelTests
         Assert.Equal("RX-12-5", vm.Details.Title);
         Assert.Equal(["general", "pins", "functions", "attributes", "used"], vm.Details.Sections.Select(s => s.Id));
         Assert.Equal(LibraryStrings.Format(LibraryStrings.ReadOnlySource, "ACME vehicle"), vm.Details.Banner);
-        Assert.Equal("ACME vehicle  ›  " + CategoryNames.Of(PartCategory.Relay), vm.List.ScopeText);
+        Assert.Equal("ACME vehicle  ›  " + vm.State.Index.CategoryName(ProductGroupId.Relay), vm.List.ScopeText);
     }
 
     [Fact]

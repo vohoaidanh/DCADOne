@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "solenoid-valve-24v-1.5a",
   "description": "Hydraulic solenoid valve coil 24 V, 1.5 A (36 W), DT-style plug",
-  "category": "actuator",
+  "group": "electrical/loads/solenoid",
   "tagPrefix": "Y",
   "attributes": {
     "ratedCurrent": "1.5",

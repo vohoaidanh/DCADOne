@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "micro-relay-5pin",
   "description": "Micro relay ISO 280, 12 V, changeover",
-  "category": "relay",
+  "group": "electrical/relays",
   "attributes": {
     "coilVoltage": "12",
     "contactRating": "20"

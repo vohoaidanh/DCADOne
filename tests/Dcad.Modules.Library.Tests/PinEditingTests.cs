@@ -21,7 +21,7 @@ public sealed class PinEditingTests
     private static PartEditorViewModel Valve()
     {
         var host = new TestHost(Samples.Service());
-        var part = Samples.Part("acme/sv-12", "SV-12", "ACME", PartCategory.Actuator, pins: 0, source: "user.local") with { Ports = [] };
+        var part = Samples.Part("acme/sv-12", "SV-12", "ACME", ProductGroupId.Actuator, pins: 0, source: "user.local") with { Ports = [] };
         var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
         var id = FunctionEdits.OwnSymbolId(part, "symbol");
         session.Apply(FunctionEdits.DrawNew("symbol", id, "Valve"));
@@ -88,7 +88,7 @@ public sealed class PinEditingTests
         };
         library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [coil]);
         var host = new TestHost(library);
-        var relay = Samples.Part("acme/r", "R", "ACME", PartCategory.Relay, 0, source: "user.local") with
+        var relay = Samples.Part("acme/r", "R", "ACME", ProductGroupId.Relay, 0, source: "user.local") with
         {
             Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
             SymbolMaps = [new SymbolMap { Role = "coil", Symbol = coil.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A2", new("P", "85"))]) }],
@@ -243,7 +243,7 @@ public sealed class PinEditingTests
         var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
         library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [lamp]);
         var host = new TestHost(library);
-        var session = new PartEditSession(Samples.Part("user/lamp", "L1", "ACME", PartCategory.Lamp, source: "user.local"), PartEditorOpening.TargetOf(host, "user.local"));
+        var session = new PartEditSession(Samples.Part("user/lamp", "L1", "ACME", ProductGroupId.Lamp, source: "user.local"), PartEditorOpening.TargetOf(host, "user.local"));
         session.Apply(FunctionEdits.UseSymbol("lamp", lamp));
         var editor = new PartEditorViewModel(host, session);
 

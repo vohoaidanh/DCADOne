@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.Reports;
 using Dcad.IO.Project;
@@ -43,18 +44,24 @@ public sealed class ReportExportTests
     {
         var table = new ReportTable(ReportIds.Bom,
             [new("qty", ReportValueKind.Count), new("category", ReportValueKind.Text), new("plugin.extra", ReportValueKind.Boolean)],
-            [[2, "relay", true], [1, "acme/widget", false]]);
+            [[2, "electrical/relays", true], [1, "acme/widget", false]]);
+        var relays = new ProductGroup
+        {
+            Id = ProductGroupId.Relay,
+            Names = Core.Collections.ValueDictionary<string, string>.Empty.SetItem("en", "Relays & contactors").SetItem("vi", "Rơ-le & contactor"),
+        };
+        var catalog = new InMemoryPartCatalog([], productGroups: [relays]);
 
-        var vi = ReportText.Localize(table, "vi");
+        var vi = ReportText.Localize(table, "vi", catalog);
         Assert.Equal("Bảng kê vật tư", vi.Title);
         Assert.Equal(["SL", "Loại", "plugin.extra"], vi.Headers); // a column dcad does not know keeps its key
-        Assert.Equal("Rơ-le", vi.Table.Rows[0][1]);
-        Assert.Equal("acme/widget", vi.Table.Rows[1][1]); // a library's own category keeps its value
+        Assert.Equal("Rơ-le & contactor", vi.Table.Rows[0][1]);
+        Assert.Equal("widget", vi.Table.Rows[1][1]); // a group the catalog lacks: its last segment
         Assert.Equal(("có", "không"), (vi.Yes, vi.No));
 
-        var en = ReportText.Localize(table, "en");
-        Assert.Equal(("Bill of materials", "Qty", "Relay"), (en.Title, en.Headers[0], en.Table.Rows[0][1]));
-        Assert.Equal("Bill of materials", ReportText.Localize(table, null).Title);
+        var en = ReportText.Localize(table, "en", catalog);
+        Assert.Equal(("Bill of materials", "Qty", "Relays & contactors"), (en.Title, en.Headers[0], en.Table.Rows[0][1]));
+        Assert.Equal("Bill of materials", ReportText.Localize(table, null, catalog).Title);
     }
 
     [Fact]
@@ -95,7 +102,7 @@ public sealed class ReportExportTests
     {
         var library = LibraryStore.Load([Path.Combine(Root, "tests", "TestLibrary"), Path.Combine(Root, "library")]);
         var document = ProjectStorage.Load(Path.Combine(Root, "samples", "headlamp.dcad")).Document;
-        var bytes = Csv(ReportText.Localize(ReportBuilder.Bom(document, library), "vi"), CsvReportRenderer.SeparatorFor("vi"));
+        var bytes = Csv(ReportText.Localize(ReportBuilder.Bom(document, library), "vi", library), CsvReportRenderer.SeparatorFor("vi"));
 
         var path = Path.Combine(Root, "tests", "Dcad.Sdk.Tests", "Golden", "headlamp-bom.vi.csv");
         if (Environment.GetEnvironmentVariable("DCAD_UPDATE_GOLDEN") == "1")

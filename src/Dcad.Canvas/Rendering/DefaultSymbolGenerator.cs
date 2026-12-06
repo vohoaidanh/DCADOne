@@ -35,12 +35,12 @@ public sealed class DefaultSymbolGenerator : ISymbolGenerator
 
         // A subset can name a pin twice (nothing rejects it, and a part change can merge two pins): it is drawn once.
         var unique = pins.Distinct().ToList();
-        if (part.Category == PartCategory.GroundPoint && unique.Count > 0)
+        if (part.Group == ProductGroupId.GroundPoint && unique.Count > 0)
         {
             return Ground(unique);
         }
 
-        if (part.Category == PartCategory.Splice && unique.Count is > 0 and <= 4)
+        if (part.Group == ProductGroupId.Splice && unique.Count is > 0 and <= 4)
         {
             return Splice(unique);
         }

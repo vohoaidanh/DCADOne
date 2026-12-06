@@ -85,10 +85,10 @@ public sealed class SymbolFirstTests
         Assert.Equal(SymbolRef.Parse("dcad.iec/emergency-stop"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = string.Empty;
-        var fuseCategory = tab.Categories.FirstOrDefault(c => c.Value == PartCategory.Fuse);
+        var fuseCategory = tab.Categories.FirstOrDefault(c => c.Value == ProductGroupId.Fuse);
         Assert.NotNull(fuseCategory);
         tab.SelectedCategory = fuseCategory;
-        Assert.All(tab.Rows, s => Assert.Equal(PartCategory.Fuse, s.Category));
+        Assert.All(tab.Rows, s => Assert.Equal(ProductGroupId.Fuse, s.Category));
     }
 
     [AvaloniaFact]
@@ -98,7 +98,7 @@ public sealed class SymbolFirstTests
 
         tab.SearchText = "cầu chì";
         Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/fuse"));
-        Assert.All(tab.Rows, s => Assert.Equal(PartCategory.Fuse, s.Category));
+        Assert.All(tab.Rows, s => Assert.Equal(ProductGroupId.Fuse, s.Category));
 
         tab.SearchText = "bulb";
         Assert.Equal(SymbolRef.Parse("dcad.iec/lamp"), Id(Assert.Single(tab.Rows)));
@@ -116,8 +116,8 @@ public sealed class SymbolFirstTests
         var tab = Tab(NewViewModel());
 
         // "dcad.iec/resistor" has no 'fuse' in its id and is generic; "alternator" is generic, not guessed from the id.
-        Assert.Equal(PartCategory.Generic, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/alternator")).Category);
-        Assert.Equal(PartCategory.Relay, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
+        Assert.Equal(ProductGroupId.Generic, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/alternator")).Category);
+        Assert.Equal(ProductGroupId.Relay, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
     }
 
     [AvaloniaFact]
@@ -451,9 +451,9 @@ public sealed class SymbolFirstTests
 
         Assert.True(dialog.CompatibleOnly);
         Assert.NotEmpty(dialog.Parts);
-        Assert.All(dialog.Parts, p => Assert.Equal(PartCategory.Fuse, p.Category));
+        Assert.All(dialog.Parts, p => Assert.Equal(ProductGroupId.Fuse, p.Group));
         dialog.CompatibleOnly = false;
-        Assert.Contains(dialog.Parts, p => p.Category != PartCategory.Fuse);
+        Assert.Contains(dialog.Parts, p => p.Group != ProductGroupId.Fuse);
     }
 
     [AvaloniaFact]
@@ -470,7 +470,7 @@ public sealed class SymbolFirstTests
             Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = role, Position = new Point2(x, 100) })).Succeeded);
         }
 
-        var offered = store.Context.Parts.Parts.Where(p => p.Category == PartCategory.Relay);
+        var offered = store.Context.Parts.Parts.Where(p => p.Group == ProductGroupId.Relay);
         var dialog = new Dcad.Modules.Schematic.Devices.ChangePartViewModel(store, k1, offered);
 
         Assert.DoesNotContain(dialog.Parts, p => p.Id.Value == "generic/relay-2co");
@@ -490,7 +490,7 @@ public sealed class SymbolFirstTests
         var contact = SymbolInstanceId.New();
         Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = "coil", Position = new Point2(50, 100) })).Succeeded);
         Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = contact, DeviceId = k1, SymbolId = "contact", Position = new Point2(100, 100) })).Succeeded);
-        var offered = store.Context.Parts.Parts.Where(p => p.Category == PartCategory.Relay);
+        var offered = store.Context.Parts.Parts.Where(p => p.Group == ProductGroupId.Relay);
 
         var dialog = new Dcad.Modules.Schematic.Devices.ChangePartViewModel(store, k1, offered) { CompatibleOnly = false };
         dialog.SelectedPart = dialog.Parts.Single(p => p.Id.Value == "generic/relay-2co");

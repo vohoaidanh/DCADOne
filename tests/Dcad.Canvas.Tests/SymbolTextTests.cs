@@ -277,7 +277,7 @@ public sealed class SymbolTextTests
         var ecu = TestParts.Lamp with
         {
             Id = PartId.Parse("test/ecu"),
-            Category = PartCategory.Controller,
+            Group = ProductGroupId.Controller,
             Ports = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "12", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "HS_03" } }] }],
         };
         var catalog = new InMemoryPartCatalog([ecu], [output]);

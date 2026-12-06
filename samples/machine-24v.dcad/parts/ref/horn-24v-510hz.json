@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "horn-24v-510hz",
   "description": "Electric horn 24 V, 510 Hz, 115 dB",
-  "category": "actuator",
+  "group": "electrical/loads/solenoid",
   "tagPrefix": "H",
   "attributes": {
     "voltage": "24"

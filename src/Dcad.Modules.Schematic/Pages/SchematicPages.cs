@@ -914,7 +914,7 @@ public sealed class SchematicPages
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
         var nextTag = DeviceParts.TryMain(doc, catalog, source, out var part)
             ? DeviceTagSuggester.Suggest(part, existingTags)
-            : DeviceTagSuggester.Suggest(PartCategory.Generic, existingTags);
+            : DeviceTagSuggester.Suggest(ProductGroupId.Generic, existingTags);
         var newDev = DeviceParts.NewLike(source, DeviceId.New(), nextTag);
 
         if (store.Execute(new AddDevice(newDev)) is { Succeeded: false } rejected)
@@ -1337,7 +1337,7 @@ public sealed class SchematicPages
         }
 
         var first = store.Current.Devices.TryGetValue(devices[0], out var device)
-            && DeviceParts.TryMain(store.Current, store.Context.Parts, device, out var part) ? part.Category : (PartCategory?)null;
+            && DeviceParts.TryMain(store.Current, store.Context.Parts, device, out var part) ? part.Group : (ProductGroupId?)null;
         var selection = new CatalogSelectionViewModel(
             SchematicStrings.Format(SchematicStrings.AssignPartTitle, devices.Count),
             SchematicStrings.PartsSearch,
@@ -1586,7 +1586,7 @@ public sealed class SchematicPages
         var device = tag.Length > 0
             ? grounds.FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase))
             : grounds.FirstOrDefault(d => d.Id == _lastGround) ?? grounds.FirstOrDefault();
-        var name = device?.Tag ?? (tag.Length > 0 ? tag : DeviceTagSuggester.Suggest(PartCategory.GroundPoint, document.Devices.Values.Select(d => d.Tag)));
+        var name = device?.Tag ?? (tag.Length > 0 ? tag : DeviceTagSuggester.Suggest(ProductGroupId.GroundPoint, document.Devices.Values.Select(d => d.Tag)));
         var id = device?.Id ?? DeviceId.New();
         _lastGround = id;
         _groundToAsk = tag.Length == 0 && device is not null ? (page, id) : null;
@@ -1613,7 +1613,7 @@ public sealed class SchematicPages
         }
 
         var document = store.Current;
-        var fresh = DeviceTagSuggester.Suggest(PartCategory.GroundPoint, document.Devices.Values.Select(d => d.Tag));
+        var fresh = DeviceTagSuggester.Suggest(ProductGroupId.GroundPoint, document.Devices.Values.Select(d => d.Tag));
         var values = GroundValues(document, store.Context.Parts, device).Append(new CommandValue(fresh, SchematicStrings.GroundNewPoint)).ToList();
         _host.Ask("GROUND", SchematicStrings.Format(SchematicStrings.GroundWhichPoint, current.Tag), values, answer =>
         {
@@ -1649,7 +1649,7 @@ public sealed class SchematicPages
     /// <summary>The ground point devices of the project, by tag.</summary>
     internal static List<Device> GroundPoints(ProjectDocument document, IPartCatalog parts) =>
         [.. document.Devices.Values
-            .Where(d => DeviceParts.TryMain(document, parts, d, out var part) && part.Category == PartCategory.GroundPoint)
+            .Where(d => DeviceParts.TryMain(document, parts, d, out var part) && part.Group == ProductGroupId.GroundPoint)
             .OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase)];
 
     public void PlacePart(PartId partId)

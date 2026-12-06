@@ -17,9 +17,10 @@ public sealed record Part
 
     public string Description { get; init; } = string.Empty;
 
-    public required PartCategory Category { get; init; }
+    /// <summary>ADR 0023 §2: the product group the part belongs to, which gives its kind, tag prefix and technical-data fields.</summary>
+    public required ProductGroupId Group { get; init; }
 
-    /// <summary>Capital letters a new device of this part starts its tag with (<c>R</c> for R1, R2); null = the category's (SF-09).</summary>
+    /// <summary>Capital letters a new device of this part starts its tag with (<c>R</c> for R1, R2); null = the group's (SF-09).</summary>
     public string? TagPrefix { get; init; }
 
     /// <summary>

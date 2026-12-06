@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "housing-2way-f",
   "description": "2-way sealed housing, female, 2.8 mm terminals",
-  "category": "connectorHousing",
+  "group": "electrical/harness/housing",
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

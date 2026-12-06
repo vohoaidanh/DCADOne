@@ -7,7 +7,7 @@
     "vi": "Đầu cốt"
   },
   "function": "dcad/terminal",
-  "category": "terminal",
+  "category": "electrical/harness/terminal",
   "palette": false,
   "graphics": [
     {

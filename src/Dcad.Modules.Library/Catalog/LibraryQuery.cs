@@ -59,7 +59,7 @@ public sealed class LibraryQuery
             {
                 case "cat":
                     return (e, _) => e.Category is { } c && (c.Value.Contains(value, StringComparison.OrdinalIgnoreCase)
-                        || CategoryNames.Of(c).Contains(value, StringComparison.OrdinalIgnoreCase));
+                        || e.CategoryName.Contains(value, StringComparison.OrdinalIgnoreCase));
                 case "maker":
                     return (e, _) => e.Maker.Contains(value, StringComparison.OrdinalIgnoreCase);
                 case "source":

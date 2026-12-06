@@ -62,7 +62,7 @@ public static class PartTemplates
             Manufacturer = "Local",
             Mpn = symbol.Id.Id,
             Description = symbol.DisplayName("en"),
-            Category = symbol.Category ?? PartCategory.Generic,
+            Group = symbol.Category ?? ProductGroupId.Generic,
             Ports = [new PortDef { Id = "P", Kind = PortKind.Connector, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
             SymbolMaps =
             [

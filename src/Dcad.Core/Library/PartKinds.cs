@@ -6,8 +6,8 @@ namespace Dcad.Core.Library;
 
 /// <summary>
 /// ADR 0023 §4: what kind of thing a part is - a device placed on a page, or something a harness is made of (housing,
-/// terminal, seal, wire, cable). Today read from the category; from step P4 from the product group's kind. Ask here, never
-/// test a category or a section block directly.
+/// terminal, seal, wire, cable). A part's harness section says which (ADR 0023 §2, and <see cref="PartValidator"/> checks it
+/// against the product group's kind). Ask here, never test a group or a section block directly.
 /// </summary>
 public static class PartKinds
 {
@@ -15,7 +15,7 @@ public static class PartKinds
     public static bool IsDevice(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Category.IsDevice;
+        return part is { Housing: null, Terminal: null, Seal: null, WireType: null, Cable: null };
     }
 
     /// <summary>True for a part whose pin count is chosen per device (splice, ground point, inline connector); gone in P6.</summary>

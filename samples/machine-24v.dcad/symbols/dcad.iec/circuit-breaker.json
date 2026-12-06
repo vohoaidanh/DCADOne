@@ -7,7 +7,7 @@
     "vi": "Aptomat"
   },
   "function": "dcad/circuit-breaker",
-  "category": "fuse",
+  "category": "electrical/protection",
   "graphics": [
     {
       "kind": "line",

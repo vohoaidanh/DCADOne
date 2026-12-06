@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "fusible-link-mega-200a",
   "description": "Mega fusible link, 200 A, 32 V (M8 studs), main feed",
-  "category": "fuse",
+  "group": "electrical/protection",
   "tagPrefix": "F",
   "attributes": {
     "rating": "200"

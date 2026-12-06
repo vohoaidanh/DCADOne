@@ -15,7 +15,7 @@ internal static class TestParts
         Id = PartId.Parse("hella/lamp-h4"),
         Manufacturer = "Hella",
         Mpn = "lamp-h4",
-        Category = PartCategory.Lamp,
+        Group = ProductGroupId.Lamp,
         Ports = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 
@@ -24,7 +24,7 @@ internal static class TestParts
         Id = PartId.Parse("bosch/0332019150"),
         Manufacturer = "Bosch",
         Mpn = "0332019150",
-        Category = PartCategory.Relay,
+        Group = ProductGroupId.Relay,
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "30" }, new PinDef { Id = "85" }] }],
     };
 
@@ -33,7 +33,7 @@ internal static class TestParts
         Id = PartId.Parse("littelfuse/mini-10a"),
         Manufacturer = "Littelfuse",
         Mpn = "mini-10a",
-        Category = PartCategory.Fuse,
+        Group = ProductGroupId.Fuse,
         Ports = [new PortDef { Id = "X1", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 

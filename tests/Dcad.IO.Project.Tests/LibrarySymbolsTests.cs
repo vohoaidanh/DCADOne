@@ -97,16 +97,16 @@ public sealed class LibrarySymbolsTests
     }
 
     [Theory]
-    [InlineData("dcad.iec/fuse", "Cầu chì", "fuse")]
-    [InlineData("dcad.iec/lamp", "Bóng đèn", "lamp")]
-    [InlineData("dcad.iec/relay-coil", "Cuộn rơ-le", "relay")]
-    [InlineData("dcad.iec/battery", "Ắc quy", "battery")]
-    [InlineData("dcad.iec/resistor", "Điện trở", "generic")]
+    [InlineData("dcad.iec/fuse", "Cầu chì", "electrical/protection")]
+    [InlineData("dcad.iec/lamp", "Bóng đèn", "electrical/loads/lamp")]
+    [InlineData("dcad.iec/relay-coil", "Cuộn rơ-le", "electrical/relays")]
+    [InlineData("dcad.iec/battery", "Ắc quy", "electrical/supply/battery")]
+    [InlineData("dcad.iec/resistor", "Điện trở", "electrical/other")]
     public void TheNames_AndCategories_FollowTheTable(string id, string vi, string category)
     {
         var symbol = Symbol(id);
         Assert.Equal(vi, symbol.Names["vi"]);
-        Assert.Equal(PartCategory.Parse(category), symbol.Category);
+        Assert.Equal(ProductGroupId.Parse(category), symbol.Category);
     }
 
     [Fact]
@@ -118,9 +118,9 @@ public sealed class LibrarySymbolsTests
     {
         // ADR 0020: a map or the generator, nothing else. Parts drawn only by the generator are listed here on purpose.
         string[] generated = ["generic/bcm-48", "generic/fuse-relay-box-small", "generic/switch-headlamp", "ref/controller-mobile-50"];
-        PartCategory[] notDrawn = [PartCategory.WireType, PartCategory.Cable, PartCategory.ConnectorHousing, PartCategory.Seal, PartCategory.Terminal];
+        ProductGroupId[] notDrawn = [ProductGroupId.WireType, ProductGroupId.Cable, ProductGroupId.ConnectorHousing, ProductGroupId.Seal, ProductGroupId.Terminal];
         var document = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
-        foreach (var part in Library.Parts.Where(p => !notDrawn.Contains(p.Category) && !generated.Contains(p.Id.Value)))
+        foreach (var part in Library.Parts.Where(p => !notDrawn.Contains(p.Group) && !generated.Contains(p.Id.Value)))
         {
             Assert.True(SymbolResolver.Roles(document, Library, part).Count > 0, $"{part.Id} has no drawable role");
         }
@@ -139,7 +139,7 @@ public sealed class LibrarySymbolsTests
             Id = PartId.Parse($"test/alternator-{maker}"),
             Manufacturer = maker,
             Mpn = maker,
-            Category = PartCategory.Generic,
+            Group = ProductGroupId.Generic,
             Ports = [new PortDef { Id = "P", Pins = [.. pairs.Select(e => new PinDef { Id = e[1] })] }],
             SymbolMaps =
             [

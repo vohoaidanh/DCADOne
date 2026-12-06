@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "relay-micro-24v-co-10a",
   "description": "Micro relay ISO 7588-1, 24 V, changeover 10/5 A",
-  "category": "relay",
+  "group": "electrical/relays",
   "tagPrefix": "K",
   "attributes": {
     "coilVoltage": "24",

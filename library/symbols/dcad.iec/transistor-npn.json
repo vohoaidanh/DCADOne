@@ -7,7 +7,7 @@
     "vi": "Transistor NPN"
   },
   "function": "dcad/transistor-npn",
-  "category": "generic",
+  "category": "electrical/other",
   "graphics": [
     {
       "kind": "line",

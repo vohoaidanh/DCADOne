@@ -7,7 +7,7 @@
     "vi": "Ắc quy nhiều ngăn"
   },
   "function": "dcad/battery",
-  "category": "battery",
+  "category": "electrical/supply/battery",
   "graphics": [
     {
       "kind": "line",

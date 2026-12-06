@@ -25,7 +25,7 @@ public static class PartAttributes
                 continue;
             }
 
-            if (def.AppliesTo(part.Category))
+            if (def.AppliesTo(part.Group))
             {
                 return def;
             }
@@ -53,7 +53,7 @@ public static class PartAttributes
             }
         }
 
-        foreach (var def in library.Where(d => d.AppliesTo(part.Category)))
+        foreach (var def in library.Where(d => d.AppliesTo(part.Group)))
         {
             Add(def.Key);
         }

@@ -7,7 +7,7 @@
     "vi": "Chân giắc"
   },
   "function": "dcad/inline-connector",
-  "category": "inlineConnector",
+  "category": "electrical/connection/inline-connector",
   "palette": false,
   "graphics": [
     {

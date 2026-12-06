@@ -16,48 +16,48 @@ public sealed class DeviceTagSuggesterTests
         Id = PartId.Parse("test/p"),
         Manufacturer = "Test",
         Mpn = "p",
-        Category = PartCategory.Parse(category),
+        Group = ProductGroupId.Parse(category),
         TagPrefix = prefix,
     };
 
     [Fact]
     public void Suggest_ForAPart_UsesItsTagPrefix_ElseTheCategorys()
     {
-        Assert.Equal("R1", DeviceTagSuggester.Suggest(PartOf("generic", "R"), []));
-        Assert.Equal("R3", DeviceTagSuggester.Suggest(PartOf("generic", "R"), ["R1", "R2", "A9"]));
-        Assert.Equal("F1", DeviceTagSuggester.Suggest(PartOf("fuse"), []));
-        Assert.Equal("Q1", DeviceTagSuggester.Suggest(PartOf("fuse", "Q"), ["F1"]));
-        Assert.Equal("A1", DeviceTagSuggester.Suggest(PartOf("generic"), []));
+        Assert.Equal("R1", DeviceTagSuggester.Suggest(PartOf("electrical/other", "R"), []));
+        Assert.Equal("R3", DeviceTagSuggester.Suggest(PartOf("electrical/other", "R"), ["R1", "R2", "A9"]));
+        Assert.Equal("F1", DeviceTagSuggester.Suggest(PartOf("electrical/protection"), []));
+        Assert.Equal("Q1", DeviceTagSuggester.Suggest(PartOf("electrical/protection", "Q"), ["F1"]));
+        Assert.Equal("A1", DeviceTagSuggester.Suggest(PartOf("electrical/other"), []));
     }
 
     [Theory]
-    [InlineData("relay", "K1")]
-    [InlineData("lamp", "E1")]
-    [InlineData("fuse", "F1")]
-    [InlineData("ecu", "A1")]
-    [InlineData("groundPoint", "GP1")]
-    [InlineData("splice", "SP1")]
-    [InlineData("inlineConnector", "X1")]
+    [InlineData("electrical/relays", "K1")]
+    [InlineData("electrical/loads/lamp", "E1")]
+    [InlineData("electrical/protection/fuse-ato", "F1")]
+    [InlineData("electrical/control/ecu", "A1")]
+    [InlineData("electrical/connection/ground-point", "GP1")]
+    [InlineData("electrical/connection/splice", "SP1")]
+    [InlineData("electrical/connection/inline-connector", "X1")]
     [InlineData("dcad.panel/din-rail", "A1")]
     public void Suggest_WithNoDevices_StartsAtOne(string category, string expected) =>
-        Assert.Equal(expected, DeviceTagSuggester.Suggest(PartCategory.Parse(category), []));
+        Assert.Equal(expected, DeviceTagSuggester.Suggest(ProductGroupId.Parse(category), []));
 
     [Fact]
     public void Suggest_FollowsTheHighestNumberUsedWithThatPrefix()
     {
-        Assert.Equal("K4", DeviceTagSuggester.Suggest(PartCategory.Relay, ["K1", "K3", "E7"]));
+        Assert.Equal("K4", DeviceTagSuggester.Suggest(ProductGroupId.Relay, ["K1", "K3", "E7"]));
     }
 
     [Fact]
     public void Suggest_IgnoresTagsWhoseSuffixIsNotANumber()
     {
-        Assert.Equal("K2", DeviceTagSuggester.Suggest(PartCategory.Relay, ["K1", "K1a", "KX", "K"]));
+        Assert.Equal("K2", DeviceTagSuggester.Suggest(ProductGroupId.Relay, ["K1", "K1a", "KX", "K"]));
     }
 
     [Fact]
     public void Suggest_TreatsTagsCaseInsensitively_LikeTheValidator()
     {
-        Assert.Equal("K3", DeviceTagSuggester.Suggest(PartCategory.Relay, ["k1", " K2 "]));
+        Assert.Equal("K3", DeviceTagSuggester.Suggest(ProductGroupId.Relay, ["k1", " K2 "]));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class DeviceTagSuggesterTests
     {
         string[] tags = ["G1", "GP5"];
 
-        Assert.Equal("G2", DeviceTagSuggester.Suggest(PartCategory.Battery, tags));
-        Assert.Equal("GP6", DeviceTagSuggester.Suggest(PartCategory.GroundPoint, tags));
+        Assert.Equal("G2", DeviceTagSuggester.Suggest(ProductGroupId.Battery, tags));
+        Assert.Equal("GP6", DeviceTagSuggester.Suggest(ProductGroupId.GroundPoint, tags));
     }
 }

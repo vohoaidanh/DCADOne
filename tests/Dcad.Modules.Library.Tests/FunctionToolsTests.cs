@@ -33,7 +33,7 @@ public sealed class FunctionToolsTests
     [Fact]
     public async Task AddFromALibrarySymbol_AddsARoleNamedAfterIt_AutoMapped_AndShowsIt()
     {
-        var editor = Editor(Samples.Part("user/k", "K", "ACME", PartCategory.Relay, source: "user.local"));
+        var editor = Editor(Samples.Part("user/k", "K", "ACME", ProductGroupId.Relay, source: "user.local"));
         IReadOnlyList<LibrarySymbol>? offered = null;
         editor.PickSymbol = symbols =>
         {
@@ -69,7 +69,7 @@ public sealed class FunctionToolsTests
     [Fact]
     public void K04_GenerateBox_PutsPowerGroundAndInputsLeft_OutputsRight_LabelledByName_AllMapped()
     {
-        var ecu = Samples.Part("bosch/me7-48", "ME7-48", "Bosch", PartCategory.Ecu, 0, source: "user.local") with
+        var ecu = Samples.Part("bosch/me7-48", "ME7-48", "Bosch", ProductGroupId.Ecu, 0, source: "user.local") with
         {
             Ports =
             [
@@ -102,7 +102,7 @@ public sealed class FunctionToolsTests
     [Fact]
     public void RoleFor_MakesARoleName_FromTheSymbolId()
     {
-        var part = Samples.Part("user/x", "X", "ACME", PartCategory.Relay);
+        var part = Samples.Part("user/x", "X", "ACME", ProductGroupId.Relay);
 
         Assert.Equal("relay-coil", FunctionEdits.RoleFor(part, Coil.Id));
         Assert.Equal("contact-no", FunctionEdits.RoleFor(part, SymbolRef.Parse("dcad.iec/contact_no")));

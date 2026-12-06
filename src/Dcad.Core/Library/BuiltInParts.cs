@@ -24,29 +24,29 @@ public static class BuiltInParts
 
     public static ValueList<Part> All { get; } =
     [
-        Create(Splice, "Splice", PartCategory.Splice, DynamicLinkRule.ShortWithinPort,
+        Create(Splice, "Splice", ProductGroupId.Splice, DynamicLinkRule.ShortWithinPort,
             new PortDef { Id = "P", Kind = PortKind.Solder, IsDynamic = true }),
-        Create(GroundPoint, "Body ground point", PartCategory.GroundPoint, DynamicLinkRule.ShortWithinPort,
+        Create(GroundPoint, "Body ground point", ProductGroupId.GroundPoint, DynamicLinkRule.ShortWithinPort,
             new PortDef { Id = "P", Kind = PortKind.Stud, IsDynamic = true }),
-        Create(InlineConnector, "Inline connector (two harness halves)", PartCategory.InlineConnector, DynamicLinkRule.ShortAcrossPortsByIndex,
+        Create(InlineConnector, "Inline connector (two harness halves)", ProductGroupId.InlineConnector, DynamicLinkRule.ShortAcrossPortsByIndex,
             new PortDef { Id = "M", Kind = PortKind.Connector, IsDynamic = true },
             new PortDef { Id = "F", Kind = PortKind.Connector, IsDynamic = true }),
-        Create(Generic2Pin, "Generic two-pin device", PartCategory.Generic, DynamicLinkRule.None,
+        Create(Generic2Pin, "Generic two-pin device", ProductGroupId.Generic, DynamicLinkRule.None,
             new PortDef { Id = "P", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }) with { Completeness = Completeness.Partial },
-        Create(GenericDevice, "Generic device (choose pin count)", PartCategory.Generic, DynamicLinkRule.None,
-            new PortDef { Id = "P", IsDynamic = true }) with { Completeness = Completeness.Partial },
+        Create(GenericDevice, "Generic device (choose pin count)", ProductGroupId.Generic, DynamicLinkRule.None,
+            new PortDef { Id = "P", IsDynamic = true }),
     ];
 
     public static InMemoryPartCatalog Catalog { get; } = new(All);
 
-    private static Part Create(PartId id, string description, PartCategory category, DynamicLinkRule links, params PortDef[] ports) =>
+    private static Part Create(PartId id, string description, ProductGroupId category, DynamicLinkRule links, params PortDef[] ports) =>
         new()
         {
             Id = id,
             Manufacturer = "dcad",
             Mpn = id.Mpn,
             Description = description,
-            Category = category,
+            Group = category,
             Ports = ValueList.From(ports),
             DynamicLinks = links,
             Completeness = Completeness.Complete,

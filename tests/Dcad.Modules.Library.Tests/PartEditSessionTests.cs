@@ -14,7 +14,7 @@ namespace Dcad.Modules.Library.Tests;
 /// and its targets, the start choices.</summary>
 public sealed class PartEditSessionTests
 {
-    private static Part Fuse() => Samples.Part("acme/f-20", "F-20", "ACME", PartCategory.Fuse);
+    private static Part Fuse() => Samples.Part("acme/f-20", "F-20", "ACME", ProductGroupId.Fuse);
 
     private static (PartEditSession Session, FakeLibraryService Library) InMyLibrary(Part part, bool isNew = false)
     {
@@ -196,7 +196,7 @@ public sealed class PartEditSessionTests
         };
         var start = PartStarts.All.Single(s => s.Id == "symbol");
 
-        var part = start.Create(new PartStartInput("ACME", "F-20", PartCategory.Fuse, Symbol: symbol));
+        var part = start.Create(new PartStartInput("ACME", "F-20", ProductGroupId.Fuse, Symbol: symbol));
 
         var port = Assert.Single(part.Ports);
         Assert.Equal(("P", PortKind.Blade), (port.Id, port.Kind));
@@ -210,7 +210,7 @@ public sealed class PartEditSessionTests
     public void ACopy_KeepsEverythingButIdMakerNumberRevisionAndProvenance()
     {
         var source = Fuse() with { Description = "Blade fuse", Revision = 7, Attributes = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("ratingA", "20")]) };
-        var copy = PartStarts.All.Single(s => s.Id == "copy").Create(new PartStartInput("Littel", "ATO-20", PartCategory.Fuse, Source: source));
+        var copy = PartStarts.All.Single(s => s.Id == "copy").Create(new PartStartInput("Littel", "ATO-20", ProductGroupId.Fuse, Source: source));
 
         Assert.Equal((PartId.Parse("littel/ato-20"), "Littel", "ATO-20", 1), (copy.Id, copy.Manufacturer, copy.Mpn, copy.Revision));
         Assert.Equal(("Blade fuse", "20"), (copy.Description, copy.Attributes["ratingA"]));

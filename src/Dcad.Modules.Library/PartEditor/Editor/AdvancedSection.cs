@@ -50,7 +50,7 @@ public sealed class AdvancedSection : PartEditorSection
             field.Refresh(part, editable);
         }
 
-        _tagPrefix.Placeholder = TagPrefixes.For(part.Category); // PE-04: an empty prefix is the category's
+        _tagPrefix.Placeholder = TagPrefixes.For(part.Group); // PE-04: an empty prefix is the category's
     }
 
     public override bool Shows(string field) => Fields.Any(f => f.Key == field);

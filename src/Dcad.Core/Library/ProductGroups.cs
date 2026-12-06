@@ -53,14 +53,13 @@ public readonly record struct PartKind
 }
 
 /// <summary>
-/// ADR 0023 §2: a class of parts (EPLAN's product group) - library data in <c>library/product-groups.json</c>. A group may
-/// leave its kind, tag prefix and starting functions to its parent; its technical-data fields add to the parent's.
+/// ADR 0023 §2: a class of parts (EPLAN's product group) - library data in <c>library/product-groups.json</c>. Its parent is
+/// the group whose id is its path less the last segment; a group may leave its kind, tag prefix and starting functions to
+/// its parents, and its technical-data fields add to theirs.
 /// </summary>
 public sealed record ProductGroup
 {
-    public required PartCategory Id { get; init; }
-
-    public PartCategory? Parent { get; init; }
+    public required ProductGroupId Id { get; init; }
 
     public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
 
@@ -79,40 +78,46 @@ public sealed record ProductGroup
     public string NameIn(string language) =>
         Names.TryGetValue(language, out var name) && name.Length > 0 ? name
         : Names.TryGetValue("en", out var english) && english.Length > 0 ? english
-        : Id.Value;
+        : Id.Name;
 }
 
 /// <summary>ADR 0023 §4: the one place that reads product groups and what a group takes from its parents.</summary>
 public static class ProductGroups
 {
-    public static ProductGroup? Find(IPartCatalog catalog, PartCategory id)
+    public static ProductGroup? Find(IPartCatalog catalog, ProductGroupId id)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         return catalog.ProductGroups.FirstOrDefault(g => g.Id == id);
     }
 
-    /// <summary>The group and its parents, the root first; a parent loop stops at the first group seen again.</summary>
-    public static IReadOnlyList<ProductGroup> Path(IPartCatalog catalog, PartCategory id)
+    /// <summary>The groups on the way to <paramref name="id"/> that the catalog has, the domain first.</summary>
+    public static IReadOnlyList<ProductGroup> Path(IPartCatalog catalog, ProductGroupId id)
     {
         var path = new List<ProductGroup>();
-        var seen = new HashSet<PartCategory>();
-        for (var group = Find(catalog, id); group is not null && seen.Add(group.Id); group = group.Parent is { } parent ? Find(catalog, parent) : null)
+        for (ProductGroupId? at = id; at is { } step; at = step.Parent)
         {
-            path.Insert(0, group);
+            if (Find(catalog, step) is { } group)
+            {
+                path.Insert(0, group);
+            }
         }
 
         return path;
     }
 
-    public static PartKind? KindOf(IPartCatalog catalog, PartCategory id) => Path(catalog, id).LastOrDefault(g => g.Kind is not null)?.Kind;
+    /// <summary>The group's name in <paramref name="language"/>, else its last segment.</summary>
+    public static string NameOf(IPartCatalog catalog, ProductGroupId id, string language) =>
+        Find(catalog, id)?.NameIn(language) ?? id.Name;
 
-    public static string? TagPrefixOf(IPartCatalog catalog, PartCategory id) => Path(catalog, id).LastOrDefault(g => g.TagPrefix is not null)?.TagPrefix;
+    public static PartKind? KindOf(IPartCatalog catalog, ProductGroupId id) => Path(catalog, id).LastOrDefault(g => g.Kind is not null)?.Kind;
+
+    public static string? TagPrefixOf(IPartCatalog catalog, ProductGroupId id) => Path(catalog, id).LastOrDefault(g => g.TagPrefix is not null)?.TagPrefix;
 
     /// <summary>The technical-data fields of the group: its parents' first, then its own, each once.</summary>
-    public static IReadOnlyList<string> PropertiesOf(IPartCatalog catalog, PartCategory id) =>
+    public static IReadOnlyList<string> PropertiesOf(IPartCatalog catalog, ProductGroupId id) =>
         [.. Path(catalog, id).SelectMany(g => g.Properties).Distinct(StringComparer.Ordinal)];
 
-    /// <summary>What is wrong with the catalog's groups: an id twice, a missing parent, a parent loop, a root with no kind.</summary>
+    /// <summary>What is wrong with the catalog's groups: an id twice, a missing parent, a group with no kind on its path.</summary>
     public static IReadOnlyList<ValidationError> Validate(IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -126,17 +131,12 @@ public static class ProductGroups
         foreach (var group in groups)
         {
             var subject = $"group:{group.Id}";
-            if (group.Parent is { } parent && Find(catalog, parent) is null)
+            if (group.Id.Parent is { } parent && Find(catalog, parent) is null)
             {
-                errors.Add(new("GROUP_PARENT_MISSING", $"Product group '{group.Id}' names a parent '{parent}' that does not exist.", subject));
+                errors.Add(new("GROUP_PARENT_MISSING", $"Product group '{group.Id}' has no parent group '{parent}'.", subject));
             }
 
-            var path = Path(catalog, group.Id);
-            if (path[0].Parent is { } loopParent && Find(catalog, loopParent) is not null)
-            {
-                errors.Add(new("GROUP_PARENT_LOOP", $"Product group '{group.Id}' is its own parent through '{loopParent}'.", subject));
-            }
-            else if (path.All(g => g.Kind is null))
+            if (Path(catalog, group.Id).All(g => g.Kind is null))
             {
                 errors.Add(new("GROUP_KIND_MISSING", $"Product group '{group.Id}' and its parents give no kind (device, housing, …).", subject));
             }

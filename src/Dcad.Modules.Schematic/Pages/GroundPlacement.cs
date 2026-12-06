@@ -28,7 +28,7 @@ public static class GroundPlacement
         if (command is not PlaceSymbol place
             || !document.Devices.TryGetValue(place.Symbol.DeviceId, out var device)
             || !DeviceParts.TryMain(document, catalog, device, out var part)
-            || part.Category != PartCategory.GroundPoint
+            || part.Group != ProductGroupId.GroundPoint
             || place.Symbol.PinSubset.Count > 0)
         {
             return command;

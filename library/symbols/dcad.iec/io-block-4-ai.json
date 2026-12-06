@@ -7,7 +7,7 @@
     "vi": "Khối 4 đầu vào analog"
   },
   "function": "dcad/io-block-4-ai",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

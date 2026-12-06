@@ -7,7 +7,7 @@
     "vi": "Nguồn bộ điều khiển"
   },
   "function": "dcad/io-power",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

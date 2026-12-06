@@ -158,7 +158,7 @@ public sealed partial class BomTableViewModel : ObservableObject, IDisposable, I
                 Maker = row[maker] as string ?? string.Empty,
                 Mpn = row[mpn] as string ?? string.Empty,
                 Description = row[description] as string ?? string.Empty,
-                Category = row[category] is string c && PartCategory.TryParse(c, out var parsed) ? CategoryNames.Of(parsed) : row[category] as string ?? string.Empty,
+                Category = row[category] is string c && ProductGroupId.TryParse(c, out var parsed) ? CategoryNames.Of(_host.Library.Catalog, parsed) : row[category] as string ?? string.Empty,
                 Value = row[value] as string ?? string.Empty,
                 Tags = tagText,
                 Devices = [.. tagText.Split(", ", StringSplitOptions.RemoveEmptyEntries).SelectMany(t => byTag[t])],

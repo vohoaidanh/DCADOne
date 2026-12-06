@@ -111,28 +111,33 @@ public sealed class FunctionTypesTests
     }
 
     [Fact]
-    public void AProductGroup_TakesWhatItLacksFromItsParent()
+    public void AProductGroup_TakesWhatItLacksFromItsParents()
     {
-        var relay = new ProductGroup { Id = PartCategory.Relay, Kind = PartKind.Device, TagPrefix = "K", Properties = ["coilVoltage"] };
-        var mini = new ProductGroup { Id = PartCategory.Parse("relay/mini"), Parent = PartCategory.Relay, Properties = ["contactRating"] };
-        var catalog = new InMemoryPartCatalog([], productGroups: [relay, mini]);
+        var electrical = new ProductGroup { Id = ProductGroupId.Parse("electrical"), Kind = PartKind.Device };
+        var relay = new ProductGroup { Id = ProductGroupId.Relay, TagPrefix = "K", Properties = ["coilVoltage"] };
+        var mini = new ProductGroup { Id = ProductGroupId.Parse("electrical/relays/mini"), Properties = ["contactRating"] };
+        var catalog = new InMemoryPartCatalog([], productGroups: [electrical, relay, mini]);
 
         Assert.Equal(PartKind.Device, ProductGroups.KindOf(catalog, mini.Id));
         Assert.Equal("K", ProductGroups.TagPrefixOf(catalog, mini.Id));
         Assert.Equal(["coilVoltage", "contactRating"], ProductGroups.PropertiesOf(catalog, mini.Id));
-        Assert.Equal([relay.Id, mini.Id], ProductGroups.Path(catalog, mini.Id).Select(g => g.Id));
-        Assert.Null(ProductGroups.KindOf(catalog, PartCategory.Parse("nothing/here")));
+        Assert.Equal([electrical.Id, relay.Id, mini.Id], ProductGroups.Path(catalog, mini.Id).Select(g => g.Id));
+        Assert.Null(ProductGroups.KindOf(catalog, ProductGroupId.Parse("nothing/here")));
+        Assert.Equal("mini", ProductGroups.NameOf(catalog, mini.Id, "en"));
+        Assert.Empty(ProductGroups.Validate(catalog));
     }
 
     [Fact]
-    public void AProductGroupLoop_IsReported_AndDoesNotHang()
+    public void AGroupWithNoParentGroup_OrNoKindOnItsPath_IsReported()
     {
-        var a = new ProductGroup { Id = PartCategory.Parse("x/a"), Parent = PartCategory.Parse("x/b"), Kind = PartKind.Device };
-        var b = new ProductGroup { Id = PartCategory.Parse("x/b"), Parent = PartCategory.Parse("x/a") };
-        var catalog = new InMemoryPartCatalog([], productGroups: [a, b]);
+        var orphan = new ProductGroup { Id = ProductGroupId.Parse("x/a"), Kind = PartKind.Device };
+        var kindless = new ProductGroup { Id = ProductGroupId.Parse("y") };
+        var catalog = new InMemoryPartCatalog([], productGroups: [orphan, kindless]);
 
-        Assert.Contains("GROUP_PARENT_LOOP", ProductGroups.Validate(catalog).Select(e => e.Code));
-        Assert.Equal(2, ProductGroups.Path(catalog, a.Id).Count);
+        var codes = ProductGroups.Validate(catalog).Select(e => e.Code).ToList();
+
+        Assert.Contains("GROUP_PARENT_MISSING", codes);
+        Assert.Contains("GROUP_KIND_MISSING", codes);
     }
 
     [Fact]

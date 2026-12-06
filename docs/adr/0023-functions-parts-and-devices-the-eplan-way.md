@@ -92,11 +92,11 @@ error. `category` and the pin `ioKind` come from the type and are dropped (P5; a
 **Product groups** - `library/product-groups.json`:
 
 ```jsonc
-{ "id": "relay", "names": { … }, "kind": "device", "tagPrefix": "K",
+{ "id": "electrical/relays", "names": { … }, "tagPrefix": "K",            // kind "device" from "electrical"
   "properties": ["coilVoltage", "contactRating", "contactForm"],   // technical-data fields shown and checked
   "functions": ["dcad/coil", "dcad/contact-co"] }                   // what a new part of the group starts with
-{ "id": "relay/mini", "parent": "relay", … }
-{ "id": "wire/flry-b", "kind": "wire", "properties": ["csa", "insulation", "temperatureClass"] }
+{ "id": "electrical/relays/mini", … }                                // its parent is the path less its last segment
+{ "id": "electrical/conductors/wire", "kind": "wire", "properties": ["csa", "insulation", "temperatureClass"] }
 ```
 
 `kind` is the open value deciding which sections a part has: `device`, `housing`, `terminal`, `seal`, `wire`, `cable`,
@@ -134,7 +134,10 @@ tree as data a company extends - with three levels:
 3. **Detailed groups** (`electrical/relays/mini`, `electrical/protection/fuse-ato`), where the tag letter is set (IEC
    81346-2: a relay K, a contactor Q).
 
-Group ids are paths of any depth; `PartCategory` is replaced by a path id in P4 (today an id has at most two segments).
+Group ids are paths of any depth (`ProductGroupId`, which replaced `PartCategory` in P4); a group's parent is its path less the
+last segment, so there is no `parent` field and no parent loop. A part's kind is told by its harness section (none = a device),
+which the validator checks against its group's kind; a group's name in any language is library data (`ProductGroups.NameOf`,
+the Sdk's `CategoryNames`). `electrical/other` holds the parts no group fits yet.
 Optional `eclass` / `etim` codes on a group or a part are allowed for exchange with makers. `PartKind` follows the VEC
 component types where they matter (`housing`, `terminal`, `seal`, `plug`, `wire`, `cable`, `accessory`).
 
@@ -142,7 +145,7 @@ component types where they matter (`housing`, `terminal`, `seal`, `plug`, `wire`
 
 ```jsonc
 { "id": "ref/relay-mini-12v-co-40a", "manufacturer": "…", "partNumber": "…", "typeNumber": "…",
-  "description": "…", "group": "relay/mini",
+  "description": "…", "group": "electrical/relays/mini",
   "properties": { "coilVoltage": "12", "contactRating": "40;30" },   // base-unit numbers (CR-19); the group's fields
   "freeProperties": [ …AttributeDef… ],                              // the part's own extra fields (was OwnAttributes)
   "connectionPoints": [ { "port": "P", "kind": "blade", "pins": [ { "id": "30", "name": "Common", "maxCurrentA": 40 }, … ] } ],

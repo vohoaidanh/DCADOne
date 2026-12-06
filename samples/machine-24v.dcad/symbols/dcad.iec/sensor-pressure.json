@@ -7,7 +7,7 @@
     "vi": "Cảm biến áp suất"
   },
   "function": "dcad/sensor-3wire",
-  "category": "sensor",
+  "category": "electrical/sensing",
   "graphics": [
     {
       "kind": "line",

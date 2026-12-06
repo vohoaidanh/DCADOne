@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "switch-rocker-spst-20a",
   "description": "Rocker switch on-off, 20 A at 12 V / 10 A at 24 V",
-  "category": "switch",
+  "group": "electrical/switches",
   "tagPrefix": "S",
   "ports": [
     {

@@ -33,7 +33,7 @@ public static class SymbolMode
             Manufacturer = "symbol",
             Mpn = Name(symbol),
             Description = symbol.Description,
-            Category = symbol.Category ?? PartCategory.Generic,
+            Group = symbol.Category ?? ProductGroupId.Generic,
             Ports = [new PortDef { Id = Port, Pins = [.. symbol.Pins.Select(p => new PinDef { Id = p.Id })] }],
             SymbolMaps =
             [

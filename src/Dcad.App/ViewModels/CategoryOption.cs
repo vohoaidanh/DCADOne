@@ -7,7 +7,7 @@ using Dcad.Core.Library;
 namespace Dcad.App.ViewModels;
 
 /// <summary>An entry of the part picker's category filter; <see cref="Value"/> null means "all categories".</summary>
-public sealed record CategoryOption(PartCategory? Value, string Label)
+public sealed record CategoryOption(ProductGroupId? Value, string Label)
 {
     public override string ToString() => Label;
 }

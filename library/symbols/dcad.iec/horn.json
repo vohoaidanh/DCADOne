@@ -7,7 +7,7 @@
     "vi": "Còi"
   },
   "function": "dcad/horn",
-  "category": "actuator",
+  "category": "electrical/loads/solenoid",
   "keywords": [
     "kèn"
   ],

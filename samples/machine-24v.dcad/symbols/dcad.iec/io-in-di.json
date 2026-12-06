@@ -7,7 +7,7 @@
     "vi": "Đầu vào số"
   },
   "function": "dcad/io-di",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

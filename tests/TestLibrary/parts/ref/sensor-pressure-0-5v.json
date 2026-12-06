@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "sensor-pressure-0-5v",
   "description": "Pressure sensor 0-10 bar, ratiometric 0.5-4.5 V, 5 V supply",
-  "category": "sensor",
+  "group": "electrical/sensing",
   "tagPrefix": "B",
   "ports": [
     {

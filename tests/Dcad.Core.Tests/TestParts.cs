@@ -15,7 +15,7 @@ internal static class TestParts
         Id = PartId.Parse("te/2way-housing"),
         Manufacturer = "TE",
         Mpn = "2way-housing",
-        Category = PartCategory.ConnectorHousing,
+        Group = ProductGroupId.ConnectorHousing,
         Housing = new ConnectorHousingData
         {
             Cavities = [new CavityDef { Id = "1", CompatibleTerminalIds = [PartId.Parse("te/terminal-1")] }, new CavityDef { Id = "2", CompatibleTerminalIds = [PartId.Parse("te/terminal-1")] }],
@@ -45,7 +45,7 @@ internal static class TestParts
         Id = PartId.Parse("bosch/0332019150"),
         Manufacturer = "Bosch",
         Mpn = "0332019150",
-        Category = PartCategory.Relay,
+        Group = ProductGroupId.Relay,
         Ports =
         [
             new PortDef
@@ -73,7 +73,7 @@ internal static class TestParts
         Id = PartId.Parse("hella/lamp-h4"),
         Manufacturer = "Hella",
         Mpn = "lamp-h4",
-        Category = PartCategory.Lamp,
+        Group = ProductGroupId.Lamp,
         Ports =
         [
             new PortDef
@@ -91,7 +91,7 @@ internal static class TestParts
         Id = PartId.Parse("acme/bcm-48"),
         Manufacturer = "ACME",
         Mpn = "bcm-48",
-        Category = PartCategory.Controller,
+        Group = ProductGroupId.Controller,
         Ports =
         [
             new PortDef
@@ -117,7 +117,7 @@ internal static class TestParts
         Id = PartId.Parse("lapp/can-2x0.5"),
         Manufacturer = "Lapp",
         Mpn = "can-2x0.5",
-        Category = PartCategory.Cable,
+        Group = ProductGroupId.Cable,
         Cable = new CableData { Cores = [new CableCoreDef("1", "WH", 0.5), new CableCoreDef("2", "BN", 0.5)], Shielded = true, OuterDiaMm = 5.2 },
     };
 

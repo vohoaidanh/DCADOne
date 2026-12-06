@@ -29,7 +29,7 @@ public sealed class LibrarySymbolSceneTests
         Id = PartId.Parse("x/lamp"),
         Manufacturer = "X",
         Mpn = "lamp",
-        Category = PartCategory.Lamp,
+        Group = ProductGroupId.Lamp,
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
         SymbolMaps =
         [

@@ -18,7 +18,7 @@ public sealed record CatalogPreview(SymbolDef? Symbol, string Caption);
 public sealed record CatalogFact(string Label, string Value);
 
 /// <summary>A category entry of the dialog's left list; no value = every row.</summary>
-public sealed record CatalogCategory(PartCategory? Value, string Label, int Count)
+public sealed record CatalogCategory(ProductGroupId? Value, string Label, int Count)
 {
     public override string ToString() => Label;
 }
@@ -32,7 +32,7 @@ public sealed class CatalogRow(
     object key,
     string title,
     string subtitle,
-    PartCategory category,
+    ProductGroupId category,
     Func<string, bool> matches,
     Func<IReadOnlyList<CatalogPreview>> previews,
     Func<IReadOnlyList<CatalogFact>> facts)
@@ -46,7 +46,10 @@ public sealed class CatalogRow(
 
     public string Subtitle { get; } = subtitle;
 
-    public PartCategory Category { get; } = category;
+    public ProductGroupId Category { get; } = category;
+
+    /// <summary>The name of <see cref="Category"/>, from the catalog the row came from.</summary>
+    public string CategoryName { get; init; } = string.Empty;
 
     /// <summary>A short note at the right of the row: a pin count, a number of pieces.</summary>
     public string Note { get; init; } = string.Empty;
@@ -74,7 +77,7 @@ public sealed class CatalogMemory
 {
     public string Search { get; set; } = string.Empty;
 
-    public PartCategory? Category { get; set; }
+    public ProductGroupId? Category { get; set; }
 
     public object? Last { get; set; }
 }
@@ -235,9 +238,9 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     {
         var culture = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false);
         Categories.Add(new CatalogCategory(null, SchematicStrings.PartCategoryAll, _all.Count));
-        foreach (var group in _all.GroupBy(r => r.Category).OrderBy(g => SchematicStrings.PartCategoryName(g.Key), culture))
+        foreach (var group in _all.GroupBy(r => r.Category).OrderBy(g => g.First().CategoryName, culture))
         {
-            Categories.Add(new CatalogCategory(group.Key, SchematicStrings.PartCategoryName(group.Key), group.Count()));
+            Categories.Add(new CatalogCategory(group.Key, group.First().CategoryName, group.Count()));
         }
     }
 

@@ -45,7 +45,7 @@ public sealed class AttributesSection : PartEditorSection
     public override void Refresh(Part part, bool editable)
     {
         ArgumentNullException.ThrowIfNull(part);
-        var defs = _library.AttributeDefs.Where(d => d.AppliesTo(part.Category)).ToList();
+        var defs = _library.AttributeDefs.Where(d => d.AppliesTo(part.Group)).ToList();
         var own = part.OwnAttributes.Where(o => defs.All(d => d.Key != o.Key)).ToList();
         var others = part.Attributes.Keys.Where(k => defs.All(d => d.Key != k) && own.All(o => o.Key != k)).Order(StringComparer.Ordinal).ToList();
         var shape = string.Join("|", defs.Select(d => d.Key)) + "#" + string.Join("|", own.Select(o => o.Key + ":" + o.Quantity)) + "#" + string.Join("|", others);

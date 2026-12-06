@@ -20,7 +20,7 @@ public sealed class PinGroupDrawingTests
         static PinDef Pin(string id, PinFunction function = PinFunction.Signal, IoKind? io = null) =>
             new() { Id = id, Function = function, Io = io is { } kind ? new IoChannel { Kind = kind } : null };
 
-        return Samples.Part("acme/ecu-12", "ECU-12", "ACME", PartCategory.Parse("controller"), pins: 0) with
+        return Samples.Part("acme/ecu-12", "ECU-12", "ACME", ProductGroupId.Parse("controller"), pins: 0) with
         {
             Ports =
             [

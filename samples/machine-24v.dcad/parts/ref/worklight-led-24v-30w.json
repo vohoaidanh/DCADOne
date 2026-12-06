@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "worklight-led-24v-30w",
   "description": "LED work light, 10-30 V, 30 W, DT-style 2-pin plug",
-  "category": "lamp",
+  "group": "electrical/loads/lamp",
   "tagPrefix": "E",
   "attributes": {
     "power": "30",

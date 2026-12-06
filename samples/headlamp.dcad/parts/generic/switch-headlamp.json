@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "switch-headlamp",
   "description": "Headlamp switch (off / parking / headlamp)",
-  "category": "switch",
+  "group": "electrical/switches",
   "ports": [
     {
       "id": "X1",

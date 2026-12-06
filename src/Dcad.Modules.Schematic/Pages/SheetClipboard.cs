@@ -123,7 +123,7 @@ public sealed record SheetClipboard(
             {
                 var tag = DeviceParts.TryMain(document, catalog, original, out var part)
                     ? DeviceTagSuggester.Suggest(part, tags)
-                    : DeviceTagSuggester.Suggest(PartCategory.Generic, tags);
+                    : DeviceTagSuggester.Suggest(ProductGroupId.Generic, tags);
                 tags.Add(tag);
                 commands.Add(new AddDevice(original with
                 {

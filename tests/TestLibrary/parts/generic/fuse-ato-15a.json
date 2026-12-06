@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "fuse-ato-15a",
   "description": "Blade fuse ATO 15 A",
-  "category": "fuse",
+  "group": "electrical/protection",
   "attributes": {
     "rating": "15"
   },

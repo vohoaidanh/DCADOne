@@ -70,7 +70,6 @@ public static class ProductGroupsFile
         return [.. dto.Groups.Select(g => new ProductGroup
         {
             Id = g.Id,
-            Parent = g.Parent,
             Names = Map.Strings(g.Names),
             Kind = g.Kind is null ? null
                 : PartKind.TryParse(g.Kind, out var kind) ? kind
@@ -91,7 +90,6 @@ public static class ProductGroupsFile
             Groups = [.. groups.OrderBy(g => g.Id).Select(g => new ProductGroupDto
             {
                 Id = g.Id,
-                Parent = g.Parent,
                 Names = Map.Strings(g.Names),
                 Kind = g.Kind?.Value,
                 TagPrefix = g.TagPrefix,

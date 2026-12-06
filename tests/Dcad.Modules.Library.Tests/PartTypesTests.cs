@@ -14,13 +14,13 @@ public sealed class PartTypesTests
 {
     private static IPartStart Type(string id) => PartStarts.All.Single(s => s.Id == id);
 
-    private static PartStartInput Input(PartCategory category, params (string Key, string Value)[] options) =>
+    private static PartStartInput Input(ProductGroupId category, params (string Key, string Value)[] options) =>
         new("Hella", "4RA 933 332", category) { Options = options.ToDictionary(o => o.Key, o => o.Value) };
 
     [Fact]
     public void K01_TheRelayType_MakesTheIsoChangeoverRelay_CoilAndContactDrawnByTheBundledSymbols()
     {
-        var relay = Type("relay").Create(Input(PartCategory.Relay));
+        var relay = Type("relay").Create(Input(ProductGroupId.Relay));
 
         Assert.Equal(PartId.Parse("hella/4ra-933-332"), relay.Id);
         Assert.Equal(["30", "85", "86", "87", "87a"], relay.Ports.Single().Pins.Select(p => p.Id));
@@ -36,8 +36,8 @@ public sealed class PartTypesTests
         var library = Samples.Service();
         library.AttributeDefs =
         [
-            new AttributeDef("coilVoltage", AttributeKind.Text) { Categories = [PartCategory.Relay], Required = true },
-            new AttributeDef("contactRating", AttributeKind.Text) { Categories = [PartCategory.Relay], Required = true },
+            new AttributeDef("coilVoltage", AttributeKind.Text) { Categories = [ProductGroupId.Relay], Required = true },
+            new AttributeDef("contactRating", AttributeKind.Text) { Categories = [ProductGroupId.Relay], Required = true },
         ];
         var dialog = new NewPartViewModel(new TestHost(library));
 
@@ -63,7 +63,7 @@ public sealed class PartTypesTests
     [Fact]
     public void TheRelayType_WithAMakeContact_HasNo87a()
     {
-        var relay = Type("relay").Create(Input(PartCategory.Relay, (RelayType.ContactsKey, "make")));
+        var relay = Type("relay").Create(Input(ProductGroupId.Relay, (RelayType.ContactsKey, "make")));
 
         Assert.Equal(["30", "85", "86", "87"], relay.Ports.Single().Pins.Select(p => p.Id));
         Assert.Equal("dcad.iec/contact-no", relay.SymbolMaps[1].Symbol.Value);
@@ -84,18 +84,18 @@ public sealed class PartTypesTests
     public void EveryType_MakesAValidPart_InItsCategory(string id)
     {
         var type = Type(id);
-        var category = type.Category ?? PartCategory.Generic;
+        var category = type.Category ?? ProductGroupId.Generic;
 
         var draft = type.CreateDraft(Input(category));
 
         Assert.Empty(PartValidator.Validate(draft.Part).Errors);
-        Assert.Equal(category, draft.Part.Category);
+        Assert.Equal(category, draft.Part.Group);
     }
 
     [Fact]
     public void K05_TheConnectorType_NumbersTheCells_InThePort()
     {
-        var connector = Type("connector").Create(Input(PartCategory.InlineConnector, ("rows", "2"), ("columns", "6"), ("order", "Snake"), ("pattern", "{r}{c}"), ("port", "X4")));
+        var connector = Type("connector").Create(Input(ProductGroupId.InlineConnector, ("rows", "2"), ("columns", "6"), ("order", "Snake"), ("pattern", "{r}{c}"), ("port", "X4")));
 
         var port = connector.Ports.Single();
         Assert.Equal("X4", port.Id);
@@ -118,7 +118,7 @@ public sealed class PartTypesTests
     public void K04_TheModuleType_StartsWithAnOwnEmptyDrawing_ThatTheBoxFills()
     {
         var host = new TestHost(Samples.Service());
-        var draft = Type("module").CreateDraft(new PartStartInput("Bosch", "ME7-48", PartCategory.Ecu));
+        var draft = Type("module").CreateDraft(new PartStartInput("Bosch", "ME7-48", ProductGroupId.Ecu));
         var editor = new PartEditorViewModel(host, new PartEditSession(draft, PartEditorOpening.TargetOf(host, "user.local"), isNew: true));
 
         Assert.Equal("module", editor.CurrentFunction!.Role);
@@ -147,7 +147,7 @@ public sealed class PartTypesTests
         var dialog = new NewPartViewModel(host) { Maker = "ACME", PartNumber = "X-12" };
 
         dialog.Starts.Single(s => s.Start.Id == "relay").IsSelected = true;
-        Assert.Equal(PartCategory.Relay.Value, dialog.SelectedCategory!.Value);
+        Assert.Equal(ProductGroupId.Relay.Value, dialog.SelectedCategory!.Value);
         Assert.Equal([RelayType.ContactsKey], dialog.Options.Select(o => o.Option.Key));
 
         dialog.Starts.Single(s => s.Start.Id == "connector").IsSelected = true;

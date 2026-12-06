@@ -7,7 +7,7 @@
     "vi": "Nút nhấn"
   },
   "function": "dcad/push-button",
-  "category": "switch",
+  "category": "electrical/switches",
   "graphics": [
     {
       "kind": "line",

@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "battery",
   "description": "Battery",
-  "category": "battery",
+  "group": "electrical/supply/battery",
   "ports": [
     {
       "id": "P",

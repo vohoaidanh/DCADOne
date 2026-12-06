@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "flry-b-0.5",
   "description": "FLRY-B 0.5 mm², thin wall, PVC",
-  "category": "wireType",
+  "group": "electrical/conductors/wire",
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

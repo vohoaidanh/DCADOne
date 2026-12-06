@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "motor",
   "description": "Motor",
-  "category": "motor",
+  "group": "electrical/loads/motor",
   "ports": [
     {
       "id": "P",

@@ -296,7 +296,7 @@ public sealed class WireNetAndPropertiesTests
             Id = PartId.Parse("acme/splice"),
             Manufacturer = "Acme",
             Mpn = "splice",
-            Category = PartCategory.Splice,
+            Group = ProductGroupId.Splice,
             Ports = [new PortDef { Id = "P", Kind = PortKind.Solder, IsDynamic = true }],
         };
         var p = await NewProject(new InMemoryPartCatalog([TestParts.Lamp, part]));

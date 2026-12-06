@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "battery-24v-180ah",
   "description": "Machine battery pack, 24 V (2 x 12 V in series), 180 Ah",
-  "category": "battery",
+  "group": "electrical/supply/battery",
   "tagPrefix": "G",
   "attributes": {
     "capacity": "180",

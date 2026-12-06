@@ -4,5 +4,5 @@
 
 namespace Dcad.Core.Library;
 
-/// <summary>Data of a part with category <see cref="PartCategory.Seal"/>.</summary>
+/// <summary>Data of a part with category <see cref="ProductGroupId.Seal"/>.</summary>
 public sealed record SealData(double WireDiaMinMm, double WireDiaMaxMm);

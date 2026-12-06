@@ -51,7 +51,7 @@ public static class AttributeDefsFile
             Quantity = string.IsNullOrWhiteSpace(quantity) ? null : quantity,
             DisplayUnit = string.IsNullOrWhiteSpace(a.DisplayUnit) ? null : a.DisplayUnit,
             Names = ValueDictionary.Create(a.Names),
-            Categories = [.. a.Categories.Select(PartCategory.Parse)],
+            Categories = [.. a.Categories.Select(ProductGroupId.Parse)],
             Required = a.Required,
             Choices = [.. a.Choices],
         };

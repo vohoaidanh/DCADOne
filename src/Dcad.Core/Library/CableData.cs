@@ -6,7 +6,7 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Library;
 
-/// <summary>Data of a part with category <see cref="PartCategory.Cable"/>.</summary>
+/// <summary>Data of a part with category <see cref="ProductGroupId.Cable"/>.</summary>
 public sealed record CableData
 {
     public ValueList<CableCoreDef> Cores { get; init; } = [];

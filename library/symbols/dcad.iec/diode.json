@@ -7,7 +7,7 @@
     "vi": "Đi-ốt"
   },
   "function": "dcad/diode",
-  "category": "generic",
+  "category": "electrical/other",
   "keywords": [
     "D"
   ],

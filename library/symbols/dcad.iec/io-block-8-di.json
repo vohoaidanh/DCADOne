@@ -7,7 +7,7 @@
     "vi": "Khối 8 đầu vào số"
   },
   "function": "dcad/io-block-8-di",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

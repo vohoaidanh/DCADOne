@@ -8,7 +8,7 @@
     "id",
     "manufacturer",
     "mpn",
-    "category",
+    "group",
     "completeness",
     "revision"
   ],
@@ -30,42 +30,13 @@
     "description": {
       "type": "string"
     },
-    "category": {
-      "type": "string",
-      "anyOf": [
-        {
-          "enum": [
-            "ecu",
-            "controller",
-            "relay",
-            "fuse",
-            "switch",
-            "lamp",
-            "motor",
-            "sensor",
-            "battery",
-            "actuator",
-            "connectorHousing",
-            "terminal",
-            "seal",
-            "wireType",
-            "cable",
-            "splice",
-            "groundPoint",
-            "inlineConnector",
-            "fuseRelayBox",
-            "generic"
-          ]
-        },
-        {
-          "pattern": "^[a-z][a-z0-9._-]*/[a-z][a-z0-9._-]*$"
-        }
-      ]
+    "group": {
+      "$ref": "common.schema.json#/definitions/productGroupId"
     },
     "tagPrefix": {
       "type": "string",
       "pattern": "^[A-Z]{1,3}$",
-      "description": "Capital letters a new device of this part starts its tag with; absent = the category's."
+      "description": "Capital letters a new device of this part starts its tag with; absent = the group's."
     },
     "attributes": {
       "type": "object",

@@ -73,7 +73,7 @@ public static class PartAssignment
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(oldPart);
         ArgumentNullException.ThrowIfNull(part);
-        return part.Category == oldPart.Category
+        return part.Group == oldPart.Group
             && DevicePins.Of(device, part).Count >= DevicePins.Of(device, oldPart).Count
             && DeviceFunctions.CanHold(pieces, DeviceFunctions.RolesOf(document, catalog, part));
     }

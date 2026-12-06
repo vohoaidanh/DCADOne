@@ -101,7 +101,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                 continue;
             }
 
-            if (part.Category == PartCategory.Battery)
+            if (part.Group == ProductGroupId.Battery)
             {
                 return true;
             }

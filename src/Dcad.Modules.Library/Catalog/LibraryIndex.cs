@@ -24,15 +24,18 @@ public sealed class LibraryIndex
 
     private readonly Dictionary<string, LibrarySourceInfo> _sources;
 
-    private LibraryIndex(IReadOnlyList<LibrarySourceInfo> sources, IReadOnlyList<LibraryEntry> parts, IReadOnlyList<LibraryEntry> symbols)
+    private readonly IPartCatalog _catalog;
+
+    private LibraryIndex(IReadOnlyList<LibrarySourceInfo> sources, IReadOnlyList<LibraryEntry> parts, IReadOnlyList<LibraryEntry> symbols, IPartCatalog catalog)
     {
+        _catalog = catalog;
         Sources = sources;
         Parts = parts;
         Symbols = symbols;
         _sources = sources.ToDictionary(s => s.Id, StringComparer.Ordinal);
     }
 
-    public static LibraryIndex Empty { get; } = new([], [], []);
+    public static LibraryIndex Empty { get; } = new([], [], [], InMemoryPartCatalog.Empty);
 
     public IReadOnlyList<LibrarySourceInfo> Sources { get; }
 
@@ -45,6 +48,9 @@ public sealed class LibraryIndex
     public LibrarySourceInfo? Source(string id) => _sources.GetValueOrDefault(id);
 
     public string SourceName(string id) => Source(id)?.Name ?? id;
+
+    /// <summary>The name of a product group, from the groups of the catalog the index was built from.</summary>
+    public string CategoryName(ProductGroupId group) => CategoryNames.Of(_catalog, group);
 
     public static LibraryIndex Build(ILibraryService library, ProjectDocument? project)
     {
@@ -74,7 +80,7 @@ public sealed class LibraryIndex
         var parts = new List<LibraryEntry>();
         foreach (var part in localParts.Values.OrderBy(p => p.Id))
         {
-            parts.Add(PartEntry(part, ProjectId, hiddenBy: null));
+            parts.Add(PartEntry(library.Catalog, part, ProjectId, hiddenBy: null));
         }
 
         var inCatalog = new HashSet<PartId>();
@@ -83,12 +89,12 @@ public sealed class LibraryIndex
             inCatalog.Add(part.Id);
             var winner = library.SourceOf(part.Id) ?? part.SourceLibrary ?? bundled;
             var hidden = localParts.ContainsKey(part.Id) ? ProjectId : null;
-            parts.Add(PartEntry(part, winner, hidden));
+            parts.Add(PartEntry(library.Catalog, part, winner, hidden));
             foreach (var holder in library.SourcesHaving(part.Id))
             {
                 if (holder != winner)
                 {
-                    parts.Add(PartEntry(part, holder, hidden ?? winner));
+                    parts.Add(PartEntry(library.Catalog, part, holder, hidden ?? winner));
                 }
             }
         }
@@ -98,7 +104,7 @@ public sealed class LibraryIndex
             var hidden = localParts.ContainsKey(part.Id) ? ProjectId
                 : inCatalog.Contains(part.Id) ? library.SourceOf(part.Id) ?? bundled
                 : null;
-            parts.Add(PartEntry(part, BuiltInId, hidden));
+            parts.Add(PartEntry(library.Catalog, part, BuiltInId, hidden));
         }
 
         var localSymbols = project?.LocalSymbols ?? ValueDictionary<SymbolRef, LibrarySymbol>.Empty;
@@ -106,16 +112,16 @@ public sealed class LibraryIndex
         var symbols = new List<LibraryEntry>();
         foreach (var symbol in localSymbols.Values.OrderBy(s => s.Id))
         {
-            symbols.Add(SymbolEntry(symbol, ProjectId, hiddenBy: null, language));
+            symbols.Add(SymbolEntry(library.Catalog, symbol, ProjectId, hiddenBy: null, language));
         }
 
         foreach (var symbol in library.Catalog.Symbols.OrderBy(s => s.Id))
         {
             var winner = library.SourceOf(symbol.Id) ?? symbol.SourceLibrary ?? bundled;
-            symbols.Add(SymbolEntry(symbol, winner, localSymbols.ContainsKey(symbol.Id) ? ProjectId : null, language));
+            symbols.Add(SymbolEntry(library.Catalog, symbol, winner, localSymbols.ContainsKey(symbol.Id) ? ProjectId : null, language));
         }
 
-        return new LibraryIndex(sources, parts, symbols);
+        return new LibraryIndex(sources, parts, symbols, library.Catalog);
     }
 
     public static EntryStatus StatusOf(Part part)
@@ -130,7 +136,7 @@ public sealed class LibraryIndex
             };
     }
 
-    private static LibraryEntry PartEntry(Part part, string source, string? hiddenBy)
+    private static LibraryEntry PartEntry(IPartCatalog catalog, Part part, string source, string? hiddenBy)
     {
         var value = PartTemplates.DisplayValue(part);
         return new LibraryEntry
@@ -141,7 +147,8 @@ public sealed class LibraryIndex
             Title = string.IsNullOrWhiteSpace(part.Mpn) ? part.Id.Value : part.Mpn,
             Maker = part.Manufacturer,
             Description = part.Description,
-            Category = part.Category,
+            Category = part.Group,
+            CategoryName = CategoryNames.Of(catalog, part.Group),
             Pins = part.Ports.Sum(p => p.Pins.Count),
             Value = value,
             Revision = part.Revision,
@@ -149,12 +156,12 @@ public sealed class LibraryIndex
             HiddenBy = hiddenBy,
             Part = part,
             Text = Lower(
-                part.Id.Value, part.Mpn, part.Manufacturer, part.Description, part.Category.Value, CategoryNames.Of(part.Category), value,
+                part.Id.Value, part.Mpn, part.Manufacturer, part.Description, part.Group.Value, CategoryNames.Of(catalog, part.Group), value,
                 string.Join(' ', PartAttributes.StoredValues(part)), string.Join(' ', part.SymbolMaps.Select(m => m.Symbol.Value))),
         };
     }
 
-    private static LibraryEntry SymbolEntry(LibrarySymbol symbol, string source, string? hiddenBy, string language) => new()
+    private static LibraryEntry SymbolEntry(IPartCatalog catalog, LibrarySymbol symbol, string source, string? hiddenBy, string language) => new()
     {
         Kind = EntryKind.Symbol,
         Id = symbol.Id.Value,
@@ -162,6 +169,7 @@ public sealed class LibraryIndex
         Title = symbol.DisplayName(language),
         Description = symbol.Description,
         Category = symbol.Category,
+        CategoryName = symbol.Category is { } group ? CategoryNames.Of(catalog, group) : string.Empty,
         Pins = symbol.Pins.Count,
         Revision = symbol.Revision,
         Status = EntryStatus.Complete,
@@ -169,7 +177,7 @@ public sealed class LibraryIndex
         Symbol = symbol,
         Text = Lower(
             symbol.Id.Value, symbol.Description, string.Join(' ', symbol.Names.Values), string.Join(' ', symbol.Keywords),
-            symbol.Category?.Value ?? string.Empty, symbol.Category is { } category ? CategoryNames.Of(category) : string.Empty),
+            symbol.Category?.Value ?? string.Empty, symbol.Category is { } category ? CategoryNames.Of(catalog, category) : string.Empty),
     };
 
     private static string Lower(params string[] parts) => string.Join(' ', parts).ToLowerInvariant();

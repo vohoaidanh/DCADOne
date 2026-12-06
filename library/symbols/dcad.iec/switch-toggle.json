@@ -7,7 +7,7 @@
     "vi": "Công tắc gạt"
   },
   "function": "dcad/switch-toggle",
-  "category": "switch",
+  "category": "electrical/switches",
   "keywords": [
     "switch",
     "công tắc"

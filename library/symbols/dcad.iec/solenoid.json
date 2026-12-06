@@ -7,7 +7,7 @@
     "vi": "Van điện từ"
   },
   "function": "dcad/solenoid",
-  "category": "actuator",
+  "category": "electrical/loads/solenoid",
   "graphics": [
     {
       "kind": "line",

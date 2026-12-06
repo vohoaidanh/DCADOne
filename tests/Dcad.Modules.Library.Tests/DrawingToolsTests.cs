@@ -21,7 +21,7 @@ public sealed class DrawingToolsTests
     {
         var library = Samples.Service();
         var host = new TestHost(library);
-        var part = Samples.Part("user/valve", "SV-12", "ACME", PartCategory.Actuator, source: "user.local");
+        var part = Samples.Part("user/valve", "SV-12", "ACME", ProductGroupId.Actuator, source: "user.local");
         var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
         session.Apply(FunctionEdits.DrawNew("symbol", FunctionEdits.OwnSymbolId(part, "symbol"), "Valve"));
         return new PartEditorViewModel(host, session);
@@ -122,7 +122,7 @@ public sealed class DrawingToolsTests
         var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
         library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [lamp]);
         var host = new TestHost(library);
-        var part = Samples.Part("user/lamp", "L1", "ACME", PartCategory.Lamp, source: "user.local");
+        var part = Samples.Part("user/lamp", "L1", "ACME", ProductGroupId.Lamp, source: "user.local");
         var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"));
         session.Apply(FunctionEdits.UseSymbol("lamp", lamp));
         var editor = new PartEditorViewModel(host, session);

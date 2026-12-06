@@ -72,7 +72,7 @@ public sealed partial class WireToolOptionsViewModel : ObservableObject, IDispos
     [
         SchematicStrings.ToolOptionNone,
         .. _document().LocalParts.Values.Concat(_catalog.Parts).Concat(BuiltInParts.All)
-            .Where(p => p.Category == PartCategory.WireType)
+            .Where(p => p.Group == ProductGroupId.WireType)
             .Select(p => p.Id.Value)
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal),

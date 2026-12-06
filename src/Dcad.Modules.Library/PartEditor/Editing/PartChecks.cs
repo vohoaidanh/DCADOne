@@ -31,7 +31,7 @@ public sealed class AttributeChecks(Func<IReadOnlyList<AttributeDef>> definition
     public IEnumerable<PartCheck> Check(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        foreach (var def in definitions().Where(d => d.AppliesTo(part.Category)))
+        foreach (var def in definitions().Where(d => d.AppliesTo(part.Group)))
         {
             var field = AttributeField(def.Key);
             if (!part.Attributes.TryGetValue(def.Key, out var value) || value.Length == 0)

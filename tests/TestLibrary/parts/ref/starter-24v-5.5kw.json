@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "starter-24v-5.5kw",
   "description": "Starter motor 24 V 5.5 kW with terminal 45 (start feedback), heavy duty",
-  "category": "motor",
+  "group": "electrical/loads/motor",
   "tagPrefix": "M",
   "attributes": {
     "powerKw": "5.5",

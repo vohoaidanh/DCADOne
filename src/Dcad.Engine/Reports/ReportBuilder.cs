@@ -139,7 +139,7 @@ public static class ReportBuilder
                 parts.ValueOf(part),
                 Parts.MakerOf(part),
                 part?.Mpn ?? DeviceParts.MainText(device),
-                part?.Category.Value ?? string.Empty,
+                part?.Group.Value ?? string.Empty,
                 device.Location ?? string.Empty,
                 parent,
                 PageList(pages, device.Id),
@@ -202,7 +202,7 @@ public static class ReportBuilder
             .Where(d => DeviceParts.MainId(d) is { } id && !IsLeftOutOfBom(id))
             .GroupBy(d => DeviceParts.MainId(d)!.Value)
             .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Tags: g.Select(d => d.Tag).Order(NaturalOrder.Instance).ToList()))
-            .Select(g => (g.Id, g.Part, g.Tags, Category: g.Part?.Category.Value ?? string.Empty, Maker: Parts.MakerOf(g.Part), Mpn: g.Part?.Mpn ?? g.Id.Value))
+            .Select(g => (g.Id, g.Part, g.Tags, Category: g.Part?.Group.Value ?? string.Empty, Maker: Parts.MakerOf(g.Part), Mpn: g.Part?.Mpn ?? g.Id.Value))
             .OrderBy(g => g.Category, StringComparer.OrdinalIgnoreCase)
             .ThenBy(g => g.Maker, StringComparer.OrdinalIgnoreCase)
             .ThenBy(g => g.Mpn, NaturalOrder.Instance)

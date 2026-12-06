@@ -7,7 +7,7 @@
     "vi": "Bộ sấy"
   },
   "function": "dcad/heater",
-  "category": "actuator",
+  "category": "electrical/loads/solenoid",
   "graphics": [
     {
       "kind": "line",

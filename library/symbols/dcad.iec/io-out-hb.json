@@ -7,7 +7,7 @@
     "vi": "Đầu ra nửa cầu"
   },
   "function": "dcad/io-do-hb",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

@@ -11,14 +11,14 @@ namespace Dcad.Modules.Library.Tests;
 /// <summary>Parts for the manager's tests: two user libraries and the bundled one.</summary>
 internal static class Samples
 {
-    public static Part Part(string id, string mpn, string maker, PartCategory category, int pins = 2, string description = "",
+    public static Part Part(string id, string mpn, string maker, ProductGroupId category, int pins = 2, string description = "",
         string? source = null, Completeness completeness = Completeness.Complete) => new()
         {
             Id = PartId.Parse(id),
             Manufacturer = maker,
             Mpn = mpn,
             Description = description,
-            Category = category,
+            Group = category,
             Completeness = completeness,
             SourceLibrary = source,
             Ports = [new PortDef { Id = "P", Pins = [.. Enumerable.Range(1, pins).Select(i => new PinDef { Id = i.ToString(CultureInfo.InvariantCulture) })] }],
@@ -26,10 +26,10 @@ internal static class Samples
 
     public static FakeLibraryService Service()
     {
-        var relay = Part("acme/relay-xyz", "RX-12-5", "ACME", PartCategory.Relay, 5, "Mini relay 12 V", "acme");
-        var fuse = Part("generic/fuse-10a", "fuse-10a", "Generic", PartCategory.Fuse, 2, "Blade fuse 10 A", "acme");
-        var lamp = Part("generic/lamp-h7", "lamp-h7", "Generic", PartCategory.Lamp, 2, "Halogen lamp H7", "dcad.base", Completeness.Partial);
-        var horn = Part("user/horn", "horn-twin", "Bosch", PartCategory.Motor, 2, "Twin horn", "user.local", Completeness.Stub);
+        var relay = Part("acme/relay-xyz", "RX-12-5", "ACME", ProductGroupId.Relay, 5, "Mini relay 12 V", "acme");
+        var fuse = Part("generic/fuse-10a", "fuse-10a", "Generic", ProductGroupId.Fuse, 2, "Blade fuse 10 A", "acme");
+        var lamp = Part("generic/lamp-h7", "lamp-h7", "Generic", ProductGroupId.Lamp, 2, "Halogen lamp H7", "dcad.base", Completeness.Partial);
+        var horn = Part("user/horn", "horn-twin", "Bosch", ProductGroupId.Motor, 2, "Twin horn", "user.local", Completeness.Stub);
         var service = new FakeLibraryService(
             FakeLibraryService.User("acme", "ACME vehicle", readOnly: true),
             FakeLibraryService.User("user.local", "My library"),

@@ -21,7 +21,7 @@ internal sealed class PartFileDto : FileDto
 
     public string? Description { get; set; }
 
-    public required PartCategory Category { get; set; }
+    public required ProductGroupId Group { get; set; }
 
     public string? TagPrefix { get; set; }
 

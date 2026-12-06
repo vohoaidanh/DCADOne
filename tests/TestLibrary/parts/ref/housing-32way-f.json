@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "housing-32way-f",
   "description": "32-way sealed housing, female, controller plug A",
-  "category": "connectorHousing",
+  "group": "electrical/harness/housing",
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

@@ -8,17 +8,17 @@ using Dcad.Core.Library;
 
 namespace Dcad.IO.Project.Json;
 
-internal sealed class PartCategoryConverter : JsonConverter<PartCategory>
+internal sealed class ProductGroupIdConverter : JsonConverter<ProductGroupId>
 {
-    public override PartCategory Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override ProductGroupId Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         var text = reader.TokenType == JsonTokenType.String ? reader.GetString() : throw new JsonException("A part category must be a string.");
-        return PartCategory.TryParse(text, out var category)
+        return ProductGroupId.TryParse(text, out var category)
             ? category
             : throw new JsonException($"'{text}' is not a valid part category.");
     }
 
-    public override void Write(Utf8JsonWriter writer, PartCategory value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, ProductGroupId value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.Value);

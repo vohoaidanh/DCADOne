@@ -7,7 +7,7 @@
     "vi": "Mạch vào rơ-le an toàn"
   },
   "function": "dcad/safety-input",
-  "category": "relay",
+  "category": "electrical/relays",
   "keywords": [
     "safety",
     "an toàn",

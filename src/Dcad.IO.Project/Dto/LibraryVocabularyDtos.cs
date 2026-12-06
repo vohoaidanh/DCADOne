@@ -57,9 +57,7 @@ internal sealed class ProductGroupsFileDto : FileDto
 
 internal sealed class ProductGroupDto
 {
-    public required PartCategory Id { get; set; }
-
-    public PartCategory? Parent { get; set; }
+    public required ProductGroupId Id { get; set; }
 
     public SortedDictionary<string, string>? Names { get; set; }
 

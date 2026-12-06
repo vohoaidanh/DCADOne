@@ -7,7 +7,7 @@
     "vi": "Nguồn rơ-le an toàn"
   },
   "function": "dcad/safety-supply",
-  "category": "relay",
+  "category": "electrical/relays",
   "keywords": [
     "safety",
     "an toàn"

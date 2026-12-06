@@ -28,7 +28,7 @@ public sealed class SaveFlowTests
     {
         var library = Samples.Service();
         var host = new TestHost(library);
-        var relay = Samples.Part(RelayId.Value, "relay-4p", "ACME", PartCategory.Relay, 0) with
+        var relay = Samples.Part(RelayId.Value, "relay-4p", "ACME", ProductGroupId.Relay, 0) with
         {
             Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "30" }, new PinDef { Id = "87a" }] }],
         };
@@ -125,8 +125,8 @@ public sealed class SaveFlowTests
             Symbol = coil.Id,
             PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("A2", new("P", "2"))]),
         };
-        var mine = Samples.Part("user/relay-a", "relay-a", "ACME", PartCategory.Relay, source: "user.local") with { SymbolMaps = [Map()] };
-        var other = Samples.Part("user/relay-b", "relay-b", "ACME", PartCategory.Relay, source: "user.local") with { SymbolMaps = [Map()] };
+        var mine = Samples.Part("user/relay-a", "relay-a", "ACME", ProductGroupId.Relay, source: "user.local") with { SymbolMaps = [Map()] };
+        var other = Samples.Part("user/relay-b", "relay-b", "ACME", ProductGroupId.Relay, source: "user.local") with { SymbolMaps = [Map()] };
         library.Catalog = new InMemoryPartCatalog([.. library.Catalog.Parts, mine, other], [coil]);
         var host = new TestHost(library);
         var asked = new List<SavePreview>();

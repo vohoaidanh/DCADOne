@@ -308,7 +308,7 @@ internal sealed partial class SchematicPropertyBuilder
     }
 
     private bool IsSplice(ProjectDocument document, Device device) =>
-        DeviceParts.TryMain(document, _store.Context.Parts, device, out var part) && part.Category == PartCategory.Splice;
+        DeviceParts.TryMain(document, _store.Context.Parts, device, out var part) && part.Group == ProductGroupId.Splice;
 
     private static string PinText(ProjectDocument document, PinRef pin) =>
         document.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";

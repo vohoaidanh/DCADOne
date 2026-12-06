@@ -1,11 +1,11 @@
 tag	description	value	maker	mpn	category	location	parent	pages
-A1	Front fuse and relay box		Generic	fuse-relay-box-small	fuseRelayBox	engine_bay		
-E1	Headlamp left		Generic	lamp-h7-12v-55w	lamp	front_L		2
-E2	Headlamp right		Generic	lamp-h7-12v-55w	lamp	front_R		2
-F1	Headlamp fuse		Generic	fuse-ato-10a	fuse	engine_bay	A1	1
-G1	Battery		Generic	battery-12v-60ah	battery	battery_box		1
-GP1	Body ground front		dcad	ground-point	groundPoint	engine_bay		1, 2
-K1	Headlamp relay		—	micro-relay-5pin	relay	engine_bay	A1	1
-S1	Headlamp switch		Generic	switch-headlamp	switch	dash		1
-SP1	Headlamp splice		dcad	splice	splice	engine_bay		2
-X10	Inline front/dash		dcad	inline-connector	inlineConnector			
+A1	Front fuse and relay box		Generic	fuse-relay-box-small	electrical/distribution/fuse-relay-box	engine_bay		
+E1	Headlamp left		Generic	lamp-h7-12v-55w	electrical/loads/lamp	front_L		2
+E2	Headlamp right		Generic	lamp-h7-12v-55w	electrical/loads/lamp	front_R		2
+F1	Headlamp fuse		Generic	fuse-ato-10a	electrical/protection	engine_bay	A1	1
+G1	Battery		Generic	battery-12v-60ah	electrical/supply/battery	battery_box		1
+GP1	Body ground front		dcad	ground-point	electrical/connection/ground-point	engine_bay		1, 2
+K1	Headlamp relay		—	micro-relay-5pin	electrical/relays	engine_bay	A1	1
+S1	Headlamp switch		Generic	switch-headlamp	electrical/switches	dash		1
+SP1	Headlamp splice		dcad	splice	electrical/connection/splice	engine_bay		2
+X10	Inline front/dash		dcad	inline-connector	electrical/connection/inline-connector			

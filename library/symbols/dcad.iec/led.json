@@ -7,7 +7,7 @@
     "vi": "Đèn LED"
   },
   "function": "dcad/led",
-  "category": "lamp",
+  "category": "electrical/loads/lamp",
   "graphics": [
     {
       "kind": "line",

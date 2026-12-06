@@ -7,7 +7,7 @@
     "vi": "Transistor PNP"
   },
   "function": "dcad/transistor-pnp",
-  "category": "generic",
+  "category": "electrical/other",
   "graphics": [
     {
       "kind": "line",

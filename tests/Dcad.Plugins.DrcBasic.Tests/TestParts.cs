@@ -15,7 +15,7 @@ internal static class TestParts
         Id = PartId.Parse("test/relay"),
         Manufacturer = "Test",
         Mpn = "relay",
-        Category = PartCategory.Relay,
+        Group = ProductGroupId.Relay,
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [Pin("30"), Pin("85"), Pin("86"), Pin("87")] }],
         InternalLinks =
         [
@@ -29,7 +29,7 @@ internal static class TestParts
         Id = PartId.Parse("test/lamp"),
         Manufacturer = "Test",
         Mpn = "lamp",
-        Category = PartCategory.Lamp,
+        Group = ProductGroupId.Lamp,
         Ports =
         [
             new PortDef
@@ -46,7 +46,7 @@ internal static class TestParts
         Id = PartId.Parse("test/fuse"),
         Manufacturer = "Test",
         Mpn = "fuse",
-        Category = PartCategory.Fuse,
+        Group = ProductGroupId.Fuse,
         Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1", MaxCurrentA = 10 }, new PinDef { Id = "2", MaxCurrentA = 10 }] }],
         InternalLinks = [new InternalLink(new("P", "1"), new("P", "2"), InternalLinkKind.Fuse)],
     };
@@ -56,7 +56,7 @@ internal static class TestParts
         Id = PartId.Parse("test/ecu"),
         Manufacturer = "Test",
         Mpn = "ecu",
-        Category = PartCategory.Controller,
+        Group = ProductGroupId.Controller,
         Ports =
         [
             new PortDef
@@ -80,7 +80,7 @@ internal static class TestParts
         Id = id,
         Manufacturer = "Test",
         Mpn = id.Mpn,
-        Category = PartCategory.Generic,
+        Group = ProductGroupId.Generic,
         Revision = revision,
     };
 
@@ -89,7 +89,7 @@ internal static class TestParts
         Id = PartId.Parse("test/battery"),
         Manufacturer = "Test",
         Mpn = "battery",
-        Category = PartCategory.Battery,
+        Group = ProductGroupId.Battery,
         Ports = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Function = PinFunction.Power, Direction = PinDirection.Out }] }],
     };
 

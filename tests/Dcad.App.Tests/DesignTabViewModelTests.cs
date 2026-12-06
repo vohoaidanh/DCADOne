@@ -57,9 +57,7 @@ public sealed class DesignTabViewModelTests
         vm.Grouping = DesignGrouping.Category;
         Assert.NotEmpty(vm.Groups);
         var categoryTitles = vm.Groups.Select(g => g.Title).ToList();
-        Assert.Contains("Relay", categoryTitles);
-        Assert.Contains("Lamp", categoryTitles);
-        Assert.Contains("Fuse", categoryTitles);
+        Assert.Equal(["lamp", "protection", "relays"], categoryTitles); // the test catalog has no groups: each group's last segment
 
         // Group by Location
         vm.Grouping = DesignGrouping.Location;

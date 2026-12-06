@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "emergency-stop-2nc",
   "description": "Emergency stop push-button, latching, 2 NC contacts (safety channels 1 and 2)",
-  "category": "switch",
+  "group": "electrical/switches",
   "tagPrefix": "S",
   "ports": [
     {

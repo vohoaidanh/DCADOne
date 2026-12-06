@@ -7,7 +7,7 @@
     "vi": "Nguồn cảm biến"
   },
   "function": "dcad/io-supply",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

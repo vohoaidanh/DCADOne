@@ -222,7 +222,7 @@ public sealed partial class ExportTablesViewModel : ObservableObject
     private void Cancel() => Closed?.Invoke(this, EventArgs.Empty);
 
     private void Write(IReportRenderer renderer, IReadOnlyList<string> tables, IReadOnlyList<string> files, string language, ReportInfo info) =>
-        ReportFiles.Write(renderer, [.. tables.Select(id => ReportText.Localize(ReportBuilder.Build(id, _document, _catalog)!, language))], files, info);
+        ReportFiles.Write(renderer, [.. tables.Select(id => ReportText.Localize(ReportBuilder.Build(id, _document, _catalog)!, language, _catalog))], files, info);
 
     private CsvSeparator SeparatorFor(string language) =>
         Separators.First(s => s.Value == CsvReportRenderer.SeparatorFor(language));

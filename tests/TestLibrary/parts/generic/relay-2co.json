@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "relay-2co",
   "description": "Relay, 2 changeover contacts, 12 V coil",
-  "category": "relay",
+  "group": "electrical/relays",
   "attributes": {
     "coilVoltage": "12",
     "contactRating": "10"

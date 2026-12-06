@@ -34,7 +34,7 @@ internal static class TestParts
         Id = PartId.Parse("test/relay"),
         Manufacturer = "Test",
         Mpn = "relay",
-        Category = PartCategory.Relay,
+        Group = ProductGroupId.Relay,
         Ports =
         [
             new PortDef
@@ -62,7 +62,7 @@ internal static class TestParts
         Id = PartId.Parse("test/lamp"),
         Manufacturer = "Test",
         Mpn = "lamp",
-        Category = PartCategory.Lamp,
+        Group = ProductGroupId.Lamp,
         Ports =
         [
             new PortDef
@@ -79,7 +79,7 @@ internal static class TestParts
         Id = PartId.Parse("test/fuse"),
         Manufacturer = "Test",
         Mpn = "fuse",
-        Category = PartCategory.Fuse,
+        Group = ProductGroupId.Fuse,
         Ports =
         [
             new PortDef
@@ -97,7 +97,7 @@ internal static class TestParts
         Id = PartId.Parse("test/ecu"),
         Manufacturer = "Test",
         Mpn = "ecu",
-        Category = PartCategory.Controller,
+        Group = ProductGroupId.Controller,
         Ports =
         [
             new PortDef

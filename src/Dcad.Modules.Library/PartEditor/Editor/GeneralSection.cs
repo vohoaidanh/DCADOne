@@ -29,7 +29,7 @@ public sealed class GeneralSection : PartEditorSection
         void Apply(IPartEdit edit) => _session.Apply(edit);
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         IReadOnlyList<FieldChoice> categories =
-            [.. PartCategories.Known.Select(c => new FieldChoice(c.Value, CategoryNames.Of(c))).OrderBy(c => c.Label, order)];
+            [.. PartCategories.Of(context.Library.Catalog).Select(c => new FieldChoice(c.Value, CategoryNames.Of(context.Library.Catalog, c))).OrderBy(c => c.Label, order)];
         _verified = new EditorField("verified", LibraryStrings.FieldVerified, FieldKind.Toggle,
             p => (p.Completeness == Completeness.Verified).ToString(CultureInfo.InvariantCulture), v => PartEdits.Verified(bool.Parse(v)), Apply);
         Fields =
@@ -37,7 +37,7 @@ public sealed class GeneralSection : PartEditorSection
             new("maker", LibraryStrings.FieldMaker, FieldKind.Text, p => p.Manufacturer, v => PartEdits.Maker(v, _session.IsNew), Apply),
             new("mpn", LibraryStrings.FieldPartNumber, FieldKind.Text, p => p.Mpn, v => PartEdits.PartNumber(v, _session.IsNew), Apply),
             new("description", LibraryStrings.FieldDescription, FieldKind.Text, p => p.Description, PartEdits.Description, Apply),
-            new("category", LibraryStrings.FieldCategory, FieldKind.Choice, p => p.Category.Value, v => PartEdits.Category(PartCategory.Parse(v)), Apply, categories),
+            new("category", LibraryStrings.FieldCategory, FieldKind.Choice, p => p.Group.Value, v => PartEdits.Category(ProductGroupId.Parse(v)), Apply, categories),
             _verified,
         ];
     }

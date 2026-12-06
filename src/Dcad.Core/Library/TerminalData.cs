@@ -6,7 +6,7 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Library;
 
-/// <summary>Data of a part with category <see cref="PartCategory.Terminal"/>.</summary>
+/// <summary>Data of a part with category <see cref="ProductGroupId.Terminal"/>.</summary>
 public sealed record TerminalData
 {
     public TerminalKind Kind { get; init; }

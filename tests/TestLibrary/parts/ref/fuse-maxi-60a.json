@@ -4,7 +4,7 @@
   "manufacturer": "Reference",
   "mpn": "fuse-maxi-60a",
   "description": "Maxi blade fuse ISO 8820-3, 60 A, 32 V",
-  "category": "fuse",
+  "group": "electrical/protection",
   "tagPrefix": "F",
   "attributes": {
     "rating": "60"

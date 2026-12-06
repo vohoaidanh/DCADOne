@@ -209,7 +209,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             _settingPinCount = true;
             try
             {
-                PinCount = value?.Category == PartCategory.Generic ? 2 : 0;
+                PinCount = value?.Group == ProductGroupId.Generic ? 2 : 0;
                 _pinCountEditedByUser = false;
             }
             finally

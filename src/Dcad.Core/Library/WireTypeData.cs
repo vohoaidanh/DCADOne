@@ -4,7 +4,7 @@
 
 namespace Dcad.Core.Library;
 
-/// <summary>Data of a part with category <see cref="PartCategory.WireType"/>.</summary>
+/// <summary>Data of a part with category <see cref="ProductGroupId.WireType"/>.</summary>
 public sealed record WireTypeData
 {
     public required double CsaMm2 { get; init; }

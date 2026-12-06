@@ -19,7 +19,7 @@ public sealed class UpdateFromLibraryTests
     private static readonly PartId Lamp = PartId.Parse("acme/lamp");
 
     private static Part LampPart(int revision, params string[] pins) =>
-        Samples.Part(Lamp.Value, "lamp", "ACME", PartCategory.Lamp, 0, source: "acme") with
+        Samples.Part(Lamp.Value, "lamp", "ACME", ProductGroupId.Lamp, 0, source: "acme") with
         {
             Revision = revision,
             Ports = [new PortDef { Id = "P", Pins = [.. pins.Select(id => new PinDef { Id = id, Name = "pin " + id })] }],

@@ -58,7 +58,7 @@ public sealed class ChangeDevicePartTests
         Id = PartId.Parse(id),
         Manufacturer = "X",
         Mpn = id[2..],
-        Category = PartCategory.Generic,
+        Group = ProductGroupId.Generic,
         Ports = [new PortDef { Id = port, Kind = PortKind.Blade, Pins = ValueList.From(pins.Select(p => new PinDef { Id = p })) }],
     };
 

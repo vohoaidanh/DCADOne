@@ -20,8 +20,8 @@ public sealed class PackageDialogTests
     public void Export_LeavesOutRestrictedParts_UnlessAsked_AndSaysWhich()
     {
         var library = Samples.Service();
-        var mine = Samples.Part("user/mine", "mine", "ACME", PartCategory.Lamp, source: "user.local");
-        var secret = Samples.Part("user/secret", "secret", "ACME", PartCategory.Lamp, source: "user.local") with { Provenance = new Provenance("manual") { License = "Proprietary" } };
+        var mine = Samples.Part("user/mine", "mine", "ACME", ProductGroupId.Lamp, source: "user.local");
+        var secret = Samples.Part("user/secret", "secret", "ACME", ProductGroupId.Lamp, source: "user.local") with { Provenance = new Provenance("manual") { License = "Proprietary" } };
         library.Catalog = new InMemoryPartCatalog([.. library.Catalog.Parts, mine, secret]);
         var host = new TestHost(library);
         var export = new ExportPackageViewModel(host, "user.local");
@@ -42,7 +42,7 @@ public sealed class PackageDialogTests
         var library = Samples.Service();
         var host = new TestHost(library);
         var store = new DocumentStore(ProjectDocument.Create("Truck 24V", DateTimeOffset.UnixEpoch), new CommandContext(library.Catalog));
-        Assert.True(store.Execute(new AddLocalPart(Samples.Part("acme/x", "x", "ACME", PartCategory.Lamp))).Succeeded);
+        Assert.True(store.Execute(new AddLocalPart(Samples.Part("acme/x", "x", "ACME", ProductGroupId.Lamp))).Succeeded);
         host.Store = store;
         var export = new ExportPackageViewModel(host, LibraryIndex.ProjectId);
 

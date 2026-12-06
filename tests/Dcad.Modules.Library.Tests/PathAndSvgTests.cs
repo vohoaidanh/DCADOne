@@ -99,7 +99,7 @@ public sealed class PathAndSvgTests
     {
         library = Samples.Service();
         var host = new TestHost(library);
-        var part = Samples.Part("acme/x", "X", "ACME", PartCategory.Actuator, source: "user.local");
+        var part = Samples.Part("acme/x", "X", "ACME", ProductGroupId.Actuator, source: "user.local");
         var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
         var editor = new PartEditorViewModel(host, session);
         editor.Run("drawnew");

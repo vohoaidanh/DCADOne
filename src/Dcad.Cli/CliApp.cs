@@ -210,7 +210,7 @@ public static class CliApp
             ? new CsvReportRenderer(CsvReportRenderer.SeparatorFor(language))
             : Plugins().ReportRenderers.FirstOrDefault(r => r.Id == format) ?? throw new UsageException($"--format must be xlsx or csv, not '{format}'");
 
-        var reports = reportIds.Select(id => ReportText.Localize(ReportBuilder.Build(id, document, catalog)!, language)).ToList();
+        var reports = reportIds.Select(id => ReportText.Localize(ReportBuilder.Build(id, document, catalog)!, language, catalog)).ToList();
         var files = ReportFiles.FilesFor(renderer, target, document.Meta.Name, reportIds);
         ReportFiles.Write(renderer, reports, files, ReportText.InfoOf(document, DateTimeOffset.Now, language));
         foreach (var file in files)

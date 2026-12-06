@@ -31,7 +31,7 @@ public sealed class ComponentEditorTests
     {
         var library = Samples.Service();
         var symbol = Symbol(Lamp, "dcad.base", "1", "2");
-        var part = Samples.Part("user/lamp-h4", "H4", "Osram", PartCategory.Lamp, source: "user.local") with
+        var part = Samples.Part("user/lamp-h4", "H4", "Osram", ProductGroupId.Lamp, source: "user.local") with
         {
             SymbolMaps = [new SymbolMap { Role = "lamp", Symbol = Lamp, PinMap = Dcad.Core.Collections.ValueDictionary.Create([
                 new KeyValuePair<string, LocalPinRef>("1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("2", new("P", "2"))]) }],
@@ -178,7 +178,7 @@ public sealed class ComponentEditorTests
     public void AutoMap_TakesEqualIdsFirst_ThenThePartPinsLeft_InOrder()
     {
         var coil = Symbol(SymbolRef.Parse("dcad.iec/relay-coil"), "dcad.base", "A1", "86");
-        var relay = Samples.Part("acme/r", "R", "ACME", PartCategory.Relay, 0) with
+        var relay = Samples.Part("acme/r", "R", "ACME", ProductGroupId.Relay, 0) with
         {
             Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
         };

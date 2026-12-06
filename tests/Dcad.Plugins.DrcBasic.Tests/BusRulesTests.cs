@@ -18,7 +18,7 @@ public sealed class BusRulesTests
         Id = PartId.Parse("test/single-can"),
         Manufacturer = "Test",
         Mpn = "single-can",
-        Category = PartCategory.Controller,
+        Group = ProductGroupId.Controller,
         Ports = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.Can, ChannelName = "CAN" } }] }],
     };
 

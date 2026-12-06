@@ -51,7 +51,10 @@ public sealed record LibraryEntry
 
     public string Description { get; init; } = string.Empty;
 
-    public PartCategory? Category { get; init; }
+    public ProductGroupId? Category { get; init; }
+
+    /// <summary>The name of <see cref="Category"/> in the UI language, from the catalog's groups; empty without one.</summary>
+    public string CategoryName { get; init; } = string.Empty;
 
     public int Pins { get; init; }
 

@@ -11,27 +11,39 @@ namespace Dcad.Core.Library;
 /// </summary>
 public static class TagPrefixes
 {
-    private static readonly Dictionary<PartCategory, string> ByCategory = new()
+    private static readonly Dictionary<ProductGroupId, string> ByCategory = new()
     {
-        [PartCategory.Relay] = "K",
-        [PartCategory.Fuse] = "F",
-        [PartCategory.Switch] = "S",
-        [PartCategory.Lamp] = "E",
-        [PartCategory.Motor] = "M",
-        [PartCategory.Actuator] = "M",
-        [PartCategory.Sensor] = "B",
-        [PartCategory.Battery] = "G",
-        [PartCategory.GroundPoint] = "GP",
-        [PartCategory.Splice] = "SP",
-        [PartCategory.InlineConnector] = "X",
+        [ProductGroupId.Relay] = "K",
+        [ProductGroupId.Fuse] = "F",
+        [ProductGroupId.Switch] = "S",
+        [ProductGroupId.Lamp] = "E",
+        [ProductGroupId.Motor] = "M",
+        [ProductGroupId.Actuator] = "M",
+        [ProductGroupId.Sensor] = "B",
+        [ProductGroupId.Battery] = "G",
+        [ProductGroupId.GroundPoint] = "GP",
+        [ProductGroupId.Splice] = "SP",
+        [ProductGroupId.InlineConnector] = "X",
     };
 
-    public static string For(PartCategory category) => ByCategory.GetValueOrDefault(category, "A");
+    /// <summary>The prefix of the group, else of the nearest group above it that has one, else "A".</summary>
+    public static string For(ProductGroupId group)
+    {
+        for (ProductGroupId? at = group; at is { } step; at = step.Parent)
+        {
+            if (ByCategory.TryGetValue(step, out var prefix))
+            {
+                return prefix;
+            }
+        }
 
-    /// <summary>The prefix of a part's devices: the part's own <see cref="Part.TagPrefix"/>, else its category's (SF-09).</summary>
+        return "A";
+    }
+
+    /// <summary>The prefix of a part's devices: the part's own <see cref="Part.TagPrefix"/>, else its group's (SF-09).</summary>
     public static string For(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.TagPrefix ?? For(part.Category);
+        return part.TagPrefix ?? For(part.Group);
     }
 }

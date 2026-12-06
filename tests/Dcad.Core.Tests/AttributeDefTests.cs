@@ -14,15 +14,15 @@ public sealed class AttributeDefTests
     {
         Quantity = "current",
         Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Rated current"), new KeyValuePair<string, string>("vi", "Dòng định mức")]),
-        Categories = [PartCategory.Fuse],
+        Categories = [ProductGroupId.Fuse],
         Required = true,
     };
 
     [Fact]
     public void AppliesTo_TheCategoriesItNames()
     {
-        Assert.True(Rating.AppliesTo(PartCategory.Fuse));
-        Assert.False(Rating.AppliesTo(PartCategory.Relay));
+        Assert.True(Rating.AppliesTo(ProductGroupId.Fuse));
+        Assert.False(Rating.AppliesTo(ProductGroupId.Relay));
     }
 
     [Fact]

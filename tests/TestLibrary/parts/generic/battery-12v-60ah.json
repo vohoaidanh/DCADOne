@@ -4,7 +4,7 @@
   "manufacturer": "Generic",
   "mpn": "battery-12v-60ah",
   "description": "Starter battery 12 V 60 Ah",
-  "category": "battery",
+  "group": "electrical/supply/battery",
   "attributes": {
     "capacity": "60",
     "voltage": "12"

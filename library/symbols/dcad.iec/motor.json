@@ -7,7 +7,7 @@
     "vi": "Động cơ"
   },
   "function": "dcad/motor",
-  "category": "motor",
+  "category": "electrical/loads/motor",
   "keywords": [
     "mô tơ"
   ],

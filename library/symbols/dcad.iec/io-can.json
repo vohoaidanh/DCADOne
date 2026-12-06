@@ -7,7 +7,7 @@
     "vi": "Kết nối CAN"
   },
   "function": "dcad/io-can",
-  "category": "controller",
+  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",

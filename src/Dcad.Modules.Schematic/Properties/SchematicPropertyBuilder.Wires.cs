@@ -194,7 +194,7 @@ internal sealed partial class SchematicPropertyBuilder
 
     /// <summary>CR-28: the wire types (cable materials) the library and the project have, by part id.</summary>
     private IReadOnlyList<string> WireTypes(ProjectDocument document) =>
-        Distinct(_store.Context.Parts.Parts.Concat(document.LocalParts.Values).Where(p => p.Category == PartCategory.WireType).Select(p => (string?)p.Id.Value));
+        Distinct(_store.Context.Parts.Parts.Concat(document.LocalParts.Values).Where(p => p.Group == ProductGroupId.WireType).Select(p => (string?)p.Id.Value));
 
     /// <summary>CR-25: the signal names the project's wires and labels have, offered while typing one.</summary>
     internal static IReadOnlyList<string> SignalNames(ProjectDocument document) =>

@@ -26,8 +26,12 @@ public sealed class LibraryVocabularyTests
         Assert.Empty(store.Issues);
         Assert.True(store.FunctionTypes.Count >= 50);
         Assert.Contains(store.FunctionTypes, t => t.Id == FunctionTypeId.Parse("dcad/coil") && t.Main);
-        Assert.Equal(PartKind.Device, ProductGroups.KindOf(store, PartCategory.Parse("relay/mini")));
-        Assert.Equal("K", ProductGroups.TagPrefixOf(store, PartCategory.Parse("relay/mini")));
+        Assert.Equal(PartKind.Device, ProductGroups.KindOf(store, ProductGroupId.Parse("electrical/relays/mini")));
+        Assert.Equal("K", ProductGroups.TagPrefixOf(store, ProductGroupId.Parse("electrical/relays/mini")));
+        Assert.Equal("Q", ProductGroups.TagPrefixOf(store, ProductGroupId.Parse("electrical/relays/contactor")));
+        Assert.Equal(PartKind.Housing, ProductGroups.KindOf(store, ProductGroupId.ConnectorHousing));
+        Assert.All(ProductGroupId.BuiltIn, g => Assert.NotNull(ProductGroups.Find(store, g)));
+        Assert.Empty(ProductGroups.Validate(store));
         Assert.All(store.Symbols, s => Assert.NotNull(s.Function));
         Assert.All(store.Symbols, s => Assert.True(
             store.FunctionTypes.Concat(FunctionTypes.BuiltIn).Single(t => t.Id == s.Function).Accepts(s.Pins.Select(p => p.Id)), s.Id.Value));
